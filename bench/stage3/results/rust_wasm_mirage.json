@@ -1,0 +1,51 @@
+{
+  "impl": "rust_wasm",
+  "map": "mirage",
+  "node": "v24.21.0",
+  "when": "2026-11-24T17:47:30.256Z",
+  "wasm_bytes": 91718,
+  "instantiate_ms": 0.39,
+  "copy_in_ms": 2.85,
+  "load_ms": 30.7,
+  "wasm_memory_mb": 53.8,
+  "rss_mb": 139.7,
+  "counts": {
+    "sight": 1200,
+    "nade": 900,
+    "throws": 48,
+    "nav": 400
+  },
+  "kernels": {
+    "sight": {
+      "median_ms": 1.238,
+      "min_ms": 1.228
+    },
+    "nadeTrace": {
+      "median_ms": 0.778,
+      "min_ms": 0.771
+    },
+    "throwFlight": {
+      "median_ms": 0.832,
+      "min_ms": 0.815
+    },
+    "nav": {
+      "median_ms": 32.227,
+      "min_ms": 32.214
+    },
+    "sightBatch": {
+      "median_ms": 1.242,
+      "min_ms": 1.226
+    }
+  },
+  "one_call_1000_ms": {
+    "median_ms": 1.144,
+    "min_ms": 1.048
+  },
+  "sums": {
+    "sight": -601257003,
+    "sightHits": 1134,
+    "nadeTrace": -2128315607,
+    "throwFlight": -1100682308,
+    "nav": 2050809855
+  }
+}

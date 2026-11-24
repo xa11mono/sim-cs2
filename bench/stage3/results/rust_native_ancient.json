@@ -1,0 +1,17 @@
+{
+  "impl": "rust_native",
+  "map": "ancient",
+  "when": "unix:1795542448",
+  "load_ms": 83.4,
+  "rss_mb": 84.0,
+  "peak_mb": 133.4,
+  "cpus": 16,
+  "counts": {"sight": 1200, "nade": 900, "throws": 48, "nav": 400},
+  "kernels": {
+    "sight": {"median_ms": 1.567, "checksum": 2990439988, "hits": 1123},
+    "nadeTrace": {"median_ms": 0.915, "checksum": 844880817},
+    "throwFlight": {"median_ms": 1.169, "checksum": 3433185160},
+    "nav": {"median_ms": 22.385, "checksum": 2779542220, "unreachable": 0}
+  },
+  "threads_sight": [{"threads": 1, "ms": 2.119, "hits": 1123}, {"threads": 2, "ms": 1.394, "hits": 1123}, {"threads": 4, "ms": 1.103, "hits": 1123}, {"threads": 8, "ms": 0.826, "hits": 1123}]
+}

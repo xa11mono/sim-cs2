@@ -1,0 +1,19 @@
+{
+  "map": "ancient",
+  "when": "2026-11-24T17:46:53.467Z",
+  "browser": "chromium headless, --disable-gpu",
+  "viewport": "1280x720",
+  "seconds": 20.011,
+  "main_thread_busy_pct": 22.6,
+  "script_pct": 9.4,
+  "layout_pct": 0.1,
+  "style_pct": 0.4,
+  "heap_start_mb": 32.5,
+  "heap_end_mb": 54.7,
+  "frames": 1169,
+  "gap_med": 16.8,
+  "gap_p90": 18,
+  "gap_p99": 23.9,
+  "long_tasks": 3,
+  "long_med": 182
+}

@@ -1,0 +1,24 @@
+{
+  "map": "mirage",
+  "when": "2026-11-24T17:47:23.230Z",
+  "sight": {
+    "rays": 1200,
+    "same": 1195,
+    "diff": 5
+  },
+  "nade": {
+    "rays": 900,
+    "same": 900,
+    "diff": 0,
+    "max_abs_f": 1.665e-15,
+    "both_null": 38
+  },
+  "throws": {
+    "total": 48,
+    "same": 48,
+    "diff": 0,
+    "max_abs_pos": 2.274e-13,
+    "max_abs_t": 2.22e-16,
+    "how_diff": 0
+  }
+}

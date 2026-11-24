@@ -1,0 +1,5 @@
+4a27433890cadc9bddc6c9eccc033b03bef499ecdf4404b13d825645f4961306  bundle  bench/stage3/data/ancient/bundle.bin
+825760d8a3847f4078ca9efa83ae0ebf3e4f8281623f35a04bbe347f191b4801  map3d  data/maps/ancient/map3d.json
+10f46f0a8e6af150d53b35fec2a079c3b682ade7e89f0c6b95fc560889bbcf77  navmesh  data/maps/ancient/navmesh.json
+60781eb174da6b020968460386fcf9f1225c6dad0e30223fc9b1615ed288e6a8  map  data/maps/ancient/map.json
+0310b72c7be654f42f7db4217edca97a77bec8f39a90868fd7cb6949bc5568e0  cover  data/maps/ancient/cover.json

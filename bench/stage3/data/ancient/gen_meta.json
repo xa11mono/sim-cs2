@@ -1,0 +1,24 @@
+{
+  "map": "ancient",
+  "seed": "0x5EED3",
+  "bundleBytes": 55351250,
+  "sha256": "4a27433890cadc9bddc6c9eccc033b03bef499ecdf4404b13d825645f4961306",
+  "counts": {
+    "triangles": 956147,
+    "hulls": 295,
+    "navZones": 1970,
+    "navEdges": 2541,
+    "sightRays": 1200,
+    "nadeRays": 900,
+    "navPairs": 400,
+    "throws": 48,
+    "fillBlocks": 0
+  },
+  "commands": [
+    "node bench/stage3/tools/gen_data.js ancient",
+    "node bench/stage3/tools/run_js_real.js ancient",
+    "node bench/stage3/tools/run_jsopt.js ancient",
+    "bench/stage3/rust/target/release/stage3_bench ancient",
+    "node bench/stage3/tools/run_wasm.js ancient"
+  ]
+}

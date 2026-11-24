@@ -1,0 +1,10 @@
+const path = require('path');
+const K = require('../jsopt/kernels.js');
+const DIR = path.resolve(__dirname, '../data', 'ancient');
+const M = K.readBundle(DIR);
+K.initBuckets(M); K.initNade(M);
+globalThis.__TRACE_LOG__ = true;
+const i = parseInt(process.argv[2] || '0', 10);
+K.throwFlight(M, M.throwRec.subarray(i * 11, i * 11 + 11), M.throwType[i]);
+console.log(K.TRACE_LOG.length);
+for (const r of K.TRACE_LOG) console.log(r.map((x) => (typeof x === 'number' ? x.toFixed(17) : x)).join(','));

@@ -1,0 +1,131 @@
+{
+  "impl": "jsopt",
+  "map": "ancient",
+  "node": "v24.21.0",
+  "when": "2026-11-24T17:47:28.140Z",
+  "load_ms": 14.7,
+  "init_ms": 112.5,
+  "rss_mb": 194.4,
+  "counts": {
+    "sight": 1200,
+    "nade": 900,
+    "throws": 48,
+    "nav": 400
+  },
+  "kernels": {
+    "sight": {
+      "median_ms": 2.944,
+      "min_ms": 2.894,
+      "all_ms": [
+        2.894,
+        2.943,
+        2.944,
+        3,
+        3.063
+      ]
+    },
+    "nadeTrace": {
+      "median_ms": 1.105,
+      "min_ms": 1.097,
+      "all_ms": [
+        1.097,
+        1.103,
+        1.105,
+        1.13,
+        1.139
+      ]
+    },
+    "throwFlight": {
+      "median_ms": 2.76,
+      "min_ms": 2.661,
+      "all_ms": [
+        2.661,
+        2.74,
+        2.76,
+        2.783,
+        3.016
+      ]
+    },
+    "nav": {
+      "median_ms": 33.164,
+      "min_ms": 33.058,
+      "all_ms": [
+        33.058,
+        33.158,
+        33.164,
+        33.908,
+        36.616
+      ]
+    }
+  },
+  "sums": {
+    "sight": {
+      "n": 1200,
+      "sum": 2990439988,
+      "hits": 1123
+    },
+    "nadeTrace": {
+      "n": 900,
+      "sum": 844880817
+    },
+    "throwFlight": {
+      "n": 48,
+      "sum": 3433185160,
+      "hows": [
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "air",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor",
+        "stop",
+        "fuse",
+        "fuse",
+        "floor"
+      ]
+    },
+    "nav": {
+      "n": 400,
+      "sum": 2779542220,
+      "unreachable": 0
+    }
+  }
+}

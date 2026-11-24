@@ -28,3 +28,12 @@ graphify-out/
 
 # проверочные страницы (сборка + отметки владельца) Ч не коммитим
 *-radar-check.html
+
+# Ётап 3: входные данные пересобираютс€ (sha256 в CHECKSUMS.sha256), сборка Rust и результаты не в git
+bench/stage3/data/*/bundle.bin
+bench/stage3/rust/target/
+bench/stage3/rust/*.bin
+!.gitignore
+
+# рабочие временные файлы агента
+.tmp/

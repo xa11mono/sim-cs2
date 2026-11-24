@@ -1,0 +1,5 @@
+0afc171599928999f0f06519c5410103abbf475c54065dfe8670b71f55ce5496  bundle  bench/stage3/data/mirage/bundle.bin
+0cc4fc5fc288acf6a095aa069e068da8d3e06dff13193bf166b6e2d026eee530  map3d  data/maps/mirage/map3d.json
+2caf5956272ece5341253b5b831e9010f6f7b33beb7e4a4345699b6b31ba5d24  navmesh  data/maps/mirage/navmesh.json
+a6a4efe2906544340b0440b6e946c2921b9b18d26caf3ecdac743b28f835bb54  map  data/maps/mirage/map.json
+2fddb083f227b9fc2411a78bc72647a4f23c52c45a15fe7e656f989789e73e7e  cover  data/maps/mirage/cover.json

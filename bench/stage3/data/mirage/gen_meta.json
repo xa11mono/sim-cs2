@@ -1,0 +1,24 @@
+{
+  "map": "mirage",
+  "seed": "0x5EED3",
+  "bundleBytes": 16378576,
+  "sha256": "0afc171599928999f0f06519c5410103abbf475c54065dfe8670b71f55ce5496",
+  "counts": {
+    "triangles": 87791,
+    "hulls": 1928,
+    "navZones": 2544,
+    "navEdges": 3209,
+    "sightRays": 1200,
+    "nadeRays": 900,
+    "navPairs": 400,
+    "throws": 48,
+    "fillBlocks": 2
+  },
+  "commands": [
+    "node bench/stage3/tools/gen_data.js mirage",
+    "node bench/stage3/tools/run_js_real.js mirage",
+    "node bench/stage3/tools/run_jsopt.js mirage",
+    "bench/stage3/rust/target/release/stage3_bench mirage",
+    "node bench/stage3/tools/run_wasm.js mirage"
+  ]
+}
