@@ -1,0 +1,1062 @@
+[
+ {
+  "id": "M00",
+  "name": "Цикл тика и порядок систем",
+  "where": "**540**: `stepTick`; **350**: `teamBrains`",
+  "owner": "540 / 350",
+  "tests": "fingerprint.sh / fingerprint.js — отпечаток матча бит в бит",
+  "status": "реализована",
+  "dep": "M20, M91, M83, M14, M24, M94, M22, M80, M23, M19 …",
+  "inn": "M20, M133, M141, M19, M90, M23, M102, M130, M112, M82 …"
+ },
+ {
+  "id": "M01",
+  "name": "Загрузка набора карты и зоны",
+  "where": "**010**: `applyZoneLayerToData`, `autoPortals`, `rebuildNavWarp`, `navMapPoint`, `applyNavTransform`; **020**: `zoneOf`, `pointInPoly`",
+  "owner": "010/020 (мир)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M113, M10, M02, M52, M95, M11, M05, M18, M14, M74 …",
+  "inn": "M10"
+ },
+ {
+  "id": "M02",
+  "name": "Навмеш: сетка, участок под точкой",
+  "where": "**020**: `navGridBuild`, `navAt`, `navOnlyZ`",
+  "owner": "020 (мир)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M74, M10, M113, M11, M05, M141, M13",
+  "inn": "M10, M01, M05"
+ },
+ {
+  "id": "M03",
+  "name": "Стены радара, высоты, укрытия, прострелы",
+  "where": "**030**: `applyWalls`, `hgtInfo`, `covList`, `covAt`, `wbList`, `wbAt`, `wbAfter`, `wbChest`",
+  "owner": "030 (мир)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M05, M17, M101, M83, M34, M10, M40, M133",
+  "inn": "M10, M05, M40"
+ },
+ {
+  "id": "M04",
+  "name": "3D-геометрия (map3d)",
+  "where": "**035**: `m3`, `m3Load`, `m3Cast`, `m3Line`, `m3Floors`, `m3FloorAt`, `m3Solid`, `m3SolidHit`, `m3NadeTrace`, `m3SegTri`, `m3SegHull`",
+  "owner": "035 (мир)",
+  "tests": "tools/tests/nade_physics_test.js (58 проверок, проходят)",
+  "status": "реализована (m3Hit, m3BoxTri — только для tools)",
+  "dep": "M14",
+  "inn": "—"
+ },
+ {
+  "id": "M05",
+  "name": "Кто кого видит (3D)",
+  "where": "**040**: `visBuild`, `visFloorAt`, `visWallHit`, `visMarch`, `visLine`, `levelBlocked`, `visParts`, `visInvalidate`",
+  "owner": "040 (мир)",
+  "tests": "audit/scenarios.js fov_second_enemy_behind (ok)",
+  "status": "реализована",
+  "dep": "M113, M90, M73, M22, M103, M02, M74, M10, M11, M141 …",
+  "inn": "M03, M10, M01, M02, M40"
+ },
+ {
+  "id": "M06",
+  "name": "hasLOS — плоская/3D линия для решений",
+  "where": "**050**: `hasLOS`, `segIntersect`, `ccw`, `distToSeg`",
+  "owner": "050",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "—"
+ },
+ {
+  "id": "M07",
+  "name": "Таблица «откуда простреливается» зон",
+  "where": "**060**: `computeZoneDanger`, `sampleZone`, `zoneMapCentroid`, `applyZoneLayer`",
+  "owner": "060",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M23, M81, M59, M41, M73, M77, M75, M74, M52, M44 …",
+  "inn": "—"
+ },
+ {
+  "id": "M08",
+  "name": "Дым: перекрытие обзора, дыры от пуль, ван-вей",
+  "where": "**360**: `segHitsCircle`, `smokeBlocks`, `smokeBulletHole`, `smokeHolePass`, `smokeHoleParts`, `smokeRadiusNow`, `oneWaySees`, `hasVision`",
+  "owner": "360 (гранаты)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M112, M143, M20, M00"
+ },
+ {
+  "id": "M10",
+  "name": "Перестройка навмеша и граф участков",
+  "where": "**050**: `rebuildNav`, `navCutTall`, `navGapsAdd`, `navEdgeDz`, `makeHeap`, `zoneSideMap`",
+  "owner": "050",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M11, M13, M17, M14, M05, M02, M74, M113, M141, M01 …",
+  "inn": "M07, M01, M02, M05, M03, M14"
+ },
+ {
+  "id": "M100",
+  "name": "Реакция на урон",
+  "where": "**350**: `hurtReactTick`",
+  "owner": "350",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M32, M30",
+  "inn": "M133, M102, M141, M20, M00, M98, M75, M70, M21, M103 …"
+ },
+ {
+  "id": "M101",
+  "name": "Нож, предметы, подбор оружия",
+  "where": "**450**: `tracerClass`, `bulletVictim`, `bulletLineHit`, `bulletClip3`, `rayClipWalls`, `dropWeaponOnDeath`, `itemPickupTick`, `knifeEnemyDist`, `knifeDefuseTick`, `knifeTick`, `weaponSpeedMul`, `weaponValue`, `pickValue`, `awpAllowed`, `pickDetour`, `weaponPickupTick`",
+  "owner": "450",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M133, M132, M91, M103, M52, M60, M130, M19, M142, M23 …",
+  "inn": "M133, M102, M141, M112, M130, M142, M132, M19, M90, M121 …"
+ },
+ {
+  "id": "M102",
+  "name": "Урон и смерть",
+  "where": "**400**: `armorSoak`, `applyDamage`",
+  "owner": "400",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M132, M133, M91, M101, M55, M99, M103, M112, M83, M100 …",
+  "inn": "M133, M132, M142, M143, M20, M00, M82"
+ },
+ {
+  "id": "M103",
+  "name": "Ситуации: перезарядка врага, добить, смок уходит, AWP-смок, ослеплён, пистолет",
+  "where": "**460**: `reloadHeard`, `reloadPeek`, `finishPush`, `smokeFadeTick`, `awpSmokeTick`, `onBlind`, `pistolSwap`, `pistolBack`",
+  "owner": "460",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M121, M96, M91, M90, M99, M19, M93, M81, M75, M80 …",
+  "inn": "M133, M141, M90, M102, M142, M91, M96, M19, M130, M101 …"
+ },
+ {
+  "id": "M104",
+  "name": "Хайлайты (множители реакции)",
+  "where": "**495**: `hlHot`, `hlContact`, `hlKill`, `hlReact`, `hlAim`, `hlScope`",
+  "owner": "495",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M143, M20, M00"
+ },
+ {
+  "id": "M11",
+  "name": "Поиск пути (Дейкстра + воронка)",
+  "where": "**050**: `buildWaypointPath`, `buildWaypointPath0`, `zoneDijkstra`, `funnel`, `navJumpCost`, `navJumpCost0`, `knownPathSpots`, `knownSegCost`, `botLane`, `laneShift`, `navClampInto`, `navSegNoDrop`",
+  "owner": "050",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M14, M85",
+  "inn": "M10, M133, M14, M112, M143, M20, M00, M02, M05, M01"
+ },
+ {
+  "id": "M110",
+  "name": "Закуп гранат и план гранат команды",
+  "where": "**360**: `recordNadeLand`, `enemyNadeSpots`, `emptyNades`, `nadePrice`, `buyNades`; **365**: `npZoneAt`, `npZoneOf`, `npMomentOfLineup`, `npRoleZones`, `npMomentNow`, `npPick`, `teamNadePlan`, `npHasExecSmoke`, `npPlanned`, `npOwner`, `npFoeMaybe`, `npPeekReady`, `npRoundStart`, `npBought`, `npCanUse`, `npLuOpen`, `npWhyNot`, `npUse`",
+  "owner": "365",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M50, M52, M42, M133, M132, M130, M44, M111",
+  "inn": "M133, M132, M41, M70, M50, M42, M57, M142, M52, M60 …"
+ },
+ {
+  "id": "M111",
+  "name": "Решения гранат",
+  "where": "**420**: `nadeUsePick`, `nadeUseTick`, `nadeBrains`, `retakeCutUseful`; **410**: `antiEco`, `buyReadSee`, `nadeCombos`, `nadeWorth`, `selfHyps`, `selfPlantSmoke`, `selfExitFlash`, `selfNadeTick`, `heDodgeTick`, `nadeReact`",
+  "owner": "420/410",
+  "tests": "audit/scenarios.js no_nade_on_teammate (FAIL — не разбиралось)",
+  "status": "реализована",
+  "dep": "M133, M52, M60, M117, M53, M56, M116, M19",
+  "inn": "M133, M112, M116, M102, M19, M130, M90, M141, M70, M117 …"
+ },
+ {
+  "id": "M112",
+  "name": "Задание гранаты (жизненный цикл)",
+  "where": "**380**: `assignNade`, `assignNadeDo`, `nadeRevealOk`, `nadeOwnerOf`, `nadeOwnerOk`, `nadeQueueNext`, `updateNadeTasks`, `updateNadeTask1`, `nadeThrowSpot`, `nadeSelfWhyNot`, `nadeNoteFail`, `nadeFailedHere`; **420**: `nadeCancel`, `resetNades`",
+  "owner": "380 (nadeTask — 10 функций в 6 файлах канала)",
+  "tests": "tools/tests/nade_task_mark.js (по снимку), exu_reassign_test.js",
+  "status": "реализована; 4 места снимают задание без поста (П-03), управление по тексту NADE_FAIL (Д-09)",
+  "dep": "M111, M116, M133, M113, M101, M119, M52, M121, M15, M118 …",
+  "inn": "M133, M102, M19, M130, M70, M118, M90, M42, M73, M117 …"
+ },
+ {
+  "id": "M113",
+  "name": "Подбор броска (физика)",
+  "where": "**380**: `nadeTraceFn`, `nadeSolve`, `nadeQuant`, `nadeAimLimit`, `luAimFor`, `nadeBetter`, `nadeGuessKey`, `nadeGuess`, `nadePrecalcTick`, `nadeBudgetLeft`, `nadeLandFloors`, `nadeAimFloors`, `nadeLands`, `nadeLaneIdx`, `nadeLaneFroms`, `nadeTallWall`, `nadeCovered`, `nadeReady`, `throwNade`, `throwNadeDo`, `throwNadeTry`, `smokeCovered`",
+  "owner": "380",
+  "tests": "tools/tests/nade_launch_state_test.js, nade_solve_perf.js",
+  "status": "реализована; ДЕФЕКТ производительности — см. SYSTEMIC_ERRORS П-01",
+  "dep": "M99, M75, M82, M140, M15, M91, M24, M19, M118, M114 …",
+  "inn": "M133, M112, M76, M05, M10, M118, M117, M114, M143, M20 …"
+ },
+ {
+  "id": "M114",
+  "name": "Бросок с разбега",
+  "where": "**380**: `runupFor`, `nadeRunPlan`, `runupStart`, `runupTick`, `nadeVelTrack`, `nadeBotVel`",
+  "owner": "380",
+  "tests": "tools/tests/runup_test.js",
+  "status": "реализована",
+  "dep": "M101, M52, M60, M111, M83, M119, M113, M121, M120, M57 …",
+  "inn": "M90, M143, M20, M00, M113, M112"
+ },
+ {
+  "id": "M115",
+  "name": "Полёт гранаты (физика 3D)",
+  "where": "**400**: `nadeOnRoof`, `nadeOrigin`",
+  "owner": "385",
+  "tests": "tools/tests/nade_physics_test.js",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M143, M20, M00"
+ },
+ {
+  "id": "M116",
+  "name": "Срабатывание и эффекты",
+  "where": "**400**: `detonate`, `flashDirK`, `flashSeen`, `nadesTick`",
+  "owner": "400",
+  "tests": "audit/scenarios2 flash_teammate_record (только запись)",
+  "status": "реализована",
+  "dep": "M111, M90, M121, M75, M91, M103, M81, M134, M54, M99 …",
+  "inn": "M133, M112, M90, M98, M75, M99, M103, M141, M142, M132 …"
+ },
+ {
+  "id": "M117",
+  "name": "Лайнапы",
+  "where": "**390**: `saveLineups`, `builtinAllowed`, `allLineups`, `preExecWalk`, `preExecNow`, `tCrossSmoke`, `tSoloThrower`, `lineupTick`, `luOpenToFoe`, `luBehind`, `luSpotFor`, `builtinLineups`",
+  "owner": "390",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M52, M60, M111, M53, M19, M101, M83, M119, M113, M121 …",
+  "inn": "M133, M19, M130, M56, M118, M112, M102, M60, M141, M73 …"
+ },
+ {
+  "id": "M118",
+  "name": "Синхронизация выхода T со смоками (EXU)",
+  "where": "**366**: `exuCur`, `exuEv`, `exuCritical`, `exuIsExec`, `exuScan`, `exuTaskGone`, `exuThrown`, `exuLanded`, `exuFail`, `exuBackup`, `exuNoBackupWhy`, `exuReassign`, `exuTick`, `exuGate`, `exuHoldEta`",
+  "owner": "366 (EXU)",
+  "tests": "tools/tests/exu_reassign_test.js",
+  "status": "реализована",
+  "dep": "M117, M112, M101, M52, M60, M111, M83, M119, M113, M121 …",
+  "inn": "M133, M112, M141, M117, M114, M143, M20, M00, M41, M113 …"
+ },
+ {
+  "id": "M119",
+  "name": "Смок-линия и смок на огонь",
+  "where": "**366**: `smokeLinePending`, `smokeLineWait`, `smokeLineTick`, `fireSmokeTick`, `fireOnSegF`",
+  "owner": "366",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M112, M130, M118, M117, M114, M90, M102, M19, M50 …"
+ },
+ {
+  "id": "M12",
+  "name": "Кэш запросов пути и «рядом по пути»",
+  "where": "**100**: `pathQ`, `pathPts`, `nearP`, `polyLen`, `pathCacheReset`; **180**: `pathLenTo`",
+  "owner": "100 (PATHQ)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M143, M20, M00"
+ },
+ {
+  "id": "M120",
+  "name": "CT задерживает гранатой",
+  "where": "**350**: `delaySafe`, `flashSafeFor`, `delayCanThrow`, `delayTarget`, `ctDelayNade`",
+  "owner": "350",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M130, M141, M112, M102, M19, M70, M41, M90, M99 …"
+ },
+ {
+  "id": "M121",
+  "name": "Реакция на дым: прострел, HE в дым, сдвиг при дыме",
+  "where": "**290**: `smkKey`, `smkActive`, `smokeEnemyPossible`, `smkEvidence`, `smkEvidence0`, `smokeHoleFlight`, `blindBullet`, `smokeSpamTick`, `smokeHeTick`, `smokeShiftOnDetonate`",
+  "owner": "290",
+  "tests": "tools/tests/smoke_spam_mark.js",
+  "status": "реализована",
+  "dep": "M91, M103, M101, M96, M93, M90, M94, M52, M40, M75 …",
+  "inn": "M133, M103, M141, M91, M90, M70, M19, M130, M98, M116 …"
+ },
+ {
+  "id": "M122",
+  "name": "Просьба о флешке",
+  "where": "**365**: `nadeAskFlash`",
+  "owner": "365",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M73, M77, M70, M143, M20, M00"
+ },
+ {
+  "id": "M13",
+  "name": "Уровни, этажи, пол под ботом",
+  "where": "**370**: `navAtLevel`, `navLinked2`, `navJumpLinked`, `navLinked`, `navPlane`, `navFloorZ`, `navStepDz`, `navFloorNear`, `navNearLevel`, `navSegOnLevel`, `navNearestZ`, `navOnFloor`, `navNearestFall`, `navFollowFloor`, `navFloorDist`, `navOwnArea`, `heightBlocked`, `offNavStep`",
+  "owner": "370",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M14, M130, M24, M15",
+  "inn": "M133, M10, M20, M141, M00, M14, M18, M02, M05, M01 …"
+ },
+ {
+  "id": "M130",
+  "name": "Бомба: плант, дефуз, взрыв, бегство",
+  "where": "**120**: `bombPathLen`, `bombDamageAt`, `bombSightLen`, `bombFleePoint`, `resetBomb`, `dropOnFloor`, `dropBomb`, `defuseEta`, `defuseSees`, `defuseSound`, `defuseContTick`, `ctDefuseThreat`, `tDefuseGo`, `tDefuseBaiter`, `bombTimeLeftTicks`, `plantBlock`, `bombTick`; **540**: `defuseWalk`",
+  "owner": "120 (bomb; planting/defusing пишут ещё 400, 535)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M101, M16, M121, M52, M97, M103, M19, M95, M83, M90 …",
+  "inn": "M133, M102, M19, M141, M52, M132, M20, M00, M142, M73 …"
+ },
+ {
+  "id": "M131",
+  "name": "Пас бомбы",
+  "where": "**460**: `bombPassTick`",
+  "owner": "460",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M142, M101, M77, M16, M54, M110, M132, M55, M70, M118 …",
+  "inn": "M133, M90, M143, M20, M00, M142, M52, M60, M130, M141 …"
+ },
+ {
+  "id": "M132",
+  "name": "Экономика и закуп",
+  "where": "**520**: `regRounds`, `otIndex`, `matchWinTarget`, `lastOfHalfNow`, `payRoundEconomy`, `sideOk`, `rifleFor`, `smgFor`, `proPistol`, `pHash`, `fullNeedU`, `fullNeed`, `nextLossIncome`, `heroOf`, `roundGoal`, `decideRoundType`, `decideRoundType0`, `canSell`, `sellItem`, `buyItem`, `armorHpOf`, `buyArmor`, `helmetWanted`, `buyFullKit`, `bestPrimary`, `buyForPlayer`, `awpSwap`, `teamDrops`, `teamAwp`",
+  "owner": "520",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M133, M101, M91, M52, M60, M111, M55, M103, M102, M130 …",
+  "inn": "M133, M102, M142, M101, M141, M07, M110, M52, M60, M131 …"
+ },
+ {
+  "id": "M133",
+  "name": "Раунд, стороны, матч",
+  "where": "**530**: `buyPhase`, `startHalf`, `matchOverWith`, `sideSwapNow`, `swapSides`, `freshMatch`, `newMatch`, `checkRoundEnd`, `endRound`, `resetRound`, `roundSetState`, `roundSetStart`, `simTimeSet`, `freezeFxReset`",
+  "owner": "530",
+  "tests": "fingerprint.sh (бит в бит)",
+  "status": "реализована",
+  "dep": "M91, M52, M00, M20, M132, M55, M103, M101, M111, M19 …",
+  "inn": "M142, M132, M112, M102, M101, M50, M84, M141, M51, M41 …"
+ },
+ {
+  "id": "M134",
+  "name": "Журнал матча и события показа",
+  "where": "**435**: `showEv`, `soundEv`, `voiceKind`, `voiceFeed`, `logEvent`, `killAssist`, `feedKill`, `feedBombKill`, `feedEvent`, `checkClutch`, `roundClutchResult`, `bombBeepTick`",
+  "owner": "435",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M133, M51",
+  "inn": "M133, M141, M102, M116, M112, M142, M52, M60, M131, M130 …"
+ },
+ {
+  "id": "M135",
+  "name": "Журнал решений бота",
+  "where": "**645**: `dlog`",
+  "owner": "645",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M143, M20, M00"
+ },
+ {
+  "id": "M14",
+  "name": "Лестницы и подъёмы из демок",
+  "where": "**370**: `laddersBuild`, `ladderFor`, `navDropTo`, `ladderTick`, `climbPhase`, `jumpFaceWait`, `laddersReset`",
+  "owner": "370",
+  "tests": "rebuild/scenarios.json mir_stuck_window, mir_jump360",
+  "status": "реализована",
+  "dep": "M85, M24, M11, M20, M140, M15, M25, M00, M130, M13 …",
+  "inn": "M20, M00, M10, M141, M133, M18, M13, M19, M01, M04 …"
+ },
+ {
+  "id": "M140",
+  "name": "Сторож ошибок движения (PROB)",
+  "where": "**545**: `probReset`, `probEvent`, `probStallWhy`, `probTick`",
+  "owner": "545",
+  "tests": "—",
+  "status": "реализована; часть stall — ложные (см. FREEZE_AUDIT Б-2)",
+  "dep": "—",
+  "inn": "M133, M19, M141, M30, M20, M00, M112, M90, M102, M130 …"
+ },
+ {
+  "id": "M141",
+  "name": "Песочница",
+  "where": "**677**: `sbTick`, `sbOrderPoint`, `sbPlace`, `sbRevive`, `sbRemove`",
+  "owner": "677",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M91, M20, M00, M121, M90, M103, M24, M15, M101, M83 …",
+  "inn": "M10, M142, M52, M60, M133, M131, M130, M02, M05, M01"
+ },
+ {
+  "id": "M142",
+  "name": "Раунд из демки",
+  "where": "**678**: `dvRounds`, `dvAt`, `dvStart`, `dvStop`, `dvTick`, `dvPlace`, `dvHearShot`, `dvDiff`",
+  "owner": "678",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M91, M133, M132, M103, M101, M52, M55, M94, M60, M111 …",
+  "inn": "M133, M82, M101, M132, M102, M81, M80, M85, M143, M20 …"
+ },
+ {
+  "id": "M143",
+  "name": "Часы симуляции",
+  "where": "**540**: `clockPause`, `clockSet`, `clockAcc`, `clockFrameDt`",
+  "owner": "540",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M142, M131, M132, M37, M97, M83, M140, M56, M80, M112 …",
+  "inn": "—"
+ },
+ {
+  "id": "M146",
+  "name": "Детерминированный генератор случайности",
+  "where": "**060**: `hashRand`",
+  "owner": "060",
+  "tests": "fingerprint.sh",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "—"
+ },
+ {
+  "id": "M15",
+  "name": "Прыжки на ходу, подсадка, клавиши в полёте",
+  "where": "**540**: `jumpCheckTick`, `boostLift`, `boostEnd`, `airKeysPlan`, `pathTurnAhead`, `pathAheadDir`, `landSound`",
+  "owner": "540",
+  "tests": "rebuild/scenarios.json mir_jump360",
+  "status": "реализована (airKey — мёртвая функция)",
+  "dep": "M19, M93, M24, M00, M20, M91",
+  "inn": "M133, M141, M19, M112, M102, M130, M91, M20, M00, M13 …"
+ },
+ {
+  "id": "M16",
+  "name": "Огонь (молотов) в навигации",
+  "where": "**370**: `fireGoneRepath`, `fireRepath`, `fireCommit`, `fireSafe`, `fireRadiusNow`, `fireTouches`, `fireOnSeg`, `inFire`, `fireDamageFor`",
+  "owner": "370 + 535",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M130, M102, M19, M90, M92, M143, M20, M00, M142 …"
+ },
+ {
+  "id": "M17",
+  "name": "Шаг и столкновения",
+  "where": "**370**: `stepWall`, `stepBlocked`; **060**: `crossesWall`; **050**: `insideSolidWall`, `segCrossesManualWalls`, `snapToWalkable`",
+  "owner": "540/370",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M10, M03, M01"
+ },
+ {
+  "id": "M18",
+  "name": "Застревание и самоисправление",
+  "where": "**540**: `navSnap`; **510**: `escapeWallLine`; **370**: `navUnlinkBlocked`",
+  "owner": "540 (локально в stepTick)",
+  "tests": "—",
+  "status": "реализована (помечена в коде «заплатка», 540:55, 540:613)",
+  "dep": "M14, M130, M24, M13",
+  "inn": "M10, M01"
+ },
+ {
+  "id": "M19",
+  "name": "Режим хода: шагом / бегом / стоять",
+  "where": "**535**: `moveWaitPop`, `movePath`, `moveSpeed`, `moveWalk`, `moveWalkWhy`, `moveRunWhy`, `moveWalkTick`, `moveSpeedTick`",
+  "owner": "535 (+ правки скорости в 540, 470, 370)",
+  "tests": "—",
+  "status": "реализована; «таблица важности» причин — только в комментарии 535:8",
+  "dep": "M20, M00, M81, M22, M140, M121, M99, M15, M24, M130 …",
+  "inn": "M133, M90, M103, M102, M130, M141, M83, M52, M98, M75 …"
+ },
+ {
+  "id": "M20",
+  "name": "Следование за своим (FOLLOW_GAP)",
+  "where": "**540**: `stepTick`",
+  "owner": "540 (inline)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M00, M91, M83, M14, M24, M94, M22, M80, M23, M19 …",
+  "inn": "M00, M133, M141, M19, M90, M23, M102, M130, M112, M82 …"
+ },
+ {
+  "id": "M21",
+  "name": "Звук шагов и воды",
+  "where": "**540**: `moveSoundEmit`; **460**: `inWater`, `emitSound`, `hearPos`",
+  "owner": "540/460",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M81, M98, M100, M121, M99, M75, M96, M57, M80, M23 …",
+  "inn": "M133, M20, M00, M98, M75, M70, M103, M143"
+ },
+ {
+  "id": "M22",
+  "name": "Цель пути без поста",
+  "where": "**510**: `assignNewDestination`",
+  "owner": "510 (пишет path через movePath)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M19, M23",
+  "inn": "M133, M19, M90, M23, M102, M130, M20, M00, M98, M75 …"
+ },
+ {
+  "id": "M23",
+  "name": "Роумер",
+  "where": "**070**: `makeTeam`, `buildAutoRoamRoute`, `buildRoamRoutes`, `initRoam`; **430**: `updateRoamer`, `inFov`",
+  "owner": "430/070",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M22, M00, M20, M80, M19, M90, M133",
+  "inn": "M07, M133, M20, M00, M70, M142, M101, M132, M102, M90 …"
+ },
+ {
+  "id": "M24",
+  "name": "Стрейф-клавиши вне боя (качание)",
+  "where": "**540**: `strafeKeysTick`, `keysRand`",
+  "owner": "540",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M93, M91",
+  "inn": "M133, M141, M19, M130, M20, M00, M102, M112, M14, M93 …"
+ },
+ {
+  "id": "M25",
+  "name": "Под / над этажом",
+  "where": "**370**: `floorCover`, `floorViewTick`",
+  "owner": "370",
+  "tests": "—",
+  "status": "реализована (влияет на показ; в решениях не найдено чтения — не проверено)",
+  "dep": "—",
+  "inn": "M141, M133, M14"
+ },
+ {
+  "id": "M30",
+  "name": "Арбитр места (TASK_LEVEL)",
+  "where": "**110**: `setPost`, `setPostDo`, `taskLevel`, `taskAlive`, `taskCanSet`, `taskKeep`, `taskKeepUntil`, `taskTagB`, `postKeep`, `clearPost`, `clearPostDo`, `placeResetPost`, `placeResetTask`",
+  "owner": "110 — post, _task, _reposUntil",
+  "tests": "audit/scenarios.js save_over_lineup (FAIL: lineup→save), anchor_pick_stable (ok)",
+  "status": "реализована; результат setPost читают ≈ 24 из 130 вызовов (SYSTEMIC_ERRORS Б-3)",
+  "dep": "M36, M101, M55, M32, M91, M140, M53, M99, M92, M35 …",
+  "inn": "M36, M95, M52, M141, M130, M133, M54, M53, M112, M32 …"
+ },
+ {
+  "id": "M31",
+  "name": "Свойства задач (TASK_PROP)",
+  "where": "**110**: `taskProp`",
+  "owner": "110",
+  "tests": "—",
+  "status": "реализована; сведение свойств — только план (110:173)",
+  "dep": "—",
+  "inn": "—"
+ },
+ {
+  "id": "M32",
+  "name": "Отклонение с возвратом",
+  "where": "**110**: `taskSlackSec`, `detourOk`, `taskDetourKind`, `taskCanTry`, `detourStart`",
+  "owner": "110 (_detour; пишет и 350)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M30",
+  "inn": "M133, M130, M52, M102, M19, M30, M95, M55, M59, M100 …"
+ },
+ {
+  "id": "M33",
+  "name": "«Дошёл» до поста и путь к посту",
+  "where": "**110**: `updatePost`; **370**: `fireSafe`",
+  "owner": "110 (atPost; пишут ещё 530, 535)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M101, M54, M55, M19, M52, M95, M83, M90, M93, M140 …",
+  "inn": "M133, M19, M30, M50, M42, M57, M70, M41, M143, M20 …"
+ },
+ {
+  "id": "M34",
+  "name": "Сдвиг поста: обзор, своя линия, раздвигание, место про",
+  "where": "**110**: `postViewPoint`, `proSnap`, `proSpotLook`, `proLookRay`, `spreadBlast`, `postSrc`; **350**: `spotTaken`",
+  "owner": "110",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M81, M10, M01, M142, M52, M60, M131, M130, M141 …"
+ },
+ {
+  "id": "M35",
+  "name": "После временной задачи",
+  "where": "**110**: `afterTaskPick`",
+  "owner": "110 (_aft)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M36, M30, M133, M73, M77, M70, M143, M20, M00"
+ },
+ {
+  "id": "M36",
+  "name": "Маршруты раша (route)",
+  "where": "**110**: `routeZones`, `routeIn`, `routeAim`, `routeSetAim`, `startRoute`, `routeTick`",
+  "owner": "110 (_route; пишут ещё 150,160,170,420)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M30, M53, M101, M99, M92, M55, M32, M91, M35",
+  "inn": "M30, M133, M52, M54, M53, M112, M33, M19, M73, M84 …"
+ },
+ {
+  "id": "M37",
+  "name": "Срок «дойти и сделать»",
+  "where": "**110**: `taskWalkOn`, `taskDeadline`",
+  "owner": "110",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M143, M20, M00"
+ },
+ {
+  "id": "M38",
+  "name": "Стойка (присед)",
+  "where": "**110**: `placeStance`; **510**: `duckDecide`",
+  "owner": "110 (crouching)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M90",
+  "inn": "M90, M143, M20, M00"
+ },
+ {
+  "id": "M39",
+  "name": "Где встать по почерку / оружию / прошлому раунду",
+  "where": "**280**: `posWeaponClass`, `wpnKillDist`, `wpnRangeFit`, `posTable`, `posAt`, `posPairLift`, `posPref`, `posHalf`, `posTick`, `posRoundEnd`, `posOwnZones`, `posSideOf`, `posNamesOwn`, `spawnEarlyK`, `posPickName`",
+  "owner": "280",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M142, M141, M41, M101, M132, M102, M52, M60, M131 …"
+ },
+ {
+  "id": "M40",
+  "name": "Держать район (holdSpot / holdGroup)",
+  "where": "**280**: `holdCands`, `holdSpot`, `ppProZone`, `ppCheckStep`, `ppProGroup`, `holdGroup`",
+  "owner": "280",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M05, M03, M133",
+  "inn": "M133, M142, M10, M121, M91, M05, M03, M01, M143, M20 …"
+ },
+ {
+  "id": "M41",
+  "name": "Сайты, точки планта, pickSpots",
+  "where": "**100**: `buildSites`, `onSite`, `sitePlantOptions`, `choosePlant`, `canPlantAt`, `sitePlantPro`, `sitePlantSpot`, `spotExposure`, `pickSpots`, `weightedPick`, `groupPost`",
+  "owner": "100",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M42, M73, M54, M110, M55, M72, M52, M53, M56, M98 …",
+  "inn": "M07, M133, M10, M75, M43, M01, M73, M84, M56, M42 …"
+ },
+ {
+  "id": "M42",
+  "name": "Позиции по названиям, расстановки CT",
+  "where": "**140**: `namedSpot`, `entryPts`, `sightBlockedByAlly`, `outwardLook`, `lookFrom`, `ctShareW`, `chooseCtSetup`, `ctSeatRoles`, `ctSetupRole`, `ctSideOf`, `ctRolePt`, `ctSpotPick`, `ctProZones`, `ctRoleNow`, `ctSideThreat`, `ctRoleShift`",
+  "owner": "140",
+  "tests": "audit/scenarios.js anchor_pick_stable (ok)",
+  "status": "реализована",
+  "dep": "M101, M54, M55, M70, M97, M52, M83, M56, M130, M112 …",
+  "inn": "M133, M50, M41, M73, M70, M90, M44, M33, M19, M30 …"
+ },
+ {
+  "id": "M43",
+  "name": "Про-позиции (сетка демок)",
+  "where": "**310**: `ppLayer`, `ppGrid`, `proAt`, `ppZoneCells`, `proZoneShare`, `proPick`, `proRolePost`",
+  "owner": "310",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M75, M41",
+  "inn": "M133, M142, M52, M60, M131, M130, M141, M143, M20, M00 …"
+ },
+ {
+  "id": "M44",
+  "name": "Память раунда и привычки соперника",
+  "where": "**140**: `rememberRound`, `noteMistake`, `aggrNote`, `aggrRate`, `habitAdd`, `habitTop`; **190**: `rmemSet`, `rmemRecent`, `knownRole`, `tSideZone`",
+  "owner": "140/190 (aggrObs, RMEM)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M50, M51, M42, M83, M133, M55, M70, M56, M111, M41",
+  "inn": "M50, M133, M07, M42, M57, M70, M142, M52, M60, M131 …"
+ },
+ {
+  "id": "M45",
+  "name": "Профили игроков и составы",
+  "where": "**090**: `seatPlayers`, `isSniper`, `prof`, `centroidOf`; **080**: `nick`, `nickify`, `pnum`",
+  "owner": "090/080",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M121, M91, M93, M133, M51",
+  "inn": "M133"
+ },
+ {
+  "id": "M50",
+  "name": "Выбор тактики T и память матча",
+  "where": "**130**: `memSnapshot`, `memRestore`, `memStart`, `resetMatchMemory`, `oppNorm`, `oppFor`, `saveOppProfile`, `loadOppProfile`, `weightedChoice`, `readCT`, `tacUsesZone`, `setupUsesZone`, `tacById`, `setupById`, `chooseTactic`, `roundTempo`",
+  "owner": "130 (teamTac, OPP)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M44, M51, M42, M133, M55, M52, M101, M54, M131, M110 …",
+  "inn": "M133, M44, M110, M132, M51, M42, M57, M70, M143, M20 …"
+ },
+ {
+  "id": "M51",
+  "name": "Тактические паузы и план тренера",
+  "where": "**130**: `timeoutsReset`, `timeoutCheck`, `timeoutWant`, `coachPlan`",
+  "owner": "130 (TOUT)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M133, M50, M42",
+  "inn": "M133, M50, M44, M142, M101, M132, M102, M45, M134, M41"
+ },
+ {
+  "id": "M52",
+  "name": "Мозг T (фазы setup → execute → postplant)",
+  "where": "**170**: `tBrain`, `tFastGo`",
+  "owner": "170 (teamTac.T.phase — пишут 170 и 160)",
+  "tests": "audit/scenarios.js site_switch_clears_old (ok); scenarios2 switch_no_old_staging (ok)",
+  "status": "реализована (1065 строк, одна функция); дефект Б-3 — сборщик бомбы ждёт прикрывающего, получившего отказ (SYSTEMIC_ERRORS Б-3)",
+  "dep": "M60, M95, M55, M32, M91, M59, M54, M53, M36, M30 …",
+  "inn": "M133, M91, M70, M130, M112, M142, M101, M141, M19, M102 …"
+ },
+ {
+  "id": "M53",
+  "name": "IGL: перекол и продолжения",
+  "where": "**160**: `iglTake`, `carrierAtSite`, `tIglReplan`, `fl2idx`, `bStageFix`, `stagePost`, `tSiteTaking`, `tSetSite`, `ppTimeNamed`",
+  "owner": "160 (phase, site)",
+  "tests": "tools/tests/recall_posts_mark.js (по снимку)",
+  "status": "реализована",
+  "dep": "M36, M52, M30, M54, M111, M60, M133, M117, M56, M116 …",
+  "inn": "M133, M52, M54, M112, M117, M141, M130, M60, M41, M73 …"
+ },
+ {
+  "id": "M54",
+  "name": "Лёркер, пробы T, «проверено — пусто»",
+  "where": "**150**: `lurkGoNow`, `lurkerBrain`, `tDeathAdd`, `tDeathsNear`, `tDeathSpots`, `tProbes`, `probeViewPoint`, `enemyPositions`, `posClearValid`, `posClearTick`, `tClearCalls`, `zoneSeenAll`, `markClear`, `siteAssess`, `siteConfirmed`, `iglReads`, `soloMayWalk`",
+  "owner": "150 (_probe, _probeLock)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M53, M36, M30, M52, M42, M70, M117, M56",
+  "inn": "M133, M70, M141, M73, M19, M130, M52, M116, M41, M42 …"
+ },
+ {
+  "id": "M55",
+  "name": "Мозг CT",
+  "where": "**340**: `ctBrain`, `ctPlantGuessOnly`, `ctSiteD`, `ctHeardToward`, `ctUnknownT`, `ctNearSite`",
+  "owner": "340",
+  "tests": "—",
+  "status": "реализована (715 строк, одна функция)",
+  "dep": "M52, M60, M95, M32, M91, M59, M92, M19, M57, M56",
+  "inn": "M133, M102, M142, M70, M132, M19, M130, M52, M30, M56 …"
+ },
+ {
+  "id": "M56",
+  "name": "Ранний пик CT, мид, второй на сайте, флаги про-лайнапов",
+  "where": "**320**: `proLineups`, `proRollGroup`, `proGroupDone`, `proCovers`, `flankPost`, `secondOnSite`, `ctEarlyPeek`, `ctClutch`, `midCoverPick`, `midCoverPost`, `anchorPosOf`, `infoBehind`, `infoPoint`, `infoGo`, `infoNext`, `ctInfoCheck`",
+  "owner": "320",
+  "tests": "audit/scenarios5 (ct_early)",
+  "status": "реализована",
+  "dep": "M117, M55, M111, M52, M53, M110, M60, M133, M116, M19 …",
+  "inn": "M133, M70, M141, M60, M116, M41, M73, M42, M33, M19 …"
+ },
+ {
+  "id": "M57",
+  "name": "Эндгейм и клатч",
+  "where": "**330**: `egWaitPartner`, `egCutPoint`, `endgameBrain`, `segPtDist`, `smokePushReason`, `sigFoeDead`, `enemyBeyondSmoke`, `smokeEdgeTick`, `ctLandPunish`",
+  "owner": "330",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M92, M101, M54, M131, M110, M55, M70, M97, M44, M103 …",
+  "inn": "M133, M70, M19, M130, M102, M52, M112, M73, M42, M141 …"
+ },
+ {
+  "id": "M58",
+  "name": "Роли и откат, ребаланс сайта, инфо-откат",
+  "where": "**300**: `pRole`, `nadeRoleCost`, `tFallbackTick`, `rebalTarget`, `rebalLookOf`, `rebalSpot`, `siteRebalanceTick`, `infoFallbackTick`",
+  "owner": "300",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M130, M70, M90, M102, M19, M116, M141, M41, M98 …"
+ },
+ {
+  "id": "M59",
+  "name": "Сейв",
+  "where": "**180**: `pickSaveSpot`, `tSaveRoll`, `tSaveWant`, `tPlantChance`, `tSaveHold`, `pickSaveSpotT`, `saveCancelTrades`, `teamSaving`; **530**: `saveWorth`, `roundResetsGear`",
+  "owner": "180 (_saveSpot — пишут 170,180,340,500,530)",
+  "tests": "audit/scenarios.js save_over_lineup (FAIL)",
+  "status": "реализована",
+  "dep": "M52, M60, M95, M55, M32, M91, M30",
+  "inn": "M133, M07, M142, M102, M52, M130, M70, M10, M101, M132 …"
+ },
+ {
+  "id": "M60",
+  "name": "Ретейк",
+  "where": "**180**: `pathLenTo`, `ctBombPos`, `computeApproaches`, `gTag`, `updateRetake`, `retakeEntryPick`, `retakeUtil`, `retakePost`, `retakeKitFor`, `retakeClear`, `retakeDefGo`",
+  "owner": "180 (bomb.retake)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M19, M52, M53, M56, M133, M117, M111, M142, M101, M77 …",
+  "inn": "M133, M52, M117, M112, M142, M101, M132, M102, M130, M90 …"
+ },
+ {
+  "id": "M70",
+  "name": "Память команды v166 (радар, LKP, коллы)",
+  "where": "**190**: `commSend`, `resetTeamIntel`, `intelPush`, `lkpReset`, `lkpSet`, `lkpTick`, `lkpNear`, `teamInfoTick`, `intelEstimate`, `intelDeathsNear`, `intelDeath`, `intelCallLog`",
+  "owner": "190 (teamIntel)",
+  "tests": "audit/scenarios.js team_lkp_without_voice — тест сломан (LKP не определена)",
+  "status": "реализована",
+  "dep": "M98, M121, M99, M57, M54, M52, M56, M75, M80, M55 …",
+  "inn": "M73, M133, M77, M42, M90, M143, M20, M00, M76, M116 …"
+ },
+ {
+  "id": "M71",
+  "name": "Размен (trade) — окно и тревога",
+  "where": "**190**: `tradeStart`, `tradeAlertSet`, `tradeGoing`, `tradeAlert`, `tradeEnd`",
+  "owner": "190 (_tradeLock/_tradeUntil)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M30",
+  "inn": "M143, M20, M00"
+ },
+ {
+  "id": "M72",
+  "name": "Названия зон и коллы",
+  "where": "**190**: `saveZoneNames`, `zoneById`, `zoneMainName`, `normZoneName`, `zoneAliases`, `zonesByName`, `zonePoint`, `zoneUserName`, `zoneLabel`, `zoneIdxOk`, `zoneIdxBuild`, `zoneIdAt`, `calloutName`",
+  "owner": "190",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M41, M07, M73, M84, M56, M42"
+ },
+ {
+  "id": "M73",
+  "name": "Тайминги «мог ли там уже быть враг» (reach)",
+  "where": "**200**: `beliefBuild`, `bzDist`, `bzOf`, `beliefReset`, `reachFrom`, `reachMin`, `reachReset`, `reachOpen`, `reachPossible`, `reachStep`, `reachStepOne`, `beliefMassNear`",
+  "owner": "200",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M77, M70, M84, M54, M97, M81, M42, M101, M55, M52 …",
+  "inn": "M07, M41, M42, M84, M56, M133, M143, M20, M00, M05"
+ },
+ {
+  "id": "M74",
+  "name": "Знание бота о врагах: гипотезы",
+  "where": "**210**: `noticeShooter`, `ignoredShooter`, `hearReal`, `knowGraph`, `navZoneBuild`, `zoneIdAt3`, `knowZoneAt`, `knowNearestSite`, `knowValue`, `knowEnemySpots`, `knowBuild`, `knowWindows`, `knowNorm`, `knowHyp`, `knowTrace`, `knowNewBelief`, `knowSpotBase`, `knowRoundStart`, `knowVision`, `knowHearing`, `knowSources`",
+  "owner": "210",
+  "tests": "audit/scenarios2 belief_* (часть FAIL — не разбиралось)",
+  "status": "реализована",
+  "dep": "M75, M101, M77, M76, M111",
+  "inn": "M133, M10, M07, M90, M143, M20, M00, M41, M01, M02 …"
+ },
+ {
+  "id": "M75",
+  "name": "События знания",
+  "where": "**220**: `knowCall`, `knowClearZone`, `knowApply`, `knowCompat`, `knowTrim`, `knowWindowsTick`, `knowLook`, `knowPlant`, `knowPlantShift`, `knowShiftPut`, `knowSiteShift`, `knowBombSeen`, `knowKill`, `setupRegions`, `setupRegionAt`, `knowSetupRead`, `knowTick`, `knowAgeP`, `knowAge`, `knowMeRevealed`, `knowSeenByFoe`, `knowSeenByAny`, `knowCorpseOnly`, `knowRetakeDrift`, `teamAgent`, `teamAgents`, `knowTeamLook`, `knowHypZoneId`, `knowHypZone`, `knowHypSpread`, `knowAvoidPeek`, `knowAvoidPeekNear`",
+  "owner": "220",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M81, M121, M99, M80, M84, M19, M98, M100, M96, M57 …",
+  "inn": "M133, M90, M116, M70, M74, M141, M98, M103, M91, M142 …"
+ },
+ {
+  "id": "M76",
+  "name": "Войс команды",
+  "where": "**230**: `teamNew`, `teamOf`, `teamBot`, `teamRand`, `teamSec`, `teamSamePlace`, `teamNear`, `teamText`, `teamCovered`, `teamPropose`, `teamNotice`, `teamDeath`, `teamHeardDied`, `teamChannel`, `teamHeardToIntel`, `teamTick`",
+  "owner": "230 (teamKnow)",
+  "tests": "audit/scenarios2 belief_said_in_voice (ok)",
+  "status": "реализована",
+  "dep": "M113, M54, M55, M70, M97, M23, M103, M52, M95, M75 …",
+  "inn": "M133, M74, M90, M143, M20, M00, M116, M91, M70, M41"
+ },
+ {
+  "id": "M77",
+  "name": "Карта команды belief",
+  "where": "**240**: `beliefObserve`, `pmRegion`, `pmBook`, `pmNote`, `pmWeight`, `beliefKnowQ`, `beliefTick`, `beliefMass`, `beliefCount`; **260**: `beliefAsBot`, `beliefZoneKnown`, `beliefZoneKnownB`",
+  "owner": "240/260",
+  "tests": "audit/scenarios2 belief_radar_seen (FAIL), belief_heard_not_said (FAIL) — не разбиралось",
+  "status": "реализована",
+  "dep": "M84, M70, M81, M101, M54, M110, M55, M97, M85, M103 …",
+  "inn": "M133, M73, M07, M74, M90, M84, M56, M42, M143, M20 …"
+ },
+ {
+  "id": "M78",
+  "name": "Экономика соперника по виденному",
+  "where": "**520**: `ecoKnowReset`, `ecoKnowRow`, `ecoKnowSeeTick`, `ecoKnowKill`, `enemyEcoGuess`",
+  "owner": "520",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M90"
+ },
+ {
+  "id": "M80",
+  "name": "Арбитр взгляда (LOOK_LEVEL)",
+  "where": "**270**: `lookArbiter`, `lookAngleCand`, `lookAssigned`, `lookKnowCands`, `lookKnowPt`, `lookKnowPath`, `lookMovePt`, `lookContactFresh`",
+  "owner": "270 (lookReason, _lookLvl)",
+  "tests": "tools/tests/look_reasons_mark.js, face_shooter_mark.js (по снимку)",
+  "status": "реализована",
+  "dep": "M81, M85, M142, M82",
+  "inn": "M133, M90, M99, M141, M70, M20, M00, M23, M130, M81 …"
+ },
+ {
+  "id": "M81",
+  "name": "Делёж углов команды",
+  "where": "**270**: `lookCands`, `lookCands0`, `lookPtFloor`, `mateOnLevel`, `lookMateAhead`, `knownWayLook`, `lookPlan`, `lookUrgent`, `slHold`, `slKey`, `slSub`, `slVal`, `slNew`, `lookRearThreat`, `smoothLookFilter`",
+  "owner": "270",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M34, M80, M85, M142, M82, M77, M84",
+  "inn": "M133, M19, M80, M07, M73, M98, M75, M70, M103, M99 …"
+ },
+ {
+  "id": "M82",
+  "name": "Поворот (рука, ведение, фриз)",
+  "where": "**275**: `lookFace`, `lookTurnBy`, `lookReset`, `lookTick`, `lookTrack`, `handQ`, `handTurn`, `freezePick`, `freezeLookTick`",
+  "owner": "275 (facing — enforce)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M81, M142, M85, M20, M00, M121, M102",
+  "inn": "M90, M133, M20, M00, M81, M80, M85, M113, M112, M73 …"
+ },
+ {
+  "id": "M83",
+  "name": "Пики до контакта и углы",
+  "where": "**250**: `smokeEdge`, `lookOnMate`, `openDirLook`, `holdRelevant`, `aheadCorner`, `pieAllowed`, `pieBusy`, `prePeekTick`, `prePeekDecide`, `exposedShiftTick`, `appearFrom`, `appearFromCalc`, `flatWallAhead`, `openDirNear`, `cornerLook`, `cornerLook0`, `openLook`",
+  "owner": "250 (_pie, _ppWaitUntil)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M19, M80",
+  "inn": "M133, M141, M19, M90, M102, M130, M20, M00, M112, M73 …"
+ },
+ {
+  "id": "M84",
+  "name": "Угрозы, входы, тыл",
+  "where": "**260**: `freshThreatNear`, `enemySpawnDist`, `uncheckedW`, `mateWatches`, `isRearZone`, `enemywardLook`, `appearPoint`, `proLookAt`, `bzPortalPt`, `bzPortals`, `portalWatched`, `bzWalk`, `nbrThreat`, `openToward`; **270**: `threatEntrances`",
+  "owner": "260/270",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M133, M81, M101, M77, M54, M55, M70, M97, M72, M52 …",
+  "inn": "M73, M133, M77, M98, M75, M70, M103, M07, M21, M90 …"
+ },
+ {
+  "id": "M85",
+  "name": "Взгляд в прыжке и фильтр взгляда",
+  "where": "**270**: `landLook`, `jumpLook`, `lookVisible`, `lookWallClose`, `lookFilter`, `lookHeading`",
+  "owner": "270",
+  "tests": "rebuild/scenarios.json mir_jump360",
+  "status": "реализована",
+  "dep": "M81, M142, M82",
+  "inn": "M14, M133, M81, M82, M80, M141, M90, M143, M20, M00 …"
+ },
+ {
+  "id": "M90",
+  "name": "Перестрелки: видимость пар и цель",
+  "where": "**510**: `resolveEngagements`; **500**: `seenRecently`",
+  "owner": "510 (_sawEnemy, holding)",
+  "tests": "audit/scenarios.js reaction_first_contact (FAIL — не разбиралось), scenarios2 *_target (FAIL)",
+  "status": "реализована",
+  "dep": "M91, M103, M19, M80, M00, M121, M20, M83, M111, M92 …",
+  "inn": "M133, M141, M116, M91, M103, M19, M92, M130, M121, M142 …"
+ },
+ {
+  "id": "M91",
+  "name": "Стрельба",
+  "where": "**490**: `aimSigma`, `shotSpread`, `fireVAcc`, `awpNoscope`, `fireReady`, `saveShootOk`, `tryShoot`, `duelContext`; **480**: `sprayPat`",
+  "owner": "490",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M93, M121, M52, M103, M90, M101, M75, M96, M99, M15 …",
+  "inn": "M133, M141, M142, M90, M102, M20, M00, M121, M103, M93 …"
+ },
+ {
+  "id": "M92",
+  "name": "Режим боя (state)",
+  "where": "**500**: `fightStateDo`, `fightState`, `fightReset`, `fightHoldOff`, `decideAction`, `leaveHold`",
+  "owner": "500 (state — enforce)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M90, M83, M16, M00, M20, M140, M91, M19",
+  "inn": "M133, M90, M141, M70, M20, M00, M130, M57, M52, M36 …"
+ },
+ {
+  "id": "M93",
+  "name": "Цикл перестрелки (пик/укрытие)",
+  "where": "**470**: `peekQ`, `fightPathFree`, `fightMateAt`, `fightCover`, `fightSeen`, `fightBetter`, `fightBetterAway`, `fightClearSpot`, `fightShoulderPt`, `csDecel`, `csTicksTo`, `fcSwingGo`, `fightStrafe`, `fightRand`, `fightPush`, `fcWhy`, `fcEnd`, `fightCycleTick`",
+  "owner": "470 (_fc)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M91, M101, M98, M121, M96, M103, M111, M83, M100, M90 …",
+  "inn": "M133, M91, M141, M96, M103, M90, M20, M00, M121, M142 …"
+ },
+ {
+  "id": "M94",
+  "name": "Оценка размена (дуэль)",
+  "where": "**470**: `duelHits`, `duelTTK`, `duelBalance`, `duelOdds`, `duelEval`",
+  "owner": "470",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M142, M141, M20, M00, M102, M96, M103, M132, M93 …"
+ },
+ {
+  "id": "M95",
+  "name": "После фрага",
+  "where": "**500**: `postKillDecide`, `afterKillMove`, `killMoveCover`, `afterKillReact`, `shiftHold`, `findCover`",
+  "owner": "500",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M52, M30, M81, M98, M99, M120, M53, M56, M80, M60 …",
+  "inn": "M133, M19, M130, M102, M141, M52, M70, M10, M90, M99 …"
+ },
+ {
+  "id": "M96",
+  "name": "Укрытия и перезарядка",
+  "where": "**470**: `exposedTo`, `spotSeen`, `coverThreats`, `coverSafe`, `coverPick`, `coverZ`, `rlSeen`, `coverForReload`; **480**: `rlFracOf`, `updateReload`",
+  "owner": "470/480 (reloadUntil, _reloading — 5 файлов)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M93, M103, M101, M94, M121, M91, M98, M99, M92",
+  "inn": "M133, M103, M70, M142, M93, M121, M91, M102, M19, M130 …"
+ },
+ {
+  "id": "M97",
+  "name": "Мало HP, безопасная ротация, опасное место",
+  "where": "**470**: `pathDanger`, `densify`, `safeRotate`, `ninjaOk`, `lowHpBack`, `STEP_HEAR_R`, `dangerWalk`",
+  "owner": "470",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "—",
+  "inn": "M133, M130, M73, M70, M102, M19, M42, M141, M90, M77 …"
+ },
+ {
+  "id": "M98",
+  "name": "Дабл-пик, фланг, засада",
+  "where": "**480**: `flankSpot`, `flankClaim`, `flankAssist`, `assistEdgeSpot`, `assistPeek`, `ambSeenBy`, `ambAt`, `ambGoalSite`, `ambFoes`, `ambPassing`, `ambOn`, `ambushHoldFire`, `ambEnd`, `ambushStartBack`, `ambushTick`",
+  "owner": "480",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M121, M81, M75, M99, M80, M84, M19, M101, M111, M83 …",
+  "inn": "M133, M141, M70, M19, M130, M90, M102, M103, M93, M42 …"
+ },
+ {
+  "id": "M99",
+  "name": "Реакция на контакт (без видимого врага)",
+  "where": "**350**: `contactInfo`, `contactCritical`, `spotTaken`, `contactMateFight`, `contactTick`",
+  "owner": "350 (_contact)",
+  "tests": "—",
+  "status": "реализована",
+  "dep": "M80, M81, M52, M95, M98, M30, M120, M53, M56, M111 …",
+  "inn": "M133, M70, M102, M103, M19, M130, M141, M98, M90, M75 …"
+ }
+]
