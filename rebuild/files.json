@@ -99,6 +99,7 @@
   "scoreboard.js",
   "trace.js",
   "lab-rec.js",
+  "lab-chapters.js",
   "marks-hook.js",
   "warmup.js",
   "observer.js",
@@ -881,6 +882,14 @@
   {
    "file": "lab-rec.js",
    "id": "lab-rec",
+   "part": "watch",
+   "sys": "наблюдение",
+   "dir": "engine/debug",
+   "legacy": ""
+  },
+  {
+   "file": "lab-chapters.js",
+   "id": "lab-chapters",
    "part": "watch",
    "sys": "наблюдение",
    "dir": "engine/debug",

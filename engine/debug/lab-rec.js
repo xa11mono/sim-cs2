@@ -1,4 +1,4 @@
-// [хозяева: labRecStart, labRecTick, labRecStop, labRecReport, labZoneName, labStartReached, labSit] (28.11, Scenario Lab S-8 / S-10) запись сценария лаборатории — ТОЛЬКО НА ЧТЕНИЕ: события
+// [хозяева: labRecStart, labRecTick, labRecStop, labRecReport, labZoneName, labStartReached, labSit, labTaskCat] (28.11, Scenario Lab S-8 / S-10) запись сценария лаборатории — ТОЛЬКО НА ЧТЕНИЕ: события
 // симуляции через шину simEvOn (engine/match/journal.js: убийства, урон, броски и разрывы гранат, войс, смена сайта, конец раунда) и опрос
 // состояния после тика (фаза и тактика T, расстановка CT, бомба — закладка / установлена / дефуз / взрыв, отклонённые переколы строгого
 // режима). Пишет только свою переменную LABREC (класс «диагностика», вне снимка): решения, RNG и порядок исполнения не меняются
@@ -12,9 +12,9 @@ function labRecStart(meta){
     var put = function(e){ var R = LABREC; if(!R || !R.on) return; var k = e.t + "|" + e.k + "|" + (e.a || "") + "|" + (e.v || "") + "|" + (e.x || "");
       if(R.keys[k]) return; R.keys[k] = 1; R.ev.push(e); };
     var id = function(b){ return b && b.id != null ? b.id : null; };
-    simEvOn("feedKill", function(ph, A){ if(ph === "in") put({t: tick, k: "kill", a: id(A[0]), v: id(A[1]), x: A[2] || null, hs: !!A[3]}); });
+    simEvOn("feedKill", function(ph, A){ if(ph === "in") put({t: tick, k: "kill", a: id(A[0]), v: id(A[1]), x: A[2] || null, hs: !!A[3], px: A[1] ? Math.round(A[1].x) : null, py: A[1] ? Math.round(A[1].y) : null}); });
     simEvOn("applyDamage", function(ph, A, r){ if(ph === "out" && A[1]) put({t: tick, k: "dmg", a: id(A[0]), v: id(A[1]), x: Math.round(A[2] || 0), src: A[3] || null}); });
-    simEvOn("throwNade", function(ph, A){ if(ph === "in" && A[0]) put({t: tick, k: "throw", a: id(A[0]), x: A[1], why: A[5] || null, tx: Math.round(A[2] || 0), ty: Math.round(A[3] || 0)}); });
+    simEvOn("throwNade", function(ph, A){ if(ph === "in" && A[0]) put({t: tick, k: "throw", a: id(A[0]), x: A[1], why: A[5] || null, tx: Math.round(A[2] || 0), ty: Math.round(A[3] || 0), px: A[0] ? Math.round(A[0].x) : null, py: A[0] ? Math.round(A[0].y) : null}); });
     simEvOn("detonate", function(ph, A){ var n = A[0]; if(ph === "in" && n) put({t: tick, k: "det", a: n.owner || null, x: n.type, px: Math.round(n.x || 0), py: Math.round(n.y || 0)}); });
     simEvOn("voiceFeed", function(ph, A){ if(ph === "in") put({t: tick, k: "voice", a: A[1] || null, v: A[0], x: String(A[2] || "").slice(0, 160), kind: A[3] || null}); });
     simEvOn("tSetSite", function(ph, A){ if(ph === "in" && A[0] && A[1] && A[0].site !== A[1]) put({t: tick, k: "recall", a: A[0].site || null, v: A[1]}); });
@@ -44,8 +44,21 @@ function labRecTick(){
   // начало раунда (первый живой тик): роли, снаряжение, тактика и расстановка — для проверки закупки, ролей и направлений
   if(!R.start && roundState === "live") R.start = {tick: tick, tac: T && T.tac && T.tac.id, site: T && T.site, ct: ct, roles: bots.reduce(function(o, b){ o[b.id] = b.tRole || b.role || null; return o; }, {}),
     loadout: bots.reduce(function(o, b){ o[b.id] = {team: b.team, primary: b.primary || null, weapon: b.weapon && b.weapon.key || null, nades: JSON.parse(JSON.stringify(b.nades || {})), money: b.money}; return o; }, {})};
+  // (S-20, главы и дорожки) начало раунда и смены вида занятия игроков (раз в 8 тиков): закупка, движение, ожидание, гранаты, бой, бомба, ретейк, сейв
+  if(roundState === "live" && R.liveRound !== roundNum){ R.liveRound = roundNum; put0({t: tick, k: "live", r: roundNum}); }
+  if(tick % 8 === 0){ if(!R.tk) R.tk = {}; bots.forEach(function(b){ var K = R.tk[b.id] || (R.tk[b.id] = []), c = b.alive ? labTaskCat(b) : "мёртв", L1 = K[K.length - 1];
+    if(!L1 || L1[1] !== c) K.push([tick, c, b._task ? b._task.tag : (b.post ? b.post.tag : null)]); }); }
   R.tick = tick;
 }
+function put0(e){ var R = LABREC, k = e.t + "|" + e.k; if(!R || R.keys[k]) return; R.keys[k] = 1; R.ev.push(e); }
+// вид занятия игрока по его задаче (TASK_LEVEL, engine/bot/task.js) — только для дорожек показа
+function labTaskCat(b){ if(roundState !== "live") return "закупка"; var t = String(b._task ? b._task.tag : (b.post ? b.post.tag : ""));
+  if(b.planting || b.defusing || /^(plantspot|defuse|stopplant|antidefuse|bombEscort|bombWait|coverplant|postplant|bombwatch)/.test(t)) return "бомба";
+  if(/^(lineup|smokeWait|smokeLine|utilWait|utilHold)$/.test(t)) return "гранаты / ожидание";
+  if(/^(contact|tradeR$|repos|ambush$|backstab$|earlyPeek|probe)/.test(t) || (b._visible || []).length) return "бой";
+  if(/^retake/.test(t)) return "ретейк"; if(/^save/.test(t)) return "сейв"; if(/^(endhunt|hunt$|clutch)/.test(t)) return "охота / клатч";
+  if(/^(route:|rotate|gather|fill$|fetch|shift$|rebal|flank)/.test(t) || (b._route && !b.atPost)) return "движение";
+  return "позиция"; }
 // зона по месту — прямой проход по многоугольникам набора карты (ZONEMAP), без кэшей игры
 function labZoneName(x, y){ var Z = ZONEMAP && ZONEMAP.zones; if(!Z) return null;
   for(var i = 0; i < Z.length; i++) if(pointInPoly(x, y, Z[i].points)) return zoneMainName(ZONE_NAMES[Z[i].id]) || String(Z[i].id); return null; }

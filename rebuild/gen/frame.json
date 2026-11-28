@@ -375,7 +375,8 @@
   "PROB": {
    "from": "problem-watch.js",
    "by": [
-    "draw-layers"
+    "draw-layers",
+    "lab"
    ]
   },
   "PROB_SHOW_SEC": {
@@ -2371,6 +2372,12 @@
     "look-debug"
    ]
   },
+  "labChapters": {
+   "from": "lab-chapters.js",
+   "by": [
+    "lab"
+   ]
+  },
   "labRecReport": {
    "from": "lab-rec.js",
    "by": [
@@ -2403,6 +2410,12 @@
    ]
   },
   "labStartReached": {
+   "from": "lab-rec.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "labZoneName": {
    "from": "lab-rec.js",
    "by": [
     "lab"
