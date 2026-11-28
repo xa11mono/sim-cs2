@@ -13,7 +13,7 @@ M78 (закуп соперника по виденному `520`), M101 (под�
 
 | что | значение | где |
 |---|---|---|
-| границы матча | `MATCH_WIN = 13`, `HALF_ROUNDS = 12` (MR12) | `src/game/520_economy.js:9` |
+| границы матча | `MATCH_WIN = 13`, `HALF_ROUNDS = 12` (MR12) | `engine/team/economy.js:9` |
 | овертайм | `OT_MONEY = 10000`, `OT_HALF = 3`, `OT_MAX = 4` | `520:12` |
 | бонус за проигрыш | `LOSS_BONUS = [1400, 1900, 2400, 2900, 3400]` | `520:30` |
 | награда за раунд | `WIN_REWARD = 3250` | `520:31` |
@@ -176,7 +176,7 @@ M78 (закуп соперника по виденному `520`), M101 (под�
 - `tools/measure/audit/scenarios.js` — `no_nad`/закуп гранат связан с SL-14-01; `save_over_lineup` — с экономикой сейва.
 - `rebuild/scenarios.json` — сценариев по экономике нет.
 - `rec2.js` пишет `rounds` (тип закупа) и `dmg` — SL-14-02/03 проверяются по этим полям.
-- `docs/reports/FREEZE_AUDIT` (Б-2) — часть `PROB`-stall ложные: при проверке SL-14-02 фильтровать их, иначе метрика врёт.
+- `docs/reports/audit_2026-11-24/FREEZE_AUDIT.md` (Б-2) — часть `PROB`-stall ложные: при проверке SL-14-02 фильтровать их, иначе метрика врёт.
 
 ## Исследования
 
@@ -194,6 +194,6 @@ M78 (закуп соперника по виденному `520`), M101 (под�
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 14), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M19, M39, M44, M45, M50, M51, M73, M78, M101, M102, M104, M110, M132–M134, M140),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/520_economy.js:5,7,9,12,30,31,32,37,39,77,89,105,108,114,126,129,138,152,153,202,232,323,439`,
-`src/game/530_round_sides_match.js:48,117,141,230`, `src/game/535_move_mode.js`, `src/game/450_combat_items_knife.js`,
-`src/game/545_problem_watch.js`, `src/game/435_match_events.js`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/team/economy.js:5,7,9,12,30,31,32,37,39,77,89,105,108,114,126,129,138,152,153,202,232,323,439`,
+`engine/match/round.js:48,117,141,230`, `engine/bot/move.js`, `engine/match/items.js`,
+`engine/debug/problem-watch.js`, `engine/match/journal.js`.

@@ -12,7 +12,7 @@
 
 | число | значение | где |
 |---|---|---|
-| `SPEED` | 150 px/с (полный бег) | `src/game/070_weapons_bots_roam.js:56` |
+| `SPEED` | 150 px/с (полный бег) | `engine/match/weapons-bots.js:56` |
 | `ROAM_CHECK_TICKS` | 96 тиков (~1,5 с держит угол) | `070:119` |
 | `ROAM_RECHECK_TICKS`, `ROAM_QUIET_RADIUS` | 64·8 тиков, 260 ед. | `070:120–121` |
 | `moveSpeedTick` / `weaponSpeedMul` | множитель скорости от оружия | `535`, `450` |
@@ -22,13 +22,13 @@
 
 | число | значение | где |
 |---|---|---|
-| `FOV_DEG = BAL.fov`, `FOV_NEAR = 70`, `CONE_R = 520` | угол обзора и «близкий конус» | `src/game/430_fov_roam.js:6` |
-| `LOOK_LEVEL` | уровни арбитра взгляда | `src/game/270_look_plan_smooth.js:471` |
-| `FREEZE_HOLD = [0.25…5.75]`, `FREEZE_TURN = [11…145]` | фриз взгляда по навыку | `src/game/275_look_turn.js:155` |
+| `FOV_DEG = BAL.fov`, `FOV_NEAR = 70`, `CONE_R = 520` | угол обзора и «близкий конус» | `engine/sense/fov.js:6` |
+| `LOOK_LEVEL` | уровни арбитра взгляда | `engine/bot/look.js:471` |
+| `FREEZE_HOLD = [0.25…5.75]`, `FREEZE_TURN = [11…145]` | фриз взгляда по навыку | `engine/bot/turn.ts:155` |
 | `HAND_FIGHT = π/4` (45°), `HAND_START = 0.035` рад (2°) | рывок рукой / ведение цели | `275:15`, `275:107` |
-| `KNOW_AGE` | `[[0,1],[2,0.95],[5,0.651],[10,0.425],[20,0.268],[40,0.129]]` | `src/game/220_know_events_tick.js:332` |
+| `KNOW_AGE` | `[[0,1],[2,0.95],[5,0.651],[10,0.425],[20,0.268],[40,0.129]]` | `engine/know/events.js:332` |
 | `KNOW_CORPSE_R = 150` | «то же место» для трупа (**проектное число**) | `220:381` |
-| `SND_R` | `{step:600, shot:2000, awp:2600, nade:1500, bomb:1200}` | `src/game/680_sound_frame_buttons.js:33` |
+| `SND_R` | `{step:600, shot:2000, awp:2600, nade:1500, bomb:1200}` | `view/app.js:33` |
 | `SND_CAP` | предел накопления звука | `680:52` |
 | `KNOW_NEAR_SLACK = 60` | допуск «рядом» для знания | `270:482` |
 
@@ -36,9 +36,9 @@
 
 | число | значение | где |
 |---|---|---|
-| `PEEK_PRO` | таблица пиков/пауз по навыку | `src/game/470_fight_cycle.js:6` |
+| `PEEK_PRO` | таблица пиков/пауз по навыку | `engine/bot/fight.js:6` |
 | `STRAFE_PRO`, `STRAFE_PRO_T` | `[0.5,2,6,15,32]`, `[4,5,9,15,22]` | `470:110` |
-| `TRADE_R = 272` | радиус размена | `src/game/490_shoot.js:387` |
+| `TRADE_R = 272` | радиус размена | `engine/bot/shoot.js:387` |
 | `AIM_A = 11`, `AIM_AD = 0.002`, `AIM_LAG = 0.12`, `AIM_FLICK = 0.15`, `AIM_HEAD_PISTOL = 2.8` | ошибка прицела | `490:12` |
 | `duelHits/duelTTK/duelBalance/duelOdds/duelEval` | модель дуэли | `470` |
 | `hlHot/hlContact/hlKill/hlReact/hlAim/hlScope` | множители хайлайтов | `495` |
@@ -47,21 +47,21 @@
 
 | число | значение | где |
 |---|---|---|
-| `NADE_THROW_RANGE = 820` | дальность броска | `src/game/360_nades_buy_smoke_vision.js:18` |
+| `NADE_THROW_RANGE = 820` | дальность броска | `engine/nades/smoke.js:18` |
 | `NADE_HEAR_R = 550` | слышно чеку/бросок | `360:19` |
 | `SMOKE_HOLE = {r:10, life:64, w:10}` | дыры от пуль (**проектное число**) | `360:119` |
-| `NADE_AIM_OK = 100` | допуск прицела (**проектное**) | `src/game/380_nades_throw.js:8` |
+| `NADE_AIM_OK = 100` | допуск прицела (**проектное**) | `engine/nades/throw.js:8` |
 | `FLASH_POP_DZ = 112` | высота разрыва флешек (демки) | `380:10` |
-| `FLASH_ASK_WAIT = 3.5`, `FLASH_ASK_R = 700` | ожидание просьбы о флеше | `src/game/365_nade_plan.js:207` |
-| `FLASH_EXIT_MAX = 413` | 90 % флешек «под свой выход» (`pro_nades.csv`) | `src/game/420_nades_brains.js:1` |
-| `NADE_WORTH = {r:300, mass:0.3, infoR:500, infoT:4}` | цена гранаты | `src/game/410_nades_tactical_self.js:92` |
-| `EXU_LATE = 35` | позже — выход не ждём | `src/game/366_exec_sync.js:19` |
+| `FLASH_ASK_WAIT = 3.5`, `FLASH_ASK_R = 700` | ожидание просьбы о флеше | `engine/nades/plan.js:207` |
+| `FLASH_EXIT_MAX = 413` | 90 % флешек «под свой выход» (`pro_nades.csv`) | `engine/nades/decide.js:1` |
+| `NADE_WORTH = {r:300, mass:0.3, infoR:500, infoT:4}` | цена гранаты | `engine/nades/self.js:92` |
+| `EXU_LATE = 35` | позже — выход не ждём | `engine/nades/exec-sync.js:19` |
 
 ### Бомба и раунд
 
 | число | значение | где |
 |---|---|---|
-| `PLANT_TICKS / BOMB_TICKS / DEFUSE_TICKS / DEFUSE_KIT_TICKS` | 3,2 с / 40 с / 10 с / 5 с | `src/game/120_bomb.js:3` |
+| `PLANT_TICKS / BOMB_TICKS / DEFUSE_TICKS / DEFUSE_KIT_TICKS` | 3,2 с / 40 с / 10 с / 5 с | `engine/match/bomb.js:3` |
 | `DEFUSE_JUDGE = 0.3` | ошибка оценки таймера (**проектное**) | `120:2` |
 | `BOMB_DMG = {max:182, sigma:436, reach:1160}` | урон взрыва | `120:10` |
 | `DEFUSE_HEAR = 700`, `DEFUSE_R = 30`, `DEFUSE_NEAR = 200` | слышимость/радиус дефуза | `120:113,114,121` |
@@ -69,24 +69,24 @@
 | `UTIL_WAIT = 7`, `UTIL_WAIT_RUSH = 2.5`, `UTIL_AT_ENTRY = 140`, `UTIL_MIN_LEFT = 25` | ожидание гранат на выход | `120:122` |
 | `BAIT_MAX = 2` | байт-пики за раунд (**проектное**) | `120:154` |
 | `FLEE_MOVE/FLEE_SPARE/FLEE_DMG_STEP/FLEE_SPOT` | 300, 1.5 с, 10, 16 (**проектные**) | `120:32` |
-| `ROUND_TIME_SEC = 115` | длина раунда (как в CS2) | `src/game/520_economy.js:7` |
+| `ROUND_TIME_SEC = 115` | длина раунда (как в CS2) | `engine/team/economy.js:7` |
 | `ROUND_RESTART_DELAY_SEC = 5` | пауза до раунда (владелец, В89) | `520:5` |
 
 ### Сейв и ретейк
 
 | число | значение | где |
 |---|---|---|
-| `SAVE_TOPN = 12` | сколько мест сейва перебирается | `src/game/180_save_retake.js:1` |
+| `SAVE_TOPN = 12` | сколько мест сейва перебирается | `engine/team/save-retake.js:1` |
 | `RT_WAIT = 3` | задержка второго CT при заходе | `180:204` |
 | `RT_GAP = 400` | дистанция второго от первого (у про медиана **411** на **322** ретейках Mirage) | `180:204` |
-| `saveWorth(team)` | цена сейва для команды | `src/game/530_round_sides_match.js:48` |
+| `saveWorth(team)` | цена сейва для команды | `engine/match/round.js:48` |
 
 ### Экономика
 
 | число | значение | где |
 |---|---|---|
-| `START_MONEY = 800`, `MAX_MONEY = 16000` | стартовый баланс половины | `src/game/070_weapons_bots_roam.js:75` |
-| `MATCH_WIN = 13`, `HALF_ROUNDS = 12` | MR12 | `src/game/520_economy.js:9` |
+| `START_MONEY = 800`, `MAX_MONEY = 16000` | стартовый баланс половины | `engine/match/weapons-bots.js:75` |
+| `MATCH_WIN = 13`, `HALF_ROUNDS = 12` | MR12 | `engine/team/economy.js:9` |
 | `OT_MONEY = 10000`, `OT_HALF = 3`, `OT_MAX = 4` | овертайм | `520:12` |
 | `LOSS_BONUS = [1400…3400]` | бонус за поражение | `520:30` |
 | `WIN_REWARD = 3250` | награда за раунд | `520:31` |
@@ -95,18 +95,18 @@
 | `ARMOR_REBUY` | `{full:90, tight:60, force:40, half:40, eco:0, pistol:1}` | `520:232` |
 | `BUY_SHOW_FIRST = [1.05, 2, 4.27, 8.5, 12.92]`, `BUY_SHOW_GAP = 0.35` | очередность закупа | `520:439` |
 | `SELL_SEC = 20` | окно продажи | `520:202` |
-| `TOUT = {left:3}` | таймауты | `src/game/130_tactics_match_adapt.js:93` |
+| `TOUT = {left:3}` | таймауты | `engine/team/tactics.js:93` |
 
 ### Служебное (детерминизм, диагностика, режимы)
 
 | что | где |
 |---|---|
-| `hashRand` — детерминированный генератор | `src/game/060_zone_danger_user_zones.js` |
-| `PROB = {stall, nav, tug}`, `probEvent`, `probStallWhy` | `src/game/545_problem_watch.js:18–26` |
-| `dlog` — журнал решений | `src/game/645_decision_log.js:6` |
-| `SANDBOX`, `sbTick/sbPlace/sbRevive/sbRemove` | `src/game/677_sandbox.js:8,14,34,41` |
-| `dvRounds/dvAt/dvStart/dvStop/dvTick/dvPlace/dvDiff` | `src/game/678_demo_round.js` |
-| `rpRecord/rpBuild/rpGoto` | `src/game/675_replay.js:96,201,688` |
+| `hashRand` — детерминированный генератор | `engine/map/zone-danger.js` |
+| `PROB = {stall, nav, tug}`, `probEvent`, `probStallWhy` | `engine/debug/problem-watch.js:18–26` |
+| `dlog` — журнал решений | `engine/debug/trace.js:6` |
+| `SANDBOX`, `sbTick/sbPlace/sbRevive/sbRemove` | `view/sandbox.js:8,14,34,41` |
+| `dvRounds/dvAt/dvStart/dvStop/dvTick/dvPlace/dvDiff` | `engine/core/modes.js` (расчёт демо перенесён, Р5) |
+| `rpRecord/rpBuild/rpGoto` | `view/replay.js:96,201,688` |
 
 ## 2. Числа из демок (получены измерением, а не выбраны)
 

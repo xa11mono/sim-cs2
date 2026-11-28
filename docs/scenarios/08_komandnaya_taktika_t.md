@@ -15,12 +15,12 @@ M50 (выбор тактики и память матча `130`), M52 (мозг 
 
 | что | значение | где |
 |---|---|---|
-| длина раунда | `ROUND_TIME_SEC = 115` (1:55, как в CS2) | `src/game/520_economy.js:7` |
+| длина раунда | `ROUND_TIME_SEC = 115` (1:55, как в CS2) | `engine/team/economy.js:7` |
 | пауза до следующего раунда | `ROUND_RESTART_DELAY_SEC = 5` | `520:5` |
-| держание угла роумером | `ROAM_CHECK_TICKS = 96` (≈1,5 с) | `src/game/070_weapons_bots_roam.js:119` |
+| держание угла роумером | `ROAM_CHECK_TICKS = 96` (≈1,5 с) | `engine/match/weapons-bots.js:119` |
 | не чекать точку заново | `ROAM_RECHECK_TICKS = 64*8` (8 с) | `070:120` |
 | тихий шаг у точки | `ROAM_QUIET_RADIUS = 260` | `070:121` |
-| взгляд на закупке | `FREEZE_HOLD = [0.25,0.25,1,2.5,5.75]`, `FREEZE_TURN = [11,21,50,98,145]` | `src/game/275_look_turn.js:155` |
+| взгляд на закупке | `FREEZE_HOLD = [0.25,0.25,1,2.5,5.75]`, `FREEZE_TURN = [11,21,50,98,145]` | `engine/bot/turn.ts:155` |
 | показ закупа по очереди | `BUY_SHOW = {1.05, 2, 4.27, 8.5, 12.92} с` | `520:439` |
 | флеш под выход | `FLASH_EXIT_MAX = 413` px | `420:1` |
 | «поздно» для выхода | `EXU_LATE = 35` с | `366:19` |
@@ -212,8 +212,8 @@ M50 (выбор тактики и память матча `130`), M52 (мозг 
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 08), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M20, M23, M30–M37, M39, M41, M43–M45, M50, M52–M54, M58, M110, M118),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/130_tactics_match_adapt.js:25,30,77,134,135,214`,
-`src/game/160_igl_replan.js:25,157,201`, `src/game/150_lurker_probes_clear.js:18,127`,
-`src/game/170_tbrain.js:4`, `src/game/300_roles_fallback_rebalance.js:18,25`,
-`src/game/070_weapons_bots_roam.js:119–122`, `src/game/520_economy.js:5,7,439`,
-`src/game/275_look_turn.js:155`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/team/tactics.js:25,30,77,134,135,214`,
+`engine/team/igl.js:25,157,201`, `engine/team/lurker.js:18,127`,
+`engine/bot/brain-t.js:4`, `engine/team/roles.js:18,25`,
+`engine/match/weapons-bots.js:119–122`, `engine/team/economy.js:5,7,439`,
+`engine/bot/turn.ts:155`.

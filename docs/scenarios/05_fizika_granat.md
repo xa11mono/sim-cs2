@@ -12,15 +12,15 @@ M121 (реакция на дым `290`), плюс M102 (`applyDamage`) и M16 (�
 
 | что | значение | где |
 |---|---|---|
-| дальность броска | `NADE_THROW_RANGE = 820` | `src/game/360_nades_buy_smoke_vision.js:18` |
+| дальность броска | `NADE_THROW_RANGE = 820` | `engine/nades/smoke.js:18` |
 | слышимость броска/чеки | `NADE_HEAR_R = 550` | `360:19` |
-| допуск «попал» | `NADE_AIM_OK = 100` ед. (≈ 40 px радара) | `src/game/380_nades_throw.js:8` |
+| допуск «попал» | `NADE_AIM_OK = 100` ед. (≈ 40 px радара) | `engine/nades/throw.js:8` |
 | прицел по высоте цели | `NADE_AIM_DZ = {smoke:0, molly:0, flash:80, he:20}` | `380:9` |
 | высота разрыва флешки | `FLASH_POP_DZ = 112` (медиана демок Mirage, 2960 разрывов) | `380:10` |
 | разброс броска | `NADE_AIM_SCATTER` по типам (квантили угла) | `380:51` |
 | дыры от пуль в дыму | `SMOKE_HOLE = {r:10, life:64, w:10}` | `360:119` |
 | раскрытие дыма | `SMOKE_GROW = 40` тиков (≈ 0,6 с) | `360:154` |
-| «на крыше» | `NADE_ROOF_DZ = 120` ед. | `src/game/400_nades_physics_damage.js:7` |
+| «на крыше» | `NADE_ROOF_DZ = 120` ед. | `engine/match/damage.js:7` |
 
 ## Сценарии
 
@@ -176,7 +176,7 @@ M121 (реакция на дым `290`), плюс M102 (`applyDamage`) и M16 (�
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 05), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M03, M04, M08, M113–M116, M119, M121), `docs/scenarios/_MECHANICS_DEPS.md`,
-`src/game/360_nades_buy_smoke_vision.js:18,19,107,119,145,154,155`, `src/game/380_nades_throw.js:8,9,10,22,51,53,134`,
-`src/game/385_nades_flight.js:52,77,175`, `src/game/400_nades_physics_damage.js:7,37,181,192,205`,
-`src/game/366_exec_sync.js:243`, `tools/tests/nade_physics_test.js`, `tools/tests/runup_test.js`,
+`engine/nades/smoke.js:18,19,107,119,145,154,155`, `engine/nades/throw.js:8,9,10,22,51,53,134`,
+`engine/nades/flight.js:52,77,175`, `engine/match/damage.js:7,37,181,192,205`,
+`engine/nades/exec-sync.js:243`, `tools/tests/nade_physics_test.js`, `tools/tests/runup_test.js`,
 `docs/reports/GRENADE_PHYSICS_IMPLEMENTATION.md`.

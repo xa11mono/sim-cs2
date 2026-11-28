@@ -13,13 +13,13 @@
 
 | что | значение | где |
 |---|---|---|
-| мест сейва перебирается | `SAVE_TOPN = 12` | `src/game/180_save_retake.js:1` |
-| цена сейва для команды | `saveWorth(team)` | `src/game/530_round_sides_match.js:48` |
-| урон/радиус взрыва | `BOMB_DMG.max = 182`, `reach = 1160` px | `src/game/120_bomb.js:10` |
-| длина раунда | `ROUND_TIME_SEC = 115` | `src/game/520_economy.js:7` |
+| мест сейва перебирается | `SAVE_TOPN = 12` | `engine/team/save-retake.js:1` |
+| цена сейва для команды | `saveWorth(team)` | `engine/match/round.js:48` |
+| урон/радиус взрыва | `BOMB_DMG.max = 182`, `reach = 1160` px | `engine/match/bomb.js:10` |
+| длина раунда | `ROUND_TIME_SEC = 115` | `engine/team/economy.js:7` |
 | пауза до раунда | `ROUND_RESTART_DELAY_SEC = 5` | `520:5` |
-| радиус размена | `TRADE_R = 272` | `src/game/490_shoot.js:387` |
-| мало HP / отход | `lowHpBack` (`470`) | `src/game/470_fight_cycle.js:504` |
+| радиус размена | `TRADE_R = 272` | `engine/bot/shoot.js:387` |
+| мало HP / отход | `lowHpBack` (`470`) | `engine/bot/fight.js:504` |
 
 ## Сценарии
 
@@ -154,6 +154,6 @@
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 12), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M11, M30, M44, M57, M59, M60, M73, M78, M90, M95, M97, M101, M130, M132, M133),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/180_save_retake.js:1,2,41,46,55,89,128,136,147,201`,
-`src/game/530_round_sides_match.js:48,117,141,230`, `src/game/120_bomb.js:10`,
-`src/game/470_fight_cycle.js:386,397,504`, `src/game/520_economy.js:5,7`, `src/game/490_shoot.js:387`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/team/save-retake.js:1,2,41,46,55,89,128,136,147,201`,
+`engine/match/round.js:48,117,141,230`, `engine/match/bomb.js:10`,
+`engine/bot/fight.js:386,397,504`, `engine/team/economy.js:5,7`, `engine/bot/shoot.js:387`.

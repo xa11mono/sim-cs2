@@ -10,15 +10,15 @@ M104 (хайлайты `495`), M112 (задание гранаты `380`), M134 
 
 | что | значение | где |
 |---|---|---|
-| пик про: длительность окна | CT `0 / 0 / 0.55 / 1.72 / 3.14 с` (10/25/50/75/90 %), T `0 / 0 / 0.41 / 1.3 / 2.84 с` | `src/game/470_fight_cycle.js:6–7` |
+| пик про: длительность окна | CT `0 / 0 / 0.55 / 1.72 / 3.14 с` (10/25/50/75/90 %), T `0 / 0 / 0.41 / 1.3 / 2.84 с` | `engine/bot/fight.js:6–7` |
 | пауза между пиками | CT квантили `1.08…2.61 с`, T `1.09…2.7 с` | там же |
 | сдвиг от пика | CT `13.93…96.11`, T `14.29…119.72` (px) | там же |
 | контрстрейф | амплитуды `STRAFE_PRO = [0.5, 2, 6, 15, 32]`, длительности `[4, 5, 9, 15, 22]` тиков | `470:110` |
-| ошибка прицела | `AIM_A = 11`, `AIM_AD = 0.002`, `AIM_LAG = 0.12`, `AIM_FLICK = 0.15`, `AIM_HEAD_PISTOL = 2.8` | `src/game/490_shoot.js:12` |
+| ошибка прицела | `AIM_A = 11`, `AIM_AD = 0.002`, `AIM_LAG = 0.12`, `AIM_FLICK = 0.15`, `AIM_HEAD_PISTOL = 2.8` | `engine/bot/shoot.js:12` |
 | разброс от скорости | до `34 %` скорости — как стоя (CS2), дальше растёт | `490:22` |
 | AWP без прицела | `80,8` тыс. рад против `2,0` в прицеле (данные CS2) | `490:35` |
-| радиус размена | `TRADE_R = 272` px | `src/game/490_shoot.js:387` |
-| поворот | `HAND_FIGHT = 45°`, `HAND_START = 2°` | `src/game/275_look_turn.js:15,107` |
+| радиус размена | `TRADE_R = 272` px | `engine/bot/shoot.js:387` |
+| поворот | `HAND_FIGHT = 45°`, `HAND_START = 2°` | `engine/bot/turn.ts:15,107` |
 
 Общее правило этой категории из спецификации: **проигрыш дуэли сам по себе не ошибка.** Проверяется решение
 (что бот знал, какой вариант выбрал, был ли путь), а не исход.
@@ -211,6 +211,6 @@ M104 (хайлайты `495`), M112 (задание гранаты `380`), M134 
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 04), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M38, M45, M82, M90–M100, M102–M104, M112, M134), `docs/scenarios/_MECHANICS_DEPS.md`,
-`src/game/470_fight_cycle.js:6–10,34,110,120,236,238`, `src/game/490_shoot.js:12–35,387`,
-`src/game/500_decide_afterkill_cover.js:6,15,229`, `src/game/480_assist_flank_reload.js:140`,
-`src/game/275_look_turn.js:15,107`, `tools/marks/scenarios.js:1–15`.
+`engine/bot/fight.js:6–10,34,110,120,236,238`, `engine/bot/shoot.js:12–35,387`,
+`engine/bot/fight-state.js:6,15,229`, `engine/bot/assist.js:140`,
+`engine/bot/turn.ts:15,107`, `tools/marks/scenarios.js:1–15`.

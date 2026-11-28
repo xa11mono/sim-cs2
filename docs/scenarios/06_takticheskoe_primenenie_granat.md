@@ -14,13 +14,13 @@ M122 (просьба о флешке `365`).
 
 | что | значение | где |
 |---|---|---|
-| порядок приоритетов плана гранат | `NP_ORDER = {CT:{now,call,retake}, T:{now,fake,exec,postplant}}` | `src/game/365_nade_plan.js:13` |
+| порядок приоритетов плана гранат | `NP_ORDER = {CT:{now,call,retake}, T:{now,fake,exec,postplant}}` | `engine/nades/plan.js:13` |
 | метки моментов | `now / колл / ретейк / фейк / выход / после планта` | `365:14` |
 | просьба о флеше | `FLASH_ASK_WAIT = 3.5 с`, `FLASH_ASK_R = 700` ед., `FLASH_ASK_PER_ROUND = 1` | `365:207,210` |
-| «поздно» для выхода | `EXU_LATE = 35` с до конца раунда | `src/game/366_exec_sync.js:19` |
-| быстрый выход | `EXU_FAST_MAX = 4` с | `src/game/170_tbrain.js:3` |
-| флеш под выход | `FLASH_EXIT_MAX = 413` px (90 % флешек про, `pro_nades.csv`) | `src/game/420_nades_brains.js:1` |
-| радиус «стоит ли граната» | `NADE_WORTH = {r:300, mass:0.3, infoR:500, infoT:4}` | `src/game/410_nades_tactical_self.js:92` |
+| «поздно» для выхода | `EXU_LATE = 35` с до конца раунда | `engine/nades/exec-sync.js:19` |
+| быстрый выход | `EXU_FAST_MAX = 4` с | `engine/bot/brain-t.js:3` |
+| флеш под выход | `FLASH_EXIT_MAX = 413` px (90 % флешек про, `pro_nades.csv`) | `engine/nades/decide.js:1` |
+| радиус «стоит ли граната» | `NADE_WORTH = {r:300, mass:0.3, infoR:500, infoT:4}` | `engine/nades/self.js:92` |
 
 ## Сценарии
 
@@ -210,6 +210,6 @@ M122 (просьба о флешке `365`).
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 06), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M11, M30, M35, M37, M75, M100, M110–M122), `docs/scenarios/_MECHANICS_DEPS.md`,
-`src/game/365_nade_plan.js:13,14,24,76,159,189,207,210,211`, `src/game/366_exec_sync.js:19,67,91,166`,
-`src/game/420_nades_brains.js:1,9,67`, `src/game/410_nades_tactical_self.js:92,283`,
-`src/game/350_contact_reaction.js:309`, `src/game/380_nades_throw.js:434`, `src/game/170_tbrain.js:3`.
+`engine/nades/plan.js:13,14,24,76,159,189,207,210,211`, `engine/nades/exec-sync.js:19,67,91,166`,
+`engine/nades/decide.js:1,9,67`, `engine/nades/self.js:92,283`,
+`engine/bot/contact.js:309`, `engine/nades/throw.js:434`, `engine/bot/brain-t.js:3`.

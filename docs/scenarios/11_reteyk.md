@@ -13,13 +13,13 @@
 
 | что | значение | где |
 |---|---|---|
-| задержка второго CT при заходе | `RT_WAIT = 3` с | `src/game/180_save_retake.js:204` |
+| задержка второго CT при заходе | `RT_WAIT = 3` с | `engine/team/save-retake.js:204` |
 | дистанция второго от первого | `RT_GAP = 400` ед. (у про медиана 411, 322 ретейка Mirage) | `180:204` |
 | сколько мест сейва перебирается | `SAVE_TOPN = 12` | `180:1` |
-| урон взрыва | `BOMB_DMG.max = 182`, `reach = 1160` px | `src/game/120_bomb.js:10` |
+| урон взрыва | `BOMB_DMG.max = 182`, `reach = 1160` px | `engine/match/bomb.js:10` |
 | время дефуза | `defuseEta` (`defuseEta(b, from)`) | `120:105` |
-| длина раунда | `ROUND_TIME_SEC = 115` | `src/game/520_economy.js:7` |
-| радиус размена | `TRADE_R = 272` | `src/game/490_shoot.js:387` |
+| длина раунда | `ROUND_TIME_SEC = 115` | `engine/team/economy.js:7` |
+| радиус размена | `TRADE_R = 272` | `engine/bot/shoot.js:387` |
 
 ## Сценарии
 
@@ -172,5 +172,5 @@
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 11), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M11, M30, M41, M55, M58–M60, M73, M74, M111, M119, M130),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/180_save_retake.js:1,2,105,128,136,147,201,204,206,333,341,433,447,469`,
-`src/game/120_bomb.js:10,105,115,123,133`, `src/game/490_shoot.js:387`, `src/game/520_economy.js:7`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/team/save-retake.js:1,2,105,128,136,147,201,204,206,333,341,433,447,469`,
+`engine/match/bomb.js:10,105,115,123,133`, `engine/bot/shoot.js:387`, `engine/team/economy.js:7`.

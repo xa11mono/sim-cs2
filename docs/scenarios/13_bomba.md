@@ -13,7 +13,7 @@ M52 (мозг T), M55 (мозг CT), M74 (гипотезы), M130 (бомба `1
 
 | что | значение | где |
 |---|---|---|
-| время планта | `PLANT_TICKS = 3.2 с` | `src/game/120_bomb.js:3` |
+| время планта | `PLANT_TICKS = 3.2 с` | `engine/match/bomb.js:3` |
 | таймер бомбы | `BOMB_TICKS = 40 с` | `120:3` |
 | дефуз | `DEFUSE_TICKS = 10 с`, с kit `DEFUSE_KIT_TICKS = 5 с` | `120:3` |
 | ошибка оценки таймера дефуза | `DEFUSE_JUDGE = 0.3 с` (проектное число) | `120:2` |
@@ -176,6 +176,6 @@ M52 (мозг T), M55 (мозг CT), M74 (гипотезы), M130 (бомба `1
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 13), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M00, M30, M31, M35, M37, M41, M52, M55, M74, M130, M131, M133, M143),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/120_bomb.js:2,3,10,11,19,32,45,77,89,94,105,113–115,120–123,133,144,154,155,184,188,198`,
-`src/game/460_sound_situations.js` (`bombPassTick`), `src/game/530_round_sides_match.js:117,141,230`,
-`src/game/540_step_tick.js` (`clockSet`/`clockAcc`), `src/game/100_sites_spots.js:144`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/match/bomb.js:2,3,10,11,19,32,45,77,89,94,105,113–115,120–123,133,144,154,155,184,188,198`,
+`engine/sense/sound.js` (`bombPassTick`), `engine/match/round.js:117,141,230`,
+`engine/core/tick.js` (`clockSet`/`clockAcc`), `engine/map/sites-spots.js:144`.

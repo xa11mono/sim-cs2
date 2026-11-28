@@ -13,14 +13,14 @@
 
 | что | значение | где |
 |---|---|---|
-| паузы на сторону | `TOUT = {CT:{left:3}, T:{left:3}}` | `src/game/130_tactics_match_adapt.js:93` |
-| длина раунда | `ROUND_TIME_SEC = 115` | `src/game/520_economy.js:7` |
+| паузы на сторону | `TOUT = {CT:{left:3}, T:{left:3}}` | `engine/team/tactics.js:93` |
+| длина раунда | `ROUND_TIME_SEC = 115` | `engine/team/economy.js:7` |
 | пауза до раунда | `ROUND_RESTART_DELAY_SEC = 5` | `520:5` |
-| делёж углов | `LOOK_LEVEL` (enemy 12 · fight 11 · sound 10 · team 9 · …) | `src/game/270_look_plan_smooth.js:471–481` |
-| слышимость броска | `NADE_HEAR_R = 550` | `src/game/360_nades_buy_smoke_vision.js:19` |
-| радиус размена | `TRADE_R = 272` | `src/game/490_shoot.js:387` |
+| делёж углов | `LOOK_LEVEL` (enemy 12 · fight 11 · sound 10 · team 9 · …) | `engine/bot/look.js:471–481` |
+| слышимость броска | `NADE_HEAR_R = 550` | `engine/nades/smoke.js:19` |
+| радиус размена | `TRADE_R = 272` | `engine/bot/shoot.js:387` |
 | «не дальше ближайшего известного» | `KNOW_NEAR_SLACK = 60` | `270:482` |
-| про-позиции (сетка демок) | `310 ppLayer/ppGrid/proAt` | `src/game/310_pro_positions.js` |
+| про-позиции (сетка демок) | `310 ppLayer/ppGrid/proAt` | `engine/team/pro-positions.js` |
 
 ## Сценарии
 
@@ -191,7 +191,7 @@
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 09), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M23, M34, M39–M44, M51, M55, M56, M58, M70, M77, M81, M120, M133),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/130_tactics_match_adapt.js:93,94,96,120,139`,
-`src/game/140_named_spots_ct_setup.js:99`, `src/game/280_pos_pref_hold.js:217,242,381`,
-`src/game/340_ctbrain.js:37`, `src/game/270_look_plan_smooth.js:471–482`,
-`src/game/520_economy.js:5,7`, `src/game/490_shoot.js:387`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/team/tactics.js:93,94,96,120,139`,
+`engine/team/ct-setup.js:99`, `engine/bot/position.js:217,242,381`,
+`engine/bot/brain-ct.js:37`, `engine/bot/look.js:471–482`,
+`engine/team/economy.js:5,7`, `engine/bot/shoot.js:387`.

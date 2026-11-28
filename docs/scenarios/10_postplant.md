@@ -12,13 +12,13 @@ M52 (мозг T `170`), M57 (эндгейм `330`), M75 (события знан
 
 | что | значение | где |
 |---|---|---|
-| урон взрыва | `BOMB_DMG = {max:182, sigma:1091/2.5, reach:2900/2.5}` → радиус до `1160` px, половина урона на `436` px | `src/game/120_bomb.js:10` |
+| урон взрыва | `BOMB_DMG = {max:182, sigma:1091/2.5, reach:2900/2.5}` → радиус до `1160` px, половина урона на `436` px | `engine/match/bomb.js:10` |
 | урон по дистанции | `bombDamageAt(x, y)` | `120:19` |
 | куда бежать от взрыва | `bombFleePoint(b)` | `120:45` |
-| писк бомбы | `bombBeepTick` | `src/game/435_match_events.js:133` |
-| длина раунда | `ROUND_TIME_SEC = 115` | `src/game/520_economy.js:7` |
-| делёж углов | `LOOK_LEVEL` | `src/game/270_look_plan_smooth.js:471–481` |
-| радиус размена | `TRADE_R = 272` | `src/game/490_shoot.js:387` |
+| писк бомбы | `bombBeepTick` | `engine/match/journal.js:133` |
+| длина раунда | `ROUND_TIME_SEC = 115` | `engine/team/economy.js:7` |
+| делёж углов | `LOOK_LEVEL` | `engine/bot/look.js:471–481` |
+| радиус размена | `TRADE_R = 272` | `engine/bot/shoot.js:387` |
 
 ## Сценарии
 
@@ -152,6 +152,6 @@ M52 (мозг T `170`), M57 (эндгейм `330`), M75 (события знан
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 10), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M08, M30, M34, M39–M41, M52, M57, M75, M81, M93, M97, M121, M130),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/120_bomb.js:10,19,45,198`,
-`src/game/435_match_events.js:133`, `src/game/520_economy.js:7`, `src/game/360_nades_buy_smoke_vision.js:119,154`,
-`src/game/270_look_plan_smooth.js:471–482`, `src/game/490_shoot.js:387`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/match/bomb.js:10,19,45,198`,
+`engine/match/journal.js:133`, `engine/team/economy.js:7`, `engine/nades/smoke.js:119,154`,
+`engine/bot/look.js:471–482`, `engine/bot/shoot.js:387`.

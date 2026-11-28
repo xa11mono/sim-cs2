@@ -10,14 +10,14 @@ M82 (поворот `275`), M83 (пики до контакта, `250`), M84 (у
 
 | что | значение | где |
 |---|---|---|
-| уровни взгляда (вес) | `enemy 12 · fight 11 · sound 10 · team 9 · jump 8 · angle 7 · corner 6 · post 4` | `src/game/270_look_plan_smooth.js:471–481` |
+| уровни взгляда (вес) | `enemy 12 · fight 11 · sound 10 · team 9 · jump 8 · angle 7 · corner 6 · post 4` | `engine/bot/look.js:471–481` |
 | «свежесть» контакта | `LOOK_FRESH = 64` тика (1 с) | `270:483` |
 | «не дальше ближайшего известного» | `KNOW_NEAR_SLACK = 60`, `LOOK_PRO_YIELD = 0.5` | `270:482` |
 | близко к стене | `LOOK_WALL_CLOSE = 40` | `270:696` |
-| поворот в бою | `HAND_FIGHT = 45°`, `HAND_START = 2°`, `AIM_TRACK_BAND ≈ 1,7°`, `AIM_TRACK_MIN ≈ 7°/с` | `src/game/275_look_turn.js:13–15,107` |
+| поворот в бою | `HAND_FIGHT = 45°`, `HAND_START = 2°`, `AIM_TRACK_BAND ≈ 1,7°`, `AIM_TRACK_MIN ≈ 7°/с` | `engine/bot/turn.ts:13–15,107` |
 | промах рывка | `HAND_ERR_MAX = 0.6`, в бою `0.35` (доля угла) | `275:106` |
 | «замирание» (взгляд в никуда) | паузы `0.25/0.25/1/2.5/5.75 с`, повороты `11/21/50/98/145°`, скорость `0.25·π/16` рад/тик | `275:155` |
-| поле зрения | `FOV_DEG = BAL.fov`, `CONE_R = 520`, `FOV_NEAR = 70` | `src/game/430_fov_roam.js:6` |
+| поле зрения | `FOV_DEG = BAL.fov`, `CONE_R = 520`, `FOV_NEAR = 70` | `engine/sense/fov.js:6` |
 
 ## Сценарии
 
@@ -172,6 +172,6 @@ M82 (поворот `275`), M83 (пики до контакта, `250`), M84 (у
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 03), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M05, M06, M34, M38, M40, M73, M80–M85, M90, M99),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/270_look_plan_smooth.js:471–483,554,633,656,696–698`,
-`src/game/275_look_turn.js:9,13–15,17,96,106–107,114,155,157`, `src/game/260_look_threat.js:49`,
-`src/game/250_look_prepeek_corners.js:113,267`, `src/game/430_fov_roam.js:6,7`, `tools/marks/scenarios.js:1–15`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/bot/look.js:471–483,554,633,656,696–698`,
+`engine/bot/turn.ts:9,13–15,17,96,106–107,114,155,157`, `engine/bot/look-threat.js:49`,
+`engine/bot/look-peek.js:113,267`, `engine/sense/fov.js:6,7`, `tools/marks/scenarios.js:1–15`.

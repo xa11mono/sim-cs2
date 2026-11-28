@@ -11,8 +11,8 @@ M98 (дабл-пик, фланг, засада, `480 flankAssist`).
 
 Два числа, которые уже есть в коде и дальше используются без изобретений:
 
-- радиус размена `TRADE_R = 272` (px, по пути) — `src/game/490_shoot.js:387`;
-- окно размена после смерти своего `3.5 с` — `src/game/190_team_intel_lkp_calls.js:398`
+- радиус размена `TRADE_R = 272` (px, по пути) — `engine/bot/shoot.js:387`;
+- окно размена после смерти своего `3.5 с` — `engine/know/intel.js:398`
   (`_tradeUntil = tick + Math.round(3.5*TICK_HZ)`).
 
 ## Сценарии
@@ -150,6 +150,6 @@ M98 (дабл-пик, фланг, засада, `480 flankAssist`).
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 01), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M20, M30, M34, M36, M54, M71, M81, M94, M98), `docs/scenarios/_MECHANICS_DEPS.md`,
-`src/game/110_post_routes.js:279,342,485`, `src/game/190_team_intel_lkp_calls.js:398,399,402`,
-`src/game/270_look_plan_smooth.js:11`, `src/game/470_fight_cycle.js:202`, `src/game/480_assist_flank_reload.js:49,96`,
-`src/game/490_shoot.js:387` (`TRADE_R = 272`), `tools/marks/scenarios.js:1–15` (поля `pre/tick/steps/when/each/check/expect`).
+`engine/bot/task.js:279,342,485`, `engine/know/intel.js:398,399,402`,
+`engine/bot/look.js:11`, `engine/bot/fight.js:202`, `engine/bot/assist.js:49,96`,
+`engine/bot/shoot.js:387` (`TRADE_R = 272`), `tools/marks/scenarios.js:1–15` (поля `pre/tick/steps/when/each/check/expect`).

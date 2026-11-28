@@ -10,7 +10,7 @@ M25 (этаж под/над), M33 («дошёл»), M36 (маршрут раша
 
 | что | значение | где |
 |---|---|---|
-| полная скорость бега | `SPEED = 150` px/с | `src/game/070_weapons_bots_roam.js:56` |
+| полная скорость бега | `SPEED = 150` px/с | `engine/match/weapons-bots.js:56` |
 | тихий шаг | доля `0.5` от бега | `070_weapons_bots_roam.js:58` (`WALK_SPEED_FRAC`) |
 | запрыгнуть вверх без помощи | `NAV_JUMP_UP = 64` ед. игры | `050_nav_rebuild_paths.js:41`, `370:51` (`JUMP_UP`) |
 | цена прыжка / спуска в графе | `NAV_JUMP_COST = 120`, `NAV_DROP_COST = 60` | `050_nav_rebuild_paths.js:298` |
@@ -208,7 +208,7 @@ M25 (этаж под/над), M33 («дошёл»), M36 (маршрут раша
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 02), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M01–M25, M33, M36, M37, M140), `docs/scenarios/_MECHANICS_DEPS.md`,
-`src/game/050_nav_rebuild_paths.js:7,8,41,298,322,576`, `src/game/070_weapons_bots_roam.js:56,58`,
-`src/game/370_fire_nav_levels_ladders.js:51,52,122,194,341,494,572`, `src/game/535_move_mode.js:25,113`,
-`src/game/540_step_tick.js:87,90`, `src/game/545_problem_watch.js:1–18,42`, `src/game/110_post_routes.js:42,55`,
+`engine/nav/paths.js:7,8,41,298,322,576`, `engine/match/weapons-bots.js:56,58`,
+`engine/nav/levels.js:51,52,122,194,341,494,572`, `engine/bot/move.js:25,113`,
+`engine/core/tick.js:87,90`, `engine/debug/problem-watch.js:1–18,42`, `engine/bot/task.js:42,55`,
 `tools/marks/scenarios.js:1–15`.

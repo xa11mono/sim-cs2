@@ -14,13 +14,13 @@ M74 (знание бота о врагах `210`), M75 (события знан�
 
 | что | значение | где |
 |---|---|---|
-| старение знания (доля уверенности) | `0 с → 1 · 2 → 0.95 · 5 → 0.651 · 10 → 0.425 · 20 → 0.268 · 40 → 0.129` | `src/game/220_know_events_tick.js:332` (`KNOW_AGE`) |
+| старение знания (доля уверенности) | `0 с → 1 · 2 → 0.95 · 5 → 0.651 · 10 → 0.425 · 20 → 0.268 · 40 → 0.129` | `engine/know/events.js:332` (`KNOW_AGE`) |
 | «то же место» для трупа | `KNOW_CORPSE_R = 150` ед. | `220:381` |
-| слышимость по типам звука | `step 600 · shot 2000 · awp 2600 · nade 1500 · bomb 1200` | `src/game/680_sound_frame_buttons.js:33` (`SND_R`) |
+| слышимость по типам звука | `step 600 · shot 2000 · awp 2600 · nade 1500 · bomb 1200` | `view/app.js:33` (`SND_R`) |
 | лимит одновременных звуков | `step 3 · shot 4 · other 3 · fire 2 · land 3` | `680:52` (`SND_CAP`) |
-| виды «что слышал» | шаги / всплески в воде / стрельбу / что стреляют по мне / перезарядку / бросок гранаты / плант / дефуз | `src/game/210_know_hyp.js:36` (`KNOW_SAY`) |
-| «не дальше ближайшего известного» | `KNOW_NEAR_SLACK = 60` | `src/game/270_look_plan_smooth.js:482` |
-| слышимость броска в гранатовом слое | `NADE_HEAR_R = 550` | `src/game/360_nades_buy_smoke_vision.js:19` |
+| виды «что слышал» | шаги / всплески в воде / стрельбу / что стреляют по мне / перезарядку / бросок гранаты / плант / дефуз | `engine/know/knowledge.js:36` (`KNOW_SAY`) |
+| «не дальше ближайшего известного» | `KNOW_NEAR_SLACK = 60` | `engine/bot/look.js:482` |
+| слышимость броска в гранатовом слое | `NADE_HEAR_R = 550` | `engine/nades/smoke.js:19` |
 
 ## Сценарии
 
@@ -209,8 +209,8 @@ M74 (знание бота о врагах `210`), M75 (события знан�
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 07), `SCENARIO_LAB_SPEC.md` §3–§5,
 `docs/scenarios/_MECHANICS.md` (M05, M06, M08, M21, M57, M59, M60, M70, M72–M78, M90),
-`docs/scenarios/_MECHANICS_DEPS.md`, `src/game/220_know_events_tick.js:3,23,243,308,332,381`,
-`src/game/210_know_hyp.js:36,41,64`, `src/game/190_team_intel_lkp_calls.js:22,25,69`,
-`src/game/230_team_voice.js:244`, `src/game/240_belief_tick.js:47`, `src/game/260_look_threat.js:12`,
-`src/game/200_belief_reach.js:99,126`, `src/game/680_sound_frame_buttons.js:33,52`,
-`src/game/435_match_events.js:15`, `src/game/440_voicepanel_console.js:3`.
+`docs/scenarios/_MECHANICS_DEPS.md`, `engine/know/events.js:3,23,243,308,332,381`,
+`engine/know/knowledge.js:36,41,64`, `engine/know/intel.js:22,25,69`,
+`engine/know/voice.js:244`, `engine/know/belief.js:47`, `engine/bot/look-threat.js:12`,
+`engine/know/reach.js:99,126`, `view/app.js:33,52`,
+`engine/match/journal.js:15`, `view/hud/voice-console.js:3`.

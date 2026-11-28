@@ -13,15 +13,15 @@ M130 (бомба `120`), M133 (раунд/стороны `530`), M134 (журн�
 
 | что | значение | где |
 |---|---|---|
-| детерминированный рандом | `hashRand` | `src/game/060_zone_danger_user_zones.js` |
-| сторож движения | `PROB = {stall, nav, tug}`, `probEvent`, `probStallWhy` | `src/game/545_problem_watch.js:18–26` |
+| детерминированный рандом | `hashRand` | `engine/map/zone-danger.js` |
+| сторож движения | `PROB = {stall, nav, tug}`, `probEvent`, `probStallWhy` | `engine/debug/problem-watch.js:18–26` |
 | журнал решений | `dlog` | `src/game/645_*.js` |
-| песочница | `SANDBOX = {on,sel,drag,place,last}`, `sbTick/sbPlace/sbRevive/sbRemove` | `src/game/677_sandbox.js:8,14,34,41` |
-| раунд из демки | `dvRounds/dvAt/dvStart/dvStop/dvTick/dvPlace/dvDiff` | `src/game/678_demo_round.js` |
-| повтор клатча | `rpRecord/rpBuild/rpGoto` (`#round=М.Р`) | `src/game/675_replay.js:96,201,688` |
-| оценка размена | `duelHits/duelTTK/duelBalance/duelOdds/duelEval` | `src/game/470_fight_cycle.js` |
-| длина раунда | `ROUND_TIME_SEC = 115` | `src/game/520_economy.js:7` |
-| урон взрыва | `BOMB_DMG.max = 182`, `reach = 1160` px | `src/game/120_bomb.js:10` |
+| песочница | `SANDBOX = {on,sel,drag,place,last}`, `sbTick/sbPlace/sbRevive/sbRemove` | `view/sandbox.js:8,14,34,41` |
+| раунд из демки | `dvRounds/dvAt/dvStart/dvStop/dvTick/dvPlace/dvDiff` | `engine/core/modes.js` (расчёт демо перенесён, Р5) |
+| повтор клатча | `rpRecord/rpBuild/rpGoto` (`#round=М.Р`) | `view/replay.js:96,201,688` |
+| оценка размена | `duelHits/duelTTK/duelBalance/duelOdds/duelEval` | `engine/bot/fight.js` |
+| длина раунда | `ROUND_TIME_SEC = 115` | `engine/team/economy.js:7` |
+| урон взрыва | `BOMB_DMG.max = 182`, `reach = 1160` px | `engine/match/bomb.js:10` |
 
 ## Сценарии
 
@@ -228,7 +228,7 @@ M130 (бомба `120`), M133 (раунд/стороны `530`), M134 (журн�
 
 Источники: `rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json` (группа 15), `SCENARIO_LAB_SPEC.md` §3–§5, §3.2 (UI/приёмка),
 `docs/scenarios/_MECHANICS.md` (M00, M05, M30, M35, M57, M59, M60, M74, M90, M94, M97, M102, M130, M133–M135,
-M140–M143, M146), `docs/scenarios/_MECHANICS_DEPS.md`, `src/game/545_problem_watch.js:18–26`,
-`src/game/677_sandbox.js:8,14,34,41`, `src/game/675_replay.js:96,201,688`, `src/game/678_demo_round.js`,
-`src/game/470_fight_cycle.js:6,34,54,386,397,504`, `src/game/120_bomb.js:3,10`, `src/game/520_economy.js:7`,
-`src/game/060_zone_danger_user_zones.js` (`hashRand`).
+M140–M143, M146), `docs/scenarios/_MECHANICS_DEPS.md`, `engine/debug/problem-watch.js:18–26`,
+`view/sandbox.js:8,14,34,41`, `view/replay.js:96,201,688`, `engine/core/modes.js` (расчёт демо перенесён, Р5),
+`engine/bot/fight.js:6,34,54,386,397,504`, `engine/match/bomb.js:3,10`, `engine/team/economy.js:7`,
+`engine/map/zone-danger.js` (`hashRand`).
