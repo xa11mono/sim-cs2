@@ -33,7 +33,27 @@ function labLoad(){
 }
 function labSave(issue){
   try{ localStorage.setItem("simlab-v1", JSON.stringify(LABV.store)); }catch(e){ mkToast("лаборатория: localStorage недоступен — используйте экспорт"); }
-  if(issue && typeof MK !== "undefined" && MK.db){ try{ MK.db.collection("lab-issues").doc(issue.id).set(issue).catch(function(){}); }catch(e){} }
+  if(typeof MK === "undefined" || !MK.db) return;
+  try{ if(issue) MK.db.collection("lab-issues").doc(issue.id).set(JSON.parse(JSON.stringify(issue))).catch(function(e){ mkToast("ошибка " + issue.id + " не сохранилась в базе страницы: " + (e && e.message || e)); });
+    MK.db.collection("lab-state").doc("history").set({items: (LABV.store.history || []).slice(-60), seed: LABV.store.seed || 1, lead: LABV.store.lead == null ? 10 : LABV.store.lead, at: Date.now()}).catch(function(){}); }catch(e){}
+}
+// (владелец 28.11: «сохранность истории в опубликованной сборке») база страницы — общий источник между устройствами и после очистки браузера:
+// ошибки (lab-issues) и история запусков (lab-state/history) сливаются с локальными; решение владельца не теряется (история статусов — объединение)
+function labDbSync(){
+  if(typeof MK === "undefined" || !MK.db){ if((LABV.dbTry = (LABV.dbTry || 0) + 1) < 40) setTimeout(labDbSync, 500); return; }
+  var S = LABV.store, merge = function(x){ var L = S.issues.filter(function(i){ return i.id === x.id; })[0];
+    if(!L){ S.issues.push(x); return; }
+    (x.history || []).forEach(function(h){ if(!L.history.some(function(y){ return y.t === h.t && y.status === h.status; })) L.history.push(h); });
+    (x.links || []).forEach(function(k){ if((L.links = L.links || []).indexOf(k) < 0) L.links.push(k); });
+    (x.comments || []).forEach(function(c){ if(!L.comments.some(function(y){ return y.t === c.t; })) L.comments.push(c); });
+    L.history.sort(function(a, b){ return a.t - b.t; }); L.status = L.history[L.history.length - 1].status; };
+  try{
+    MK.db.collection("lab-issues").onSnapshot(function(snap){ snap.docs.forEach(function(d){ var x = d.data(); if(x && x.id) merge(x); });
+      try{ localStorage.setItem("simlab-v1", JSON.stringify(S)); }catch(e){} LABV.dbOk = true; if(LABV.ui && LABV.ui.menu.classList.contains("on")) labOpen(true); }, function(){ LABV.dbOk = false; });
+    MK.db.collection("lab-state").doc("history").get().then(function(d){ var h = d && d.exists !== false && d.data ? d.data() : null; if(!h || !h.items) return;
+      var key = function(x){ return x.at + "|" + x.seed; }, have = {}; (S.history || []).forEach(function(x){ have[key(x)] = 1; });
+      S.history = (S.history || []).concat(h.items.filter(function(x){ return !have[key(x)]; })).sort(function(a, b){ return a.at - b.at; }).slice(-60); }).catch(function(){});
+  }catch(e){}
 }
 // ---------- меню
 function labInit(){
@@ -102,6 +122,7 @@ function labInit(){
   var bar = labEl("div"); bar.setAttribute("id", "labBar"); document.body.appendChild(bar);
   var ins = labEl("div"); ins.setAttribute("id", "labIns"); document.body.appendChild(ins);
   LABV.ui = {btn: labBtn, menu: menu, bar: bar, ins: ins};
+  labDbSync();
   labHash();
   if(!LABV.store.seedSeen){ LABV.store.seed = 1 + Math.floor(Math.random()*999999); LABV.store.seedSeen = true; labSave(); }   // первый запуск — случайный seed
 }
@@ -484,6 +505,8 @@ function labExport(){
   document.body.appendChild(box); document.getElementById("labExT").value = txt;
   document.getElementById("labExC").onclick = function(){ try{ navigator.clipboard.writeText(txt).then(function(){ mkToast("скопировано"); }, function(){ mkToast("копирование не разрешено — выделите текст"); }); }catch(e){} };
   document.getElementById("labExX").onclick = function(){ box.remove(); };
+  var fb = labEl("button", "sec", "Сохранить файлом"); fb.onclick = function(){ mkSaveFile("simlab-" + String(MAP && MAP.name || "").toLowerCase() + "-" + new Date().toISOString().slice(0, 10) + ".json", txt).then(function(ok){ mkToast(ok ? "файл сохранён" : "файл не сохранён"); }); };
+  document.getElementById("labExC").parentNode.insertBefore(fb, document.getElementById("labExX"));
 }
 function labImport(){
   var box = labEl("div"); box.style.cssText = "position:fixed;left:50%;top:15%;transform:translateX(-50%);z-index:70;background:var(--panel);border:1px solid var(--line-2);border-radius:var(--r);padding:12px;width:min(640px,94vw);color:var(--text);font:400 13px/1.45 var(--ui)";

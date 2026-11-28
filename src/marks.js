@@ -191,9 +191,14 @@ async function mkExportFile(){
     PROB.all.forEach(function(e, i){ if(e.tick >= tr.fromTick && e.tick <= m.tick) rows.push({seq: i, e: e}); });
     dg = {match: m.match, fromTick: tr.fromTick, toTick: m.tick, total: PROB.all.length, n: PROB.n, rows: rows}; }
   var out = JSON.stringify({format: "sim-cs2/mark-export", version: 1, doc: doc, snapshot: mkPack(m.snap), pre: m.pre ? mkPack(m.pre.data) : null, image: img || null, trace: tr, diag: dg});
-  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([out], {type: "application/json"}));
-  a.download = "mark-m" + m.match + "-t" + m.tick + ".json"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  mkToast("Отметка выгружена файлом (" + Math.round(out.length / 1024) + " КБ)");
+  mkSaveFile("mark-m" + m.match + "-t" + m.tick + ".json", out).then(function(ok){ mkToast(ok ? "Отметка выгружена файлом (" + Math.round(out.length / 1024) + " КБ)" : "Файл не сохранён"); });
+}
+// (28.11) файл владельцу: в опубликованной странице — разрешение «downloads» (ссылка-скачивание там не работает), в локальной — обычная ссылка
+function mkSaveFile(name, text){
+  var viaLink = function(){ var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], {type: "application/json"})); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000); return true; };
+  if(!(window.claude && claude.use)) return Promise.resolve(viaLink());
+  return Promise.resolve(claude.use("downloads")).then(function(d){ return d ? d.save({filename: name, data: text}).then(function(){ return true; }, function(){ return false; }) : viaLink(); }, function(){ return viaLink(); });
 }
 // ---------- список отметок ----------
 var MK_ST = {new: "новое", unparsed: "не разобрано", added: "добавлено", fixed: "исправлено", confirmed: "подтверждено"};
