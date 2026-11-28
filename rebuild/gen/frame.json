@@ -132,6 +132,12 @@
     "app"
    ]
   },
+  "DLOG_SEC": {
+   "from": "trace.js",
+   "by": [
+    "lab"
+   ]
+  },
   "FOV_DEG": {
    "from": "fov.js",
    "by": [
@@ -220,6 +226,12 @@
     "killfeed"
    ]
   },
+  "LABREC": {
+   "from": "lab-rec.js",
+   "by": [
+    "lab"
+   ]
+  },
   "LOG_DIRTY": {
    "from": "journal.js",
    "by": [
@@ -260,6 +272,7 @@
    "from": "zones.js",
    "by": [
     "draw",
+    "lab",
     "lineup-editor",
     "map-heights",
     "map-walls",
@@ -506,6 +519,7 @@
     "draw-bots",
     "draw-fx",
     "draw-layers",
+    "lab",
     "look-debug",
     "nav-zones",
     "observer",
@@ -776,6 +790,7 @@
     "draw-layers",
     "draw-map",
     "killfeed",
+    "lab",
     "look-debug",
     "observer",
     "replay",
@@ -898,6 +913,7 @@
    "from": "tick.js",
    "by": [
     "app",
+    "lab",
     "replay",
     "scoreboard",
     "view3d"
@@ -917,6 +933,7 @@
     "app",
     "draw-layers",
     "killfeed",
+    "lab",
     "replay",
     "replay-play",
     "scoreboard",
@@ -962,6 +979,7 @@
    "by": [
     "draw",
     "killfeed",
+    "lab",
     "replay",
     "scoreboard"
    ]
@@ -1019,6 +1037,7 @@
    "by": [
     "draw-bots",
     "killfeed",
+    "lab",
     "nav-zones",
     "observer",
     "team"
@@ -1035,6 +1054,7 @@
     "draw-layers",
     "draw-map",
     "killfeed",
+    "lab",
     "look-debug",
     "nav-zones",
     "observer",
@@ -1083,10 +1103,22 @@
   }
  },
  "fnReads": {
+  "dlogOf": {
+   "from": "trace.js",
+   "by": [
+    "lab"
+   ]
+  },
   "hgtInfo": {
    "from": "walls-heights-cover.js",
    "by": [
     "map-heights"
+   ]
+  },
+  "kvLast": {
+   "from": "belief.js",
+   "by": [
+    "lab"
    ]
   },
   "logEvent": {
@@ -1112,6 +1144,7 @@
   "nick": {
    "from": "tuning.js",
    "by": [
+    "lab",
     "sandbox"
    ]
   },
@@ -1974,6 +2007,7 @@
   "kills",
   "kind",
   "kit",
+  "know",
   "lastIntel",
   "log",
   "lookReason",
@@ -2164,6 +2198,7 @@
    "from": "tick.js",
    "by": [
     "app",
+    "lab",
     "replay-play"
    ]
   },
@@ -2229,6 +2264,12 @@
     "nav-zones"
    ]
   },
+  "dlogOf": {
+   "from": "trace.js",
+   "by": [
+    "lab"
+   ]
+  },
   "dvAt": {
    "from": "modes.js",
    "by": [
@@ -2271,6 +2312,7 @@
    "from": "round.js",
    "by": [
     "app",
+    "lab",
     "replay-play"
    ]
   },
@@ -2308,7 +2350,33 @@
   "kvLast": {
    "from": "belief.js",
    "by": [
+    "lab",
     "look-debug"
+   ]
+  },
+  "labRecStart": {
+   "from": "lab-rec.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "labRecStop": {
+   "from": "lab-rec.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "labRecTick": {
+   "from": "lab-rec.js",
+   "by": [
+    "app",
+    "lab"
+   ]
+  },
+  "labSet": {
+   "from": "modes.js",
+   "by": [
+    "lab"
    ]
   },
   "lkpWord": {
@@ -2403,6 +2471,7 @@
    "from": "tuning.js",
    "by": [
     "killfeed",
+    "lab",
     "look-debug",
     "replay",
     "sandbox",
@@ -2602,6 +2671,7 @@
    "from": "tick-step.js",
    "by": [
     "app",
+    "lab",
     "replay-play"
    ]
   },
@@ -2614,6 +2684,7 @@
   "teamBot": {
    "from": "voice.js",
    "by": [
+    "lab",
     "observer",
     "replay",
     "sandbox",

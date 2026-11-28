@@ -107,6 +107,8 @@
   "timeout.js",
   "sandbox.js",
   "demo.js",
+  "lab-catalog.js",
+  "lab.js",
   "app.js",
   "tail.html"
  ],
@@ -943,6 +945,22 @@
    "sys": "режимы и инструменты",
    "dir": "view",
    "legacy": "678"
+  },
+  {
+   "file": "lab-catalog.js",
+   "id": "lab-catalog",
+   "part": "show",
+   "sys": "режимы и инструменты",
+   "dir": "view",
+   "legacy": ""
+  },
+  {
+   "file": "lab.js",
+   "id": "lab",
+   "part": "show",
+   "sys": "режимы и инструменты",
+   "dir": "view",
+   "legacy": ""
   },
   {
    "file": "app.js",

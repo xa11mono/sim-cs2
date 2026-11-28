@@ -278,7 +278,7 @@ function mkGoTo(match, target, done){
   function step(){
     var t0 = performance.now();
     while(tick < target && matchNum === match && performance.now() - t0 < 60){
-      stepTick();
+      stepTick(); if(typeof labRecTick === "function") labRecTick();   // (Scenario Lab) запись сценария на пересчёте — только чтение, без дублей
       if(tick % MK.CP_EVERY === 0 && tick !== MK.lastCpTick) mkCheckpoint();
     }
     if(tick < target && matchNum === match){

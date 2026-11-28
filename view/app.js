@@ -319,7 +319,8 @@ function wkToPage(then, why){
 }
 // режим, которому нужна симуляция на странице (идёт сейчас)
 function wkMode(){
-  return WARM.on || SANDBOX.on || DEMOV.on || MK.busy || !!MK.cur || !!(typeof MAPED !== "undefined" && MAPED.on) ||
+  return WARM.on || SANDBOX.on || DEMOV.on || MK.busy || !!MK.cur || (typeof LABV !== "undefined" && LABV.on) ||   // (Scenario Lab) лаборатория — симуляция на странице
+    !!(typeof MAPED !== "undefined" && MAPED.on) ||
     ["chkLineups", "chkZoneEdit", "chkZoneAlign", "chkAlign", "chkNavWarp", "chkZoneShape"].some(function(id){ var c = document.getElementById(id); return c && c.checked; });
 }
 // кадр страницы, пока симуляция на странице: редактор / правка карты — остаться; ни одного режима WK_IDLE_MS — обратно в Worker
@@ -363,11 +364,11 @@ function frameBody(ts){
     // (v397, М146) догонять не больше FRAME_CATCHUP_MS за кадр: после скрытой вкладки или долгого кадра цикл раньше считал все
     // пропущенные тики разом (минута вкладки в фоне = ~3800 тиков в одном кадре — страница вставала на секунды, а следующий кадр
     // снова долгий — «снежный ком»). Теперь игра в такой момент идёт медленнее реального времени. Тики те же — игра не меняется
-    clockAcc(accumulator + Math.min(dt, FRAME_CATCHUP_MS));
+    clockAcc(accumulator + Math.min(dt, FRAME_CATCHUP_MS) * (LABV.on ? LABV.rate : 1));   // (Scenario Lab) скорость просмотра ×0,5…×4 — только в лаборатории
     // (v459) повтор клатча не успел до конца закупки — игра ждёт (те же тики потом, исход тот же)
     if(rpHold()) clockAcc(0);
-    while(accumulator >= TICK_MS){ stepTick(); clockAcc(accumulator - TICK_MS); }
-    mkAfterTicks();
+    while(accumulator >= TICK_MS){ stepTick(); if(LABV.on) labRecTick(); clockAcc(accumulator - TICK_MS); }   // (Scenario Lab) запись — только чтение
+    mkAfterTicks(); labFrame();
   }
   rpRecord();   // (v459) запись для повтора клатча — только читает
   if(!rpFrame(ts) && !tsFrame(ts)){   // идёт повтор клатча или сцена паузы — они рисуют экран сами

@@ -50,7 +50,13 @@ const res = { _: 'производный индекс карточек docs/scen
   totals: { categories: cats.length, cards: cards.length, origin: Object.keys(ORIG).length, originMissing: cards.filter(c => !c.origin).map(c => c.id), originOnly: Object.keys(ORIG).filter(id => !cards.some(c => c.id === id)), audit: Object.keys(AUDIT).length, autoGateOff: cards.filter(c => /^нет/.test(c.autoGate)).length, withScenes: cards.filter(c => c.scenes.length).length,
     unmappedFiles: [...new Set(cards.flatMap(c => c.files.filter(f => f.startsWith('?'))))] } };
 const text = JSON.stringify(res, null, 1) + '\n';
-if (process.argv.includes('--check')) { const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : ''; if (cur !== text) { console.error('rebuild/gen/scenario_catalog.json устарел: node tools/lab/catalog.js'); process.exit(1); } }
-else fs.writeFileSync(OUT, text);
+// для страницы (view/lab-catalog.js, показ): только поля, которые показывает меню лаборатории
+const UI = { categories: cats.map(x => ({ id: x.id, title: x.title, cards: x.cards })), cards: cards.map(c => ({ id: c.id, category: c.category, title: c.title, maps: c.maps, state: c.state, evidence: c.evidence,
+  autoGate: c.autoGate, mechanics: c.mechanics, files: c.files, scenes: c.scenes, f: ['situation', 'roles', 'start', 'knowledge', 'trigger', 'variants', 'errorA', 'correctB', 'visual'].reduce((o, k) => (o[k] = c.fields[k] || '', o), {}) })) };
+const VIEW = path.join(ROOT, 'view', 'lab-catalog.js'), viewText = '// [хозяева: —] (Scenario Lab S-1 / S-2) каталог сценариев для меню лаборатории — ПРОИЗВОДНЫЙ: node tools/lab/catalog.js (из docs/scenarios и\n' +
+  '// rebuild/scenario-lab), руками не править\nvar LAB_CATALOG = ' + JSON.stringify(UI) + ';\n';
+if (process.argv.includes('--check')) { const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '', cv = fs.existsSync(VIEW) ? fs.readFileSync(VIEW, 'utf8') : '';
+  if (cur !== text || cv !== viewText) { console.error('каталог лаборатории устарел (rebuild/gen/scenario_catalog.json, view/lab-catalog.js): node tools/lab/catalog.js'); process.exit(1); } }
+else { fs.writeFileSync(OUT, text); fs.writeFileSync(VIEW, viewText); }
 console.log('каталог: категорий ' + res.totals.categories + ', карточек ' + res.totals.cards + ' (в исходном каталоге ' + res.totals.origin + ', без пары: ' + (res.totals.originMissing.concat(res.totals.originOnly).join(' ') || 'нет') + ')' + ', с пометкой аудита ' + res.totals.audit + ' (автоматический вердикт выключен у ' + res.totals.autoGateOff +
   '), со сценами реестра ' + res.totals.withScenes + (res.totals.unmappedFiles.length ? ', старых номеров без нового пути: ' + res.totals.unmappedFiles.join(' ') : ''));

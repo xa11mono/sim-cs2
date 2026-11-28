@@ -789,6 +789,28 @@
    ],
    "src": "шапка файла"
   },
+  "lab-catalog.js": {
+   "mech": "каталог сценариев лаборатории для меню (производный: tools/lab/catalog.js)",
+   "owns": [],
+   "src": "шапка файла"
+  },
+  "lab.js": {
+   "mech": "Scenario Lab — меню, условия и seed, запуск, таймлайн, перемотка, инспектор, ошибки и приёмка владельцем (показ; игру зовёт командами)",
+   "owns": [
+    "labInit",
+    "labOpen",
+    "labRun",
+    "labFrame",
+    "labSeek",
+    "labStep",
+    "labIssueAdd",
+    "labIssueStatus",
+    "labExport",
+    "labImport",
+    "labStateFp"
+   ],
+   "src": "шапка файла"
+  },
   "trace.js": {
    "mech": "след решений (Р3.3) вне состояния игры: DLOG по номеру бота, dlog / dlogOf; инструмент why (tools/marks/why.js)",
    "owns": [
