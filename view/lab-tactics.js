@@ -68,11 +68,17 @@ function labPlayBrief(P){ var t = P.t;
 }
 // схема розыгрыша для картинки: пути групп к сайту (через мид — если маршрут идёт через мид), показ (фейк) пунктиром
 function labPlaySchemeSrc(P){ var t = P.t, s = t.site === "B" ? "B" : "A", o = s === "A" ? "B" : "A";
-  if(P.side === "CT") return Object.keys(t.roles || {anchorA: 1, mid: 1, anchorB: 1}).map(function(r, i){ var a = /A$/.test(r) ? "A" : /B$/.test(r) ? "B" : "mid"; return "C " + a + ":" + (20 + 8*i) + "," + (i % 2 ? 18 : -18); }).join("; ") + "; L " + (t.name || t.id).slice(0, 28);
-  var L = [], f = t.fake === "A" || t.fake === "B" ? t.fake : o;
+  var zp = function(z, near){ var c = typeof zonePoint === "function" ? zonePoint(z, near || null) : null; return c ? "@" + Math.round(c.x) + "," + Math.round(c.y) : null; };
+  if(P.side === "CT"){ var R = t.roles || {}, L0 = Object.keys(R).map(function(r, i){ var a = /A$/.test(r) ? "A" : /B$/.test(r) ? "B" : "mid", z = (R[r].pos || [])[0], q = z && zp(z, SITES[a] || null);
+      return "C " + (q || a + ":" + (20 + 8*i) + "," + (i % 2 ? 18 : -18)) + (R[r].lookPt ? "; E " + (q || a) + " @" + Math.round(R[r].lookPt[0]) + "," + Math.round(R[r].lookPt[1]) : ""); });
+    if(!L0.length) L0 = ["C A:20,0", "C mid:30,0", "C B:20,0"]; return L0.join("; ") + "; L " + (t.name || t.id).slice(0, 28); }
+  // маршруты групп — зоны розыгрыша (via) точками карты, по порядку; группа — своя линия, игроки — у точки сбора (stage)
+  var L = [], f = t.fake === "A" || t.fake === "B" ? t.fake : o, G = t.groups && t.groups.length ? t.groups : [];
   if(t.style === "fake") L.push("tf tspawn " + f + ":-40,0", "S " + f + ":-10,0");
-  var G = t.groups && t.groups.length ? t.groups : [{}]; G.forEach(function(g, i){ var off = (i - (G.length - 1)/2)*40, mid = (g.via || []).some(function(z){ return labZoneArea(z, t.site) === "mid"; });
-    L.push("t tspawn" + (t.style === "default" || mid ? " mid:" + off + "," + off : "") + " " + s + ":-30," + off); L.push("T " + s + ":-30," + off); });
-  if(t.style === "split" || t.style === "exec") L.push("S " + s + ":15,0");
+  G.forEach(function(g){ var pts = ["tspawn"]; (g.via || []).forEach(function(z){ var q = zp(z, SITES[s]); if(q && pts[pts.length - 1] !== q) pts.push(q); });
+    if(pts.length < 2) pts.push(s + ":-30,0"); L.push((t.style === "default" ? "tf " : "t ") + pts.join(" "));
+    var st = g.stage && zp(g.stage, SITES[s]); (g.roles || []).forEach(function(r, i){ L.push("T " + (st || pts[pts.length - 1]) ); }); });
+  if(!G.length) L.push("t tspawn " + s + ":-30,0", "T " + s + ":-30,0");
+  if(t.style === "split" || t.style === "exec" || t.style === "fast") L.push("S " + s + ":15,0");
   return L.concat(["L " + (t.name || t.id).slice(0, 28)]).join("; ");
 }

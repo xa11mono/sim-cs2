@@ -4,7 +4,7 @@
 // карты по направлению атаки T (от спавна T к якорю; минус «вдоль» — сторона T), так одна схема годится для любой карты.
 // Знаки: T p / C p — игрок T / CT; X p — погибший; G p — где видели (старое знание); t / c p q [r…] — путь T / CT; tf / cf — задуманный
 // или ложный путь (пунктир); g p q — бросок; S / M / F / H p — дым / огонь / флеш / HE; B p — бомба; E p q — взгляд из p на q;
-// W p q — стена; O p — звук; R p [радиус] — район; Q p текст — подпись; L текст — плашка.
+// W p q — стена; O p — звук; R p [радиус] — район; Q p текст — подпись; L текст — плашка. Точка «@x,y» — координата карты (маршруты розыгрышей).
 var LAB_SCHEMES = {
   "SL-01-01": "t tspawn A:-60,0; T A:-60,0; T A:-95,20; C A:10,-20; E A:-95,20 A:10,-20; L размен",
   "SL-01-02": "T A:-80,0; E A:-80,0 A:0,0; C A:0,0; c A:0,0 A:40,25; W A:30,12 A:55,12; L отход CT",
@@ -141,7 +141,7 @@ function labSchemeBase(){
 function labSchemeDraw(card){
   var B = labSchemeBase(), src = card.scheme || LAB_SCHEMES[card.id]; if(!B || !src) return null;
   var tsp = T_SPAWN, an = {A: SITES.A, B: SITES.B, mid: typeof GEO !== "undefined" && GEO.ctMid || {x: (SITES.A.x + SITES.B.x)/2, y: (SITES.A.y + SITES.B.y)/2}, tspawn: T_SPAWN, ctspawn: CT_SPAWN};
-  var pt = function(s){ var p = s.split(":"), a = an[p[0]]; if(!a) return null; var d = (p[1] || "0,0").split(",").map(Number), to = p[0] === "tspawn" ? an.mid : a, ux = to.x - tsp.x, uy = to.y - tsp.y, L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L;
+  var pt = function(s){ if(s.charAt(0) === "@"){ var q = s.slice(1).split(",").map(Number); return {x: q[0], y: q[1]}; } var p = s.split(":"), a = an[p[0]]; if(!a) return null; var d = (p[1] || "0,0").split(",").map(Number), to = p[0] === "tspawn" ? an.mid : a, ux = to.x - tsp.x, uy = to.y - tsp.y, L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L;
     return {x: a.x + d[0]*ux - d[1]*uy, y: a.y + d[0]*uy + d[1]*ux}; };
   var ops = src.split(";").map(function(s){ var w = s.trim().split(" "); return {k: w[0], w: w.slice(1)}; }), all = [];
   ops.forEach(function(o){ if(o.k === "L") return; (o.k === "Q" ? o.w.slice(0, 1) : o.w).forEach(function(s){ var p = pt(s); if(p) all.push(p); }); });
