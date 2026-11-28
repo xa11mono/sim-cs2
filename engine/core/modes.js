@@ -13,7 +13,8 @@ var RC_HALF = null;
 // ctSetup: id расстановки CT (MAP.tactics.ctSetups)}; null — обычный матч (выбор как всегда). Читают только хозяева выбора: chooseTactic
 // (набор тактик сужается до закреплённой) и выбор расстановки CT (вес — только у закреплённой); решения внутри раунда не трогает
 var LAB = null;
-function labSet(cfg){ LAB = cfg ? {tTac: cfg.tTac || null, ctSetup: cfg.ctSetup || null} : null; return LAB; }
+// strict — строгий режим тактики (S-4: стратегический перекол не применяется, предложение записывается — tRecallOk, engine/team/igl.js)
+function labSet(cfg){ LAB = cfg ? {tTac: cfg.tTac || null, ctSetup: cfg.ctSetup || null, strict: !!cfg.strict} : null; return LAB; }
 // (Р5.2, 26.11) показ нужен: строки войса, надпись смены сторон — то, что только показывают. Страница — да, Node — нет (как было: проверка
 // `typeof document`); ядро в Worker страницы включает его само (tools/node/core_build.py, обработчик команд)
 var SIM_SHOW = typeof document !== "undefined";

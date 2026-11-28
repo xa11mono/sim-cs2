@@ -98,6 +98,7 @@
   "fx.js",
   "scoreboard.js",
   "trace.js",
+  "lab-rec.js",
   "marks-hook.js",
   "warmup.js",
   "observer.js",
@@ -871,6 +872,14 @@
    "sys": "наблюдение",
    "dir": "engine/debug",
    "legacy": "645"
+  },
+  {
+   "file": "lab-rec.js",
+   "id": "lab-rec",
+   "part": "watch",
+   "sys": "наблюдение",
+   "dir": "engine/debug",
+   "legacy": ""
   },
   {
    "file": "marks-hook.js",

@@ -105,7 +105,7 @@ function tBrainExecGo(K){
     // (00_PLAN п.10, ответ 6А) и когда появился реальный плант (tPlantChance, save-retake): сейв снят, при том же раскладе в этом раунде не включается
     K.plantGo = tPlantChance(K.tsS, K.secLeft);
     if(!K.plantGo && (K.sitS === K.tt.saveSit || tSaveWant(K.tsS, K.tsS.length, aliveCount("CT"), K.secLeft, K.site))){ K.tt.saveSit = K.sitS; tSaveHold(); return true; }
-    if(K.plantGo){ K.tt.plantGo = roundNum+":"+K.sitS; if(K.plantGo !== K.tt.site) tSetSite(K.tt, K.plantGo); voiceLog("T", "tplgo"+roundNum, K.tsS[0].id, K.plantGo+" пустой — успеваем поставить, идём"); }
+    if(K.plantGo){ K.tt.plantGo = roundNum+":"+K.sitS; if(K.plantGo !== K.tt.site && tRecallOk(K.tt, K.plantGo, "плант на другом сайте", "концовка")) tSetSite(K.tt, K.plantGo); voiceLog("T", "tplgo"+roundNum, K.tsS[0].id, K.plantGo+" пустой — успеваем поставить, идём"); }
     K.tt.saving = 0; K.tt.saveSit = null;
     K.tsS.forEach(function(b){ retakeSetSaveSpot(b, null); if(b.post && b.post.tag === "save") clearPost(b); });
     logEvent("T: сейв снят — теперь "+K.sitS+", играем раунд");
@@ -210,7 +210,7 @@ function tBrainSiteSwitch(K){
     // в тот же тик «на A стак — перекол на B») бомба лежит у нашего сайта — перекол на другой не идёт: без неё там нечего делать, а нести её
     // через полкарты из-под огня — это не перекол. Сначала бомба (за ней идут — fetch), потом решение
     var bombHere = bomb && bomb.state === "dropped" && DM.hypot(bomb.x-SITES[K.tt.site].x, bomb.y-SITES[K.tt.site].y) < BOMB_HERE_R;
-    if(!bombHere && pickOther && carOK && !tSiteTaking(K.tt) && aliveT >= (lateOK ? 2 : 3) && beliefCount("T", BZ.siteNear[K.other]||[]) < 0.9 && there < 1.5 && iglReads(K.tt, "po") && iglTake(K.tt, poSig ? poSig.tick : tick)){
+    if(!bombHere && pickOther && carOK && !tSiteTaking(K.tt) && aliveT >= (lateOK ? 2 : 3) && beliefCount("T", BZ.siteNear[K.other]||[]) < 0.9 && there < 1.5 && iglReads(K.tt, "po") && tRecallOk(K.tt, K.other, "перекол", "сняли опорника — сайт пустой") && iglTake(K.tt, poSig ? poSig.tick : tick)){
       K.tt.rebound = true;
       voiceLog("T", "reb"+K.other, "IGL", lateOK ? "ПЕРЕКОЛЛ "+K.tt.site+" → "+K.other+": на "+K.tt.site+" их больше, на "+K.other+" сняли опорника — бомба на "+K.other+"!" : "минус на "+K.other+", там пусто — все на "+K.other+"!");
       logEvent("IGL: перекол → "+K.other+" (сняли CT, сайт пустой)");
@@ -222,7 +222,7 @@ function tBrainSiteSwitch(K){
                                          : (here - there >= 2 && (here >= 3.5 || deathsHere >= 2));
     // стак = минимум двое реально замечены/услышаны у сайта сейчас (или минус там)
     if(stackRead && (freshC[K.tt.site]||0) < 2 && deathsHere < 1) stackRead = false;
-    if(!bombHere && aliveT >= needAlive && stackRead && !tSiteTaking(K.tt) && iglReads(K.tt, "st") && iglTake(K.tt, tick)){
+    if(!bombHere && aliveT >= needAlive && stackRead && !tSiteTaking(K.tt) && iglReads(K.tt, "st") && tRecallOk(K.tt, K.other, "перекол", "стак на " + K.tt.site) && iglTake(K.tt, tick)){
       K.tt.rebound = true;
       logEvent("IGL: на "+K.tt.site+" стак (~"+Math.round(here)+"), перепривязка → "+K.other);
       // (v324) перекол говорится в войс — раньше был только в консоли, и в войсе потом звучало «бомба на B», хотя все шли на A
@@ -245,7 +245,7 @@ function tBrainSiteSwitch(K){
     // (v519, пак 09.11 п.12; А-6: на раше в первые секунды «B пустой, бомба рядом — ставим B!») «там пусто» — по знанию команды (siteAssess, 150: каждый
     // живой CT где-то замечен, и не у того сайта), а не «по карте вероятностей меньше 0,9» — в начале раунда о CT ещё ничего не знают, и отсутствие
     // информации считалось пустым сайтом
-    if(dOe < dHe && bOe < 0.9 && bOe < bHe && eOe.n < 1.5 && siteAssess("T", K.other).level === "empty" && !tSiteTaking(K.tt) && iglTake(K.tt, tick)){
+    if(dOe < dHe && bOe < 0.9 && bOe < bHe && eOe.n < 1.5 && siteAssess("T", K.other).level === "empty" && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол на выходе", "другой сайт пуст, носителю ближе") && iglTake(K.tt, tick)){
       K.tt._exReb = true;
       voiceLog("T", "exreb"+K.other, "IGL", K.other+" пустой, бомба рядом — ставим "+K.other+"!");
       logEvent("IGL: на выходе перекол → "+K.other+" (носителю ближе, там пусто)");
@@ -265,7 +265,7 @@ function tBrainSiteSwitch(K){
       // команды (beliefCount: гипотезы врагов с направлением хода, уже со смертью своего), и другой сайт по знанию не полнее нашего: у него
       // меньше ждём врагов, или столько же, а носителю туда ближе. Было: «меньше одного врага» (0,69 < 0,9) и никого не видели и не слышали
       // за 6 с — знание о karrigan (0,69 на B против 0,57 на A) не учитывалось, и перекол уводил всех на сайт, где их ждали больше
-      if(bO < 0.9 && (bO < bH || (bO <= bH && dOc < dHc)) && K.secLeft > dOc/SPEED + PLANT_TICKS/TICK_HZ + 8 && !tSiteTaking(K.tt) && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
+      if(bO < 0.9 && (bO < bH || (bO <= bH && dOc < dHc)) && K.secLeft > dOc/SPEED + PLANT_TICKS/TICK_HZ + 8 && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст") && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
         K.tt._clrReb = true; K.tt.rebound = true;
         // (ответ владельца 2) подтверждённо пуст (позиции и подходы проверены / закрыты) — выход и плант сразу; только вероятно пуст (все CT
         // замечены в другом месте) — переколл, но занимать осторожно: сетап (занять и прочекать сайт), выход — по таймингу
@@ -309,7 +309,7 @@ function tBrainMidTake(K){
     if(aCT <= 2 && K.aT > aCT){ K.tt.fewGo = true; tFastGo(K.tt, function(){
       var seenHere = intelEstimate("T", K.site.x, K.site.y, 600, 8*TICK_HZ).seen, seenOther = intelEstimate("T", SITES[K.other].x, SITES[K.other].y, 600, 8*TICK_HZ).seen;
       var was = K.tt.site;
-      if(seenHere > 0 && seenOther === 0 && !tSiteTaking(K.tt)){ tSetSite(K.tt, K.other);   // (22.11, Ж16) последних видели у нас, но сайт берётся — добиваем здесь
+      if(seenHere > 0 && seenOther === 0 && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "добивание", "последних видели у своего сайта")){ tSetSite(K.tt, K.other);   // (22.11, Ж16) последних видели у нас, но сайт берётся — добиваем здесь
         K.site = SITES[K.tt.site]; K.g = GEO[K.tt.site]; K.other = K.tt.site === "A" ? "B" : "A"; }
       K.tt.fewGo = true; tPhaseSet(K.tt, "execute", "tBrainMidTake"); K.tt.execStart = tick; siteHeatPending[K.tt.site] = 1;
       voiceLog("T", "few"+roundNum, "IGL", was !== K.tt.site ? "ПЕРЕКОЛЛ "+was+" → "+K.tt.site+": их осталось "+aCT+", на "+was+" видели — заходим сейчас!"
@@ -348,7 +348,7 @@ function tBrainTeam(K){
   if(bomb.state !== "planted" && !K.tt.saving && K.ts.length){
     var aC = aliveCount("CT"); K.aT = K.ts.length;
     var pcS = K.tt.plantGo !== roundNum+":"+K.aT+"v"+aC && tSaveWant(K.ts, K.aT, aC, K.secLeft, K.site) ? tPlantChance(K.ts, K.secLeft) : false;
-    if(pcS){ K.tt.plantGo = roundNum+":"+K.aT+"v"+aC; if(pcS !== K.tt.site) tSetSite(K.tt, pcS); voiceLog("T", "tplgo"+roundNum, K.ts[0].id, pcS+" пустой — успеваем поставить, идём"); }   // (п.10, ответ 6А) реальный плант — не сейв
+    if(pcS){ K.tt.plantGo = roundNum+":"+K.aT+"v"+aC; if(pcS !== K.tt.site && tRecallOk(K.tt, pcS, "плант на другом сайте", "концовка")) tSetSite(K.tt, pcS); voiceLog("T", "tplgo"+roundNum, K.ts[0].id, pcS+" пустой — успеваем поставить, идём"); }   // (п.10, ответ 6А) реальный плант — не сейв
     else if(pcS === null && K.tt.plantGo !== roundNum+":"+K.aT+"v"+aC){
       K.tt.saving = tick; K.tt.saveSit = K.aT+"v"+aC; saveCancelTrades("T");
       logEvent("T: сейв — "+K.aT+"v"+aC+", "+Math.round(K.secLeft)+"с — сохраняем оружие");
@@ -366,7 +366,7 @@ function tBrainTeam(K){
     // (00_PLAN п.10, ответ 6А) и когда появился реальный плант (tPlantChance, save-retake): сейв снят, при том же раскладе в этом раунде не включается
     K.plantGo = tPlantChance(K.tsS, K.secLeft);
     if(!K.plantGo && (K.sitS === K.tt.saveSit || tSaveWant(K.tsS, K.tsS.length, aliveCount("CT"), K.secLeft, K.site))){ K.tt.saveSit = K.sitS; tSaveHold(); return true; }
-    if(K.plantGo){ K.tt.plantGo = roundNum+":"+K.sitS; if(K.plantGo !== K.tt.site) tSetSite(K.tt, K.plantGo); voiceLog("T", "tplgo"+roundNum, K.tsS[0].id, K.plantGo+" пустой — успеваем поставить, идём"); }
+    if(K.plantGo){ K.tt.plantGo = roundNum+":"+K.sitS; if(K.plantGo !== K.tt.site && tRecallOk(K.tt, K.plantGo, "плант на другом сайте", "концовка")) tSetSite(K.tt, K.plantGo); voiceLog("T", "tplgo"+roundNum, K.tsS[0].id, K.plantGo+" пустой — успеваем поставить, идём"); }
     K.tt.saving = 0; K.tt.saveSit = null;
     K.tsS.forEach(function(b){ retakeSetSaveSpot(b, null); if(b.post && b.post.tag === "save") clearPost(b); });
     logEvent("T: сейв снят — теперь "+K.sitS+", играем раунд");

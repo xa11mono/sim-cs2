@@ -98,7 +98,7 @@ function tIglReplan(tt, site, other, secLeft){
         if(dS0 - dS1 > 120 && dO1 - dO0 > 80 && dS1 < 1400) toward.push(rid); }
       if(toward.length >= (aliveCT <= 3 ? 1 : 2) && !tSiteTaking(tt) && iglTake(tt, tick)){   // (22.11, Ж16) сайт берётся — не уходим
         tt._rotDone = tick;
-        if(hashRand(roundNum*389 + matchNum*23 + 7) < 0.6){
+        if(hashRand(roundNum*389 + matchNum*23 + 7) < 0.6 && tRecallOk(tt, other, "перекол IGL", "ротация CT на " + tt.site)){
           tt.rebound = true;
           var ctrR = {x:0, y:0}, tsR = bots.filter(function(b){ return b.team === "T" && b.alive; });
           tsR.forEach(function(b){ ctrR.x += b.x/tsR.length; ctrR.y += b.y/tsR.length; });
@@ -123,7 +123,7 @@ function tIglReplan(tt, site, other, secLeft){
       var ctr = {x:0, y:0}, tsA = bots.filter(function(b){ return b.team === "T" && b.alive; });
       tsA.forEach(function(b){ ctr.x += b.x/tsA.length; ctr.y += b.y/tsA.length; });
       var travel = DM.hypot(ctr.x-SITES[other].x, ctr.y-SITES[other].y)*1.4/SPEED;
-      var goOther = otherB < 1.2 && secLeft > travel + 15 && !tSiteTaking(tt);   // (22.11, Ж16)
+      var goOther = otherB < 1.2 && secLeft > travel + 15 && !tSiteTaking(tt) && tRecallOk(tt, other, "перекол IGL", "выход не прошёл");   // (22.11, Ж16); строгий режим — отход и повторный заход на свой сайт
       tsA.forEach(function(b){ routeDrop(b, true); stageSetStageInfo(b, null); });
       tt.takeAssign = null; tt.plantPick = null; tt.wave2 = null; tt.w1Contact = null; tt._popDone = false; tt._waitLog = false;
       nadeFlags.tExec = false; nadeFlags.tExecSm = false; nadeFlags.peekFlashPlanned = false;
@@ -200,6 +200,18 @@ function tSiteTaking(tt){
   if(!kills) return false;
   var tNear = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && nearP(b.x, b.y, b.z, S.x, S.y, null, BOMB_HERE_R); }).length;
   return tNear > 0 && beliefCount("T", BZ.siteNear[tt.site] || []) <= tNear;
+}
+// (28.11, Scenario Lab S-4) строгий режим тактики (LAB.strict): стратегическая смена сайта (перекол IGL / мозга T, плант на другом сайте)
+// не применяется — предложение, его вид, причина, фаза и тактика записываются (tt.labBlocked, след решений); оценка ситуации идёт как
+// обычно, локальная адаптация, бой, гранаты, отход — как в матче. Смена сайта, заложенная в саму тактику (фейк), и «на свой не успеть» —
+// не перекол, их здесь не спрашивают. Обычный матч (LAB без strict) — всегда «да»: игра та же (отпечаток)
+function tRecallOk(tt, site, kind, why){
+  if(!(LAB && LAB.strict) || !site || site === tt.site) return true;
+  var key = roundNum + ":" + kind + ":" + tt.site + ">" + site, L = tt.labBlocked || (tt.labBlocked = []);
+  if(!L.some(function(e){ return e.key === key; })){
+    L.push({key: key, round: roundNum, tick: tick, sec: Math.round((tick - roundStartTick)/TICK_HZ), from: tt.site, to: site, kind: kind, why: why || "", phase: tt.phase, tac: tt.tac && tt.tac.id});
+    dlogTeam("T", "строгий режим", "перекол " + tt.site + " → " + site + " не применён (" + kind + (why ? ": " + why : "") + ")"); }
+  return false;
 }
 function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   var old = tt.site;

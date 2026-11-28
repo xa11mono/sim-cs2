@@ -4199,7 +4199,12 @@
   {
    "var": "CTSET_DBG",
    "class": "диагностика",
-   "read_by_core": []
+   "read_by_core": [
+    "lab-rec.js:34",
+    "lab-rec.js:34",
+    "lab-rec.js:34",
+    "lab-rec.js:34"
+   ]
   },
   {
    "var": "DEMOV",
@@ -4212,33 +4217,33 @@
     "shoot.js:68",
     "round.js:159",
     "tick-step.js:30",
-    "modes.js:142",
-    "modes.js:149",
-    "modes.js:152",
-    "modes.js:152",
-    "modes.js:152",
-    "modes.js:152",
-    "modes.js:152",
-    "modes.js:156",
-    "modes.js:157",
-    "modes.js:157",
-    "modes.js:157",
-    "modes.js:159",
-    "modes.js:159",
+    "modes.js:148",
+    "modes.js:155",
+    "modes.js:158",
+    "modes.js:158",
+    "modes.js:158",
+    "modes.js:158",
+    "modes.js:158",
     "modes.js:162",
+    "modes.js:163",
+    "modes.js:163",
+    "modes.js:163",
+    "modes.js:165",
     "modes.js:165",
     "modes.js:168",
-    "modes.js:168",
-    "modes.js:168",
-    "modes.js:169",
-    "modes.js:170",
-    "modes.js:170",
-    "modes.js:170",
-    "modes.js:173",
-    "modes.js:173",
-    "modes.js:180",
-    "modes.js:181",
-    "modes.js:181"
+    "modes.js:171",
+    "modes.js:174",
+    "modes.js:174",
+    "modes.js:174",
+    "modes.js:175",
+    "modes.js:176",
+    "modes.js:176",
+    "modes.js:176",
+    "modes.js:179",
+    "modes.js:179",
+    "modes.js:186",
+    "modes.js:187",
+    "modes.js:187"
    ]
   },
   {
@@ -4263,6 +4268,23 @@
     "trace.js:19",
     "trace.js:21",
     "trace.js:39"
+   ]
+  },
+  {
+   "var": "LABREC",
+   "class": "диагностика",
+   "read_by_core": [
+    "lab-rec.js:12",
+    "lab-rec.js:23",
+    "lab-rec.js:27",
+    "lab-rec.js:43"
+   ]
+  },
+  {
+   "var": "LABREC_HOOKED",
+   "class": "диагностика",
+   "read_by_core": [
+    "lab-rec.js:11"
    ]
   },
   {
@@ -4378,15 +4400,15 @@
     "move.js:122",
     "move.js:123",
     "tick-step.js:29",
-    "modes.js:139",
-    "modes.js:139",
-    "modes.js:195",
-    "modes.js:200",
-    "modes.js:200",
+    "modes.js:145",
+    "modes.js:145",
     "modes.js:201",
-    "modes.js:201",
-    "modes.js:201",
-    "modes.js:202"
+    "modes.js:206",
+    "modes.js:206",
+    "modes.js:207",
+    "modes.js:207",
+    "modes.js:207",
+    "modes.js:208"
    ]
   },
   {
@@ -4427,16 +4449,16 @@
    "read_by_core": [
     "round.js:97",
     "round.js:97",
-    "modes.js:48",
-    "modes.js:52",
-    "modes.js:53",
-    "modes.js:53",
+    "modes.js:54",
+    "modes.js:58",
     "modes.js:59",
-    "modes.js:60",
-    "modes.js:60",
-    "modes.js:150",
-    "modes.js:196",
-    "modes.js:196",
+    "modes.js:59",
+    "modes.js:65",
+    "modes.js:66",
+    "modes.js:66",
+    "modes.js:156",
+    "modes.js:202",
+    "modes.js:202",
     "src/snapshot.js:245",
     "src/snapshot.js:245"
    ]
@@ -4445,7 +4467,7 @@
    "var": "accumulator",
    "class": "показ",
    "read_by_core": [
-    "modes.js:218"
+    "modes.js:224"
    ]
   },
   {
@@ -4467,7 +4489,7 @@
     "damage.js:248",
     "decide.js:263",
     "round.js:104",
-    "modes.js:219"
+    "modes.js:225"
    ]
   },
   {
@@ -4503,7 +4525,7 @@
     "tick-step.js:145",
     "tick-step.js:149",
     "tick-step.js:149",
-    "modes.js:219",
+    "modes.js:225",
     "src/snapshot.js:180",
     "src/snapshot.js:180"
    ]
@@ -4524,7 +4546,7 @@
     "shoot.js:387",
     "round.js:104",
     "round.js:226",
-    "modes.js:219",
+    "modes.js:225",
     "src/snapshot.js:180",
     "src/snapshot.js:180"
    ]
