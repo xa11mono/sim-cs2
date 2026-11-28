@@ -1,0 +1,3202 @@
+{
+  "schema": "scenario-lab-design-catalog-v1",
+  "base_commit": "cd7d56f9ebcb773b5dfac6da225258fe3b0687a9",
+  "status": "DESIGN_ONLY",
+  "description": "ТЗ; не исполняемый формат сценариев. Все варианты, источники, триггеры и пороги требуют реализации и проверки.",
+  "groups": [
+    {
+      "id": "01",
+      "title": "Размен и поддержка",
+      "mechanics": [
+        "M20",
+        "M30",
+        "M34",
+        "M54",
+        "M71",
+        "M81",
+        "M94",
+        "M98"
+      ],
+      "reference_sections": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9"
+    },
+    {
+      "id": "02",
+      "title": "Навигация и движение",
+      "mechanics": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M07",
+        "M10",
+        "M11",
+        "M12",
+        "M13",
+        "M14",
+        "M15",
+        "M16",
+        "M17",
+        "M18",
+        "M19",
+        "M20",
+        "M21",
+        "M22",
+        "M23",
+        "M24",
+        "M25",
+        "M33",
+        "M36",
+        "M37",
+        "M140"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6"
+    },
+    {
+      "id": "03",
+      "title": "Взгляд и реакция",
+      "mechanics": [
+        "M05",
+        "M06",
+        "M34",
+        "M38",
+        "M40",
+        "M73",
+        "M80",
+        "M81",
+        "M82",
+        "M83",
+        "M84",
+        "M85",
+        "M90",
+        "M99"
+      ],
+      "reference_sections": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8"
+    },
+    {
+      "id": "04",
+      "title": "Перестрелки и выживание",
+      "mechanics": [
+        "M38",
+        "M82",
+        "M90",
+        "M91",
+        "M92",
+        "M93",
+        "M94",
+        "M95",
+        "M96",
+        "M97",
+        "M98",
+        "M99",
+        "M100",
+        "M102",
+        "M103",
+        "M104"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9"
+    },
+    {
+      "id": "05",
+      "title": "Физика гранат",
+      "mechanics": [
+        "M03",
+        "M04",
+        "M08",
+        "M113",
+        "M114",
+        "M115",
+        "M116"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js"
+    },
+    {
+      "id": "06",
+      "title": "Тактическое применение гранат",
+      "mechanics": [
+        "M30",
+        "M35",
+        "M37",
+        "M110",
+        "M111",
+        "M112",
+        "M113",
+        "M114",
+        "M117",
+        "M118",
+        "M119",
+        "M120",
+        "M121",
+        "M122"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13"
+    },
+    {
+      "id": "07",
+      "title": "Восприятие и знания",
+      "mechanics": [
+        "M05",
+        "M06",
+        "M08",
+        "M21",
+        "M70",
+        "M72",
+        "M73",
+        "M74",
+        "M75",
+        "M76",
+        "M77",
+        "M78",
+        "M90"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5"
+    },
+    {
+      "id": "08",
+      "title": "Командная тактика T",
+      "mechanics": [
+        "M23",
+        "M30",
+        "M31",
+        "M32",
+        "M33",
+        "M34",
+        "M35",
+        "M36",
+        "M37",
+        "M39",
+        "M41",
+        "M43",
+        "M44",
+        "M45",
+        "M50",
+        "M52",
+        "M53",
+        "M54",
+        "M58",
+        "M110",
+        "M118"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6"
+    },
+    {
+      "id": "09",
+      "title": "Командная тактика CT",
+      "mechanics": [
+        "M23",
+        "M34",
+        "M39",
+        "M40",
+        "M41",
+        "M42",
+        "M43",
+        "M44",
+        "M55",
+        "M56",
+        "M58",
+        "M81",
+        "M120"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8"
+    },
+    {
+      "id": "10",
+      "title": "Постплант",
+      "mechanics": [
+        "M30",
+        "M34",
+        "M39",
+        "M40",
+        "M41",
+        "M52",
+        "M57",
+        "M81",
+        "M97",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11"
+    },
+    {
+      "id": "11",
+      "title": "Ретейк",
+      "mechanics": [
+        "M11",
+        "M30",
+        "M41",
+        "M55",
+        "M58",
+        "M60",
+        "M73",
+        "M74",
+        "M111",
+        "M119",
+        "M130"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11"
+    },
+    {
+      "id": "12",
+      "title": "Сейв и охота",
+      "mechanics": [
+        "M11",
+        "M30",
+        "M44",
+        "M57",
+        "M59",
+        "M60",
+        "M73",
+        "M78",
+        "M95",
+        "M97",
+        "M130",
+        "M132"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в"
+    },
+    {
+      "id": "13",
+      "title": "Бомба",
+      "mechanics": [
+        "M30",
+        "M31",
+        "M35",
+        "M37",
+        "M41",
+        "M52",
+        "M55",
+        "M74",
+        "M130",
+        "M131"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11"
+    },
+    {
+      "id": "14",
+      "title": "Экономика и оружие",
+      "mechanics": [
+        "M39",
+        "M44",
+        "M45",
+        "M50",
+        "M51",
+        "M78",
+        "M101",
+        "M102",
+        "M104",
+        "M110",
+        "M132",
+        "M133",
+        "M134"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1"
+    },
+    {
+      "id": "15",
+      "title": "Клатчи, нестандартные ситуации и технические регрессии",
+      "mechanics": [
+        "M00",
+        "M05",
+        "M30",
+        "M35",
+        "M57",
+        "M59",
+        "M60",
+        "M74",
+        "M90",
+        "M97",
+        "M102",
+        "M130",
+        "M133",
+        "M134",
+        "M135",
+        "M140",
+        "M141",
+        "M142",
+        "M143",
+        "M146"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SL-01-01",
+      "group": "01",
+      "title": "Помощь до смерти entry",
+      "setup": "Mirage A Ramp: T1 первым выходит к Tetris, T2 рядом, CT обнаружен на доступной линии; другие роли сохранены",
+      "variants": "T1 ещё жив / убит / ранен; T2 может разменять / отделён стеной / держит критический фланг",
+      "visual_review": "Поддержка готовится до смерти; видны позиция и линия размена, взаимное прикрытие; допустимы флеш, продвижение, прикрытие отхода",
+      "automatic_checks": "События контакта, запрос поддержки, начало движения, доступность линии, смерть; не требовать убийства",
+      "mechanic_ids": [
+        "M20",
+        "M71",
+        "M94",
+        "M98"
+      ],
+      "reference_sections": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-01-02",
+      "group": "01",
+      "title": "CT отходит за укрытие",
+      "setup": "Mirage A Ramp–Tetris: защитник получил урон и исчез; T имеют последний контакт и поддержку",
+      "variants": "Открытый следующий угол / второй известный CT / нет поддержки",
+      "visual_review": "T оценивают окно занятия пространства, могут занять промежуточный угол; не считать скрытого CT мёртвым; оправданное ожидание допустимо",
+      "automatic_checks": "Последний контакт, кандидаты продвижения, реальный путь, назначение постов",
+      "mechanic_ids": [
+        "M34",
+        "M54",
+        "M94",
+        "M98"
+      ],
+      "reference_sections": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-01-03",
+      "group": "01",
+      "title": "Толпа на выходе",
+      "setup": "Mirage B Apps: несколько T подошли к узкому выходу под защитником",
+      "variants": "Раш / тихий выход; свободное место на сайте / перекрёстный огонь",
+      "visual_review": "Игроки не накладывают одинаковые задачи бессмысленно: первый контакт, размен, другие углы, гранаты; очередь в узком проходе сама по себе нормальна",
+      "automatic_checks": "Пересечение тел и маршрутов, распределение углов, причины остановок",
+      "mechanic_ids": [
+        "M20",
+        "M34",
+        "M36",
+        "M81"
+      ],
+      "reference_sections": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-01-04",
+      "group": "01",
+      "title": "Дабл-пик и кроссфайр",
+      "setup": "Ancient B: два союзника имеют разные доступные линии на известного врага",
+      "variants": "Согласованный пик / враг скрыт / союзник ослеплён",
+      "visual_review": "Синхронизация по возможности, а не обязательное одновременное действие; не мешают друг другу",
+      "automatic_checks": "Время контактов, заявки, видимость, возможность размена",
+      "mechanic_ids": [
+        "M71",
+        "M81",
+        "M94",
+        "M98"
+      ],
+      "reference_sections": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-01-05",
+      "group": "01",
+      "title": "Поддержка при смене цели",
+      "setup": "Mirage Mid: entry теряет контакт и видит новый; support готовится к старому",
+      "variants": "Старый враг может вернуться / новая угроза опаснее / потеря связи",
+      "visual_review": "Поддержка не исчезает только из-за потери LOS, при необходимости обоснованно переназначается",
+      "automatic_checks": "Переход задач, актуальность знаний, освобождение старого lock",
+      "mechanic_ids": [
+        "M30",
+        "M71",
+        "M94",
+        "M98"
+      ],
+      "reference_sections": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-01-06",
+      "group": "01",
+      "title": "Носитель и люркер не универсальный support",
+      "setup": "T выходят A, люркер B, носитель бомбы с основной группой",
+      "variants": "Support погиб / люркер близко / носитель один доступен",
+      "visual_review": "Назначение учитывает роль, бомбу и путь, не бросает фланг без причины",
+      "automatic_checks": "Кандидаты, приоритет задач, роли, фактическое исполнение",
+      "mechanic_ids": [
+        "M30",
+        "M54",
+        "M71",
+        "M98"
+      ],
+      "reference_sections": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-01",
+      "group": "02",
+      "title": "Окно и очередь",
+      "setup": "Историческая отметка mir_stuck_window; CT1 и CT3 у Window",
+      "variants": "По одному / двое / союзник навстречу; свободный и занятый выход",
+      "visual_review": "Плавное прохождение по доступной высоте; не прыгают бесконечно, не проходят друг через друга; законная очередь допустима",
+      "automatic_checks": "Граф пути, z, скорость, столкновения, эпизоды stall; старую отметку проверить отдельно от адаптации",
+      "mechanic_ids": [
+        "M13",
+        "M14",
+        "M15",
+        "M17",
+        "M18",
+        "M20"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-02",
+      "group": "02",
+      "title": "Прыжок и приземление",
+      "setup": "Mirage окно, перепад уровня; Ancient фактический доступный перепад из navmesh",
+      "variants": "Бег / шаг; разные направления; высокий недоступный участок",
+      "visual_review": "Непрерывная траектория и физический переход, нет телепорта между этажами",
+      "automatic_checks": "Координаты и скорость по тикам, переходы nav, физические границы из игры",
+      "mechanic_ids": [
+        "M13",
+        "M15",
+        "M17",
+        "M25"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-03",
+      "group": "02",
+      "title": "Лестница",
+      "setup": "Mirage Ladder Room, подтверждённая лестница в данных карты",
+      "variants": "Вверх / вниз / встречный / прерванный подъём",
+      "visual_review": "Реальная траектория, направление взгляда и выход с лестницы согласованы; нет мгновенного перехода",
+      "automatic_checks": "Состояние лестницы, z, доступность входа и выхода",
+      "mechanic_ids": [
+        "M13",
+        "M14",
+        "M17",
+        "M25"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-04",
+      "group": "02",
+      "title": "Прямая близость против пути",
+      "setup": "Mirage A ramp и Palace; игрок и цель близки через стену, путь проходит по другому маршруту",
+      "variants": "Путь открыт / обход / отсутствует",
+      "visual_review": "Назначение учитывает реальный путь; не бегает в стену или к выходу с обратной стороны без причины",
+      "automatic_checks": "nav path, travel time, кэш и его ключи, отклонение недостижимого",
+      "mechanic_ids": [
+        "M01",
+        "M02",
+        "M10",
+        "M11",
+        "M12",
+        "M22",
+        "M33"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-05",
+      "group": "02",
+      "title": "Огонь на маршруте",
+      "setup": "Ancient проход к цели пересекает активный молотов",
+      "variants": "Есть обход / нет обхода / огонь гаснет / срочная задача",
+      "visual_review": "Видны пересмотр маршрута и обоснованный риск; не топчется на краю или ходит через огонь без причины",
+      "automatic_checks": "Данные огня, изменение пути и доступности; нанесённый урон",
+      "mechanic_ids": [
+        "M11",
+        "M12",
+        "M16",
+        "M17",
+        "M18"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-06",
+      "group": "02",
+      "title": "Застревание и законное стояние",
+      "setup": "Узкий проход, bot получил достижимый пост; контрольный bot стоит на углу",
+      "variants": "Геометрия / свободный шаг / конфликт задачи / ожидание союзника",
+      "visual_review": "Различить попытку двигаться и сознательное удержание; не считать все паузы ошибками",
+      "automatic_checks": "История позиции внутри окна, причины блоков, один эпизод, вклад каждого события",
+      "mechanic_ids": [
+        "M17",
+        "M18",
+        "M19",
+        "M33",
+        "M37",
+        "M140"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-07",
+      "group": "02",
+      "title": "Шаг, бег и стрейф",
+      "setup": "Ancient доступный маршрут по сухой зоне и воде; игрок меняет темп",
+      "variants": "Скрытность / срочность / контакт / остановка",
+      "visual_review": "Скорость, звук и инерция согласованы; нет бесполезного прыгания/качания",
+      "automatic_checks": "Переход режима, скорость, звуковые события, положение",
+      "mechanic_ids": [
+        "M19",
+        "M21",
+        "M24"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-08",
+      "group": "02",
+      "title": "Смена маршрута на ходу",
+      "setup": "CT идёт к B через Market, затем приходит информация о бомбе",
+      "variants": "Старый путь лучше / новый лучше / путь закрыт",
+      "visual_review": "Не сбрасывает полезный маршрут автоматически; не делает бессмысленный круг",
+      "automatic_checks": "Старый/новый pathIdx, routeDrop, реальные стоимости, причина переназначения",
+      "mechanic_ids": [
+        "M11",
+        "M12",
+        "M22",
+        "M23",
+        "M36",
+        "M37"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-02-09",
+      "group": "02",
+      "title": "Этажи и данные карты",
+      "setup": "Mirage Underpass под Mid; разные высоты и совпадающие x/y; изменить геометрию в редакторе",
+      "variants": "До/после перестройки, соседний доступный этаж / изолированный",
+      "visual_review": "Корректная высота, новый граф без невозможных связей, укрытия и простреливаемость соответствуют 3D",
+      "automatic_checks": "z, navAt, связи графа, LOS, обновление зон и кэшей",
+      "mechanic_ids": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M07",
+        "M10",
+        "M13",
+        "M25"
+      ],
+      "reference_sections": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-03-01",
+      "group": "03",
+      "title": "Вращение в прыжке",
+      "setup": "mir_jump360, CT0 у Window до поворота",
+      "variants": "Враг не замечен / подтверждён новый контакт / разные доступные направления",
+      "visual_review": "Нет необъяснимого полного оборота; поворот при реальной угрозе допустим",
+      "automatic_checks": "facing, желаемый угол, угловая скорость, причины арбитра; старый порог не принимать без источника",
+      "mechanic_ids": [
+        "M80",
+        "M82",
+        "M85"
+      ],
+      "reference_sections": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-03-02",
+      "group": "03",
+      "title": "Жёлтая и белая линии",
+      "setup": "Mirage Catwalk, bot держит вход и поворачивается к известному врагу",
+      "variants": "Укрытие / смена этажа / краткий контакт",
+      "visual_review": "Фактический взгляд следует за выбранным с нормальной динамикой; не застревает на стене",
+      "automatic_checks": "Запросы взгляда, выбранный угол, фактический поворот, LOS",
+      "mechanic_ids": [
+        "M05",
+        "M06",
+        "M80",
+        "M82",
+        "M83"
+      ],
+      "reference_sections": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-03-03",
+      "group": "03",
+      "title": "Два опасных входа",
+      "setup": "CT на Mirage A, Ramp и Palace доступны для контроля",
+      "variants": "Один CT / два CT / один занят гранатой",
+      "visual_review": "Углы распределяются с учётом позиции и угроз; дублирование допустимо при обоснованном контакте",
+      "automatic_checks": "Покрытие входов, кандидаты углов, причины смены",
+      "mechanic_ids": [
+        "M34",
+        "M40",
+        "M81",
+        "M84"
+      ],
+      "reference_sections": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-03-04",
+      "group": "03",
+      "title": "Враг за спиной",
+      "setup": "T смотрит вперёд, за спиной противник без видимости",
+      "variants": "Тишина / услышал / получил урон / колл союзника",
+      "visual_review": "Не знает скрытого врага; после сигнала выбирает реакцию и возможное микроукрытие, не обязан идеально разворачиваться",
+      "automatic_checks": "Первое доступное знание, момент реакции, взгляд и перемещение",
+      "mechanic_ids": [
+        "M80",
+        "M82",
+        "M84",
+        "M90",
+        "M99"
+      ],
+      "reference_sections": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-03-05",
+      "group": "03",
+      "title": "Два контакта",
+      "setup": "Первый враг в видимости, второй появляется на другой линии",
+      "variants": "Близкая/дальняя угроза; первый исчезает; второй вне FOV",
+      "visual_review": "Выбор цели по информации и угрозе, не переключается на неизвестного",
+      "automatic_checks": "FOV, кандидаты цели, причины перехода",
+      "mechanic_ids": [
+        "M05",
+        "M06",
+        "M80",
+        "M90"
+      ],
+      "reference_sections": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-03-06",
+      "group": "03",
+      "title": "Префайр и удержание угла",
+      "setup": "Ancient: игрок приближается к вероятному углу по прошлой информации",
+      "variants": "Свежий колл / старое знание / пустая зона",
+      "visual_review": "Подготовка прицела не превращается в слежение за скрытой точной позицией; удержание при угрозе обосновано",
+      "automatic_checks": "Reach, last seen, look candidate, LOS",
+      "mechanic_ids": [
+        "M73",
+        "M83",
+        "M84"
+      ],
+      "reference_sections": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-03-07",
+      "group": "03",
+      "title": "Присед и микросдвиг",
+      "setup": "Игрок за укрытием, небольшой сдвиг меняет видимую часть тела",
+      "variants": "Стоя / присев / движение; союзник закрывает линию",
+      "visual_review": "Позиция и поза связаны с доступным обзором, угол не скачет без причины",
+      "automatic_checks": "Высота глаз, части тела, post shift, look state",
+      "mechanic_ids": [
+        "M05",
+        "M34",
+        "M38",
+        "M83"
+      ],
+      "reference_sections": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-01",
+      "group": "04",
+      "title": "Перезарядка в открытом",
+      "setup": "Mirage A, мало патронов, известный опасный вход, доступное укрытие",
+      "variants": "Свежий контакт / нет свежего, но вход опасен / пустой магазин / безопасная позиция",
+      "visual_review": "Бот оценивает путь и время до укрытия; не перезаряжается открыто только из-за отсутствия свежей метки; срочная перезарядка может быть оправдана",
+      "automatic_checks": "Ammo, reload state, варианты укрытия, LOS угрозы, выбор и исполнение",
+      "mechanic_ids": [
+        "M92",
+        "M96",
+        "M99"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-02",
+      "group": "04",
+      "title": "Урон и микроукрытие",
+      "setup": "Bot получает урон сбоку или сзади, рядом укрытие",
+      "variants": "Мало HP / полный HP / союзник поддерживает / выход закрыт",
+      "visual_review": "Реакция зависит от знания и пути; не обязательный полный разворот или отход",
+      "automatic_checks": "Damage event, threat evidence, cover choice, движение и выстрел",
+      "mechanic_ids": [
+        "M93",
+        "M97",
+        "M99",
+        "M100"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-03",
+      "group": "04",
+      "title": "AWP на разных дистанциях",
+      "setup": "AWP-игрок встречает противника на открытой линии и при неожиданном близком контакте",
+      "variants": "Зум готов / нет времени / движется / укрытие",
+      "visual_review": "Зум, остановка, выстрел и возможность отхода согласованы; no-scope не запрещать и не делать стандартом",
+      "automatic_checks": "Weapon mode, скорость, точность, реакция; численные нормы только из игры/демок",
+      "mechanic_ids": [
+        "M91",
+        "M92",
+        "M103"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-04",
+      "group": "04",
+      "title": "Контрстрейф и точность",
+      "setup": "Дуэль: игрок выходит из-за угла с движением",
+      "variants": "Бег / шаг / остановка / прыжок; разные оружия",
+      "visual_review": "Понятная динамика остановки и стрельбы, точность не игнорирует движение",
+      "automatic_checks": "Скорость, стойка, момент выстрела, модель разброса",
+      "mechanic_ids": [
+        "M38",
+        "M82",
+        "M91",
+        "M93"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-05",
+      "group": "04",
+      "title": "После фрага",
+      "setup": "T убивает CT, есть возможный второй противник и маршрут",
+      "variants": "Второй контакт / тишина / последний враг / надо разменять",
+      "visual_review": "Не бросает позицию и не начинает охоту без причины; учитывает новый баланс и знания",
+      "automatic_checks": "Kill, state, candidates, retask, round end",
+      "mechanic_ids": [
+        "M95",
+        "M98",
+        "M102",
+        "M103"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-06",
+      "group": "04",
+      "title": "Оружие против гранаты",
+      "setup": "Bot держит гранату, появляется контакт",
+      "variants": "Граната уже выпущена / ещё готовится / контакт прикрыт союзником",
+      "visual_review": "Возможность отмены, переключения и боя соответствует состоянию; не стреляет из неготового оружия",
+      "automatic_checks": "Nade state, weapon ready, cancellation, shots",
+      "mechanic_ids": [
+        "M91",
+        "M92",
+        "M103",
+        "M112"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-07",
+      "group": "04",
+      "title": "Проигранная дуэль и повторный пик",
+      "setup": "Игрок отошёл после контакта",
+      "variants": "Противник перезаряжается (если слышно) / скрыт / есть помощь / нет времени",
+      "visual_review": "Повторный пик не обязателен, но оценён; нет бесконечной одинаковой петли",
+      "automatic_checks": "Perception, duel scoring, cover cycle, time",
+      "mechanic_ids": [
+        "M93",
+        "M94",
+        "M97",
+        "M103"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-08",
+      "group": "04",
+      "title": "Хайлайт и шкала навыка",
+      "setup": "Одинаковая ситуация с разными профилями и контролируемым RNG",
+      "variants": "Обычный режим / включённый HL / разные навыки",
+      "visual_review": "Разница следует существующему профилю, не даёт скрытых знаний или невозможных действий",
+      "automatic_checks": "Входы профиля и RNG, множители, попадания; статистика по подтверждённой выборке",
+      "mechanic_ids": [
+        "M45",
+        "M91",
+        "M94",
+        "M104"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-04-09",
+      "group": "04",
+      "title": "Урон, смерть и киллфид",
+      "setup": "Дуэль и случайное попадание по своему",
+      "variants": "Убийство врага / teamkill / смерть от гранаты / ассист",
+      "visual_review": "Состояния прекращаются при смерти, корректный счёт и killfeed, тимкилл не становится обычным фрагом",
+      "automatic_checks": "HP, alive, killer, assists, score, events",
+      "mechanic_ids": [
+        "M102",
+        "M134"
+      ],
+      "reference_sections": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-05-01",
+      "group": "05",
+      "title": "Один и тот же бросок",
+      "setup": "Реальный лайнап на Mirage из данных карты, фиксированные положение/скорость/взгляд/RNG",
+      "variants": "Повтор идентичного входа / иной вход; стоя / с разбега",
+      "visual_review": "При одинаковом входе траектория воспроизводится; изменившийся вход может дать иной результат",
+      "automatic_checks": "Траектория, столкновения и landing; точное сравнение при идентичном входе",
+      "mechanic_ids": [
+        "M113",
+        "M114",
+        "M115"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-05-02",
+      "group": "05",
+      "title": "Стена и потолок",
+      "setup": "Бросок из Underpass или другого подтверждённого низкого прохода",
+      "variants": "Свободная траектория / стена / потолок / край препятствия",
+      "visual_review": "Нет прохода через геометрию; возможен реальный отскок и короткое приземление",
+      "automatic_checks": "Точки контактов, нормали, velocity, z",
+      "mechanic_ids": [
+        "M03",
+        "M04",
+        "M115"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-05-03",
+      "group": "05",
+      "title": "Смок, высота и отскок",
+      "setup": "Window/Connector smoke из имеющегося лайнапа",
+      "variants": "Одинаковый floor / верхний этаж / неудачный отскок",
+      "visual_review": "Видно, что дым образуется у реального места приземления, не подменяется целью",
+      "automatic_checks": "Actual landing, fuse, smoke geometry и LOS",
+      "mechanic_ids": [
+        "M04",
+        "M08",
+        "M113",
+        "M115",
+        "M116"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-05-04",
+      "group": "05",
+      "title": "HE за стеной",
+      "setup": "Два игрока на сопоставимом расстоянии от взрыва, один за преградой",
+      "variants": "Открытая линия / закрытая / частичная преграда",
+      "visual_review": "Урон соответствует модели геометрии, а не только радиусу; исключения из правил игры документировать",
+      "automatic_checks": "Дистанция, препятствие, расчёт урона; сверить с игровыми данными",
+      "mechanic_ids": [
+        "M03",
+        "M04",
+        "M116",
+        "M102"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-05-05",
+      "group": "05",
+      "title": "Флеш: угол, укрытие и ослепление",
+      "setup": "Взрыв виден одному игроку; второй отвернулся, третий за стеной",
+      "variants": "Свой/чужой, разные линии и угол",
+      "visual_review": "Реальный эффект отличается по углу и доступности; UI/POV отражает фактическое ослепление",
+      "automatic_checks": "Flash LOS, facing, effect и его длительность по существующей модели",
+      "mechanic_ids": [
+        "M04",
+        "M05",
+        "M116"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-05-06",
+      "group": "05",
+      "title": "Молотов и тушение",
+      "setup": "Активный огонь, дым попадает в него",
+      "variants": "Погашено / не накрыто / огонь истёк сам",
+      "visual_review": "Фактическая область огня, дым и навигация согласованы",
+      "automatic_checks": "Fire area, smoke effect, damage, path invalidation",
+      "mechanic_ids": [
+        "M08",
+        "M16",
+        "M115",
+        "M116",
+        "M119"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-05-07",
+      "group": "05",
+      "title": "Жизненный цикл дыма",
+      "setup": "Один проход, дым летит, формируется, активен и исчезает",
+      "variants": "Стрельба по дыму, HE, разные края если механики реализованы",
+      "visual_review": "Видимость следует реальному состоянию дыма; визуал и знания не расходятся",
+      "automatic_checks": "Smoke phase, LOS, временные отверстия если поддерживаются, event log",
+      "mechanic_ids": [
+        "M08",
+        "M116",
+        "M121"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-01",
+      "group": "06",
+      "title": "Бросок со спавна",
+      "setup": "Mirage: имеющийся стартовый лайнап, игрок рядом после закупа",
+      "variants": "Есть граната и план / нет гранаты / изменён план / неподходящий спавн",
+      "visual_review": "Назначение появляется вовремя, не пробегает точку и не возвращается без причины",
+      "automatic_checks": "Время заявки, путь к лайнапу, инвентарь, бросок",
+      "mechanic_ids": [
+        "M110",
+        "M111",
+        "M112",
+        "M117"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-02",
+      "group": "06",
+      "title": "WAIT SMOKES далеко",
+      "setup": "A split: часть команды у Connector, носитель/другой T далеко от лайнапа или входа",
+      "variants": "Реально близко / близко по прямой через стену / дым летит / активен",
+      "visual_review": "Ждут там, где это оправдано; команда приближается к маршруту, не стоит на спавне из-за чужого дыма",
+      "automatic_checks": "Реальная ETA, состояние дыма, EXU, задачи и причины ожидания",
+      "mechanic_ids": [
+        "M11",
+        "M30",
+        "M112",
+        "M118"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-03",
+      "group": "06",
+      "title": "Mid smoke без использования",
+      "setup": "Mirage Window/Top Mid smoke из реального плана",
+      "variants": "Control mid / обоснованный фейк / отмена выхода / дым не закрыл",
+      "visual_review": "У дыма есть тактический смысл; движение учитывает фактический эффект, не стоит до исчезновения без причины",
+      "automatic_checks": "План, назначенная цель, actual landing, маршрут, пересмотр",
+      "mechanic_ids": [
+        "M111",
+        "M118",
+        "M119"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-04",
+      "group": "06",
+      "title": "Командная флеш",
+      "setup": "Support бросает флеш под entry",
+      "variants": "Entry предупреждён / не слышал / за укрытием / поздний колл",
+      "visual_review": "Свой игрок реагирует только на доступный сигнал; эффект флеш реален; хороший бросок помогает выходу",
+      "automatic_checks": "Voice, flash request, facing, blind effect, entry timing",
+      "mechanic_ids": [
+        "M111",
+        "M116",
+        "M122"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-05",
+      "group": "06",
+      "title": "Граната под своим",
+      "setup": "Молотов или HE запланирован в зоне, куда идёт союзник",
+      "variants": "Союзник уже там / прибудет к взрыву / уйдёт / враг давит",
+      "visual_review": "Бросающий учитывает известные движения своих; допускается оправданный риск, а не абсолютный запрет",
+      "automatic_checks": "Прогноз landing, путь союзника, решение и урон",
+      "mechanic_ids": [
+        "M111",
+        "M113",
+        "M116"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-06",
+      "group": "06",
+      "title": "Отмена лайнапа",
+      "setup": "Игрок назначен на гранату, получает опасный контакт или команда меняет сайт",
+      "variants": "Бросок ещё не начат / граната летит / роль нужна снова",
+      "visual_review": "Закрытие задания не оставляет пост lineup и старые блокировки",
+      "automatic_checks": "nadeTaskEnd, post, queue, weapon, причина отмены",
+      "mechanic_ids": [
+        "M30",
+        "M35",
+        "M37",
+        "M112",
+        "M117"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-07",
+      "group": "06",
+      "title": "CT задерживает выход",
+      "setup": "Anchor слышит/видит выход T, имеет смок/молотов",
+      "variants": "Реальный rush / одиночный шум / гранат нет / поздняя ротация",
+      "visual_review": "Utility связывается с задержкой и выживанием; не тратится автоматически на каждый звук",
+      "automatic_checks": "Знание, inventory, кандидаты, эффект и время движения",
+      "mechanic_ids": [
+        "M110",
+        "M111",
+        "M120"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-08",
+      "group": "06",
+      "title": "Реакция на HE и дым",
+      "setup": "Bot держит распространённую позицию, рядом взрыв HE или дым",
+      "variants": "Знал о броске / не знал / контакт идёт / путь отхода безопасен",
+      "visual_review": "Взрыв создаёт гипотезу, а не точное знание врага; выход/удержание обоснованы",
+      "automatic_checks": "Sound, hypotheses, damage, cover, move reason",
+      "mechanic_ids": [
+        "M111",
+        "M121",
+        "M75",
+        "M100"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-06-09",
+      "group": "06",
+      "title": "Смок под дефуз и просьба о флешке",
+      "setup": "CT в ретейке с utility, другой CT может прикрывать",
+      "variants": "Смок уже активен / нет гранаты / другая приоритетная линия / несколько запросов",
+      "visual_review": "Не дублирует бессмысленно бросок; исполнитель получает причину, просьба не висит после отмены",
+      "automatic_checks": "Requests, inventory, queue, actual effect, defuse state",
+      "mechanic_ids": [
+        "M111",
+        "M112",
+        "M119",
+        "M122"
+      ],
+      "reference_sections": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-01",
+      "group": "07",
+      "title": "Скрытая истина: парный тест",
+      "setup": "Две версии одной сцены с одинаковыми доступными знаниями; невидимый/неслышимый враг находится в разных местах",
+      "variants": "Разные скрытые позиция, высота, оружие; затем реальное обнаружение",
+      "visual_review": "До нового сигнала решение не должно зависеть от скрытой истины; после сигнала может измениться",
+      "automatic_checks": "Сравнить решения выбранного бота при одинаковом доступном входе/RNG до появления любых различимых событий",
+      "mechanic_ids": [
+        "M05",
+        "M06",
+        "M70",
+        "M74",
+        "M75",
+        "M90"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-02",
+      "group": "07",
+      "title": "Шаги, вода и тишина",
+      "setup": "Ancient: враг бежит, идёт шагом или по воде за укрытием",
+      "variants": "Слышно / вне слышимости / стена / другой этаж",
+      "visual_review": "При доступном звуке появляется знание подходящей точности; тишина не выдаёт координаты",
+      "automatic_checks": "Sound event, audibility, heardSound, confidence, hypotheses",
+      "mechanic_ids": [
+        "M21",
+        "M72",
+        "M74",
+        "M75"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-03",
+      "group": "07",
+      "title": "Колл и радар",
+      "setup": "CT1 видит T, CT2 находится в другой зоне",
+      "variants": "Колл дошёл / не дошёл / CT1 убит; звук слышал только один",
+      "visual_review": "Знание распространяется только через разрешённые каналы, не телепортируется",
+      "automatic_checks": "Sender/receiver, event source, team belief, timing",
+      "mechanic_ids": [
+        "M70",
+        "M72",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-04",
+      "group": "07",
+      "title": "Старение информации",
+      "setup": "Последний контакт у Mid, враг исчезает",
+      "variants": "Повторное наблюдение / долгое отсутствие / маршрут ограничен",
+      "visual_review": "Область возможных позиций обновляется, не держится в точной точке без основания и не обнуляется произвольно",
+      "automatic_checks": "Age, reach, hypothesis changes; пороги из существующей модели/демок",
+      "mechanic_ids": [
+        "M73",
+        "M74",
+        "M77"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-05",
+      "group": "07",
+      "title": "Край дыма и высота",
+      "setup": "Mirage Catwalk/Window или Underpass: проверить одну линию в 2D и 3D",
+      "variants": "Открытая / край / плотный дым / этаж закрывает / дым исчез",
+      "visual_review": "Видимость в POV и решение согласованы; не видит «через пол» или полностью прозрачный край",
+      "automatic_checks": "Actual LOS, z, smoke intersection, FOV, knowledge",
+      "mechanic_ids": [
+        "M05",
+        "M06",
+        "M08",
+        "M74",
+        "M90"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-06",
+      "group": "07",
+      "title": "Видит не всё",
+      "setup": "Первый контакт перед игроком, второй за FOV, третий за преградой",
+      "variants": "Поворот / ослепление / колл / слышимый выстрел",
+      "visual_review": "Разделены физическая LOS и фактическое восприятие; нет знания от одного наличия LOS",
+      "automatic_checks": "Visible parts, FOV, blind state, belief update",
+      "mechanic_ids": [
+        "M05",
+        "M06",
+        "M74",
+        "M90"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-07",
+      "group": "07",
+      "title": "Войс без спама",
+      "setup": "Несколько последовательных контактов в разных зонах, повтор той же информации",
+      "variants": "Один колл / новая инфа / противоречивый колл / смерть источника",
+      "visual_review": "Колл сообщает актуальные факты, различает слух и зрение; повтор обоснован обновлением",
+      "automatic_checks": "Speech queue, provenance, receiver, deduplication",
+      "mechanic_ids": [
+        "M70",
+        "M72",
+        "M75",
+        "M76",
+        "M77"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-08",
+      "group": "07",
+      "title": "Экономика врага из наблюдений",
+      "setup": "CT увидел пистолет/AWP; остальные оружия не раскрыты",
+      "variants": "Одиночный пистолет / несколько наблюдений / подобранное оружие",
+      "visual_review": "Гипотеза о закупе меняется без чтения скрытых денег/инвентаря",
+      "automatic_checks": "Seen weapons, confidence, economy inference",
+      "mechanic_ids": [
+        "M74",
+        "M75",
+        "M78"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-07-09",
+      "group": "07",
+      "title": "Знание во всех режимах",
+      "setup": "Одинаковый доступный сигнал в default, postplant, retake, save, hunt",
+      "variants": "Сигнал неактуален / меняет план / требует только обновить belief",
+      "visual_review": "Ни один режим не отключает законное восприятие; действия могут различаться",
+      "automatic_checks": "Event → knowledge → reconsideration; сравнить каналы",
+      "mechanic_ids": [
+        "M70",
+        "M74",
+        "M75",
+        "M77",
+        "M57",
+        "M59",
+        "M60"
+      ],
+      "reference_sections": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-01",
+      "group": "08",
+      "title": "Спавн влияет на план",
+      "setup": "Freeze time: несколько реальных раскладок спавнов Mirage с разной доступностью Ramp, Palace и Mid",
+      "variants": "Хороший / плохой спавн; AWP / rifle; есть utility / нет",
+      "visual_review": "IGL и роли учитывают возможность раннего контроля; один спавн не должен автоматически диктовать весь раунд",
+      "automatic_checks": "Спавны, время пути, план, роли, причины выбора",
+      "mechanic_ids": [
+        "M39",
+        "M45",
+        "M50",
+        "M52",
+        "M73"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-02",
+      "group": "08",
+      "title": "Дефолт и сбор информации",
+      "setup": "5v5 T с распределением A, Mid, B, неизвестная расстановка CT",
+      "variants": "Ранний пуш CT / тишина / контакт на двух направлениях",
+      "visual_review": "Дефолт создаёт давление, контроль и варианты, не сводится к стоянию на местах",
+      "automatic_checks": "Routes, probes, knowledge, plan candidates, time",
+      "mechanic_ids": [
+        "M41",
+        "M50",
+        "M52",
+        "M54"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-03",
+      "group": "08",
+      "title": "A split через Connector и Ramp",
+      "setup": "Mirage: группы на двух направлениях, носитель бомбы с подходящей группой",
+      "variants": "Смоки готовы / задержались / путь заблокирован / потеря entry",
+      "visual_review": "Согласованные маршруты и время выхода; не пытаются пересечь открытый сайт для исправления ошибочного начального маршрута",
+      "automatic_checks": "Actual paths, phase, EXU, bomb role, readiness",
+      "mechanic_ids": [
+        "M30",
+        "M33",
+        "M36",
+        "M41",
+        "M52",
+        "M118"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-04",
+      "group": "08",
+      "title": "B rush",
+      "setup": "Mirage Apps или Ancient B Lane: команда быстро идёт на B",
+      "variants": "У CT есть задерживающая utility / нет; эко / фулл",
+      "visual_review": "Группа реализует план, распределяет выход, не толпится без причины; остановка при опасности допустима",
+      "automatic_checks": "Route progression, gaps, flash/smoke effects, plan revision",
+      "mechanic_ids": [
+        "M20",
+        "M36",
+        "M52",
+        "M110",
+        "M118"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-05",
+      "group": "08",
+      "title": "Перекол после контакта",
+      "setup": "T первоначально направлены A, появляются подтверждённые возможности B",
+      "variants": "A открыт после двух фрагов / A усилен / B только предположительно свободен",
+      "visual_review": "Перекол зависит от информации, времени, бомбы и доступных маршрутов; не разворачиваются автоматически после удачного контакта",
+      "automatic_checks": "Known kills, candidate site scores, ETA, orders and cleanup",
+      "mechanic_ids": [
+        "M31",
+        "M35",
+        "M41",
+        "M52",
+        "M53"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-06",
+      "group": "08",
+      "title": "Люркер и ложное чтение сайта",
+      "setup": "T-основа A, lurker на B получает фраг",
+      "variants": "Это одиночная активность / есть дополнительная инфа для B / основа A остановлена",
+      "visual_review": "IGL понимает роль источника; фраг люркера не доказывает, что нужно B",
+      "automatic_checks": "Role, voice, knowledge provenance, IGL plan reasons",
+      "mechanic_ids": [
+        "M44",
+        "M50",
+        "M53",
+        "M54",
+        "M76"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-07",
+      "group": "08",
+      "title": "Фейк и использование utility",
+      "setup": "T показывают давление A и хотят B",
+      "variants": "Реальный фейк / отменённый план / враг не реагирует",
+      "visual_review": "Шум и гранаты имеют объяснимое назначение; при новых данных допустима смена намерения",
+      "automatic_checks": "Plan role, utility target, actual action and information",
+      "mechanic_ids": [
+        "M50",
+        "M52",
+        "M53",
+        "M54",
+        "M110"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-08",
+      "group": "08",
+      "title": "Смена плана без старых задач",
+      "setup": "Смена B→A после активного staging и лайнапов",
+      "variants": "Старые назначения нужны / не нужны / отказ хозяина",
+      "visual_review": "Старый маршрут, ожидание и граната не блокируют новую цель без причины",
+      "automatic_checks": "TaskKind, route, post, queue, owner Result, phase",
+      "mechanic_ids": [
+        "M30",
+        "M31",
+        "M32",
+        "M35",
+        "M36",
+        "M37",
+        "M52",
+        "M53"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-08-09",
+      "group": "08",
+      "title": "Память соперника и адаптация",
+      "setup": "Последовательность раундов с наблюдаемой привычкой CT",
+      "variants": "Повтор паттерна / единичное событие / смена сторон",
+      "visual_review": "План может адаптироваться по реальным наблюдениям; не переносит неверный контекст",
+      "automatic_checks": "Match memory, profiles, candidate plan, round reset",
+      "mechanic_ids": [
+        "M39",
+        "M43",
+        "M44",
+        "M45",
+        "M50",
+        "M53"
+      ],
+      "reference_sections": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-09-01",
+      "group": "09",
+      "title": "Стартовая расстановка",
+      "setup": "Mirage и Ancient: полноценная CT-команда после закупа",
+      "variants": "Разные спавны, AWP, состав/закуп; обычная/агрессивная расстановка",
+      "visual_review": "Позиции достижимы, углы распределены, роли объяснимы; нет случайной смены anchor на roamer",
+      "automatic_checks": "Spawn, profile, slot, post, path, facing",
+      "mechanic_ids": [
+        "M39",
+        "M40",
+        "M42",
+        "M43",
+        "M55",
+        "M56"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-09-02",
+      "group": "09",
+      "title": "Mid-игрок и ротация",
+      "setup": "Mirage mid: опорник A получает информацию о B",
+      "variants": "Одиночный шум / подтверждённый выход / колл о бомбе / контроль Mid потерян",
+      "visual_review": "Ротатор учитывает незакрытый Mid и риск; не уходит на каждый шум и не остаётся без причины",
+      "automatic_checks": "Team belief, known threats, roles, rotation path",
+      "mechanic_ids": [
+        "M23",
+        "M55",
+        "M56",
+        "M58",
+        "M77"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-09-03",
+      "group": "09",
+      "title": "Опорник под давлением",
+      "setup": "CT anchor видит выход, рядом другой CT или удалённый ротатор",
+      "variants": "Utility есть / нет, низкий HP, поддержка доступна/нет",
+      "visual_review": "Задерживает, выживает или принимает обоснованный бой; помощь приходит по возможности",
+      "automatic_checks": "Hold, damage, utility, team requests, ETA",
+      "mechanic_ids": [
+        "M40",
+        "M55",
+        "M58",
+        "M120"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-09-04",
+      "group": "09",
+      "title": "Два смотрят один вход",
+      "setup": "Два CT на A, Ramp и Palace требуют контроля",
+      "variants": "Одиночный контакт Ramp / нет контакта / один занят гранатой",
+      "visual_review": "Перераспределение углов с объяснением; не оставлять свободный вход из-за дублирования без причины",
+      "automatic_checks": "HoldGroup, look allocation, LOS, threat priority",
+      "mechanic_ids": [
+        "M34",
+        "M40",
+        "M81"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-09-05",
+      "group": "09",
+      "title": "Ротация на ложную информацию",
+      "setup": "T lurker создаёт шум B, основа пока не видна",
+      "variants": "Один звук / несколько подтверждений / бомба замечена A",
+      "visual_review": "Команда сохраняет неопределённость; ротация пропорциональна основанию",
+      "automatic_checks": "Source/type of knowledge, candidate site, role assignment",
+      "mechanic_ids": [
+        "M55",
+        "M58",
+        "M70",
+        "M77"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-09-06",
+      "group": "09",
+      "title": "Поджим и отмена поджима",
+      "setup": "CT имеет окно для инфо-пика или агрессии",
+      "variants": "Союзник готов помочь / нет, противник неизвестен, новое знание",
+      "visual_review": "Поджим имеет задачу и план отхода; не все CT уходят с сайта",
+      "automatic_checks": "Post, route, support, role, danger",
+      "mechanic_ids": [
+        "M23",
+        "M39",
+        "M55",
+        "M56"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-09-07",
+      "group": "09",
+      "title": "Перебаланс после потери",
+      "setup": "Один CT погиб на A или B, другие держат позиции",
+      "variants": "Враг виден / неизвестен; близкий ротатор / дальний",
+      "visual_review": "Роли перераспределяются по достижимости и угрозе, не образуют толпу CT spawn",
+      "automatic_checks": "Candidate travel time, roles, hold coverage",
+      "mechanic_ids": [
+        "M40",
+        "M42",
+        "M55",
+        "M58"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-09-08",
+      "group": "09",
+      "title": "Пауза и план тренера",
+      "setup": "Матч с зафиксированной серией раундов и доступной паузой",
+      "variants": "Пауза разрешена / исчерпана / смена сторон",
+      "visual_review": "Командный план и память обновляются в рамках правил; без влияния UI-часов на решения",
+      "automatic_checks": "Timeout state, next round plan, memory/reset",
+      "mechanic_ids": [
+        "M44",
+        "M50",
+        "M51",
+        "M55",
+        "M133"
+      ],
+      "reference_sections": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-10-01",
+      "group": "10",
+      "title": "Распределение позиций",
+      "setup": "Mirage A после планта, 4 T и несколько CT с неизвестными маршрутами",
+      "variants": "Открытый/закрытый плант, разные места T, AWP/utility",
+      "visual_review": "T держат взаимодополняющие линии, не все «смотрят Hole»; дублирование имеет причину",
+      "automatic_checks": "HoldGroup, angle coverage, bomb LOS, path",
+      "mechanic_ids": [
+        "M34",
+        "M40",
+        "M41",
+        "M52",
+        "M81"
+      ],
+      "reference_sections": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-10-02",
+      "group": "10",
+      "title": "Игра на время",
+      "setup": "T держит доступную линию на бомбу; CT пытается найти контакт",
+      "variants": "Много/мало времени; открытый/закрытый плант; CT виден/нет",
+      "visual_review": "Учитывает таймер, не обязан искать дуэль; не теряет контроль бомбы без причины",
+      "automatic_checks": "Bomb time, knowledge, candidate hold/peek, movement",
+      "mechanic_ids": [
+        "M52",
+        "M57",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-10-03",
+      "group": "10",
+      "title": "Дефуз и фейк",
+      "setup": "T слышит звук дефуза, CT начинает/прерывает",
+      "variants": "Звук доступен / не доступен; CT виден / скрыт",
+      "visual_review": "Реакция зависит от знания, времени и рисков; не знает точный момент скрытой отмены",
+      "automatic_checks": "Sound, known defuse, actual defuse (observer only), T decision",
+      "mechanic_ids": [
+        "M57",
+        "M75",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-10-04",
+      "group": "10",
+      "title": "Кроссфайр после потери",
+      "setup": "Два T держат разные линии, один погиб",
+      "variants": "CT известен / нет, сохранена линия на бомбу / потеряна",
+      "visual_review": "Живой пересматривает позиции и размен, не бросает бомбу в необоснованную охоту",
+      "automatic_checks": "Kill, coverage, candidate post, reason",
+      "mechanic_ids": [
+        "M30",
+        "M34",
+        "M40",
+        "M57",
+        "M81"
+      ],
+      "reference_sections": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-10-05",
+      "group": "10",
+      "title": "Выход из дыма при малом HP",
+      "setup": "T бежит через дым для отхода от контакта",
+      "variants": "Скрыт / получает урон / дым закончился / безопасный выход",
+      "visual_review": "Не останавливается в дыму автоматически из-за return fire; решение учитывает путь и угрозу",
+      "automatic_checks": "LOS, damage, path, fight/move arbitration",
+      "mechanic_ids": [
+        "M08",
+        "M93",
+        "M97",
+        "M121"
+      ],
+      "reference_sections": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-10-06",
+      "group": "10",
+      "title": "Отход перед взрывом",
+      "setup": "T на позиции у установленной бомбы; CT далеко или рядом",
+      "variants": "Разные HP, маршруты укрытия и время",
+      "visual_review": "Отход достаточен для выживания, без чрезмерного бегства и потери цели раньше времени",
+      "automatic_checks": "Реальная модель взрыва, ETA, путь, HP, причина отхода",
+      "mechanic_ids": [
+        "M57",
+        "M97",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-11-01",
+      "group": "11",
+      "title": "Ретейк 2v3 с реальной возможностью",
+      "setup": "Бомба установлена, два CT имеют достижимые подходы и информацию о сайте",
+      "variants": "Kit / без kit; гранаты / нет; другой путь; разные известные угрозы",
+      "visual_review": "Ретейк оценивается как реальный вариант, не отбрасывается только из-за состава; сейв возможен при обоснованном риске",
+      "automatic_checks": "ETA, defuse time, resources, team plan, candidate reasons",
+      "mechanic_ids": [
+        "M11",
+        "M58",
+        "M60",
+        "M73",
+        "M130"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-11-02",
+      "group": "11",
+      "title": "Ретейк 2v4 или 2v5",
+      "setup": "Два CT далеко/близко к сайту, позиции T частично неизвестны",
+      "variants": "Разные HP, utility, оружие, время и путь",
+      "visual_review": "Не жёсткий запрет по числу живых; объяснимое решение с учётом невозможности/риска",
+      "automatic_checks": "Team mode, available knowledge, time/path estimates",
+      "mechanic_ids": [
+        "M55",
+        "M59",
+        "M60",
+        "M73"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-11-03",
+      "group": "11",
+      "title": "Сбор перед входом",
+      "setup": "Mirage A или B: CT приходят с разных направлений",
+      "variants": "Один уже в контакте / оба ещё далеко / потеря союзника",
+      "visual_review": "Не идут по одному без причины, не ждут бесконечно при истекающем времени",
+      "automatic_checks": "Arrival ETA, readiness, synchronized tasks, contact",
+      "mechanic_ids": [
+        "M30",
+        "M58",
+        "M60"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-11-04",
+      "group": "11",
+      "title": "Ретейк не перезаписывает хороший путь",
+      "setup": "CT уже движется через Market к B, плантация запускает retake",
+      "variants": "Старый маршрут быстрее / новый быстрее / старый перекрыт",
+      "visual_review": "Переоценка учитывает текущий путь и реальную достижимость, не вынуждает сделать круг",
+      "automatic_checks": "Old/new route, pathIdx, costs, decision",
+      "mechanic_ids": [
+        "M11",
+        "M30",
+        "M60"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-11-05",
+      "group": "11",
+      "title": "Поиск места бомбы",
+      "setup": "CT слышит писк, но не видел плант",
+      "variants": "Писк даёт лишь область / бомба видна / союзник сообщает",
+      "visual_review": "Не знает точную позицию скрытой бомбы; поиск уточняет знание",
+      "automatic_checks": "ctBombPos, source, hypotheses, path; observer truth separated",
+      "mechanic_ids": [
+        "M60",
+        "M74",
+        "M75",
+        "M130"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-11-06",
+      "group": "11",
+      "title": "Прикрытие дефуза",
+      "setup": "Два CT на сайте, один может дефузить, другой контролировать угрозу",
+      "variants": "Kit у одного / враг стреляет / смок / нет времени",
+      "visual_review": "Выбор исполнителя, прикрытия и гранаты связан с реальной ситуацией",
+      "automatic_checks": "Defuse assignment, owner response, utility, time, LOS",
+      "mechanic_ids": [
+        "M30",
+        "M60",
+        "M111",
+        "M119",
+        "M130"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-11-07",
+      "group": "11",
+      "title": "Ретейк переходит в сейв или обратно",
+      "setup": "Состояние ретейка изменилось из-за потери, инфы или времени",
+      "variants": "Погиб союзник / появился шанс / окно закончилось",
+      "visual_review": "Совместимое командное намерение; нет устаревших save/retake lock",
+      "automatic_checks": "Mode transition, tasks, source, reevaluation",
+      "mechanic_ids": [
+        "M55",
+        "M58",
+        "M59",
+        "M60"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-12-01",
+      "group": "12",
+      "title": "Обоснованный ранний сейв",
+      "setup": "CT 2v3, реально не хватает пути/времени или ресурсов",
+      "variants": "Тот же состав, но путь короткий и есть kit/utility",
+      "visual_review": "Различает безнадёжный и выполнимый контекст; не единый порог численности",
+      "automatic_checks": "ETA, time, economy, alternatives and reasons",
+      "mechanic_ids": [
+        "M59",
+        "M60",
+        "M73",
+        "M132"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-12-02",
+      "group": "12",
+      "title": "Безопасный маршрут сейва",
+      "setup": "CT с AWP уходит после командного решения",
+      "variants": "Доступный безопасный маршрут / известная угроза / неизвестная зона",
+      "visual_review": "Не выбирает опасный путь только потому, что дальше от бомбы; учитывает неизвестность",
+      "automatic_checks": "Candidate paths, known threat, weapon value, movement",
+      "mechanic_ids": [
+        "M11",
+        "M59",
+        "M97"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-12-03",
+      "group": "12",
+      "title": "Сейв не отключает восприятие",
+      "setup": "CT сохраняет оружие и слышит/видит угрозу или получает колл",
+      "variants": "Угроза на маршруте / за спиной / не влияет",
+      "visual_review": "Обновляет знания, реагирует по контексту; не отключает бой",
+      "automatic_checks": "Perception, belief, fight state, updated route",
+      "mechanic_ids": [
+        "M59",
+        "M75",
+        "M90",
+        "M97"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-12-04",
+      "group": "12",
+      "title": "T решает охотиться",
+      "setup": "Бомба установлена или раунд заканчивается, T знает вероятный сейв CT",
+      "variants": "Охота выгодна / оружие дорого / нужен контроль бомбы",
+      "visual_review": "Не все уходят в hunt; баланс риска, экономики и защиты цели",
+      "automatic_checks": "Team roles, bomb status, known enemy, reason",
+      "mechanic_ids": [
+        "M44",
+        "M57",
+        "M95",
+        "M132"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-12-05",
+      "group": "12",
+      "title": "Сейв и взрыв",
+      "setup": "CT сохраняет оружие, бомба скоро взорвётся",
+      "variants": "Разный HP, реальное укрытие, путь, разные положения",
+      "visual_review": "Выход в достаточную безопасную зону; не убегает дальше без обоснованной угрозы",
+      "automatic_checks": "Blast model, HP, path, escape task",
+      "mechanic_ids": [
+        "M59",
+        "M97",
+        "M130"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-12-06",
+      "group": "12",
+      "title": "После окончания раунда",
+      "setup": "Победитель и проигравший ещё живы, идёт переход раунда",
+      "variants": "Контакт после конца / pickup / смена сторон",
+      "visual_review": "Состояния и видимость согласованы с правилами конца раунда; нет старых блокировок и ложных фрагов",
+      "automatic_checks": "Round state, visibility, deaths, weapon carry, reset",
+      "mechanic_ids": [
+        "M57",
+        "M95",
+        "M101",
+        "M102",
+        "M133"
+      ],
+      "reference_sections": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-13-01",
+      "group": "13",
+      "title": "Выбитая бомба и знание CT",
+      "setup": "T-носитель погиб в зоне; CT может видеть или не видеть выпадение",
+      "variants": "Видел смерть и бомбу / только killfeed / никакого контакта",
+      "visual_review": "CT действует по знанию, не по скрытым координатам; T организует возвращение",
+      "automatic_checks": "Bomb truth vs knowledge, source, pickup task, plans",
+      "mechanic_ids": [
+        "M55",
+        "M74",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-13-02",
+      "group": "13",
+      "title": "Подбор с прикрытием и отказом",
+      "setup": "Б-3: сборщик ждёт cover, хозяин позиции отклоняет заявку",
+      "variants": "Cover принят / отказ / союзник погиб / альтернативная помощь",
+      "visual_review": "Не бесконечное ожидание невозможного прикрытия; оценивает новые варианты, сохраняет риск",
+      "automatic_checks": "Owner Result, cover task, collector task, expiry/reevaluation",
+      "mechanic_ids": [
+        "M30",
+        "M31",
+        "M35",
+        "M37",
+        "M52",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-13-03",
+      "group": "13",
+      "title": "Носитель и маршрут",
+      "setup": "T с бомбой направлен к сайту; путь команды меняется",
+      "variants": "Группа рядом / отстала / опасная линия / site switch",
+      "visual_review": "Носитель не отрывается бессмысленно от команды; может выбрать безопасный маршрут/передачу",
+      "automatic_checks": "Carrier, path, roles, candidate sites",
+      "mechanic_ids": [
+        "M41",
+        "M52",
+        "M130",
+        "M131"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-13-04",
+      "group": "13",
+      "title": "Выбор точки планта",
+      "setup": "Сайт частично занят, доступны разные реальные точки",
+      "variants": "Открытый плант / безопасный / мало времени / известный враг",
+      "visual_review": "Выбор учитывает доступность, угрозу и постплант; не ставит вне разрешённой зоны",
+      "automatic_checks": "Plant candidates, z, eligibility, time, cover",
+      "mechanic_ids": [
+        "M41",
+        "M52",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-13-05",
+      "group": "13",
+      "title": "Прерывание планта/дефуза",
+      "setup": "Игрок выполняет действие, появляется контакт или происходит смерть",
+      "variants": "Можно продолжить / нужна отмена / физически невозможно",
+      "visual_review": "Действие и движение согласованы; abort освобождает состояние и причину",
+      "automatic_checks": "planting/defusing, bombActAbort, alive, movement, timer",
+      "mechanic_ids": [
+        "M30",
+        "M37",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-13-06",
+      "group": "13",
+      "title": "Пас и выпадение бомбы",
+      "setup": "T передаёт бомбу союзнику либо умирает",
+      "variants": "Близкий союзник / недоступный путь / конец раунда",
+      "visual_review": "У бомбы один актуальный владелец, нет телепортации или копий; pickup соответствует правилам",
+      "automatic_checks": "Ownership, position, pickup, inventory, round reset",
+      "mechanic_ids": [
+        "M130",
+        "M131",
+        "M133"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-13-07",
+      "group": "13",
+      "title": "Таймер и конец раунда",
+      "setup": "Плант в конце раунда, дефуз вблизи истечения времени",
+      "variants": "Завершился по правилам / прерван / истёк таймер",
+      "visual_review": "Результат определяется правилами и порядком тика, не частотой кадров",
+      "automatic_checks": "Tick ordering, timers, event order, winner",
+      "mechanic_ids": [
+        "M00",
+        "M130",
+        "M133",
+        "M143"
+      ],
+      "reference_sections": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-14-01",
+      "group": "14",
+      "title": "Пистолетный и закуп",
+      "setup": "Freeze: стартовый раунд на обеих сторонах",
+      "variants": "Разные роли, доступный бюджет, план гранат",
+      "visual_review": "Покупки легальны, инвентарь и деньги совпадают, роли не теряются",
+      "automatic_checks": "Money before/after, inventory, equipment limits, buy reasons",
+      "mechanic_ids": [
+        "M45",
+        "M110",
+        "M132",
+        "M133"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-14-02",
+      "group": "14",
+      "title": "Эко-план",
+      "setup": "Исторические версии ac357f6 / 458f975, одинаковые совместимые входы",
+      "variants": "Быстрый rush / eco-pause / иной план при доступной информации",
+      "visual_review": "Эко не становится бессмысленным стоянием; старый stall не единственный критерий",
+      "automatic_checks": "Actual episodes, stall categories, plan, economy; после Р8 по согласованному Q17",
+      "mechanic_ids": [
+        "M50",
+        "M52",
+        "M110",
+        "M132",
+        "M140"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-14-03",
+      "group": "14",
+      "title": "Форс и фулл-бай",
+      "setup": "После проигранного раунда, разные деньги игроков и команды",
+      "variants": "Следующий раунд важен / можно накопить / сохранено оружие",
+      "visual_review": "Покупка учитывает бюджет, командный план, роли, следующий раунд; без нелегальных трат",
+      "automatic_checks": "Balance, purchases, drops, buy type, reason",
+      "mechanic_ids": [
+        "M44",
+        "M45",
+        "M50",
+        "M132"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-14-04",
+      "group": "14",
+      "title": "Дроп оружия",
+      "setup": "Богатый игрок и бедный союзник перед раундом",
+      "variants": "Есть возможность дропа / нет денег / оружие уже есть",
+      "visual_review": "Передача корректна, игроки не теряют деньги/оружие двойным списанием",
+      "automatic_checks": "Money and weapon ownership, inventory changes",
+      "mechanic_ids": [
+        "M101",
+        "M132"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-14-05",
+      "group": "14",
+      "title": "Подбор с земли",
+      "setup": "На земле оружие с зафиксированным остатком патронов",
+      "variants": "Пустое/неполное/полное; свой/чужой предмет; доступность",
+      "visual_review": "Подбор не создаёт лишние патроны, правила переноса магазина сверить с CS2",
+      "automatic_checks": "Weapon identity, ammo before/after, pickup",
+      "mechanic_ids": [
+        "M101",
+        "M132"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-14-06",
+      "group": "14",
+      "title": "Перенос после раунда и смена сторон",
+      "setup": "Матч до перехода половины, ассисты, оружие и экономика",
+      "variants": "Обычный новый раунд / половина / новый матч с одинаковой памятью",
+      "visual_review": "Статистика привязана к игроку, законный carry/reset, нет наследования чужого состояния",
+      "automatic_checks": "Stats, kills/assists, SERIES/OPP input, money, round reset",
+      "mechanic_ids": [
+        "M44",
+        "M45",
+        "M102",
+        "M132",
+        "M133",
+        "M134"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-14-07",
+      "group": "14",
+      "title": "Оружие, скорость и достижимость",
+      "setup": "Игрок меняет оружие, должен успеть до цели",
+      "variants": "Нож / rifle / AWP; бег/шаг; опасный маршрут",
+      "visual_review": "ETA использует реальный темп и риск переключения, а не только прямую дистанцию",
+      "automatic_checks": "Weapon, movement mode, real path and timing",
+      "mechanic_ids": [
+        "M19",
+        "M73",
+        "M101",
+        "M132"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-14-08",
+      "group": "14",
+      "title": "Знание закупа и адаптация",
+      "setup": "Наблюдаемые закупы врага за несколько раундов",
+      "variants": "Единичное оружие / сохранённое / подтверждённый тип закупа",
+      "visual_review": "Тактика адаптируется с неопределённостью, скрытые деньги недоступны",
+      "automatic_checks": "Seen inventory, belief, plan reasons",
+      "mechanic_ids": [
+        "M44",
+        "M50",
+        "M78",
+        "M132"
+      ],
+      "reference_sections": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-01",
+      "group": "15",
+      "title": "1v1 при ограниченной информации",
+      "setup": "Последний T/CT, бомба и неизвестный враг",
+      "variants": "Бомба не установлена / установлена; известный/неизвестный контакт",
+      "visual_review": "Игрок взвешивает время, инфу, позиции, а не знает врага заранее",
+      "automatic_checks": "Knowledge, timer, candidates, decision, execution",
+      "mechanic_ids": [
+        "M57",
+        "M74",
+        "M90",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-02",
+      "group": "15",
+      "title": "1v2 и изоляция дуэлей",
+      "setup": "Последний игрок имеет возможность разделить контакты",
+      "variants": "Соперники близки / разнесены / известна только часть",
+      "visual_review": "Выбирает выполнимые варианты, не обязан выигрывать; не подставляется под известный кроссфайр без причины",
+      "automatic_checks": "LOS, route, known threats, target choice",
+      "mechanic_ids": [
+        "M57",
+        "M94",
+        "M97"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-03",
+      "group": "15",
+      "title": "1v3 с малым HP и ресурсами",
+      "setup": "Клатч с ограниченными временем, ammo и utility",
+      "variants": "Есть достижимый плант/дефуз / нет времени; граната доступна/нет",
+      "visual_review": "Возможные варианты учитывают ресурсы; оправданные проигрыши нормальны",
+      "automatic_checks": "Timers, weapon, grenades, knowledge, plan",
+      "mechanic_ids": [
+        "M57",
+        "M59",
+        "M60",
+        "M97",
+        "M130"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-04",
+      "group": "15",
+      "title": "Новая информация ломает старую задачу",
+      "setup": "Во время lineup/retake/save/hold поступает новый контакт или гибель союзника",
+      "variants": "Неактуальная инфа / требует смены / физически невозможная задача",
+      "visual_review": "Задачи не зависают, отказ и повторная оценка видны; сохраняются нужные ограничения",
+      "automatic_checks": "Owner Result, active locks, release, knowledge",
+      "mechanic_ids": [
+        "M30",
+        "M35",
+        "M57",
+        "M59",
+        "M60",
+        "M135"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-05",
+      "group": "15",
+      "title": "Повтор отметки",
+      "setup": "Полный снимок до события из реальной игры, старый и новый build",
+      "variants": "Точная старая сборка / адаптация / несовместимый снимок",
+      "visual_review": "Старый повтор точен, новый — из совместимого состояния; INVALID при невозможности",
+      "automatic_checks": "Hashes, schema, RNG, environment, state refs, tick trace",
+      "mechanic_ids": [
+        "M00",
+        "M134",
+        "M135",
+        "M146"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-06",
+      "group": "15",
+      "title": "Демо, песочница и клатч",
+      "setup": "Одно состояние из демки или подготовленной сцены",
+      "variants": "Пауза, шаг, повтор, выход из режима, возврат",
+      "visual_review": "Режим не портит обычный матч, не наследует чужие задачи, UI соответствует кадру",
+      "automatic_checks": "Mode flags, restore, state isolation, rendered frame",
+      "mechanic_ids": [
+        "M133",
+        "M141",
+        "M142",
+        "M143"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-07",
+      "group": "15",
+      "title": "Независимость скорости и показа",
+      "setup": "Один seed и входы, страница / Worker / Node",
+      "variants": "2D / 3D / debug / paused-step / trace off/on",
+      "visual_review": "Одинаковые результаты в совместимой среде; просмотр не меняет симуляцию",
+      "automatic_checks": "Fingerprint, per-tick locator, diagnostic journals, clock",
+      "mechanic_ids": [
+        "M00",
+        "M134",
+        "M135",
+        "M140",
+        "M143",
+        "M146"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-08",
+      "group": "15",
+      "title": "Независимость матчей",
+      "setup": "Два разных матча последовательно и параллельно с одинаковой исходной памятью",
+      "variants": "Shared map / embedded; порядок запусков; завершение другого матча",
+      "visual_review": "Изменяемое состояние независимо, общая геометрия не меняется; явная долгосрочная память сохраняется",
+      "automatic_checks": "I-22/I-23, map buffer hash, fingerprints, RNG",
+      "mechanic_ids": [
+        "M00",
+        "M44",
+        "M133",
+        "M146"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-09",
+      "group": "15",
+      "title": "Визуал и события",
+      "setup": "Один реальный эпизод: выстрел, граната, смерть, плант, смена раунда",
+      "variants": "2D/3D/HUD/POV, выбранный игрок, replay; звук",
+      "visual_review": "Кадр и HUD не расходятся с состоянием; teamkill/assist, AWP no-scope и звук отображаются по событиям, если поддержаны",
+      "automatic_checks": "Event IDs, frame data, image comparison within same engine, audio events",
+      "mechanic_ids": [
+        "M102",
+        "M130",
+        "M133",
+        "M134",
+        "M135",
+        "M143"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    },
+    {
+      "id": "SL-15-10",
+      "group": "15",
+      "title": "Сторож и причинный след",
+      "setup": "Реальный stall, законное стояние и движение между одинаковыми концами окна",
+      "variants": "Смена задачи / след вкл и выкл / неполный trace",
+      "visual_review": "Событие не теряется при выключенном отображении следа; один эпизод не удваивается; ограничения видны",
+      "automatic_checks": "Full event ledger, provenance, episode IDs, trace toggle",
+      "mechanic_ids": [
+        "M135",
+        "M140"
+      ],
+      "reference_sections": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+      "status": "DESIGN_ONLY",
+      "source_evidence_status": "NEEDS_VALIDATION"
+    }
+  ],
+  "mechanic_coverage": {
+    "M00": [
+      "SL-13-07",
+      "SL-15-05",
+      "SL-15-07",
+      "SL-15-08"
+    ],
+    "M01": [
+      "SL-02-04",
+      "SL-02-09"
+    ],
+    "M02": [
+      "SL-02-04",
+      "SL-02-09"
+    ],
+    "M03": [
+      "SL-02-09",
+      "SL-05-02",
+      "SL-05-04"
+    ],
+    "M04": [
+      "SL-02-09",
+      "SL-05-02",
+      "SL-05-03",
+      "SL-05-04",
+      "SL-05-05"
+    ],
+    "M05": [
+      "SL-03-02",
+      "SL-03-05",
+      "SL-03-07",
+      "SL-05-05",
+      "SL-07-01",
+      "SL-07-05",
+      "SL-07-06"
+    ],
+    "M06": [
+      "SL-03-02",
+      "SL-03-05",
+      "SL-07-01",
+      "SL-07-05",
+      "SL-07-06"
+    ],
+    "M07": [
+      "SL-02-09"
+    ],
+    "M08": [
+      "SL-05-03",
+      "SL-05-06",
+      "SL-05-07",
+      "SL-07-05",
+      "SL-10-05"
+    ],
+    "M10": [
+      "SL-02-04",
+      "SL-02-09"
+    ],
+    "M100": [
+      "SL-04-02",
+      "SL-06-08"
+    ],
+    "M101": [
+      "SL-12-06",
+      "SL-14-04",
+      "SL-14-05",
+      "SL-14-07"
+    ],
+    "M102": [
+      "SL-04-05",
+      "SL-04-09",
+      "SL-05-04",
+      "SL-12-06",
+      "SL-14-06",
+      "SL-15-09"
+    ],
+    "M103": [
+      "SL-04-03",
+      "SL-04-05",
+      "SL-04-06",
+      "SL-04-07"
+    ],
+    "M104": [
+      "SL-04-08"
+    ],
+    "M11": [
+      "SL-02-04",
+      "SL-02-05",
+      "SL-02-08",
+      "SL-06-02",
+      "SL-11-01",
+      "SL-11-04",
+      "SL-12-02"
+    ],
+    "M110": [
+      "SL-06-01",
+      "SL-06-07",
+      "SL-08-04",
+      "SL-08-07",
+      "SL-14-01",
+      "SL-14-02"
+    ],
+    "M111": [
+      "SL-06-01",
+      "SL-06-03",
+      "SL-06-04",
+      "SL-06-05",
+      "SL-06-07",
+      "SL-06-08",
+      "SL-06-09",
+      "SL-11-06"
+    ],
+    "M112": [
+      "SL-04-06",
+      "SL-06-01",
+      "SL-06-02",
+      "SL-06-06",
+      "SL-06-09"
+    ],
+    "M113": [
+      "SL-05-01",
+      "SL-05-03",
+      "SL-06-05"
+    ],
+    "M114": [
+      "SL-05-01"
+    ],
+    "M115": [
+      "SL-05-01",
+      "SL-05-02",
+      "SL-05-03",
+      "SL-05-06"
+    ],
+    "M116": [
+      "SL-05-03",
+      "SL-05-04",
+      "SL-05-05",
+      "SL-05-06",
+      "SL-05-07",
+      "SL-06-04",
+      "SL-06-05"
+    ],
+    "M117": [
+      "SL-06-01",
+      "SL-06-06"
+    ],
+    "M118": [
+      "SL-06-02",
+      "SL-06-03",
+      "SL-08-03",
+      "SL-08-04"
+    ],
+    "M119": [
+      "SL-05-06",
+      "SL-06-03",
+      "SL-06-09",
+      "SL-11-06"
+    ],
+    "M12": [
+      "SL-02-04",
+      "SL-02-05",
+      "SL-02-08"
+    ],
+    "M120": [
+      "SL-06-07",
+      "SL-09-03"
+    ],
+    "M121": [
+      "SL-05-07",
+      "SL-06-08",
+      "SL-10-05"
+    ],
+    "M122": [
+      "SL-06-04",
+      "SL-06-09"
+    ],
+    "M13": [
+      "SL-02-01",
+      "SL-02-02",
+      "SL-02-03",
+      "SL-02-09"
+    ],
+    "M130": [
+      "SL-10-02",
+      "SL-10-03",
+      "SL-10-06",
+      "SL-11-01",
+      "SL-11-05",
+      "SL-11-06",
+      "SL-12-05",
+      "SL-13-01",
+      "SL-13-02",
+      "SL-13-03",
+      "SL-13-04",
+      "SL-13-05",
+      "SL-13-06",
+      "SL-13-07",
+      "SL-15-01",
+      "SL-15-03",
+      "SL-15-09"
+    ],
+    "M131": [
+      "SL-13-03",
+      "SL-13-06"
+    ],
+    "M132": [
+      "SL-12-01",
+      "SL-12-04",
+      "SL-14-01",
+      "SL-14-02",
+      "SL-14-03",
+      "SL-14-04",
+      "SL-14-05",
+      "SL-14-06",
+      "SL-14-07",
+      "SL-14-08"
+    ],
+    "M133": [
+      "SL-09-08",
+      "SL-12-06",
+      "SL-13-06",
+      "SL-13-07",
+      "SL-14-01",
+      "SL-14-06",
+      "SL-15-06",
+      "SL-15-08",
+      "SL-15-09"
+    ],
+    "M134": [
+      "SL-04-09",
+      "SL-14-06",
+      "SL-15-05",
+      "SL-15-07",
+      "SL-15-09"
+    ],
+    "M135": [
+      "SL-15-04",
+      "SL-15-05",
+      "SL-15-07",
+      "SL-15-09",
+      "SL-15-10"
+    ],
+    "M14": [
+      "SL-02-01",
+      "SL-02-03"
+    ],
+    "M140": [
+      "SL-02-06",
+      "SL-14-02",
+      "SL-15-07",
+      "SL-15-10"
+    ],
+    "M141": [
+      "SL-15-06"
+    ],
+    "M142": [
+      "SL-15-06"
+    ],
+    "M143": [
+      "SL-13-07",
+      "SL-15-06",
+      "SL-15-07",
+      "SL-15-09"
+    ],
+    "M146": [
+      "SL-15-05",
+      "SL-15-07",
+      "SL-15-08"
+    ],
+    "M15": [
+      "SL-02-01",
+      "SL-02-02"
+    ],
+    "M16": [
+      "SL-02-05",
+      "SL-05-06"
+    ],
+    "M17": [
+      "SL-02-01",
+      "SL-02-02",
+      "SL-02-03",
+      "SL-02-05",
+      "SL-02-06"
+    ],
+    "M18": [
+      "SL-02-01",
+      "SL-02-05",
+      "SL-02-06"
+    ],
+    "M19": [
+      "SL-02-06",
+      "SL-02-07",
+      "SL-14-07"
+    ],
+    "M20": [
+      "SL-01-01",
+      "SL-01-03",
+      "SL-02-01",
+      "SL-08-04"
+    ],
+    "M21": [
+      "SL-02-07",
+      "SL-07-02"
+    ],
+    "M22": [
+      "SL-02-04",
+      "SL-02-08"
+    ],
+    "M23": [
+      "SL-02-08",
+      "SL-09-02",
+      "SL-09-06"
+    ],
+    "M24": [
+      "SL-02-07"
+    ],
+    "M25": [
+      "SL-02-02",
+      "SL-02-03",
+      "SL-02-09"
+    ],
+    "M30": [
+      "SL-01-05",
+      "SL-01-06",
+      "SL-06-02",
+      "SL-06-06",
+      "SL-08-03",
+      "SL-08-08",
+      "SL-10-04",
+      "SL-11-03",
+      "SL-11-04",
+      "SL-11-06",
+      "SL-13-02",
+      "SL-13-05",
+      "SL-15-04"
+    ],
+    "M31": [
+      "SL-08-05",
+      "SL-08-08",
+      "SL-13-02"
+    ],
+    "M32": [
+      "SL-08-08"
+    ],
+    "M33": [
+      "SL-02-04",
+      "SL-02-06",
+      "SL-08-03"
+    ],
+    "M34": [
+      "SL-01-02",
+      "SL-01-03",
+      "SL-03-03",
+      "SL-03-07",
+      "SL-09-04",
+      "SL-10-01",
+      "SL-10-04"
+    ],
+    "M35": [
+      "SL-06-06",
+      "SL-08-05",
+      "SL-08-08",
+      "SL-13-02",
+      "SL-15-04"
+    ],
+    "M36": [
+      "SL-01-03",
+      "SL-02-08",
+      "SL-08-03",
+      "SL-08-04",
+      "SL-08-08"
+    ],
+    "M37": [
+      "SL-02-06",
+      "SL-02-08",
+      "SL-06-06",
+      "SL-08-08",
+      "SL-13-02",
+      "SL-13-05"
+    ],
+    "M38": [
+      "SL-03-07",
+      "SL-04-04"
+    ],
+    "M39": [
+      "SL-08-01",
+      "SL-08-09",
+      "SL-09-01",
+      "SL-09-06"
+    ],
+    "M40": [
+      "SL-03-03",
+      "SL-09-01",
+      "SL-09-03",
+      "SL-09-04",
+      "SL-09-07",
+      "SL-10-01",
+      "SL-10-04"
+    ],
+    "M41": [
+      "SL-08-02",
+      "SL-08-03",
+      "SL-08-05",
+      "SL-10-01",
+      "SL-13-03",
+      "SL-13-04"
+    ],
+    "M42": [
+      "SL-09-01",
+      "SL-09-07"
+    ],
+    "M43": [
+      "SL-08-09",
+      "SL-09-01"
+    ],
+    "M44": [
+      "SL-08-06",
+      "SL-08-09",
+      "SL-09-08",
+      "SL-12-04",
+      "SL-14-03",
+      "SL-14-06",
+      "SL-14-08",
+      "SL-15-08"
+    ],
+    "M45": [
+      "SL-04-08",
+      "SL-08-01",
+      "SL-08-09",
+      "SL-14-01",
+      "SL-14-03",
+      "SL-14-06"
+    ],
+    "M50": [
+      "SL-08-01",
+      "SL-08-02",
+      "SL-08-06",
+      "SL-08-07",
+      "SL-08-09",
+      "SL-09-08",
+      "SL-14-02",
+      "SL-14-03",
+      "SL-14-08"
+    ],
+    "M51": [
+      "SL-09-08"
+    ],
+    "M52": [
+      "SL-08-01",
+      "SL-08-02",
+      "SL-08-03",
+      "SL-08-04",
+      "SL-08-05",
+      "SL-08-07",
+      "SL-08-08",
+      "SL-10-01",
+      "SL-10-02",
+      "SL-13-02",
+      "SL-13-03",
+      "SL-13-04",
+      "SL-14-02"
+    ],
+    "M53": [
+      "SL-08-05",
+      "SL-08-06",
+      "SL-08-07",
+      "SL-08-08",
+      "SL-08-09"
+    ],
+    "M54": [
+      "SL-01-02",
+      "SL-01-06",
+      "SL-08-02",
+      "SL-08-06",
+      "SL-08-07"
+    ],
+    "M55": [
+      "SL-09-01",
+      "SL-09-02",
+      "SL-09-03",
+      "SL-09-05",
+      "SL-09-06",
+      "SL-09-07",
+      "SL-09-08",
+      "SL-11-02",
+      "SL-11-07",
+      "SL-13-01"
+    ],
+    "M56": [
+      "SL-09-01",
+      "SL-09-02",
+      "SL-09-06"
+    ],
+    "M57": [
+      "SL-07-09",
+      "SL-10-02",
+      "SL-10-03",
+      "SL-10-04",
+      "SL-10-06",
+      "SL-12-04",
+      "SL-12-06",
+      "SL-15-01",
+      "SL-15-02",
+      "SL-15-03",
+      "SL-15-04"
+    ],
+    "M58": [
+      "SL-09-02",
+      "SL-09-03",
+      "SL-09-05",
+      "SL-09-07",
+      "SL-11-01",
+      "SL-11-03",
+      "SL-11-07"
+    ],
+    "M59": [
+      "SL-07-09",
+      "SL-11-02",
+      "SL-11-07",
+      "SL-12-01",
+      "SL-12-02",
+      "SL-12-03",
+      "SL-12-05",
+      "SL-15-03",
+      "SL-15-04"
+    ],
+    "M60": [
+      "SL-07-09",
+      "SL-11-01",
+      "SL-11-02",
+      "SL-11-03",
+      "SL-11-04",
+      "SL-11-05",
+      "SL-11-06",
+      "SL-11-07",
+      "SL-12-01",
+      "SL-15-03",
+      "SL-15-04"
+    ],
+    "M70": [
+      "SL-07-01",
+      "SL-07-03",
+      "SL-07-07",
+      "SL-07-09",
+      "SL-09-05"
+    ],
+    "M71": [
+      "SL-01-01",
+      "SL-01-04",
+      "SL-01-05",
+      "SL-01-06"
+    ],
+    "M72": [
+      "SL-07-02",
+      "SL-07-03",
+      "SL-07-07"
+    ],
+    "M73": [
+      "SL-03-06",
+      "SL-07-04",
+      "SL-08-01",
+      "SL-11-01",
+      "SL-11-02",
+      "SL-12-01",
+      "SL-14-07"
+    ],
+    "M74": [
+      "SL-07-01",
+      "SL-07-02",
+      "SL-07-04",
+      "SL-07-05",
+      "SL-07-06",
+      "SL-07-08",
+      "SL-07-09",
+      "SL-11-05",
+      "SL-13-01",
+      "SL-15-01"
+    ],
+    "M75": [
+      "SL-06-08",
+      "SL-07-01",
+      "SL-07-02",
+      "SL-07-03",
+      "SL-07-07",
+      "SL-07-08",
+      "SL-07-09",
+      "SL-10-03",
+      "SL-11-05",
+      "SL-12-03"
+    ],
+    "M76": [
+      "SL-07-03",
+      "SL-07-07",
+      "SL-08-06"
+    ],
+    "M77": [
+      "SL-07-03",
+      "SL-07-04",
+      "SL-07-07",
+      "SL-07-09",
+      "SL-09-02",
+      "SL-09-05"
+    ],
+    "M78": [
+      "SL-07-08",
+      "SL-14-08"
+    ],
+    "M80": [
+      "SL-03-01",
+      "SL-03-02",
+      "SL-03-04",
+      "SL-03-05"
+    ],
+    "M81": [
+      "SL-01-03",
+      "SL-01-04",
+      "SL-03-03",
+      "SL-09-04",
+      "SL-10-01",
+      "SL-10-04"
+    ],
+    "M82": [
+      "SL-03-01",
+      "SL-03-02",
+      "SL-03-04",
+      "SL-04-04"
+    ],
+    "M83": [
+      "SL-03-02",
+      "SL-03-06",
+      "SL-03-07"
+    ],
+    "M84": [
+      "SL-03-03",
+      "SL-03-04",
+      "SL-03-06"
+    ],
+    "M85": [
+      "SL-03-01"
+    ],
+    "M90": [
+      "SL-03-04",
+      "SL-03-05",
+      "SL-07-01",
+      "SL-07-05",
+      "SL-07-06",
+      "SL-12-03",
+      "SL-15-01"
+    ],
+    "M91": [
+      "SL-04-03",
+      "SL-04-04",
+      "SL-04-06",
+      "SL-04-08"
+    ],
+    "M92": [
+      "SL-04-01",
+      "SL-04-03",
+      "SL-04-06"
+    ],
+    "M93": [
+      "SL-04-02",
+      "SL-04-04",
+      "SL-04-07",
+      "SL-10-05"
+    ],
+    "M94": [
+      "SL-01-01",
+      "SL-01-02",
+      "SL-01-04",
+      "SL-01-05",
+      "SL-04-07",
+      "SL-04-08",
+      "SL-15-02"
+    ],
+    "M95": [
+      "SL-04-05",
+      "SL-12-04",
+      "SL-12-06"
+    ],
+    "M96": [
+      "SL-04-01"
+    ],
+    "M97": [
+      "SL-04-02",
+      "SL-04-07",
+      "SL-10-05",
+      "SL-10-06",
+      "SL-12-02",
+      "SL-12-03",
+      "SL-12-05",
+      "SL-15-02",
+      "SL-15-03"
+    ],
+    "M98": [
+      "SL-01-01",
+      "SL-01-02",
+      "SL-01-04",
+      "SL-01-05",
+      "SL-01-06",
+      "SL-04-05"
+    ],
+    "M99": [
+      "SL-03-04",
+      "SL-04-01",
+      "SL-04-02"
+    ]
+  },
+  "sources": [
+    {
+      "path": ".claude/agents/cs2-tactical-analyst.md",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/.claude/agents/cs2-tactical-analyst.md"
+    },
+    {
+      "path": "docs/PRO_PLAY.md",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/docs/PRO_PLAY.md"
+    },
+    {
+      "path": "docs/PRO_DECISIONS.md",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/docs/PRO_DECISIONS.md"
+    },
+    {
+      "path": "docs/PLAYER_MINDSET.md",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/docs/PLAYER_MINDSET.md"
+    },
+    {
+      "path": "docs/reports/audit_2026-11-24/MECHANICS_INVENTORY.md",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/docs/reports/audit_2026-11-24/MECHANICS_INVENTORY.md"
+    },
+    {
+      "path": "rebuild/scenarios.json",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/rebuild/scenarios.json"
+    },
+    {
+      "path": "rebuild/scene_registry.json",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/rebuild/scene_registry.json"
+    },
+    {
+      "path": "rebuild/BEHAVIOR_BACKLOG.md",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/rebuild/BEHAVIOR_BACKLOG.md"
+    },
+    {
+      "path": "rebuild/MASTER_PLAN.md",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/rebuild/MASTER_PLAN.md"
+    },
+    {
+      "path": "rebuild/R5_1_FRAME.md",
+      "url": "https://github.com/xa11mono/sim-cs2/blob/cd7d56f9ebcb773b5dfac6da225258fe3b0687a9/rebuild/R5_1_FRAME.md"
+    }
+  ]
+}

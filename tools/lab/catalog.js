@@ -19,6 +19,10 @@ const AUDIT = {}; let prio = 0;
 fs.readFileSync(path.join(D, '_CHECK_AUDIT.md'), 'utf8').split('\n').forEach(l => { const m = /^## Приоритет (\d)/.exec(l); if (m) { prio = +m[1]; return; }
   if (prio && /^\| SL-/.test(l)) { const cells = l.split('|').map(x => x.trim()); (cells[1].match(/SL-\d\d-\d\d/g) || []).forEach(id => {
     (AUDIT[id] = AUDIT[id] || []).push({ priority: prio, now: cells[2], why: cells[3], fix: cells[4] }); }); } });
+// исходный каталог владельца (Scenario Lab v1, rebuild/scenario-lab/SCENARIO_LAB_CATALOG.json; спецификация — SCENARIO_LAB_SPEC.md): поля
+// setup / variants / visual_review / automatic_checks / mechanic_ids / reference_sections — к карточке; ID и группа обязаны совпасть
+const ORIG = {}, ORIG_F = path.join(ROOT, 'rebuild', 'scenario-lab', 'SCENARIO_LAB_CATALOG.json');
+if (fs.existsSync(ORIG_F)) JSON.parse(fs.readFileSync(ORIG_F, 'utf8')).scenarios.forEach(s => { ORIG[s.id] = s; });
 const cats = [], cards = [];
 for (const f of fs.readdirSync(D).filter(f => /^\d\d_.*\.md$/.test(f)).sort()) {
   const t = fs.readFileSync(path.join(D, f), 'utf8'), cat = { id: f.slice(0, 2), file: 'docs/scenarios/' + f, title: (/^# (.*)$/m.exec(t) || [])[1] || f, cards: [] };
@@ -33,6 +37,8 @@ for (const f of fs.readdirSync(D).filter(f => /^\d\d_.*\.md$/.test(f)).sort()) {
     c.mechanics = [...new Set((mech.match(/\bM\d+\b/g) || []))];
     c.files = [...new Set((mech.match(/`(\d{3}) /g) || []).map(x => x.slice(1, 4)).map(n => R4[n] || ('?' + n)))];
     c.scenes = [...SCENES].filter(s => block.includes(s));
+    const o = ORIG[c.id]; c.origin = o ? { setup: o.setup, variants: o.variants, visual: o.visual_review, auto: o.automatic_checks, mechanics: o.mechanic_ids, refs: o.reference_sections, status: o.status, evidence: o.source_evidence_status } : null;
+    if (o) c.mechanics = [...new Set(c.mechanics.concat(o.mechanic_ids || []))];
     c.audit = AUDIT[c.id] || [];
     c.autoGate = c.audit.some(a => a.priority <= 3) ? 'нет: критерий «Авто» на пересмотре (аудит, приоритет ' + Math.min(...c.audit.map(a => a.priority)) + ') — только визуально / разбор' :
       c.audit.length ? 'частично: проектные числа — не критерий (аудит, приоритет 4)' : 'да';
@@ -41,10 +47,10 @@ for (const f of fs.readdirSync(D).filter(f => /^\d\d_.*\.md$/.test(f)).sort()) {
   cats.push(cat);
 }
 const res = { _: 'производный индекс карточек docs/scenarios (tools/lab/catalog.js) — не править руками', categories: cats, cards,
-  totals: { categories: cats.length, cards: cards.length, audit: Object.keys(AUDIT).length, autoGateOff: cards.filter(c => /^нет/.test(c.autoGate)).length, withScenes: cards.filter(c => c.scenes.length).length,
+  totals: { categories: cats.length, cards: cards.length, origin: Object.keys(ORIG).length, originMissing: cards.filter(c => !c.origin).map(c => c.id), originOnly: Object.keys(ORIG).filter(id => !cards.some(c => c.id === id)), audit: Object.keys(AUDIT).length, autoGateOff: cards.filter(c => /^нет/.test(c.autoGate)).length, withScenes: cards.filter(c => c.scenes.length).length,
     unmappedFiles: [...new Set(cards.flatMap(c => c.files.filter(f => f.startsWith('?'))))] } };
 const text = JSON.stringify(res, null, 1) + '\n';
 if (process.argv.includes('--check')) { const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : ''; if (cur !== text) { console.error('rebuild/gen/scenario_catalog.json устарел: node tools/lab/catalog.js'); process.exit(1); } }
 else fs.writeFileSync(OUT, text);
-console.log('каталог: категорий ' + res.totals.categories + ', карточек ' + res.totals.cards + ', с пометкой аудита ' + res.totals.audit + ' (автоматический вердикт выключен у ' + res.totals.autoGateOff +
+console.log('каталог: категорий ' + res.totals.categories + ', карточек ' + res.totals.cards + ' (в исходном каталоге ' + res.totals.origin + ', без пары: ' + (res.totals.originMissing.concat(res.totals.originOnly).join(' ') || 'нет') + ')' + ', с пометкой аудита ' + res.totals.audit + ' (автоматический вердикт выключен у ' + res.totals.autoGateOff +
   '), со сценами реестра ' + res.totals.withScenes + (res.totals.unmappedFiles.length ? ', старых номеров без нового пути: ' + res.totals.unmappedFiles.join(' ') : ''));

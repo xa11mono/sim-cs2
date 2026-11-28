@@ -253,7 +253,8 @@
     "M71",
     "M94",
     "M98",
-    "M30"
+    "M30",
+    "M20"
    ],
    "files": [
     "engine/know/intel.js",
@@ -262,6 +263,21 @@
     "engine/bot/task.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage A Ramp: T1 первым выходит к Tetris, T2 рядом, CT обнаружен на доступной линии; другие роли сохранены",
+    "variants": "T1 ещё жив / убит / ранен; T2 может разменять / отделён стеной / держит критический фланг",
+    "visual": "Поддержка готовится до смерти; видны позиция и линия размена, взаимное прикрытие; допустимы флеш, продвижение, прикрытие отхода",
+    "auto": "События контакта, запрос поддержки, начало движения, доступность линии, смерть; не требовать убийства",
+    "mechanics": [
+     "M20",
+     "M71",
+     "M94",
+     "M98"
+    ],
+    "refs": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -310,6 +326,21 @@
     "engine/bot/assist.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage A Ramp–Tetris: защитник получил урон и исчез; T имеют последний контакт и поддержку",
+    "variants": "Открытый следующий угол / второй известный CT / нет поддержки",
+    "visual": "T оценивают окно занятия пространства, могут занять промежуточный угол; не считать скрытого CT мёртвым; оправданное ожидание допустимо",
+    "auto": "Последний контакт, кандидаты продвижения, реальный путь, назначение постов",
+    "mechanics": [
+     "M34",
+     "M54",
+     "M94",
+     "M98"
+    ],
+    "refs": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -349,6 +380,21 @@
     "engine/bot/look.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage B Apps: несколько T подошли к узкому выходу под защитником",
+    "variants": "Раш / тихий выход; свободное место на сайте / перекрёстный огонь",
+    "visual": "Игроки не накладывают одинаковые задачи бессмысленно: первый контакт, размен, другие углы, гранаты; очередь в узком проходе сама по себе нормальна",
+    "auto": "Пересечение тел и маршрутов, распределение углов, причины остановок",
+    "mechanics": [
+     "M20",
+     "M34",
+     "M36",
+     "M81"
+    ],
+    "refs": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -388,6 +434,21 @@
     "engine/bot/assist.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Ancient B: два союзника имеют разные доступные линии на известного врага",
+    "variants": "Согласованный пик / враг скрыт / союзник ослеплён",
+    "visual": "Синхронизация по возможности, а не обязательное одновременное действие; не мешают друг другу",
+    "auto": "Время контактов, заявки, видимость, возможность размена",
+    "mechanics": [
+     "M71",
+     "M81",
+     "M94",
+     "M98"
+    ],
+    "refs": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -433,6 +494,21 @@
     "engine/know/intel.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage Mid: entry теряет контакт и видит новый; support готовится к старому",
+    "variants": "Старый враг может вернуться / новая угроза опаснее / потеря связи",
+    "visual": "Поддержка не исчезает только из-за потери LOS, при необходимости обоснованно переназначается",
+    "auto": "Переход задач, актуальность знаний, освобождение старого lock",
+    "mechanics": [
+     "M30",
+     "M71",
+     "M94",
+     "M98"
+    ],
+    "refs": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -480,6 +556,21 @@
     "mir_jump360",
     "mir_stuck_window"
    ],
+   "origin": {
+    "setup": "T выходят A, люркер B, носитель бомбы с основной группой",
+    "variants": "Support погиб / люркер близко / носитель один доступен",
+    "visual": "Назначение учитывает роль, бомбу и путь, не бросает фланг без причины",
+    "auto": "Кандидаты, приоритет задач, роли, фактическое исполнение",
+    "mechanics": [
+     "M30",
+     "M54",
+     "M71",
+     "M98"
+    ],
+    "refs": "PRO_PLAY §2.3–2.5; PLAYER_MINDSET §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -531,6 +622,23 @@
    "scenes": [
     "mir_stuck_window"
    ],
+   "origin": {
+    "setup": "Историческая отметка mir_stuck_window; CT1 и CT3 у Window",
+    "variants": "По одному / двое / союзник навстречу; свободный и занятый выход",
+    "visual": "Плавное прохождение по доступной высоте; не прыгают бесконечно, не проходят друг через друга; законная очередь допустима",
+    "auto": "Граф пути, z, скорость, столкновения, эпизоды stall; старую отметку проверить отдельно от адаптации",
+    "mechanics": [
+     "M13",
+     "M14",
+     "M15",
+     "M17",
+     "M18",
+     "M20"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -570,6 +678,21 @@
     "engine/core/tick.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage окно, перепад уровня; Ancient фактический доступный перепад из navmesh",
+    "variants": "Бег / шаг; разные направления; высокий недоступный участок",
+    "visual": "Непрерывная траектория и физический переход, нет телепорта между этажами",
+    "auto": "Координаты и скорость по тикам, переходы nav, физические границы из игры",
+    "mechanics": [
+     "M13",
+     "M15",
+     "M17",
+     "M25"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -607,6 +730,21 @@
     "engine/nav/levels.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage Ladder Room, подтверждённая лестница в данных карты",
+    "variants": "Вверх / вниз / встречный / прерванный подъём",
+    "visual": "Реальная траектория, направление взгляда и выход с лестницы согласованы; нет мгновенного перехода",
+    "auto": "Состояние лестницы, z, доступность входа и выхода",
+    "mechanics": [
+     "M13",
+     "M14",
+     "M17",
+     "M25"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 2,
@@ -659,6 +797,24 @@
     "engine/bot/task.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage A ramp и Palace; игрок и цель близки через стену, путь проходит по другому маршруту",
+    "variants": "Путь открыт / обход / отсутствует",
+    "visual": "Назначение учитывает реальный путь; не бегает в стену или к выходу с обратной стороны без причины",
+    "auto": "nav path, travel time, кэш и его ключи, отклонение недостижимого",
+    "mechanics": [
+     "M01",
+     "M02",
+     "M10",
+     "M11",
+     "M12",
+     "M22",
+     "M33"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -699,6 +855,22 @@
     "engine/core/tick.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Ancient проход к цели пересекает активный молотов",
+    "variants": "Есть обход / нет обхода / огонь гаснет / срочная задача",
+    "visual": "Видны пересмотр маршрута и обоснованный риск; не топчется на краю или ходит через огонь без причины",
+    "auto": "Данные огня, изменение пути и доступности; нанесённый урон",
+    "mechanics": [
+     "M11",
+     "M12",
+     "M16",
+     "M17",
+     "M18"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -744,6 +916,23 @@
     "engine/debug/problem-watch.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Узкий проход, bot получил достижимый пост; контрольный bot стоит на углу",
+    "variants": "Геометрия / свободный шаг / конфликт задачи / ожидание союзника",
+    "visual": "Различить попытку двигаться и сознательное удержание; не считать все паузы ошибками",
+    "auto": "История позиции внутри окна, причины блоков, один эпизод, вклад каждого события",
+    "mechanics": [
+     "M17",
+     "M18",
+     "M19",
+     "M33",
+     "M37",
+     "M140"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 1,
@@ -789,6 +978,20 @@
     "engine/sense/sound.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Ancient доступный маршрут по сухой зоне и воде; игрок меняет темп",
+    "variants": "Скрытность / срочность / контакт / остановка",
+    "visual": "Скорость, звук и инерция согласованы; нет бесполезного прыгания/качания",
+    "auto": "Переход режима, скорость, звуковые события, положение",
+    "mechanics": [
+     "M19",
+     "M21",
+     "M24"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -830,6 +1033,23 @@
     "engine/bot/task.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT идёт к B через Market, затем приходит информация о бомбе",
+    "variants": "Старый путь лучше / новый лучше / путь закрыт",
+    "visual": "Не сбрасывает полезный маршрут автоматически; не делает бессмысленный круг",
+    "auto": "Старый/новый pathIdx, routeDrop, реальные стоимости, причина переназначения",
+    "mechanics": [
+     "M11",
+     "M12",
+     "M22",
+     "M23",
+     "M36",
+     "M37"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 2,
@@ -887,6 +1107,25 @@
     "mir_jump360",
     "mir_stuck_window"
    ],
+   "origin": {
+    "setup": "Mirage Underpass под Mid; разные высоты и совпадающие x/y; изменить геометрию в редакторе",
+    "variants": "До/после перестройки, соседний доступный этаж / изолированный",
+    "visual": "Корректная высота, новый граф без невозможных связей, укрытия и простреливаемость соответствуют 3D",
+    "auto": "z, navAt, связи графа, LOS, обновление зон и кэшей",
+    "mechanics": [
+     "M01",
+     "M02",
+     "M03",
+     "M04",
+     "M07",
+     "M10",
+     "M13",
+     "M25"
+    ],
+    "refs": "PLAYER_MINDSET §12–13; PRO_DECISIONS §6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -926,6 +1165,20 @@
    "scenes": [
     "mir_jump360"
    ],
+   "origin": {
+    "setup": "mir_jump360, CT0 у Window до поворота",
+    "variants": "Враг не замечен / подтверждён новый контакт / разные доступные направления",
+    "visual": "Нет необъяснимого полного оборота; поворот при реальной угрозе допустим",
+    "auto": "facing, желаемый угол, угловая скорость, причины арбитра; старый порог не принимать без источника",
+    "mechanics": [
+     "M80",
+     "M82",
+     "M85"
+    ],
+    "refs": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -968,6 +1221,22 @@
     "engine/bot/look-peek.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage Catwalk, bot держит вход и поворачивается к известному врагу",
+    "variants": "Укрытие / смена этажа / краткий контакт",
+    "visual": "Фактический взгляд следует за выбранным с нормальной динамикой; не застревает на стене",
+    "auto": "Запросы взгляда, выбранный угол, фактический поворот, LOS",
+    "mechanics": [
+     "M05",
+     "M06",
+     "M80",
+     "M82",
+     "M83"
+    ],
+    "refs": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 2,
@@ -1015,6 +1284,21 @@
     "engine/bot/look-threat.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT на Mirage A, Ramp и Palace доступны для контроля",
+    "variants": "Один CT / два CT / один занят гранатой",
+    "visual": "Углы распределяются с учётом позиции и угроз; дублирование допустимо при обоснованном контакте",
+    "auto": "Покрытие входов, кандидаты углов, причины смены",
+    "mechanics": [
+     "M34",
+     "M40",
+     "M81",
+     "M84"
+    ],
+    "refs": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1058,6 +1342,22 @@
     "engine/bot/contact.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T смотрит вперёд, за спиной противник без видимости",
+    "variants": "Тишина / услышал / получил урон / колл союзника",
+    "visual": "Не знает скрытого врага; после сигнала выбирает реакцию и возможное микроукрытие, не обязан идеально разворачиваться",
+    "auto": "Первое доступное знание, момент реакции, взгляд и перемещение",
+    "mechanics": [
+     "M80",
+     "M82",
+     "M84",
+     "M90",
+     "M99"
+    ],
+    "refs": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1102,6 +1402,21 @@
     "fov_second_enemy_behind",
     "reaction_first_contact"
    ],
+   "origin": {
+    "setup": "Первый враг в видимости, второй появляется на другой линии",
+    "variants": "Близкая/дальняя угроза; первый исчезает; второй вне FOV",
+    "visual": "Выбор цели по информации и угрозе, не переключается на неизвестного",
+    "auto": "FOV, кандидаты цели, причины перехода",
+    "mechanics": [
+     "M05",
+     "M06",
+     "M80",
+     "M90"
+    ],
+    "refs": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1140,6 +1455,20 @@
     "engine/bot/look-threat.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Ancient: игрок приближается к вероятному углу по прошлой информации",
+    "variants": "Свежий колл / старое знание / пустая зона",
+    "visual": "Подготовка прицела не превращается в слежение за скрытой точной позицией; удержание при угрозе обосновано",
+    "auto": "Reach, last seen, look candidate, LOS",
+    "mechanics": [
+     "M73",
+     "M83",
+     "M84"
+    ],
+    "refs": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1185,6 +1514,21 @@
     "reaction_first_contact",
     "mir_jump360"
    ],
+   "origin": {
+    "setup": "Игрок за укрытием, небольшой сдвиг меняет видимую часть тела",
+    "variants": "Стоя / присев / движение; союзник закрывает линию",
+    "visual": "Позиция и поза связаны с доступным обзором, угол не скачет без причины",
+    "auto": "Высота глаз, части тела, post shift, look state",
+    "mechanics": [
+     "M05",
+     "M34",
+     "M38",
+     "M83"
+    ],
+    "refs": "PRO_DECISIONS §7–8; PLAYER_MINDSET §8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 2,
@@ -1233,6 +1577,20 @@
     "engine/sense/sound.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage A, мало патронов, известный опасный вход, доступное укрытие",
+    "variants": "Свежий контакт / нет свежего, но вход опасен / пустой магазин / безопасная позиция",
+    "visual": "Бот оценивает путь и время до укрытия; не перезаряжается открыто только из-за отсутствия свежей метки; срочная перезарядка может быть оправдана",
+    "auto": "Ammo, reload state, варианты укрытия, LOS угрозы, выбор и исполнение",
+    "mechanics": [
+     "M92",
+     "M96",
+     "M99"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1272,6 +1630,21 @@
     "engine/bot/contact.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Bot получает урон сбоку или сзади, рядом укрытие",
+    "variants": "Мало HP / полный HP / союзник поддерживает / выход закрыт",
+    "visual": "Реакция зависит от знания и пути; не обязательный полный разворот или отход",
+    "auto": "Damage event, threat evidence, cover choice, движение и выстрел",
+    "mechanics": [
+     "M93",
+     "M97",
+     "M99",
+     "M100"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1311,6 +1684,20 @@
     "engine/sense/sound.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "AWP-игрок встречает противника на открытой линии и при неожиданном близком контакте",
+    "variants": "Зум готов / нет времени / движется / укрытие",
+    "visual": "Зум, остановка, выстрел и возможность отхода согласованы; no-scope не запрещать и не делать стандартом",
+    "auto": "Weapon mode, скорость, точность, реакция; численные нормы только из игры/демок",
+    "mechanics": [
+     "M91",
+     "M92",
+     "M103"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1353,6 +1740,21 @@
     "engine/bot/fight.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Дуэль: игрок выходит из-за угла с движением",
+    "variants": "Бег / шаг / остановка / прыжок; разные оружия",
+    "visual": "Понятная динамика остановки и стрельбы, точность не игнорирует движение",
+    "auto": "Скорость, стойка, момент выстрела, модель разброса",
+    "mechanics": [
+     "M38",
+     "M82",
+     "M91",
+     "M93"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1394,6 +1796,21 @@
     "engine/sense/sound.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T убивает CT, есть возможный второй противник и маршрут",
+    "variants": "Второй контакт / тишина / последний враг / надо разменять",
+    "visual": "Не бросает позицию и не начинает охоту без причины; учитывает новый баланс и знания",
+    "auto": "Kill, state, candidates, retask, round end",
+    "mechanics": [
+     "M95",
+     "M98",
+     "M102",
+     "M103"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1435,6 +1852,21 @@
     "engine/nades/throw.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Bot держит гранату, появляется контакт",
+    "variants": "Граната уже выпущена / ещё готовится / контакт прикрыт союзником",
+    "visual": "Возможность отмены, переключения и боя соответствует состоянию; не стреляет из неготового оружия",
+    "auto": "Nade state, weapon ready, cancellation, shots",
+    "mechanics": [
+     "M91",
+     "M92",
+     "M103",
+     "M112"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1474,6 +1906,21 @@
     "engine/sense/sound.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Игрок отошёл после контакта",
+    "variants": "Противник перезаряжается (если слышно) / скрыт / есть помощь / нет времени",
+    "visual": "Повторный пик не обязателен, но оценён; нет бесконечной одинаковой петли",
+    "auto": "Perception, duel scoring, cover cycle, time",
+    "mechanics": [
+     "M93",
+     "M94",
+     "M97",
+     "M103"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 2,
@@ -1522,6 +1969,21 @@
     "engine/bot/highlights.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Одинаковая ситуация с разными профилями и контролируемым RNG",
+    "variants": "Обычный режим / включённый HL / разные навыки",
+    "visual": "Разница следует существующему профилю, не даёт скрытых знаний или невозможных действий",
+    "auto": "Входы профиля и RNG, множители, попадания; статистика по подтверждённой выборке",
+    "mechanics": [
+     "M45",
+     "M91",
+     "M94",
+     "M104"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1562,6 +2024,19 @@
     "fov_second_enemy_behind",
     "reaction_first_contact"
    ],
+   "origin": {
+    "setup": "Дуэль и случайное попадание по своему",
+    "variants": "Убийство врага / teamkill / смерть от гранаты / ассист",
+    "visual": "Состояния прекращаются при смерти, корректный счёт и killfeed, тимкилл не становится обычным фрагом",
+    "auto": "HP, alive, killer, assists, score, events",
+    "mechanics": [
+     "M102",
+     "M134"
+    ],
+    "refs": "PRO_PLAY §6а–6а-2; PRO_DECISIONS §8; PLAYER_MINDSET §5, §8–9",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1599,6 +2074,20 @@
     "engine/nades/flight.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Реальный лайнап на Mirage из данных карты, фиксированные положение/скорость/взгляд/RNG",
+    "variants": "Повтор идентичного входа / иной вход; стоя / с разбега",
+    "visual": "При одинаковом входе траектория воспроизводится; изменившийся вход может дать иной результат",
+    "auto": "Траектория, столкновения и landing; точное сравнение при идентичном входе",
+    "mechanics": [
+     "M113",
+     "M114",
+     "M115"
+    ],
+    "refs": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1637,6 +2126,20 @@
     "engine/nades/flight.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Бросок из Underpass или другого подтверждённого низкого прохода",
+    "variants": "Свободная траектория / стена / потолок / край препятствия",
+    "visual": "Нет прохода через геометрию; возможен реальный отскок и короткое приземление",
+    "auto": "Точки контактов, нормали, velocity, z",
+    "mechanics": [
+     "M03",
+     "M04",
+     "M115"
+    ],
+    "refs": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1677,6 +2180,22 @@
     "engine/match/damage.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Window/Connector smoke из имеющегося лайнапа",
+    "variants": "Одинаковый floor / верхний этаж / неудачный отскок",
+    "visual": "Видно, что дым образуется у реального места приземления, не подменяется целью",
+    "auto": "Actual landing, fuse, smoke geometry и LOS",
+    "mechanics": [
+     "M04",
+     "M08",
+     "M113",
+     "M115",
+     "M116"
+    ],
+    "refs": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1717,6 +2236,21 @@
     "engine/match/damage.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Два игрока на сопоставимом расстоянии от взрыва, один за преградой",
+    "variants": "Открытая линия / закрытая / частичная преграда",
+    "visual": "Урон соответствует модели геометрии, а не только радиусу; исключения из правил игры документировать",
+    "auto": "Дистанция, препятствие, расчёт урона; сверить с игровыми данными",
+    "mechanics": [
+     "M03",
+     "M04",
+     "M116",
+     "M102"
+    ],
+    "refs": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1758,6 +2292,20 @@
    "scenes": [
     "flash_teammate_record"
    ],
+   "origin": {
+    "setup": "Взрыв виден одному игроку; второй отвернулся, третий за стеной",
+    "variants": "Свой/чужой, разные линии и угол",
+    "visual": "Реальный эффект отличается по углу и доступности; UI/POV отражает фактическое ослепление",
+    "auto": "Flash LOS, facing, effect и его длительность по существующей модели",
+    "mechanics": [
+     "M04",
+     "M05",
+     "M116"
+    ],
+    "refs": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1798,6 +2346,22 @@
     "engine/nades/exec-sync.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Активный огонь, дым попадает в него",
+    "variants": "Погашено / не накрыто / огонь истёк сам",
+    "visual": "Фактическая область огня, дым и навигация согласованы",
+    "auto": "Fire area, smoke effect, damage, path invalidation",
+    "mechanics": [
+     "M08",
+     "M16",
+     "M115",
+     "M116",
+     "M119"
+    ],
+    "refs": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1839,6 +2403,20 @@
    "scenes": [
     "flash_teammate_record"
    ],
+   "origin": {
+    "setup": "Один проход, дым летит, формируется, активен и исчезает",
+    "variants": "Стрельба по дыму, HE, разные края если механики реализованы",
+    "visual": "Видимость следует реальному состоянию дыма; визуал и знания не расходятся",
+    "auto": "Smoke phase, LOS, временные отверстия если поддерживаются, event log",
+    "mechanics": [
+     "M08",
+     "M116",
+     "M121"
+    ],
+    "refs": "PRO_PLAY §6-3, §6г; tools/tests/nade_physics_test.js",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1879,6 +2457,21 @@
     "engine/nades/lineups.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage: имеющийся стартовый лайнап, игрок рядом после закупа",
+    "variants": "Есть граната и план / нет гранаты / изменён план / неподходящий спавн",
+    "visual": "Назначение появляется вовремя, не пробегает точку и не возвращается без причины",
+    "auto": "Время заявки, путь к лайнапу, инвентарь, бросок",
+    "mechanics": [
+     "M110",
+     "M111",
+     "M112",
+     "M117"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1919,6 +2512,21 @@
     "engine/nades/exec-sync.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "A split: часть команды у Connector, носитель/другой T далеко от лайнапа или входа",
+    "variants": "Реально близко / близко по прямой через стену / дым летит / активен",
+    "visual": "Ждут там, где это оправдано; команда приближается к маршруту, не стоит на спавне из-за чужого дыма",
+    "auto": "Реальная ETA, состояние дыма, EXU, задачи и причины ожидания",
+    "mechanics": [
+     "M11",
+     "M30",
+     "M112",
+     "M118"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1955,6 +2563,20 @@
     "engine/nades/exec-sync.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage Window/Top Mid smoke из реального плана",
+    "variants": "Control mid / обоснованный фейк / отмена выхода / дым не закрыл",
+    "visual": "У дыма есть тактический смысл; движение учитывает фактический эффект, не стоит до исчезновения без причины",
+    "auto": "План, назначенная цель, actual landing, маршрут, пересмотр",
+    "mechanics": [
+     "M111",
+     "M118",
+     "M119"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 1,
@@ -2000,6 +2622,20 @@
     "engine/nades/plan.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Support бросает флеш под entry",
+    "variants": "Entry предупреждён / не слышал / за укрытием / поздний колл",
+    "visual": "Свой игрок реагирует только на доступный сигнал; эффект флеш реален; хороший бросок помогает выходу",
+    "auto": "Voice, flash request, facing, blind effect, entry timing",
+    "mechanics": [
+     "M111",
+     "M116",
+     "M122"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2038,6 +2674,20 @@
     "engine/match/damage.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Молотов или HE запланирован в зоне, куда идёт союзник",
+    "variants": "Союзник уже там / прибудет к взрыву / уйдёт / враг давит",
+    "visual": "Бросающий учитывает известные движения своих; допускается оправданный риск, а не абсолютный запрет",
+    "auto": "Прогноз landing, путь союзника, решение и урон",
+    "mechanics": [
+     "M111",
+     "M113",
+     "M116"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2079,6 +2729,22 @@
     "engine/nades/lineups.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Игрок назначен на гранату, получает опасный контакт или команда меняет сайт",
+    "variants": "Бросок ещё не начат / граната летит / роль нужна снова",
+    "visual": "Закрытие задания не оставляет пост lineup и старые блокировки",
+    "auto": "nadeTaskEnd, post, queue, weapon, причина отмены",
+    "mechanics": [
+     "M30",
+     "M35",
+     "M37",
+     "M112",
+     "M117"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2118,6 +2784,20 @@
     "engine/know/events.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Anchor слышит/видит выход T, имеет смок/молотов",
+    "variants": "Реальный rush / одиночный шум / гранат нет / поздняя ротация",
+    "visual": "Utility связывается с задержкой и выживанием; не тратится автоматически на каждый звук",
+    "auto": "Знание, inventory, кандидаты, эффект и время движения",
+    "mechanics": [
+     "M110",
+     "M111",
+     "M120"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -2166,6 +2846,21 @@
     "engine/nades/smoke-react.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Bot держит распространённую позицию, рядом взрыв HE или дым",
+    "variants": "Знал о броске / не знал / контакт идёт / путь отхода безопасен",
+    "visual": "Взрыв создаёт гипотезу, а не точное знание врага; выход/удержание обоснованы",
+    "auto": "Sound, hypotheses, damage, cover, move reason",
+    "mechanics": [
+     "M111",
+     "M121",
+     "M75",
+     "M100"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2206,6 +2901,21 @@
     "engine/nades/plan.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT в ретейке с utility, другой CT может прикрывать",
+    "variants": "Смок уже активен / нет гранаты / другая приоритетная линия / несколько запросов",
+    "visual": "Не дублирует бессмысленно бросок; исполнитель получает причину, просьба не висит после отмены",
+    "auto": "Requests, inventory, queue, actual effect, defuse state",
+    "mechanics": [
+     "M111",
+     "M112",
+     "M119",
+     "M122"
+    ],
+    "refs": "PRO_DECISIONS §10; PLAYER_MINDSET §10, §13",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -2258,6 +2968,23 @@
     "engine/bot/engagements.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Две версии одной сцены с одинаковыми доступными знаниями; невидимый/неслышимый враг находится в разных местах",
+    "variants": "Разные скрытые позиция, высота, оружие; затем реальное обнаружение",
+    "visual": "До нового сигнала решение не должно зависеть от скрытой истины; после сигнала может измениться",
+    "auto": "Сравнить решения выбранного бота при одинаковом доступном входе/RNG до появления любых различимых событий",
+    "mechanics": [
+     "M05",
+     "M06",
+     "M70",
+     "M74",
+     "M75",
+     "M90"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2298,6 +3025,21 @@
     "engine/know/events.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Ancient: враг бежит, идёт шагом или по воде за укрытием",
+    "variants": "Слышно / вне слышимости / стена / другой этаж",
+    "visual": "При доступном звуке появляется знание подходящей точности; тишина не выдаёт координаты",
+    "auto": "Sound event, audibility, heardSound, confidence, hypotheses",
+    "mechanics": [
+     "M21",
+     "M72",
+     "M74",
+     "M75"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2340,6 +3082,22 @@
     "engine/know/belief.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT1 видит T, CT2 находится в другой зоне",
+    "variants": "Колл дошёл / не дошёл / CT1 убит; звук слышал только один",
+    "visual": "Знание распространяется только через разрешённые каналы, не телепортируется",
+    "auto": "Sender/receiver, event source, team belief, timing",
+    "mechanics": [
+     "M70",
+     "M72",
+     "M75",
+     "M76",
+     "M77"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2380,6 +3138,20 @@
     "engine/bot/look-threat.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Последний контакт у Mid, враг исчезает",
+    "variants": "Повторное наблюдение / долгое отсутствие / маршрут ограничен",
+    "visual": "Область возможных позиций обновляется, не держится в точной точке без основания и не обнуляется произвольно",
+    "auto": "Age, reach, hypothesis changes; пороги из существующей модели/демок",
+    "mechanics": [
+     "M73",
+     "M74",
+     "M77"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2420,6 +3192,22 @@
     "engine/nades/smoke.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage Catwalk/Window или Underpass: проверить одну линию в 2D и 3D",
+    "variants": "Открытая / край / плотный дым / этаж закрывает / дым исчез",
+    "visual": "Видимость в POV и решение согласованы; не видит «через пол» или полностью прозрачный край",
+    "auto": "Actual LOS, z, smoke intersection, FOV, knowledge",
+    "mechanics": [
+     "M05",
+     "M06",
+     "M08",
+     "M74",
+     "M90"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2463,6 +3251,21 @@
     "engine/know/voice.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Первый контакт перед игроком, второй за FOV, третий за преградой",
+    "variants": "Поворот / ослепление / колл / слышимый выстрел",
+    "visual": "Разделены физическая LOS и фактическое восприятие; нет знания от одного наличия LOS",
+    "auto": "Visible parts, FOV, blind state, belief update",
+    "mechanics": [
+     "M05",
+     "M06",
+     "M74",
+     "M90"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2505,6 +3308,22 @@
     "engine/know/belief.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Несколько последовательных контактов в разных зонах, повтор той же информации",
+    "variants": "Один колл / новая инфа / противоречивый колл / смерть источника",
+    "visual": "Колл сообщает актуальные факты, различает слух и зрение; повтор обоснован обновлением",
+    "auto": "Speech queue, provenance, receiver, deduplication",
+    "mechanics": [
+     "M70",
+     "M72",
+     "M75",
+     "M76",
+     "M77"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 1,
@@ -2549,6 +3368,20 @@
     "engine/team/economy.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT увидел пистолет/AWP; остальные оружия не раскрыты",
+    "variants": "Одиночный пистолет / несколько наблюдений / подобранное оружие",
+    "visual": "Гипотеза о закупе меняется без чтения скрытых денег/инвентаря",
+    "auto": "Seen weapons, confidence, economy inference",
+    "mechanics": [
+     "M74",
+     "M75",
+     "M78"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2595,6 +3428,24 @@
     "reaction_first_contact",
     "flash_teammate_record"
    ],
+   "origin": {
+    "setup": "Одинаковый доступный сигнал в default, postplant, retake, save, hunt",
+    "variants": "Сигнал неактуален / меняет план / требует только обновить belief",
+    "visual": "Ни один режим не отключает законное восприятие; действия могут различаться",
+    "auto": "Event → knowledge → reconsideration; сравнить каналы",
+    "mechanics": [
+     "M70",
+     "M74",
+     "M75",
+     "M77",
+     "M57",
+     "M59",
+     "M60"
+    ],
+    "refs": "PRO_DECISIONS §2–4, §9; PLAYER_MINDSET §2–5",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2637,6 +3488,22 @@
     "engine/know/reach.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Freeze time: несколько реальных раскладок спавнов Mirage с разной доступностью Ramp, Palace и Mid",
+    "variants": "Хороший / плохой спавн; AWP / rifle; есть utility / нет",
+    "visual": "IGL и роли учитывают возможность раннего контроля; один спавн не должен автоматически диктовать весь раунд",
+    "auto": "Спавны, время пути, план, роли, причины выбора",
+    "mechanics": [
+     "M39",
+     "M45",
+     "M50",
+     "M52",
+     "M73"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2679,6 +3546,21 @@
     "engine/sense/fov.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "5v5 T с распределением A, Mid, B, неизвестная расстановка CT",
+    "variants": "Ранний пуш CT / тишина / контакт на двух направлениях",
+    "visual": "Дефолт создаёт давление, контроль и варианты, не сводится к стоянию на местах",
+    "auto": "Routes, probes, knowledge, plan candidates, time",
+    "mechanics": [
+     "M41",
+     "M50",
+     "M52",
+     "M54"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -2728,6 +3610,23 @@
     "engine/nades/exec-sync.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage: группы на двух направлениях, носитель бомбы с подходящей группой",
+    "variants": "Смоки готовы / задержались / путь заблокирован / потеря entry",
+    "visual": "Согласованные маршруты и время выхода; не пытаются пересечь открытый сайт для исправления ошибочного начального маршрута",
+    "auto": "Actual paths, phase, EXU, bomb role, readiness",
+    "mechanics": [
+     "M30",
+     "M33",
+     "M36",
+     "M41",
+     "M52",
+     "M118"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2769,6 +3668,22 @@
     "engine/bot/brain-t.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage Apps или Ancient B Lane: команда быстро идёт на B",
+    "variants": "У CT есть задерживающая utility / нет; эко / фулл",
+    "visual": "Группа реализует план, распределяет выход, не толпится без причины; остановка при опасности допустима",
+    "auto": "Route progression, gaps, flash/smoke effects, plan revision",
+    "mechanics": [
+     "M20",
+     "M36",
+     "M52",
+     "M110",
+     "M118"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -2818,6 +3733,22 @@
     "engine/team/igl.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T первоначально направлены A, появляются подтверждённые возможности B",
+    "variants": "A открыт после двух фрагов / A усилен / B только предположительно свободен",
+    "visual": "Перекол зависит от информации, времени, бомбы и доступных маршрутов; не разворачиваются автоматически после удачного контакта",
+    "auto": "Known kills, candidate site scores, ETA, orders and cleanup",
+    "mechanics": [
+     "M31",
+     "M35",
+     "M41",
+     "M52",
+     "M53"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -2867,6 +3798,22 @@
     "engine/know/voice.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T-основа A, lurker на B получает фраг",
+    "variants": "Это одиночная активность / есть дополнительная инфа для B / основа A остановлена",
+    "visual": "IGL понимает роль источника; фраг люркера не доказывает, что нужно B",
+    "auto": "Role, voice, knowledge provenance, IGL plan reasons",
+    "mechanics": [
+     "M44",
+     "M50",
+     "M53",
+     "M54",
+     "M76"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2906,6 +3853,22 @@
     "engine/nades/plan.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T показывают давление A и хотят B",
+    "variants": "Реальный фейк / отменённый план / враг не реагирует",
+    "visual": "Шум и гранаты имеют объяснимое назначение; при новых данных допустима смена намерения",
+    "auto": "Plan role, utility target, actual action and information",
+    "mechanics": [
+     "M50",
+     "M52",
+     "M53",
+     "M54",
+     "M110"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2947,6 +3910,25 @@
    ],
    "files": [],
    "scenes": [],
+   "origin": {
+    "setup": "Смена B→A после активного staging и лайнапов",
+    "variants": "Старые назначения нужны / не нужны / отказ хозяина",
+    "visual": "Старый маршрут, ожидание и граната не блокируют новую цель без причины",
+    "auto": "TaskKind, route, post, queue, owner Result, phase",
+    "mechanics": [
+     "M30",
+     "M31",
+     "M32",
+     "M35",
+     "M36",
+     "M37",
+     "M52",
+     "M53"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2989,6 +3971,23 @@
     "engine/team/tactics.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Последовательность раундов с наблюдаемой привычкой CT",
+    "variants": "Повтор паттерна / единичное событие / смена сторон",
+    "visual": "План может адаптироваться по реальным наблюдениям; не переносит неверный контекст",
+    "auto": "Match memory, profiles, candidate plan, round reset",
+    "mechanics": [
+     "M39",
+     "M43",
+     "M44",
+     "M45",
+     "M50",
+     "M53"
+    ],
+    "refs": "PRO_PLAY §2, §5, §6з, §6и; PRO_DECISIONS §1, §4–6",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3035,6 +4034,23 @@
     "engine/bot/look.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage и Ancient: полноценная CT-команда после закупа",
+    "variants": "Разные спавны, AWP, состав/закуп; обычная/агрессивная расстановка",
+    "visual": "Позиции достижимы, углы распределены, роли объяснимы; нет случайной смены anchor на roamer",
+    "auto": "Spawn, profile, slot, post, path, facing",
+    "mechanics": [
+     "M39",
+     "M40",
+     "M42",
+     "M43",
+     "M55",
+     "M56"
+    ],
+    "refs": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3076,6 +4092,22 @@
     "engine/know/belief.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage mid: опорник A получает информацию о B",
+    "variants": "Одиночный шум / подтверждённый выход / колл о бомбе / контроль Mid потерян",
+    "visual": "Ротатор учитывает незакрытый Mid и риск; не уходит на каждый шум и не остаётся без причины",
+    "auto": "Team belief, known threats, roles, rotation path",
+    "mechanics": [
+     "M23",
+     "M55",
+     "M56",
+     "M58",
+     "M77"
+    ],
+    "refs": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -3124,6 +4156,21 @@
     "engine/bot/contact.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT anchor видит выход, рядом другой CT или удалённый ротатор",
+    "variants": "Utility есть / нет, низкий HP, поддержка доступна/нет",
+    "visual": "Задерживает, выживает или принимает обоснованный бой; помощь приходит по возможности",
+    "auto": "Hold, damage, utility, team requests, ETA",
+    "mechanics": [
+     "M40",
+     "M55",
+     "M58",
+     "M120"
+    ],
+    "refs": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3163,6 +4210,20 @@
     "engine/bot/look.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Два CT на A, Ramp и Palace требуют контроля",
+    "variants": "Одиночный контакт Ramp / нет контакта / один занят гранатой",
+    "visual": "Перераспределение углов с объяснением; не оставлять свободный вход из-за дублирования без причины",
+    "auto": "HoldGroup, look allocation, LOS, threat priority",
+    "mechanics": [
+     "M34",
+     "M40",
+     "M81"
+    ],
+    "refs": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3204,6 +4265,21 @@
     "engine/bot/look-threat.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T lurker создаёт шум B, основа пока не видна",
+    "variants": "Один звук / несколько подтверждений / бомба замечена A",
+    "visual": "Команда сохраняет неопределённость; ротация пропорциональна основанию",
+    "auto": "Source/type of knowledge, candidate site, role assignment",
+    "mechanics": [
+     "M55",
+     "M58",
+     "M70",
+     "M77"
+    ],
+    "refs": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3246,6 +4322,21 @@
     "engine/team/ct-early.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT имеет окно для инфо-пика или агрессии",
+    "variants": "Союзник готов помочь / нет, противник неизвестен, новое знание",
+    "visual": "Поджим имеет задачу и план отхода; не все CT уходят с сайта",
+    "auto": "Post, route, support, role, danger",
+    "mechanics": [
+     "M23",
+     "M39",
+     "M55",
+     "M56"
+    ],
+    "refs": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -3295,6 +4386,21 @@
     "engine/match/round.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Один CT погиб на A или B, другие держат позиции",
+    "variants": "Враг виден / неизвестен; близкий ротатор / дальний",
+    "visual": "Роли перераспределяются по достижимости и угрозе, не образуют толпу CT spawn",
+    "auto": "Candidate travel time, roles, hold coverage",
+    "mechanics": [
+     "M40",
+     "M42",
+     "M55",
+     "M58"
+    ],
+    "refs": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3335,6 +4441,22 @@
     "engine/match/round.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Матч с зафиксированной серией раундов и доступной паузой",
+    "variants": "Пауза разрешена / исчерпана / смена сторон",
+    "visual": "Командный план и память обновляются в рамках правил; без влияния UI-часов на решения",
+    "auto": "Timeout state, next round plan, memory/reset",
+    "mechanics": [
+     "M44",
+     "M50",
+     "M51",
+     "M55",
+     "M133"
+    ],
+    "refs": "PRO_PLAY §3, §5, §6з, CT на Mirage; PLAYER_MINDSET §7–8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3377,6 +4499,22 @@
     "engine/bot/look.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage A после планта, 4 T и несколько CT с неизвестными маршрутами",
+    "variants": "Открытый/закрытый плант, разные места T, AWP/utility",
+    "visual": "T держат взаимодополняющие линии, не все «смотрят Hole»; дублирование имеет причину",
+    "auto": "HoldGroup, angle coverage, bomb LOS, path",
+    "mechanics": [
+     "M34",
+     "M40",
+     "M41",
+     "M52",
+     "M81"
+    ],
+    "refs": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3417,6 +4555,20 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T держит доступную линию на бомбу; CT пытается найти контакт",
+    "variants": "Много/мало времени; открытый/закрытый плант; CT виден/нет",
+    "visual": "Учитывает таймер, не обязан искать дуэль; не теряет контроль бомбы без причины",
+    "auto": "Bomb time, knowledge, candidate hold/peek, movement",
+    "mechanics": [
+     "M52",
+     "M57",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -3463,6 +4615,20 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T слышит звук дефуза, CT начинает/прерывает",
+    "variants": "Звук доступен / не доступен; CT виден / скрыт",
+    "visual": "Реакция зависит от знания, времени и рисков; не знает точный момент скрытой отмены",
+    "auto": "Sound, known defuse, actual defuse (observer only), T decision",
+    "mechanics": [
+     "M57",
+     "M75",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3505,6 +4671,22 @@
     "engine/match/damage.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Два T держат разные линии, один погиб",
+    "variants": "CT известен / нет, сохранена линия на бомбу / потеряна",
+    "visual": "Живой пересматривает позиции и размен, не бросает бомбу в необоснованную охоту",
+    "auto": "Kill, coverage, candidate post, reason",
+    "mechanics": [
+     "M30",
+     "M34",
+     "M40",
+     "M57",
+     "M81"
+    ],
+    "refs": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3545,6 +4727,21 @@
     "engine/nades/smoke-react.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T бежит через дым для отхода от контакта",
+    "variants": "Скрыт / получает урон / дым закончился / безопасный выход",
+    "visual": "Не останавливается в дыму автоматически из-за return fire; решение учитывает путь и угрозу",
+    "auto": "LOS, damage, path, fight/move arbitration",
+    "mechanics": [
+     "M08",
+     "M93",
+     "M97",
+     "M121"
+    ],
+    "refs": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3583,6 +4780,20 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T на позиции у установленной бомбы; CT далеко или рядом",
+    "variants": "Разные HP, маршруты укрытия и время",
+    "visual": "Отход достаточен для выживания, без чрезмерного бегства и потери цели раньше времени",
+    "auto": "Реальная модель взрыва, ETA, путь, HP, причина отхода",
+    "mechanics": [
+     "M57",
+     "M97",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6в, §6ж; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3626,6 +4837,22 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Бомба установлена, два CT имеют достижимые подходы и информацию о сайте",
+    "variants": "Kit / без kit; гранаты / нет; другой путь; разные известные угрозы",
+    "visual": "Ретейк оценивается как реальный вариант, не отбрасывается только из-за состава; сейв возможен при обоснованном риске",
+    "auto": "ETA, defuse time, resources, team plan, candidate reasons",
+    "mechanics": [
+     "M11",
+     "M58",
+     "M60",
+     "M73",
+     "M130"
+    ],
+    "refs": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 1,
@@ -3672,6 +4899,21 @@
     "engine/team/save-retake.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Два CT далеко/близко к сайту, позиции T частично неизвестны",
+    "variants": "Разные HP, utility, оружие, время и путь",
+    "visual": "Не жёсткий запрет по числу живых; объяснимое решение с учётом невозможности/риска",
+    "auto": "Team mode, available knowledge, time/path estimates",
+    "mechanics": [
+     "M55",
+     "M59",
+     "M60",
+     "M73"
+    ],
+    "refs": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 1,
@@ -3716,6 +4958,20 @@
     "engine/team/save-retake.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Mirage A или B: CT приходят с разных направлений",
+    "variants": "Один уже в контакте / оба ещё далеко / потеря союзника",
+    "visual": "Не идут по одному без причины, не ждут бесконечно при истекающем времени",
+    "auto": "Arrival ETA, readiness, synchronized tasks, contact",
+    "mechanics": [
+     "M30",
+     "M58",
+     "M60"
+    ],
+    "refs": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 2,
@@ -3762,6 +5018,20 @@
     "engine/team/save-retake.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT уже движется через Market к B, плантация запускает retake",
+    "variants": "Старый маршрут быстрее / новый быстрее / старый перекрыт",
+    "visual": "Переоценка учитывает текущий путь и реальную достижимость, не вынуждает сделать круг",
+    "auto": "Old/new route, pathIdx, costs, decision",
+    "mechanics": [
+     "M11",
+     "M30",
+     "M60"
+    ],
+    "refs": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3803,6 +5073,21 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT слышит писк, но не видел плант",
+    "variants": "Писк даёт лишь область / бомба видна / союзник сообщает",
+    "visual": "Не знает точную позицию скрытой бомбы; поиск уточняет знание",
+    "auto": "ctBombPos, source, hypotheses, path; observer truth separated",
+    "mechanics": [
+     "M60",
+     "M74",
+     "M75",
+     "M130"
+    ],
+    "refs": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3845,6 +5130,22 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Два CT на сайте, один может дефузить, другой контролировать угрозу",
+    "variants": "Kit у одного / враг стреляет / смок / нет времени",
+    "visual": "Выбор исполнителя, прикрытия и гранаты связан с реальной ситуацией",
+    "auto": "Defuse assignment, owner response, utility, time, LOS",
+    "mechanics": [
+     "M30",
+     "M60",
+     "M111",
+     "M119",
+     "M130"
+    ],
+    "refs": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3885,6 +5186,21 @@
    "scenes": [
     "save_over_lineup"
    ],
+   "origin": {
+    "setup": "Состояние ретейка изменилось из-за потери, инфы или времени",
+    "variants": "Погиб союзник / появился шанс / окно закончилось",
+    "visual": "Совместимое командное намерение; нет устаревших save/retake lock",
+    "auto": "Mode transition, tasks, source, reevaluation",
+    "mechanics": [
+     "M55",
+     "M58",
+     "M59",
+     "M60"
+    ],
+    "refs": "PLAYER_MINDSET §11–12; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -3925,6 +5241,21 @@
     "engine/match/round.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT 2v3, реально не хватает пути/времени или ресурсов",
+    "variants": "Тот же состав, но путь короткий и есть kit/utility",
+    "visual": "Различает безнадёжный и выполнимый контекст; не единый порог численности",
+    "auto": "ETA, time, economy, alternatives and reasons",
+    "mechanics": [
+     "M59",
+     "M60",
+     "M73",
+     "M132"
+    ],
+    "refs": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -3972,6 +5303,20 @@
     "engine/match/items.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT с AWP уходит после командного решения",
+    "variants": "Доступный безопасный маршрут / известная угроза / неизвестная зона",
+    "visual": "Не выбирает опасный путь только потому, что дальше от бомбы; учитывает неизвестность",
+    "auto": "Candidate paths, known threat, weapon value, movement",
+    "mechanics": [
+     "M11",
+     "M59",
+     "M97"
+    ],
+    "refs": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4012,6 +5357,21 @@
     "engine/bot/fight.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT сохраняет оружие и слышит/видит угрозу или получает колл",
+    "variants": "Угроза на маршруте / за спиной / не влияет",
+    "visual": "Обновляет знания, реагирует по контексту; не отключает бой",
+    "auto": "Perception, belief, fight state, updated route",
+    "mechanics": [
+     "M59",
+     "M75",
+     "M90",
+     "M97"
+    ],
+    "refs": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4051,6 +5411,21 @@
     "engine/bot/fight-state.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Бомба установлена или раунд заканчивается, T знает вероятный сейв CT",
+    "variants": "Охота выгодна / оружие дорого / нужен контроль бомбы",
+    "visual": "Не все уходят в hunt; баланс риска, экономики и защиты цели",
+    "auto": "Team roles, bomb status, known enemy, reason",
+    "mechanics": [
+     "M44",
+     "M57",
+     "M95",
+     "M132"
+    ],
+    "refs": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4089,6 +5464,20 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "CT сохраняет оружие, бомба скоро взорвётся",
+    "variants": "Разный HP, реальное укрытие, путь, разные положения",
+    "visual": "Выход в достаточную безопасную зону; не убегает дальше без обоснованной угрозы",
+    "auto": "Blast model, HP, path, escape task",
+    "mechanics": [
+     "M59",
+     "M97",
+     "M130"
+    ],
+    "refs": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4133,6 +5522,22 @@
    "scenes": [
     "save_over_lineup"
    ],
+   "origin": {
+    "setup": "Победитель и проигравший ещё живы, идёт переход раунда",
+    "variants": "Контакт после конца / pickup / смена сторон",
+    "visual": "Состояния и видимость согласованы с правилами конца раунда; нет старых блокировок и ложных фрагов",
+    "auto": "Round state, visibility, deaths, weapon carry, reset",
+    "mechanics": [
+     "M57",
+     "M95",
+     "M101",
+     "M102",
+     "M133"
+    ],
+    "refs": "PLAYER_MINDSET §11–13; PRO_PLAY §4, §6в",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4172,6 +5577,20 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T-носитель погиб в зоне; CT может видеть или не видеть выпадение",
+    "variants": "Видел смерть и бомбу / только killfeed / никакого контакта",
+    "visual": "CT действует по знанию, не по скрытым координатам; T организует возвращение",
+    "auto": "Bomb truth vs knowledge, source, pickup task, plans",
+    "mechanics": [
+     "M55",
+     "M74",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4214,6 +5633,23 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Б-3: сборщик ждёт cover, хозяин позиции отклоняет заявку",
+    "variants": "Cover принят / отказ / союзник погиб / альтернативная помощь",
+    "visual": "Не бесконечное ожидание невозможного прикрытия; оценивает новые варианты, сохраняет риск",
+    "auto": "Owner Result, cover task, collector task, expiry/reevaluation",
+    "mechanics": [
+     "M30",
+     "M31",
+     "M35",
+     "M37",
+     "M52",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 2,
@@ -4263,6 +5699,21 @@
     "engine/team/igl.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T с бомбой направлен к сайту; путь команды меняется",
+    "variants": "Группа рядом / отстала / опасная линия / site switch",
+    "visual": "Носитель не отрывается бессмысленно от команды; может выбрать безопасный маршрут/передачу",
+    "auto": "Carrier, path, roles, candidate sites",
+    "mechanics": [
+     "M41",
+     "M52",
+     "M130",
+     "M131"
+    ],
+    "refs": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4302,6 +5753,20 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Сайт частично занят, доступны разные реальные точки",
+    "variants": "Открытый плант / безопасный / мало времени / известный враг",
+    "visual": "Выбор учитывает доступность, угрозу и постплант; не ставит вне разрешённой зоны",
+    "auto": "Plant candidates, z, eligibility, time, cover",
+    "mechanics": [
+     "M41",
+     "M52",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4339,6 +5804,20 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Игрок выполняет действие, появляется контакт или происходит смерть",
+    "variants": "Можно продолжить / нужна отмена / физически невозможно",
+    "visual": "Действие и движение согласованы; abort освобождает состояние и причину",
+    "auto": "planting/defusing, bombActAbort, alive, movement, timer",
+    "mechanics": [
+     "M30",
+     "M37",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4378,6 +5857,20 @@
     "engine/match/round.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "T передаёт бомбу союзнику либо умирает",
+    "variants": "Близкий союзник / недоступный путь / конец раунда",
+    "visual": "У бомбы один актуальный владелец, нет телепортации или копий; pickup соответствует правилам",
+    "auto": "Ownership, position, pickup, inventory, round reset",
+    "mechanics": [
+     "M130",
+     "M131",
+     "M133"
+    ],
+    "refs": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4418,6 +5911,21 @@
     "engine/match/round.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Плант в конце раунда, дефуз вблизи истечения времени",
+    "variants": "Завершился по правилам / прерван / истёк таймер",
+    "visual": "Результат определяется правилами и порядком тика, не частотой кадров",
+    "auto": "Tick ordering, timers, event order, winner",
+    "mechanics": [
+     "M00",
+     "M130",
+     "M133",
+     "M143"
+    ],
+    "refs": "PRO_PLAY §6-3, §6б–6б-2; PRO_DECISIONS §11",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4458,6 +5966,21 @@
     "engine/match/round.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Freeze: стартовый раунд на обеих сторонах",
+    "variants": "Разные роли, доступный бюджет, план гранат",
+    "visual": "Покупки легальны, инвентарь и деньги совпадают, роли не теряются",
+    "auto": "Money before/after, inventory, equipment limits, buy reasons",
+    "mechanics": [
+     "M45",
+     "M110",
+     "M132",
+     "M133"
+    ],
+    "refs": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4500,6 +6023,22 @@
     "engine/debug/problem-watch.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Исторические версии ac357f6 / 458f975, одинаковые совместимые входы",
+    "variants": "Быстрый rush / eco-pause / иной план при доступной информации",
+    "visual": "Эко не становится бессмысленным стоянием; старый stall не единственный критерий",
+    "auto": "Actual episodes, stall categories, plan, economy; после Р8 по согласованному Q17",
+    "mechanics": [
+     "M50",
+     "M52",
+     "M110",
+     "M132",
+     "M140"
+    ],
+    "refs": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 1,
@@ -4545,6 +6084,21 @@
     "engine/team/economy.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "После проигранного раунда, разные деньги игроков и команды",
+    "variants": "Следующий раунд важен / можно накопить / сохранено оружие",
+    "visual": "Покупка учитывает бюджет, командный план, роли, следующий раунд; без нелегальных трат",
+    "auto": "Balance, purchases, drops, buy type, reason",
+    "mechanics": [
+     "M44",
+     "M45",
+     "M50",
+     "M132"
+    ],
+    "refs": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4582,6 +6136,19 @@
     "engine/team/economy.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Богатый игрок и бедный союзник перед раундом",
+    "variants": "Есть возможность дропа / нет денег / оружие уже есть",
+    "visual": "Передача корректна, игроки не теряют деньги/оружие двойным списанием",
+    "auto": "Money and weapon ownership, inventory changes",
+    "mechanics": [
+     "M101",
+     "M132"
+    ],
+    "refs": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4618,6 +6185,19 @@
     "engine/match/items.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "На земле оружие с зафиксированным остатком патронов",
+    "variants": "Пустое/неполное/полное; свой/чужой предмет; доступность",
+    "visual": "Подбор не создаёт лишние патроны, правила переноса магазина сверить с CS2",
+    "auto": "Weapon identity, ammo before/after, pickup",
+    "mechanics": [
+     "M101",
+     "M132"
+    ],
+    "refs": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4659,6 +6239,23 @@
     "engine/match/journal.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Матч до перехода половины, ассисты, оружие и экономика",
+    "variants": "Обычный новый раунд / половина / новый матч с одинаковой памятью",
+    "visual": "Статистика привязана к игроку, законный carry/reset, нет наследования чужого состояния",
+    "auto": "Stats, kills/assists, SERIES/OPP input, money, round reset",
+    "mechanics": [
+     "M44",
+     "M45",
+     "M102",
+     "M132",
+     "M133",
+     "M134"
+    ],
+    "refs": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4699,6 +6296,21 @@
     "engine/match/items.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Игрок меняет оружие, должен успеть до цели",
+    "variants": "Нож / rifle / AWP; бег/шаг; опасный маршрут",
+    "visual": "ETA использует реальный темп и риск переключения, а не только прямую дистанцию",
+    "auto": "Weapon, movement mode, real path and timing",
+    "mechanics": [
+     "M19",
+     "M73",
+     "M101",
+     "M132"
+    ],
+    "refs": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4739,6 +6351,21 @@
    "scenes": [
     "save_over_lineup"
    ],
+   "origin": {
+    "setup": "Наблюдаемые закупы врага за несколько раундов",
+    "variants": "Единичное оружие / сохранённое / подтверждённый тип закупа",
+    "visual": "Тактика адаптируется с неопределённостью, скрытые деньги недоступны",
+    "auto": "Seen inventory, belief, plan reasons",
+    "mechanics": [
+     "M44",
+     "M50",
+     "M78",
+     "M132"
+    ],
+    "refs": "PRO_PLAY §4, §6-2, §6-4; PRO_DECISIONS §1",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4780,6 +6407,21 @@
     "engine/match/bomb.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Последний T/CT, бомба и неизвестный враг",
+    "variants": "Бомба не установлена / установлена; известный/неизвестный контакт",
+    "visual": "Игрок взвешивает время, инфу, позиции, а не знает врага заранее",
+    "auto": "Knowledge, timer, candidates, decision, execution",
+    "mechanics": [
+     "M57",
+     "M74",
+     "M90",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 1,
@@ -4825,6 +6467,20 @@
     "engine/bot/fight.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Последний игрок имеет возможность разделить контакты",
+    "variants": "Соперники близки / разнесены / известна только часть",
+    "visual": "Выбирает выполнимые варианты, не обязан выигрывать; не подставляется под известный кроссфайр без причины",
+    "auto": "LOS, route, known threats, target choice",
+    "mechanics": [
+     "M57",
+     "M94",
+     "M97"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [
     {
      "priority": 3,
@@ -4869,6 +6525,22 @@
    ],
    "files": [],
    "scenes": [],
+   "origin": {
+    "setup": "Клатч с ограниченными временем, ammo и utility",
+    "variants": "Есть достижимый плант/дефуз / нет времени; граната доступна/нет",
+    "visual": "Возможные варианты учитывают ресурсы; оправданные проигрыши нормальны",
+    "auto": "Timers, weapon, grenades, knowledge, plan",
+    "mechanics": [
+     "M57",
+     "M59",
+     "M60",
+     "M97",
+     "M130"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4909,6 +6581,23 @@
     "engine/debug/trace.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Во время lineup/retake/save/hold поступает новый контакт или гибель союзника",
+    "variants": "Неактуальная инфа / требует смены / физически невозможная задача",
+    "visual": "Задачи не зависают, отказ и повторная оценка видны; сохраняются нужные ограничения",
+    "auto": "Owner Result, active locks, release, knowledge",
+    "mechanics": [
+     "M30",
+     "M35",
+     "M57",
+     "M59",
+     "M60",
+     "M135"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4945,6 +6634,21 @@
    ],
    "files": [],
    "scenes": [],
+   "origin": {
+    "setup": "Полный снимок до события из реальной игры, старый и новый build",
+    "variants": "Точная старая сборка / адаптация / несовместимый снимок",
+    "visual": "Старый повтор точен, новый — из совместимого состояния; INVALID при невозможности",
+    "auto": "Hashes, schema, RNG, environment, state refs, tick trace",
+    "mechanics": [
+     "M00",
+     "M134",
+     "M135",
+     "M146"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4986,6 +6690,21 @@
     "engine/core/tick.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Одно состояние из демки или подготовленной сцены",
+    "variants": "Пауза, шаг, повтор, выход из режима, возврат",
+    "visual": "Режим не портит обычный матч, не наследует чужие задачи, UI соответствует кадру",
+    "auto": "Mode flags, restore, state isolation, rendered frame",
+    "mechanics": [
+     "M133",
+     "M141",
+     "M142",
+     "M143"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -5029,6 +6748,23 @@
     "engine/core/tick.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Один seed и входы, страница / Worker / Node",
+    "variants": "2D / 3D / debug / paused-step / trace off/on",
+    "visual": "Одинаковые результаты в совместимой среде; просмотр не меняет симуляцию",
+    "auto": "Fingerprint, per-tick locator, diagnostic journals, clock",
+    "mechanics": [
+     "M00",
+     "M134",
+     "M135",
+     "M140",
+     "M143",
+     "M146"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -5067,6 +6803,21 @@
     "engine/match/round.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Два разных матча последовательно и параллельно с одинаковой исходной памятью",
+    "variants": "Shared map / embedded; порядок запусков; завершение другого матча",
+    "visual": "Изменяемое состояние независимо, общая геометрия не меняется; явная долгосрочная память сохраняется",
+    "auto": "I-22/I-23, map buffer hash, fingerprints, RNG",
+    "mechanics": [
+     "M00",
+     "M44",
+     "M133",
+     "M146"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -5107,6 +6858,23 @@
     "engine/match/journal.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Один реальный эпизод: выстрел, граната, смерть, плант, смена раунда",
+    "variants": "2D/3D/HUD/POV, выбранный игрок, replay; звук",
+    "visual": "Кадр и HUD не расходятся с состоянием; teamkill/assist, AWP no-scope и звук отображаются по событиям, если поддержаны",
+    "auto": "Event IDs, frame data, image comparison within same engine, audio events",
+    "mechanics": [
+     "M102",
+     "M130",
+     "M133",
+     "M134",
+     "M135",
+     "M143"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -5144,6 +6912,19 @@
     "engine/debug/problem-watch.js"
    ],
    "scenes": [],
+   "origin": {
+    "setup": "Реальный stall, законное стояние и движение между одинаковыми концами окна",
+    "variants": "Смена задачи / след вкл и выкл / неполный trace",
+    "visual": "Событие не теряется при выключенном отображении следа; один эпизод не удваивается; ограничения видны",
+    "auto": "Full event ledger, provenance, episode IDs, trace toggle",
+    "mechanics": [
+     "M135",
+     "M140"
+    ],
+    "refs": "PRO_PLAY §6ж–6з; PLAYER_MINDSET §5, §11, §13; MASTER_PLAN Р0–Р8",
+    "status": "DESIGN_ONLY",
+    "evidence": "NEEDS_VALIDATION"
+   },
    "audit": [],
    "autoGate": "да"
   }
@@ -5151,6 +6932,9 @@
  "totals": {
   "categories": 15,
   "cards": 117,
+  "origin": 117,
+  "originMissing": [],
+  "originOnly": [],
   "audit": 27,
   "autoGateOff": 27,
   "withScenes": 13,
