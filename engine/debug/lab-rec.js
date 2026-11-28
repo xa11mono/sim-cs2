@@ -1,4 +1,4 @@
-// [хозяева: labRecStart, labRecTick, labRecStop, labRecReport, labZoneName, labStartReached] (28.11, Scenario Lab S-8 / S-10) запись сценария лаборатории — ТОЛЬКО НА ЧТЕНИЕ: события
+// [хозяева: labRecStart, labRecTick, labRecStop, labRecReport, labZoneName, labStartReached, labSit] (28.11, Scenario Lab S-8 / S-10) запись сценария лаборатории — ТОЛЬКО НА ЧТЕНИЕ: события
 // симуляции через шину simEvOn (engine/match/journal.js: убийства, урон, броски и разрывы гранат, войс, смена сайта, конец раунда) и опрос
 // состояния после тика (фаза и тактика T, расстановка CT, бомба — закладка / установлена / дефуз / взрыв, отклонённые переколы строгого
 // режима). Пишет только свою переменную LABREC (класс «диагностика», вне снимка): решения, RNG и порядок исполнения не меняются
@@ -25,6 +25,9 @@ function labRecStart(meta){
 // после тика: изменения, которых нет в шине (фаза / тактика, расстановка CT, бомба, отклонённые переколы)
 function labRecTick(){
   var R = LABREC; if(!R || !R.on) return;
+  if(!R.rs) R.rs = {}; if(!R.rm) R.rm = {};
+  if(!(roundNum in R.rs)){ R.rs[roundNum] = tick; var av = function(t){ var L = bots.filter(function(b){ return b.team === t; }); return L.length ? L.reduce(function(s, b){ return s + (b.money || 0); }, 0)/L.length : 0; };
+    R.rm[roundNum] = {T: av("T"), CT: av("CT"), side: bots.map(function(b){ return b.id + b.team; }).join(","), prob: typeof PROB !== "undefined" ? PROB.n.stall + PROB.n.nav : 0}; }
   var put = function(e){ var k = e.t + "|" + e.k + "|" + (e.a || "") + "|" + (e.v || "") + "|" + (e.x || ""); if(R.keys[k]) return; R.keys[k] = 1; R.ev.push(e); };
   var T = teamTac && teamTac.T, L = R.last;
   if(T){ var tac = T.tac && T.tac.id || null;
@@ -79,8 +82,9 @@ function labRecStop(reason, note){
   var R = LABREC; if(!R) return null; R.on = false; R.end = {tick: tick, round: roundNum, reason: reason || "natural", note: note || ""}; return R;
 }
 // условие старта сценария (одно определение для страницы и tools/lab/run.js): закупка / после занятия карты / перед исполнением / первый
-// контакт (урон или убийство в записи) / после планта / клатч (у одной стороны один живой)
+// контакт / после планта / клатч, и ситуации «sit:<вид>[:аргумент]» (labSit) — то, что лаборатория ищет при запуске
 function labStartReached(st){ var T = teamTac && teamTac.T; st = st || "buy";
+  if(st.indexOf("sit:") === 0) return !!labSit(st.slice(4));
   if(st === "buy") return true;
   if(st === "setup") return roundState === "live" && !!T && T.phase !== "freeze";
   if(st === "execute") return !!T && T.phase === "execute";
@@ -88,3 +92,67 @@ function labStartReached(st){ var T = teamTac && teamTac.T; st = st || "buy";
   if(st === "plant") return !!bomb && bomb.state === "planted";
   if(st === "clutch") return roundState === "live" && (aliveCount("T") === 1 || aliveCount("CT") === 1);
   return true; }
+// (владелец 28.11: «запуск произвольного раунда за сценарий не выдавать») ситуации лаборатории — признаки по наблюдаемому состоянию игры и
+// записи раунда (только чтение). Ответ — кто / где (истина) или ложь. Лаборатория ведёт игру по раундам, пока ситуация не возникнет сама:
+// ботов ничего не заставляет делать. Один словарь для страницы и инструментов (tools/lab/coverage.js); названия — LAB_SIT_NAME.
+var LAB_SIT_NAME = {contact: "первый контакт", kill: "первое убийство", trade: "размен", awp: "перестрелка с AWP", reload: "перезарядка под давлением", crossfire: "кроссфайр — двое видят одного",
+  two: "два врага в поле зрения", behind: "враг за спиной", lowhp: "бой с малым HP", blind: "ослепление флешкой", nade: "разрыв гранаты", ladder: "лестница", jump: "прыжок",
+  crouch: "бой из приседа", stall: "застревание", plant: "плант", planting: "закладка бомбы", defuse: "дефуз", retake: "ретейк", postplant: "постплант", clutch: "клатч", save: "сейв",
+  rotate: "ротация CT", recall: "перекол T", blocked: "перекол не применён (строгий режим)", lurk: "лёркер в деле", hunt: "охота на последних", ambush: "засада / заход в спину",
+  bombdrop: "бомба на земле", pickup: "подбор с земли", voice: "колл", timer: "конец времени", roundend: "конец раунда", explode: "взрыв бомбы", lineup: "ожидание / раскидка гранат",
+  rebal: "перебаланс CT", probe: "ранний пик / поджим", eco: "эко-раунд", pistol: "пистолетный раунд", force: "форс", fullbuy: "фулл-бай", sideswitch: "смена сторон", execute: "выход T", setup: "занятие карты", buy: "закупка"};
+function labSit(spec){ var p = String(spec || "").split(":"), k = p[0], arg = p[1] || null, R = LABREC, r0 = R && R.rs ? R.rs[roundNum] : null, m0 = R && R.rm ? R.rm[roundNum] : null;
+  var live = roundState === "live", A = bots.filter(function(b){ return b.alive; }), ev = function(kind){ return R ? R.ev.filter(function(e){ return e.k === kind && (r0 == null || e.t >= r0); }) : []; };
+  var task = function(re, team){ var b = A.filter(function(b){ return (!team || b.team === team) && b._task && re.test(b._task.tag); })[0]; return b ? b.id : false; };
+  var site = function(x, y){ var a = SITES.A, b = SITES.B; return (x - a.x)*(x - a.x) + (y - a.y)*(y - a.y) <= (x - b.x)*(x - b.x) + (y - b.y)*(y - b.y) ? "A" : "B"; };
+  var planted = !!bomb && bomb.state === "planted" && (!arg || site(bomb.x, bomb.y) === arg);
+  switch(k){
+    case "buy": return true;
+    case "setup": case "execute": return labStartReached(k);
+    case "contact": return ev("dmg").length > 0 || ev("kill").length > 0;
+    case "kill": return ev("kill").length > 0;
+    case "trade": var K = ev("kill"); for(var i = 1; i < K.length; i++) for(var j = 0; j < i; j++) if(K[i].v === K[j].a && K[i].t - K[j].t <= 5*TICK_HZ) return K[i].a; return false;
+    case "awp": return ev("dmg").some(function(e){ return /awp/i.test(String(e.src)); });
+    case "reload": var b1 = A.filter(function(b){ return b.reloadUntil > tick && ((b._visible || []).length || tick - (b._lastSawT || -1e9) < 2*TICK_HZ); })[0]; return b1 ? b1.id : false;
+    case "crossfire": for(var x = 0; x < A.length; x++){ var e1 = A[x], n = A.filter(function(b){ return b.team !== e1.team && (b._visible || []).indexOf(e1) >= 0; }); if(n.length >= 2) return n[0].id + "+" + n[1].id + ">" + e1.id; } return false;
+    case "two": var b2 = A.filter(function(b){ return (b._visible || []).length >= 2; })[0]; return b2 ? b2.id : false;
+    case "behind": if(!live) return false; for(var y = 0; y < A.length; y++){ var b3 = A[y]; for(var z = 0; z < A.length; z++){ var e3 = A[z]; if(e3.team === b3.team) continue; var dx = e3.x - b3.x, dy = e3.y - b3.y;
+        if(dx*dx + dy*dy > 400*400) continue; var d = Math.abs(DM.wrapPi(DM.atan2(dy, dx) - (b3.facing || 0))); if(d > 2.3 && (b3._visible || []).indexOf(e3) < 0) return b3.id; } } return false;
+    case "lowhp": var b4 = A.filter(function(b){ return b.hp <= 35 && (b._visible || []).length; })[0]; return b4 ? b4.id : false;
+    case "blind": var b5 = A.filter(function(b){ return b.blindUntil > tick + TICK_HZ/2; })[0]; return b5 ? b5.id : false;
+    case "nade": return ev("det").some(function(e){ return !arg || e.x === arg; });
+    case "ladder": var b6 = A.filter(function(b){ return b.onLadder; })[0]; return b6 ? b6.id : false;
+    case "jump": var b7 = A.filter(function(b){ return b._jumpPrep; })[0]; return b7 ? b7.id : false;
+    case "crouch": var b8 = A.filter(function(b){ return b.crouching && (b._visible || []).length; })[0]; return b8 ? b8.id : false;
+    case "stall": return !!m0 && typeof PROB !== "undefined" && PROB.n.stall + PROB.n.nav > m0.prob;
+    case "plant": return planted;
+    case "planting": var b9 = A.filter(function(b){ return b.planting; })[0]; return b9 ? b9.id : false;
+    case "defuse": var c1 = A.filter(function(b){ return b.defusing; })[0]; return c1 ? c1.id : false;
+    case "retake": return planted && task(/^retake/, "CT");
+    case "postplant": return planted && aliveCount("T") > 0;
+    case "clutch": if(!live) return false; var t = aliveCount("T"), c = aliveCount("CT"), one = t === 1 ? "T" : c === 1 ? "CT" : null; if(!one) return false;
+      var vs = one === "T" ? c : t, side = /^(T|CT)/.exec(arg || ""); if(side && side[1] !== one) return false; var q = String(arg || "").replace(/^(T|CT)/, "");
+      return q === "1v1" ? vs === 1 : q === "1vN" ? vs >= 2 : vs >= 1;
+    case "save": return task(/^save/, arg);
+    case "rotate": return task(/^rotate/, "CT");
+    case "recall": return ev("recall").length > 0;
+    case "blocked": return ev("blocked").length > 0;
+    case "lurk": var T0 = teamTac && teamTac.T; return !!T0 && T0.phase === "execute" && A.some(function(b){ return b.team === "T" && b.tRole === "lurker"; });
+    case "hunt": return task(/^(endhunt|hunt$)/);
+    case "ambush": return task(/^(ambush$|backstab$)/);
+    case "bombdrop": return !!bomb && bomb.state === "dropped";
+    case "pickup": return task(/^(pickup$|fetch$)/);
+    case "voice": return ev("voice").length > 0;
+    case "timer": return live && (ROUND_TIME_SEC - (simTime - roundStartTime) < 12 || (!!bomb && bomb.state === "planted" && bombTimeLeftTicks() < 10*TICK_HZ));
+    case "roundend": return ev("roundEnd").length > 0;
+    case "explode": return !!bomb && bomb.state === "exploded";
+    case "lineup": return task(/^(lineup|smokeWait|smokeLine|utilWait|utilHold)$/);
+    case "rebal": return task(/^rebal/, "CT");
+    case "probe": return task(/^(probe|earlyPeek)/);
+    case "eco": return !!m0 && roundNum > 1 && Math.min(m0.T, m0.CT) < 2200;
+    case "pistol": return roundNum === 1 || (!!R && !!R.rm[roundNum - 1] && !!m0 && R.rm[roundNum - 1].side !== m0.side);
+    case "force": return !!m0 && roundNum > 1 && ((m0.T >= 2200 && m0.T < 3800) || (m0.CT >= 2200 && m0.CT < 3800));
+    case "fullbuy": return !!m0 && Math.min(m0.T, m0.CT) >= 4500;
+    case "sideswitch": return !!R && !!R.rm[roundNum - 1] && !!m0 && R.rm[roundNum - 1].side !== m0.side;
+  }
+  return false; }

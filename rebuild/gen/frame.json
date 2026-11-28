@@ -105,6 +105,13 @@
     "team"
    ]
   },
+  "CT_SPAWN": {
+   "from": "zone-danger.js",
+   "by": [
+    "lab-schemes",
+    "lab-tactics"
+   ]
+  },
   "DEFUSE_KIT_TICKS": {
    "from": "bomb.js",
    "by": [
@@ -154,6 +161,8 @@
   "GEO": {
    "from": "sites-spots.js",
    "by": [
+    "lab-schemes",
+    "lab-tactics",
     "timeout"
    ]
   },
@@ -232,6 +241,12 @@
     "lab"
    ]
   },
+  "LAB_SIT_NAME": {
+   "from": "lab-rec.js",
+   "by": [
+    "lab"
+   ]
+  },
   "LOG_DIRTY": {
    "from": "journal.js",
    "by": [
@@ -273,6 +288,8 @@
    "by": [
     "draw",
     "lab",
+    "lab-schemes",
+    "lab-tactics",
     "lineup-editor",
     "map-heights",
     "map-walls",
@@ -337,6 +354,8 @@
     "demo",
     "draw-layers",
     "lab",
+    "lab-schemes",
+    "lab-tactics",
     "look-debug",
     "map-walls",
     "observer",
@@ -453,6 +472,8 @@
    "from": "sites-spots.js",
    "by": [
     "draw-fx",
+    "lab-schemes",
+    "lab-tactics",
     "nav-zones",
     "observer",
     "timeout"
@@ -565,6 +586,8 @@
   "T_SPAWN": {
    "from": "zone-danger.js",
    "by": [
+    "lab-schemes",
+    "lab-tactics",
     "timeout"
    ]
   },
@@ -1167,6 +1190,12 @@
    "by": [
     "app"
    ]
+  },
+  "zonePoint": {
+   "from": "intel.js",
+   "by": [
+    "lab-tactics"
+   ]
   }
  },
  "readsVia": {
@@ -1249,20 +1278,6 @@
     "visFloorAt",
     "visParts",
     "visReady"
-   ]
-  },
-  "CT_SPAWN": {
-   "from": "zone-danger.js",
-   "via": [
-    "buildWaypointPath",
-    "calloutName",
-    "covList",
-    "hasLOS",
-    "plantBlock",
-    "visFloorAt",
-    "visParts",
-    "visReady",
-    "wbList"
    ]
   },
   "DM": {
@@ -2882,6 +2897,12 @@
    "from": "zone-danger.js",
    "by": [
     "lineup-editor"
+   ]
+  },
+  "zonePoint": {
+   "from": "intel.js",
+   "by": [
+    "lab-tactics"
    ]
   },
   "zoneUserName": {

@@ -139,7 +139,7 @@ function labSchemeBase(){
 }
 // схема карточки 320×180: подложка в рамке по всем точкам схемы, затем знаки схемы
 function labSchemeDraw(card){
-  var B = labSchemeBase(), src = LAB_SCHEMES[card.id]; if(!B || !src) return null;
+  var B = labSchemeBase(), src = card.scheme || LAB_SCHEMES[card.id]; if(!B || !src) return null;
   var tsp = T_SPAWN, an = {A: SITES.A, B: SITES.B, mid: typeof GEO !== "undefined" && GEO.ctMid || {x: (SITES.A.x + SITES.B.x)/2, y: (SITES.A.y + SITES.B.y)/2}, tspawn: T_SPAWN, ctspawn: CT_SPAWN};
   var pt = function(s){ var p = s.split(":"), a = an[p[0]]; if(!a) return null; var d = (p[1] || "0,0").split(",").map(Number), to = p[0] === "tspawn" ? an.mid : a, ux = to.x - tsp.x, uy = to.y - tsp.y, L = Math.hypot(ux, uy) || 1; ux /= L; uy /= L;
     return {x: a.x + d[0]*ux - d[1]*uy, y: a.y + d[0]*uy + d[1]*ux}; };

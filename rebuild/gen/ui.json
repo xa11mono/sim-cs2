@@ -3328,7 +3328,7 @@
   },
   {
    "file": "lab.js",
-   "line": 60,
+   "line": 85,
    "what": "событие",
    "el": "labBtn",
    "ev": "click",
@@ -3372,7 +3372,7 @@
   },
   {
    "file": "lab.js",
-   "line": 100,
+   "line": 134,
    "what": "событие",
    "el": "el",
    "ev": "click",
@@ -3416,7 +3416,7 @@
   },
   {
    "file": "lab.js",
-   "line": 101,
+   "line": 135,
    "what": "событие",
    "el": "el",
    "ev": "click",
@@ -3460,7 +3460,7 @@
   },
   {
    "file": "lab.js",
-   "line": 102,
+   "line": 136,
    "what": "событие",
    "el": "el",
    "ev": "click",
@@ -3504,7 +3504,7 @@
   },
   {
    "file": "lab.js",
-   "line": 103,
+   "line": 137,
    "what": "событие",
    "el": "el",
    "ev": "click",
@@ -3548,7 +3548,95 @@
   },
   {
    "file": "lab.js",
-   "line": 129,
+   "line": 138,
+   "what": "событие",
+   "el": "#labClose",
+   "ev": "click",
+   "keys": [],
+   "class": "меняет игру",
+   "commands": [
+    "labOpen"
+   ],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [
+    "._2nd",
+    "._actS",
+    "._adSpot",
+    "._afPt",
+    "._agV",
+    "._aimFix",
+    "._aimTrk",
+    "._amb",
+    "._ammoFor",
+    "._apBest",
+    "._apId",
+    "._apT",
+    "._apfC",
+    "._apfP",
+    "._area",
+    "._assistNext",
+    "._assistVoice",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._awpLog"
+   ],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "MOVE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
+   "localStorage": true
+  },
+  {
+   "file": "lab.js",
+   "line": 181,
+   "what": "событие",
+   "el": "el",
+   "ev": "click",
+   "keys": [],
+   "class": "меняет игру",
+   "commands": [
+    "labIssueOpen"
+   ],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [
+    "._2nd",
+    "._actS",
+    "._adSpot",
+    "._afPt",
+    "._agV",
+    "._aimFix",
+    "._aimTrk",
+    "._amb",
+    "._ammoFor",
+    "._apBest",
+    "._apId",
+    "._apT",
+    "._apfC",
+    "._apfP",
+    "._area",
+    "._assistNext",
+    "._assistVoice",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._awpLog"
+   ],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "MOVE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
+   "localStorage": true
+  },
+  {
+   "file": "lab.js",
+   "line": 185,
    "what": "событие",
    "el": "g(\"labSeedNew\")",
    "ev": "click",
@@ -3564,7 +3652,7 @@
   },
   {
    "file": "lab.js",
-   "line": 130,
+   "line": 186,
    "what": "событие",
    "el": "g(\"labSeedCopy\")",
    "ev": "click",
@@ -3580,7 +3668,7 @@
   },
   {
    "file": "lab.js",
-   "line": 131,
+   "line": 187,
    "what": "событие",
    "el": "g(\"labGo\")",
    "ev": "click",
@@ -3624,7 +3712,7 @@
   },
   {
    "file": "lab.js",
-   "line": 132,
+   "line": 188,
    "what": "событие",
    "el": "g(\"labAgain\")",
    "ev": "click",
@@ -3668,7 +3756,7 @@
   },
   {
    "file": "lab.js",
-   "line": 133,
+   "line": 189,
    "what": "событие",
    "el": "g(\"labVar\")",
    "ev": "click",
@@ -3712,51 +3800,7 @@
   },
   {
    "file": "lab.js",
-   "line": 134,
-   "what": "событие",
-   "el": "el",
-   "ev": "click",
-   "keys": [],
-   "class": "меняет игру",
-   "commands": [
-    "labIssueOpen"
-   ],
-   "direct_game": [],
-   "direct_fields": [],
-   "direct_map": [],
-   "game_via_calls": [
-    "._2nd",
-    "._actS",
-    "._adSpot",
-    "._afPt",
-    "._agV",
-    "._aimFix",
-    "._aimTrk",
-    "._amb",
-    "._ammoFor",
-    "._apBest",
-    "._apId",
-    "._apT",
-    "._apfC",
-    "._apfP",
-    "._area",
-    "._assistNext",
-    "._assistVoice",
-    "._avoidPeekAt",
-    "._avoidPeekUntil",
-    "._awpLog"
-   ],
-   "map_via_calls": [
-    "CLIMB_BY_EDGE",
-    "MOVE",
-    "NAV_GAPS",
-    "NAV_GAP_AT"
-   ],
-   "localStorage": true
-  },
-  {
-   "file": "lab.js",
-   "line": 150,
+   "line": 209,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -3772,7 +3816,7 @@
   },
   {
    "file": "lab.js",
-   "line": 198,
+   "line": 276,
    "what": "событие",
    "el": "g(\"labP\")",
    "ev": "click",
@@ -3816,7 +3860,7 @@
   },
   {
    "file": "lab.js",
-   "line": 198,
+   "line": 276,
    "what": "событие",
    "el": "g(\"labB1\")",
    "ev": "click",
@@ -3860,7 +3904,7 @@
   },
   {
    "file": "lab.js",
-   "line": 198,
+   "line": 276,
    "what": "событие",
    "el": "g(\"labF1\")",
    "ev": "click",
@@ -3904,7 +3948,7 @@
   },
   {
    "file": "lab.js",
-   "line": 198,
+   "line": 276,
    "what": "событие",
    "el": "g(\"labF64\")",
    "ev": "click",
@@ -3948,23 +3992,51 @@
   },
   {
    "file": "lab.js",
-   "line": 199,
+   "line": 277,
    "what": "событие",
    "el": "g(r[0])",
    "ev": "click",
    "keys": [],
-   "class": "только показ",
-   "commands": [],
+   "class": "меняет игру",
+   "commands": [
+    "labBar"
+   ],
    "direct_game": [],
    "direct_fields": [],
    "direct_map": [],
-   "game_via_calls": [],
-   "map_via_calls": [],
-   "localStorage": false
+   "game_via_calls": [
+    "._2nd",
+    "._actS",
+    "._adSpot",
+    "._afPt",
+    "._agV",
+    "._aimFix",
+    "._aimTrk",
+    "._amb",
+    "._ammoFor",
+    "._apBest",
+    "._apId",
+    "._apT",
+    "._apfC",
+    "._apfP",
+    "._area",
+    "._assistNext",
+    "._assistVoice",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._awpLog"
+   ],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "MOVE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
+   "localStorage": true
   },
   {
    "file": "lab.js",
-   "line": 200,
+   "line": 278,
    "what": "событие",
    "el": "g(\"lab2d\")",
    "ev": "click",
@@ -3984,7 +4056,7 @@
   },
   {
    "file": "lab.js",
-   "line": 200,
+   "line": 278,
    "what": "событие",
    "el": "g(\"lab3d\")",
    "ev": "click",
@@ -4004,7 +4076,7 @@
   },
   {
    "file": "lab.js",
-   "line": 201,
+   "line": 279,
    "what": "событие",
    "el": "g(\"labPov\")",
    "ev": "click",
@@ -4024,7 +4096,7 @@
   },
   {
    "file": "lab.js",
-   "line": 202,
+   "line": 280,
    "what": "событие",
    "el": "g(\"labFree\")",
    "ev": "click",
@@ -4044,7 +4116,7 @@
   },
   {
    "file": "lab.js",
-   "line": 203,
+   "line": 281,
    "what": "событие",
    "el": "g(\"labPl\")",
    "ev": "change",
@@ -4088,7 +4160,7 @@
   },
   {
    "file": "lab.js",
-   "line": 204,
+   "line": 282,
    "what": "событие",
    "el": "c",
    "ev": "change",
@@ -4132,7 +4204,7 @@
   },
   {
    "file": "lab.js",
-   "line": 205,
+   "line": 283,
    "what": "событие",
    "el": "g(\"labIn\")",
    "ev": "click",
@@ -4148,7 +4220,7 @@
   },
   {
    "file": "lab.js",
-   "line": 205,
+   "line": 283,
    "what": "событие",
    "el": "g(\"labErr\")",
    "ev": "click",
@@ -4164,7 +4236,7 @@
   },
   {
    "file": "lab.js",
-   "line": 206,
+   "line": 284,
    "what": "событие",
    "el": "g(\"labMarks\")",
    "ev": "click",
@@ -4180,7 +4252,7 @@
   },
   {
    "file": "lab.js",
-   "line": 207,
+   "line": 285,
    "what": "событие",
    "el": "g(\"labMark\")",
    "ev": "click",
@@ -4196,7 +4268,51 @@
   },
   {
    "file": "lab.js",
-   "line": 209,
+   "line": 287,
+   "what": "событие",
+   "el": "g(\"labMore\")",
+   "ev": "click",
+   "keys": [],
+   "class": "меняет игру",
+   "commands": [
+    "labBar"
+   ],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [
+    "._2nd",
+    "._actS",
+    "._adSpot",
+    "._afPt",
+    "._agV",
+    "._aimFix",
+    "._aimTrk",
+    "._amb",
+    "._ammoFor",
+    "._apBest",
+    "._apId",
+    "._apT",
+    "._apfC",
+    "._apfP",
+    "._area",
+    "._assistNext",
+    "._assistVoice",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._awpLog"
+   ],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "MOVE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
+   "localStorage": true
+  },
+  {
+   "file": "lab.js",
+   "line": 288,
    "what": "событие",
    "el": "g(\"labMenuB\")",
    "ev": "click",
@@ -4240,7 +4356,7 @@
   },
   {
    "file": "lab.js",
-   "line": 211,
+   "line": 290,
    "what": "событие",
    "el": "tl",
    "ev": "mousedown",
@@ -4256,7 +4372,7 @@
   },
   {
    "file": "lab.js",
-   "line": 212,
+   "line": 291,
    "what": "событие",
    "el": "tl",
    "ev": "mousemove",
@@ -4300,7 +4416,7 @@
   },
   {
    "file": "lab.js",
-   "line": 213,
+   "line": 292,
    "what": "событие",
    "el": "tl",
    "ev": "mouseup",
@@ -4345,7 +4461,7 @@
   },
   {
    "file": "lab.js",
-   "line": 233,
+   "line": 312,
    "what": "событие",
    "el": "#labOutOk",
    "ev": "click",
@@ -4361,7 +4477,7 @@
   },
   {
    "file": "lab.js",
-   "line": 257,
+   "line": 336,
    "what": "событие",
    "el": "cb",
    "ev": "change",
@@ -4377,7 +4493,7 @@
   },
   {
    "file": "lab.js",
-   "line": 258,
+   "line": 337,
    "what": "событие",
    "el": "#labKnow",
    "ev": "click",
@@ -4393,7 +4509,7 @@
   },
   {
    "file": "lab.js",
-   "line": 271,
+   "line": 354,
    "what": "событие",
    "el": "#labErrNo",
    "ev": "click",
@@ -4409,7 +4525,7 @@
   },
   {
    "file": "lab.js",
-   "line": 272,
+   "line": 355,
    "what": "событие",
    "el": "#labErrOk",
    "ev": "click",
@@ -4425,7 +4541,7 @@
   },
   {
    "file": "lab.js",
-   "line": 310,
+   "line": 394,
    "what": "событие",
    "el": "g(\"labIsX\")",
    "ev": "click",
@@ -4441,7 +4557,51 @@
   },
   {
    "file": "lab.js",
-   "line": 311,
+   "line": 395,
+   "what": "событие",
+   "el": "g(\"labIsLink\")",
+   "ev": "click",
+   "keys": [],
+   "class": "меняет игру",
+   "commands": [
+    "labIssueOpen"
+   ],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [
+    "._2nd",
+    "._actS",
+    "._adSpot",
+    "._afPt",
+    "._agV",
+    "._aimFix",
+    "._aimTrk",
+    "._amb",
+    "._ammoFor",
+    "._apBest",
+    "._apId",
+    "._apT",
+    "._apfC",
+    "._apfP",
+    "._area",
+    "._assistNext",
+    "._assistVoice",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._awpLog"
+   ],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "MOVE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
+   "localStorage": true
+  },
+  {
+   "file": "lab.js",
+   "line": 396,
    "what": "событие",
    "el": "g(\"labIsCom\")",
    "ev": "click",
@@ -4485,7 +4645,7 @@
   },
   {
    "file": "lab.js",
-   "line": 312,
+   "line": 397,
    "what": "событие",
    "el": "g(\"labIsOrig\")",
    "ev": "click",
@@ -4529,7 +4689,7 @@
   },
   {
    "file": "lab.js",
-   "line": 313,
+   "line": 398,
    "what": "событие",
    "el": "g(\"labIsCmp\")",
    "ev": "click",
@@ -4574,7 +4734,7 @@
   },
   {
    "file": "lab.js",
-   "line": 320,
+   "line": 405,
    "what": "событие",
    "el": "g(\"labIsFix\")",
    "ev": "click",
@@ -4618,7 +4778,7 @@
   },
   {
    "file": "lab.js",
-   "line": 321,
+   "line": 406,
    "what": "событие",
    "el": "ab",
    "ev": "click",
@@ -4662,7 +4822,7 @@
   },
   {
    "file": "lab.js",
-   "line": 333,
+   "line": 418,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -4706,7 +4866,7 @@
   },
   {
    "file": "lab.js",
-   "line": 340,
+   "line": 425,
    "what": "событие",
    "el": "#labExC",
    "ev": "click",
@@ -4722,7 +4882,7 @@
   },
   {
    "file": "lab.js",
-   "line": 341,
+   "line": 426,
    "what": "событие",
    "el": "#labExX",
    "ev": "click",
@@ -4738,7 +4898,7 @@
   },
   {
    "file": "lab.js",
-   "line": 347,
+   "line": 432,
    "what": "событие",
    "el": "#labImX",
    "ev": "click",
@@ -4754,7 +4914,7 @@
   },
   {
    "file": "lab.js",
-   "line": 348,
+   "line": 433,
    "what": "событие",
    "el": "#labImOk",
    "ev": "click",
@@ -4798,7 +4958,7 @@
   },
   {
    "file": "lab.js",
-   "line": 352,
+   "line": 437,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -5714,10 +5874,10 @@
    "var": "CTSET_DBG",
    "class": "диагностика",
    "read_by_core": [
-    "lab-rec.js:34",
-    "lab-rec.js:34",
-    "lab-rec.js:34",
-    "lab-rec.js:34"
+    "lab-rec.js:37",
+    "lab-rec.js:37",
+    "lab-rec.js:37",
+    "lab-rec.js:37"
    ]
   },
   {
@@ -5791,10 +5951,11 @@
     "lab-rec.js:12",
     "lab-rec.js:23",
     "lab-rec.js:27",
-    "lab-rec.js:53",
-    "lab-rec.js:79",
-    "lab-rec.js:87",
-    "lab-rec.js:87"
+    "lab-rec.js:56",
+    "lab-rec.js:82",
+    "lab-rec.js:91",
+    "lab-rec.js:91",
+    "lab-rec.js:104"
    ]
   },
   {
@@ -5887,7 +6048,13 @@
     "problem-watch.js:62",
     "problem-watch.js:65",
     "problem-watch.js:66",
-    "problem-watch.js:66"
+    "problem-watch.js:66",
+    "lab-rec.js:30",
+    "lab-rec.js:30",
+    "lab-rec.js:30",
+    "lab-rec.js:127",
+    "lab-rec.js:127",
+    "lab-rec.js:127"
    ]
   },
   {

@@ -1,45 +1,56 @@
-// (28.11, Scenario Lab — проверка 117 семейств) Фактическая работоспособность каждого семейства каталога, раздельно: карточка (поля),
-// запуск (ядро игры: seed, старт по умолчанию семейства — достигнут ли, запись есть), диагностика (каналы записи, которые нужны семейству,
-// — есть ли они в записи этого запуска), автоматические критерии (готовы / выключены аудитом / только визуально / сцена реестра).
-// «Старт не достигнут» — не поломка: условие (плант, клатч…) в этом раунде этого seed не возникло; пробуется следующий раунд (до 3).
-// Выход: rebuild/gen/scenario_coverage.json + rebuild/gen/scenario_coverage.md. Запуск: node tools/lab/coverage.js [--seed=3] [--par=4] [--only=SL-08]
+// (28.11, Scenario Lab — владелец: «карточка и картинка — не доказательство; каждый сценарий должен реально воспроизводить ситуацию»)
+// Проверка КАЖДОГО запускаемого сценария лаборатории на каждой карте, в ядре игры (tools/node/core_run.js), тем же путём, что кнопка
+// «Запустить» (view/lab.js labRun): закрепить план (розыгрыш T / расстановка CT, если карточка их закрепляет), играть раунды 1…R, пока
+// не возникнет событие карточки (labSit, engine/debug/lab-rec.js). Сценарии: тактические — из данных карты (view/lab-tactics.js labTacCats,
+// тот же код, что в меню); механики — 117 семейств каталога (rebuild/gen/scenario_catalog.json, поле sit). Для каждого — нашлось ли событие
+// (seed, раунд, секунда), запущен ли именно закреплённый план (тактика / расстановка в раунде события), время. «Не возникло» на трёх seed —
+// не поломка игры, а сценарий без подтверждения: так и пишется. Выход: rebuild/gen/scenario_coverage.json и .md.
+// Запуск: node tools/lab/coverage.js [--maps=mirage,ancient] [--seeds=3,7,11] [--rounds=8] [--par=4] [--only=tac:execA]
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt = (n, d) => { const a = A.find(x => x.startsWith('--' + n + '=')); return a ? a.slice(n.length + 3) : d; };
-const CAT = JSON.parse(fs.readFileSync(path.join(ROOT, 'rebuild', 'gen', 'scenario_catalog.json'), 'utf8')), SEED = +opt('seed', 3), PAR = +opt('par', Math.min(4, os.cpus().length));
-const PY = process.platform === 'win32' ? 'python' : 'python3', cores = {};
-for (const m of ['mirage', 'ancient']) { cores[m] = path.join(os.tmpdir(), 'simlab-cov-' + m + '.js'); cp.execFileSync(PY, [path.join(ROOT, 'tools', 'node', 'core_build.py'), '--map', m, cores[m]], { cwd: ROOT, stdio: 'ignore' }); }
-// один запуск семейства — отдельный процесс (своё ядро, своя память): старт по умолчанию, до 3 раундов, пока условие не возникнет; запись — до конца раунда
-const child = `const path = require('path'), [core, start, seed] = process.argv.slice(1);
-const EV = require(${JSON.stringify(path.join(ROOT, 'tools', 'node', 'core_run.js'))}).load(core), t0 = Date.now();
-EV('labSet(null); freshMatch(' + seed + '); labRecStart({}); 1');
-const r = JSON.parse(EV('var __hit = -1, __r = 0; for(var __i = 0; __i < 3 && __hit < 0; __i++){ var __r0 = roundNum; while(roundNum === __r0 && tick < 2000000){ stepTick(); labRecTick(); if(__hit < 0 && labStartReached(' + JSON.stringify(start) + ')){ __hit = tick; __r = roundNum; } } if(__hit >= 0) break; }' +
-  ' if(__hit >= 0){ var __rr = roundNum; while(roundNum === __rr && tick < 2000000){ stepTick(); labRecTick(); } } labRecStop("natural"); var P = labRecReport();' +
-  ' JSON.stringify({hit: __hit, round: __r, ev: LABREC.ev.reduce(function(o, e){ o[e.k] = (o[e.k] || 0) + 1; return o; }, {}), path: Object.keys(LABREC.path).length, start: !!LABREC.start, dlog: typeof DLOG !== "undefined" && Object.keys(DLOG.by || {}).length, errs: (simEvIn.errs || []).length, tac: P && P.tactic && P.tactic.id})'));
-r.ms = Date.now() - t0; r.rss = Math.round(process.memoryUsage().rss / 1048576); r.recKB = Math.round(Buffer.byteLength(JSON.stringify(EV('JSON.stringify(LABREC)'))) / 1024); console.log(JSON.stringify(r));`;
-const CH = path.join(os.tmpdir(), 'simlab-cov-child.js'); fs.writeFileSync(CH, child);
-const cards = CAT.cards.filter(c => !opt('only') || c.id.startsWith(opt('only')));
-const runOne = c => new Promise(res => { const map = c.maps.includes('mirage') ? 'mirage' : c.maps[0];
-  const p = cp.spawn('node', [CH, cores[map], c.startDefault, String(SEED)]); let out = '', err = ''; p.stdout.on('data', d => out += d); p.stderr.on('data', d => err += d);
-  p.on('close', code => { let r = null; try { r = JSON.parse(out.trim().split('\n').pop()); } catch (e) {} res({ c, map, code, r, err: err.slice(-300) }); }); });
+const MAPS = opt('maps', 'mirage,ancient').split(','), SEEDS = opt('seeds', '3,7,11').split(',').map(Number), ROUNDS = +opt('rounds', 8), PAR = +opt('par', Math.min(4, os.cpus().length));
+const CAT = JSON.parse(fs.readFileSync(path.join(ROOT, 'rebuild', 'gen', 'scenario_catalog.json'), 'utf8')), PY = process.platform === 'win32' ? 'python' : 'python3';
+const TACJS = path.join(ROOT, 'view', 'lab-tactics.js'), cores = {}, OV = JSON.parse(fs.readFileSync(path.join(ROOT, 'rebuild', 'scenario-lab', 'owner_view.json'), 'utf8'));
+for (const m of MAPS) { cores[m] = path.join(os.tmpdir(), 'simlab-cov-' + m + '.js'); cp.execFileSync(PY, [path.join(ROOT, 'tools', 'node', 'core_build.py'), '--map', m, cores[m]], { cwd: ROOT, stdio: 'ignore' }); }
+// дочерний процесс: list — сценарии карты; run — пачка сценариев по очереди (своё ядро, своя память)
+const CHILD = `const fs = require('fs'), [mode, core, arg] = process.argv.slice(2), EV = require(${JSON.stringify(path.join(ROOT, 'tools', 'node', 'core_run.js'))}).load(core);
+EV('(function(){ var LABV = {tacCache: {}}; ' + fs.readFileSync(${JSON.stringify(TACJS)}, 'utf8') + '; globalThis.__labTacCats = labTacCats; })(); 1');   // тот же код разделов, что в меню
+if(mode === 'list'){ console.log(EV('JSON.stringify(__labTacCats().map(function(c){ return c.items.map(function(o){ return {id: o.id, cat: c.title, title: o.title, sit: o.sit, cfg: o.cfg}; }); }).reduce(function(a, b){ return a.concat(b); }, []))')); }
+else { const J = JSON.parse(fs.readFileSync(arg, 'utf8')), out = [];
+  for (const it of J.items) { let r = null; const t0 = Date.now();
+    for (const seed of J.seeds) {
+      r = JSON.parse(EV('(function(){ labSet(' + JSON.stringify({tTac: it.cfg.tTac || null, ctSetup: it.cfg.ctSetup || null, strict: false}) + '); freshMatch(' + seed + '); var rec = -1, st = ' + JSON.stringify(it.sit) + ', hit = false;' +
+        'while(tick < 3000000){ if(rec !== roundNum){ if(roundNum > ' + J.rounds + ') break; labRecStart({}); rec = roundNum; } if(labStartReached(st)){ hit = true; break; } stepTick(); labRecTick(); }' +
+        'var T = teamTac && teamTac.T, r = {seed: ' + seed + ', hit: hit, round: roundNum, sec: hit ? Math.round((tick - LABREC.t0)/TICK_HZ) : null, tac: T && T.tac ? T.tac.id : null, ct: typeof CTSET_DBG !== "undefined" && CTSET_DBG && CTSET_DBG.round === roundNum ? CTSET_DBG.pick : null};' +
+        'labSet(null); return JSON.stringify(r); })()'));
+      if (r.hit) break; }
+    r.ms = Date.now() - t0; r.id = it.id; out.push(r); }
+  console.log(JSON.stringify(out)); }`;
+const CH = path.join(os.tmpdir(), 'simlab-cov-child.js'); fs.writeFileSync(CH, CHILD);
+const run = (args) => new Promise(res => { const p = cp.spawn('node', [CH].concat(args)); let o = '', e = ''; p.stdout.on('data', d => o += d); p.stderr.on('data', d => e += d); p.on('close', c => res({ c, o, e })); });
 (async () => {
-  const R = new Array(cards.length); let i = 0;
-  await Promise.all(Array.from({ length: PAR }, async () => { while (i < cards.length) { const k = i++; R[k] = await runOne(cards[k]); process.stderr.write('.'); } }));
-  const rows = R.map(({ c, map, code, r, err }) => {
-    const fields = Object.keys(c.fields).length, launch = !r ? 'ошибка запуска' : r.hit >= 0 ? 'да (раунд ' + r.round + ')' : 'старт «' + c.startDefault + '» не возник за 3 раунда (seed ' + SEED + ')';
-    const have = k => !r ? false : k === 'path' ? r.path > 0 : k === 'dlog' ? r.dlog > 0 : k === 'loadout' ? r.start : (r.ev[k] || 0) > 0;
-    const diag = c.needs.map(k => k + (have(k) ? ' ✓' : ' —'));
-    const auto = c.autoGate.startsWith('нет') ? 'выключены аудитом (на согласовании)' : c.scenes.length ? 'есть сцена реестра: ' + c.scenes.join(', ') : c.state === 'DESIGN_ONLY' ? 'нет (карточка DESIGN_ONLY: критерий описан, не реализован)' : c.state;
-    return { id: c.id, title: c.title, map, card: fields + ' полей', launch, ok: !!r && !r.errs && code === 0, diag, auto, ms: r && r.ms, rss: r && r.rss, recKB: r && r.recKB, err: !r ? err : null };
-  });
-  const n = f => rows.filter(f).length;
-  const sum = { cards: rows.length, launched: n(x => /^да/.test(x.launch)), notReached: n(x => /не возник/.test(x.launch)), failed: n(x => !x.ok), diagFull: n(x => x.diag.every(d => /✓/.test(d))), autoReady: n(x => /^есть сцена/.test(x.auto)), autoOff: n(x => /аудит/.test(x.auto)),
-    msMax: Math.max(...rows.map(x => x.ms || 0)), rssMax: Math.max(...rows.map(x => x.rss || 0)), recKBMax: Math.max(...rows.map(x => x.recKB || 0)), recKBAvg: Math.round(rows.reduce((s, x) => s + (x.recKB || 0), 0) / rows.length) };
-  fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'scenario_coverage.json'), JSON.stringify({ seed: SEED, at: new Date().toISOString(), sum, rows }, null, 1) + '\n');
-  const md = ['# Проверка 117 семейств лаборатории (производный: tools/lab/coverage.js, seed ' + SEED + ')', '',
-    'карточек ' + sum.cards + ' · запуск со стартом по умолчанию: да ' + sum.launched + ', условие не возникло ' + sum.notReached + ', ошибок исполнения ' + sum.failed + ' · диагностика полная ' + sum.diagFull + ' · автоматические критерии: сцена реестра ' + sum.autoReady + ', выключены аудитом ' + sum.autoOff + ' · запуск до ' + Math.round(sum.msMax / 1000) + ' с, память процесса до ' + sum.rssMax + ' МБ, запись в среднем ' + sum.recKBAvg + ' КБ (до ' + sum.recKBMax + ')', '',
-    '| семейство | карта | карточка | запуск | диагностика (нужные каналы) | автоматические критерии |', '|---|---|---|---|---|---|',
-    ...rows.map(x => '| ' + x.id + ' ' + x.title.replace(/\|/g, '/') + ' | ' + x.map + ' | ' + x.card + ' | ' + x.launch + (x.ok ? '' : ' **(ошибка)**') + ' | ' + x.diag.join(', ') + ' | ' + x.auto + ' |')];
+  const rows = [], t00 = Date.now();
+  for (const m of MAPS) {
+    const L = await run(['list', cores[m]]); if (L.c) { console.error(L.e.slice(-800)); process.exit(2); }
+    const tac = JSON.parse(L.o.trim().split('\n').pop()).map(x => Object.assign(x, { sec: 'Тактика', map: m }));
+    const mech = CAT.cards.filter(c => c.sit && (!c.maps.length || c.maps.includes(m))).map(c => ({ id: c.id, cat: OV.groups.filter(g => g.cards.includes(c.id)).map(g => g.title).join(', '), title: c.title, sit: c.sit, cfg: {}, sec: 'Механики', map: m }));
+    let items = tac.concat(mech); if (opt('only')) items = items.filter(x => x.id.startsWith(opt('only')));
+    const parts = Array.from({ length: PAR }, () => []); items.forEach((x, i) => parts[i % PAR].push(x));
+    const res = await Promise.all(parts.filter(p => p.length).map((p, i) => { const f = path.join(os.tmpdir(), 'simlab-cov-' + m + '-' + i + '.json'); fs.writeFileSync(f, JSON.stringify({ items: p, seeds: SEEDS, rounds: ROUNDS })); return run(['run', cores[m], f]); }));
+    const by = {}; res.forEach(r => { if (r.c) console.error(r.e.slice(-600)); try { JSON.parse(r.o.trim().split('\n').pop()).forEach(x => by[x.id] = x); } catch (e) {} });
+    items.forEach(x => { const r = by[x.id] || null, fixT = x.cfg.tTac || null, fixC = x.cfg.ctSetup || null;
+      const plan = !r || !r.hit ? null : (fixT && r.tac !== fixT) ? 'НЕ ТОТ РОЗЫГРЫШ: ' + r.tac : (fixC && r.ct !== fixC) ? 'НЕ ТА РАССТАНОВКА: ' + r.ct : (fixT || fixC) ? 'план тот' : 'план не закреплён';
+      rows.push({ map: m, sec: x.sec, cat: x.cat, id: x.id, title: x.title, sit: x.sit, fix: fixT || fixC || null, ok: !!r && r.hit && !/^НЕ /.test(plan), hit: !!r && r.hit, seed: r && r.seed, round: r && r.round, sec_: r && r.sec, plan, ms: r && r.ms, err: !r }); });
+    process.stderr.write(m + ': ' + items.length + ' сценариев\n');
+  }
+  const n = f => rows.filter(f).length, sum = { total: rows.length, ok: n(x => x.ok), notReached: n(x => !x.hit && !x.err), wrongPlan: n(x => x.hit && !x.ok), errors: n(x => x.err), seeds: SEEDS, rounds: ROUNDS, min: Math.round((Date.now() - t00) / 60000) };
+  fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'scenario_coverage.json'), JSON.stringify({ at: new Date().toISOString(), sum, rows }, null, 1) + '\n');
+  const md = ['# Проверка сценариев лаборатории в игре (производный: tools/lab/coverage.js)', '',
+    'Каждый сценарий запущен тем же путём, что кнопка «Запустить»: план закреплён (если карточка его закрепляет), раунды 1–' + ROUNDS + ', seed ' + SEEDS.join(' / ') + ' по очереди, пока не возникнет событие карточки.', '',
+    '**Итог:** сценариев ' + sum.total + ' · событие возникло и план тот: ' + sum.ok + ' · не возникло ни на одном seed: ' + sum.notReached + ' · не тот план: ' + sum.wrongPlan + ' · ошибки запуска: ' + sum.errors, '',
+    '| карта | раздел | категория | сценарий | событие | итог | seed · раунд · с | план |', '|---|---|---|---|---|---|---|---|',
+    ...rows.map(x => '| ' + x.map + ' | ' + x.sec + ' | ' + (x.cat || '') + ' | ' + (x.sec === 'Механики' ? x.id + ' ' : '') + String(x.title).replace(/\|/g, '/') + ' | ' + x.sit + ' | ' + (x.err ? '**ошибка запуска**' : x.ok ? 'да' : x.hit ? '**план не тот**' : '**не возникло**') + ' | ' + (x.hit ? x.seed + ' · ' + x.round + ' · ' + x.sec_ : '—') + ' | ' + (x.plan || '—') + ' |')];
   fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'scenario_coverage.md'), md.join('\n') + '\n');
-  console.log('\n' + md[2]);
+  console.log(md[4]);
 })();

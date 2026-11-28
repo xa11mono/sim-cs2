@@ -15,36 +15,40 @@
 | demo.js:58 | #btnDemoView | click | меняет игру | dvToggle |  | автотест |
 | fx.js:31 | — | requestAnimationFrame | меняет игру | hudTwStep |  | автотест |
 | fx.js:40 | — | requestAnimationFrame | меняет игру | hudTwStep |  | автотест |
-| lab.js:60 | labBtn | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:100 | el | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:101 | el | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:102 | el | click | меняет игру | labIssueOpen |  | нет автотеста |
-| lab.js:103 | el | click | меняет игру | labRun |  | нет автотеста |
-| lab.js:131 | g("labGo") | click | меняет игру | labRun |  | нет автотеста |
-| lab.js:132 | g("labAgain") | click | меняет игру | labRun |  | нет автотеста |
-| lab.js:133 | g("labVar") | click | меняет игру | labRun |  | нет автотеста |
-| lab.js:134 | el | click | меняет игру | labIssueOpen |  | нет автотеста |
-| lab.js:198 | g("labP") | click | меняет игру | labBar |  | нет автотеста |
-| lab.js:198 | g("labB1") | click | меняет игру | labSeek |  | нет автотеста |
-| lab.js:198 | g("labF1") | click | меняет игру | labStep |  | нет автотеста |
-| lab.js:198 | g("labF64") | click | меняет игру | labStep |  | нет автотеста |
-| lab.js:200 | g("lab2d") | click | меняет игру | d3Toggle |  | нет автотеста |
-| lab.js:200 | g("lab3d") | click | меняет игру | d3Toggle |  | нет автотеста |
-| lab.js:201 | g("labPov") | click | меняет игру | d3Toggle |  | нет автотеста |
-| lab.js:202 | g("labFree") | click | меняет игру | d3Toggle |  | нет автотеста |
-| lab.js:203 | g("labPl") | change | меняет игру | labBar |  | нет автотеста |
-| lab.js:204 | c | change | меняет игру | labBar |  | нет автотеста |
-| lab.js:209 | g("labMenuB") | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:212 | tl | mousemove | меняет игру | labBar |  | нет автотеста |
-| lab.js:213 | tl | mouseup | меняет игру | labBar, labSeek |  | нет автотеста |
-| lab.js:311 | g("labIsCom") | click | меняет игру | labIssueOpen |  | нет автотеста |
-| lab.js:312 | g("labIsOrig") | click | меняет игру | labEpisode |  | нет автотеста |
-| lab.js:313 | g("labIsCmp") | click | меняет игру | labBar, labRun |  | нет автотеста |
-| lab.js:320 | g("labIsFix") | click | меняет игру | labRun |  | нет автотеста |
-| lab.js:321 | ab | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:333 | — | setTimeout | меняет игру | labEpisode |  | нет автотеста |
-| lab.js:348 | #labImOk | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:352 | — | setTimeout | меняет игру | labInit |  | нет автотеста |
+| lab.js:85 | labBtn | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:134 | el | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:135 | el | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:136 | el | click | меняет игру | labIssueOpen |  | нет автотеста |
+| lab.js:137 | el | click | меняет игру | labRun |  | нет автотеста |
+| lab.js:138 | #labClose | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:181 | el | click | меняет игру | labIssueOpen |  | нет автотеста |
+| lab.js:187 | g("labGo") | click | меняет игру | labRun |  | нет автотеста |
+| lab.js:188 | g("labAgain") | click | меняет игру | labRun |  | нет автотеста |
+| lab.js:189 | g("labVar") | click | меняет игру | labRun |  | нет автотеста |
+| lab.js:276 | g("labP") | click | меняет игру | labBar |  | нет автотеста |
+| lab.js:276 | g("labB1") | click | меняет игру | labSeek |  | нет автотеста |
+| lab.js:276 | g("labF1") | click | меняет игру | labStep |  | нет автотеста |
+| lab.js:276 | g("labF64") | click | меняет игру | labStep |  | нет автотеста |
+| lab.js:277 | g(r[0]) | click | меняет игру | labBar |  | нет автотеста |
+| lab.js:278 | g("lab2d") | click | меняет игру | d3Toggle |  | нет автотеста |
+| lab.js:278 | g("lab3d") | click | меняет игру | d3Toggle |  | нет автотеста |
+| lab.js:279 | g("labPov") | click | меняет игру | d3Toggle |  | нет автотеста |
+| lab.js:280 | g("labFree") | click | меняет игру | d3Toggle |  | нет автотеста |
+| lab.js:281 | g("labPl") | change | меняет игру | labBar |  | нет автотеста |
+| lab.js:282 | c | change | меняет игру | labBar |  | нет автотеста |
+| lab.js:287 | g("labMore") | click | меняет игру | labBar |  | нет автотеста |
+| lab.js:288 | g("labMenuB") | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:291 | tl | mousemove | меняет игру | labBar |  | нет автотеста |
+| lab.js:292 | tl | mouseup | меняет игру | labBar, labSeek |  | нет автотеста |
+| lab.js:395 | g("labIsLink") | click | меняет игру | labIssueOpen |  | нет автотеста |
+| lab.js:396 | g("labIsCom") | click | меняет игру | labIssueOpen |  | нет автотеста |
+| lab.js:397 | g("labIsOrig") | click | меняет игру | labEpisode |  | нет автотеста |
+| lab.js:398 | g("labIsCmp") | click | меняет игру | labBar, labRun |  | нет автотеста |
+| lab.js:405 | g("labIsFix") | click | меняет игру | labRun |  | нет автотеста |
+| lab.js:406 | ab | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:418 | — | setTimeout | меняет игру | labEpisode |  | нет автотеста |
+| lab.js:433 | #labImOk | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:437 | — | setTimeout | меняет игру | labInit |  | нет автотеста |
 | lineup-editor.js:58 | #warn | id === "luName" ? "input" : "c | меняет игру | draw, refreshLineupList |  | нет автотеста |
 | lineup-editor.js:93 | btn | click | меняет игру | draw, refreshLineupList |  | нет автотеста |
 | lineup-editor.js:96 | row | click | меняет игру | selectLineup |  | нет автотеста |
@@ -126,9 +130,9 @@
 | app.js:392 | #hlP | input | настройки / данные карты |  |  | автотест |
 | killfeed.js:110 | #econ | pointerdown | настройки / данные карты |  |  | нет автотеста |
 | killfeed.js:112 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
-| lab.js:205 | g("labErr") | click | настройки / данные карты |  |  | нет автотеста |
-| lab.js:233 | #labOutOk | click | настройки / данные карты |  |  | нет автотеста |
-| lab.js:272 | #labErrOk | click | настройки / данные карты |  |  | нет автотеста |
+| lab.js:283 | g("labErr") | click | настройки / данные карты |  |  | нет автотеста |
+| lab.js:312 | #labOutOk | click | настройки / данные карты |  |  | нет автотеста |
+| lab.js:355 | #labErrOk | click | настройки / данные карты |  |  | нет автотеста |
 | lineup-editor.js:112 | window | mouseup | настройки / данные карты |  |  | нет автотеста |
 | observer.js:356 | #btnObsMap | click | настройки / данные карты |  |  | автотест |
 | replay-play.js:305 | #chkRp | change | настройки / данные карты |  |  | автотест |
@@ -143,21 +147,20 @@
 | app.js:421 | #btnExportProject | click | только показ |  |  | нет автотеста |
 | fx.js:16 | window | resize | только показ |  |  | автотест |
 | killfeed.js:80 | — | setTimeout | только показ |  |  | нет автотеста |
-| lab.js:129 | g("labSeedNew") | click | только показ |  |  | нет автотеста |
-| lab.js:130 | g("labSeedCopy") | click | только показ |  |  | нет автотеста |
-| lab.js:150 | — | setTimeout | только показ |  |  | нет автотеста |
-| lab.js:199 | g(r[0]) | click | только показ |  |  | нет автотеста |
-| lab.js:205 | g("labIn") | click | только показ |  |  | нет автотеста |
-| lab.js:206 | g("labMarks") | click | только показ |  |  | нет автотеста |
-| lab.js:207 | g("labMark") | click | только показ |  |  | нет автотеста |
-| lab.js:211 | tl | mousedown | только показ |  |  | нет автотеста |
-| lab.js:257 | cb | change | только показ |  |  | нет автотеста |
-| lab.js:258 | #labKnow | click | только показ |  |  | нет автотеста |
-| lab.js:271 | #labErrNo | click | только показ |  |  | нет автотеста |
-| lab.js:310 | g("labIsX") | click | только показ |  |  | нет автотеста |
-| lab.js:340 | #labExC | click | только показ |  |  | нет автотеста |
-| lab.js:341 | #labExX | click | только показ |  |  | нет автотеста |
-| lab.js:347 | #labImX | click | только показ |  |  | нет автотеста |
+| lab.js:185 | g("labSeedNew") | click | только показ |  |  | нет автотеста |
+| lab.js:186 | g("labSeedCopy") | click | только показ |  |  | нет автотеста |
+| lab.js:209 | — | setTimeout | только показ |  |  | нет автотеста |
+| lab.js:283 | g("labIn") | click | только показ |  |  | нет автотеста |
+| lab.js:284 | g("labMarks") | click | только показ |  |  | нет автотеста |
+| lab.js:285 | g("labMark") | click | только показ |  |  | нет автотеста |
+| lab.js:290 | tl | mousedown | только показ |  |  | нет автотеста |
+| lab.js:336 | cb | change | только показ |  |  | нет автотеста |
+| lab.js:337 | #labKnow | click | только показ |  |  | нет автотеста |
+| lab.js:354 | #labErrNo | click | только показ |  |  | нет автотеста |
+| lab.js:394 | g("labIsX") | click | только показ |  |  | нет автотеста |
+| lab.js:425 | #labExC | click | только показ |  |  | нет автотеста |
+| lab.js:426 | #labExX | click | только показ |  |  | нет автотеста |
+| lab.js:432 | #labImX | click | только показ |  |  | нет автотеста |
 | lineup-editor.js:64 | #warn | keydown | только показ |  |  | нет автотеста |
 | lineup-editor.js:91 | #luBuiltinDet | toggle | только показ |  |  | нет автотеста |
 | lineup-editor.js:200 | — | setTimeout | только показ |  |  | нет автотеста |
@@ -229,4 +232,4 @@
 | view3d-frame.js:313 | el | click | только показ |  |  | нет автотеста |
 | voice-console.js:27 | window | keydown Backquote | только показ |  |  | нет автотеста |
 
-Итого: обработчиков 224, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.
+Итого: обработчиков 227, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.

@@ -284,6 +284,11 @@
     "dmg",
     "path"
    ],
+   "sit": "sit:trade",
+   "noSit": null,
+   "ug": [
+    "trade"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -353,6 +358,11 @@
     "dmg",
     "path"
    ],
+   "sit": "sit:contact",
+   "noSit": null,
+   "ug": [
+    "trade"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -413,6 +423,11 @@
     "dmg",
     "path"
    ],
+   "sit": "sit:execute",
+   "noSit": null,
+   "ug": [
+    "trade"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -472,6 +487,11 @@
     "kill",
     "dmg",
     "path"
+   ],
+   "sit": "sit:crossfire",
+   "noSit": null,
+   "ug": [
+    "crossfire"
    ],
    "audit": [
     {
@@ -538,6 +558,11 @@
     "kill",
     "dmg",
     "path"
+   ],
+   "sit": "sit:two",
+   "noSit": null,
+   "ug": [
+    "trade"
    ],
    "audit": [],
    "autoGate": "да"
@@ -606,6 +631,11 @@
     "kill",
     "dmg",
     "path"
+   ],
+   "sit": "sit:lurk",
+   "noSit": null,
+   "ug": [
+    "trade"
    ],
    "audit": [
     {
@@ -679,6 +709,11 @@
    "needs": [
     "path"
    ],
+   "sit": "sit:stall",
+   "noSit": null,
+   "ug": [
+    "nav"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -737,6 +772,11 @@
    "needs": [
     "path"
    ],
+   "sit": "sit:jump",
+   "noSit": null,
+   "ug": [
+    "nav"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -792,6 +832,11 @@
    "startDefault": "buy",
    "needs": [
     "path"
+   ],
+   "sit": "sit:ladder",
+   "noSit": null,
+   "ug": [
+    "nav"
    ],
    "audit": [
     {
@@ -867,6 +912,11 @@
    "needs": [
     "path"
    ],
+   "sit": null,
+   "noSit": "сравнение «прямая против пути» — свойство кода, не игровая ситуация: проверяется сценой реестра / отметкой",
+   "ug": [
+    "nav"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -926,6 +976,11 @@
    "startDefault": "buy",
    "needs": [
     "path"
+   ],
+   "sit": "sit:nade:molly",
+   "noSit": null,
+   "ug": [
+    "nav"
    ],
    "audit": [],
    "autoGate": "да"
@@ -993,6 +1048,11 @@
    "needs": [
     "path"
    ],
+   "sit": "sit:stall",
+   "noSit": null,
+   "ug": [
+    "nav"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -1056,6 +1116,12 @@
    "needs": [
     "path"
    ],
+   "sit": "sit:setup",
+   "noSit": null,
+   "ug": [
+    "strafe",
+    "nav"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1117,6 +1183,11 @@
    "startDefault": "buy",
    "needs": [
     "path"
+   ],
+   "sit": "sit:recall",
+   "noSit": null,
+   "ug": [
+    "nav"
    ],
    "audit": [
     {
@@ -1198,6 +1269,11 @@
    "needs": [
     "path"
    ],
+   "sit": null,
+   "noSit": "этажи — данные карты: проверяется инструментом карты, не раундом",
+   "ug": [
+    "nav"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1255,6 +1331,11 @@
    "needs": [
     "path",
     "dlog"
+   ],
+   "sit": "sit:jump",
+   "noSit": null,
+   "ug": [
+    "vision"
    ],
    "audit": [],
    "autoGate": "да"
@@ -1318,6 +1399,11 @@
    "needs": [
     "path",
     "dlog"
+   ],
+   "sit": null,
+   "noSit": "линии взгляда у укрытия: признака в игре нет — открывается по отметке владельца",
+   "ug": [
+    "vision"
    ],
    "audit": [
     {
@@ -1386,6 +1472,12 @@
     "path",
     "dlog"
    ],
+   "sit": "sit:execute",
+   "noSit": null,
+   "ug": [
+    "vision",
+    "pos"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1449,6 +1541,11 @@
    "needs": [
     "path",
     "dlog"
+   ],
+   "sit": "sit:behind",
+   "noSit": null,
+   "ug": [
+    "vision"
    ],
    "audit": [],
    "autoGate": "да"
@@ -1514,6 +1611,11 @@
     "path",
     "dlog"
    ],
+   "sit": "sit:two",
+   "noSit": null,
+   "ug": [
+    "vision"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1570,6 +1672,12 @@
    "needs": [
     "path",
     "dlog"
+   ],
+   "sit": "sit:contact",
+   "noSit": null,
+   "ug": [
+    "vision",
+    "duels"
    ],
    "audit": [],
    "autoGate": "да"
@@ -1635,6 +1743,12 @@
    "needs": [
     "path",
     "dlog"
+   ],
+   "sit": "sit:crouch",
+   "noSit": null,
+   "ug": [
+    "vision",
+    "strafe"
    ],
    "audit": [
     {
@@ -1703,6 +1817,12 @@
     "dmg",
     "kill"
    ],
+   "sit": "sit:reload",
+   "noSit": null,
+   "ug": [
+    "duels",
+    "reload"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1762,6 +1882,11 @@
     "dmg",
     "kill"
    ],
+   "sit": "sit:lowhp",
+   "noSit": null,
+   "ug": [
+    "duels"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1819,6 +1944,11 @@
    "needs": [
     "dmg",
     "kill"
+   ],
+   "sit": "sit:awp",
+   "noSit": null,
+   "ug": [
+    "duels"
    ],
    "audit": [],
    "autoGate": "да"
@@ -1882,6 +2012,12 @@
     "dmg",
     "kill"
    ],
+   "sit": "sit:contact",
+   "noSit": null,
+   "ug": [
+    "duels",
+    "strafe"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1942,6 +2078,11 @@
    "needs": [
     "dmg",
     "kill"
+   ],
+   "sit": "sit:kill",
+   "noSit": null,
+   "ug": [
+    "duels"
    ],
    "audit": [],
    "autoGate": "да"
@@ -2004,6 +2145,12 @@
     "dmg",
     "kill"
    ],
+   "sit": "sit:nade:he",
+   "noSit": null,
+   "ug": [
+    "duels",
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2062,6 +2209,11 @@
    "needs": [
     "dmg",
     "kill"
+   ],
+   "sit": "sit:lowhp",
+   "noSit": null,
+   "ug": [
+    "duels"
    ],
    "audit": [
     {
@@ -2131,6 +2283,11 @@
     "dmg",
     "kill"
    ],
+   "sit": "sit:kill",
+   "noSit": null,
+   "ug": [
+    "duels"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2189,6 +2346,11 @@
     "dmg",
     "kill"
    ],
+   "sit": "sit:kill",
+   "noSit": null,
+   "ug": [
+    "duels"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2244,6 +2406,11 @@
    "needs": [
     "throw",
     "det"
+   ],
+   "sit": "sit:nade:smoke",
+   "noSit": null,
+   "ug": [
+    "nades"
    ],
    "audit": [],
    "autoGate": "да"
@@ -2301,6 +2468,11 @@
    "needs": [
     "throw",
     "det"
+   ],
+   "sit": "sit:nade",
+   "noSit": null,
+   "ug": [
+    "nades"
    ],
    "audit": [],
    "autoGate": "да"
@@ -2363,6 +2535,11 @@
     "throw",
     "det"
    ],
+   "sit": "sit:nade:smoke",
+   "noSit": null,
+   "ug": [
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2423,6 +2600,11 @@
     "throw",
     "det"
    ],
+   "sit": "sit:nade:he",
+   "noSit": null,
+   "ug": [
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2482,6 +2664,11 @@
    "needs": [
     "throw",
     "det"
+   ],
+   "sit": "sit:blind",
+   "noSit": null,
+   "ug": [
+    "nades"
    ],
    "audit": [],
    "autoGate": "да"
@@ -2544,6 +2731,11 @@
     "throw",
     "det"
    ],
+   "sit": "sit:nade:molly",
+   "noSit": null,
+   "ug": [
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2603,6 +2795,11 @@
    "needs": [
     "throw",
     "det"
+   ],
+   "sit": "sit:nade:smoke",
+   "noSit": null,
+   "ug": [
+    "nades"
    ],
    "audit": [],
    "autoGate": "да"
@@ -2665,6 +2862,11 @@
     "det",
     "phase"
    ],
+   "sit": "sit:nade",
+   "noSit": null,
+   "ug": [
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2726,6 +2928,11 @@
     "det",
     "phase"
    ],
+   "sit": "sit:lineup",
+   "noSit": null,
+   "ug": [
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2781,6 +2988,11 @@
     "throw",
     "det",
     "phase"
+   ],
+   "sit": "sit:nade:smoke",
+   "noSit": null,
+   "ug": [
+    "nades"
    ],
    "audit": [
     {
@@ -2847,6 +3059,11 @@
     "det",
     "phase"
    ],
+   "sit": "sit:blind",
+   "noSit": null,
+   "ug": [
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2904,6 +3121,11 @@
     "throw",
     "det",
     "phase"
+   ],
+   "sit": "sit:nade:molly",
+   "noSit": null,
+   "ug": [
+    "nades"
    ],
    "audit": [],
    "autoGate": "да"
@@ -2968,6 +3190,11 @@
     "det",
     "phase"
    ],
+   "sit": "sit:lineup",
+   "noSit": null,
+   "ug": [
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3026,6 +3253,11 @@
     "throw",
     "det",
     "phase"
+   ],
+   "sit": "sit:nade:molly",
+   "noSit": null,
+   "ug": [
+    "nades"
    ],
    "audit": [
     {
@@ -3096,6 +3328,11 @@
     "det",
     "phase"
    ],
+   "sit": "sit:nade:he",
+   "noSit": null,
+   "ug": [
+    "nades"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3156,6 +3393,12 @@
     "throw",
     "det",
     "phase"
+   ],
+   "sit": "sit:defuse",
+   "noSit": null,
+   "ug": [
+    "nades",
+    "comm"
    ],
    "audit": [
     {
@@ -3231,6 +3474,12 @@
     "dlog",
     "voice"
    ],
+   "sit": null,
+   "noSit": "парный тест скрытой истины — два прогона инструментом (tools/lab), не один раунд",
+   "ug": [
+    "vision",
+    "tech"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3290,6 +3539,11 @@
    "needs": [
     "dlog",
     "voice"
+   ],
+   "sit": "sit:setup",
+   "noSit": null,
+   "ug": [
+    "vision"
    ],
    "audit": [],
    "autoGate": "да"
@@ -3354,6 +3608,11 @@
     "dlog",
     "voice"
    ],
+   "sit": "sit:voice",
+   "noSit": null,
+   "ug": [
+    "comm"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3412,6 +3671,11 @@
    "needs": [
     "dlog",
     "voice"
+   ],
+   "sit": "sit:rotate",
+   "noSit": null,
+   "ug": [
+    "vision"
    ],
    "audit": [],
    "autoGate": "да"
@@ -3473,6 +3737,11 @@
    "needs": [
     "dlog",
     "voice"
+   ],
+   "sit": "sit:nade:smoke",
+   "noSit": null,
+   "ug": [
+    "vision"
    ],
    "audit": [],
    "autoGate": "да"
@@ -3537,6 +3806,11 @@
     "dlog",
     "voice"
    ],
+   "sit": "sit:two",
+   "noSit": null,
+   "ug": [
+    "vision"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3600,6 +3874,11 @@
     "dlog",
     "voice"
    ],
+   "sit": "sit:voice",
+   "noSit": null,
+   "ug": [
+    "comm"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -3662,6 +3941,11 @@
    "needs": [
     "dlog",
     "voice"
+   ],
+   "sit": "sit:eco",
+   "noSit": null,
+   "ug": [
+    "eco"
    ],
    "audit": [],
    "autoGate": "да"
@@ -3732,6 +4016,11 @@
     "dlog",
     "voice"
    ],
+   "sit": null,
+   "noSit": "одинаковость знания в режимах — техническая проверка",
+   "ug": [
+    "tech"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3796,6 +4085,11 @@
     "path",
     "recall"
    ],
+   "sit": "sit:setup",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3858,6 +4152,11 @@
     "phase",
     "path",
     "recall"
+   ],
+   "sit": "sit:setup",
+   "noSit": null,
+   "ug": [
+    "decide"
    ],
    "audit": [
     {
@@ -3931,6 +4230,11 @@
     "path",
     "recall"
    ],
+   "sit": "sit:execute",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3993,6 +4297,11 @@
     "phase",
     "path",
     "recall"
+   ],
+   "sit": "sit:execute",
+   "noSit": null,
+   "ug": [
+    "decide"
    ],
    "audit": [
     {
@@ -4065,6 +4374,11 @@
     "path",
     "recall"
    ],
+   "sit": "sit:recall",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -4136,6 +4450,11 @@
     "path",
     "recall"
    ],
+   "sit": "sit:lurk",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4196,6 +4515,11 @@
     "phase",
     "path",
     "recall"
+   ],
+   "sit": "sit:execute",
+   "noSit": null,
+   "ug": [
+    "decide"
    ],
    "audit": [],
    "autoGate": "да"
@@ -4263,6 +4587,11 @@
     "path",
     "recall"
    ],
+   "sit": "sit:recall",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4327,6 +4656,11 @@
     "phase",
     "path",
     "recall"
+   ],
+   "sit": "sit:setup",
+   "noSit": null,
+   "ug": [
+    "decide"
    ],
    "audit": [],
    "autoGate": "да"
@@ -4396,6 +4730,11 @@
     "ctSetup",
     "path"
    ],
+   "sit": "sit:setup",
+   "noSit": null,
+   "ug": [
+    "pos"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4457,6 +4796,11 @@
    "needs": [
     "ctSetup",
     "path"
+   ],
+   "sit": "sit:rotate",
+   "noSit": null,
+   "ug": [
+    "pos"
    ],
    "audit": [
     {
@@ -4526,6 +4870,11 @@
     "ctSetup",
     "path"
    ],
+   "sit": "sit:execute",
+   "noSit": null,
+   "ug": [
+    "pos"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4583,6 +4932,12 @@
    "needs": [
     "ctSetup",
     "path"
+   ],
+   "sit": "sit:crossfire",
+   "noSit": null,
+   "ug": [
+    "crossfire",
+    "pos"
    ],
    "audit": [],
    "autoGate": "да"
@@ -4645,6 +5000,12 @@
     "ctSetup",
     "path"
    ],
+   "sit": "sit:rotate",
+   "noSit": null,
+   "ug": [
+    "pos",
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4706,6 +5067,12 @@
    "needs": [
     "ctSetup",
     "path"
+   ],
+   "sit": "sit:probe",
+   "noSit": null,
+   "ug": [
+    "pos",
+    "decide"
    ],
    "audit": [
     {
@@ -4776,6 +5143,11 @@
     "ctSetup",
     "path"
    ],
+   "sit": "sit:rebal",
+   "noSit": null,
+   "ug": [
+    "pos"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4836,6 +5208,11 @@
    "needs": [
     "ctSetup",
     "path"
+   ],
+   "sit": null,
+   "noSit": "пауза и план тренера — механики в игре нет",
+   "ug": [
+    "decide"
    ],
    "audit": [],
    "autoGate": "да"
@@ -4900,6 +5277,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:postplant",
+   "noSit": null,
+   "ug": [
+    "pos"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4958,6 +5340,11 @@
    "needs": [
     "bomb",
     "path"
+   ],
+   "sit": "sit:timer",
+   "noSit": null,
+   "ug": [
+    "bomb"
    ],
    "audit": [
     {
@@ -5024,6 +5411,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:defuse",
+   "noSit": null,
+   "ug": [
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5087,6 +5479,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:postplant",
+   "noSit": null,
+   "ug": [
+    "crossfire"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5147,6 +5544,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:lowhp",
+   "noSit": null,
+   "ug": [
+    "pos"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5203,6 +5605,11 @@
    "needs": [
     "bomb",
     "path"
+   ],
+   "sit": "sit:timer",
+   "noSit": null,
+   "ug": [
+    "pos"
    ],
    "audit": [],
    "autoGate": "да"
@@ -5268,6 +5675,11 @@
     "bomb",
     "path",
     "kill"
+   ],
+   "sit": "sit:retake",
+   "noSit": null,
+   "ug": [
+    "clutch"
    ],
    "audit": [
     {
@@ -5336,6 +5748,11 @@
     "path",
     "kill"
    ],
+   "sit": "sit:retake",
+   "noSit": null,
+   "ug": [
+    "clutch"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -5399,6 +5816,11 @@
     "bomb",
     "path",
     "kill"
+   ],
+   "sit": "sit:retake",
+   "noSit": null,
+   "ug": [
+    "clutch"
    ],
    "audit": [
     {
@@ -5466,6 +5888,11 @@
     "path",
     "kill"
    ],
+   "sit": "sit:retake",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5527,6 +5954,11 @@
     "bomb",
     "path",
     "kill"
+   ],
+   "sit": "sit:retake",
+   "noSit": null,
+   "ug": [
+    "bomb"
    ],
    "audit": [],
    "autoGate": "да"
@@ -5592,6 +6024,11 @@
     "path",
     "kill"
    ],
+   "sit": "sit:defuse",
+   "noSit": null,
+   "ug": [
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5653,6 +6090,11 @@
     "path",
     "kill"
    ],
+   "sit": "sit:save",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5712,6 +6154,11 @@
    "needs": [
     "bomb",
     "path"
+   ],
+   "sit": "sit:save",
+   "noSit": null,
+   "ug": [
+    "decide"
    ],
    "audit": [
     {
@@ -5779,6 +6226,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:save",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5839,6 +6291,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:save",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5898,6 +6355,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:hunt",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5954,6 +6416,11 @@
    "needs": [
     "bomb",
     "path"
+   ],
+   "sit": "sit:explode",
+   "noSit": null,
+   "ug": [
+    "decide"
    ],
    "audit": [],
    "autoGate": "да"
@@ -6020,6 +6487,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:roundend",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6077,6 +6549,11 @@
    "needs": [
     "bomb",
     "path"
+   ],
+   "sit": "sit:bombdrop",
+   "noSit": null,
+   "ug": [
+    "bomb"
    ],
    "audit": [],
    "autoGate": "да"
@@ -6141,6 +6618,11 @@
    "needs": [
     "bomb",
     "path"
+   ],
+   "sit": "sit:bombdrop",
+   "noSit": null,
+   "ug": [
+    "bomb"
    ],
    "audit": [
     {
@@ -6211,6 +6693,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:execute",
+   "noSit": null,
+   "ug": [
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6269,6 +6756,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:planting",
+   "noSit": null,
+   "ug": [
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6324,6 +6816,11 @@
    "needs": [
     "bomb",
     "path"
+   ],
+   "sit": "sit:defuse",
+   "noSit": null,
+   "ug": [
+    "bomb"
    ],
    "audit": [],
    "autoGate": "да"
@@ -6382,6 +6879,11 @@
    "needs": [
     "bomb",
     "path"
+   ],
+   "sit": "sit:bombdrop",
+   "noSit": null,
+   "ug": [
+    "bomb"
    ],
    "audit": [],
    "autoGate": "да"
@@ -6443,6 +6945,11 @@
     "bomb",
     "path"
    ],
+   "sit": "sit:timer",
+   "noSit": null,
+   "ug": [
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6501,6 +7008,11 @@
    "startDefault": "buy",
    "needs": [
     "loadout"
+   ],
+   "sit": "sit:pistol",
+   "noSit": null,
+   "ug": [
+    "eco"
    ],
    "audit": [],
    "autoGate": "да"
@@ -6563,6 +7075,11 @@
    "startDefault": "buy",
    "needs": [
     "loadout"
+   ],
+   "sit": "sit:eco",
+   "noSit": null,
+   "ug": [
+    "eco"
    ],
    "audit": [
     {
@@ -6628,6 +7145,11 @@
    "needs": [
     "loadout"
    ],
+   "sit": "sit:force",
+   "noSit": null,
+   "ug": [
+    "eco"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6682,6 +7204,11 @@
    "needs": [
     "loadout"
    ],
+   "sit": "sit:buy",
+   "noSit": null,
+   "ug": [
+    "eco"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6734,6 +7261,11 @@
    "startDefault": "buy",
    "needs": [
     "loadout"
+   ],
+   "sit": "sit:pickup",
+   "noSit": null,
+   "ug": [
+    "eco"
    ],
    "audit": [],
    "autoGate": "да"
@@ -6797,6 +7329,11 @@
    "needs": [
     "loadout"
    ],
+   "sit": "sit:sideswitch",
+   "noSit": null,
+   "ug": [
+    "eco"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6856,6 +7393,11 @@
    "needs": [
     "loadout"
    ],
+   "sit": "sit:setup",
+   "noSit": null,
+   "ug": [
+    "eco"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6914,6 +7456,11 @@
    "startDefault": "buy",
    "needs": [
     "loadout"
+   ],
+   "sit": "sit:eco",
+   "noSit": null,
+   "ug": [
+    "eco"
    ],
    "audit": [],
    "autoGate": "да"
@@ -6976,6 +7523,11 @@
     "kill",
     "path",
     "bomb"
+   ],
+   "sit": "sit:clutch:1v1",
+   "noSit": null,
+   "ug": [
+    "clutch"
    ],
    "audit": [
     {
@@ -7041,6 +7593,11 @@
     "kill",
     "path",
     "bomb"
+   ],
+   "sit": "sit:clutch:1vN",
+   "noSit": null,
+   "ug": [
+    "clutch"
    ],
    "audit": [
     {
@@ -7108,6 +7665,11 @@
     "path",
     "bomb"
    ],
+   "sit": "sit:clutch:1vN",
+   "noSit": null,
+   "ug": [
+    "clutch"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -7171,6 +7733,11 @@
     "path",
     "bomb"
    ],
+   "sit": "sit:rotate",
+   "noSit": null,
+   "ug": [
+    "decide"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -7227,6 +7794,11 @@
     "kill",
     "path",
     "bomb"
+   ],
+   "sit": null,
+   "noSit": "повтор отметки — открывается из списка отметок",
+   "ug": [
+    "tech"
    ],
    "audit": [],
    "autoGate": "да"
@@ -7289,6 +7861,11 @@
     "kill",
     "path",
     "bomb"
+   ],
+   "sit": null,
+   "noSit": "демо и песочница — техническая проверка режимов",
+   "ug": [
+    "tech"
    ],
    "audit": [],
    "autoGate": "да"
@@ -7356,6 +7933,11 @@
     "path",
     "bomb"
    ],
+   "sit": null,
+   "noSit": "независимость скорости показа — техническая проверка",
+   "ug": [
+    "tech"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -7414,6 +7996,11 @@
     "kill",
     "path",
     "bomb"
+   ],
+   "sit": null,
+   "noSit": "независимость матчей — техническая проверка",
+   "ug": [
+    "tech"
    ],
    "audit": [],
    "autoGate": "да"
@@ -7478,6 +8065,11 @@
     "path",
     "bomb"
    ],
+   "sit": null,
+   "noSit": "визуал и события — техническая проверка",
+   "ug": [
+    "tech"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -7533,6 +8125,11 @@
     "kill",
     "path",
     "bomb"
+   ],
+   "sit": null,
+   "noSit": "сторож и причинный след — техническая проверка",
+   "ug": [
+    "tech"
    ],
    "audit": [],
    "autoGate": "да"
