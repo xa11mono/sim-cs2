@@ -268,7 +268,7 @@ async function mkImportOne(ex, warn){
     status: D.status || "new", created: D.created, updated: Date.now(), imported: Date.now(), importId: ex.id || null, importWarn: warn || [], lab: ex.lab || D.lab || null, map: (ex.map && ex.map.id) || D.map || null};
   if(MK.db && MK.assets){ try{ var up = await MK.assets.upload(new Blob([JSON.stringify(ex)], {type: "application/json"})); row.rawAsset = up.id;
       await MK.db.collection("marks").doc("imp" + Date.now() + Math.floor(Math.random()*1000)).set(row); return; }catch(e){ mkToast("в базе страницы не сохранилась — оставляю в браузере: " + (e && e.message || e)); } }
-  row.raw = ex; row.id = "local-imp-" + Date.now(); MK.local = MK.local || []; MK.local.push(row); mkIdb("put", row);
+  var loc = Object.assign({id: "local-imp-" + Date.now(), raw: ex}, row); MK.local = MK.local || []; MK.local.push(loc); mkIdb("put", loc);
 }
 // хранилище браузера для отметок без базы страницы (локальная сборка): IndexedDB — снимки большие для localStorage
 function mkIdb(op, row){ return new Promise(function(res){ try{ var r = indexedDB.open("sim-cs2-marks", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("marks", {keyPath: "id"}); };
