@@ -6665,6 +6665,15 @@
 "why": "Scenario Lab: подписка simEvOn один раз",
 "cmp": "нет"
 },
+"g:LAB_SCHEMES": {
+"class": "неизменяемое",
+"owner": "лаборатория (view/lab-schemes.js)",
+"life": "константа страницы",
+"snap": "нет: схемы показа",
+"src": "claude",
+"why": "схема карточки: что нарисовать поверх района",
+"cmp": "нет"
+},
 "g:LAB_STATUSES": {
 "class": "неизменяемое",
 "owner": "лаборатория (view/lab.js)",

@@ -1,4 +1,4 @@
-// [хозяева: labInit, labOpen, labRun, labFrame, labSeek, labStep, labIssueAdd, labIssueStatus, labExport, labImport, labStateFp, labReportShow, labRegion, labFromHere, labEpisode, labHash] (28.11, Scenario Lab)
+// [хозяева: labInit, labOpen, labRun, labFrame, labSeek, labStep, labIssueAdd, labIssueStatus, labExport, labImport, labStateFp, labReportShow, labFromHere, labEpisode, labHash] (28.11, Scenario Lab)
 // Лаборатория сценариев — режим страницы поверх существующих систем: каталог (view/lab-catalog.js из docs/scenarios и rebuild/scenario-lab),
 // условия сценария (labSet — вход игры: тактика T, расстановка CT, строгий режим), seed = номер матча (freshMatch), запись — наблюдатель
 // engine/debug/lab-rec.js (только чтение), перемотка — снимки и пересчёт (src/snapshot.js mkGoTo: точное состояние, а не похожее), просмотр —
@@ -44,7 +44,7 @@ function labInit(){
     "#labMenu.on{display:grid}#labMenu h3{margin:0 0 8px;font:600 15px/1.2 var(--cond,inherit)}#labMenu .col{overflow:auto;padding:12px;border-right:1px solid var(--line)}",
     ".labCat{display:block;width:100%;text-align:left;padding:7px 9px;margin:2px 0;border-radius:var(--r-sm);background:none;border:0;color:var(--t);cursor:pointer}.labCat.on,.labCat:hover{background:var(--panel-2)}",
     ".labGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.labCard{position:relative;background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:0 0 8px;cursor:pointer;overflow:hidden}",
-    ".labCard.on{outline:2px solid var(--accent)}.labCard img,.labCard .ph{display:block;width:100%;height:96px;object-fit:cover;background:var(--panel-3)}.labCard b{display:block;padding:6px 8px 2px;font-size:13px}.labCard small{display:block;padding:0 8px;color:var(--text-dim)}",
+    ".labCard.on{outline:2px solid var(--accent)}.labCard img,.labCard .ph{display:block;width:100%;aspect-ratio:16/9;height:auto;background:var(--panel-3)}.labCard b{display:block;padding:6px 8px 2px;font-size:13px}.labCard small{display:block;padding:0 8px;color:var(--text-dim)}",
     ".labInd{position:absolute;top:6px;right:6px;display:flex;gap:4px}.labInd i{font-style:normal;min-width:18px;height:18px;border-radius:9px;font:700 11px/18px sans-serif;text-align:center;color:#fff}",
     ".labInd .red{background:#d33}.labInd .warn{background:#e8a317;color:#111}.labInd .ok{background:#2a9d4b}",
     "#labMenu label{display:block;margin:6px 0 2px;color:var(--text-dim);font-size:12px}#labMenu select,#labMenu input,#labMenu textarea{width:100%;font-size:14px;background:var(--panel-3);color:var(--t);border:1px solid var(--line);border-radius:var(--r-sm);padding:5px}",
@@ -74,35 +74,10 @@ function labInd(cardId){
   return (open ? "<i class=red title='открытые ошибки" + (again ? ", повторно возникших " + again : "") + "'>" + open + "</i>" : "") + (wait ? "<i class=warn title='исправление ждёт проверки владельцем'>!</i>" : "") +
     (okN && !open && !wait ? "<i class=ok title='зарегистрированные исправления приняты (не значит, что сценарий доказан целиком)'>✓</i>" : "");
 }
-// картинка карточки — схема района карты, нарисованная из набора карты (навмеш, сайты, спавны; не кадр игры): район — по тексту карточки, иначе по категории
-function labRegion(c){ var t = (c.title + " " + c.f.situation + " " + c.f.roles).toLowerCase();
-  if(/закуп|эконом|спавн|заморозк|freeze/.test(t)) return c.category === "09" ? "ctspawn" : "tspawn";
-  if(/\bb\b|b site|b apartment|апартамент|b-сайт|на b\b/.test(t)) return "B";
-  if(/\ba\b|a site|ramp|palace|tetris|на a\b/.test(t)) return "A";
-  if(/мид|mid|connector|window|коннектор/.test(t)) return "mid";
-  return {"09": "ctspawn", "14": "tspawn", "10": "A", "11": "B", "12": "A", "13": "A"}[c.category] || "mid"; }
-function labThumb(card){ var k = labRegion(card), m = (MAP && MAP.name || "").toLowerCase(), T = LABV.thumbs || (LABV.thumbs = {});
-  if(!T[m + k]) T[m + k] = labThumbDraw(k);
-  return T[m + k] ? "<img alt='' src='" + T[m + k] + "'>" : "<div class=ph></div>"; }
-// схема 320×180: проходимые области навмеша (выше этаж — светлее), сайты A / B, спавны T / CT, кольцо района; цвета — токены DESIGN.md
-function labThumbDraw(k){
-  var A = MAP && MAP.navmesh && MAP.navmesh.areas; if(!A || typeof SITES === "undefined") return null;
-  var P = {A: SITES.A, B: SITES.B, mid: typeof GEO !== "undefined" && GEO.ctMid || {x: (SITES.A.x + SITES.B.x)/2, y: (SITES.A.y + SITES.B.y)/2}, tspawn: T_SPAWN, ctspawn: CT_SPAWN}, c = P[k];
-  if(!c) return null;
-  var W = 320, H = 180, sc = W / 1100, cv = document.createElement("canvas"); cv.width = W*2; cv.height = H*2; var g = cv.getContext("2d"); g.scale(2, 2);
-  var X = function(x){ return W/2 + (x - c.x)*sc; }, Y = function(y){ return H/2 + (y - c.y)*sc; };
-  var poly = function(pts){ g.beginPath(); pts.forEach(function(p, i){ g[i ? "lineTo" : "moveTo"](X(p.x), Y(p.y)); }); g.closePath(); };
-  g.fillStyle = "#0c0f0b"; g.fillRect(0, 0, W, H);
-  var zs = A.map(function(a){ return a.z; }).sort(function(p, q){ return p - q; }), z0 = zs[Math.floor(zs.length*0.05)], z1 = zs[Math.floor(zs.length*0.95)] || z0 + 1;
-  A.slice().sort(function(p, q){ return p.z - q.z; }).forEach(function(a){
-    var t = Math.max(0, Math.min(1, (a.z - z0) / (z1 - z0 || 1))), v = Math.round(38 + t*34);
-    g.fillStyle = "rgb(" + v + "," + Math.round(v*1.12) + "," + Math.round(v*0.9) + ")"; poly(a.points); g.fill(); });
-  ["A", "B"].forEach(function(s){ var S = SITES[s]; if(!S) return; if(S.poly){ g.fillStyle = "rgba(179,205,99," + (k === s ? 0.38 : 0.2) + ")"; poly(S.poly); g.fill(); }
-    g.fillStyle = "#b3cd63"; g.font = "700 18px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s, X(S.x), Y(S.y)); });
-  [[T_SPAWN, "#d9a24a", "T"], [CT_SPAWN, "#5a9bd9", "CT"]].forEach(function(r){ if(!r[0]) return; g.fillStyle = r[1]; g.beginPath(); g.arc(X(r[0].x), Y(r[0].y), 7, 0, 7); g.fill();
-    g.fillStyle = "#0c0f0b"; g.font = "700 8px sans-serif"; g.fillText(r[2], X(r[0].x), Y(r[0].y) + 0.5); });
-  g.strokeStyle = "#e7c873"; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); g.arc(W/2, H/2, 34, 0, 7); g.stroke();
-  try { return cv.toDataURL("image/png"); } catch(e){ return null; } }
+// картинка карточки — своя схема ситуации поверх района карты (view/lab-schemes.js: LAB_SCHEMES, labSchemeDraw), рисуется один раз на карту
+function labThumb(card){ var m = (MAP && MAP.name || "").toLowerCase(), T = LABV.thumbs || (LABV.thumbs = {}), k = m + ":" + card.id;
+  if(!(k in T)) T[k] = labSchemeDraw(card);
+  return T[k] ? "<img alt='' src='" + T[k] + "'>" : "<div class=ph></div>"; }
 function labOpen(on){
   var U = LABV.ui; if(!U) return; U.menu.classList.toggle("on", !!on); if(!on) return;
   var C = LAB_CATALOG, cat = LABV.cat || C.categories[0].id, map = (MAP && MAP.name || "").toLowerCase();

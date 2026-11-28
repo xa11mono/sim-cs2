@@ -109,6 +109,7 @@
   "demo.js",
   "lab-catalog.js",
   "lab-issues.js",
+  "lab-schemes.js",
   "lab.js",
   "app.js",
   "tail.html"
@@ -964,8 +965,8 @@
    "legacy": ""
   },
   {
-   "file": "lab-thumbs.js",
-   "id": "lab-thumbs",
+   "file": "lab-schemes.js",
+   "id": "lab-schemes",
    "part": "show",
    "sys": "режимы и инструменты",
    "dir": "view",
