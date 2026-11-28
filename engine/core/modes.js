@@ -1,4 +1,4 @@
-// [хозяева: dvPlace, sbPlace, sbRemove, sbRevive, sbTick, warmSpawn, warmTick] (Р5, 26.11, ядро без показа) состояние режимов страницы, которое читает и пишет ядро: демо (DEMOV), песочница (SANDBOX), разминка (WARM)
+// [хозяева: dvPlace, sbPlace, sbRemove, sbRevive, sbTick, warmSpawn, warmTick, labSet] (Р5, 26.11, ядро без показа) состояние режимов страницы, которое читает и пишет ядро: демо (DEMOV), песочница (SANDBOX), разминка (WARM)
 // и надпись смены сторон RC_HALF (пишет смена сторон, показ забирает). Объявления перенесены дословно из view/demo.js, view/sandbox.js,
 // view/warmup.js, view/app.js: ядро обходится без файлов показа (tools/node/core_build.py); в ядре без показа режимы выключены (on: false) —
 // как у страницы при загрузке.
@@ -9,6 +9,11 @@ var DEMOV = {on: false, i: 0, R: null, t0: 0, BOT: {}, ei: 0, allow: false};
 var SANDBOX = {on: false, sel: null, drag: null, place: null, last: 0};
 var WARM = {on:false};
 var RC_HALF = null;
+// (28.11, Scenario Lab S-3) закреплённые условия сценария лаборатории — вход матча, как настройки: {tTac: id тактики T (MAP.tactics.tTactics),
+// ctSetup: id расстановки CT (MAP.tactics.ctSetups)}; null — обычный матч (выбор как всегда). Читают только хозяева выбора: chooseTactic
+// (набор тактик сужается до закреплённой) и выбор расстановки CT (вес — только у закреплённой); решения внутри раунда не трогает
+var LAB = null;
+function labSet(cfg){ LAB = cfg ? {tTac: cfg.tTac || null, ctSetup: cfg.ctSetup || null} : null; return LAB; }
 // (Р5.2, 26.11) показ нужен: строки войса, надпись смены сторон — то, что только показывают. Страница — да, Node — нет (как было: проверка
 // `typeof document`); ядро в Worker страницы включает его само (tools/node/core_build.py, обработчик команд)
 var SIM_SHOW = typeof document !== "undefined";

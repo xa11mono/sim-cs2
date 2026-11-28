@@ -129,6 +129,7 @@ function chooseCtSetup(){
       if(CP.midAgg && S.midAggressive) w *= 4; }   // (v469) план «ранний пик AWP на миде»
     return w;
   });
+  if(LAB && LAB.ctSetup && CT_SETUPS.some(function(X){ return X.id === LAB.ctSetup; })) weights = CT_SETUPS.map(function(X){ return X.id === LAB.ctSetup ? 1 : 0; });   // (Scenario Lab S-3) закреплённая расстановка
   var S = CT_SETUPS[weightedChoice(CT_SETUPS, weights, roundNum*4217 + matchNum*881 + 5)];
   // (v566) для «Разбора команды» (team): из чего выбирали и почему — игру не меняет
   CTSET_DBG = {round: roundNum, buy: teamEco.CT && teamEco.CT.roundType, pick: S.id, list: CT_SETUPS.map(function(X, i){ return {id: X.id, name: X.name, w: weights[i], base: ctShareW(X), why: why[X.id] || ""}; })};

@@ -218,6 +218,7 @@ function chooseTactic(){
   // набор тактик — один на все закупы (раньше — свой набор на тип закупа: на эко только 2 раша). Закуп меняет только то, как часто
   // команда играет быстро / обычно / поздно — доли про по этому закупу (TAC_TEMPO, из демок), а не какие тактики есть
   var pool = T_TACTICS.slice();
+  if(LAB && LAB.tTac){ var labFix = pool.filter(function(t){ return t.id === LAB.tTac; }); if(labFix.length) pool = labFix; }   // (Scenario Lab S-3) закреплённая тактика сценария
   var rd = readCT(), readTxt = null;
   var tempoRead = null;
   var lastT = roundHist.slice(-2);
