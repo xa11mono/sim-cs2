@@ -6,6 +6,8 @@
 //   repro <id> [--core=путь]    — воспроизвести эпизод: та же конфигурация и seed, игра до тика ошибки, отпечаток состояния = записанному?
 //   status <id> <статус> [--note=…]   — любой статус, кроме «принято владельцем» / «отклонено владельцем» (их ставит владелец)
 //   fix <id> --version=SHA --cause=… --level=E0…E3 --summary=… --checks=… [--limits=…]   — исправление и разбор → «ожидает проверки владельцем»
+//   ab <id> --A=3,7 --B=11,13 [--note=…]   — наборы A (ошибочные эпизоды) / B (похожие правильные): seed той же конфигурации
+//   run-ab <id> [--core=путь]  — прогнать A и B на текущей версии → rebuild/lab/evidence/<id>/<A|B>-<версия>.json (сравнение: tools/lab/compare.js)
 //   report                      — по статусам, сценариям, механикам; повторно возникшие; ожидают владельца
 //   view                        — пересобрать view/lab-issues.js (делают import / status / fix сами)
 'use strict';
@@ -57,6 +59,15 @@ else if (cmd === 'repro') {
   x.analysis = { cause: opt('cause'), level: opt('level'), at: Date.now() };
   x.fix = { version: opt('version'), summary: opt('summary'), checks: opt('checks'), limits: opt('limits', ''), cfg: x.record.cfg, seed: x.record.seed, at: Date.now() };
   hist(x, 'ожидает проверки владельцем', 'нейросеть', 'исправление ' + opt('version').slice(0, 10) + ': ' + opt('summary')); save(D); console.log(x.id + ' → ожидает проверки владельцем');
+} else if (cmd === 'ab') {
+  const x = find(D, pos[0]), seeds = k => String(opt(k, '')).split(',').filter(Boolean).map(Number);
+  x.ab = { A: seeds('A'), B: seeds('B'), note: opt('note', ''), at: Date.now() }; save(D); console.log(x.id + ': A ' + x.ab.A.join(',') + ' · B ' + x.ab.B.join(','));
+} else if (cmd === 'run-ab') {
+  const x = find(D, pos[0]); if (!x.ab) { console.error('нет наборов: issues.js ab ' + x.id + ' --A=… --B=…'); process.exit(2); }
+  const ver = (cp.execFileSync('git', ['rev-parse', '--short=10', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }) || '').trim(), dir = path.join(ROOT, 'rebuild', 'lab', 'evidence', x.id); fs.mkdirSync(dir, { recursive: true });
+  const c = x.record.cfg, base = ['--map=' + (x.map || 'mirage').toLowerCase(), '--scenario=' + (x.scenario || ''), '--round=' + (x.record.round || 1)].concat(c.tTac ? ['--tac=' + c.tTac] : [], c.ctSetup ? ['--ct=' + c.ctSetup] : [], c.strict ? ['--strict'] : [], opt('core') ? ['--core=' + opt('core')] : []);
+  for (const k of ['A', 'B']) { if (!x.ab[k].length) continue; const f = path.join(dir, k + '-' + ver + '.json');
+    cp.execFileSync('node', [path.join(__dirname, 'run.js')].concat(base, ['--seeds=' + x.ab[k].join(','), '--out=' + f]), { cwd: ROOT, stdio: 'inherit' }); console.log(k + ' → ' + path.relative(ROOT, f)); }
 } else if (cmd === 'report') {
   const by = {}; D.issues.forEach(x => { by[x.status] = (by[x.status] || 0) + 1; });
   const sc = {}; D.issues.forEach(x => { const k = x.scenario || '—'; sc[k] = sc[k] || { open: 0, wait: 0, ok: 0, again: 0 }; if (x.status === 'ожидает проверки владельцем') sc[k].wait++; else if (x.status === 'принято владельцем') sc[k].ok++; else if (x.status !== 'отклонено владельцем' && x.status !== 'архив') sc[k].open++; if (x.history.some(h => h.status === 'повторное возникновение')) sc[k].again++; });
@@ -64,4 +75,4 @@ else if (cmd === 'repro') {
   Object.entries(sc).forEach(([k, v]) => console.log('  ' + k + ': открыто ' + v.open + ', ждёт владельца ' + v.wait + ', принято ' + v.ok + (v.again ? ', повторно возникали ' + v.again : '')));
   console.log('причины подтверждены: ' + D.issues.filter(x => x.analysis).length + ' (доказанность: ' + D.issues.filter(x => x.analysis).map(x => x.id + ' ' + x.analysis.level).join(', ') + ')');
 } else if (cmd === 'view') { save(D); console.log('view/lab-issues.js: ошибок ' + D.issues.length); }
-else { console.error('команды: import list show repro status fix report view'); process.exit(2); }
+else { console.error('команды: import list show repro status fix ab run-ab report view'); process.exit(2); }

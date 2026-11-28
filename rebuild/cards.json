@@ -787,7 +787,8 @@
     "labRecTick",
     "labRecStop",
     "labRecReport",
-    "labZoneName"
+    "labZoneName",
+    "labStartReached"
    ],
    "src": "шапка файла"
   },

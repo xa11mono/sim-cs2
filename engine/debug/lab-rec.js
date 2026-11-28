@@ -1,4 +1,4 @@
-// [хозяева: labRecStart, labRecTick, labRecStop, labRecReport, labZoneName] (28.11, Scenario Lab S-8 / S-10) запись сценария лаборатории — ТОЛЬКО НА ЧТЕНИЕ: события
+// [хозяева: labRecStart, labRecTick, labRecStop, labRecReport, labZoneName, labStartReached] (28.11, Scenario Lab S-8 / S-10) запись сценария лаборатории — ТОЛЬКО НА ЧТЕНИЕ: события
 // симуляции через шину simEvOn (engine/match/journal.js: убийства, урон, броски и разрывы гранат, войс, смена сайта, конец раунда) и опрос
 // состояния после тика (фаза и тактика T, расстановка CT, бомба — закладка / установлена / дефуз / взрыв, отклонённые переколы строгого
 // режима). Пишет только свою переменную LABREC (класс «диагностика», вне снимка): решения, RNG и порядок исполнения не меняются
@@ -78,3 +78,13 @@ function labRecReport(){
 function labRecStop(reason, note){
   var R = LABREC; if(!R) return null; R.on = false; R.end = {tick: tick, round: roundNum, reason: reason || "natural", note: note || ""}; return R;
 }
+// условие старта сценария (одно определение для страницы и tools/lab/run.js): закупка / после занятия карты / перед исполнением / первый
+// контакт (урон или убийство в записи) / после планта / клатч (у одной стороны один живой)
+function labStartReached(st){ var T = teamTac && teamTac.T; st = st || "buy";
+  if(st === "buy") return true;
+  if(st === "setup") return roundState === "live" && !!T && T.phase !== "freeze";
+  if(st === "execute") return !!T && T.phase === "execute";
+  if(st === "contact") return !!LABREC && LABREC.ev.some(function(e){ return e.k === "dmg" || e.k === "kill"; });
+  if(st === "plant") return !!bomb && bomb.state === "planted";
+  if(st === "clutch") return roundState === "live" && (aliveCount("T") === 1 || aliveCount("CT") === 1);
+  return true; }

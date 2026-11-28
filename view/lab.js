@@ -12,6 +12,10 @@ var LAB_STATUSES = ["новая", "требуется разбор", "недос
 var LAB_OUTCOMES = ["подтверждённая ошибка", "корректное поведение", "условие проверки не возникло", "недостаточно данных", "проверка не завершена", "техническая ошибка"];
 var LAB_EV = {kill: ["☠", "убийства"], dmg: ["·", "урон"], throw: ["◆", "броски"], det: ["✸", "разрывы гранат"], bomb: ["💣", "бомба"], phase: ["▮", "фазы и тактика"],
   recall: ["↻", "переколы"], blocked: ["⊘", "перекол не применён (строгий)"], ctSetup: ["▣", "расстановка CT"], voice: ["“", "войс"], roundEnd: ["⚑", "конец раунда"]};
+// старт по умолчанию — из поля «Старт» карточек категории (docs/scenarios): закупка / после занятия карты / первый контакт / плант / клатч;
+// 02, 03, 05 стартуют со снимка отметки или выставленной позиции — сцены реестра (rebuild/scene_registry.json) и отметки (кнопка «Отметки»)
+var LAB_START = [["buy", "закупка"], ["setup", "после занятия карты"], ["execute", "перед исполнением"], ["contact", "первый контакт"], ["plant", "после планта"], ["clutch", "клатч (один живой)"]];
+var LAB_START_DEF = {"01": "contact", "02": "buy", "03": "buy", "04": "contact", "05": "buy", "06": "setup", "07": "buy", "08": "buy", "09": "buy", "10": "plant", "11": "plant", "12": "plant", "13": "buy", "14": "buy", "15": "clutch"};
 var LABV = {on: false, ui: null, cat: null, card: null, cfg: null, run: null, rate: 1, filt: {kill: 1, throw: 1, det: 1, bomb: 1, phase: 1, recall: 1, blocked: 1, ctSetup: 1, roundEnd: 1},
   player: "", sel: null, drag: null, store: null, inspect: "", knowView: false};
 function labEl(t, cls, html){ var e = document.createElement(t); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
@@ -106,7 +110,8 @@ function labSide(){
     "<label>Расстановка CT</label><select id=labCt>" + labOpts(T.ctSetups || [], cfg.ctSetup, "случайно (по seed)") + "</select>" +
     "<div class=row><label style='margin:0'><input type=checkbox id=labStrict style='width:auto'" + (cfg.strict ? " checked" : "") + "> Строгий режим тактики</label></div>" +
     "<div class=row><div><label>Раунд</label><input id=labRound type=number min=1 max=24 value='" + (cfg.round || 1) + "'></div><div><label>Старт</label><select id=labStart>" +
-      [["buy", "закупка"], ["setup", "после занятия карты"], ["execute", "перед исполнением"]].map(function(o){ return "<option value=" + o[0] + (cfg.start === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div></div>" +
+      LAB_START.map(function(o){ var cur = cfg.start || LAB_START_DEF[c.category] || "buy"; return "<option value=" + o[0] + (cur === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div></div>" +
+    (c.scenes.length ? "<div class=labF><em>автоматические сцены реестра (тот же смысл, снимок + проверка)</em>" + labEsc(c.scenes.join(", ")) + " — node tools/rebuild/scene_run.js &lt;id&gt; …</div>" : "") +
     "<label>Seed</label><div class=row><input id=labSeed value='" + (LABV.store.seed || 1) + "'><button class=sec id=labSeedNew title='новый случайный seed'>⟳</button><button class=sec id=labSeedCopy>копир.</button></div>" +
     "<div class=row><button class=go id=labGo>Запустить</button><button class=sec id=labAgain title='тот же seed'>Повтор</button><button class=sec id=labVar title='новый seed, те же закреплённые условия'>Вариация</button></div>" +
     (L.length ? "<h3 style='margin-top:10px'>Ошибки сценария</h3>" + L.map(function(x){ return "<button class=labCat data-issue2='" + x.id + "'>[" + labEsc(x.status) + "] " + labEsc(x.text.slice(0, 70)) + "</button>"; }).join("") : "");
@@ -123,12 +128,12 @@ function labSideBind(){
 }
 // ---------- запуск: случайные (не закреплённые) условия выбирает игра сама по seed — те же хозяева выбора, что в матче
 function labRun(cfg, seed, scenario, then){
-  LABV.cfg = cfg; LABV.store.seed = seed; labOpen(false);
+  LABV.cmp = null; LABV.cmpTick = null; LABV.cfg = cfg; LABV.store.seed = seed; labOpen(false);
   wkToPage(function(){
     LABV.on = true; labSet({tTac: cfg.tTac, ctSetup: cfg.ctSetup, strict: cfg.strict});
     freshMatch(seed); clockPause(true);
     var meta = {scenario: scenario || null, seed: seed, cfg: cfg, map: MAP && MAP.name, build: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null, dmath: typeof MK_DMATH_SHA !== "undefined" ? MK_DMATH_SHA : null, started: Date.now()};
-    var phaseOk = function(){ var T = teamTac && teamTac.T; return cfg.start === "buy" || !T ? true : cfg.start === "setup" ? (T.phase && T.phase !== "freeze" && T.phase !== "buy") : T.phase === "execute"; };
+    var phaseOk = function(){ return labStartReached(cfg.start); };   // одно определение со CLI (engine/debug/lab-rec.js)
     var target = cfg.round || 1, rec = false, prog = document.getElementById("mkProg");
     (function ff(){ var t0 = performance.now();
       while(performance.now() - t0 < 60){
@@ -137,14 +142,17 @@ function labRun(cfg, seed, scenario, then){
         stepTick(); if(rec) labRecTick(); }
       if(!(rec && (roundNum > target || phaseOk()))){ if(prog){ prog.style.display = "block"; prog.textContent = "Лаборатория: готовлю раунд " + target + "…"; } setTimeout(ff, 0); return; }
       if(prog) prog.style.display = "none";
+      var noCond = !phaseOk();   // раунд кончился, а условие старта не возникло (нет планта, клатча…) — это исход «условие не возникло», не успех
       LABV.run = {seed: seed, scenario: scenario, cfg: cfg, round: target, startTick: LABREC.t0, viewFrom: tick};
       (LABV.store.history = LABV.store.history || []).push({scenario: scenario, seed: seed, cfg: cfg, at: Date.now(), build: meta.build}); if(LABV.store.history.length > 60) LABV.store.history.shift(); labSave();
-      mkCheckpoint(); clockPause(false); labBar(); if(then) then(); })();
+      if(noCond){ LABV.store.history[LABV.store.history.length - 1].outcome = "условие проверки не возникло"; labSave(); mkToast("условие старта («" + (cfg.start || "") + "») в этом раунде не возникло — исход «условие проверки не возникло»; другой seed — «Вариация»"); }
+      mkCheckpoint(); clockPause(!!noCond); labBar(); if(then) then(); })();
   }, "лаборатория");
 }
 // после тиков кадра (view/app.js): конец сценария — раунд закончился (естественный конец); запись остаётся доступной до нового запуска
 function labFrame(){
   if(!LABV.on || !LABV.run || !LABREC) return;
+  if(LABV.cmp && LABV.cmpTick && tick % 32 === 0) LABV.cmpTick();   // расхождение «до / после» уточняется по мере игры
   if(LABREC.on && roundNum > LABV.run.round){ labRecStop("natural"); clockPause(true); mkToast("Лаборатория: раунд закончился — запись сохранена; перемотка, таймлайн и регистрация ошибки доступны"); }
   labBar();
 }
@@ -167,6 +175,9 @@ function labBar(){
     Object.keys(LAB_EV).map(function(k){ return "<label style='display:inline'><input type=checkbox data-f='" + k + "'" + (LABV.filt[k] ? " checked" : "") + "> " + LAB_EV[k][0] + "</label>"; }).join(" ") +
     " · <button id=labIn>Инспектор</button><button id=labRep>Отчёт</button><button id=labErr>Ошибка…</button><button id=labMenuB>Меню</button><button id=labStopB>Стоп</button><button id=labExitB>Выход</button>" +
     " <span style='color:var(--text-dim)'>" + labEsc((LABV.run && LABV.run.scenario || "") + " · seed " + (LABV.run && LABV.run.seed) + " · тик " + tick + (R.end ? " · конец: " + R.end.reason : "") + (LABV.cfg && LABV.cfg.strict ? " · строгий" : "")) + "</span></div>" +
+    (LABV.cmp ? "<div style='margin-top:4px;color:var(--text-dim)'>до: " + labEsc(LABV.cmp.label) + (LABV.cmp.diverge != null ? " · первое расхождение — " + Math.round((LABV.cmp.diverge - t0)/TICK_HZ) + " с" : " · расхождений в событиях нет") + "</div><div id=labTl0 style='position:relative;height:22px;background:var(--panel-3);border-radius:var(--r-sm)'>" +
+      LABV.cmp.ev.filter(function(e){ return LABV.filt[e.k] && (!LABV.player || e.a === LABV.player || e.v === LABV.player); }).map(function(e){ var tt = e.t - LABV.cmp.t0 + t0; return tt > t1 ? "" : "<span class=m data-t='" + tt + "' style='position:absolute;top:2px;transform:translateX(-50%);left:" + W(tt) + "' title='" + labEsc(labEvText(e)) + "'>" + LAB_EV[e.k][0] + "</span>"; }).join("") +
+      (LABV.cmp.diverge != null ? "<div style='position:absolute;top:0;bottom:0;width:2px;background:#d33;left:" + W(LABV.cmp.diverge) + "'></div>" : "") + "</div>после (эта страница):" : "") +
     "<div id=labTl>" + sel + ev.map(function(e){ return "<span class=m data-t='" + e.t + "' style='left:" + W(e.t) + "' title='" + labEsc(labEvText(e)) + "'>" + LAB_EV[e.k][0] + "</span>"; }).join("") + "<div class=cur style='left:" + W(tick) + "'></div></div>";
   var g = function(id){ return document.getElementById(id); };
   g("labP").onclick = function(){ clockPause(!paused); labBar(); }; g("labB1").onclick = function(){ labSeek(tick - 1); }; g("labF1").onclick = function(){ labStep(1); }; g("labF64").onclick = function(){ labStep(2*TICK_HZ); };
@@ -268,7 +279,7 @@ function labIssueOpen(id){
     (F ? "<div class=labF><em>исправление " + labEsc(F.version || "") + "</em>" + labEsc(F.summary || "") + (F.checks ? "<br>проверки: " + labEsc(F.checks) : "") + (F.limits ? "<br>ограничения: " + labEsc(F.limits) : "") + "</div>" : "") +
     "<div class=labF><em>история</em>" + x.history.map(function(h){ return labEsc(new Date(h.t).toLocaleString() + " — " + h.status + " (" + h.by + ")" + (h.note ? ": " + h.note : "")); }).join("<br>") + "</div>" +
     (x.comments.length ? "<div class=labF><em>комментарии</em>" + x.comments.map(function(c){ return labEsc(c.text); }).join("<br>") + "</div>" : "") +
-    "<div class=row><button class=go id=labIsOrig>Исходный эпизод</button>" + (F ? "<button class=sec id=labIsFix>Исправленный эпизод</button>" : "") + "</div>" +
+    "<div class=row><button class=go id=labIsOrig>Исходный эпизод</button><button class=sec id=labIsCmp title='та же конфигурация и seed на этой версии; записанный эпизод — дорожкой «до»'>Сравнить до / после</button>" + (F ? "<button class=sec id=labIsFix>Исправленный эпизод</button>" : "") + "</div>" +
     (x.status === "ожидает проверки владельцем" ? "<div class=row><button class=go data-act='принято владельцем'>Принять исправление</button><button class=sec data-act='повторное возникновение'>Ошибка осталась</button><button class=sec data-act='исправление в работе'>Исправлено частично</button></div><div class=row><button class=sec data-act='new'>Обнаружена новая проблема</button><button class=sec data-act='later'>Отложить проверку</button></div>" : "") +
     "<textarea id=labIsC rows=2 style='width:100%' placeholder='комментарий'></textarea><div class=row><button class=sec id=labIsCom>Добавить комментарий</button><button class=sec id=labIsX>Закрыть</button></div>";
   document.body.appendChild(box);
@@ -276,6 +287,13 @@ function labIssueOpen(id){
   g("labIsX").onclick = function(){ box.remove(); };
   g("labIsCom").onclick = function(){ if(com()){ labSave(x); box.remove(); labIssueOpen(id); } };
   g("labIsOrig").onclick = function(){ box.remove(); var at = x.at.tick != null ? x.at.tick : x.at.from; labRun(x.record.cfg, x.record.seed, x.scenario, function(){ labSeek(Math.max(LABREC.t0, at - 5*TICK_HZ)); }); };
+  g("labIsCmp").onclick = function(){ box.remove(); var ev0 = x.record.events || [], other = x.record.build && typeof MK_BUILD_SHA !== "undefined" && x.record.build !== MK_BUILD_SHA;
+    labRun(x.record.cfg, x.record.seed, x.scenario, function(){
+      // первое расхождение: первое событие записи «до», которого нет «после» в тот же тик (сдвиг начала записи учтён)
+      var sh = LABREC.t0 - x.record.t0, cur = function(){ return LABREC.ev; };
+      LABV.cmp = {ev: ev0, t0: x.record.t0, label: "запись " + x.id + (other ? " — другая сборка (" + String(x.record.build).slice(0, 10) + "), развитие может отличаться закономерно" : " — та же сборка"), diverge: null};
+      var tick0 = function(){ var d = null; ev0.some(function(e){ var ok = cur().some(function(f){ return f.t === e.t + sh && f.k === e.k && f.a === e.a && f.v === e.v; }); if(!ok && e.t + sh <= (LABREC.tick || tick)){ d = e.t + sh; return true; } return false; }); LABV.cmp.diverge = d; };
+      LABV.cmpTick = tick0; tick0(); labBar(); }); };
   if(F && g("labIsFix")) g("labIsFix").onclick = function(){ box.remove(); mkToast("исправленный эпизод — сборка " + (F.version || "?") + (MK_BUILD_SHA && F.build && F.build !== MK_BUILD_SHA ? " (страница — другая версия: открыть её сборку)" : "")); labRun(F.cfg || x.record.cfg, F.seed || x.record.seed, x.scenario); };
   box.querySelectorAll("[data-act]").forEach(function(ab){ ab.onclick = function(){ var a = ab.dataset.act, note = com();
     if(a === "later"){ x.comments.push({t: Date.now(), by: "владелец", text: "проверка отложена"}); labSave(x); }
