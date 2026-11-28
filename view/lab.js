@@ -1,4 +1,4 @@
-// [хозяева: labInit, labOpen, labRun, labFrame, labSeek, labStep, labIssueAdd, labIssueStatus, labExport, labImport, labStateFp, labReportShow] (28.11, Scenario Lab)
+// [хозяева: labInit, labOpen, labRun, labFrame, labSeek, labStep, labIssueAdd, labIssueStatus, labExport, labImport, labStateFp, labReportShow, labRegion] (28.11, Scenario Lab)
 // Лаборатория сценариев — режим страницы поверх существующих систем: каталог (view/lab-catalog.js из docs/scenarios и rebuild/scenario-lab),
 // условия сценария (labSet — вход игры: тактика T, расстановка CT, строгий режим), seed = номер матча (freshMatch), запись — наблюдатель
 // engine/debug/lab-rec.js (только чтение), перемотка — снимки и пересчёт (src/snapshot.js mkGoTo: точное состояние, а не похожее), просмотр —
@@ -74,7 +74,14 @@ function labInd(cardId){
   return (open ? "<i class=red title='открытые ошибки" + (again ? ", повторно возникших " + again : "") + "'>" + open + "</i>" : "") + (wait ? "<i class=warn title='исправление ждёт проверки владельцем'>!</i>" : "") +
     (okN && !open && !wait ? "<i class=ok title='зарегистрированные исправления приняты (не значит, что сценарий доказан целиком)'>✓</i>" : "");
 }
-function labThumb(card){ var T = typeof LAB_THUMBS !== "undefined" ? LAB_THUMBS : null, k = T && (T[card.id] || T[card.category] || T._map);
+// картинка карточки — кадр 3D-вида района карты (view/lab-thumbs.js, tools/lab/thumbs.js): район — по тексту карточки, иначе по категории
+function labRegion(c){ var t = (c.title + " " + c.f.situation + " " + c.f.roles).toLowerCase();
+  if(/закуп|эконом|спавн|заморозк|freeze/.test(t)) return c.category === "09" ? "ctspawn" : "tspawn";
+  if(/\bb\b|b site|b apartment|апартамент|b-сайт|на b\b/.test(t)) return "B";
+  if(/\ba\b|a site|ramp|palace|tetris|на a\b/.test(t)) return "A";
+  if(/мид|mid|connector|window|коннектор/.test(t)) return "mid";
+  return {"09": "ctspawn", "14": "tspawn", "10": "A", "11": "B", "12": "A", "13": "A"}[c.category] || "mid"; }
+function labThumb(card){ var T = typeof LAB_THUMBS !== "undefined" ? LAB_THUMBS[(MAP && MAP.name || "").toLowerCase()] : null, k = T && T[labRegion(card)];
   return k ? "<img alt='' src='" + k + "'>" : "<div class=ph></div>"; }
 function labOpen(on){
   var U = LABV.ui; if(!U) return; U.menu.classList.toggle("on", !!on); if(!on) return;
