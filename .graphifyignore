@@ -6,6 +6,7 @@ dist/
 graphify-out/
 node_modules/
 .claude/
+.codex/
 *.html
 *.md
 tools/measure/runs/
