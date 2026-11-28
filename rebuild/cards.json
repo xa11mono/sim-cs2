@@ -822,7 +822,10 @@
     "labImport",
     "labStateFp",
     "labReportShow",
-    "labRegion"
+    "labRegion",
+    "labFromHere",
+    "labEpisode",
+    "labHash"
    ],
    "src": "шапка файла"
   },

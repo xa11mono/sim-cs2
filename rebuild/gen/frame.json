@@ -854,6 +854,7 @@
    "from": "economy.js",
    "by": [
     "app",
+    "lab",
     "observer",
     "replay",
     "replay-play",

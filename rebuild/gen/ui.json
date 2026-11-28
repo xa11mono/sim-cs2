@@ -3328,7 +3328,7 @@
   },
   {
    "file": "lab.js",
-   "line": 61,
+   "line": 60,
    "what": "событие",
    "el": "labBtn",
    "ev": "click",
@@ -3772,7 +3772,7 @@
   },
   {
    "file": "lab.js",
-   "line": 190,
+   "line": 198,
    "what": "событие",
    "el": "g(\"labP\")",
    "ev": "click",
@@ -3816,7 +3816,7 @@
   },
   {
    "file": "lab.js",
-   "line": 190,
+   "line": 198,
    "what": "событие",
    "el": "g(\"labB1\")",
    "ev": "click",
@@ -3860,7 +3860,7 @@
   },
   {
    "file": "lab.js",
-   "line": 190,
+   "line": 198,
    "what": "событие",
    "el": "g(\"labF1\")",
    "ev": "click",
@@ -3904,7 +3904,7 @@
   },
   {
    "file": "lab.js",
-   "line": 190,
+   "line": 198,
    "what": "событие",
    "el": "g(\"labF64\")",
    "ev": "click",
@@ -3948,7 +3948,7 @@
   },
   {
    "file": "lab.js",
-   "line": 191,
+   "line": 199,
    "what": "событие",
    "el": "g(r[0])",
    "ev": "click",
@@ -3964,7 +3964,7 @@
   },
   {
    "file": "lab.js",
-   "line": 192,
+   "line": 200,
    "what": "событие",
    "el": "g(\"lab2d\")",
    "ev": "click",
@@ -3984,7 +3984,7 @@
   },
   {
    "file": "lab.js",
-   "line": 192,
+   "line": 200,
    "what": "событие",
    "el": "g(\"lab3d\")",
    "ev": "click",
@@ -4004,7 +4004,7 @@
   },
   {
    "file": "lab.js",
-   "line": 193,
+   "line": 201,
    "what": "событие",
    "el": "g(\"labPov\")",
    "ev": "click",
@@ -4024,7 +4024,7 @@
   },
   {
    "file": "lab.js",
-   "line": 194,
+   "line": 202,
    "what": "событие",
    "el": "g(\"labFree\")",
    "ev": "click",
@@ -4044,7 +4044,7 @@
   },
   {
    "file": "lab.js",
-   "line": 195,
+   "line": 203,
    "what": "событие",
    "el": "g(\"labPl\")",
    "ev": "change",
@@ -4088,7 +4088,7 @@
   },
   {
    "file": "lab.js",
-   "line": 196,
+   "line": 204,
    "what": "событие",
    "el": "c",
    "ev": "change",
@@ -4132,7 +4132,7 @@
   },
   {
    "file": "lab.js",
-   "line": 197,
+   "line": 205,
    "what": "событие",
    "el": "g(\"labIn\")",
    "ev": "click",
@@ -4148,7 +4148,7 @@
   },
   {
    "file": "lab.js",
-   "line": 197,
+   "line": 205,
    "what": "событие",
    "el": "g(\"labErr\")",
    "ev": "click",
@@ -4164,7 +4164,39 @@
   },
   {
    "file": "lab.js",
-   "line": 198,
+   "line": 206,
+   "what": "событие",
+   "el": "g(\"labMarks\")",
+   "ev": "click",
+   "keys": [],
+   "class": "только показ",
+   "commands": [],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [],
+   "map_via_calls": [],
+   "localStorage": false
+  },
+  {
+   "file": "lab.js",
+   "line": 207,
+   "what": "событие",
+   "el": "g(\"labMark\")",
+   "ev": "click",
+   "keys": [],
+   "class": "только показ",
+   "commands": [],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [],
+   "map_via_calls": [],
+   "localStorage": false
+  },
+  {
+   "file": "lab.js",
+   "line": 209,
    "what": "событие",
    "el": "g(\"labMenuB\")",
    "ev": "click",
@@ -4208,7 +4240,7 @@
   },
   {
    "file": "lab.js",
-   "line": 200,
+   "line": 211,
    "what": "событие",
    "el": "tl",
    "ev": "mousedown",
@@ -4224,7 +4256,7 @@
   },
   {
    "file": "lab.js",
-   "line": 201,
+   "line": 212,
    "what": "событие",
    "el": "tl",
    "ev": "mousemove",
@@ -4268,7 +4300,7 @@
   },
   {
    "file": "lab.js",
-   "line": 202,
+   "line": 213,
    "what": "событие",
    "el": "tl",
    "ev": "mouseup",
@@ -4313,7 +4345,7 @@
   },
   {
    "file": "lab.js",
-   "line": 222,
+   "line": 233,
    "what": "событие",
    "el": "#labOutOk",
    "ev": "click",
@@ -4329,7 +4361,23 @@
   },
   {
    "file": "lab.js",
-   "line": 243,
+   "line": 257,
+   "what": "событие",
+   "el": "cb",
+   "ev": "change",
+   "keys": [],
+   "class": "только показ",
+   "commands": [],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [],
+   "map_via_calls": [],
+   "localStorage": false
+  },
+  {
+   "file": "lab.js",
+   "line": 258,
    "what": "событие",
    "el": "#labKnow",
    "ev": "click",
@@ -4345,7 +4393,7 @@
   },
   {
    "file": "lab.js",
-   "line": 256,
+   "line": 271,
    "what": "событие",
    "el": "#labErrNo",
    "ev": "click",
@@ -4361,7 +4409,7 @@
   },
   {
    "file": "lab.js",
-   "line": 257,
+   "line": 272,
    "what": "событие",
    "el": "#labErrOk",
    "ev": "click",
@@ -4377,7 +4425,7 @@
   },
   {
    "file": "lab.js",
-   "line": 294,
+   "line": 310,
    "what": "событие",
    "el": "g(\"labIsX\")",
    "ev": "click",
@@ -4393,7 +4441,7 @@
   },
   {
    "file": "lab.js",
-   "line": 295,
+   "line": 311,
    "what": "событие",
    "el": "g(\"labIsCom\")",
    "ev": "click",
@@ -4437,15 +4485,14 @@
   },
   {
    "file": "lab.js",
-   "line": 296,
+   "line": 312,
    "what": "событие",
    "el": "g(\"labIsOrig\")",
    "ev": "click",
    "keys": [],
    "class": "меняет игру",
    "commands": [
-    "labRun",
-    "labSeek"
+    "labEpisode"
    ],
    "direct_game": [],
    "direct_fields": [],
@@ -4482,7 +4529,7 @@
   },
   {
    "file": "lab.js",
-   "line": 297,
+   "line": 313,
    "what": "событие",
    "el": "g(\"labIsCmp\")",
    "ev": "click",
@@ -4527,7 +4574,7 @@
   },
   {
    "file": "lab.js",
-   "line": 304,
+   "line": 320,
    "what": "событие",
    "el": "g(\"labIsFix\")",
    "ev": "click",
@@ -4571,7 +4618,7 @@
   },
   {
    "file": "lab.js",
-   "line": 305,
+   "line": 321,
    "what": "событие",
    "el": "ab",
    "ev": "click",
@@ -4615,7 +4662,51 @@
   },
   {
    "file": "lab.js",
-   "line": 318,
+   "line": 333,
+   "what": "setTimeout",
+   "el": "—",
+   "ev": "setTimeout",
+   "keys": [],
+   "class": "меняет игру",
+   "commands": [
+    "labEpisode"
+   ],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [
+    "._2nd",
+    "._actS",
+    "._adSpot",
+    "._afPt",
+    "._agV",
+    "._aimFix",
+    "._aimTrk",
+    "._amb",
+    "._ammoFor",
+    "._apBest",
+    "._apId",
+    "._apT",
+    "._apfC",
+    "._apfP",
+    "._area",
+    "._assistNext",
+    "._assistVoice",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._awpLog"
+   ],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "MOVE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
+   "localStorage": true
+  },
+  {
+   "file": "lab.js",
+   "line": 340,
    "what": "событие",
    "el": "#labExC",
    "ev": "click",
@@ -4631,7 +4722,7 @@
   },
   {
    "file": "lab.js",
-   "line": 319,
+   "line": 341,
    "what": "событие",
    "el": "#labExX",
    "ev": "click",
@@ -4647,7 +4738,7 @@
   },
   {
    "file": "lab.js",
-   "line": 325,
+   "line": 347,
    "what": "событие",
    "el": "#labImX",
    "ev": "click",
@@ -4663,7 +4754,7 @@
   },
   {
    "file": "lab.js",
-   "line": 326,
+   "line": 348,
    "what": "событие",
    "el": "#labImOk",
    "ev": "click",
@@ -4707,7 +4798,7 @@
   },
   {
    "file": "lab.js",
-   "line": 330,
+   "line": 352,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",

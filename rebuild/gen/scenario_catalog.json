@@ -278,6 +278,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "kill",
+    "dmg",
+    "path"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -341,6 +347,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "kill",
+    "dmg",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -395,6 +407,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "kill",
+    "dmg",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -449,6 +467,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "kill",
+    "dmg",
+    "path"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -509,6 +533,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "kill",
+    "dmg",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -571,6 +601,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "kill",
+    "dmg",
+    "path"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -639,6 +675,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -693,6 +733,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -745,6 +789,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [
     {
      "priority": 2,
@@ -815,6 +863,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -871,6 +923,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -933,6 +989,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -992,6 +1052,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1050,6 +1114,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [
     {
      "priority": 2,
@@ -1126,6 +1194,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1179,6 +1251,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path",
+    "dlog"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1237,6 +1314,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path",
+    "dlog"
+   ],
    "audit": [
     {
      "priority": 2,
@@ -1299,6 +1381,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path",
+    "dlog"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1358,6 +1445,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path",
+    "dlog"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1417,6 +1509,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path",
+    "dlog"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1469,6 +1566,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path",
+    "dlog"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1529,6 +1631,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "path",
+    "dlog"
+   ],
    "audit": [
     {
      "priority": 2,
@@ -1591,6 +1698,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1645,6 +1757,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1698,6 +1815,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1755,6 +1877,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1811,6 +1938,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1867,6 +1999,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -1921,6 +2058,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [
     {
      "priority": 2,
@@ -1984,6 +2126,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2037,6 +2184,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "contact",
+   "needs": [
+    "dmg",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2088,6 +2240,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "throw",
+    "det"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2140,6 +2297,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "throw",
+    "det"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2196,6 +2358,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "throw",
+    "det"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2251,6 +2418,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "throw",
+    "det"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2306,6 +2478,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "throw",
+    "det"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2362,6 +2539,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "throw",
+    "det"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2417,6 +2599,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "throw",
+    "det"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2472,6 +2659,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2527,6 +2720,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2577,6 +2776,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -2636,6 +2841,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2688,6 +2899,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2745,6 +2962,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2798,6 +3021,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -2861,6 +3090,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -2916,6 +3151,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "setup",
+   "needs": [
+    "throw",
+    "det",
+    "phase"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -2985,6 +3226,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3040,6 +3286,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3098,6 +3349,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3152,6 +3408,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3208,6 +3469,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3266,6 +3532,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3324,6 +3595,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -3382,6 +3658,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3446,6 +3727,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "dlog",
+    "voice"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3504,6 +3790,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3561,6 +3853,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -3627,6 +3925,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3684,6 +3988,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -3749,6 +4059,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -3814,6 +4130,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3869,6 +4191,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3929,6 +4257,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -3988,6 +4322,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "phase",
+    "path",
+    "recall"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4051,6 +4391,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "ctSetup",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4108,6 +4453,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "ctSetup",
+    "path"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -4171,6 +4521,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "ctSetup",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4224,6 +4579,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "ctSetup",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4280,6 +4640,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "ctSetup",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4337,6 +4702,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "ctSetup",
+    "path"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -4401,6 +4771,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "ctSetup",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4457,6 +4832,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "ctSetup",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4515,6 +4895,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4569,6 +4954,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -4629,6 +5019,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4687,6 +5082,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4742,6 +5142,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4794,6 +5199,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -4853,6 +5263,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path",
+    "kill"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -4914,6 +5330,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path",
+    "kill"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -4972,6 +5394,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path",
+    "kill"
+   ],
    "audit": [
     {
      "priority": 2,
@@ -5032,6 +5460,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5088,6 +5522,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5146,6 +5586,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5201,6 +5647,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path",
+    "kill"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5256,6 +5708,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -5317,6 +5774,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5372,6 +5834,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5426,6 +5893,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5478,6 +5950,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5538,6 +6015,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "plant",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5591,6 +6073,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5650,6 +6137,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [
     {
      "priority": 2,
@@ -5714,6 +6206,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5767,6 +6264,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5818,6 +6320,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5871,6 +6378,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5926,6 +6438,11 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "bomb",
+    "path"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -5981,6 +6498,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "loadout"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6039,6 +6560,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "loadout"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -6099,6 +6624,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "loadout"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6149,6 +6678,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "loadout"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6198,6 +6731,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "loadout"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6256,6 +6793,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "loadout"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6311,6 +6852,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "loadout"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6366,6 +6911,10 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "buy",
+   "needs": [
+    "loadout"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6422,6 +6971,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [
     {
      "priority": 1,
@@ -6481,6 +7036,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [
     {
      "priority": 3,
@@ -6541,6 +7102,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6598,6 +7165,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6649,6 +7222,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6705,6 +7284,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6765,6 +7350,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6818,6 +7409,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6875,6 +7472,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   },
@@ -6925,6 +7528,12 @@
     "status": "DESIGN_ONLY",
     "evidence": "NEEDS_VALIDATION"
    },
+   "startDefault": "clutch",
+   "needs": [
+    "kill",
+    "path",
+    "bomb"
+   ],
    "audit": [],
    "autoGate": "да"
   }

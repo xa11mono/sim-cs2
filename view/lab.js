@@ -1,4 +1,4 @@
-// [хозяева: labInit, labOpen, labRun, labFrame, labSeek, labStep, labIssueAdd, labIssueStatus, labExport, labImport, labStateFp, labReportShow, labRegion] (28.11, Scenario Lab)
+// [хозяева: labInit, labOpen, labRun, labFrame, labSeek, labStep, labIssueAdd, labIssueStatus, labExport, labImport, labStateFp, labReportShow, labRegion, labFromHere, labEpisode, labHash] (28.11, Scenario Lab)
 // Лаборатория сценариев — режим страницы поверх существующих систем: каталог (view/lab-catalog.js из docs/scenarios и rebuild/scenario-lab),
 // условия сценария (labSet — вход игры: тактика T, расстановка CT, строгий режим), seed = номер матча (freshMatch), запись — наблюдатель
 // engine/debug/lab-rec.js (только чтение), перемотка — снимки и пересчёт (src/snapshot.js mkGoTo: точное состояние, а не похожее), просмотр —
@@ -12,10 +12,9 @@ var LAB_STATUSES = ["новая", "требуется разбор", "недос
 var LAB_OUTCOMES = ["подтверждённая ошибка", "корректное поведение", "условие проверки не возникло", "недостаточно данных", "проверка не завершена", "техническая ошибка"];
 var LAB_EV = {kill: ["☠", "убийства"], dmg: ["·", "урон"], throw: ["◆", "броски"], det: ["✸", "разрывы гранат"], bomb: ["💣", "бомба"], phase: ["▮", "фазы и тактика"],
   recall: ["↻", "переколы"], blocked: ["⊘", "перекол не применён (строгий)"], ctSetup: ["▣", "расстановка CT"], voice: ["“", "войс"], roundEnd: ["⚑", "конец раунда"]};
-// старт по умолчанию — из поля «Старт» карточек категории (docs/scenarios): закупка / после занятия карты / первый контакт / плант / клатч;
+// старт по умолчанию — у карточки (startDefault: tools/lab/catalog.js, из поля «Старт» категории); точки старта:
 // 02, 03, 05 стартуют со снимка отметки или выставленной позиции — сцены реестра (rebuild/scene_registry.json) и отметки (кнопка «Отметки»)
 var LAB_START = [["buy", "закупка"], ["setup", "после занятия карты"], ["execute", "перед исполнением"], ["contact", "первый контакт"], ["plant", "после планта"], ["clutch", "клатч (один живой)"]];
-var LAB_START_DEF = {"01": "contact", "02": "buy", "03": "buy", "04": "contact", "05": "buy", "06": "setup", "07": "buy", "08": "buy", "09": "buy", "10": "plant", "11": "plant", "12": "plant", "13": "buy", "14": "buy", "15": "clutch"};
 var LABV = {on: false, ui: null, cat: null, card: null, cfg: null, run: null, rate: 1, filt: {kill: 1, throw: 1, det: 1, bomb: 1, phase: 1, recall: 1, blocked: 1, ctSetup: 1, roundEnd: 1},
   player: "", sel: null, drag: null, store: null, inspect: "", knowView: false};
 function labEl(t, cls, html){ var e = document.createElement(t); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
@@ -64,6 +63,7 @@ function labInit(){
   var bar = labEl("div"); bar.setAttribute("id", "labBar"); document.body.appendChild(bar);
   var ins = labEl("div"); ins.setAttribute("id", "labIns"); document.body.appendChild(ins);
   LABV.ui = {btn: labBtn, menu: menu, bar: bar, ins: ins};
+  labHash();
   if(!LABV.store.seedSeen){ LABV.store.seed = 1 + Math.floor(Math.random()*999999); LABV.store.seedSeen = true; labSave(); }   // первый запуск — случайный seed
 }
 function labIssuesOf(cardId){ return (LABV.store.issues || []).filter(function(x){ return x.scenario === cardId && x.status !== "архив"; }); }
@@ -117,7 +117,7 @@ function labSide(){
     "<label>Расстановка CT</label><select id=labCt>" + labOpts(T.ctSetups || [], cfg.ctSetup, "случайно (по seed)") + "</select>" +
     "<div class=row><label style='margin:0'><input type=checkbox id=labStrict style='width:auto'" + (cfg.strict ? " checked" : "") + "> Строгий режим тактики</label></div>" +
     "<div class=row><div><label>Раунд</label><input id=labRound type=number min=1 max=24 value='" + (cfg.round || 1) + "'></div><div><label>Старт</label><select id=labStart>" +
-      LAB_START.map(function(o){ var cur = cfg.start || LAB_START_DEF[c.category] || "buy"; return "<option value=" + o[0] + (cur === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div></div>" +
+      LAB_START.map(function(o){ var cur = cfg.start || c.startDefault || "buy"; return "<option value=" + o[0] + (cur === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div></div>" +
     (c.scenes.length ? "<div class=labF><em>автоматические сцены реестра (тот же смысл, снимок + проверка)</em>" + labEsc(c.scenes.join(", ")) + " — node tools/rebuild/scene_run.js &lt;id&gt; …</div>" : "") +
     "<label>Seed</label><div class=row><input id=labSeed value='" + (LABV.store.seed || 1) + "'><button class=sec id=labSeedNew title='новый случайный seed'>⟳</button><button class=sec id=labSeedCopy>копир.</button></div>" +
     "<div class=row><button class=go id=labGo>Запустить</button><button class=sec id=labAgain title='тот же seed'>Повтор</button><button class=sec id=labVar title='новый seed, те же закреплённые условия'>Вариация</button></div>" +
@@ -167,6 +167,14 @@ function labSeek(t){ if(!LABV.run) return; mkGoTo(LABREC.match, Math.max(LABREC.
 function labStep(n){ clockPause(true); for(var i = 0; i < n; i++){ stepTick(); labRecTick(); } labBar(); labInspect(); }
 function labStop(){ if(LABREC && LABREC.on) labRecStop("manual", "остановил владелец"); clockPause(true); labBar(); }
 function labExit(){ labStop(); LABV.on = false; labSet(null); LABV.ui.bar.classList.remove("on"); LABV.ui.ins.classList.remove("on"); }
+// сценарий с текущего момента (открытая отметка, песочница, любой матч): запись — отсюда; перемотка — снимками отметок (MK.cps)
+function labFromHere(){
+  wkToPage(function(){ LABV.on = true; clockPause(true);
+    var meta = {scenario: LABV.card || null, seed: matchNum, cfg: {start: "mark", round: roundNum}, map: MAP && MAP.name, build: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null, mark: MK.cur ? MK.cur.id || null : null, from: "текущий момент"};
+    labRecStart(meta); LABV.cfg = meta.cfg; LABV.run = {seed: matchNum, scenario: meta.scenario, cfg: meta.cfg, round: roundNum, startTick: tick, viewFrom: tick, mark: meta.mark};
+    (LABV.store.history = LABV.store.history || []).push({scenario: meta.scenario, seed: matchNum, cfg: meta.cfg, at: Date.now(), build: meta.build, mark: meta.mark}); labSave();
+    mkCheckpoint(); labBar(); mkToast("Лаборатория: сценарий с этого момента (тик " + tick + ")"); }, "лаборатория");
+}
 // ---------- таймлайн и управление
 function labBar(){
   var U = LABV.ui, R = LABREC; if(!U || !R) return; U.bar.classList.add("on");
@@ -180,7 +188,7 @@ function labBar(){
     "<button id=lab2d>2D</button><button id=lab3d>3D</button><button id=labPov>POV</button><button id=labFree>своб. камера</button> · " +
     "<select id=labPl style='width:auto'><option value=''>все игроки</option>" + bots0 + "</select> " +
     Object.keys(LAB_EV).map(function(k){ return "<label style='display:inline'><input type=checkbox data-f='" + k + "'" + (LABV.filt[k] ? " checked" : "") + "> " + LAB_EV[k][0] + "</label>"; }).join(" ") +
-    " · <button id=labIn>Инспектор</button><button id=labRep>Отчёт</button><button id=labErr>Ошибка…</button><button id=labMenuB>Меню</button><button id=labStopB>Стоп</button><button id=labExitB>Выход</button>" +
+    " · <button id=labIn>Инспектор</button><button id=labRep>Отчёт</button><button id=labErr>Ошибка…</button><button id=labMarks title='существующий список отметок'>Отметки</button><button id=labMark title='существующая «Отметить момент»'>Отметить</button><button id=labFromMk title='текущий момент (например, открытая отметка) — начало сценария лаборатории'>Сценарий отсюда</button><button id=labMenuB>Меню</button><button id=labStopB>Стоп</button><button id=labExitB>Выход</button>" +
     " <span style='color:var(--text-dim)'>" + labEsc((LABV.run && LABV.run.scenario || "") + " · seed " + (LABV.run && LABV.run.seed) + " · тик " + tick + (R.end ? " · конец: " + R.end.reason : "") + (LABV.cfg && LABV.cfg.strict ? " · строгий" : "")) + "</span></div>" +
     (LABV.cmp ? "<div style='margin-top:4px;color:var(--text-dim)'>до: " + labEsc(LABV.cmp.label) + (LABV.cmp.diverge != null ? " · первое расхождение — " + Math.round((LABV.cmp.diverge - t0)/TICK_HZ) + " с" : " · расхождений в событиях нет") + "</div><div id=labTl0 style='position:relative;height:22px;background:var(--panel-3);border-radius:var(--r-sm)'>" +
       LABV.cmp.ev.filter(function(e){ return LABV.filt[e.k] && (!LABV.player || e.a === LABV.player || e.v === LABV.player); }).map(function(e){ var tt = e.t - LABV.cmp.t0 + t0; return tt > t1 ? "" : "<span class=m data-t='" + tt + "' style='position:absolute;top:2px;transform:translateX(-50%);left:" + W(tt) + "' title='" + labEsc(labEvText(e)) + "'>" + LAB_EV[e.k][0] + "</span>"; }).join("") +
@@ -195,6 +203,9 @@ function labBar(){
   g("labPl").onchange = function(){ LABV.player = this.value; if(LABV.player){ OBS.lock = LABV.player; } labBar(); labInspect(); };
   U.bar.querySelectorAll("[data-f]").forEach(function(c){ c.onchange = function(){ LABV.filt[c.dataset.f] = c.checked ? 1 : 0; labBar(); }; });
   g("labIn").onclick = function(){ U.ins.classList.toggle("on"); labInspect(); }; g("labRep").onclick = labReportShow; g("labErr").onclick = function(){ labIssueForm(); };
+  g("labMarks").onclick = function(){ var b0 = document.getElementById("btnMarks"); if(b0) b0.click(); };
+  g("labMark").onclick = function(){ var b0 = document.getElementById("btnMark"); if(b0) b0.click(); };
+  g("labFromMk").onclick = labFromHere;
   g("labMenuB").onclick = function(){ labOpen(true); }; g("labStopB").onclick = labStop; g("labExitB").onclick = labExit;
   var tl = g("labTl"), tAt = function(ev){ var r = tl.getBoundingClientRect(); return Math.round(t0 + (t1 - t0)*Math.max(0, Math.min(1, (ev.clientX - r.left)/r.width))); };
   tl.onmousedown = function(ev){ if(ev.shiftKey){ LABV.drag = tAt(ev); LABV.sel = {a: LABV.drag, b: LABV.drag}; } };
@@ -240,6 +251,10 @@ function labInspect(){
     rows.map(function(r){ return "<div class=ln><span style='color:var(--text-dim)'>" + labEsc(r[0]) + ":</span> " + labEsc(r[1]) + "</div>"; }).join("") +
     "<div class=ln><b>След решений</b> (восприятие → знание → варианты → решение → арбитр → исполнение; DLOG, последние " + (typeof DLOG_SEC !== "undefined" ? DLOG_SEC : "?") + " с)</div>" +
     (L.length ? L.slice(-14).reverse().map(function(e){ return "<div class=ln>" + Math.round((e[0] - (LABREC ? LABREC.t0 : 0))/TICK_HZ) + " с · " + labEsc(Array.isArray(e) ? e.slice(1).map(function(x){ return typeof x === "object" ? JSON.stringify(x) : x; }).join(" · ") : JSON.stringify(e)) + "</div>"; }).join("") : "<div class=ln>пусто</div>");
+  // слои отладки — те же флажки панели «Слои» (без копий): включаются здесь для выбранного игрока (обсервер следит за ним)
+  var L0 = [].slice.call(document.querySelectorAll("input[id^=chk]")).filter(function(c){ return c.parentNode && /label/i.test(c.parentNode.tagName); });
+  U.ins.insertAdjacentHTML("beforeend", "<div class=ln><b>Слои</b> " + L0.map(function(c){ return "<label style='display:inline-block;margin-right:6px'><input type=checkbox data-layer='" + c.id + "'" + (c.checked ? " checked" : "") + "> " + labEsc(c.parentNode.textContent.trim()) + "</label>"; }).join("") + "</div>");
+  U.ins.querySelectorAll("[data-layer]").forEach(function(cb){ cb.onchange = function(){ var o = document.getElementById(cb.dataset.layer); if(o){ o.checked = cb.checked; o.dispatchEvent(new Event("change", {bubbles: true})); } }; });
   var k = document.getElementById("labKnow"); if(k) k.onclick = function(){ LABV.knowView = !LABV.knowView; labInspect(); };
 }
 // ---------- ошибки: момент / промежуток / весь сценарий; запись, версия, seed, тики, след — привязываются сами
@@ -263,7 +278,7 @@ function labIssueForm(){
 function labIssueAdd(o){
   var R = LABREC, now = Date.now(), id = "LI-" + now.toString(36);
   var issue = {id: id, created: now, scenario: LABV.run.scenario || null, map: MAP && MAP.name, text: o.text, kind: o.kind, at: o.at, players: o.players || [],
-    record: {seed: LABV.run.seed, cfg: LABV.run.cfg, build: R.meta.build, dmath: R.meta.dmath, match: R.match, round: R.round0, t0: R.t0, end: R.end, events: R.ev.slice(0, 4000)},
+    mark: LABV.run.mark || null, record: {seed: LABV.run.seed, cfg: LABV.run.cfg, build: R.meta.build, dmath: R.meta.dmath, match: R.match, round: R.round0, t0: R.t0, end: R.end, events: R.ev.slice(0, 4000)},
     // точность воспроизведения: эпизод восстанавливается по сборке + условиям + seed (детерминизм); отпечаток состояния на тике — чтобы
     // разбор проверил, что воспроизвёл именно этот момент (полный снимок — мегабайты, в хранилище браузера не помещается и не нужен)
     state: {tick: tick, fp: labStateFp()}, status: "новая", history: [{t: now, status: "новая", by: "владелец", note: "зарегистрировано в лаборатории"}], comments: [], links: []};
@@ -283,6 +298,7 @@ function labIssueOpen(id){
   box.innerHTML = "<b>" + labEsc(x.id) + " · " + labEsc(x.scenario || "свободный") + " · " + labEsc(x.status) + "</b><div class=labF><em>описание владельца (не меняется)</em>" + labEsc(x.text) + "</div>" +
     "<div class=labF><em>эпизод</em>" + labEsc((x.map || "") + " · seed " + x.record.seed + " · " + (x.at.tick != null ? "тик " + x.at.tick : "тики " + x.at.from + "–" + x.at.to) + (x.players.length ? " · игроки " + x.players.map(nick).join(", ") : "")) + "</div>" +
     (A ? "<div class=labF><em>первопричина (разбор)</em>" + labEsc(A.cause || "") + (A.level ? " · доказанность: " + labEsc(A.level) : "") + "</div>" : "") +
+    (F && (F.beforeUrl || F.afterUrl) ? "<div class=labF><em>полный просмотр версий (перемотка, POV, диагностика — в своей сборке)</em>" + (F.beforeUrl ? "<a href='" + labEsc(F.beforeUrl) + "#" + labEsc(x.id) + "' target=_blank>исходная версия</a> " : "") + (F.afterUrl ? "<a href='" + labEsc(F.afterUrl) + "#" + labEsc(x.id) + "' target=_blank>исправленная версия</a>" : "") + "</div>" : "") +
     (F ? "<div class=labF><em>исправление " + labEsc(F.version || "") + "</em>" + labEsc(F.summary || "") + (F.checks ? "<br>проверки: " + labEsc(F.checks) : "") + (F.limits ? "<br>ограничения: " + labEsc(F.limits) : "") + "</div>" : "") +
     "<div class=labF><em>история</em>" + x.history.map(function(h){ return labEsc(new Date(h.t).toLocaleString() + " — " + h.status + " (" + h.by + ")" + (h.note ? ": " + h.note : "")); }).join("<br>") + "</div>" +
     (x.comments.length ? "<div class=labF><em>комментарии</em>" + x.comments.map(function(c){ return labEsc(c.text); }).join("<br>") + "</div>" : "") +
@@ -293,7 +309,7 @@ function labIssueOpen(id){
   var g = function(i){ return document.getElementById(i); }, com = function(){ var t = g("labIsC").value.trim(); if(t){ x.comments.push({t: Date.now(), by: "владелец", text: t}); } return t; };
   g("labIsX").onclick = function(){ box.remove(); };
   g("labIsCom").onclick = function(){ if(com()){ labSave(x); box.remove(); labIssueOpen(id); } };
-  g("labIsOrig").onclick = function(){ box.remove(); var at = x.at.tick != null ? x.at.tick : x.at.from; labRun(x.record.cfg, x.record.seed, x.scenario, function(){ labSeek(Math.max(LABREC.t0, at - 5*TICK_HZ)); }); };
+  g("labIsOrig").onclick = function(){ box.remove(); labEpisode(x); };
   g("labIsCmp").onclick = function(){ box.remove(); var ev0 = x.record.events || [], other = x.record.build && typeof MK_BUILD_SHA !== "undefined" && x.record.build !== MK_BUILD_SHA;
     labRun(x.record.cfg, x.record.seed, x.scenario, function(){
       // первое расхождение: первое событие записи «до», которого нет «после» в тот же тик (сдвиг начала записи учтён)
@@ -309,6 +325,12 @@ function labIssueOpen(id){
     else labIssueStatus(id, a, note);
     box.remove(); labOpen(true); }; });
 }
+// эпизод ошибки в этой сборке: та же конфигурация и seed, перемотка к моменту (за 5 с до); другая сборка — сказать (развитие может отличаться)
+function labEpisode(x){ var at = x.at.tick != null ? x.at.tick : x.at.from;
+  if(x.record.build && typeof MK_BUILD_SHA !== "undefined" && x.record.build !== MK_BUILD_SHA) mkToast("эпизод записан в другой сборке (" + String(x.record.build).slice(0, 10) + ") — здесь развитие может отличаться; полная исходная версия — ссылкой в карточке ошибки");
+  labRun(x.record.cfg, x.record.seed, x.scenario, function(){ labSeek(Math.max(LABREC.t0, at - 5*TICK_HZ)); }); }
+// страница открыта со ссылкой #LI-… (ссылки версий из карточки ошибки): сразу эпизод этой ошибки
+function labHash(){ var h = (location.hash || "").slice(1); if(!/^LI-/.test(h)) return; var x = (LABV.store.issues || []).filter(function(i){ return i.id === h; })[0]; if(x) setTimeout(function(){ labEpisode(x); }, 1500); }
 // ---------- экспорт / импорт (передача нейросети: tools/lab/issues.js import <файл>)
 function labExport(){
   var txt = JSON.stringify({schema: "simlab-export-v1", exported: Date.now(), map: MAP && MAP.name, build: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null, issues: LABV.store.issues, history: LABV.store.history});
