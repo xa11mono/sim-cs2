@@ -37,12 +37,12 @@
 | lab.js:180 | g("labMenuB") | click | меняет игру | labOpen |  | нет автотеста |
 | lab.js:183 | tl | mousemove | меняет игру | labBar |  | нет автотеста |
 | lab.js:184 | tl | mouseup | меняет игру | labBar, labSeek |  | нет автотеста |
-| lab.js:262 | g("labIsCom") | click | меняет игру | labIssueOpen |  | нет автотеста |
-| lab.js:263 | g("labIsOrig") | click | меняет игру | labRun, labSeek |  | нет автотеста |
-| lab.js:264 | g("labIsFix") | click | меняет игру | labRun |  | нет автотеста |
-| lab.js:265 | ab | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:286 | #labImOk | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:290 | — | setTimeout | меняет игру | labInit |  | нет автотеста |
+| lab.js:277 | g("labIsCom") | click | меняет игру | labIssueOpen |  | нет автотеста |
+| lab.js:278 | g("labIsOrig") | click | меняет игру | labRun, labSeek |  | нет автотеста |
+| lab.js:279 | g("labIsFix") | click | меняет игру | labRun |  | нет автотеста |
+| lab.js:280 | ab | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:301 | #labImOk | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:305 | — | setTimeout | меняет игру | labInit |  | нет автотеста |
 | lineup-editor.js:58 | #warn | id === "luName" ? "input" : "c | меняет игру | draw, refreshLineupList |  | нет автотеста |
 | lineup-editor.js:93 | btn | click | меняет игру | draw, refreshLineupList |  | нет автотеста |
 | lineup-editor.js:96 | row | click | меняет игру | selectLineup |  | нет автотеста |
@@ -125,7 +125,8 @@
 | killfeed.js:110 | #econ | pointerdown | настройки / данные карты |  |  | нет автотеста |
 | killfeed.js:112 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
 | lab.js:179 | g("labErr") | click | настройки / данные карты |  |  | нет автотеста |
-| lab.js:224 | #labErrOk | click | настройки / данные карты |  |  | нет автотеста |
+| lab.js:204 | #labOutOk | click | настройки / данные карты |  |  | нет автотеста |
+| lab.js:239 | #labErrOk | click | настройки / данные карты |  |  | нет автотеста |
 | lineup-editor.js:112 | window | mouseup | настройки / данные карты |  |  | нет автотеста |
 | observer.js:356 | #btnObsMap | click | настройки / данные карты |  |  | автотест |
 | replay-play.js:305 | #chkRp | change | настройки / данные карты |  |  | автотест |
@@ -146,12 +147,12 @@
 | lab.js:173 | g(r[0]) | click | только показ |  |  | нет автотеста |
 | lab.js:179 | g("labIn") | click | только показ |  |  | нет автотеста |
 | lab.js:182 | tl | mousedown | только показ |  |  | нет автотеста |
-| lab.js:210 | #labKnow | click | только показ |  |  | нет автотеста |
-| lab.js:223 | #labErrNo | click | только показ |  |  | нет автотеста |
-| lab.js:261 | g("labIsX") | click | только показ |  |  | нет автотеста |
-| lab.js:278 | #labExC | click | только показ |  |  | нет автотеста |
-| lab.js:279 | #labExX | click | только показ |  |  | нет автотеста |
-| lab.js:285 | #labImX | click | только показ |  |  | нет автотеста |
+| lab.js:225 | #labKnow | click | только показ |  |  | нет автотеста |
+| lab.js:238 | #labErrNo | click | только показ |  |  | нет автотеста |
+| lab.js:276 | g("labIsX") | click | только показ |  |  | нет автотеста |
+| lab.js:293 | #labExC | click | только показ |  |  | нет автотеста |
+| lab.js:294 | #labExX | click | только показ |  |  | нет автотеста |
+| lab.js:300 | #labImX | click | только показ |  |  | нет автотеста |
 | lineup-editor.js:64 | #warn | keydown | только показ |  |  | нет автотеста |
 | lineup-editor.js:91 | #luBuiltinDet | toggle | только показ |  |  | нет автотеста |
 | lineup-editor.js:200 | — | setTimeout | только показ |  |  | нет автотеста |
@@ -223,4 +224,4 @@
 | view3d-frame.js:313 | el | click | только показ |  |  | нет автотеста |
 | voice-console.js:27 | window | keydown Backquote | только показ |  |  | нет автотеста |
 
-Итого: обработчиков 218, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.
+Итого: обработчиков 219, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.

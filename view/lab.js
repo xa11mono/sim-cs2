@@ -1,4 +1,4 @@
-// [хозяева: labInit, labOpen, labRun, labFrame, labSeek, labStep, labIssueAdd, labIssueStatus, labExport, labImport, labStateFp] (28.11, Scenario Lab)
+// [хозяева: labInit, labOpen, labRun, labFrame, labSeek, labStep, labIssueAdd, labIssueStatus, labExport, labImport, labStateFp, labReportShow] (28.11, Scenario Lab)
 // Лаборатория сценариев — режим страницы поверх существующих систем: каталог (view/lab-catalog.js из docs/scenarios и rebuild/scenario-lab),
 // условия сценария (labSet — вход игры: тактика T, расстановка CT, строгий режим), seed = номер матча (freshMatch), запись — наблюдатель
 // engine/debug/lab-rec.js (только чтение), перемотка — снимки и пересчёт (src/snapshot.js mkGoTo: точное состояние, а не похожее), просмотр —
@@ -165,7 +165,7 @@ function labBar(){
     "<button id=lab2d>2D</button><button id=lab3d>3D</button><button id=labPov>POV</button><button id=labFree>своб. камера</button> · " +
     "<select id=labPl style='width:auto'><option value=''>все игроки</option>" + bots0 + "</select> " +
     Object.keys(LAB_EV).map(function(k){ return "<label style='display:inline'><input type=checkbox data-f='" + k + "'" + (LABV.filt[k] ? " checked" : "") + "> " + LAB_EV[k][0] + "</label>"; }).join(" ") +
-    " · <button id=labIn>Инспектор</button><button id=labErr>Ошибка…</button><button id=labMenuB>Меню</button><button id=labStopB>Стоп</button><button id=labExitB>Выход</button>" +
+    " · <button id=labIn>Инспектор</button><button id=labRep>Отчёт</button><button id=labErr>Ошибка…</button><button id=labMenuB>Меню</button><button id=labStopB>Стоп</button><button id=labExitB>Выход</button>" +
     " <span style='color:var(--text-dim)'>" + labEsc((LABV.run && LABV.run.scenario || "") + " · seed " + (LABV.run && LABV.run.seed) + " · тик " + tick + (R.end ? " · конец: " + R.end.reason : "") + (LABV.cfg && LABV.cfg.strict ? " · строгий" : "")) + "</span></div>" +
     "<div id=labTl>" + sel + ev.map(function(e){ return "<span class=m data-t='" + e.t + "' style='left:" + W(e.t) + "' title='" + labEsc(labEvText(e)) + "'>" + LAB_EV[e.k][0] + "</span>"; }).join("") + "<div class=cur style='left:" + W(tick) + "'></div></div>";
   var g = function(id){ return document.getElementById(id); };
@@ -176,7 +176,7 @@ function labBar(){
   g("labFree").onclick = function(){ if(typeof d3Toggle === "function") d3Toggle(true); D3.cam = "view"; D3.fpLock = null; };
   g("labPl").onchange = function(){ LABV.player = this.value; if(LABV.player){ OBS.lock = LABV.player; } labBar(); labInspect(); };
   U.bar.querySelectorAll("[data-f]").forEach(function(c){ c.onchange = function(){ LABV.filt[c.dataset.f] = c.checked ? 1 : 0; labBar(); }; });
-  g("labIn").onclick = function(){ U.ins.classList.toggle("on"); labInspect(); }; g("labErr").onclick = function(){ labIssueForm(); };
+  g("labIn").onclick = function(){ U.ins.classList.toggle("on"); labInspect(); }; g("labRep").onclick = labReportShow; g("labErr").onclick = function(){ labIssueForm(); };
   g("labMenuB").onclick = function(){ labOpen(true); }; g("labStopB").onclick = labStop; g("labExitB").onclick = labExit;
   var tl = g("labTl"), tAt = function(ev){ var r = tl.getBoundingClientRect(); return Math.round(t0 + (t1 - t0)*Math.max(0, Math.min(1, (ev.clientX - r.left)/r.width))); };
   tl.onmousedown = function(ev){ if(ev.shiftKey){ LABV.drag = tAt(ev); LABV.sel = {a: LABV.drag, b: LABV.drag}; } };
@@ -188,6 +188,21 @@ function labEvText(e){ var n = function(id){ return id ? nick(id) : "?"; }, s = 
     bomb: "бомба: " + e.a, phase: "T: фаза " + e.a + ", тактика " + e.v + ", сайт " + e.x, recall: "перекол " + e.a + " → " + e.v, blocked: "строгий режим: перекол " + e.a + " → " + e.v + " не применён — " + e.x + (e.why ? ": " + e.why : ""),
     ctSetup: "расстановка CT: " + e.a, voice: e.v + " " + n(e.a) + ": " + e.x, roundEnd: "раунд: " + e.a + " (" + (e.x || "") + ")"}[e.k] || e.k;
   return s + " с · " + T; }
+// ---------- отчёт о тактике (engine/debug/lab-rec.js labRecReport): наблюдения по записи + исход проверки, который ставит владелец
+function labReportShow(){
+  var P = labRecReport(); if(!P) return; var n = function(id){ return nick(id); }, s = function(t){ return Math.round((t - LABREC.t0)/TICK_HZ) + " с"; };
+  var h = "<b>Отчёт · " + labEsc(LABV.run && LABV.run.scenario || "") + "</b>" +
+    "<div class=ln>тактика: " + labEsc(P.tactic ? P.tactic.name + " (" + P.tactic.id + ", " + P.tactic.style + ", сайт " + P.tactic.site + ")" : "не выбрана") + " · CT: " + labEsc(P.ctSetup || "—") + (P.strict ? " · строгий режим" : "") + "</div>" +
+    P.groups.map(function(g){ return "<div class=ln><b>группа " + labEsc(g.roles.join("/")) + "</b> — направления: " + labEsc(g.via.join(" → ")) + "<br>" + g.players.map(function(p){ return labEsc(n(p.id) + " (" + p.role + "): пройдено " + p.viaReached + (p.missed.length ? ", не был: " + p.missed.join(", ") : "") + " · путь: " + p.zones.slice(0, 14).join(" → ")); }).join("<br>") + "</div>"; }).join("") +
+    (P.others.length ? "<div class=ln><b>вне групп тактики</b><br>" + P.others.map(function(p){ return labEsc(n(p.id) + " (" + (p.role || "—") + "): " + p.zones.slice(0, 14).join(" → ")); }).join("<br>") + "</div>" : "") +
+    "<div class=ln>гранаты: брошено T " + P.nades.byTeam.T + ", CT " + P.nades.byTeam.CT + (P.nades.unused.length ? " · не использовали: " + labEsc(P.nades.unused.map(function(u){ return n(u.id) + " " + u.left; }).join(", ")) : "") + "</div>" +
+    "<div class=ln>переколы: " + (P.recalls.length ? labEsc(P.recalls.map(function(e){ return s(e.t) + " " + e.a + "→" + e.v; }).join("; ")) : "нет") + (P.blocked.length ? " · не применены (строгий): " + labEsc(P.blocked.map(function(e){ return s(e.t) + " " + e.a + "→" + e.v + " — " + e.x + (e.why ? ": " + e.why : ""); }).join("; ")) : "") + "</div>" +
+    "<div class=ln>конец механики: " + labEsc(P.ends.mechanic ? s(P.ends.mechanic.tick) + " " + P.ends.mechanic.what : "—") + " · тактики: " + labEsc(P.ends.tactic ? s(P.ends.tactic.tick) + " " + P.ends.tactic.what : "—") +
+      " · раунда: " + labEsc(P.ends.round ? s(P.ends.round.tick) + " " + P.ends.round.winner + " (" + (P.ends.round.reason || "") + ")" : "—") + " · записи: " + labEsc(P.ends.record ? P.ends.record.reason : "идёт") + "</div>" +
+    "<div class=ln>исход проверки (предложение: " + labEsc(P.outcome) + "; результат раунда — не оценка поведения): <select id=labOut style='width:auto'>" + LAB_OUTCOMES.map(function(o){ return "<option" + (o === P.outcome ? " selected" : "") + ">" + o + "</option>"; }).join("") + "</select> <button id=labOutOk>Записать</button></div>";
+  LABV.ui.ins.innerHTML = h; LABV.ui.ins.classList.add("on");
+  document.getElementById("labOutOk").onclick = function(){ var H = LABV.store.history, last = H && H[H.length - 1]; if(last){ last.outcome = document.getElementById("labOut").value; last.report = {tactic: P.tactic && P.tactic.id, ends: P.ends}; labSave(); mkToast("исход записан"); } };
+}
 // ---------- инспектор игрока: задача, роль, фаза, взгляд, знание (своё / объективно), след решений на этом тике (после перемотки — пересчитан)
 function labInspect(){
   var U = LABV.ui; if(!U || !U.ins.classList.contains("on")) return;

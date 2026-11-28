@@ -28,12 +28,12 @@ function runOnce(corePath, seed) {
   EV('labRecStart(' + JSON.stringify({ map: MAP, seed: +seed, cfg }) + '); 1');
   const t0 = Date.now();
   const r = JSON.parse(EV('var __r1 = roundNum + ' + rounds + ', __m = matchNum, __lim = ' + (ticks || 0) + ', __s = tick; while(roundNum < __r1 && matchNum === __m && (!__lim || tick - __s < __lim)){ stepTick(); labRecTick(); } ' +
-    'labRecStop(roundNum >= __r1 || matchNum !== __m ? "natural" : "ticks"); JSON.stringify({rec: LABREC, hist: roundHist.slice(-' + rounds + '), build: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null, dmath: typeof MK_DMATH_SHA !== "undefined" ? MK_DMATH_SHA : null, errs: simEvIn.errs || []})'));
+    'labRecStop(roundNum >= __r1 || matchNum !== __m ? "natural" : "ticks"); JSON.stringify({report: labRecReport(), rec: LABREC, hist: roundHist.slice(-' + rounds + '), build: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null, dmath: typeof MK_DMATH_SHA !== "undefined" ? MK_DMATH_SHA : null, errs: simEvIn.errs || []})'));
   const coreSha = crypto.createHash('sha256').update(fs.readFileSync(corePath)).digest('hex');
   return { schema: 'lab-record-v1', created: new Date().toISOString(),
     version: { git: git(['rev-parse', 'HEAD']), dirty: !!git(['status', '--porcelain', '--', 'engine', 'src', 'view', 'data']), source: r.build, dmath: r.dmath, core: coreSha, node: process.version },
     scenario: opt('scenario', null), map: MAP, seed: +seed, config: { ...cfg, round, rounds, ticks: ticks || null },
-    start: { tick: r.rec.t0, round: r.rec.round0, match: r.rec.match }, end: r.rec.end, events: r.rec.ev, rounds: r.hist, observerErrors: r.errs, ms: Date.now() - t0 };
+    start: { tick: r.rec.t0, round: r.rec.round0, match: r.rec.match }, end: r.rec.end, events: r.rec.ev, path: r.rec.path, report: r.report, rounds: r.hist, observerErrors: r.errs, ms: Date.now() - t0 };
 }
 const fp = rec => crypto.createHash('sha256').update(JSON.stringify([rec.events, rec.rounds, rec.end])).digest('hex').slice(0, 16);
 (function main() {

@@ -785,12 +785,19 @@
    "owns": [
     "labRecStart",
     "labRecTick",
-    "labRecStop"
+    "labRecStop",
+    "labRecReport",
+    "labZoneName"
    ],
    "src": "шапка файла"
   },
   "lab-catalog.js": {
    "mech": "каталог сценариев лаборатории для меню (производный: tools/lab/catalog.js)",
+   "owns": [],
+   "src": "шапка файла"
+  },
+  "lab-issues.js": {
+   "mech": "ошибки лаборатории из репозитория (rebuild/lab/issues.json; производный: tools/lab/issues.js view)",
    "owns": [],
    "src": "шапка файла"
   },
@@ -807,7 +814,8 @@
     "labIssueStatus",
     "labExport",
     "labImport",
-    "labStateFp"
+    "labStateFp",
+    "labReportShow"
    ],
    "src": "шапка файла"
   },

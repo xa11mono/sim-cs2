@@ -4313,7 +4313,23 @@
   },
   {
    "file": "lab.js",
-   "line": 210,
+   "line": 204,
+   "what": "событие",
+   "el": "#labOutOk",
+   "ev": "click",
+   "keys": [],
+   "class": "настройки / данные карты",
+   "commands": [],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [],
+   "map_via_calls": [],
+   "localStorage": true
+  },
+  {
+   "file": "lab.js",
+   "line": 225,
    "what": "событие",
    "el": "#labKnow",
    "ev": "click",
@@ -4329,7 +4345,7 @@
   },
   {
    "file": "lab.js",
-   "line": 223,
+   "line": 238,
    "what": "событие",
    "el": "#labErrNo",
    "ev": "click",
@@ -4345,7 +4361,7 @@
   },
   {
    "file": "lab.js",
-   "line": 224,
+   "line": 239,
    "what": "событие",
    "el": "#labErrOk",
    "ev": "click",
@@ -4361,7 +4377,7 @@
   },
   {
    "file": "lab.js",
-   "line": 261,
+   "line": 276,
    "what": "событие",
    "el": "g(\"labIsX\")",
    "ev": "click",
@@ -4377,7 +4393,7 @@
   },
   {
    "file": "lab.js",
-   "line": 262,
+   "line": 277,
    "what": "событие",
    "el": "g(\"labIsCom\")",
    "ev": "click",
@@ -4421,7 +4437,7 @@
   },
   {
    "file": "lab.js",
-   "line": 263,
+   "line": 278,
    "what": "событие",
    "el": "g(\"labIsOrig\")",
    "ev": "click",
@@ -4466,7 +4482,7 @@
   },
   {
    "file": "lab.js",
-   "line": 264,
+   "line": 279,
    "what": "событие",
    "el": "g(\"labIsFix\")",
    "ev": "click",
@@ -4510,7 +4526,7 @@
   },
   {
    "file": "lab.js",
-   "line": 265,
+   "line": 280,
    "what": "событие",
    "el": "ab",
    "ev": "click",
@@ -4554,7 +4570,7 @@
   },
   {
    "file": "lab.js",
-   "line": 278,
+   "line": 293,
    "what": "событие",
    "el": "#labExC",
    "ev": "click",
@@ -4570,7 +4586,7 @@
   },
   {
    "file": "lab.js",
-   "line": 279,
+   "line": 294,
    "what": "событие",
    "el": "#labExX",
    "ev": "click",
@@ -4586,7 +4602,7 @@
   },
   {
    "file": "lab.js",
-   "line": 285,
+   "line": 300,
    "what": "событие",
    "el": "#labImX",
    "ev": "click",
@@ -4602,7 +4618,7 @@
   },
   {
    "file": "lab.js",
-   "line": 286,
+   "line": 301,
    "what": "событие",
    "el": "#labImOk",
    "ev": "click",
@@ -4646,7 +4662,7 @@
   },
   {
    "file": "lab.js",
-   "line": 290,
+   "line": 305,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -5639,7 +5655,8 @@
     "lab-rec.js:12",
     "lab-rec.js:23",
     "lab-rec.js:27",
-    "lab-rec.js:43"
+    "lab-rec.js:53",
+    "lab-rec.js:79"
    ]
   },
   {

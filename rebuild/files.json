@@ -108,6 +108,7 @@
   "sandbox.js",
   "demo.js",
   "lab-catalog.js",
+  "lab-issues.js",
   "lab.js",
   "app.js",
   "tail.html"
@@ -949,6 +950,14 @@
   {
    "file": "lab-catalog.js",
    "id": "lab-catalog",
+   "part": "show",
+   "sys": "режимы и инструменты",
+   "dir": "view",
+   "legacy": ""
+  },
+  {
+   "file": "lab-issues.js",
+   "id": "lab-issues",
    "part": "show",
    "sys": "режимы и инструменты",
    "dir": "view",

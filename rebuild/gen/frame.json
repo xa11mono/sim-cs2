@@ -336,6 +336,7 @@
     "app",
     "demo",
     "draw-layers",
+    "lab",
     "look-debug",
     "map-walls",
     "observer",
@@ -2352,6 +2353,12 @@
    "by": [
     "lab",
     "look-debug"
+   ]
+  },
+  "labRecReport": {
+   "from": "lab-rec.js",
+   "by": [
+    "lab"
    ]
   },
   "labRecStart": {
