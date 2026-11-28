@@ -4262,7 +4262,14 @@
     "trace.js:19",
     "trace.js:19",
     "trace.js:21",
-    "trace.js:39"
+    "trace.js:39",
+    "src/snapshot.js:94",
+    "src/snapshot.js:94",
+    "src/snapshot.js:118",
+    "src/snapshot.js:118",
+    "src/snapshot.js:119",
+    "src/snapshot.js:119",
+    "src/snapshot.js:119"
    ]
   },
   {
@@ -4396,7 +4403,7 @@
     "journal.js:8",
     "journal.js:8",
     "journal.js:8",
-    "src/snapshot.js:168"
+    "src/snapshot.js:173"
    ]
   },
   {
@@ -4437,8 +4444,8 @@
     "modes.js:150",
     "modes.js:196",
     "modes.js:196",
-    "src/snapshot.js:245",
-    "src/snapshot.js:245"
+    "src/snapshot.js:250",
+    "src/snapshot.js:250"
    ]
   },
   {
@@ -4483,15 +4490,15 @@
     "shoot.js:367",
     "tick-jump.js:10",
     "tick-step.js:145",
-    "src/snapshot.js:182",
-    "src/snapshot.js:182"
+    "src/snapshot.js:187",
+    "src/snapshot.js:187"
    ]
   },
   {
    "var": "paused",
    "class": "показ",
    "read_by_core": [
-    "src/snapshot.js:262"
+    "src/snapshot.js:267"
    ]
   },
   {
@@ -4504,8 +4511,8 @@
     "tick-step.js:149",
     "tick-step.js:149",
     "modes.js:219",
-    "src/snapshot.js:180",
-    "src/snapshot.js:180"
+    "src/snapshot.js:185",
+    "src/snapshot.js:185"
    ]
   },
   {
@@ -4525,8 +4532,8 @@
     "round.js:104",
     "round.js:226",
     "modes.js:219",
-    "src/snapshot.js:180",
-    "src/snapshot.js:180"
+    "src/snapshot.js:185",
+    "src/snapshot.js:185"
    ]
   }
  ],
