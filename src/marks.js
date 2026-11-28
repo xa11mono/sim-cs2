@@ -154,44 +154,134 @@ function mkEnv(){
 async function mkSave(m, status){
   var doc = { match: m.match, tick: m.tick, round: m.round, roundTime: m.roundTime, category: m.category, priority: m.priority,
     text: m.text, want: m.want || "", bot: m.bot || null, principle: null, status: status, version: null,
-    fp: m.fp, state: m.state, frameAsset: null, created: Date.now(), updated: Date.now(), env: mkEnv() };
+    fp: m.fp, state: m.state, frameAsset: null, created: Date.now(), updated: Date.now(), env: mkEnv(), map: MAP.id || null, seed: m.match, preTick: m.pre ? m.pre.tick : null, lab: mkLabParams(),
+    identity: {buildHash: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null, mapHash: globalThis.__MAP_SHA || null, dmath: typeof MK_DMATH_SHA !== "undefined" ? MK_DMATH_SHA : null} };
+  // (28.11) причинный след и вклады метрик — вложением: выгрузка сохранённой отметки потом полная (mkExportObj)
+  doc.traceAsset = null; if(MK.assets){ try{ var ut = await MK.assets.upload(new Blob([JSON.stringify(mkTraceDiag(m.match, m.tick))], {type: "application/json"})); doc.traceAsset = ut.id; }catch(e){} }
   if(MK.assets && m.frameUrl){ try{ var up = await MK.assets.upload(mkUrlToBlob(m.frameUrl)); doc.frameAsset = up.id; }catch(e){} }
   doc.screenAsset = null;   // (v385) весь экран
   if(MK.assets && m.screenP){ try{ var su = await m.screenP; if(su){ var us0 = await MK.assets.upload(mkUrlToBlob(su)); doc.screenAsset = us0.id; } }catch(e){} }
   // полный снимок игры в момент нажатия — по нему отметка открывается у владельца и у Claude
   doc.snapAsset = null;
   if(MK.assets && m.snap){ try{ var us = await MK.assets.upload(new Blob([mkPack(m.snap)], {type: "application/json"})); doc.snapAsset = us.id; }catch(e){ mkToast("Снимок игры не сохранился: " + (e && (e.code || e.message))); } }
-  doc.preSnapAsset = null; doc.preTick = m.pre ? m.pre.tick : null;   // (v401) снимок до момента — для истории в чате
+  doc.preSnapAsset = null;   // (v401) снимок до момента — для истории в чате
   if(MK.assets && m.pre){ try{ var up2 = await MK.assets.upload(new Blob([mkPack(m.pre.data)], {type: "application/json"})); doc.preSnapAsset = up2.id; }catch(e){} }
-  if(!MK.db){ MK.local = MK.local || []; doc.id = "local" + doc.created; MK.local.push(doc); mkRenderList(); mkToast("Базы страницы нет (открыто не в Claude) — отметка только до перезагрузки"); return false; }
+  if(!MK.db){ MK.local = MK.local || []; doc.id = "local" + doc.created; doc.raw = await mkExportObj(m, null); MK.local.push(doc); mkIdb("put", doc); mkRenderList();
+    mkToast("Базы страницы нет (открыто не в Claude) — отметка сохранена в этом браузере; скачайте её файлом, чтобы передать"); return true; }
   try{ await MK.db.collection("marks").doc("m" + doc.created).set(doc); return true; }
   catch(e){ mkToast("Не удалось сохранить отметку: " + (e && (e.code || e.message))); return false; }
 }
 
-// (Р5.7, 26.11) отметка одним файлом (формат выгрузки sim-cs2/mark-export v1): запись как в базе (mkSave), снимки момента и «до» (mkPack),
-// кадр экрана; в пакет отметки v2 (mark.json + вложения с SHA-256) её переводит node tools/sim.js mark import <файл> <папка> (tools/marks/prototype)
+// (Р5.7, 26.11 → 28.11 владелец: «скачать / загрузить / воспроизвести отметку, читаемо любой нейросетью») отметка одним файлом —
+// sim-cs2/mark-export v2 = v1 (запись как в базе, снимки момента и «до» через mkPack, кадр экрана, причинный след DLOG за 10 с, вклады PROB)
+// + id, сведения о движке и карте (SHA сборки, dmath, SHA набора карты), параметры Scenario Lab, контрольные суммы SHA-256 каждой части.
+// Все отметки — один файл sim-cs2/mark-bundle v1 (массив выгрузок). Читает node tools/sim.js mark import (tools/marks/prototype). Формат —
+// обычный JSON, от хранилища Claude не зависит; выгрузка импортированной отметки — её исходный файл без изменений.
+var MK_FMT = "sim-cs2/mark-export", MK_FMT_V = 2, MK_BUNDLE = "sim-cs2/mark-bundle";
+function mkTraceDiag(match, at){
+  var tr = null, dg = null;
+  if(typeof DLOG !== "undefined" && DLOG.by){ var t0 = at - 10*TICK_HZ, by = {};
+    Object.keys(DLOG.by).forEach(function(id){ var B = DLOG.by[id], o = {}; Object.keys(B).forEach(function(k){ if(!Array.isArray(B[k])) return;
+      var L = B[k].filter(function(e){ return e[0] >= t0 && e[0] <= at; }); if(L.length) o[k] = L; }); if(Object.keys(o).length) by[id] = o; });
+    tr = {fromTick: Math.max(0, t0), toTick: at, on: !!DLOG.on, by: by}; }
+  if(typeof PROB !== "undefined" && PROB.all && tr && PROB.match === match){ var rows = [];
+    PROB.all.forEach(function(e, i){ if(e.tick >= tr.fromTick && e.tick <= at) rows.push({seq: i, e: e}); });
+    dg = {match: match, fromTick: tr.fromTick, toTick: at, total: PROB.all.length, n: PROB.n, rows: rows}; }
+  return {trace: tr, diag: dg};
+}
+function mkLabParams(){ return typeof LABV !== "undefined" && LABV.on && LABV.run ? JSON.parse(JSON.stringify({scenario: LABV.run.scenario, seed: LABV.run.seed, round: LABV.run.round, cfg: LABV.run.cfg, event: LABV.run.ev || null, eventTick: LABV.run.eventTick || null})) : null; }
+async function mkSha(text){ if(text == null) return null; try{ var h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)); return Array.prototype.map.call(new Uint8Array(h), function(x){ return ("0" + x.toString(16)).slice(-2); }).join(""); }catch(e){ return null; } }
+async function mkBlobText(id){ if(!id) return null; var r = await fetch("/_blob/" + id); if(!r.ok) throw new Error("файл " + id + ": HTTP " + r.status); return r.text(); }
+async function mkBlobData(id){ if(!id) return null; var r = await fetch("/_blob/" + id); if(!r.ok) return null; var b = await r.blob(); return new Promise(function(res){ var f = new FileReader(); f.onload = function(){ res(f.result); }; f.onerror = function(){ res(null); }; f.readAsDataURL(b); }); }
+// выгрузка: из создаваемой отметки (m = MK.cur) или из сохранённой (d: база / импорт)
+async function mkExportObj(m, d){
+  if(d && d.raw) return d.raw;                                   // импортированная — исходный файл без изменений
+  if(d && d.rawAsset) return JSON.parse(await mkBlobText(d.rawAsset));
+  var doc, snapshot, pre, image = null, td;
+  if(m){ doc = { match: m.match, tick: m.tick, round: m.round, roundTime: m.roundTime, category: mkEl("mkCat").value, priority: mkEl("mkPrioU").checked ? "urgent" : "normal",
+      text: m.text, want: m.want, bot: m.bot || null, principle: null, status: "new", version: null, fp: m.fp, state: m.state, created: Date.now(), updated: Date.now(),
+      env: mkEnv(), preTick: m.pre ? m.pre.tick : null, map: MAP.id || null, seed: m.match, lab: mkLabParams() };
+    snapshot = mkPack(m.snap); pre = m.pre ? mkPack(m.pre.data) : null; try{ image = m.screenP ? await m.screenP : null; }catch(e){} td = mkTraceDiag(m.match, m.tick); }
+  else { doc = JSON.parse(JSON.stringify(d)); if(!d.snapAsset) throw new Error("у отметки нет снимка игры (сделана до v175)");
+    snapshot = await mkBlobText(d.snapAsset); pre = d.preSnapAsset ? await mkBlobText(d.preSnapAsset) : null; image = await mkBlobData(d.screenAsset);
+    td = d.traceAsset ? JSON.parse(await mkBlobText(d.traceAsset)) : {trace: null, diag: null}; }
+  doc.identity = doc.identity || {buildHash: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null, mapHash: globalThis.__MAP_SHA || null, dmath: typeof MK_DMATH_SHA !== "undefined" ? MK_DMATH_SHA : null};
+  var ex = {format: MK_FMT, version: MK_FMT_V, id: "mark-" + (doc.map || "map") + "-m" + doc.match + "-t" + doc.tick + "-" + (doc.created || Date.now()), exported: Date.now(),
+    engine: {build: (doc.env && doc.env.build) || null, buildHash: doc.identity.buildHash, dmath: doc.identity.dmath, src: (doc.env && doc.env.src) || null},
+    map: {id: doc.map || MAP.id || null, name: MAP.name || null, sha256: doc.identity.mapHash},
+    doc: doc, snapshot: snapshot, pre: pre, image: image, trace: td.trace, diag: td.diag, lab: doc.lab || null};
+  ex.checksums = {alg: "SHA-256", doc: await mkSha(JSON.stringify(ex.doc)), snapshot: await mkSha(ex.snapshot), pre: await mkSha(ex.pre), trace: await mkSha(JSON.stringify(ex.trace)), diag: await mkSha(JSON.stringify(ex.diag))};
+  return ex;
+}
+// проверка файла: формат, версия, контрольные суммы (v2), карта этой страницы; другая сборка — предупреждение (развитие может отличаться)
+async function mkVerify(ex){
+  var err = [], warn = [];
+  if(!ex || ex.format !== MK_FMT) return {ok: false, err: ["не отметка sim-cs2 (format ≠ " + MK_FMT + ")"], warn: warn};
+  if(ex.version !== 1 && ex.version !== 2) return {ok: false, err: ["версия формата " + ex.version + " не поддерживается (знаю 1 и 2)"], warn: warn};
+  if(!ex.doc || typeof ex.snapshot !== "string") err.push("нет записи или снимка игры");
+  if(ex.version === 2 && ex.checksums) for(var k of ["doc", "snapshot", "pre", "trace", "diag"]){ var want = ex.checksums[k], got = await mkSha(k === "snapshot" || k === "pre" ? ex[k] : JSON.stringify(ex[k]));
+    if(want && got && want !== got) err.push("контрольная сумма части «" + k + "» не совпадает — файл повреждён или изменён"); }
+  var mid = (ex.map && ex.map.id) || (ex.doc && ex.doc.map);
+  if(mid && MAP.id && mid !== MAP.id) err.push("отметка с карты «" + mid + "», а открыта «" + MAP.id + "» — откройте страницу этой карты");
+  var bh = ex.doc && ex.doc.identity && ex.doc.identity.buildHash;
+  if(bh && typeof MK_BUILD_SHA !== "undefined" && bh !== MK_BUILD_SHA) warn.push("записана в другой сборке (" + String(bh).slice(0, 10) + "): снимок откроется, дальнейшее развитие может отличаться закономерно");
+  if(ex.doc && ex.doc.identity && ex.doc.identity.mapHash && globalThis.__MAP_SHA && ex.doc.identity.mapHash !== globalThis.__MAP_SHA) warn.push("данные карты отличаются от записанных (" + String(ex.doc.identity.mapHash).slice(0, 10) + ")");
+  return {ok: !err.length, err: err, warn: warn};
+}
+function mkFileName(ex){ return (ex.id || ("mark-m" + ex.doc.match + "-t" + ex.doc.tick)) + ".simmark.json"; }
 async function mkExportFile(){
   var m = MK.cur; if(!m) return; m.text = mkEl("mkText").value.trim(); m.want = mkEl("mkWant").value.trim();
   if(!m.text){ mkEl("mkErr").textContent = "Напиши, что не так"; return; }
-  var img = null; try{ img = m.screenP ? await m.screenP : null; }catch(e){}
-  var doc = { match: m.match, tick: m.tick, round: m.round, roundTime: m.roundTime, category: mkEl("mkCat").value, priority: mkEl("mkPrioU").checked ? "urgent" : "normal",
-    text: m.text, want: m.want, bot: m.bot || null, principle: null, status: "new", version: null, fp: m.fp, state: m.state, created: Date.now(), updated: Date.now(),
-    env: mkEnv(), preTick: m.pre ? m.pre.tick : null, map: MAP.id || null, seed: m.match,
-    identity: {buildHash: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null, mapHash: globalThis.__MAP_SHA || null, dmath: typeof MK_DMATH_SHA !== "undefined" ? MK_DMATH_SHA : null} };   // map, seed — в identity пакета (номер матча задаёт зерно матча)
-  // причинный след решений (Р3.3, DLOG — вне состояния игры) за 10 с до момента: по ботам и командам, все ключи (_dlog, ответы арбитра, бой, знание…)
-  var tr = null;
-  if(typeof DLOG !== "undefined" && DLOG.by){ var t0 = m.tick - 10*TICK_HZ, by = {};
-    Object.keys(DLOG.by).forEach(function(id){ var B = DLOG.by[id], o = {}; Object.keys(B).forEach(function(k){ if(!Array.isArray(B[k])) return;
-      var L = B[k].filter(function(e){ return e[0] >= t0 && e[0] <= m.tick; }); if(L.length) o[k] = L; }); if(Object.keys(o).length) by[id] = o; });
-    tr = {fromTick: Math.max(0, t0), toTick: m.tick, on: !!DLOG.on, by: by}; }
-  // (Р5.7, шаг 3 Codex) вклады метрик за то же окно: каждое увеличение счётчика ошибок движения — запись полного журнала матча PROB.all
-  // (problem-watch: вид, бот, тик, раунд, эпизод «стояния», причина, что делал бот) с её номером в журнале (seq); только чтение
-  var dg = null;
-  if(typeof PROB !== "undefined" && PROB.all && tr && PROB.match === m.match){ var rows = [];
-    PROB.all.forEach(function(e, i){ if(e.tick >= tr.fromTick && e.tick <= m.tick) rows.push({seq: i, e: e}); });
-    dg = {match: m.match, fromTick: tr.fromTick, toTick: m.tick, total: PROB.all.length, n: PROB.n, rows: rows}; }
-  var out = JSON.stringify({format: "sim-cs2/mark-export", version: 1, doc: doc, snapshot: mkPack(m.snap), pre: m.pre ? mkPack(m.pre.data) : null, image: img || null, trace: tr, diag: dg});
-  mkSaveFile("mark-m" + m.match + "-t" + m.tick + ".json", out).then(function(ok){ mkToast(ok ? "Отметка выгружена файлом (" + Math.round(out.length / 1024) + " КБ)" : "Файл не сохранён"); });
+  var ex = await mkExportObj(m, null), out = JSON.stringify(ex);
+  mkSaveFile(mkFileName(ex), out).then(function(ok){ mkToast(ok ? "Отметка выгружена файлом (" + Math.round(out.length / 1024) + " КБ)" : "Файл не сохранён"); });
+}
+async function mkDownload(d){
+  try{ mkToast("Готовлю файл отметки…"); var ex = await mkExportObj(null, d), out = JSON.stringify(ex);
+    var ok = await mkSaveFile(mkFileName(ex), out); mkToast(ok ? "Отметка скачана (" + Math.round(out.length/1024) + " КБ)" : "Файл не сохранён"); }
+  catch(e){ mkToast("Не удалось выгрузить отметку: " + (e && e.message || e)); }
+}
+async function mkDownloadAll(){
+  var L = mkSorted(), marks = [], skip = [];
+  for(var i = 0; i < L.length; i++){ mkToast("Готовлю архив отметок: " + (i + 1) + " из " + L.length); try{ marks.push(await mkExportObj(null, L[i])); }catch(e){ skip.push((L[i].id || i) + ": " + (e && e.message || e)); } }
+  if(!marks.length) return mkToast("Нечего выгружать" + (skip.length ? ": " + skip[0] : ""));
+  var out = JSON.stringify({format: MK_BUNDLE, version: 1, exported: Date.now(), map: MAP.id || null, count: marks.length, skipped: skip, marks: marks});
+  var ok = await mkSaveFile("marks-" + (MAP.id || "map") + "-" + new Date().toISOString().slice(0, 10) + ".simmarks.json", out);
+  mkToast(ok ? "Скачано отметок: " + marks.length + (skip.length ? ", без снимка пропущено " + skip.length : "") + " (" + Math.round(out.length/1048576*10)/10 + " МБ)" : "Файл не сохранён");
+}
+// импорт: файл отметки или архив; проверка; отметка добавляется в список (база страницы — исходный файл вложением; без базы — IndexedDB браузера)
+function mkImportPick(){ var f = document.createElement("input"); f.type = "file"; f.accept = ".json,application/json"; f.multiple = true; f.style.display = "none"; document.body.appendChild(f);
+  f.onchange = function(){ mkImportFiles([].slice.call(f.files)).then(function(){ f.remove(); }); }; f.click(); }
+async function mkImportFiles(files){
+  var added = 0, bad = [];
+  for(var fi = 0; fi < files.length; fi++){ var txt = await files[fi].text(), obj;
+    try{ obj = JSON.parse(txt); }catch(e){ bad.push(files[fi].name + ": файл повреждён (не JSON)"); continue; }
+    var list = obj && obj.format === MK_BUNDLE ? (obj.marks || []) : [obj];
+    for(var j = 0; j < list.length; j++){ var ex = list[j], v = await mkVerify(ex);
+      if(!v.ok){ bad.push(files[fi].name + (list.length > 1 ? " #" + (j + 1) : "") + ": " + v.err.join("; ")); continue; }
+      var have = mkSorted().some(function(d){ return (d.raw && d.raw.id && d.raw.id === ex.id) || (d.importId && d.importId === ex.id); }); if(have && ex.id) continue;
+      await mkImportOne(ex, v.warn); added++; } }
+  mkRenderList(); mkToast("Загружено отметок: " + added + (bad.length ? " · не принято: " + bad.join(" | ") : ""));
+  return {added: added, bad: bad};
+}
+async function mkImportOne(ex, warn){
+  var D = ex.doc, row = {match: D.match, tick: D.tick, round: D.round, roundTime: D.roundTime, category: D.category, priority: D.priority, text: D.text, want: D.want || "", bot: D.bot || null,
+    status: D.status || "new", created: D.created, updated: Date.now(), imported: Date.now(), importId: ex.id || null, importWarn: warn || [], lab: ex.lab || D.lab || null, map: (ex.map && ex.map.id) || D.map || null};
+  if(MK.db && MK.assets){ try{ var up = await MK.assets.upload(new Blob([JSON.stringify(ex)], {type: "application/json"})); row.rawAsset = up.id;
+      await MK.db.collection("marks").doc("imp" + Date.now() + Math.floor(Math.random()*1000)).set(row); return; }catch(e){ mkToast("в базе страницы не сохранилась — оставляю в браузере: " + (e && e.message || e)); } }
+  row.raw = ex; row.id = "local-imp-" + Date.now(); MK.local = MK.local || []; MK.local.push(row); mkIdb("put", row);
+}
+// хранилище браузера для отметок без базы страницы (локальная сборка): IndexedDB — снимки большие для localStorage
+function mkIdb(op, row){ return new Promise(function(res){ try{ var r = indexedDB.open("sim-cs2-marks", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("marks", {keyPath: "id"}); };
+  r.onsuccess = function(){ var tx = r.result.transaction("marks", op === "all" ? "readonly" : "readwrite"), st = tx.objectStore("marks"), q = op === "all" ? st.getAll() : op === "del" ? st.delete(row.id) : st.put(row);
+    q.onsuccess = function(){ res(op === "all" ? q.result : true); }; q.onerror = function(){ res(null); }; }; r.onerror = function(){ res(null); }; }catch(e){ res(null); } }); }
+// воспроизвести сохранённую выгрузку: снимок «до» и пересчёт этой сборкой до момента отметки (как mkJump), иначе — снимок момента
+function mkOpenExport(ex, label){
+  if(MK.busy) return; MK.busy = true; clockPause(true); mkPauseLabel(); mkEl("mkList").style.display = "none";
+  var D = ex.doc, pre = typeof ex.pre === "string" && D.preTick != null && D.preTick < D.tick;
+  try{ mkOpenSnap(pre ? ex.pre : ex.snapshot); }catch(e){ MK.busy = false; return mkToast("Не удалось открыть снимок отметки: " + (e && e.message || e)); }
+  MK.busy = false; var msg = (label || "Отметка") + ": матч " + D.match + ", раунд " + D.round + ", " + mkClock(D.roundTime);
+  if(!pre){ mkPauseLabel(); return mkToast(msg + " — открыт снимок момента"); }
+  mkGoTo(matchNum, D.tick, function(ok){ mkToast(msg + (ok ? " — пересчитана этой сборкой с " + Math.round((D.tick - D.preTick)/TICK_HZ) + " с до отметки" : " — пересчёт не удался")); });
 }
 // (28.11) файл владельцу: в опубликованной странице — разрешение «downloads» (ссылка-скачивание там не работает), в локальной — обычная ссылка
 function mkSaveFile(name, text){
@@ -223,11 +313,14 @@ function mkRenderList(){
       '<div class="mk-t">' + mkEsc(d.text) + '</div>' + (d.want ? '<div class="mk-q">Как должно быть: ' + mkEsc(d.want) + '</div>' : "") +
       (d.understood ? '<div class="mk-q">Понял: ' + mkEsc(d.understood) + '</div>' : "") +
       '<div class="mk-q">матч ' + d.match + ', тик ' + d.tick + ' · раунд ' + d.round + ', ' + mkClock(d.roundTime) + (d.bot ? ' · ' + mkEsc(d.bot) : "") + '</div>' +
-      (d.status === "fixed" ? '<button data-ok="' + i + '">Подтверждаю</button>' : "") + '</div>';
+      (d.imported ? '<div class="mk-q">загружена из файла' + (d.importWarn && d.importWarn.length ? ' · ' + mkEsc(d.importWarn.join("; ")) : "") + '</div>' : "") + (d.lab ? '<div class="mk-q">лаборатория: ' + mkEsc(String(d.lab.scenario || "свободный") + " · seed " + d.lab.seed) + '</div>' : "") +
+      '<div class="mk-row2"><button data-play="' + i + '">Воспроизвести</button><button data-dl="' + i + '">Скачать</button>' + (d.status === "fixed" ? '<button data-ok="' + i + '">Подтверждаю</button>' : "") + '</div></div>';
   }).join("");
 }
 function mkJump(d){
   mkEl("mkList").style.display = "none";
+  if(d.raw) return mkOpenExport(d.raw, d.imported ? "Загруженная отметка" : "Отметка");
+  if(d.rawAsset){ mkBlobText(d.rawAsset).then(function(t){ mkOpenExport(JSON.parse(t), "Загруженная отметка"); }, function(e){ mkToast("Не удалось открыть файл отметки: " + (e && e.message)); }); return; }
   if(!d.snapAsset){ mkToast("У этой отметки нет снимка игры (сделана до v175) — открыть точно нельзя"); return; }
   if(MK.busy) return;
   MK.busy = true; clockPause(true); mkPauseLabel();
@@ -275,7 +368,7 @@ function mkShowCopy(t){ var a = mkEl("mkCopyBox"); a.value = t; a.style.display 
         '<div class="mk-row2"><button id="mkGo" class="active">Сохранить</button><button id="mkFile" title="Отметка одним файлом: текст, снимки момента и «до», кадр экрана — для node tools/sim.js mark import">В файл</button><button id="mkCancel">Отмена</button></div>' +
       '</div>' +
     '</div>' +
-    '<div id="mkList" class="mk-panel" style="display:none"><div class="mk-head"><b>Отметки</b><span><button id="mkCopy">Скопировать все</button> <button id="mkLX">✕</button></span></div>' +
+    '<div id="mkList" class="mk-panel" style="display:none"><div class="mk-head"><b>Отметки</b><span><button id="mkDlAll" title="все отметки одним файлом (sim-cs2/mark-bundle)">Скачать все</button> <button id="mkImp" title="файл отметки или архив отметок">Загрузить</button> <button id="mkCopy">Скопировать все</button> <button id="mkLX">✕</button></span></div>' +
       '<textarea id="mkCopyBox" rows="5" style="display:none"></textarea><div id="mkItems"></div></div>' +
     '<div id="mkToast" class="mk-toast" style="display:none"></div><div id="mkProg" class="mk-prog" style="display:none"></div>');
   ["mkPanel", "mkList"].forEach(function(id){ var el = mkEl(id);
@@ -290,8 +383,12 @@ function mkShowCopy(t){ var a = mkEl("mkCopyBox"); a.value = t; a.style.display 
   mkEl("mkText").addEventListener("input", function(){ mkEl("mkErr").textContent = ""; });
   ["mkText", "mkWant"].forEach(function(id){ mkEl(id).addEventListener("keydown", function(e){ if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); mkSubmit(); } }); });
   mkEl("mkCopy").addEventListener("click", mkCopyAll);
+  mkEl("mkDlAll").addEventListener("click", mkDownloadAll); mkEl("mkImp").addEventListener("click", mkImportPick);
+  mkIdb("all").then(function(L){ if(L && L.length){ MK.local = (MK.local || []).concat(L.filter(function(x){ return !(MK.local || []).some(function(y){ return y.id === x.id; }); })); mkRenderList(); } });
   mkEl("mkItems").addEventListener("click", function(e){
-    var L = mkSorted(), ok = e.target.getAttribute && e.target.getAttribute("data-ok");
+    var L = mkSorted(), ok = e.target.getAttribute && e.target.getAttribute("data-ok"), pl = e.target.getAttribute && e.target.getAttribute("data-play"), dl = e.target.getAttribute && e.target.getAttribute("data-dl");
+    if(pl != null){ e.stopPropagation(); return mkJump(L[+pl]); }
+    if(dl != null){ e.stopPropagation(); return mkDownload(L[+dl]); }
     if(ok != null){ var d = L[+ok]; e.stopPropagation();
       if(MK.db && d && !/^local/.test(d.id||"")) MK.db.collection("marks").doc(d.id).update({status: "confirmed", confirmedAt: Date.now(), updated: Date.now()}).catch(function(){ mkToast("Не удалось сохранить подтверждение"); });
       return; }

@@ -53,8 +53,22 @@ async function main(command, args) {
   // (Р5.7, 26.11) выгрузка отметки из страницы одним файлом (кнопка «В файл», src/marks.js mkExportFile: sim-cs2/mark-export v1) — разложить
   // на запись и вложения и перевести тем же convert
   if (command === 'import') {
-    const ex = json(read(input));
-    need(ex && ex.format === 'sim-cs2/mark-export' && ex.version === 1 && ex.doc && typeof ex.snapshot === 'string', 'Не выгрузка отметки (sim-cs2/mark-export v1)');
+    const all = json(read(input));
+    // (28.11) архив отметок со страницы (кнопка «Скачать все», sim-cs2/mark-bundle v1): каждая — своя папка пакета внутри output
+    if (all && all.format === 'sim-cs2/mark-bundle') {
+      need(all.version === 1 && Array.isArray(all.marks), 'Архив отметок другой версии (знаю sim-cs2/mark-bundle v1)');
+      const fsx = require('node:fs'), px = require('node:path'), os = require('node:os'); freshDir(output); const res = [];
+      for (let i = 0; i < all.marks.length; i++) { const f = px.join(fsx.mkdtempSync(px.join(os.tmpdir(), 'mark-b-')), 'm.json'); fsx.writeFileSync(f, JSON.stringify(all.marks[i]));
+        const r = require('node:child_process').spawnSync(process.execPath, [__filename, 'import', f, px.join(output, String(i + 1).padStart(3, '0') + '-' + String(all.marks[i].id || 'mark').replace(/[^\w.-]+/g, '_'))], { encoding: 'utf8' });
+        res.push({ n: i + 1, id: all.marks[i].id || null, ok: r.status === 0, err: r.status ? (r.stderr || '').trim().slice(-300) : null }); }
+      return stdout(stringify({ bundle: input, count: all.marks.length, imported: res.filter(x => x.ok).length, results: res }));
+    }
+    const ex = all;
+    need(ex && ex.format === 'sim-cs2/mark-export' && (ex.version === 1 || ex.version === 2) && ex.doc && typeof ex.snapshot === 'string', 'Не выгрузка отметки (sim-cs2/mark-export v1 / v2)');
+    // v2: контрольные суммы SHA-256 частей (как их считает страница: снимки — строкой, остальное — JSON.stringify)
+    if (ex.version === 2 && ex.checksums) { const h = t => t == null ? null : require('node:crypto').createHash('sha256').update(t, 'utf8').digest('hex');
+      for (const k of ['doc', 'snapshot', 'pre', 'trace', 'diag']) { const want = ex.checksums[k], got = h(k === 'snapshot' || k === 'pre' ? ex[k] : JSON.stringify(ex[k]));
+        need(!want || !got || want === got, 'Контрольная сумма части «' + k + '» не совпадает — файл повреждён или изменён'); } }
     const fsx = require('node:fs'), os = require('node:os'), px = require('node:path'), tmp = fsx.mkdtempSync(px.join(os.tmpdir(), 'mark-import-'));
     const put = (name, data) => { const f = px.join(tmp, name); fsx.writeFileSync(f, data); return f; };
     const opt = { snapshot: put('snapshot.json', ex.snapshot) };
