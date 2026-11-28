@@ -1,6 +1,8 @@
 // (28.11, Scenario Lab S-12…S-15, S-20) Библиотека ошибок лаборатории — сторона нейросети. Хранилище: rebuild/lab/issues.json (одно; страница
 // показывает его через производный view/lab-issues.js и сливает со своим — localStorage / база страницы; решение владельца — только на
 // странице). Описание владельца и исходная запись не меняются; история статусов дополняется.
+//   add --record=запись.json --tick=N --text=… [--players=T2,T3] [--from=N --to=N] [--by=нейросеть]   — зарегистрировать эпизод из записи run.js
+//                               (наблюдение нейросети: статус «требуется разбор» — не подтверждённая ошибка; отпечаток состояния на тике считается)
 //   import <экспорт.json>      — принять экспорт со страницы (новые ошибки, решения и комментарии владельца)
 //   list [--status=…] [--scenario=…] [--map=…]      show <id>
 //   repro <id> [--core=путь]    — воспроизвести эпизод: та же конфигурация и seed, игра до тика ошибки, отпечаток состояния = записанному?
@@ -26,7 +28,21 @@ function save(D) {
 const find = (D, id) => { const x = D.issues.find(i => i.id === id); if (!x) { console.error('нет ошибки ' + id); process.exit(2); } return x; };
 const hist = (x, status, by, note) => { x.status = status; x.history.push({ t: Date.now(), status, by, note: note || '' }); };
 const D = load();
-if (cmd === 'import') {
+function stateFp(map, rec, at) {
+  const PY = process.platform === 'win32' ? 'python' : 'python3', core = opt('core') || path.join(os.tmpdir(), 'simlab-repro-' + map + '.js');
+  if (!opt('core')) cp.execFileSync(PY, [path.join(ROOT, 'tools', 'node', 'core_build.py'), '--map', map, core], { cwd: ROOT, stdio: 'ignore' });
+  const EV = require(path.join(ROOT, 'tools', 'node', 'core_run.js')).load(path.resolve(core));
+  EV('labSet(' + JSON.stringify({ tTac: rec.config.tTac, ctSetup: rec.config.ctSetup, strict: rec.config.strict }) + '); freshMatch(' + rec.seed + '); var __n = 0; while(tick < ' + at + ' && __n++ < 3000000) stepTick(); 1');
+  return { fp: EV('(function(){ var s = JSON.stringify([score, bots.map(function(b){ return [b.id, b.x, b.y, b.z, b.hp, b.alive, b.facing]; })]), h = 2166136261 >>> 0; for(var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h; })()'), build: EV('typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null') };
+}
+if (cmd === 'add') {
+  const rec = JSON.parse(fs.readFileSync(opt('record'), 'utf8')), at = +opt('tick'), now = Date.now(), st = stateFp(rec.map, rec, at), by = opt('by', 'нейросеть');
+  const x = { id: 'LI-' + now.toString(36), created: now, scenario: rec.scenario || opt('scenario') || null, map: rec.map.charAt(0).toUpperCase() + rec.map.slice(1), text: opt('text'), kind: opt('from') ? 'range' : 'moment',
+    at: opt('from') ? { from: +opt('from'), to: +opt('to') } : { tick: at }, players: String(opt('players', '')).split(',').filter(Boolean),
+    record: { seed: rec.seed, cfg: { tTac: rec.config.tTac, ctSetup: rec.config.ctSetup, strict: !!rec.config.strict, round: rec.config.round, start: rec.config.start || 'buy' }, build: st.build, git: rec.version.git, match: rec.start.match, round: rec.start.round, t0: rec.start.tick, end: rec.end, events: rec.events },
+    state: { tick: at, fp: st.fp }, status: 'требуется разбор', history: [{ t: now, status: 'новая', by, note: 'найдено в записи лаборатории' }, { t: now + 1, status: 'требуется разбор', by, note: 'наблюдение, не подтверждённая ошибка: нужен причинный разбор' }], comments: [], links: [] };
+  D.issues.push(x); save(D); console.log(x.id + ' зарегистрирована (' + x.status + '), отпечаток на тике ' + at + ': ' + st.fp);
+} else if (cmd === 'import') {
   const E = JSON.parse(fs.readFileSync(pos[0], 'utf8')); let n = 0, u = 0;
   for (const x of E.issues || []) { const y = D.issues.find(i => i.id === x.id);
     if (!y) { D.issues.push(x); n++; continue; }
