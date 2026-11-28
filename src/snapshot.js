@@ -89,7 +89,10 @@ function mkSnapExt(){
   var G = nadeGuessStore.all(), base = (MAP.nadeguess && MAP.nadeguess.g) || {}, own = {}, k, live = {};
   for(k in G) if(!(k in base) || base[k] !== G[k]) own[k] = G[k];
   for(k in PATHQ){ var q = PATHQ[k]; if(q && tick - q.t <= PATHQ_TTL && q.t <= tick) live[k] = q; }
-  return {guess: own, rt: nadeGuess.rt, pathq: live, pathqN: PATHQ_N, sf: mkStaticFields()};
+  // (H-22, 28.11) обязательный след бота (_dlog, _dlogA в DLOG.observed — пишется всегда, Р3.3) читает сторож PROB, который входит в снимок:
+  // без следа снимок на тике N дальше давал другой PROB (I-23: why.arb → null). Весь DLOG по-прежнему вне снимка — только эти два ключа
+  var dl = {}; for(k in DLOG.observed){ var o = DLOG.observed[k]; if(o._dlog || o._dlogA) dl[k] = {_dlog: o._dlog || [], _dlogA: o._dlogA || []}; }
+  return {guess: own, rt: nadeGuess.rt, pathq: live, pathqN: PATHQ_N, sf: mkStaticFields(), dlog: dl};
 }
 // (Т-1б) поля-кэши, которые игра дописывает в объекты неизменяемых данных (MK_STATIC_FIELDS — из реестра, строки f:): [путь объекта, поле, значение]
 function mkStaticFields(){
@@ -112,6 +115,8 @@ function mkExtRestore(x){
   var R = nadeGuess.rt; for(k in R) delete R[k]; for(k in x.rt) R[k] = x.rt[k];
   PATHQ = x.pathq; PATHQ_N = x.pathqN;
   if(x.sf) mkStaticFieldsRestore(x.sf);
+  if(x.dlog){ DLOG.observed = {}; for(k in x.dlog){ DLOG.observed[k] = {_dlog: x.dlog[k]._dlog, _dlogA: x.dlog[k]._dlogA};
+    if(DLOG.by[k]){ DLOG.by[k]._dlog = x.dlog[k]._dlog; DLOG.by[k]._dlogA = x.dlog[k]._dlogA; } } }
 }
 // граф связей → состояние снимка: Lp — вырезанные связи страницы до восстановления, NAV_UNLINKED — уже из снимка. Общая история —
 // одинаковое начало списков; вырезанное страницей позже — вернуть (ребро и место хранит запись, 370 navUnlinkBlocked), вырезанное в снимке
