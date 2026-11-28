@@ -49,6 +49,13 @@ const ok = [], bad = []; const t = (name, cond, info) => (cond ? ok : bad).push(
   await pg.click('#labMenuB'); await pg.click('[data-cat="08"]');
   t('индикатор «ждёт проверки» на карточке', await pg.$$eval('.labInd .warn', L => L.length) > 0);
   t('localStorage: библиотека сохраняется', await pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('simlab-v1')).issues.length > 0; } catch (e) { return false; } }));
+  // память страницы во время сценария и объём хранилища (п. 9)
+  const mem = await pg.evaluate(() => performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1);
+  const store = await pg.evaluate(() => (localStorage.getItem('simlab-v1') || '').length);
+  t('замер: куча JS страницы ' + mem + ' МБ, хранилище лаборатории ' + Math.round(store / 1024) + ' КБ, запись ' + await pg.evaluate(() => window.__ev('Math.round(JSON.stringify(LABREC).length/1024)')) + ' КБ', mem > 0);
+  // сохранность после перезагрузки (п. 6): ошибка, статус, история, история запусков
+  await pg.reload(); await pg.waitForFunction(() => typeof window.__ev === 'function', null, { timeout: 120000 }); await pg.waitForTimeout(1500);
+  t('после перезагрузки: ошибка, статус и история на месте', await pg.evaluate(i => window.__ev('var x = LABV.store.issues.filter(function(y){ return y.id === "' + i + '"; })[0]; !!(x && x.status === "ожидает проверки владельцем" && x.history.length >= 2 && LABV.store.history.length >= 1)'), id));
   t('ошибок страницы нет', !errs.length, errs.slice(0, 3).join(' | '));
   await br.close();
   console.log((bad.length ? 'НЕ ПРОШЛО ' + bad.length + ':\n- ' + bad.join('\n- ') + '\n' : '') + 'прошло ' + ok.length + ': ' + ok.join('; '));
