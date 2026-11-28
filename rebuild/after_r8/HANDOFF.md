@@ -125,6 +125,6 @@ bebb4773 → 91191538; L1 на коммитах v645a (игра та же — с
   первая проблема LI-mx0obv8q (требуется разбор), пробел I-4-lab1 (на Mirage нет сплита Ramp + Connector), пакет 27 карточек на согласование.
 - Проверки, которые запустить после итоговой L1 / L2 `v645a` (не нагружать облако параллельно с ними): `node tools/lab/ui_test.js <sim>`,
   `node tools/lab/cycle_test.js`, `node tools/lab/strict_test.js --base=<ядро 3ba3662d>`, `node tools/lab/coverage.js`,
-  `node tools/lab/thumbs.js <sim-mirage> <sim-ancient>` (картинки), затем L1 на вершине `scenario-lab`.
+  картинки карточек рисуются в странице из набора карты (labThumbDraw), затем L1 на вершине `scenario-lab`.
 - Слияние: `scenario-lab` → `v645a` после приёмки L1 / L2 `v645a` и проверок выше; затем сборка `src/mkpub.py` обеих карт и публикация
   (этому аккаунту основные страницы недоступны — новые артефакты: Mirage DvRL8TjH36zv8h9xUDEZ2e, Ancient PSh7A7NzJemGVmMz8XVWNT — обновить).

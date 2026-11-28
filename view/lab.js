@@ -16,7 +16,7 @@ var LAB_EV = {kill: ["☠", "убийства"], dmg: ["·", "урон"], throw:
 // 02, 03, 05 стартуют со снимка отметки или выставленной позиции — сцены реестра (rebuild/scene_registry.json) и отметки (кнопка «Отметки»)
 var LAB_START = [["buy", "закупка"], ["setup", "после занятия карты"], ["execute", "перед исполнением"], ["contact", "первый контакт"], ["plant", "после планта"], ["clutch", "клатч (один живой)"]];
 var LABV = {on: false, ui: null, cat: null, card: null, cfg: null, run: null, rate: 1, filt: {kill: 1, throw: 1, det: 1, bomb: 1, phase: 1, recall: 1, blocked: 1, ctSetup: 1, roundEnd: 1},
-  player: "", sel: null, drag: null, store: null, inspect: "", knowView: false};
+  player: "", sel: null, drag: null, store: null, inspect: "", knowView: false, thumbs: null};
 function labEl(t, cls, html){ var e = document.createElement(t); if(cls) e.className = cls; if(html != null) e.innerHTML = html; return e; }
 function labEsc(t){ return String(t == null ? "" : t).replace(/[&<>"']/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]; }); }
 // ---------- хранилище: localStorage + база страницы (если есть) + ошибки из репозитория
@@ -74,15 +74,35 @@ function labInd(cardId){
   return (open ? "<i class=red title='открытые ошибки" + (again ? ", повторно возникших " + again : "") + "'>" + open + "</i>" : "") + (wait ? "<i class=warn title='исправление ждёт проверки владельцем'>!</i>" : "") +
     (okN && !open && !wait ? "<i class=ok title='зарегистрированные исправления приняты (не значит, что сценарий доказан целиком)'>✓</i>" : "");
 }
-// картинка карточки — кадр 3D-вида района карты (view/lab-thumbs.js, tools/lab/thumbs.js): район — по тексту карточки, иначе по категории
+// картинка карточки — схема района карты, нарисованная из набора карты (навмеш, сайты, спавны; не кадр игры): район — по тексту карточки, иначе по категории
 function labRegion(c){ var t = (c.title + " " + c.f.situation + " " + c.f.roles).toLowerCase();
   if(/закуп|эконом|спавн|заморозк|freeze/.test(t)) return c.category === "09" ? "ctspawn" : "tspawn";
   if(/\bb\b|b site|b apartment|апартамент|b-сайт|на b\b/.test(t)) return "B";
   if(/\ba\b|a site|ramp|palace|tetris|на a\b/.test(t)) return "A";
   if(/мид|mid|connector|window|коннектор/.test(t)) return "mid";
   return {"09": "ctspawn", "14": "tspawn", "10": "A", "11": "B", "12": "A", "13": "A"}[c.category] || "mid"; }
-function labThumb(card){ var T = typeof LAB_THUMBS !== "undefined" ? LAB_THUMBS[(MAP && MAP.name || "").toLowerCase()] : null, k = T && T[labRegion(card)];
-  return k ? "<img alt='' src='" + k + "'>" : "<div class=ph></div>"; }
+function labThumb(card){ var k = labRegion(card), m = (MAP && MAP.name || "").toLowerCase(), T = LABV.thumbs || (LABV.thumbs = {});
+  if(!T[m + k]) T[m + k] = labThumbDraw(k);
+  return T[m + k] ? "<img alt='' src='" + T[m + k] + "'>" : "<div class=ph></div>"; }
+// схема 320×180: проходимые области навмеша (выше этаж — светлее), сайты A / B, спавны T / CT, кольцо района; цвета — токены DESIGN.md
+function labThumbDraw(k){
+  var A = MAP && MAP.navmesh && MAP.navmesh.areas; if(!A || typeof SITES === "undefined") return null;
+  var P = {A: SITES.A, B: SITES.B, mid: typeof GEO !== "undefined" && GEO.ctMid || {x: (SITES.A.x + SITES.B.x)/2, y: (SITES.A.y + SITES.B.y)/2}, tspawn: T_SPAWN, ctspawn: CT_SPAWN}, c = P[k];
+  if(!c) return null;
+  var W = 320, H = 180, sc = W / 1100, cv = document.createElement("canvas"); cv.width = W*2; cv.height = H*2; var g = cv.getContext("2d"); g.scale(2, 2);
+  var X = function(x){ return W/2 + (x - c.x)*sc; }, Y = function(y){ return H/2 + (y - c.y)*sc; };
+  var poly = function(pts){ g.beginPath(); pts.forEach(function(p, i){ g[i ? "lineTo" : "moveTo"](X(p.x), Y(p.y)); }); g.closePath(); };
+  g.fillStyle = "#0c0f0b"; g.fillRect(0, 0, W, H);
+  var zs = A.map(function(a){ return a.z; }).sort(function(p, q){ return p - q; }), z0 = zs[Math.floor(zs.length*0.05)], z1 = zs[Math.floor(zs.length*0.95)] || z0 + 1;
+  A.slice().sort(function(p, q){ return p.z - q.z; }).forEach(function(a){
+    var t = Math.max(0, Math.min(1, (a.z - z0) / (z1 - z0 || 1))), v = Math.round(38 + t*34);
+    g.fillStyle = "rgb(" + v + "," + Math.round(v*1.12) + "," + Math.round(v*0.9) + ")"; poly(a.points); g.fill(); });
+  ["A", "B"].forEach(function(s){ var S = SITES[s]; if(!S) return; if(S.poly){ g.fillStyle = "rgba(179,205,99," + (k === s ? 0.38 : 0.2) + ")"; poly(S.poly); g.fill(); }
+    g.fillStyle = "#b3cd63"; g.font = "700 18px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(s, X(S.x), Y(S.y)); });
+  [[T_SPAWN, "#d9a24a", "T"], [CT_SPAWN, "#5a9bd9", "CT"]].forEach(function(r){ if(!r[0]) return; g.fillStyle = r[1]; g.beginPath(); g.arc(X(r[0].x), Y(r[0].y), 7, 0, 7); g.fill();
+    g.fillStyle = "#0c0f0b"; g.font = "700 8px sans-serif"; g.fillText(r[2], X(r[0].x), Y(r[0].y) + 0.5); });
+  g.strokeStyle = "#e7c873"; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); g.arc(W/2, H/2, 34, 0, 7); g.stroke();
+  try { return cv.toDataURL("image/png"); } catch(e){ return null; } }
 function labOpen(on){
   var U = LABV.ui; if(!U) return; U.menu.classList.toggle("on", !!on); if(!on) return;
   var C = LAB_CATALOG, cat = LABV.cat || C.categories[0].id, map = (MAP && MAP.name || "").toLowerCase();
