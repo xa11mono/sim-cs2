@@ -1,0 +1,5 @@
+{
+  card: 'B rush',
+  config: {},
+  actual: { id: 'execB_bapartment', site: 'B', style: 'exec' }
+}

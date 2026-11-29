@@ -317,7 +317,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
     // (этап 3, P2-2) и свои: кто рядом или видел бросок, знает о нём так же, как враг; остальным — колл «флешу!» в войсе
     bots.forEach(function(o){ if(o.alive && o !== b && (DM.hypot(o.x-b.x, o.y-b.y) < 450 || hasVision(o.x, o.y, b.x, b.y))) nd.aware[o.id] = true; });
   }
-  nadesInAir.push(nd); soundEv("sndNade", "throw", b.x, b.y);
+  nadesInAir.push(nd); simEvOut(simEvIn("nadeLaunch", [nd])); soundEv("sndNade", "throw", b.x, b.y);
   b._thrownT = tick;   // (22.11, Ж23-П4) бросок слышно — бот знает, что мог себя выдать (220 knowMeRevealed)
   // (00_PLAN п.14) флешка под чужой пик (nadeTask.peekFor, 390) — выглядывающий ждёт её хлопка (tick: _waitPopKey), до срабатывания по полёту
   var pkT = b.nadeTask && b.nadeTask.type === type && b.nadeTask.peekFor, pkB = pkT && bots.filter(function(o){ return o.id === pkT && o.alive; })[0];
@@ -343,7 +343,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
       var vpN = visParts(o.x, o.y, o.crouching, b.x, b.y, b.crouching, true, o.z, b.z);
       if((vpN.head || vpN.body) && !smokeBlocks(o.x, o.y, b.x, b.y) && inFov(o, b.x, b.y) && tick >= (o.blindUntil||0)){
         intelPush(enemyTeam, {type:"spotted", x:b.x, y:b.y, id:b.id, by:o.id, conf:1});
-        knowIntel(o, {x:b.x, y:b.y, tick:tick});
+        knowIntel(o, {x:b.x, y:b.y, tick:tick}, "seen-throw");
       } else if(dd <= NADE_HEAR_R){
         knowHear(o, {x:b.x, y:b.y, tick:tick, team:b.team, src:b.id, kind:"nade"});
       }

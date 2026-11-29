@@ -1,0 +1,34 @@
+[
+  {
+    "map": "mirage",
+    "protocol": "file",
+    "workerMessages": 33,
+    "audio": "running",
+    "version": "версия 645, 29.11",
+    "ok": true
+  },
+  {
+    "map": "ancient",
+    "protocol": "file",
+    "workerMessages": 22,
+    "audio": "running",
+    "version": "версия 645, 29.11",
+    "ok": true
+  },
+  {
+    "map": "mirage",
+    "protocol": "http",
+    "workerMessages": 29,
+    "audio": "running",
+    "version": "версия 645, 29.11",
+    "ok": true
+  },
+  {
+    "map": "ancient",
+    "protocol": "http",
+    "workerMessages": 29,
+    "audio": "running",
+    "version": "версия 645, 29.11",
+    "ok": true
+  }
+]

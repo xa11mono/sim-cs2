@@ -45,7 +45,7 @@ async function page(sim, fn) { const { chromium } = require('playwright'), br = 
     const exp2 = await page(sim2, async pg => {
       await pg.evaluate(e => { localStorage.setItem('simlab-v1', JSON.stringify({issues: JSON.parse(e).issues, history: [], seedSeen: true, seed: 3})); }, exp);   // хранилище владельца как было
       await pg.reload(); await pg.waitForFunction(() => typeof window.__ev === 'function', null, { timeout: 120000 }); await pg.waitForTimeout(1200);
-      await pg.click('#btnLab'); await pg.click('[data-cat="08"]');
+      await pg.click('#btnLab'); await pg.click('.tabs [data-cat^="mech:"]'); await pg.click('[data-cat="mech:decide"]');
       step('карточка: индикатор «ждёт проверки»', await pg.$$eval('.labInd .warn', L => L.length) > 0);
       await pg.click('[data-issue]');
       step('владелец видит причину и исправление', await pg.evaluate(() => /первопричина/.test(document.body.innerText) && /исправление/.test(document.body.innerText)));

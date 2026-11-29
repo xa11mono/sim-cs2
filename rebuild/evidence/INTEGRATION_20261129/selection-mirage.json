@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "cards": [
+    {
+      "scenario": "tac:execA|T:splitA_tetris",
+      "tac": "splitA_tetris",
+      "eventTick": 1908,
+      "start": "sit:execute",
+      "reached": true,
+      "tick": 1908
+    },
+    {
+      "scenario": "tac:execA|T:execA_palaceexit",
+      "tac": "execA_palaceexit",
+      "eventTick": 2839,
+      "start": "sit:execute",
+      "reached": true,
+      "tick": 2839
+    }
+  ]
+}

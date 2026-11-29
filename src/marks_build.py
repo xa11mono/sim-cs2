@@ -83,7 +83,7 @@ def inject(s):
     import hashlib
     build_sha = hashlib.sha256((s + module_source()).encode('utf-8')).hexdigest(); build = build_sha[:16]
     # (Р5.7, 26.11) для identity отметки v2: полный SHA-256 исходника игры и SHA-256 исходника dmath (одинаковая математика — та же версия)
-    dmath_sha = hashlib.sha256(open(os.path.join(HERE, '..', 'engine', 'core', 'dmath.ts'), 'rb').read()).hexdigest()
+    dmath_sha = hashlib.sha256(open(os.path.join(HERE, '..', 'engine', 'core', 'dmath.ts'), encoding='utf-8').read().encode('utf-8')).hexdigest()
     # (Т-2) память между матчами — по классам реестра состояния (одно место): чистый старт матча (marks.js mkMatchClean) её не трогает
     REG = json.load(open(REGISTRY, encoding='utf-8'))
     keep = sorted(k[2:] for k, o in REG.items() if k.startswith('g:') and o.get('class') in ('постоянная память', 'серия'))

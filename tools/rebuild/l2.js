@@ -99,7 +99,7 @@ function request() {
     // тесты самой системы проверок (долгие — не в L0): сборка пачкой = по одной и повтор байт в байт; ключ кэша сборок полон (strace);
     // модель допуска раннера (procguard_test)
     if (!opt('no-tool-tests')) { L.push('', '## Тесты системы проверок');
-      for (const [n, a] of [['сборка пачкой = по одной, повтор тот же', [path.join(ROOT, 'tools', 'tests', 'build_batch_test.py')]], ['ключ кэша сборок полон', [path.join(ROOT, 'tools', 'tests', 'build_inputs_test.py')]],
+      for (const [n, a] of [['сборка пачкой = по одной, повтор тот же', [path.join(ROOT, 'tools', 'tests', 'build_batch_test.py')]], ['LF = CRLF, лаборатория в обеих картах', [path.join(ROOT, 'tools', 'tests', 'build_line_endings_test.py')]], ['ключ кэша сборок полон', [path.join(ROOT, 'tools', 'tests', 'build_inputs_test.py')]],
         ['допуск раннера (procguard_test)', [path.join(ROOT, 'tools', 'measure', 'procguard_test.py')]],
         // (28.11) вариант B (движок + пакеты файлами): регрессия после переноса сборки в main() прошла незамеченной — теперь собирается здесь
         ['сборка варианта B', [path.join(ROOT, 'src', 'build_variants.py'), '--variant-b', path.join(tmp, 'variant-b')]]]) {

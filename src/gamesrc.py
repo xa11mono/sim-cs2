@@ -59,7 +59,9 @@ def read_game_file(f):
     позиции те же); остальное — как есть. Байты — для склейки (game_source), как раньше."""
     p = f if os.path.isabs(f) else game_path(f)
     if not p.endswith('.ts'):
-        return r7_wasm_in(open(p, 'rb').read())
+        # Git on Windows may leave CRLF in an existing checkout. Build markers,
+        # source identities and the module bundler use canonical LF text.
+        return r7_wasm_in(open(p, 'rb').read().replace(b'\r\n', b'\n'))
     import subprocess
     r = subprocess.run(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'rebuild', 'game_src.js'), 'strip', p],
                        capture_output=True)

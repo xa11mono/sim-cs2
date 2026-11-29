@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "cards": [
+    {
+      "scenario": "tac:execA|T:execA",
+      "tac": "execA",
+      "eventTick": 3581,
+      "start": "sit:execute",
+      "reached": true,
+      "tick": 3581
+    },
+    {
+      "scenario": "tac:execA|T:splitA",
+      "tac": "splitA",
+      "eventTick": 2148,
+      "start": "sit:execute",
+      "reached": true,
+      "tick": 2148
+    }
+  ]
+}

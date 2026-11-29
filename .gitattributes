@@ -1,0 +1,8 @@
+# Reproducible source, map and mark identities on Windows and Unix.
+* text=auto eol=lf
+*.gz binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.wasm binary
+*.woff2 binary

@@ -6459,8 +6459,8 @@
    "read_by_core": [
     "bomb.js:272",
     "bomb.js:357",
-    "damage.js:144",
-    "damage.js:144",
+    "damage.js:146",
+    "damage.js:146",
     "shoot.js:68",
     "round.js:159",
     "tick-step.js:30",
@@ -6497,13 +6497,13 @@
    "var": "DLOG",
    "class": "диагностика",
    "read_by_core": [
-    "sites-spots.js:234",
+    "sites-spots.js:235",
     "knowledge.js:107",
-    "knowledge.js:109",
+    "knowledge.js:110",
     "look-arbiter.js:184",
     "look-arbiter.js:184",
-    "lineups.js:252",
-    "lineups.js:260",
+    "lineups.js:253",
+    "lineups.js:261",
     "move.js:26",
     "move.js:26",
     "trace.js:9",
@@ -6555,15 +6555,15 @@
    "var": "KNOW_LOG",
    "class": "диагностика",
    "read_by_core": [
-    "knowledge.js:275"
+    "knowledge.js:277"
    ]
   },
   {
    "var": "KNOW_TRACE",
    "class": "диагностика",
    "read_by_core": [
-    "knowledge.js:273",
-    "knowledge.js:273"
+    "knowledge.js:275",
+    "knowledge.js:275"
    ]
   },
   {
@@ -6595,41 +6595,37 @@
    "var": "PROB",
    "class": "диагностика",
    "read_by_core": [
+    "problem-watch.js:6",
+    "problem-watch.js:6",
+    "problem-watch.js:6",
+    "problem-watch.js:6",
+    "problem-watch.js:6",
+    "problem-watch.js:7",
+    "problem-watch.js:7",
+    "problem-watch.js:7",
+    "problem-watch.js:7",
+    "problem-watch.js:15",
+    "problem-watch.js:15",
+    "problem-watch.js:15",
+    "problem-watch.js:18",
     "problem-watch.js:20",
-    "problem-watch.js:20",
-    "problem-watch.js:20",
-    "problem-watch.js:20",
-    "problem-watch.js:20",
-    "problem-watch.js:20",
-    "problem-watch.js:20",
-    "problem-watch.js:20",
-    "problem-watch.js:32",
-    "problem-watch.js:37",
-    "problem-watch.js:37",
-    "problem-watch.js:38",
-    "problem-watch.js:38",
-    "problem-watch.js:38",
-    "problem-watch.js:40",
-    "problem-watch.js:40",
-    "problem-watch.js:40",
-    "problem-watch.js:40",
-    "problem-watch.js:41",
-    "problem-watch.js:44",
-    "problem-watch.js:44",
-    "problem-watch.js:44",
-    "problem-watch.js:44",
-    "problem-watch.js:45",
-    "problem-watch.js:45",
-    "problem-watch.js:61",
-    "problem-watch.js:61",
-    "problem-watch.js:62",
-    "problem-watch.js:62",
-    "problem-watch.js:62",
-    "problem-watch.js:62",
-    "problem-watch.js:62",
-    "problem-watch.js:65",
-    "problem-watch.js:66",
-    "problem-watch.js:66",
+    "problem-watch.js:21",
+    "problem-watch.js:21",
+    "problem-watch.js:22",
+    "problem-watch.js:22",
+    "problem-watch.js:23",
+    "problem-watch.js:24",
+    "problem-watch.js:24",
+    "problem-watch.js:27",
+    "problem-watch.js:27",
+    "problem-watch.js:33",
+    "problem-watch.js:49",
+    "problem-watch.js:76",
+    "problem-watch.js:77",
+    "problem-watch.js:78",
+    "problem-watch.js:79",
+    "problem-watch.js:81",
+    "problem-watch.js:86",
     "lab-rec.js:30",
     "lab-rec.js:30",
     "lab-rec.js:30",
@@ -6654,7 +6650,7 @@
    "var": "RUN_MATCH_SUB",
    "class": "диагностика",
    "read_by_core": [
-    "round.js:266"
+    "round.js:267"
    ]
   },
   {
@@ -6747,12 +6743,12 @@
    "var": "nadeFx",
    "class": "показ",
    "read_by_core": [
-    "damage.js:114",
-    "damage.js:229",
-    "damage.js:248",
-    "damage.js:248",
-    "damage.js:248",
-    "decide.js:263",
+    "damage.js:116",
+    "damage.js:231",
+    "damage.js:250",
+    "damage.js:250",
+    "damage.js:250",
+    "decide.js:266",
     "round.js:104",
     "modes.js:225"
    ]
@@ -7093,8 +7089,7 @@
    "field": "_stopWhy",
    "class": "диагностика",
    "read_by_core": [
-    "problem-watch.js:28",
-    "problem-watch.js:58",
+    "problem-watch.js:11",
     "trace.js:38",
     "trace.js:38"
    ]
@@ -7117,7 +7112,7 @@
    "field": "_walkWhy",
    "class": "диагностика",
    "read_by_core": [
-    "problem-watch.js:28",
+    "problem-watch.js:11",
     "trace.js:38"
    ]
   },

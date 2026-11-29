@@ -1,0 +1,5 @@
+dist/mirage.html 3bd3901e183c45a1c4694d6fca5f364aaa068b7a399104c7603f19c94beb23ce LF = CRLF
+dist/ancient.html 7fc9868347b54900adb16dd0b357b8193c4e1a39ca86451bcfbc6fd6c9015544 LF = CRLF
+mirage-radar.html 53abe5905222947e160edb4ad67f00a05ff817f59bdd90b7bdcda93cba9f4aa2 LF = CRLF
+ancient-radar.html 1e42d0c233a4c9523f03c7cd4332143d6cae75c9458594b4db48814798ac011e LF = CRLF
+PASS: LF and CRLF, 1499 source files; Scenario Lab embedded in all four pages

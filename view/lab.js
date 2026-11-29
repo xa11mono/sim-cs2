@@ -160,8 +160,8 @@ function labOpen(on){
     mid = G.items.length ? "<div class=labGrid>" + G.items.map(function(o){ return card({id: o.id, link: o.link, scheme: o.scheme, title: o.title, sub: o.kind + " · событие: " + o.ev}); }).join("") + "</div>" :
       "<div class=labEmpty>На карте " + labEsc(MAP && MAP.name || "") + " нет реализованных розыгрышей этого вида.</div>"; }
   else if(sec === "mech"){ var gid = cat.slice(5), GR = C.groups.filter(function(g){ return g.id === gid; })[0] || {cards: []};
-    mid = "<div class=labGrid>" + GR.cards.map(function(id){ var c = labCard(id); if(!c) return ""; var here = !c.maps.length || c.maps.indexOf(map) >= 0;
-      return card({id: c.id, title: labTitle(c), sub: !here ? "для другой карты" : c.sit ? "событие: " + labSitName(c.sit) : "запуск по отметке / инструментом", off: !here || !c.sit}); }).join("") + "</div>"; }
+    mid = "<div class=labGrid>" + GR.cards.map(function(id){ var c = labCard(id); if(!c) return ""; var here = !c.maps.length || c.maps.indexOf(map) >= 0, resolved = labMechanicPlan(c);
+      return card({id: c.id, title: labTitle(c), sub: !here ? "для другой карты" : resolved.sit ? "событие: " + labSitName(resolved.sit) : "запуск по отметке / инструментом", off: !here || !resolved.sit}); }).join("") + "</div>"; }
   else mid = cat === "err:hist" ? (hist.length ? hist.map(function(h, i){ return "<button class=labCat data-hist='" + i + "'><span>" + labEsc(labWhatName(h.scenario)) + (h.outcome ? " — " + labEsc(h.outcome) : "") + "</span><i>seed " + h.seed + "</i></button>"; }).join("") : "<div class=labEmpty>Запусков пока не было.</div>") :
     ((cat === "err:wait" ? wait : issues).map(issueRow).join("") || "<div class=labEmpty>" + (cat === "err:wait" ? "Исправлений, ждущих вашей проверки, нет." : "Ошибок пока не зарегистрировано: запустите сценарий и нажмите «Отметить ошибку».") + "</div>");
   U.menu.innerHTML = "<div class=hd><h2>Лаборатория сценариев · " + labEsc(MAP && MAP.name || "") + "</h2>" + tabs + "<button class=sec id=labExp>Экспорт</button><button class=sec id=labImp>Импорт</button><button class='sec x' id=labClose aria-label='Закрыть'>×</button></div>" +
@@ -186,7 +186,7 @@ function labOpts(list, cur, rnd){ return "<option value=''>" + rnd + "</option>"
 // что зафиксировано и что ищется — одна строка правды для панели и уведомления запуска
 function labPlan(){ var o = labTacItem(LABV.card), c = !o && labCard(LABV.card); if(!o && !c) return null;
   return o ? {title: o.title, kind: o.kind, brief: o.brief, sit: o.sit, ev: o.ev, cfg: o.cfg, side: o.side, link: o.link, item: o} :
-    {title: labTitle(c), kind: c.id, brief: c.f.situation, sit: c.sit, ev: c.sit ? labSitName(c.sit) : null, cfg: {}, card: c, noSit: c.noSit}; }
+    Object.assign({title: labTitle(c), kind: c.id, brief: c.f.situation, ev: c.sit ? labSitName(c.sit) : null, card: c}, labMechanicPlan(c)); }
 function labSide(){
   var P = labPlan(); if(!P) return "<div class=labEmpty>Выберите карточку: что хотите проверить.</div>";
   var cfg = LABV.cfg || {}, T = MAP.tactics || {}, c = P.card, f = c ? c.f : {}, L = labIssuesOf(P.link || LABV.card);

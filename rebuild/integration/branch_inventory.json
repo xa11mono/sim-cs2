@@ -1,0 +1,269 @@
+[
+  {
+    "ref": "origin/claude/3d-view-design-style-y4xkd2",
+    "sha": "b46b25a7517524f393223ce1ce372e221e6fa0fd",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "8ef9cb0c v571: 3D-вид карты по кнопке «3D» (625_view3d, своё WebGL2, только показ)"
+    ]
+  },
+  {
+    "ref": "origin/claude/affectionate-lamport-a60ju7",
+    "sha": "2cfa4d8a2eea49097443dd37290c2acb7d542882",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "2cfa4d8a Слияние старой вершины служебной ветки (документы v637a, уже входят в v644a по смыслу) — без изменений дерева"
+    ]
+  },
+  {
+    "ref": "origin/claude/amazing-edison-t6qj1v",
+    "sha": "89256e4cf0ca59237b76a93e136879292d95d589",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/beautiful-allen-osiuij",
+    "sha": "52d7ba9e6c69bb896afe178d3fb2bc64ccb6c939",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/busy-gates-85ufnl",
+    "sha": "acf409f1032e6a16f497765afb158762113f58c9",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "acf409f1 служебная база для отпечатков перестройки: код v581a + сборка с подбором бросков (как с 42bc2c7) — Mirage снова с подбором"
+    ]
+  },
+  {
+    "ref": "origin/claude/dazzling-archimedes-y7o35f",
+    "sha": "0def633a9abc6eae72bf388ae2d3b8b7a059b8b6",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/fervent-cori-ci3nrd",
+    "sha": "43ff3790a3a59df01db49c9aac3f62d76f67fe81",
+    "ancestor": false,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/great-cerf-st74xc",
+    "sha": "ad5068cb1a1b6426757d34c3f51ea87ec6258a11",
+    "ancestor": false,
+    "unique": 16,
+    "latest": [
+      "7f1256ac откат этапа 1в (выполнимость лайнапа до назначения): цель — tug вниз — не достигнута (прогон 129 против 128: tug +17 % / +11 %, шум), точность лайнапов не изменилась; по правилу «не сдвинулась — откат»",
+      "a9217fac физика гранат, этап 1в (выполнимость лайнапа): лайнап, у которого из точки броска стоя нет броска в допуске и на нужный этаж, не назначается",
+      "93f9084e физика гранат, этап 1б (допуск лайнапа): лайнап кидается, только если по подбору ложится в пределах действия своей гранаты"
+    ]
+  },
+  {
+    "ref": "origin/claude/inspiring-cori-q1b2ea",
+    "sha": "9d232a23afe8a14a9c651836d2ef4cf9f2a156ac",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/intelligent-thompson-uei37s",
+    "sha": "52c55d1579d1444eb9744ad624d04c35e1ee78a1",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/kind-albattani-jj33v3",
+    "sha": "3b207bf6a09309f0a40db29bd019aa2ab6711a03",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/optimistic-thompson-6v3zdk",
+    "sha": "a34e861b2cbb48aae5d6b7cfa087524064eaf208",
+    "ancestor": false,
+    "unique": 2,
+    "latest": [
+      "a34e861b Mirage radar_vector.svg: плоские цвета и резкие края без теней/растушёвки (палитра чистых мест + линии, переходы отдаются ближайшей по цвету соседней области, фильтр большинства)",
+      "027dbf81 Mirage: векторный радар radar_vector.svg (4096) из de_mirage_radar_psd.vtex_c + tools/radar_svg.py"
+    ]
+  },
+  {
+    "ref": "origin/claude/upbeat-thompson-50ann5",
+    "sha": "f67ddd3197461a9fc6504b2c944e6bd9142fa895",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/vigilant-cerf-2btjlm",
+    "sha": "f3d17387d12f6e38666b15081ff8fce17805af32",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/claude/youthful-newton-fp4opg",
+    "sha": "d7ae59ccb309cd88944e9933f976be442669f8df",
+    "ancestor": false,
+    "unique": 21,
+    "latest": [
+      "d7ae59cc v596b: радар — силуэты оружия и гранат на земле; мини-карта без прямоугольника, приближение во всех стилях; боковые панели ESL/IEM/PGL по фото (не закончено)",
+      "e2eca201 v595: стили HUD трансляции по фото владельца (как ESL Pro League, IEM, PGL, BLAST; без знаков лиг) — табло, панели игроков сеткой, мини-карта слева сверху с приближением, карточка игрока, плашки; шрифты по стилю; огонёк за фото игрока в ударе; ADR; страницы",
+      "1b0326ff v594: от первого лица камера — ровно взгляд бота (убраны вторая рука, толчок и тряска), в задержке эфира и повторе без ступенек, видимость и точка взгляда — того же момента; страницы"
+    ]
+  },
+  {
+    "ref": "origin/claude/youthful-newton-tr5it2",
+    "sha": "4cd77e22570c9dfbe4c7984c5b6ffca26c740537",
+    "ancestor": false,
+    "unique": 23,
+    "latest": [
+      "eeff2156 v597a: 3D — дыры в полу и стенах (пол у ящиков, бортик навмеша, песок улиц, пустота за краем), сплошные укрытия и сложные блоки, тело (луч в px радара, оседает у стены)",
+      "74fab952 v596: HUD трансляции по фото — PGL (рельса с номером, карточки, полоса HP с щитом, слоты гранат, фраги за раунд снаружи) и BLAST (10 карточек снизу, фото над плашкой, ячейки, урон за раунд, фото на мини-карте), доводка ESL/IEM; огонёк виден во всех стилях; вещи у крестика — рядком под ним; OBS_FUT через хозяина; страницы",
+      "d7ae59cc v596b: радар — силуэты оружия и гранат на земле; мини-карта без прямоугольника, приближение во всех стилях; боковые панели ESL/IEM/PGL по фото (не закончено)"
+    ]
+  },
+  {
+    "ref": "origin/codex/diagnostics-audit",
+    "sha": "b54cb4fec77845c4c1fc5aefd38294443473a382",
+    "ancestor": false,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/codex/diagnostics-correction",
+    "sha": "4bdc1a367cd71037ae15066ccec3a8196ae5e53f",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "7f16c137 G: исправления диагностики sim-cs2"
+    ]
+  },
+  {
+    "ref": "origin/codex/lightweight-runner-prototype",
+    "sha": "9fcddabecb5364568b40041579e4ddcb5323a023",
+    "ancestor": false,
+    "unique": 2,
+    "latest": [
+      "9fcddabe Document memory ownership and Windows par=8 checks",
+      "bf632f8f Prototype shared browser measurement runner"
+    ]
+  },
+  {
+    "ref": "origin/codex/map-data-preparation",
+    "sha": "df1684e55f61465bef80d45658c3d38389c90fd4",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/codex/marks-prototype",
+    "sha": "0d6c2279ff6cd94b6ac14a4847bbc1808a922099",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "0d6c2279 Prototype universal mark packages for R5"
+    ]
+  },
+  {
+    "ref": "origin/codex/preparation-r3-r4",
+    "sha": "5ac221097174eca91eaad24bba19894f119cfdcc",
+    "ancestor": false,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/codex/procguard-engine-admission",
+    "sha": "7ae30f2c0b5976289478da21bd8a5b4d40d6bda7",
+    "ancestor": false,
+    "unique": 2,
+    "latest": [
+      "7ae30f2c Exercise strict memory admission with Firefox",
+      "23c89eb2 Use live memory admission for Chromium and Node"
+    ]
+  },
+  {
+    "ref": "origin/codex/r3-r4-final-acceptance",
+    "sha": "d68c567cb5a74034baa4fbbde52e5813ca15ebfb",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/codex/r5-browser-acceptance",
+    "sha": "04827a2c7fa708d66003acd88f5293b2cef9a6bf",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "04827a2c Подготовить браузерные сценарии приёмки Р5.10"
+    ]
+  },
+  {
+    "ref": "origin/codex/r5-map-packs",
+    "sha": "0c6b911110befaaee4887a5335d2a1cfff191db8",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "0c6b9111 Подготовить пакеты карт Р5.5 и проверки точности"
+    ]
+  },
+  {
+    "ref": "origin/codex/r7-kernel-corpus",
+    "sha": "0e87c9801b5f31f64847fe566d506ce0442ae8e1",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "0e87c980 Подготовить реальные корпуса запросов и побитовое сравнение Р7"
+    ]
+  },
+  {
+    "ref": "origin/codex/rule-deduplication-preparation",
+    "sha": "7519abb8652ea5e70aa02612ef89af91bb492539",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/codex/runner-validation",
+    "sha": "af50edbd66a06800ac3d280bb5dd91aede2df653",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/codex/typescript-migration-preparation",
+    "sha": "bb3d55ec4cc8283ab42a4586f18eb2a14d57a4f3",
+    "ancestor": true,
+    "unique": 0,
+    "latest": []
+  },
+  {
+    "ref": "origin/codex/validation-performance",
+    "sha": "e94ce460456521be489776a0370ae3c5d44927ac",
+    "ancestor": false,
+    "unique": 1,
+    "latest": [
+      "e94ce460 Prototype isolated scene and map build batching for L1"
+    ]
+  },
+  {
+    "ref": "origin/deepseek/scenario-research",
+    "sha": "63f9851e677805fcfe3e5f0094b494be77ac0d3f",
+    "ancestor": false,
+    "unique": 40,
+    "latest": [
+      "63f9851e scenarios: аудит авто-критериев карточек на жёсткие требования",
+      "d16f57a2 scenarios: результаты 48 исследований по демкам Ancient и Mirage",
+      "c40b91c4 scenarios: оглавление, сводка исследований (48) и источники чисел"
+    ]
+  }
+]

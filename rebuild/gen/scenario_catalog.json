@@ -286,6 +286,7 @@
    ],
    "sit": "sit:trade",
    "noSit": null,
+   "launch": null,
    "ug": [
     "trade"
    ],
@@ -360,6 +361,7 @@
    ],
    "sit": "sit:contact",
    "noSit": null,
+   "launch": null,
    "ug": [
     "trade"
    ],
@@ -425,6 +427,7 @@
    ],
    "sit": "sit:execute",
    "noSit": null,
+   "launch": null,
    "ug": [
     "trade"
    ],
@@ -490,6 +493,7 @@
    ],
    "sit": "sit:crossfire",
    "noSit": null,
+   "launch": null,
    "ug": [
     "crossfire"
    ],
@@ -561,6 +565,7 @@
    ],
    "sit": "sit:two",
    "noSit": null,
+   "launch": null,
    "ug": [
     "trade"
    ],
@@ -634,6 +639,7 @@
    ],
    "sit": "sit:lurk",
    "noSit": null,
+   "launch": null,
    "ug": [
     "trade"
    ],
@@ -711,6 +717,7 @@
    ],
    "sit": "sit:stall",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nav"
    ],
@@ -774,6 +781,7 @@
    ],
    "sit": "sit:jump",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nav"
    ],
@@ -835,6 +843,7 @@
    ],
    "sit": "sit:ladder",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nav"
    ],
@@ -914,6 +923,7 @@
    ],
    "sit": null,
    "noSit": "сравнение «прямая против пути» — свойство кода, не игровая ситуация: проверяется сценой реестра / отметкой",
+   "launch": null,
    "ug": [
     "nav"
    ],
@@ -979,6 +989,7 @@
    ],
    "sit": "sit:nade:molly",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nav"
    ],
@@ -1050,6 +1061,7 @@
    ],
    "sit": "sit:stall",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nav"
    ],
@@ -1118,6 +1130,7 @@
    ],
    "sit": "sit:setup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "strafe",
     "nav"
@@ -1186,6 +1199,7 @@
    ],
    "sit": "sit:recall",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nav"
    ],
@@ -1271,6 +1285,7 @@
    ],
    "sit": null,
    "noSit": "этажи — данные карты: проверяется инструментом карты, не раундом",
+   "launch": null,
    "ug": [
     "nav"
    ],
@@ -1334,6 +1349,7 @@
    ],
    "sit": "sit:jump",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision"
    ],
@@ -1402,6 +1418,7 @@
    ],
    "sit": null,
    "noSit": "линии взгляда у укрытия: признака в игре нет — открывается по отметке владельца",
+   "launch": null,
    "ug": [
     "vision"
    ],
@@ -1474,6 +1491,7 @@
    ],
    "sit": "sit:execute",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision",
     "pos"
@@ -1544,6 +1562,7 @@
    ],
    "sit": "sit:behind",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision"
    ],
@@ -1613,6 +1632,7 @@
    ],
    "sit": "sit:two",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision"
    ],
@@ -1675,6 +1695,7 @@
    ],
    "sit": "sit:contact",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision",
     "duels"
@@ -1746,6 +1767,7 @@
    ],
    "sit": "sit:crouch",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision",
     "strafe"
@@ -1819,6 +1841,7 @@
    ],
    "sit": "sit:reload",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels",
     "reload"
@@ -1884,6 +1907,7 @@
    ],
    "sit": "sit:lowhp",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels"
    ],
@@ -1947,6 +1971,7 @@
    ],
    "sit": "sit:awp",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels"
    ],
@@ -2014,6 +2039,7 @@
    ],
    "sit": "sit:contact",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels",
     "strafe"
@@ -2081,6 +2107,7 @@
    ],
    "sit": "sit:kill",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels"
    ],
@@ -2147,6 +2174,7 @@
    ],
    "sit": "sit:nade:he",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels",
     "nades"
@@ -2212,6 +2240,7 @@
    ],
    "sit": "sit:lowhp",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels"
    ],
@@ -2285,6 +2314,7 @@
    ],
    "sit": "sit:kill",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels"
    ],
@@ -2348,6 +2378,7 @@
    ],
    "sit": "sit:kill",
    "noSit": null,
+   "launch": null,
    "ug": [
     "duels"
    ],
@@ -2409,6 +2440,7 @@
    ],
    "sit": "sit:nade:smoke",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2471,6 +2503,7 @@
    ],
    "sit": "sit:nade",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2537,6 +2570,7 @@
    ],
    "sit": "sit:nade:smoke",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2602,6 +2636,7 @@
    ],
    "sit": "sit:nade:he",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2667,6 +2702,7 @@
    ],
    "sit": "sit:blind",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2733,6 +2769,7 @@
    ],
    "sit": "sit:nade:molly",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2798,6 +2835,7 @@
    ],
    "sit": "sit:nade:smoke",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2864,6 +2902,7 @@
    ],
    "sit": "sit:nade",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2930,6 +2969,7 @@
    ],
    "sit": "sit:lineup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -2991,6 +3031,7 @@
    ],
    "sit": "sit:nade:smoke",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -3061,6 +3102,7 @@
    ],
    "sit": "sit:blind",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -3124,6 +3166,7 @@
    ],
    "sit": "sit:nade:molly",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -3192,6 +3235,7 @@
    ],
    "sit": "sit:lineup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -3256,6 +3300,7 @@
    ],
    "sit": "sit:nade:molly",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -3330,6 +3375,7 @@
    ],
    "sit": "sit:nade:he",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades"
    ],
@@ -3396,6 +3442,7 @@
    ],
    "sit": "sit:defuse",
    "noSit": null,
+   "launch": null,
    "ug": [
     "nades",
     "comm"
@@ -3476,6 +3523,7 @@
    ],
    "sit": null,
    "noSit": "парный тест скрытой истины — два прогона инструментом (tools/lab), не один раунд",
+   "launch": null,
    "ug": [
     "vision",
     "tech"
@@ -3542,6 +3590,7 @@
    ],
    "sit": "sit:setup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision"
    ],
@@ -3610,6 +3659,7 @@
    ],
    "sit": "sit:voice",
    "noSit": null,
+   "launch": null,
    "ug": [
     "comm"
    ],
@@ -3674,6 +3724,7 @@
    ],
    "sit": "sit:rotate",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision"
    ],
@@ -3740,6 +3791,7 @@
    ],
    "sit": "sit:nade:smoke",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision"
    ],
@@ -3808,6 +3860,7 @@
    ],
    "sit": "sit:two",
    "noSit": null,
+   "launch": null,
    "ug": [
     "vision"
    ],
@@ -3876,6 +3929,7 @@
    ],
    "sit": "sit:voice",
    "noSit": null,
+   "launch": null,
    "ug": [
     "comm"
    ],
@@ -3944,6 +3998,7 @@
    ],
    "sit": "sit:eco",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -4018,6 +4073,7 @@
    ],
    "sit": null,
    "noSit": "одинаковость знания в режимах — техническая проверка",
+   "launch": null,
    "ug": [
     "tech"
    ],
@@ -4087,6 +4143,7 @@
    ],
    "sit": "sit:setup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -4155,6 +4212,7 @@
    ],
    "sit": "sit:setup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -4230,8 +4288,9 @@
     "path",
     "recall"
    ],
-   "sit": "sit:execute",
-   "noSit": null,
+   "sit": null,
+   "noSit": "На Mirage не реализован сплит Ramp + Connector (I-4-lab1). Нужен отдельный розыгрыш в данных карты; произвольный выход A не заменяет эту ситуацию.",
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -4300,6 +4359,10 @@
    ],
    "sit": "sit:execute",
    "noSit": null,
+   "launch": {
+    "style": "rush",
+    "site": "B"
+   },
    "ug": [
     "decide"
    ],
@@ -4376,6 +4439,7 @@
    ],
    "sit": "sit:recall",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -4452,6 +4516,7 @@
    ],
    "sit": "sit:lurk",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -4518,6 +4583,9 @@
    ],
    "sit": "sit:execute",
    "noSit": null,
+   "launch": {
+    "style": "fake"
+   },
    "ug": [
     "decide"
    ],
@@ -4589,6 +4657,7 @@
    ],
    "sit": "sit:recall",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -4659,6 +4728,7 @@
    ],
    "sit": "sit:setup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -4732,6 +4802,7 @@
    ],
    "sit": "sit:setup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos"
    ],
@@ -4799,6 +4870,7 @@
    ],
    "sit": "sit:rotate",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos"
    ],
@@ -4872,6 +4944,7 @@
    ],
    "sit": "sit:execute",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos"
    ],
@@ -4935,6 +5008,7 @@
    ],
    "sit": "sit:crossfire",
    "noSit": null,
+   "launch": null,
    "ug": [
     "crossfire",
     "pos"
@@ -5002,6 +5076,7 @@
    ],
    "sit": "sit:rotate",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos",
     "decide"
@@ -5070,6 +5145,7 @@
    ],
    "sit": "sit:probe",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos",
     "decide"
@@ -5145,6 +5221,7 @@
    ],
    "sit": "sit:rebal",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos"
    ],
@@ -5211,6 +5288,7 @@
    ],
    "sit": null,
    "noSit": "пауза и план тренера — механики в игре нет",
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -5279,6 +5357,7 @@
    ],
    "sit": "sit:postplant",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos"
    ],
@@ -5343,6 +5422,7 @@
    ],
    "sit": "sit:timer",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -5413,6 +5493,7 @@
    ],
    "sit": "sit:defuse",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -5481,6 +5562,7 @@
    ],
    "sit": "sit:postplant",
    "noSit": null,
+   "launch": null,
    "ug": [
     "crossfire"
    ],
@@ -5546,6 +5628,7 @@
    ],
    "sit": "sit:lowhp",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos"
    ],
@@ -5608,6 +5691,7 @@
    ],
    "sit": "sit:timer",
    "noSit": null,
+   "launch": null,
    "ug": [
     "pos"
    ],
@@ -5678,6 +5762,7 @@
    ],
    "sit": "sit:retake",
    "noSit": null,
+   "launch": null,
    "ug": [
     "clutch"
    ],
@@ -5750,6 +5835,7 @@
    ],
    "sit": "sit:retake",
    "noSit": null,
+   "launch": null,
    "ug": [
     "clutch"
    ],
@@ -5819,6 +5905,7 @@
    ],
    "sit": "sit:retake",
    "noSit": null,
+   "launch": null,
    "ug": [
     "clutch"
    ],
@@ -5890,6 +5977,7 @@
    ],
    "sit": "sit:retake",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -5957,6 +6045,7 @@
    ],
    "sit": "sit:retake",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -6026,6 +6115,7 @@
    ],
    "sit": "sit:defuse",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -6092,6 +6182,7 @@
    ],
    "sit": "sit:save",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -6157,6 +6248,7 @@
    ],
    "sit": "sit:save",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -6228,6 +6320,7 @@
    ],
    "sit": "sit:save",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -6293,6 +6386,7 @@
    ],
    "sit": "sit:save",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -6357,6 +6451,7 @@
    ],
    "sit": "sit:hunt",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -6419,6 +6514,7 @@
    ],
    "sit": "sit:explode",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -6489,6 +6585,7 @@
    ],
    "sit": "sit:roundend",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -6552,6 +6649,7 @@
    ],
    "sit": "sit:bombdrop",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -6621,6 +6719,7 @@
    ],
    "sit": "sit:bombdrop",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -6695,6 +6794,7 @@
    ],
    "sit": "sit:execute",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -6758,6 +6858,7 @@
    ],
    "sit": "sit:planting",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -6819,6 +6920,7 @@
    ],
    "sit": "sit:defuse",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -6882,6 +6984,7 @@
    ],
    "sit": "sit:bombdrop",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -6947,6 +7050,7 @@
    ],
    "sit": "sit:timer",
    "noSit": null,
+   "launch": null,
    "ug": [
     "bomb"
    ],
@@ -7011,6 +7115,7 @@
    ],
    "sit": "sit:pistol",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -7078,6 +7183,7 @@
    ],
    "sit": "sit:eco",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -7147,6 +7253,7 @@
    ],
    "sit": "sit:force",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -7206,6 +7313,7 @@
    ],
    "sit": "sit:buy",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -7264,6 +7372,7 @@
    ],
    "sit": "sit:pickup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -7331,6 +7440,7 @@
    ],
    "sit": "sit:sideswitch",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -7395,6 +7505,7 @@
    ],
    "sit": "sit:setup",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -7459,6 +7570,7 @@
    ],
    "sit": "sit:eco",
    "noSit": null,
+   "launch": null,
    "ug": [
     "eco"
    ],
@@ -7526,6 +7638,7 @@
    ],
    "sit": "sit:clutch:1v1",
    "noSit": null,
+   "launch": null,
    "ug": [
     "clutch"
    ],
@@ -7596,6 +7709,7 @@
    ],
    "sit": "sit:clutch:1vN",
    "noSit": null,
+   "launch": null,
    "ug": [
     "clutch"
    ],
@@ -7667,6 +7781,7 @@
    ],
    "sit": "sit:clutch:1vN",
    "noSit": null,
+   "launch": null,
    "ug": [
     "clutch"
    ],
@@ -7735,6 +7850,7 @@
    ],
    "sit": "sit:rotate",
    "noSit": null,
+   "launch": null,
    "ug": [
     "decide"
    ],
@@ -7797,6 +7913,7 @@
    ],
    "sit": null,
    "noSit": "повтор отметки — открывается из списка отметок",
+   "launch": null,
    "ug": [
     "tech"
    ],
@@ -7864,6 +7981,7 @@
    ],
    "sit": null,
    "noSit": "демо и песочница — техническая проверка режимов",
+   "launch": null,
    "ug": [
     "tech"
    ],
@@ -7935,6 +8053,7 @@
    ],
    "sit": null,
    "noSit": "независимость скорости показа — техническая проверка",
+   "launch": null,
    "ug": [
     "tech"
    ],
@@ -7999,6 +8118,7 @@
    ],
    "sit": null,
    "noSit": "независимость матчей — техническая проверка",
+   "launch": null,
    "ug": [
     "tech"
    ],
@@ -8067,6 +8187,7 @@
    ],
    "sit": null,
    "noSit": "визуал и события — техническая проверка",
+   "launch": null,
    "ug": [
     "tech"
    ],
@@ -8128,6 +8249,7 @@
    ],
    "sit": null,
    "noSit": "сторож и причинный след — техническая проверка",
+   "launch": null,
    "ug": [
     "tech"
    ],

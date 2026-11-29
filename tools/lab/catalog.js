@@ -45,7 +45,7 @@ for (const f of fs.readdirSync(D).filter(f => /^\d\d_.*\.md$/.test(f)).sort()) {
     const o = ORIG[c.id]; c.origin = o ? { setup: o.setup, variants: o.variants, visual: o.visual_review, auto: o.automatic_checks, mechanics: o.mechanic_ids, refs: o.reference_sections, status: o.status, evidence: o.source_evidence_status } : null;
     if (o) c.mechanics = [...new Set(c.mechanics.concat(o.mechanic_ids || []))];
     c.startDefault = START_DEF[cat.id] || 'buy'; c.needs = NEEDS[cat.id] || ['path'];
-    c.sit = OV.sit[c.id] || null; c.noSit = OV.noSit[c.id] || null; c.ug = OV.groups.filter(g => g.cards.includes(c.id)).map(g => g.id);
+    c.sit = OV.sit[c.id] || null; c.noSit = OV.noSit[c.id] || null; c.launch = (OV.launch || {})[c.id] || null; c.ug = OV.groups.filter(g => g.cards.includes(c.id)).map(g => g.id);
     c.audit = AUDIT[c.id] || [];
     c.autoGate = c.audit.some(a => a.priority <= 3) ? 'нет: критерий «Авто» на пересмотре (аудит, приоритет ' + Math.min(...c.audit.map(a => a.priority)) + ') — только визуально / разбор' :
       c.audit.length ? 'частично: проектные числа — не критерий (аудит, приоритет 4)' : 'да';
@@ -58,7 +58,7 @@ const res = { _: 'производный индекс карточек docs/scen
     unmappedFiles: [...new Set(cards.flatMap(c => c.files.filter(f => f.startsWith('?'))))] } };
 const text = JSON.stringify(res, null, 1) + '\n';
 // для страницы (view/lab-catalog.js, показ): только поля, которые показывает меню лаборатории
-const UI = { groups: OV.groups, categories: cats.map(x => ({ id: x.id, title: x.title, cards: x.cards })), cards: cards.map(c => ({ id: c.id, category: c.category, title: c.title, maps: c.maps, state: c.state, evidence: c.evidence, startDefault: c.startDefault, sit: c.sit, noSit: c.noSit, ug: c.ug,
+const UI = { groups: OV.groups, categories: cats.map(x => ({ id: x.id, title: x.title, cards: x.cards })), cards: cards.map(c => ({ id: c.id, category: c.category, title: c.title, maps: c.maps, state: c.state, evidence: c.evidence, startDefault: c.startDefault, sit: c.sit, noSit: c.noSit, launch: c.launch, ug: c.ug,
   autoGate: c.autoGate, mechanics: c.mechanics, files: c.files, scenes: c.scenes, f: ['situation', 'roles', 'start', 'knowledge', 'trigger', 'variants', 'errorA', 'correctB', 'visual'].reduce((o, k) => (o[k] = c.fields[k] || '', o), {}) })) };
 const VIEW = path.join(ROOT, 'view', 'lab-catalog.js'), viewText = '// [хозяева: —] (Scenario Lab S-1 / S-2) каталог сценариев для меню лаборатории — ПРОИЗВОДНЫЙ: node tools/lab/catalog.js (из docs/scenarios и\n' +
   '// rebuild/scenario-lab), руками не править\nvar LAB_CATALOG = ' + JSON.stringify(UI) + ';\n';

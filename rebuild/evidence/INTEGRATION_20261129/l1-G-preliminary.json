@@ -1,0 +1,12 @@
+{
+  "target": "7dac25c4",
+  "status": "superseded by final integration including the confirmed mechanic selection repair; not acceptance",
+  "cached_completed": {
+    "scene": 46,
+    "sh": 2,
+    "i23": 2,
+    "inv": 2,
+    "fp": 8
+  },
+  "failures": []
+}

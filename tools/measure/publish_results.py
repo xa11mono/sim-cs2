@@ -39,7 +39,7 @@ try:
         if not os.path.isdir(src): missing.append(j['label']); continue
         os.makedirs(os.path.join(tmp, j['label']))
         for f in sorted(os.listdir(src)):
-            if f.endswith(('.png', '.txt', '.md')):   # (v459) снимки экрана — как есть; (Р8, ПК 347) и mark.md отметок
+            if f.endswith(('.png', '.txt', '.md', '.html')):   # standalone release pages are retained with their acceptance run
                 shutil.copy(os.path.join(src, f), os.path.join(tmp, j['label'], f)); n += 1
             elif f.endswith('.json'):
                 if PART:

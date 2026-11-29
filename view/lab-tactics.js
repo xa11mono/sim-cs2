@@ -6,6 +6,16 @@
 // Ботов ничего не заставляет: закрепляется только выбор плана (как в матче — хозяин выбора chooseTactic / ct-setup с LAB), остальное решает ИИ.
 var LAB_KIND = {rush: "Раш — все сразу на сайт", exec: "Выход", split: "Сплит — заход с двух сторон", "default": "Дефолт — сначала контроль карты, выход позже", fake: "Фейк — сначала показ на другой сайт", fast: "Быстрый выход"};
 var LAB_ROLE = {entry: "энтри", awp: "AWP", igl: "капитан", support: "поддержка", lurker: "люркер", mid: "мид", rotator: "ротатор", roamer: "роумер"};
+// A named mechanic fixes an existing map plan; it never substitutes a random
+// round for a missing tactic. The same resolver is used by coverage.js.
+function labMechanicPlan(c){
+  var out = {cfg: {}, sit: c.sit, noSit: c.noSit};
+  if(!c.launch || !c.sit) return out;
+  var list = ((MAP.tactics || {}).tTactics || []).filter(function(t){ return Object.keys(c.launch).every(function(k){ return t[k] === c.launch[k]; }); });
+  if(!list.length){ out.sit = null; out.noSit = "В наборе карты нет розыгрыша для этой ситуации"; return out; }
+  var selected = LABV.cfg && LABV.cfg.tTac, t = list.filter(function(t){ return t.id === selected; })[0] || list[0];
+  out.cfg.tTac = t.id; out.side = "T"; out.brief = labPlayBrief({side: "T", t: t}); return out;
+}
 function labRole(r){ return LAB_ROLE[r] || String(r).replace(/^anchor(.*)$/, "опорник $1").trim(); }
 // район зоны карты по её центру: A, B или мид (ближайшее из SITES и центра мида) — только для раскладки по разделам
 function labZoneArea(name, site){ var c = typeof zonePoint === "function" ? zonePoint(name, site && SITES[site] || null) : null; if(!c) return null;

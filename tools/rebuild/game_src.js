@@ -16,7 +16,7 @@ function stripTs(src, file) {
 }
 // текст файла игры так, как его видит браузер (для .ts — без типов)
 function readGame(file) {
-  const p = path.isAbsolute(file) ? file : gamePath(file), s = fs.readFileSync(p, "utf8");
+  const p = path.isAbsolute(file) ? file : gamePath(file), s = fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
   return /\.ts$/.test(p) ? stripTs(s, p) : s;
 }
 // (Р4.1, 26.11) порядок загрузки — список rebuild/files.json (как src/gamesrc.py order()); другой каталог (опыты) — по именам, как было
