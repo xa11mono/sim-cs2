@@ -22,13 +22,33 @@ if(mode === 'list'){
   const cards = JSON.parse(fs.readFileSync(${JSON.stringify(path.join(ROOT, 'rebuild', 'gen', 'scenario_catalog.json'))}, 'utf8')).cards;
   const plans = Object.fromEntries(cards.map(c => [c.id, EV('__labMechanicPlan(' + JSON.stringify(c) + ')')]));
   console.log(JSON.stringify({tac, plans})); }
+// (29.11, третья партия §6/F) классы результата — 8: возникло / не возникло / решение зарегистрировано / исполнение /
+// обоснованный отказ / нарушение подтверждено / недостаточно данных / техническая ошибка. После появления ситуации раунд
+// доигрывается до конца; этапы контракта (CONTRACTS.json, поля в карточках каталога) ищутся по labEvList — тем же
+// построителем, что консоль. Формат результатов версионируется хэшем контрактов: старый файл с другим hash не смешивать.
 else { const J = JSON.parse(fs.readFileSync(arg, 'utf8')), out = [];
   for (const it of J.items) { let r = null; const t0 = Date.now();
     for (const seed of J.seeds) {
       r = JSON.parse(EV('(function(){ labSet(' + JSON.stringify({tTac: it.cfg.tTac || null, ctSetup: it.cfg.ctSetup || null, strict: false}) + '); freshMatch(' + seed + '); var rec = -1, st = ' + JSON.stringify(it.sit) + ', hit = false;' +
-        'while(tick < 3000000){ if(rec !== roundNum){ if(roundNum > ' + J.rounds + ') break; labRecStart({}); rec = roundNum; } if(labStartReached(st)){ hit = true; break; } stepTick(); labRecTick(); }' +
-        'var T = teamTac && teamTac.T, r = {seed: ' + seed + ', hit: hit, round: roundNum, sec: hit ? Math.round((tick - LABREC.t0)/TICK_HZ) : null, tac: T && T.tac ? T.tac.id : null, ct: typeof CTSET_DBG !== "undefined" && CTSET_DBG && CTSET_DBG.round === roundNum ? CTSET_DBG.pick : null};' +
-        'labSet(null); return JSON.stringify(r); })()'));
+        'while(tick < 3000000){ if(rec !== roundNum){ if(roundNum > ' + J.rounds + ') break; if(hit) break; labRecStart({}); rec = roundNum; } if(!hit && labStartReached(st)){ hit = true; } stepTick(); labRecTick(); }' +
+        'var V = {seed: ' + seed + ', hit: hit, round: roundNum, sec: null, tac: null, ct: null, cls: "не возникло", stages: []};' +
+        'if(hit){ V.sec = Math.round((tick - LABREC.t0)/TICK_HZ); var T = teamTac && teamTac.T; V.tac = T && T.tac ? T.tac.id : null;' +
+        '  V.ct = typeof CTSET_DBG !== "undefined" && CTSET_DBG && CTSET_DBG.round === roundNum ? CTSET_DBG.pick : null;' +
+        '  var K = ' + JSON.stringify(it.contract || null) + ';' +
+        '  if(!K || !K.stages){ V.cls = "недостаточно данных"; }' +
+        '  else { var rows = labEvList(LABREC, K);' +
+        '    var has = function(nm){ return rows.some(function(row){ return row.stages && row.stages.indexOf(nm) >= 0; }); };' +
+        '    var viol = rows.some(function(row){ return row.cls === "bad"; });' +
+        '    var rej = rows.some(function(row){ return row.k === "blocked"; });' +
+        '    var dec = K.stages.filter(function(s){ return /^решение/.test(s.name); });' +
+        '    var exe = K.stages.filter(function(s){ return /^исполнение|раскрытие|бросок|дефуз|плант|перезарядка/.test(s.name); });' +
+        '    var decAll = dec.length > 0 && dec.every(has);' +
+        '    var exeAll = exe.length > 0 && exe.every(has);' +
+        '    V.stages = K.stages.map(function(s){ return s.name + (has(s.name) ? " ✓" : " ✗"); });' +
+        '    V.cls = viol ? "нарушение подтверждено" : (!decAll && !exeAll) ? "возникло, решение не зарегистрировано" : (exeAll ? "исполнение" : rej ? "обоснованный отказ" : "возникло, исполнение неполное");' +
+        '    if(rej && !exeAll && !decAll) V.cls = "обоснованный отказ"; }' +
+        '  labRecStop("natural"); }' +
+        'labSet(null); return JSON.stringify(V); })()'));
       if (r.hit) break; }
     r.ms = Date.now() - t0; r.id = it.id; out.push(r); }
   console.log(JSON.stringify(out)); }`;
@@ -42,7 +62,7 @@ const run = (args) => new Promise(res => { const p = cp.spawn('node', [CH].conca
     const tac = listed.tac.map(x => Object.assign(x, { sec: 'Тактика', map: m }));
     const mech = CAT.cards.filter(c => c.sit && (!c.maps.length || c.maps.includes(m))).map(c => {
       const p = listed.plans[c.id];
-      return { id: c.id, cat: OV.groups.filter(g => g.cards.includes(c.id)).map(g => g.title).join(', '), title: c.title, sit: p.sit, cfg: p.cfg, sec: 'Механики', map: m };
+      return { id: c.id, cat: OV.groups.filter(g => g.cards.includes(c.id)).map(g => g.title).join(', '), title: c.title, sit: p.sit, cfg: p.cfg, contract: c.contract || null, sec: 'Механики', map: m };
     }).filter(c => c.sit);
     let items = tac.concat(mech); if (opt('only')) items = items.filter(x => x.id.startsWith(opt('only')));
     const parts = Array.from({ length: PAR }, () => []); items.forEach((x, i) => parts[i % PAR].push(x));
@@ -50,11 +70,14 @@ const run = (args) => new Promise(res => { const p = cp.spawn('node', [CH].conca
     const by = {}; res.forEach(r => { if (r.c) console.error(r.e.slice(-600)); try { JSON.parse(r.o.trim().split('\n').pop()).forEach(x => by[x.id] = x); } catch (e) {} });
     items.forEach(x => { const r = by[x.id] || null, fixT = x.cfg.tTac || null, fixC = x.cfg.ctSetup || null;
       const plan = !r || !r.hit ? null : (fixT && r.tac !== fixT) ? 'НЕ ТОТ РОЗЫГРЫШ: ' + r.tac : (fixC && r.ct !== fixC) ? 'НЕ ТА РАССТАНОВКА: ' + r.ct : (fixT || fixC) ? 'план тот' : 'план не закреплён';
-      rows.push({ map: m, sec: x.sec, cat: x.cat, id: x.id, title: x.title, sit: x.sit, fix: fixT || fixC || null, ok: !!r && r.hit && !/^НЕ /.test(plan), hit: !!r && r.hit, seed: r && r.seed, round: r && r.round, sec_: r && r.sec, plan, ms: r && r.ms, err: !r }); });
+      rows.push({ map: m, sec: x.sec, cat: x.cat, id: x.id, title: x.title, sit: x.sit, fix: fixT || fixC || null, ok: !!r && r.hit && !/^НЕ /.test(plan), hit: !!r && r.hit, cls: r && r.cls, stages: r && r.stages, seed: r && r.seed, round: r && r.round, sec_: r && r.sec, plan, ms: r && r.ms, err: !r }); });
     process.stderr.write(m + ': ' + items.length + ' сценариев\n');
   }
   const n = f => rows.filter(f).length, sum = { total: rows.length, ok: n(x => x.ok), notReached: n(x => !x.hit && !x.err), wrongPlan: n(x => x.hit && !x.ok), errors: n(x => x.err), seeds: SEEDS, rounds: ROUNDS, min: Math.round((Date.now() - t00) / 60000) };
-  fs.writeFileSync(path.join(OUT, 'scenario_coverage.json'), JSON.stringify({ at: new Date().toISOString(), sum, rows }, null, 1) + '\n');
+  const byCls = {}; rows.forEach(x => { if (x.err) return; const c = x.cls || (x.hit ? 'возникло (без контракта)' : 'не возникло'); byCls[c] = (byCls[c] || 0) + 1; });
+  let hash = 2166136261; const ct = fs.existsSync(path.join(ROOT, 'rebuild', 'scenario-lab', 'CONTRACTS.json')) ? fs.readFileSync(path.join(ROOT, 'rebuild', 'scenario-lab', 'CONTRACTS.json'), 'utf8') : '';
+  for (let i = 0; i < ct.length; i++) { hash ^= ct.charCodeAt(i); hash = Math.imul(hash, 16777315) >>> 0; }
+  fs.writeFileSync(path.join(OUT, 'scenario_coverage.json'), JSON.stringify({ at: new Date().toISOString(), contractHash: (hash >>> 0).toString(36), sum, classes: byCls, rows }, null, 1) + '\n');
   const md = ['# Проверка сценариев лаборатории в игре (производный: tools/lab/coverage.js)', '',
     'Каждый сценарий запущен тем же путём, что кнопка «Запустить»: план закреплён (если карточка его закрепляет), раунды 1–' + ROUNDS + ', seed ' + SEEDS.join(' / ') + ' по очереди, пока не возникнет событие карточки.', '',
     '**Итог:** сценариев ' + sum.total + ' · событие возникло и план тот: ' + sum.ok + ' · не возникло ни на одном seed: ' + sum.notReached + ' · не тот план: ' + sum.wrongPlan + ' · ошибки запуска: ' + sum.errors, '',

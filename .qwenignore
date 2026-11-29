@@ -1,0 +1,30 @@
+# Generated game builds
+/ancient-radar.html
+/mirage-radar.html
+/sim.html
+/dist/
+
+# Dependencies and temporary files
+node_modules/
+.venv/
+__pycache__/
+.qwen/worktrees/
+
+# Large research datasets
+/data/demos/
+/data/pro/
+/data/maps/*/demos/
+
+# Measurement outputs
+/tools/measure/results/
+/tools/measure/runs/
+
+# Archived documentation
+/docs/archive/
+/rebuild/archive/
+
+# Binary assets
+*.csv.gz
+*.dem
+*.zip
+*.diff

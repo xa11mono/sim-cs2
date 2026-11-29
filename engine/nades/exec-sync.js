@@ -34,25 +34,55 @@ function exuCritical(site, x, y){
 }
 // (v561, этап 4 docs/tasks/PLAN_TACTICS_V2.md; В91 «промазал смоком — замены не было»; PRO_PLAY §6з: «граната засчитана, если сделала задачу»)
 // следим за всеми смоками плана команды (bkey), а не только за смоками выхода: сорвался — один раз ищем замену; ждёт выход только критичных
+// Реально раскрывшийся дым, а не лишь пересечение двух потенциальных облаков.
+function exuSmokeCovered(x,y){ return smokes.some(function(s){return s.until-tick>64 && tick-s.born>=SMOKE_GROW && DM.hypot(s.x-x,s.y-y)<smokeRadiusNow(s);}); }
 function exuIsExec(t){ return !!(t && t.type === "smoke" && (t.exec || t.bkey)); }
 // задания гранат выхода у живых T (текущее и очередь) → записи; новые получают id и резервного исполнителя
+// (29.11, архитектурная приёмка §1) жизненный цикл начинается раньше задания: смок, зарезервированный планом команды
+// (_nplan: t=smoke, m=exec, lu=группа лайнапа), но ещё без задачи, регистрируется состоянием "planned". Раньше exuGate
+// видел только assigned/flying/forming: «куплен и зарезервирован, но задание не выдано» = пустой EXU = go=true, и команда
+// могла начать выход под открытый угол. План остаётся единственным (engine/nades/plan.js) — здесь только наблюдение за ним.
+// Один хозяин регистрации: при опросе и при броске в тик назначения.
+function exuRegisterTask(tt,b,t){
+  var E = exuCur();
+  if(!exuIsExec(t)) return null;
+  var it = t.exu != null ? E.items[t.exu] : null;
+  if(!it && t.luL && t.luL.grp){ var pl = Object.keys(E.items).filter(function(k){ var x = E.items[k]; return x.state === "planned" && x.grp === t.luL.grp && x.site === tt.site; })[0]; if(pl) it = E.items[pl]; }
+  var assigned = false;
+  if(!it){
+    it = {id:++E.n, grp:t.luL && t.luL.grp || null, type:t.type, x:t.x, y:t.y, from:t.from ? {x:t.from.x, y:t.from.y} : null, why:t.why, site:tt.site, owner:b.id,
+          crit:exuCritical(tt.site, t.x, t.y), state:"assigned", at:tick, re:0};
+    E.items[it.id] = it; t.exu = it.id;
+    var bk = exuBackup(it, tt, b);
+    it.backup = bk ? bk.id : null;
+    assigned = true;
+  } else if(it.state === "planned"){
+    it.state = "assigned"; t.exu = it.id; if(it.backup == null){ var bk2 = exuBackup(it, tt, b); it.backup = bk2 ? bk2.id : null; }
+    assigned = true;
+  }
+  it.owner = b.id; it.x = t.x; it.y = t.y; if(t.from) it.from = {x:t.from.x, y:t.from.y};   // цель лайнапа могла смениться (throw: luSpotFor)
+  if(assigned) exuEv("assign", it, {why:t.why, backup:it.backup});
+  return it;
+}
 function exuScan(tt){
   var E = exuCur(), seen = {};
   bots.forEach(function(b){
     if(b.team !== "T" || !b.alive) return;
     [b.nadeTask].concat(b.nadeQueue || []).forEach(function(t){
-      if(!exuIsExec(t)) return;
-      var it = t.exu != null ? E.items[t.exu] : null;
-      if(!it){
-        it = {id:++E.n, type:t.type, x:t.x, y:t.y, from:t.from ? {x:t.from.x, y:t.from.y} : null, why:t.why, site:tt.site, owner:b.id,
-              crit:exuCritical(tt.site, t.x, t.y), state:"assigned", at:tick, re:0};
-        E.items[it.id] = it; t.exu = it.id;
-        var bk = exuBackup(it, tt, b);
-        it.backup = bk ? bk.id : null;
-        exuEv("assign", it, {why:t.why, backup:it.backup});
-      }
-      it.owner = b.id; it.x = t.x; it.y = t.y; if(t.from) it.from = {x:t.from.x, y:t.from.y};   // цель лайнапа могла смениться (throw: luSpotFor)
+      var it = exuRegisterTask(tt,b,t);
+      if(!it) return;
       seen[it.id] = 1;
+    });
+    // плановые смоки выхода без задачи → "planned" — только пока сетап и бомба не стоит; на одну группу лайнапа —
+    // одна запись за раунд (void/failed/drop тоже считаются: иначе после void запись возрождалась каждый кадр)
+    if(tt.phase === "setup" && !(tt.tac && /^(rush|fake)$/.test(tt.tac.style)) && (!bomb || bomb.state !== "planted")) (b._nplan || []).forEach(function(pl){
+      if(pl.t !== "smoke" || pl.m !== "exec" || !pl.lu || !b.nades || b.nades.smoke <= 0) return;
+      if(Object.keys(E.items).some(function(k){ var x = E.items[k]; return x.grp === pl.lu && x.site === tt.site; })) return;
+      var L = proLineups().filter(function(q){ return q.grp === pl.lu && q.team === "T" && q.trigger === "exec" && (q.site === tt.site || q.site === "any"); })[0]; if(!L) return;
+      var it2 = {id:++E.n, grp:pl.lu, type:"smoke", x:L.to.x, y:L.to.y, from:L.from ? {x:L.from.x, y:L.from.y} : null,
+                 why:"лайнап «"+(L.name||LU_TYPE[L.type])+"»", site:tt.site, owner:b.id, crit:exuCritical(tt.site, L.to.x, L.to.y), state:"planned", at:tick, re:0};
+      E.items[it2.id] = it2;
+      exuEv("plan", it2, {why:it2.why});
     });
   });
   return seen;
@@ -64,9 +94,9 @@ function exuTaskGone(t, b){
     tick > t.until ? "не дошёл до точки броска за срок" : "задание снято (точка позади / сайт взят / перебито)";
 }
 // граната вышла из рук (throw: throwNade) — запись знает, когда она сработает (полёт той же физикой, что летит)
-function exuThrown(b, nd){
-  var t = b.nadeTask; if(!exuIsExec(t) || t.exu == null || t.type !== nd.type) return;
-  var it = exuCur().items[t.exu]; if(!it) return;
+function exuThrown(b, nd, t){
+  if(b.team !== "T" || !teamTac.T || !exuIsExec(t) || t.type !== nd.type) return;
+  var it = exuRegisterTask(teamTac.T,b,t); if(!it) return;
   nd.exu = it.id; it.state = "flying"; it.thrownAt = tick; it.eta = nd.etaDet; it.owner = b.id;
   exuEv("throw", it, {eta:nd.etaDet});
 }
@@ -92,17 +122,22 @@ function exuBackup(it, tt, excl){
   var secLeft = ROUND_TIME_SEC - (simTime - roundStartTime), F = it.from || {x:it.x, y:it.y};
   var busy = function(o){ var n = 0; [o.nadeTask].concat(o.nadeQueue || []).forEach(function(t){ if(t && t.type === "smoke") n++; }); return n; };
   var C = bots.filter(function(o){
-    if(o === excl || o.team !== "T" || !o.alive || o.planting || !o.nades || o.nades.smoke - busy(o) <= 0) return false;
+    if(o === excl || o.team !== "T" || !o.alive || o.planting || o._sawEnemy || o.state === "engage" || o.state === "retreat" || !o.nades || o.nades.smoke - busy(o) <= 0) return false;
+    if(!npCanUse(o, "smoke", "exec", null)) return false;
     if(o.tRole === "lurker" || (bomb.state === "carried" && bomb.carrier === o)) return false;
-    if(o.nadeTask && !exuIsExec(o.nadeTask) && o.nadeTask.lineup) return false;   // свой лайнап не перебиваем
-    if(it.from && luBehind(o, it.from)) return false;   // точка броска позади по ходу — назад за гранатой не идут (throw)
+    if(o.nadeTask && (o.nadeTask.here || o.nadeTask.forC || o.nadeTask.eid || o.nadeTask.bkey || !exuIsExec(o.nadeTask) && o.nadeTask.lineup)) return false;   // свой лайнап не перебиваем
+    if(it.from && !it.grp && luBehind(o, it.from)) return false;   // точка броска позади по ходу — назад за гранатой не идут (throw)
     return true;
   }).map(function(o){
     // путь до точки броска: лайнап — до его точки, своя граната — докуда долетит (NADE_THROW_RANGE)
-    var d = it.from ? pathLenTo(o, F.x, F.y) : Math.max(0, pathLenTo(o, it.x, it.y) - NADE_THROW_RANGE);
+    var L = it.grp && (PRO_GROUPS[it.grp] || [])[0], spot = L && luSpotFor(o, L, "exec");
+    if(L && !spot) return null;
+    var P = spot ? spot.from : F;
+    var d = it.from ? pathLenTo(o, P.x, P.y) : Math.max(0, pathLenTo(o, it.x, it.y) - NADE_THROW_RANGE);
     return {o:o, d:d, c:d + (o.tRole === "entry" ? 600 : o.tRole === "awp" ? 300 : 0)};   // энтри / AWP — только если больше некому (проектные надбавки, ед.)
   }).filter(function(c){
     // успевает: дойти + полёт (как у прошлого броска этой гранаты, иначе запал флешки — нижняя граница) + раскрытие — до «поздно»
+    if(!c || !Number.isFinite(c.d)) return false;
     var fl = it.eta && it.thrownAt ? (it.eta - it.thrownAt)/TICK_HZ : NADE_P.FUSE.flash;
     return c.d/SPEED + fl + SMOKE_GROW/TICK_HZ < secLeft - EXU_LATE;
   }).sort(function(a, c){ return a.c - c.c; });
@@ -122,11 +157,16 @@ function exuReassign(it, tt){
   if(!b) return false;
   var why = it.why+" (вместо "+it.owner+")";
   if(it.from){
-    var sec = Math.ceil(pathLenTo(b, it.from.x, it.from.y)/(SPEED*weaponSpeedMul(b)) + LU_REACH_PAD);
+    var L = it.grp && (PRO_GROUPS[it.grp] || [])[0], LS = L && luSpotFor(b, L, "exec");
+    if(L && !LS) return false;
+    var F = LS ? LS.from : it.from, P = LS ? LS.to : it;
+    var nb = tt.phase === "setup" ? tt.execTick-4*TICK_HZ : 0;
+    var sec = Math.max(Math.ceil(pathLenTo(b, F.x, F.y)/(SPEED*weaponSpeedMul(b)) + LU_REACH_PAD), Math.ceil((nb-tick)/TICK_HZ)+LU_REACH_PAD);
     // своя граната резервного — в очередь (throw: nadeQueueNext вернёт её после смока выхода — и с точкой броска, и с места)
     if(b.nadeTask) nadePrependQueued(nadeSetNadeQueue(b, b.nadeQueue || []), b.nadeTask);
-    b.nadeTask = {type:"smoke", x:it.x, y:it.y, from:{x:it.from.x, y:it.from.y}, until:tick + Math.max(7, sec)*TICK_HZ, why:why, start:tick,
-                  lob:true, range:4000, now:true, lineup:true, exec:true, npm:"exec", exu:it.id};
+    b.nadeTask = {notBefore:nb, type:"smoke", x:P.x, y:P.y, from:{x:F.x, y:F.y}, until:tick + Math.max(7, sec)*TICK_HZ, why:why, start:tick,
+                  lob:true, range:4000, now:true, lineup:true, exec:true, npm:"exec", exu:it.id, luL:L || null, luId:LS ? LS.id : null};
+    if(LS) lineupCloseExecGroup(LS, true);
     nadeTaskObserved(b);
   } else {
     var own = b.nadeTask; b.nadeTask = null;   // своя граната — в очередь, смок выхода вперёд; не вышло назначить — вернуть как было
@@ -144,34 +184,64 @@ function exuReassign(it, tt){
 // каждый тик (из tBrain): задания → записи; пропавшее задание без броска — провал (с причиной); провал критичной до выхода — переназначение
 function exuTick(tt){
   if(!tt || !tt.site || roundState !== "live") return;
+  if(tick % 32 === 0 || tt.phase === "setup" && tick === tt.execTick) npBindExecSmoke(tt);
+  var retryPlan = false;
   var E = exuCur(), seen = exuScan(tt), secLeft = ROUND_TIME_SEC - (simTime - roundStartTime);
   Object.keys(E.items).forEach(function(k){
     var it = E.items[k];
     if(it.site !== tt.site){ if(it.state !== "void"){ it.state = "void"; exuEv("void", it, {why:"перекол"}); } return; }   // сайт сменили (tSetSite) — граната о другом
     if(it.state === "assigned" && !seen[it.id]){
-      if(smokeCovered(it.x, it.y)){ it.state = "ready"; exuEv("covered", it); return; }   // место уже закрыл другой дым (throw: задание снято поэтому)
+      if(exuSmokeCovered(it.x,it.y)){ it.state = "ready"; exuEv("covered", it); return; }   // место уже закрыл другой дым (throw: задание снято поэтому)
       var o = bots.filter(function(q){ return q.id === it.owner; })[0];
       exuFail(it, !o || !o.alive ? "исполнитель погиб" : !o.nades || o.nades.smoke <= 0 ? "нет гранаты" : it.goneWhy || "задание снято");
     }
     if(it.state === "forming" && tick >= it.useAt){ it.state = "ready"; exuEv("ready", it); }
+    // (29.11, архитектурная приёмка §5) плановый смок, хозяин которого погиб или остался без гранаты, — тот же путь, что провал
+    // назначенного: exuFail → ниже переназначение резервному. Иначе «куплено, но не назначено» при смерти хозяина молча исчезало
+    // (exuGate: void), и выход шёл без критичного дыма (эпизод: T2 — хозяин E Stairs — погиб на 14,1 с)
+    if(it.state === "planned"){
+      if(exuSmokeCovered(it.x,it.y)){ it.state="ready"; exuEv("covered",it); return; }
+      var po = bots.filter(function(q){ return q.id === it.owner; })[0];
+      if(!po || !po.alive || !po.nades || po.nades.smoke <= 0) exuFail(it, !po || !po.alive ? "исполнитель плана погиб" : "у хозяина нет гранаты");
+      else if(preExecWalk(tt) && it.grp && (PRO_GROUPS[it.grp] || []).length && (PRO_GROUPS[it.grp] || []).every(function(L){ return !!nadeFlags["lu"+L.id]; })) exuFail(it, "окно назначения лайнапа исчерпано");
+      else if(it.crit && it.re < 1 && preExecNow(tt) && (tick % 32 === 0 || tick === tt.execTick) && (po.nadeTask || po._sawEnemy || po.state === "engage" || po.state === "retreat")){
+        // Не ждать гибели/истечения окна: если свободный запасной реально может кинуть эту цель, передаём сейчас.
+        if(exuReassign(it,tt)) return;
+      }
+    }
     if(it.state === "failed" && !it.done){
       if(tt.phase === "setup" && bomb.state !== "planted" && secLeft > EXU_LATE && it.re < 1 && exuReassign(it, tt)) return;
       it.done = true;   // переназначить некому / не успеть — выход без этого смока (exuGate)
       exuEv("drop", it, {why: tt.phase !== "setup" ? "выход уже идёт" : it.re >= 1 ? "уже переназначали" : secLeft <= EXU_LATE ? "поздно" : "некому: "+exuNoBackupWhy(it)});
+      if(tt.phase === "setup" && it.grp){
+        var L = (PRO_GROUPS[it.grp] || [])[0]; if(L) lineupCloseExecGroup(L, false);
+        npReleaseExecSmoke(it.grp); retryPlan = true;
+      }
       if(tt.phase === "setup" && it.crit) voiceLog("T", "exudrop"+it.id, "IGL", "смока «"+String(it.why).replace(/^лайнап /, "")+"» не будет — заходим под флешки");
     }
   });
+  // При отказе старой цели новый измеренный вариант должен попасть в gate В ЭТОМ тике.
+  if(retryPlan && npBindExecSmoke(tt)) exuScan(tt);
 }
 // можно ли выходить: критичные смоки этого сайта — готовы, или не будут (провал без замены). Ждём, пока критичная граната назначена
 // (исполнитель идёт), летит или раскрывается. Ответ {go, why, eta: когда будет готов последний из летящих / раскрывающихся}
 function exuGate(tt){
-  var E = exuCur(), wait = null, eta = 0;
+  var E = exuCur(), wait = null, eta = 0, secLeft = ROUND_TIME_SEC - (simTime - roundStartTime);
   Object.keys(E.items).forEach(function(k){
     var it = E.items[k]; if(!it.crit || it.site !== tt.site) return;
     if(it.state === "assigned"){ wait = wait || "смок «"+it.why+"» — "+it.owner+" идёт на точку"; }
     else if(it.state === "flying"){ wait = wait || "смок «"+it.why+"» летит"; eta = Math.max(eta, (it.eta || tick) + SMOKE_GROW); }
     else if(it.state === "forming"){ wait = wait || "смок «"+it.why+"» раскрывается"; eta = Math.max(eta, it.useAt); }
     else if(it.state === "failed" && !it.done){ wait = wait || "смок «"+it.why+"» не вышел — ищем замену"; }
+    // (29.11, архитектурная приёмка §1) запланированный (куплен и зарезервирован планом), но ещё без задачи критичный смок —
+    // выход ждёт его назначения, если это выполнимо: хозяин жив, с гранатой, и до выхода ещё есть время (не EXU_LATE).
+    // Иначе — не блокирует (непреодолимая задача не должна вешать команду). eta = когда плановый колл вообще наступит
+    else if(it.state === "planned"){
+      var o = bots.filter(function(q){ return q.id === it.owner; })[0];
+      var feasible = o && o.alive && o.nades && o.nades.smoke > 0 && secLeft > EXU_LATE && tt.phase === "setup";
+      if(feasible){ wait = wait || "смок «"+it.why+"» запланирован, ждём назначения"; eta = Math.max(eta, tt.execTick || (tick + 4*TICK_HZ)); }
+      else { it.state = "void"; exuEv("void", it, {why: !o || !o.alive ? "хозяин погиб" : o.nades.smoke <= 0 ? "нет гранаты" : "поздно"}); }
+    }
   });
   return {go: !wait, why: wait, eta: eta};
 }

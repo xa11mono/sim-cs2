@@ -59,7 +59,7 @@ function assignNadeDo(b, type, target, why, opts){
      bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.nadeTask && o.nadeTask.type === type && DM.hypot(o.nadeTask.x-target.x, o.nadeTask.y-target.y) < 120; }))) return {ok: false, why: "туда уже летит / заказана своя"};
   // (v419) here — бросок только с места (задержать гранатой, 350): срок 2 с, на точку броска не идёт
   var here = !!(opts && opts.here);
-  b.nadeTask = {type:type, x:target.x, y:target.y, until: tick + (here ? 2 : 10)*64, why:why||"", start:tick, lob:true, range:(opts && opts.range) || NADE_THROW_RANGE, now:!!(opts && opts.now), here:here, npm:npm, eid:(opts && opts.eid) || null, forC:(opts && opts.forC) || null};
+  b.nadeTask = {type:type, x:target.x, y:target.y, until: tick + (here ? 2 : 10)*64, why:why||"", start:tick, lob:true, range:(opts && opts.range) || NADE_THROW_RANGE, now:!!(opts && opts.now), here:here, npm:npm, bkey:opts && /^T\.exec\./.test(opts.bkey || "") ? opts.bkey : null, eid:(opts && opts.eid) || null, forC:(opts && opts.forC) || null};
   nadeTaskObserved(b);
   return {ok: true, why: "заказ"};
 }
@@ -103,8 +103,9 @@ function nadeQueueNext(b){
   // (v487) в очереди — и своя граната с места (без точки броска): её отложила передача смока выхода (exec-sync: exuReassign). Возвращается тем же
   // заданием со свежим сроком (как в assignNade: с места — 2 с, иначе 10 с). Было: очередь знала только броски с точки, q.from.x падал (v483)
   if(!q.from){ b.nadeTask = Object.assign({}, q, {until: tick + (q.here ? 2 : 10)*TICK_HZ, start: tick, int: null}); nadeTaskObserved(b); return; }
-  var qSec = Math.max(6, Math.ceil(pathLenTo(b, q.from.x, q.from.y)/SPEED + LU_REACH_PAD));   // (v359) точка следующей — бывает дальше
-  b.nadeTask = {type:q.type, x:q.x, y:q.y, from:q.from, until: tick + qSec*TICK_HZ, why:q.why, start:tick, lob:true, range:4000, now:true, lineup:true, exec:q.exec && q.type === "smoke", npm:q.npm, exu:q.exu, luL:q.luL || null, luId:q.luId};   // (v579) цель плана — у очереди CT (lineups)
+  var qSec = Math.max(6, Math.ceil(pathLenTo(b, q.from.x, q.from.y)/SPEED + LU_REACH_PAD));
+  if(q.notBefore != null && q.npm === "exec" && teamTac.T && teamTac.T.phase === "setup") qSec = Math.max(qSec, Math.ceil((teamTac.T.execTick-4*TICK_HZ-tick)/TICK_HZ)+LU_REACH_PAD);   // (v359) точка следующей — бывает дальше
+  b.nadeTask = {notBefore:q.notBefore, type:q.type, x:q.x, y:q.y, from:q.from, until: tick + qSec*TICK_HZ, why:q.why, start:tick, lob:true, range:4000, now:true, lineup:true, exec:q.exec && q.type === "smoke", npm:q.npm, exu:q.exu, luL:q.luL || null, luId:q.luId};   // (v579) цель плана — у очереди CT (lineups)
   nadeTaskObserved(b);
 }
 // (этап 4) скорость бойца в миг броска: сдвиг за последний тик (движение идёт после гранат — 540), ед/с игры [vx, vy, 0]; y игры
@@ -183,6 +184,13 @@ function runupStart(t, R){
   }
   return null;
 }
+// Единственное условие колла для назначенного заранее лайнапа: текущий execTick,
+// а не его устаревшая копия в задаче. Обычная ситуативная граната без notBefore не ждёт.
+function nadeExecWait(b, t){
+  var tt = teamTac.T;
+  if(b.team !== "T" || !tt || tt.phase !== "setup" || t.notBefore == null) return false;
+  return t.npm === "exec" ? !preExecNow(tt) : tick < t.notBefore;
+}
 function runupTick(b, t){
   var R = runupFor(t);
   if(!t.runPh){ t.runStart = runupStart(t, R); if(!t.runStart){ if(t.runOwn){ nadeTaskEnd(b, "разбег: нет точки разгона", 0); return true; } t.runFail = true; return false; } t.runPh = "to"; }
@@ -191,12 +199,13 @@ function runupTick(b, t){
       if(b.state === "hold" && !b._sawEnemy) leaveHold(b);
       if(b.state === "patrol") setPost(b, t.runStart, t.from, false, "lineup"); else return true;   // без удержания: пост с hold притягивается к месту про (proSnap)
       postKeep(b); return true; }
+    if(nadeExecWait(b, t)) return true;
     t.runPh = "go"; t.runT0 = tick; t.runWalk = !!R.walk; t.runMin = Infinity;
   }
   // go: идёт от точки разгона через точку броска (пост — за ней на RUN_PAST по той же прямой, без удержания: у поста бот тормозит, а
   // в точке броска скорость должна быть полной) и кидает на подходе
-  if(!t.runEnd){ var ex = t.from.x - t.runStart.x, ey = t.from.y - t.runStart.y, el = DM.hypot(ex, ey) || 1, e2 = {x: t.from.x + ex/el*RUN_PAST*2, y: t.from.y + ey/el*RUN_PAST*2};
-    t.runEnd = navAt(e2.x, e2.y) ? e2 : {x: t.from.x, y: t.from.y}; }
+  if(!t.runEnd){ var ex = t.from.x - t.runStart.x, ey = t.from.y - t.runStart.y, el = DM.hypot(ex, ey) || 1, e2 = {x: t.from.x + ex/el*RUN_PAST*2, y: t.from.y + ey/el*RUN_PAST*2, z: t.from.z != null ? t.from.z : null};
+    t.runEnd = navAt(e2.x, e2.y, t.from.z || 0) ? e2 : {x: t.from.x, y: t.from.y, z: t.from.z != null ? t.from.z : null}; }   // (29.11, приёмка) высоту точки броска несём и в конец разгона
   setPost(b, t.runEnd, {x: t.x, y: t.y}, false, "lineup");
   var d = DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY), step = SPEED/TICK_HZ, passed = d > t.runMin;
   // бросок — в ближайший к точке тик: уже у точки (≤ шаг) или прошёл ближайшее место, бывшее ≤ RUN_NEAR; прошёл дальше / не успел — стоя
@@ -224,6 +233,7 @@ function updateNadeTask1(b){
       nadeTaskEnd(b, "срок / мёртв / нет гранаты", 1);
       return; }
     if(b.planting || b.defusing) return;
+    if(b.team === "T" && t.npm === "exec" && (t.lineup && t.notBefore != null || t.bkey) && (b._sawEnemy || b.state === "engage" || b.state === "retreat")) return;
     // (v583a, Д20, владелец 17.11: «почему кидают гранаты на труп») граната по конкретному врагу (комбо, добить HE, выкурить по инфе) — он
     // убит (киллфид знают все) — бросать незачем: задание снимается
     if(t.eid && !bots.some(function(o){ return o.id === t.eid && o.alive; })){ nadeTaskEnd(b, "цель убита", 0); return; }
@@ -239,7 +249,7 @@ function updateNadeTask1(b){
       if((onSite(Sx, b.x, b.y) || dB < 450) && DM.hypot(t.from.x-Sx.x, t.from.y-Sx.y) > dB + 200){ nadeTaskEnd(b, "сайт взят, точка позади", 1, true); return; }
     }
     var d = DM.hypot(t.x-b.x, t.y-b.y);
-    if(t.type === "smoke" && smokeCovered(t.x, t.y)){ nadeTaskEnd(b, "дым уже стоит", 0); return; }
+    if(t.type === "smoke" && (b.team === "T" && exuIsExec(t) ? exuSmokeCovered(t.x,t.y) : smokeCovered(t.x, t.y))){ nadeTaskEnd(b, "дым уже стоит", 0); return; }
     // (док 6, п.1: kyousuke шёл на Connector, контакт увёл его на B Short — и он пошёл назад на Connector) хозяин цели ушёл — точка броска
     // той же цели пересматривается раз в 0,5 с: ближе по пути — туда
     if(t.from && t.luL && tick % 32 === 0 && DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY) > 36){
@@ -262,8 +272,8 @@ function updateNadeTask1(b){
         // (v570, отметка владельца м1 р3 15,7 с, CT1: «назначается лайнап, который он может кинуть и с текущего места») — было: к точке
         // лайнапа шёл всегда (3+ с через мид). Сначала — одна попытка броска отсюда: подбор считает полёт из места бойца (лайнап —
         // подсказкой), граната ложится туда же — летит сразу; не долетает / стена — идёт на точку. Пауза подбора — попробует в следующем тике
-        var nbWait = t.notBefore && tick < t.notBefore && teamTac.T && teamTac.T.phase === "setup";   // (v583a, Д27) раздали заранее — сначала встать на точку
-        if(!nbWait && !t._hereTried && (b.state === "patrol" || b.state === "hold") && nadeReady(b)){
+        var nbWait = nadeExecWait(b, t);   // (v583a, Д27) раздали заранее — сначала встать на точку
+        if(!nbWait && !t._hereTried && (b.team !== "T" || t.npm !== "exec" || t.notBefore == null || DM.hypot(t.from.x-b.baseX,t.from.y-b.baseY) <= LU_NEAR) && (b.state === "patrol" || b.state === "hold") && nadeReady(b)){
           if(throwNade(b, t.type, t.x, t.y, true, t.why, false, t.from, t)){ nadeTaskEnd(b, "брошена отсюда", 1); return; }
           if(!nadeFailIs("pause")) t._hereTried = 1; }
         // (этап B, М3) уйти с угла к точке броска — только если арбитр пустит лайнап (иначе задача важнее держит бота, а лайнап каждый тик ломал удержание)
@@ -286,7 +296,7 @@ function updateNadeTask1(b){
               nadeTaskEnd(b, "точка позади после задачи", 2, true); return; } }
           return; } }
       if(!here) postKeep(b);   // стоит на точке броска — затея ещё идёт
-      if(t.notBefore && tick < t.notBefore && teamTac.T && teamTac.T.phase === "setup") return;   // (v583a, Д27) стоит на точке и ждёт колла (preExecNow)
+      if(nadeExecWait(b, t)) return;   // (v583a, Д27) стоит на точке и ждёт колла (preExecNow)
       if(!nadeReady(b)) return;   // (v340) только что кинул другую — задание ждёт
       // (Г3, 04.11, п.19: молотов «по инфе» 4 с ждал остановки, а ретейк вёл бойца к киту — сгорел) стоя — только лайнап (точный бросок про);
       // своя точка броска (gen) — и на ходу: подбор считает бросок со скоростью бойца (nadeBotVel → nadeSolve)

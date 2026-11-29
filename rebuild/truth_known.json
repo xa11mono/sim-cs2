@@ -136,6 +136,21 @@
    "why": "свои T у огня — кто бросит смок",
    "n": 1
   },
+  "exec-sync:exuBackup:nadeTask,nades,planting,state,tRole": {
+   "class": "свои",
+   "why": "резервный исполнитель смока — среди своих T (o.team !== \"T\" отсеян): занятость, гранаты, бой, роль",
+   "n": 1
+  },
+  "exec-sync:exuBackup:bomb.carrier": {
+   "class": "свои",
+   "why": "T: свой носитель бомбы не отрывается на бросок (bomb.state === \"carried\")",
+   "n": 1
+  },
+  "decide:nadeBrains:nadeTask": {
+   "class": "свои",
+   "why": "свои T: задача с тем же bkey выхода уже заказана — дубль планового смока не назначается",
+   "n": 1
+  },
   "decide:nadeBrains:nadeTask,nades,tRole,x,y": {
    "class": "свои",
    "why": "распорядитель гранат: список T — для решений T",

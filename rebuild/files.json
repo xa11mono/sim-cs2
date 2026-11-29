@@ -113,6 +113,7 @@
   "lab-schemes.js",
   "lab-tactics.js",
   "lab.js",
+  "lab-events.js",
   "app.js",
   "tail.html"
  ],
@@ -993,6 +994,14 @@
   {
    "file": "lab.js",
    "id": "lab",
+   "part": "show",
+   "sys": "режимы и инструменты",
+   "dir": "view",
+   "legacy": ""
+  },
+  {
+   "file": "lab-events.js",
+   "id": "lab-events",
    "part": "show",
    "sys": "режимы и инструменты",
    "dir": "view",

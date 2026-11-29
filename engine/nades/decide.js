@@ -105,18 +105,27 @@ function nadeBrains(){
   // T: выход — два смока (вход CT, линия опорника), флешка ПОД ПИК энтри от
   // поддержки (синхронизация двух ботов: энтри ждёт хлопка), молотов на опорника
   var preEx = preExecNow(tt);
-  if((tt.phase === "execute" || preEx) && !nadeFlags.tExecSm){
-    nadeFlags.tExecSm = true;
+  if((tt.phase === "execute" || preEx) && !nadeFlags.tExecSm && (tick % 32 === 0 || tick === tt.execStart) && !npHasExecSmoke(tt.site)){
     var smokers = ts.filter(function(b){ return b.nades.smoke > 0 && b.tRole !== "lurker"; });
     var cross = {x:(g.anchor.x+g.ctEntry.x)/2, y:(g.anchor.y+g.ctEntry.y)/2};
     var eo = {now:true, range:1300};
     // (v511) смоки выхода — из лайнапов про (lineups, план команды 365). «Вход CT» / «кросс» (точки геометрии v166, не из демок; прогон 157:
     // из них — почти все провалы критичных смоков: «не долетит», «стена на пути», «не дошёл за срок») — только запасом, если у карты
     // нет лайнапа про со смоком выхода на этот сайт
-    if(npHasExecSmoke(tt.site)) smokers = [];
-    if(smokers[0] && assignNade(smokers[0], "smoke", g.ctEntry, "вход CT", Object.assign({bkey:"T.exec.ctEntry."+tt.site}, eo)).ok) smokers[0].nadeTask.exec = true;
-    if(smokers[1] && assignNade(smokers[1], "smoke", cross, "кросс", Object.assign({bkey:"T.exec.cross."+tt.site}, eo)).ok) smokers[1].nadeTask.exec = true;
-    if(preEx) logEvent("T: гранаты выхода на "+tt.site+" — заранее, до пика");
+    { // Резервные измеренные цели для карт с лайнапами назначает npBindExecSmoke до exuScan.
+      var accepted = false;
+      [g.ctEntry,cross].forEach(function(P,i){
+        var key = "T.exec."+(i ? "cross." : "ctEntry.")+tt.site;
+        if(nadeFlags[key] || smokeCovered(P.x,P.y) || bots.some(function(o){return o.alive && o.team === "T" && o.nadeTask && o.nadeTask.bkey === key;})) return;
+        smokers.some(function(o){
+          if(o.nadeTask || o._sawEnemy || o.state === "engage" || o.state === "retreat" || !nadeUsePick(o,[P])) return false;
+          if(!assignNade(o,"smoke",P,i ? "кросс" : "вход CT",Object.assign({bkey:key},eo)).ok) return false;
+          o.nadeTask.exec=true; nadeFlags[key]=true; accepted=true; return true;
+        });
+      });
+      if(!smokers.length || nadeFlags["T.exec.ctEntry."+tt.site] && nadeFlags["T.exec.cross."+tt.site]) nadeFlags.tExecSm = true;
+      if(preEx && accepted) logEvent("T: гранаты выхода на "+tt.site+" — заранее, до пика");
+    }
   }
   if(tt.phase === "execute" && !nadeFlags.tExec){
     nadeFlags.tExec = true;

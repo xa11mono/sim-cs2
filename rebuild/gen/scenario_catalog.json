@@ -290,6 +290,19 @@
    "ug": [
     "trade"
    ],
+   "contract": {
+    "occurrence": "sit:trade",
+    "stages": [
+     {
+      "name": "связь о контакте",
+      "k": "voice"
+     },
+     {
+      "name": "размен",
+      "k": "kill"
+     }
+    ]
+   },
    "audit": [
     {
      "priority": 3,
@@ -365,13 +378,14 @@
    "ug": [
     "trade"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
   {
    "id": "SL-01-03",
    "category": "01",
-   "title": "Толпа на выходе",
+   "title": "Координация выхода через узкий проход",
    "fields": {
     "situation": "B Apps на Mirage: несколько T подошли к узкому выходу, защитник держит сайт.",
     "roles": "Выход B Apps → сайт B; первый в очереди — entry, за ним support и остальные; CT — защитник B.",
@@ -431,6 +445,7 @@
    "ug": [
     "trade"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -497,6 +512,7 @@
    "ug": [
     "crossfire"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -569,6 +585,7 @@
    "ug": [
     "trade"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -643,6 +660,7 @@
    "ug": [
     "trade"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -721,6 +739,7 @@
    "ug": [
     "nav"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -785,6 +804,7 @@
    "ug": [
     "nav"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -847,6 +867,7 @@
    "ug": [
     "nav"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 2,
@@ -927,6 +948,7 @@
    "ug": [
     "nav"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -993,6 +1015,7 @@
    "ug": [
     "nav"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1065,6 +1088,7 @@
    "ug": [
     "nav"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 1,
@@ -1135,6 +1159,7 @@
     "strafe",
     "nav"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1203,6 +1228,7 @@
    "ug": [
     "nav"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 2,
@@ -1289,6 +1315,7 @@
    "ug": [
     "nav"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1353,6 +1380,7 @@
    "ug": [
     "vision"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1422,6 +1450,7 @@
    "ug": [
     "vision"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 2,
@@ -1496,6 +1525,7 @@
     "vision",
     "pos"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1566,6 +1596,7 @@
    "ug": [
     "vision"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1636,6 +1667,7 @@
    "ug": [
     "vision"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1700,6 +1732,7 @@
     "vision",
     "duels"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1772,6 +1805,7 @@
     "vision",
     "strafe"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 2,
@@ -1785,7 +1819,7 @@
   {
    "id": "SL-04-01",
    "category": "04",
-   "title": "Перезарядка в открытом",
+   "title": "Выбор момента и места перезарядки под угрозой",
    "fields": {
     "situation": "Mirage A: у бота кончились патроны, рядом опасный вход и доступное укрытие.",
     "roles": "Бот на позиции A (точки `ct_a_*`/`t_a_*`), известен опасный вход (Ramp/Palace), укрытие выбирается по `coverPick`.",
@@ -1839,13 +1873,33 @@
     "dmg",
     "kill"
    ],
-   "sit": "sit:reload",
+   "sit": "sit:reload:open",
    "noSit": null,
    "launch": null,
    "ug": [
     "duels",
     "reload"
    ],
+   "contract": {
+    "occurrence": "sit:reload:open",
+    "stages": [
+     {
+      "name": "решение: отход за укрытие",
+      "k": "task",
+      "re": "rlcover"
+     },
+     {
+      "name": "решение: перезарядка",
+      "k": "reload",
+      "re": "start"
+     },
+     {
+      "name": "исполнение: перезарядка завершена",
+      "k": "reload",
+      "re": "end"
+     }
+    ]
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -1911,6 +1965,7 @@
    "ug": [
     "duels"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -1975,6 +2030,7 @@
    "ug": [
     "duels"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2044,6 +2100,7 @@
     "duels",
     "strafe"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2111,6 +2168,7 @@
    "ug": [
     "duels"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2179,6 +2237,7 @@
     "duels",
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2244,6 +2303,7 @@
    "ug": [
     "duels"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 2,
@@ -2318,6 +2378,7 @@
    "ug": [
     "duels"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2382,6 +2443,7 @@
    "ug": [
     "duels"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2444,6 +2506,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2507,6 +2570,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2574,6 +2638,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2640,6 +2705,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2706,6 +2772,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2773,6 +2840,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2839,6 +2907,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -2900,12 +2969,30 @@
     "det",
     "phase"
    ],
-   "sit": "sit:nade",
+   "sit": "sit:lineup",
    "noSit": null,
    "launch": null,
    "ug": [
     "nades"
    ],
+   "contract": {
+    "occurrence": "sit:lineup",
+    "stages": [
+     {
+      "name": "ожидание раскидки",
+      "k": "task",
+      "re": "lineup"
+     },
+     {
+      "name": "бросок",
+      "k": "throw"
+     },
+     {
+      "name": "раскрытие",
+      "k": "det"
+     }
+    ]
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -2973,13 +3060,14 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
   {
    "id": "SL-06-03",
    "category": "06",
-   "title": "Mid smoke без использования",
+   "title": "Использование пространства после смока",
    "fields": {
     "situation": "Mirage: Window/Top Mid смок из реального плана.",
     "roles": "Исполнитель смока, игроки, которые должны им пользоваться (контроль мида).",
@@ -3035,6 +3123,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 1,
@@ -3106,6 +3195,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3170,6 +3260,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3239,6 +3330,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3304,6 +3396,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -3379,6 +3472,7 @@
    "ug": [
     "nades"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3440,13 +3534,38 @@
     "det",
     "phase"
    ],
-   "sit": "sit:defuse",
+   "sit": "sit:defuse:threat",
    "noSit": null,
    "launch": null,
    "ug": [
     "nades",
     "comm"
    ],
+   "contract": {
+    "occurrence": "sit:defuse:threat",
+    "stages": [
+     {
+      "name": "потребность/запрос прикрывающей гранаты",
+      "k": "voice",
+      "re": "флеш"
+     },
+     {
+      "name": "исполнение: бросок смока",
+      "k": "throw",
+      "re": "smoke"
+     },
+     {
+      "name": "раскрытие дыма",
+      "k": "det",
+      "re": "smoke"
+     },
+     {
+      "name": "дефуз под прикрытием",
+      "k": "bomb",
+      "re": "defusing"
+     }
+    ]
+   },
    "audit": [
     {
      "priority": 3,
@@ -3528,6 +3647,7 @@
     "vision",
     "tech"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3594,6 +3714,7 @@
    "ug": [
     "vision"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3663,6 +3784,7 @@
    "ug": [
     "comm"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3728,6 +3850,7 @@
    "ug": [
     "vision"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3795,6 +3918,7 @@
    "ug": [
     "vision"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3864,6 +3988,7 @@
    "ug": [
     "vision"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -3933,6 +4058,7 @@
    "ug": [
     "comm"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 1,
@@ -4002,6 +4128,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -4077,6 +4204,7 @@
    "ug": [
     "tech"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -4147,6 +4275,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -4216,6 +4345,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -4288,12 +4418,26 @@
     "path",
     "recall"
    ],
-   "sit": null,
+   "sit": "sit:contact:setup",
    "noSit": "На Mirage не реализован сплит Ramp + Connector (I-4-lab1). Нужен отдельный розыгрыш в данных карты; произвольный выход A не заменяет эту ситуацию.",
    "launch": null,
    "ug": [
     "decide"
    ],
+   "contract": {
+    "occurrence": "sit:contact:setup",
+    "stages": [
+     {
+      "name": "урон во время подготовки",
+      "k": "dmg"
+     },
+     {
+      "name": "фаза осталась setup (устойчивость плана)",
+      "k": "phase",
+      "re": "setup"
+     }
+    ]
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -4366,6 +4510,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -4443,6 +4588,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -4520,6 +4666,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -4589,6 +4736,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -4661,6 +4809,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -4732,6 +4881,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -4806,6 +4956,7 @@
    "ug": [
     "pos"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -4874,6 +5025,7 @@
    "ug": [
     "pos"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -4948,6 +5100,7 @@
    "ug": [
     "pos"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5013,6 +5166,7 @@
     "crossfire",
     "pos"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5081,6 +5235,7 @@
     "pos",
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5150,6 +5305,7 @@
     "pos",
     "decide"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -5225,6 +5381,7 @@
    "ug": [
     "pos"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5292,6 +5449,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5361,6 +5519,7 @@
    "ug": [
     "pos"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5426,6 +5585,7 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -5497,6 +5657,7 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5566,6 +5727,7 @@
    "ug": [
     "crossfire"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5632,6 +5794,7 @@
    "ug": [
     "pos"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5695,6 +5858,7 @@
    "ug": [
     "pos"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -5760,12 +5924,27 @@
     "path",
     "kill"
    ],
-   "sit": "sit:retake",
+   "sit": "sit:retake:2v3",
    "noSit": null,
    "launch": null,
    "ug": [
     "clutch"
    ],
+   "contract": {
+    "occurrence": "sit:retake:2v3",
+    "stages": [
+     {
+      "name": "сбор на ретейк",
+      "k": "task",
+      "re": "retake"
+     },
+     {
+      "name": "заход под утилиту",
+      "k": "voice",
+      "re": "флеш"
+     }
+    ]
+   },
    "audit": [
     {
      "priority": 1,
@@ -5833,12 +6012,22 @@
     "path",
     "kill"
    ],
-   "sit": "sit:retake",
+   "sit": "sit:retake:2v4",
    "noSit": null,
    "launch": null,
    "ug": [
     "clutch"
    ],
+   "contract": {
+    "occurrence": "sit:retake:2v4",
+    "stages": [
+     {
+      "name": "сбор на ретейк",
+      "k": "task",
+      "re": "retake"
+     }
+    ]
+   },
    "audit": [
     {
      "priority": 1,
@@ -5909,6 +6098,7 @@
    "ug": [
     "clutch"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 2,
@@ -5981,6 +6171,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6049,6 +6240,7 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6113,12 +6305,32 @@
     "path",
     "kill"
    ],
-   "sit": "sit:defuse",
+   "sit": "sit:defuse:threat",
    "noSit": null,
    "launch": null,
    "ug": [
     "bomb"
    ],
+   "contract": {
+    "occurrence": "sit:defuse:threat",
+    "stages": [
+     {
+      "name": "исполнение: бросок прикрывающего смока",
+      "k": "throw",
+      "re": "smoke"
+     },
+     {
+      "name": "раскрытие дыма на линии угрозы",
+      "k": "det",
+      "re": "smoke"
+     },
+     {
+      "name": "дефуз",
+      "k": "bomb",
+      "re": "defusing"
+     }
+    ]
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -6186,6 +6398,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6252,6 +6465,21 @@
    "ug": [
     "decide"
    ],
+   "contract": {
+    "occurrence": "sit:save",
+    "stages": [
+     {
+      "name": "задача сейва",
+      "k": "task",
+      "re": "save"
+     },
+     {
+      "name": "сейв-позиция достигнута до взрыва",
+      "k": "bomb",
+      "re": "exploded"
+     }
+    ]
+   },
    "audit": [
     {
      "priority": 3,
@@ -6324,6 +6552,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6390,6 +6619,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6455,6 +6685,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6518,6 +6749,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6589,6 +6821,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6653,6 +6886,7 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6723,6 +6957,7 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 2,
@@ -6798,6 +7033,7 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -6862,13 +7098,14 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
   {
    "id": "SL-13-05",
    "category": "13",
-   "title": "Прерывание планта/дефуза",
+   "title": "Прерывание установки или обезвреживания",
    "fields": {
     "situation": "Игрок выполняет действие, появляется контакт или происходит смерть.",
     "roles": "Плантящий/дефузящий, угроза рядом.",
@@ -6918,12 +7155,27 @@
     "bomb",
     "path"
    ],
-   "sit": "sit:defuse",
+   "sit": "sit:abort",
    "noSit": null,
    "launch": null,
    "ug": [
     "bomb"
    ],
+   "contract": {
+    "occurrence": "sit:abort",
+    "stages": [
+     {
+      "name": "начало планта или дефуза",
+      "k": "bomb",
+      "re": "planting"
+     },
+     {
+      "name": "начало планта или дефуза",
+      "k": "bomb",
+      "re": "defusing"
+     }
+    ]
+   },
    "audit": [],
    "autoGate": "да"
   },
@@ -6988,6 +7240,7 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7054,6 +7307,7 @@
    "ug": [
     "bomb"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7119,6 +7373,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7187,6 +7442,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 1,
@@ -7257,6 +7513,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7317,6 +7574,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7376,6 +7634,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7444,6 +7703,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7509,6 +7769,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7574,6 +7835,7 @@
    "ug": [
     "eco"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7642,6 +7904,7 @@
    "ug": [
     "clutch"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 1,
@@ -7713,6 +7976,7 @@
    "ug": [
     "clutch"
    ],
+   "contract": null,
    "audit": [
     {
      "priority": 3,
@@ -7785,6 +8049,7 @@
    "ug": [
     "clutch"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7854,6 +8119,7 @@
    "ug": [
     "decide"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7917,6 +8183,7 @@
    "ug": [
     "tech"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -7985,6 +8252,7 @@
    "ug": [
     "tech"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -8057,6 +8325,7 @@
    "ug": [
     "tech"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -8122,6 +8391,7 @@
    "ug": [
     "tech"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -8191,6 +8461,7 @@
    "ug": [
     "tech"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   },
@@ -8253,6 +8524,7 @@
    "ug": [
     "tech"
    ],
+   "contract": null,
    "audit": [],
    "autoGate": "да"
   }

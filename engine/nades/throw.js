@@ -229,12 +229,12 @@ function nadeFailIs(g){ return NADE_FC !== null && NADE_FAIL_G[g].indexOf(NADE_F
 // когда бот сместился на NADE_RETRY_D от места прошлой попытки (проектное число: на ходу это ≈ 6–8 тиков, а не каждый тик) — обстановка
 // для полёта поменялась; до того — тот же отказ
 var NADE_RETRY_D = 24;
-function throwNadeDo(b, type, tx, ty, lob, why, trusted, from){
+function throwNadeDo(b, type, tx, ty, lob, why, trusted, from, task){
   var M0 = b._tnMiss;
   if(M0 && M0.r === roundNum && M0.type === type && M0.tx === tx && M0.ty === ty && M0.lob === !!lob && DM.hypot(b.baseX-M0.x, b.baseY-M0.y) < NADE_RETRY_D &&
      b.nades && b.nades[type] > 0 && nadeReady(b)){ nadeFail(NADE_FAIL_CODE[M0.why], M0.why); return false; }
   if(type !== "smoke" && type !== "decoy" && roundState === "live" && knowCorpseOnly(b.team, {x: tx, y: ty})){ nadeFail("corpse"); return false; }   // (22.11, Ж18) и прямые броски мимо задачи
-  var ok = throwNadeTry(b, type, tx, ty, lob, why, trusted, from);
+  var ok = throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task);
   b._tnMiss = (!ok && nadeFailIs("wallFar")) ? {r: roundNum, type: type, tx: tx, ty: ty, lob: !!lob, x: b.baseX, y: b.baseY, why: NADE_FAIL} : null;
   return ok;
 }
@@ -244,7 +244,8 @@ function throwNade(b, type, tx, ty, lob, why){ var _ev = simEvIn("throwNade", ar
   if(b) dlog(b, "граната", (r ? "кинул " : "не кинул ") + type + " — " + (why || "") + (r ? "" : ": " + (NADE_FAIL || "?")));
   return simEvOut(_ev, r);
 }
-function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
+function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
+  var ownTask = task && task === b.nadeTask && task.type === type ? task : null;
   nadeFail(null);
   if(!b.nades || b.nades[type] <= 0){ nadeFail("noNade"); return false; }
   if(!nadeReady(b)){ nadeFail("pause"); return false; }
@@ -268,7 +269,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
     guess = nadeGuess(type, from.x, from.y, fz, tx, ty, b.crouching, !!trusted);
   }
   // (разбег) бросок на ходу — подсказка подбора: эталон броска про (поворот, наклон, сила, прыжок на бинде), уточняется с фактической скоростью
-  var RG = b.nadeTask && b.nadeTask.runPh === "go" ? runupFor(b.nadeTask) : null;
+  var RG = ownTask && ownTask.runPh === "go" ? runupFor(ownTask) : null;
   if(RG) guess = {yaw: RG.yaw, pitch: RG.pitch, strength: RG.strength, jump: RG.jump, e3: RG.err, levelOk: true};
   if(!nadeBudgetLeft()){ nadeFail("budget"); return false; }
   var V = nadeBotVel(b), S = nadeSolve(type, b.x, b.y, bz, tx, ty, b.crouching, !!trusted, guess, V);
@@ -308,7 +309,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   if((type === "he" || type === "molly") && bots.some(function(o){ return o.alive && o.team === b.team &&
       (DM.hypot(o.x-tx, o.y-ty) < NADE[type].radius || DM.hypot(o.x-PR[0], o.y-PR[1]) < NADE[type].radius); })){ nadeFail("ownZone"); return false; }
   nadeChangeStock(b.nades, type, -1); nadeSetNadeT(b, tick); b._lastNade = {type:type, x:tx, y:ty, t:tick, self: /себе/.test(String(why || (b.nadeTask && b.nadeTask.why) || ""))};   // (v448) self — флешка себе под пик (контакт — 350)
-  npUse(b, type, (b.nadeTask && b.nadeTask.type === type && b.nadeTask.npm) || npMomentNow(b), b.nadeTask && b.nadeTask.type === type && b.nadeTask.luL ? b.nadeTask.luL.grp : null);   // (v428) запись плана гранат снята
+  npUse(b, type, (ownTask && ownTask.npm) || npMomentNow(b), ownTask && ownTask.luL ? ownTask.luL.grp : null);   // (v428) запись плана гранат снята
   var nd = Object.assign(nadeState(type, L.p, L.v), {type:type, x:b.x, y:b.y, z:L.p[2], tx:PR[0], ty:PR[1], born:tick, thrower:b, team:b.team,
             trail:[], why:why||"", ox:b.x, oy:b.y, lob:!!lob, etaDet: tick + Math.ceil(Fl.t*TICK_HZ), aimX:tx, aimY:ty, exec:[+dYaw.toFixed(2), +dPit.toFixed(2)], plan:[S.x, S.y, S.det[2], S.e3], from0:[b.x, b.y, bz], vel0:V});   // exec — ошибка исполнения (поворот, наклон, °); plan — где сработает по подбору (радар x, y; z, ошибка e3); from0 — откуда кинул
   // кто может увернуться от этой флешки: видел бросающего или был рядом (слышит чеку)
@@ -320,9 +321,9 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   nadesInAir.push(nd); simEvOut(simEvIn("nadeLaunch", [nd])); soundEv("sndNade", "throw", b.x, b.y);
   b._thrownT = tick;   // (22.11, Ж23-П4) бросок слышно — бот знает, что мог себя выдать (220 knowMeRevealed)
   // (00_PLAN п.14) флешка под чужой пик (nadeTask.peekFor, 390) — выглядывающий ждёт её хлопка (tick: _waitPopKey), до срабатывания по полёту
-  var pkT = b.nadeTask && b.nadeTask.type === type && b.nadeTask.peekFor, pkB = pkT && bots.filter(function(o){ return o.id === pkT && o.alive; })[0];
+  var pkT = ownTask && ownTask.peekFor, pkB = pkT && bots.filter(function(o){ return o.id === pkT && o.alive; })[0];
   if(pkB && type === "flash"){ moveWaitPop(pkB, nd.etaDet + 1, "pop:"+nd.why, "peek-flash"); voiceLog(b.team, "pkfl"+b.id+roundNum, b.id, "флешу под пик "+pkB.id+" — выходи на хлопок"); }
-  if(b.nadeTask) b.nadeTask.exuThrown = true; exuThrown(b, nd);   // (тактика 30.10) граната выхода T: когда сработает — знает команда (exec-sync)
+  if(ownTask) ownTask.exuThrown = true; exuThrown(b, nd, ownTask);   // (тактика 30.10) граната выхода T: когда сработает — знает команда (exec-sync)
   if(type === "flash" && b.voice) teamPropose(b, {kind: "flash", nade: nd});
   nadeSetThrowUntil(b, tick + 18); // ~0.3с стоит на броске
   lookFace(b, a, "nade");   // (15.11, фаза 3) поворот — через канал взгляда

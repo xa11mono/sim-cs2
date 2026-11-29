@@ -14,13 +14,14 @@ function labChapters(R, P){
   var site = function(x, y){ var a = SITES.A, b = SITES.B, m = typeof GEO !== "undefined" && GEO.ctMid, d = function(p){ return p ? (x - p.x)*(x - p.x) + (y - p.y)*(y - p.y) : Infinity; };
     var L = [["A", d(a)], ["B", d(b)], ["mid", d(m)]].sort(function(p, q){ return p[1] - q[1]; }); return L[0][0]; };
   var E = R.ev, first = function(f){ for(var i = 0; i < E.length; i++) if(f(E[i])) return E[i].t; return null; }, lastOf = function(f){ for(var i = E.length - 1; i >= 0; i--) if(f(E[i])) return E[i].t; return null; };
-  var t0 = R.t0, live = first(function(e){ return e.k === "live"; }) || (R.start ? R.start.tick : null), endT = first(function(e){ return e.k === "roundEnd"; }), last = R.end ? R.end.tick : R.tick || t0;
+  var t0 = R.t0, live = first(function(e){ return e.k === "live"; }) || (R.start ? R.start.tick : null), endT = first(function(e){ return e.k === "roundEnd"; }), last = R.end ? R.end.tick : R.hi || R.tick || t0;   // (29.11, приёмка H) «идёт» закрывается высшей записанной точкой, не текущей после перемотки
   var ph = function(n){ return first(function(e){ return e.k === "phase" && e.a === n; }); };
   var RC = E.filter(function(e){ return e.k === "recall"; }), siteAt = function(t){ var s0 = real; RC.forEach(function(e){ if(e.t <= t) s0 = e.v; }); return s0; };
-  var thr = function(s, team0){ return function(e){ return e.k === "throw" && team(e.a) === (team0 || "T") && site(e.tx, e.ty) === (s === "real" ? siteAt(e.t) : s); }; };
-  // раскидка: от первого броска на сайт до выхода; если гранаты летят уже во время выхода — до последнего броска этой серии (≤ 8 с)
-  var utilW = function(from, ex){ if(from == null) return [null, null]; var lastT = from; E.forEach(function(e){ if(thr("real")(e) && e.t >= from && e.t - lastT <= 8*TICK_HZ) lastT = e.t; });
-    return [from, ex != null && ex > from ? ex : lastT + TICK_HZ]; };
+  var thr = function(s, team0){ return function(e){ return e.k === "throw" && team(e.a) === (team0 || "T") && site(e.tx, e.ty) === (s === "real" ? siteAt(e.t) : s) && (s !== "real" || e.purpose === "exec" && (execT == null || e.t < execT)); }; };
+  // Плановая раскидка: первый подтверждённый бросок выхода до фактического execute.
+  var utilW = function(from, ex){ if(from == null || ex != null && from >= ex) return [null, null];
+    // Без выхода запись ещё не доказывает момент конца раскидки. До конца раунда/записи глава остаётся открытой.
+    return [from, ex != null && ex > from ? ex : null]; };
   var planting = first(function(e){ return e.k === "bomb" && /planting/.test(e.a || ""); }), planted = first(function(e){ return e.k === "bomb" && e.a === "planted"; });
   var defusing = first(function(e){ return e.k === "bomb" && e.a === "defusing"; }), contact = first(function(e){ return e.k === "dmg" || e.k === "kill"; }), recall = first(function(e){ return e.k === "recall"; });
   // первый игрок стороны в районе сайта (по маршруту зон)
@@ -41,15 +42,32 @@ function labChapters(R, P){
   else if(style === "default"){ plan = ["buy", "control", "decide", "util", "exec", "plant", "post", "end"]; var u1 = first(function(e){ return thr("real")(e) && (recall == null || e.t > recall); });
     W.control = [live, recall != null ? recall : (u1 != null ? u1 : execT)]; W.decide = [recall, recall != null ? recall + TICK_HZ : null]; W.util = utilW(u1, execT); W.exec = [execT, planting]; }
   else { plan = style === "split" ? ["buy", "space", "gather", "util", "exec", "plant", "post", "end"] : ["buy", "space", "prep", "util", "exec", "plant", "post", "end"];
-    var u = first(thr("real")), st = labGroupStage(R, P), mid0 = style === "split" ? st.last : st.first;
-    W.space = [live, mid0 != null ? mid0 : (u != null ? u : execT)]; W[style === "split" ? "gather" : "prep"] = [st.first, u != null ? u : execT]; W.util = utilW(u, execT); W.exec = [execT, planting]; }
+    var u = first(thr("real")), st = labGroupStage(R, P);
+    if(execT != null && u != null && u >= execT) u = null;
+    var prepEnd = u != null ? u : execT, prepStart = st.first;
+    if(prepStart != null && prepEnd != null && prepStart > prepEnd) prepStart = null;
+    // Локальный бой не завершает подготовку всей команды. Его отмечаем отдельно, не создавая дырку до броска/выхода.
+    // Источник раскидки — подтверждённое назначение успешного броска (purpose=exec), не география сама по себе.
+    var prepKey = style === "split" ? "gather" : "prep";
+    var earlyC = contact != null && (u == null || contact < u) && (execT == null || contact < execT);
+    W.space = [live, prepStart != null ? prepStart : prepEnd];
+    W[prepKey] = [prepStart, prepEnd]; W.util = utilW(u, execT); W.exec = [execT, planting];
+    W._early = earlyC ? (prepStart != null && contact >= prepStart ? prepKey : "space") : null; }
   if(!W.plant) W.plant = [planting, planted]; if(!W.post) W.post = [planted, endT];
   var out = [], seen = false;
   plan.forEach(function(k, i){ var w = W[k] || [null, null], from = w[0], to = w[1], st = "выполнена", note = "";
     if(from == null){ var later = plan.slice(i + 1).some(function(k2){ return k2 !== "end" && W[k2] && W[k2][0] != null; }); st = later ? "пропущена" : "не наступила"; }
     else if(to == null || to < from){ to = endT != null ? endT : last; st = k === "end" ? "выполнена" : (endT != null ? "прервана концом раунда" : "идёт"); }
     if(recall != null && from != null && recall >= from && recall <= to && k !== "decide") note = "перекол на " + ((E.filter(function(e){ return e.k === "recall"; })[0] || {}).v || "?");
+    if(W._early === k && from != null && contact >= from && contact <= to) note = (note ? note + "; " : "") + "контакт во время подготовки";
     out.push({key: k, name: LAB_CH_NAME[k] || k, from: from, to: from == null ? null : to, status: st, note: note}); });
+  // Не выдаём неизвестный участок записи за игровую фазу; заполняем реальные пробелы нейтральной главой.
+  var covered = out.filter(function(c){return c.from != null && c.to > c.from;}).slice().sort(function(a,b){return a.from-b.from;});
+  var cursor=t0, gaps=[];
+  covered.forEach(function(c){if(c.from>cursor) gaps.push({key:"unknown",name:"Участок записи",from:cursor,to:Math.min(c.from,last),status:"не классифицирован",note:"нет подтверждённой командной фазы"}); cursor=Math.max(cursor,c.to);});
+  if(cursor<last) gaps.push({key:"unknown",name:"Участок записи",from:cursor,to:last,status:"не классифицирован",note:"нет подтверждённой командной фазы"});
+  out=out.concat(gaps.filter(function(c){return c.to>c.from;}));
+  out.sort(function(a,b){return (a.from == null ? Infinity : a.from)-(b.from == null ? Infinity : b.from);});
   return {plan: plan, chapters: out, groups: labGroupTracks(R, P), style: style, real: real, fake: fake};
 }
 // исходные групп: первый / последний момент, когда группа розыгрыша дошла до своей точки сбора (stage) — по маршруту зон
@@ -59,7 +77,7 @@ function labGroupStage(R, P, after){ var T = [], G = (P.groups || []);
   return {first: T.length ? Math.min.apply(null, T) : null, last: T.length ? Math.max.apply(null, T) : null}; }
 // дорожки: группы розыгрыша (по ролям) → игроки → смены занятия (R.tk); у группы — приход на исходную и первый заход на сайт
 function labGroupTracks(R, P){ var G = (P.groups || []), stg = (MAP.tactics.tTactics.filter(function(t){ return P.tactic && t.id === P.tactic.id; })[0] || {}).groups || [], inG = {};
-  var tr = function(id){ var K = (R.tk || {})[id] || [], end = R.end ? R.end.tick : R.tick; return K.map(function(k, i){ return [k[0], i + 1 < K.length ? K[i + 1][0] : end, k[1], k[2]]; }).filter(function(s){ return s[1] > R.t0; }); };
+  var tr = function(id){ var K = (R.tk || {})[id] || [], end = R.end ? R.end.tick : R.hi || R.tick; return K.map(function(k, i){ return [k[0], i + 1 < K.length ? K[i + 1][0] : end, k[1], k[2]]; }).filter(function(s){ return s[1] > R.t0; }); };
   var out = G.map(function(g, i){ var s = stg[i] || {}; (g.players || []).forEach(function(p){ inG[p.id] = 1; });
     return {name: "Группа " + (s.stage || (s.via || [])[0] || (i + 1)) + " · " + (g.roles || []).join(", "), stage: s.stage || null, players: (g.players || []).map(function(p){ return {id: p.id, segs: tr(p.id)}; })}; });
   var rest = Object.keys((R.start && R.start.loadout) || {}).filter(function(id){ return !inG[id]; }), side = function(t){ return rest.filter(function(id){ return R.start.loadout[id].team === t; }); };

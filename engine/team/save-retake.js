@@ -10,10 +10,12 @@ function pickSaveSpot(b){
     if(NAV_BLOCKED[z.id] || !(zoneGraph[z.id]||[]).length) return;
     var c = zoneCentroid(z);
     if(insideSolidWall(c.x, c.y)) return;
-    // (v381, М134: по замеру v381 после правки ухода T от бомбы от взрыва гибли только CT на сейве — один в 923 px, где проверки урона
-    // не было, второй не успел дойти) сейв — там, куда взрыв не достаёт (на любом расстоянии) и куда успеть дойти до взрыва
+    // (v381, М134) сейв — там, куда взрыв не достаёт и куда успеть дойти до взрыва. (29.11, владелец: «позиция, до которой не
+    // успевают / неоправданно далёкая») «успеть» — сначала дешёвая нижняя граница: путь не короче прямой, дальше радиуса не успеть
+    // любым маршрутом (было: прямая × 1,3 — проектное число, отсеивало и достижимые места — 57 из 123 тест-состояний уходили в
+    // спавн-фолбэк); точная проверка времени — по пути в отборе ниже. Взрыв — дешевле считать после отсева заведомо недостижимых
+    if(bomb.state === "planted" && DM.hypot(c.x-b.baseX, c.y-b.baseY) > (bombTimeLeftTicks()/TICK_HZ - 1)*SPEED) return;
     if(bomb.state === "planted" && bombDamageAt(c.x, c.y, bombKnownFor(b)) > 0) return;   // (изоляция) взрыв — от точки по знанию CT
-    if(bomb.state === "planted" && DM.hypot(c.x-b.baseX, c.y-b.baseY)*1.3/SPEED > bombTimeLeftTicks()/TICK_HZ - 1) return;   // 1,3 — путь длиннее прямой: проектное число
     var dT = Infinity, seen = false;
     ts.forEach(function(t){ dT = Math.min(dT, DM.hypot(c.x-t.x, c.y-t.y)); if(hasLOS(c.x,c.y,t.x,t.y)) seen = true; });
     if(seen || dT < 500) return;
@@ -21,19 +23,34 @@ function pickSaveSpot(b){
     var dSelf = DM.hypot(c.x-b.baseX, c.y-b.baseY);
     var zcC = zoneIdAt(c.x, c.y), openC = zcC ? (ZONE_DANGER[zcC] || []).length : 0;   // (v375) не на виду — как у T
     var sc = Math.min(dT, 1200)*0.6 - dSelf - openC*40; // подальше от T, но не бежать через всю карту, укрыто
-    cands.push({c:c, sc:sc, dT:dT, openC:openC});
+    cands.push({c:c, z:z.z, sc:sc, dT:dT, openC:openC});
   });
   // (док 6, п.7: kyousuke р4 сейвил на Vent — 62 ед. по прямой, 1255 по пути через Mid, Ramp, Catwalk — и встретил T на Cross) лучшие
   // SAVE_TOPN мест по прямой пересчитываются по пути: «недалеко бежать» — длина пути, а путь, где команда видела T (≤ 15 с) с его точек, — не
   // сейв. SAVE_TOPN — проектное число (чтобы не искать путь к 600 местам)
   cands.sort(function(a, c){ return c.sc - a.sc; });
+  // (29.11, владелец: «не успевают добраться до взрыва») путь топ-N — с высотой цели (без неё пол под целью брался наугад — урок Г3 у
+  // defuseEta) и сверяется с таймером: куда по пути не успеть — не кандидат (раньше путь шёл только в оценку, и победитель мог быть
+  // недостижим). fb — первый достижимый по пути: крайний случай вместо cands[0] (тот мог быть виден с пути или недостижим);
+  // спавн — только когда достижимых нет совсем
+  var fb = null;
   cands.slice(0, SAVE_TOPN).forEach(function(q){
-    var pts = pathPts(b.baseX, b.baseY, q.c.x, q.c.y, b.z), L = polyLen(pts), seenP = false;
+    var pts = pathPts(b.baseX, b.baseY, q.c.x, q.c.y, b.z, q.z), L = polyLen(pts);
+    if(bomb.state === "planted" && L/SPEED > bombTimeLeftTicks()/TICK_HZ - 1) return;
+    if(!fb) fb = q.c;
+    var seenP = false;
     for(var k = 0; k < pts.length && !seenP; k++) ts.forEach(function(t){ if(!seenP && hasLOS(pts[k][0], pts[k][1], t.x, t.y)) seenP = true; });
     if(seenP) return;
     var sc2 = Math.min(q.dT, 1200)*0.6 - L - q.openC*40;
     if(sc2 > bs){ bs = sc2; best = q.c; } });
-  if(!best && cands.length) best = cands[0].c;
+  // (29.11) если в топ-N по пути никто не успевает (близкие через стену вытеснили дальние) — доматываем список до первого
+  // достижимого: редкий случай, цена ограничена списком кандидатов, кэш путей PATHQ общий между ботами
+  for(var qi = SAVE_TOPN; !fb && qi < cands.length; qi++){
+    var L2 = polyLen(pathPts(b.baseX, b.baseY, cands[qi].c.x, cands[qi].c.y, b.z, cands[qi].z));
+    if(bomb.state === "planted" && L2/SPEED > bombTimeLeftTicks()/TICK_HZ - 1) continue;
+    fb = cands[qi].c;
+  }
+  if(!best && fb) best = fb;
   return best ? {x:best.x, y:best.y} : {x:CT_SPAWN.x, y:CT_SPAWN.y};
 }
 // укрытие для сейва T: подальше от известных CT и от сайтов, не на виду у живых CT

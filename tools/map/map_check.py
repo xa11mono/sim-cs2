@@ -21,6 +21,9 @@ def get(m, f, key):
     if not os.path.exists(p): return None, 'нет файла'
     if p not in cache: cache[p] = json.load(open(p, encoding='utf-8'))
     v = cache[p]
+    if key == 'pro_with_z':   # (29.11, архитектурная приёмка) лайнапы: число вариантов с высотой точки броска from.z
+        n = sum(1 for l in (v.get('pro') or []) + (v.get('proExtra') or []) for t in (l.get('throws') or []) if (t.get('from') or {}).get('z') is not None)
+        return n, ('пусто' if n == 0 else 'есть (%d)' % n)
     for k in [x for x in key.split('.') if x] if '|' not in key else key.split('.', 1):
         if not isinstance(v, dict) or k not in v: return None, 'нет поля ' + key
         v = v[k]

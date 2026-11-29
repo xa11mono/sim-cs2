@@ -46,7 +46,7 @@ function defuseWalk(bot){
   if(!(bomb && bomb.state === "planted" && bot.team === "CT" && bot.post && taskProp(bot.post.tag, "defuseTask"))) return false;
   var BK = bombKnownFor(bot); if(!BK) return false;   // (изоляция) бомба — по знанию CT
   var d = DM.hypot(BK.x-bot.baseX, BK.y-bot.baseY); if(d >= 120) return false;
-  if(bombTimeLeftTicks()/TICK_HZ <= d/(SPEED*WALK_SPEED_FRAC) + (bot.kit ? 5 : 10) + 1.5) return false;
+  if(!moveDefuseWalkOk(bot)) return false;   // (29.11) та же мерка, что у ретейка: путь, а не прямая (хозяин — move)
   var u = hashRand(roundNum*389 + matchNum*71 + bot.id.charCodeAt(bot.id.length-1)*13);
   return u < (d < 60 ? 0.77 : 0.34);
 }

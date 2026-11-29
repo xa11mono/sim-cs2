@@ -102,13 +102,13 @@ function labInit(){
     // шкала глав (S-20): обёртка — главы, события, ось; указатель текущего момента и главный эпизод — поверх всех трёх
     "#labBar{width:min(1180px,calc(100vw - 32px))}#labBar .nav2{display:flex;align-items:center;gap:6px;margin-top:8px}#labBar .cph{display:flex;align-items:center;gap:6px;font:600 13px var(--ui);min-width:220px}#labBar .cph i{width:10px;height:10px;border-radius:2px}#labBar .cph small,#labBar .miss{font:400 12px var(--ui);color:var(--text-dim)}",
     "#labBar .miss{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}#labBar button.main{color:var(--mark);border-color:var(--mark)}#labBar button.on{color:var(--accent);border-color:var(--accent)}",
-    "#labTlw{position:relative;margin-top:8px;padding-top:16px;cursor:pointer;user-select:none}#labCh{position:relative;height:38px}#labCh .ch{position:absolute;top:0;bottom:0;overflow:hidden;border-left:2px solid var(--c);border-radius:0 var(--r-sm) var(--r-sm) 0;transition:filter var(--d2) var(--ease)}",
+    "#labTlw{position:relative;margin-top:8px;padding-top:30px;cursor:pointer;user-select:none}#labCh{position:relative;height:38px}#labCh .ch{position:absolute;top:0;bottom:0;overflow:hidden;border-left:2px solid var(--c);border-radius:0 var(--r-sm) var(--r-sm) 0;transition:filter var(--d2) var(--ease)}",
     "#labCh .ch i{position:absolute;inset:0;background:var(--c);opacity:.3}#labCh .ch.on i{opacity:.5}#labCh .ch:hover{filter:brightness(1.25)}#labCh .ch span{position:relative;display:block;padding:3px 6px;font:600 12px/1.2 var(--ui);color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#labCh .ch small{display:block;font:500 11px var(--num);color:var(--text-dim)}",
     "#labTl{position:relative;height:30px;margin-top:4px;background:var(--panel-2);border-radius:var(--r-sm)}#labTl .m,#labTl0 .m,.tracks .m{position:absolute;top:50%;transform:translate(-50%,-50%);line-height:0}#labTl .m.lo{top:30%}",
     ".ico{width:auto;height:16px;display:inline-block;vertical-align:middle;fill:currentColor}.ico svg{width:14px;height:14px;fill:currentColor}#labTl .m .ico{height:18px}#labBar .gl{font:700 15px/1 var(--ui)}#labTl .dg{color:var(--mark);font-size:12px}#labTl .mk .flag{display:block;width:14px;height:14px;background:var(--mark);-webkit-mask:var(--i-flag) center/contain no-repeat;mask:var(--i-flag) center/contain no-repeat}",
     "#labTlw .ax{position:relative;height:16px;margin-top:2px;font:500 11px var(--num);color:var(--text-mute)}#labTlw .ax span{position:absolute;transform:translateX(-50%)}#labTlw .ax span:first-child{transform:none}#labTlw .ax span:last-child{transform:translateX(-100%)}",
     "#labTlw > .cur{position:absolute;top:10px;bottom:14px;width:3px;margin-left:-1px;background:var(--hud-hi);box-shadow:0 0 0 1px rgba(0,0,0,.6);border-radius:2px;pointer-events:none;z-index:3}",
-    "#labTlw .mainep{position:absolute;top:0;bottom:14px;background:rgba(231,200,115,.16);border:1px dashed var(--mark);border-radius:var(--r-sm);pointer-events:none;z-index:0}#labCh,#labTl{z-index:1}#labCh .ch i{opacity:.22}#labTlw .mainep b{position:absolute;top:0;left:50%;transform:translateX(-50%);font:600 11px var(--ui);color:var(--mark);white-space:nowrap}",
+    "#labTlw .mainep{position:absolute;top:2px;left:0;height:14px;background:rgba(231,200,115,.16);border:1px dashed var(--mark);border-radius:var(--r-sm);pointer-events:none;z-index:0}#labCh,#labTl{z-index:1}#labCh .ch i{opacity:.22}#labTlw .mainep b{position:absolute;top:0;left:6px;font:600 11px var(--ui);color:var(--mark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 12px)}#labTlw .m.fut,#labCh .ch.fut{opacity:.35}",
     "#labTlw .sel{position:absolute;top:16px;bottom:14px;background:var(--accent-soft);border:1px solid var(--accent);z-index:1;pointer-events:none}#labTl0{position:relative;height:24px;background:var(--panel-3);border-radius:var(--r-sm);margin-top:4px}#labTl0 .dv{position:absolute;top:0;bottom:0;width:2px;background:var(--danger)}#labBar .cmp{margin-top:6px;color:var(--text-dim)}",
     "#labBar .trb{margin-top:8px;background:none;border:0;color:var(--text-dim);padding:0}#labBar .trb:hover{color:var(--text)}#labBar .tracks{max-height:34vh;overflow:auto;margin-top:6px}#labBar .grp{margin-bottom:8px}#labBar .gn{font:600 12px var(--ui);color:var(--text-dim);margin:4px 0}",
     "#labBar .pr{display:flex;align-items:center;gap:8px;height:22px}#labBar .pn{flex:0 0 110px;font:500 12px var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#labBar .pt{position:relative;flex:1;height:16px;background:var(--panel-2);border-radius:2px}#labBar .pt i{position:absolute;top:2px;bottom:2px;opacity:.75;border-radius:2px}#labBar .pt .m .ico{height:14px}",
@@ -261,16 +261,24 @@ function labStartName(st){ var o = LAB_START.filter(function(x){ return x[0] ===
 function labFrame(){
   if(!LABV.on || !LABV.run || !LABREC) return;
   if(LABV.cmp && LABV.cmpTick && tick % 32 === 0) LABV.cmpTick();   // расхождение «до / после» уточняется по мере игры
-  if(LABREC.on && roundNum > LABV.run.round){ labRecStop("natural"); clockPause(true); mkToast("Лаборатория: раунд закончился — запись сохранена; перемотка, таймлайн и регистрация ошибки доступны"); }
+  // (29.11, приёмка v647 §запись) остановка «раунд закончился» — только когда конец достигнут живой симуляцией на границе
+  // записи; пересчёт при перемотке через конец раунда (tick ниже высшей записанной точки) запись не завершает
+  if(LABREC.on && roundNum > LABV.run.round && tick >= (LABREC.hi || 0) - 1){ labRecStop("natural"); clockPause(true); mkToast("Лаборатория: раунд закончился — запись сохранена; перемотка, таймлайн и регистрация ошибки доступны"); }
   if(LABV.playTo && tick >= LABV.playTo){ LABV.playTo = null; clockPause(true); mkToast("фаза закончилась — пауза"); }
   var R = LABREC, sig = [paused, R.ev.length, LABV.rate, !!R.end, LABV.more, LABV.cmp ? 1 : 0, LABV.tracks ? 1 : 0, LABV.playTo || 0].join();
   var CH = LABV.ch || [], cur = CH.filter(function(c){ return tick >= c.from && tick < c.to; }).pop() || null;
+  // (29.11, замер lab_stutter_bench) граница фазы — НЕ снимок: глава пересчитывается каждый кадр, cur около границ
+  // качается → 17 снимков за 5 с × ~100 мс = новые статтеры (frameMax 200 мс). Быстрый повторный переход делает
+  // checkpoint на цели labSeek (пауза, цена ~100 мс приемлема), остальное — штатные снимки CP_EVERY
   if(sig !== LABV.barSig || !LABV.ui.bar.querySelector("#labTl") || cur !== LABV.curCh){ LABV.curCh = cur; return labBar(); }
-  var t0 = R.t0, t1 = Math.max(R.end ? R.end.tick : R.tick || tick, tick, t0 + 1), c0 = LABV.ui.bar.querySelector("#labTlw > .cur"), tm = LABV.ui.bar.querySelector(".time");
+  var t0 = R.t0, t1 = Math.max(R.end ? R.end.tick : R.hi || R.tick || tick, tick, t0 + 1), c0 = LABV.ui.bar.querySelector("#labTlw > .cur"), tm = LABV.ui.bar.querySelector(".time");
   if(c0) c0.style.left = (100*(tick - t0)/(t1 - t0)).toFixed(3) + "%"; if(tm) tm.textContent = labClock(tick - t0) + " / " + labClock(t1 - t0);
 }
 function labClock(dt){ var v = Math.max(0, Math.round(dt/TICK_HZ)); return Math.floor(v/60) + ":" + ("0" + v % 60).slice(-2); }
-function labSeek(t){ if(!LABV.run) return; mkGoTo(LABREC.match, Math.max(LABREC.t0, t), function(){ labBar(); labInspect(); }); }
+function labSeek(t){ if(!LABV.run) return; mkGoTo(LABREC.match, Math.max(LABREC.t0, t), function(){
+  // (3-я партия §1) посещённая точка перемотки = снимок: второй визит туда же — восстановление без пересчёта (память — штатная чистка MK)
+  if(LABREC && LABREC.on && !LABREC.end && roundState !== "matchover") mkCheckpoint();
+  labBar(); labInspect(); }); }
 function labStep(n){ clockPause(true); for(var i = 0; i < n; i++){ stepTick(); labRecTick(); } labBar(); labInspect(); }
 function labStop(){ if(LABREC && LABREC.on) labRecStop("manual", "остановил владелец"); clockPause(true); labBar(); }
 function labExit(){ labStop(); LABV.on = false; labSet(null); LABV.ui.bar.classList.remove("on"); LABV.ui.ins.classList.remove("on"); }
@@ -296,7 +304,7 @@ function labIco(kind, op, col){ var ic = kind === "C4" ? KF_ICON.C4 : kind === "
 function labEvIcon(e, t0){ var who = function(id){ return id ? nick(id) : "?"; }, tm = labClock(e.t - t0), at = e.px != null ? " · " + labZoneName(e.px, e.py) : "", F = LABV.filt, NF = LABV.nf || {};
   var tip = function(s){ return labEsc(s + " · " + tm + at + (e.why ? " · причина: " + e.why : "")); };
   if(e.k === "kill" && F.kill) return {h: labIco("skull", 1, bots.some(function(b){ return b.id === e.v && b.team === "CT"; }) ? "var(--ct)" : "var(--t)"), tip: tip(who(e.a) + " убил " + who(e.v) + (e.x ? " (" + e.x + (e.hs ? ", в голову" : "") + ")" : ""))};
-  if(e.k === "throw" && F.throw && NF[e.x] !== 0) return {h: labIco(e.x, 0.55), lo: 1, tip: tip(who(e.a) + " бросил " + (LAB_NADE_RU[e.x] || e.x))};
+  if(e.k === "throw" && F.throw && NF[e.x] !== 0) return {h: labIco(e.x, 0.55), lo: 1, tip: tip(who(e.a) + " бросил " + (LAB_NADE_RU[e.x] || e.x) + (e.purpose === "exec" ? " · раскидка выхода" : ""))};
   if(e.k === "det" && F.det && NF[e.x] !== 0) return {h: labIco(e.x, 1, "var(--text)"), tip: tip((LAB_NADE_RU[e.x] || e.x) + " сработал" + (e.a ? " (бросал " + who(e.a) + ")" : ""))};
   if(e.k === "bomb" && F.bomb){ var A = e.a || "", m = /planting/.test(A) ? ["начало установки", 0.5, "var(--bomb)"] : A === "planted" ? ["бомба установлена", 1, "var(--bomb)"] : A === "defusing" ? ["начало дефуза", 0.5, "var(--ct)"] :
       A === "defused" ? ["бомба обезврежена", 1, "var(--ct)"] : A === "exploded" ? ["взрыв", 1, "var(--danger)"] : A === "dropped" ? ["бомба выпала", 0.6, "var(--mark)"] : null; return m ? {h: labIco("C4", m[1], m[2]), tip: tip(m[0])} : null; }
@@ -306,7 +314,7 @@ function labEvIcon(e, t0){ var who = function(id){ return id ? nick(id) : "?"; }
 function labBar(){
   var U = LABV.ui, R = LABREC; if(!U || !R) return; U.bar.classList.add("on");
   var ae = document.activeElement; if(ae && U.bar.contains(ae) && ae.tagName === "SELECT") return;   // не сбрасывать открытый список выбора
-  var t0 = R.t0, t1 = Math.max(R.end ? R.end.tick : R.tick || tick, tick, t0 + 1), W = function(t){ return (100*(Math.max(t0, Math.min(t1, t)) - t0)/(t1 - t0)).toFixed(3) + "%"; }, Wd = function(a, b){ return (100*Math.max(0, Math.min(t1, b) - Math.max(t0, a))/(t1 - t0)).toFixed(3) + "%"; };
+  var t0 = R.t0, t1 = Math.max(R.end ? R.end.tick : R.hi || R.tick || tick, tick, t0 + 1), W = function(t){ return (100*(Math.max(t0, Math.min(t1, t)) - t0)/(t1 - t0)).toFixed(3) + "%"; }, Wd = function(a, b){ return (100*Math.max(0, Math.min(t1, b) - Math.max(t0, a))/(t1 - t0)).toFixed(3) + "%"; };   // (29.11, приёмка H) окно — по высшей записанной точке R.hi: перемотка назад не обрезает историю
   LABV.barSig = [paused, R.ev.length, LABV.rate, !!R.end, LABV.more, LABV.cmp ? 1 : 0, LABV.tracks ? 1 : 0, LABV.playTo || 0].join();
   var C = labChapters(R), CH = (C && C.chapters || []).filter(function(c){ return c.from != null; }), miss = (C && C.chapters || []).filter(function(c){ return c.from == null; }); LABV.ch = CH;
   var cur = CH.filter(function(c){ return tick >= c.from && tick < c.to; }).pop() || null, ev = LABV.run && LABV.run.eventTick;
@@ -314,12 +322,12 @@ function labBar(){
   LABV.main = ev == null ? null : evCh ? {from: evCh.from, to: evCh.to} : {from: Math.max(t0, ev - 3*TICK_HZ), to: Math.min(t1, ev + 7*TICK_HZ)};
   var bots0 = bots.map(function(b){ return "<option value='" + b.id + "'" + (LABV.player === b.id ? " selected" : "") + ">" + labEsc(nick(b.id)) + " (" + b.team + ")</option>"; }).join("");
   var spd = function(id, r, t){ return "<button id=" + id + (LABV.rate === r ? " class=on" : "") + ">" + t + "</button>"; };
-  var evs = R.ev.filter(function(e){ return !LABV.player || e.a === LABV.player || e.v === LABV.player; }).map(function(e){ var o = labEvIcon(e, t0); return o ? "<span class='m" + (o.lo ? " lo" : "") + "' data-t='" + e.t + "' style='left:" + W(e.t) + "' title='" + o.tip + "'>" + o.h + "</span>" : ""; }).join("");
+  var evs = R.ev.filter(function(e){ return !LABV.player || e.a === LABV.player || e.v === LABV.player; }).map(function(e){ var o = labEvIcon(e, t0); return o ? "<span class='m" + (o.lo ? " lo" : "") + (e.t > tick ? " fut" : "") + "' data-t='" + e.t + "' style='left:" + W(e.t) + "' title='" + o.tip + "'>" + o.h + "</span>" : ""; }).join("");
   var marks = (typeof MK !== "undefined" && MK.list || []).filter(function(m){ return m.match === R.match && m.tick >= t0 && m.tick <= t1; }).map(function(m){ return "<span class='m mk' data-t='" + m.tick + "' style='left:" + W(m.tick) + "' title='" + labEsc("отметка владельца · " + labClock(m.tick - t0) + (m.text ? " · " + String(m.text).slice(0, 80) : "")) + "'><i class=flag></i></span>"; }).join("");
   var diag = (typeof PROB !== "undefined" && PROB.ev || []).filter(function(p){ return p.tick >= t0 && p.tick <= t1 && LABV.filt.diag !== 0 && (!LABV.player || p.id === LABV.player); }).map(function(p){
     return "<span class='m dg' data-t='" + p.tick + "' style='left:" + W(p.tick) + "' title='" + labEsc("диагностика: " + p.kind + (p.sub ? " (" + p.sub + ")" : "") + " · " + nick(p.id) + " · " + labClock(p.tick - t0) + " · " + p.text + (p.why && p.why.task ? " · задача: " + p.why.task : "")) + "'>⚠</span>"; }).join("");
-  var chips = CH.map(function(c, i){ return "<div class='ch" + (cur === c ? " on" : "") + "' data-ch='" + i + "' style='left:" + W(c.from) + ";width:" + Wd(c.from, c.to) + ";--c:var(" + (LAB_CH_COL[c.key] || "--line-2") + ")' title='" +
-    labEsc(c.name + " · " + labClock(c.from - t0) + " — " + labClock(c.to - t0) + " · " + c.status + (c.note ? " · " + c.note : "")) + "'><i></i><span>" + labEsc(c.name) + "<small>" + labClock(c.from - t0) + (c.status !== "выполнена" ? " · " + labEsc(c.status) : "") + (c.note ? " · ↺" : "") + "</small></span></div>"; }).join("");
+  var chips = CH.map(function(c, i){ return "<div class='ch" + (cur === c ? " on" : "") + (c.from > tick ? " fut" : "") + "' data-ch='" + i + "' style='left:" + W(c.from) + ";width:" + Wd(c.from, c.to) + ";--c:var(" + (LAB_CH_COL[c.key] || "--line-2") + ")' title='" +
+    labEsc(c.name + " · " + labClock(c.from - t0) + " — " + labClock(c.to - t0) + " · " + c.status + (c.note ? " · " + c.note : "")) + "'><i></i><span>" + labEsc(c.name) + "<small>" + labClock(c.from - t0) + (c.status !== "выполнена" ? " · " + labEsc(c.status) : "") + (c.note && c.note.indexOf("контакт во время подготовки") >= 0 ? " · контакт" : c.note ? " · ↺" : "") + "</small></span></div>"; }).join("");
   var axis = [0, 0.25, 0.5, 0.75, 1].map(function(f){ return "<span style='left:" + (f*100) + "%'>" + labClock((t1 - t0)*f) + "</span>"; }).join("");
   var tracks = LABV.tracks && C ? C.groups.map(function(g){ return "<div class=grp><div class=gn>" + labEsc(g.name) + "</div>" + g.players.map(function(p){ var pe = R.ev.filter(function(e){ return e.a === p.id || e.v === p.id; });
       return "<div class=pr><span class=pn>" + labEsc(nick(p.id)) + "</span><div class=pt>" + p.segs.map(function(sg){ return "<i style='left:" + W(sg[0]) + ";width:" + Wd(sg[0], sg[1]) + ";background:var(" + (LAB_CAT_COL[sg[2]] || "--line-2") + ")' title='" + labEsc(nick(p.id) + " · " + sg[2] + (sg[3] ? " (" + sg[3] + ")" : "") + " · " + labClock(sg[0] - t0) + " — " + labClock(sg[1] - t0)) + "'></i>"; }).join("") +
@@ -329,7 +337,7 @@ function labBar(){
     "<button id=labP class=pri aria-label='" + (paused ? "играть" : "пауза") + "'>" + (paused ? "▶" : "❚❚") + "</button><button id=labB1 title='тик назад'>◂</button><button id=labF1 title='тик вперёд'>▸</button><button id=labF64 title='вперёд на 2 с'>+2 с</button>" +
     "<div class=seg>" + spd("labR05", 0.5, "×0,5") + spd("labR1", 1, "×1") + spd("labR2", 2, "×2") + spd("labR4", 4, "×4") + "</div><span class=time>" + labClock(tick - t0) + " / " + labClock(t1 - t0) + "</span>" +
     "<span class=sp>" + labEsc((LABV.run ? LABV.run.what || "" : "") + " · seed " + (LABV.run && LABV.run.seed) + (LABV.cfg && LABV.cfg.strict ? " · строгий" : " · свободный")) + "</span>" +
-    "<button id=labErr>Отметить ошибку</button><button id=labMenuB>Сценарии</button><button id=labMore aria-expanded='" + !!LABV.more + "'>Ещё</button><button id=labExitB aria-label='выйти из лаборатории'>×</button>" +
+    "<button id=labErr>Отметить ошибку</button><button id=labEvB aria-expanded='" + !!LABV.evOpen + "'>События</button><button id=labMenuB>Сценарии</button><button id=labMore aria-expanded='" + !!LABV.more + "'>Ещё</button><button id=labExitB aria-label='выйти из лаборатории'>×</button>" +
     "<div class='more" + (LABV.more ? " on" : "") + "'><h4>Вид</h4><div class=g><button id=lab2d>2D</button><button id=lab3d>3D</button><button id=labPov>От игрока</button><button id=labFree>Свободная камера</button></div>" +
       "<h4>Игрок</h4><select id=labPl style='width:100%;height:28px'><option value=''>все игроки</option>" + bots0 + "</select>" +
       "<h4>События на шкале</h4><div class=g>" + [["kill", "убийства"], ["throw", "броски"], ["det", "срабатывания"], ["bomb", "бомба"], ["recall", "переколы"], ["blocked", "строгий режим"], ["diag", "диагностика"]].map(function(k){ return "<label><input type=checkbox data-f='" + k[0] + "'" + (LABV.filt[k[0]] !== 0 ? " checked" : "") + "> " + k[1] + "</label>"; }).join("") + "</div>" +
@@ -356,6 +364,7 @@ function labBar(){
   U.bar.querySelectorAll("[data-f]").forEach(function(c){ c.onchange = function(){ LABV.filt[c.dataset.f] = c.checked ? 1 : 0; labBar(); }; });
   U.bar.querySelectorAll("[data-nf]").forEach(function(c){ c.onchange = function(){ (LABV.nf = LABV.nf || {})[c.dataset.nf] = c.checked ? 1 : 0; labBar(); }; });
   g("labIn").onclick = function(){ U.ins.classList.toggle("on"); labInspect(); }; g("labRep").onclick = labReportShow; g("labErr").onclick = function(){ labIssueForm(); };
+  g("labEvB").onclick = function(){ LABV.evOpen = !LABV.evOpen; if(typeof labEvToggle === "function") labEvToggle(); labBar(); };   // (29.11, переработка §6) консоль событий сценария (view/lab-events.js)
   g("labMarks").onclick = function(){ var b0 = document.getElementById("btnMarks"); if(b0) b0.click(); };
   g("labMark").onclick = function(){ var b0 = document.getElementById("btnMark"); if(b0) b0.click(); };
   g("labFromMk").onclick = labFromHere; g("labMore").onclick = function(){ LABV.more = !LABV.more; labBar(); };

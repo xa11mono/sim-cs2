@@ -216,7 +216,7 @@ function wrapRect(){ return frameWrapR || (frameWrapR = wrap.getBoundingClientRe
 // игру на паузу и показывает себя на экране (что, матч, тик) — для скриншота; цикл кадров не умирает
 var FATAL = null;
 function showFatal(e){
-  clockPause(true); var bp = document.getElementById("btnPause"); if(bp) bp.textContent = "Продолжить";
+  clockPause(true);   // (29.11) вид кнопок паузы — одно место в frameBody
   if(FATAL) return; FATAL = e;
   var d = document.createElement("div"); d.id = "fatalBox";
   d.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:80vw;padding:12px 16px;background:#3a0d0d;border:1px solid #e5484d;color:#ffd7d7;font:12px/1.45 monospace;white-space:pre-wrap;border-radius:6px";
@@ -356,6 +356,13 @@ function frame(ts){
 function frameBody(ts){
   nowTs = ts; frameWrapR = null; wrapRect();
   if(typeof zoneDangerSync === "function") zoneDangerSync();   // (Р3.4) правка карты при остановленной игре — таблица для рисования
+  // (29.11, владелец: «Пауза / Продолжить в основном интерфейсе и пауза лаборатории не синхронизированы») состояние одно (clockPause /
+  // paused), показ — тоже в одном месте и каждый кадр (он идёт и на паузе): любая смена — своя кнопка, Lab, шаг, тайм-аут, демка,
+  // перемотка — обновляет обе кнопки; раньше надпись ставилась только по своему клику, а лабораторная — только при labBar
+  var bp = document.getElementById("btnPause");
+  if(bp && bp._p !== paused){ bp._p = paused; bp.textContent = paused ? "Продолжить" : "Пауза"; bp.classList.toggle("active", paused); }
+  var lp = document.getElementById("labP");
+  if(lp && lp._p !== paused){ lp._p = paused; lp.textContent = paused ? "▶" : "❚❚"; lp.setAttribute("aria-label", paused ? "играть" : "пауза"); }
   var dt = clockFrameDt(ts);
   if(WK.on && !WK.hand && wkMode()){ if(!WK.fresh) wkToPage(); else if(!WK.busy) WK.on = false; }   // (Р5.2) режим без кнопки (разминка при загрузке): Worker ещё не играл — состояние то же, снимок не нужен
   if(WK.on){ wkFrame(paused || rpHold() ? 0 : Math.min(dt, FRAME_CATCHUP_MS)); }   // (Р5.2) симуляция в Worker: время — туда, кадр — оттуда (повтор клатча ждёт — как ниже)
@@ -411,11 +418,7 @@ requestAnimationFrame(frame);
   document.addEventListener("mousedown", function(e){ dds.forEach(function(d){ if(d.open && !d.contains(e.target)) d.open = false; }); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") dds.forEach(function(d){ d.open = false; }); });
 })();
-document.getElementById("btnPause").addEventListener("click", function(){
-  clockPause(!paused);
-  this.textContent = paused ? "Продолжить" : "Пауза";
-  this.classList.toggle("active", paused);
-});
+document.getElementById("btnPause").addEventListener("click", function(){ clockPause(!paused); });   // (29.11) вид — общий синхронизатор в frameBody
 
 document.getElementById("btnExportProject").addEventListener("click", function(){
   // всё состояние, которое живёт только в localStorage этого браузера

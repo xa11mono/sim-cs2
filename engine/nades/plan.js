@@ -89,6 +89,39 @@ function teamNadePlan(team, rt){
     ["smoke", "flash", "molly", "he"].forEach(function(t, ti){ var e = FB[t] || 0, k = Math.floor(e) + (hr(80+ti) < e - Math.floor(e) ? 1 : 0);
       for(var i = 0; i < k; i++){ var w = want.filter(function(x){ return x.t === t && x.m === "now"; })[0] || (want.push({t:t}), want[want.length-1]); w.m = "fake"; w.z = tac.fake; } });
   }
+  // (29.11, владелец: «команда выполняет заранее определённый выход, но не обеспечивает его необходимыми гранатами, несмотря на
+  // деньги») тактический слой поверх статистики: гранаты момента «выход» выбранного сайта — потребность этого раунда, условная
+  // к выходу (MAP-лайнапы, измерена с демок). MAP.pro.nadesBy отвечает на «сколько в среднем бросают в таком раунде» — это
+  // калибровка общего объёма, а не основание оставить выход без смоков (методика владельца 29.11, docs/PRINCIPLES.md): чего
+  // не хватает из статистики того же типа и момента — добирается по числу лайнапов выхода (группа = одна граната). Хозяева и
+  // покупка — обычные ограничения (cap, ≤4 на бойца, ≤2 флешек); что не влезло в бюджет — просто не покупается. CT не тронут
+  var tT = team === "T" && teamTac.T && teamTac.T.tac;
+  if(tT && tT.site){
+    var needE = {}, seenG = {};
+    proLineups().forEach(function(L){ if(L.team === "T" && L.trigger === "exec" && (L.site === tT.site || L.site === "any") && L.grp && !seenG[L.grp + "|" + L.type]){
+      seenG[L.grp + "|" + L.type] = 1; needE[L.type] = (needE[L.type] || 0) + 1; } });
+    Object.keys(needE).forEach(function(t){
+      var have = want.filter(function(x){ return x.t === t && x.m === "exec"; }).length, miss = needE[t] - have; if(miss <= 0) return;
+      var ofTeam = want.filter(function(x){ return x.t === t; }).length;
+      var add = Math.min(miss, Math.max(0, Math.ceil(NB[t] || 0) - ofTeam));   // в пределах среднего типа — не разбираем запас моментa
+      if(have === 0 && add < 1) add = 1;   // статистика не дала ни одной на «выход» — резервируется одна измеренного типа лайнапа (смок мид-контроля сохраняется)
+      for(var i = 0; i < add; i++) want.push({t:t, m:"exec", z:tT.site});
+    });
+  }
+  // При прямом exec без группы мида статистический жребий не должен отдавать несколько смоков
+  // в now|mid, оставляя один смок на весь сайт. Сохраняем один смок контроля мида (инста/подход),
+  // а лишние уже предусмотренные закупкой смоки переводим на ещё не обеспеченные критичные цели выхода.
+  // Не увеличиваем количество, не отнимаем смоки у настоящей мид-группы, фейка или сплита.
+  if(tT && tT.site && tT.style === "exec" && tT.groups && tT.groups.length &&
+     !tT.groups.some(function(g){return g.stage === "TMID" || (g.via || []).some(function(n){return posSideOf(n) === "M";});})){
+    var critG = {};
+    proLineups().forEach(function(L){if(L.team === "T" && L.type === "smoke" && L.trigger === "exec" && L.grp && (L.site === tT.site || L.site === "any") && exuCritical(tT.site,L.to.x,L.to.y)) critG[L.grp]=true;});
+    var missing = Object.keys(critG).length - want.filter(function(w){return w.t === "smoke" && w.m === "exec";}).length;
+    var mid = want.filter(function(w){return w.t === "smoke" && w.m === "now" && w.z === "mid";});
+    for(var mi=1;mi<mid.length && missing>0;mi++,missing--){mid[mi].m="exec";mid[mi].z=tT.site;}
+  }
+  // Выходная граната T должна относиться к выбранному сайту, а не к случайной зоне из маргинальной статистики.
+  if(tT && tT.site) want.forEach(function(it){ if(it.m === "exec") it.z = tT.site; });
   var ps = bots.filter(function(o){ return o.team === team; }), zone = {}, plan = {}, items = {}, cost = {};
   ps.forEach(function(o){ zone[o.id] = npZoneOf(o); });
   var cap = rt === "pistol" ? function(o){ return 800; } : function(o){ return o.money; };
@@ -121,7 +154,12 @@ function teamNadePlan(team, rt){
       if(RZ && !RZ[knowZoneAt(L.from.x, L.from.y)]) return;
       G[L.grp] = (G[L.grp] || 0) + L.prob;
     });
-    var ks = Object.keys(G); ks.forEach(function(k){ tot += G[k]; }); if(!tot) return;
+    var ks = Object.keys(G);
+    if(team === "T" && it.t === "smoke" && it.m === "exec" && site){
+      var ck=ks.filter(function(k){return (PRO_GROUPS[k] || []).some(function(L){return exuCritical(site,L.to.x,L.to.y);});});
+      if(ck.length) ks=ck;
+    }
+    ks.forEach(function(k){ tot += G[k]; }); if(!tot) return;
     var r = hr(300 + gi++) * tot, pick = ks[ks.length-1];
     for(var i = 0; i < ks.length; i++){ r -= G[ks[i]]; if(r <= 0){ pick = ks[i]; break; } }
     it.lu = pick; taken[pick] = 1;
@@ -131,6 +169,33 @@ function teamNadePlan(team, rt){
 }
 // (v429) лайнап этой группы запланирован командой на раунд — у кого-то из живых граната с этой целью
 // (v511) есть ли у карты лайнап про T со смоком выхода на сайт (тогда смоки выхода — только из лайнапов, 420)
+// Только владелец плана освобождает сорванную цель. Не меняет запас или другие моменты.
+function npReleaseExecSmoke(grp){
+  bots.forEach(function(b){ if(b.team === "T") (b._nplan || []).forEach(function(it){ if(it.t === "smoke" && it.m === "exec" && it.lu === grp) it.lu = null; }); });
+}
+// Резервный вариант — другая измеренная цель выхода, а не произвольная координата из геометрии.
+// Существующий план получает группу; назначение/физика остаются у lineupTick/throwNade.
+function npBindExecSmoke(tt){
+  if(!tt || tt.phase !== "setup" || tt.saving || !preExecWalk(tt)) return false;
+  if(!bots.some(function(b){return b.team === "T" && b.alive && b.nades && b.nades.smoke > 0 && !b.nadeTask && (b._nplan || []).some(function(it){return it.t === "smoke" && it.m === "exec" && !it.lu;});})) return false;
+  var E = exuCur(), used = {}, bound = false;
+  Object.keys(E.items).forEach(function(k){ var it = E.items[k]; if(it.site === tt.site && it.grp) used[it.grp] = true; });
+  bots.forEach(function(b){ if(b.team === "T") (b._nplan || []).forEach(function(it){ if(it.lu) used[it.lu] = true; }); });
+  bots.forEach(function(b){
+    if(!b.alive || b.team !== "T" || b.tRole === "lurker" || !b.nades || b.nades.smoke <= 0 || b.nadeTask || (b.nadeQueue || []).some(function(t){return t.type === "smoke";}) || b._sawEnemy || b.state === "engage" || b.state === "retreat" || b.planting || bomb.carrier === b || !taskCanSet(b,"lineup")) return;
+    var p = (b._nplan || []).filter(function(it){return it.t === "smoke" && it.m === "exec" && !it.lu;})[0]; if(!p) return;
+    var best = null, dist = Infinity;
+    proLineups().forEach(function(L){
+      if(L.team !== "T" || L.type !== "smoke" || L.trigger !== "exec" || (L.site !== tt.site && L.site !== "any") || used[L.grp] || nadeFlags["lu"+L.id] || exuSmokeCovered(L.to.x,L.to.y) || !exuCritical(tt.site,L.to.x,L.to.y) || luBehind(b,L.from)) return;
+      if(DM.hypot(b.x-L.from.x,b.y-L.from.y) >= EXEC_REACH) return;
+      if(Object.keys(E.items).some(function(k){var it=E.items[k]; return it.site === tt.site && /^(planned|assigned|flying|forming|ready)$/.test(it.state) && DM.hypot(it.x-L.to.x,it.y-L.to.y) < NADE.smoke.radius;})) return;
+      var d=pathLenTo(b,L.from.x,L.from.y);
+      if(d < EXEC_REACH && d < dist){best=L;dist=d;}
+    });
+    if(best){p.lu=best.grp; used[best.grp]=true; bound=true; logEvent("T: резервный лайнап выхода — "+best.name+" ("+b.id+")");}
+  });
+  return bound;
+}
 function npHasExecSmoke(site){ return proLineups().some(function(L){ return L.team === "T" && L.trigger === "exec" && L.type === "smoke" && (L.site === site || L.site === "any"); }); }
 function npPlanned(L){ return bots.some(function(o){ return o.alive && o.team === L.team && (o._nplan || []).some(function(it){ return it.lu === L.grp; }); }); }
 function npOwner(b, L){ return (b._nplan || []).some(function(it){ return it.lu === L.grp; }); }

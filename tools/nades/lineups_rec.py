@@ -20,7 +20,17 @@ import argparse, collections, json, os, sys
 
 import numpy as np
 import pandas as pd
-from matplotlib.path import Path
+try:
+    from matplotlib.path import Path
+except ImportError:   # (29.11, приёмка) на машине владельца нет matplotlib и нет интернета: точечное замещение
+    class Path:       # even-odd point-in-polygon, та семантика, что у contains_point для наших зон
+        def __init__(self, verts): self.v = np.asarray(verts, dtype=float)
+        def contains_point(self, pt):
+            x, y = float(pt[0]), float(pt[1]); c = False; V = self.v; n = len(V)
+            for i in range(n):
+                x1, y1 = V[i][0], V[i][1]; x2, y2 = V[(i + 1) % n][0], V[(i + 1) % n][1]
+                if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1): c = not c
+            return c
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
@@ -155,7 +165,8 @@ def main():
             rec = sorted([i for i in ids if var_of.get(i) == vi], key=lambda i: (T[i]['demo'], T[i]['tick']))
             if len(rec) > KEEP: rec = [rec[int(j * len(rec) / KEEP)] for j in range(KEEP)]
             f0 = px(*np.median([T[i]['pos'][:2] for i in rec], axis=0))
-            vs.append({'n': nv, 'nAll': len(v['ids']), 'move': v['move'], 'duck': v['duck'], 'from': {'x': f0[0], 'y': f0[1]},
+            p3 = np.median([T[i]['pos'] for i in rec], axis=0)   # (29.11, приёмка) высота точки броска про — из тех же записанных бросков; этаж цели, а не этаж бойца
+            vs.append({'n': nv, 'nAll': len(v['ids']), 'move': v['move'], 'duck': v['duck'], 'from': {'x': f0[0], 'y': f0[1], 'z': round(float(p3[2]), 1)},
                        'rec': [{'p': [round(c, 1) for c in T[i]['pos']], 'yaw': T[i]['yaw'], 'pitch': T[i]['pitch'],
                                 'vel': [round(c) for c in T[i]['vel']],
                                 'det': [round(c) for c in T[i]['det']['pos']], 'dt': round(T[i]['det']['dt'], 3),

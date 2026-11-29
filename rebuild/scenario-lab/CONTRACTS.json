@@ -1,0 +1,37 @@
+{
+ "_": "контракты приоритетных сценариев (переработка Scenario Lab, 29.11, DECISIONS 2): возникновение (occurrence — точная спека labSit), целевые события по этапам (stages: k — вид события записи, re — подстрока в act/why/tgt, team — сторона). Вердикт «успех» = все этапы найдены; нехватка событий = «недостаточно данных», а не ошибка. Ошибку требовать нельзя: этапы описывают ситуацию и её полное прохождение.",
+ "SL-04-01": {"occurrence": "sit:reload:open", "stages": [
+   {"name": "решение: отход за укрытие", "k": "task", "re": "rlcover"},
+   {"name": "решение: перезарядка", "k": "reload", "re": "start"},
+   {"name": "исполнение: перезарядка завершена", "k": "reload", "re": "end"}]},
+ "SL-06-09": {"occurrence": "sit:defuse:threat", "stages": [
+   {"name": "потребность/запрос прикрывающей гранаты", "k": "voice", "re": "флеш"},
+   {"name": "исполнение: бросок смока", "k": "throw", "re": "smoke"},
+   {"name": "раскрытие дыма", "k": "det", "re": "smoke"},
+   {"name": "дефуз под прикрытием", "k": "bomb", "re": "defusing"}]},
+ "SL-11-06": {"occurrence": "sit:defuse:threat", "stages": [
+   {"name": "исполнение: бросок прикрывающего смока", "k": "throw", "re": "smoke"},
+   {"name": "раскрытие дыма на линии угрозы", "k": "det", "re": "smoke"},
+   {"name": "дефуз", "k": "bomb", "re": "defusing"}]},
+ "SL-13-05": {"occurrence": "sit:abort", "stages": [
+   {"name": "начало планта или дефуза", "k": "bomb", "re": "planting"},
+   {"name": "начало планта или дефуза", "k": "bomb", "re": "defusing"}]},
+ "SL-11-01": {"occurrence": "sit:retake:2v3", "stages": [
+   {"name": "сбор на ретейк", "k": "task", "re": "retake"},
+   {"name": "заход под утилиту", "k": "voice", "re": "флеш"}]},
+ "SL-11-02": {"occurrence": "sit:retake:2v4", "stages": [
+   {"name": "сбор на ретейк", "k": "task", "re": "retake"}]},
+ "SL-01-01": {"occurrence": "sit:trade", "stages": [
+   {"name": "связь о контакте", "k": "voice"},
+   {"name": "размен", "k": "kill"}]},
+ "SL-12-01": {"occurrence": "sit:save", "stages": [
+   {"name": "задача сейва", "k": "task", "re": "save"},
+   {"name": "сейв-позиция достигнута до взрыва", "k": "bomb", "re": "exploded"}]},
+ "SL-06-01": {"occurrence": "sit:lineup", "stages": [
+   {"name": "ожидание раскидки", "k": "task", "re": "lineup"},
+   {"name": "бросок", "k": "throw"},
+   {"name": "раскрытие", "k": "det"}]},
+ "SL-08-03": {"occurrence": "sit:contact:setup", "stages": [
+   {"name": "урон во время подготовки", "k": "dmg"},
+   {"name": "фаза осталась setup (устойчивость плана)", "k": "phase", "re": "setup"}]}
+}

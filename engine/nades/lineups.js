@@ -90,6 +90,12 @@ function tSoloThrower(){
   return b && b.alive ? b : null;
 }
 var SOLO_LU_PATH = 900;   // px пути (≈ 6 с бега) — проектное число
+// Закрыть все варианты одной цели после назначения резервному или отказа.
+// Состояние EXU само не пишет флаги лайнапов.
+function lineupCloseExecGroup(L, assigned){
+  (PRO_GROUPS[L.grp] || [L]).forEach(function(q){ nadeFlags["lu"+q.id] = true; });
+  if(assigned) nadeFlags["luok"+L.id] = true;
+}
 function lineupTick(){
   if(roundState !== "live" || !teamTac.T) return;
   var tt = teamTac.T, ct = teamTac.CT, since = tick - roundStartTick;
@@ -99,6 +105,11 @@ function lineupTick(){
     // (v423, 3в) кубик — на цель (группу лайнапов одной цели, proRollGroup), а не на каждое место броска
     if(L.pro && nadeFlags["pr"+L.id] === undefined) proRollGroup(L);
     if(L.pro && !nadeFlags["pr"+L.id] && tCrossSmoke(L)) nadeFlags["pr"+L.id] = true;
+    // (29.11, третья партия §1) смок уже куплен командой под эту группу лайнапов (teamNadePlan → npOwner) — лайнап
+    // выполняется независимо от про-кубика: закупка под тактику обязана дойти до броска, а не сгореть из-за того, что
+    // конкретный про-лайнап (prob 0.048 у E Stairs) не выпал в этом раунде. Без этого зарезервированный смок выхода
+    // не получал задания и кидался «на отходе» уже после боя (эпизод seed 355236)
+    if(L.pro && !nadeFlags["pr"+L.id] && bots.some(function(b){ return b.alive && npOwner(b, L); })) nadeFlags["pr"+L.id] = true;
     if(L.pro && !nadeFlags["pr"+L.id]){ if(!(L.team === "T" && L.type === "smoke")) nadeFlags[key] = true; return; }
     var siteOk = function(k){ return L.site === "any" || L.site === k; };
     var go = false;
@@ -126,7 +137,7 @@ function lineupTick(){
     // (v429) граната на тайминг «на всякий случай» — не туда, где врага точно нет (все живые враги недавно замечены далеко)
     if(go && L.pro && L.type !== "flash" && ((L.team === "CT" && L.trigger === "timed") || (L.team === "T" && L.trigger === "setup")) && !npFoeMaybe(L.team, L.to)) go = false;
     // (v438) цель уже закрыта смоком (свой смок рядом — облака перекрылись бы, smokeCovered) — второй туда не летит, лайнап закрыт
-    if(go && L.type === "smoke" && smokeCovered(L.to.x, L.to.y)){ nadeFlags[key] = true; return; }
+    if(go && L.type === "smoke" && (L.team === "T" && L.trigger === "exec" ? exuSmokeCovered(L.to.x,L.to.y) : smokeCovered(L.to.x, L.to.y))){ nadeFlags[key] = true; return; }
     // (v438, док владельца 27.10: m0NESY 5 с стоял с молотовом на точке — в 57 ед. от места падения стоял kyousuke) HE / молотов — не туда,
     // где стоит или куда идёт свой: ждёт, пока место освободится (момент лайнапа держит своё окно)
     if(go && (L.type === "molly" || L.type === "he")){ var Rk = NADE[L.type].radius + 40;
@@ -171,13 +182,13 @@ function lineupTick(){
       var F = S.from; return DM.hypot(b.x-F.x, b.y-F.y) < maxD && pathLenTo(b, F.x, F.y) < maxD && !luBehind(b, F); };
     // (v359, р7) кто уже стоит на сайте T (взял его) — с сайта за гранатой назад не уходит
     var onTSite = function(b){ var S = L.team === "T" && tt && SITES[tt.site]; return !!S && (onSite(S, b.x, b.y) || DM.hypot(b.x-S.x, b.y-S.y) < 450) && DM.hypot(L.from.x-S.x, L.from.y-S.y) > DM.hypot(b.x-S.x, b.y-S.y) + 200; };
-    var cand = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !onTSite(b); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
+    var cand = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !onTSite(b) && (!execT || !b._sawEnemy && b.state !== "engage" && b.state !== "retreat"); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
     // (v429) запланированную цель кидает её хозяин по плану гранат. (00_PLAN п.7, ответ владельца 5, 05.11: «кидает тот, у кого есть граната,
     // бросок и маршрут не ломается, успевает») хозяин сейчас не может (занят, далеко, не по пути) — кидает тот, кто может (есть граната,
     // точка броска рядом и по пути — okBot), если его граната этого типа не закреплена за другой целью на этот момент; раньше ждали хозяина
     // (разбор отметок п.7: на точке броска стоял не хозяин, хозяин был далеко — граната полетела поздно)
     if(L.pro && L.grp && bots.some(function(o){ return o.alive && o.team === L.team && npOwner(o, L); })){
-      var candO = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !onTSite(b) && npOwner(b, L); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
+      var candO = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !onTSite(b) && npOwner(b, L) && (!execT || !b._sawEnemy && b.state !== "engage" && b.state !== "retreat"); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
       cand = candO || (cand && npCanUse(cand, L.type, luM, luZ) ? cand : null);
     }
     // (v355) свободного нет — граната выхода встаёт в очередь тому, кто уже идёт на лайнап рядом (точки броска ≤ EXEC_QUEUE_R):
@@ -194,30 +205,32 @@ function lineupTick(){
       var busyN = (solo.nadeTask && solo.nadeTask.type === L.type ? 1 : 0) + (solo.nadeQueue||[]).filter(function(q){ return q.type === L.type; }).length;
       // (v519, пак 09.11 п.14; Р-23: «игрока тащит с другого конца карты кинуть гранату») раскид одним — только из точек броска в пределах
       // SOLO_LU_PATH по пути от него; дальше — кидает тот, кому ближе (как обычно)
-      if(solo.nades && solo.nades[L.type] > busyN && !solo.planting && (solo.nadeQueue||[]).length < 4 && !onTSite(solo) && pathLenTo(solo, L.from.x, L.from.y) <= SOLO_LU_PATH){
+      var SS = spotOf(solo);
+      if(SS && okBot(solo) && !solo._sawEnemy && solo.state !== "engage" && solo.state !== "retreat" && solo.nades[L.type] > busyN && (solo.nadeQueue||[]).length < 4 && !onTSite(solo) && pathLenTo(solo, SS.from.x, SS.from.y) <= SOLO_LU_PATH){
         nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
         if(!solo.nadeTask){
-          var sP = Math.max(7, Math.ceil(pathLenTo(solo, L.from.x, L.from.y)/SPEED + LU_REACH_PAD));
+          var sP = Math.max(7, Math.ceil(pathLenTo(solo, SS.from.x, SS.from.y)/SPEED + LU_REACH_PAD));
           var sNB = tt.phase === "setup" && !preExecNow(tt) ? tt.execTick - 4*TICK_HZ : 0; if(sNB) sP = Math.max(sP, Math.ceil((sNB - tick)/TICK_HZ) + LU_REACH_PAD);   // (Д27)
-          solo.nadeTask = {notBefore: sNB,type:L.type, x:L.to.x, y:L.to.y, from:{x:L.from.x, y:L.from.y}, until: tick + sP*TICK_HZ, why:"лайнап «"+(L.name||LU_TYPE[L.type])+"»", start:tick, lob:true, range:4000, now:true, lineup:true, exec:L.type === "smoke", npm:luM};
+          solo.nadeTask = {notBefore: sNB,type:L.type, x:SS.to.x, y:SS.to.y, from:{x:SS.from.x, y:SS.from.y, z: SS.from.z != null ? SS.from.z : null}, until: tick + sP*TICK_HZ, why:"лайнап «"+(SS.name||LU_TYPE[L.type])+"»", start:tick, lob:true, range:4000, now:true, lineup:true, exec:L.type === "smoke", npm:luM, luL:L.pro && L.grp ? L : null, luId:SS.id};
           nadeTaskObserved(solo);
           logEvent(solo.id+": раскид — идёт на «"+(L.name||LU_TYPE[L.type])+"»");
         } else {
-          nadeAppendQueued(nadeSetNadeQueue(solo, solo.nadeQueue || []), {type:L.type, x:L.to.x, y:L.to.y, from:{x:L.from.x, y:L.from.y}, why:"лайнап «"+(L.name||LU_TYPE[L.type])+"»", lineup:true, exec:true, npm:luM});
-          logEvent(solo.id+": раскид — следом «"+(L.name||LU_TYPE[L.type])+"»");
+          nadeAppendQueued(nadeSetNadeQueue(solo, solo.nadeQueue || []), {type:L.type, x:SS.to.x, y:SS.to.y, from:{x:SS.from.x, y:SS.from.y, z: SS.from.z != null ? SS.from.z : null}, why:"лайнап «"+(SS.name||LU_TYPE[L.type])+"»", lineup:true, exec:true, npm:luM, notBefore:tt.execTick-4*TICK_HZ, luL:L.pro && L.grp ? L : null, luId:SS.id});
+          logEvent(solo.id+": раскид — следом «"+(SS.name||LU_TYPE[L.type])+"»");
         }
         return;
       }
     }
     if(execT && cand && (cand.tRole === "entry" || cand.tRole === "awp") && bots.some(function(b){ return okBot(b) && utilRole(b) && b.nadeTask && b.nadeTask.lineup; })) cand = null;
     if(!cand && execT){
-      var qb = bots.filter(function(b){ var t = b.nadeTask; if(!okBot(b) || !t || !t.lineup || !t.from || (b.nadeQueue||[]).length >= EXEC_QUEUE_N) return false;
+      var qb = bots.filter(function(b){ var t = b.nadeTask; if(!okBot(b) || b._sawEnemy || b.state === "engage" || b.state === "retreat" || !t || !t.lineup || !t.from || (b.nadeQueue||[]).length >= EXEC_QUEUE_N) return false;
         var need = (t.type === L.type ? 1 : 0) + (b.nadeQueue||[]).filter(function(q){ return q.type === L.type; }).length + 1;
-        return b.nades[L.type] >= need && DM.hypot(t.from.x-L.from.x, t.from.y-L.from.y) < EXEC_QUEUE_R; })
+        return b.nades[L.type] >= need && DM.hypot(t.from.x-spotOf(b).from.x, t.from.y-spotOf(b).from.y) < EXEC_QUEUE_R; })
         .sort(function(a, b2){ return (utilRole(a) ? 0 : 400) + cost(a) - (utilRole(b2) ? 0 : 400) - cost(b2); })[0];
       if(qb){
+        var QS = spotOf(qb);
         nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
-        nadeAppendQueued(nadeSetNadeQueue(qb, qb.nadeQueue || []), {type:L.type, x:L.to.x, y:L.to.y, from:{x:L.from.x, y:L.from.y}, why:"лайнап «"+(L.name||LU_TYPE[L.type])+"»", lineup:true, exec:true, npm:luM});
+        nadeAppendQueued(nadeSetNadeQueue(qb, qb.nadeQueue || []), {type:L.type, x:QS.to.x, y:QS.to.y, from:{x:QS.from.x, y:QS.from.y, z: QS.from.z != null ? QS.from.z : null}, why:"лайнап «"+(QS.name||LU_TYPE[L.type])+"»", lineup:true, exec:true, npm:luM, notBefore:tt.execTick-4*TICK_HZ, luL:L.pro && L.grp ? L : null, luId:QS.id});
         logEvent(qb.id+": следом кинет «"+(L.name||LU_TYPE[L.type])+"»");
         return;
       }
@@ -243,6 +256,11 @@ function lineupTick(){
     // просто стоял без дела весь раунд. Теперь пробуем каждый тик, пока не
     // найдётся боец в радиусе, или пока не истечёт время триггера (~10с для
     // горячих фаз, иначе до конца раунда для сетапа/инсты)
+    // Критичный смок плана на колле: отложить только небоевую гранату "now" того же
+    // исполнителя. Просьба тиммейта, граната под конкретного врага и бой не перебиваются.
+    if(!cand && execT && L.type === "smoke" && L.pro && L.grp && preExecNow(tt) && exuCritical(tt.site,L.to.x,L.to.y)){
+      cand = bots.filter(function(b){ var t=b.nadeTask; return t && t.type !== "smoke" && t.npm === "now" && !t.lineup && !t.here && !t.forC && !t.eid && !t.bkey && !b._sawEnemy && !(b._fc && b._fc.ph === "line") && (b.state === "hold" || b.state === "patrol") && !nadeSelfWhyNot(b,"smoke",L.to) && okBot(b) && npOwner(b,L) && !onTSite(b) && taskCanSet(b,"lineup"); }).sort(function(a,d){return cost(a)-cost(d);})[0];
+    }
     if(!cand){
       // (v355) граната выхода ждёт бросающего весь выход (пока бомба не стоит, до EXEC_WAIT_SEC — проектное число), а не 10 с
       var luWait = (execT && bomb.state !== "planted" ? EXEC_WAIT_SEC : 10)*TICK_HZ;
@@ -259,12 +277,13 @@ function lineupTick(){
     // меньше дороги до точки броска по пути + LU_REACH_PAD с (проектное число); раньше только 7 / 12 / 20 с
     var LS = spotOf(cand);
     if(DLOG.on) dlogTeam(L.team, "гранаты", "лайнап «" + (L.name||LU_TYPE[L.type]) + "»: бросает " + cand.id + (L.pro && L.grp && npOwner(cand, L) ? " (хозяин по плану)" : L.pro && L.grp ? " (вместо хозяина по плану)" : ""));   // (Р3.3) выбор
-    var luBase = hot ? ((L.trigger === "timed") ? 12 : 7) : 20, luP = buildWaypointPath(cand.baseX, cand.baseY, cand.z, LS.from.x, LS.from.y, 0), luLen = 0, luX = cand.baseX, luY = cand.baseY;
+    var luBase = hot ? ((L.trigger === "timed") ? 12 : 7) : 20, luP = buildWaypointPath(cand.baseX, cand.baseY, cand.z, LS.from.x, LS.from.y, LS.from.z || 0), luLen = 0, luX = cand.baseX, luY = cand.baseY;   // (29.11, приёмка) цель — с высотой про: этаж точки броска, а не этаж бойца
     luP.forEach(function(q){ luLen += DM.hypot(q[0]-luX, q[1]-luY); luX = q[0]; luY = q[1]; });
     var luSec = Math.max(luBase, Math.ceil(luLen/(SPEED*weaponSpeedMul(cand)) + LU_REACH_PAD));
     var luNB = execT && tt.phase === "setup" && !preExecNow(tt) ? tt.execTick - 4*TICK_HZ : 0;   // (Д27) раздали заранее — ждёт на точке до preExecNow
     if(luNB) luSec = Math.max(luSec, Math.ceil((luNB - tick)/TICK_HZ) + LU_REACH_PAD);
-    cand.nadeTask = {notBefore: luNB,type:L.type, x:LS.to.x, y:LS.to.y, from:{x:LS.from.x, y:LS.from.y}, until: tick + luSec*TICK_HZ, why:"лайнап «"+(LS.name||LU_TYPE[L.type])+"»",
+    if(cand.nadeTask) nadePrependQueued(nadeSetNadeQueue(cand,cand.nadeQueue || []),cand.nadeTask);
+    cand.nadeTask = {notBefore: luNB,type:L.type, x:LS.to.x, y:LS.to.y, from:{x:LS.from.x, y:LS.from.y, z: LS.from.z != null ? LS.from.z : null}, until: tick + luSec*TICK_HZ, why:"лайнап «"+(LS.name||LU_TYPE[L.type])+"»",
                      start:tick, lob:true, range:4000, now:true, lineup:true, exec:execT && L.type === "smoke", npm:luM, luL: L.pro && L.grp ? L : null, luId: LS.id};
     nadeTaskObserved(cand);
     // (п.14) флешка CT на тайминг — под конкретного выглядывающего (не бросающего): он выйдет на хлопок (throw)

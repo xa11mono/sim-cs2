@@ -241,14 +241,14 @@
   },
   {
    "file": "exec-sync.js",
-   "function": "exuScan",
+   "function": "exuRegisterTask",
    "field": "x",
    "expression": "it.x = t.x",
    "count": 1
   },
   {
    "file": "exec-sync.js",
-   "function": "exuScan",
+   "function": "exuRegisterTask",
    "field": "y",
    "expression": "it.y = t.y",
    "count": 1
@@ -335,6 +335,20 @@
    "function": "teamNadePlan",
    "field": "z",
    "expression": "w.z = tac.fake",
+   "count": 1
+  },
+  {
+   "file": "plan.js",
+   "function": "teamNadePlan",
+   "field": "z",
+   "expression": "mid[mi].z=tT.site",
+   "count": 1
+  },
+  {
+   "file": "plan.js",
+   "function": "teamNadePlan",
+   "field": "z",
+   "expression": "it.z = tT.site",
    "count": 1
   },
   {

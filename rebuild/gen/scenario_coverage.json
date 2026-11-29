@@ -1,0 +1,41 @@
+{
+ "at": "2026-11-29T17:37:01.230Z",
+ "contractHash": "1u1o1x7",
+ "sum": {
+  "total": 1,
+  "ok": 0,
+  "notReached": 1,
+  "wrongPlan": 0,
+  "errors": 0,
+  "seeds": [
+   3,
+   7
+  ],
+  "rounds": 4,
+  "min": 2
+ },
+ "classes": {
+  "не возникло": 1
+ },
+ "rows": [
+  {
+   "map": "mirage",
+   "sec": "Механики",
+   "cat": "Бомба, плант и дефуз",
+   "id": "SL-11-06",
+   "title": "Прикрытие дефуза",
+   "sit": "sit:defuse:threat",
+   "fix": null,
+   "ok": false,
+   "hit": false,
+   "cls": "не возникло",
+   "stages": [],
+   "seed": 7,
+   "round": 5,
+   "sec_": null,
+   "plan": null,
+   "ms": 107476,
+   "err": false
+  }
+ ]
+}

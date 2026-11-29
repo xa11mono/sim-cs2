@@ -88,6 +88,18 @@ function moveWalkWhy(bot){
   if(bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "endhuntTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 350) return "охота на последнего — последние метры";
   return null;
 }
+// (29.11, владелец: «CT продолжают идти шагом к бомбе, хотя по маршруту и времени надо бежать») «успею ли шагом дойти до бомбы и
+// дефузнуть» — одна проверка для причин шага на ретейке (moveRunWhy здесь, defuseWalk в tick). Было: прямая DM.hypot в обоих местах —
+// путь в обход стены длиннее (тест: прямая 175, путь 853), CT шёл шагом, когда обязан бежать. Теперь — nearP: путь навмеша с высотой
+// короче «успеваемой» дистанции (остаток таймера минус дефуз по набору и запас 1,5 с — как было; скорость шифта с оружием). nearP сам
+// отсекает без поиска пути, когда прямая уже дальше радиуса (цена тика), путь помнится в PATHQ. Бомба — по знанию CT (bombKnownFor);
+// неизвестна — не успеть (как было с Infinity).
+function moveDefuseWalkOk(bot){
+  var BK = bombKnownFor(bot); if(!BK) return false;
+  var left = bombTimeLeftTicks()/TICK_HZ, def = (bot.kit ? DEFUSE_KIT_TICKS : DEFUSE_TICKS)/TICK_HZ;
+  var R = (left - def - 1.5)*SPEED*WALK_SPEED_FRAC*weaponSpeedMul(bot);
+  return R > 0 && nearP(bot.baseX, bot.baseY, bot.z, BK.x, BK.y, BK.z, R);
+}
 // почему шаг отменён — бегом (первая подходящая причина; зовётся, только когда moveWalkWhy сказал «шагом»)
 function moveRunWhy(bot){
   // (v257, К3) врагов живых нет (видно по табло) — шагом идти не от кого
@@ -98,11 +110,8 @@ function moveRunWhy(bot){
   // как у дабл-пика, или стрелял / по нему стреляли за 2 с) в 900 px от меня, а моя точка — не дальше 600 px от него: иду к бою — бегом, тишина уже ничего не даёт
   if(bot.post && !taskProp(bot.post.tag, "bombSpot") && bots.some(function(m){ return m !== bot && m.alive && m.team === bot.team &&
        ((m._sawEnemy && (m.contactStreak||0) >= 20) || tick - (m.lastShotTick||-1e9) < 2*TICK_HZ || tick - (m._shotAtT||-1e9) < 2*TICK_HZ) && DM.hypot(m.x-bot.baseX, m.y-bot.baseY) < 900 && DM.hypot(m.x-bot.post.x, m.y-bot.post.y) < 600; })) return "свой рядом уже в бою";
-  // (v257, К3) ретейк: шагом — только если шагом успевает дойти до бомбы и дефузнуть (та же мерка, что у ниндзя-дефуза)
-  if(bot.team === "CT" && bomb && bomb.state === "planted" && bot.post && taskProp(bot.post.tag, "retakeMove")){
-    var BK = bombKnownFor(bot), dB = BK ? DM.hypot(BK.x-bot.baseX, BK.y-bot.baseY) : Infinity;   // (изоляция) по знанию CT
-    if(bombTimeLeftTicks()/TICK_HZ <= dB/(SPEED*WALK_SPEED_FRAC) + (bot.kit ? 5 : 10) + 1.5) return "на шифте не успеть к дефузу";
-  }
+  // (v257, К3; 29.11 — по пути, а не по прямой: moveDefuseWalkOk) ретейк: шагом — только если шагом успевает дойти до бомбы и дефузнуть
+  if(bot.team === "CT" && bomb && bomb.state === "planted" && bot.post && taskProp(bot.post.tag, "retakeMove") && !moveDefuseWalkOk(bot)) return "на шифте не успеть к дефузу";
   // (v438, док владельца 27.10: NiKo за 3,5 с до взрыва шёл шифтом и погиб от бомбы) в зоне смертельного взрыва (урон ≥ HP, BOMB_DMG) —
   // шагом, только если шагом успевает выйти из неё до взрыва (+1 с — проектное число); иначе бегом. Любая сторона, любая задача
   var BKd = bomb && bomb.state === "planted" ? bombKnownFor(bot) : null;   // (изоляция) T — своя бомба, CT — по знанию

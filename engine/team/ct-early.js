@@ -12,7 +12,12 @@ function proLineups(){
   if(typeof PRO_LINEUPS_RAW === "undefined") return (PRO_LINEUPS = []);
   PRO_LINEUPS = PRO_LINEUPS_RAW.map(function(L){
     var f = snapToWalkable(L.from.x, L.from.y) || L.from;
-    return {id:L.id, team:L.team, type:L.type, trigger:L.trigger, site:L.site, name:L.name, from:{x:f.x, y:f.y}, to:L.to, prob:L.prob, at:L.at, pro:true};
+    // (29.11, архитектурная приёмка) высота точки броска про (from.z, запечена из демок tools/nades/lineups_rec.py):
+    // вариант с своей высотой; запись — первый вариант, где z есть. Без неё путь вёл на этаж бойца, бросок — в потолок (E Stairs)
+    var lz = null;
+    if(L.throws) for(var ti = 0; ti < L.throws.length && lz == null; ti++){ var tv = L.throws[ti]; if(tv.from && tv.from.z != null) lz = tv.from.z; }
+    if(lz == null && L.from && L.from.z != null) lz = L.from.z;
+    return {id:L.id, team:L.team, type:L.type, trigger:L.trigger, site:L.site, name:L.name, from:{x:f.x, y:f.y, z: lz}, to:L.to, prob:L.prob, at:L.at, pro:true};
   });
   // (v423, 3в) одна цель — одна граната: лайнапы про одной стороны, триггера, сайта и типа с целью в одной зоне карты — группа
   // (tools/pro/cluster.py режет броски по месту броска: смок на Stairs с T Roof, с T Ramp… — у каждого свой маленький p)

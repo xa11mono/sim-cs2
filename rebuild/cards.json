@@ -797,7 +797,8 @@
     "labZoneName",
     "labStartReached",
     "labSit",
-    "labTaskCat"
+    "labTaskCat",
+    "labEvList"
    ],
    "src": "шапка файла"
   },
@@ -1044,6 +1045,14 @@
     "stepTick"
    ],
    "src": "таблица «Где что»"
+  },
+  "lab-events.js": {
+   "mech": "консоль событий сценария (приёмка v647 §2–3): показ записи в панели инспектора, единый слой с войсом; данные — только labEvList",
+   "owns": [
+    "labEvToggle",
+    "labEvRender"
+   ],
+   "src": "rebuild/scenario-lab-rework/DECISIONS.md"
   }
  }
 }

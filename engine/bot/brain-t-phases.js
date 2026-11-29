@@ -107,7 +107,12 @@ function tBrainSetup(K){
             return; }
         }
         // после дефолта маршрут "от спавна" уже не нужен — идут к своей точке кратчайшим путём
-        if(!K.tt.defUntil) mem.forEach(function(b){ startRoute(b, G.via, K.tac.id+":"+gi); });
+        // (29.11, архитектурная приёмка §2) маршрут подготовки — только участок до точки стадии: полный G.via
+        // ("T Ramp","Tetris") заводил группу к входу на сайт ещё в setup — «route:Tetris» против «stageA:T Ramp»
+        // (отметка t2041) и ранний контакт до дыма. Участок выхода (от стадии к look/входу) — задачи фазы execute
+        // (clearA/plantspot — штатно идут от стадии); при stage вне via маршрут остаётся полным (как был)
+        var prepVia = G.via && G.stage && G.via.indexOf(G.stage) >= 0 ? G.via.slice(0, G.via.indexOf(G.stage) + 1) : G.via;
+        if(!K.tt.defUntil) mem.forEach(function(b){ startRoute(b, prepVia, K.tac.id+":"+gi); });
         if(G.stage === "TMID"){ mem.forEach(function(b){ stageSetStageInfo(b, null); }); groupPost(mem, K.tt.tMidPt || GEO.tMid, GEO.tMidLook, "tmid", K.midOpt); return; }
         var sp = G.stage ? (zonePoint(G.stage, K.g.tStage) || K.g.tStage) : K.g.tStage;
         var lk = G.look ? (zonePoint(G.look, sp) || K.g.tEntry) : K.g.tEntry;

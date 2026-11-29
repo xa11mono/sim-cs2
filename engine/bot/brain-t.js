@@ -8,12 +8,43 @@ function tFastGo(tt, go){
   exuEv("wait", null, {why:"быстрый выход — ждём смок"}); logEvent("T: заходим, как раскроется смок");
 }
 var BOMB_HERE_R = 700;   // (v560) ед. карты: бомба лежит «у нашего сайта» — проектное число (как «рядом с сайтом» в эндгейме)
+// Плановый тайминг сохраняется в тихом раунде. При известном контакте у собравшейся группы
+// можно раньше дать колл гранат: не требуется, чтобы первый игрок уже получил урон.
+function tExecContactReady(tt){
+  if(!tt || tt.phase !== "setup" || !tt.tac || !/^(exec|split|fast)$/.test(tt.tac.style) || tt.saving) return false;
+  if(tt.defUntil && tick < tt.defUntil && tick < tt.execTick - tt.needT*TICK_HZ) return false;
+  var atk = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && !(b._midFlank && b._midFlank.round === roundNum); });
+  var staged = atk.filter(function(b){ return b.atPost && b.post && /^stage/.test(b.post.tag || ""); });
+  var S = SITES[tt.site], sig = (teamIntel.T && teamIntel.T.sig) || [];
+  if(!S || !atk.length) return false;
+  var contact = atk.filter(function(b){
+    return b._sawEnemy && b._stageInfo && b._stageInfo.round === roundNum && DM.hypot(b.x-b._stageInfo.from.x, b.y-b._stageInfo.from.y) <= DELAY_SAFE &&
+      sig.some(function(s){ return s.type === "spotted" && s.by === b.id && tick-s.tick <= 3*TICK_HZ && DM.hypot(s.x-S.x,s.y-S.y) <= 900; });
+  });
+  if(!contact.length) return false;
+  return atk.filter(function(b){ return staged.indexOf(b) >= 0 || contact.indexOf(b) >= 0; }).length >= Math.max(1, Math.ceil(atk.length*(BAL.syncNeed||0.7)));
+}
 function tBrain(){
   // (Р3.2 команда) контекст мозга: общие для частей переменные (aT, fetchOk, fetcher, g, isMF, lurker, midOpt, other, pick, plantGo, plantPt, roleT, secLeft, sitS, site, tac, ts, tsS, tt, used)
   var K = {}; K.pick = pick;
   K.tt = teamTac.T; if(!K.tt) return;
   exuTick(K.tt);   // (тактика 30.10) гранаты выхода: жизненный цикл, провал, резервный исполнитель (exec-sync)
-  if(K.tt.phase === "setup" && K.tt.minExec && K.tt.execTick < roundStartTick + K.tt.minExec*TICK_HZ) K.tt.execTick = roundStartTick + K.tt.minExec*TICK_HZ;
+  if(K.tt.phase === "setup" && K.tt.minExec && K.tt._forcedExec !== roundNum && K.tt.execTick < roundStartTick + K.tt.minExec*TICK_HZ) K.tt.execTick = roundStartTick + K.tt.minExec*TICK_HZ;
+  // (29.11, третья партия §1) бой на направлении сайта вынуждает выход раньше плана — сдвигаем плановый execTick в окно
+  // колла (tick + 4 с — существующее окно preExecNow), чтобы штатная координация включилась сама: preExecWalk раздаёт
+  // exec-лайнапы сейчас (исполнитель идёт к точке броска), exuScan регистрирует критичный смок, exuGate/tFastGo выход
+  // дожидает. Было: execTick фиксирован (37 с), раздача — за 9 с до него или в тик переключения фазы, которое вызвал сам
+  // бой, — смок опаздывал на ~3 с полёта к входу группы (эпизод seed 355236: контакт 11,1 с, бросок 16,1 с, раскрытие 18,9 с).
+  // minExec (минимум тактики) не поднимает execTick обратно, пока выход вынужден (_forcedExec): плановый выход всей группы
+  // по-прежнему уважает minExec, вынужденный боем — нет. Боевое поведение не подавляется; сайт/тактика не меняются (strict цел);
+  // без боя на сайте план не трогается. Сдвиг односторонний: execTick только уменьшается и не ниже окна колла
+  if(K.tt.phase === "setup" && K.tt.execTick && K.tt.execTick > tick + 4*TICK_HZ &&
+     !(K.tt.tac && (K.tt.tac.style === "rush" || K.tt.tac.style === "fake")) &&
+     (tExecContactReady(K.tt) || bots.some(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && b._hurtT && tick - b._hurtT <= 3*64 &&
+       b._hurtFrom && DM.hypot(b._hurtFrom.x - SITES[K.tt.site].x, b._hurtFrom.y - SITES[K.tt.site].y) <= 900; }))){
+    K.tt.execTick = tick + 4*TICK_HZ; K.tt._forcedExec = roundNum;
+    logEvent("T: контакт у выхода — ускоряем подготовку гранат");
+  }
   bStageFix();
   if(K.tt.seenCT && tick % 16 === 0 && (K.tt.phase === "setup" || (K.tt.execStart != null && tick - K.tt.execStart < 8*TICK_HZ))){
     ["A","B"].forEach(function(k){ var e = intelEstimate("T", SITES[k].x, SITES[k].y, 450, 4*TICK_HZ); if(e.seen > K.tt.seenCT[k]) K.tt.seenCT[k] = e.seen; });
