@@ -1,0 +1,95 @@
+{
+ "_": "Final integration: reuse accepted v645a base (PC355/359); candidate full records include E1, G journals; L2 special invariants and freeze windows; scenario coverage and standalone HTML retained.",
+ "branch": "measure/final-integration-20261129",
+ "par": 8,
+ "resume": true,
+ "rec": [
+  {
+   "label": "g-rec-ancient",
+   "ref": "f90de47c358abfee5016de414f6abec8ffaf4717",
+   "map": "ancient",
+   "matches": [
+    3,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23,
+    29
+   ],
+   "ticks": 200000,
+   "complete": true,
+   "fingerprint": true,
+   "diagnostic_revision": 2
+  },
+  {
+   "label": "g-rec-mirage",
+   "ref": "f90de47c358abfee5016de414f6abec8ffaf4717",
+   "map": "mirage",
+   "matches": [
+    3,
+    7,
+    11,
+    13,
+    17,
+    19,
+    23,
+    29
+   ],
+   "ticks": 200000,
+   "complete": true,
+   "fingerprint": true,
+   "diagnostic_revision": 2
+  }
+ ],
+ "inv": [
+  {
+   "label": "final-inv-ancient",
+   "ref": "f90de47c358abfee5016de414f6abec8ffaf4717",
+   "map": "ancient",
+   "matches": [],
+   "special": true
+  },
+  {
+   "label": "final-inv-mirage",
+   "ref": "f90de47c358abfee5016de414f6abec8ffaf4717",
+   "map": "mirage",
+   "matches": [],
+   "special": true
+  }
+ ],
+ "prof": [
+  {
+   "label": "final-prof-ancient",
+   "ref": "f90de47c358abfee5016de414f6abec8ffaf4717",
+   "map": "ancient",
+   "match": 3,
+   "ticks": 20000,
+   "repeat": 3
+  },
+  {
+   "label": "final-prof-mirage",
+   "ref": "f90de47c358abfee5016de414f6abec8ffaf4717",
+   "map": "mirage",
+   "match": 3,
+   "ticks": 20000,
+   "repeat": 3
+  }
+ ],
+ "selftest": [
+  {
+   "label": "final-release",
+   "tests": [
+    "l0",
+    "release_html"
+   ]
+  },
+  {
+   "label": "scenario-coverage",
+   "tests": [
+    "lab_coverage"
+   ]
+  }
+ ]
+}

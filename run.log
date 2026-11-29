@@ -1,0 +1,149 @@
+задание: задание для этой ветки (branch = measure/final-integration-20261129)
+playwright 1.63.0, браузеры: C:\Windows\system32\config\systemprofile\.simcs2_node\ms-playwright
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\g-rec-ancient\env.json
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\g-rec-mirage\env.json
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\final-inv-ancient\env.json
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\final-inv-mirage\env.json
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\final-prof-ancient\env.json
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\final-prof-mirage\env.json
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\final-release\env.json
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\scenario-coverage\env.json
+guard: память 15977 МБ, свободно 8140; запас 3195, критично 1536; на матч ≤ 6144 МБ, ≤ 90 мин; par ≤ 8; объект задания: да; продолжение: да
+> git fetch --quiet origin f90de47c358abfee5016de414f6abec8ffaf4717
+> git -c core.autocrlf=false worktree add --quiet --detach --force C:\Windows\TEMP\simbuild_xbzr7tzq f90de47c358abfee5016de414f6abec8ffaf4717
+> C:\Users\Mono\AppData\Local\Programs\Python\Python310\python.exe C:\Windows\TEMP\simbuild_xbzr7tzq\src\build.py --map ancient C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\_sims\g-rec-ancient.html
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+модули: task.js, intel.js, events.js, turn.ts, smoke.js, plan.js, exec-sync.js, levels.js, throw.js, flight.js, lineups.js, damage.js, self.js, decide.js, fight.js, assist.js, shoot.js, fight-state.js, engagements.js, move.js, tick.js, tick-jump.js, tick-keys.js, tick-step.js — ядро отдаёт 325 имён, берёт 718
+Единственный писатель: полей 107, записей в обход 0
+пометок 1735 | полей facing:7 walking:4 curSpeed:5 post:3 _task:4 _reposUntil:1 _waitPopUntil:1 _avoidPeekUntil:1 _tradeUntil:2 _tradeLock:1 state:2 nadeTask:8 holding:4 crouching:1 path:7 phase:1 lookReason:2 _lookLvl:1 heardSound:2 lastIntel:1 planting:3 defusing:3 _route:4 _routeDone:2 baseX:11 baseY:11 pathIdx:8 _aimFix:1 _ammoFor:1 _area:1 _blind:1 _blindBy:1 _boost:1 _climb:1 _contact:1 _covLog:1 _covT:1 _detour:1 _dmgBy:1 _drawUntil:1 _egC:1 _fall:1 _fc:1 _fillLock:1 _fireExit:1 _fireExitFire:1 _fireIn:1 _flee:1 _heDone:2 _hold:1 _holdLog:1 _huntArrive:1 _huntIdx:1 _jc:1 _jump:1 _knife:1 _landAt:1 _lkC:1 _lkPt:1 _lkTop:1 _lkZ:1 _lurkArr:1 _lurkIdx:1 _lurkPh:1 _mistakes:1 _nadeNo:1 _nadeT:1 _nearestEnemyBot:1 _offNav:1 _onPistol:1 _prevOffX:1 _prevOffY:1 _probe:1 _probeLock:1 _reloading:1 _roamSoundHandled:1 _roamSoundLockUntil:1 _saveSpot:1 _sawEnemy:1 _secAmmo:1 _stabT:1 _stageInfo:1 _stopPlantUntil:1 _stopWhy:1 _tagUntil:1 _ts:1 _unstickT:1 alive:4 ammo:1 armor:1 armorHp:1 atPost:1 blindUntil:1 burstCount:1 contactStreak:1 deaths:1 decisionTick:1 forcedRetreat:1 heading:1 helmet:2 holdSinceTick:1 hp:1 kills:1 kit:2 lastShotTick:1 lastStepTick:1 lookTarget:1 money:1 nadeQueue:1 nades:1 nextShotTick:1 onStairs:1 pickTick:1 primary:1 reloadUntil:1 retakeRole:1 roamCheckStart:1 roamCheckUntil:1 roamChecking:1 roamIdx:1 roamLookPt:1 roamPrevPt:1 roamTarget:1 roundDmg:1 roundKills:1 secondary:1 setupLook:1 stateSince:1 stuckTicks:1 throwUntil:1 weapon:1 x:1 y:1 z:1 | функций 1609
+общих переменных 1011 из чужих файлов пишут 83
+реестр состояния: строк 1499, не размечено 0
+карточки механик: файлов 109, расхождений 0
+чтения истины врага (решения): мест 74, новых 0; известных нарушений «истина» 0 (BEHAVIOR_BACKLOG, после Р8)
+ответ хозяина не прочитан (Р-7): мест 99
+виды задач (TaskKind): 79 литералом, мест с тегом из данных 21, расхождений 0
+писатели полей бота: полей 454, писателей 579, новых 0
+правила сборки Р-1…Р-17: известных мест Р-1 5, Р-3а 74, Р-3б 9, Р-4 6, Р-5 55, Р-16 0, Р-17 68; новых 0
+> git -c core.autocrlf=false worktree add --quiet --detach --force C:\Windows\TEMP\simbuild_5wg6l196 f90de47c358abfee5016de414f6abec8ffaf4717
+> C:\Users\Mono\AppData\Local\Programs\Python\Python310\python.exe C:\Windows\TEMP\simbuild_5wg6l196\src\build.py --map mirage C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\_sims\g-rec-mirage.html
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+модули: task.js, intel.js, events.js, turn.ts, smoke.js, plan.js, exec-sync.js, levels.js, throw.js, flight.js, lineups.js, damage.js, self.js, decide.js, fight.js, assist.js, shoot.js, fight-state.js, engagements.js, move.js, tick.js, tick-jump.js, tick-keys.js, tick-step.js — ядро отдаёт 325 имён, берёт 718
+Единственный писатель: полей 107, записей в обход 0
+пометок 1735 | полей facing:7 walking:4 curSpeed:5 post:3 _task:4 _reposUntil:1 _waitPopUntil:1 _avoidPeekUntil:1 _tradeUntil:2 _tradeLock:1 state:2 nadeTask:8 holding:4 crouching:1 path:7 phase:1 lookReason:2 _lookLvl:1 heardSound:2 lastIntel:1 planting:3 defusing:3 _route:4 _routeDone:2 baseX:11 baseY:11 pathIdx:8 _aimFix:1 _ammoFor:1 _area:1 _blind:1 _blindBy:1 _boost:1 _climb:1 _contact:1 _covLog:1 _covT:1 _detour:1 _dmgBy:1 _drawUntil:1 _egC:1 _fall:1 _fc:1 _fillLock:1 _fireExit:1 _fireExitFire:1 _fireIn:1 _flee:1 _heDone:2 _hold:1 _holdLog:1 _huntArrive:1 _huntIdx:1 _jc:1 _jump:1 _knife:1 _landAt:1 _lkC:1 _lkPt:1 _lkTop:1 _lkZ:1 _lurkArr:1 _lurkIdx:1 _lurkPh:1 _mistakes:1 _nadeNo:1 _nadeT:1 _nearestEnemyBot:1 _offNav:1 _onPistol:1 _prevOffX:1 _prevOffY:1 _probe:1 _probeLock:1 _reloading:1 _roamSoundHandled:1 _roamSoundLockUntil:1 _saveSpot:1 _sawEnemy:1 _secAmmo:1 _stabT:1 _stageInfo:1 _stopPlantUntil:1 _stopWhy:1 _tagUntil:1 _ts:1 _unstickT:1 alive:4 ammo:1 armor:1 armorHp:1 atPost:1 blindUntil:1 burstCount:1 contactStreak:1 deaths:1 decisionTick:1 forcedRetreat:1 heading:1 helmet:2 holdSinceTick:1 hp:1 kills:1 kit:2 lastShotTick:1 lastStepTick:1 lookTarget:1 money:1 nadeQueue:1 nades:1 nextShotTick:1 onStairs:1 pickTick:1 primary:1 reloadUntil:1 retakeRole:1 roamCheckStart:1 roamCheckUntil:1 roamChecking:1 roamIdx:1 roamLookPt:1 roamPrevPt:1 roamTarget:1 roundDmg:1 roundKills:1 secondary:1 setupLook:1 stateSince:1 stuckTicks:1 throwUntil:1 weapon:1 x:1 y:1 z:1 | функций 1609
+общих переменных 1011 из чужих файлов пишут 83
+реестр состояния: строк 1499, не размечено 0
+карточки механик: файлов 109, расхождений 0
+чтения истины врага (решения): мест 74, новых 0; известных нарушений «истина» 0 (BEHAVIOR_BACKLOG, после Р8)
+ответ хозяина не прочитан (Р-7): мест 99
+виды задач (TaskKind): 79 литералом, мест с тегом из данных 21, расхождений 0
+писатели полей бота: полей 454, писателей 579, новых 0
+правила сборки Р-1…Р-17: известных мест Р-1 5, Р-3а 74, Р-3б 9, Р-4 6, Р-5 55, Р-16 0, Р-17 68; новых 0
+start rec g-rec-ancient m3 (идёт 1, свободно 7904 МБ)
+start rec g-rec-ancient m7 (идёт 2, свободно 7904 МБ)
+start rec g-rec-ancient m11 (идёт 3, свободно 7904 МБ)
+start rec g-rec-ancient m13 (идёт 4, свободно 7898 МБ)
+guard: недопуск rec g-rec-ancient m17 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1000 МБ, резерв для идущих +4000 МБ, свободно 7898 МБ, запас 3195 МБ → остаток 2898 МБ
+mem: свободно 5665 / 15977 МБ; par ≤ 8; очередь 12; идёт 4 (считают тики 0): rec g-rec-ancient m3 756 МБ / 6 проц. [тиков ещё нет], rec g-rec-ancient m7 746 МБ / 6 проц. [тиков ещё нет], rec g-rec-ancient m11 759 МБ / 6 проц. [тиков ещё нет], rec g-rec-ancient m13 768 МБ / 6 проц. [тиков ещё нет]
+start rec g-rec-ancient m17 (идёт 5, свободно 5594 МБ)
+start rec g-rec-ancient m19 (идёт 6, свободно 5594 МБ)
+guard: недопуск rec g-rec-ancient m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1000 МБ, резерв для идущих +2000 МБ, свободно 5594 МБ, запас 3195 МБ → остаток 2594 МБ
+start rec g-rec-ancient m23 (идёт 7, свободно 4222 МБ)
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1000 МБ, резерв для идущих +1000 МБ, свободно 4222 МБ, запас 3195 МБ → остаток 2222 МБ
+mem: свободно 3444 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 949 МБ / 6 проц. [тик 12800, 0 с назад], rec g-rec-ancient m7 937 МБ / 6 проц. [тик 10880, 0 с назад], rec g-rec-ancient m11 964 МБ / 6 проц. [тик 14080, 0 с назад], rec g-rec-ancient m13 928 МБ / 6 проц. [тик 12160, 0 с назад], rec g-rec-ancient m17 1063 МБ / 6 проц. [тик 10880, 0 с назад], rec g-rec-ancient m19 1046 МБ / 6 проц. [тик 7680, 0 с назад], rec g-rec-ancient m23 1042 МБ / 6 проц. [тик 5760, 2 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1114 МБ, резерв для идущих +0 МБ, свободно 3092 МБ, запас 3195 МБ → остаток 1978 МБ
+mem: свободно 2675 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 1080 МБ / 6 проц. [тик 25600, 0 с назад], rec g-rec-ancient m7 1101 МБ / 6 проц. [тик 24320, 0 с назад], rec g-rec-ancient m11 1034 МБ / 6 проц. [тик 27520, 0 с назад], rec g-rec-ancient m13 1074 МБ / 6 проц. [тик 26880, 2 с назад], rec g-rec-ancient m17 1211 МБ / 6 проц. [тик 24960, 0 с назад], rec g-rec-ancient m19 1111 МБ / 6 проц. [тик 21760, 0 с назад], rec g-rec-ancient m23 1144 МБ / 6 проц. [тик 19200, 2 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1233 МБ, резерв для идущих +0 МБ, свободно 2351 МБ, запас 3195 МБ → остаток 1118 МБ
+mem: свободно 2439 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 1082 МБ / 6 проц. [тик 36480, 5 с назад], rec g-rec-ancient m7 1085 МБ / 6 проц. [тик 40320, 0 с назад], rec g-rec-ancient m11 1251 МБ / 6 проц. [тик 41600, 2 с назад], rec g-rec-ancient m13 1157 МБ / 6 проц. [тик 37760, 0 с назад], rec g-rec-ancient m17 1244 МБ / 6 проц. [тик 35840, 0 с назад], rec g-rec-ancient m19 1305 МБ / 6 проц. [тик 33280, 0 с назад], rec g-rec-ancient m23 1151 МБ / 6 проц. [тик 37760, 0 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1282 МБ, резерв для идущих +0 МБ, свободно 2418 МБ, запас 3195 МБ → остаток 1136 МБ
+mem: свободно 2728 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 1035 МБ / 6 проц. [тик 51200, 0 с назад], rec g-rec-ancient m7 1060 МБ / 6 проц. [тик 52480, 0 с назад], rec g-rec-ancient m11 1232 МБ / 6 проц. [тик 52480, 0 с назад], rec g-rec-ancient m13 990 МБ / 6 проц. [тик 50560, 2 с назад], rec g-rec-ancient m17 1257 МБ / 6 проц. [тик 50560, 0 с назад], rec g-rec-ancient m19 1182 МБ / 6 проц. [тик 47360, 0 с назад], rec g-rec-ancient m23 1210 МБ / 6 проц. [тик 53760, 0 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1268 МБ, резерв для идущих +0 МБ, свободно 2454 МБ, запас 3195 МБ → остаток 1186 МБ
+mem: свободно 2053 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 1071 МБ / 6 проц. [тик 65280, 0 с назад], rec g-rec-ancient m7 1171 МБ / 6 проц. [тик 62080, 0 с назад], rec g-rec-ancient m11 1204 МБ / 6 проц. [тик 69120, 0 с назад], rec g-rec-ancient m13 1187 МБ / 6 проц. [тик 62080, 0 с назад], rec g-rec-ancient m17 1303 МБ / 6 проц. [тик 61440, 2 с назад], rec g-rec-ancient m19 1282 МБ / 6 проц. [тик 61440, 2 с назад], rec g-rec-ancient m23 1349 МБ / 6 проц. [тик 63360, 0 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1338 МБ, резерв для идущих +0 МБ, свободно 1953 МБ, запас 3195 МБ → остаток 615 МБ
+mem: свободно 2425 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 1240 МБ / 6 проц. [тик 74240, 0 с назад], rec g-rec-ancient m7 1181 МБ / 6 проц. [тик 72960, 0 с назад], rec g-rec-ancient m11 1152 МБ / 6 проц. [тик 85760, 0 с назад], rec g-rec-ancient m13 1234 МБ / 6 проц. [тик 76160, 0 с назад], rec g-rec-ancient m17 1254 МБ / 6 проц. [тик 72320, 0 с назад], rec g-rec-ancient m19 1397 МБ / 6 проц. [тик 74880, 0 с назад], rec g-rec-ancient m23 1228 МБ / 6 проц. [тик 76800, 0 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1422 МБ, резерв для идущих +0 МБ, свободно 2221 МБ, запас 3195 МБ → остаток 799 МБ
+mem: свободно 2033 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 1283 МБ / 6 проц. [тик 88320, 0 с назад], rec g-rec-ancient m7 1292 МБ / 6 проц. [тик 87040, 0 с назад], rec g-rec-ancient m11 1245 МБ / 6 проц. [тик 103040, 0 с назад], rec g-rec-ancient m13 1245 МБ / 6 проц. [тик 90880, 0 с назад], rec g-rec-ancient m17 1367 МБ / 6 проц. [тик 84480, 0 с назад], rec g-rec-ancient m19 1411 МБ / 6 проц. [тик 84480, 0 с назад], rec g-rec-ancient m23 1249 МБ / 6 проц. [тик 90240, 0 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1414 МБ, резерв для идущих +0 МБ, свободно 1981 МБ, запас 3195 МБ → остаток 567 МБ
+mem: свободно 1970 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 1285 МБ / 6 проц. [тик 99200, 0 с назад], rec g-rec-ancient m7 1275 МБ / 6 проц. [тик 101760, 0 с назад], rec g-rec-ancient m11 1268 МБ / 6 проц. [тик 115840, 0 с назад], rec g-rec-ancient m13 1240 МБ / 6 проц. [тик 106240, 0 с назад], rec g-rec-ancient m17 1368 МБ / 6 проц. [тик 96640, 0 с назад], rec g-rec-ancient m19 1418 МБ / 6 проц. [тик 98560, 0 с назад], rec g-rec-ancient m23 1407 МБ / 6 проц. [тик 104320, 0 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1463 МБ, резерв для идущих +0 МБ, свободно 2703 МБ, запас 3195 МБ → остаток 1240 МБ
+mem: свободно 2567 / 15977 МБ; par ≤ 8; очередь 9; идёт 7 (считают тики 7): rec g-rec-ancient m3 1243 МБ / 6 проц. [тик 111360, 0 с назад], rec g-rec-ancient m7 1282 МБ / 6 проц. [тик 116480, 0 с назад], rec g-rec-ancient m11 1267 МБ / 6 проц. [тик 126720, 0 с назад], rec g-rec-ancient m13 1249 МБ / 6 проц. [тик 119040, 3 с назад], rec g-rec-ancient m17 1287 МБ / 6 проц. [тик 111360, 0 с назад], rec g-rec-ancient m19 1520 МБ / 6 проц. [тик 108160, 0 с назад], rec g-rec-ancient m23 1513 МБ / 6 проц. [тик 117760, 0 с назад]
+guard: недопуск rec g-rec-ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1514 МБ, резерв для идущих +0 МБ, свободно 2640 МБ, запас 3195 МБ → остаток 1126 МБ
+end rec g-rec-ancient m23: код 0, 291 с, пик 1517 МБ, процессов до 6
+end rec g-rec-ancient m19: код 0, 312 с, пик 1560 МБ, процессов до 6
+start rec g-rec-ancient m29 (идёт 6, свободно 4808 МБ)
+guard: недопуск rec g-rec-mirage m3 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +1309 МБ, свободно 4808 МБ, запас 3195 МБ → остаток 2499 МБ
+mem: свободно 4159 / 15977 МБ; par ≤ 8; очередь 8; идёт 6 (считают тики 6): rec g-rec-ancient m3 1253 МБ / 6 проц. [тик 121600, 0 с назад], rec g-rec-ancient m7 1230 МБ / 6 проц. [тик 129280, 0 с назад], rec g-rec-ancient m11 1254 МБ / 6 проц. [тик 138240, 2 с назад], rec g-rec-ancient m13 1302 МБ / 6 проц. [тик 134400, 0 с назад], rec g-rec-ancient m17 1309 МБ / 6 проц. [тик 121600, 0 с назад], rec g-rec-ancient m29 None МБ / 0 проц. [тик 640, 0 с назад]
+end rec g-rec-ancient m11: код 0, 326 с, пик 1449 МБ, процессов до 6
+start rec g-rec-mirage m3 (идёт 6, свободно 5220 МБ)
+start rec g-rec-mirage m7 (идёт 7, свободно 5220 МБ)
+guard: недопуск rec g-rec-mirage m11 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +2000 МБ, свободно 5220 МБ, запас 3195 МБ → остаток 2220 МБ
+end rec g-rec-ancient m17: код 0, 342 с, пик 1415 МБ, процессов до 6
+start rec g-rec-mirage m11 (идёт 7, свободно 4966 МБ)
+guard: недопуск rec g-rec-mirage m13 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +1000 МБ, свободно 4966 МБ, запас 3195 МБ → остаток 2966 МБ
+start rec g-rec-mirage m13 (идёт 8, свободно 4486 МБ)
+mem: свободно 3939 / 15977 МБ; par ≤ 8; очередь 4; идёт 8 (считают тики 7): rec g-rec-ancient m3 1258 МБ / 6 проц. [тик 131840, 0 с назад], rec g-rec-ancient m7 1275 МБ / 6 проц. [тик 141440, 0 с назад], rec g-rec-ancient m13 1311 МБ / 6 проц. [тик 147200, 0 с назад], rec g-rec-ancient m29 1064 МБ / 6 проц. [тик 14720, 2 с назад], rec g-rec-mirage m3 919 МБ / 6 проц. [тик 5760, 0 с назад], rec g-rec-mirage m7 928 МБ / 6 проц. [тик 6400, 2 с назад], rec g-rec-mirage m11 818 МБ / 6 проц. [тик 640, 0 с назад], rec g-rec-mirage m13 None МБ / 0 проц. [тиков ещё нет]
+end rec g-rec-ancient m13: код 0, 362 с, пик 1538 МБ, процессов до 6
+start rec g-rec-mirage m17 (идёт 8, свободно 5727 МБ)
+end rec g-rec-ancient m7: код 0, 363 с, пик 1549 МБ, процессов до 6
+start rec g-rec-mirage m19 (идёт 8, свободно 5223 МБ)
+mem: свободно 4314 / 15977 МБ; par ≤ 8; очередь 2; идёт 8 (считают тики 8): rec g-rec-ancient m3 1348 МБ / 6 проц. [тик 147200, 0 с назад], rec g-rec-ancient m29 1222 МБ / 6 проц. [тик 29440, 0 с назад], rec g-rec-mirage m3 1008 МБ / 6 проц. [тик 16640, 0 с назад], rec g-rec-mirage m7 952 МБ / 6 проц. [тик 21760, 2 с назад], rec g-rec-mirage m11 985 МБ / 6 проц. [тик 12800, 4 с назад], rec g-rec-mirage m13 987 МБ / 6 проц. [тик 12160, 0 с назад], rec g-rec-mirage m17 923 МБ / 6 проц. [тик 6400, 0 с назад], rec g-rec-mirage m19 904 МБ / 6 проц. [тик 5760, 0 с назад]
+mem: свободно 3852 / 15977 МБ; par ≤ 8; очередь 2; идёт 8 (считают тики 8): rec g-rec-ancient m3 1419 МБ / 6 проц. [тик 156160, 0 с назад], rec g-rec-ancient m29 1222 МБ / 6 проц. [тик 42240, 0 с назад], rec g-rec-mirage m3 1138 МБ / 6 проц. [тик 36480, 0 с назад], rec g-rec-mirage m7 1038 МБ / 6 проц. [тик 32000, 2 с назад], rec g-rec-mirage m11 993 МБ / 6 проц. [тик 16000, 0 с назад], rec g-rec-mirage m13 992 МБ / 6 проц. [тик 24320, 0 с назад], rec g-rec-mirage m17 983 МБ / 6 проц. [тик 18560, 0 с назад], rec g-rec-mirage m19 1003 МБ / 6 проц. [тик 17920, 2 с назад]
+mem: свободно 3611 / 15977 МБ; par ≤ 8; очередь 2; идёт 8 (считают тики 8): rec g-rec-ancient m3 1431 МБ / 6 проц. [тик 170240, 0 с назад], rec g-rec-ancient m29 1390 МБ / 6 проц. [тик 53760, 0 с назад], rec g-rec-mirage m3 1181 МБ / 6 проц. [тик 44800, 0 с назад], rec g-rec-mirage m7 1072 МБ / 6 проц. [тик 43520, 0 с назад], rec g-rec-mirage m11 1136 МБ / 6 проц. [тик 30080, 0 с назад], rec g-rec-mirage m13 1017 МБ / 6 проц. [тик 32640, 2 с назад], rec g-rec-mirage m17 992 МБ / 6 проц. [тик 32000, 0 с назад], rec g-rec-mirage m19 1035 МБ / 6 проц. [тик 29440, 2 с назад]
+mem: свободно 3604 / 15977 МБ; par ≤ 8; очередь 2; идёт 8 (считают тики 8): rec g-rec-ancient m3 1395 МБ / 6 проц. [тик 181760, 2 с назад], rec g-rec-ancient m29 1195 МБ / 6 проц. [тик 65280, 0 с назад], rec g-rec-mirage m3 1154 МБ / 6 проц. [тик 59520, 0 с назад], rec g-rec-mirage m7 1075 МБ / 6 проц. [тик 50560, 0 с назад], rec g-rec-mirage m11 1214 МБ / 6 проц. [тик 40320, 2 с назад], rec g-rec-mirage m13 1051 МБ / 6 проц. [тик 44800, 0 с назад], rec g-rec-mirage m17 1008 МБ / 6 проц. [тик 41600, 0 с назад], rec g-rec-mirage m19 1083 МБ / 6 проц. [тик 41600, 0 с назад]
+end rec g-rec-ancient m3: код 0, 487 с, пик 1766 МБ, процессов до 6
+start rec g-rec-mirage m23 (идёт 8, свободно 4639 МБ)
+mem: свободно 3783 / 15977 МБ; par ≤ 8; очередь 1; идёт 8 (считают тики 8): rec g-rec-ancient m29 1342 МБ / 6 проц. [тик 80000, 0 с назад], rec g-rec-mirage m3 1162 МБ / 6 проц. [тик 73600, 0 с назад], rec g-rec-mirage m7 1114 МБ / 6 проц. [тик 64640, 0 с назад], rec g-rec-mirage m11 1220 МБ / 6 проц. [тик 55040, 0 с назад], rec g-rec-mirage m13 1088 МБ / 6 проц. [тик 59520, 0 с назад], rec g-rec-mirage m17 1073 МБ / 6 проц. [тик 55040, 0 с назад], rec g-rec-mirage m19 1124 МБ / 6 проц. [тик 51200, 0 с назад], rec g-rec-mirage m23 944 МБ / 6 проц. [тик 7040, 0 с назад]
+mem: свободно 3632 / 15977 МБ; par ≤ 8; очередь 1; идёт 8 (считают тики 8): rec g-rec-ancient m29 1491 МБ / 6 проц. [тик 91520, 0 с назад], rec g-rec-mirage m3 1133 МБ / 6 проц. [тик 83200, 0 с назад], rec g-rec-mirage m7 1131 МБ / 6 проц. [тик 71680, 0 с назад], rec g-rec-mirage m11 1217 МБ / 6 проц. [тик 65280, 0 с назад], rec g-rec-mirage m13 1130 МБ / 6 проц. [тик 69120, 2 с назад], rec g-rec-mirage m17 1084 МБ / 6 проц. [тик 60800, 0 с назад], rec g-rec-mirage m19 1144 МБ / 6 проц. [тик 64640, 0 с назад], rec g-rec-mirage m23 971 МБ / 6 проц. [тик 16000, 0 с назад]
+mem: свободно 3434 / 15977 МБ; par ≤ 8; очередь 1; идёт 8 (считают тики 8): rec g-rec-ancient m29 1492 МБ / 6 проц. [тик 104320, 0 с назад], rec g-rec-mirage m3 1133 МБ / 6 проц. [тик 93440, 0 с назад], rec g-rec-mirage m7 1170 МБ / 6 проц. [тик 83840, 0 с назад], rec g-rec-mirage m11 1199 МБ / 6 проц. [тик 77440, 0 с назад], rec g-rec-mirage m13 1133 МБ / 6 проц. [тик 80640, 0 с назад], rec g-rec-mirage m17 1153 МБ / 6 проц. [тик 69760, 2 с назад], rec g-rec-mirage m19 1153 МБ / 6 проц. [тик 71040, 11 с назад], rec g-rec-mirage m23 989 МБ / 6 проц. [тик 24960, 2 с назад]
+mem: свободно 3534 / 15977 МБ; par ≤ 8; очередь 1; идёт 8 (считают тики 8): rec g-rec-ancient m29 1353 МБ / 6 проц. [тик 117120, 0 с назад], rec g-rec-mirage m3 1140 МБ / 6 проц. [тик 102400, 2 с назад], rec g-rec-mirage m7 1176 МБ / 6 проц. [тик 90880, 0 с назад], rec g-rec-mirage m11 1179 МБ / 6 проц. [тик 87680, 2 с назад], rec g-rec-mirage m13 1135 МБ / 6 проц. [тик 93440, 0 с назад], rec g-rec-mirage m17 1215 МБ / 6 проц. [тик 79360, 0 с назад], rec g-rec-mirage m19 1140 МБ / 6 проц. [тик 80000, 8 с назад], rec g-rec-mirage m23 999 МБ / 6 проц. [тик 36480, 0 с назад]
+end rec g-rec-ancient m29: код 0, 320 с, пик 1516 МБ, процессов до 6
+mem: свободно 4333 / 15977 МБ; par ≤ 8; очередь 1; идёт 7 (считают тики 7): rec g-rec-mirage m3 1180 МБ / 6 проц. [тик 114560, 0 с назад], rec g-rec-mirage m7 1206 МБ / 6 проц. [тик 102400, 3 с назад], rec g-rec-mirage m11 1222 МБ / 6 проц. [тик 100480, 0 с назад], rec g-rec-mirage m13 1136 МБ / 6 проц. [тик 103680, 14 с назад], rec g-rec-mirage m17 1193 МБ / 6 проц. [тик 87680, 0 с назад], rec g-rec-mirage m19 1166 МБ / 6 проц. [тик 91520, 0 с назад], rec g-rec-mirage m23 1071 МБ / 6 проц. [тик 47360, 7 с назад]
+guard: недопуск rec g-rec-mirage m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1222 МБ, резерв для идущих +0 МБ, свободно 4336 МБ, запас 3195 МБ → остаток 3114 МБ
+mem: свободно 4284 / 15977 МБ; par ≤ 8; очередь 1; идёт 7 (считают тики 7): rec g-rec-mirage m3 1259 МБ / 6 проц. [тик 128000, 0 с назад], rec g-rec-mirage m7 1139 МБ / 6 проц. [тик 114560, 0 с назад], rec g-rec-mirage m11 1230 МБ / 6 проц. [тик 108160, 0 с назад], rec g-rec-mirage m13 1143 МБ / 6 проц. [тик 104320, 0 с назад], rec g-rec-mirage m17 1225 МБ / 6 проц. [тик 97920, 0 с назад], rec g-rec-mirage m19 1229 МБ / 6 проц. [тик 101760, 0 с назад], rec g-rec-mirage m23 1079 МБ / 6 проц. [тик 58240, 11 с назад]
+guard: недопуск rec g-rec-mirage m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1259 МБ, резерв для идущих +0 МБ, свободно 4270 МБ, запас 3195 МБ → остаток 3011 МБ
+end rec g-rec-mirage m17: код 0, 309 с, пик 1241 МБ, процессов до 6
+start rec g-rec-mirage m29 (идёт 7, свободно 5086 МБ)
+end rec g-rec-mirage m7: код 0, 355 с, пик 1206 МБ, процессов до 6
+end rec g-rec-mirage m19: код 0, 329 с, пик 1229 МБ, процессов до 6
+mem: свободно 6027 / 15977 МБ; par ≤ 8; очередь 0; идёт 5 (считают тики 5): rec g-rec-mirage m3 1263 МБ / 6 проц. [тик 137600, 5 с назад], rec g-rec-mirage m11 1236 МБ / 6 проц. [тик 122240, 0 с назад], rec g-rec-mirage m13 1214 МБ / 6 проц. [тик 118400, 0 с назад], rec g-rec-mirage m23 1082 МБ / 6 проц. [тик 59520, 0 с назад], rec g-rec-mirage m29 971 МБ / 6 проц. [тик 8960, 0 с назад]
+end rec g-rec-mirage m11: код 0, 373 с, пик 1410 МБ, процессов до 6
+mem: свободно 6893 / 15977 МБ; par ≤ 8; очередь 0; идёт 4 (считают тики 4): rec g-rec-mirage m3 1266 МБ / 6 проц. [тик 138240, 0 с назад], rec g-rec-mirage m13 1216 МБ / 6 проц. [тик 133760, 0 с назад], rec g-rec-mirage m23 1072 МБ / 6 проц. [тик 74880, 2 с назад], rec g-rec-mirage m29 1012 МБ / 6 проц. [тик 24960, 0 с назад]
+end rec g-rec-mirage m13: код 0, 383 с, пик 1286 МБ, процессов до 6
+end rec g-rec-mirage m3: код 0, 425 с, пик 1352 МБ, процессов до 6
+mem: свободно 8464 / 15977 МБ; par ≤ 8; очередь 0; идёт 2 (считают тики 2): rec g-rec-mirage m23 1089 МБ / 6 проц. [тик 86400, 0 с назад], rec g-rec-mirage m29 1106 МБ / 6 проц. [тик 41600, 0 с назад]
+end rec g-rec-mirage m23: код 0, 296 с, пик 1117 МБ, процессов до 6
+mem: свободно 9059 / 15977 МБ; par ≤ 8; очередь 0; идёт 1 (считают тики 1): rec g-rec-mirage m29 1131 МБ / 6 проц. [тик 56320, 0 с назад]
+mem: свободно 9114 / 15977 МБ; par ≤ 8; очередь 0; идёт 1 (считают тики 1): rec g-rec-mirage m29 1138 МБ / 6 проц. [тик 72960, 0 с назад]
+mem: свободно 9105 / 15977 МБ; par ≤ 8; очередь 0; идёт 1 (считают тики 1): rec g-rec-mirage m29 1189 МБ / 6 проц. [тик 91520, 2 с назад]
+mem: свободно 9219 / 15977 МБ; par ≤ 8; очередь 0; идёт 1 (считают тики 1): rec g-rec-mirage m29 1201 МБ / 6 проц. [тик 112640, 0 с назад]
+mem: свободно 9140 / 15977 МБ; par ≤ 8; очередь 0; идёт 1 (считают тики 1): rec g-rec-mirage m29 1249 МБ / 6 проц. [тик 0, 0 с назад]
+end rec g-rec-mirage m29: код 0, 245 с, пик 1302 МБ, процессов до 6
+tick_0: код 0
+frame_0: код 0
+tick_1: код 0
+frame_1: код 0
+tick_2: код 0
+frame_2: код 0
+memory: код 0
+tick_0: код 0
+frame_0: код 0
+tick_1: код 0
+frame_1: код 0
+tick_2: код 0
+frame_2: код 0
+memory: код 0
+npm_rebuild: код 0
+inv_special: код 0
+inv_special: код 0
+> git -c core.autocrlf=false worktree add --quiet --detach --force C:\Windows\TEMP\simbuild_self_5grlxnhb HEAD
+npm_rebuild: код 0
+l0: код 0
+selftest l0: 16 с
+release_html: код 0
+selftest release_html: 14 с
+> git -c core.autocrlf=false worktree add --quiet --detach --force C:\Windows\TEMP\simbuild_self_s2ti9waq HEAD
+npm_rebuild: код 0
+lab_coverage: код 0
+selftest lab_coverage: 9239 с
+all done

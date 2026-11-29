@@ -1,0 +1,13 @@
+код 0
+модули: task.js, intel.js, events.js, turn.ts, smoke.js, plan.js, exec-sync.js, levels.js, throw.js, flight.js, lineups.js, damage.js, self.js, decide.js, fight.js, assist.js, shoot.js, fight-state.js, engagements.js, move.js, tick.js, tick-jump.js, tick-keys.js, tick-step.js — ядро отдаёт 325 имён, берёт 718
+  подпись: версия 647, 29.11
+9814735
+модули: task.js, intel.js, events.js, turn.ts, smoke.js, plan.js, exec-sync.js, levels.js, throw.js, flight.js, lineups.js, damage.js, self.js, decide.js, fight.js, assist.js, shoot.js, fight-state.js, engagements.js, move.js, tick.js, tick-jump.js, tick-keys.js, tick-step.js — ядро отдаёт 325 имён, берёт 718
+  подпись: версия 647, 29.11
+16022236
+{"source": "7ea9e8e29f905803ac956517ac5fbe756211bdcf", "files": [{"file": "mirage-radar.html", "bytes": 16981526, "sha256": "6f1333d1adaf94f3b62ef92266f99876364ce7134cd3f8b942d400e3c9618d38"}, {"file": "ancient-radar.html", "bytes": 29478807, "sha256": "cdf6dfa7d8c6597c5a64eb899603b5df970a190fd7b42947bed15376df4298ea"}]}
+
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected

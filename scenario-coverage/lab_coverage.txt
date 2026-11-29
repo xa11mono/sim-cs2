@@ -1,0 +1,29 @@
+код 0
+**Итог:** сценариев 383 · событие возникло и план тот: 0 · не возникло ни на одном seed: 0 · не тот план: 0 · ошибки запуска: 383
+
+ge.js:43966:42)
+    at eval (eval at globalThis.__ev (simlab-cov-mirage.js:51611:10), <anonymous>:1:238)
+    at eval (eval at globalThis.__ev (simlab-cov-mirage.js:51611:10), <anonymous>:1:621)
+    at globalThis.__ev (simlab-cov-mirage.js:51611:10)
+    at Object.<anonymous> (C:\Windows\TEMP\simlab-cov-child.js:11:22)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+
+Node.js v24.21.0
+
+mirage: 178 сценариев
+js:33239:42)
+    at eval (eval at globalThis.__ev (simlab-cov-ancient.js:40884:10), <anonymous>:1:238)
+    at eval (eval at globalThis.__ev (simlab-cov-ancient.js:40884:10), <anonymous>:1:621)
+    at globalThis.__ev (simlab-cov-ancient.js:40884:10)
+    at Object.<anonymous> (C:\Windows\TEMP\simlab-cov-child.js:11:22)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+
+Node.js v24.21.0
+
+ancient: 205 сценариев
