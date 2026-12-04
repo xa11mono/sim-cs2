@@ -288,6 +288,8 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   fightRecordCoverSample(shooter);
   headshot = hbZone === "head"; hit = !!hbZone;
   var endX = target.x, endY = target.y, hitZone = null;
+  var shotZ = visFloorAt(shooter.x, shooter.y, shooter.z) + (shooter.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var endZ = shotZ;
   if(hit){
     var base = w.dmg * DM.pow(w.rm, dist*PX_UNITS/500);
     var zr = hashRand(seedS+11), mult, armored;
@@ -358,13 +360,21 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
     var far = Math.min(w.range, DM.hypot(dx,dy)*1.6 + 60);
     var ex = shooter.x + DM.cos(ang+dev)*far, ey = shooter.y + DM.sin(ang+dev)*far;
     var cl = bulletClip3(shooter, ex, ey, target, headOnly);   // (v583a, Д7) видна только голова — промах летит на уровне головы   // (v519) по 3D-геометрии (ящики), не только до стен редактора
-    endX = cl.x; endY = cl.y;
+    endX = cl.x; endY = cl.y; endZ = cl.z ?? shotZ;
     // (v263, Б1) промах летит дальше и попадает в того, кто на его пути, — в своего тоже (урон по своим — в applyDamage).
     // Куда попала — по той же доле зон, что и без хитбоксов; урон — оружия на дистанции до него
     var sv = bulletLineHit(shooter, endX, endY, target, seedS+13, "шальная пуля");
-    if(sv){ endX = sv.x; endY = sv.y; }
+    if(sv){
+      var span = DM.hypot(endX-shooter.x, endY-shooter.y) || 1;
+      endZ = shotZ + (endZ-shotZ)*DM.hypot(sv.x-shooter.x, sv.y-shooter.y)/span;
+      endX = sv.x; endY = sv.y;
+    }
   }
-  tracers.push(showStamp({wc:tracerClass(shooter.weapon), wk:shooter.weapon && shooter.weapon.key, sil:!!(shooter.weapon && shooter.weapon.silenced), x1:shooter.x, y1:shooter.y, x2:endX, y2:endY, team:shooter.team, born:nowTs, hit:hit, head:headshot, prefire:prefire, miss:!hit, zone:hitZone,
+  if(hit){
+    var impactHeight = hitZone === "head" ? (target.crouching ? VIS_EYE.crouch : VIS_EYE.stand) - 2 : hitZone === "legs" ? 16 : hitZone === "stomach" ? 34 : 40;
+    endZ = visFloorAt(target.x, target.y, target.z) + impactHeight;
+  }
+  tracers.push(showStamp({wc:tracerClass(shooter.weapon), wk:shooter.weapon && shooter.weapon.key, sil:!!(shooter.weapon && shooter.weapon.silenced), x1:shooter.x, y1:shooter.y, x2:endX, y2:endY, z1:shotZ, z2:endZ, sid:shooter.id, team:shooter.team, born:nowTs, hit:hit, head:headshot, prefire:prefire, miss:!hit, zone:hitZone,
     tk:tick, sdx:shooter.x-(shooter.px != null ? shooter.px : shooter.x), sdy:shooter.y-(shooter.py != null ? shooter.py : shooter.y),   // (v414, М154) сдвиг за тик — для рисования
     tdx: hit ? target.x-(target.px != null ? target.px : target.x) : 0, tdy: hit ? target.y-(target.py != null ? target.py : target.y) : 0}, tracers[tracers.length - 1]));
   soundEv("sndShot", shooter.weapon, shooter.x, shooter.y);

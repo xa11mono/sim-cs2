@@ -146,7 +146,7 @@ function choosePlant(tt){
   var kind = (ctA >= tA && ctA >= 2) ? "safe" : (tA >= ctA + 2) ? "open" : "def";
   // под молотов: у команды есть молотов на пост-плант, а живых хватает, чтобы
   // держать снаружи — ставим туда, куда долетит молотов с позиции пост-планта
-  var hasMol = bots.some(function(b){ return b.team === "T" && b.alive && b.nades && b.nades.molly > 0; });
+  var hasMol = bots.some(function(b){ return b.team === "T" && b.alive && fireNadeCount(b.nades) > 0; });
   if(hasMol && tA >= 2 && O.molly && hashRand(roundNum*61 + matchNum) < 0.5) kind = "molly";
   tt.plantPick = {pt:O[kind], kind:kind};
   logEvent("T: плант "+({safe:"в безопасную точку (не видно со входа CT)", open:"открытый — держим снаружи", def:"дефолтный", molly:"под молотов — сбить дефуз с пост-планта"})[kind]+" на "+tt.site);

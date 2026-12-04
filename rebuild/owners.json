@@ -718,20 +718,6 @@
     "enforce": true,
     "writer": "soundSetOnPistol"
   },
-  "_prevOffX": {
-    "channel": "ход",
-    "ownerFile": "tick-step",
-    "exclusive": true,
-    "enforce": true,
-    "writer": "moveSetPrevOffX"
-  },
-  "_prevOffY": {
-    "channel": "ход",
-    "ownerFile": "tick-step",
-    "exclusive": true,
-    "enforce": true,
-    "writer": "moveSetPrevOffY"
-  },
   "_probe": {
     "channel": "тактики T",
     "ownerFile": "lurker",

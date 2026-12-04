@@ -33,27 +33,51 @@ function drawSmokes(K){
     K.timeArc(sm.x, sm.y, rr + 3.5/K.S0, left, sm.team, fade);
   });
   fires.forEach(function(fr){
-    var R = NADE.molly.radius, life = fr.until - tick, fade = Math.min(1, life/40), age = tick - fr.born, r0 = fireRadiusNow(fr);
-    ctx.save(); areaPath(fr, r0 + 0.5); ctx.clip();   // (М150) огонь — полный круг
+    var isInc = nadeCanonType(fr.type) === "inc", life = fr.until - tick, maxLife = Math.max(1, fireMaxLife(fr));
+    var fade = Math.min(1, life/40), age = tick - fr.born, r0 = fireRadiusNow(fr);
     var seed = fr.born*0.53 + fr.x*0.011 + fr.y*0.017;
-    var fg = ctx.createRadialGradient(fr.x, fr.y, 0, fr.x, fr.y, r0);
-    fg.addColorStop(0, "rgba(255,196,92,"+(0.72*fade)+")");
-    fg.addColorStop(0.55, "rgba(240,116,44,"+(0.5*fade)+")");
-    fg.addColorStop(1, "rgba(214,70,30,"+(0.24*fade)+")");
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fr.x, fr.y, r0, 0, Math.PI*2); ctx.fill();
-    // языки пламени: место своё у каждого огня, мерцает яркость, а не размер
-    for(var e=0;e<9;e++){
-      var ea = K.fxR(seed+e*2.3)*Math.PI*2, ed = r0*(0.15+0.72*K.fxR(seed+e*4.1)), fl = 0.55 + 0.45*Math.sin(tick*0.35 + e*1.9);
-      ctx.fillStyle = "rgba(255,228,146,"+(0.6*fade*fl)+")";
-      ctx.beginPath(); ctx.arc(fr.x + Math.cos(ea)*ed, fr.y + Math.sin(ea)*ed, (2.6+2.4*K.fxR(seed+e*7.7))/K.S0, 0, Math.PI*2); ctx.fill();
+    var pts = (fr.flames && fr.flames.length) ? fr.flames.filter(function(fl){ return age >= (fl.delay || 0); }) : null;
+    ctx.save();
+    if(pts && pts.length){
+      // отдельные очаги пламени с геометрией стен/этажей (inferno_max_flames)
+      ctx.beginPath();
+      for(var i = 0; i < pts.length; i++){ var p = pts[i]; ctx.moveTo(p.x + p.r, p.y); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); }
+      ctx.clip();
+      for(var j = 0; j < pts.length; j++){
+        var q = pts[j];
+        var fg = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.r);
+        fg.addColorStop(0, isInc ? "rgba(255,216,120,"+(0.78*fade)+")" : "rgba(255,196,92,"+(0.72*fade)+")");
+        fg.addColorStop(0.55, isInc ? "rgba(244,128,44,"+(0.52*fade)+")" : "rgba(240,116,44,"+(0.5*fade)+")");
+        fg.addColorStop(1, isInc ? "rgba(180,72,38,"+(0.26*fade)+")" : "rgba(214,70,30,"+(0.24*fade)+")");
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, Math.PI*2); ctx.fill();
+        var flk = 0.55 + 0.45*Math.sin(tick*0.35 + j*1.9);
+        ctx.fillStyle = isInc ? "rgba(255,244,190,"+(0.68*fade*flk)+")" : "rgba(255,228,146,"+(0.6*fade*flk)+")";
+        ctx.beginPath(); ctx.arc(q.x + Math.cos(j*2.1)*q.r*0.28, q.y + Math.sin(j*2.1)*q.r*0.28, (2.4+2.0*K.fxR(seed+j*7.7))/K.S0, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = isInc ? "rgba(255,156,74,"+(0.75*fade)+")" : "rgba(255,124,62,"+(0.75*fade)+")"; ctx.lineWidth = 1.0/K.S0;
+      for(var k = 0; k < pts.length; k++){ var p2 = pts[k]; ctx.beginPath(); ctx.arc(p2.x, p2.y, p2.r, 0, Math.PI*2); ctx.stroke(); }
+      ctx.save(); ctx.setLineDash([4/K.S0, 3/K.S0]); ctx.strokeStyle = isInc ? "rgba(122,196,255,"+(0.42*fade)+")" : "rgba(255,154,60,"+(0.38*fade)+")"; ctx.lineWidth = 1/K.S0;
+      areaPath(fr, fireRangePx(fr.type)); ctx.stroke(); ctx.restore();
+    } else {
+      areaPath(fr, r0 + 0.5); ctx.clip();
+      var fg0 = ctx.createRadialGradient(fr.x, fr.y, 0, fr.x, fr.y, r0);
+      fg0.addColorStop(0, "rgba(255,196,92,"+(0.72*fade)+")");
+      fg0.addColorStop(0.55, "rgba(240,116,44,"+(0.5*fade)+")");
+      fg0.addColorStop(1, "rgba(214,70,30,"+(0.24*fade)+")");
+      ctx.fillStyle = fg0; ctx.beginPath(); ctx.arc(fr.x, fr.y, r0, 0, Math.PI*2); ctx.fill();
+      for(var e=0;e<9;e++){
+        var ea = K.fxR(seed+e*2.3)*Math.PI*2, ed = r0*(0.15+0.72*K.fxR(seed+e*4.1)), fl = 0.55 + 0.45*Math.sin(tick*0.35 + e*1.9);
+        ctx.fillStyle = "rgba(255,228,146,"+(0.6*fade*fl)+")";
+        ctx.beginPath(); ctx.arc(fr.x + Math.cos(ea)*ed, fr.y + Math.sin(ea)*ed, (2.6+2.4*K.fxR(seed+e*7.7))/K.S0, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+      ctx.strokeStyle = "rgba(255,124,62,"+(0.75*fade)+")"; ctx.lineWidth = 1.2/K.S0;
+      areaPath(fr, r0); ctx.stroke();
     }
-    // край — где жжёт
-    ctx.restore();
-    ctx.strokeStyle = "rgba(255,124,62,"+(0.75*fade)+")"; ctx.lineWidth = 1.2/K.S0;
-    areaPath(fr, r0); ctx.stroke();
-    K.timeArc(fr.x, fr.y, r0 + 3.5/K.S0, life/NADE.molly.life, fr.team, fade);
+    K.timeArc(fr.x, fr.y, r0 + 3.5/K.S0, life/maxLife, fr.team, fade);
   });
-  // граната в полёте: форма по типу (не только цвет) — дым кружок, флешка ромб, HE кружок с точкой, молотов треугольник
+  // граната в полёте: форма по типу (не только цвет) — дым кружок, флешка ромб, HE кружок с точкой, молотов/зажигательная бутылка
   // (v437) летящая граната — силуэт гранаты (NADE_ICON, killfeed) вместо фигур; тёмная тень — чтобы читался на светлом полу
   var nadeIcon = function(n, x, y, px){
     var im = nadeImg(n.type, n.team); if(!im || !im.complete || !im.naturalWidth) return;
@@ -61,7 +85,7 @@ function drawSmokes(K){
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 3;
     ctx.drawImage(im, x - w/2, y - h/2, w, h); ctx.restore();
   };
-  var nadeRGB = function(t){ return t === "smoke" ? "214,217,209" : t === "flash" ? "255,255,255" : t === "he" ? "232,88,76" : "255,154,60"; };
+  var nadeRGB = function(t){ var k = nadeCanonType(t); return k === "smoke" ? "214,217,209" : k === "flash" ? "255,255,255" : k === "he" ? "232,88,76" : k === "inc" ? "122,196,255" : "255,154,60"; };
   nadesInAir.forEach(function(n){
     var rgb = nadeRGB(n.type);
     // (физика гранат, 30.10) всё — из состояния физики (damage: n.x, n.y, n.z, след n.trail — точки полёта по тикам): прежняя
@@ -205,7 +229,7 @@ function drawTracers(K){
   }
   if(showCalls && showCalls.checked && typeof teamIntel !== "undefined"){
     ["CT","T"].forEach(function(team){
-      var col = team === "CT" ? "90,155,217" : "217,162,74";
+      var col = typeof hudTeamRgb === "function" ? hudTeamRgb(team) : (team === "CT" ? "90,155,217" : "217,162,74");
       var lastBy = {};
       teamIntel[team].sig.forEach(function(sg){ if(tick - sg.tick < 4*TICK_HZ) lastBy[sg.type+sg.id] = sg; });
       Object.keys(lastBy).forEach(function(k){
@@ -240,15 +264,28 @@ function drawTracers(K){
     }
   });
   if(bomb && (bomb.state === "dropped" || bomb.state === "planted" || bomb.state === "defused")){
-    var pulse = bomb.state === "planted" ? 0.5 + 0.5*Math.sin(tick*0.25) : 1;
-    ctx.fillStyle = bomb.state === "defused" ? "#5a9bd9" : "rgba(224,92,82,"+(0.55+0.45*pulse)+")";
-    var bs = 6/view.scale;
-    ctx.fillRect(bomb.x-bs, bomb.y-bs*0.7, bs*2, bs*1.4);
-    ctx.strokeStyle = "#0b0f0b"; ctx.lineWidth = 1/view.scale; ctx.strokeRect(bomb.x-bs, bomb.y-bs*0.7, bs*2, bs*1.4);
+    var pulse = bomb.state === "planted" ? 0.5 + 0.5*Math.sin(tick*0.25) : 0.75;
+    var imB = typeof radarIcon === "function" ? radarIcon("w", "C4", bomb.state === "defused" ? "#5a9bd9" : (bomb.state === "dropped" ? "#ffd24d" : "#ff5a4c")) : null;
+    ctx.save();
     if(bomb.state === "planted"){
-      ctx.fillStyle = "#e05c52"; ctx.font = "600 "+(11/view.scale)+"px 'IBM Plex Mono',monospace";
+      ctx.strokeStyle = "rgba(255,90,76,"+(0.5+0.45*pulse)+")"; ctx.lineWidth = 2/view.scale;
+      ctx.beginPath(); ctx.arc(bomb.x, bomb.y, (9 + 8*(1-pulse))/view.scale, 0, Math.PI*2); ctx.stroke();
+    }
+    if(imB && imB.complete && imB.naturalWidth){
+      var bh0 = 15/view.scale, bw0 = bh0 * imB._ar;
+      ctx.shadowColor = "rgba(0,0,0,0.96)"; ctx.shadowBlur = 5; ctx.shadowOffsetY = 1;
+      ctx.drawImage(imB, bomb.x - bw0/2, bomb.y - bh0/2, bw0, bh0);
+    } else {
+      ctx.fillStyle = bomb.state === "defused" ? "#5a9bd9" : (bomb.state === "dropped" ? "#ffd24d" : "rgba(224,92,82,"+(0.55+0.45*pulse)+")");
+      var bs = 6/view.scale;
+      ctx.fillRect(bomb.x-bs, bomb.y-bs*0.7, bs*2, bs*1.4);
+      ctx.strokeStyle = "#0b0f0b"; ctx.lineWidth = 1/view.scale; ctx.strokeRect(bomb.x-bs, bomb.y-bs*0.7, bs*2, bs*1.4);
+    }
+    if(bomb.state === "planted"){
+      ctx.fillStyle = "#ff6b6b"; ctx.font = "700 "+(11/view.scale)+"px 'IBM Plex Mono',monospace"; ctx.textAlign = "center";
       ctx.fillText(Math.max(0,(bomb.explodeTick-tick)/TICK_HZ).toFixed(1)+"с", bomb.x, bomb.y-10/view.scale);
     }
+    ctx.restore();
   }
   // (v437, владелец 27.10) взрыв бомбы — огненное ядро до радиуса смертельного урона (≥ 100, по BOMB_DMG) и ударная волна до
   // края урона (BOMB_DMG.reach); длительности (0,35 / 1,4 / 1,6 с) — проектные числа вида

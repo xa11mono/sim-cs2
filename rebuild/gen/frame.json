@@ -22,7 +22,8 @@
   "BOMB_TICKS": {
    "from": "bomb.js",
    "by": [
-    "replay-play"
+    "replay-play",
+    "scoreboard"
    ]
   },
   "BUILTIN_OFF": {
@@ -116,14 +117,16 @@
    "from": "bomb.js",
    "by": [
     "draw-bots",
-    "replay"
+    "replay",
+    "scoreboard"
    ]
   },
   "DEFUSE_TICKS": {
    "from": "bomb.js",
    "by": [
     "draw-bots",
-    "replay"
+    "replay",
+    "scoreboard"
    ]
   },
   "DEMOV": {
@@ -143,6 +146,12 @@
    "from": "trace.js",
    "by": [
     "lab"
+   ]
+  },
+  "DM": {
+   "from": "dmath.ts",
+   "by": [
+    "view3d-frame"
    ]
   },
   "FOV_DEG": {
@@ -176,7 +185,8 @@
   "HALF_ROUNDS": {
    "from": "economy.js",
    "by": [
-    "killfeed"
+    "killfeed",
+    "scoreboard"
    ]
   },
   "HEIGHTS": {
@@ -247,6 +257,12 @@
     "lab"
    ]
   },
+  "LINEUP": {
+   "from": "rosters.js",
+   "by": [
+    "scoreboard"
+   ]
+  },
   "LOG_DIRTY": {
    "from": "journal.js",
    "by": [
@@ -293,17 +309,19 @@
     "lineup-editor",
     "map-heights",
     "map-walls",
-    "nav-zones"
+    "nav-zones",
+    "scoreboard",
+    "view3d",
+    "view3d-frame"
    ]
   },
   "NADE": {
    "from": "smoke.js",
    "by": [
     "draw-fx",
-    "draw-layers",
+    "lab",
     "observer",
-    "scoreboard",
-    "view3d-frame"
+    "scoreboard"
    ]
   },
   "NAVAREAS": {
@@ -318,8 +336,7 @@
   "NAV_BLOCKED": {
    "from": "paths.js",
    "by": [
-    "draw",
-    "view3d"
+    "draw"
    ]
   },
   "NAV_BOUNDARY_SEGS_RAW": {
@@ -369,14 +386,16 @@
    "from": "bomb.js",
    "by": [
     "draw-bots",
-    "replay"
+    "replay",
+    "scoreboard"
    ]
   },
   "PROB": {
    "from": "problem-watch.js",
    "by": [
     "draw-layers",
-    "lab"
+    "lab",
+    "view3d-frame"
    ]
   },
   "PROB_SHOW_SEC": {
@@ -385,10 +404,17 @@
     "draw-layers"
    ]
   },
+  "PX_UNITS": {
+   "from": "items.js",
+   "by": [
+    "view3d-frame"
+   ]
+  },
   "RC_HALF": {
    "from": "modes.js",
    "by": [
-    "app"
+    "app",
+    "scoreboard"
    ]
   },
   "REACH": {
@@ -459,7 +485,8 @@
   "SHOW_Q": {
    "from": "journal.js",
    "by": [
-    "app"
+    "app",
+    "replay"
    ]
   },
   "SIDE_TEAM": {
@@ -537,6 +564,7 @@
   "TICK_HZ": {
    "from": "tick.js",
    "by": [
+    "app",
     "demo",
     "draw",
     "draw-bots",
@@ -565,15 +593,23 @@
     "view3d-frame"
    ]
   },
+  "TOUT": {
+   "from": "tactics.js",
+   "by": [
+    "scoreboard"
+   ]
+  },
   "TO_LAST": {
    "from": "tactics.js",
    "by": [
+    "scoreboard",
     "timeout"
    ]
   },
   "TO_NOW": {
    "from": "tactics.js",
    "by": [
+    "scoreboard",
     "timeout",
     "view3d"
    ]
@@ -612,6 +648,12 @@
    "from": "vision.js",
    "by": [
     "look-debug"
+   ]
+  },
+  "VIS_BODY": {
+   "from": "vision.js",
+   "by": [
+    "view3d-frame"
    ]
   },
   "VIS_CELL": {
@@ -848,6 +890,7 @@
    "by": [
     "app",
     "draw-fx",
+    "lab",
     "observer",
     "replay",
     "view3d-frame"
@@ -857,14 +900,18 @@
    "from": "items.js",
    "by": [
     "draw-layers",
-    "replay"
+    "observer",
+    "replay",
+    "view3d-frame"
    ]
   },
   "groundWeapons": {
    "from": "items.js",
    "by": [
     "draw-layers",
-    "replay"
+    "observer",
+    "replay",
+    "view3d-frame"
    ]
   },
   "killfeed": {
@@ -891,6 +938,8 @@
    "from": "smoke.js",
    "by": [
     "draw-fx",
+    "lab",
+    "observer",
     "replay",
     "view3d-frame"
    ]
@@ -899,6 +948,7 @@
    "from": "smoke.js",
    "by": [
     "draw-fx",
+    "lab",
     "observer",
     "replay",
     "view3d",
@@ -942,7 +992,8 @@
     "lab",
     "replay",
     "scoreboard",
-    "view3d"
+    "view3d",
+    "view3d-frame"
    ]
   },
   "roundEndTime": {
@@ -1027,6 +1078,7 @@
     "draw-bots",
     "draw-fx",
     "draw-map",
+    "lab",
     "look-debug",
     "observer",
     "replay",
@@ -1129,8 +1181,44 @@
   }
  },
  "fnReads": {
+  "clockPause": {
+   "from": "tick.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "clockTick": {
+   "from": "tick.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "damageSetAlive": {
+   "from": "damage.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "damageSetHp": {
+   "from": "damage.js",
+   "by": [
+    "lab"
+   ]
+  },
   "dlogOf": {
    "from": "trace.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "fireRadiusNow": {
+   "from": "levels.js",
+   "by": [
+    "observer"
+   ]
+  },
+  "freshMatch": {
+   "from": "round.js",
    "by": [
     "lab"
    ]
@@ -1139,6 +1227,18 @@
    "from": "walls-heights-cover.js",
    "by": [
     "map-heights"
+   ]
+  },
+  "importNadeAiLineups": {
+   "from": "lineups.js",
+   "by": [
+    "lineup-editor"
+   ]
+  },
+  "isSniper": {
+   "from": "rosters.js",
+   "by": [
+    "view3d-frame"
    ]
   },
   "kvLast": {
@@ -1152,6 +1252,85 @@
    "by": [
     "replay-play",
     "view3d"
+   ]
+  },
+  "m3": {
+   "from": "geometry3d.js",
+   "by": [
+    "lab",
+    "view3d"
+   ]
+  },
+  "m3Floors": {
+   "from": "geometry3d.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "m3Line": {
+   "from": "geometry3d.js",
+   "by": [
+    "view3d"
+   ]
+  },
+  "m3Radar": {
+   "from": "geometry3d.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "moveSetX": {
+   "from": "move.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "moveSetY": {
+   "from": "move.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "nadeLaunch": {
+   "from": "flight.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "nadeSpawnState": {
+   "from": "flight.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "nadeState": {
+   "from": "flight.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "nadeThrow": {
+   "from": "flight.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "nadeTraceFn": {
+   "from": "throw.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "nadeWorldSet": {
+   "from": "smoke.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "nadesTick": {
+   "from": "damage.js",
+   "by": [
+    "lab"
    ]
   },
   "navAt": {
@@ -1174,16 +1353,40 @@
     "sandbox"
    ]
   },
+  "regRounds": {
+   "from": "economy.js",
+   "by": [
+    "scoreboard"
+   ]
+  },
   "roundGoal": {
    "from": "economy.js",
    "by": [
     "team"
    ]
   },
+  "roundSetState": {
+   "from": "round.js",
+   "by": [
+    "lab"
+   ]
+  },
   "rpCl": {
    "from": "modes.js",
    "by": [
     "replay"
+   ]
+  },
+  "soundEv": {
+   "from": "journal.js",
+   "by": [
+    "lab"
+   ]
+  },
+  "walk": {
+   "from": "sites-spots.js",
+   "by": [
+    "view3d-frame"
    ]
   },
   "zoneDangerSync": {
@@ -1251,6 +1454,7 @@
     "covList",
     "hasLOS",
     "m3",
+    "nadeTraceFn",
     "plantBlock",
     "visFloorAt",
     "visParts",
@@ -1279,23 +1483,6 @@
     "visFloorAt",
     "visParts",
     "visReady"
-   ]
-  },
-  "DM": {
-   "from": "dmath.ts",
-   "via": [
-    "_angOff",
-    "allLineups",
-    "areaHas",
-    "buildWaypointPath",
-    "builtinAllowed",
-    "calloutName",
-    "covList",
-    "dvAt",
-    "hasLOS",
-    "m3Line",
-    "navMapPoint",
-    "plantBlock"
    ]
   },
   "FIRE_BODY": {
@@ -1417,9 +1604,18 @@
     "builtinAllowed",
     "hasLOS",
     "m3",
+    "nadeTraceFn",
     "visFloorAt",
     "visParts",
     "visReady"
+   ]
+  },
+  "M3_SKIN": {
+   "from": "geometry3d.js",
+   "via": [
+    "buildWaypointPath",
+    "m3NadeTrace",
+    "nadeTraceFn"
    ]
   },
   "M3_SOLID": {
@@ -1430,6 +1626,14 @@
     "builtinAllowed"
    ]
   },
+  "M3_TRIPL_MAX": {
+   "from": "geometry3d.js",
+   "via": [
+    "buildWaypointPath",
+    "m3NadeTrace",
+    "nadeTraceFn"
+   ]
+  },
   "MAP3D": {
    "from": "geometry3d.js",
    "via": [
@@ -1438,6 +1642,7 @@
     "builtinAllowed",
     "hasLOS",
     "m3",
+    "nadeTraceFn",
     "visFloorAt",
     "visParts",
     "visReady"
@@ -1541,6 +1746,12 @@
     "visParts",
     "visReady",
     "wbList"
+   ]
+  },
+  "NAV_ID": {
+   "from": "levels.js",
+   "via": [
+    "buildWaypointPath"
    ]
   },
   "NAV_JUMP_COST": {
@@ -1683,16 +1894,16 @@
     "buildWaypointPath"
    ]
   },
-  "TEAMK": {
-   "from": "events.js",
+  "STEP_UP_Z": {
+   "from": "levels.js",
    "via": [
     "buildWaypointPath"
    ]
   },
-  "VIS_BODY": {
-   "from": "vision.js",
+  "TEAMK": {
+   "from": "events.js",
    "via": [
-    "visParts"
+    "buildWaypointPath"
    ]
   },
   "VIS_CEIL_H": {
@@ -1829,6 +2040,7 @@
     "builtinAllowed",
     "hasLOS",
     "m3",
+    "nadeTraceFn",
     "visFloorAt",
     "visParts",
     "visReady"
@@ -1842,6 +2054,7 @@
     "builtinAllowed",
     "hasLOS",
     "m3",
+    "nadeTraceFn",
     "visFloorAt",
     "visParts",
     "visReady"
@@ -1855,6 +2068,7 @@
     "builtinAllowed",
     "hasLOS",
     "m3",
+    "nadeTraceFn",
     "visFloorAt",
     "visParts",
     "visReady"
@@ -1868,6 +2082,7 @@
     "builtinAllowed",
     "hasLOS",
     "m3",
+    "nadeTraceFn",
     "visFloorAt",
     "visParts",
     "visReady"
@@ -1881,6 +2096,7 @@
     "builtinAllowed",
     "hasLOS",
     "m3",
+    "nadeTraceFn",
     "visFloorAt",
     "visParts",
     "visReady"
@@ -1950,6 +2166,7 @@
  "bot": [
   "F",
   "_bomb",
+  "_boost",
   "_climb",
   "_clutch",
   "_contact",
@@ -1959,8 +2176,10 @@
   "_fcSnap",
   "_fcWhy",
   "_fcWhyT",
+  "_hand",
   "_idle",
   "_idlePhase",
+  "_jc",
   "_jump",
   "_killHow",
   "_killHowT",
@@ -1970,7 +2189,7 @@
   "_ldArb",
   "_ldPlan",
   "_ldZones",
-  "_lkTop",
+  "_lkPick",
   "_mistakes",
   "_nearestEnemyBot",
   "_nv",
@@ -2027,6 +2246,7 @@
   "kit",
   "know",
   "lastIntel",
+  "lastShotTick",
   "log",
   "lookReason",
   "lookTarget",
@@ -2065,6 +2285,7 @@
   "tag",
   "team",
   "textContent",
+  "throwUntil",
   "tick",
   "title",
   "top",
@@ -2312,12 +2533,25 @@
     "demo"
    ]
   },
+  "fireMaxLife": {
+   "from": "smoke.js",
+   "by": [
+    "draw-fx"
+   ]
+  },
   "fireRadiusNow": {
    "from": "levels.js",
    "by": [
     "draw-fx",
+    "observer",
     "replay",
     "view3d-frame"
+   ]
+  },
+  "fireRangePx": {
+   "from": "smoke.js",
+   "by": [
+    "draw-fx"
    ]
   },
   "freezePick": {
@@ -2332,6 +2566,12 @@
     "app",
     "lab",
     "replay-play"
+   ]
+  },
+  "handProgress": {
+   "from": "turn.ts",
+   "by": [
+    "draw-map"
    ]
   },
   "hasLOS": {
@@ -2363,6 +2603,12 @@
    "from": "walls-heights-cover.js",
    "by": [
     "map-heights"
+   ]
+  },
+  "importNadeAiLineups": {
+   "from": "lineups.js",
+   "by": [
+    "lineup-editor"
    ]
   },
   "kvLast": {
@@ -2467,7 +2713,8 @@
   "m3Game": {
    "from": "geometry3d.js",
    "by": [
-    "view3d"
+    "view3d",
+    "view3d-frame"
    ]
   },
   "m3Line": {
@@ -2477,16 +2724,54 @@
     "view3d-frame"
    ]
   },
+  "m3NadeTrace": {
+   "from": "geometry3d.js",
+   "by": [
+    "view3d-frame"
+   ]
+  },
   "m3Radar": {
    "from": "geometry3d.js",
    "by": [
-    "view3d"
+    "view3d",
+    "view3d-frame"
+   ]
+  },
+  "nadeCanonType": {
+   "from": "smoke.js",
+   "by": [
+    "draw-fx",
+    "view3d-frame"
+   ]
+  },
+  "nadeLaunch": {
+   "from": "flight.js",
+   "by": [
+    "view3d-frame"
    ]
   },
   "nadePrice": {
    "from": "smoke.js",
    "by": [
     "scoreboard"
+   ]
+  },
+  "nadeState": {
+   "from": "flight.js",
+   "by": [
+    "view3d-frame"
+   ]
+  },
+  "nadeStep": {
+   "from": "flight.js",
+   "by": [
+    "view3d-frame"
+   ]
+  },
+  "nadeTraceFn": {
+   "from": "throw.js",
+   "by": [
+    "view3d-frame"
    ]
   },
   "navAt": {
@@ -2515,6 +2800,7 @@
     "killfeed",
     "lab",
     "look-debug",
+    "observer",
     "replay",
     "sandbox",
     "scoreboard",
@@ -2527,6 +2813,12 @@
    "from": "tuning.js",
    "by": [
     "killfeed"
+   ]
+  },
+  "physicalPlayerNeighbors": {
+   "from": "move.js",
+   "by": [
+    "view3d-frame"
    ]
   },
   "plantBlock": {
@@ -2571,6 +2863,7 @@
   "regRounds": {
    "from": "economy.js",
    "by": [
+    "scoreboard",
     "timeout"
    ]
   },

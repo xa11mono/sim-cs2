@@ -64,7 +64,7 @@ function bulletClip3(sh, ex, ey, tgt, headOnly){
   var az = visFloorAt(sh.x, sh.y, sh.z) + (sh.crouching ? VIS_EYE.crouch : VIS_EYE.stand), tz = visFloorAt(tgt.x, tgt.y, tgt.z) + (headOnly ? (tgt.crouching ? VIS_EYE.crouch : VIS_EYE.stand) - 2 : 40);
   var dT = DM.hypot(tgt.x-sh.x, tgt.y-sh.y) || 1, L = DM.hypot(c.x-sh.x, c.y-sh.y), bz = az + (tz - az)*L/dT;
   var h = m3Cast(M, sh.x, sh.y, az, c.x, c.y, bz, "sight", true);
-  return h && h.t < 1 ? {x: sh.x + (c.x-sh.x)*h.t, y: sh.y + (c.y-sh.y)*h.t, wall: true} : c;
+  return h && h.t < 1 ? {x: sh.x + (c.x-sh.x)*h.t, y: sh.y + (c.y-sh.y)*h.t, wall: true, z: az + (bz-az)*h.t} : {x:c.x, y:c.y, wall:c.wall, z:bz};
 }
 function rayClipWalls(x1, y1, x2, y2){
   var best = 1, hit = false;
@@ -87,7 +87,7 @@ var groundWeapons = [];
 // пистолет), самая ценная граната (молотов > дым > HE > флешка) и кит. Основное — groundWeapons
 // (подбор — ниже, как был); пистолет, граната, кит — groundItems: поднимает тот, кто прошёл по ним.
 var groundItems = [];
-var NADE_DROP_ORDER = ["molly","smoke","he","flash"];
+var NADE_DROP_ORDER = ["molly","inc","smoke","he","flash"];
 function dropWeaponOnDeath(b){
   var j = function(){ return dropOnFloor(b.x + (hashRand(tick*7 + groundItems.length)*16 - 8), b.y + (hashRand(tick*13 + groundItems.length)*16 - 8), b.z); };   // (00_PLAN) на пол (bomb)
   var w0 = dropOnFloor(b.x, b.y, b.z);
@@ -98,7 +98,7 @@ function dropWeaponOnDeath(b){
   if(b.team === "CT" && b.kit){ var p2 = j(); groundItems.push({kind:"kit", key:"kit", x:p2.x, y:p2.y, t:tick, from:b.id}); }
 }
 // пройти по предмету — подобрать, если нужен (как в CS: пистолет — только лучше своего, гранаты — в пределах
-// лимита 4, флешек 2, кит — CT без кита)
+// лимита 4, флешек 2, огненных 1 с сохранением типа molly/inc, кит — CT без кита)
 function itemPickupTick(){
   if(!groundItems.length || (roundState !== "live" && roundState !== "ending")) return;   // (v564, В89) и после конца раунда, до рестарта
   bots.forEach(function(b){
@@ -109,9 +109,9 @@ function itemPickupTick(){
       var N = b.nades;
       if(G.kind === "kit"){ if(b.team !== "CT" || b.kit) continue; equipmentSetKit(b, true); }
       else if(G.kind === "nade"){
-        var tot = N.smoke + N.flash + N.he + N.molly;
-        if(tot >= 4 || (G.key === "flash" ? N.flash >= 2 : N[G.key] >= 1)) continue;
-        nadeAddToStock(N, G.key);
+        var k = nadeCanonType(G.key), tot = nadeTotalCount(N);
+        if(tot >= 4 || (k === "flash" ? N.flash >= 2 : isFireNade(k) ? fireNadeCount(N) >= 1 : N[k] >= 1)) continue;
+        nadeAddToStock(N, k);
       }
       else if(G.kind === "pistol"){
         if(!b.secondary || WEAPONS[G.key].tier <= WEAPONS[b.secondary].tier) continue;
@@ -120,7 +120,7 @@ function itemPickupTick(){
         equipmentSetSecondary(b, G.key); equipmentSetSecAmmo(b, null); if(held){ equipmentSetWeapon(b, WEAPONS[G.key]); reloadSetAmmoFor(b, null); }
       } else continue;
       groundItems.splice(i, 1);
-      logEvent(b.id+" подобрал "+(G.kind === "kit" ? "кит" : G.kind === "nade" ? NADE[G.key].name : WEAPONS[G.key].name)+(G.from ? " ("+G.from+")" : ""));
+      logEvent(b.id+" подобрал "+(G.kind === "kit" ? "кит" : G.kind === "nade" ? NADE[nadeCanonType(G.key)].name : WEAPONS[G.key].name)+(G.from ? " ("+G.from+")" : ""));
       if(G.kind !== "kit") soundEv("sndPickup", b, G.kind === "nade" ? "nade" : "w");   // (v338) звук подбора — только показ
     }
   });
@@ -334,10 +334,16 @@ function weaponPickupTick(){
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
-function equipmentSetDrawUntil(bot, value){ return bot._drawUntil = value; }
+function equipmentSetDrawUntil(bot, value){
+  if(roundState === "live" && value > tick && value !== bot._drawUntil) soundEv("sndBody", "draw", bot.x, bot.y);
+  return bot._drawUntil = value;
+}
 function equipmentSetKnife(bot, value){ return bot._knife = value; }
 function equipmentSetSecAmmo(bot, value){ return bot._secAmmo = value; }
 function equipmentSetKit(bot, value){ return bot.kit = value; }
 function equipmentSetPrimary(bot, value){ return bot.primary = value; }
 function equipmentSetSecondary(bot, value){ return bot.secondary = value; }
-function equipmentSetWeapon(bot, value){ return bot.weapon = value; }
+function equipmentSetWeapon(bot, value){
+  if(roundState === "live" && bot.weapon && value && bot.weapon.key !== value.key) soundEv("sndBody", "draw", bot.x, bot.y);
+  return bot.weapon = value;
+}

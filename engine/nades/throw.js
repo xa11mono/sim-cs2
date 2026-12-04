@@ -6,11 +6,11 @@
 // Своя граната кидается, если физика доводит её к цели ближе NADE_AIM_OK ед. игры (флешке — вдвое), лайнап (trusted) — лучшим
 // броском, если ближе NADE_AIM_OK × 4 (дальше — отсюда туда стоя не кинуть: у про был разбег / прыжок, данных о нём в лайнапе нет).
 var NADE_AIM_OK = 100;   // ед. игры (≈ 40 px радара) — проектное число (ветка nades-v398, В3)
-var NADE_AIM_DZ = {smoke: 0, molly: 0, flash: 80, he: 20};   // куда целиться по высоте над полом у цели, ед. (проектные числа, В3)
+var NADE_AIM_DZ = {smoke: 0, molly: 0, inc: 0, flash: 80, he: 20};   // куда целиться по высоте над полом у цели, ед. (проектные числа, В3)
 var FLASH_POP_DZ = 112;   // (v554) ед. над полом: медиана высоты разрыва флешек про (демки Mirage, 2960 разрывов, 3D-пол под точкой)
 // кэш решений — внутри функции: снимок «Отметить момент» копирует глобальные var, а кэш ему не нужен (и большой)
 var nadeAimCache = (function(){ var C = {}, n = 0; return function(k, v){ if(v === undefined) return C[k]; if(++n > 4000){ C = {}; n = 0; } return (C[k] = v); }; })();
-function nadeTraceFn(){ var M = m3(); return function(A, B, r){ return m3NadeTrace(M, A, B, r); }; }
+function nadeTraceFn(){ var M = m3(); return function(A, B, r, surface){ return m3NadeTrace(M, A, B, r, surface); }; }
 // лучший бросок стоя из (x, y) радара с пола z (ед. игры) в точку (tx, ty) радара → решение nadeAim + x, y радара, где сработает
 // (той же физикой, что полетит), или null (цель под ногами / нет геометрии). Ошибка e3 — в 3D (флешке высота вдвое легче: ей важно
 // хлопнуть на виду). Под целью несколько полов (под балконом, под мостом) — у цели нет высоты: целится в каждый пол, куда можно
@@ -35,9 +35,10 @@ function nadeSolve(type, x, y, z, tx, ty, duck, wide, guess, vel){
     // полностью: было 80 ед. и ошибка по высоте вдвое мягче — разрыв выходил в среднем в 14 ед. над полом, за укрытием его не видно. Лайнап — как было
     var own = type === "flash" && !wide;
     var o = {duck: !!duck, wz: type === "flash" && !own ? 0.5 : 1, wide: !!wide, vel: vel || null};
-    if(type === "smoke" || type === "molly"){ o.levels = lv; o.levelTol = NADE_LEVEL_TOL; }
+    if(type === "smoke" || isFireNade(type)){ o.levels = lv; o.levelTol = NADE_LEVEL_TOL; }
     if(!wide) o.need = nadeAimLimit(type, false);   // (v502) своя граната — порог «долетит» (flight: шире поворот, если мимо)
-    if((type === "smoke" || type === "molly" || !wide) && NADE_AIM_SCATTER[type]) o.robust = [nadeQuant(NADE_AIM_SCATTER[type].yaw, NADE_ROBUST_Q), nadeQuant(NADE_AIM_SCATTER[type].pitch, NADE_ROBUST_Q)];   // (v501) устойчивость (flight); (v505) и своя граната любого типа   // (этаж) смок и огонь — на полу у цели
+    var scType = isFireNade(type) ? "molly" : type;
+    if((type === "smoke" || isFireNade(type) || !wide) && NADE_AIM_SCATTER[scType]) o.robust = [nadeQuant(NADE_AIM_SCATTER[scType].yaw, NADE_ROBUST_Q), nadeQuant(NADE_AIM_SCATTER[scType].pitch, NADE_ROBUST_Q)];   // (v501) устойчивость (flight); (v505) и своя граната любого типа   // (этаж) смок и огонь — на полу у цели
     if(guess){ o.guess = guess; o.guessOk = guess.levelOk === false ? 0 : guess.e3 + NADE_GUESS_SLACK; o.wide = false; }   // уточнение не вышло — обычный (не широкий) перебор: дешевле
     var q = nadeAim(type, [F[0], F[1], z], [T[0], T[1], fz + (own ? FLASH_POP_DZ : (NADE_AIM_DZ[type] || 0))], nadeTraceFn(), o);
     if(q && (!r || q.e3 < r.e3)) r = q; });
@@ -49,6 +50,7 @@ function nadeSolve(type, x, y, z, tx, ty, duck, wide, guess, vel){
 // Ancient (throws.json), броски стоя с места в 8 ед. в одну клетку разрыва 96 ед., групп ≥ 3 (tools/nades/aim_scatter_pro.py; точность
 // углов в демке — 0,1°). Разрыв про при этом: смок p50 7 / p90 33 ед., флешка 8 / 36, HE 5 / 20, молотов 6 / 24
 var NADE_AIM_SCATTER = {"smoke":{"yaw":[0.0,0.0,0.0,0.1,0.1,0.1,0.2,0.25,0.4,0.7,4.3],"pitch":[0.0,0.0,0.0,0.1,0.1,0.2,0.2,0.4,0.6,1.2,5.0]},"flash":{"yaw":[0.0,0.0,0.05,0.1,0.2,0.3,0.4,0.65,1.0,1.6,4.6],"pitch":[0.0,0.0,0.1,0.15,0.3,0.45,0.7,1.0,1.45,2.25,5.0]},"he":{"yaw":[0.0,0,0.1,0.15,0.25,0.4,0.6,0.85,1.3,2,4.75],"pitch":[0.0,0.0,0.0,0.05,0.15,0.3,0.5,0.7,1.1,1.9,5.0]},"molly":{"yaw":[0.0,0.0,0.05,0.1,0.1,0.2,0.3,0.4,0.6,0.95,4.35],"pitch":[0,0.0,0.05,0.1,0.2,0.2,0.3,0.4,0.7,1.45,5.0]}};
+NADE_AIM_SCATTER.inc = NADE_AIM_SCATTER.molly;
 // (v501) устойчивость смока в подборе (flight, o.robust): сдвиг прицела — квантиль 0,8 разброса про (смок: поворот 0,4°, наклон 0,6°) — проектное число
 var NADE_ROBUST_Q = 0.8;
 function nadeQuant(D, u){ var x = u*10, i = Math.min(9, Math.floor(x)); return D[i] + (D[i+1] - D[i])*(x - i); }
@@ -56,7 +58,8 @@ var NADE_UTIL0 = null;   // средний множитель навыка (1,5 
 function nadeUtilMul0(){ if(NADE_UTIL0 == null){ var s = 0, n = 0; for(var k in PROFILES){ s += 1.5 - (PROFILES[k].util != null ? PROFILES[k].util : 0.5); n++; } NADE_UTIL0 = n ? s/n : 1; } return NADE_UTIL0; }
 function nadeAimLimit(type, trusted){
   if(!trusted) return NADE_AIM_OK * (type === "flash" ? 2 : 1);
-  var M = m3(), R = NADE[type] && NADE[type].radius ? NADE[type].radius * (M ? M.unit / M.cell : 1) : 0;
+  var M = m3(), rad = isFireNade(type) ? fireRangePx(type) : (NADE[type] && NADE[type].radius ? NADE[type].radius : 0);
+  var R = rad ? rad * (M ? M.unit / M.cell : 1) : 0;
   return R ? Math.min(NADE_AIM_OK * 4, Math.max(NADE_AIM_OK, R)) : NADE_AIM_OK * 4;
 }
 var NADE_GUESS_SLACK = 16;
@@ -75,8 +78,8 @@ var LU_AIM = null;
 function luAimFor(type, x, y, tx, ty){
   if(!LU_AIM){ LU_AIM = {}; var A = MAP.luaim || {};
     ((MAP.lineups && MAP.lineups.pro) || []).concat((MAP.lineups && MAP.lineups.proExtra) || []).forEach(function(l){
-      if(A[l.id]) LU_AIM[l.type+"|"+l.from.x+","+l.from.y+"|"+l.to.x+","+l.to.y] = A[l.id]; }); }
-  return LU_AIM[type+"|"+x+","+y+"|"+tx+","+ty] || null;
+      if(A[l.id]) LU_AIM[nadeCanonType(l.type)+"|"+l.from.x+","+l.from.y+"|"+l.to.x+","+l.to.y] = A[l.id]; }); }
+  return LU_AIM[type+"|"+x+","+y+"|"+tx+","+ty] || (isFireNade(type) ? LU_AIM["molly|"+x+","+y+"|"+tx+","+ty] : null) || null;
 }
 // лучше: оба в 32 ед. (подбор: AIM_SAME) — смок быстрее; иначе — ближе (с этажом: «не тот этаж» хуже всего)
 function nadeBetter(type, a, b){
@@ -113,7 +116,7 @@ function nadePrecalcTick(){
   if(!m3() || typeof allLineups !== "function") return;
   var L = allLineups(), n = 0;
   while(NADE_PRECALC_I < L.length){
-    var lu = L[NADE_PRECALC_I++]; if(!lu || !lu.from || !lu.to || !NADE[lu.type]) continue;
+    var lu = L[NADE_PRECALC_I++]; if(!lu || !lu.from || !lu.to || !NADE[nadeCanonType(lu.type)]) continue;
     var na = navAt(lu.from.x, lu.from.y, null); if(!na) continue;
     var gk = nadeGuessKey(lu.type, lu.from.x, lu.from.y, na.z, lu.to.x, lu.to.y, false, true), had = nadeGuessStore(gk) !== undefined && !nadeGuess.rt[gk];   // (В86) посчитанная в игре — как новая
     nadeGuess(lu.type, lu.from.x, lu.from.y, na.z, lu.to.x, lu.to.y, false, true);
@@ -230,6 +233,8 @@ function nadeFailIs(g){ return NADE_FC !== null && NADE_FAIL_G[g].indexOf(NADE_F
 // для полёта поменялась; до того — тот же отказ
 var NADE_RETRY_D = 24;
 function throwNadeDo(b, type, tx, ty, lob, why, trusted, from){
+  type = nadeCanonType(type);
+  if(isFireNade(type) && b && b.nades && !(b.nades[type] > 0)){ var owned = fireNadeOwned(b); if(owned) type = owned; }
   var M0 = b._tnMiss;
   if(M0 && M0.r === roundNum && M0.type === type && M0.tx === tx && M0.ty === ty && M0.lob === !!lob && DM.hypot(b.baseX-M0.x, b.baseY-M0.y) < NADE_RETRY_D &&
      b.nades && b.nades[type] > 0 && nadeReady(b)){ nadeFail(NADE_FAIL_CODE[M0.why], M0.why); return false; }
@@ -246,6 +251,8 @@ function throwNade(b, type, tx, ty, lob, why){ var _ev = simEvIn("throwNade", ar
 }
 function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   nadeFail(null);
+  type = nadeCanonType(type);
+  if(isFireNade(type) && b && b.nades && !(b.nades[type] > 0)){ var ownedF = fireNadeOwned(b); if(ownedF) type = ownedF; }
   if(!b.nades || b.nades[type] <= 0){ nadeFail("noNade"); return false; }
   if(!nadeReady(b)){ nadeFail("pause"); return false; }
   // (док 6, п.10: CT кидали флешку «ретейк» и смоки «иду в бой», когда живых T уже не было, — м1 р7, р10; у про 16 гранат из ~35 тыс.)
@@ -254,8 +261,8 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   // (v469, п.4/26 владельца 29.10, р3 м1: karrigan кинул лайнап-молотов в B Apps, где 5 с стоял смок — молотов сразу погас) дым и огонь
   // видно и слышно: молотов в дым — погаснет, не летит; смок на свой огонь — потушит свою задержку (ответ про-аналитика: тушить свой
   // молотов — ошибка; чужой на своём проходе — можно), не летит. Те же касания, что гасят огонь при срабатывании (damage)
-  if(type === "molly" && smokes.some(function(sm){ return DM.hypot(sm.x-tx, sm.y-ty) < smokeRadiusNow(sm) + NADE.molly.radius*MOLLY_SMOKE_TOUCH; })){ nadeFail("smokeOut"); return false; }
-  if(type === "smoke" && fires.some(function(f){ return f.team === b.team && DM.hypot(f.x-tx, f.y-ty) < NADE.smoke.radius + NADE.molly.radius*MOLLY_SMOKE_TOUCH; })){ nadeFail("ownFire"); return false; }
+  if(isFireNade(type) && smokes.some(function(sm){ return DM.hypot(sm.x-tx, sm.y-ty) < smokeRadiusNow(sm) + fireRangePx(type)*MOLLY_SMOKE_TOUCH; })){ nadeFail("smokeOut"); return false; }
+  if(type === "smoke" && fires.some(function(f){ return f.team === b.team && DM.hypot(f.x-tx, f.y-ty) < NADE.smoke.radius + fireRangePx(f.type)*MOLLY_SMOKE_TOUCH; })){ nadeFail("ownFire"); return false; }
   if(lob && !trusted && nadeTallWall(b.x, b.y, tx, ty, type)){ nadeFail("wall"); nadeNoteFail(b, type, tx, ty); return false; }   // (v373) сквозь стену — только как кидают про (MAP.nadelanes)
   if(!m3()){ nadeFail("noGeo"); return false; }
   // (физика гранат) как кинуть — подбор физикой (nadeSolve) из ТОГО состояния, из которого граната полетит: место бойца (x, y),
@@ -305,8 +312,8 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   // бросок отменяется, граната остаётся. Раньше не проверялось: 37 % HE падали в 300 px от своего, урон по своим от
   // гранат — 88 случаев на 12 матчей (у про из 33 тимкиллов 30 — пули, docs/PRO_PLAY.md 6г)
   // (физика гранат) и там, где граната сработает на самом деле (точка полёта PR), и сам бросающий — тоже «свой»
-  if((type === "he" || type === "molly") && bots.some(function(o){ return o.alive && o.team === b.team &&
-      (DM.hypot(o.x-tx, o.y-ty) < NADE[type].radius || DM.hypot(o.x-PR[0], o.y-PR[1]) < NADE[type].radius); })){ nadeFail("ownZone"); return false; }
+  if((type === "he" || isFireNade(type)) && bots.some(function(o){ var rr = isFireNade(type) ? fireRangePx(type) : NADE[type].radius; return o.alive && o.team === b.team &&
+      (DM.hypot(o.x-tx, o.y-ty) < rr || DM.hypot(o.x-PR[0], o.y-PR[1]) < rr); })){ nadeFail("ownZone"); return false; }
   nadeChangeStock(b.nades, type, -1); nadeSetNadeT(b, tick); b._lastNade = {type:type, x:tx, y:ty, t:tick, self: /себе/.test(String(why || (b.nadeTask && b.nadeTask.why) || ""))};   // (v448) self — флешка себе под пик (контакт — 350)
   npUse(b, type, (b.nadeTask && b.nadeTask.type === type && b.nadeTask.npm) || npMomentNow(b), b.nadeTask && b.nadeTask.type === type && b.nadeTask.luL ? b.nadeTask.luL.grp : null);   // (v428) запись плана гранат снята
   var nd = Object.assign(nadeState(type, L.p, L.v), {type:type, x:b.x, y:b.y, z:L.p[2], tx:PR[0], ty:PR[1], born:tick, thrower:b, team:b.team,

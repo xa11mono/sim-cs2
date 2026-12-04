@@ -39,6 +39,11 @@
           <label class="chk" title="Наведи курсор на зону (при включённом слое «зоны») — подсветятся все зоны, откуда её простреливают"><input type="checkbox" id="chkDanger"> опасность (наведи)</label>
           <label class="chk"><input type="checkbox" id="chkNavmesh"> навмеш</label>
           <label class="chk"><input type="checkbox" id="chkPortals"> порталы</label>
+          <div class="dd-h">3D оформление карты</div>
+          <label class="chk" title="Показать внешнее окружение и контурное основание"><input type="checkbox" id="chk3dFin" checked> Окружение и основание</label>
+          <label class="chk" title="Мгновенное сравнение: скрыть весь Map Finishing Layer и показать только оригинальную геометрию CS2"><input type="checkbox" id="chk3dOrigOnly"> Только оригинальная геометрия CS2</label>
+          <label class="chk" title="Показать восстановленное внешнее окружение карты (скалы, храмы skybox)"><input type="checkbox" id="chk3dEnv" checked> Внешнее окружение</label>
+          <label class="chk" title="Показать контурное основание карты и мягкую контактную тень"><input type="checkbox" id="chk3dBase" checked> Основание карты</label>
           <div class="dd-h">Логика</div>
         </div>
       </details>
@@ -60,8 +65,11 @@
           <button id="btnToLast" title="Показать последнюю тактическую паузу этого матча ещё раз (только показ)">Показать последнюю паузу</button>
           <label class="chk"><input type="checkbox" id="chkNavWarp" title="Навмеш смещён от стен по-разному в разных углах карты — обычный общий сдвиг/масштаб это не лечит, нужно несколько опорных точек"> калибровка навмеша (точки)</label>
           <button id="btnExportProject" title="Всё, что сохранено только в этом браузере (стены, точки калибровки, зоны) — одним JSON, чтобы зашить в код">Экспорт проекта</button>
+          <label class="chk" title="Стиль HUD трансляции"><select id="selHud"><option value="base">HUD: Standard</option><option value="blast">HUD: BLAST</option></select></label>
         </div>
       </details>
+      <span class="tb-sep"></span>
+      <span class="seg" id="hudModeSeg" title="Переключение режима интерфейса (клавиша B)"><button id="btnModeStd" class="on" type="button">Standard</button><button id="btnModeBlast" type="button">BLAST</button></span>
       <span class="tb-sep"></span>
       <button id="btnWarmSkip" class="primary" style="display:none" title="Закончить разминку и начать матч сейчас">Начать матч</button>
       <span class="snd-grp"><button id="btnSnd" title="Звуки игры: шаги, выстрелы, гранаты, бомба, плант, дефуз — синтез в браузере (не файлы CS2); громкость — по расстоянию от середины экрана">Звук</button><span class="snd-pop"><input type="range" id="sndVol" min="0" max="100" step="5" value="85" title="Громкость звуков игры (запоминается в этом браузере)" aria-label="Громкость звуков игры"></span></span>
@@ -84,13 +92,20 @@
       <button id="v3Out" title="Дальше" aria-label="Дальше"></button>
       <button id="v3Rot" title="Повернуть на 90°" aria-label="Повернуть"></button>
       <button id="v3Top" title="Вид сверху" aria-label="Вид сверху"></button>
-      <button id="v3Style" title="Вид стен" aria-label="Вид стен"></button>
+      <button id="v3Roofs" title="Режим обзора: без крыш / полная геометрия" aria-label="Крыши в обзоре"></button>
+      <button id="v3Foliage" title="Обзор: скрыть / показать декоративную растительность (в POV всегда видна)" aria-label="Растительность в обзоре"></button>
+      <button id="v3Style" title="Качество графики: Balanced" aria-label="Качество графики"></button>
       <button id="v3Cam" title="Камера" aria-label="Камера"></button>
       <button id="v3Fp" title="От первого лица: игрок закреплён, ПКМ — свободный взгляд, колесо — угол обзора, клик по игроку — его глазами" aria-label="От первого лица"></button>
       <button id="v3Xray" title="Рентген" aria-label="Рентген"></button>
-      <button id="v3Sims" title="Стены перед комнатой" aria-label="Стены перед комнатой"></button>
+      <button id="v3Coll" title="Коллизии m3() (диагностика)" aria-label="Коллизии"></button>
+      <button id="v3Wire" title="Каркас (диагностика)" aria-label="Каркас"></button>
     </div>
     <div id="bombEdge"></div>
+    <div id="blastCtrl"><button id="btnBlastExit" type="button" title="Вернуться в Standard HUD (клавиша B)">Standard HUD</button><button id="btnBlastPause" type="button">Пауза</button><label class="chk" title="Показать или скрыть партнёрские плашки"><input type="checkbox" id="chkBlastAds" checked> партнёры</label></div>
+    <div id="hudBrand"><div class="hb-veto" id="hbVeto"></div></div>
+    <div id="blastAdL" class="blast-ad"><span class="ba-tag">ПАРТНЁР</span><b>SIM·ARENA</b></div>
+    <div id="blastAdR" class="blast-ad"><span class="ba-live"><i></i>LIVE · ДАННЫЕ</span><b>CS2·TELEMETRY</b></div>
     <canvas id="miniMap" width="232" height="232" title="Мини-радар: где игроки (как радар в CS2)"></canvas>
     <div id="hgtTip" class="hgt-tip" style="display:none;"></div>
     <div id="covTip" class="hgt-tip" style="display:none;"></div>
@@ -170,7 +185,7 @@
       <div class="tp-hint" id="lineupHint">клик 1 — откуда кидают · клик 2 — куда летит</div>
       <div class="tp-grid">
         <select id="luTeam"><option value="T">T</option><option value="CT">CT</option></select>
-        <select id="luType"><option value="smoke">смок</option><option value="flash">флешка</option><option value="molly">молотов</option><option value="he">HE</option></select>
+        <select id="luType"><option value="smoke">смок</option><option value="flash">флешка</option><option value="molly">молотов</option><option value="inc">зажигательная</option><option value="he">HE</option></select>
         <select id="luTrigger">
           <option value="insta">инста (старт раунда)</option><option value="setup">сетап (T, до выхода)</option><option value="exec">выход T</option>
           <option value="postplant">пост-плант (T)</option><option value="call">колл CT на сайт</option><option value="retake">ретейк (CT)</option></select>
@@ -208,17 +223,18 @@
     <div id="scoreboard">
       <div class="sb-head"><span>@@MAP_NAME@@</span><span id="sbMatch">матч № 1</span></div>
       <div class="sb-main">
-        <div class="sb-team t"><div class="sb-logo" id="sbLogoT">T</div><div class="sb-name" id="sbNameT"></div><div class="sb-score" id="sbScoreT">0</div></div>
+        <div class="sb-team t"><div class="sb-logo" id="sbLogoT">T</div><div class="sb-name" id="sbNameT"></div><div class="sb-scbox"><div class="sb-to" id="sbToT"></div><div class="sb-score" id="sbScoreT">0</div></div></div>
         <div class="sb-mid"><div class="sb-round" id="sbRound">РАУНД 1</div><div class="sb-time" id="sbTime">1:55</div><div class="sb-prog"><b id="sbProg"></b></div></div>
-        <div class="sb-team ct"><div class="sb-logo" id="sbLogoCT">CT</div><div class="sb-name" id="sbNameCT"></div><div class="sb-score" id="sbScoreCT">0</div></div>
+        <div class="sb-team ct"><div class="sb-logo" id="sbLogoCT">CT</div><div class="sb-name" id="sbNameCT"></div><div class="sb-scbox"><div class="sb-to" id="sbToCT"></div><div class="sb-score" id="sbScoreCT">0</div></div></div>
       </div>
       <div class="sb-series" id="sbSeries"><span id="sbSerT"></span><span id="sbSerCT"></span></div>
       <div class="sb-alive"><b class="t" id="sbAliveT">5</b><span>vs</span><b class="ct" id="sbAliveCT">5</b></div>
+      <div class="sb-sub" id="sbSub" aria-live="polite"></div>
       <div class="sb-clutch" id="sbClutch" aria-live="polite"><span class="cl-tag">клатч</span><b class="cl-who" id="sbClWho"></b><span class="cl-n"><i>1</i><em>на</em><i id="sbClN">2</i></span></div>
     </div>
     <div class="pl-col" id="plT"></div>
     <div class="pl-col" id="plCT"></div>
-    <div id="plFocus"><div class="pf-photo"><div id="pfPhoto"></div><div class="pf-kd" id="pfKd"></div></div><div class="pf-bar"><span id="pfNick"></span><span id="pfHp"></span></div></div>
+    <div id="plFocus"><div class="pf-photo"><div id="pfPhoto"></div><div class="pf-kd" id="pfKd"></div></div><div class="pf-bar"><span class="pf-hpbox"><span id="pfHp"></span><span id="pfArm"></span></span><span id="pfNick"></span><span class="pf-wpbox"><span id="pfWp"></span><span id="pfAmmo"></span></span><b class="pf-mag" id="pfMag"></b></div></div>
     <div id="contact">ОБНАРУЖЕН КОНТАКТ</div>
     <div id="warn"></div>
     <div id="log"></div>

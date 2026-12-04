@@ -346,7 +346,7 @@ function m3Radar(M, X, Y){ var k = M.cell / M.unit; return [(X - M.X0) * k, (M.Y
 // (не застревает в геометрии, где оказалась не по своей вине). Неба нет (В2б: у Mirage небо ниже смоков про, у Ancient его нет).
 // → null или {f: доля пути 0..1, n: [nx, ny, nz] нормаль навстречу ходу, mat, sky: false, prim: 'tri'|'hull'|'fill'}
 var M3_SKIN = 0.25;
-function m3NadeTrace(M, A, B, r){
+function m3NadeTrace(M, A, B, r, surface){
   r = r || 0;
   var ax = A[0], ay = A[1], az = A[2], dx = B[0] - ax, dy = B[1] - ay, dz = B[2] - az;
   // (этап 3, скорость) плоскости треугольника / блока считаются один раз и хранятся (M.nTriPl, M.nHullPl, F.pl): то же число, без
@@ -370,7 +370,7 @@ function m3NadeTrace(M, A, B, r){
       var XY = M.nTriXY, k4 = k*4;
       if(XY[k4] > x1 || XY[k4+1] < x0 || XY[k4+2] > y1 || XY[k4+3] < y0) continue;
       var tp = m3TriPl(M, k), h = tp ? m3BoxPlanes(tp, ax, ay, az, dx, dy, dz, r) : null;
-      if(h && (!best || h[0] < best.f)) best = {f: h[0], n: [h[1], h[2], h[3]], mat: M.mats[M.triMat[k]], sky: false, prim: "tri"};
+      if(h && (!surface || h[3]*surface > 0.7) && (!best || h[0] < best.f)) best = {f: h[0], n: [h[1], h[2], h[3]], mat: M.mats[M.triMat[k]], sky: false, prim: "tri"};
     }
     for(n = 0; n < lh.length; n++){
       var hh = lh[n]; if(M.nHullSeen[hh] === stamp) continue; M.nHullSeen[hh] = stamp;
@@ -380,7 +380,7 @@ function m3NadeTrace(M, A, B, r){
       if(!pl){ pl = []; for(var q = M.hullOff[hh]; q < M.hullOff[hh+1]; q++) pl.push(M.hullP[q*4], M.hullP[q*4+1], M.hullP[q*4+2], M.hullP[q*4+3]);
         m3BevelPush(pl, hb[q6], hb[q6+1], hb[q6+2], hb[q6+3], hb[q6+4], hb[q6+5]); M.nHullPl[hh] = pl; }
       var h2 = m3BoxPlanes(pl, ax, ay, az, dx, dy, dz, r);
-      if(h2 && (!best || h2[0] < best.f)) best = {f: h2[0], n: [h2[1], h2[2], h2[3]], mat: M.mats[M.hullMat[hh]], sky: false, prim: "hull"};
+      if(h2 && (!surface || h2[3]*surface > 0.7) && (!best || h2[0] < best.f)) best = {f: h2[0], n: [h2[1], h2[2], h2[3]], mat: M.mats[M.hullMat[hh]], sky: false, prim: "hull"};
     }
   }
   var FL = M.fill || [];
@@ -388,7 +388,7 @@ function m3NadeTrace(M, A, B, r){
     if(bx[0] > x1 || bx[3] < x0 || bx[1] > y1 || bx[4] < y0 || bx[2] > z1 || bx[5] < z0) continue;
     var pf = F.pl; if(!pf){ pf = []; F.p.forEach(function(p){ pf.push(p[0], p[1], p[2], p[3]); }); m3BevelPush(pf, bx[0], bx[1], bx[2], bx[3], bx[4], bx[5]); F.pl = pf; }
     var h3 = m3BoxPlanes(pf, ax, ay, az, dx, dy, dz, r);
-    if(h3 && (!best || h3[0] < best.f)) best = {f: h3[0], n: [h3[1], h3[2], h3[3]], mat: "wood", sky: false, prim: "fill"};
+    if(h3 && (!surface || h3[3]*surface > 0.7) && (!best || h3[0] < best.f)) best = {f: h3[0], n: [h3[1], h3[2], h3[3]], mat: "wood", sky: false, prim: "fill"};
   }
   return best;
 }
@@ -421,6 +421,8 @@ var M3_TRIPL_MAX = 65536;
 function m3TriPl(M, k){ var p = M.nTriPl.get(k); if(p === undefined){ p = m3TriPlanes(M.tri, k*9); if(M.nTriPl.size >= M3_TRIPL_MAX) M.nTriPl.clear(); M.nTriPl.set(k, p); } return p; }
 // треугольник (вершины T[o..o+8]) как пластина: плоскость с двух сторон, рёбра, охват → как m3BoxPlanes
 function m3BoxTri(T, o, ax, ay, az, dx, dy, dz, r){ var pl = m3TriPlanes(T, o); return pl ? m3BoxPlanes(pl, ax, ay, az, dx, dy, dz, r) : null; }
+// Точный 13-осевой SAT для swept AABB (±r) против треугольника (v0, v1, v2):
+// нормаль грани ±n, 3 мировые оси (через m3BevelPush) и до 9 пар перпендикуляров (ребро × мировая ось).
 function m3TriPlanes(T, o){
   var px = T[o], py = T[o+1], pz = T[o+2], qx = T[o+3], qy = T[o+4], qz = T[o+5], wx = T[o+6], wy = T[o+7], wz = T[o+8];
   var e1x = qx-px, e1y = qy-py, e1z = qz-pz, e2x = wx-px, e2y = wy-py, e2z = wz-pz;
@@ -428,15 +430,21 @@ function m3TriPlanes(T, o){
   if(L < 1e-6) return null;
   nx /= L; ny /= L; nz /= L;
   var d = nx*px + ny*py + nz*pz, pl = [nx, ny, nz, d, -nx, -ny, -nz, -d];
-  var V = [px, py, pz, qx, qy, qz, wx, wy, wz];
-  for(var a = 0; a < 3; a++){
-    var b = (a + 1) % 3, c = (a + 2) % 3, ex = V[b*3]-V[a*3], ey = V[b*3+1]-V[a*3+1], ez = V[b*3+2]-V[a*3+2];
-    var mx = ey*nz - ez*ny, my = ez*nx - ex*nz, mz = ex*ny - ey*nx, ml = DM.hypot3(mx, my, mz); if(ml < 1e-9) return null;
-    mx /= ml; my /= ml; mz /= ml;
-    if(mx*(V[c*3]-V[a*3]) + my*(V[c*3+1]-V[a*3+1]) + mz*(V[c*3+2]-V[a*3+2]) > 0){ mx = -mx; my = -my; mz = -mz; }
-    pl.push(mx, my, mz, mx*V[a*3] + my*V[a*3+1] + mz*V[a*3+2]);
-  }
   m3BevelPush(pl, Math.min(px, qx, wx), Math.min(py, qy, wy), Math.min(pz, qz, wz), Math.max(px, qx, wx), Math.max(py, qy, wy), Math.max(pz, qz, wz));
+  var E = [e1x, e1y, e1z, wx-qx, wy-qy, wz-qz, px-wx, py-wy, pz-wz];
+  for(var ei = 0; ei < 3; ei++){
+    var ex = E[ei*3], ey = E[ei*3+1], ez = E[ei*3+2];
+    for(var ai = 0; ai < 3; ai++){
+      var ax = ai === 0 ? 0 : (ai === 1 ? -ez : ey);
+      var ay = ai === 0 ? ez : (ai === 1 ? 0 : -ex);
+      var az = ai === 0 ? -ey : (ai === 1 ? ex : 0);
+      var al = DM.hypot3(ax, ay, az);
+      if(al < 1e-6) continue;
+      ax /= al; ay /= al; az /= al;
+      var d0 = ax*px + ay*py + az*pz, d1 = ax*qx + ay*qy + az*qz, d2 = ax*wx + ay*wy + az*wz;
+      pl.push(ax, ay, az, Math.max(d0, d1, d2), -ax, -ay, -az, -Math.min(d0, d1, d2));
+    }
+  }
   return pl;
 }
 if(typeof module !== "undefined" && module.exports) module.exports = {zInflate: zInflate, m3Load: m3Load, m3Line: m3Line, m3Hit: m3Hit,

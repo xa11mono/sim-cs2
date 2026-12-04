@@ -18,8 +18,8 @@ function fireGoneRepath(fr){
     var np = pathPts(b.baseX, b.baseY, e[0], e[1], b.z, e[2]); if(!np || !np.length) return;
     if(old - polyLen(np) >= SPEED*FIRE_GONE_GAIN){ movePath(b, [], "огонь погас — путь короче", 0); } });
 }
-function fireRepath(fx, fy){
-  var R = NADE.molly.radius + FIRE_BODY;
+function fireRepath(fx, fy, type){
+  var R = fireRangePx(type) + FIRE_BODY;
   bots.forEach(function(b){ if(!b.alive || !b.path || b.pathIdx >= b.path.length || b.planting || b.defusing) return;
     // уже в огне — выходит своим ходом (tick). (v555, отметка владельца м300 р5: CT1 стоял в 78 ед. от центра при круге 78,4 — «в огне», хотя
     // огонь его не касался: путь не перестроился, обход по Stairs (+43 ед.) не взят, 4,5 с ждал у края) — по настоящей форме огня (inFire)
@@ -45,7 +45,10 @@ function fireCommit(b){
   // есть: сквозь огонь — только когда до взрыва
   // меньше, чем горит молотов и дефуз без кита (FIRE_GATHER_LEFT, проектное: 7 + 10 с)
   if(taskProp(b.post.tag, "fireIfLate") && !(bomb && bomb.state === "planted" && bombTimeLeftTicks() < FIRE_GATHER_LEFT*TICK_HZ)) return false;
-  return b.hp > fireDamageFor(2*NADE.molly.radius/(SPEED*weaponSpeedMul(b))) + FIRE_MARGIN;
+  var nf = fires[0], bd = Infinity;
+  for(var fi = 0; fi < fires.length; fi++){ var d = DM.hypot(fires[fi].x - b.baseX, fires[fi].y - b.baseY); if(d < bd){ bd = d; nf = fires[fi]; } }
+  var fr = nf ? fireRangePx(nf.type) : NADE.molly.radius;
+  return b.hp > fireDamageFor(2*fr/(SPEED*weaponSpeedMul(b))) + FIRE_MARGIN;
 }
 // (v321) высота шага: без связи в навмеше нельзя подняться выше прыжка (JUMP_UP), и нельзя залезть туда, откуда есть
 // только спуск (связь «только спрыгнуть» — окно B Apps на Mirage). Спрыгнуть — можно
@@ -181,7 +184,9 @@ function laddersBuild(){
 function ladderFor(x, y, z, zTo, r){
   if(!LADDERS) laddersBuild();
   var best = null, bd = r;
-  LADDERS.forEach(function(L){ (L.up ? [[L.lo, L.hi]] : [[L.lo, L.hi], [L.hi, L.lo]]).forEach(function(e){
+  LADDERS.forEach(function(L){
+    if(L.up && !navHasClimbEdge(L.lo,L.hi)) return;
+    (L.up ? [[L.lo, L.hi]] : [[L.lo, L.hi], [L.hi, L.lo]]).forEach(function(e){
     if(Math.abs(e[0].z - z) > JUMP_UP || Math.abs(e[1].z - zTo) > JUMP_UP) return;
     var d = DM.hypot(e[0].x - x, e[0].y - y); if(d < bd){ bd = d; best = {near: e[0], far: e[1], sec: L.sec, mid: L.up ? L.mid : null, jump: !!L.up, Y: L.up ? L.Y : null}; } }); });
   return best;
@@ -195,10 +200,31 @@ function navDropTo(a, b){
 function navLinkEndMatchesHeight(waypointZ, endZ){
   return Math.abs(waypointZ - endZ) < 1;
 }
+function navHasClimbEdge(from,to){
+  return (zoneGraph[from.area]||[]).some(function(edge){ return edge.to===to.area; });
+}
+function navPathUsesJump(bot,from){
+  var previous=bot.path[bot.pathIdx-1];
+  return previous && DM.hypot(previous[0]-from.x,previous[1]-from.y)<0.5 ||
+    bot._area===from.area && DM.hypot(bot.baseX-from.x,bot.baseY-from.y)<=GAP_NEAR;
+}
+function navStartJumpLink(bot,climb,from){
+  var status=startPhysicalClimb(bot,climb);
+  if(status==="settling") return false;
+  if(m3() && !climb.physical){
+    var goal=bot.path[bot.path.length-1];
+    var path=goal ? buildWaypointPath(bot.baseX,bot.baseY,bot.z,goal[0],goal[1],goal[2],bot.team,botLane(bot),bot.walking,new Set([from.area+">"+climb.to.area])) : [];
+    movePath(bot,path,"climb-blocked",0);
+    return false;
+  }
+  navSetClimb(bot,climb);
+  return true;
+}
 function ladderTick(bot){
   var C = bot._climb;
   if(C){
     if(!bot.alive){ navSetClimb(bot, null); return false; }
+    if(C.physical){ stepPhysicalClimb(bot,C); return true; }
     var p = Math.min(1, (tick - C.t0)/C.dur), ph = climbPhase(C);
     // (v533) через стоянку: прыжок на промежуточный ящик, (v550) остановка на нём, прыжок наверх
     var A = ph.seg === 2 ? C.mid : C.from, B = ph.seg === 1 && C.mid ? C.mid : C.to, q = ph.q;
@@ -227,22 +253,40 @@ function ladderTick(bot){
   // (время полёта — медиана из демок, приземление — со звуком); дальше — сначала к точке отталкивания
   // (v551) путь идёт через подъём из демок (точки вставил buildWaypointPath): следующая точка — его верх — этот подъём, а не ближайший (ladderFor)
   var CU = wp && CLIMB_AT[navGapKey(wp[0], wp[1])];
-  if(CU && navLinkEndMatchesHeight(wp[2], CU.hi.z)){
+  if(CU && navHasClimbEdge(CU.lo,CU.hi) && navPathUsesJump(bot,CU.lo) && navLinkEndMatchesHeight(wp[2], CU.hi.z)){
     var dC = DM.hypot(CU.lo.x - bot.baseX, CU.lo.y - bot.baseY);
     if(dC > GAP_NEAR){ var JWc = bot._jnw; if(!JWc || tick - JWc.last > 2) JWc = bot._jnw = {t0: tick, last: tick}; JWc.last = tick;
       if(dC > LADDER_NEAR || tick - JWc.t0 < JUMP_NEAR_WAIT){ bot.path.splice(bot.pathIdx, 0, [CU.lo.x, CU.lo.y, CU.lo.z]); return false; } }
     if(jumpFaceWait(bot, CU.Y ? CU.Y.yaw0*Math.PI/180 : null, CU.mid || CU.hi)) return true;
-    navSetClimb(bot, {t0: tick, dur: Math.max(8, Math.round((CU.sec || 0.5)*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: CU.hi, mid: CU.mid || null, jump: true, Y: CU.Y || null, a0: bot.facing});
+    var climb = {t0: tick, dur: Math.max(8, Math.round((CU.sec || 0.5)*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: CU.hi, mid: CU.mid || null, jump: true, Y: CU.Y || null, a0: bot.facing};
+    if(!navStartJumpLink(bot,climb,CU.lo)) return true;
     bot.pathIdx++;
     return ladderTick(bot);
   }
   var G = wp && NAV_GAP_AT[navGapKey(wp[0], wp[1])];
-  if(G && navLinkEndMatchesHeight(wp[2], G.b.z)){
+  if(G && navHasClimbEdge(G.a,G.b) && navPathUsesJump(bot,G.a) && navLinkEndMatchesHeight(wp[2], G.b.z)){
     if(DM.hypot(G.a.x - bot.baseX, G.a.y - bot.baseY) > GAP_NEAR){ bot.path.splice(bot.pathIdx, 0, [G.a.x, G.a.y, G.a.z]); return false; }
     if(jumpFaceWait(bot, G.yaw0*Math.PI/180, G.b)) return true;
-    navSetClimb(bot, {t0: tick, dur: Math.max(8, Math.round(G.sec*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: G.b, mid: null, jump: true, gap: true, G: G, a0: bot.facing});
+    var gap = {t0: tick, dur: Math.max(8, Math.round(G.sec*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: G.b, mid: null, jump: true, gap: true, G: G, a0: bot.facing};
+    if(!navStartJumpLink(bot,gap,G.a)) return true;
     bot.pathIdx++;
     return ladderTick(bot);
+  }
+  // Обычное ребро навмеша может заканчиваться уступом выше ступеньки.
+  // Если ход уже встретил этот уступ, проверяем прыжок к той же точке.
+  var pm=bot._pmotion, dz=wp && wp[2]-bot.z;
+  if(pm?.onGround && pm.contact && MOVE.wish>0 && !bot.planting && !bot.defusing &&
+     !bot.nadeTask && dz>STEP_UP_Z && dz<=JUMP_UP &&
+     DM.hypot(wp[0]-bot.baseX,wp[1]-bot.baseY)<=GAP_NEAR){
+    var lower=navOwnArea(bot,bot.baseX,bot.baseY), upper=navAt(wp[0],wp[1],wp[2]);
+    var link=lower && upper && (zoneGraph[lower.id]||[]).find(function(e){ return e.to===upper.id; });
+    if(link && navEdgeDz(lower,link)>STEP_UP_Z){
+      var lift={t0:tick,from:{x:bot.baseX,y:bot.baseY,z:bot.z},
+        to:{x:wp[0],y:wp[1],z:wp[2],area:upper.id},jump:true,a0:bot.facing};
+      if(!navStartJumpLink(bot,lift,{area:lower.id})) return true;
+      bot.pathIdx++;
+      return ladderTick(bot);
+    }
   }
   if(!wp || wp[2] == null || Math.abs(wp[2] - bot.z) <= JUMP_UP) return false;
   // (v546, владелец 10.11, Mirage A: бот залез на ящик −106 и спрыгнул) высоты по центрам участков (−106 → −40: 66) больше прыжка, а на краю
@@ -275,7 +319,9 @@ function ladderTick(bot){
   if(L.jump && jumpFaceWait(bot, L.Y ? L.Y.yaw0*Math.PI/180 : null, L.mid || L.far)) return true;
   var dz = Math.abs(L.far.z - L.near.z);
   // (v546) по лестнице шагом (bot.walking) — медленнее, как шаг (WALK_SPEED_FRAC), и бесшумно (шаги на лестнице — 540)
-  navSetClimb(bot, {t0: tick, dur: Math.max(8, Math.round((L.sec || dz/LADDER_SPEED/(!L.jump && bot.walking ? WALK_SPEED_FRAC : 1))*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: L.far, mid: L.mid || null, jump: !!L.jump, Y: L.Y || null, a0: bot.facing});
+  var ladder = {t0: tick, dur: Math.max(8, Math.round((L.sec || dz/LADDER_SPEED/(!L.jump && bot.walking ? WALK_SPEED_FRAC : 1))*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: L.far, mid: L.mid || null, jump: !!L.jump, Y: L.Y || null, a0: bot.facing};
+  if(L.jump){ if(!navStartJumpLink(bot,ladder,L.near)) return true; }
+  else navSetClimb(bot,ladder);
   if(bot.path[bot.pathIdx] && DM.hypot(bot.path[bot.pathIdx][0]-L.near.x, bot.path[bot.pathIdx][1]-L.near.y) < 4) bot.pathIdx++;
   return ladderTick(bot);
 }
@@ -558,20 +604,36 @@ function fireSafe(p, b){
   if(b && fireCommit(b)) return p; // идёт по делу — через огонь
   var f = inFire(p.x, p.y, p.z); if(!f) return p;
   var a = DM.atan2(p.y-f.y, p.x-f.x); if(!isFinite(a)) a = 0;
-  var r = NADE.molly.radius + 26;
+  var r = (f.flames && f.flames.length ? f.flames.reduce(function(m, fl){ return Math.max(m, (fl.d||0) + fl.r); }, fireRangePx(f.type)) : fireRangePx(f.type)) + 26;
   var q = {x:f.x + DM.cos(a)*r, y:f.y + DM.sin(a)*r};
   if(insideSolidWall(q.x, q.y) || segCrossesManualWalls(f.x, f.y, q.x, q.y)){ q = {x:f.x - DM.cos(a)*r, y:f.y - DM.sin(a)*r}; }
   return q;
 }
-// (v323, М36) где жжёт — ровно нарисованный огонь: разгорается за 14 тиков от 0,35 радиуса, не проходит сквозь стены; игрок
+// (v323, М36) где жжёт — ровно нарисованный огонь: разгорается с реальной скоростью (molotov vs inc), не проходит сквозь стены; игрок
 // горит, если касается краем (полуширина игрока 16 ед. игры = 6,4 ед. карты)
 var FIRE_BODY = 6.4;
 // (v555, отметка владельца м300 р5: «горит молотов на Cross — а он может обойти по Stairs») огонь горит на полу, где упал молотов (f.z): кто
 // выше или ниже его больше чем на FIRE_DZ, того он не касается. Было — круг на радаре без высоты: молотов на Cross (−164) «жёг» лестницу Stairs
 // над ним (−36), обход был закрыт, бот ждал у края, пока прогорит
 var FIRE_DZ = 64;   // проектное число: ед. игры — высота прыжка (JUMP_UP), выше огонь не достаёт
-function fireRadiusNow(f){ return NADE.molly.radius*Math.min(1, 0.35 + (tick - f.born)/14); }
-function fireTouches(f, x, y, z){ if(z != null && f.z != null && Math.abs(z - f.z) > FIRE_DZ) return false; return areaHas(f, fireRadiusNow(f) + FIRE_BODY, x, y); }
+function fireRadiusNow(f){
+  var d = fireDef(f && f.type), maxR = fireRangePx(f && f.type), st = d.spreadTicks || 14;
+  return maxR * Math.min(1, 0.35 + 0.65 * (tick - (f ? f.born : tick)) / Math.max(1, st));
+}
+function fireTouches(f, x, y, z){
+  if(z != null && f.z != null && Math.abs(z - f.z) > FIRE_DZ) return false;
+  if(f.flames && f.flames.length){
+    var age = tick - f.born;
+    for(var i = 0; i < f.flames.length; i++){
+      var fl = f.flames[i];
+      if(age < (fl.delay || 0)) continue;
+      if(z != null && fl.z != null && Math.abs(z - fl.z) > FIRE_DZ) continue;
+      if(DM.hypot(x - fl.x, y - fl.y) < fl.r + FIRE_BODY) return true;
+    }
+    return false;
+  }
+  return areaHas(f, fireRadiusNow(f) + FIRE_BODY, x, y);
+}
 // (v450г) отрезок проходит через огонь (шаг 8 ед.)
 function fireOnSeg(x1, y1, x2, y2, z){ var n = Math.max(1, Math.ceil(DM.hypot(x2-x1, y2-y1)/8));
   for(var i = 1; i <= n; i++) if(inFire(x1 + (x2-x1)*i/n, y1 + (y2-y1)*i/n, z)) return true; return false; }

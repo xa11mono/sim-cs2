@@ -1,4 +1,4 @@
-// [хозяева: botPrevFace, botPrevX, botPrevY, botTrail, moveSetHeading, moveSetHold, moveSetLastStepTick, moveSetOffNav, moveSetOnStairs, moveSetPrevOffX, moveSetPrevOffY, moveSetStuckTicks, moveSetUnstickT, stepBot, stepTick] ── ЭТАПЫ ТИКА (перестройка, фаза 2, 15.11; порядок — как был, только названы; «Устройство» — docs/ARCHITECTURE.md §2) ──
+// [хозяева: botPrevFace, botPrevX, botPrevY, botTrail, moveSetHeading, moveSetHold, moveSetLastStepTick, moveSetOffNav, moveSetOnStairs, moveSetStuckTicks, moveSetUnstickT, stepBot, stepTick] ── ЭТАПЫ ТИКА (перестройка, фаза 2, 15.11; порядок — как был, только названы; «Устройство» — docs/ARCHITECTURE.md §2) ──
 // 0 часы → 1 раунд (конец, фриз) → 2 особые режимы → 3 после раунда → 4 решения команд и гранат → 5 каждый бот (место, ход, пики,
 // цикл перестрелки, физика шага) → 6 перестрелки (видимость, взгляд, выстрел) → 7 восприятие → знание → 8 конец раунда, наблюдение.
 // Знания (этап 7) обновляются в конце тика: решения этапов 4–6 опираются на знание прошлого тика. Переставить под слои
@@ -86,6 +86,8 @@ function botPrevFace(b, a){ b.pfacing = a; return a; }
 function botTrail(b, v){ b._trail = v; return v; }
 function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD){
     if(!bot.alive) return;
+    var usedMotion = false, physicalRoute = false;
+    var carriedInAir = !!bot._pmotion && !bot._pmotion.onGround && !bot._climb && !bot._boost;
     botPrevX(bot, bot.x); botPrevY(bot, bot.y); botPrevFace(bot, bot.facing);
     if(bot._sbOff && !bot._sbGo && !bot._climb){ bot.curSpeed = 0; return; }   // (v543) начатый подъём / прыжок доводится до конца   // (v536) песочница: ИИ выключен — стоит; (v538) но идёт по приказу владельца, ИИ при этом не включается (sandbox)   // (v414, М154) взгляд на начало тика — только для рисования (сглаживание, draw)
     updatePost(bot);
@@ -103,7 +105,8 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     // угол". Сбрасываем каждый тик; движение ниже выставит заново, если надо.
     moveSetOnStairs(bot, false);
     moveWalkTick(bot);   // шагом / бегом — одно место (move)
-    knifeTick(bot); prePeekTick(bot); exposedShiftTick(bot); jumpCheckTick(bot);
+    knifeTick(bot); prePeekTick(bot); exposedShiftTick(bot);
+    if(!carriedInAir && bot.nadeTask?.runPh!=="go") jumpCheckTick(bot);
     var runSpeed = (bot.walking ? SPEED*WALK_SPEED_FRAC : SPEED) * weaponSpeedMul(bot);
     // атакующий, который прямо сейчас видит врага, останавливается и
     // стреляет (контр-страф), а не продолжает бежать по патрульному пути —
@@ -113,8 +116,10 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     var burn = MOVE.burn;
     if(tick % 16 === 0){ var TR = bot._trail || botTrail(bot, []); TR.push({x:bot.baseX, y:bot.baseY}); if(TR.length > 8) TR.shift(); }
     // перестрелка по данным: уйти с линии за укрытие и выглянуть снова
-    fightCycleTick(bot, dtSec, bot.planting || bot.defusing || burn || tick < (bot.blindUntil||0) || ambushHoldFire(bot));   // (К1) в засаде не выглядывает
-    if(bot._fc && bot._fc.ph !== "line" && !fcSwingGo(bot)){ bot.curSpeed = bot._fc.moving ? (bot._fc.mv || 0) : 0; moveSetStopWhy(bot, bot._fc.moving ? "перестрелка — идёт за укрытие / на линию" : "перестрелка — стоит за укрытием"); }
+    var beforeFightMotion = bot._pmotion;
+    fightCycleTick(bot, bot.planting || bot.defusing || burn || tick < (bot.blindUntil||0) || ambushHoldFire(bot));   // (К1) в засаде не выглядывает
+    usedMotion = !!bot._pmotion && bot._pmotion !== beforeFightMotion;
+    if(!usedMotion && bot._fc && bot._fc.ph !== "line" && !fcSwingGo(bot)){ bot.curSpeed = bot._fc.moving ? (bot._fc.mv || 0) : 0; moveSetStopWhy(bot, bot._fc.moving ? "перестрелка — идёт за укрытие / на линию" : "перестрелка — стоит за укрытием"); }
 
     // ---------- держит угол "живьём" ----------
     // (v575, В140) было: переминание шагом ±24 px с паузами 1–2,5 с (ручные числа). У про стоя на угле — частые мелкие касания A / D (52 в минуту,
@@ -156,11 +161,16 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     // Перестрелка кончается как раньше — врага не видно дольше паузы про (fight, PEEK_PRO.pause)
     // (отметка владельца 18.11, м5 р2 т6916, CT1 в 33 ед. от точки выхода на бортике) задача «выйти на врага», врага не видно — по пути до точки
     // и в перестрелке (fcSwingGo, fight): иначе бот стоял, не дойдя, и задача «встала» через 1,5 с
-    if(!ladderTick(bot) && !((bot.holding && !bot._burning) || bot.curSpeed <= 0.5 || (bot._fc && !fcSwingGo(bot)))){
+    var beforeClimbMotion=bot._pmotion;
+    var traversing=!usedMotion && !carriedInAir && ladderTick(bot);
+    usedMotion=usedMotion || !!bot._pmotion && bot._pmotion!==beforeClimbMotion;
+    if(!usedMotion && !traversing && !((bot.holding && !bot._burning) || bot.curSpeed <= 0.5 || (bot._fc && !fcSwingGo(bot)))){
       if(bot.path.length === 0 || bot.pathIdx >= bot.path.length){
         if(bot.forcedRetreat) engagementSetForcedRetreat(bot, false);
         assignNewDestination(bot, tick);
-      } else {
+      }
+      // Новый путь может быть готов синхронно. Выполняем первый допустимый шаг сразу.
+      if(bot.pathIdx < bot.path.length){
         // corner rounding: skip ahead past any waypoint already within
         // ARRIVE_RADIUS (except the last — that one must be actually reached)
         // ...но только если от текущей позиции до СЛЕДУЮЩЕЙ точки прямая
@@ -176,7 +186,9 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           var wpA = bot.path[bot.pathIdx], wpB = bot.path[bot.pathIdx+1], lvlOk = bot.z == null || ((wpA[2] == null || Math.abs(wpA[2] - bot.z) <= 40) && (wpB[2] == null || Math.abs(wpB[2] - bot.z) <= 40));
           // (v555, отметка владельца м300 р5: путь обходил молотов на Cross по краю, а срезанный угол вёл прямо в огонь — бот 4,5 с ждал у края)
           // и не срезать, если прямая до следующей точки идёт через огонь (а до этой — нет)
-          if(wdCur < 6 || (lvlOk && wdCur < ARRIVE_RADIUS && !crossesWall(bot.baseX, bot.baseY, wpB[0], wpB[1]) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, wpB[0], wpB[1], wpB[2]) &&
+          if(wdCur <= 1 || (wpA[3] !== "detour" && lvlOk && wdCur < ARRIVE_RADIUS &&
+              !crossesWall(bot.baseX, bot.baseY, wpB[0], wpB[1]) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, wpB[0], wpB[1], wpB[2]) &&
+              !navPlayerWall(bot.baseX,bot.baseY,bot.z,wpB[0],wpB[1],wpB[2]) &&
               !(fires.length && fireOnSeg(bot.baseX, bot.baseY, wpB[0], wpB[1], bot.z) && !fireOnSeg(bot.baseX, bot.baseY, wpA[0], wpA[1], bot.z)))) bot.pathIdx++;
           else break;
         }
@@ -190,7 +202,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // (v448, док владельца 28.10 №4: «когда бегут по склону, сильно замедляются») раньше задний плёлся за своим на 25–36 % скорости
         // (матч 1 р1: T1 за T3 на спавне — 10–12 ед. за 16 тиков вместо 24; у про в первые 10 с середина скорости 95, у ботов 85). Теперь
         // сначала обходит сбоку (шаг в сторону от своего, если там пол своего уровня без обрыва и не стена), и только если некуда — тормозит
-        var folK = 1, folSide = 0;
+        var folK = 1, folSide = 0, followScale = 1;
         if(dist > FOLLOW_GAP){
           var fx = dx/Math.max(dist, 0.01), fy = dy/Math.max(dist, 0.01);
           for(var fi = 0; fi < bots.length; fi++){ var fo = bots[fi]; if(fo === bot || !fo.alive || fo.team !== bot.team || !(fo.curSpeed > 40) || fo.heading === undefined) continue;
@@ -200,7 +212,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           if(folK < 1){
             var sdx = fx*0.8 + fy*folSide*0.6, sdy = fy*0.8 - fx*folSide*0.6, sqx = bot.baseX + sdx*30, sqy = bot.baseY + sdy*30;
             if(!stepBlocked(bot.baseX, bot.baseY, sqx, sqy, bot) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, sqx, sqy, bot.z) && navSegNoDrop(bot.baseX, bot.baseY, bot.z, sqx, sqy, bot.z)){ dx = sdx*dist; dy = sdy*dist; }
-            else step *= folK;
+            else { step *= folK; followScale = folK; }
           }
         }
 
@@ -253,7 +265,27 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // (v555) упёрся в огонь, путь которого строился без него, — один раз на этот огонь путь заново (обход, если он не длиннее FIRE_DETOUR, 050)
         var fwF = fireWait ? inFire(nx, ny, bot.z) : null, fwSkip = false;
         if(fwF && bot._fireRp !== fwF){ bot._fireRp = fwF; bot.path = []; bot.pathIdx = 0; fireWait = false; fwSkip = true; bot.curSpeed = 0; }
-        if(fwSkip){}
+        physicalRoute = !!(Number.isFinite(bot.z) && m3() && !bot._boost && !bot._climb && !fwSkip && !fireWait);
+        if(physicalRoute){
+          // Инерцию при смене направления уже рассчитывает решатель. Из старого
+          // шага сюда переносится только команда держать дистанцию за напарником.
+          var pathSpeed = MOVE.wish * followScale;
+          var runway=bot.nadeTask?.runPh==="go" && bot.nadeTask;
+          if(runway && runway.from && runway.runStart){
+            var rx=runway.from.x-runway.runStart.x, ry=runway.from.y-runway.runStart.y;
+            var leftX=runway.from.x-bot.baseX, leftY=runway.from.y-bot.baseY;
+            if(leftX*rx+leftY*ry>0){ dx=leftX;dy=leftY; } else { dx=rx;dy=ry; }
+            pathSpeed=MOVE.wish;
+          }
+          usedMotion = botPathMotion(bot, dx, dy, pathSpeed, isLastLeg);
+          if(!usedMotion || bot._pmotion.contact) stepBlock = "physical-contact";
+          if(usedMotion && isLastLeg){
+            var finalGap=DM.hypot(target[0]-bot.baseX,target[1]-bot.baseY);
+            var supported=bot._pmotion.onGround && (target[2]==null || Math.abs(target[2]-bot.z)<=STEP_UP_Z);
+            if(finalGap<=1 || (supported && bot._pmotion.contact && finalGap<=16/PX_UNITS)) bot.pathIdx++;
+          }
+        }
+        if(fwSkip || physicalRoute){}
         else if(fireWait){ bot.curSpeed = 0; bot.walking = false; bot._fireWaitT = tick; }
         else if(!(stepBlock = stepBlocked(bot.baseX,bot.baseY,nx,ny,bot,true))){ // стены + в огонь без причины не заходим
           bot.baseX = nx; bot.baseY = ny;
@@ -303,8 +335,8 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         var actuallyMoved = DM.hypot(bot.baseX-startX, bot.baseY-startY);
         if(!fwSkip && !fireWait) probStep(bot, actuallyMoved <= step*0.15 ? stepBlock : false, actuallyMoved > step*0.15, target);
         // (v403) высота бота — одно место navFollowFloor (levels): после шага здесь и после любого другого движения за тик (конец цикла)
-        if(actuallyMoved > 0) navFollowFloor(bot);
-        if(fireWait){ moveSetStuckTicks(bot, 0); bot._np = null; bot._netStuck = 0; bot._progTick = tick; bot._progBest = Infinity; bot._idleT = tick; botTrail(bot, []); }
+        if(actuallyMoved > 0 && !physicalRoute) navFollowFloor(bot);
+        if(fireWait || (usedMotion && !bot._pmotion.onGround)){ moveSetStuckTicks(bot, 0); bot._np = null; bot._netStuck = 0; bot._progTick = tick; bot._progBest = Infinity; bot._idleT = tick; botTrail(bot, []); }
         else {
         // "топчется": каждый тик куда-то сдвигается (веер проб у угла туда-сюда),
         // но за 1.5с никуда не ушёл — раньше это не считалось застреванием
@@ -313,7 +345,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         else if(tick - bot._np.t > 96){
           bot._netStuck = (bot._netStuck||0) + 1;
           var wpN = bot.path[bot.pathIdx];
-          if(bot._netStuck >= 3 && wpN){
+          if(!physicalRoute && bot._netStuck >= 3 && wpN){
             // упорно не проходит — шаг прямо к следующей точке пути по навмешу
             var toward = snapToWalkable(bot.baseX + (wpN[0]-bot.baseX)*0.35, bot.baseY + (wpN[1]-bot.baseY)*0.35);
             // (этап 3, P1-4) не через огонь: путь шёл сквозь свой/чужой молотов, обычный шаг его не пускал (stepBlocked), бот
@@ -327,7 +359,10 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
             if(toward && DM.hypot(toward.x-bot.baseX, toward.y-bot.baseY) > 4){ var nudgeFrom = [bot.baseX,bot.baseY,bot.z,bot._area]; bot.baseX = toward.x; bot.baseY = toward.y; moveSetX(bot, toward.x); moveSetY(bot, toward.y); probNav(bot, "stuckNudge", nudgeFrom); }
             if(bot.pathIdx < bot.path.length-1) bot.pathIdx++;
             bot._netStuck = 0;
-          } else { escapeWallLine(bot); bot.path = []; bot.pathIdx = 0; }
+          } else if(!physicalRoute || !recoverPhysicalRoute(bot)){
+            if(!physicalRoute) escapeWallLine(bot);
+            movePath(bot,[],"route-blocked",0);
+          }
           bot._np = {x:bot.baseX, y:bot.baseY, t:tick};
         }
         // facing follows where the bot ACTUALLY went this tick, not where it
@@ -359,14 +394,16 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
             // движение формально её пересекает). Сдвигаем на несколько px в
             // свободную сторону, иначе он так и будет стоять до конца раунда.
             bot._stuckResets = (bot._stuckResets||0) + 1;
-            if(bot._stuckResets >= 2) escapeWallLine(bot);
+            var recovered = physicalRoute && recoverPhysicalRoute(bot);
+            if(!physicalRoute && bot._stuckResets >= 2) escapeWallLine(bot);
             if(bot._stuckResets >= 2 || !navOnFloor(bot.baseX, bot.baseY, bot)){ bot._stuckResets = 0;
-              navSnap(bot);
+              if(!physicalRoute) navSnap(bot);
             } // was 90 (~1.4s) — with local navmesh/wall mismatches near doorways more likely right now (calibration mid-progress), a bot pinned there should give up and re-path faster (~0.6s) instead of visibly grinding against the corner
             // this straight-line path is bad (cuts through wall geometry a
             // hand-drawn zone shouldn't have allowed) — drop it and pick a
             // fresh destination rather than crawl forever
-            bot.path = []; bot.pathIdx = 0; moveSetStuckTicks(bot, 0);
+            if(!recovered) movePath(bot,[],"route-blocked",0);
+            moveSetStuckTicks(bot,0);
           }
         }
         // Второй детектор — по ПРОГРЕССУ, а не по скорости: бот может
@@ -382,7 +419,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // начинается с пола ниже рядом, а шаг туда по прямой не пускает) за 2 с сдвинулся < 4 px — спрыгивает на начало свежего
         // пути, если оно ниже и рядом (≤ 40 px, без стены); раз в 2 с
         var TRl = bot._trail || [];
-        if(TRl.length >= 8 && tick - (bot._unstickT||-1e9) > 2*TICK_HZ && tick - (bot._idleT||-1e9) > 2*TICK_HZ && bot.z != null && bot.path.length && bot.pathIdx < bot.path.length &&
+        if(!physicalRoute && TRl.length >= 8 && tick - (bot._unstickT||-1e9) > 2*TICK_HZ && tick - (bot._idleT||-1e9) > 2*TICK_HZ && bot.z != null && bot.path.length && bot.pathIdx < bot.path.length &&
            TRl.every(function(q){ return DM.hypot(q.x-TRl[0].x, q.y-TRl[0].y) < 4; })){
           moveSetUnstickT(bot, tick);
           var pe = bot.path[bot.path.length-1], fr = buildWaypointPath(bot.baseX, bot.baseY, bot.z, pe[0], pe[1], pe[2], bot.team, botLane(bot), bot.walking), p0 = fr && fr[0];
@@ -398,7 +435,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // перенос его выкидывал (9 раз за 7 с в отметке владельца)
         // (Б1, Х1) «вне пола» — тем же navOnFloor, что пускает шаг: законная щель между связанными участками — пол (шов, вдоль которого
         // идёт путь, — 73 % переносов на Mirage)
-        if(bot.path.length && bot.pathIdx < bot.path.length && !navOnFloor(bot.baseX, bot.baseY, bot)){ if(moveSetOffNav(bot, +bot._offNav + 1) > 32) navSnap(bot); } else moveSetOffNav(bot, 0);
+        if(!physicalRoute && bot.path.length && bot.pathIdx < bot.path.length && !navOnFloor(bot.baseX, bot.baseY, bot)){ if(moveSetOffNav(bot, +bot._offNav + 1) > 32) navSnap(bot); } else moveSetOffNav(bot, 0);
         if(bot.path.length && bot.pathIdx < bot.path.length){
           var pw = bot.path[bot.pathIdx];
           var pd = DM.hypot(pw[0]-bot.baseX, pw[1]-bot.baseY);
@@ -418,51 +455,31 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
       moveSetStuckTicks(bot, 0); bot._np = null; bot._netStuck = 0; bot._progTick = tick; bot._progBest = Infinity; bot._idleT = tick;
     }
 
-    var offX = 0, offY = 0;
-    if(bot.roamChecking && bot.state === "patrol" && bot.roamLookPt){
-      // на чеке роумер не стоит столбом, а джиглит угол — короткие выглядывания
-      var rla = DM.atan2(bot.roamLookPt.y-bot.baseY, bot.roamLookPt.x-bot.baseX) + Math.PI/2;
-      var ramp;
-      // цикл ~2,1с: выглянуть 0,35с → постоять 0,5с → назад 0,35с → пауза
-      var cyc = (tick - bot.roamCheckStart) % 136, e3 = function(u){ u = Math.max(0, Math.min(1, u)); return u*u*(3-2*u); };
-      var sgn = (Math.floor((tick - bot.roamCheckStart)/136) % 2) ? -1 : 1;
-      ramp = sgn*12*(cyc < 22 ? e3(cyc/22) : cyc < 54 ? 1 : cyc < 76 ? 1-e3((cyc-54)/22) : 0);
-      offX = DM.cos(rla)*ramp; offY = DM.sin(rla)*ramp;
-      // (v503) смещение в стену — до стены (наибольшая доля без пересечения, 5 делений пополам), а не 0: обнуление при плавном росте
-      // смещения давало скачок на 8–10 px дважды за выглядывание (сторож nav, прогон 153: Mirage, роумер CT у лайнапа prx88 —
-      // 63 из 183 «переносов», (982, 1566) ↔ (976, 1560))
-      if(crossesWall(bot.baseX,bot.baseY,bot.baseX+offX,bot.baseY+offY)){ var wLo = 0, wHi = 1;
-        for(var wi = 0; wi < 5; wi++){ var wm = (wLo + wHi)/2; if(crossesWall(bot.baseX,bot.baseY,bot.baseX+offX*wm,bot.baseY+offY*wm)) wHi = wm; else wLo = wm; }
-        offX *= wLo; offY *= wLo; }
+    if(!usedMotion && !traversing && !bot._climb && !bot._boost) usedMotion=moveRoamCheck(bot,runSpeed);
+    if(strafeKeysTick(bot,usedMotion)) usedMotion = true;
+    var wantsJump=bot._jc?.t===tick;
+    var bombAction=bot.planting || bot.defusing;
+    // Установка или дефуз снимают ввод движения. Уже начатый полёт
+    // продолжается до касания, после которого общий шаг гасит импульс.
+    var carriedMotion=bot._pmotion;
+    var needsMotion=carriedMotion && (!carriedMotion.onGround || bombAction || MOVE.wish === 0 || bot._fc && !fcSwingGo(bot));
+    if(!usedMotion && !bot._climb && !bot._boost && (needsMotion || bot._fall || !bombAction && wantsJump)){
+      usedMotion = botPathMotion(bot,0,0,bombAction ? 0 : runSpeed,false,bombAction || MOVE.brake || !!bot._fc);
     }
-    // Пик закончился (или бот перешёл из "атакует" в "держит угол"), пока он
-    // всё ещё видит врага: раньше смещение пика просто обнулялось, и бот
-    // мгновенно "телепортировался" на 30-85px обратно за угол — терял
-    // линию обзора, и стрельба с обеих сторон обрывалась. Теперь позиция,
-    // где он стоял в момент пика, становится его реальной позицией.
-    if(offX === 0 && offY === 0 && (bot._prevOffX || bot._prevOffY) && bot._sawEnemy){
-      var cX = bot.baseX + bot._prevOffX, cY = bot.baseY + bot._prevOffY;
-      if(!crossesWall(bot.baseX, bot.baseY, cX, cY)){ bot.baseX = cX; bot.baseY = cY; }
+    if(!usedMotion && !physicalRoute && !bot._climb) navFollowFloor(bot);
+    if(!usedMotion){
+      moveSetPhysicalMotion(bot,null);
+      if(physicalRoute) moveSpeed(bot,0,"physical-contact");
     }
-    // (19.11, прогон v583q: Mirage «перенос на 13–15 px» 3 → 106) выглядывание оборвалось на середине (проверку роумера перебила задача — засада,
-    // проба, заход в спину), врага не видно: смещение не обнуляется скачком, а гаснет за несколько тиков (×0,7 за тик, проектное число)
-    else if(offX === 0 && offY === 0 && DM.hypot(bot._prevOffX || 0, bot._prevOffY || 0) > 1){
-      var dx0 = bot._prevOffX*0.7, dy0 = bot._prevOffY*0.7; if(!crossesWall(bot.baseX, bot.baseY, bot.baseX+dx0, bot.baseY+dy0)){ offX = dx0; offY = dy0; } }
-    moveSetPrevOffX(bot, offX); moveSetPrevOffY(bot, offY);
-    // (v403, отметка владельца 22.10, Mirage A Default: CT4 «прошёл сквозь два укрытия») высота пересчитывалась только после шага
-    // пути: в бою (стрейф, уход за укрытие — fightCycleTick), у угла и после пика бот сходил с ящика и шёл дальше на высоте ящика
-    strafeKeysTick(bot, dtSec);   // (v575, В140) клавиши стрейфа вне перестрелки — качание стоя / на ходу, как у про
-    if(!bot._climb) navFollowFloor(bot);
-    moveSetX(bot, bot.baseX + offX);
-    moveSetY(bot, bot.baseY + offY);
+    moveSetX(bot, bot.baseX);
+    moveSetY(bot, bot.baseY);
   }
 
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
+function moveSetPhysicalMotion(bot, value){ bot._pmotion = value; }
 function moveSetHold(bot, value){ return bot._hold = value; }
 function moveSetOffNav(bot, value){ return bot._offNav = value; }
-function moveSetPrevOffX(bot, value){ return bot._prevOffX = value; }
-function moveSetPrevOffY(bot, value){ return bot._prevOffY = value; }
 function moveSetUnstickT(bot, value){ return bot._unstickT = value; }
 function moveSetHeading(bot, value){ return bot.heading = value; }
 function moveSetLastStepTick(bot, value){ return bot.lastStepTick = value; }

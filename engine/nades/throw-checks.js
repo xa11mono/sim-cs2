@@ -166,28 +166,54 @@ function nadeRunPlan(b, t){ var _ev = simEvIn("nadeRunPlan", arguments);
   t.runOwnTried = true;
   return simEvOut(_ev, false);
 }
-// точка разгона: позади точки броска против направления разбега, на пути разгона до скорости эталона (ACCEL, tick) + запас;
+// Точка разгона позади выпуска. Длина берётся из общего решателя от остановки до скорости эталона с запасом.
 // путь по навмешу от неё до точки броска — почти прямой (≤ RUN_STRAIGHT × по прямой: иначе бот идёт в обход — ступени, ящики — и к точке
-// подходит не с той стороны). Перебор: длина ×2 / ×3 / ×4 / ×1 (запас на разворот: бот приходит к точке разгона со стороны точки броска), отклонение 0 / ±10 / ±20°; не нашлось — null (бросок стоя)
+// подходит не с той стороны). Сначала проверяем короткий физически проходимый разбег, затем варианты длиннее и со смещением.
 var RUN_STRAIGHT = 1.2;   // проектное число
-function runupStart(t, R){
-  var sp = R.speed / (m3() ? m3().unit / m3().cell : 1), d0 = sp*sp/(2*ACCEL) + RUN_MARGIN;   // px
+function runupStart(b, t, R){
+  var geom=m3(), trace=nadeTraceFn();
+  var releaseNav=navAt(t.from.x,t.from.y,b.z);
+  var maximum=SPEED*weaponSpeedMul(b)*PX_UNITS*(R.walk ? WALK_SPEED_FRAC : 1);
+  if(maximum<R.speed*RUN_V) return null;
+  var speed=0, distance=0;
+  for(var i=0;i<TICK_HZ && speed<R.speed*RUN_V;i++){
+    speed=globalThis.playerHorizontalVelocity(speed,0,1,0,maximum,true,false,1/TICK_HZ)[0];
+    distance+=speed/TICK_HZ;
+  }
+  var d0=distance/PX_UNITS+RUN_MARGIN;
   var a0 = DM.atan2(-R.dir[1], R.dir[0]);   // y игры вверх, y радара вниз
-  var Ds = [2, 3, 4, 1], As = [0, 10, -10, 20, -20];
+  var Ds = [1, 2, 3, 4], As = [0, 10, -10, 20, -20];
   for(var i = 0; i < Ds.length; i++) for(var j = 0; j < As.length; j++){
     var a = a0 + As[j]*Math.PI/180, d = d0*Ds[i], p = {x: t.from.x - DM.cos(a)*d, y: t.from.y - DM.sin(a)*d};
-    if(!navAt(p.x, p.y)) continue;
-    var P = buildWaypointPath(p.x, p.y, 0, t.from.x, t.from.y, 0), L = 0, px = p.x, py = p.y;
+    var launchNav=navAt(p.x,p.y,releaseNav?.z);
+    if(!launchNav) continue;
+    var z=navFloorZ(launchNav,p.x,p.y);
+    var toZ=releaseNav ? navFloorZ(releaseNav,t.from.x,t.from.y) : z;
+    var P = buildWaypointPath(p.x, p.y, z, t.from.x, t.from.y, toZ), L = 0, px = p.x, py = p.y;
     P.forEach(function(q){ L += DM.hypot(q[0]-px, q[1]-py); px = q[0]; py = q[1]; });
-    if(P.length && DM.hypot(px-t.from.x, py-t.from.y) < 8 && L <= RUN_STRAIGHT*d) return p;
+    if(!P.length || DM.hypot(px-t.from.x, py-t.from.y)>=8 || L>RUN_STRAIGHT*d) continue;
+    var start=m3Game(geom,p.x,p.y), goal=m3Game(geom,t.from.x,t.from.y);
+    var floor=trace([start[0],start[1],z+34],[start[0],start[1],z+16-STEP_UP_Z],16,1);
+    if(!floor) continue;
+    var state={x:start[0],y:start[1],z:z+18-(18+STEP_UP_Z)*floor.f,vx:0,vy:0,vz:0,onGround:true};
+    var command={x:DM.cos(a),y:-DM.sin(a),speed:maximum,crouch:false};
+    for(var k=0;k<RUN_SEC*TICK_HZ;k++){
+      var previous=state;
+      state=globalThis.playerMotionTick(state,command,trace,NADE_P);
+      var distanceToRelease=DM.hypot(goal[0]-state.x,goal[1]-state.y);
+      if(state.onGround && distanceToRelease<=RUN_MARGIN*PX_UNITS && DM.hypot(state.vx,state.vy)>=R.speed*RUN_V) return p;
+      if((goal[0]-state.x)*command.x+(goal[1]-state.y)*command.y<0 ||
+        (state.contact && state.x===previous.x && state.y===previous.y)) break;
+    }
   }
   return null;
 }
 function runupTick(b, t){
   var R = runupFor(t);
-  if(!t.runPh){ t.runStart = runupStart(t, R); if(!t.runStart){ if(t.runOwn){ nadeTaskEnd(b, "разбег: нет точки разгона", 0); return true; } t.runFail = true; return false; } t.runPh = "to"; }
+  if(!t.runPh){ t.runStart = runupStart(b, t, R); if(!t.runStart){ if(t.runOwn){ nadeTaskEnd(b, "разбег: нет точки разгона", 0); return true; } t.runFail = true; return false; } t.runPh = "to"; }
   if(t.runPh === "to"){
-    if(DM.hypot(t.runStart.x-b.baseX, t.runStart.y-b.baseY) > 6){
+    var before=nadeBotVel(b);
+    if(DM.hypot(t.runStart.x-b.baseX, t.runStart.y-b.baseY) > 6 || (before && DM.hypot(before[0],before[1])>NADE_STILL_V)){
       if(b.state === "hold" && !b._sawEnemy) leaveHold(b);
       if(b.state === "patrol") setPost(b, t.runStart, t.from, false, "lineup"); else return true;   // без удержания: пост с hold притягивается к месту про (proSnap)
       postKeep(b); return true; }
@@ -198,7 +224,7 @@ function runupTick(b, t){
   if(!t.runEnd){ var ex = t.from.x - t.runStart.x, ey = t.from.y - t.runStart.y, el = DM.hypot(ex, ey) || 1, e2 = {x: t.from.x + ex/el*RUN_PAST*2, y: t.from.y + ey/el*RUN_PAST*2};
     t.runEnd = navAt(e2.x, e2.y) ? e2 : {x: t.from.x, y: t.from.y}; }
   setPost(b, t.runEnd, {x: t.x, y: t.y}, false, "lineup");
-  var d = DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY), step = SPEED/TICK_HZ, passed = d > t.runMin;
+  var d = DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY), passed = d > t.runMin;
   // бросок — в ближайший к точке тик: уже у точки (≤ шаг) или прошёл ближайшее место, бывшее ≤ RUN_NEAR; прошёл дальше / не успел — стоя
   if(tick - t.runT0 > RUN_SEC*TICK_HZ || d > t.runMin + RUN_PAST){ if(t.runOwn){ nadeTaskEnd(b, "разбег: не успел / проскочил", 2); return true; } t.runFail = true; t.runPh = null; clearPost(b); return true; }
   // скорость в тик броска — как у эталона (± 10 %, план п. 3): не разогнался — не кидает (проскочит — бросок стоя)
@@ -207,7 +233,7 @@ function runupTick(b, t){
   // эталоне 28° — броска на ходу не было ни разу, стоя «не долетит»). Бросок всё равно подбирается с фактической скоростью (throwNade)
   var rx = t.from.x - t.runStart.x, ry = -(t.from.y - t.runStart.y), rl = DM.hypot(rx, ry) || 1;
   var V = nadeBotVel(b), vOk = V && DM.hypot(V[0], V[1]) >= RUN_V*R.speed && (V[0]*rx + V[1]*ry)/rl >= RUN_COS*DM.hypot(V[0], V[1]);
-  var at = vOk && (d <= step + 2 || (passed && t.runMin <= RUN_NEAR));
+  var at = vOk && (d <= DM.hypot(V[0],V[1])/(PX_UNITS*TICK_HZ) || (passed && t.runMin <= RUN_NEAR));
   t.runMin = Math.min(t.runMin, d);
   if(!at || !nadeReady(b)) return true;
   if(!throwNade(b, t.type, t.x, t.y, true, t.why, !t.runOwn, t.from, t)){
@@ -292,7 +318,10 @@ function updateNadeTask1(b){
       // своя точка броска (gen) — и на ходу: подбор считает бросок со скоростью бойца (nadeBotVel → nadeSolve)
       var vNow = nadeBotVel(b); if(!t.gen && !here && vNow && DM.hypot(vNow[0], vNow[1]) > NADE_STILL_V) return;   // (этап 4) лайнап — стоя: ещё идёт — ждёт
       // не вышло на время (пауза между гранатами, свой в зоне огня) — задание остаётся, попробует снова; раньше снималось молча
-      if(!throwNade(b, t.type, t.x, t.y, true, t.why, !t.gen && !here, t.from, t) && nadeFailIs("wait")) return;   // своя точка (gen) — дуга проверяется
+      if(!throwNade(b, t.type, t.x, t.y, true, t.why, !t.gen && !here, t.from, t) && nadeFailIs("wait")){
+        if(!here && !t.gen) t.waitForAim = tick;
+        return;
+      }
       if(t.gen && b.nadeTask === t && nadeFailIs("far") && nadeRunPlan(b, t)) return;   // (v504) с места не долетает — с разбега
       // (v583a, Д27, прогоны 282–285: смок выхода «Cross» — 11 отказов «не долетит» в 15–39 ед. от точки броска) бросок не из самой точки лайнапа
       // (задача важнее не пускала дойти — бросок «отсюда», LU_NEAR) не долетел — задание не снимается: дойдёт до точки и кинет оттуда (срок — прежний)

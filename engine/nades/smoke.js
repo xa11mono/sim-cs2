@@ -8,19 +8,86 @@
 // выжигает опорника; CT молотовом/HE задерживают выход, флешкой заходят на
 // ретейк; T на пост-планте кидают молотов на бомбу, когда CT дефузят.
 var NADE = {
-  smoke:  {name:"дым",     price:300, fuse:192, radius:BAL.smokeR, life:BAL.smokeLife*64},
-  flash:  {name:"флешка",  price:200, fuse:100},
+  smoke:  {name:"дым",     cs2:"weapon_smokegrenade", price:300, fuse:192, radius:BAL.smokeR, life:BAL.smokeLife*64},
+  flash:  {name:"флешка",  cs2:"weapon_flashbang",    price:200, fuse:100},
   // (v321, М22) урон CS2: 98, сквозь броню 57,5 % (csdb.gg/weapon/he-grenade); радиус 350 ед. игры = 140 ед. карты —
   // число CS:GO (weapons script), для CS2 источник не найден — проектное число. Было: 57 урона, радиус 190, броня ×0,5
-  he:     {name:"HE",      price:300, fuse:100, radius:140, dmg:98, armorK:0.575},
-  molly:  {name:"молотов", price:400, priceCT:500, fuse:90, radius:72, life:BAL.mollyLife*64, dps:40}
+  he:     {name:"HE",      cs2:"weapon_hegrenade",    price:300, fuse:100, radius:140, dmg:98, armorK:0.575},
+  // CS2 Molotov (T): $400, inferno_flame_lifetime 7.0, inferno_max_range 150, inferno_spread_speed_mult 1
+  molly:  {name:"молотов", cs2:"weapon_molotov",      price:400, fuse:90, radius:60, maxRangeU:150, flameRU:28, spacingU:42, maxFlames:16, spreadTicks:48, life:BAL.mollyLife*64, dps:40},
+  // CS2 Incendiary Grenade (CT): $500, inferno_flame_lifetime_incendiary 5.5, inferno_max_range_ct 110, inferno_spread_speed_mult_ct 10
+  inc:    {name:"зажигательная", cs2:"weapon_incgrenade", price:500, fuse:90, radius:44, maxRangeU:110, flameRU:26, spacingU:34, maxFlames:16, spreadTicks:8, life:BAL.incLife*64, dps:40}
 };
+function isFireNade(t){ return t === "molly" || t === "molotov" || t === "weapon_molotov" || t === "inc" || t === "incgrenade" || t === "weapon_incgrenade" || t === "incendiary"; }
+function nadeCanonType(t){
+  if(t === "inc" || t === "incgrenade" || t === "weapon_incgrenade" || t === "incendiary") return "inc";
+  if(t === "molly" || t === "molotov" || t === "weapon_molotov") return "molly";
+  if(t === "weapon_smokegrenade" || t === "smokegrenade") return "smoke";
+  if(t === "weapon_flashbang" || t === "flashbang") return "flash";
+  if(t === "weapon_hegrenade" || t === "hegrenade") return "he";
+  return t;
+}
+function fireNadeForTeam(team){ return team === "CT" ? "inc" : "molly"; }
+function fireNadeOwned(b){ var N = b && b.nades; if(!N) return null; return (N.inc||0) > 0 ? "inc" : (N.molly||0) > 0 ? "molly" : null; }
+function fireNadeCount(b){ var N = (b && b.nades) || b; return N ? ((N.molly||0) + (N.inc||0)) : 0; }
+function nadeTotalCount(N){ return N ? ((N.smoke||0) + (N.flash||0) + (N.he||0) + (N.molly||0) + (N.inc||0)) : 0; }
+function fireScaleU(){ return (typeof MAP !== "undefined" && MAP && MAP.pxUnits) ? MAP.pxUnits : 2.5; }
+function fireDef(t){ return nadeCanonType(t) === "inc" ? NADE.inc : NADE.molly; }
+function fireRangePx(t){ var d = fireDef(t); return d.maxRangeU / fireScaleU(); }
+function fireMaxLife(f){ return fireDef(f && f.type).life; }
+function fireWkey(t){ return nadeCanonType(t) === "inc" ? "INC" : "MOLOTOV"; }
+function fireBuildFlames(fx, fy, fz, type, seed){
+  var d = fireDef(type), K = fireScaleU(), maxR = d.maxRangeU / K, sp = d.spacingU / K, fr = d.flameRU / K;
+  var z0 = (fz != null && typeof visFloorAt === "function") ? visFloorAt(fx, fy, fz) : fz;
+  var nodes = [{x: fx, y: fy, z: z0, r: fr, d: 0, depth: 0, delay: 0}];
+  var q = [0], qi = 0, s = (seed || (Math.round(fx*17 + fy*31) + 1)) | 0;
+  while(qi < q.length && nodes.length < d.maxFlames){
+    var p = nodes[q[qi++]], baseA = typeof hashRand === "function" ? hashRand(s + qi*73) * Math.PI * 2 : 0;
+    for(var branch = 0; branch < 6 && nodes.length < d.maxFlames; branch++){
+      var j1 = typeof hashRand === "function" ? hashRand(s + p.depth*97 + qi*31 + branch*13) : 0.5;
+      var j2 = typeof hashRand === "function" ? hashRand(s + p.depth*53 + qi*19 + branch*29) : 0.5;
+      var ang = baseA + branch*(Math.PI/3) + (j1 - 0.5)*0.45;
+      var step = sp * (0.85 + 0.30*j2);
+      var cx = p.x + DM.cos(ang)*step, cy = p.y + DM.sin(ang)*step;
+      var dc = DM.hypot(cx - fx, cy - fy);
+      if(dc > maxR) continue;
+      if(typeof insideSolidWall === "function" && insideSolidWall(cx, cy)) continue;
+      if(typeof crossesWall === "function" && crossesWall(p.x, p.y, cx, cy)) continue;
+      var cz = (p.z != null && typeof visFloorAt === "function") ? visFloorAt(cx, cy, p.z) : p.z;
+      if(cz != null && p.z != null && Math.abs(cz - p.z) > 48) continue;
+      var tooClose = false;
+      for(var k = 0; k < nodes.length; k++) if(DM.hypot(nodes[k].x - cx, nodes[k].y - cy) < sp*0.62){ tooClose = true; break; }
+      if(tooClose) continue;
+      var dp = p.depth + 1; if(dp > 4) continue;
+      var ratio = Math.min(1, (dc / Math.max(1, maxR))*0.75 + dp*0.08);
+      nodes.push({x: cx, y: cy, z: cz, r: fr, d: dc, depth: dp, delay: Math.round(d.spreadTicks * ratio)});
+      q.push(nodes.length - 1);
+    }
+  }
+  return nodes;
+}
+function fireSmoked(f, smokesList){
+  var list = smokesList || smokes; if(!list || !list.length) return false;
+  var r0 = typeof fireRadiusNow === "function" ? fireRadiusNow(f) : fireRangePx(f && f.type);
+  return list.some(function(sm){
+    var sr = smokeRadiusNow(sm);
+    if(f.flames && f.flames.length){
+      var age = tick - f.born;
+      for(var i = 0; i < f.flames.length; i++){
+        var fl = f.flames[i];
+        if(age >= fl.delay && DM.hypot(sm.x - fl.x, sm.y - fl.y) < sr + fl.r*1.15) return true;
+      }
+      return false;
+    }
+    return DM.hypot(sm.x - f.x, sm.y - f.y) < sr + r0*MOLLY_SMOKE_TOUCH;
+  });
+}
 var NADE_THROW_RANGE = 820;
 var NADE_HEAR_R = 550; // раздел 11.1: с какого расстояния слышно чеку/бросок гранаты противника
 var nadesInAir = [];   // {type, x,y, vx,vy, born, thrower, team, trail:[]}
 var nadeLandHistory = {A:[], B:[]}; // раздел 11.1: где команда обычно кидает молотов/HE по сайту, по матчу
 function recordNadeLand(n){
-  if(n.type !== "molly" && n.type !== "he") return;
+  if(!isFireNade(n.type) && n.type !== "he") return;
   ["A","B"].forEach(function(k){
     if(DM.hypot(n.x-SITES[k].x, n.y-SITES[k].y) < 750){
       nadeLandHistory[k].push({x:n.x, y:n.y, team:n.team});
@@ -30,10 +97,10 @@ function recordNadeLand(n){
 }
 function enemyNadeSpots(team, site){ return nadeLandHistory[site].filter(function(h){ return h.team !== team; }); }
 var smokes = [];       // {x,y,born,until}
-var fires = [];        // {x,y,born,until,team,thrower}
+var fires = [];        // {x,y,z,type,flames,born,until,team,thrower}
 var nadeFx = [];       // визуальные вспышки/взрывы {type,x,y,born}
 
-function emptyNades(){ return {smoke:0, flash:0, he:0, molly:0}; }
+function emptyNades(){ return {smoke:0, flash:0, he:0, molly:0, inc:0}; }
 bots.forEach(function(b){ nadeSetNades(b, emptyNades()); b.nadeTask = null; nadeSetNadeQueue(b, null); damageSetBlindUntil(b, 0); });
 
 // ---------- закуп гранат (вызывается из buyForPlayer) ----------
@@ -44,7 +111,10 @@ var NADE_WISH = {
   // CT: опорники — зажигалка + смок, ротатор/мидер — смок+флешка, роумер — флешка
   anchorA:["molly","smoke","he"], anchorB:["molly","smoke","he"], rotator:["smoke","flash"], mid:["flash","smoke"], roamer:["flash","he"]
 };
-function nadePrice(type, team){ return (type === "molly" && team === "CT") ? NADE.molly.priceCT : NADE[type].price; }
+function nadePrice(type, team){
+  var k = isFireNade(type) ? (type === "molly" && team === "CT" ? "inc" : nadeCanonType(type)) : type;
+  return NADE[k] ? NADE[k].price : 0;
+}
 // (v151) у про на полном закупе почти каждый берёт 3–4 гранаты (за раунд CT
 // кидают ~10, T ~9.4); набор по роли игрока (демки): саппорт/снайпер — больше утилиты
 var NADE_WISH_PRO = {
@@ -64,9 +134,11 @@ function buyNades(b, type){
     var TP = teamNadePlan(b.team, type === "eco" ? "eco" : "force")[b.id] || [];
     if(!b.nades) nadeSetNades(b, emptyNades());
     var keepE = (type === "eco") ? fullNeed(b) - nextLossIncome(b.team) : -1e9;
-    TP.forEach(function(t){ var pr = nadePrice(t, b.team), tot = b.nades.smoke + b.nades.flash + b.nades.he + b.nades.molly;
-      if(tot >= 4 || (t === "flash" ? b.nades.flash >= 2 : b.nades[t] >= 1) || b.money < pr || b.money - pr < keepE) return;
-      economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, t, 1); npBought(b, t); });
+    TP.forEach(function(t){
+      var nt = isFireNade(t) ? fireNadeForTeam(b.team) : t, pr = nadePrice(nt, b.team), tot = nadeTotalCount(b.nades);
+      var fullSlot = nt === "flash" ? b.nades.flash >= 2 : isFireNade(nt) ? fireNadeCount(b.nades) >= 1 : b.nades[nt] >= 1;
+      if(tot >= 4 || fullSlot || b.money < pr || b.money - pr < keepE) return;
+      economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); });
     return;
   }
   var wish = (NADE_WISH_PRO[b.tRole]) || NADE_WISH[b.tRole] || [];
@@ -76,13 +148,13 @@ function buyNades(b, type){
   var keepEco = (type === "eco") ? fullNeed(b) - nextLossIncome(b.team) : -1e9;
   var bought = 0;
   for(var i=0;i<wish.length && bought<budget;i++){
-    var t = wish[i], pr = nadePrice(t, b.team);
-    var total = b.nades.smoke + b.nades.flash + b.nades.he + b.nades.molly;
+    var rawT = wish[i], t = isFireNade(rawT) ? fireNadeForTeam(b.team) : rawT, pr = nadePrice(t, b.team);
+    var total = nadeTotalCount(b.nades);
     if(total >= 4) break;
-    if(t === "flash" ? b.nades.flash >= 2 : b.nades[t] >= 1){ continue; }
+    if(t === "flash" ? b.nades.flash >= 2 : isFireNade(t) ? fireNadeCount(b.nades) >= 1 : b.nades[t] >= 1){ continue; }
     // на хаф/форсе — только если после этого остаётся запас
     if(type !== "full" && b.money - pr < 200 && !(type === "pistol" && b.money >= pr)) continue;
-    if((type === "eco" || type === "pistol") && t === "molly") continue;
+    if((type === "eco" || type === "pistol") && isFireNade(t)) continue;
     if(type === "eco" && b.money - pr < keepEco) continue;
     if(b.money < pr) continue;
     economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, t, 1); npBought(b, t); bought++;

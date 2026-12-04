@@ -25,11 +25,11 @@ function mkState(){
         log: (typeof dlogOf === "function" ? dlogOf(b).concat(dlogOf(b, "_dlog2")) : (b._dlog || []).concat(b._dlog2 || [])).sort(function(x, y){ return x[0] - y[0]; }).map(function(e){ return Math.round((e[0]-tick)/TICK_HZ*10)/10 + " с · " + e[1] + ": " + e[2]; }),   // (v384) журнал решений за 15 с; (15.11) + бой и ход
         // (v385) вспомогательное по игроку: роль, задача места и её уровень, граната в задаче, гранаты, деньги, броня
         role: b.tRole || "", task: b.post ? String(b.post.tag) : "", taskLv: b._task ? b._task.lv : null,
-        nadeTask: b.nadeTask ? b.nadeTask.type + " — " + (b.nadeTask.why || "") : "", nades: b.nades ? {smoke: b.nades.smoke, flash: b.nades.flash, he: b.nades.he, molly: b.nades.molly} : null,
+        nadeTask: b.nadeTask ? b.nadeTask.type + " — " + (b.nadeTask.why || "") : "", nades: b.nades ? {smoke: b.nades.smoke, flash: b.nades.flash, he: b.nades.he, molly: b.nades.molly, inc: b.nades.inc||0} : null,
         money: b.money, armor: b.armor || 0, helmet: !!b.helmet, kit: !!b.kit };
     }),
     smokes: smokes.map(function(s){ return {x: Math.round(s.x), y: Math.round(s.y), place: mkPlace(s.x, s.y)}; }),
-    fires: fires.map(function(s){ return {x: Math.round(s.x), y: Math.round(s.y), place: mkPlace(s.x, s.y)}; }),
+    fires: fires.map(function(s){ return {x: Math.round(s.x), y: Math.round(s.y), type: s.type||"molly", place: mkPlace(s.x, s.y)}; }),
     zones: mkZones()
   };
 }
@@ -166,8 +166,8 @@ async function mkSave(m, status){
   if(MK.assets && m.snap){ try{ var us = await MK.assets.upload(new Blob([mkPack(m.snap)], {type: "application/json"})); doc.snapAsset = us.id; }catch(e){ mkToast("Снимок игры не сохранился: " + (e && (e.code || e.message))); } }
   doc.preSnapAsset = null;   // (v401) снимок до момента — для истории в чате
   if(MK.assets && m.pre){ try{ var up2 = await MK.assets.upload(new Blob([mkPack(m.pre.data)], {type: "application/json"})); doc.preSnapAsset = up2.id; }catch(e){} }
-  if(!MK.db){ MK.local = MK.local || []; doc.id = "local" + doc.created; doc.raw = await mkExportObj(m, null); MK.local.push(doc); mkIdb("put", doc); mkRenderList();
-    mkToast("Базы страницы нет (открыто не в Claude) — отметка сохранена в этом браузере; скачайте её файлом, чтобы передать"); return true; }
+  if(!MK.db){ MK.local = MK.local || []; doc.id = "local" + doc.created; doc.raw = await mkExportObj(m, null); mkMergeLocal([doc]); mkIdb("put", doc); mkDiskSave(doc); mkRenderList();
+    mkToast("Отметка сохранена в браузере и на диск проекта"); return true; }
   try{ await MK.db.collection("marks").doc("m" + doc.created).set(doc); return true; }
   catch(e){ mkToast("Не удалось сохранить отметку: " + (e && (e.code || e.message))); return false; }
 }
@@ -268,7 +268,35 @@ async function mkImportOne(ex, warn){
     status: D.status || "new", created: D.created, updated: Date.now(), imported: Date.now(), importId: ex.id || null, importWarn: warn || [], lab: ex.lab || D.lab || null, map: (ex.map && ex.map.id) || D.map || null};
   if(MK.db && MK.assets){ try{ var up = await MK.assets.upload(new Blob([JSON.stringify(ex)], {type: "application/json"})); row.rawAsset = up.id;
       await MK.db.collection("marks").doc("imp" + Date.now() + Math.floor(Math.random()*1000)).set(row); return; }catch(e){ mkToast("в базе страницы не сохранилась — оставляю в браузере: " + (e && e.message || e)); } }
-  var loc = Object.assign({id: "local-imp-" + Date.now(), raw: ex}, row); MK.local = MK.local || []; MK.local.push(loc); mkIdb("put", loc);
+  var loc = Object.assign({id: "local-imp-" + Date.now(), raw: ex}, row); mkMergeLocal([loc]); mkIdb("put", loc); mkDiskSave(loc);
+}
+function mkKeyOf(d){ return (d && d.raw && d.raw.id) || (d && d.importId) || (d && d.id) || ""; }
+function mkMergeLocal(items){
+  if(!items || !items.length) return false;
+  MK.local = MK.local || [];
+  var changed = false;
+  items.forEach(function(x){
+    if(!x) return;
+    var k = mkKeyOf(x), alt = x.id || "";
+    var dup = MK.local.some(function(y){
+      var yk = mkKeyOf(y);
+      return (k && (yk === k || y.id === k)) || (alt && (y.id === alt || yk === alt)) ||
+        (x.match != null && x.tick != null && x.text && y.match === x.match && y.tick === x.tick && y.text === x.text);
+    });
+    if(!dup){ MK.local.push(x); changed = true; }
+  });
+  return changed;
+}
+function mkCanDisk(){ return typeof location !== "undefined" && /^https?:$/i.test(location.protocol) && /^(localhost|127\.0\.0\.1)$/i.test(location.hostname); }
+function mkDiskSave(row){
+  if(!mkCanDisk() || !row || !row.raw) return Promise.resolve(false);
+  return fetch("/_api/marks", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(row.raw)})
+    .then(function(r){ return r.ok; }).catch(function(){ return false; });
+}
+function mkDiskLoad(){
+  if(!mkCanDisk()) return Promise.resolve([]);
+  return fetch("/_api/marks", {cache: "no-store"}).then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){ return d && Array.isArray(d.marks) ? d.marks : []; }).catch(function(){ return []; });
 }
 // хранилище браузера для отметок без базы страницы (локальная сборка): IndexedDB — снимки большие для localStorage
 function mkIdb(op, row){ return new Promise(function(res){ try{ var r = indexedDB.open("sim-cs2-marks", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("marks", {keyPath: "id"}); };
@@ -384,7 +412,15 @@ function mkShowCopy(t){ var a = mkEl("mkCopyBox"); a.value = t; a.style.display 
   ["mkText", "mkWant"].forEach(function(id){ mkEl(id).addEventListener("keydown", function(e){ if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); mkSubmit(); } }); });
   mkEl("mkCopy").addEventListener("click", mkCopyAll);
   mkEl("mkDlAll").addEventListener("click", mkDownloadAll); mkEl("mkImp").addEventListener("click", mkImportPick);
-  mkIdb("all").then(function(L){ if(L && L.length){ MK.local = (MK.local || []).concat(L.filter(function(x){ return !(MK.local || []).some(function(y){ return y.id === x.id; }); })); mkRenderList(); } });
+  Promise.all([mkIdb("all"), mkDiskLoad()]).then(function(res){
+    var idbList = res[0] || [], diskList = res[1] || [];
+    var changed = mkMergeLocal(diskList);
+    if(mkMergeLocal(idbList)) changed = true;
+    var diskIds = {};
+    diskList.forEach(function(d){ var k = mkKeyOf(d); if(k) diskIds[k] = true; });
+    idbList.forEach(function(d){ var k = mkKeyOf(d); if(d && d.raw && (!k || !diskIds[k])) mkDiskSave(d); });
+    if(changed) mkRenderList();
+  });
   mkEl("mkItems").addEventListener("click", function(e){
     var L = mkSorted(), ok = e.target.getAttribute && e.target.getAttribute("data-ok"), pl = e.target.getAttribute && e.target.getAttribute("data-play"), dl = e.target.getAttribute && e.target.getAttribute("data-dl");
     if(pl != null){ e.stopPropagation(); return mkJump(L[+pl]); }

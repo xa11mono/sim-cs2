@@ -11,10 +11,11 @@ var KEYS_PRO = {hold: {press: [0.047, 0.078, 0.109, 0.188, 0.422], gap: [0.0, 0.
 // на ходу A / D только по делу (пик, стрейф в перестрелке — 470), стоя на угле — как было
 var KEYS_DRIFT = 22/PX_UNITS;   // ед. → px: стоя дольше 2 с про отходят от середины места не дальше 22 ед. (медиана наибольшего отхода, 1127 отрезков, 12 демок) — дальше жмёт обратно
 function keysRand(b, salt){ return hashRand(tick*37 + b.id.charCodeAt(0)*13 + b.id.charCodeAt(b.id.length-1)*29 + salt); }
-function strafeKeysTick(b, dt){
+function strafeKeysTick(b, hasMoved){
   var J = b._keys || (b._keys = {key: 0, until: 0, v: 0, last: 1, ax: null, ay: null, ctx: null});
+  if(hasMoved){ J.ctx = null; J.key = 0; J.v = 0; return false; }
   var sp = (b.curSpeed || 0)*PX_UNITS, ctx = null;
-  if(roundState === "live" && b.alive && !b._fc && !b._boost && !b.planting && !b.defusing && tick >= (b.throwUntil || 0) && !b._climb && !b.onLadder && !b._sbOff){
+  if(roundState === "live" && b.alive && !b._fc && !b._boost && !b.planting && !b.defusing && b.nadeTask?.waitForAim!==tick && tick >= (b.throwUntil || 0) && !b._climb && !b.onLadder && !b._sbOff){
     // (v575, замер 8 матчей: переносов 21 → 62 на 48 раундов) стоя — только когда дошёл (пути нет): качание у конца пути сбивало бота с края пола
     if(sp < 100 && !(b.path && b.pathIdx < b.path.length) && !b._sawEnemy && !(b.post && taskProp(b.post.tag, "holdStrafeSkip")) && !(b.fakeHoldUntil && tick < b.fakeHoldUntil) && !(tick < (b.blindUntil||0))) ctx = "hold"; }
   if(ctx !== J.ctx){ J.ctx = ctx; J.key = 0; J.until = tick; J.ax = b.baseX; J.ay = b.baseY; }
@@ -39,16 +40,13 @@ function strafeKeysTick(b, dt){
     else if(J.key && J.ax != null && ((b.baseX - J.ax)*J.ux + (b.baseY - J.ay)*J.uy)*J.key > KEYS_DRIFT){ J.key = 0; J.until = tick + Math.max(1, Math.round(peekQ(KEYS_PRO[ctx].gap, keysRand(b, 1))*TICK_HZ)); }
   } else { if(!J.v) return; J.key = 0; }
   var ux = J.ux, uy = J.uy;
-  var vmax = SPEED*weaponSpeedMul(b)*(b.walking ? WALK_SPEED_FRAC : 1), v = J.v, av = Math.abs(v);   // (v583a, Д8) на шифте в CS2 и вбок не быстрее шага
-  if(J.key && v*J.key >= 0) v = J.key*Math.min(vmax, av + Math.max(0, CS_ACCEL*vmax - CS_FRIC*av)*dt);
-  else { var dec = (J.key ? csDecel(av, vmax) : CS_FRIC*Math.max(av, CS_STOP/PX_UNITS))*dt; v = av <= dec ? 0 : v - (v < 0 ? -1 : 1)*dec; }
-  J.v = v;
-  if(Math.abs(v) < 1e-3) return;
-  var nx = b.baseX + ux*v*dt, ny = b.baseY + uy*v*dt;
-  // (v575, прогон 233: переносов 59 → 156 на 100 раундов Mirage — качание уводило за край навмеша, где стены нет, потом бота возвращало рывком)
-  // шаг качания — только внутрь пола навмеша своего уровня, без допуска у края: с края (допуск 3 ед., у связанных участков до 10) новый путь
-  // уводил за край (Mirage B Apps, 454,433: участки 1940 / 1960 кончаются на y 426, бот с 428 шёл на 433 — «вне навмеша», перенос)
+  if(!J.key && !J.v) return false;
+  var vmax = SPEED*weaponSpeedMul(b)*(b.walking ? WALK_SPEED_FRAC : 1);
+  // Шаг удержания угла остаётся в пределах того же этажа, как и до переноса в общий решатель.
   var lvK = navArea(b._area) ? navArea(b._area).z : b.z;
-  if(stepBlocked(b.baseX, b.baseY, nx, ny, b) || !navNearLevel(nx, ny, 0, lvK)){ J.v = 0; return; }   // упёрся — клавишу не отпускает (у про длинные нажатия на малой скорости — в стену)
-  b.baseX = nx; b.baseY = ny; J.px = nx; J.py = ny;
+  var remainsOnFloor = function(x,y){ return navNearLevel(x,y,0,lvK); };
+  var moved = botPathMotion(b,ux*J.key,uy*J.key,vmax,false,false,remainsOnFloor);
+  J.v = moved ? (b._pmotion.vx*ux-b._pmotion.vy*uy)/PX_UNITS : 0;
+  J.px = b.baseX; J.py = b.baseY;
+  return moved;
 }

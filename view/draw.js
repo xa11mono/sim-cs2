@@ -3,7 +3,8 @@ function draw(){
   // (Р3.2 команда) контекст мозга: общие для частей переменные (S0, alpha, chkP, contacts, fxR, timeArc)
   var K = {};
   ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle = "#060806"; ctx.fillRect(0,0,cv.width,cv.height);
+  var isBlast = typeof isBlastHud === "function" ? isBlastHud() : (typeof HUD_STYLE !== "undefined" && HUD_STYLE === "blast");
+  ctx.fillStyle = isBlast ? "#070a12" : "#060806"; ctx.fillRect(0,0,cv.width,cv.height);
   ctx.save();
   ctx.setTransform(view.scale,0,0,view.scale,view.panX,view.panY);
   if(imgReady) ctx.drawImage(img,0,0,2048,2048);
@@ -69,6 +70,7 @@ function draw(){
   drawTracers(K);
   drawLayers(K);
   drawBots(K);
+  if(typeof NAI_BENCH !== "undefined" && NAI_BENCH.draw2d) NAI_BENCH.draw2d(ctx);
   if(draw.noHud) return;   // (v463) кадр повтора клатча (replay): только мир, без табло и панелей
   domText(document.getElementById("hContacts"), K.contacts/1);   // (v397, М146) только изменившееся — см. domText
   var ctEl = document.getElementById("contact"), ctD = K.contacts>0 ? "block" : "none"; if(ctEl.style.display !== ctD) ctEl.style.display = ctD;
@@ -88,12 +90,12 @@ function draw(){
   }
   domText(document.getElementById("hBomb"), bst);
   scoreboardUpdate(rtLeft);
-  if(!draw._plN || ++draw._plN > 6){ draw._plN = 1; playersUpdate(); }
+  if(!draw._plN || ++draw._plN > ((typeof isBlastHud === "function" && isBlastHud()) ? 2 : 6)){ draw._plN = 1; playersUpdate(); }
   if(!draw._econN || ++draw._econN > 8){ draw._econN = 1; renderEcon(); }
   kfExpireTick();   // (v437) затухание строк киллфида
 
   // (v437, владелец 27.10) плашки «ЗАКУПКА · раунд N» больше нет — время закупа на табло, типы закупа и тактика — в «Экономике»
-  if(roundState === "matchover"){
+  if(roundState === "matchover" && !(typeof isBlastHud === "function" && isBlastHud())){
     ctx.save();
     ctx.setTransform(1,0,0,1,0,0);
     ctx.fillStyle = "rgba(6,8,6,0.65)"; ctx.fillRect(0,0,cv.width,cv.height);
@@ -107,7 +109,7 @@ function draw(){
   if(roundState === "ending"){
     ctx.save();
     ctx.setTransform(1,0,0,1,0,0);
-    ctx.fillStyle = "rgba(6,8,6,0.55)"; ctx.fillRect(0,0,cv.width,cv.height);
+    ctx.fillStyle = (typeof isBlastHud === "function" && isBlastHud()) ? "rgba(7,10,18,0.42)" : "rgba(6,8,6,0.55)"; ctx.fillRect(0,0,cv.width,cv.height);
     // (карточка итога раунда — HTML-оверлей #roundCard; отсчёт до следующего раунда — полоса внизу карточки, 640)
     ctx.restore();
   }

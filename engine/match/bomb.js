@@ -258,7 +258,8 @@ function bombTick(){
       }
       if(tick >= c.plantUntil){
         c.planting = false;
-        bomb.state = "planted"; bomb.site = tac.site; bomb.x = c.baseX; bomb.y = c.baseY; bomb.z = c.z;   // (v353) высота — для «видно ли бомбу» при дефузе soundEv("sndBomb", "planted", c.baseX, c.baseY);
+        bomb.state = "planted"; bomb.site = tac.site; bomb.x = c.baseX; bomb.y = c.baseY; bomb.z = c.z;   // (v353) высота — для «видно ли бомбу» при дефузе
+        soundEv("sndBomb", "planted", c.baseX, c.baseY);
         bomb.plantTick = tick; bomb.explodeTick = tick + BOMB_TICKS; bomb.carrier = null;
         economySetMoney(c, Math.min(MAX_MONEY, c.money + 300));
         logEvent(c.id+" заложил бомбу на "+tac.site+" (+$300)", true);

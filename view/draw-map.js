@@ -222,6 +222,16 @@ function drawNav(K){
     // в кадр попадало 0, 1 или 2 тика, и в бою (до ≈ 10° за тик) прицел шёл ступеньками 0 / 10 / 20° за кадр
     var fA = Math.max(0, Math.min(1, accumulator / TICK_MS)), f0 = b.pfacing, f1 = b.facing;
     var fI = f1 === undefined ? undefined : (f0 === undefined ? f1 : f0 + ((((f1 - f0) + Math.PI) % (2*Math.PI) + 2*Math.PI) % (2*Math.PI) - Math.PI)*fA);
+    // На доле тика продолжаем уже назначенный поворот из профиля демок.
+    // Коррекция равна нулю на границах тика, поэтому сохраняется фактический боевой угол.
+    if(fI !== undefined && f0 !== undefined && b._hand){
+      for(var seg of b._hand.segs){
+        var age = tick - seg.t0 + 1;
+        if(age < 1 || age > seg.T) continue;
+        var p0 = handProgress((age-1)/seg.T), p1 = handProgress(age/seg.T);
+        fI += seg.A*(handProgress((age-1+fA)/seg.T)-p0-(p1-p0)*fA);
+      }
+    }
     b._visFacing = fI === undefined ? undefined : fI + sway;
     b._idlePhase = ph;
   });
@@ -262,7 +272,7 @@ function drawRays(K){
         pts.push([bx + dx*tMin, by + dy*tMin]);
       }
       var hot = b._sawEnemy, blind = tick < b.blindUntil;
-      var base = b.team === "CT" ? "90,155,217" : "217,162,74";
+      var base = typeof hudTeamRgb === "function" ? hudTeamRgb(b.team) : (b.team === "CT" ? "90,155,217" : "217,162,74");
       if(hot) base = "236,214,96";
       var g = ctx.createRadialGradient(bx, by, 0, bx, by, R);
       var a0 = blind ? 0.05 : (hot ? 0.34 : 0.22);

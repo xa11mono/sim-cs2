@@ -146,17 +146,69 @@ function labOpen(on){
   var U = LABV.ui; if(!U) return; U.menu.classList.toggle("on", !!on); if(!on) return;
   var C = LAB_CATALOG, TC = labTacCats(), map = (MAP && MAP.name || "").toLowerCase(), cat = LABV.cat || (TC[0] && TC[0].id) || "err:wait";
   var issues = (LABV.store.issues || []).filter(function(x){ return x.status !== "архив"; }), wait = issues.filter(function(x){ return x.status === "ожидает проверки владельцем"; }), hist = (LABV.store.history || []).slice(-30).reverse();
-  var sec = cat.indexOf("tac:") === 0 ? "tac" : cat.indexOf("mech:") === 0 ? "mech" : "err";
+  var sec = cat.indexOf("tac:") === 0 ? "tac" : cat.indexOf("mech:") === 0 ? "mech" : cat.indexOf("nai:") === 0 ? "nai" : "err";
+  if(sec === "nai"){
+    var bridge = {
+      map: function(){ return MAP; },
+      card: function(){ return LABV.card; },
+      labv: function(){ return LABV; },
+      labOpen: labOpen, wkToPage: wkToPage, freshMatch: freshMatch,
+      clockPause: clockPause, clockTick: clockTick, roundSetState: roundSetState,
+      nadeWorldSet: nadeWorldSet, damageSetAlive: damageSetAlive, damageSetHp: damageSetHp,
+      moveSetX: moveSetX, moveSetY: moveSetY,
+      nadesTick: nadesTick, nadeSpawnState: typeof nadeSpawnState === "function" ? nadeSpawnState : null, nadeLaunch: nadeLaunch, nadeState: nadeState, nadeThrow: nadeThrow,
+      nadeTraceFn: nadeTraceFn, m3: m3, m3Radar: m3Radar,
+      m3Floors: typeof m3Floors === "function" ? m3Floors : null,
+      d3FloorBelow: typeof d3FloorBelow === "function" ? d3FloorBelow : null,
+      soundEv: typeof soundEv === "function" ? soundEv : null,
+      showSync: typeof showSync === "function" ? showSync : null,
+      d3Toggle: typeof d3Toggle !== "undefined" ? d3Toggle : null,
+      d3Frame: typeof d3Frame === "function" ? d3Frame : null,
+      d3Draw2D: typeof d3Draw2D === "function" ? d3Draw2D : null,
+      mkToast: mkToast,
+      snap: function(){
+        return {
+          tick: tick, bots: bots, nadesInAir: nadesInAir, smokes: smokes, fires: fires, nadeFx: nadeFx,
+          view: view, cv: cv,
+          NADE: typeof NADE !== "undefined" ? NADE : null,
+          SND: typeof SND !== "undefined" ? SND : null,
+          D3: typeof D3 !== "undefined" ? D3 : null,
+          OBS: typeof OBS !== "undefined" ? OBS : null,
+          D3_KZ: typeof D3_KZ !== "undefined" ? D3_KZ : 1,
+          NADE_P: typeof NADE_P !== "undefined" ? NADE_P : null
+        };
+      }
+    };
+    if(typeof NAI_BENCH !== "undefined" && NAI_BENCH.attach) NAI_BENCH.attach(bridge);
+    else if(!document.getElementById("naiBenchScript")){
+      var loadBench = function(){
+        if(document.getElementById("naiBenchScript")) return;
+        var sc = document.createElement("script"); sc.setAttribute("id", "naiBenchScript"); sc.setAttribute("src", "/tools/nades_ai/lab_bench.js");
+        sc.onload = function(){ if(typeof NAI_BENCH !== "undefined" && NAI_BENCH.attach) NAI_BENCH.attach(bridge); if(U.menu.classList.contains("on")) labOpen(true); };
+        sc.onerror = function(){ mkToast("Не удалось загрузить /tools/nades_ai/lab_bench.js"); };
+        document.head.appendChild(sc);
+      };
+      if(typeof NAI_EXEC !== "undefined") loadBench();
+      else if(!document.getElementById("naiExecScript")){
+        var ex = document.createElement("script"); ex.setAttribute("id", "naiExecScript"); ex.setAttribute("src", "/tools/nades_ai/lineup_exec.js");
+        ex.onload = loadBench;
+        ex.onerror = function(){ mkToast("Не удалось загрузить /tools/nades_ai/lineup_exec.js"); };
+        document.head.appendChild(ex);
+      }
+    }
+  }
   var item = function(id, title, n, cls){ return "<button class='labCat" + (id === cat ? " on" : "") + (cls ? " " + cls : "") + "' data-cat='" + id + "'><span>" + labEsc(title) + "</span>" + (n != null ? "<i>" + n + "</i>" : "") + "</button>"; };
-  var tabs = "<div class=tabs>" + [["tac", "Тактика", (TC[0] || {}).id], ["mech", "Механики", "mech:" + C.groups[0].id], ["err", "Ошибки" + (wait.length ? " · " + wait.length : ""), "err:wait"]].map(function(t){
+  var tabs = "<div class=tabs>" + [["tac", "Тактика", (TC[0] || {}).id], ["mech", "Механики", "mech:" + C.groups[0].id], ["nai", "Гранаты · nades.ai", "nai:sample"], ["err", "Ошибки" + (wait.length ? " · " + wait.length : ""), "err:wait"]].map(function(t){
     return "<button class='tab" + (sec === t[0] ? " on" : "") + "' data-cat='" + t[2] + "'>" + labEsc(t[1]) + "</button>"; }).join("") + "</div>";
-  var nav = sec === "tac" ? TC.map(function(g){ return item(g.id, g.title, g.items.length, g.items.length ? "" : "dim"); }).join("") :
+  var nav = sec === "nai" ? (typeof NAI_BENCH !== "undefined" ? NAI_BENCH.renderNav(cat, map) : "<div class=labEmpty>Загрузка модуля nades.ai…</div>") :
+    sec === "tac" ? TC.map(function(g){ return item(g.id, g.title, g.items.length, g.items.length ? "" : "dim"); }).join("") :
     sec === "mech" ? C.groups.map(function(g){ return item("mech:" + g.id, g.title, g.cards.length); }).join("") :
     item("err:wait", "Ждут вашей проверки", wait.length, wait.length ? "wait" : "") + item("err:all", "Все ошибки", issues.length) + item("err:hist", "История запусков", hist.length);
   var card = function(o){ return "<div class='labCard" + (LABV.card === o.id ? " on" : "") + (o.off ? " off" : "") + "' data-card='" + labEsc(o.id) + "'>" + labThumb(o) + "<div class=labInd>" + labInd(o.link || o.id) + "</div><b>" + labEsc(o.title) + "</b><small>" + labEsc(o.sub) + "</small></div>"; };
   var issueRow = function(x){ return "<button class=labCat data-issue='" + x.id + "'><span>" + labEsc(x.text.slice(0, 90)) + "<br><small style='color:var(--text-dim)'>" + labEsc(labIssueWhere(x)) + "</small></span><i>" + labEsc(x.status) + "</i></button>"; };
   var mid;
-  if(sec === "tac"){ var G = TC.filter(function(g){ return g.id === cat; })[0] || {items: []};
+  if(sec === "nai"){ mid = typeof NAI_BENCH !== "undefined" ? NAI_BENCH.renderMid(cat, map) : "<div class=labEmpty>Загрузка стенда верификации nades.ai…</div>"; }
+  else if(sec === "tac"){ var G = TC.filter(function(g){ return g.id === cat; })[0] || {items: []};
     mid = G.items.length ? "<div class=labGrid>" + G.items.map(function(o){ return card({id: o.id, link: o.link, scheme: o.scheme, title: o.title, sub: o.kind + " · событие: " + o.ev}); }).join("") + "</div>" :
       "<div class=labEmpty>На карте " + labEsc(MAP && MAP.name || "") + " нет реализованных розыгрышей этого вида.</div>"; }
   else if(sec === "mech"){ var gid = cat.slice(5), GR = C.groups.filter(function(g){ return g.id === gid; })[0] || {cards: []};
@@ -164,19 +216,21 @@ function labOpen(on){
       return card({id: c.id, title: labTitle(c), sub: !here ? "для другой карты" : resolved.sit ? "событие: " + labSitName(resolved.sit) : "запуск по отметке / инструментом", off: !here || !resolved.sit}); }).join("") + "</div>"; }
   else mid = cat === "err:hist" ? (hist.length ? hist.map(function(h, i){ return "<button class=labCat data-hist='" + i + "'><span>" + labEsc(labWhatName(h.scenario)) + (h.outcome ? " — " + labEsc(h.outcome) : "") + "</span><i>seed " + h.seed + "</i></button>"; }).join("") : "<div class=labEmpty>Запусков пока не было.</div>") :
     ((cat === "err:wait" ? wait : issues).map(issueRow).join("") || "<div class=labEmpty>" + (cat === "err:wait" ? "Исправлений, ждущих вашей проверки, нет." : "Ошибок пока не зарегистрировано: запустите сценарий и нажмите «Отметить ошибку».") + "</div>");
+  var sideHtml = sec === "nai" ? (typeof NAI_BENCH !== "undefined" ? NAI_BENCH.renderSide(LABV.card, map) : "<div class=labEmpty>Загрузка…</div>") : labSide();
   U.menu.innerHTML = "<div class=hd><h2>Лаборатория сценариев · " + labEsc(MAP && MAP.name || "") + "</h2>" + tabs + "<button class=sec id=labExp>Экспорт</button><button class=sec id=labImp>Импорт</button><button class='sec x' id=labClose aria-label='Закрыть'>×</button></div>" +
-    "<div class='col nav'>" + nav + "</div><div class=col>" + mid + "</div><div class=col id=labSide>" + labSide() + "</div>";
+    "<div class='col nav'>" + nav + "</div><div class=col>" + mid + "</div><div class=col id=labSide>" + sideHtml + "</div>";
   U.menu.querySelectorAll("[data-cat]").forEach(function(el){ el.onclick = function(){ LABV.cat = el.dataset.cat; labOpen(true); }; });
   U.menu.querySelectorAll("[data-card]").forEach(function(el){ el.onclick = function(){ LABV.card = el.dataset.card; labOpen(true); }; });
   U.menu.querySelectorAll("[data-issue]").forEach(function(el){ el.onclick = function(){ labIssueOpen(el.dataset.issue); }; });
   U.menu.querySelectorAll("[data-hist]").forEach(function(el){ el.onclick = function(){ var h = hist[+el.dataset.hist]; if(h){ LABV.card = h.scenario; labRun(h.cfg, h.seed, h.scenario); } }; });
   document.getElementById("labExp").onclick = labExport; document.getElementById("labImp").onclick = labImport; document.getElementById("labClose").onclick = function(){ labOpen(false); };
-  labSideBind();
+  if(sec === "nai" && typeof NAI_BENCH !== "undefined") NAI_BENCH.bindMenu(U.menu, function(){ labOpen(true); });
+  else labSideBind();
 }
 function labCard(id){ return LAB_CATALOG.cards.filter(function(c){ return c.id === id; })[0] || null; }
 function labTitle(c){ return c.title.replace(/\s*\(историческая отметка[^)]*\)/, ""); }
 function labSitName(spec){ var p = String(spec || "").replace(/^sit:/, "").split(":"), n = LAB_SIT_NAME[p[0]] || p[0];
-  return n + (p[1] ? " (" + ({smoke: "дым", flash: "флешка", he: "HE", molly: "молотов", "1v1": "1 на 1", "1vN": "1 на N", T1vN: "у T один", CT1vN: "у CT один", T: "T", CT: "CT"}[p[1]] || p[1]) + ")" : ""); }
+  return n + (p[1] ? " (" + ({smoke: "дым", flash: "флешка", he: "HE", molly: "молотов", inc: "зажигательная", "1v1": "1 на 1", "1vN": "1 на N", T1vN: "у T один", CT1vN: "у CT один", T: "T", CT: "CT"}[p[1]] || p[1]) + ")" : ""); }
 // название того, что запускалось: розыгрыш / ситуация / карточка механики
 function labWhatName(id){ var o = labTacItem(id), c = labCard(id); return o ? o.title : c ? labTitle(c) : id || "свободный запуск"; }
 function labIssueWhere(x){ return [x.scenario].concat(x.links || []).filter(function(v, i, A){ return v && A.indexOf(v) === i; }).map(function(k){
@@ -333,7 +387,7 @@ function labBar(){
     "<div class='more" + (LABV.more ? " on" : "") + "'><h4>Вид</h4><div class=g><button id=lab2d>2D</button><button id=lab3d>3D</button><button id=labPov>От игрока</button><button id=labFree>Свободная камера</button></div>" +
       "<h4>Игрок</h4><select id=labPl style='width:100%;height:28px'><option value=''>все игроки</option>" + bots0 + "</select>" +
       "<h4>События на шкале</h4><div class=g>" + [["kill", "убийства"], ["throw", "броски"], ["det", "срабатывания"], ["bomb", "бомба"], ["recall", "переколы"], ["blocked", "строгий режим"], ["diag", "диагностика"]].map(function(k){ return "<label><input type=checkbox data-f='" + k[0] + "'" + (LABV.filt[k[0]] !== 0 ? " checked" : "") + "> " + k[1] + "</label>"; }).join("") + "</div>" +
-      "<h4>Гранаты</h4><div class=g>" + ["smoke", "flash", "he", "molly"].map(function(k){ return "<label><input type=checkbox data-nf='" + k + "'" + ((LABV.nf || {})[k] !== 0 ? " checked" : "") + "> " + labIco(k, 1, "var(--text)") + " " + LAB_NADE_RU[k] + "</label>"; }).join("") + "</div>" +
+      "<h4>Гранаты</h4><div class=g>" + ["smoke", "flash", "he", "molly", "inc"].map(function(k){ return "<label><input type=checkbox data-nf='" + k + "'" + ((LABV.nf || {})[k] !== 0 ? " checked" : "") + "> " + labIco(k, 1, "var(--text)") + " " + LAB_NADE_RU[k] + "</label>"; }).join("") + "</div>" +
       "<h4>Разбор</h4><div class=g><button id=labIn>Инспектор</button><button id=labRep>Отчёт</button><button id=labMarks>Отметки</button><button id=labMark>Отметить момент</button><button id=labFromMk>Сценарий отсюда</button><button id=labStopB>Остановить запись</button></div></div>" +
     "</div><div class=nav2><span class=cph>" + (cur ? "<i style='background:var(" + (LAB_CH_COL[cur.key] || "--line-2") + ")'></i>" + labEsc(cur.name) + " <small>" + labClock(cur.from - t0) + " — " + labClock(cur.to - t0) + "</small>" : "<small>вне фаз</small>") + "</span>" +
     "<button id=labChP>⏮ Пред. фаза</button><button id=labChN>След. фаза ⏭</button>" + (LABV.main ? "<button id=labMain class=main>◎ Главный эпизод</button>" : "") +

@@ -20,19 +20,20 @@
     GRAV: 320,             // ед/с²: sv_gravity 800 × гравитация гранаты 0,4 (исходники; демки подтверждают — NADES.md)
     SPEED: 675,            // скорость броска: throw velocity 750 × 0,9 (исходники; демки подтверждают)
     STR_MIN: 0.3,          // сила: скорость × (0,3 + 0,7 × strength); strength 1 — ЛКМ, 0,5 — обе, 0 — ПКМ
-    PVEL: 1.25,            // доля скорости игрока по горизонтали, которая добавляется к гранате (исходники; демки 1,19–1,26)
-    // вертикаль от игрока (демки; в CS2 не так, как в исходниках CS:GO «× 1,25»):
-    JUMP_V: 301.993,       //  прыжок в тот же миг, что бросок (бинд; в демке скорость ещё без прыжка) — sv_jump_impulse
-                           //  (демки: подгонка 300–302)
-    JUMP_Z: 272,           //  бросок в прыжке (игрок уже поднимается) — постоянная прибавка, от скорости игрока не зависит
-                           //  (демки: 270–273; модель «vz × k» хуже: совпадений 30–40 % против 58–68 %) — проектное число
-                           //  падение / скаты — 0 (демки: подгонка −0,03…−0,09 × vz)
-    AIR_VZ: 60,            // игрок поднимается быстрее 60 ед/с — это прыжок (на земле, на скатах |vz| меньше)
+    PVEL: 1.25,            // коэффициент наследования скорости игрока по горизонтали X, Y (Source 2)
+    GRAV_P: 800,           // sv_gravity игрока (прыжок и полёт игрока до выпуска гранаты)
+    JUMP_V: 301.993,       // sv_jump_impulse: начальная вертикальная скорость прыжка
+    JUMP_SPAWN: 6.68,      // тиков от +jump до выпуска гранаты (CS2 subtick windup ≈ 104 мс)
+    JUMP_Z: 273.1,         // CS2 Jump-Throw Consistency: вертикальная прибавка в восходящем прыжке (PVEL × (JUMP_V − GRAV_P·6.68/64))
+                           // на склонах (на земле) и при падении (vz <= 0) CS2 даёт 0
+    AIR_VZ: 60,            // порог восходящей вертикальной скорости прыжка (на скатах/при падении <= 0 или o.air=false → 0)
     EYE: 64.06, EYE_DUCK: 46.04,   // высота глаз от ног: стоя / присев (CS2; демки: 63)
     SRC_DZ: 12,            // рука ниже глаз на 12 × (1 − strength) (исходники: vecSrc.z += strength·12 − 12)
     SRC_FWD: 22, SRC_BACK: 6,      // точка вылета: луч от глаз вперёд на 22, граната — на 6 ближе (≈ 16 перед глазами)
     PITCH_LIFT: 10,        // наклон поднимается на (90 − |pitch|) × 10/90 (исходники)
-    ELAST: 0.45,           // упругость гранаты (исходники; демки 0,44–0,49); отскок: v ← (v − 2(v·n)n) × 0,45
+    ELAST: 0.45,           // упругость гранаты (исходники; демки 0,44–0,49); отскок: v ← (v − 2(v·n)n) × elast
+    ELAST_HI_V: 690,       // порог скорости удара о пол (u/s), выше которого крутой удар гасится (CS2 DESIGN.md)
+    ELAST_HI_COS: 0.5,     // минимальный cos угла к нормали (|v·n|/|v| > 0.5): el = ELAST * (1.5 - cos)
     STOP_V: 30,            // медленнее 30 ед/с после удара — остановилась (на полу) / прилипла (о стену); демки 29–37
     FLOOR_NZ: 0.7,         // «пол» — нормаль круче 0,7 вверх
     FUSE: { flash: 1.627, he: 1.627 }, // запал от вылета, с (демки: 104,15 тика полёта; разрыв через 110–111 тиков после броска)
@@ -47,22 +48,44 @@
 
   var D2R = Math.PI / 180;
 
+  // Подъём игрока при одновременном +jump за время windup (tauJ) с проверкой потолка.
+  function nadeJumpState(o, trace) {
+    var pv = o.vel || [0, 0, 0];
+    var spJ = (o.spawn !== undefined && o.spawn > 0) ? Math.min(o.spawn, P.JUMP_SPAWN) : P.JUMP_SPAWN;
+    var tauJ = spJ / P.TICK;
+    var dz = P.JUMP_V * tauJ - 0.5 * P.GRAV_P * tauJ * tauJ;
+    if (trace && dz > 0) {
+      var eyeZ = o.pos[2] + (o.duck ? P.EYE_DUCK : P.EYE);
+      var hc = trace([o.pos[0], o.pos[1], eyeZ], [o.pos[0], o.pos[1], eyeZ + dz], 4);
+      if (hc && hc.n && hc.n[2] < -0.5 && hc.f < 1) dz = Math.max(0, dz * hc.f);
+    }
+    return {
+      pos: [o.pos[0], o.pos[1], o.pos[2] + dz],
+      vel: [pv[0], pv[1], P.JUMP_V - P.GRAV_P * tauJ]
+    };
+  }
+
   // Бросок: откуда и с какой скоростью вылетает граната.
-  // o: {pos:[x,y,z] ноги, yaw, pitch, duck, vel:[vx,vy,vz] игрока, strength 0..1}; trace — как у nadeFly (для точки вылета у стены)
+  // o: {pos:[x,y,z] ноги, yaw, pitch, duck, vel:[vx,vy,vz] игрока, strength 0..1, jump?:bool, air?:bool, spawn?:тики};
   function nadeLaunch(o, trace) {
+    var pos = o.pos, pv = o.vel || [0, 0, 0];
+    var isJump = !!o.jump;
+    if (isJump) {
+      var js = nadeJumpState(o, trace);
+      pos = js.pos; pv = js.vel;
+    }
     var s = Math.max(0, Math.min(1, o.strength));
     var pit = o.pitch; if (pit > 90) pit -= 360; else if (pit < -90) pit += 360;
     pit -= (90 - Math.abs(pit)) * P.PITCH_LIFT / 90;
     var cp = DM.cos(pit * D2R), yw = o.yaw * D2R;
     var f = [cp * DM.cos(yw), cp * DM.sin(yw), -DM.sin(pit * D2R)];
-    var eye = [o.pos[0], o.pos[1], o.pos[2] + (o.duck ? P.EYE_DUCK : P.EYE) + P.SRC_DZ * (s - 1)];
+    var eye = [pos[0], pos[1], pos[2] + (o.duck ? P.EYE_DUCK : P.EYE) + P.SRC_DZ * (s - 1)];
     var end = [eye[0] + f[0] * P.SRC_FWD, eye[1] + f[1] * P.SRC_FWD, eye[2] + f[2] * P.SRC_FWD];
-    var h = trace ? trace(eye, end, P.R) : null, k = h ? P.SRC_FWD * h.f : P.SRC_FWD;
-    k -= P.SRC_BACK;
+    var h = trace ? trace(eye, end, P.R) : null, k = (h ? P.SRC_FWD * h.f : P.SRC_FWD) - P.SRC_BACK;
+    if (k < 0) k = 0;
     var p = [eye[0] + f[0] * k, eye[1] + f[1] * k, eye[2] + f[2] * k];
-    var sp = P.SPEED * (P.STR_MIN + (1 - P.STR_MIN) * s), pv = o.vel || [0, 0, 0];
-    // вертикаль от игрока: прыжок на бинде — JUMP_V, уже в прыжке (поднимается) — JUMP_Z, иначе — 0
-    var vzp = o.jump ? P.JUMP_V : pv[2] > P.AIR_VZ ? P.JUMP_Z : 0;
+    var sp = P.SPEED * (P.STR_MIN + (1 - P.STR_MIN) * s);
+    var vzp = isJump ? (pv[2] * P.PVEL) : (o.air !== false && pv[2] > P.AIR_VZ) ? P.JUMP_Z : 0;
     var v = [f[0] * sp + pv[0] * P.PVEL, f[1] * sp + pv[1] * P.PVEL, f[2] * sp + vzp];
     return { p: p, v: v };
   }
@@ -71,8 +94,8 @@
   // type: smoke | flash | he | molotov (в игре — molly). trace(A, B) → null (чисто) или {f: доля пути 0..1, n: [nx,ny,nz]
   // нормаль навстречу полёту, sky: bool}. st.how после разрыва: fuse | floor | air | stop | lost | maxt.
   function nadeState(type, p, v) {
-    return { type: type, molly: type === 'molotov' || type === 'molly', p: p.slice(), v: v.slice(), t: 0, rest: false,
-             bounces: [], how: null };
+    return { type: type, molly: type === 'molotov' || type === 'molly' || type === 'inc' || type === 'incgrenade' || type === 'weapon_incgrenade' || type === 'incendiary' || type === 'weapon_molotov',
+             p: p.slice(), v: v.slice(), t: 0, rest: false, bounces: [], how: null };
   }
   function nadeStep(st, trace) {
     var dt = 1 / P.TICK, fuse = P.FUSE[st.type], p = st.p, v = st.v;
@@ -106,16 +129,22 @@
       // отскок (ResolveFlyCollisionCustom): отражение × упругость
       // (демки: отдельная упругость вдоль поверхности 0,41–0,43 и по материалу 0,9–1,0 ничего не дают — одна на всё)
       var dn = v[0] * h.n[0] + v[1] * h.n[1] + v[2] * h.n[2];
-      v = [(v[0] - 2 * dn * h.n[0]) * P.ELAST, (v[1] - 2 * dn * h.n[1]) * P.ELAST, (v[2] - 2 * dn * h.n[2]) * P.ELAST];
+      var avn = Math.abs(dn);
+      var el = P.ELAST;
+      if (floor && v0 > P.ELAST_HI_V && v0 > 1e-6) {
+        var cosA = avn / v0;
+        if (cosA > P.ELAST_HI_COS) el = P.ELAST * (1.5 - cosA);
+      }
+      v = [(v[0] - 2 * dn * h.n[0]) * el, (v[1] - 2 * dn * h.n[1]) * el, (v[2] - 2 * dn * h.n[2]) * el];
       var sp2 = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
       hit[8] = Math.sqrt(sp2);
       if (sp2 < P.STOP_V * P.STOP_V) {
         hit[8] = 0;
         v = [0, 0, 0];
-        if (floor) { st.rest = true; break; }
+        if (floor) st.rest = true;
+        break;
       }
-      if (!floor) break;            // от стены: остаток хода в этот тик не доигрывается (как в исходниках)
-      frac = frac * (1 - f);        // от пола: остаток хода — с новой скоростью
+      frac = frac * (1 - f);        // остаток хода в этот тик доигрывается с новой скоростью
       mv = [v[0] * dt, v[1] * dt, v[2] * dt];
     }
     st.p = p; st.v = v; st.t += dt;
@@ -131,16 +160,28 @@
     return { det: st.p.slice(), t: st.t, how: st.how, bounces: st.bounces, path: path };
   }
 
+  // Сдвиг состояния игрока (weapon_fire) на время задержки вылета гранаты (spawn тиков).
+  function nadeSpawnState(o) {
+    var spawn = o.spawn !== undefined ? o.spawn : P.SPAWN;
+    if (!spawn) return o;
+    var tau = spawn / P.TICK, pv = o.vel || [0, 0, 0];
+    if (o.jump) {
+      return Object.assign({}, o, { pos: [o.pos[0] + pv[0] * tau, o.pos[1] + pv[1] * tau, o.pos[2]] });
+    }
+    var air = o.air !== undefined ? !!o.air : Math.abs(pv[2]) > P.AIR_VZ;
+    var dz = air ? (pv[2] * tau - 0.5 * P.GRAV_P * tau * tau) : 0;
+    var vz = air ? (pv[2] - P.GRAV_P * tau) : pv[2];
+    return Object.assign({}, o, {
+      pos: [o.pos[0] + pv[0] * tau, o.pos[1] + pv[1] * tau, o.pos[2] + dz],
+      vel: [pv[0], pv[1], vz],
+      spawn: 0
+    });
+  }
+
   // Бросок целиком: o — как у nadeLaunch (+ type); ответ nadeFly + t от weapon_fire (с учётом задержки вылета)
-  // o.jump — бросок в тот же миг, что прыжок (в демке скорость игрока ещё без прыжка: «джампбросок» на бинде).
-  // Задержка вылета SPAWN тиков (o.spawn — своя, если известна): игрок за это время сдвигается со своей скоростью (вертикаль — как в демке).
   function nadeThrow(o, trace, opt) {
     var spawn = o.spawn !== undefined ? o.spawn : P.SPAWN;
-    if (spawn) {
-      var tau = spawn / P.TICK, pv = o.vel || [0, 0, 0], air = Math.abs(pv[2]) > P.AIR_VZ;
-      o = Object.assign({}, o, { pos: [o.pos[0] + pv[0] * tau, o.pos[1] + pv[1] * tau, o.pos[2] + (air ? pv[2] * tau : 0)] });
-    }
-    var L = nadeLaunch(o, trace);
+    var L = nadeLaunch(nadeSpawnState(o), trace);
     var r = nadeFly(o.type, L.p, L.v, trace, opt);
     r.tFire = r.t + spawn / P.TICK;
     r.p0 = L.p; r.v0 = L.v;
@@ -227,7 +268,8 @@
     // разброса прицела — до 500–1200 px от цели
     // (00_PLAN п.25, 05.11) и молотов лайнапа: на границе MOLLY_MAX (2 с) со сдвигом прицела летит дольше и рвётся в воздухе (не на полу
     // цели — «не тот этаж», неустойчив) — подбор берёт другой бросок
-    var pool = o.robust && (type === 'smoke' || type === 'molly' || o.need) ? [] : null, ROB_OK = type === 'smoke' ? AIM_SAME_PRO : (o.need || AIM_SAME_PRO);
+    var isFire = type === 'molly' || type === 'molotov' || type === 'inc' || type === 'incgrenade';
+    var pool = o.robust && (type === 'smoke' || isFire || o.need) ? [] : null, ROB_OK = type === 'smoke' ? AIM_SAME_PRO : (o.need || AIM_SAME_PRO);
     function steady(c) {
       var dY = o.robust[0], dP = o.robust[1];
       return [[dY, 0], [-dY, 0], [0, dP], [0, -dP]].every(function (d) {
@@ -328,7 +370,147 @@
     return finish();
   }
 
-  var api = { NADE_P: P, nadeLaunch: nadeLaunch, nadeState: nadeState, nadeStep: nadeStep, nadeFly: nadeFly, nadeThrow: nadeThrow, nadeAim: nadeAim };
+  // Интегрирование скорости игрока применяется и при подготовке броска, и при исполнении навигации.
+  function playerHorizontalVelocity(vx, vy, dirX, dirY, speed, ground, crouch, dt, accelerationSpeed = speed) {
+    var carried = 0;
+    if (ground) {
+      var before = DM.hypot(vx, vy);
+      carried = before > 0.1 ? Math.max(0, before - Math.max(80, before)*5.2*dt) : 0;
+      var scale = carried > 0 ? carried/before : 0;
+      vx *= scale; vy *= scale;
+    }
+    if (dirX || dirY) {
+      var wish = ground ? speed : Math.min(speed, 30);
+      var accel = !ground ? 12 : crouch ? 5.5 : 5.5*(245/250);
+      var delta = Math.min(wish-vx*dirX-vy*dirY, accel*accelerationSpeed*dt);
+      if (delta > 0) { vx += delta*dirX; vy += delta*dirY; }
+      if (ground) {
+        var after = DM.hypot(vx,vy);
+        var limit = Math.max(speed,carried);
+        if (after > limit) { vx *= limit/after; vy *= limit/after; }
+      }
+    }
+    return [vx,vy];
+  }
+
+  function playerBodyCollision(A, B, r, bodies, surface) {
+    var hit=null;
+    for (var body of bodies) {
+      var min=[body[0]-16-r,body[1]-16-r,body[2]-r];
+      var max=[body[0]+16+r,body[1]+16+r,body[2]+body[3]+r];
+      var enter=-Infinity, exit=1, normal=[0,0,0];
+      for (var axis=0;axis<3;axis++) {
+        var d=B[axis]-A[axis];
+        if(!d){ if(A[axis]<=min[axis] || A[axis]>=max[axis]){ exit=-1;break; } continue; }
+        var ta=(min[axis]-A[axis])/d, tb=(max[axis]-A[axis])/d;
+        if(Math.min(ta,tb)>enter){ enter=Math.min(ta,tb);normal=[0,0,0];normal[axis]=-Math.sign(d); }
+        exit=Math.min(exit,Math.max(ta,tb));
+      }
+      if(enter>=0 && enter<exit && (!surface || normal[2]*surface>0.7) && (!hit || enter<hit.f)) hit={f:enter,n:normal};
+    }
+    return hit;
+  }
+
+  function tracePlayerXY(trace, x, y, z, nx, ny, crouch) {
+    var bestH = null;
+    for (var i = 0; i < (crouch ? 2 : 3); i++) {
+      var zo = i === 0 ? 20 : crouch ? 38 : i === 1 ? 44 : 56; // +-16 покрывает [z+4..z+60] без трения о ровный пол
+      var h = trace([x, y, z + zo], [nx, ny, z + zo], 16);
+      if (h && (!bestH || h.f < bestH.f)) bestH = h;
+    }
+    return bestH;
+  }
+
+  function playerMotionTick(state, intent, trace, P) {
+    if(intent.bodies?.length){
+      var worldTrace=trace;
+      trace=function(a,b,r,surface){
+        var terrain=worldTrace ? worldTrace(a,b,r,surface) : null;
+        var body=playerBodyCollision(a,b,r,intent.bodies,surface);
+        return body && (!terrain || body.f<terrain.f) ? body : terrain;
+      };
+    }
+    var dt = 1 / (P.TICK || 64), JUMP_V = P.JUMP_V || 301.993, GRAV_P = P.GRAV_P || 800;
+    var x = state.x, y = state.y, z = state.z;
+    var vx = state.vx, vy = state.vy, vz = state.vz, onGround = state.onGround;
+    var jumped = intent.jump && onGround;
+    if (jumped) { onGround = false; vz = JUMP_V; }
+    var crouch = intent.crouch;
+    var horizontal;
+    if(intent.brake && onGround && (vx || vy)){
+      var momentum=DM.hypot(vx,vy);
+      horizontal=playerHorizontalVelocity(vx,vy,-vx/momentum,-vy/momentum,intent.speed,true,crouch,dt,intent.accelerationSpeed);
+      if(horizontal[0]*vx+horizontal[1]*vy <= 0) horizontal=[0,0];
+    } else horizontal=playerHorizontalVelocity(vx,vy,intent.x,intent.y,intent.speed,onGround,crouch,dt,intent.accelerationSpeed);
+    vx = horizontal[0]; vy = horizontal[1];
+
+    // 3D TryPlayerMove (XY slide + 18u step-up / slope walk)
+    var rem = 1.0, horizontalContact = false, travel = DM.hypot(vx,vy)*dt, stepped = false;
+    for (var it = 0; it < 3 && rem > 1e-4 && travel>0; it++) {
+      var nx = x + vx * dt * rem, ny = y + vy * dt * rem;
+      var h = trace ? tracePlayerXY(trace, x, y, z, nx, ny, crouch) : null;
+      if (!h) { x = nx; y = ny; break; }
+      horizontalContact = true;
+      if (onGround && !stepped) {
+        var hStep = tracePlayerXY(trace, x, y, z + 18, nx, ny, crouch);
+        if (!hStep || hStep.f > h.f + 0.05) {
+          var sx = hStep ? x + (nx - x) * hStep.f : nx;
+          var sy = hStep ? y + (ny - y) * hStep.f : ny;
+          var hDown = trace([sx, sy, z + 18 + 16], [sx, sy, z + 16 - 2], 16, 1);
+          if (hDown && hDown.n[2] > 0.7) {
+            var zNew = (z + 18 + 16) - 20 * hDown.f - 16;
+            if (zNew >= z - 2 && zNew <= z + 18.5) {
+              x = sx; y = sy; z = zNew; stepped = true;
+              if (!hStep) break;
+              rem *= (1 - hStep.f);
+              var dotS = vx * hStep.n[0] + vy * hStep.n[1];
+              if (dotS < 0) { vx -= dotS * hStep.n[0]; vy -= dotS * hStep.n[1]; }
+              continue;
+            }
+          }
+        }
+      }
+      var f = Math.max(0, h.f);
+      x += (nx - x) * f + h.n[0] * 0.05;
+      y += (ny - y) * f + h.n[1] * 0.05;
+      rem *= (1 - f);
+      var dot = vx * h.n[0] + vy * h.n[1];
+      if (dot < 0) { vx -= dot * h.n[0]; vy -= dot * h.n[1]; }
+    }
+
+    // Vertical & 3D solid floor tracking (CS2 AABB height: 54u crouching, 72u standing)
+    if (!onGround) {
+      var vz1 = vz - GRAV_P * dt;
+      var dz = 0.5 * (vz + vz1) * dt;
+      vz = vz1;
+      if (trace && dz > 0) {
+        var topOff = crouch ? 38 : 56;
+        var hc = trace([x, y, z + topOff], [x, y, z + topOff + dz], 16, -1);
+        if (hc && hc.n[2] < -0.7) { z += dz * Math.max(0, hc.f); vz = 0; }
+        else z += dz;
+      } else if (trace && dz < 0) {
+        var hf = trace([x, y, z + 16], [x, y, z + 16 + dz], 16, 1);
+        if (hf && hf.n[2] > 0.7) { z += dz * Math.max(0, hf.f); vz = 0; onGround = true; }
+        else z += dz;
+      } else {
+        z += dz;
+      }
+    } else if (trace) {
+      var hg = trace([x, y, z + 18], [x, y, z + 14], 16, 1);
+      if (hg && hg.n[2] > 0.7) {
+        var fz = (z + 18) - 4 * hg.f - 16;
+        z = fz;
+      } else {
+        var hd = trace([x, y, z + 16], [x, y, z - 2], 16, 1);
+        if (hd && hd.n[2] > 0.7) z = (z + 16) - 18 * hd.f - 16;
+        else onGround = false;
+      }
+    }
+
+    return {x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,onGround:onGround,crouch:crouch,jumped:jumped,contact:horizontalContact,travel:travel};
+  }
+
+  var api = { playerMotionTick: playerMotionTick, playerHorizontalVelocity: playerHorizontalVelocity, NADE_P: P, nadeSpawnState: nadeSpawnState, nadeLaunch: nadeLaunch, nadeState: nadeState, nadeStep: nadeStep, nadeFly: nadeFly, nadeThrow: nadeThrow, nadeAim: nadeAim };
   for (var k in api) root[k] = api[k];   // игра — глобальные имена
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -33,6 +33,7 @@ function emitSound(src, x, y, rOpen, rWall, kind, seed){
 // услышал перезарядку — окно, пока у врага пустой магазин: держащий рядом
 // выглядывает на него (у про — классика "он перезаряжается, пушу")
 function reloadHeard(b, w){
+  soundEv("sndBody", "reload", b.x, b.y);
   var hs = emitSound(b, b.x, b.y, 380, 220, "reload", tick*29 + (b.id.charCodeAt(b.id.length-1)||0)*7);
   hs.forEach(function(o){
     o._heardReload = {id:b.id, x:o.heardSound.x, y:o.heardSound.y, until:b.reloadUntil};

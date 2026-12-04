@@ -200,9 +200,7 @@ for (const map of ['mirage', 'ancient']){
   for (let i = 0; i < T.length && n < 400; i += Math.max(1, Math.floor(T.length / 400))){
     const t = T[i], o = Object.assign({}, t, { jump: !!t.jumpBind });
     const fu = P.FUSE[t.type]; o.spawn = fu !== undefined ? Math.max(0, t.det.dt * P.TICK - fu * P.TICK) : undefined;
-    const sp = o.spawn !== undefined ? o.spawn : P.SPAWN, tau = sp / P.TICK, pv = o.vel || [0, 0, 0], air = Math.abs(pv[2]) > P.AIR_VZ;
-    o.pos = [o.pos[0] + pv[0]*tau, o.pos[1] + pv[1]*tau, o.pos[2] + (air ? pv[2]*tau : 0)];
-    const L = NP.nadeLaunch(o, W.trace);
+    const L = NP.nadeLaunch(NP.nadeSpawnState(o), W.trace);
     const st = NP.nadeState(t.type, L.p, L.v); let prev = st.p.slice(), pvv = st.v.slice(), nb = 0, bad = false, g = 0;
     while (!NP.nadeStep(st, W.trace) && g++ < 64*30){
       const turn = Math.hypot(pvv[0], pvv[1]) > 1 && Math.hypot(st.v[0], st.v[1]) > 1 && Math.abs(Math.atan2(st.v[1], st.v[0]) - Math.atan2(pvv[1], pvv[0])) > 1e-6;

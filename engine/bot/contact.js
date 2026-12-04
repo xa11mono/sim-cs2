@@ -272,7 +272,7 @@ function flashSafeFor(b, t){
   return !bots.some(function(o){ if(o === b || !o.alive || o.team !== b.team) return false;
     var k = flashDirK(o, t); return k && BAL.flashMax*k*Math.max(0, 1 - DM.hypot(o.x-t.x, o.y-t.y)/1100) > 0.35; });   // как хлопок (damage), без увёртки и колла
 }
-function delayCanThrow(o){ return o.alive && o.team === "CT" && o.nades && (o.nades.molly > 0 || o.nades.smoke > 0 || o.nades.he > 0) && !o.nadeTask && !o._sawEnemy; }
+function delayCanThrow(o){ return o.alive && o.team === "CT" && o.nades && (fireNadeCount(o.nades) > 0 || o.nades.smoke > 0 || o.nades.he > 0) && !o.nadeTask && !o._sawEnemy; }
 function delayTarget(b){
   var K = b._contact;
   if(K && K.tag === "contact:hold" && tick < K.until)
@@ -316,20 +316,20 @@ function ctDelayNade(b){
     if(!contactMateFight(b, t)) return;
     if(b.nades.he > 0 && !inSmoke) type = "he";
     else if(b.nades.flash > 0 && flashSafeFor(b, t)) type = "flash";
-  } else if(!fires.some(function(f){ return DM.hypot(f.x-t.x, f.y-t.y) < NADE.molly.radius; })){
+  } else if(!fires.some(function(f){ return DM.hypot(f.x-t.x, f.y-t.y) < fireRangePx(f.type); })){
     // (v583a, Д30, владелец 18.11: «увидел — кинул подходящую гранату: заходят в Connector — молотов, в яме игроки — смок; не только HE / молотов»)
     // какая граната — жребий из тех, что есть, с весами про: гранаты CT до планта, сработавшие рядом с T (≤ 350 ед.; демки Mirage,
     // tools/motion/nade_react_pro.py): смоков 2,6 тыс., молотовов 2,6 тыс., HE 1,65 тыс.; T рядом двое и больше — у HE 61 %, у молотова 56 %, у смока
     // 48 % — для группы веса HE и молотова × (доля / 0,5). Было (v580): видели — HE, иначе молотов, смок, HE по порядку
-    var WN = {smoke: 2605, molly: 2585, he: 1650}, grp = (t.n || 1) >= 2, wsum = 0, wl = [];
-    ["smoke", "molly", "he"].forEach(function(k){ if(b.nades[k] > 0){ var w = WN[k]*(grp ? ({smoke: 0.96, molly: 1.12, he: 1.22})[k] : 1); wl.push([k, w]); wsum += w; } });
+    var WN = {smoke: 2605, molly: 2585, he: 1650}, grp = (t.n || 1) >= 2, wsum = 0, wl = [], fN = fireNadeOwned(b);
+    ["smoke", "molly", "he"].forEach(function(k){ var ok = k === "molly" ? !!fN : b.nades[k] > 0; if(ok){ var w = WN[k]*(grp ? ({smoke: 0.96, molly: 1.12, he: 1.22})[k] : 1); wl.push([k === "molly" ? fN : k, w]); wsum += w; } });
     var ru = hashRand(tick*59 + b.id.charCodeAt(b.id.length-1)*23 + roundNum*3)*wsum;
     for(var wi = 0; wi < wl.length && !type; wi++){ ru -= wl[wi][1]; if(ru <= 0) type = wl[wi][0]; }
     if(!type && wl.length) type = wl[wl.length-1][0];
   }
   if(!type || !assignNade(b, type, t, "задержать: "+t.why, {now:true, here:true}).ok) return;
   b._delayT = tick;
-  voiceLog("CT", "dly"+b.id+Math.round(tick/64), b.id, ({molly:"молотов", smoke:"смок", he:"HE", flash:"флешка"})[type]+" — "+t.why);
+  voiceLog("CT", "dly"+b.id+Math.round(tick/64), b.id, ({molly:"молотов", inc:"зажигательная", smoke:"смок", he:"HE", flash:"флешка"})[type]+" — "+t.why);
 }
 // ======================= (v518a, пак владельца 09.11, п.6) РЕАКЦИЯ НА УРОН — одно место для любого состояния =======================
 // Владелец (А-28): «игрок стоял на виду, получил урон, но вместо того, чтобы уйти за укрытие или кинуть гранату, просто стоял, ему кинули HE,

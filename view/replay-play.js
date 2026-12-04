@@ -54,8 +54,17 @@ function rpDraw(E, x, P, dt, W, H, dpr){
 // центра живого радара — поэтому точка звука переносится: живой центр + (точка − центр камеры повтора). Заплатка (одно место звука)
 function rpSound(P, R, ci){
   if(!SND || !SND.on || !SND.ctx || !P.cam) return;
-  var from = P.sndRt == null || P.sndRt > P.rt ? P.rt - 1 : P.sndRt; P.sndRt = P.rt;
-  if(P.phase !== "clip") return;
+  var from = P.sndRt; P.sndRt = P.rt;
+  if(P.phase !== "clip" || from == null || P.rt <= from || P.rt - from > TICK_HZ*0.5) return;
+  if(R.audio){
+    SND.replayAt = {x:P.cam.x, y:P.cam.y};
+    try{
+      for(var i = rpTrFrom({tr:R.audio}, from); i < R.audio.length && R.audio[i].t <= P.rt; i++){
+        if(R.audio[i].t > from) sndDispatch(R.audio[i].event);
+      }
+    } finally { SND.replayAt = null; }
+    return;
+  }
   var r = cv.getBoundingClientRect(), c = navScreenToWorld(r.left + r.width/2, r.top + r.height/2);
   var mv = function(x, y){ return {x: c.x + (x - P.cam.x), y: c.y + (y - P.cam.y)}; }, n = 0;
   for(var j = rpTrFrom(R, from); j < R.tr.length && R.tr[j].t <= P.rt && n < 3; j++){ var T = R.tr[j]; if(T.t <= from) continue;

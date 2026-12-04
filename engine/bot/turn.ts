@@ -111,10 +111,13 @@ function handQ(q: Quartiles | undefined, u: number, lo: number, hi: number): num
   for(var i = 1; i < P.length; i++) if(u <= P[i][0]) return P[i-1][1] + (P[i][1] - P[i-1][1])*(u - P[i-1][0])/(P[i][0] - P[i-1][0]);
   return P[P.length-1][1];
 }
+function handProgress(tau: number): number {
+  return tau*tau*tau*(10 - 15*tau + 6*tau*tau);
+}
 function handTurn(b: Bot, dd: number, ctx: string, trk?: boolean): void{   // trk — подвижка ведения цели: без промаха и паузы
   var H = b._hand;
   if(H && tick < H.t0 + H.T){   // рывок идёт: сумма колоколов (составной поворот, возврат после перелёта)
-    H.segs.forEach(function(g){ var a = tick - g.t0 + 1; if(a < 1 || a > g.T) return; var tau = a/g.T, s = tau*tau*tau*(10 - 15*tau + 6*tau*tau);
+    H.segs.forEach(function(g){ var a = tick - g.t0 + 1; if(a < 1 || a > g.T) return; var s = handProgress(a/g.T);
       b.facing! += g.A*(s - (g.s || 0)); g.s = s; });   // тип: handTurn зовётся из lookTick после записи взгляда (строка 43)
     return;
   }

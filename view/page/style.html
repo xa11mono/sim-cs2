@@ -42,6 +42,9 @@
     --i-go:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23000%22%3E%3Cpath d=%22M7 4.6v14.8a1 1 0 0 0 1.5.86l12.2-7.4a1 1 0 0 0 0-1.72L8.5 3.74A1 1 0 0 0 7 4.6z%22/%3E%3C/svg%3E");
     --i-layers:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m12 3 9 5-9 5-9-5z%22/%3E%3Cpath d=%22m3 13 9 5 9-5%22/%3E%3C/svg%3E");
     --i-tools:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z%22/%3E%3C/svg%3E");
+    --i-qual:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224.2%22/%3E%3Cpath d=%22M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8%22/%3E%3C/svg%3E");
+    --i-coll:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3 4 7.5v9L12 21l8-4.5v-9z%22/%3E%3Cpath d=%22m4 7.5 8 4.5 8-4.5M12 12v9%22/%3E%3C/svg%3E");
+    --i-wire:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 19 12 4l8 15z%22/%3E%3Cpath d=%22M8 11.5h8M12 4v15%22/%3E%3C/svg%3E");
   }
   *{box-sizing:border-box;}
   html{height:100%;}
@@ -315,7 +318,7 @@
   #econ td.rl{font-family:var(--ui);font-size:11px;color:var(--text-dim);}
   #econ td.wp{color:var(--text);} #econ td.ar,#econ td.kd{color:var(--text-dim);}
   #econ td.ndc{line-height:0;} #econ .nd{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:2px;}
-  #econ .nd.s{background:#b9bfb3;} #econ .nd.f{background:#f4f4ee;box-shadow:0 0 4px rgba(255,255,255,.5);} #econ .nd.h{background:#e5594e;} #econ .nd.m{background:#ff9a3c;}
+  #econ .nd.s{background:#b9bfb3;} #econ .nd.f{background:#f4f4ee;box-shadow:0 0 4px rgba(255,255,255,.5);} #econ .nd.h{background:#e5594e;} #econ .nd.m{background:#ff9a3c;} #econ .nd.i{background:#66b8ff;}
   #econ td.m{color:var(--hud-money);text-align:right;} #econ tr.dead td{opacity:.35;}
   #econ tr:hover td{background:rgba(255,255,255,.035);}
   #econ .c4i{display:inline-block;width:13px;height:10px;vertical-align:-1px;margin-left:4px;fill:#ff6b5e;}
@@ -631,6 +634,23 @@
   #v3Tools button:hover{background:var(--panel-3);color:var(--text);}
   #v3Tools button.on{background:var(--accent-soft);color:var(--accent);}
   #v3Tools button::before{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;transition:transform var(--d2) var(--spring);}
-  #v3Lock{--ic:var(--i-lock);} #v3In{--ic:var(--i-zin);} #v3Out{--ic:var(--i-zout);} #v3Rot{--ic:var(--i-rot);} #v3Top{--ic:var(--i-top);} #v3Style{--ic:var(--i-layers);} #v3Cam{--ic:var(--i-obs);} #v3Fp{--ic:var(--i-fp);} #v3Xray{--ic:var(--i-xray);} #v3Sims{--ic:var(--i-walls);}
+  #v3Lock{--ic:var(--i-lock);} #v3In{--ic:var(--i-zin);} #v3Out{--ic:var(--i-zout);} #v3Rot{--ic:var(--i-rot);} #v3Top{--ic:var(--i-top);} #v3Roofs{--ic:var(--i-layers);} #v3Foliage{--ic:var(--i-leaf,var(--i-layers));} #v3Style{--ic:var(--i-qual);} #v3Cam{--ic:var(--i-obs);} #v3Fp{--ic:var(--i-fp);} #v3Xray{--ic:var(--i-xray);} #v3Coll{--ic:var(--i-coll);} #v3Wire{--ic:var(--i-wire);}
+  #v3Style{position:relative;}
+  #v3Style::after{content:attr(data-q);position:absolute;right:1px;bottom:1px;font:700 8px/1 var(--num);color:var(--accent);pointer-events:none;}
   #v3Rot:hover::before{transform:rotate(-60deg);}
+
+  /* Grenade Lab 2.0: режим фокусировки (убираем шум трансляции, сохраняем радар и инструменты) */
+  #scoreboard,#plT,#plCT,#econ,#log,#voice,#hud,#banner,#roundCard{transition:opacity var(--d2) var(--ease);}
+  body.nai-lab-active.nai-lab-clean #scoreboard,
+  body.nai-lab-active.nai-lab-clean #plT,
+  body.nai-lab-active.nai-lab-clean #plCT,
+  body.nai-lab-active.nai-lab-clean #econ,
+  body.nai-lab-active.nai-lab-clean #log,
+  body.nai-lab-active.nai-lab-clean #voice,
+  body.nai-lab-active.nai-lab-clean #hud,
+  body.nai-lab-active.nai-lab-clean #banner,
+  body.nai-lab-active.nai-lab-clean #roundCard,
+  body.nai-lab-active.nai-lab-clean #contact,
+  body.nai-lab-active.nai-lab-clean #warn{opacity:0!important;pointer-events:none!important;}
+  body.nai-lab-active.nai-lab-clean #v3Tools{left:12px;}
 </style>

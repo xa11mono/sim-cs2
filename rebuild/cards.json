@@ -1036,8 +1036,6 @@
     "moveSetLastStepTick",
     "moveSetOffNav",
     "moveSetOnStairs",
-    "moveSetPrevOffX",
-    "moveSetPrevOffY",
     "moveSetStuckTicks",
     "moveSetUnstickT",
     "stepBot",

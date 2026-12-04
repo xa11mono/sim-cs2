@@ -40,11 +40,26 @@ function scanFile(file, text, rules, U) {
     if (r.ast && P) walk.simple(P.ast, { CallExpression(n) { if (r.ast(n)) add(n.start - P.off); } });
   }
 }
+function listFilesFallback(dirRel, filterRe) {
+  const out = [];
+  (function walkDir(rel) {
+    for (const ent of fs.readdirSync(path.join(ROOT, rel), { withFileTypes: true })) {
+      if (ent.name === 'node_modules' || ent.name === '.git' || ent.name === '__pycache__') continue;
+      const p = rel ? rel + '/' + ent.name : ent.name;
+      if (ent.isDirectory()) walkDir(p);
+      else if (!filterRe || filterRe.test(p)) out.push(p);
+    }
+  })(dirRel);
+  return out;
+}
 function scan() {
   const U = {};
   for (const f of SRC.gameFiles().filter(f => /\.(js|ts)$/.test(f))) { const part = SRC.filePart(f), rs = RULES.filter(r => r.parts && r.parts.includes(part)); if (rs.length) scanFile(f, SRC.readGame(f), rs, U); }
   const TR = RULES.filter(r => r.tools);
-  for (const f of require('child_process').execSync('git ls-files tools', { cwd: ROOT, encoding: 'utf8' }).split('\n').filter(Boolean)) {
+  let toolFiles;
+  try { toolFiles = require('child_process').execSync('git ls-files tools', { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean); }
+  catch (e) { toolFiles = listFilesFallback('tools'); }
+  for (const f of toolFiles) {
     const rs = TR.filter(r => r.tools.test(f)); if (rs.length) scanFile(f, fs.readFileSync(path.join(ROOT, f), 'utf8'), rs, U); }
   return U;
 }

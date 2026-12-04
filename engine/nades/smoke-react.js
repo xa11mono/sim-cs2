@@ -78,8 +78,14 @@ function blindBullet(b, pt){
   var cl = bulletClip3(b, b.x + DM.cos(a)*(w.range||900), b.y + DM.sin(a)*(w.range||900), {x:pt.x, y:pt.y, z:pt.z});   // (v519) по 3D-геометрии
   smokeHoleFlight(b, pt, cl);
   var sv = bulletLineHit(b, cl.x, cl.y, null, tick*37 + b.id.charCodeAt(1)*11, b._spam && b._spam.blind ? "вслепую" : "сквозь дым");   // (Г1) пуля сквозь дым попадает в того, кто на линии
-  if(sv) cl = {x:sv.x, y:sv.y};
-  tracers.push(showStamp({wc:tracerClass(b.weapon), wk:b.weapon && b.weapon.key, sil:!!(b.weapon && b.weapon.silenced), x1:b.x, y1:b.y, x2:cl.x, y2:cl.y, team:b.team, born:nowTs, hit:!!sv, miss:!sv}, tracers[tracers.length - 1])); if(tracers.length > 60) tracers.shift(); soundEv("sndShot", b.weapon, b.x, b.y);
+  var shotZ = visFloorAt(b.x, b.y, b.z) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var endZ = cl.z ?? shotZ;
+  if(sv){
+    var span = DM.hypot(cl.x-b.x, cl.y-b.y) || 1;
+    endZ = shotZ + (endZ-shotZ)*DM.hypot(sv.x-b.x, sv.y-b.y)/span;
+    cl = {x:sv.x, y:sv.y};
+  }
+  tracers.push(showStamp({wc:tracerClass(b.weapon), wk:b.weapon && b.weapon.key, sil:!!(b.weapon && b.weapon.silenced), x1:b.x, y1:b.y, x2:cl.x, y2:cl.y, z1:shotZ, z2:endZ, sid:b.id, tk:tick, team:b.team, born:nowTs, hit:!!sv, miss:!sv}, tracers[tracers.length - 1])); if(tracers.length > 60) tracers.shift(); soundEv("sndShot", b.weapon, b.x, b.y);
   // (изоляция, F-C, 27.11) в кого пуля попала — знает, что стреляют по нему (урон и индикатор стороны урона в CS2); откуда — так же
   // приблизительно, как звук выстрела (hearPos: погрешность направления и дальности, за стеной больше), а не точное место стрелка. Свист пули
   // рядом без попадания не моделируется: радиуса в источниках нет. Остальные в радиусе слышимости — выстрелы (тоже hearPos)

@@ -14,8 +14,9 @@ function nadeUseTick(b){
   // своя граната не берётся: пока летит рука с гранатой, он не стреляет (shoot). Срочные гранаты боя (флешка под выход, смок на врага у бомбы) —
   // в своих местах (contact), не здесь
   if(b._sawEnemy || (b._fc && b._fc.ph === "line")) return;
-  var have = function(t){ return b.nades[t] > 0; };
-  if(!have("smoke") && !have("flash") && !have("he") && !have("molly")) return;
+  var fireT = fireNadeOwned(b);
+  var have = function(t){ return t === "molly" ? !!fireT : b.nades[t] > 0; };
+  if(!have("smoke") && !have("flash") && !have("he") && !fireT) return;
   var foe = b.team === "T" ? "CT" : "T", BL = kvLast(b.team), known = [];
   for(var e in BL){ var q = BL[e]; if(q && tick - q.tick <= 4*TICK_HZ && bots.some(function(o){ return o.id === e && o.alive; })) known.push({x:q.x, y:q.y}); }
   var mateNear = function(p){ return bots.some(function(o){ return o !== b && o.alive && o.team === b.team && DM.hypot(o.x-p.x, o.y-p.y) < 160; }); };
@@ -36,7 +37,7 @@ function nadeUseTick(b){
     var NBu = ((MAP.pro.nadesBy || {})[b.team] || {})[({pistol:"pistol", eco:"eco", force:"force", half:"force"})[(teamEco[b.team]||{}).roundType] || "full"] || {};
     var opts = [];
     if(have("flash") && (area || spots.length)) opts.push({t:"flash", pts:(area ? [area] : []).concat(spots), w:NBu.flash || 1});
-    if(have("molly") && spots.length) opts.push({t:"molly", pts:spots, w:NBu.molly || 1});
+    if(fireT && spots.length) opts.push({t:fireT, pts:spots, w:NBu.molly || 1});
     if(have("he") && spots.length) opts.push({t:"he", pts:spots, w:NBu.he || 0.5});
     if(have("smoke") && ents.length) opts.push({t:"smoke", pts:ents, w:NBu.smoke || 1});
     // (v554, владелец 11.11: «кидают рандомно — нет оценки полезности»; 300 ед. «инфа у цели» — проектное число) не жребий, а лучшая: доля про этого вида (как часто про кидают её в таком
@@ -45,11 +46,11 @@ function nadeUseTick(b){
     opts.forEach(function(o){ if(!plan || o.sc > plan.sc) plan = o; });
     why = "иду в бой — "+calloutName(b.post.x, b.post.y).replace(/^на /, "");
   } else if(bomb.state === "planted" && b.team === "T" && (tDefuseKnow([b]).on || known.some(function(k){ return DM.hypot(k.x-bomb.x, k.y-bomb.y) < 700; }))){
-    if(have("molly")) plan = {t:"molly", pts:[{x:bomb.x, y:bomb.y}]}; else if(have("he")) plan = {t:"he", pts:[{x:bomb.x, y:bomb.y}]};
+    if(fireT) plan = {t:fireT, pts:[{x:bomb.x, y:bomb.y}]}; else if(have("he")) plan = {t:"he", pts:[{x:bomb.x, y:bomb.y}]};
     why = "на бомбу — их слышно у неё";
   } else if(known.length && (b.atPost || b.state === "hold")){
     var tgt = known.filter(function(k){ var d = DM.hypot(k.x-b.x, k.y-b.y); return d > 150 && d < 900 && !hasLOS(b.x, b.y, k.x, k.y, b.z) && !mateNear(k); });
-    if(tgt.length){ var tp = have("molly") ? "molly" : (have("he") ? "he" : (have("flash") ? "flash" : null)); if(tp) plan = {t:tp, pts:tgt}; }
+    if(tgt.length){ var tp = fireT || (have("he") ? "he" : (have("flash") ? "flash" : null)); if(tp) plan = {t:tp, pts:tgt}; }
     why = "по инфе — туда, где они";
   }
   // (v519, пак 09.11 п.14; Р-8: «кинул флеш на Palace Exit — внутрь здания, не там, где был враг», Р-14: «в Андере под себя — это тоннель») флешка
@@ -129,11 +130,11 @@ function nadeBrains(){
     } else if(ent && ent.nades.flash > 0){
       assignNade(ent, "flash", {x:fx, y:fy}, "под заход", {bkey:"T.exec.flash."+tt.site}); // некому — сам себе
     }
-    var mollies = ts.filter(function(b){ return b.nades.molly > 0; });
+    var mollies = ts.filter(function(b){ return fireNadeCount(b.nades) > 0; });
     // (v428) молотов выхода — у того, чей молотов по плану команды не отложен на после планта (plan: npCanUse); было отдельное правило
     // «единственный молотов команды берегут на пост-плант» (keepMol)
-    var mol = mollies.filter(function(b){ return !(bomb.state === "carried" && bomb.carrier === b) && npCanUse(b, "molly", "exec", null); })[0] ||
-              mollies.filter(function(b){ return npCanUse(b, "molly", "exec", null); })[0];
+    var mol = mollies.filter(function(b){ return !(bomb.state === "carried" && bomb.carrier === b) && npCanUse(b, fireNadeOwned(b), "exec", null); })[0] ||
+              mollies.filter(function(b){ return npCanUse(b, fireNadeOwned(b), "exec", null); })[0];
     var molT = g.anchor, molWhy = "выжечь опорника";
     {
       bots.forEach(function(o){
@@ -143,18 +144,18 @@ function nadeBrains(){
       });
       if(molWhy !== "выжечь опорника") logEvent("T: знают привычку — молотов "+molWhy+" ("+(zoneUserName(zoneIdAt(molT.x, molT.y))||"сайт "+tt.site)+")");
     }
-    if(mol) assignNade(mol, "molly", molT, molWhy, {bkey:"T.exec.molly."+tt.site, now:true, range:1200});
+    if(mol) assignNade(mol, fireNadeOwned(mol), molT, molWhy, {bkey:"T.exec.molly."+tt.site, now:true, range:1200});
   }
   // (7) молотов "на всякий" в угол: на выходе, не зная, есть ли там кто, —
   // выжечь ближний угол сайта, куда обычно встают CT (из списка позиций сайта),
   // пока он ещё не виден. По одному на раунд, последний молотов — на пост-плант
   if(tt.phase === "execute" && !nadeFlags.molClear && tick - (tt.execStart != null ? tt.execStart : tick) < 10*TICK_HZ){
-    var mc = ts.filter(function(b){ return b.nades.molly > 0 && !b.nadeTask && DM.hypot(b.x-site.x, b.y-site.y) < 750 && !(bomb.state === "carried" && bomb.carrier === b); })[0];
-    var molLeft = ts.reduce(function(a, b){ return a + b.nades.molly; }, 0);
+    var mc = ts.filter(function(b){ return fireNadeCount(b.nades) > 0 && !b.nadeTask && DM.hypot(b.x-site.x, b.y-site.y) < 750 && !(bomb.state === "carried" && bomb.carrier === b); })[0];
+    var molLeft = ts.reduce(function(a, b){ return a + fireNadeCount(b.nades); }, 0);
     if(mc && (molLeft >= 2 || aliveCount("CT") <= 1)){
       var cands = POS[tt.site].ctHold.map(function(n){ return zonePoint(n, site); }).filter(function(q){ return q && DM.hypot(q.x-mc.x, q.y-mc.y) < 650 && DM.hypot(q.x-mc.x, q.y-mc.y) > 160 && !hasLOS(mc.x, mc.y, q.x, q.y) && !fires.some(function(f){ return DM.hypot(f.x-q.x, f.y-q.y) < 120; }); })
         .sort(function(a, c){ return DM.hypot(a.x-mc.x, a.y-mc.y) - DM.hypot(c.x-mc.x, c.y-mc.y); });
-      if(cands[0] && assignNade(mc, "molly", cands[0], "выжечь угол «"+(zoneUserName(zoneIdAt(cands[0].x, cands[0].y)) || "угол")+"»", {now:true, range:700}).ok){
+      if(cands[0] && assignNade(mc, fireNadeOwned(mc), cands[0], "выжечь угол «"+(zoneUserName(zoneIdAt(cands[0].x, cands[0].y)) || "угол")+"»", {now:true, range:700}).ok){
         nadeFlags.molClear = true; logEvent(mc.id+": не знаю, есть ли кто в «"+(zoneUserName(zoneIdAt(cands[0].x, cands[0].y)) || "углу")+"», — выжигаю перед заходом"); }
       else if(tick - (tt.execStart != null ? tt.execStart : tick) > 6*TICK_HZ) nadeFlags.molClear = true;
     } else if(!mc) {} else nadeFlags.molClear = true;
@@ -163,9 +164,9 @@ function nadeBrains(){
   if(bomb && bomb.state === "planted"){
     // (v244) дефуз знают, только если услышали сами или им сказали «дефузят!» (K.defuseT — знание бота)
     var mt = nadeFlags.antiDef ? null : ts.filter(function(b){ return b.know && b.know.defuseT !== undefined && tick - b.know.defuseT <= TICK_HZ &&
-      b.nades.molly > 0 && DM.hypot(b.x-bomb.x, b.y-bomb.y) < NADE_THROW_RANGE; })[0];
+      fireNadeCount(b.nades) > 0 && DM.hypot(b.x-bomb.x, b.y-bomb.y) < NADE_THROW_RANGE; })[0];
     if(mt){
-      nadeFlags.antiDef = true; if(assignNade(mt, "molly", {x:bomb.x, y:bomb.y}, "на дефуз — слышим дефуз", {bkey:"T.pp.molly."+bomb.site}).ok) mt.nadeTask.until = tick + 4*64;
+      nadeFlags.antiDef = true; if(assignNade(mt, fireNadeOwned(mt), {x:bomb.x, y:bomb.y}, "на дефуз — слышим дефуз", {bkey:"T.pp.molly."+bomb.site}).ok) mt.nadeTask.until = tick + 4*64;
     }
   }
   // CT: T закрыли сайт смоком на выходе — не дать спокойно занять позиции за
@@ -175,12 +176,12 @@ function nadeBrains(){
     var smokeOn = smokes.some(function(sm){ return tick - sm.born < 3*TICK_HZ && (DM.hypot(sm.x-gs2.ctEntry.x, sm.y-gs2.ctEntry.y) < 260 || DM.hypot(sm.x-sT.x, sm.y-sT.y) < 300); });
     if(smokeOn){
       nadeFlags["ctTake"+tt.site] = true;
-      var near = cts.filter(function(b){ return !b.nadeTask && DM.hypot(b.x-sT.x, b.y-sT.y) < 700 && (b.nades.he > 0 || b.nades.molly > 0); });
+      var near = cts.filter(function(b){ return !b.nadeTask && DM.hypot(b.x-sT.x, b.y-sT.y) < 700 && (b.nades.he > 0 || fireNadeCount(b.nades) > 0); });
       var takePt = {x: gs2.tEntry.x + (sT.x-gs2.tEntry.x)*0.35, y: gs2.tEntry.y + (sT.y-gs2.tEntry.y)*0.35};
       near.slice(0, 2).forEach(function(b, i){
         var tp = i === 0 ? takePt : gs2.tEntry;
         if(b.nades.he > 0) assignNade(b, "he", tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+tt.site});
-        else assignNade(b, "molly", tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+tt.site});
+        else assignNade(b, fireNadeOwned(b), tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+tt.site});
       });
       if(near.length) logEvent("CT: T закрыли смоком "+tt.site+" — гранаты туда, где они встают");
     }
@@ -208,7 +209,7 @@ function nadeBrains(){
     if(tick < (b._nadeCd||0) || !b.lastIntel) return;
     var age = tick - b.lastIntel.tick;
     if(age < 26 || age > 160) return;
-    var type = b.nades.molly > 0 ? "molly" : (b.nades.he > 0 ? "he" : null);
+    var type = fireNadeOwned(b) || (b.nades.he > 0 ? "he" : null);
     if(!type) return;
     var L = b.lastIntel, dd = DM.hypot(L.x-b.x, L.y-b.y);
     if(dd > NADE_THROW_RANGE || dd < 120) return;

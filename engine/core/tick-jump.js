@@ -114,15 +114,16 @@ function jumpCheckTick(b){
   var JS = MAP.pro && MAP.pro.jumps;
   var J = b._jc;
   if(J){
-    var age = tick - J.t;
+    var age = tick - J.t, lift = b._pmotion && !b._pmotion.onGround ? 0 : JUMP_APEX;
     if(age === (J.run ? Math.round(RUN_JUMP.air*TICK_HZ/2) : 20)){   // верх прыжка — видно поверх укрытий
       bots.forEach(function(o){ if(!o.alive || o.team === b.team) return; var d = DM.hypot(o.x-b.x, o.y-b.y); if(d > 1100) return;
         if(smokeBlocks(b.x, b.y, o.x, o.y)) return;
-        var bS = visParts(b.x, b.y, false, o.x, o.y, o.crouching, true, b.z, o.z, JUMP_APEX, 0), oS = visParts(o.x, o.y, o.crouching, b.x, b.y, false, true, o.z, b.z, 0, JUMP_APEX);
+        var bS = visParts(b.x, b.y, false, o.x, o.y, o.crouching, true, b.z, o.z, lift, 0), oS = visParts(o.x, o.y, o.crouching, b.x, b.y, false, true, o.z, b.z, 0, lift);
         if((bS.head || bS.body) && tick >= (b.blindUntil||0) && _angOff(DM.atan2(o.y-b.y, o.x-b.x), b.facing) < 1.05){ intelPush(b.team, {type:"spotted", x:o.x, y:o.y, id:o.id, by:b.id, conf:1});
           voiceLog(b.team, "jc"+o.id+Math.floor(tick/(4*TICK_HZ)), b.id, "чек прыжком: вижу "+nick(o.id)+" — "+calloutName(o.x, o.y)); }
         if((oS.head || oS.body) && tick >= (o.blindUntil||0) && o.facing !== undefined && _angOff(DM.atan2(b.y-o.y, b.x-o.x), o.facing) < 1.05) intelPush(o.team, {type:"spotted", x:b.x, y:b.y, id:b.id, by:o.id, conf:1}); });
     }
+    if(b._pmotion && !b._pmotion.onGround) return;
     if(J.run && age >= Math.round(RUN_JUMP.air*TICK_HZ)){   // (v575, В144) приземление с бега — громко, ход теряет долю (у про ×0,65)
       landSound(b, false); jumpSetJc(b, null); landLook(b); return;
     }
@@ -151,4 +152,8 @@ function jumpCheckTick(b){
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function jumpSetBoost(bot, value){ return bot._boost = value; }
 function jumpSetJc(bot, value){ return bot._jc = value; }
-function jumpSetJump(bot, value){ return bot._jump = value; }
+function jumpSetJump(bot, value){
+  if(roundState === "live" && value && value.up && value.t === tick && !(bot._jump && bot._jump.t === tick && bot._jump.up))
+    soundEv("sndBody", "jump", bot.x, bot.y);
+  return bot._jump = value;
+}

@@ -241,6 +241,9 @@
   "_fakePlanted": [
    "bomb · bombTick"
   ],
+  "_pmotion": [
+   "tick-step · moveSetPhysicalMotion"
+  ],
   "_fall": [
    "levels · navSetFall"
   ],
@@ -761,12 +764,6 @@
   ],
   "_preAim": [
    "shoot · tryShoot"
-  ],
-  "_prevOffX": [
-   "tick-step · moveSetPrevOffX"
-  ],
-  "_prevOffY": [
-   "tick-step · moveSetPrevOffY"
   ],
   "_proM": [
    "task · proSpotLook"

@@ -147,11 +147,20 @@ var OBS_BOUNDS = null, OBS_PLAN_MIN = 3, OBS_WIDE_MAX = 10, OBS_NEAR_CALM = 6;
 // ox/oy — насколько центр свободной части сдвинут от центра экрана (камера держит центр экрана)
 function obsFreeRect(r){
   var rr = function(id){ var e = document.getElementById(id); if(!e || !e.offsetParent) return null; return e.getBoundingClientRect(); };
-  var L = 0, R = r.width, T = 0, Bt = r.height, pT = rr("plT"), pC = rr("plCT"), sb = rr("scoreboard");
+  var L = 0, R = r.width, T = 0, Bt = r.height, pT = rr("plT"), pC = rr("plCT"), sb = rr("scoreboard"), pf = rr("plFocus");
+  if(typeof isBlastHud === "function" && isBlastHud()){
+    var mm = rr("miniMap"), kf = rr("killfeed");
+    if(mm && mm.width > 0 && mm.right > r.left) L = Math.min(r.width*0.24, mm.right - r.left + 12);
+    if(kf && kf.width > 0 && kf.left < r.right) R = Math.max(r.width*0.76, kf.left - r.left - 12);
+    if(sb && sb.bottom > r.top) T = Math.min(r.height*0.22, sb.bottom - r.top + 8);
+    var btTop = r.height;
+    [pT, pC, pf].forEach(function(bx){ if(bx && bx.height > 0 && bx.top > r.top + r.height*0.5 && bx.top < r.bottom) btTop = Math.min(btTop, bx.top - r.top - 8); });
+    Bt = btTop;
+    return {w: Math.max(120, R - L), h: Math.max(120, Bt - T), ox: (L + R)/2 - r.width/2, oy: (T + Bt)/2 - r.height/2};
+  }
   if(pT && pT.right > r.left && pT.right < r.left + r.width/2) L = pT.right - r.left + 8;
   if(pC && pC.left < r.right && pC.left > r.left + r.width/2) R = pC.left - r.left - 8;
   if(sb && sb.bottom > r.top) T = Math.min(r.height/3, sb.bottom - r.top + 4);
-  var pf = rr("plFocus");   // (v364) карточка игрока обсервера внизу по центру — карта над ней, а не под ней
   if(pf && pf.height > 0 && pf.top > r.top + r.height/2 && pf.top < r.bottom) Bt = pf.top - r.top - 4;
   if(R - L < r.width*0.4){ L = 0; R = r.width; }   // узкий экран — панели поверх карты, берём всю ширину
   return {w: R - L, h: Bt - T, ox: (L + R)/2 - r.width/2, oy: (T + Bt)/2 - r.height/2};
@@ -288,37 +297,299 @@ function obsFrame(ts){
   OBS.sc = Math.max(OBS.sc/lim, Math.min(OBS.sc*lim, nsc));
   view.scale = OBS.sc; view.panX = r.width/2 - OBS.cx*OBS.sc; view.panY = r.height/2 - OBS.cy*OBS.sc;
 }
-// (v307) мини-радар — вся карта в углу: живые — кружок цвета стороны с номером и чёрточкой взгляда, погибшие — крестик, бомба
-var MINI = {cv:null, ctx:null};
+// (v307) мини-радар — вся карта в углу: в Standard — рамка камеры и кружки с номерами; в BLAST — округлый радар без рамки камеры, с аватарами и плавным динамическим зумом
+var MINI = {cv:null, ctx:null, imgs:{}, zoom:1, cx:1024, cy:1024, tz:1, tx:1024, ty:1024, lastTs:0, goalTs:0};
+function miniRoundRect(x, rx, ry, rw, rh, r){
+  x.beginPath();
+  x.moveTo(rx + r, ry);
+  x.arcTo(rx + rw, ry, rx + rw, ry + rh, r);
+  x.arcTo(rx + rw, ry + rh, rx, ry + rh, r);
+  x.arcTo(rx, ry + rh, rx, ry, r);
+  x.arcTo(rx, ry, rx + rw, ry, r);
+  x.closePath();
+}
+function miniAvatar(b){
+  if(typeof PLAYER_PHOTO === "undefined" || !PLAYER_PHOTO) return null;
+  var nk = nick(b.id), src = PLAYER_PHOTO[nk];
+  if(!src) return null;
+  var rec = MINI.imgs[nk];
+  if(!rec){
+    rec = {img: new Image(), ready: false};
+    rec.img.onload = function(){ rec.ready = true; };
+    rec.img.src = src;
+    MINI.imgs[nk] = rec;
+  }
+  return rec.ready ? rec.img : null;
+}
+function miniMapBounds(){
+  var def = {minX:180, maxX:1868, minY:180, maxY:1868, cx:1024, cy:1024, w:1688, h:1688};
+  if(typeof imgReady === "undefined" || !imgReady || typeof img === "undefined" || !img) return def;
+  var src = img.src || "";
+  if(MINI.bounds && MINI.boundsSrc === src) return MINI.bounds;
+  try{
+    var S = 128, cv0 = document.createElement("canvas"); cv0.width = S; cv0.height = S;
+    var cx0 = cv0.getContext("2d"); cx0.drawImage(img, 0, 0, S, S);
+    var d = cx0.getImageData(0, 0, S, S).data;
+    var x0 = S, y0 = S, x1 = -1, y1 = -1;
+    for(var py = 0; py < S; py++){
+      for(var px = 0; px < S; px++){
+        var i = (py * S + px) * 4;
+        if(d[i+3] > 140 && (d[i] + d[i+1] + d[i+2]) > 45){
+          if(px < x0) x0 = px; if(px > x1) x1 = px;
+          if(py < y0) y0 = py; if(py > y1) y1 = py;
+        }
+      }
+    }
+    if(x1 > x0 && y1 > y0){
+      var pad = 55, sc = 2048 / S;
+      var minX = Math.max(0, x0 * sc - pad), maxX = Math.min(2048, (x1 + 1) * sc + pad);
+      var minY = Math.max(0, y0 * sc - pad), maxY = Math.min(2048, (y1 + 1) * sc + pad);
+      MINI.bounds = {minX:minX, maxX:maxX, minY:minY, maxY:maxY, cx:(minX+maxX)/2, cy:(minY+maxY)/2, w:maxX-minX, h:maxY-minY};
+      MINI.boundsSrc = src;
+      return MINI.bounds;
+    }
+  }catch(e){}
+  return def;
+}
+function miniBlastTarget(){
+  var B = miniMapBounds();
+  if(roundState !== "live" || (typeof WARM !== "undefined" && WARM && WARM.on)) return {z:1, x:B.cx, y:B.cy};
+  var pts = [], tAlive = 0, ctAlive = 0;
+  bots.forEach(function(b){
+    if(!b.alive) return;
+    if(b.team === "T") tAlive++; else ctAlive++;
+    pts.push({x:b.x, y:b.y});
+  });
+  if(!pts.length) return {z:1, x:B.cx, y:B.cy};
+  if(bomb && (bomb.state === "carried" || bomb.state === "dropped" || bomb.state === "planted")){
+    var bx = bomb.state === "carried" && bomb.carrier ? bomb.carrier.x : bomb.x;
+    var by = bomb.state === "carried" && bomb.carrier ? bomb.carrier.y : bomb.y;
+    if(bx != null && by != null) pts.push({x:bx, y:by});
+  }
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(function(p){
+    if(p.x < minX) minX = p.x; if(p.x > maxX) maxX = p.x;
+    if(p.y < minY) minY = p.y; if(p.y > maxY) maxY = p.y;
+  });
+  var pad = 270;
+  var span = Math.max(maxX - minX + pad*2, maxY - minY + pad*2);
+  var planted = bomb && bomb.state === "planted";
+  var clutch = tAlive <= 2 || ctAlive <= 2 || (tAlive + ctAlive) <= 5;
+  var nearSite = false;
+  if(typeof SITES !== "undefined" && SITES){
+    var cx0 = (minX + maxX)/2, cy0 = (minY + maxY)/2;
+    ["A","B"].forEach(function(sk){
+      var sp = SITES[sk];
+      if(sp && Math.hypot(cx0 - sp.x, cy0 - sp.y) < 520 && span < 1380) nearSite = true;
+    });
+  }
+  if(!(clutch || planted || nearSite || span <= 1160) || span >= 1680) return {z:1, x:B.cx, y:B.cy};
+  var z = Math.min(2.15, Math.max(1.0, Math.max(B.w, B.h) / Math.max(540, span)));
+  var halfX = B.w / (2 * z), halfY = B.h / (2 * z);
+  var cx = Math.max(B.minX + halfX, Math.min(B.maxX - halfX, (minX + maxX)/2));
+  var cy = Math.max(B.minY + halfY, Math.min(B.maxY - halfY, (minY + maxY)/2));
+  return {z:z, x:cx, y:cy};
+}
 function miniDraw(){
   var c = MINI.cv || (MINI.cv = document.getElementById("miniMap")); if(!c) return;
-  var x = MINI.ctx || (MINI.ctx = c.getContext("2d")), W = c.width, k = W/2048;
-  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,W);
-  x.setTransform(k,0,0,k,0,0);
-  if(imgReady){ x.globalAlpha = 0.9; x.drawImage(img,0,0,2048,2048); x.globalAlpha = 1; }
-  // видимая область большого радара — рамкой
-  var r = wrapRect(), vx0 = -view.panX/view.scale, vy0 = -view.panY/view.scale;
-  x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 2/k; x.strokeRect(vx0, vy0, r.width/view.scale, r.height/view.scale);
-  // (v309) гранаты: смоки — серые круги, огонь — оранжевые, летящие — точки цвета стороны
-  smokes.forEach(function(sm){ var rr = smokeRadiusNow(sm); if(rr <= 2) return; x.fillStyle = "rgba(210,214,206,.75)"; x.beginPath(); x.arc(sm.x, sm.y, rr, 0, Math.PI*2); x.fill(); });
-  fires.forEach(function(f){ x.fillStyle = "rgba(255,120,40,.65)"; x.beginPath(); x.arc(f.x, f.y, NADE.molly.radius, 0, Math.PI*2); x.fill(); });
-  nadesInAir.forEach(function(n){ x.fillStyle = n.team === "CT" ? "#a9cdf0" : "#f0cf93"; x.beginPath(); x.arc(n.x, n.y, 4/k, 0, Math.PI*2); x.fill(); });
-  bots.forEach(function(b){
-    var col = b.team === "CT" ? "#5a9bd9" : "#d9a24a";
-    if(!b.alive){ x.strokeStyle = col; x.lineWidth = 3/k; var q = 5/k; x.beginPath(); x.moveTo(b.x-q,b.y-q); x.lineTo(b.x+q,b.y+q); x.moveTo(b.x+q,b.y-q); x.lineTo(b.x-q,b.y+q); x.stroke(); return; }
-    var R = 7/k;
-    if(b.facing !== undefined){ x.strokeStyle = col; x.lineWidth = 2/k; x.beginPath(); x.moveTo(b.x, b.y); x.lineTo(b.x+Math.cos(b.facing)*R*1.9, b.y+Math.sin(b.facing)*R*1.9); x.stroke(); }
-    x.fillStyle = col; x.beginPath(); x.arc(b.x, b.y, R, 0, Math.PI*2); x.fill();
-    if(plSelected === b.id){ x.strokeStyle = "#fff"; x.lineWidth = 2/k; x.stroke(); }
-    x.fillStyle = "#0b0f0b"; x.font = "600 "+(9/k)+"px 'IBM Plex Mono',monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(pnum(b.id)), b.x, b.y+0.5/k);
-  });
-  // (v309) бомба: у носителя — маленькая иконка рядом, на земле — жёлтая, поставлена — красная мигающая
-  if(bomb){
-    var bx = bomb.state === "carried" && bomb.carrier ? bomb.carrier.x + 9/k : bomb.x, by = bomb.state === "carried" && bomb.carrier ? bomb.carrier.y - 9/k : bomb.y;
-    var on = bomb.state !== "planted" || Math.floor(performance.now()/400) % 2 === 0;
-    x.fillStyle = bomb.state === "planted" ? (on ? "#ff5a4a" : "#7a2620") : (bomb.state === "dropped" ? "#ffd25a" : "#ffb347");
-    x.fillRect(bx-6/k, by-4/k, 12/k, 8/k); x.strokeStyle = "#0b0f0b"; x.lineWidth = 1.5/k; x.strokeRect(bx-6/k, by-4/k, 12/k, 8/k);
+  var isBlast = typeof isBlastHud === "function" ? isBlastHud() : (typeof HUD_STYLE !== "undefined" && HUD_STYLE === "blast");
+  var wantW = isBlast ? 524 : 232, wantH = isBlast ? 428 : 232;
+  if(c.width !== wantW || c.height !== wantH){ c.width = wantW; c.height = wantH; }
+  var x = MINI.ctx || (MINI.ctx = c.getContext("2d")), W = c.width, H = c.height;
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,W,H);
+  var drawMiniDrops = function(kScale, iconMul){
+    var mDrop = function(G, kind, col){
+      var im = typeof radarIcon === "function" ? radarIcon(kind, G.key, col) : null;
+      if(!im || !im.complete || !im.naturalWidth || !im._ar) return false;
+      var H = (kind === "nade" ? 8.5 : kind === "kit" ? 8 : kind === "pistol" ? 6 : 7.5) * iconMul / kScale;
+      var W2 = Math.min(H * im._ar, (kind === "w" ? 22 : 14) * iconMul / kScale); H = W2 / im._ar;
+      x.save(); x.shadowColor = "rgba(0,0,0,.9)"; x.shadowBlur = 2.5;
+      x.drawImage(im, G.x - W2/2, G.y - H/2, W2, H); x.restore();
+      return true;
+    };
+    if(typeof groundWeapons !== "undefined") groundWeapons.forEach(function(G){ mDrop(G, "w", "#eef0e8"); });
+    if(typeof groundItems !== "undefined") groundItems.forEach(function(G){
+      if(G.kind === "kit") mDrop(G, "kit", "#63b3ff");
+      else if(G.kind === "nade") mDrop(G, "nade", (typeof NADE_ICON_FILL !== "undefined" && NADE_ICON_FILL[G.key]) || "#eef0e8");
+      else mDrop(G, "pistol", "#eef0e8");
+    });
+  };
+  var drawMiniFires = function(fillC, strokeC){
+    fires.forEach(function(f){
+      var fls = f.flames && f.flames.length ? f.flames : null;
+      x.fillStyle = fillC;
+      if(fls){
+        x.beginPath();
+        fls.forEach(function(fl){
+          if(tick - f.born < (fl.delay||0)) return;
+          var px = fl.x != null ? fl.x : (f.x + (fl.dx||0)), py = fl.y != null ? fl.y : (f.y + (fl.dy||0));
+          x.moveTo(px + fl.r, py); x.arc(px, py, fl.r, 0, Math.PI*2);
+        });
+        x.fill();
+      } else {
+        var fr = typeof fireRadiusNow === "function" ? fireRadiusNow(f) : NADE.molly.radius;
+        x.beginPath(); x.arc(f.x, f.y, fr, 0, Math.PI*2); x.fill();
+        if(strokeC){ x.strokeStyle = strokeC; x.lineWidth = 2/k; x.stroke(); }
+      }
+    });
+  };
+  var drawMiniBomb = function(kScale, mul, nowTs0){
+    if(!bomb) return;
+    var bx0 = bomb.state === "carried" && bomb.carrier ? bomb.carrier.x + 12*mul/kScale : bomb.x;
+    var by0 = bomb.state === "carried" && bomb.carrier ? bomb.carrier.y - 12*mul/kScale : bomb.y;
+    if(bomb.state === "planted"){
+      var pu0 = (nowTs0 % 900)/900;
+      x.strokeStyle = "rgba(255,62,98,"+(0.78*(1-pu0)).toFixed(2)+")"; x.lineWidth = 2.5/kScale;
+      x.beginPath(); x.arc(bx0, by0, (12*mul + 36*pu0)/kScale, 0, Math.PI*2); x.stroke();
+    }
+    var on0 = bomb.state !== "planted" || Math.floor(nowTs0/320) % 2 === 0;
+    var colB = bomb.state === "defused" ? "#5a9bd9" : bomb.state === "planted" ? (on0 ? "#ff335a" : "#8e112b") : (bomb.state === "dropped" ? "#fbbf24" : "#f59e0b");
+    var imC = typeof radarIcon === "function" ? radarIcon("w", "C4", colB) : null;
+    if(imC && imC.complete && imC.naturalWidth){
+      var ch = (bomb.state === "carried" ? 11 : 14)*mul/kScale, cw = ch * imC._ar;
+      x.save(); x.shadowColor = "rgba(0,0,0,0.95)"; x.shadowBlur = 3;
+      x.drawImage(imC, bx0 - cw/2, by0 - ch/2, cw, ch); x.restore();
+    } else {
+      var bw2 = 12*mul/kScale, bh2 = 8*mul/kScale;
+      x.fillStyle = colB; x.fillRect(bx0-bw2/2, by0-bh2/2, bw2, bh2);
+      x.strokeStyle = "#0b0f18"; x.lineWidth = 1.6/kScale; x.strokeRect(bx0-bw2/2, by0-bh2/2, bw2, bh2);
+    }
+  };
+  if(!isBlast){
+    MINI.zoom = 1; MINI.cx = 1024; MINI.cy = 1024; MINI.tz = 1; MINI.tx = 1024; MINI.ty = 1024;
+    var k = W/2048;
+    x.setTransform(k,0,0,k,0,0);
+    if(imgReady){ x.globalAlpha = 0.9; x.drawImage(img,0,0,2048,2048); x.globalAlpha = 1; }
+    // видимая область большого радара — рамкой
+    var r = wrapRect(), vx0 = -view.panX/view.scale, vy0 = -view.panY/view.scale;
+    x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 2/k; x.strokeRect(vx0, vy0, r.width/view.scale, r.height/view.scale);
+    drawMiniDrops(k, 0.72);
+    // (v309) гранаты: смоки — серые круги, огонь — оранжевые очаги, летящие — иконки/точки
+    smokes.forEach(function(sm){ var rr = smokeRadiusNow(sm); if(rr <= 2) return; x.fillStyle = "rgba(210,214,206,.75)"; x.beginPath(); x.arc(sm.x, sm.y, rr, 0, Math.PI*2); x.fill(); });
+    drawMiniFires("rgba(255,120,40,.65)", null);
+    nadesInAir.forEach(function(n){ x.fillStyle = n.team === "CT" ? "#a9cdf0" : "#f0cf93"; x.beginPath(); x.arc(n.x, n.y, 4/k, 0, Math.PI*2); x.fill(); });
+    bots.forEach(function(b){
+      var col = b.team === "CT" ? "#5a9bd9" : "#d9a24a";
+      if(!b.alive){ x.strokeStyle = col; x.lineWidth = 3/k; var q = 5/k; x.beginPath(); x.moveTo(b.x-q,b.y-q); x.lineTo(b.x+q,b.y+q); x.moveTo(b.x+q,b.y-q); x.lineTo(b.x-q,b.y+q); x.stroke(); return; }
+      var R = 7/k;
+      if(b.facing !== undefined){ x.strokeStyle = col; x.lineWidth = 2/k; x.beginPath(); x.moveTo(b.x, b.y); x.lineTo(b.x+Math.cos(b.facing)*R*1.9, b.y+Math.sin(b.facing)*R*1.9); x.stroke(); }
+      x.fillStyle = col; x.beginPath(); x.arc(b.x, b.y, R, 0, Math.PI*2); x.fill();
+      if(plSelected === b.id){ x.strokeStyle = "#fff"; x.lineWidth = 2/k; x.stroke(); }
+      x.fillStyle = "#0b0f0b"; x.font = "600 "+(9/k)+"px 'IBM Plex Mono',monospace"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(pnum(b.id)), b.x, b.y+0.5/k);
+    });
+    drawMiniBomb(k, 0.9, performance.now());
+    return;
   }
+  // BLAST-радар: компактный квадрат с минимальным скруглением, плавный анти-дребезг зум, без прямоугольника камеры
+  var now = performance.now();
+  var dt = MINI.lastTs ? Math.min(0.08, Math.max(0.008, (now - MINI.lastTs)/1000)) : 0.016;
+  MINI.lastTs = now;
+  var tg = miniBlastTarget();
+  if(Math.abs(tg.z - MINI.tz) > 0.09 || Math.hypot(tg.x - MINI.tx, tg.y - MINI.ty) > 34 || (tg.z === 1 && MINI.tz > 1.04) || (now - MINI.goalTs > 420)){
+    MINI.tz = tg.z; MINI.tx = tg.x; MINI.ty = tg.y; MINI.goalTs = now;
+  }
+  var kz = 1 - Math.exp(-dt * 2.0), kc = 1 - Math.exp(-dt * 2.4);
+  MINI.zoom += (MINI.tz - MINI.zoom) * kz;
+  if(Math.abs(MINI.zoom - 1) < 0.005 && MINI.tz === 1) MINI.zoom = 1;
+  MINI.cx += (MINI.tx - MINI.cx) * kc;
+  MINI.cy += (MINI.ty - MINI.cy) * kc;
+  var B = miniMapBounds();
+  var k0 = Math.min(W / B.w, H / B.h);
+  var k = k0 * Math.max(1, MINI.zoom);
+  var halfW = (W / 2) / k, halfH = (H / 2) / k;
+  MINI.cx = (halfW * 2 >= B.w) ? B.cx : Math.max(B.minX + halfW, Math.min(B.maxX - halfW, MINI.cx));
+  MINI.cy = (halfH * 2 >= B.h) ? B.cy : Math.max(B.minY + halfH, Math.min(B.maxY - halfH, MINI.cy));
+  x.save();
+  x.setTransform(k, 0, 0, k, W/2 - MINI.cx*k, H/2 - MINI.cy*k);
+  if(imgReady){ x.globalAlpha = 0.96; x.drawImage(img,0,0,2048,2048); x.globalAlpha = 1; }
+  // Точки плентов A и B (ярко-зелёные квадраты по референсу BLAST)
+  if(typeof SITES !== "undefined" && SITES){
+    ["A","B"].forEach(function(sk){
+      var sp = SITES[sk]; if(!sp) return;
+      var bw = 32/k, bh = 32/k;
+      x.save();
+      miniRoundRect(x, sp.x - bw/2, sp.y - bh/2, bw, bh, 2/k);
+      x.fillStyle = "#3CD627";
+      x.fill();
+      x.fillStyle = "#0b0e11"; x.font = "800 "+(22/k)+"px 'Roboto Condensed',sans-serif";
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(sk, sp.x, sp.y + 1/k);
+      x.restore();
+    });
+  }
+  drawMiniDrops(k, 1.45);
+  // Гранаты и эффекты
+  smokes.forEach(function(sm){
+    var rr = smokeRadiusNow(sm); if(rr <= 2) return;
+    x.fillStyle = "rgba(218,224,235,.68)"; x.beginPath(); x.arc(sm.x, sm.y, rr, 0, Math.PI*2); x.fill();
+    x.strokeStyle = "rgba(255,255,255,.35)"; x.lineWidth = 2/k; x.stroke();
+  });
+  drawMiniFires("rgba(255,112,48,.58)", "rgba(255,176,84,.72)");
+  nadesInAir.forEach(function(n){
+    var imN = typeof nadeImg === "function" ? nadeImg(n.type, n.team) : null;
+    if(imN && imN.complete && imN.naturalWidth && imN._ar){
+      var nh = 16/k, nw = nh*imN._ar;
+      x.save(); x.shadowColor = "rgba(0,0,0,.9)"; x.shadowBlur = 3;
+      x.drawImage(imN, n.x - nw/2, n.y - nh/2, nw, nh); x.restore();
+    } else {
+      x.fillStyle = n.team === "CT" ? "#8fc1ff" : "#ff879c";
+      x.beginPath(); x.arc(n.x, n.y, 7/k, 0, Math.PI*2); x.fill();
+      x.strokeStyle = "#0b0f18"; x.lineWidth = 2/k; x.stroke();
+    }
+  });
+  if(typeof nadeFx !== "undefined" && nadeFx){
+    nadeFx.forEach(function(fx){
+      var age = tick - fx.born;
+      if(fx.type === "flash" && age < 22){
+        var p = age/22;
+        x.strokeStyle = "rgba(255,255,255,"+(0.8*(1-p)).toFixed(2)+")"; x.lineWidth = 3/k;
+        x.beginPath(); x.arc(fx.x, fx.y, 16/k + (58*p)/k, 0, Math.PI*2); x.stroke();
+      } else if(fx.type === "he" && age < 32){
+        var p2 = age/32;
+        x.strokeStyle = "rgba(255,148,72,"+(0.85*(1-p2)).toFixed(2)+")"; x.lineWidth = 3.5/k;
+        x.beginPath(); x.arc(fx.x, fx.y, Math.max(12/k, NADE.he.radius*(1-(1-p2)*(1-p2))), 0, Math.PI*2); x.stroke();
+      }
+    });
+  }
+  // Погибшие игроки: чёткие крестики цвета команды
+  bots.forEach(function(b){
+    if(b.alive) return;
+    var col = b.team === "CT" ? "#2956F6" : "#F41C44";
+    var q = 10/k;
+    x.lineCap = "round";
+    x.strokeStyle = "rgba(10,13,22,.85)"; x.lineWidth = 6.5/k;
+    x.beginPath(); x.moveTo(b.x-q,b.y-q); x.lineTo(b.x+q,b.y+q); x.moveTo(b.x+q,b.y-q); x.lineTo(b.x-q,b.y+q); x.stroke();
+    x.strokeStyle = col; x.lineWidth = 3.5/k;
+    x.beginPath(); x.moveTo(b.x-q,b.y-q); x.lineTo(b.x+q,b.y+q); x.moveTo(b.x+q,b.y-q); x.lineTo(b.x-q,b.y+q); x.stroke();
+  });
+  // Живые игроки: чистые круглые фото-маркеры 25-26px с единой палитрой команд
+  bots.forEach(function(b){
+    if(!b.alive) return;
+    var isCT = b.team === "CT";
+    var col = isCT ? "#2956F6" : "#F41C44";
+    var R = (plSelected === b.id ? 26 : 25)/k;
+    x.save();
+    x.beginPath(); x.arc(b.x, b.y, R, 0, Math.PI*2);
+    x.fillStyle = isCT ? "#12267A" : "#7A0C22"; x.fill();
+    var av = miniAvatar(b);
+    if(av){
+      var mf = {TN1R:1.08,kyousuke:.92,m0NESY:.94,TeSeS:.94,NiKo:.92}[nick(b.id)] || 1;
+      x.save(); x.clip();
+      x.drawImage(av, b.x - R*mf, b.y - R*0.86*mf, R*2*mf, R*2*mf);
+      x.restore();
+    } else {
+      x.fillStyle = "#fff"; x.font = "700 "+(15/k)+"px 'Barlow Condensed','Roboto Condensed',sans-serif";
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(String(pnum(b.id)), b.x, b.y + 1/k);
+    }
+    x.beginPath(); x.arc(b.x, b.y, R, 0, Math.PI*2);
+    x.strokeStyle = plSelected === b.id ? "#ffffff" : col;
+    x.lineWidth = (plSelected === b.id ? 4.2 : 3.2)/k;
+    x.stroke();
+    x.restore();
+  });
+  drawMiniBomb(k, 1.45, now);
+  x.restore();
 }
 // (v310) с кем бой у игрока обсервера — пунктир от него к сопернику и кольцо вокруг соперника
 function obsOverlay(){

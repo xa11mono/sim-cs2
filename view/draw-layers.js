@@ -3,7 +3,7 @@ function drawLayers(K){
   if(K.chkP && K.chkP.checked){
     var s1 = 1/view.scale;
     bots.forEach(function(b){ if(!b.alive) return;
-      var col = b.team === "CT" ? "90,155,217" : "217,162,74";
+      var col = typeof hudTeamRgb === "function" ? hudTeamRgb(b.team) : (b.team === "CT" ? "90,155,217" : "217,162,74");
       var TR = b._trail || [];
       if(TR.length){ ctx.strokeStyle = "rgba("+col+",0.35)"; ctx.lineWidth = 1.2*s1; ctx.setLineDash([2*s1, 3*s1]); ctx.beginPath();
         TR.forEach(function(q, i){ if(i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); }); ctx.lineTo(b.baseX, b.baseY); ctx.stroke(); ctx.setLineDash([]); }
@@ -43,29 +43,40 @@ function drawLayers(K){
     ctx.font = "600 12px 'IBM Plex Mono',monospace"; ctx.textAlign = "left"; ["stall", "nav", "tug"].forEach(line);
     ctx.restore();
   }
-  // оружие на земле
+  // оружие, пистолеты, гранаты, дефьюз-кит на земле — реальные SVG-силуэты из набора киллфида/гранат
+  var giDraw = function(G, kind, col){
+    var im = typeof radarIcon === "function" ? radarIcon(kind, G.key, col) : null;
+    if(!im || !im.complete || !im.naturalWidth || !im._ar) return false;
+    var baseH = kind === "nade" ? 12 : kind === "kit" ? 11 : kind === "pistol" ? 9 : 10.5;
+    var H = baseH / view.scale, maxW = (kind === "w" ? 26 : kind === "nade" ? 14 : 16) / view.scale;
+    var W = Math.min(H * im._ar, maxW); H = W / im._ar;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
+    ctx.drawImage(im, G.x - W/2, G.y - H/2, W, H);
+    ctx.restore();
+    return true;
+  };
   groundWeapons.forEach(function(G){
+    if(giDraw(G, "w", "#eef0e8")) return;
     ctx.save(); ctx.fillStyle = "rgba(210,210,200,0.85)"; ctx.strokeStyle = "rgba(20,20,20,0.8)"; ctx.lineWidth = 1/view.scale;
     var w2 = 9/view.scale, h2 = 3.5/view.scale; ctx.fillRect(G.x-w2, G.y-h2, w2*2, h2*2); ctx.strokeRect(G.x-w2, G.y-h2, w2*2, h2*2);
-    ctx.font = (7/view.scale)+"px 'IBM Plex Mono',monospace"; ctx.textAlign = "center"; ctx.fillText(WEAPONS[G.key].name.split(" ")[0], G.x, G.y - 6/view.scale);
     ctx.restore();
   });
-  // пистолеты, гранаты, киты на земле (v271)
   groundItems.forEach(function(G){
-    ctx.save(); ctx.fillStyle = "rgba(210,210,200,0.85)"; ctx.strokeStyle = "rgba(20,20,20,0.8)"; ctx.lineWidth = 1/view.scale;
-    var r = 3/view.scale;
-    if(G.kind === "nade"){ ctx.beginPath(); ctx.arc(G.x, G.y, r, 0, Math.PI*2); ctx.fill(); ctx.stroke(); }
-    else if(G.kind === "kit"){ ctx.fillStyle = "rgba(90,160,230,0.9)"; ctx.fillRect(G.x-r, G.y-r, r*2, r*2); ctx.strokeRect(G.x-r, G.y-r, r*2, r*2); }
-    else { ctx.fillRect(G.x-5/view.scale, G.y-r*0.8, 10/view.scale, r*1.6); ctx.strokeRect(G.x-5/view.scale, G.y-r*0.8, 10/view.scale, r*1.6); }
-    ctx.font = (6.5/view.scale)+"px 'IBM Plex Mono',monospace"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(210,210,200,0.85)";
-    ctx.fillText(G.kind === "kit" ? "кит" : G.kind === "nade" ? NADE[G.key].name : WEAPONS[G.key].name.split(" ")[0], G.x, G.y - 5.5/view.scale);
-    ctx.restore();
+    if(G.kind === "kit"){
+      if(giDraw(G, "kit", "#63b3ff")) return;
+      ctx.save(); var rk = 4/view.scale; ctx.fillStyle = "rgba(90,160,230,0.9)"; ctx.fillRect(G.x-rk, G.y-rk, rk*2, rk*2); ctx.restore();
+      return;
+    }
+    var nCol = G.kind === "nade" ? ((typeof NADE_ICON_FILL !== "undefined" && NADE_ICON_FILL[G.key]) || "#eef0e8") : "#eef0e8";
+    if(giDraw(G, G.kind === "nade" ? "nade" : "pistol", nCol)) return;
+    ctx.save(); ctx.fillStyle = "rgba(210,210,200,0.85)"; ctx.beginPath(); ctx.arc(G.x, G.y, 3/view.scale, 0, Math.PI*2); ctx.fill(); ctx.restore();
   });
   // где погиб игрок — крестик цвета его стороны (до конца раунда)
   bots.forEach(function(bot){
     if(bot.alive) return;
     var cx2 = bot.x, cy2 = bot.y, rr = 6/view.scale;
-    ctx.save(); ctx.strokeStyle = bot.team === "CT" ? "rgba(90,160,230,0.95)" : "rgba(230,160,60,0.95)"; ctx.lineWidth = 2.6/view.scale;
+    ctx.save(); ctx.strokeStyle = typeof hudTeamRgb === "function" ? ("rgba("+hudTeamRgb(bot.team)+",0.95)") : (bot.team === "CT" ? "rgba(90,160,230,0.95)" : "rgba(230,160,60,0.95)"); ctx.lineWidth = 2.6/view.scale;
     ctx.beginPath(); ctx.moveTo(cx2-rr, cy2-rr); ctx.lineTo(cx2+rr, cy2+rr); ctx.moveTo(cx2+rr, cy2-rr); ctx.lineTo(cx2-rr, cy2+rr); ctx.stroke();
     ctx.fillStyle = ctx.strokeStyle; ctx.font = "600 "+(7.5/view.scale)+"px 'IBM Plex Mono',monospace"; ctx.textAlign = "center";
     ctx.fillText(String(pnum(bot.id)), cx2, cy2 - 8/view.scale);

@@ -9,7 +9,7 @@
 // Вне этого файла скорость ещё задают: перестрелка (fightCycleTick / fightStrafe, 470 — после неё stepTick ставит скорость
 // фазы _fc), лестница (ladderTick, levels), стрейф на посту, торможение в повороте (cornerSlow) и «жду у огня» (fireWait) — в
 // ветке движения stepTick. Они — физика шага, а не решение «как идти»; сюда переносить вместе с таблицей важности.
-var MOVE = {run: 0, burn: null};   // выход moveSpeedTick: скорость бега после поправок и огонь под ботом (нужны stepTick дальше)
+var MOVE = {run: 0, burn: null, wish: 0, brake: false};   // выход moveSpeedTick: скорость бега после поправок и огонь под ботом (нужны stepTick дальше)
 
 // почему бот идёт шагом (первая подходящая причина; null — не шагом)
 // (15.11, перестройка, фаза 3 — канал хода, шаг 1) ход бота — шагом / бегом walking, скорость curSpeed, путь path — пишут только файлы
@@ -34,7 +34,7 @@ function moveTrace(b, p, why){
   B.mvPrev = {why: why, n: n};
 }
 function movePathIdx(b, i){ b.pathIdx = i; }   // номер точки прежнего пути (путь не меняется)
-function moveSpeed(b, v, why){ b.curSpeed = v; b._moveWhy = why; }
+function moveSpeed(b, v, why){ b.curSpeed = v; if(arguments.length > 2) b._moveWhy = why; }
 function moveWalk(b, w, why){ b.walking = w; b._moveWhy = why; }
 function moveWalkWhy(bot){
   if(bot._pie && bot._pie.slice && tick - bot._pie.t < 16 && !bot.holding && !bot._sawEnemy && !(bot.post && taskProp(bot.post.tag, "reposMove"))) return "режет угол";
@@ -135,7 +135,8 @@ var MOVE_STOP = [
   {why: "ставит бомбу",           when: function(bot){ return bot.planting; }},
   {why: "дефузит",                when: function(bot){ return bot.defusing; }},
   {why: "бросает гранату",        when: function(bot){ return tick < (bot.throwUntil||0); }},
-  {why: "стреляет по врагу",      when: function(bot){ return bot.state === "engage" && bot._sawEnemy; }}
+  {why: "стреляет по врагу",      when: function(bot){ return bot.state === "engage" && bot._sawEnemy; }},
+  {why: "ждёт подбора лайнапа",   when: function(bot){ return bot.nadeTask?.waitForAim===tick && taskCanSet(bot,"lineup"); }}
 ];
 function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
   var why = null;
@@ -168,7 +169,7 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
     if(!bot._fireExit || inFire(bot._fireExit.x, bot._fireExit.y, bot.z) || bot._fireExitFire !== burn){
       var best = null, bd = Infinity;
       for(var ai=0; ai<12; ai++){
-        var aa = ai*Math.PI/6, rr = NADE.molly.radius + 28;
+        var aa = ai*Math.PI/6, rr = fireRangePx(burn.type) + 28;
         var qx = burn.x + DM.cos(aa)*rr, qy = burn.y + DM.sin(aa)*rr;
         if(insideSolidWall(qx, qy) || crossesWall(bot.baseX, bot.baseY, qx, qy)) continue;
         var dq = DM.hypot(qx-bot.baseX, qy-bot.baseY);
@@ -195,7 +196,7 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
   // (v263, Б2) в огне — без торможения у конца пути: точка выхода всего в 28 px за краем, и бот, тормозя к ней, полз по
   // огню в 3–5 раз медленнее бега (на 3 матчах v262 почти все случаи «в огне > 1 с» — это он)
   // (физика гранат: разбег) бросок с разбега — без торможения: в точке броска скорость полная, как у про (throw: runupTick)
-  if(!bot.holding && bot.path.length && !burn && !(bot.nadeTask && bot.nadeTask.runPh === "go")){
+  if(targetSpeed>0 && !bot.holding && bot.path.length && !burn && !(bot.nadeTask && bot.nadeTask.runPh === "go")){
     var finalWp = bot.path[bot.path.length-1];
     var dFinal = DM.hypot(finalWp[0]-bot.baseX, finalWp[1]-bot.baseY);
     if(dFinal < BRAKE_RADIUS){ targetSpeed = runSpeed * Math.max(0.35, dFinal/BRAKE_RADIUS); why = "тормозит у конца пути"; }
@@ -207,11 +208,18 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
   } else if(bot._blind && tick >= bot._blind.until){ soundSetBlind(bot, null); }
   if(bot._boost){ targetSpeed = 0; bot.curSpeed = 0; why = "подсадка"; }   // (v575, В144) подсадка — оба стоят (tick, jumpCheckTick)
   // (v575, В144) в воздухе — не разгоняется; ход гаснет к доле про к приземлению (поворот A / D в воздухе у про стоит скорости, RUN_JUMP.keep, 540)
-  if(bot._jc && bot._jc.run){ var jq = Math.min(1, (tick - bot._jc.t)/(RUN_JUMP.air*TICK_HZ)); bot.curSpeed = bot._jc.v0*(1 - (1 - bot._jc.kt)*jq); targetSpeed = bot.curSpeed; why = "в прыжке"; }
-  if(bot.curSpeed < targetSpeed) bot.curSpeed = Math.min(targetSpeed, bot.curSpeed+maxDelta);
+  if(bot._jc && bot._jc.run && !bot._pmotion){ var jq = Math.min(1, (tick - bot._jc.t)/(RUN_JUMP.air*TICK_HZ)); bot.curSpeed = bot._jc.v0*(1 - (1 - bot._jc.kt)*jq); targetSpeed = bot.curSpeed; why = "в прыжке"; }
+  if(!bot._jc && !bot._climb && !(bot.nadeTask && bot.nadeTask.runPh === "go")){
+    var oldWorldSpeed = bot.curSpeed*PX_UNITS, wishWorldSpeed = targetSpeed*PX_UNITS;
+    var propel = wishWorldSpeed > 0 && oldWorldSpeed <= wishWorldSpeed;
+    var resultSpeed = globalThis.playerHorizontalVelocity(oldWorldSpeed,0,propel?1:0,0,wishWorldSpeed,true,bot.crouching,TICK_MS/1000)[0];
+    bot.curSpeed = (propel ? resultSpeed : Math.max(wishWorldSpeed,resultSpeed))/PX_UNITS;
+  } else if(bot.curSpeed < targetSpeed) bot.curSpeed = Math.min(targetSpeed, bot.curSpeed+maxDelta);
   else if(bot.curSpeed > targetSpeed) bot.curSpeed = Math.max(targetSpeed, bot.curSpeed-maxDelta);
   if(tick < (bot._tagUntil||0)){ bot.curSpeed = Math.min(bot.curSpeed, SPEED*0.4); why = (why ? why + " + " : "") + "попали — замедлен"; }
   moveSetStopWhy(bot, why); MOVE.run = runSpeed; MOVE.burn = burn;
+  MOVE.wish = tick < (bot._tagUntil||0) ? Math.min(targetSpeed,SPEED*0.4) : targetSpeed;
+  MOVE.brake = !!why;
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
@@ -220,3 +228,263 @@ function moveSetFireExitFire(bot, value){ return bot._fireExitFire = value; }
 function moveSetStopWhy(bot, value){ return bot._stopWhy = value; }
 function moveSetX(bot, value){ return bot.x = value; }
 function moveSetY(bot, value){ return bot.y = value; }
+
+// Если короткий отрезок перекрыт, выбираем новую точку для ввода. Положение
+// остаётся собственностью физического шага, точка не переносит бота.
+function recoverPhysicalRoute(bot){
+  var path=bot.path, target=path[bot.pathIdx];
+  var origin=bot._pmotion;
+  if(!target || !origin?.onGround) return false;
+  var x=bot.baseX,y=bot.baseY,z=bot.z, heading=DM.atan2(target[1]-y,target[0]-x);
+  var geom=m3(), trace=nadeTraceFn();
+  var candidate=null, best=Infinity, reconnect=false;
+  var speed=SPEED*weaponSpeedMul(bot)*PX_UNITS*(bot.walking ? WALK_SPEED_FRAC : 1);
+  if(bot.crouching) speed=Math.min(speed,85);
+  for(var i=1;i<=7;i++){
+    var angle=heading+(i%2 ? 1 : -1)*Math.ceil(i/2)*Math.PI/4;
+    var command={x:DM.cos(angle),y:-DM.sin(angle),speed:speed,crouch:bot.crouching};
+    var predicted=origin;
+    for(var t=0;t<18;t++) predicted=globalThis.playerMotionTick(predicted,command,trace,NADE_P);
+    if(!predicted.onGround || Math.abs(predicted.z-z)>STEP_UP_Z) continue;
+    var at=m3Radar(geom,predicted.x,predicted.y), px=at[0], py=at[1], pz=predicted.z;
+    var area=navAt(px,py,pz);
+    if(!area || DM.hypot(px-x,py-y)<NAV_STEP_TOL || stepWall(x,y,px,py,bot) ||
+      Math.abs(navFloorZ(area,px,py)-pz)>STEP_UP_Z || (inFire(px,py,pz) && !fireCommit(bot))) continue;
+    var blocked=navPlayerWall(px,py,pz,target[0],target[1],target[2]);
+    var distance=DM.hypot(target[0]-px,target[1]-py)+(blocked ? 64/PX_UNITS : 0);
+    if(distance<best){ best=distance; candidate=[px,py,pz,"detour"]; reconnect=!blocked; }
+  }
+  if(!candidate) return false;
+  var last=path[path.length-1];
+  var onward=reconnect ? path.slice(bot.pathIdx) : buildWaypointPath(candidate[0],candidate[1],candidate[2],last[0],last[1],last[2],bot.team,botLane(bot),bot.walking);
+  movePath(bot,[candidate].concat(onward || []),"physical-detour",0);
+  return true;
+}
+
+// Потенциальные контакты коллайдера. Позиции не передаются в тактические решения.
+function physicalPlayerNeighbors(geom,x,y,self){
+  var bodies=[];
+  for(var other of bots){
+    if(other===self || !other.alive || !Number.isFinite(other.z) || DM.hypot(other.x-x,other.y-y)>80) continue;
+    var at=m3Game(geom,other.x,other.y);
+    bodies.push([at[0],at[1],other.z,other.crouching ? 54 : 72]);
+  }
+  return bodies;
+}
+
+function moveRoamCheck(bot, speed){
+  var active=bot.roamChecking && bot.state==="patrol" && bot.roamLookPt && !bot._sawEnemy;
+  var anchor=bot._hold;
+  if(!active){
+    if(anchor?.roam!=null) moveSetHold(bot,null);
+    return false;
+  }
+  if(!anchor || anchor.roam!==bot.roamCheckStart){
+    anchor={ax:bot.baseX,ay:bot.baseY,post:bot.post,roam:bot.roamCheckStart};
+    moveSetHold(bot,anchor);
+  }
+  // Расписание проверки угла задаёт только цель. Координаты пишет общий шаг.
+  var age=tick-bot.roamCheckStart, cycle=age%136, side=Math.floor(age/136)%2 ? -1 : 1;
+  var blend=cycle<22 ? cycle/22 : cycle<54 ? 1 : Math.max(0,1-(cycle-54)/22);
+  var distance=side*12*blend*blend*(3-2*blend);
+  var angle=DM.atan2(bot.roamLookPt.y-anchor.ay,bot.roamLookPt.x-anchor.ax)+Math.PI/2;
+  var dx=anchor.ax+DM.cos(angle)*distance-bot.baseX, dy=anchor.ay+DM.sin(angle)*distance-bot.baseY;
+  return botPathMotion(bot,dx,dy,speed,true,DM.hypot(dx,dy)<0.2);
+}
+
+function physicalMotionStart(bot, geom, trace){
+  if(!geom || !Number.isFinite(bot.z)) return null;
+  var world=m3Game(geom,bot.baseX,bot.baseY);
+  var old=bot._pmotion;
+  var sameXY=old && DM.hypot(old.x-world[0],old.y-world[1])<=geom.unit;
+  if(sameXY && old.z===bot.z) return {...old,x:world[0],y:world[1]};
+  if(bot._fall){
+    var carried=nadeBotVel(bot);
+    return {x:world[0],y:world[1],z:bot.z,vx:carried?.[0]||0,vy:carried?.[1]||0,
+      vz:-NADE_P.GRAV_P*Math.max(0,tick-bot._fall.t0)/TICK_HZ,onGround:false};
+  }
+  var floor=trace([world[0],world[1],bot.z+34],[world[0],world[1],bot.z+14],16,1);
+  if(floor) return {x:world[0],y:world[1],z:bot.z+18-20*floor.f,vx:0,vy:0,vz:0,onGround:true};
+  // Высота точки навмеша может быть немного выше опоры. Падение до неё
+  // начинается с прежней высоты, сохраняя инерцию и коллизии.
+  var below=trace([world[0],world[1],bot.z+14],[world[0],world[1],bot.z+16-STEP_UP_Z],16,1);
+  if(!below) return null;
+  return {x:world[0],y:world[1],z:bot.z,vx:sameXY?old.vx:0,vy:sameXY?old.vy:0,vz:0,onGround:false};
+}
+
+function commitPhysicalMotion(bot, next, radar, area){
+  if(bot._fall) navSetFall(bot,null);
+  moveSetPhysicalMotion(bot,next);
+  moveSpeed(bot,DM.hypot(next.vx,next.vy)/PX_UNITS);
+  movePlace(bot,radar[0],radar[1]);
+  navSetZ(bot,next.z);
+  if(area && next.onGround) navSetArea(bot,area.id);
+}
+
+function physicalLinkLanding(state, landingPoint, geom){
+  if(!state.onGround || Math.abs(state.z-landingPoint.z)>STEP_UP_Z) return false;
+  var at=m3Radar(geom,state.x,state.y), distance=DM.hypot(at[0]-landingPoint.x,at[1]-landingPoint.y)*PX_UNITS;
+  return distance<=16 || (distance<=32 && landingPoint.area!=null && navAt(at[0],at[1],state.z)?.id===landingPoint.area);
+}
+
+function planPhysicalJump(bot, start, target, geom, trace){
+  if(!start?.onGround) return null;
+  var at=m3Game(geom,target.x,target.y);
+  var heading=DM.atan2(at[1]-start.y,at[0]-start.x);
+  var speed=SPEED*weaponSpeedMul(bot)*PX_UNITS*(bot.walking ? WALK_SPEED_FRAC : 1);
+  if(bot.crouching) speed=Math.min(speed,85);
+  var jumpV=NADE_P.JUMP_V, gravity=NADE_P.GRAV_P;
+  var limit=2+Math.ceil((jumpV+Math.sqrt(jumpV*jumpV+2*gravity*Math.max(0,start.z-target.z)))/gravity*TICK_HZ);
+  for(var retreat of [0,8,16,24]){
+    var best=null, nearest=32;
+    for(var angle of [heading,heading+Math.PI/12,heading-Math.PI/12]){
+      var command={x:DM.cos(angle),y:DM.sin(angle),speed:speed,crouch:bot.crouching};
+      var launch=start;
+      var backwards={...command,x:-command.x,y:-command.y};
+      for(var reversal=0;reversal<retreat && launch.onGround;reversal++) launch=globalThis.playerMotionTick(launch,backwards,trace,NADE_P);
+      var maxRunup=retreat ? TICK_HZ/2 : 16;
+      for(var runup=0;runup<=maxRunup && launch.onGround;runup+=4){
+        var state=launch;
+        for(var t=0;t<limit;t++){
+          state=globalThis.playerMotionTick(state,{...command,jump:t===0},trace,NADE_P);
+          if(!state.onGround) continue;
+          var d=DM.hypot(state.x-at[0],state.y-at[1]);
+          if(d<nearest && physicalLinkLanding(state,target,geom)){
+            nearest=d;
+            best={command:command,ticks:t+1+runup+retreat,runup:runup+retreat,retreat:retreat,land:state};
+          }
+          break;
+        }
+        if(best) break;
+        for(var approach=0;approach<4 && launch.onGround;approach++) launch=globalThis.playerMotionTick(launch,command,trace,NADE_P);
+      }
+    }
+    if(best) return best;
+  }
+  return null;
+}
+
+function startPhysicalClimb(bot, climb){
+  var geom=m3(), trace=nadeTraceFn();
+  var start=physicalMotionStart(bot,geom,trace);
+  if(start && !start.onGround){
+    botPathMotion(bot,0,0,0,false,false);
+    if(bot._pmotion && !bot._pmotion.onGround) return "settling";
+    start=physicalMotionStart(bot,geom,trace);
+  }
+  var first=planPhysicalJump(bot,start,climb.mid || climb.to,geom,trace);
+  if(!first) return;
+  var second=climb.mid && planPhysicalJump(bot,first.land,climb.to,geom,trace);
+  if(climb.mid && !second) return;
+  climb.physical={legs:second ? [first,second] : [first],phase:0,age:0,start:start};
+  climb.dur=first.ticks+(second ? second.ticks : 0);
+  if(bot._jc) jumpSetJc(bot,null);
+}
+
+function stepPhysicalClimb(bot, climb){
+  var geom=m3(), trace=nadeTraceFn(), run=climb.physical, leg=run.legs[run.phase];
+  var old=run.age===0 && run.phase===0 ? run.start : bot._pmotion;
+  var direction=run.age<leg.retreat ? -1 : 1;
+  var intent={...leg.command,x:leg.command.x*direction,y:leg.command.y*direction,
+    jump:run.age===leg.runup,bodies:physicalPlayerNeighbors(geom,bot.baseX,bot.baseY,bot)};
+  var next=globalThis.playerMotionTick(old,intent,trace,NADE_P);
+  var at=m3Radar(geom,next.x,next.y), area=navAt(at[0],at[1],next.z);
+  commitPhysicalMotion(bot,next,at,area);
+  run.age++;
+  climb.air=Math.max(0,Math.min(1,(run.age-leg.runup)/(leg.ticks-leg.runup)));
+  if(!next.onGround || run.age<=leg.runup) return;
+  var target=run.phase===0 && climb.mid ? climb.mid : climb.to;
+  var reached=physicalLinkLanding(next,target,geom);
+  landSound(bot,false,climb.gap && !climb.G?.walkOk ? "gap" : "up");
+  if(reached && run.phase+1<run.legs.length){
+    var remaining=planPhysicalJump(bot,next,climb.to,geom,trace);
+    if(remaining){ run.phase++;run.age=0;run.legs[run.phase]=remaining;return; }
+  }
+  navSetClimb(bot,null);
+  movePath(bot,[],"climb-landed",0);
+  landLook(bot);
+}
+
+// Навигация задаёт направление и предел скорости; интегратор работает в игровых единицах.
+function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
+  var geom=m3(), trace=nadeTraceFn();
+  var old=physicalMotionStart(bot,geom,trace);
+  if(!old) return false;
+  var distance=DM.hypot(dx,dy), scale=Math.max(distance,1e-6);
+  var wish=last ? Math.min(speed,distance*TICK_HZ) : speed;
+  var movementLimit=SPEED*weaponSpeedMul(bot)*PX_UNITS*(bot.walking ? WALK_SPEED_FRAC : 1);
+  if(bot.crouching){ wish=Math.min(wish,85/PX_UNITS); movementLimit=Math.min(movementLimit,85); }
+  var wishX=dx/scale, wishY=-dy/scale;
+  var side=old.onGround || wish===0 ? 0 : airKey(bot);
+  if(side){
+    var heading=bot.heading ?? -DM.atan2(old.vy,old.vx);
+    wishX=-DM.sin(heading)*side; wishY=-DM.cos(heading)*side;
+  }
+  // Медленный ввод у конца пути ограничивает скорость, сохраняя физическое ускорение от состояния игрока.
+  var intent={x:wishX,y:wishY,speed:wish*PX_UNITS,accelerationSpeed:Math.max(wish*PX_UNITS,movementLimit),
+    crouch:bot.crouching,jump:!bot.planting && !bot.defusing && bot._jc?.t===tick,brake:brake,
+    bodies:physicalPlayerNeighbors(geom,bot.baseX,bot.baseY,bot)};
+  var verify=function(state){
+    var at=m3Radar(geom,state.x,state.y), ax=at[0], ay=at[1];
+    if(old.onGround && ((accepts && !accepts(ax,ay,state.z)) || stepWall(bot.baseX,bot.baseY,ax,ay,bot) ||
+      (!inFire(bot.baseX,bot.baseY,bot.z) && inFire(ax,ay,state.z) && !fireCommit(bot)))) return null;
+    var area=navAt(ax,ay,state.z);
+    if(!state.onGround){
+      // Зазор между связанными участками не считается опорой. Разрешён только полёт над коридором.
+      var runway=area && navFloorZ(area,ax,ay)<=state.z+STEP_UP_Z ? area :
+        navFloorNear(ax,ay,NAV_GAP_TOL,function(candidate){ return navFloorZ(candidate,ax,ay)<=state.z+STEP_UP_Z; });
+      if(!runway && !trace([state.x,state.y,state.z+16],[state.x,state.y,state.z+16-2*JUMP_UP],16,1)) return null;
+    } else {
+      // Коллайдер может уже стоять на ступени, когда центр капсулы ещё в шве полигонов навмеша.
+      var onLevel=function(candidate){ return Math.abs(navFloorZ(candidate,ax,ay)-state.z)<=STEP_UP_Z; };
+      if(!area || !onLevel(area)) area=navFloorNear(ax,ay,16/PX_UNITS,onLevel);
+      // Навигация может отказаться от следующего шага, но физическое касание
+      // в конце полёта уже произошло. Сохраняем опору и реальную высоту.
+      if(!area && !old.onGround) return {radar:at,area:null};
+      if(!area){
+        // На промежуточной кромке опору подтверждает геометрия, а навмеш
+        // знает её как спуск. Сохраняем текущий участок, пока не коснулись нижнего.
+        var from=navArea(bot._area), lower=navNearestFall(ax,ay,NAV_GAP_TOL,state.z);
+        if(!from || !lower || lower.z>state.z+STEP_UP_Z || !navDropTo(from,lower)) return null;
+      }
+    }
+    return {radar:at,area:area};
+  };
+  var next=globalThis.playerMotionTick(old,intent,trace,NADE_P), accepted=verify(next);
+  var progress=function(state){ return (state.x-old.x)*wishX+(state.y-old.y)*wishY; };
+  if(!accepts && old.onGround && next.onGround && !intent.jump && !brake && wish>0 &&
+      (!accepted || (next.contact && progress(next) < next.travel*0.15))){
+    // Движение боком у стены физически допустимо, даже если на этом тике
+    // оно почти не приближает к точке пути. Сохраняем сторону скольжения.
+    var quality=function(state){
+      var along=progress(state), side=(state.y-old.y)*wishX-(state.x-old.x)*wishY;
+      var momentum=old.vy*wishX-old.vx*wishY;
+      return along+Math.abs(side)*0.25+(side*momentum>0 ? Math.abs(side)*0.15 : 0);
+    };
+    var best=accepted ? quality(next) : -Infinity;
+    for(var angle of [2,-2,3,-3]){
+      var arc=angle*Math.PI/6, ca=DM.cos(arc), sa=DM.sin(arc);
+      var trial=globalThis.playerMotionTick(old,{...intent,x:wishX*ca-wishY*sa,y:wishX*sa+wishY*ca},trace,NADE_P);
+      if(!trial.onGround || DM.hypot(trial.x-old.x,trial.y-old.y) <= trial.travel*0.15) continue;
+      var improvement=quality(trial);
+      if(improvement<=best) continue;
+      var spot=verify(trial);
+      if(spot){ next=trial; accepted=spot; best=improvement; }
+    }
+  }
+  if(!accepted && !accepts && old.onGround && !intent.jump){
+    // Сброс пути не обнуляет скорость. Сначала пробуем физически погасить
+    // импульс на текущем коридоре и даём навигации выбрать следующий проход.
+    var stopped=globalThis.playerMotionTick(old,{...intent,x:0,y:0,brake:true},trace,NADE_P);
+    var stopSpot=verify(stopped);
+    if(stopSpot){ next=stopped; accepted=stopSpot; }
+  }
+  if(!accepted) return false;
+  var radar=accepted.radar, area=accepted.area;
+  if(!old.onGround && next.onGround && roundState === "live"){
+    landSound(bot,!!bot._jc && !bot._jc.run);
+    if(bot._jc){ jumpSetJc(bot,null); landLook(bot); }
+  }
+  commitPhysicalMotion(bot,next,radar,area);
+  return true;
+}

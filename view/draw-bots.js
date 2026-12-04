@@ -62,7 +62,8 @@ function drawBots(K){
     // серого по доле «под этажом» (uV, 0..1): на лестнице меняется плавно, наполовину под полом — наполовину серый
     var under = uV > 0.5;
     var mixC = function(a, b, t){ return "rgba(" + Math.round(a[0] + (b[0]-a[0])*t) + "," + Math.round(a[1] + (b[1]-a[1])*t) + "," + Math.round(a[2] + (b[2]-a[2])*t) + "," + (a[3] + (b[3]-a[3])*t).toFixed(3) + ")"; };
-    var baseC = bot.team === "CT" ? [90,155,217,1] : [217,162,74,1], fillC = bot.team === "CT" ? mixC(baseC, [122,140,158,0.55], uV) : mixC(baseC, [158,144,122,0.55], uV);
+    var rgb = typeof hudTeamArr === "function" ? hudTeamArr(bot.team) : (bot.team === "CT" ? [90,155,217] : [217,162,74]);
+    var baseC = [rgb[0], rgb[1], rgb[2], 1], fillC = mixC(baseC, bot.team === "CT" ? [122,140,158,0.55] : [158,144,122,0.55], uV);
     if(smokeIn) fillC = mixC(baseC, [baseC[0],baseC[1],baseC[2],0.6], 1);
     if(blindK > 0) fillC = mixC(baseC, [255,255,255,1], 0.75*blindK);
     ctx.fillStyle = fillC; ctx.fill();
@@ -94,8 +95,15 @@ function drawBots(K){
       ctx.fillStyle = bot.team === "CT" ? "#cfe4f8" : "#f6ddb3"; ctx.fillText(wt, rx, ry+r+9.5/view.scale);
     }
     if(bomb && bomb.carrier === bot){
-      ctx.beginPath(); ctx.arc(rx+r*0.9, ry+r*0.9, 3.2/view.scale, 0, Math.PI*2);
-      ctx.fillStyle = "#e05c52"; ctx.fill(); ctx.strokeStyle = "#0b0f0b"; ctx.lineWidth = 1/view.scale; ctx.stroke();
+      var cx4 = rx + r*0.95, cy4 = ry + r*0.85, imC4 = typeof radarIcon === "function" ? radarIcon("w", "C4", "#ffffff") : null;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx4, cy4, 5.2/view.scale, 0, Math.PI*2);
+      ctx.fillStyle = "#e05c52"; ctx.fill(); ctx.strokeStyle = "#0b0f0b"; ctx.lineWidth = 1.2/view.scale; ctx.stroke();
+      if(imC4 && imC4.complete && imC4.naturalWidth){
+        var c4h = 6/view.scale, c4w = c4h * imC4._ar;
+        ctx.drawImage(imC4, cx4 - c4w/2, cy4 - c4h/2, c4w, c4h);
+      }
+      ctx.restore();
     }
     if(bot.planting || bot.defusing){
       // кольцо прогресса планта/дефуза
@@ -103,7 +111,7 @@ function drawBots(K){
       var left = (bot.planting ? bot.plantUntil : bot.defuseUntil) - tick;
       var fr = Math.max(0, Math.min(1, 1 - left/tot));
       ctx.beginPath(); ctx.arc(rx, ry, r+5/view.scale, -Math.PI/2, -Math.PI/2 + fr*Math.PI*2);
-      ctx.strokeStyle = bot.planting ? "#e05c52" : "#5a9bd9"; ctx.lineWidth = 2.5/view.scale; ctx.stroke();
+      ctx.strokeStyle = bot.planting ? (typeof hudTeamHex === "function" ? hudTeamHex("T") : "#e05c52") : (typeof hudTeamHex === "function" ? hudTeamHex("CT") : "#5a9bd9"); ctx.lineWidth = 2.5/view.scale; ctx.stroke();
     }
     if(bot.onStairs){
       // "лестницы" (план §3) — жёлтое кольцо, пока бот физически идёт по

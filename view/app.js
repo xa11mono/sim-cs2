@@ -51,11 +51,15 @@ function sndInit(){
 // Числа — проектные (на слух)
 var SND_CAP = {step:3, shot:4, other:3, fire:2, land:3};
 function sndGain(x, y, R, cat){
-  if(!SND.on || !SND.ctx || typeof cv === "undefined") return 0;
+  if(!SND.on || !SND.ctx || SND.muteBench || typeof cv === "undefined") return 0;
   cat = cat || "other";
   var t = performance.now(); if(t - SND.slot > 50){ SND.slot = t; SND.cnt = {}; }
-  var r = cv.getBoundingClientRect(), c = navScreenToWorld(r.left + r.width/2, r.top + r.height/2), d = Math.hypot(x - c.x, y - c.y);
+  var r = cv.getBoundingClientRect(), c = navScreenToWorld(r.left + r.width/2, r.top + r.height/2);
+  if(SND.replayAt) c = SND.replayAt;
+  else if(!RP.on && typeof D3 !== "undefined" && D3.on && D3.eye) c = {x:D3.eye[0], y:D3.eye[2]};
+  var d = Math.hypot(x - c.x, y - c.y);
   var k = 1 - d/R; if(k <= 0) return 0;
+  if(cat === "fire") return 0.15 + 0.85*k;
   if(cat === "step"){
     var closer = 0; bots.forEach(function(o){ if(o.alive && o.curSpeed > 5 && !o.walking && Math.hypot(o.x - c.x, o.y - c.y) < d - 1) closer++; });
     if(closer >= 3) return 0;
@@ -101,7 +105,7 @@ function sndPickup(b, kind, buy){
   if(!kind || !b) return;
   var g, far = 0;
   if(buy){
-    if(!SND.on || !SND.ctx) return;
+    if(!SND.on || !SND.ctx || SND.muteBench) return;
     var t = performance.now(); if(t - SND.slot > 50){ SND.slot = t; SND.cnt = {}; }
     SND.cnt = SND.cnt || {}; SND.cnt.buy = (SND.cnt.buy||0) + 1; if(SND.cnt.buy > SND_CAP.buy) return;
     g = BUY_GAIN;
@@ -112,8 +116,12 @@ var BUY_GAIN = 0.35;
 // (v333, М55) звуки тела: приземление, попадание (в броню / в тело / в голову — с шлемом и без), горение. Только показ
 function sndBody(kind, x, y, o){
   var g = sndGain(x, y, SND_R.step*1.6, kind === "land" ? "land" : "other"); if(!g) return;   // (v335) приземление — свой лимит, не «три ближайших бегущих»
-  var base = {land:"b_land", burn:"b_burn", kevlar:"b_kevlar", body:"b_body", hshelm:"b_hshelm", hs:"b_hs"}[kind];
-  var key = base && sndRec(base, 0); if(key) sndPlay(key, (kind === "land" ? 1.0 : 0.7)*g, SND.far);
+  var base = {reload:"b_reload", draw:"b_draw", jump:"b_jump", land:"b_land", burn:"b_burn", kevlar:"b_kevlar", body:"b_body", hshelm:"b_hshelm", hs:"b_hs"}[kind];
+  var key = base && sndRec(base, 0);
+  if(key && sndPlay(key, (kind === "land" ? 1.0 : 0.7)*g, SND.far)) return;
+  if(kind === "reload"){ sndNoise(g*0.22, 0.065, "bandpass", 2100, 0.8); sndNoise(g*0.19, 0.045, "bandpass", 3100, 1.1, 0.19); }
+  else if(kind === "draw") sndNoise(g*0.16, 0.07, "bandpass", 1700, 1.1);
+  else if(kind === "jump") sndNoise(g*0.14, 0.05, "lowpass", 650, 0.8);
 }
 // огонь горит — тихий треск, пока горит (одна петля на огонь)
 // (звуковые узлы держим в SND.fireMap, а не на объекте огня: огонь идёт в снимок отметок, узлы туда копировать нельзя — v325)
@@ -122,16 +130,29 @@ function sndFireTick(){
   var M = SND.fireMap || (SND.fireMap = new Map());
   // (v530, владелец 10.11: «звук молотова при паузе цикличен») на паузе треск огня замолкает, после паузы — снова
   var active = new Map();
-  if(SND.on && !paused && !RP.on && SND.buf.n_fireloop){
+  var benchPlay = typeof NAI_BENCH !== "undefined" && NAI_BENCH.active && NAI_BENCH.playing;
+  if(SND.on && (!paused || benchPlay) && !RP.on && SND.buf.n_fireloop){
     fires.forEach(function(f){
       active.set([matchNum, f.born, f.x, f.y, f.z, f.thrower && f.thrower.id].join(":"), f);
     });
   }
-  M.forEach(function(v, key){ if(!active.has(key)){ try{ v.stop(); }catch(e){} M.delete(key); } });
-  active.forEach(function(f, key){
-    if(M.has(key)) return; var g = sndGain(f.x, f.y, SND_R.nade, "fire"); if(!g) return;
-    var c = SND.ctx, src = c.createBufferSource(); src.buffer = SND.buf.n_fireloop; src.loop = true;
-    var gn = c.createGain(); gn.gain.value = 0.35*g; src.connect(gn); gn.connect(SND.master); src.start(); M.set(key, src);
+  var audible = Array.from(active, function(pair){
+    return {key:pair[0], gain:sndGain(pair[1].x, pair[1].y, SND_R.nade, "fire")};
+  }).filter(function(entry){ return entry.gain > 0; }).sort(function(a,b){ return b.gain-a.gain; }).slice(0, SND_CAP.fire);
+  var keys = new Set(audible.map(function(entry){ return entry.key; }));
+  M.forEach(function(v, key){
+    if(keys.has(key)) return;
+    v.src.stop(); v.src.disconnect(); v.gain.disconnect(); M.delete(key);
+  });
+  audible.forEach(function(entry){
+    var key = entry.key, g = 0.35*entry.gain, c = SND.ctx, loop = M.get(key);
+    if(loop){
+      if(Math.abs(loop.level-g) > 0.005){ loop.gain.gain.setTargetAtTime(g, c.currentTime, 0.06); loop.level = g; }
+      return;
+    }
+    var src = c.createBufferSource(); src.buffer = SND.buf.n_fireloop; src.loop = true;
+    var gn = c.createGain(); gn.gain.value = g; src.connect(gn); gn.connect(SND.master); src.start();
+    M.set(key, {src:src, gain:gn, level:g});
   });
 }
 // (v327, владелец: «выстрелы громкие, нужно похоже на CS») выстрел — три слоя, как устроен звук выстрела: щелчок (2–3 мс,
@@ -159,12 +180,13 @@ function sndShot(w, x, y){
 }
 function sndNade(type, x, y){
   var g = sndGain(x, y, SND_R.nade); if(!g) return;
-  var rec = type === "extinguish" ? "n_extinguish" : sndRec("n_" + type, SND.far);   // (v331) n_smoke, n_flash, n_he, n_molly, n_throw, n_bounce
+  var rt = (type === "inc" && !SND.buf.n_inc) ? "molly" : type;
+  var rec = type === "extinguish" ? "n_extinguish" : sndRec("n_" + rt, SND.far);   // (v331) n_smoke, n_flash, n_he, n_molly, n_throw, n_bounce
   if(rec && sndPlay(rec, (type === "throw" || type === "bounce" ? 0.6 : 1)*g, SND.far > 0.55 ? 0 : SND.far)) return;
   if(type === "smoke"){ sndTone(0.2*g, 0.05, 900, "square"); sndNoise(0.35*g, 1.6, "highpass", 2500, 0.5, 0.03); }
   else if(type === "flash"){ sndNoise(0.8*g, 0.12, "highpass", 1500, 0.7); sndTone(0.12*g, 1.2, 3200, "sine", 0.05); }
   else if(type === "he"){ sndNoise(1.0*g, 0.7, "lowpass", 300, 0.8); sndTone(0.6*g, 0.5, 70, "sine", 0, 35); }
-  else if(type === "molly"){ sndTone(0.25*g, 0.12, 2400, "triangle", 0, 1800); sndNoise(0.5*g, 0.9, "bandpass", 900, 0.5, 0.05); }
+  else if(type === "molly" || type === "inc"){ sndTone(0.25*g, 0.12, 2400, "triangle", 0, 1800); sndNoise(0.5*g, 0.9, "bandpass", 900, 0.5, 0.05); }
   else if(type === "throw"){ sndNoise(0.15*g, 0.12, "bandpass", 700, 2); }
   else if(type === "bounce"){ sndTone(0.15*g, 0.04, 1300, "triangle"); }
 }
@@ -226,12 +248,18 @@ function showFatal(e){
 window.addEventListener("error", function(ev){ showFatal(ev.error || ev.message); });
 // (15.11, перестройка: показ отдельно от симуляции) симуляция ставит отметки, кадр рисует
 var WSK_EL = null;   // RC_HALF (надпись смены сторон — пишет ядро) — engine/core/modes.js (Р5)
+function sndDispatch(E){
+  var F = {sndBomb:sndBomb, sndNade:sndNade, sndBody:sndBody, sndShot:sndShot, sndPickup:sndPickup, sndStep:sndStep, sndLadder:sndLadder}[E[1]];
+  if(F) F.apply(null, E.slice(5));
+}
 function showSync(){
   // (17.11, перестройка) события игры для показа (journal: showEv / soundEv) — разбор раз в кадр; киллфид — по KF_DIRTY; писк бомбы — здесь
   if(KF_DIRTY){ KF_DIRTY = false; renderFeed(); }
   for(var qi = 0; qi < SHOW_Q.length; qi++){ var E = SHOW_Q[qi];
     try{
-      if(E[0] === "snd"){ if(SND && SND.on && !RP.on){ var F = {sndBomb: sndBomb, sndNade: sndNade, sndBody: sndBody, sndShot: sndShot, sndPickup: sndPickup, sndStep: sndStep, sndLadder: sndLadder}[E[1]]; if(F) F.apply(null, E.slice(2)); } }
+      if(E[0] === "snd"){
+        if(SND.on && !RP.on && E[3] === matchNum && E[4] === roundNum && tick >= E[2] && tick-E[2] <= TICK_HZ/4) sndDispatch(E);
+      }
       else if(E[0] === "banner") showBanner(E[1], E[2], E[3]);
       else if(E[0] === "sideSwap"){ plSelected = null; showBanner(E[1], null, 3000); }
       else if(E[0] === "roundCard") showRoundCard(E[1], E[2], E[3]);
@@ -257,7 +285,7 @@ function showSync(){
 // меняют данные карты, которых нет в снимке: симуляция остаётся на странице до перезагрузки (WK.stay — причина)
 var WK = {on: false, w: null, F: null, busy: false, pend: 0, cb: null, hand: false, after: [], stay: "", idle: 0, local: false, fresh: true};
 var WK_IDLE_MS = 1000;   // проектное число: пауза без режимов до возврата в Worker (чтобы цепочка «кнопка → режим» не возвращалась на полпути)
-var WK_VIEW = /^(chk(Los|Tracers|Sound|Calls|Roam|Paths|Prob|Why|LookDbg|TeamDbg|Outline|Walls|Heights|Cover|Wallbang|Vis|Zones|Points|Danger|Navmesh|Portals|Rp)|btnPause|inpMatchNum|selRp|btnSnd|sndVol|btnObs|btnObsMap|btn3d|v3[A-Za-z]+|btnExportProject|btnMarks|mkLX|mkX)$/;
+var WK_VIEW = /^(chk(Los|Tracers|Sound|Calls|Roam|Paths|Prob|Why|LookDbg|TeamDbg|Outline|Walls|Heights|Cover|Wallbang|Vis|Zones|Points|Danger|Navmesh|Portals|Rp)|btnPause|inpMatchNum|selRp|selHud|btnModeStd|btnModeBlast|btnBlastExit|btnBlastPause|chkBlastAds|btnSnd|sndVol|btnObs|btnObsMap|btn3d|v3[A-Za-z]+|btnExportProject|btnMarks|mkLX|mkX)$/;
 // хранилище браузера (настройки и правки, которые ядро читает при загрузке) — в Worker то же, что у страницы; запись ядра — странице (ls)
 function wkLs(){ var D = {}; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); D[k] = localStorage.getItem(k); } }catch(e){} return D; }
 function wkMsg(d){
@@ -305,8 +333,8 @@ function wkFrame(ms){
 }
 // симуляция — на страницу: снимок Worker (и снимки перемотки) → страница; then — когда страница уже ведёт игру
 function wkToPage(then, why){
-  if(!WK.on){ if(then) then(); return; }
   if(why) WK.stay = why;
+  if(!WK.on){ if(then) then(); return; }
   if(WK.hand){ if(then) WK.after.push(then); return; }
   WK.hand = true; WK.after = then ? [then] : [];
   WK.cb = function(d){
@@ -415,6 +443,8 @@ document.getElementById("btnPause").addEventListener("click", function(){
   clockPause(!paused);
   this.textContent = paused ? "Продолжить" : "Пауза";
   this.classList.toggle("active", paused);
+  var bp = document.getElementById("btnBlastPause");
+  if(bp){ bp.textContent = paused ? "Продолжить" : "Пауза"; bp.classList.toggle("active", paused); }
 });
 
 document.getElementById("btnExportProject").addEventListener("click", function(){

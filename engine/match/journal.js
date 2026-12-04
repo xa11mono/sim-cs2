@@ -6,7 +6,12 @@
 // именам (feedKill, logEvent, voiceFeed). Без кадра (замеры в Node) очередь не растёт больше SHOW_Q_MAX
 var SHOW_Q = [], SHOW_Q_MAX = 256, KF_DIRTY = false;
 function showEv(){ SHOW_Q.push(Array.prototype.slice.call(arguments)); if(SHOW_Q.length > SHOW_Q_MAX) SHOW_Q.shift(); }
-function soundEv(){ showEv.apply(null, ["snd"].concat(Array.prototype.slice.call(arguments))); }
+function soundEv(kind){
+  var args = Array.prototype.slice.call(arguments, 1);
+  // Источник подбора может переместиться до следующего кадра.
+  if(kind === "sndPickup" && args[0]) args[0] = {x:args[0].x, y:args[0].y};
+  showEv.apply(null, ["snd", kind, tick, matchNum, roundNum].concat(args));
+}
 // Идентификатор строки в своём журнале сохраняется при копировании кадра и снимка.
 function showStamp(entry, prev){
   entry.rt = tick;

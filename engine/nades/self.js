@@ -56,7 +56,7 @@ function nadeCombos(){
         var dd = DM.hypot(b.x-s.x, b.y-s.y);
         return !b.nadeTask && !b.planting && !b.defusing && !b._sawEnemy &&
                dd >= 140 && dd <= NADE_THROW_RANGE && // не кидать себе под ноги в упор
-               (b.nades.molly>0 || b.nades.he>0 || b.nades.flash>0);
+               (fireNadeCount(b.nades)>0 || b.nades.he>0 || b.nades.flash>0);
       });
       if(mine.some(function(o){ return o.alive && !cands.includes(o) && DM.hypot(o.x-s.x, o.y-s.y) < 130; })) return;
       if(cands.length < 2) return;
@@ -64,9 +64,10 @@ function nadeCombos(){
       var order = ["molly","he","flash"], typesUsed = {}, thrown = 0;
       for(var ci=0; ci<cands.length && thrown<2; ci++){
         var b = cands[ci];
-        var t = order.filter(function(tp){ return b.nades[tp]>0 && !typesUsed[tp]; })[0];
+        var t = order.filter(function(tp){ return (tp === "molly" ? fireNadeCount(b.nades) > 0 : b.nades[tp]>0) && !typesUsed[tp]; })[0];
         if(!t) continue;
-        if(!assignNade(b, t, {x:s.x, y:s.y}, "комбо по "+eid, {now:true, eid:eid}).ok) continue;   // (этап B, М4) отказ — следующий кандидат
+        var rt = t === "molly" ? fireNadeOwned(b) : t;
+        if(!assignNade(b, rt, {x:s.x, y:s.y}, "комбо по "+eid, {now:true, eid:eid}).ok) continue;   // (этап B, М4) отказ — следующий кандидат
         typesUsed[t] = true; thrown++;
       }
       if(thrown >= 2){
@@ -206,7 +207,7 @@ function nadeReact(){
   // (19) мало HP и враг рядом — выкинуть оставшиеся гранаты во врага, пока жив
   bots.forEach(function(b){
     if(!b.alive || b.hp > 25 || b.nadeTask || b.planting || b.defusing || !b.nades || tick < (b._dumpCd||0)) return;
-    var tp = b.nades.molly > 0 ? "molly" : b.nades.he > 0 ? "he" : b.nades.flash > 0 ? "flash" : null; if(!tp) return;
+    var tp = fireNadeOwned(b) || (b.nades.he > 0 ? "he" : b.nades.flash > 0 ? "flash" : null); if(!tp) return;
     var BLd = kvLast(b.team), tg = null, bd = Infinity;
     for(var eD in BLd){ var lo = BLd[eD]; if(tick - lo.tick > 3*TICK_HZ) continue; if(!bots.some(function(o){ return o.id === eD && o.alive; })) continue;
       var dd = DM.hypot(lo.x-b.x, lo.y-b.y); if(dd > 140 && dd < NADE_THROW_RANGE && dd < bd){ bd = dd; tg = lo; } }

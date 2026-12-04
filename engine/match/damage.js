@@ -40,18 +40,20 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
   if(T !== "decoy") nadeOrigin(n);
   // (11) гранаты видно/слышно: где разорвалась граната врага — это инфа о его плане
   if(roundState === "live" && T !== "decoy"){ var foeT = n.team === "T" ? "CT" : "T"; var NS = teamIntel[foeT].nadeSeen || (teamIntel[foeT].nadeSeen = []); NS.push({x:n.x, y:n.y, type:T, tick:tick}); if(NS.length > 30) NS.shift(); }
-  if(T === "smoke"){ exuLanded(n, false); smokes.push({x:n.x, y:n.y, born:tick, until:tick+NADE.smoke.life, team:n.team}); smokeShiftOnDetonate(smokes[smokes.length-1]); }
-  else if(T === "molly"){
-    // молотов, упавший в дым или рядом так, что огонь касается дыма, гаснет (как в CS2 — наоборот тоже: дым тушит огонь;
-    // v321, М12: «чуть касается смока — тушится»)
-    if(!smokes.some(function(s){ return DM.hypot(s.x-n.x, s.y-n.y) < smokeRadiusNow(s) + NADE.molly.radius*MOLLY_SMOKE_TOUCH; }))
-    { fires.push({x:n.x, y:n.y, z:n.z != null ? visFloorAt(n.x, n.y, n.z) : null, born:tick, until:tick+NADE.molly.life, team:n.team, thrower:n.thrower}); fireRepath(n.x, n.y);   // (v555) z — пол, где горит (fireTouches, levels)
+  if(T === "smoke"){ exuLanded(n, false); smokes.push({x:n.x, y:n.y, z:n.z, born:tick, until:tick+NADE.smoke.life, team:n.team}); smokeShiftOnDetonate(smokes[smokes.length-1]); }
+  else if(isFireNade(T)){
+    var ft = nadeCanonType(T), fn = fireDef(ft);
+    // молотов / зажигательная, упавшие в дым или рядом так, что огонь касается дыма, гаснут (как в CS2)
+    var fobj = {x:n.x, y:n.y, z:n.z != null ? visFloorAt(n.x, n.y, n.z) : null, type:ft, born:tick, until:tick+fn.life, team:n.team, thrower:n.thrower};
+    fobj.flames = fireBuildFlames(n.x, n.y, fobj.z, ft, tick*31 + Math.round(n.x*7) + Math.round(n.y*13));
+    if(!fireSmoked(fobj)){
+      fires.push(fobj); fireRepath(n.x, n.y, ft);   // (v555) z — пол, где горит (fireTouches, levels)
       // (v506, владелец 04.11: «инфа про молотов — просто знали, что кинули молотов, но чтобы это никуда не уводило») враг, который видит
       // огонь, говорит в войс «молотов на …» — только колл в панель войса: знание о врагах и решения не меняются (где разорвалась граната
       // врага, команда и так помнит — nadeSeen выше)
       if(roundState === "live"){ var mSaw = bots.filter(function(o){ return o.alive && o.team !== n.team && hasVision(o.x, o.y, n.x, n.y); })
           .sort(function(p, q){ return DM.hypot(p.x-n.x, p.y-n.y) - DM.hypot(q.x-n.x, q.y-n.y); })[0];
-        if(mSaw) voiceLog(mSaw.team, "molly"+Math.round(n.x/40)+","+Math.round(n.y/40)+"@"+roundNum, mSaw.id, "молотов "+calloutName(n.x, n.y)); } }
+        if(mSaw) voiceLog(mSaw.team, "molly"+Math.round(n.x/40)+","+Math.round(n.y/40)+"@"+roundNum, mSaw.id, (ft === "inc" ? "зажигательная " : "молотов ")+calloutName(n.x, n.y)); } }
   }
   else if(T === "flash"){
     if(n.why === "под пик") nadeFlags.peekFlashPop = tick;
@@ -113,7 +115,7 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
       applyDamage(n.thrower, b, dmg, "HE", {armorRatio: b.armor ? NADE.he.armorK : null, source:n, from:{x:n.x, y:n.y, z:n.z}});
     });
   }
-  nadeFx.push({type:T, x:n.x, y:n.y, born:tick});
+  nadeFx.push({type:T, x:n.x, y:n.y, z:n.z, born:tick});
   recordNadeLand(n);
  simEvOut(_ev);}
 // (v263, Б1) Урон по своим — правила CS2 на про (mp_friendlyfire 1, docs/PRO_PLAY.md «Урон по своим»):
@@ -162,8 +164,8 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
   // (v546, владелец 10.11: «боты слышат, как кто-то подгорает в молотове или получил урон от пули, от гранаты» — это инфа) звук попадания
   // слышат враги раненого (moveSoundEmit — как шаги: за стеной ближе, место — пятно): пуля и HE — как бег (таблица владельца: 800–900 ед.,
   // «как бег / чуть громче»), огонь — 600 / 800 бега. Чаще раза в HURT_SND_GAP у одного игрока не повторяется (проектное число)
-  if(roundState === "live" && src !== "C4" && tick - (b._hurtSndT || -1e9) >= HURT_SND_GAP){ b._hurtSndT = tick; var fireH = src === "молотов";
-    moveSoundEmit(b, SOUND_RADIUS_RUN*(fireH ? 600/800 : 1), "steps", fireH ? "горит в молотове" : "попадание"); }
+  if(roundState === "live" && src !== "C4" && tick - (b._hurtSndT || -1e9) >= HURT_SND_GAP){ b._hurtSndT = tick; var fireH = src === "молотов" || src === "зажигательная";
+    moveSoundEmit(b, SOUND_RADIUS_RUN*(fireH ? 600/800 : 1), "steps", fireH ? "горит в огне" : "попадание"); }
   if(b.hp > 0) return simEvOut(_ev, false);
   damageSetAlive(b, false); damageSetDeaths(b, +b.deaths + 1); b._killer = att && att !== b ? att.id : null;   // (v330) кто убил — для обсервера (показ)
   dropWeaponOnDeath(b);
@@ -175,11 +177,11 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
   if(foe) hlKill(foe);   // (v447) хайлайт: серия в ударе
   if(foe){ damageSetKills(foe, +foe.kills + 1); damageSetRoundKills(foe, +foe.roundKills + 1); economySetMoney(foe, Math.min(MAX_MONEY, foe.money + (o.reward || 300))); ecoKnowKill(foe, o.reward || 300); }   // (Г1) награда видна в киллфиде
   else if(mate) economySetMoney(att, Math.max(0, att.money + FF_TK_CASH));
-  var wkey = o.wkey || (src === "HE" ? "HE" : "MOLOTOV");
+  var wkey = o.wkey || (src === "HE" ? "HE" : src === "зажигательная" ? "INC" : "MOLOTOV");
   logEvent((att?att.id:(src === "C4" ? "бомба" : "?"))+" ["+(o.wkey ? (WEAPONS[o.wkey] ? WEAPONS[o.wkey].name : o.wkey) : src)+"] "+(mate ? "убил своего " : att === b ? "убил себя " : "устранил ")+b.id+(o.note||""), true);
   var mods = o.mods || {}; if(mate || att === b) mods.tk = true;
   // (v288) чем убит — только для показа: иконка у крестика на радаре
-  b._killHow = {round: roundNum, w: src === "C4" ? "C4" : (src === "HE" || src === "молотов") ? wkey : null, smoke: !!mods.smoke, blind: !!mods.blind};
+  b._killHow = {round: roundNum, w: src === "C4" ? "C4" : (src === "HE" || src === "молотов" || src === "зажигательная") ? wkey : null, smoke: !!mods.smoke, blind: !!mods.blind};
   if(!o.noFeed) feedKill(att, b, wkey, !!o.hs, mods);
   else if(src === "C4") feedBombKill(b);
   return simEvOut(_ev, true);
@@ -228,7 +230,7 @@ function nadesTick(){
     if(!how) continue;
     nadesInAir.splice(i,1);
     if(how === "lost"){ logEvent("граната "+NADE[n.type].name+" ушла за карту (физика) — без срабатывания"); continue; }   // не должно быть: под картой пол
-    if((n.type === "smoke" || n.type === "molly") && nadeOnRoof(n.x, n.y, n.z)){ n.onRoof = true; nadeOrigin(n); nadeFx.push({x:n.x, y:n.y, type:n.type, born:tick, roof:true}); if(n.type === "smoke") exuLanded(n, true); continue; }
+    if((n.type === "smoke" || isFireNade(n.type)) && nadeOnRoof(n.x, n.y, n.z)){ n.onRoof = true; nadeOrigin(n); nadeFx.push({x:n.x, y:n.y, type:n.type, z:n.z, born:tick, roof:true}); if(n.type === "smoke") exuLanded(n, true); continue; }
     detonate(n);
   }
   for(var s=smokes.length-1;s>=0;s--) if(tick >= smokes[s].until) smokes.splice(s,1);
@@ -236,14 +238,15 @@ function nadesTick(){
     var fr = fires[f];
     if(tick >= fr.until){ fires.splice(f,1); fireGoneRepath(fr); continue; }
     // дым, раскрывшийся на огне, тушит его
-    if(smokes.some(function(sm){ return DM.hypot(sm.x-fr.x, sm.y-fr.y) < smokeRadiusNow(sm) + NADE.molly.radius*MOLLY_SMOKE_TOUCH; })){ soundEv("sndNade", "extinguish", fr.x, fr.y); fires.splice(f,1); fireGoneRepath(fr); continue; }
+    if(fireSmoked(fr)){ soundEv("sndNade", "extinguish", fr.x, fr.y); fires.splice(f,1); fireGoneRepath(fr); continue; }
     bots.forEach(function(b){
       if(!b.alive) return;   // (v263, Б1) огонь жжёт и своих — множитель в applyDamage
       if(fireTouches(fr, b.x, b.y, b.z)){
         // (v323, М35) урон за удар растёт 1 → 8, удар раз в 0,2 с — чем дольше в огне, тем сильнее (fireDamageFor)
         if(!b._fireIn || b._fireIn.f !== fr){ damageSetFireIn(b, {f:fr, t:tick, hits:0}); }
         var hitsNow = Math.floor((tick - b._fireIn.t)/TICK_HZ/FIRE_HIT_SEC);
-        while(b._fireIn.hits < hitsNow && b.alive){ nadeCountFireHit(b._fireIn); if(b._fireIn.hits % 3 === 1) soundEv("sndBody", "burn", b.x, b.y); applyDamage(fr.thrower, b, Math.min(FIRE_HIT_MAX, b._fireIn.hits), "молотов", {source:fr, from:{x:fr.x, y:fr.y}}); }
+        var fsrc = nadeCanonType(fr.type) === "inc" ? "зажигательная" : "молотов";
+        while(b._fireIn.hits < hitsNow && b.alive){ nadeCountFireHit(b._fireIn); if(b._fireIn.hits % 3 === 1) soundEv("sndBody", "burn", b.x, b.y); applyDamage(fr.thrower, b, Math.min(FIRE_HIT_MAX, b._fireIn.hits), fsrc, {source:fr, wkey:fireWkey(fr.type), from:{x:fr.x, y:fr.y}}); }
       } else if(b._fireIn && b._fireIn.f === fr){ damageSetFireIn(b, null); }
     });
   }

@@ -154,18 +154,19 @@ function npPeekReady(team, pt, thrower){
   return best;
 }
 // перед закупом: гранаты, оставшиеся с прошлого раунда, — без плана (кидать можно в любой момент)
-function npRoundStart(b){ b._nplan = []; if(b.nades) ["smoke","flash","molly","he"].forEach(function(t){ for(var i = 0; i < (b.nades[t]||0); i++) b._nplan.push({t:t, m:"now", z:null}); }); }
+function npRoundStart(b){ b._nplan = []; if(b.nades) ["smoke","flash","molly","inc","he"].forEach(function(t){ for(var i = 0; i < (b.nades[t]||0); i++) b._nplan.push({t:t, m:"now", z:null}); }); }
 // куплена граната t — у бойца появляется запись плана (момент и зона); не из плана — «сейчас», своя зона
 function npBought(b, t){
   var E = teamEco[b.team] || {}, cur = E._tnp && E._tnp.k.indexOf(matchNum+":"+roundNum+":") === 0;
-  var L = (cur && E._tnp.items && E._tnp.items[b.id]) || [], i;   // (v429) только план этого раунда (после смены сторон висел прошлый)
-  for(i = 0; i < L.length; i++) if(L[i].t === t && !L[i].got){ L[i].got = true; (b._nplan = b._nplan || []).push({t:t, m:L[i].m, z:L[i].z, lu:L[i].lu}); return; }
+  var L = (cur && E._tnp.items && E._tnp.items[b.id]) || [], i, fire = isFireNade(t);   // (v429) только план этого раунда (после смены сторон висел прошлый)
+  for(i = 0; i < L.length; i++) if((L[i].t === t || (fire && isFireNade(L[i].t))) && !L[i].got){ L[i].got = true; (b._nplan = b._nplan || []).push({t:t, m:L[i].m, z:L[i].z, lu:L[i].lu}); return; }
   (b._nplan = b._nplan || []).push({t:t, m:"now", z:npZoneOf(b)});
 }
 // можно ли бойцу кинуть гранату t на момент m в зону z (z = null — зона не важна): есть граната, отложенная не на более поздний
 // момент (и в своей зоне, если зона задана); последний живой — что угодно; граната вне плана (подобрал) — свободна
 function npCanUse(b, t, m, z){
-  var L = (b._nplan || []).filter(function(it){ return it.t === t; });
+  var fire = isFireNade(t);
+  var L = (b._nplan || []).filter(function(it){ return fire ? isFireNade(it.t) : it.t === t; });
   if(!L.length || aliveCount(b.team) === 1) return true;
   var O = NP_ORDER[b.team];
   // (Г3, 04.11, разбор отметок п.9: T3 бросил запланированный смок Connector «себе» в бою — цель осталась без хозяина, её отдали лёркеру
@@ -184,17 +185,17 @@ function npLuOpen(grp){
   return true;
 }
 // почему нельзя — для лога: на какой момент она отложена
-function npWhyNot(b, t){ var it = (b._nplan || []).filter(function(q){ return q.t === t; })[0]; return it ? "бережёт на «"+(NP_LABEL[it.m] || it.m)+"»" : ""; }
+function npWhyNot(b, t){ var fire = isFireNade(t); var it = (b._nplan || []).filter(function(q){ return fire ? isFireNade(q.t) : q.t === t; })[0]; return it ? "бережёт на «"+(NP_LABEL[it.m] || it.m)+"»" : ""; }
 // граната брошена — запись плана снята: той, что на этот момент, иначе самой ранней из доступных
 function npUse(b, t, m, lu){
-  var L = b._nplan || [], O = NP_ORDER[b.team], best = -1;
+  var L = b._nplan || [], O = NP_ORDER[b.team], best = -1, fire = isFireNade(t), sameT = function(q){ return fire ? isFireNade(q.t) : q.t === t; };
   // (Г3) брошен лайнап цели lu — снимается её запись; иначе — запись без цели (закреплённые за целью не тратятся на другое)
-  if(lu) for(var j = 0; j < L.length; j++) if(L[j].t === t && L[j].lu === lu){ L.splice(j, 1); return; }
+  if(lu) for(var j = 0; j < L.length; j++) if(sameT(L[j]) && L[j].lu === lu){ L.splice(j, 1); return; }
   // (00_PLAN п.7) цель lu кинул не её хозяин — граната хозяина больше не закреплена за ней (остаётся ему на свой момент)
   if(lu) bots.forEach(function(o){ if(o !== b && o.team === b.team) (o._nplan || []).forEach(function(it){ if(it.lu === lu) it.lu = null; }); });
-  for(var i = 0; i < L.length; i++){ if(L[i].t !== t || L[i].lu) continue; if(L[i].m === m){ best = i; break; } if(O[L[i].m] <= O[m] && (best < 0 || O[L[i].m] < O[L[best].m])) best = i; }
-  if(best < 0) for(i = 0; i < L.length; i++){ if(L[i].t !== t) continue; if(L[i].m === m){ best = i; break; } if(O[L[i].m] <= O[m] && (best < 0 || O[L[i].m] < O[L[best].m])) best = i; }
-  if(best < 0) for(i = 0; i < L.length; i++) if(L[i].t === t){ best = i; break; }
+  for(var i = 0; i < L.length; i++){ if(!sameT(L[i]) || L[i].lu) continue; if(L[i].m === m){ best = i; break; } if(O[L[i].m] <= O[m] && (best < 0 || O[L[i].m] < O[L[best].m])) best = i; }
+  if(best < 0) for(i = 0; i < L.length; i++){ if(!sameT(L[i])) continue; if(L[i].m === m){ best = i; break; } if(O[L[i].m] <= O[m] && (best < 0 || O[L[i].m] < O[L[best].m])) best = i; }
+  if(best < 0) for(i = 0; i < L.length; i++) if(sameT(L[i])){ best = i; break; }
   if(best >= 0) L.splice(best, 1);
 }
 // (00_PLAN п.14, владелец 05.11: «он говорит — накиньте мне флешку; ближайший, если рядом лайнап, бежит на лайнап, не подставляясь под

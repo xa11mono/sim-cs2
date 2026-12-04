@@ -230,6 +230,7 @@ function rpWorldWith(R, A, B, f, gw, gi, tl, show){
     return Object.assign({}, o, a, {px: a.x, py: a.y, pfacing: a.facing,
       x: a.alive ? b.x : a.x, y: a.alive ? b.y : a.y, facing: a.alive ? b.facing : a.facing,
       z: a.alive && Number.isFinite(a.z) && Number.isFinite(b.z) ? a.z + (b.z - a.z)*f : a.z,
+      _pmotion: a._pmotion ?? null, _jc: a._jc ?? null, _aimPitch: a._aimPitch ?? null,
       _visFacing: a.facing, path: null, _trail: []});
   });
   var byId = new Map(actors.map(function(o){ return [o.id, o]; }));

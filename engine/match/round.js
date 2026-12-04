@@ -190,7 +190,8 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
   if(sideSwapNow(roundNum)) swapSides();
   if(roundResetsGear(roundNum)){   // вторая половина / половина овертайма: деньги и оружие с нуля
     if(roundNum === HALF_ROUNDS+1) startHalf();
-    else { startHalf(true); bots.forEach(function(b){ economySetMoney(b, OT_MONEY); }); logEvent("Овертайм: половина — по $"+OT_MONEY, true); }
+    else { startHalf(true); bots.forEach(function(b){
+    moveSetPhysicalMotion(b,null); economySetMoney(b, OT_MONEY); }); logEvent("Овертайм: половина — по $"+OT_MONEY, true); }
   }
   bots.forEach(function(b){
     var sp = b.spawnPt;
@@ -220,7 +221,7 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
     lookReset(b); moveSetHeading(b, undefined); moveSpeed(b, 0, "reset"); placeStance(b, false, "reset"); engagementSetHoldSinceTick(b, -999); moveSetOnStairs(b, false);
     knowIntel(b, null); moveWalk(b, false, "reset"); moveSetLastStepTick(b, -999); knowSound(b, null);
     shotSetBurstCount(b, 0); shotSetLastShotTick(b, -999); reloadSetAmmoFor(b, null); reloadSetReloading(b, false); soundSetOnPistol(b, null); equipmentSetSecAmmo(b, null); soundSetBlind(b, null); fightSetFc(b, null); botTrail(b, []); shotSetTagUntil(b, 0); equipmentSetKnife(b, false); equipmentSetDrawUntil(b, 0); moveSetStuckTicks(b, 0);
-    moveSetPrevOffX(b, 0); moveSetPrevOffY(b, 0); lookSetLookTarget(b, null); lookReasonSet(b, null);
+    lookSetLookTarget(b, null); lookReasonSet(b, null);
     initRoam(b);
   });
   tracers.length = 0;

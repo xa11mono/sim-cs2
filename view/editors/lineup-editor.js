@@ -1,7 +1,7 @@
 // [хозяева: —] ---- редактор лайнапов ----
 var chkLineups = document.getElementById("chkLineups"), lineupPanel = document.getElementById("lineupPanel");
 var luPending = null, luHover = null;
-var LU_COL = {smoke:"rgba(200,205,210,0.95)", flash:"rgba(255,240,150,0.95)", molly:"rgba(255,140,60,0.95)", he:"rgba(150,230,120,0.95)"};
+var LU_COL = {smoke:"rgba(200,205,210,0.95)", flash:"rgba(255,240,150,0.95)", molly:"rgba(255,140,60,0.95)", inc:"rgba(122,196,255,0.95)", he:"rgba(150,230,120,0.95)"};
 function drawLineups(){
   var show = chkLineups && chkLineups.checked; if(!show) return;
   ctx.save();
@@ -52,6 +52,13 @@ function luFieldsFrom(L){
   document.getElementById("luName").value = L.name || "";
 }
 function selectLineup(i){ luSel = i; luPending = null; if(i !== null && USER_LINEUPS[i]) luFieldsFrom(USER_LINEUPS[i]); refreshLineupList(); draw(); }
+function luImportNadeAi(arr){
+  var list = typeof importNadeAiLineups === "function" ? importNadeAiLineups(arr) : [];
+  if(!list.length) return [];
+  list.forEach(function(L){ USER_LINEUPS.push(L); });
+  saveLineups(); refreshLineupList(); draw();
+  return list;
+}
 // поля панели правят выбранный лайнап
 ["luTeam","luType","luTrigger","luSite","luName"].forEach(function(id){
   var el = document.getElementById(id);

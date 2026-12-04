@@ -31,6 +31,7 @@ var BAL = {
   flashMax: 1.8,      // макс. ослепление флешкой, сек
   smokeLife: 18,      // сек
   mollyLife: 7,       // сек
+  incLife: 5.5,       // сек (CS2 inferno_flame_lifetime_incendiary)
   freeze: 15,         // freeze-тайм в начале раунда, сек (как в CS2)
   saveGap: 3          // сейв, если CT меньше на столько (или 1 против 3+, или не успеть)
 };

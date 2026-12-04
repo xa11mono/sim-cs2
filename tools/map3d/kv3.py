@@ -11,9 +11,15 @@ _Z = None
 def _zstd(src, size):
     global _Z
     if _Z is None:
-        _Z = ctypes.CDLL('libzstd.so.1')
-        for fn in ('ZSTD_decompress', 'ZSTD_findFrameCompressedSize'): getattr(_Z, fn).restype = ctypes.c_size_t
-        _Z.ZSTD_isError.restype = ctypes.c_uint
+        try:
+            _Z = ctypes.CDLL('libzstd.so.1')
+            for fn in ('ZSTD_decompress', 'ZSTD_findFrameCompressedSize'): getattr(_Z, fn).restype = ctypes.c_size_t
+            _Z.ZSTD_isError.restype = ctypes.c_uint
+        except OSError:
+            import zstandard
+            _Z = ('py', zstandard.ZstdDecompressor())
+    if isinstance(_Z, tuple):
+        return _Z[1].decompress(src, max_output_size=max(1, size))
     buf = ctypes.create_string_buffer(max(1, size)); r = _Z.ZSTD_decompress(buf, size, src, len(src))
     assert not _Z.ZSTD_isError(r) and r == size, 'zstd'
     return buf.raw[:r]

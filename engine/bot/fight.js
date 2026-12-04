@@ -100,7 +100,6 @@ function fightShoulderPt(b, e, cx, cy, ax, ay){
 // (Б4) движение на линии (одно место): стрейф поперёк линии огня, перед выстрелом — контрстрейф (встречная клавиша + трение).
 // Числа игры CS2: sv_accelerate 5.5, sv_friction 5.2, sv_stopspeed 80 ед./с. Стоял (держал угол) — до первого выстрела стоит;
 // вошёл в перестрелку на ходу — гасит ту скорость; между очередями — шаг вбок и обратно (люди всегда в движении)
-var CS_ACCEL = 5.5, CS_FRIC = 5.2, CS_STOP = 80;
 // шаг стрейфа, ед. игры: сдвиг вбок от взгляда между очередями у про (пауза 0,5–1,5 с; 79 + 85 демок, квантили 10/25/50/75/90 %) —
 // tools/measure/engine/b4_strafe.py
 // (v583a, Д29, владелец 18.11, демка Furia — Falcons, T на T Ramp: «на демке короткие быстрые стрейфы, у нас долгие и длинные») было — сдвиг
@@ -110,18 +109,25 @@ var CS_ACCEL = 5.5, CS_FRIC = 5.2, CS_STOP = 80;
 var STRAFE_PRO = [0.5, 2, 6, 15, 32], STRAFE_PRO_T = [4, 5, 9, 15, 22];
 var PEEK_KIND = {CT: [0.44, 0.47, 0.09], T: [0.12, 0.66, 0.23]};   // (Д30) доли короткий / средний / широкий в начале дуэли у про
 var PEEK_SHORT_DWELL = 9, PEEK_WIDE_EXTRA = 60;   // тики (медиана нажатия A/D у про), ед. — проектное (у про широкий — дальше 80 ед. от стойки)
-function csDecel(v, vmax){ return CS_FRIC*Math.max(v, CS_STOP/PX_UNITS) + CS_ACCEL*vmax; }   // px/с²
-function csTicksTo(v, vT, vmax){ var n = 0; while(v > vT + 0.5 && n < 30){ v -= csDecel(v, vmax)/TICK_HZ; n++; } return n; }
+function csTicksTo(v, vT, vmax, crouch){
+  var n = 0;
+  while(v > vT + 0.5 && n < 30){
+    v = Math.max(0,globalThis.playerHorizontalVelocity(v*PX_UNITS,0,-1,0,vmax*PX_UNITS,true,crouch,1/TICK_HZ)[0]/PX_UNITS);
+    n++;
+  }
+  return n;
+}
 // в перестрелке идёт по пути к задаче: выйти на врага (fightMove), пока его не видно (не «держит» — F.own), и уйти из-под линии (escape: укрытие
 // на перезарядку, отход раненого — отметка владельца 18.11 №7: TeSeS с пустым магазином 2,3 с «стоял за укрытием» на открытом, к укрытию не шёл)
 function fcSwingGo(b){ var F = b._fc; if(!F || !b.post || b.atPost) return false;
   if(taskProp(b.post.tag, "escape")) return true;
   return !F.own && !b._sawEnemy && taskProp(b.post.tag, "fightMove"); }
-function fightStrafe(b, F, dtSec){
+function fightStrafe(b, F){
   if(b._boost){ F.sv = 0; moveSpeed(b, 0, "strafe"); return; }   // (v575, В144) на подсадке / под ней — не стрейфится
   var e = duelFoe(b, F.e), fr = b._fire, fresh = fr && tick - fr.t <= 1;
   F.own = !!(e && e.alive && (b._sawEnemy || (fr && tick - fr.t < 16)));
   if(!F.own){ F.sv = undefined; return; }
+  if(b._climb?.physical) return;
   var dx = e.x - b.baseX, dy = e.y - b.baseY, L = DM.hypot(dx, dy) || 1, ax = -dy/L, ay = dx/L, vmax = SPEED*weaponSpeedMul(b);
   if(F.sv === undefined){   // скорость, с которой вошёл в перестрелку, — дальше она (её гасит или продолжает стрейфом)
     var TR = b._trail || [], tp = TR.length >= 2 ? TR[TR.length-2] : {x:b.baseX, y:b.baseY};   // куда шёл последние ~0,25–0,5 с
@@ -132,9 +138,11 @@ function fightStrafe(b, F, dtSec){
   if(b.lastShotTick >= F.t) F.started = true;
   // контрстрейф начинается так, чтобы к моменту, когда можно стрелять, скорость упала до той, на которой выстрел «стоит того»
   // (fireVAcc — то же правило, что в tryShoot): вблизи — почти с ходу, вдали — до остановки
-  var v = Math.abs(F.sv), vT = fresh ? fireVAcc(b, e, L) : 0, stop = fresh && fr.inT <= csTicksTo(v, vT, vmax) + 1 && !b._reloading;
-  if(stop || (!F.started && v < 1)){ v = Math.max(0, v - csDecel(v, vmax)*dtSec); F.sv = (F.sv < 0 ? -1 : 1)*v; }
-  else {
+  var v = b._pmotion ? DM.hypot(b._pmotion.vx,b._pmotion.vy)/PX_UNITS : Math.abs(F.sv);
+  if(b.crouching) vmax = Math.min(vmax,85/PX_UNITS);
+  var vT = fresh ? fireVAcc(b, e, L) : 0;
+  var stop = (!F.started && v < 1) || (fresh && !b._reloading && fr.inT <= csTicksTo(v, vT, vmax, b.crouching) + 1);
+  if(!stop){
     var so = (b.baseX - F.ax)*ax + (b.baseY - F.ay)*ay;
     // (v583a, Д29) нажатие A / D — по времени, как у про (STRAFE_PRO_T, тики), а не «до сдвига»: разгон и торможение — физика CS2 ниже; ушёл от точки
     // начала дальше верха сдвигов про (STRAFE_PRO[4]) — следующее нажатие обратно к ней. Было: до сдвига STRAFE_PRO от точки начала — бот разгонялся
@@ -143,20 +151,17 @@ function fightStrafe(b, F, dtSec){
     // (v575, В140) до первого выстрела вышедший с ходу продолжает выход, а гасит ход встречной клавишей прямо перед выстрелом (stop выше):
     // у про первая пуля винтовки при выходе — на 69 ед./с (медиана; 25/75 % — 32/103), у бота разворот на первом шаге стрейфа гасил ход до 0
     if(F.started && (tick >= F.legT || F.sdir*so >= STRAFE_PRO[4]/PX_UNITS)){ F.sdir = -F.sdir; F.legT = tick + Math.max(2, Math.round(peekQ(STRAFE_PRO_T, fightRand(b, 8 + (tick & 7))))); }
-    if(F.sv*F.sdir < 0){ var d = csDecel(v, vmax)*dtSec; F.sv = v <= d ? 0 : F.sv - (F.sv < 0 ? -1 : 1)*d; }
-    else F.sv = F.sdir*Math.min(vmax, v + Math.max(0, CS_ACCEL*vmax - CS_FRIC*v)*dtSec);
   }
-  var st = F.sv*dtSec, nx = b.baseX + ax*st, ny = b.baseY + ay*st;
-  if(Math.abs(st) > 1e-6){
-    // (v521, дуэли, замечание владельца 09.11 «2–3 выстрела и оба за стену» — разбор 57 расставаний: 16 — стрейф уводил за край укрытия, врага
-    // больше не видно) стрейф — в пределах линии: шаг, после которого врага, видного сейчас, уже не видно, — разворот (как упор в стену)
-    // (v575, В140) у края видимости — встречная клавиша: ход гаснет физикой CS2 (как контрстрейф), бот за край не шагает; в стену — стоп сразу
-    if(stepBlocked(b.baseX, b.baseY, nx, ny, b)){ F.sv = 0; F.sdir = -F.sdir; F.legT = 0; }
-    else if(b._sawEnemy && hasLOS(b.baseX, b.baseY, e.x, e.y, b.z, e.z) && !hasLOS(nx, ny, e.x, e.y, b.z, e.z)){
-      var sg = F.sv < 0 ? -1 : 1, dE = csDecel(Math.abs(F.sv), vmax)*dtSec; F.sdir = -sg; F.legT = 0; F.sv = Math.abs(F.sv) <= dE ? 0 : F.sv - sg*dE; }
-    else movePlace(b, nx, ny);
+  var onLine = b._sawEnemy && hasLOS(b.baseX, b.baseY, e.x, e.y, b.z, e.z);
+  var keepsLine = function(x,y,z){ return !onLine || hasLOS(x,y,e.x,e.y,z,e.z); };
+  var moved = botPathMotion(b,stop ? 0 : ax*F.sdir,stop ? 0 : ay*F.sdir,vmax,false,stop,keepsLine);
+  if(!moved || b._pmotion.contact && b.curSpeed < 1){
+    F.sdir = -F.sdir; F.legT = 0;
+    if(!moved && !stop) moved = botPathMotion(b,0,0,vmax,false,true,keepsLine);
   }
-  moveSpeed(b, Math.abs(F.sv), "strafe"); moveWalk(b, false, "strafe");
+  F.sv = moved ? (b._pmotion.vx*ax-b._pmotion.vy*ay)/PX_UNITS : 0;
+  if(!moved) moveSpeed(b, 0, "strafe");
+  moveWalk(b, false, "strafe");
 }
 function fightRand(b, salt){ return hashRand(tick*31 + b.id.charCodeAt(0)*17 + b.id.charCodeAt(b.id.length-1)*7 + salt); }
 // (дуэли, ответ нейросети владельца 05.11 — docs/tasks/OWNER_PERF_DUELS_2026-11-05.md; замечание владельца Д1: «увидели — сразу за стенку
@@ -243,7 +248,7 @@ function fcWhy(b, why){ b._fcWhy = why; b._fcWhyT = tick; }
 // (v525) перестрелку снаружи (не из fightCycleTick) снимает только эта функция — с причиной
 function fcEnd(b, why){ fightSetFc(b, null); fcWhy(b, why); }
 // каждый тик движения: фазы line (на линии) → off (за укрытием) → back (выглядывает снова) → line …
-function fightCycleTick(b, dtSec, busy){
+function fightCycleTick(b, busy){
   var F = b._fc, D = PEEK_PRO[b.team];
   if(busy || !b.alive){ fightSetFc(b, null); return; }
   // (М149, владелец 20.10) по боту стреляют в плечо, торчащее из-за укрытия, а он стрелка целиком не видит: через время реакции
@@ -277,7 +282,7 @@ function fightCycleTick(b, dtSec, busy){
     }
   }
   if(F.ph === "line"){
-    fightStrafe(b, F, dtSec);
+    fightStrafe(b, F);
     // (v568, отметка владельца м3 р1 47 с, CT1: «уходит в укрытие и стоит очень долго») враг пропал дольше обычной паузы про между выглядываниями
     // (медиана D.pause[2]: CT 1,62 с, T 1,67 с) — перестрелка кончилась, дальше задача. Было — верхний край (D.pause[4], 2,6–2,7 с): стоял на линии
     if(!b._sawEnemy && tick - F.seen > D.pause[2]*TICK_HZ){ fightSetFc(b, null); fcWhy(b, "конец: врага не видно дольше паузы"); return; }   // враг пропал — перестрелка кончилась
@@ -379,15 +384,14 @@ function fightCycleTick(b, dtSec, busy){
   var d = DM.hypot(tx-b.baseX, ty-b.baseY);
   if(d < 2 && shOn){ if(!F.sh.t0) F.sh.t0 = tick; if(tick - F.sh.t0 >= peekQ(D.pause, fightRand(b, 7))*TICK_HZ) F.sh.done = true; return; }   // плечо показано — ждёт выстрела до паузы про
   if(d < 2){ F.mv = 0; if(F.ph === "back"){ F.ph = "line"; F.t = tick; F.until = F.pk === "short" ? tick + PEEK_SHORT_DWELL : 0; F.sv = undefined; } return; }   // (Д30) короткий — оценка размена сразу: не мой — назад
-  // (v524, владелец 10.11: «резко уходят влево-вправо и встают») за укрытие и обратно — той же физикой, что стрейф на линии (разгон CS_ACCEL,
-  // трение CS_FRIC, остановка csDecel): с места набирает скорость, перед точкой гасит её; не медленнее CS_STOP, пока не дошёл
-  var vmax = SPEED*weaponSpeedMul(b), mv = F.mv || 0;
-  if(d <= mv*mv/(2*csDecel(mv, vmax)) + 1) mv = Math.max(CS_STOP/PX_UNITS, mv - csDecel(mv, vmax)*dtSec);
-  else mv = Math.min(vmax, mv + Math.max(0, CS_ACCEL*vmax - CS_FRIC*mv)*dtSec);
-  F.mv = mv;
-  var stp = Math.min(d, mv*dtSec), nx = b.baseX + (tx-b.baseX)/d*stp, ny = b.baseY + (ty-b.baseY)/d*stp;
-  if(stepBlocked(b.baseX, b.baseY, nx, ny, b)){ fightSetFc(b, null); fcWhy(b, "конец: упёрся по пути к укрытию"); return; }
-  movePlace(b, nx, ny); F.moving = true; placeStance(b, false, "fight-move"); moveWalk(b, false, "strafe");
+  if(b._climb?.physical) return;
+  var vmax = SPEED*weaponSpeedMul(b);
+  var remainsOnRoute = function(x,y){ return !stepBlocked(b.baseX,b.baseY,x,y,b); };
+  if(!botPathMotion(b,tx-b.baseX,ty-b.baseY,vmax,true,false,remainsOnRoute)){
+    fightSetFc(b, null); fcWhy(b, "конец: упёрся по пути к укрытию"); return;
+  }
+  F.mv = b.curSpeed; F.moving = b.curSpeed > 0;
+  placeStance(b, false, "fight-move"); moveWalk(b, false, "strafe");
 }
 // ---- (3) безопасная ротация: путь мимо известных T ----
 // опасность пути: рядом (≤380px) со свежей (≤10с) позицией живого T или через

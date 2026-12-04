@@ -58,7 +58,7 @@ function rpNum(v){ return typeof v === "number" && isFinite(v) ? v : NaN; }
 function rpNewRec(){
   var nk = {}; bots.forEach(function(b){ nk[b.id] = nick(b.id); });
   var NK = {}; for(var k in NICKS) NK[k] = NICKS[k];
-  return {m: matchNum, round: roundNum, t0: tick, s: [], kills: [], tr: [], ev: [], vo: [], seen: {tr: new Set(), vo: new Set(), kf: new Set()}, nick: nk, NK: NK, side: {CT: SIDE_TEAM.CT, T: SIDE_TEAM.T}, team: {CT: TEAM_NAME.CT, T: TEAM_NAME.T},
+  return {m: matchNum, round: roundNum, t0: tick, s: [], kills: [], tr: [], ev: [], vo: [], audio: [], seen: {tr: new Set(), vo: new Set(), kf: new Set()}, nick: nk, NK: NK, side: {CT: SIDE_TEAM.CT, T: SIDE_TEAM.T}, team: {CT: TEAM_NAME.CT, T: TEAM_NAME.T},
           logo: {CT: TEAM_LOGO.CT, T: TEAM_LOGO.T}, score0: {CT: score.CT, T: score.T}, solo: {}, lastBomb: bomb ? bomb.state : null};
 }
 function rpSample(R){
@@ -74,13 +74,17 @@ function rpSample(R){
   var sm = [], fi = [], nd = [];
   smokes.forEach(function(s){ var r = smokeRadiusNow(s); if(r > 2) sm.push(s.x, s.y, r); });
   fires.forEach(function(f){ fi.push(f.x, f.y, fireRadiusNow(f)); });
-  nadesInAir.forEach(function(q){ nd.push(q.x, q.y, q.team === "CT" ? 1 : 0, q.type === "smoke" ? 0 : q.type === "flash" ? 1 : q.type === "he" ? 2 : 3); });
+  nadesInAir.forEach(function(q){ nd.push(q.x, q.y, q.team === "CT" ? 1 : 0, q.type === "smoke" ? 0 : q.type === "flash" ? 1 : q.type === "he" ? 2 : q.type === "inc" ? 4 : 3); });
   var bs = bomb ? bomb.state : null, ci = bomb && bomb.carrier ? bots.indexOf(bomb.carrier) : -1;
   return {t: tick, b: B, sm: sm, fi: fi, nd: nd, bomb: bs ? {st: bs, x: bomb.x, y: bomb.y, c: ci} : null, w: rpWorld()};
 }
 function rpWorld(){
   var W = {tick: tick, b: bots.map(function(o){
+    var p = o._pmotion;
     var c = {_climb: o._climb && {jump: o._climb.jump, air: o._climb.air},
+      _pmotion: p ? {onGround:p.onGround,vx:p.vx,vy:p.vy,vz:p.vz} : null,
+      _jc: o._jc ? {t:o._jc.t,run:o._jc.run} : null,
+      _aimPitch: o._aimPitch ?? null,
       _visible: (o._visible || []).map(function(b){ return b.id; })};
     RP_BF.forEach(function(k){ c[k] = o[k]; });
     return c;
@@ -122,6 +126,9 @@ function rpRecord(){
   }
   RP.lastTs = nowTs;
   if(R){
+    SHOW_Q.forEach(function(e){
+      if(e[0] === "snd" && e[2] >= R.t0 && e[3] === R.m && e[4] === R.round) R.audio.push({t:e[2], event:e});
+    });
     tracers.forEach(function(q){
       var t = q.rt ?? q.tk ?? tick;
       if(t < R.t0 || !rpNewEvent(R.seen.tr, q)) return;
