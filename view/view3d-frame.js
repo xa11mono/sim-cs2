@@ -79,10 +79,13 @@ function d3Frame(opt){
     if(hasAimP){ pD = Math.max(-1.48, Math.min(1.48, fpb._aimPitch != null ? -fpb._aimPitch * Math.PI / 180 : firingPitch)); }
     else {
       if(en){ ty = ((en.z || 0) + (en.crouching ? 46 : 62))*D3_KZ; hd = Math.max(8, Math.hypot(en.x - fx, en.y - fy)); }
-      else if(fpb.lookTarget && Math.abs(Math.atan2(Math.sin(Math.atan2(fpb.lookTarget.y - fy, fpb.lookTarget.x - fx) - ff), Math.cos(Math.atan2(fpb.lookTarget.y - fy, fpb.lookTarget.x - fx) - ff))) < D3_FP_AIM && Math.hypot(fpb.lookTarget.x - fx, fpb.lookTarget.y - fy) > 40){
-        var lt3 = fpb.lookTarget; ty = (d3FloorNear(lt3.x, lt3.y, fpb.z || 0) + 62)*D3_KZ; hd = Math.hypot(lt3.x - fx, lt3.y - fy);
-      } else {
-        var ax = fx + Math.cos(ff)*80, ay = fy + Math.sin(ff)*80; ty = d3FloorNear(ax, ay, fpb.z || 0)*D3_KZ + eh; hd = 80;
+      else {
+        var lt3 = fpb.lookTarget;
+        var delta = lt3 ? DM.wrapPi(DM.atan2(lt3.y-fy,lt3.x-fx)-ff) : 0;
+        if(lt3?.z!=null && Math.abs(delta)<D3_FP_AIM){
+          ty=(lt3.z+VIS_BODY.stand[0])*D3_KZ;
+          hd=Math.max(8,Math.hypot(lt3.x-fx,lt3.y-fy));
+        } else { ty=ez; hd=80; }
       }
       pD = Math.atan2(ty - ez, hd);
     }

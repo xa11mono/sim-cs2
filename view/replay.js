@@ -85,6 +85,7 @@ function rpWorld(){
       _pmotion: p ? {onGround:p.onGround,vx:p.vx,vy:p.vy,vz:p.vz} : null,
       _jc: o._jc ? {t:o._jc.t,run:o._jc.run} : null,
       _aimPitch: o._aimPitch ?? null,
+      lookTarget:o.lookTarget ? {x:o.lookTarget.x,y:o.lookTarget.y,z:o.lookTarget.z} : null,
       _visible: (o._visible || []).map(function(b){ return b.id; })};
     RP_BF.forEach(function(k){ c[k] = o[k]; });
     return c;

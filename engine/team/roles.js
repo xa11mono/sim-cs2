@@ -63,31 +63,33 @@ var REBAL = {every:48, minHold:5, R:560, same:190, fwdR:230, freeR:260};
 function rebalTarget(px, py, a){ var c = rayClipWalls(px, py, px + DM.cos(a)*500, py + DM.sin(a)*500); return {x:c.x, y:c.y}; }
 function rebalLookOf(o){
   var px = o.post.x, py = o.post.y, a;
-  if(o.post.pro && o._proM && o._proM.k === o.post.pro.k && o.post.pro.m[o._proM.i]) a = o.post.pro.m[o._proM.i][0];
-  else if(o.post.look) a = DM.atan2(o.post.look.y-py, o.post.look.x-px);
+  if(o.lookTarget) return o.lookTarget;
+  if(o.post.look) a = DM.atan2(o.post.look.y-py, o.post.look.x-px);
   else a = o.facing || 0;
   return rebalTarget(px, py, a);
 }
 function rebalSpot(b, k, taken, avoidPts, opt){
   var L = PRO_SPOTS["CT|pre"] || [], best = null, bs = -1e9;
+  var targets=opt?.see ? [opt.see] : threatEntrances(b.team,SITES[k],REBAL.R).map(function(e){ return e.pt; });
+  var covered=taken.concat(avoidPts);
   for(var i=0;i<L.length;i++){ var s = L[i];
     if(DM.hypot(s[0]-SITES[k].x, s[1]-SITES[k].y) > REBAL.R || insideSolidWall(s[0], s[1])) continue;
     // (v441, док владельца 27.10, р6: karrigan «беру угол на Catwalk» пошёл с B в Window через Market) угол сайта — в REBAL.R от сайта и по
     // пути (до 1,3 × REBAL.R — проектное число), а не только по прямой: Window в 560 от B по прямой, по пути — через полкарты
     if(polyLen(pathPts(SITES[k].x, SITES[k].y, s[0], s[1])) > REBAL.R*1.3) continue;
     if(bots.some(function(o){ return o !== b && o.alive && o.team === "CT" && DM.hypot(o.x-s[0], o.y-s[1]) < 70; })) continue;
-    var modes = [[s[3], s[4]]]; if(s.length > 5) modes.push([s[5], s[6]]);
-    modes.forEach(function(m){
-      var t = rebalTarget(s[0], s[1], m[0]);
-      if(DM.hypot(t.x-s[0], t.y-s[1]) < 90) return;
-      if(opt && opt.see){ if(!hasLOS(s[0], s[1], opt.see.x, opt.see.y) || DM.hypot(s[0]-SITES[k].x, s[1]-SITES[k].y) > DM.hypot(opt.see.x-SITES[k].x, opt.see.y-SITES[k].y) - 60) return;
-        if(_angOff(m[0], DM.atan2(opt.see.y-s[1], opt.see.x-s[0])) > 0.7) return; }
-      else if(taken.some(function(q){ return DM.hypot(q.x-t.x, q.y-t.y) < REBAL.freeR; }) || avoidPts.some(function(q){ return DM.hypot(q.x-t.x, q.y-t.y) < REBAL.freeR; })) return;
-      // угол в сторону своего спавна/тыла — не угол
-      if(DM.hypot(t.x-CT_SPAWN.x, t.y-CT_SPAWN.y) < DM.hypot(s[0]-CT_SPAWN.x, s[1]-CT_SPAWN.y) - 120) return;
-      var sc = DM.log(1 + s[2]) + 1.2*m[1] - DM.hypot(s[0]-b.x, s[1]-b.y)/400;
-      if(sc > bs){ bs = sc; best = {pt:{x:s[0], y:s[1]}, look:{x:s[0] + DM.cos(m[0])*300, y:s[1] + DM.sin(m[0])*300}, t:t}; }
+    var sc = DM.log(1+s[2]) - DM.hypot(s[0]-b.x,s[1]-b.y)/400;
+    if(sc<=bs) continue;
+    var area=navAt(s[0],s[1],b.z);
+    if(!area) continue;
+    var from={x:s[0],y:s[1],z:navFloorZ(area,s[0],s[1]),crouching:b.crouching};
+    var aim=targets.find(function(t){
+      if(DM.hypot(t.x-from.x,t.y-from.y)<90) return false;
+      if(opt?.see && DM.hypot(from.x-SITES[k].x,from.y-SITES[k].y)>DM.hypot(t.x-SITES[k].x,t.y-SITES[k].y)-60) return false;
+      if(!opt?.see && covered.some(function(q){ return DM.hypot(q.x-t.x,q.y-t.y)<REBAL.freeR; })) return false;
+      return lookControlPoint(from,t)!=null;
     });
+    if(aim){ bs=sc; best={pt:{x:from.x,y:from.y},look:aim,t:aim}; }
   }
   return best;
 }
@@ -181,5 +183,4 @@ function infoFallbackTick(){
 }
 
 var PRO_PRIOR = MAP.pro.prior;
-var PRO_LOOK = MAP.pro.look;
 var PRO_LINEUPS_RAW = MAP.lineups.pro;

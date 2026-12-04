@@ -78,7 +78,6 @@ var LOOK = {
   contactW: 1.2,     // свежий звук/вижу-потерял рядом (≤1.5с, ≤700px) — даже в своей же зоне
   rearMargin: 150,   // px пути: проход дальше от врага, чем я, на это — мой тыл
   rearInfo: 0.15,    // …но если там по инфе вероятен враг (люркер, фланг) — смотрим
-  proLook: 0.035,    // вес "куда смотрят про с этой точки" (× согласованность): ниже любой реальной инфы
   claimMin: 0.08,    // делить направления в команде, только если угроза заметная
   postBase: 0.004,   // вес угла поста, когда угроз нет совсем
   minScore: 0.0005    // ниже — "ничего не угрожает": смотрим по ходу / на пост
@@ -169,20 +168,6 @@ function appearPoint(o, j){
     if(hasLOS(o.x, o.y, q.x, q.y, o.z)){ last = q; break; } }
   if(++APPEAR_N > 20000){ APPEAR = {}; APPEAR_N = 0; }   // (v520, лаги м200 р2) счётчик, а не Object.keys на каждой записи
   APPEAR[k] = last; return last;
-}
-var PL_GRID = {};
-function proLookAt(team, x, y){
-  if(typeof PRO_LOOK === "undefined") return null;
-  var layer = ppLayer(team), G = PL_GRID[layer];
-  if(!G){ var L = PRO_LOOK.layers[layer]; if(!L) return null; G = PL_GRID[layer] = {}; L.forEach(function(r){ G[r[0]] = r; }); }
-  var n = PRO_LOOK.n, C = PRO_LOOK.cell, cx = Math.floor(x/C), cy = Math.floor(y/C), best = null;
-  // своя клетка; если там нет данных — соседние
-  for(var dy=-1; dy<=1; dy++) for(var dx=-1; dx<=1; dx++){
-    var r = G[(cy+dy)*n + (cx+dx)]; if(!r) continue;
-    var w = r[3] * (dx === 0 && dy === 0 ? 1 : 0.6);
-    if(!best || w > best.w) best = {dx:r[1], dy:r[2], R:r[3], w:w};
-  }
-  return best;
 }
 function _angOff(a, ref){ return Math.abs(DM.wrapPi(a-ref)); }
 // точка прохода между двумя зонами (середина общей границы полигонов)

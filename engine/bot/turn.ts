@@ -28,13 +28,13 @@ function lookTick(): void{
   bots.forEach(function(b){
     if(!b.alive) return;
     // (v381, М126 шаг 4) куда смотреть — одно место: арбитр взгляда (look.js, LOOK_LEVEL); враг виден — верхний уровень
-    var look: P2 | null;
+    var look: LookPoint | null;
     if(b._sawEnemy && b._nearestEnemyBot) look = lookApply(b, {pt: b._nearestEnemyBot, lvl: LOOK_LEVEL.enemy, kind: "enemy", C: null});   // враг виден — верхний уровень, запись — у исполнения арбитра (look)
     else look = lookArbiter(b);
     var LD: LookDebug | null = LOOKDBG.on ? {tick: tick, reason: b.lookReason || null, raw: look ? {x: look.x, y: look.y} : null, steps: []} : null;
     var LF = lookFilter(b, look, LD), slUrg = LF.urgent; look = LF.look;
     if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = b.lookReason || null; b._ld = LD; }
-    lookSetLookTarget(b, look ? {x:look.x, y:look.y} : null);
+    lookSetLookTarget(b, look ? {x:look.x,y:look.y,z:look.z} : null);
     // (v153) бросает гранату — смотрит туда, куда кинул, пока бросок не закончен
     // (раньше за 0,2с после броска взгляд щёлкал обратно — самый частый "рывок")
     if(look && b.throwUntil && tick < b.throwUntil && !b._sawEnemy) look = null;
@@ -181,4 +181,4 @@ function freezeLookTick(): void{
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function lookSetAimFix(bot: Bot, value: boolean){ return bot._aimFix = value; }
-function lookSetLookTarget(bot: Bot, value: P2 | null){ return bot.lookTarget = value; }
+function lookSetLookTarget(bot: Bot, value: LookPoint | null){ return bot.lookTarget = value; }

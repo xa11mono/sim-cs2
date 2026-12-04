@@ -192,6 +192,11 @@ function navPlayerWall(x0,y0,z0,x1,y1,z1){
 // Сопоставляем проходы вокруг первого упора с коллайдером. Это
 // ограничение одного поиска пути, поэтому оно не меняет граф для команды.
 function navBlockedPortals(x,y,z){
+  var geom=m3();
+  if(!geom) return new Set();
+  // Допуск вокруг текущей позиции меняется, результат свипа конкретного
+  // портала зависит только от геометрии и ребра. У нового графа новые рёбра.
+  var clearance=geom.navPortalClearance ??= new WeakMap();
   var reach=NAV_GRID_C+16, probe=16/PX_UNITS;
   if(!NAV_GRID) navGridBuild();
   var indices=new Set(), blocked=new Set();
@@ -207,12 +212,16 @@ function navBlockedPortals(x,y,z){
       var to=navArea(edge.to), key=from.id+">"+edge.to;
       if(!to || !edge.left || !edge.right || edge.gap || NAV_LAD[key] || CLIMB_BY_EDGE[key] ||
         Math.abs(to.z-z)>STEP_UP_Z) continue;
-      var other=zoneCentroid(to), angle=DM.atan2(other.y-center.y,other.x-center.x);
-      var dx=DM.cos(angle)*probe, dy=DM.sin(angle)*probe;
-      var solid=[0.25,0.5,0.75].every(function(f){
-        var px=edge.left.x+(edge.right.x-edge.left.x)*f, py=edge.left.y+(edge.right.y-edge.left.y)*f;
-        return navPlayerWall(px-dx,py-dy,navFloorZ(from,px,py),px+dx,py+dy,navFloorZ(to,px,py));
-      });
+      var solid=clearance.get(edge);
+      if(solid===undefined){
+        var other=zoneCentroid(to), angle=DM.atan2(other.y-center.y,other.x-center.x);
+        var dx=DM.cos(angle)*probe, dy=DM.sin(angle)*probe;
+        solid=[0.25,0.5,0.75].every(function(f){
+          var px=edge.left.x+(edge.right.x-edge.left.x)*f, py=edge.left.y+(edge.right.y-edge.left.y)*f;
+          return navPlayerWall(px-dx,py-dy,navFloorZ(from,px,py),px+dx,py+dy,navFloorZ(to,px,py));
+        });
+        clearance.set(edge,solid);
+      }
       if(solid) blocked.add(key);
     }
   }

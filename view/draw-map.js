@@ -229,6 +229,7 @@ function drawNav(K){
         var age = tick - seg.t0 + 1;
         if(age < 1 || age > seg.T) continue;
         var p0 = handProgress((age-1)/seg.T), p1 = handProgress(age/seg.T);
+        if(seg.s !== p1) continue;
         fI += seg.A*(handProgress((age-1+fA)/seg.T)-p0-(p1-p0)*fA);
       }
     }

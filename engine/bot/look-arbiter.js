@@ -15,12 +15,11 @@ var LOOK_LEVEL = {
   sound:  10,  // свои уши ≤ 1 с (шаги, выстрел, граната рядом), убили тиммейта рядом ≤ 3 с (киллфид + радар)
   team:    9,  // команда знает сейчас (видят / слышат / сказали ≤ 1 с)
   jump:    8,  // (v548) прыжок через щель: к отталкиванию — по направлению прыжка, в полёте — по дуге к приземлению (углы из демок)
-  angle:   7,  // мой угол: поручен задачей (роум-чек, фейк-дефуз, точка про на посту) или выдан делёжом команды (lookPlan);
+  angle:   7,  // мой угол: поручен задачей (роум-чек, фейк-дефуз, проверяемый проход) или выдан делёжом команды (lookPlan);
                // последняя позиция врага (1–8 с) и контакт старше 1 с — веса внутри дележа, чтобы чередовались с открытыми углами
   corner:  6,  // угол по пути, за которым может быть враг (prePeekTick)
   post:    4   // угол поста по сетапу (делёж ничего не выдал)
 };
-var KNOW_NEAR_SLACK = 60, LOOK_PRO_YIELD = 0.5;   // проектное число: ед. карты — «не дальше ближайшего известного» с запасом
 var LOOK_FRESH = 64;   // 1 с (TICK_HZ): «свежее» для уровней fight / sound / team — проектное число (задача шага 4: «свежий, ≤ 1 с»)
 function lookContactFresh(b){
   // (отметка владельца 18.11, м5 р2 т6382, CT1: «он должен сосредоточиться на контакте, который перед ним») бот выходит на свой контакт
@@ -134,32 +133,14 @@ function lookKnowCands(b){
     add(LOOK_LEVEL.team, "team", {x: lo.x, y: lo.y, age: tick - lo.tick}, lo.src === "spotted" && DM.hypot(lo.x-b.x, lo.y-b.y) <= 250 ? LOOK.freshK : 1); }
   return out;
 }
-// уровень angle: угол, поручённый задачей, иначе угол из дележа команды
-// поручённый угол стоя: держит главный — угрозу из дележа, если её вес ≥ LOOK_PRO_YIELD (проектное число), иначе поручённый, — а второй
-// (угроза весом ≥ LOOK.claimMin или поручённый) оставляет на «мельком глянуть» (b._lkAltPt → smoothLookFilter: раз в SL.glEvery на SL.glDur —
-// те же числа, что мельком на ходу). Угроза в ту же сторону (< SL.glMin) — второго угла нет
-function lookAssigned(b, ptA){
-  var lpk = b._lkPick, thr = lpk && b._lkPt && lpk.sc >= LOOK.claimMin ? ((b._lkPt.vis ? b._lkPt : cornerLook(b, b._lkPt)) || b._lkPt) : null;
-  var A = {lvl: LOOK_LEVEL.angle, kind: "pro", pt: ptA, sc: 1};
-  if(!thr || _angOff(DM.atan2(thr.y-b.y, thr.x-b.x), DM.atan2(ptA.y-b.y, ptA.x-b.x)) < SL.glMin) return A;
-  if(lpk.sc >= LOOK_PRO_YIELD){ b._lkAltPt = ptA; return {lvl: LOOK_LEVEL.angle, kind: "look", pt: thr, sc: 1}; }
-  b._lkAltPt = thr; return A;
-}
+var KNOW_NEAR_SLACK = 60;
 function lookAngleCand(b, moving){
   if(b.roamChecking && b.roamLookPt) return {lvl: LOOK_LEVEL.angle, kind: "roam", pt: b.roamLookPt, sc: 1};
   if(b.fakeHoldUntil && tick < b.fakeHoldUntil && bomb && bomb.site) return {lvl: LOOK_LEVEL.angle, kind: "fake", pt: GEO[bomb.site].tEntry, sc: 1};
-  // (v583a, владелец 17.11: «более живыми — могут смотреть одну позицию, потом распределиться; не только два угла про») место после планта
-  // (post.ppAlt, 280) угол про не навязывает: взгляд — по дележу команды (lookPlan), как у всех
-  // (отметка владельца 18.11, м1 р2: «игрок 5 не учитывает Under»; «чередовать») поручённый угол (место про — proSpotLook; угол роли сетапа CT из
-  // демок — post.setupLook) и угроза из дележа команды — один выбор lookAssigned. Было: поручённый угол всегда, что бы ни было вокруг
-  b._lkAltPt = null;
-  if(b.atPost && b.post && b.post.pro && !b.post.ppAlt && !moving){ var plk = proSpotLook(b); if(plk) return lookAssigned(b, plk); }
-  // (15.11, владелец: «точки в паре, чтобы смотрели все зоны, откуда выходят T») угол роли расстановки CT из демок (spot / lookYaw, 140) — поручен
-  // задачей, как точка про на посту. Было: делёж углов команды перебивал его — на 20-й с угол роли держали редко (уход — медиана 27°), выход
-  // из Palace закрывали в 0–17 % раундов против 43–66 % у про (tools/ct/ct_cover.js)
-  if(b.post && b.post.setupLook && b.post.look && b.atPost && !moving) return lookAssigned(b, b.post.look);
-  // (v583a, Д16) шаг-проверка после планта (post.lookMoving, 280) — смотрит на проверяемый вход и на ходу
-  if(b.post && b.post.setupLook && b.post.look && b.post.lookMoving) return {lvl: LOOK_LEVEL.angle, kind: "pro", pt: b.post.look, sc: 1};
+  if(b.post?.lookMoving && b.post.look){
+    var check=lookControlPoint(b,b.post.look);
+    if(check) return {lvl:LOOK_LEVEL.angle,kind:"post",pt:check,sc:1};
+  }
   if(!b._lkPt) return null;
   // (отметка владельца 18.11, м1 р2, видео игрока 6: «почему жёлтая линия левее») на ходу угол из дележа весом меньше LOOK.claimMin (угрозы почти
   // нет: 0,00–0,03) взгляд не ведёт — смотрит по ходу и на углы по пути (cornerLook). Было: такие углы менялись каждые 0,25–0,5 с (Jungle → Vent →
@@ -169,7 +150,9 @@ function lookAngleCand(b, moving){
   // Отход (repos, flee, save) — исключение. После планта у ботов спиной было T 20 % / CT 15 %, у про 10 / 6,5 %
   if(moving && bomb && bomb.state === "planted" && !(b.post && taskProp(b.post.tag, "lookAlongRetreat")) && !(b.lastIntel && tick - b.lastIntel.tick < CAUTION_TICKS) &&
      _angOff(DM.atan2(b._lkPt.y-b.y, b._lkPt.x-b.x), lookHeading(b)) > 1.9) return null;
-  return {lvl: LOOK_LEVEL.angle, kind: "look", pt: (b._lkPt.vis ? b._lkPt : cornerLook(b, b._lkPt)) || b._lkPt, sc: 1};
+  var pt=lookControlPoint(b,b._lkPt);
+  if(!pt) pt=lookControlPoint(b,appearFrom(b,b._lkPt) || cornerLook(b,b._lkPt));
+  return pt ? {lvl:LOOK_LEVEL.angle,kind:"look",pt:pt,sc:1,plan:b._lkPick} : null;
 }
 // (Р3.2, канал «взгляд», шаг 1) заявки и ответ арбитра — отдельно от исполнения: lookArbiterR собирает заявки (кандидаты с уровнем
 // LOOK_LEVEL) и отвечает {pt, lvl, kind, C} — ничего не пишет в бота; запись причины и уровня — lookApply (одно место, и для «враг виден», 275);
@@ -187,12 +170,22 @@ function lookApply(b, R){
 // (Р3.3, 27.11) след взгляда у хозяина: варианты (вид, уровень, вес), отсев (почему не выбран: уровень ниже / вес меньше / нет точки), выбор,
 // перезапись (какой взгляд сменён). Только при включённом следе и только при смене выбора; игру не меняет (DLOG вне состояния)
 function lookTrace(b, R){
-  var B = dlogBot(b), was = B.lkPrev; if(was && was.kind === R.kind && was.lvl === R.lvl) return;
-  var C = R.C || [], cand = C.map(function(c){ return {kind: c.kind, lvl: c.lvl, sc: c.sc === undefined ? null : c.sc,
-    out: c.kind === R.kind && c.lvl === R.lvl ? null : !c.pt ? "нет точки" : c.lvl < R.lvl ? "уровень ниже" : "вес меньше"}; });
+  var plan=R.kind==="look" && b._lkPick, pt=R.pt;
+  var area=pt ? calloutName(pt.x,pt.y) : null;
+  var key=plan ? plan.j : area;
+  var B = dlogBot(b), was = B.lkPrev;
+  if(was && was.kind === R.kind && was.lvl === R.lvl && was.key===key) return;
+  var C = R.C || [], cand = C.map(function(c){ return {kind:c.kind,lvl:c.lvl,sc:c.sc ?? null,pt:c.pt ? [c.pt.x,c.pt.y,c.pt.z] : null,
+    out: c.pt && c.pt===pt ? null : !c.pt ? "нет видимой точки" : c.lvl < R.lvl ? "уровень ниже" : "вес меньше"}; });
+  var zones=(b._lkC||[]).slice().sort(function(a,c){return c.sc-a.sc;}).slice(0,5).map(function(c){
+    return {key:c.j,area:calloutName(c.pt.x,c.pt.y),score:c.sc,factors:c.f,
+      outcome:plan && c.j===plan.j ? "выбран" : c.sc<LOOK.minScore ? "ниже порога угрозы" : "другой угол или уровень важнее"};
+  });
   dlog(b, "взгляд", (R.kind || "по ходу") + " ур." + R.lvl + (was ? " вместо " + (was.kind || "по ходу") : "") + "; варианты: " +
-    (cand.map(function(c){ return c.kind + ":" + c.lvl + (c.out ? " (" + c.out + ")" : ""); }).join(", ") || "нет"), "_dlogL", {chose: R.kind || null, lvl: R.lvl, replaced: was ? was.kind || null : null, cand: cand});
-  B.lkPrev = {kind: R.kind, lvl: R.lvl};
+    (cand.map(function(c){ return c.kind + ":" + c.lvl + (c.out ? " (" + c.out + ")" : ""); }).join(", ") || "нет"), "_dlogL",
+    {chose:R.kind||null,lvl:R.lvl,replaced:was ? was.kind||null : null,task:b.post?.tag,area,
+      target:pt ? [pt.x,pt.y,pt.z] : null, line:pt?.z==null || b._sawEnemy ? null : "видна с уровня глаз",cand,zones});
+  B.lkPrev = {kind:R.kind,lvl:R.lvl,key};
 }
 function lookArbiterR(b){
   var moving = b.curSpeed > 60*SPD_K && b.heading !== undefined;
@@ -201,7 +194,10 @@ function lookArbiterR(b){
   else {
     // (v135) угол по пути, за которым может быть враг: прицел на край
     var P = b._pie; if(P && P.danger > 0 && tick - P.t < 16 && P.dist < 320 && hasLOS(b.x, b.y, P.pt.x, P.pt.y, b.z)) C.push({lvl: LOOK_LEVEL.corner, kind: "corner", pt: P.pt, sc: P.danger});
-    if(!moving && b.atPost && b.post && b.post.look) C.push({lvl: LOOK_LEVEL.post, kind: "post", pt: cornerLook(b, b.post.look) || b.post.look, sc: 1});
+    if(!moving && b.atPost && b.post?.look){
+      var pp=b.post.look, postAim=lookControlPoint(b,pp) || lookControlPoint(b,appearFrom(b,pp) || cornerLook(b,pp));
+      C.push({lvl:LOOK_LEVEL.post,kind:"post",pt:postAim,sc:1,task:b.post.tag,requested:pp});
+    }
   }
   var jl = jumpLook(b); if(jl) C.push(jl);
   var best = null;
@@ -248,20 +244,18 @@ function lookVisible(b, p){
   var C = b._lvc; if(C && Math.abs(C.x-b.x) < 8 && Math.abs(C.y-b.y) < 8 && Math.abs(C.lx-p.x) < 16 && Math.abs(C.ly-p.y) < 16) return C.r;
   var r = hasLOS(b.x, b.y, p.x, p.y, b.z); b._lvc = {x: b.x, y: b.y, lx: p.x, ly: p.y, r: r}; return r;
 }
-// (v583a, владелец 17.11: «взгляд в стену — только когда стоят к стенке впритык: это отворот от флешки») стена по направлению на точку ближе
-// LOOK_WALL_CLOSE px — угол про из демок остаётся как есть; дальше — смотреть, откуда выйдет враг (проектное число: 40 px ≈ 100 ед., шаг-полтора)
 var LOOK_WALL_CLOSE = 40;
 function lookWallClose(b, p){ var a = DM.atan2(p.y-b.y, p.x-b.x); return !hasLOS(b.x, b.y, b.x + DM.cos(a)*LOOK_WALL_CLOSE, b.y + DM.sin(a)*LOOK_WALL_CLOSE, b.z); }
 function lookFilter(b, look, LD){
   // (v583a, Д9) точка за стеной (стоя на посту, звук, направление про, зона плана) — не в стену, а туда, где враг из неё выйдет на мою линию
-  // (первая видимая точка его пути ко мне — appearFrom; нет — ближайший видимый угол по пути). Враг на виду, прострел (spam), прыжок — как есть;
-  // угол про из демок (pro) — только если стена впритык (lookWallClose): отворот от флешки (владелец 17.11); дальше — как все.
+  // (первая видимая точка его пути ко мне — appearFrom; нет — ближайший видимый угол по пути). Враг на виду, прострел (spam), прыжок — как есть.
   // Было: по всем ботам взгляд в невидимую точку ~19 % времени (м302 р2–р4)
   // (отметка владельца 18.11, м5 р2 т6837, CT1: «увидел игрока 0, посмотрел на него и отвернулся») свой контакт — не сюда: его точку уже
   // считает lookKnowPt (в перестрелке — по линии на врага, 250: CORNER_FIGHT_OFF); здесь её меняли на «где выйдет по пути ко мне» — в сторону
   // (18.11, «чинить механику целиком») и звук / инфа команды / «где убили своего» — их точку тоже уже считает lookKnowPt (видна — сама точка,
   // нет — где он выйдет на линию / по ходу его движения)
-  if(look && !b._sawEnemy && !/^(enemy|spam|jump|contact|sound|team|death)$/.test(b.lookReason || "") && !(b.lookReason === "pro" && lookWallClose(b, look)) && !lookVisible(b, look)){
+  var ordinary=b._lookLvl<=LOOK_LEVEL.angle && !b._sawEnemy;
+  if(ordinary && look && look.z==null && !lookVisible(b, look)){
     var apL = appearFrom(b, look) || cornerLook(b, look);
     if(apL && apL !== look && lookVisible(b, apL)){ look = apL; if(LD) LD.steps.push("точка за стеной — смотрю, откуда выйдет"); } }
   if(look && b._lookLvl <= LOOK_LEVEL.angle && lookOnMate(b, look)){ var alt = openDirLook(b);
@@ -271,8 +265,8 @@ function lookFilter(b, look, LD){
   // (п.5 владельца 29.10, м1 р2 т12072: по zont1x стреляли из B Short, арбитр выбрал «на звук», а этот фильтр повернул его на «открытое
   // рядом» — Stove, стрелок в 45–79° от взгляда) на звук / свой контакт — угол, из-за которого враг (cornerLook), даже если стена близко
   // (v551) взгляд на прыжок («jump») — в препятствие, на которое прыгает (фургон, ящик): «стена по взгляду» его не подменяет открытым направлением
-  if(look && !/^(enemy|pro|sound|contact|jump)$/.test(b.lookReason || "")){ var lw0 = look; look = openLook(b, look); if(LD && look !== lw0) LD.steps.push("стена по взгляду — взял открытое направление рядом"); }
-  if(!b._sawEnemy && !/^(enemy|spam|cover|contact|sound|jump)$/.test(b.lookReason || "")){   // (п.5) и на звук — угол врага, не «открытое»
+  if(ordinary && look && look.z==null){ var lw0 = look; look = openLook(b, look); if(LD && look !== lw0) LD.steps.push("стена по взгляду — взял открытое направление рядом"); }
+  if(ordinary && look?.z==null){
     var wla = look ? DM.atan2(look.y-b.y, look.x-b.x) : (!(b.curSpeed > 15*SPD_K) && b.facing !== undefined ? b.facing : null);
     if(wla !== null && flatWallAhead(b, wla, 80)){ var wal = openDirNear(b, wla); look = wal || null; if(wal) lookReasonSet(b, (b.lookReason||"") + "+open"); if(LD) LD.steps.push(wal ? "стена в 80 px — повернул на открытое" : "стена в 80 px — открытого нет"); }
   }

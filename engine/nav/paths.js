@@ -209,7 +209,7 @@ function rebuildNav(){
   // (отметка владельца 18.11, м5 р1, T4 на Balcony: «доходит до края, разворачивается и идёт к месту спрыгивания — зачем, если можно просто
   // шагнуть вперёд и упасть?») в .nav игры спрыгнуть с края верхнего пола можно только там, где Valve поставили связь, и где прыгали про в
   // демках (MAP.climbs.gaps). Теперь — с любого открытого края: за краем участка (NAV_DROP_OUT) своего пола нет, ниже — пол другого участка
-  // (перепад от ступеньки до NAV_DROP_MAX), бортика нет (3D-геометрия на уровне колен и груди, visLine) — связь «спрыгнуть» A → B (в одну
+  // (перепад от ступеньки до NAV_DROP_MAX), коллайдер игрока проходит за край — связь «спрыгнуть» A → B (в одну
   // сторону). Отрезок связи — самый длинный открытый кусок края. Числа — проектные (NAV_DROP_MAX — падение без урона в CS2, порог не проверен)
   navDropLinks = 0;
   if(MAP3D){ var dropBest = {};
@@ -218,10 +218,13 @@ function rebuildNav(){
         var ux = (q.x-p.x)/L, uy = (q.y-p.y)/L, nx = uy, ny = -ux; if((c0.x-p.x)*nx + (c0.y-p.y)*ny > 0){ nx = -nx; ny = -ny; }   // наружу
         var run = null, flush = function(){ if(run && run.n >= 2){ var k = za.id + ">" + run.b.id, len = DM.hypot(run.q.x-run.p.x, run.q.y-run.p.y);
             if(!dropBest[k] || dropBest[k].len < len) dropBest[k] = {a: za, b: run.b, p: run.p, q: run.q, len: len}; } run = null; };
-        for(var t = 2; t <= L - 2; t += NAV_DROP_EDGE_STEP){ var ex = p.x + ux*t, ey = p.y + uy*t, ox = ex + nx*NAV_DROP_OUT, oy = ey + ny*NAV_DROP_OUT, ix = ex - nx*3, iy = ey - ny*3;
+        for(var t = 2; t <= L - 2; t += NAV_DROP_EDGE_STEP){ var ex = p.x + ux*t, ey = p.y + uy*t, ox = ex + nx*NAV_DROP_OUT, oy = ey + ny*NAV_DROP_OUT;
           var zA = navFloorZ(za, ex, ey), own = navAt(ox, oy, zA), zb = navAt(ox, oy, zA - NAV_DROP_MAX), ok = false;
           if(!(own && Math.abs(own.z - zA) <= 18) && zb && zb !== za && !NAV_BLOCKED[zb.id]){ var dz = zA - navFloorZ(zb, ox, oy);
-            if(dz > 18 && dz <= NAV_DROP_MAX && visLine(ix, iy, zA + NAV_LINK_KNEE, ox, oy, zA + NAV_LINK_KNEE) && visLine(ix, iy, zA + 40, ox, oy, zA + 40)) ok = true; }
+            // Проверяем ход на ширину корпуса до и за краем. Луч для глаз
+            // пропускал стены рядом с краем, пока центр ещё не дошёл до них.
+            var reach = NAV_DROP_OUT + 16/MAP.pxUnits;
+            if(dz > 18 && dz <= NAV_DROP_MAX && !navPlayerWall(ex-nx*reach,ey-ny*reach,zA,ex+nx*reach,ey+ny*reach,zA)) ok = true; }
           if(ok && run && run.b === zb){ run.q = {x: ex, y: ey}; run.n++; }
           else { flush(); if(ok) run = {b: zb, p: {x: ex, y: ey}, q: {x: ex, y: ey}, n: 1}; } }
         flush(); }); });

@@ -312,6 +312,11 @@ function physicalMotionStart(bot, geom, trace){
   return {x:world[0],y:world[1],z:bot.z,vx:sameXY?old.vx:0,vy:sameXY?old.vy:0,vz:0,onGround:false};
 }
 
+function physicalNavSupport(x,y,z,area){
+  var sameFloor=function(candidate){ return Math.abs(navFloorZ(candidate,x,y)-z)<=STEP_UP_Z; };
+  return area && sameFloor(area) ? area : navFloorNear(x,y,16/PX_UNITS,sameFloor);
+}
+
 function commitPhysicalMotion(bot, next, radar, area){
   if(bot._fall) navSetFall(bot,null);
   moveSetPhysicalMotion(bot,next);
@@ -424,24 +429,29 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
   var intent={x:wishX,y:wishY,speed:wish*PX_UNITS,accelerationSpeed:Math.max(wish*PX_UNITS,movementLimit),
     crouch:bot.crouching,jump:!bot.planting && !bot.defusing && bot._jc?.t===tick,brake:brake,
     bodies:physicalPlayerNeighbors(geom,bot.baseX,bot.baseY,bot)};
+  var wasOnNav;
   var verify=function(state){
     var at=m3Radar(geom,state.x,state.y), ax=at[0], ay=at[1];
     if(old.onGround && ((accepts && !accepts(ax,ay,state.z)) || stepWall(bot.baseX,bot.baseY,ax,ay,bot) ||
       (!inFire(bot.baseX,bot.baseY,bot.z) && inFire(ax,ay,state.z) && !fireCommit(bot)))) return null;
     var area=navAt(ax,ay,state.z);
-    if(!state.onGround){
+    if(!state.onGround && old.onGround){
       // Зазор между связанными участками не считается опорой. Разрешён только полёт над коридором.
       var runway=area && navFloorZ(area,ax,ay)<=state.z+STEP_UP_Z ? area :
         navFloorNear(ax,ay,NAV_GAP_TOL,function(candidate){ return navFloorZ(candidate,ax,ay)<=state.z+STEP_UP_Z; });
       if(!runway && !trace([state.x,state.y,state.z+16],[state.x,state.y,state.z+16-2*JUMP_UP],16,1)) return null;
-    } else {
+    } else if(state.onGround){
       // Коллайдер может уже стоять на ступени, когда центр капсулы ещё в шве полигонов навмеша.
-      var onLevel=function(candidate){ return Math.abs(navFloorZ(candidate,ax,ay)-state.z)<=STEP_UP_Z; };
-      if(!area || !onLevel(area)) area=navFloorNear(ax,ay,16/PX_UNITS,onLevel);
+      area=physicalNavSupport(ax,ay,state.z,area);
       // Навигация может отказаться от следующего шага, но физическое касание
       // в конце полёта уже произошло. Сохраняем опору и реальную высоту.
       if(!area && !old.onGround) return {radar:at,area:null};
       if(!area){
+        // После физического приземления на поверхность вне навмеша
+        // даём идти по этой поверхности до ближайшего участка своего уровня.
+        var bx=bot.baseX, by=bot.baseY;
+        wasOnNav ??= !!physicalNavSupport(bx,by,old.z,navAt(bx,by,old.z));
+        if(!wasOnNav && Math.abs(state.z-old.z)<=STEP_UP_Z) return {radar:at,area:null};
         // На промежуточной кромке опору подтверждает геометрия, а навмеш
         // знает её как спуск. Сохраняем текущий участок, пока не коснулись нижнего.
         var from=navArea(bot._area), lower=navNearestFall(ax,ay,NAV_GAP_TOL,state.z);

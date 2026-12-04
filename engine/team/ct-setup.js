@@ -235,21 +235,19 @@ function ctSetupRole(b, role, ct){
   ctProZones(ref).forEach(function(n){ if(tryN.indexOf(n) < 0) tryN.push(n); });
   var crossAlt = null;
   // (15.11, владелец: «расстановки — по демкам, где обычно стоят; точки в паре, чтобы смотрели все зоны, откуда выходят T») место роли —
-  // точка из демок про этой структуры (spot, tools/ct/ct_setup_spots_bake.py), взгляд — угол про у этой точки (lookYaw) до стены. Место
+  // точка из демок про этой структуры (spot, tools/ct/ct_setup_spots_bake.py), область контроля — по заданию роли. Место
   // в CT_SPOT_R от точки, откуда видно, куда смотреть, не занятое своим; нет такого — места по зонам роли (ниже), как было
   // (v583a, Д28, владелец 18.11: «расстановки — как постплент: хорошие позиции, кроссфайр») точка роли — одно из мест, где про реально стоят
   // при стольких CT на этой стороне (MAP.ctspots, tools/map/ct_spots_bake.py), с парами про (кто с кем держит сторону) — ctSpotPick; было:
   // одна точка-середина мест про (k-медиан), у сайта A Mirage — Triple Box (у про 1–2 % раундов, у ботов 12 %). Нет данных — как было
-  var CPk = early ? null : ctSpotPick(b, S, role), spotP = CPk ? [CPk.x, CPk.y] : P.spot, yawP = CPk ? CPk.yaw : P.lookYaw;
+  var CPk = early ? null : ctSpotPick(b, S, role), spotP = CPk ? [CPk.x, CPk.y] : P.spot;
   if(spotP){
-    var cS = {x: spotP[0], y: spotP[1]}, lkS = null;
-    if(yawP != null){ var RS = proLookRay(cS.x, cS.y, yawP, PRO_LOOK_R); lkS = {x: cS.x + DM.cos(yawP)*RS, y: cS.y + DM.sin(yawP)*RS}; }
-    else lkS = (P.lookPt && {x: P.lookPt[0], y: P.lookPt[1]}) || ref;
+    var cS = {x: spotP[0], y: spotP[1]};
+    var lkS = (P.lookPt && {x: P.lookPt[0], y: P.lookPt[1]}) || (P.look && zonePoint(P.look, cS)) || ref;
     var spS = pickSpots("cts:"+S.id+":"+role+":spot", cS, 6, {team: "CT", rMax: CT_SPOT_R, minGap: 30, see: [lkS]});
     var freeS = spS.filter(function(q){ return hasLOS(q.x, q.y, lkS.x, lkS.y) && !spotTaken(b, q, "post") && crossOk(q); });
-    // (v583a, Д29, владелец 18.11 по видео: «открытая позиция» — CT4 на Cross, м5 р5) место про из ctspots — само по себе ответ «где стоять»: про там
-    // стоят. Точка взгляда (луч угла про до стены, 2D) из 3D часто «не видна» (уступ, другой этаж) — и роль уходила на запасные места по зонам
-    // (Cross посреди сайта, 120 ед. от места про). Нет мест с видом — ближайшее к месту про свободное, взгляд — тот же угол про
+    // Если точки роли временно закрыты, сохраняем профессиональное место.
+    // Видимую область контроля на нём выбирает арбитр взгляда.
     if(!freeS.length && CPk) freeS = spS.filter(function(q){ return !spotTaken(b, q, "post") && crossOk(q); })
       .sort(function(p, q){ return DM.hypot(p.x-cS.x, p.y-cS.y) - DM.hypot(q.x-cS.x, q.y-cS.y); });
     if(CPk) freeS.forEach(function(q){ q.pro = 1; });   // (18.11) место про (ctspots) — точное в setPost

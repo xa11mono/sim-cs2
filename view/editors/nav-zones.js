@@ -60,9 +60,12 @@ function whyText(b){
     var pbr = plantBlock(b, teamTac.T, SITES[teamTac.T.site]);
     if(pbr && (pbr !== "не на сайте / не на месте про" || /^plantspot/.test(t))) pt += " · не ставит: " + pbr; }
   if(b._plantAbort && tick - b._plantAbort.t < 2*TICK_HZ) pt += " · бросил плант: " + b._plantAbort.why;
-  if(lr === "look" && b._lkTop && b._lkTop.length){
-    lt = "смотрит: " + b._lkTop.map(function(t){ return t[0] + " " + t[1].toFixed(2); }).join(" › ");
-    return pt + " · " + lt; }
+  if(lr === "look" && b.lookTarget){
+    var area=calloutName(b.lookTarget.x,b.lookTarget.y).replace(/^на «(.*)»$/, "$1");
+    var planned=b._lkPick?.pt;
+    var followsPost=b._lkPick?.j==="post"+b.id && planned?.x===b.lookTarget.x && planned?.y===b.lookTarget.y;
+    lt="держит «"+area+"» · "+(followsPost ? "область задачи" : "делёж доступных углов");
+  }
   if(b.lookTarget && (lr === "threat" || lr === "post" || lr === "sound" || lr === "preaim" || lr === "enemy")) lt += " → " + calloutName(b.lookTarget.x, b.lookTarget.y).replace(/^на «(.*)»$/, "$1");
   return pt + " · " + lt;
 }
