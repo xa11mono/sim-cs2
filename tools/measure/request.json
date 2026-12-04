@@ -1,3 +1,74 @@
-{"par": 8, "jobs": [
-  {"label": "b2_mir_a5", "ref": "d71ba75743497183374dc3762db1de5484583fbc", "map": "mirage", "matches": [3, 7, 11, 13, 17, 19, 23, 29]}
-]}
+{
+  "par": 8,
+  "resume": true,
+  "rec": [
+    {
+      "label": "v648_before_mirage",
+      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
+      "map": "mirage",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true
+    },
+    {
+      "label": "v648_before_ancient",
+      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
+      "map": "ancient",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true
+    },
+    {
+      "label": "v648_candidate_mirage",
+      "ref": "cc02963d88566c4e2d862a07098d09243cb83b1c",
+      "map": "mirage",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true
+    },
+    {
+      "label": "v648_candidate_ancient",
+      "ref": "cc02963d88566c4e2d862a07098d09243cb83b1c",
+      "map": "ancient",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true
+    }
+  ]
+}

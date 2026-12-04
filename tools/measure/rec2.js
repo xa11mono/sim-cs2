@@ -71,7 +71,44 @@ evOn('detonate', function(ph,A){ if(ph!=='in') return; var n=A[0]; if(roundState
 REC.rotx={n:0, rev:0, back:0, drop:0, ev:[]}; REC.bd=[]; var RX={}, BD=null, BS0=null;
 // При автоматическом переходе matchBegin восстанавливает состояние загрузки,
 // включая PROB. Снять отчёт нужно на конце текущего матча, до перехода.
-for(var t=0;t<__T__ && roundState!=='matchover';t++){ var _t0=performance.now(); stepTick(); var _dt=performance.now()-_t0; if(_dt>25 && roundState==='live'){ var _nt=bots.filter(function(b){return b.alive&&b.nadeTask;}); REC.slow.push([tick, Math.round(_dt), (typeof nadesInAir!=='undefined'&&nadesInAir.length)||0, _nt.length, _nt.map(function(b){return b.id+':'+b.nadeTask.type;}).join(' ')]); } if(typeof WATCH!=='undefined') WATCH.tick();
+var movementEvidence = {airDrops:[], belowMap:0, stalls:[], shots:{}, throwErrors:{}};
+var movementHistory = new Map(), movementPrevious = new Map(), movementRound = null;
+function movementEvidenceTick(){
+  if(movementRound !== roundNum || roundState !== 'live'){
+    movementHistory.clear(); movementPrevious.clear(); movementRound = roundNum;
+    if(roundState !== 'live') return;
+  }
+  for(var shot of tracers){
+    if(shot.tk !== tick) continue;
+    var sc = movementEvidence.shots[shot.wk || 'unknown'] ||= {shots:0,hits:0};
+    sc.shots++; if(shot.hit) sc.hits++;
+  }
+  for(var nade of nadesInAir){
+    if(nade.born !== tick || !Number.isFinite(nade.tx+nade.ty+nade.aimX+nade.aimY)) continue;
+    var errors = movementEvidence.throwErrors[nade.type] ||= [];
+    errors.push(DM.hypot(nade.tx-nade.aimX,nade.ty-nade.aimY)*PX_UNITS);
+  }
+  for(var b of bots){
+    if(!b.alive){ movementPrevious.delete(b.id); movementHistory.delete(b.id); continue; }
+    var pm=b._pmotion, old=movementPrevious.get(b.id);
+    if(b.z<-1000) movementEvidence.belowMap++;
+    if(old && !old.onGround && !pm) movementEvidence.airDrops.push({tick,round:roundNum,id:b.id,old,
+      pos:[b.x,b.y,b.z],why:b._moveWhy,post:b.post?.tag,climb:b._climb?.jump,boost:!!b._boost,
+      fall:!!b._fall,defusing:b.defusing,planting:b.planting});
+    movementPrevious.set(b.id,pm);
+    if(tick%8===0){
+      var seq=movementHistory.get(b.id);
+      if(!seq){ seq=[]; movementHistory.set(b.id,seq); }
+      seq.push([tick,b.x,b.y,b.z,b._area,pm?.onGround,pm?.contact,b._moveWhy,b._stopWhy,b.post?.tag,b.path[b.pathIdx]]);
+      if(seq.length>41) seq.shift();
+    }
+  }
+  for(var i=PROB.ev.length-1;i>=0 && PROB.ev[i].tick===tick;i--){
+    var e=PROB.ev[i]; if(e.kind==='stall') movementEvidence.stalls.push({tick,id:e.id,ep:e.ep,history:movementHistory.get(e.id)?.slice()});
+  }
+}
+
+for(var t=0;t<__T__ && roundState!=='matchover';t++){ var _t0=performance.now(); stepTick(); var _dt=performance.now()-_t0; if(_dt>25 && roundState==='live'){ var _nt=bots.filter(function(b){return b.alive&&b.nadeTask;}); REC.slow.push([tick, Math.round(_dt), (typeof nadesInAir!=='undefined'&&nadesInAir.length)||0, _nt.length, _nt.map(function(b){return b.id+':'+b.nadeTask.type;}).join(' ')]); } if(typeof WATCH!=='undefined') WATCH.tick(); movementEvidenceTick();
  if(SNAP_NEXT && matchNum===M0){ REC.snaps[SNAP_NEXT] = {t:tick, s:snapTake()}; SNAP_NEXT = 0; }
  if(R_END && roundNum > R_END) break;
  if(matchNum!==M0) break;
@@ -133,6 +170,6 @@ for(var t=0;t<__T__ && roundState!=='matchover';t++){ var _t0=performance.now();
 if(typeof WATCH!=='undefined') REC.watch=WATCH.report(true);
 // (Р3.6, владелец 26.11) причины всех увеличений счётчиков ошибок движения — полный журнал матча (событие, причина stall.*, след решения)
 if(typeof PROB!=='undefined' && PROB.all) REC.prob=PROB.all.map(function(e){ return [e.tick, e.id, e.kind, e.sub||null, e.text, e.x, e.y, e.round, e.why||null, e.seq == null ? null : e.seq, e.ep||null, e.facts||null]; });
-REC.match=M0; REC.ticks=tick; REC.finished=matchNum===M0 && roundState==='matchover'; if(typeof VOICE_STATS!=='undefined') REC.voice=VOICE_STATS;
+REC.movement=movementEvidence; REC.match=M0; REC.ticks=tick; REC.finished=matchNum===M0 && roundState==='matchover'; if(typeof VOICE_STATS!=='undefined') REC.voice=VOICE_STATS;
 /*@@FP_FINISH@@*/
 JSON.stringify(REC)
