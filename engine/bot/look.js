@@ -8,13 +8,18 @@ function lookHeading(b){
   return (ekx || eky) && _angOff(DM.atan2(eky, ekx), h) > 2.0 ? DM.atan2(eky, ekx) : h;
 }
 var BACK_KNOW = 15, BACK_R = 900;   // проектные числа: с — враг, которого знает команда, ещё «тот, от кого отхожу»; ед. карты — и он рядом
+function lookMoving(b){
+  // Подшаг на посту сохраняет область контроля. Маршрут и скорость
+  // нужны вместе, чтобы применять правила осмотра на ходу.
+  return b.curSpeed>60*SPD_K && b.heading!==undefined && !(b.atPost && b.post?.hold && b.pathIdx>=b.path.length);
+}
 function lookCands(b, W){
   return beliefAsBot(b, function(){ return lookCands0(b, W); });
 }
 function lookCands0(b, W){
   var zb = (b.atPost && b.post) ? bzOf(b.post.x, b.post.y) : bzOf(b.x, b.y);
   if(zb < 0) zb = bzOf(b.x, b.y); if(zb < 0) return [];
-  var team = b.team, out = [], moving = b.curSpeed > 60*SPD_K && b.heading !== undefined;
+  var team = b.team, out = [], moving = lookMoving(b);
   var atHold = !moving && b.post && b.post.look && DM.hypot(b.post.x-b.x, b.post.y-b.y) < 160;
   var postA = (b.post && b.post.look && !(taskProp(b.post.tag, "saveTask"))) ? DM.atan2(b.post.look.y-(b.post.y||b.y), b.post.look.x-(b.post.x||b.x)) : null;
   var mates = bots.filter(function(o){ return o !== b && o.alive && o.team === team; });
@@ -282,7 +287,7 @@ function lookPlan(team){
     // (v260, В3) стоя без свежей инфы — изредка проверяет второй сильный угол, если он сбоку/за спиной
     // (игрок на месте не держит спиной вход, откуда тоже могут прийти). Угол, который держит тиммейт, уже
     // ослаблен дележом выше и сюда не проходит. Числа LOOK.check* — проектные
-    if(p && !p.fresh && !(b.curSpeed > 60*SPD_K)){
+    if(p && !p.fresh && !lookMoving(b)){
       var cc = (b._chk && tick < b._chk.until) ? b._lkC.filter(function(c){ return c.j === b._chk.j; })[0] : null;
       if(cc && cc.sc >= LOOK.minScore) p = cc;
       else if(tick >= (b._chkNext||0)){
@@ -371,7 +376,7 @@ function nextGlanceTick(b){
   return tick + SL.glEvery[0] + Math.floor(hashRand(tick*13 + b.id.charCodeAt(b.id.length-1)*7)*(SL.glEvery[1]-SL.glEvery[0]));
 }
 function smoothLookFilter(b, look, urgent){
-  var moving = b.curSpeed > 60*SPD_K && b.heading !== undefined;
+  var moving = lookMoving(b);
   // на бегу без цели — изредка короткий взгляд на опасный угол сбоку
   if(!look && !urgent && moving){
     // (19.11, видео пробы CT0: «что за точки взгляда» — взгляд назад на Balcony держался секундами) мельком — весь срок с пометкой «glance»: без неё со

@@ -92,7 +92,7 @@ function lookKnowPt(b, q, zb, mates, moving){
 }
 // кандидаты уровней fight / sound / team: свежее знание
 function lookKnowCands(b){
-  var out = [], moving = b.curSpeed > 60*SPD_K && b.heading !== undefined;
+  var out = [], moving = lookMoving(b);
   var zb = (b.atPost && b.post) ? bzOf(b.post.x, b.post.y) : bzOf(b.x, b.y); if(zb < 0) zb = bzOf(b.x, b.y);
   var mates = bots.filter(function(o){ return o !== b && o.alive && o.team === b.team; });
   // (отметка владельца 18.11 м33, m0NESY; «чинить механику целиком») знание (звук, инфа команды, «где убили своего») берёт взгляд, только если
@@ -188,7 +188,7 @@ function lookTrace(b, R){
   B.lkPrev = {kind:R.kind,lvl:R.lvl,key};
 }
 function lookArbiterR(b){
-  var moving = b.curSpeed > 60*SPD_K && b.heading !== undefined;
+  var moving = lookMoving(b);
   var C = lookKnowCands(b), ang = lookAngleCand(b, moving);
   if(ang) C.push(ang);
   else {
@@ -261,7 +261,7 @@ function lookFilter(b, look, LD){
   if(look && b._lookLvl <= LOOK_LEVEL.angle && lookOnMate(b, look)){ var alt = openDirLook(b);
     if(alt){ look = alt; lookReasonSet(b, "open"); if(LD) LD.steps.push("на линии свой — взял другое открытое направление"); }
     // (v413, Б5д-3) на бегу открытого направления впереди нет — по ходу движения, а не в спину своему
-    else if(b.curSpeed > 60*SPD_K){ look = null; lookReasonSet(b, null); if(LD) LD.steps.push("на линии свой, впереди открытого нет — по ходу движения"); } }
+    else if(lookMoving(b)){ look = null; lookReasonSet(b, null); if(LD) LD.steps.push("на линии свой, впереди открытого нет — по ходу движения"); } }
   // (п.5 владельца 29.10, м1 р2 т12072: по zont1x стреляли из B Short, арбитр выбрал «на звук», а этот фильтр повернул его на «открытое
   // рядом» — Stove, стрелок в 45–79° от взгляда) на звук / свой контакт — угол, из-за которого враг (cornerLook), даже если стена близко
   // (v551) взгляд на прыжок («jump») — в препятствие, на которое прыгает (фургон, ящик): «стена по взгляду» его не подменяет открытым направлением

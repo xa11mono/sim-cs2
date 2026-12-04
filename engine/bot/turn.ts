@@ -50,6 +50,13 @@ function lookTick(): void{
       // «та же» — направление на неё сдвинулось меньше AIM_TRACK_BAND (точка «из-за угла» сдвигается сама, пока бот идёт)
       var W0 = b._lkW, same = !b._sawEnemy && W0 && W0.t === tick - 1 && _angOff(want, DM.atan2(W0.y - b.y, W0.x - b.x)) < AIM_TRACK_BAND;
       b._lkW = {x: look.x, y: look.y, w: want, t: tick};
+      // Новое намерение требует доворота от текущего угла. Перелёт и
+      // доводка прежней цели остаются частью одного начатого поворота.
+      if(b._hand && tick < b._hand.t0+b._hand.T && (b._sawEnemy || W0 && _angOff(W0.w,want)>HAND_FIGHT)){
+        var rem=0;
+        b._hand.segs.forEach(function(g){ rem+=g.A*(1-(g.s||0)); });
+        if(_angOff(b.facing+rem,want)>HAND_FIGHT) b._hand=null;
+      }
       var hBusy = b._hand && tick < b._hand.t0 + b._hand.T + b._hand.gap;
       if(same && !hBusy){ var dr = want - W0!.w; dr = DM.atan2(DM.sin(dr), DM.cos(dr)); b.facing += dr; dd -= dr; }   // мышь едет вместе со сдвигом (тип: same истинно только при W0 (условие строкой выше))
       if(slUrg){
@@ -59,11 +66,6 @@ function lookTick(): void{
         // в перестрелке — разница 45–81 %). AIM_LAG остаётся в расчёте попадания (shoot)
         // большой поворот к врагу (≥ HAND_FIGHT, 45°) — рукой с промахом и паузой; меньше — ведение цели (ниже). Рука на каждый уход ≥ 1,7°
         // давала прицел неподвижен 70 % против 50 % у про и первую пулю с места 75 % против 33 % (run.sh 14.11)
-        // (отметка владельца 18.11, м5 р2 т8883, CT3) рывок, начатый к другой точке, — враг появился в стороне больше HAND_FIGHT от того, куда
-        // рывок довезёт: рывок прерывается (человек доводит руку к новой цели), а не довозится до конца — было: CT3 вёл прицел на 183°,
-        // враг на 347°, рука ещё 20 тиков уводила взгляд от врага
-        if(b._sawEnemy && b._hand && tick < b._hand.t0 + b._hand.T){ var rem = 0; b._hand.segs.forEach(function(g){ rem += g.A*(1 - (g.s || 0)); });
-          if(_angOff(b.facing + rem, want) > HAND_FIGHT){ b._hand = null; dd = want - b.facing; dd = DM.wrapPi(dd); } }
         var hA = b._hand && b._hand.f && tick < b._hand.t0 + b._hand.T + b._hand.gap;
         if(Math.abs(dd) >= HAND_FIGHT || hA){ lookSetAimFix(b, true); handTurn(b, dd, "f"); if(b._hand) b._hand.f = true; }
         else {
@@ -87,7 +89,7 @@ function lookTick(): void{
         if(Math.abs(dd) >= HAND_START) lookSetAimFix(b, true); else if(Math.abs(dd) <= 0.01) lookSetAimFix(b, false);
         handTurn(b, dd, "n");
       }
-    }
+    } else if(b._hand) b._hand=null;   // пропущенные тики старого поворота не догоняем одним кадром
   });
 }
 
