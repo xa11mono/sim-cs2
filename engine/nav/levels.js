@@ -223,6 +223,17 @@ function ladderTick(bot){
   if(C){
     if(!bot.alive){ navSetClimb(bot, null); return false; }
     if(C.physical){ stepPhysicalClimb(bot,C); return true; }
+    if(!C.jump){
+      // В старом снимке стрейф мог увести бота с лестницы, оставив подъём активным.
+      // Снимаем такой подъём до записи координат конца лестницы.
+      var progress = Math.max(0, Math.min(1, (tick-1-C.t0)/C.dur));
+      var x = C.from.x + (C.to.x-C.from.x)*progress, y = C.from.y + (C.to.y-C.from.y)*progress;
+      var z = C.from.z + (C.to.z-C.from.z)*progress;
+      if(Math.max(Math.abs(bot.baseX-x), Math.abs(bot.baseY-y), Math.abs(bot.z-z)) > 1e-6){
+        navSetClimb(bot, null);
+        return false;
+      }
+    }
     var p = Math.min(1, (tick - C.t0)/C.dur), ph = climbPhase(C);
     // (v533) через стоянку: прыжок на промежуточный ящик, (v550) остановка на нём, прыжок наверх
     var A = ph.seg === 2 ? C.mid : C.from, B = ph.seg === 1 && C.mid ? C.mid : C.to, q = ph.q;

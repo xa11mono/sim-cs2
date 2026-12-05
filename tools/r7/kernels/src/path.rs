@@ -59,8 +59,10 @@ pub fn query(q: &[f64]) -> usize {
     let out = unsafe { &mut OUTP }; out.clear();
     let (from, to) = (q[2] as usize, q[3] as usize); let ct = q[4] != 0.0; let quiet = q[5] != 0.0; let fx = if q[6] != 0.0 { Some((q[7], q[8])) } else { None };
     let nkp = q[11] as usize; let kp = &q[12..12 + nkp*3];
-    // огонь: число, затем (x, y, z или NaN, радиус сейчас + тело) — радиус считает JS (fireRadiusNow + FIRE_BODY), проверка — fireTouches
-    let fo = 12 + nkp*3; let nf = if q.len() > fo { q[fo] as usize } else { 0 }; let fr = if nf > 0 { &q[fo+1..fo+1+nf*4] } else { &q[0..0] }; let fire_on = q[10] != 0.0 && nf > 0;
+    // Активные пятна fireTouches: x, y, высота источника, высота пятна, радиус с учётом корпуса.
+    let fo = 12 + nkp*3; let nf = if q.len() > fo { q[fo] as usize } else { 0 };
+    let fr = if nf > 0 { &q[fo+1..fo+1+nf*5] } else { &q[0..0] };
+    let fire_on = q[10] != 0.0 && nf > 0;
     if from == to { out.push(1.0); out.push(1.0); out.push(from as f64); return 3 }
     // ключ — то же, что ключ ZDJ в JS: начало, сторона, тихо, точка старта, места врагов, огонь; номер памяти (q[0]) сменился — сброс
     let mut key: Vec<u64> = vec![from as u64, ct as u64, quiet as u64, fx.is_some() as u64]; if let Some((x, y)) = fx { key.push(x.to_bits()); key.push(y.to_bits()); }
@@ -78,9 +80,15 @@ pub fn query(q: &[f64]) -> usize {
             if s.vis[e.to] { continue }
             let mut w = hypot2(fcx - e.mx, fcy - e.my) + g.portal + if quiet { e.jq } else { e.jf };
             if ct { let sd = g.nodes[e.to].side; if !sd.is_nan() && sd < g.side_line { w *= g.enemy_side; } }
-            if fire_on { for f in 0..nf { let (fx, fy, fz, frr) = (fr[f*4], fr[f*4+1], fr[f*4+2], fr[f*4+3]);
-                    if !e.z.is_nan() && !fz.is_nan() && (e.z - fz).abs() > g.fire_dz { continue }
-                    if hypot2(e.mx - fx, e.my - fy) < frr { w += g.fire_detour; break } } }
+            if fire_on {
+                for flame in fr.chunks_exact(5) {
+                    if (e.z - flame[2]).abs() > g.fire_dz || (e.z - flame[3]).abs() > g.fire_dz { continue }
+                    if hypot2(e.mx - flame[0], e.my - flame[1]) < flame[4] {
+                        w += g.fire_detour;
+                        break
+                    }
+                }
+            }
             if nkp > 0 { let (sax, say, sbx, sby) = (fcx, fcy, e.mx, e.my);
                 let (mnx, mxx) = if sax < sbx { (sax, sbx) } else { (sbx, sax) }; let (mny, mxy) = if say < sby { (say, sby) } else { (sby, say) };
                 for k in 0..nkp { let (qx, qy, qw) = (kp[k*3], kp[k*3+1], kp[k*3+2]);

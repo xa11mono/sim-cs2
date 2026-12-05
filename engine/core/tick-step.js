@@ -457,14 +457,14 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     }
 
     if(!usedMotion && !traversing && !bot._climb && !bot._boost) usedMotion=moveRoamCheck(bot,runSpeed);
-    if(strafeKeysTick(bot,usedMotion)) usedMotion = true;
+    if(strafeKeysTick(bot,usedMotion || traversing)) usedMotion = true;
     var wantsJump=bot._jc?.t===tick;
     var bombAction=bot.planting || bot.defusing;
     // Установка или дефуз снимают ввод движения. Уже начатый полёт
     // продолжается до касания, после которого общий шаг гасит импульс.
     var carriedMotion=bot._pmotion;
     var needsMotion=carriedMotion && (!carriedMotion.onGround || bombAction || MOVE.wish === 0 || bot._fc && !fcSwingGo(bot));
-    if(!usedMotion && !bot._climb && !bot._boost && (needsMotion || bot._fall || !bombAction && wantsJump)){
+    if(!usedMotion && !traversing && !bot._climb && !bot._boost && (needsMotion || bot._fall || !bombAction && wantsJump)){
       usedMotion = botPathMotion(bot,0,0,bombAction ? 0 : runSpeed,false,bombAction || MOVE.brake || !!bot._fc);
     }
     if(!usedMotion && !physicalRoute && !bot._climb && !bot._boost) navFollowFloor(bot);

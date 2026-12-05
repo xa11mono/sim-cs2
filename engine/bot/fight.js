@@ -127,7 +127,7 @@ function fightStrafe(b, F){
   var e = duelFoe(b, F.e), fr = b._fire, fresh = fr && tick - fr.t <= 1;
   F.own = !!(e && e.alive && (b._sawEnemy || (fr && tick - fr.t < 16)));
   if(!F.own){ F.sv = undefined; return; }
-  if(b._climb?.physical) return;
+  if(b._climb) return;
   var dx = e.x - b.baseX, dy = e.y - b.baseY, L = DM.hypot(dx, dy) || 1, ax = -dy/L, ay = dx/L, vmax = SPEED*weaponSpeedMul(b);
   if(F.sv === undefined){   // скорость, с которой вошёл в перестрелку, — дальше она (её гасит или продолжает стрейфом)
     var TR = b._trail || [], tp = TR.length >= 2 ? TR[TR.length-2] : {x:b.baseX, y:b.baseY};   // куда шёл последние ~0,25–0,5 с
@@ -384,7 +384,7 @@ function fightCycleTick(b, busy){
   var d = DM.hypot(tx-b.baseX, ty-b.baseY);
   if(d < 2 && shOn){ if(!F.sh.t0) F.sh.t0 = tick; if(tick - F.sh.t0 >= peekQ(D.pause, fightRand(b, 7))*TICK_HZ) F.sh.done = true; return; }   // плечо показано — ждёт выстрела до паузы про
   if(d < 2){ F.mv = 0; if(F.ph === "back"){ F.ph = "line"; F.t = tick; F.until = F.pk === "short" ? tick + PEEK_SHORT_DWELL : 0; F.sv = undefined; } return; }   // (Д30) короткий — оценка размена сразу: не мой — назад
-  if(b._climb?.physical) return;
+  if(b._climb) return;
   var vmax = SPEED*weaponSpeedMul(b);
   var remainsOnRoute = function(x,y){ return !stepBlocked(b.baseX,b.baseY,x,y,b); };
   if(!botPathMotion(b,tx-b.baseX,ty-b.baseY,vmax,true,false,remainsOnRoute)){

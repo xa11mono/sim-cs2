@@ -452,11 +452,21 @@ function r7Path(fromId, toId, team, ctx){
   if(fi === undefined || ti === undefined || fi === ti) return undefined;
   var fireOn = !!(c.fire && fires.length), tp0 = c.toPt;
   var KP = c.fire && team ? knownPathSpots(team).filter(function(q){ return !tp0 || DM.hypot(q.x-tp0.x, q.y-tp0.y) > KNOWN_PATH_R; }) : [];
-  var nf = fireOn ? fires.length : 0, q = new Float64Array(13 + KP.length*3 + nf*4), fx = c.from, fo = 12 + KP.length*3, i;
+  // Те же активные пятна и проверки высоты, что у fireTouches.
+  var hot = [];
+  if(fireOn) for(var F of fires){
+    if(F.flames?.length){
+      var age = tick - F.born;
+      for(var fl of F.flames) if(age >= (fl.delay || 0)){
+        hot.push(fl.x, fl.y, F.z ?? NaN, fl.z ?? NaN, fl.r + FIRE_BODY);
+      }
+    } else hot.push(F.x, F.y, F.z ?? NaN, NaN, fireRadiusNow(F) + FIRE_BODY);
+  }
+  var q = new Float64Array(13 + KP.length*3 + hot.length), fx = c.from, fo = 12 + KP.length*3, i;
   q[0] = R7P.gen; q[1] = 0; q[2] = fi; q[3] = ti; q[4] = team === "CT" ? 1 : 0; q[5] = c.quiet ? 1 : 0; q[6] = fx ? 1 : 0; q[7] = fx ? fx.x : 0; q[8] = fx ? fx.y : 0;
   q[9] = c.nearest ? 1 : 0; q[10] = fireOn ? 1 : 0; q[11] = KP.length;
   for(i = 0; i < KP.length; i++){ q[12+i*3] = KP[i].x; q[13+i*3] = KP[i].y; q[14+i*3] = KP[i].w; }
-  q[fo] = nf; for(i = 0; i < nf; i++){ var F = fires[i]; q[fo+1+i*4] = F.x; q[fo+2+i*4] = F.y; q[fo+3+i*4] = F.z == null ? NaN : F.z; q[fo+4+i*4] = fireRadiusNow(F) + FIRE_BODY; }
+  q[fo] = hot.length/5; q.set(hot, fo+1);
   var K = R7.K, p = r7Put(new Uint8Array(q.buffer)), n = K.r7_path_query(p, q.length); K.r7_free(p, q.byteLength);
   var o = new Float64Array(K.memory.buffer, K.r7_path_out(), n), r = null;
   if(o[0] === -1) return undefined;
