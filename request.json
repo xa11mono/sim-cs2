@@ -1,0 +1,44 @@
+{
+  "branch": "measure/v648-movement-gaze",
+  "par": 8,
+  "resume": true,
+  "guard": {
+    "reserve_mb": 5120
+  },
+  "rec": [
+    {
+      "label": "v648_route_mirage",
+      "ref": "6866636cbd2f95ae5ac1201d221abb77c884fc2d",
+      "map": "mirage",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true
+    },
+    {
+      "label": "v648_route_ancient",
+      "ref": "6866636cbd2f95ae5ac1201d221abb77c884fc2d",
+      "map": "ancient",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true
+    }
+  ]
+}

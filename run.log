@@ -1,0 +1,207 @@
+задание: задание для этой ветки (branch = measure/v648-movement-gaze)
+playwright 1.63.0, браузеры: C:\Windows\system32\config\systemprofile\.simcs2_node\ms-playwright
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\v648_route_mirage\env.json
+> node C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\env.js C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\v648_route_ancient\env.json
+guard: память 15977 МБ, свободно 9346; запас 5120, критично 1536; на матч ≤ 6144 МБ, ≤ 90 мин; par ≤ 8; объект задания: да; продолжение: да
+> git -c core.autocrlf=false worktree add --quiet --detach --force C:\Windows\TEMP\simbuild_qum6mbgg 6866636cbd2f95ae5ac1201d221abb77c884fc2d
+> C:\Users\Mono\AppData\Local\Programs\Python\Python310\python.exe C:\Windows\TEMP\simbuild_qum6mbgg\src\build.py --map mirage C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\_sims\v648_route_mirage.html
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+модули: task.js, intel.js, events.js, turn.ts, smoke.js, plan.js, exec-sync.js, levels.js, throw.js, flight.js, lineups.js, damage.js, self.js, decide.js, fight.js, assist.js, shoot.js, fight-state.js, engagements.js, move.js, tick.js, tick-jump.js, tick-keys.js, tick-step.js — ядро отдаёт 331 имён, берёт 720
+Единственный писатель: полей 105, записей в обход 0
+пометок 1704 | полей facing:7 walking:4 curSpeed:5 post:3 _task:4 _reposUntil:1 _waitPopUntil:1 _avoidPeekUntil:1 _tradeUntil:2 _tradeLock:1 state:2 nadeTask:8 holding:4 crouching:1 path:7 phase:1 lookReason:2 _lookLvl:1 heardSound:2 lastIntel:1 planting:3 defusing:3 _route:4 _routeDone:2 baseX:9 baseY:9 pathIdx:8 _aimFix:1 _ammoFor:1 _area:1 _blind:1 _blindBy:1 _boost:1 _climb:1 _contact:1 _covLog:1 _covT:1 _detour:1 _dmgBy:1 _drawUntil:1 _egC:1 _fall:1 _fc:1 _fillLock:1 _fireExit:1 _fireExitFire:1 _fireIn:1 _flee:1 _heDone:2 _hold:1 _holdLog:1 _huntArrive:1 _huntIdx:1 _jc:1 _jump:1 _knife:1 _landAt:1 _lkC:1 _lkPt:1 _lkTop:1 _lkZ:1 _lurkArr:1 _lurkIdx:1 _lurkPh:1 _mistakes:1 _nadeNo:1 _nadeT:1 _nearestEnemyBot:1 _offNav:1 _onPistol:1 _probe:1 _probeLock:1 _reloading:1 _roamSoundHandled:1 _roamSoundLockUntil:1 _saveSpot:1 _sawEnemy:1 _secAmmo:1 _stabT:1 _stageInfo:1 _stopPlantUntil:1 _stopWhy:1 _tagUntil:1 _ts:1 _unstickT:1 alive:4 ammo:1 armor:1 armorHp:1 atPost:1 blindUntil:1 burstCount:1 contactStreak:1 deaths:1 decisionTick:1 forcedRetreat:1 heading:1 helmet:2 holdSinceTick:1 hp:1 kills:1 kit:2 lastShotTick:1 lastStepTick:1 lookTarget:1 money:1 nadeQueue:1 nades:1 nextShotTick:1 onStairs:1 pickTick:1 primary:1 reloadUntil:1 retakeRole:1 roamCheckStart:1 roamCheckUntil:1 roamChecking:1 roamIdx:1 roamLookPt:1 roamPrevPt:1 roamTarget:1 roundDmg:1 roundKills:1 secondary:1 setupLook:1 stateSince:1 stuckTicks:1 throwUntil:1 weapon:1 x:1 y:1 z:1 | функций 1679
+общих переменных 1012 из чужих файлов пишут 83
+реестр состояния: строк 1499, не размечено 22
+карточки механик: файлов 109, расхождений 0
+чтения истины врага (решения): мест 74, новых 0; известных нарушений «истина» 0 (BEHAVIOR_BACKLOG, после Р8)
+ответ хозяина не прочитан (Р-7): мест 99
+виды задач (TaskKind): 79 литералом, мест с тегом из данных 21, расхождений 0
+писатели полей бота: полей 451, писателей 571, новых 0
+правила сборки Р-1…Р-17: известных мест Р-1 5, Р-3а 73, Р-3б 9, Р-4 6, Р-5 55, Р-16 0, Р-17 68; новых 0
+> git -c core.autocrlf=false worktree add --quiet --detach --force C:\Windows\TEMP\simbuild_lgk_fc5h 6866636cbd2f95ae5ac1201d221abb77c884fc2d
+> C:\Users\Mono\AppData\Local\Programs\Python\Python310\python.exe C:\Windows\TEMP\simbuild_lgk_fc5h\src\build.py --map ancient C:\actions-runner\_work\sim-cs2\sim-cs2\tools\measure\runs\_sims\v648_route_ancient.html
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+esbuild: The CommonJS "module" variable is treated as a global variable in an ECMAScript module and may not work as expected
+модули: task.js, intel.js, events.js, turn.ts, smoke.js, plan.js, exec-sync.js, levels.js, throw.js, flight.js, lineups.js, damage.js, self.js, decide.js, fight.js, assist.js, shoot.js, fight-state.js, engagements.js, move.js, tick.js, tick-jump.js, tick-keys.js, tick-step.js — ядро отдаёт 331 имён, берёт 720
+Единственный писатель: полей 105, записей в обход 0
+пометок 1704 | полей facing:7 walking:4 curSpeed:5 post:3 _task:4 _reposUntil:1 _waitPopUntil:1 _avoidPeekUntil:1 _tradeUntil:2 _tradeLock:1 state:2 nadeTask:8 holding:4 crouching:1 path:7 phase:1 lookReason:2 _lookLvl:1 heardSound:2 lastIntel:1 planting:3 defusing:3 _route:4 _routeDone:2 baseX:9 baseY:9 pathIdx:8 _aimFix:1 _ammoFor:1 _area:1 _blind:1 _blindBy:1 _boost:1 _climb:1 _contact:1 _covLog:1 _covT:1 _detour:1 _dmgBy:1 _drawUntil:1 _egC:1 _fall:1 _fc:1 _fillLock:1 _fireExit:1 _fireExitFire:1 _fireIn:1 _flee:1 _heDone:2 _hold:1 _holdLog:1 _huntArrive:1 _huntIdx:1 _jc:1 _jump:1 _knife:1 _landAt:1 _lkC:1 _lkPt:1 _lkTop:1 _lkZ:1 _lurkArr:1 _lurkIdx:1 _lurkPh:1 _mistakes:1 _nadeNo:1 _nadeT:1 _nearestEnemyBot:1 _offNav:1 _onPistol:1 _probe:1 _probeLock:1 _reloading:1 _roamSoundHandled:1 _roamSoundLockUntil:1 _saveSpot:1 _sawEnemy:1 _secAmmo:1 _stabT:1 _stageInfo:1 _stopPlantUntil:1 _stopWhy:1 _tagUntil:1 _ts:1 _unstickT:1 alive:4 ammo:1 armor:1 armorHp:1 atPost:1 blindUntil:1 burstCount:1 contactStreak:1 deaths:1 decisionTick:1 forcedRetreat:1 heading:1 helmet:2 holdSinceTick:1 hp:1 kills:1 kit:2 lastShotTick:1 lastStepTick:1 lookTarget:1 money:1 nadeQueue:1 nades:1 nextShotTick:1 onStairs:1 pickTick:1 primary:1 reloadUntil:1 retakeRole:1 roamCheckStart:1 roamCheckUntil:1 roamChecking:1 roamIdx:1 roamLookPt:1 roamPrevPt:1 roamTarget:1 roundDmg:1 roundKills:1 secondary:1 setupLook:1 stateSince:1 stuckTicks:1 throwUntil:1 weapon:1 x:1 y:1 z:1 | функций 1679
+общих переменных 1012 из чужих файлов пишут 83
+реестр состояния: строк 1499, не размечено 22
+карточки механик: файлов 109, расхождений 0
+чтения истины врага (решения): мест 74, новых 0; известных нарушений «истина» 0 (BEHAVIOR_BACKLOG, после Р8)
+ответ хозяина не прочитан (Р-7): мест 99
+виды задач (TaskKind): 79 литералом, мест с тегом из данных 21, расхождений 0
+писатели полей бота: полей 451, писателей 571, новых 0
+правила сборки Р-1…Р-17: известных мест Р-1 5, Р-3а 73, Р-3б 9, Р-4 6, Р-5 55, Р-16 0, Р-17 68; новых 0
+start rec v648_route_mirage m3 (идёт 1, свободно 8821 МБ)
+start rec v648_route_mirage m7 (идёт 2, свободно 8818 МБ)
+start rec v648_route_mirage m11 (идёт 3, свободно 8811 МБ)
+guard: недопуск rec v648_route_mirage m13 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +3000 МБ, свободно 8811 МБ, запас 5120 МБ → остаток 4811 МБ
+mem: свободно 7333 / 15977 МБ; par ≤ 8; очередь 13; идёт 3 (считают тики 0): rec v648_route_mirage m3 671 МБ / 6 проц. [тиков ещё нет], rec v648_route_mirage m7 672 МБ / 6 проц. [тиков ещё нет], rec v648_route_mirage m11 674 МБ / 6 проц. [тиков ещё нет]
+start rec v648_route_mirage m13 (идёт 4, свободно 7313 МБ)
+start rec v648_route_mirage m17 (идёт 5, свободно 7311 МБ)
+guard: недопуск rec v648_route_mirage m19 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +2000 МБ, свободно 7311 МБ, запас 5120 МБ → остаток 4311 МБ
+start rec v648_route_mirage m19 (идёт 6, свободно 6197 МБ)
+guard: недопуск rec v648_route_mirage m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +1000 МБ, свободно 6196 МБ, запас 5120 МБ → остаток 4196 МБ
+mem: свободно 4872 / 15977 МБ; par ≤ 8; очередь 10; идёт 6 (считают тики 6): rec v648_route_mirage m3 903 МБ / 6 проц. [тик 9600, 2 с назад], rec v648_route_mirage m7 977 МБ / 6 проц. [тик 12160, 0 с назад], rec v648_route_mirage m11 928 МБ / 6 проц. [тик 14080, 0 с назад], rec v648_route_mirage m13 1109 МБ / 6 проц. [тик 8960, 0 с назад], rec v648_route_mirage m17 1189 МБ / 6 проц. [тик 9600, 0 с назад], rec v648_route_mirage m19 994 МБ / 6 проц. [тик 6400, 0 с назад]
+guard: недопуск rec v648_route_mirage m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1188 МБ, резерв для идущих +0 МБ, свободно 4423 МБ, запас 5120 МБ → остаток 3235 МБ
+mem: свободно 3634 / 15977 МБ; par ≤ 8; очередь 10; идёт 6 (считают тики 6): rec v648_route_mirage m3 1004 МБ / 6 проц. [тик 19840, 0 с назад], rec v648_route_mirage m7 1099 МБ / 6 проц. [тик 23680, 0 с назад], rec v648_route_mirage m11 1072 МБ / 6 проц. [тик 22400, 2 с назад], rec v648_route_mirage m13 1105 МБ / 6 проц. [тик 23040, 2 с назад], rec v648_route_mirage m17 1189 МБ / 6 проц. [тик 10240, 30 с назад], rec v648_route_mirage m19 1040 МБ / 6 проц. [тик 21120, 0 с назад]
+guard: недопуск rec v648_route_mirage m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1213 МБ, резерв для идущих +0 МБ, свободно 4064 МБ, запас 5120 МБ → остаток 2851 МБ
+mem: свободно 1874 / 15977 МБ; par ≤ 8; очередь 10; идёт 6 (считают тики 5): rec v648_route_mirage m3 1010 МБ / 6 проц. [тик 31360, 0 с назад], rec v648_route_mirage m7 1019 МБ / 6 проц. [тик 35840, 0 с назад], rec v648_route_mirage m11 1201 МБ / 6 проц. [тик 31360, 0 с назад], rec v648_route_mirage m13 1334 МБ / 6 проц. [тик 32640, 3 с назад], rec v648_route_mirage m17 1193 МБ / 6 проц. [тик 10240, 61 с назад], rec v648_route_mirage m19 1261 МБ / 6 проц. [тик 30720, 3 с назад]
+guard: недопуск rec v648_route_mirage m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1261 МБ, резерв для идущих +0 МБ, свободно 1539 МБ, запас 5120 МБ → остаток 278 МБ
+end rec v648_route_mirage m17: код 1, 109 с, пик 1195 МБ, процессов до 6, СНЯТ: зависание: нет новых тиков 74 с (последний тик 10240; порог 73 с)
+guard: rec v648_route_mirage m17 — повтор 1 в общей очереди (hang)
+guard: параллельность 8 → 4 (мало памяти: свободно 1101 МБ)
+end rec v648_route_mirage m19: код 1, 110 с, пик 1281 МБ, процессов до 6, СНЯТ: lowmem (свободно 1101 МБ)
+guard: параллельность 4 → 3 (мало памяти: свободно 788 МБ)
+mem: свободно 788 / 15977 МБ; par ≤ 3; очередь 11; идёт 4 (считают тики 3): rec v648_route_mirage m3 1128 МБ / 6 проц. [тик 40960, 0 с назад], rec v648_route_mirage m7 1146 МБ / 6 проц. [тик 45440, 0 с назад], rec v648_route_mirage m11 1205 МБ / 6 проц. [тик 40960, 0 с назад], rec v648_route_mirage m13 1118 МБ / 6 проц. [снят: lowmem]
+end rec v648_route_mirage m13: код 1, 129 с, пик 1335 МБ, процессов до 6, СНЯТ: lowmem (свободно 788 МБ)
+mem: свободно 5136 / 15977 МБ; par ≤ 3; очередь 11; идёт 3 (считают тики 3): rec v648_route_mirage m3 1138 МБ / 6 проц. [тик 49280, 0 с назад], rec v648_route_mirage m7 1203 МБ / 6 проц. [тик 57600, 0 с назад], rec v648_route_mirage m11 1192 МБ / 6 проц. [тик 52480, 2 с назад]
+mem: свободно 4503 / 15977 МБ; par ≤ 3; очередь 11; идёт 3 (считают тики 3): rec v648_route_mirage m3 1247 МБ / 6 проц. [тик 58880, 0 с назад], rec v648_route_mirage m7 1322 МБ / 6 проц. [тик 65920, 0 с назад], rec v648_route_mirage m11 1272 МБ / 6 проц. [тик 62720, 0 с назад]
+mem: свободно 4837 / 15977 МБ; par ≤ 3; очередь 11; идёт 3 (считают тики 3): rec v648_route_mirage m3 1252 МБ / 6 проц. [тик 63360, 0 с назад], rec v648_route_mirage m7 1372 МБ / 6 проц. [тик 80640, 0 с назад], rec v648_route_mirage m11 1336 МБ / 6 проц. [тик 78080, 2 с назад]
+mem: свободно 4891 / 15977 МБ; par ≤ 3; очередь 11; идёт 3 (считают тики 3): rec v648_route_mirage m3 1290 МБ / 6 проц. [тик 79360, 0 с назад], rec v648_route_mirage m7 1375 МБ / 6 проц. [тик 94720, 0 с назад], rec v648_route_mirage m11 1341 МБ / 6 проц. [тик 87680, 0 с назад]
+mem: свободно 5861 / 15977 МБ; par ≤ 3; очередь 11; идёт 3 (считают тики 3): rec v648_route_mirage m3 1317 МБ / 6 проц. [тик 94080, 0 с назад], rec v648_route_mirage m7 1382 МБ / 6 проц. [тик 106880, 0 с назад], rec v648_route_mirage m11 1357 МБ / 6 проц. [тик 98560, 0 с назад]
+mem: свободно 5606 / 15977 МБ; par ≤ 3; очередь 11; идёт 3 (считают тики 3): rec v648_route_mirage m3 1233 МБ / 6 проц. [тик 109440, 0 с назад], rec v648_route_mirage m7 1388 МБ / 6 проц. [тик 120320, 2 с назад], rec v648_route_mirage m11 1416 МБ / 6 проц. [тик 110080, 2 с назад]
+mem: свободно 4185 / 15977 МБ; par ≤ 3; очередь 11; идёт 3 (считают тики 3): rec v648_route_mirage m3 1259 МБ / 6 проц. [тик 118400, 3 с назад], rec v648_route_mirage m7 1420 МБ / 6 проц. [тик 135040, 0 с назад], rec v648_route_mirage m11 1426 МБ / 6 проц. [тик 119040, 3 с назад]
+end rec v648_route_mirage m11: код 0, 378 с, пик 1696 МБ, процессов до 6
+mem: свободно 4601 / 15977 МБ; par ≤ 3; очередь 11; идёт 2 (считают тики 2): rec v648_route_mirage m3 1353 МБ / 6 проц. [тик 128000, 0 с назад], rec v648_route_mirage m7 1448 МБ / 6 проц. [тик 144640, 0 с назад]
+guard: недопуск rec v648_route_mirage m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1448 МБ, резерв для идущих +0 МБ, свободно 4605 МБ, запас 5120 МБ → остаток 3157 МБ
+end rec v648_route_mirage m7: код 0, 388 с, пик 1739 МБ, процессов до 6
+mem: свободно 5682 / 15977 МБ; par ≤ 3; очередь 11; идёт 1 (считают тики 1): rec v648_route_mirage m3 1242 МБ / 6 проц. [тик 138880, 0 с назад]
+guard: недопуск rec v648_route_mirage m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1242 МБ, резерв для идущих +0 МБ, свободно 5683 МБ, запас 5120 МБ → остаток 4441 МБ
+end rec v648_route_mirage m3: код 0, 417 с, пик 1547 МБ, процессов до 6
+guard: параллельность 3 → 4 (память позволяет: свободно 6825 МБ, резерв идущих +0)
+start rec v648_route_mirage m23 (идёт 1, свободно 6825 МБ)
+guard: недопуск rec v648_route_mirage m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +1000 МБ, свободно 6825 МБ, запас 5120 МБ → остаток 4825 МБ
+start rec v648_route_mirage m29 (идёт 2, свободно 6281 МБ)
+guard: недопуск rec v648_route_ancient m3 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1000 МБ, резерв для идущих +1000 МБ, свободно 6281 МБ, запас 5120 МБ → остаток 4281 МБ
+mem: свободно 5416 / 15977 МБ; par ≤ 4; очередь 9; идёт 2 (считают тики 2): rec v648_route_mirage m23 878 МБ / 6 проц. [тик 8320, 2 с назад], rec v648_route_mirage m29 993 МБ / 6 проц. [тик 7040, 6 с назад]
+guard: недопуск rec v648_route_ancient m3 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1000 МБ, резерв для идущих +0 МБ, свободно 5441 МБ, запас 5120 МБ → остаток 4441 МБ
+mem: свободно 5531 / 15977 МБ; par ≤ 4; очередь 9; идёт 2 (считают тики 2): rec v648_route_mirage m23 887 МБ / 6 проц. [тик 8320, 34 с назад], rec v648_route_mirage m29 1184 МБ / 6 проц. [тик 22400, 0 с назад]
+start rec v648_route_ancient m3 (идёт 3, свободно 8281 МБ)
+start rec v648_route_ancient m7 (идёт 4, свободно 8361 МБ)
+guard: параллельность 4 → 5 (память позволяет: свободно 7316 МБ, резерв идущих +0)
+start rec v648_route_ancient m11 (идёт 5, свободно 7316 МБ)
+mem: свободно 5985 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 998 МБ / 6 проц. [тик 13440, 0 с назад], rec v648_route_mirage m29 1343 МБ / 6 проц. [тик 34560, 2 с назад], rec v648_route_ancient m3 1245 МБ / 6 проц. [тик 10880, 0 с назад], rec v648_route_ancient m7 1189 МБ / 6 проц. [тик 7680, 2 с назад], rec v648_route_ancient m11 1210 МБ / 6 проц. [тик 7040, 2 с назад]
+mem: свободно 5368 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1078 МБ / 6 проц. [тик 24320, 6 с назад], rec v648_route_mirage m29 1347 МБ / 6 проц. [тик 48640, 2 с назад], rec v648_route_ancient m3 1375 МБ / 6 проц. [тик 21120, 2 с назад], rec v648_route_ancient m7 1507 МБ / 6 проц. [тик 21760, 0 с назад], rec v648_route_ancient m11 1344 МБ / 6 проц. [тик 19200, 0 с назад]
+mem: свободно 5248 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1102 МБ / 6 проц. [тик 33280, 0 с назад], rec v648_route_mirage m29 1432 МБ / 6 проц. [тик 59520, 0 с назад], rec v648_route_ancient m3 1455 МБ / 6 проц. [тик 35840, 2 с назад], rec v648_route_ancient m7 1476 МБ / 6 проц. [тик 31360, 6 с назад], rec v648_route_ancient m11 1281 МБ / 6 проц. [тик 28800, 0 с назад]
+mem: свободно 5101 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1214 МБ / 6 проц. [тик 46720, 2 с назад], rec v648_route_mirage m29 1282 МБ / 6 проц. [тик 70400, 0 с назад], rec v648_route_ancient m3 1504 МБ / 6 проц. [тик 41600, 2 с назад], rec v648_route_ancient m7 1573 МБ / 6 проц. [тик 46720, 0 с назад], rec v648_route_ancient m11 1375 МБ / 6 проц. [тик 41600, 0 с назад]
+mem: свободно 5029 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1245 МБ / 6 проц. [тик 58880, 0 с назад], rec v648_route_mirage m29 1249 МБ / 6 проц. [тик 84480, 0 с назад], rec v648_route_ancient m3 1542 МБ / 6 проц. [тик 49920, 0 с назад], rec v648_route_ancient m7 1552 МБ / 6 проц. [тик 53120, 5 с назад], rec v648_route_ancient m11 1423 МБ / 6 проц. [тик 54400, 2 с назад]
+mem: свободно 4806 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1317 МБ / 6 проц. [тик 72960, 0 с назад], rec v648_route_mirage m29 1503 МБ / 6 проц. [тик 97920, 0 с назад], rec v648_route_ancient m3 1432 МБ / 6 проц. [тик 60800, 0 с назад], rec v648_route_ancient m7 1500 МБ / 6 проц. [тик 57600, 0 с назад], rec v648_route_ancient m11 1494 МБ / 6 проц. [тик 69120, 0 с назад]
+mem: свободно 4687 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1322 МБ / 6 проц. [тик 84480, 0 с назад], rec v648_route_mirage m29 1510 МБ / 6 проц. [тик 109440, 2 с назад], rec v648_route_ancient m3 1478 МБ / 6 проц. [тик 73600, 0 с назад], rec v648_route_ancient m7 1506 МБ / 6 проц. [тик 71680, 0 с назад], rec v648_route_ancient m11 1531 МБ / 6 проц. [тик 82560, 0 с назад]
+mem: свободно 4458 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1386 МБ / 6 проц. [тик 97920, 0 с назад], rec v648_route_mirage m29 1550 МБ / 6 проц. [тик 119040, 0 с назад], rec v648_route_ancient m3 1566 МБ / 6 проц. [тик 85120, 0 с назад], rec v648_route_ancient m7 1485 МБ / 6 проц. [тик 82560, 7 с назад], rec v648_route_ancient m11 1572 МБ / 6 проц. [тик 95360, 2 с назад]
+mem: свободно 5714 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1392 МБ / 6 проц. [тик 109440, 0 с назад], rec v648_route_mirage m29 1605 МБ / 6 проц. [тик 129280, 0 с назад], rec v648_route_ancient m3 1368 МБ / 6 проц. [тик 97920, 0 с назад], rec v648_route_ancient m7 1471 МБ / 6 проц. [тик 85120, 2 с назад], rec v648_route_ancient m11 1589 МБ / 6 проц. [тик 104320, 0 с назад]
+mem: свободно 5308 / 15977 МБ; par ≤ 5; очередь 6; идёт 5 (считают тики 5): rec v648_route_mirage m23 1412 МБ / 6 проц. [тик 119680, 0 с назад], rec v648_route_mirage m29 1610 МБ / 6 проц. [тик 140800, 0 с назад], rec v648_route_ancient m3 1515 МБ / 6 проц. [тик 108800, 0 с назад], rec v648_route_ancient m7 1534 МБ / 6 проц. [тик 97280, 0 с назад], rec v648_route_ancient m11 1544 МБ / 6 проц. [тик 119680, 2 с назад]
+end rec v648_route_mirage m29: код 0, 386 с, пик 1769 МБ, процессов до 6
+guard: недопуск rec v648_route_ancient m13 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1555 МБ, резерв для идущих +0 МБ, свободно 6368 МБ, запас 5120 МБ → остаток 4813 МБ
+mem: свободно 6425 / 15977 МБ; par ≤ 5; очередь 6; идёт 4 (считают тики 4): rec v648_route_mirage m23 1439 МБ / 6 проц. [тик 131200, 0 с назад], rec v648_route_ancient m3 1504 МБ / 6 проц. [тик 112640, 18 с назад], rec v648_route_ancient m7 1540 МБ / 6 проц. [тик 110720, 2 с назад], rec v648_route_ancient m11 1494 МБ / 6 проц. [тик 131200, 0 с назад]
+end rec v648_route_ancient m3: код 0, 350 с, пик 1569 МБ, процессов до 6
+guard: параллельность 5 → 6 (память позволяет: свободно 7217 МБ, резерв идущих +0)
+start rec v648_route_ancient m13 (идёт 4, свободно 7217 МБ)
+guard: недопуск rec v648_route_ancient m17 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1520 МБ, резерв для идущих +1520 МБ, свободно 7217 МБ, запас 5120 МБ → остаток 4177 МБ
+mem: свободно 6340 / 15977 МБ; par ≤ 6; очередь 5; идёт 4 (считают тики 4): rec v648_route_mirage m23 1445 МБ / 6 проц. [тик 144640, 0 с назад], rec v648_route_ancient m7 1527 МБ / 6 проц. [тик 119040, 2 с назад], rec v648_route_ancient m11 1678 МБ / 6 проц. [тик 144000, 0 с назад], rec v648_route_ancient m13 1652 МБ / 7 проц. [тик 6400, 4 с назад]
+end rec v648_route_ancient m11: код 0, 369 с, пик 1763 МБ, процессов до 6
+start rec v648_route_ancient m17 (идёт 4, свободно 7246 МБ)
+guard: недопуск rec v648_route_ancient m19 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1652 МБ, резерв для идущих +1652 МБ, свободно 7246 МБ, запас 5120 МБ → остаток 3942 МБ
+end rec v648_route_mirage m23: код 0, 449 с, пик 1741 МБ, процессов до 6
+start rec v648_route_ancient m19 (идёт 4, свободно 7592 МБ)
+guard: недопуск rec v648_route_ancient m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1720 МБ, резерв для идущих +1720 МБ, свободно 7592 МБ, запас 5120 МБ → остаток 4152 МБ
+mem: свободно 6777 / 15977 МБ; par ≤ 6; очередь 3; идёт 4 (считают тики 4): rec v648_route_ancient m7 1638 МБ / 6 проц. [тик 135040, 2 с назад], rec v648_route_ancient m13 1723 МБ / 7 проц. [тик 7040, 29 с назад], rec v648_route_ancient m17 1281 МБ / 6 проц. [тик 10240, 0 с назад], rec v648_route_ancient m19 1129 МБ / 6 проц. [тик 2560, 0 с назад]
+guard: недопуск rec v648_route_ancient m23 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1735 МБ, резерв для идущих +0 МБ, свободно 6383 МБ, запас 5120 МБ → остаток 4648 МБ
+end rec v648_route_ancient m7: код 0, 431 с, пик 1728 МБ, процессов до 6
+guard: параллельность 6 → 7 (память позволяет: свободно 7566 МБ, резерв идущих +0)
+start rec v648_route_ancient m23 (идёт 4, свободно 7565 МБ)
+guard: недопуск rec v648_route_ancient m29 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:ancient): новое дерево +1740 МБ, резерв для идущих +1740 МБ, свободно 7565 МБ, запас 5120 МБ → остаток 4085 МБ
+mem: свободно 6965 / 15977 МБ; par ≤ 7; очередь 2; идёт 4 (считают тики 2): rec v648_route_ancient m13 1740 МБ / 7 проц. [тик 7040, 61 с назад], rec v648_route_ancient m17 1359 МБ / 6 проц. [тик 24960, 0 с назад], rec v648_route_ancient m19 1425 МБ / 6 проц. [тик 13440, 2 с назад], rec v648_route_ancient m23 None МБ / 0 проц. [тиков ещё нет]
+start rec v648_route_ancient m29 (идёт 5, свободно 6958 МБ)
+guard: недопуск rec v648_route_mirage m17 — RAM: после допуска осталось бы меньше запаса; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +1743 МБ, свободно 6958 МБ, запас 5120 МБ → остаток 4215 МБ
+start rec v648_route_mirage m17 (идёт 6, свободно 6132 МБ)
+mem: свободно 5366 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1750 МБ / 7 проц. [тик 7680, 25 с назад], rec v648_route_ancient m17 1319 МБ / 6 проц. [тик 33920, 0 с назад], rec v648_route_ancient m19 1369 МБ / 6 проц. [тик 17920, 2 с назад], rec v648_route_ancient m23 1243 МБ / 6 проц. [тик 10880, 2 с назад], rec v648_route_ancient m29 1123 МБ / 6 проц. [тик 8320, 2 с назад], rec v648_route_mirage m17 983 МБ / 6 проц. [тик 3200, 0 с назад]
+mem: свободно 4573 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1758 МБ / 7 проц. [тик 7680, 57 с назад], rec v648_route_ancient m17 1470 МБ / 6 проц. [тик 46080, 0 с назад], rec v648_route_ancient m19 1426 МБ / 6 проц. [тик 30720, 0 с назад], rec v648_route_ancient m23 1456 МБ / 6 проц. [тик 21120, 0 с назад], rec v648_route_ancient m29 1350 МБ / 6 проц. [тик 19840, 0 с назад], rec v648_route_mirage m17 1160 МБ / 6 проц. [тик 10240, 12 с назад]
+mem: свободно 4396 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1840 МБ / 7 проц. [тик 20480, 0 с назад], rec v648_route_ancient m17 1433 МБ / 6 проц. [тик 56960, 0 с назад], rec v648_route_ancient m19 1411 МБ / 6 проц. [тик 42880, 2 с назад], rec v648_route_ancient m23 1404 МБ / 6 проц. [тик 30720, 0 с назад], rec v648_route_ancient m29 1384 МБ / 6 проц. [тик 31360, 0 с назад], rec v648_route_mirage m17 1163 МБ / 6 проц. [тик 10240, 43 с назад]
+mem: свободно 4528 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1875 МБ / 7 проц. [тик 29440, 5 с назад], rec v648_route_ancient m17 1497 МБ / 6 проц. [тик 64640, 2 с назад], rec v648_route_ancient m19 1319 МБ / 6 проц. [тик 51840, 0 с назад], rec v648_route_ancient m23 1341 МБ / 6 проц. [тик 40320, 0 с назад], rec v648_route_ancient m29 1404 МБ / 6 проц. [тик 41600, 0 с назад], rec v648_route_mirage m17 1167 МБ / 6 проц. [тик 10240, 75 с назад]
+mem: свободно 4087 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1893 МБ / 7 проц. [тик 32000, 2 с назад], rec v648_route_ancient m17 1504 МБ / 6 проц. [тик 70400, 17 с назад], rec v648_route_ancient m19 1410 МБ / 6 проц. [тик 62080, 0 с назад], rec v648_route_ancient m23 1498 МБ / 6 проц. [тик 50560, 0 с назад], rec v648_route_ancient m29 1438 МБ / 6 проц. [тик 53760, 0 с назад], rec v648_route_mirage m17 1285 МБ / 6 проц. [тик 19200, 0 с назад]
+mem: свободно 4026 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1925 МБ / 7 проц. [тик 42240, 0 с назад], rec v648_route_ancient m17 1486 МБ / 6 проц. [тик 80640, 0 с назад], rec v648_route_ancient m19 1355 МБ / 6 проц. [тик 70400, 0 с назад], rec v648_route_ancient m23 1444 МБ / 6 проц. [тик 62080, 2 с назад], rec v648_route_ancient m29 1511 МБ / 6 проц. [тик 64640, 0 с назад], rec v648_route_mirage m17 1386 МБ / 6 проц. [тик 32640, 0 с назад]
+mem: свободно 3687 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1942 МБ / 7 проц. [тик 55040, 0 с назад], rec v648_route_ancient m17 1563 МБ / 6 проц. [тик 95360, 0 с назад], rec v648_route_ancient m19 1426 МБ / 6 проц. [тик 80640, 0 с назад], rec v648_route_ancient m23 1516 МБ / 6 проц. [тик 72320, 0 с назад], rec v648_route_ancient m29 1473 МБ / 6 проц. [тик 77440, 2 с назад], rec v648_route_mirage m17 1437 МБ / 6 проц. [тик 42240, 0 с назад]
+mem: свободно 3524 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1948 МБ / 7 проц. [тик 68480, 0 с назад], rec v648_route_ancient m17 1519 МБ / 6 проц. [тик 108160, 0 с назад], rec v648_route_ancient m19 1527 МБ / 6 проц. [тик 94080, 0 с назад], rec v648_route_ancient m23 1550 МБ / 6 проц. [тик 83840, 0 с назад], rec v648_route_ancient m29 1564 МБ / 6 проц. [тик 88960, 0 с назад], rec v648_route_mirage m17 1442 МБ / 6 проц. [тик 55680, 2 с назад]
+mem: свободно 3426 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1987 МБ / 7 проц. [тик 78080, 10 с назад], rec v648_route_ancient m17 1578 МБ / 6 проц. [тик 117120, 0 с назад], rec v648_route_ancient m19 1452 МБ / 6 проц. [тик 101760, 0 с назад], rec v648_route_ancient m23 1541 МБ / 6 проц. [тик 94720, 2 с назад], rec v648_route_ancient m29 1524 МБ / 6 проц. [тик 99200, 0 с назад], rec v648_route_mirage m17 1444 МБ / 6 проц. [тик 65920, 2 с назад]
+mem: свободно 3325 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 2109 МБ / 7 проц. [тик 83840, 2 с назад], rec v648_route_ancient m17 1591 МБ / 6 проц. [тик 124800, 2 с назад], rec v648_route_ancient m19 1512 МБ / 6 проц. [тик 110720, 0 с назад], rec v648_route_ancient m23 1491 МБ / 6 проц. [тик 106240, 0 с назад], rec v648_route_ancient m29 1463 МБ / 6 проц. [тик 108160, 0 с назад], rec v648_route_mirage m17 1511 МБ / 6 проц. [тик 78080, 0 с назад]
+mem: свободно 1530 / 15977 МБ; par ≤ 7; очередь 0; идёт 6 (считают тики 6): rec v648_route_ancient m13 1901 МБ / 7 проц. [тик 90880, 15 с назад], rec v648_route_ancient m17 1565 МБ / 6 проц. [тик 133120, 0 с назад], rec v648_route_ancient m19 1515 МБ / 6 проц. [тик 110720, 32 с назад], rec v648_route_ancient m23 1540 МБ / 6 проц. [тик 113280, 0 с назад], rec v648_route_ancient m29 1464 МБ / 6 проц. [тик 120320, 0 с назад], rec v648_route_mirage m17 1519 МБ / 6 проц. [тик 87040, 0 с назад]
+end rec v648_route_ancient m29: код 0, 340 с, пик 1566 МБ, процессов до 6
+guard: параллельность 7 → 4 (мало памяти: свободно 993 МБ)
+mem: свободно 993 / 15977 МБ; par ≤ 4; очередь 0; идёт 5 (считают тики 4): rec v648_route_ancient m13 2074 МБ / 7 проц. [тик 97920, 0 с назад], rec v648_route_ancient m17 1529 МБ / 6 проц. [тик 143360, 0 с назад], rec v648_route_ancient m19 1622 МБ / 6 проц. [тик 114560, 2 с назад], rec v648_route_ancient m23 1554 МБ / 6 проц. [тик 123520, 0 с назад], rec v648_route_mirage m17 1543 МБ / 6 проц. [снят: lowmem]
+end rec v648_route_mirage m17: код 1, 361 с, пик 1543 МБ, процессов до 6, СНЯТ: lowmem (свободно 993 МБ)
+mem: свободно 1881 / 15977 МБ; par ≤ 4; очередь 0; идёт 4 (считают тики 4): rec v648_route_ancient m13 2057 МБ / 7 проц. [тик 114560, 0 с назад], rec v648_route_ancient m17 1716 МБ / 6 проц. [тик 157440, 0 с назад], rec v648_route_ancient m19 1583 МБ / 6 проц. [тик 127360, 0 с назад], rec v648_route_ancient m23 1605 МБ / 6 проц. [тик 136960, 0 с назад]
+end rec v648_route_ancient m23: код 0, 438 с, пик 1672 МБ, процессов до 6
+mem: свободно 3113 / 15977 МБ; par ≤ 4; очередь 0; идёт 3 (считают тики 3): rec v648_route_ancient m13 2128 МБ / 7 проц. [тик 125440, 0 с назад], rec v648_route_ancient m17 1675 МБ / 6 проц. [тик 172800, 0 с назад], rec v648_route_ancient m19 1563 МБ / 6 проц. [тик 140800, 2 с назад]
+end rec v648_route_ancient m17: код 0, 515 с, пик 2079 МБ, процессов до 6
+end rec v648_route_ancient m19: код 0, 515 с, пик 1674 МБ, процессов до 6
+mem: свободно 5637 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_ancient m13 2136 МБ / 7 проц. [тик 132480, 0 с назад]
+mem: свободно 5596 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_ancient m13 2169 МБ / 7 проц. [тик 145920, 0 с назад]
+end rec v648_route_ancient m13: код 0, 595 с, пик 2175 МБ, процессов до 7
+guard: повтор остановленных или упавших матчей: 3 (по одному)
+start rec v648_route_mirage m19 (идёт 1, свободно 7032 МБ)
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +1000 МБ, свободно 7032 МБ, запас 5120 МБ → остаток 5032 МБ
+mem: свободно 6251 / 15977 МБ; par ≤ 4; очередь 2; идёт 1 (считают тики 1): rec v648_route_mirage m19 924 МБ / 6 проц. [тик 12160, 0 с назад]
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +0 МБ, свободно 6158 МБ, запас 5120 МБ → остаток 5158 МБ
+mem: свободно 6168 / 15977 МБ; par ≤ 4; очередь 2; идёт 1 (считают тики 1): rec v648_route_mirage m19 985 МБ / 6 проц. [тик 29440, 0 с назад]
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +0 МБ, свободно 6065 МБ, запас 5120 МБ → остаток 5065 МБ
+mem: свободно 6336 / 15977 МБ; par ≤ 4; очередь 2; идёт 1 (считают тики 1): rec v648_route_mirage m19 1179 МБ / 6 проц. [тик 41600, 0 с назад]
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1179 МБ, резерв для идущих +0 МБ, свободно 6304 МБ, запас 5120 МБ → остаток 5125 МБ
+mem: свободно 6300 / 15977 МБ; par ≤ 4; очередь 2; идёт 1 (считают тики 1): rec v648_route_mirage m19 1207 МБ / 6 проц. [тик 56320, 0 с назад]
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1207 МБ, резерв для идущих +0 МБ, свободно 6262 МБ, запас 5120 МБ → остаток 5055 МБ
+mem: свободно 6156 / 15977 МБ; par ≤ 4; очередь 2; идёт 1 (считают тики 1): rec v648_route_mirage m19 1347 МБ / 6 проц. [тик 69120, 4 с назад]
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1347 МБ, резерв для идущих +0 МБ, свободно 6135 МБ, запас 5120 МБ → остаток 4788 МБ
+mem: свободно 6114 / 15977 МБ; par ≤ 4; очередь 2; идёт 1 (считают тики 1): rec v648_route_mirage m19 1359 МБ / 6 проц. [тик 81280, 0 с назад]
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1359 МБ, резерв для идущих +0 МБ, свободно 6097 МБ, запас 5120 МБ → остаток 4738 МБ
+mem: свободно 6062 / 15977 МБ; par ≤ 4; очередь 2; идёт 1 (считают тики 1): rec v648_route_mirage m19 1385 МБ / 6 проц. [тик 95360, 0 с назад]
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1385 МБ, резерв для идущих +0 МБ, свободно 6043 МБ, запас 5120 МБ → остаток 4658 МБ
+mem: свободно 6318 / 15977 МБ; par ≤ 4; очередь 2; идёт 1 (считают тики 1): rec v648_route_mirage m19 1330 МБ / 6 проц. [тик 105600, 4 с назад]
+guard: недопуск rec v648_route_mirage m13 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1330 МБ, резерв для идущих +0 МБ, свободно 6271 МБ, запас 5120 МБ → остаток 4941 МБ
+end rec v648_route_mirage m19: код 0, 267 с, пик 1588 МБ, процессов до 6
+start rec v648_route_mirage m13 (идёт 1, свободно 7491 МБ)
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +1000 МБ, свободно 7491 МБ, запас 5120 МБ → остаток 5491 МБ
+mem: свободно 6849 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 800 МБ / 6 проц. [тик 1280, 2 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1000 МБ, резерв для идущих +0 МБ, свободно 6581 МБ, запас 5120 МБ → остаток 5581 МБ
+mem: свободно 6571 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1056 МБ / 6 проц. [тик 16000, 0 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1091 МБ, резерв для идущих +0 МБ, свободно 6537 МБ, запас 5120 МБ → остаток 5446 МБ
+mem: свободно 6495 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1136 МБ / 6 проц. [тик 33280, 0 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1059 МБ, резерв для идущих +0 МБ, свободно 6605 МБ, запас 5120 МБ → остаток 5546 МБ
+mem: свободно 6636 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1009 МБ / 6 проц. [тик 45440, 0 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1188 МБ, резерв для идущих +0 МБ, свободно 6409 МБ, запас 5120 МБ → остаток 5221 МБ
+mem: свободно 6357 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1314 МБ / 6 проц. [тик 65280, 0 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1327 МБ, резерв для идущих +0 МБ, свободно 9197 МБ, запас 5120 МБ → остаток 7870 МБ
+mem: свободно 9026 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1410 МБ / 6 проц. [тик 75520, 0 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1413 МБ, резерв для идущих +0 МБ, свободно 9409 МБ, запас 5120 МБ → остаток 7996 МБ
+mem: свободно 9299 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1416 МБ / 6 проц. [тик 88320, 0 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1424 МБ, резерв для идущих +0 МБ, свободно 9191 МБ, запас 5120 МБ → остаток 7767 МБ
+mem: свободно 9195 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1425 МБ / 6 проц. [тик 103040, 6 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1428 МБ, резерв для идущих +0 МБ, свободно 9250 МБ, запас 5120 МБ → остаток 7822 МБ
+mem: свободно 9265 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1429 МБ / 6 проц. [тик 103040, 37 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1444 МБ, резерв для идущих +0 МБ, свободно 9254 МБ, запас 5120 МБ → остаток 7810 МБ
+mem: свободно 9246 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1528 МБ / 6 проц. [тик 115840, 0 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1532 МБ, резерв для идущих +0 МБ, свободно 8676 МБ, запас 5120 МБ → остаток 7144 МБ
+mem: свободно 8720 / 15977 МБ; par ≤ 4; очередь 1; идёт 1 (считают тики 1): rec v648_route_mirage m13 1534 МБ / 6 проц. [тик 133120, 0 с назад]
+guard: недопуск rec v648_route_mirage m17 — повтор снятого — идёт один; фактическая память (chromium:mirage): новое дерево +1523 МБ, резерв для идущих +0 МБ, свободно 8577 МБ, запас 5120 МБ → остаток 7054 МБ
+end rec v648_route_mirage m13: код 0, 344 с, пик 1725 МБ, процессов до 6
+start rec v648_route_mirage m17 (идёт 1, свободно 10022 МБ)
+mem: свободно 9455 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 691 МБ / 6 проц. [тик 640, 0 с назад]
+mem: свободно 9140 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 971 МБ / 6 проц. [тик 10240, 8 с назад]
+mem: свободно 9047 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 974 МБ / 6 проц. [тик 10240, 39 с назад]
+mem: свободно 9121 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 981 МБ / 6 проц. [тик 10240, 70 с назад]
+mem: свободно 9163 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1187 МБ / 6 проц. [тик 26880, 0 с назад]
+mem: свободно 9258 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1106 МБ / 6 проц. [тик 39040, 0 с назад]
+mem: свободно 8269 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1320 МБ / 6 проц. [тик 55680, 0 с назад]
+mem: свободно 7734 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1363 МБ / 6 проц. [тик 69760, 0 с назад]
+mem: свободно 8053 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1349 МБ / 6 проц. [тик 83200, 0 с назад]
+mem: свободно 8613 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1387 МБ / 6 проц. [тик 96000, 2 с назад]
+mem: свободно 8643 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1332 МБ / 6 проц. [тик 109440, 0 с назад]
+mem: свободно 8486 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1509 МБ / 6 проц. [тик 124160, 0 с назад]
+mem: свободно 8459 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1495 МБ / 6 проц. [тик 138880, 0 с назад]
+mem: свободно 8438 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1504 МБ / 6 проц. [тик 147200, 10 с назад]
+mem: свободно 8336 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1560 МБ / 6 проц. [тик 158720, 0 с назад]
+mem: свободно 8295 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1599 МБ / 6 проц. [тик 168960, 4 с назад]
+mem: свободно 8309 / 15977 МБ; par ≤ 4; очередь 0; идёт 1 (считают тики 1): rec v648_route_mirage m17 1605 МБ / 6 проц. [тик 178560, 0 с назад]
+end rec v648_route_mirage m17: код 0, 505 с, пик 1968 МБ, процессов до 6
+guard: параллельность 4 → 8 (конец фазы: следующая начинает с заданного par)
+all done
