@@ -270,9 +270,9 @@ function lookFilter(b, look, LD){
     var wla = look ? DM.atan2(look.y-b.y, look.x-b.x) : (!(b.curSpeed > 15*SPD_K) && b.facing !== undefined ? b.facing : null);
     if(wla !== null && flatWallAhead(b, wla, 80)){ var wal = openDirNear(b, wla); look = wal || null; if(wal) lookReasonSet(b, (b.lookReason||"") + "+open"); if(LD) LD.steps.push(wal ? "стена в 80 px — повернул на открытое" : "стена в 80 px — открытого нет"); }
   }
-  var urg = lookUrgent(b), lk0 = look;
-  look = smoothLookFilter(b, look, urg);
-  if(LD){ LD.urgent = urg; if(look !== lk0) LD.steps.push(look ? "плавность: держит прежний угол ещё " + (b._sl ? Math.max(0, ((b._sl.hold || 0) - (tick - b._sl.since))/TICK_HZ).toFixed(1) : "?") + " с" : "плавность: пока смотрит по ходу");
+  var urg = lookUrgent(b), lk0 = look, traceLength=LD?.steps.length;
+  look = smoothLookFilter(b, look, urg, LD);
+  if(LD){ LD.urgent = urg; if(look !== lk0 && traceLength===LD.steps.length) LD.steps.push(look ? "плавность: держит прежний угол ещё " + (b._sl ? Math.max(0, ((b._sl.hold || 0) - (tick - b._sl.since))/TICK_HZ).toFixed(1) : "?") + " с" : "плавность: пока смотрит по ходу");
     if(b.lookReason === "glance") LD.steps.push("на бегу мельком глянул на опасный угол сбоку"); }
   return {look: look, urgent: urg};
 }

@@ -91,12 +91,13 @@ function jumpCheckTick(b){
     return;
   }
   var BO = MAP.pro && MAP.pro.boosts, rtB = simTime - roundStartTime;
-  if(BO && BO.length && !b._jc && !b._fc && !b._sawEnemy && !b.planting && !b.defusing && !b._climb && !b.onLadder && !b.nadeTask &&
+  if(BO && BO.length && !b._jc && !b._fall && !b._fc && !b._sawEnemy && !b.planting && !b.defusing && !b._climb && !b.onLadder && !b.nadeTask &&
      tick - (b.lastShotTick||-1e9) >= 2*TICK_HZ && tick - (b._shotAtT||-1e9) >= 2*TICK_HZ){
     for(var bi = 0; bi < BO.length; bi++){ var q = BO[bi];
       if(q.side !== b.team || rtB < q.t[0] - BOOST.tPad || rtB > q.t[4] + BOOST.tPad || DM.hypot(q.x - b.x, q.y - b.y) > BOOST.R) continue;
       var boostAttempts = b._boostTry || (b._boostTry = {}); if(boostAttempts[bi] === roundNum + "|" + matchNum) continue;
-      var mate = bots.filter(function(o){ return o !== b && o.alive && o.team === b.team && !o._boost && !o._fc && !o._sawEnemy && !o._jc && !o._climb && !o.onLadder &&
+      var mate = bots.filter(function(o){ return o !== b && o.alive && o.team === b.team && !o._boost && !o._fall && !o._fc && !o._sawEnemy && !o._jc && !o._climb && !o.onLadder &&
+        (!o._pmotion || o._pmotion.onGround) &&
         DM.hypot(o.x - b.x, o.y - b.y) <= BOOST.pair; })[0];
       if(!mate) continue;
       boostAttempts[bi] = roundNum + "|" + matchNum;   // одно решение на место за раунд — когда пара впервые у места

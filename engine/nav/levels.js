@@ -119,7 +119,7 @@ function jumpFaceWait(bot, a, to){
 // время подъёма (LADDER_SPEED ед. игры/с — проектное число, в CS2 по лестнице ~ шагом), без проверок стен и пола, в конце —
 // участок другого конца и путь заново. Раньше этаж у лестницы угадывался по полу под ногами (оба этажа рядом) — бота
 // перекидывало между этажами и он «трясся»
-var CLIMB_FLOOR_TOL = 24, CLIMB_MID_R = 50, CLIMB_MAX_STEP = 76, CLIMB_TRUST_N = 100;   // CLIMB_TRUST_N — проектное число (v551)   // (v549) было 68: про берут 72 (пол мида −260 → ящики под окном −188, ~170 раз без буста)   // CLIMB_MAX_STEP — ед. игры: прыжок с приседом в CS2 ~66 (как у JUMP_UP) + 2 на шаг сетки 3D (проектное)   // CLIMB_MID_R — px, поиск поверхности промежуточного ящика у точки из демок (v541, проектное число)   // ед. игры — проектное число (как допуск пола участка в проверке набора)
+var CLIMB_FLOOR_TOL = 24, CLIMB_MID_R = 50, CLIMB_MAX_STEP = 76;   // См. v541/v549: допуск высоты, радиус поиска опоры, максимальная высота одного шага.
 var GAP_NEAR = 8, JUMP_NEAR_WAIT = 16;   // JUMP_NEAR_WAIT — тиков (0,25 с), проектное число (v551)   // (v546) ед. карты: у точки отталкивания — прыгает (проектное число)
 var LADDERS = null, LADDER_SPEED = 150, LADDER_NEAR = 40, LADDER_SEEK = 260, LADDER_FAR = 150;
 var CLIMB_BY_EDGE = {}, CLIMB_AT = {};   // (v551) подъём из демок по связи графа; по точке приземления в пути (navGapKey)
@@ -169,10 +169,8 @@ function laddersBuild(){
     if(M3){ var fLo = m3FloorAt(M3, lo.x, lo.y, lo.z + 18), fHi = m3Floors(M3, hi.x, hi.y).filter(function(z){ return Math.abs(z - hi.z) <= CLIMB_FLOOR_TOL; })[0];
       if(fLo == null || fHi == null) return;
       var steps = mid ? [mid.z - fLo, fHi - mid.z] : [fHi - fLo];
-      // (v551, владелец 11.11, Van → B Apps: «запрыгивает на бампер, чуть пробегает и прыгает на балкон») подъём, который в демках делают очень
-      // часто (≥ CLIMB_TRUST_N раз, бусты сборщик уже отсеял), не отбрасывается по 3D-шагу: 3D-сетка там врёт (бампер → балкон по ней 81–86, а про
-      // прыгают 774 / 622 раза). Отменяет для таких мест правило v542 (отметка владельца «залезает на край ящика» — те же участки)
-      if(steps.some(function(d){ return d > CLIMB_MAX_STEP; }) && !((c.n || 0) >= CLIMB_TRUST_N)) return; }
+      // Частота из демок ранжирует доступные переходы. Для каждого шага нужна физически достижимая опора.
+      if(steps.some(function(d){ return d > CLIMB_MAX_STEP; })) return; }
     var Lc = {lo:lo, hi:hi, up:true, sec:c.sec, n:c.n || 0, mid:mid ? {x:mid.x, y:mid.y, z:mid.z} : null, Y: c.yaw0 != null ? {yaw0:c.yaw0, yaw1:c.yaw1, yawM:c.yawM != null ? c.yawM : null} : null};   // (v549) взгляд из демок — углы на карте
     LADDERS.push(Lc);
     // (v551, владелец 11.11, Van: «идёт к треугольнику и прыгает оттуда») подъём по связи графа «низ → верх» — тот, по которому путь построен
@@ -272,17 +270,22 @@ function ladderTick(bot){
     bot.pathIdx++;
     return ladderTick(bot);
   }
-  // Обычное ребро навмеша может заканчиваться уступом выше ступеньки.
-  // Если ход уже встретил этот уступ, проверяем прыжок к той же точке.
+  // На отмеченном в пути уступе проверяем прыжок с подхода, пока есть
+  // место для разбега. Для прочих точек сохраняем проверку после упора.
   var pm=bot._pmotion, dz=wp && wp[2]-bot.z;
-  if(pm?.onGround && pm.contact && MOVE.wish>0 && !bot.planting && !bot.defusing &&
+  if(pm?.onGround && MOVE.wish>0 && !bot.planting && !bot.defusing &&
      !bot.nadeTask && dz>STEP_UP_Z && dz<=JUMP_UP &&
      DM.hypot(wp[0]-bot.baseX,wp[1]-bot.baseY)<=GAP_NEAR){
-    var lower=navOwnArea(bot,bot.baseX,bot.baseY), upper=navAt(wp[0],wp[1],wp[2]);
-    var link=lower && upper && (zoneGraph[lower.id]||[]).find(function(e){ return e.to===upper.id; });
+    var lower=navOwnArea(bot,bot.baseX,bot.baseY);
+    // У точки на границе полигонов navAt может вернуть исходную площадку или щель.
+    var link=lower && navWaypointPortal(lower,wp);
+    if(!link && lower && pm.contact){
+      var upper=navAt(wp[0],wp[1],wp[2]);
+      if(upper) link=(zoneGraph[lower.id]||[]).find(function(e){ return e.to===upper.id; });
+    }
     if(link && navEdgeDz(lower,link)>STEP_UP_Z){
       var lift={t0:tick,from:{x:bot.baseX,y:bot.baseY,z:bot.z},
-        to:{x:wp[0],y:wp[1],z:wp[2],area:upper.id},jump:true,a0:bot.facing};
+        to:{x:wp[0],y:wp[1],z:wp[2],area:link.to},jump:true,a0:bot.facing};
       if(!navStartJumpLink(bot,lift,{area:lower.id})) return true;
       bot.pathIdx++;
       return ladderTick(bot);

@@ -189,6 +189,23 @@ function navPlayerWall(x0,y0,z0,x1,y1,z1){
   }
   return false;
 }
+// Центр бота уже вышел к порталу спуска. Возврат на предыдущий стык
+// коридора лишний, если до кромки свободно на высоте текущей опоры.
+function navWaypointPortal(from, waypoint){
+  return (zoneGraph[from.id]||[]).find(function(edge){
+    return edge.mid && !edge.gap && !NAV_LAD[from.id+">"+edge.to] &&
+      !CLIMB_BY_EDGE[from.id+">"+edge.to] && Math.abs(edge.z-waypoint[2])<=STEP_UP_Z &&
+      DM.hypot(edge.mid.x-waypoint[0],edge.mid.y-waypoint[1])<=1;
+  });
+}
+function navReachedDescent(bot, waypoint){
+  if(!bot._pmotion?.onGround || waypoint[2]==null || bot.z-waypoint[2]<=NAV_DROP_STEP) return false;
+  var from=navAt(bot.baseX,bot.baseY,bot.z);
+  if(!from || Math.abs(navFloorZ(from,bot.baseX,bot.baseY)-bot.z)>STEP_UP_Z) return false;
+  var exit=navWaypointPortal(from,waypoint);
+  return !!exit && navEdgeDz(from,exit)<-NAV_DROP_STEP &&
+    !navPlayerWall(bot.baseX,bot.baseY,bot.z,waypoint[0],waypoint[1],bot.z);
+}
 // Сопоставляем проходы вокруг первого упора с коллайдером. Это
 // ограничение одного поиска пути, поэтому оно не меняет граф для команды.
 function navBlockedPortals(x,y,z){

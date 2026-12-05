@@ -186,9 +186,9 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           var wpA = bot.path[bot.pathIdx], wpB = bot.path[bot.pathIdx+1], lvlOk = bot.z == null || ((wpA[2] == null || Math.abs(wpA[2] - bot.z) <= 40) && (wpB[2] == null || Math.abs(wpB[2] - bot.z) <= 40));
           // (v555, отметка владельца м300 р5: путь обходил молотов на Cross по краю, а срезанный угол вёл прямо в огонь — бот 4,5 с ждал у края)
           // и не срезать, если прямая до следующей точки идёт через огонь (а до этой — нет)
-          if(wdCur <= 1 || (wpA[3] !== "detour" && lvlOk && wdCur < ARRIVE_RADIUS &&
-              !crossesWall(bot.baseX, bot.baseY, wpB[0], wpB[1]) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, wpB[0], wpB[1], wpB[2]) &&
-              !navPlayerWall(bot.baseX,bot.baseY,bot.z,wpB[0],wpB[1],wpB[2]) &&
+          if(wdCur <= 1 || (wpA[3] !== "detour" && wdCur < ARRIVE_RADIUS &&
+              (lvlOk && !crossesWall(bot.baseX, bot.baseY, wpB[0], wpB[1]) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, wpB[0], wpB[1], wpB[2]) &&
+              !navPlayerWall(bot.baseX,bot.baseY,bot.z,wpB[0],wpB[1],wpB[2]) || navReachedDescent(bot,wpB)) &&
               !(fires.length && fireOnSeg(bot.baseX, bot.baseY, wpB[0], wpB[1], bot.z) && !fireOnSeg(bot.baseX, bot.baseY, wpA[0], wpA[1], bot.z)))) bot.pathIdx++;
           else break;
         }

@@ -250,7 +250,10 @@ function recoverPhysicalRoute(bot){
     var area=navAt(px,py,pz);
     if(!area || DM.hypot(px-x,py-y)<NAV_STEP_TOL || stepWall(x,y,px,py,bot) ||
       Math.abs(navFloorZ(area,px,py)-pz)>STEP_UP_Z || (inFire(px,py,pz) && !fireCommit(bot))) continue;
-    var blocked=navPlayerWall(px,py,pz,target[0],target[1],target[2]);
+    var blocked=target[2]!=null && Math.abs(target[2]-pz)>STEP_UP_Z ||
+      !navSegOnLevel(px,py,pz,target[0],target[1],target[2]) ||
+      !navSegNoDrop(px,py,pz,target[0],target[1],target[2]) ||
+      navPlayerWall(px,py,pz,target[0],target[1],target[2]);
     var distance=DM.hypot(target[0]-px,target[1]-py)+(blocked ? 64/PX_UNITS : 0);
     if(distance<best){ best=distance; candidate=[px,py,pz,"detour"]; reconnect=!blocked; }
   }
