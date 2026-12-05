@@ -360,7 +360,7 @@ var SL_MORE = 2, SL_THREAT = 1;   // проектные числа: SL_MORE — 
 function slKey(b){ return b.lookReason === "look" && b._lkPick ? b._lkPick.j : (b.lookReason || null); }
 function slSub(k){ return typeof k === "string" && /(open|^glance)$/.test(k); }   // замена без угрозы — не досматривается ради угрозы
 function slVal(b, k){ var c = (b._lkC || []).filter(function(x){ return x.j === k; })[0]; return c ? c.sc : 0; }   // вес зоны k в текущем дележе
-function slNew(b, pt){ return (b._sl = {pt: pt ? {x:pt.x,y:pt.y,z:pt.z} : null, since: tick, key: pt ? slKey(b) : null, plan: !!pt && b.lookReason === "look" && !!b._lkPick, val: pt && b._lkPick ? (b._lkPick.sc || 0) : 0, lvl: pt ? b._lookLvl : 0}); }
+function slNew(b, pt){ return (b._sl = {pt: pt ? {x:pt.x,y:pt.y,z:pt.z} : null, since: tick, key: pt ? slKey(b) : null, plan: !!pt && b.lookReason === "look" && !!b._lkPick, val: pt && b._lkPick ? (b._lkPick.sc || 0) : 0, lvl: pt ? b._lookLvl : 0, post:b.post?.id}); }
 // (К3) вход за спиной, откуда команда допускает врага, — для того, кто идёт последним: своих позади (в REAR_MATE_R, за линией плеч) нет.
 // REAR_MATE_R, радиус входов 400 — проектные числа
 var REAR_MATE_R = 500, REAR_EVERY = [3, 6];
@@ -375,7 +375,7 @@ function lookRearThreat(b){
 function nextGlanceTick(b){
   return tick + SL.glEvery[0] + Math.floor(hashRand(tick*13 + b.id.charCodeAt(b.id.length-1)*7)*(SL.glEvery[1]-SL.glEvery[0]));
 }
-function smoothLookFilter(b, look, urgent){
+function smoothLookFilter(b, look, urgent, LD){
   var moving = lookMoving(b);
   // на бегу без цели — изредка короткий взгляд на опасный угол сбоку
   if(!look && !urgent && moving){
@@ -430,6 +430,13 @@ function smoothLookFilter(b, look, urgent){
   if(!S.pt){                                                                     // сейчас смотрит по ходу
     if(moving && tick - S.since < slHold(b, S, true, !!urgent)) return null;
     slNew(b, look); return look;
+  }
+  // На том же посту сохраняем открытый порученный угол при слабом
+  // кандидате из дележа. Срочность, смена поста или видимости снимают удержание.
+  if(!urgent && !moving && b.atPost && S.post!=null && S.post===b.post?.id && S.key==="post"+b.id && S.pt.z!=null &&
+     b.lookReason==="look" && b._lkPick && b._lkPick.j!==S.key && b._lkPick.sc<LOOK.claimMin){
+    if(LD) LD.steps.push("линия с поста открыта, альтернативная угроза ниже порога дележа");
+    return S.pt;
   }
   var aS = DM.atan2(S.pt.y-b.y, S.pt.x-b.x);
   var dA = Math.abs(DM.wrapPi(aN-aS));

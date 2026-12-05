@@ -4,42 +4,8 @@
   "resume": true,
   "rec": [
     {
-      "label": "v648_before_mirage",
-      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
-      "map": "mirage",
-      "matches": [
-        3,
-        7,
-        11,
-        13,
-        17,
-        19,
-        23,
-        29
-      ],
-      "ticks": 900000,
-      "complete": true
-    },
-    {
-      "label": "v648_before_ancient",
-      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
-      "map": "ancient",
-      "matches": [
-        3,
-        7,
-        11,
-        13,
-        17,
-        19,
-        23,
-        29
-      ],
-      "ticks": 900000,
-      "complete": true
-    },
-    {
       "label": "v648_candidate_mirage",
-      "ref": "e0f7794c6c9a23379a1a9a576776eef8a3cddb80",
+      "ref": "591b98899d8258f7fef04163ca2dcc9b4f0e3fa0",
       "map": "mirage",
       "matches": [
         3,
@@ -56,7 +22,7 @@
     },
     {
       "label": "v648_candidate_ancient",
-      "ref": "e0f7794c6c9a23379a1a9a576776eef8a3cddb80",
+      "ref": "591b98899d8258f7fef04163ca2dcc9b4f0e3fa0",
       "map": "ancient",
       "matches": [
         3,
