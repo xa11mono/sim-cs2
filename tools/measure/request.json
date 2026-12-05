@@ -2,6 +2,9 @@
   "branch": "measure/v648-movement-gaze",
   "par": 8,
   "resume": true,
+  "guard": {
+    "reserve_mb": 5120
+  },
   "rec": [
     {
       "label": "v648_support_mirage",
