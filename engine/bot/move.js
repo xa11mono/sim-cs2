@@ -357,16 +357,21 @@ function planPhysicalJump(bot, start, target, geom, trace){
       for(var reversal=0;reversal<retreat && launch.onGround;reversal++) launch=globalThis.playerMotionTick(launch,backwards,trace,NADE_P);
       var maxRunup=retreat ? TICK_HZ/2 : 16;
       for(var runup=0;runup<=maxRunup && launch.onGround;runup+=4){
-        var state=launch;
+        var state=launch, tookOff=false, landingDistance=Infinity;
         for(var t=0;t<limit;t++){
           state=globalThis.playerMotionTick(state,{...command,jump:t===0},trace,NADE_P);
-          if(!state.onGround) continue;
+          if(!state.onGround){ if(Number.isFinite(landingDistance)) break; tookOff=true; continue; }
+          if(!tookOff) break;
           var d=DM.hypot(state.x-at[0],state.y-at[1]);
           if(d<nearest && physicalLinkLanding(state,target,geom)){
             nearest=d;
             best={command:command,ticks:t+1+runup+retreat,runup:runup+retreat,retreat:retreat,land:state};
+            break;
           }
-          break;
+          // Первое касание может быть перед точкой назначения на той же
+          // площадке. Проверяем короткий физический ход до неё.
+          if(d>32 || d>=landingDistance || Math.abs(state.z-target.z)>STEP_UP_Z) break;
+          landingDistance=d;
         }
         if(best) break;
         for(var approach=0;approach<4 && launch.onGround;approach++) launch=globalThis.playerMotionTick(launch,command,trace,NADE_P);
@@ -401,14 +406,17 @@ function stepPhysicalClimb(bot, climb){
   var intent={...leg.command,x:leg.command.x*direction,y:leg.command.y*direction,
     jump:run.age===leg.runup,bodies:physicalPlayerNeighbors(geom,bot.baseX,bot.baseY,bot)};
   var next=globalThis.playerMotionTick(old,intent,trace,NADE_P);
+  var leftLanding=run.age>leg.runup && old.onGround && !next.onGround;
+  if(leftLanding) next=old;
   var at=m3Radar(geom,next.x,next.y), area=navAt(at[0],at[1],next.z);
   commitPhysicalMotion(bot,next,at,area);
   run.age++;
-  climb.air=Math.max(0,Math.min(1,(run.age-leg.runup)/(leg.ticks-leg.runup)));
+  climb.air=next.onGround ? 0 : Math.max(0,Math.min(1,(run.age-leg.runup)/(leg.ticks-leg.runup)));
   if(!next.onGround || run.age<=leg.runup) return;
   var target=run.phase===0 && climb.mid ? climb.mid : climb.to;
   var reached=physicalLinkLanding(next,target,geom);
-  landSound(bot,false,climb.gap && !climb.G?.walkOk ? "gap" : "up");
+  if(!old.onGround) landSound(bot,false,climb.gap && !climb.G?.walkOk ? "gap" : "up");
+  if(!reached && !leftLanding && run.age<leg.ticks) return;
   if(reached && run.phase+1<run.legs.length){
     var remaining=planPhysicalJump(bot,next,climb.to,geom,trace);
     if(remaining){ run.phase++;run.age=0;run.legs[run.phase]=remaining;return; }
