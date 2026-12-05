@@ -444,10 +444,14 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
       (!inFire(bot.baseX,bot.baseY,bot.z) && inFire(ax,ay,state.z) && !fireCommit(bot)))) return null;
     var area=navAt(ax,ay,state.z);
     if(!state.onGround && old.onGround){
-      // Зазор между связанными участками не считается опорой. Разрешён только полёт над коридором.
+      // Навмеш задаёт коридор. Для схода с опоры коллайдер должен найти
+      // пол под корпусом. Прыжок может пройти над зазором между участками.
       var runway=area && navFloorZ(area,ax,ay)<=state.z+STEP_UP_Z ? area :
         navFloorNear(ax,ay,NAV_GAP_TOL,function(candidate){ return navFloorZ(candidate,ax,ay)<=state.z+STEP_UP_Z; });
-      if(!runway && !trace([state.x,state.y,state.z+16],[state.x,state.y,state.z+16-2*JUMP_UP],16,1)) return null;
+      if(!intent.jump || !runway){
+        var depth=runway ? NAV_DROP_MAX : 2*JUMP_UP;
+        if(!trace([state.x,state.y,state.z+16],[state.x,state.y,state.z+16-depth],16,1)) return null;
+      }
     } else if(state.onGround){
       // Коллайдер может уже стоять на ступени, когда центр капсулы ещё в шве полигонов навмеша.
       area=physicalNavSupport(ax,ay,state.z,area);

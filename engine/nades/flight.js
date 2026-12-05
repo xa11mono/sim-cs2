@@ -490,6 +490,16 @@
         else z += dz;
       } else if (trace && dz < 0) {
         var hf = trace([x, y, z + 16], [x, y, z + 16 + dz], 16, 1);
+        // На подъёме после горизонтального подшага ноги уже могут быть
+        // ниже склона. Тогда вертикальный луч начинается внутри пола.
+        if (!hf && (x !== state.x || y !== state.y)) {
+          var ramp = trace([state.x, state.y, z + 16], [x, y, z + 16 + dz], 16, 1);
+          if (ramp && ramp.n[2] > 0.7) {
+            x = state.x + (x - state.x) * ramp.f;
+            y = state.y + (y - state.y) * ramp.f;
+            hf = ramp;
+          }
+        }
         if (hf && hf.n[2] > 0.7) { z += dz * Math.max(0, hf.f); vz = 0; onGround = true; }
         else z += dz;
       } else {

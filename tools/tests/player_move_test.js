@@ -62,6 +62,18 @@ const climbed=run(60,()=>({w:true}),stair);
 assert.ok(climbed.some(s=>s.z===12 && s.onGround));
 assert.ok(climbed.at(-1).x>50);
 
+const rampFloor=(a,b,r,surface)=>{
+  if(surface!==1) return null;
+  const start=a[2]-r-a[0]/2, end=b[2]-r-b[0]/2;
+  return start>=0 && end<0 ? {f:start/(start-end),n:[-1/Math.sqrt(5),0,2/Math.sqrt(5)]} : null;
+};
+const rampLanding=playerMotionTick({...base,z:0.5,vz:-100,onGround:false},
+  {x:1,y:0,speed:245,crouch:false},rampFloor,physics);
+assert.equal(rampLanding.onGround,true);
+assert.equal(rampLanding.vz,0);
+assert.ok(rampLanding.x>0 && rampLanding.x<base.vx/physics.TICK);
+assert.ok(Math.abs(rampLanding.z-rampLanding.x/2)<1e-8);
+
 const batch = simHoldsPM([{key:'w',startMs:0,endMs:700},{key:'space',startMs:703,endMs:716},{key:'a',startMs:719,endMs:1170}],0,2000,0,[0,0,0],false,false,{trace:traceFloor},physics,{recordSteps:true});
 assert.deepEqual(batch.pos,[rows.at(-1).x,rows.at(-1).y,rows.at(-1).z]);
 if(process.argv.includes('--csv')){
