@@ -103,10 +103,10 @@ var JUMP_FACE = Math.PI/4, JUMP_FACE_BACK = Math.PI/2, JUMP_FACE_WAIT = 32;   //
 function jumpFaceWait(bot, a, to){
   // куда бот на самом деле прыгает (to — точка приземления этого прыжка): угол про — только если он не дальше JUMP_FACE от этого направления
   // (про отталкиваются из своей точки, бот — до LADDER_NEAR раньше), иначе — само направление прыжка
-  if(to){ var dir = DM.atan2(to.y - bot.baseY, to.x - bot.baseX); if(a == null || Math.abs(((a - dir + Math.PI*3) % (2*Math.PI)) - Math.PI) > JUMP_FACE) a = dir; }
+  if(to){ var dir = DM.atan2(to.y - bot.baseY, to.x - bot.baseX); if(a == null || Math.abs(DM.wrapPi(a - dir)) > JUMP_FACE) a = dir; }
   bot._jumpPrep = {a: a, t: tick};
   if(bot.facing === undefined) return false;
-  var off = Math.abs(((bot.facing - a + Math.PI*3) % (2*Math.PI)) - Math.PI), W = bot._jfw;
+  var off = Math.abs(DM.wrapPi(bot.facing - a)), W = bot._jfw;
   if(!W || tick - W.last > 2) W = bot._jfw = {t0: tick, last: tick}; W.last = tick;
   // (v551, владелец 11.11: «нет инерции — встаёт в точку») стоит и разворачивается, только если смотрит назад (> JUMP_FACE_BACK); иначе прыгает
   // с ходу, доворачивая взгляд в полёте (jumpLook — срочный поворот)
@@ -327,7 +327,7 @@ function ladderTick(bot){
     // до лестницы — по своему этажу: точка низа/верха лестницы вставляется в путь перед подъёмом (один раз)
     if(!(DM.hypot(wp[0]-L.near.x, wp[1]-L.near.y) < 4 && Math.abs(wp[2]-L.near.z) < 4)) bot.path.splice(bot.pathIdx, 0, [L.near.x, L.near.y, L.near.z]);
     if(L.jump && d <= LADDER_NEAR + JUMP_TURN_R){ var tp = L.mid || L.far, dj = DM.atan2(tp.y - bot.baseY, tp.x - bot.baseX), ay = L.Y ? L.Y.yaw0*Math.PI/180 : dj;
-      bot._jumpPrep = {a: Math.abs(((ay - dj + Math.PI*3) % (2*Math.PI)) - Math.PI) > JUMP_FACE ? dj : ay, t: tick}; }   // (v549) на подходе — доворот к прыжку
+      bot._jumpPrep = {a: Math.abs(DM.wrapPi(ay - dj)) > JUMP_FACE ? dj : ay, t: tick}; }   // (v549) на подходе — доворот к прыжку
     return false;
   }
   if(L.jump && jumpFaceWait(bot, L.Y ? L.Y.yaw0*Math.PI/180 : null, L.mid || L.far)) return true;

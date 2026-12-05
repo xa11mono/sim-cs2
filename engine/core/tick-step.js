@@ -165,6 +165,11 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     var beforeClimbMotion=bot._pmotion;
     var traversing=!usedMotion && !carriedInAir && ladderTick(bot);
     usedMotion=usedMotion || !!bot._pmotion && bot._pmotion!==beforeClimbMotion;
+    // Пока бот доворачивается перед прыжком, торможение и опора остаются
+    // частью физического шага. Привязка к полу навмеша здесь сбрасывала опору.
+    if(!usedMotion && traversing && !bot._climb && bot._jumpPrep?.t===tick){
+      usedMotion=botPathMotion(bot,0,0,runSpeed,false,true);
+    }
     if(!usedMotion && !traversing && !((bot.holding && !bot._burning) || bot.curSpeed <= 0.5 || (bot._fc && !fcSwingGo(bot)))){
       if(bot.path.length === 0 || bot.pathIdx >= bot.path.length){
         if(bot.forcedRetreat) engagementSetForcedRetreat(bot, false);
