@@ -7,9 +7,26 @@
   },
   "rec": [
     {
-      "label": "v648_boost_mirage",
-      "ref": "5260d2701c22420ea0631daa66f54a19dcd7d2b4",
+      "label": "v648_route_mirage",
+      "ref": "6866636cbd2f95ae5ac1201d221abb77c884fc2d",
       "map": "mirage",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true
+    },
+    {
+      "label": "v648_route_ancient",
+      "ref": "6866636cbd2f95ae5ac1201d221abb77c884fc2d",
+      "map": "ancient",
       "matches": [
         3,
         7,
