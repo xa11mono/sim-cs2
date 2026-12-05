@@ -311,7 +311,12 @@ function physicalMotionStart(bot, geom, trace){
   // Высота точки навмеша может быть немного выше опоры. Падение до неё
   // начинается с прежней высоты, сохраняя инерцию и коллизии.
   var below=trace([world[0],world[1],bot.z+14],[world[0],world[1],bot.z+16-STEP_UP_Z],16,1);
-  if(!below) return null;
+  if(!below){
+    // У центра может быть пол своего уровня, а опора всего корпуса на
+    // склоне окажется чуть ниже. Подтверждаем её тем же свипом.
+    var surface=m3Floors(geom,bot.baseX,bot.baseY).find(function(z){ return z<=bot.z && bot.z-z<=NAV_FLOOR_TOL; });
+    if(surface==null || !trace([world[0],world[1],bot.z+14],[world[0],world[1],surface+16-STEP_UP_Z],16,1)) return null;
+  }
   return {x:world[0],y:world[1],z:bot.z,vx:sameXY?old.vx:0,vy:sameXY?old.vy:0,vz:0,onGround:false};
 }
 
