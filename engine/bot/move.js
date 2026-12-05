@@ -237,6 +237,20 @@ function recoverPhysicalRoute(bot){
   if(!target || !origin?.onGround) return false;
   var x=bot.baseX,y=bot.baseY,z=bot.z, heading=DM.atan2(target[1]-y,target[0]-x);
   var geom=m3(), trace=nadeTraceFn();
+  // Точка пути может остаться на верхней стороне уступа после того, как
+  // корпус пришёл на соседнюю опору. Проверяем физический прыжок с этой опоры.
+  var rise=target[2]-z;
+  if(!bot.nadeTask && !bot.planting && !bot.defusing && rise>STEP_UP_Z && rise<=JUMP_UP &&
+     (!inFire(target[0],target[1],target[2]) || fireCommit(bot))){
+    var upper=navAt(target[0],target[1],target[2]);
+    var climb={t0:tick,from:{x:x,y:y,z:z},to:{x:target[0],y:target[1],z:target[2],area:upper?.id},jump:true,a0:bot.facing};
+    startPhysicalClimb(bot,climb);
+    if(climb.physical){
+      navSetClimb(bot,climb);
+      movePath(bot,path,"physical-step-up",bot.pathIdx+1);
+      return true;
+    }
+  }
   var candidate=null, best=Infinity, reconnect=false;
   var speed=SPEED*weaponSpeedMul(bot)*PX_UNITS*(bot.walking ? WALK_SPEED_FRAC : 1);
   if(bot.crouching) speed=Math.min(speed,85);

@@ -189,7 +189,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           // и не срезать, если прямая до следующей точки идёт через огонь (а до этой — нет)
           if(wdCur <= 1 || (wpA[3] !== "detour" && wdCur < ARRIVE_RADIUS &&
               (lvlOk && !crossesWall(bot.baseX, bot.baseY, wpB[0], wpB[1]) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, wpB[0], wpB[1], wpB[2]) &&
-              !navPlayerWall(bot.baseX,bot.baseY,bot.z,wpB[0],wpB[1],wpB[2]) || navReachedDescent(bot,wpB)) &&
+              !navPlayerWall(bot.baseX,bot.baseY,bot.z,wpB[0],wpB[1],wpB[2]) || navReachedDescent(bot,wpB) || navReachedDescent(bot,wpA,wpB)) &&
               !(fires.length && fireOnSeg(bot.baseX, bot.baseY, wpB[0], wpB[1], bot.z) && !fireOnSeg(bot.baseX, bot.baseY, wpA[0], wpA[1], bot.z)))) bot.pathIdx++;
           else break;
         }

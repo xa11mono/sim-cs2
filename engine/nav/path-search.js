@@ -198,13 +198,14 @@ function navWaypointPortal(from, waypoint){
       DM.hypot(edge.mid.x-waypoint[0],edge.mid.y-waypoint[1])<=1;
   });
 }
-function navReachedDescent(bot, waypoint){
+function navReachedDescent(bot, waypoint, next){
   if(!bot._pmotion?.onGround || waypoint[2]==null || bot.z-waypoint[2]<=NAV_DROP_STEP) return false;
-  var from=navAt(bot.baseX,bot.baseY,bot.z);
-  if(!from || Math.abs(navFloorZ(from,bot.baseX,bot.baseY)-bot.z)>STEP_UP_Z) return false;
+  var from=physicalNavSupport(bot.baseX,bot.baseY,bot.z,navAt(bot.baseX,bot.baseY,bot.z));
+  if(!from) return false;
   var exit=navWaypointPortal(from,waypoint);
   return !!exit && navEdgeDz(from,exit)<-NAV_DROP_STEP &&
-    !navPlayerWall(bot.baseX,bot.baseY,bot.z,waypoint[0],waypoint[1],bot.z);
+    !navPlayerWall(bot.baseX,bot.baseY,bot.z,waypoint[0],waypoint[1],bot.z) &&
+    (!next || next[2]<bot.z-STEP_UP_Z && !navPlayerWall(bot.baseX,bot.baseY,bot.z,next[0],next[1],bot.z));
 }
 // Сопоставляем проходы вокруг первого упора с коллайдером. Это
 // ограничение одного поиска пути, поэтому оно не меняет граф для команды.
@@ -281,6 +282,11 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   // нет, бот уходил с пола и его переносило по кругу) начало пути — пол рядом на высоте бота, а не ближайший центр участка
   if(!navTallDone) navCutTall();
   var fz = fromZ != null ? navAt(fromX, fromY, fromZ) : null;
+  if(fromZ!=null && m3() && (!fz || Math.abs(navFloorZ(fz,fromX,fromY)-fromZ)>STEP_UP_Z)){
+    fz=navFloorNear(fromX,fromY,NAV_GAP_TOL,function(a){
+      return (zoneGraph[a.id]||[]).length && Math.abs(navFloorZ(a,fromX,fromY)-fromZ)<=STEP_UP_Z;
+    }) || fz;
+  }
   if(fromZ != null && (!fz || Math.abs(fz.z - fromZ) > JUMP_UP)) fz = navNearestZ(fromX, fromY, NAV_GAP_TOL, fromZ);   // под точкой чужой этаж — свой рядом
   if(fz && !(zoneGraph[fz.id]||[]).length) fz = null;   // участок без переходов — маршрута от него нет (была прямая сквозь всё)
   if(fz && fromZ != null && Math.abs(fz.z - fromZ) > JUMP_UP) fz = null;
