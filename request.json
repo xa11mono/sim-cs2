@@ -1,0 +1,133 @@
+{
+  "_": "L2 ba04c777 · Э1 + полная парная матрица движения, I-22/I-30, профили",
+  "branch": "measure/v648-movement-gaze",
+  "par": 8,
+  "resume": true,
+  "guard": {
+    "reserve_mb": 5120
+  },
+  "fp": [
+    {
+      "label": "v648_l2_base_mirage",
+      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
+      "map": "mirage",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "trace": false,
+      "engine": "chromium"
+    },
+    {
+      "label": "v648_l2_base_ancient",
+      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
+      "map": "ancient",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "trace": false,
+      "engine": "chromium"
+    }
+  ],
+  "rec": [
+    {
+      "label": "v648_final_mirage",
+      "ref": "ba04c7771af84d9e1bf20d3f772eb14ef4ecd727",
+      "map": "mirage",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true,
+      "fingerprint": true
+    },
+    {
+      "label": "v648_final_ancient",
+      "ref": "ba04c7771af84d9e1bf20d3f772eb14ef4ecd727",
+      "map": "ancient",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true,
+      "fingerprint": true
+    }
+  ],
+  "inv": [
+    {
+      "label": "v648_l2_inv_mirage",
+      "ref": "ba04c7771af84d9e1bf20d3f772eb14ef4ecd727",
+      "map": "mirage",
+      "matches": [],
+      "special": true
+    },
+    {
+      "label": "v648_l2_inv_ancient",
+      "ref": "ba04c7771af84d9e1bf20d3f772eb14ef4ecd727",
+      "map": "ancient",
+      "matches": [],
+      "special": true
+    }
+  ],
+  "prof": [
+    {
+      "label": "v648_l2_prof_base_mirage",
+      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
+      "map": "mirage",
+      "match": 3,
+      "ticks": 20000,
+      "repeat": 3
+    },
+    {
+      "label": "v648_l2_prof_final_mirage",
+      "ref": "ba04c7771af84d9e1bf20d3f772eb14ef4ecd727",
+      "map": "mirage",
+      "match": 3,
+      "ticks": 20000,
+      "repeat": 3
+    },
+    {
+      "label": "v648_l2_prof_base_ancient",
+      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
+      "map": "ancient",
+      "match": 3,
+      "ticks": 20000,
+      "repeat": 3
+    },
+    {
+      "label": "v648_l2_prof_final_ancient",
+      "ref": "ba04c7771af84d9e1bf20d3f772eb14ef4ecd727",
+      "map": "ancient",
+      "match": 3,
+      "ticks": 20000,
+      "repeat": 3
+    }
+  ]
+}
