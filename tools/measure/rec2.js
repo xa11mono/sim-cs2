@@ -71,7 +71,7 @@ evOn('detonate', function(ph,A){ if(ph!=='in') return; var n=A[0]; if(roundState
 REC.rotx={n:0, rev:0, back:0, drop:0, ev:[]}; REC.bd=[]; var RX={}, BD=null, BS0=null;
 // При автоматическом переходе matchBegin восстанавливает состояние загрузки,
 // включая PROB. Снять отчёт нужно на конце текущего матча, до перехода.
-var movementEvidence = {airDrops:[], belowMap:0, belowCases:[], maxStep:null, boosts:0, stalls:[], shots:{}, throwErrors:{}};
+var movementEvidence = {airDrops:[], belowMap:0, belowCases:[], maxStep:null, largeSteps:[], boosts:0, stalls:[], shots:{}, throwErrors:{}};
 var movementHistory = new Map(), movementPrevious = new Map(), movementPositions = new Map(), movementBelow = new Set(), movementRound = null;
 function movementEvidenceTick(){
   if(movementRound !== roundNum || roundState !== 'live'){
@@ -95,8 +95,12 @@ function movementEvidenceTick(){
     if(!before){ before=[b.x,b.y]; movementPositions.set(b.id,before); }
     else {
       var dx=b.x-before[0], dy=b.y-before[1], distance2=(dx*dx+dy*dy)*PX_UNITS*PX_UNITS;
-      if(distance2>(movementEvidence.maxStep?.distance2||0)) movementEvidence.maxStep={tick,round:roundNum,id:b.id,
-        distance2,from:before.slice(),to:[b.x,b.y],boost:!!b._boost,why:b._moveWhy};
+      if(distance2>36 || distance2>(movementEvidence.maxStep?.distance2||0)){
+        var movementStep={tick,round:roundNum,id:b.id,distance2,from:before.slice(),to:[b.x,b.y],
+          boost:!!b._boost,ladder:!!b._climb && !b._climb.jump,why:b._moveWhy};
+        if(distance2>(movementEvidence.maxStep?.distance2||0)) movementEvidence.maxStep=movementStep;
+        if(distance2>36) movementEvidence.largeSteps.push(movementStep);
+      }
       before[0]=b.x;before[1]=b.y;
     }
     if(b._boost?.top && b._jump?.t===tick && b._jump.up) movementEvidence.boosts++;
