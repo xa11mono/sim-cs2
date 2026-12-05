@@ -71,11 +71,11 @@ evOn('detonate', function(ph,A){ if(ph!=='in') return; var n=A[0]; if(roundState
 REC.rotx={n:0, rev:0, back:0, drop:0, ev:[]}; REC.bd=[]; var RX={}, BD=null, BS0=null;
 // При автоматическом переходе matchBegin восстанавливает состояние загрузки,
 // включая PROB. Снять отчёт нужно на конце текущего матча, до перехода.
-var movementEvidence = {airDrops:[], belowMap:0, stalls:[], shots:{}, throwErrors:{}};
-var movementHistory = new Map(), movementPrevious = new Map(), movementRound = null;
+var movementEvidence = {airDrops:[], belowMap:0, belowCases:[], stalls:[], shots:{}, throwErrors:{}};
+var movementHistory = new Map(), movementPrevious = new Map(), movementBelow = new Set(), movementRound = null;
 function movementEvidenceTick(){
   if(movementRound !== roundNum || roundState !== 'live'){
-    movementHistory.clear(); movementPrevious.clear(); movementRound = roundNum;
+    movementHistory.clear(); movementPrevious.clear(); movementBelow.clear(); movementRound = roundNum;
     if(roundState !== 'live') return;
   }
   for(var shot of tracers){
@@ -89,9 +89,17 @@ function movementEvidenceTick(){
     errors.push(DM.hypot(nade.tx-nade.aimX,nade.ty-nade.aimY)*PX_UNITS);
   }
   for(var b of bots){
-    if(!b.alive){ movementPrevious.delete(b.id); movementHistory.delete(b.id); continue; }
+    if(!b.alive){ movementPrevious.delete(b.id); movementHistory.delete(b.id); movementBelow.delete(b.id); continue; }
     var pm=b._pmotion, old=movementPrevious.get(b.id);
-    if(b.z<-1000) movementEvidence.belowMap++;
+    if(b.z<-1000){
+      movementEvidence.belowMap++;
+      if(!movementBelow.has(b.id)){
+        movementBelow.add(b.id);
+        movementEvidence.belowCases.push({tick,round:roundNum,id:b.id,pos:[b.x,b.y,b.z],
+          pm,climb:b._climb?.physical && {from:b._climb.from,to:b._climb.to,age:b._climb.physical.age},
+          jc:b._jc,boost:!!b._boost,why:b._moveWhy,history:movementHistory.get(b.id)?.slice()});
+      }
+    } else movementBelow.delete(b.id);
     if(old && !old.onGround && !pm) movementEvidence.airDrops.push({tick,round:roundNum,id:b.id,old,
       pos:[b.x,b.y,b.z],why:b._moveWhy,post:b.post?.tag,climb:b._climb?.jump,boost:!!b._boost,
       fall:!!b._fall,defusing:b.defusing,planting:b.planting});
