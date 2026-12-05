@@ -87,6 +87,7 @@ function botTrail(b, v){ b._trail = v; return v; }
 function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD){
     if(!bot.alive) return;
     var usedMotion = false, physicalRoute = false;
+    if(bot._boost && bot._pmotion && !bot._pmotion.onGround) boostEnd(bot);
     var carriedInAir = !!bot._pmotion && !bot._pmotion.onGround && !bot._climb && !bot._boost;
     botPrevX(bot, bot.x); botPrevY(bot, bot.y); botPrevFace(bot, bot.facing);
     if(bot._sbOff && !bot._sbGo && !bot._climb){ bot.curSpeed = 0; return; }   // (v543) начатый подъём / прыжок доводится до конца   // (v536) песочница: ИИ выключен — стоит; (v538) но идёт по приказу владельца, ИИ при этом не включается (sandbox)   // (v414, М154) взгляд на начало тика — только для рисования (сглаживание, draw)
@@ -466,7 +467,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     if(!usedMotion && !bot._climb && !bot._boost && (needsMotion || bot._fall || !bombAction && wantsJump)){
       usedMotion = botPathMotion(bot,0,0,bombAction ? 0 : runSpeed,false,bombAction || MOVE.brake || !!bot._fc);
     }
-    if(!usedMotion && !physicalRoute && !bot._climb) navFollowFloor(bot);
+    if(!usedMotion && !physicalRoute && !bot._climb && !bot._boost) navFollowFloor(bot);
     if(!usedMotion){
       moveSetPhysicalMotion(bot,null);
       if(physicalRoute) moveSpeed(bot,0,"physical-contact");

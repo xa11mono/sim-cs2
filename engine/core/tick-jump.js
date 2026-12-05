@@ -23,9 +23,9 @@ var JUMP_HOLD_SEC = 30;
 var JUMP_APEX = 57;
 // (v575, В144, владелец 14.11: «почему подсадки нет? мало, но должно быть») подсадки про — MAP.pro.boosts (tools/map/boosts_bake.py: место, сторона,
 // подсадок за раунд, сколько стоит наверху, насколько выше, когда от начала раунда). Решение — один раз за раунд, когда у места (≤ R px) двое своих
-// (≤ pair px друг от друга), не в бою, во время, когда это делают про (± tPad с): с вероятностью rate·k — k подобран так, чтобы подсадок за раунд
+// уже рядом на опоре, не в бою, во время, когда это делают про (± tPad с): с вероятностью rate·k — k подобран так, чтобы подсадок за раунд
 // было как у про (замер — tools/measure/motion/boost.js.txt). Наверху глаза выше на lift (видит и виден поверх укрытий — visParts)
-var BOOST = {R: 40, pair: 120, tPad: 5, k: 1};   // R — как сетка мест в boosts_bake (40 px); pair, tPad — проектные
+var BOOST = {R: 40, tPad: 5, k: 1};   // R — как сетка мест в boosts_bake (40 px); tPad — проектное число
 function boostLift(b){ return b._boost && b._boost.top ? b._boost.lift : 0; }
 function boostEnd(b){
   var BS = b._boost; if(!BS) return; jumpSetBoost(b, null);
@@ -87,27 +87,35 @@ function jumpCheckTick(b){
   if(BS){
     var bo = bots.filter(function(o){ return o.id === BS.pair; })[0];
     if(!bo || !bo.alive || !bo._boost || tick >= BS.until) boostEnd(b);
-    else if(BS.top){ b.baseX = bo.baseX; b.baseY = bo.baseY; }
     return;
   }
   var BO = MAP.pro && MAP.pro.boosts, rtB = simTime - roundStartTime;
-  if(BO && BO.length && !b._jc && !b._fall && !b._fc && !b._sawEnemy && !b.planting && !b.defusing && !b._climb && !b.onLadder && !b.nadeTask &&
+  if(BO && BO.length && !b._jc && !b._fall && (!b._pmotion || b._pmotion.onGround) && !b._fc && !b._sawEnemy && !b.planting && !b.defusing && !b._climb && !b.onLadder && !b.nadeTask &&
      tick - (b.lastShotTick||-1e9) >= 2*TICK_HZ && tick - (b._shotAtT||-1e9) >= 2*TICK_HZ){
+    var width=(32+M3_SKIN)/PX_UNITS;   // ширина корпуса из playerBodyCollision и зазор коллайдера
     for(var bi = 0; bi < BO.length; bi++){ var q = BO[bi];
       if(q.side !== b.team || rtB < q.t[0] - BOOST.tPad || rtB > q.t[4] + BOOST.tPad || DM.hypot(q.x - b.x, q.y - b.y) > BOOST.R) continue;
       var boostAttempts = b._boostTry || (b._boostTry = {}); if(boostAttempts[bi] === roundNum + "|" + matchNum) continue;
       var mate = bots.filter(function(o){ return o !== b && o.alive && o.team === b.team && !o._boost && !o._fall && !o._fc && !o._sawEnemy && !o._jc && !o._climb && !o.onLadder &&
         (!o._pmotion || o._pmotion.onGround) &&
-        DM.hypot(o.x - b.x, o.y - b.y) <= BOOST.pair; })[0];
+        Math.abs(o.x-b.x)<=width && Math.abs(o.y-b.y)<=width && Math.abs(o.z-b.z)<=STEP_UP_Z &&
+        !navPlayerWall(b.x,b.y,b.z,o.x,o.y,o.z); })[0];
       if(!mate) continue;
       boostAttempts[bi] = roundNum + "|" + matchNum;   // одно решение на место за раунд — когда пара впервые у места
       // вероятность: подсадок у про за раунд / сколько раз за раунд у ботов складывается такой момент (botE — замер boost.sh, вписан в данные
       // tools/measure/motion/boost_calib.py); без замера — rate·k
       if(hashRand(tick*331 + b.id.charCodeAt(b.id.length-1)*17 + bi*7) >= Math.min(1, q.botE ? q.rate/q.botE : q.rate*BOOST.k)) continue;
       var dn = DM.hypot(q.x - b.x, q.y - b.y) <= DM.hypot(q.x - mate.x, q.y - mate.y) ? b : mate, up = dn === b ? mate : b;
+      var geom=m3();
+      if(geom){
+        var trace=nadeTraceFn(), lower=physicalMotionStart(dn,geom,trace), upper=physicalMotionStart(up,geom,trace);
+        if(!lower?.onGround || !upper?.onGround || Math.abs(lower.z-upper.z)>STEP_UP_Z) continue;
+        var head=upper.z+(up.crouching ? 38 : 56);
+        if(trace([upper.x,upper.y,head],[upper.x,upper.y,head+q.lift],16,-1)) continue;
+      }
       var until = tick + Math.round(peekQ(q.dur, hashRand(tick*53 + bi))*TICK_HZ);
       jumpSetBoost(dn, {pair: up.id, top: false, until: until, lift: 0}); jumpSetBoost(up, {pair: dn.id, top: true, until: until, lift: q.lift});
-      up.baseX = dn.baseX; up.baseY = dn.baseY; jumpSetJump(up, {t: tick, up: true});
+      jumpSetJump(up, {t: tick, up: true});
       logEvent(up.id + ": подсадка на " + dn.id + " — " + calloutName(dn.x, dn.y));
       return;
     }

@@ -428,6 +428,7 @@ function stepPhysicalClimb(bot, climb){
 
 // Навигация задаёт направление и предел скорости; интегратор работает в игровых единицах.
 function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
+  if(bot._boost) return false;
   var geom=m3(), trace=nadeTraceFn();
   var old=physicalMotionStart(bot,geom,trace);
   if(!old) return false;

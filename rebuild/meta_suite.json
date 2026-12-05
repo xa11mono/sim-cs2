@@ -197,6 +197,7 @@
    "id": "ancient_defrem_m3",
    "map": "ancient",
    "family": "defrem",
+   "observer": "T",
    "match": 3,
    "at": "defuse"
   },
@@ -231,6 +232,7 @@
    "id": "ancient_defsilent_m3",
    "map": "ancient",
    "family": "defsilent",
+   "observer": "T",
    "match": 3,
    "at": "defuse"
   },
@@ -567,6 +569,7 @@
    "id": "mirage_defrem_m11",
    "map": "mirage",
    "family": "defrem",
+   "observer": "T",
    "match": 11,
    "at": "defuse"
   },
@@ -601,6 +604,7 @@
    "id": "mirage_defsilent_m11",
    "map": "mirage",
    "family": "defsilent",
+   "observer": "T",
    "match": 11,
    "at": "defuse"
   },

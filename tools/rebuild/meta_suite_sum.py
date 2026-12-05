@@ -12,7 +12,9 @@ def cls(r):
 rows = []; tot = collections.Counter(); grp = collections.defaultdict(collections.Counter)
 for f in sorted(os.listdir(d)):
     if not (f.endswith('.log') or f.endswith('.json')) or not f.startswith(pre): continue
-    try: r = json.load(open(os.path.join(d, f)))
+    try:
+        with open(os.path.join(d, f), encoding='utf-8-sig') as stream:
+            r = json.load(stream)
     except Exception: rows.append((f, 'непригодна', 'лог не дописан / ошибка')); tot['непригодна'] += 1; continue
     c, v = cls(r); fam = r.get('family'); tot[c] += 1; grp[fam][c] += 1
     rows.append((f.rsplit('.', 1)[0], c, '%s · м%s · тик %s · %s%s' % (fam, r.get('match'), r.get('at'), v[:90], (' · ' + (r.get('change') or '')[:50]) if r.get('change') else '')))
