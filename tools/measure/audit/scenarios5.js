@@ -112,7 +112,7 @@
     smokes.length = 0; smokes.push({x: p.x, y: p.y, born: tick - 200, until: tick + 20*TICK_HZ, team: "T"});
     V._spamDone = {}; V.heardSound = null; var hitT = null, a0 = null, back = null, sawS = false;
     for(var i = 0; i < 6*TICK_HZ; i++){
-      if(hitT === null && i % 4 === 0){ S._smokeShot = true; S.nextShotTick = 0; S.facing = Math.atan2(V.y-S.y, V.x-S.x); tryShoot(S, V, Math.hypot(V.x-S.x, V.y-S.y)); S._smokeShot = false;
+      if(hitT === null && i % 4 === 0){ blindBullet(S, {x: pv.x, y: pv.y, z: V.z});
         if(V.heardSound && V.heardSound.kind === "hit" && V.heardSound.tick === tick){ hitT = tick; a0 = V.ammo; } }
       smokes.forEach(function(q){ q.bholes = []; });   // (слияние с v271: дыры от пуль) — проверяем ответ на попадание, а не бой через дыру
       stepTick(); put(V, pv); put(S, ps); if(!V.alive) break;
@@ -121,7 +121,9 @@
       if(hitT !== null && back === null && V.ammo < a0) back = tick - hitT;
       if(hitT !== null && tick - hitT > 2*TICK_HZ) break;
     }
-    R.smoke_hit_returns_fire = {ok: back !== null && back <= 2*TICK_HZ, valid: hitT !== null && V.alive && !sawS, reactTicks: back, smokeBlocks: smokeBlocks(pv.x, pv.y, ps.x, ps.y)};
+    var blockedBySmoke = smokeBlocks(pv.x, pv.y, ps.x, ps.y);
+    var valid = hitT !== null && V.alive && !sawS && blockedBySmoke;
+    R.smoke_hit_returns_fire = {ok: valid && back !== null && back <= 2*TICK_HZ, valid: valid, reactTicks: back, smokeBlocks: blockedBySmoke};
   } catch(e){ R.smoke_hit_returns_fire = {ok: false, err: String(e).slice(0, 200)}; }
   return JSON.stringify(R);
 })();

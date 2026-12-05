@@ -31,16 +31,24 @@
       nearThrow: r1 !== false, nearFireDist: d1, farFireDist: d2, radius: NADE.molly.radius};
   } catch(e){ R.molly_thrower_not_at_feet = {ok: false, err: String(e).slice(0, 200)}; }
 
-  // (б): тиммейт стоит там, куда молотов реально упадёт (на 27 px ближе цели), хотя сама цель от него дальше радиуса —
-  // бросок не должен состояться. Раньше проверялась только точка цели.
+  // (б): союзник вне радиуса цели и в радиусе фактической посадки. Сначала измеряем посадку броском с тем же входом.
   try {
-    live(3); var th2 = bot("CT1"), mt = bot("CT2"), p2 = openSpot(300); park([th2, mt]); put(th2, p2); th2.nades.molly = 1;
-    var tgt = {x: p2.x + 200, y: p2.y}, land = {x: p2.x + 200 - 70/TICK_HZ/(1-0.96), y: p2.y};
-    put(mt, {x: land.x - 50, y: land.y});   // до точки падения 50 (< 72), до цели 77 (> 72)
-    var dT = Math.round(Math.hypot(mt.x-tgt.x, mt.y-tgt.y)), dL = Math.round(Math.hypot(mt.x-land.x, mt.y-land.y));
+    live(3); var th2 = bot("CT1"), p2 = openSpot(300); park([th2]); put(th2, p2); th2.nades.molly = 1;
+    var tgt = {x: p2.x + 200, y: p2.y};
+    var probe = throwNade(th2, "molly", tgt.x, tgt.y, false, "тест: контроль без союзника");
+    var actual = nadesInAir.find(function(n){ return n.thrower === th2 && n.aimX === tgt.x && n.aimY === tgt.y; });
+    if(!probe || !actual) throw new Error("нет контрольного броска: " + NADE_FAIL);
+    var land = {x: actual.tx, y: actual.ty}, err = Math.hypot(land.x-tgt.x, land.y-tgt.y), rr = fireRangePx("molly");
+    if(err <= .01) throw new Error("посадка совпадает с целью");
+    var d = rr - Math.min(err/2, rr/2);
+    var pos = {x: land.x + (land.x-tgt.x)*d/err, y: land.y + (land.y-tgt.y)*d/err};
+    live(3); th2 = bot("CT1"); var mt = bot("CT2"); park([th2, mt]); put(th2, p2); put(mt, pos); th2.nades.molly = 1;
+    var dT = Math.hypot(mt.x-tgt.x, mt.y-tgt.y), dL = Math.hypot(mt.x-land.x, mt.y-land.y);
     var r3 = throwNade(th2, "molly", tgt.x, tgt.y, false, "тест: тиммейт у точки падения");
-    var hit = 0; for(var k = 0; k < 200; k++){ stepTick(); put(th2, p2); put(mt, {x: land.x - 50, y: land.y}); if(inFire(mt.x, mt.y)) hit++; }
-    R.molly_mate_at_real_landing = {ok: r3 === false && hit === 0, valid: dT > NADE.molly.radius && dL < NADE.molly.radius, thrown: r3 !== false, mateTicksInFire: hit, mateToTarget: dT, mateToLanding: dL};
+    var blocked = r3 === false && NADE_FC === "ownZone" && th2.nades.molly === 1;
+    var hit = 0; for(var k = 0; k < 200; k++){ stepTick(); put(th2, p2); put(mt, pos); if(inFire(mt.x, mt.y, mt.z)) hit++; }
+    var valid = dT > rr && dL < rr;
+    R.molly_mate_at_real_landing = {ok: valid && blocked && hit === 0, valid: valid, thrown: r3 !== false, mateTicksInFire: hit, mateToTarget: dT, mateToLanding: dL};
   } catch(e){ R.molly_mate_at_real_landing = {ok: false, err: String(e).slice(0, 200)}; }
 
   // P1 (взгляд): запомненный угол cornerLook оказался точкой под ногами (бот потом встал туда, куда «смотрел» по пути:
