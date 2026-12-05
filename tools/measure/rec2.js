@@ -71,11 +71,11 @@ evOn('detonate', function(ph,A){ if(ph!=='in') return; var n=A[0]; if(roundState
 REC.rotx={n:0, rev:0, back:0, drop:0, ev:[]}; REC.bd=[]; var RX={}, BD=null, BS0=null;
 // При автоматическом переходе matchBegin восстанавливает состояние загрузки,
 // включая PROB. Снять отчёт нужно на конце текущего матча, до перехода.
-var movementEvidence = {airDrops:[], belowMap:0, belowCases:[], stalls:[], shots:{}, throwErrors:{}};
-var movementHistory = new Map(), movementPrevious = new Map(), movementBelow = new Set(), movementRound = null;
+var movementEvidence = {airDrops:[], belowMap:0, belowCases:[], maxStep:null, boosts:0, stalls:[], shots:{}, throwErrors:{}};
+var movementHistory = new Map(), movementPrevious = new Map(), movementPositions = new Map(), movementBelow = new Set(), movementRound = null;
 function movementEvidenceTick(){
   if(movementRound !== roundNum || roundState !== 'live'){
-    movementHistory.clear(); movementPrevious.clear(); movementBelow.clear(); movementRound = roundNum;
+    movementHistory.clear(); movementPrevious.clear(); movementPositions.clear(); movementBelow.clear(); movementRound = roundNum;
     if(roundState !== 'live') return;
   }
   for(var shot of tracers){
@@ -89,8 +89,17 @@ function movementEvidenceTick(){
     errors.push(DM.hypot(nade.tx-nade.aimX,nade.ty-nade.aimY)*PX_UNITS);
   }
   for(var b of bots){
-    if(!b.alive){ movementPrevious.delete(b.id); movementHistory.delete(b.id); movementBelow.delete(b.id); continue; }
+    if(!b.alive){ movementPrevious.delete(b.id); movementHistory.delete(b.id); movementPositions.delete(b.id); movementBelow.delete(b.id); continue; }
     var pm=b._pmotion, old=movementPrevious.get(b.id);
+    var before=movementPositions.get(b.id);
+    if(!before){ before=[b.x,b.y]; movementPositions.set(b.id,before); }
+    else {
+      var dx=b.x-before[0], dy=b.y-before[1], distance2=(dx*dx+dy*dy)*PX_UNITS*PX_UNITS;
+      if(distance2>(movementEvidence.maxStep?.distance2||0)) movementEvidence.maxStep={tick,round:roundNum,id:b.id,
+        distance2,from:before.slice(),to:[b.x,b.y],boost:!!b._boost,why:b._moveWhy};
+      before[0]=b.x;before[1]=b.y;
+    }
+    if(b._boost?.top && b._jump?.t===tick && b._jump.up) movementEvidence.boosts++;
     if(b.z<-1000){
       movementEvidence.belowMap++;
       if(!movementBelow.has(b.id)){

@@ -7,26 +7,9 @@
   },
   "rec": [
     {
-      "label": "v648_reach_mirage",
-      "ref": "0586655d708e3e517c4723d6d7b46039c2ef03f4",
+      "label": "v648_boost_mirage",
+      "ref": "5260d2701c22420ea0631daa66f54a19dcd7d2b4",
       "map": "mirage",
-      "matches": [
-        3,
-        7,
-        11,
-        13,
-        17,
-        19,
-        23,
-        29
-      ],
-      "ticks": 900000,
-      "complete": true
-    },
-    {
-      "label": "v648_reach_ancient",
-      "ref": "0586655d708e3e517c4723d6d7b46039c2ef03f4",
-      "map": "ancient",
       "matches": [
         3,
         7,
