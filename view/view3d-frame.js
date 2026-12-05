@@ -1,4 +1,11 @@
 // [хозяева: d3Frame, d3Tag] ========== Кадр Tactical 3D Rendering v1.0 ==========
+function d3LookHeight(bot, target){
+  if(target.aimHeight!=null) return target.aimHeight;
+  // Контакт уточняет только стойку уже выбранной цели. Порядок
+  // списка видимых игроков не задаёт направление камеры.
+  var contact = bot._sawEnemy && bot._visible?.find(function(o){ return o.x===target.x && o.y===target.y && o.z===target.z; });
+  return contact ? (contact.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2) : VIS_BODY.stand[0];
+}
 function d3Frame(opt){
   if(!D3.on || !D3.gl) return;
   opt = opt || {};
@@ -73,21 +80,12 @@ function d3Frame(opt){
     var eh = (fpb.crouching ? 46.0 : 64.0)*D3_KZ, ez = fpP0.z + eh;
     var firingPitch = shotPitch.get(fpb.id);
     var hasAimP = fpb._aimPitch != null || firingPitch != null;
-    var en = hasAimP ? null : (fpb._visible || []).filter(function(o){ return o.alive && o.team !== fpb.team; })
-      .filter(function(o){ var da = Math.atan2(o.y - fy, o.x - fx) - ff; da = Math.atan2(Math.sin(da), Math.cos(da)); return Math.abs(da) < D3_FP_AIM; })[0], ty, hd;
-    var pD;
+    var lt = fpb.lookTarget;
+    var aimed = lt?.z != null && Math.abs(DM.wrapPi(DM.atan2(lt.y-fy,lt.x-fx)-ff)) < D3_FP_AIM;
+    var pD = 0;
     if(hasAimP){ pD = Math.max(-1.48, Math.min(1.48, fpb._aimPitch != null ? -fpb._aimPitch * Math.PI / 180 : firingPitch)); }
-    else {
-      if(en){ ty = ((en.z || 0) + (en.crouching ? 46 : 62))*D3_KZ; hd = Math.max(8, Math.hypot(en.x - fx, en.y - fy)); }
-      else {
-        var lt3 = fpb.lookTarget;
-        var delta = lt3 ? DM.wrapPi(DM.atan2(lt3.y-fy,lt3.x-fx)-ff) : 0;
-        if(lt3?.z!=null && Math.abs(delta)<D3_FP_AIM){
-          ty=(lt3.z+VIS_BODY.stand[0])*D3_KZ;
-          hd=Math.max(8,Math.hypot(lt3.x-fx,lt3.y-fy));
-        } else { ty=ez; hd=80; }
-      }
-      pD = Math.atan2(ty - ez, hd);
+    else if(aimed){
+      pD = Math.atan2((lt.z+d3LookHeight(fpb,lt))*D3_KZ-ez, Math.max(8,Math.hypot(lt.x-fx,lt.y-fy)));
     }
     var nowP = (tick+al0)/TICK_HZ, FP = D3.fpP;
     if(hasAimP || !FP || FP.id !== fpb.id || nowP < FP.t || nowP - FP.t > 0.5){
@@ -128,7 +126,7 @@ function d3Frame(opt){
         back *= 0.6; up2 *= 0.6;
       }
       eye = [fx - Math.cos(ff)*back, ez + up2, fy - Math.sin(ff)*back];
-      if(!en && !hasAimP) tgt = [fx + Math.cos(ff)*90, ez - 6, fy + Math.sin(ff)*90];
+      if(!aimed && !hasAimP) tgt = [fx + Math.cos(ff)*90, ez - 6, fy + Math.sin(ff)*90];
       fov = 62*Math.PI/180;
     } else {
       fov = ((fpb._fpFov || D3.fpFov || 74))*Math.PI/180;

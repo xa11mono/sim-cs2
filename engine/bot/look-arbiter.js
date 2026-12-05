@@ -181,10 +181,17 @@ function lookTrace(b, R){
     return {key:c.j,area:calloutName(c.pt.x,c.pt.y),score:c.sc,factors:c.f,
       outcome:plan && c.j===plan.j ? "выбран" : c.sc<LOOK.minScore ? "ниже порога угрозы" : "другой угол или уровень важнее"};
   });
+  var line=pt ? "уровень цели неизвестен" : null;
+  if(pt && lookWallClose(b,pt)) line="препятствие в пределах " + LOOK_WALL_CLOSE + " px по направлению";
+  if(pt?.z!=null && b.z!=null && m3()){
+    var eye=b.z+(b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+    line=visMarch(b.x,b.y,eye,pt.x,pt.y,pt.z+VIS_BODY.stand[0]) ?
+      "линия от глаз к уровню груди свободна" : "линия от глаз к уровню груди перекрыта";
+  }
   dlog(b, "взгляд", (R.kind || "по ходу") + " ур." + R.lvl + (was ? " вместо " + (was.kind || "по ходу") : "") + "; варианты: " +
     (cand.map(function(c){ return c.kind + ":" + c.lvl + (c.out ? " (" + c.out + ")" : ""); }).join(", ") || "нет"), "_dlogL",
     {chose:R.kind||null,lvl:R.lvl,replaced:was ? was.kind||null : null,task:b.post?.tag,area,
-      target:pt ? [pt.x,pt.y,pt.z] : null, line:pt?.z==null || b._sawEnemy ? null : "видна с уровня глаз",cand,zones});
+      target:pt ? [pt.x,pt.y,pt.z] : null,line,cand,zones});
   B.lkPrev = {kind:R.kind,lvl:R.lvl,key};
 }
 function lookArbiterR(b){
