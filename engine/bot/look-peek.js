@@ -46,10 +46,12 @@ function lookOnMate(b, p){
 function openDirLook(b){
   var moving = b.curSpeed > 60*SPD_K && b.heading !== undefined;
   var postA = b.post && b.post.look ? DM.atan2(b.post.look.y-b.y, b.post.look.x-b.x) : null;
-  var refA = moving ? lookHeading(b) : postA;   // (18.11) отходит от врагов — «впереди» — к ним (look)
+  // Если свой ненадолго перекрыл обзор, ищем открытое направление
+  // рядом с текущим взглядом. Угол поста остаётся частью оценки.
+  var refA = moving ? lookHeading(b) : (b.facing ?? postA);
   // (v448, док владельца 28.10 №4: «перебивает взгляд у игрока 1» — м1 т1768: на развороте взял «открытое» на T Spawn в 1,27 рад от бега,
   // через 0,1 с бег выпрямился, а взгляд остался за спиной сбоку) на бегу «впереди» — в 0,9 рад от направления бега (как у взгляда про
-  // на ходу, 270), стоя — в 1,5 рад от угла поста, как было
+  // на ходу, 270), стоя — в 1,5 рад от текущего взгляда
   var aheadMax = moving ? 0.9 : 1.5;
   var ahead = function(q){ return refA === null || _angOff(DM.atan2(q.y-b.y, q.x-b.x), refA) <= aheadMax; };
   if(b._odl && tick - b._odl.t < 90 && b._odl.post === (b.post && b.post.id) && (!b._odl.p || ahead(b._odl.p))) return b._odl.p;

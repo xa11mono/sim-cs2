@@ -276,17 +276,21 @@ function lookFilter(b, look, LD){
   if(ordinary && look && look.z==null && !lookVisible(b, look)){
     var apL = appearFrom(b, look) || cornerLook(b, look);
     if(apL && apL !== look && lookVisible(b, apL)){ look = apL; if(LD) LD.steps.push("точка за стеной — смотрю, откуда выйдет"); } }
-  if(look && b._lookLvl <= LOOK_LEVEL.angle && lookOnMate(b, look)){ var alt = openDirLook(b);
+  if(look && ordinary && lookOnMate(b, look)){ var alt = lookControlPoint(b,openDirLook(b));
     if(alt){ look = alt; lookReasonSet(b, "open"); if(LD) LD.steps.push("на линии свой — взял другое открытое направление"); }
-    // (v413, Б5д-3) на бегу открытого направления впереди нет — по ходу движения, а не в спину своему
-    else if(lookMoving(b)){ look = null; lookReasonSet(b, null); if(LD) LD.steps.push("на линии свой, впереди открытого нет — по ходу движения"); } }
+    // Направление движения и уже начатый поворот остаются у их хозяев.
+    else { look = null; lookReasonSet(b, null); if(LD) LD.steps.push("на линии свой, рядом нет открытого направления"); } }
   // (п.5 владельца 29.10, м1 р2 т12072: по zont1x стреляли из B Short, арбитр выбрал «на звук», а этот фильтр повернул его на «открытое
   // рядом» — Stove, стрелок в 45–79° от взгляда) на звук / свой контакт — угол, из-за которого враг (cornerLook), даже если стена близко
   // (v551) взгляд на прыжок («jump») — в препятствие, на которое прыгает (фургон, ящик): «стена по взгляду» его не подменяет открытым направлением
-  if(ordinary && look && look.z==null){ var lw0 = look; look = openLook(b, look); if(LD && look !== lw0) LD.steps.push("стена по взгляду — взял открытое направление рядом"); }
+  if(ordinary && look && look.z==null){
+    var lw0 = look, open = openLook(b,look);
+    look = lookControlPoint(b,open);
+    if(LD && open !== lw0) LD.steps.push(look ? "стена по взгляду — взял открытое направление рядом" : "открытая точка не видна с текущего этажа");
+  }
   if(ordinary && look?.z==null){
     var wla = look ? DM.atan2(look.y-b.y, look.x-b.x) : (!(b.curSpeed > 15*SPD_K) && b.facing !== undefined ? b.facing : null);
-    if(wla !== null && flatWallAhead(b, wla, 80)){ var wal = openDirNear(b, wla); look = wal || null; if(wal) lookReasonSet(b, (b.lookReason||"") + "+open"); if(LD) LD.steps.push(wal ? "стена в 80 px — повернул на открытое" : "стена в 80 px — открытого нет"); }
+    if(wla !== null && flatWallAhead(b, wla, 80)){ var wal = lookControlPoint(b,openDirNear(b,wla)); look = wal || null; if(wal) lookReasonSet(b, (b.lookReason||"") + "+open"); if(LD) LD.steps.push(wal ? "стена в 80 px — повернул на открытое" : "стена в 80 px — открытого нет"); }
   }
   var urg = lookUrgent(b), lk0 = look, traceLength=LD?.steps.length;
   look = smoothLookFilter(b, look, urg, LD);

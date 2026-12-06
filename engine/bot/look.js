@@ -430,6 +430,7 @@ function smoothLookFilter(b, look, urgent, LD){
   // скрылась за стеной — держать нечего: удержание снимается (проверка раз в 4 тика — путь бота «за угол» за это время короче шага)
   if(S?.pt && (tick & 3) === 0 && (S.pt.z!=null ? !lookControlPoint(b,S.pt) : moving && !lookVisible(b,S.pt))){ b._sl = S = null; }
   if(!look){
+    if(S?.proposal) S.proposal=null;
     if(!moving){ return look; }
     if(urgent === 2){ b._sl = null; return look; }
     if(S && S.pt && !slSub(S.key) && tick - S.since < slHold(b, S, true)) return S.pt;   // угол ещё не «досмотрели» (мельком / замену — не досматривает)
@@ -437,6 +438,24 @@ function smoothLookFilter(b, look, urgent, LD){
     return look;
   }
   var aN = DM.atan2(look.y-b.y, look.x-b.x);
+  var kN = slKey(b);
+  var check = b._chk;
+  var selectedCheck = moving && !urgent && check?.moving && !check.done &&
+    tick<check.until && kN===check.j && kN!==S?.key;
+  // Широкий перевод без свежей угрозы должен пережить два пересчёта
+  // распределения углов. Уже назначенную последовательную проверку
+  // исполняем сразу.
+  if(moving && !urgent && !selectedCheck && b.lookReason==="look" && kN!==S?.key &&
+     b.facing!=null && _angOff(aN,b.facing)>HAND_FIGHT){
+    if(!S) S=slNew(b,null);
+    if(!S.proposal || S.proposal.key!==kN || _angOff(S.proposal.yaw,aN)>HAND_FIGHT)
+      S.proposal={key:kN,yaw:aN,since:tick};
+    if(tick-S.proposal.since<2*LOOK.planTicks){
+      if(LD) LD.steps.push("широкий поворот на ходу: проверяет устойчивость оценки направления");
+      return S.pt;
+    }
+    S.proposal=null;
+  } else if(S?.proposal) S.proposal=null;
   if(urgent === 2 || !S){ slNew(b, look); return look; }
   if(!S.pt){                                                                     // сейчас смотрит по ходу
     if(moving && tick - S.since < slHold(b, S, true, !!urgent)) return null;
@@ -457,8 +476,7 @@ function smoothLookFilter(b, look, urgent, LD){
   if(dA < SL.refine && !moving && !urgent){ if(tick - S.since < slHold(b, S, false)) return S.pt; S.pt = {x:look.x,y:look.y,z:look.z}; S.since = tick; S.hold = null; return look; }   // уточнил — новый срок
   if(dA < SL.refine){ S.pt = {x:look.x,y:look.y,z:look.z}; return look; }          // то же направление — просто уточняем точку (В147: до 5°, было до 20° — SL.same; сдвиги 5–20° шли без удержания: крупных поворотов в 1,7 раза больше про)
   // (v583a, Д4) на ходу та же зона плана — держим её: точка зоны с нового места (угол меняется сам), срок удержания не сбрасывается
-  var kN = slKey(b);
-  if(moving && !urgent && b._chk?.moving && !b._chk.done && tick<b._chk.until && kN===b._chk.j && kN!==S.key){
+  if(selectedCheck){
     slNew(b, look); return look;
   }
   // (отметка владельца 18.11, видео игрока 6 у B: «хочет смотреть на край зоны, а смотрит в стену и ящик») точка той же зоны на ходу пересчитывалась

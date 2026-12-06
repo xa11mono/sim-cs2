@@ -78,6 +78,7 @@ declare var TICK_HZ: number;                       // 540:2 — тиков в с
 declare var roundNum: number;                      // 520:2
 declare var BZ: { ids: unknown[] };                // 200:16 — зоны карты команды (только длина списка)
 declare var LOOK_REPLAN: { [team: string]: boolean };   // 270:315 {CT, T}
+declare var LOOK: { readonly planTicks: number };
 declare var LOOK_LEVEL: { [level: string]: number };    // 270:468
 declare var LOOKDBG: { on: boolean };              // 270:460
 declare var AIM_LAG: number;                       // 490:12 — с
