@@ -170,6 +170,23 @@ function fightRand(b, salt){ return hashRand(tick*31 + b.id.charCodeAt(0)*17 + b
 // и жив, бот в обмене не позади (получил от всех с начала перестрелки не больше, чем нанёс ему), второй видимый враг — только если свой рядом
 // может его открыть (размен), бот не перезаряжается. Чисел нет: «впереди» — сравнение урона, а не порог HP (в ответе чисел нет)
 function duelHits(L, t0, id){ var s = 0; (L || []).forEach(function(h){ if(h[0] >= t0 && (id == null || h[1] === id)) s += h[2]; }); return s; }
+function knownDuelDmgOut(b, t0, id){
+  var HT = teamIntel[b.team] && teamIntel[b.team].hurt; if(!HT) return 0;
+  if(id != null) return duelHits(HT[id] && HT[id].hits, t0, null);
+  var s = 0; for(var k in HT) s += duelHits(HT[k] && HT[k].hits, t0, null); return s;
+}
+function knownEnemyHp(b, id){
+  var h = teamIntel[b.team] && teamIntel[b.team].hurt && teamIntel[b.team].hurt[id];
+  return h ? Math.max(1, h.hp) : 100;
+}
+function knownLastShotTick(b, enemy){
+  if(!enemy) return -1;
+  var best = -1;
+  if((b._visible || []).indexOf(enemy) >= 0 && enemy.lastShotTick != null) best = Math.max(best, enemy.lastShotTick);
+  if(b.heardSound && b.heardSound.src === enemy.id) best = Math.max(best, b.heardSound.tick || -1);
+  if(b._shotAtBy === enemy && b._shotAtT != null) best = Math.max(best, b._shotAtT);
+  return best;
+}
 // (v518b, пак 09.11 п.5) задача требует давить, а не дуэль «по таблице»: числа перестрелки про (PEEK_PRO) — про одиночную дуэль; а когда сбивают
 // дефуз / не успевают дефузнуть (taskSlackSec, 110 — бомба) или T идёт выходом к своей точке на сайте — стоять за укрытием нельзя. Владелец:
 // А-39 «трое T просто стоят … не дают даже дефуз сбить», А-5 «никто не протягивает раш». Тогда: на линии — пока не проигрывает обмен
@@ -230,14 +247,14 @@ function duelFoe(b, e, at){
 function duelOdds(b, e, x, y){
   if(!e || !e.alive) return null;
   var d = DM.hypot(x-b.x, y-b.y), P = {x:x, y:y, px:x, py:y, weapon:e.weapon, crouching:e.crouching, alive:true};
-  var B = duelBalance(b, P, d, Math.max(1, 100 - duelHits(b._hitOut, roundStartTick, e.id)), [P]);
+  var B = duelBalance(b, P, d, knownEnemyHp(b, e.id), [P]);
   var need = Math.min(B.mine.shots, (b.weapon && b.weapon.mag) || B.mine.shots);
   return {mine: B.mine, theirs: B.theirs, ammoOk: !b._reloading && b.ammo >= need, ok: !b._reloading && b.ammo > 0 && !B.lose};
 }
 function duelEval(b, F, cover){
   var e = duelFoe(b, F.e, F.at); if(!e || !e.alive) return null;
   var vis = (b._visible || []).filter(function(o){ return o.alive && o.team !== b.team; }), seesE = vis.indexOf(F.e) >= 0;
-  var eHp = Math.max(1, 100 - duelHits(b._hitOut, roundStartTick, e.id));
+  var eHp = knownEnemyHp(b, e.id);
   var B = duelBalance(b, e, DM.hypot(e.x-b.x, e.y-b.y), eHp, vis.length ? vis : [e]);
   var canShoot = !b._reloading && b.ammo > 0;
   var ret = cover ? DM.hypot(cover.x-b.baseX, cover.y-b.baseY)/(SPEED*weaponSpeedMul(b)) : Infinity;
@@ -311,7 +328,7 @@ function fightCycleTick(b, busy){
       if(DV && DV.sees && (DV.win || (DV.trapped && !b._reloading && b.ammo > 0))){ F.until = tick + Math.max(b.reactionTicks || 1, 8); fcWhy(b, DV.win ? "остался: размен мой" : "остался: уйти не успею");
         if(!b._fcD || tick - b._fcD > 4*TICK_HZ){ b._fcD = tick; logEvent(b.id+": "+(DV.win ? "размен мой" : "уйти не успею")+" (мне до фрага "+DV.mine.toFixed(2)+" с, им "+DV.theirs.toFixed(2)+" с, до укрытия "+(DV.ret < 99 ? DV.ret.toFixed(2) : "—")+" с) — стреляю дальше"); }
         return; }
-      if(push && duelHits(b._hitIn, F.t0, null) - duelHits(b._hitOut, F.t0, e.id) < FIGHT_PUSH_LOSE && !b._reloading && b.ammo > 0){
+      if(push && duelHits(b._hitIn, F.t0, null) - knownDuelDmgOut(b, F.t0, e.id) < FIGHT_PUSH_LOSE && !b._reloading && b.ammo > 0){
         F.until = tick + Math.max(b.reactionTicks || 1, Math.round(peekQ(D.dur, fightRand(b, 9))*TICK_HZ)); fcWhy(b, "остался: давлю по задаче");
         if(!b._fcP || tick - b._fcP > 4*TICK_HZ){ b._fcP = tick; logEvent(b.id+": давлю по задаче — остаюсь на линии"); }
         return; }
@@ -343,7 +360,7 @@ function fightCycleTick(b, busy){
     F.retreat = false;
     // раненого мной врага (в обмене впереди) — выглядывает добить (ответ нейросети: пик становится дуэлью, если «можно добить раненого»);
     // иначе — доля повторного пика про
-    var fin = F.e && F.e.alive && duelHits(b._hitOut, F.t0, F.e.id) > duelHits(b._hitIn, F.t0, null);
+    var fin = F.e && F.e.alive && knownDuelDmgOut(b, F.t0, F.e.id) > duelHits(b._hitIn, F.t0, null);
     // (v520) выглянуть снова — по той же оценке (с места, где враг был виден): размен мой, добить раненого или задача; патронов на врага мало —
     // сначала перезарядка за укрытием (ждёт, не выходит); проигрываю — не выглядывает, перестрелка для него закончена (жребия 26 % больше нет)
     var FE = duelFoe(b, F.e), DO = FE ? duelOdds(b, FE, FE.x, FE.y) : null;
@@ -372,14 +389,14 @@ function fightCycleTick(b, busy){
       if(wl > 0.5){ var wx = F.ax + wdx/wl*PEEK_WIDE_EXTRA/PX_UNITS, wy = F.ay + wdy/wl*PEEK_WIDE_EXTRA/PX_UNITS;
         if(!stepBlocked(F.ax, F.ay, wx, wy, b) && navNearLevel(wx, wy, 0, b.z) && !inFire(wx, wy, b.z)){ F.ax = wx; F.ay = wy; } else F.pk = "mid"; } else F.pk = "mid"; }
     // (ответ 4) против AWP (оружие врага видно) — сначала плечо: выстрелил — выглядывает целиком, пока он перезаряжается; нет — через паузу про
-    if(FE && ((FE.weapon && FE.weapon.key === "AWP") || (FE === F.e ? seenPrimary(FE, b) : FE.primary) === "AWP")){ var shp = fightShoulderPt(b, FE, F.cx, F.cy, F.ax, F.ay); if(shp) F.sh = {x:shp.x, y:shp.y, t0:0, shot:F.e.lastShotTick || -1, done:false}; }
+    if(FE && ((FE.weapon && FE.weapon.key === "AWP") || (FE === F.e ? seenPrimary(FE, b) : FE.primary) === "AWP")){ var shp = fightShoulderPt(b, FE, F.cx, F.cy, F.ax, F.ay); if(shp) F.sh = {x:shp.x, y:shp.y, t0:0, shot:knownLastShotTick(b, F.e), done:false}; }
   }
   // (отметка владельца 18.11 №7) уходит из-под линии по задаче (escape: укрытие на перезарядку, отход раненого) — ноги ведёт путь задачи (tick,
   // fcSwingGo), цикл свою точку укрытия не тянет: было — путь к укрытию и цикл к своему гасили друг друга, бот стоял на открытом
   // дошёл — его укрытие и есть место задачи (у цикла было своё — то, откуда ушёл, на открытом)
   if(b.post && taskProp(b.post.tag, "escape")){ if(F.ph === "off"){ F.cx = b.post.x; F.cy = b.post.y; } if(!b.atPost){ F.mv = 0; return; } }
   var shOn = F.ph === "back" && F.sh && !F.sh.done;
-  if(shOn && F.e && (F.e.lastShotTick || -1) > F.sh.shot){ F.sh.done = true; shOn = false; }   // AWP выстрелил (слышно) — выглядывает целиком
+  if(shOn && F.e && knownLastShotTick(b, F.e) > F.sh.shot){ F.sh.done = true; shOn = false; }   // AWP выстрелил (увидел или услышал) — выглядывает целиком
   var tx = F.ph === "off" ? F.cx : shOn ? F.sh.x : F.ax, ty = F.ph === "off" ? F.cy : shOn ? F.sh.y : F.ay;
   var d = DM.hypot(tx-b.baseX, ty-b.baseY);
   if(d < 2 && shOn){ if(!F.sh.t0) F.sh.t0 = tick; if(tick - F.sh.t0 >= peekQ(D.pause, fightRand(b, 7))*TICK_HZ) F.sh.done = true; return; }   // плечо показано — ждёт выстрела до паузы про

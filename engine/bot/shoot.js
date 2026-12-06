@@ -334,7 +334,9 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
       // граница HP: настоящий урон не меньше, падение, чужие гранаты и износ брони её только понижают. Было: точное target.hp
       var dmgLo = Math.round(base * (hitSnd === "hshelm" ? 4*w.armorPen : hitSnd === "hs" ? 4 : hitSnd === "kevlar" ? Math.min(0.75, w.armorPen) : 0.75));
       var prevH = HT[target.id], dmgK = (prevH ? prevH.dmg : 0) + dmgLo, hpK = Math.max(1, 100 - dmgK);
-      HT[target.id] = {hp:hpK, dmg:dmgK, tick:tick, by:shooter.id};
+      var hList = (prevH && prevH.hits) ? prevH.hits.slice(-15) : [];
+      hList.push([tick, shooter.id, dmgLo]);
+      HT[target.id] = {hp:hpK, dmg:dmgK, tick:tick, by:shooter.id, hits:hList};
       if(hpK <= 40 && (!prevH || prevH.hp > 40)) voiceLog(shooter.team, "hurt"+target.id, shooter.id, "тапнул "+target.id+" на "+dmgK);
     }
     if(killed){

@@ -133,7 +133,7 @@ function tBrainExecGo(K){
       if(!XG.go){ goNow = false; if(K.tt._smWaitLog !== XG.why){ K.tt._smWaitLog = XG.why; logEvent("T: ждём — "+XG.why); exuEv("wait", null, {why:XG.why}); } }
     }
     if(goNow){
-      tPhaseSet(K.tt, "execute", "tBrainExecGo"); K.tt.execStart = tick; siteHeatPending[K.tt.site] = 1;
+      tPhaseSet(K.tt, "execute", "tBrainExecGo"); K.tt.execStart = tick;
       exuEv("exec", null, {site:K.tt.site, late:K.secLeft < EXU_LATE});
       logEvent("T: выход на "+K.tt.site+"!"+(K.tt._waitLog ? " (все собрались)" : ""));
     }
@@ -150,7 +150,7 @@ function tBrainExecGo(K){
     // Connector) раннее «не спешим» (proTempo, до 22 с) — не когда наш уже стоит на сайте: сайт взят, заходим
     var ourOnSite = bots.some(function(o){ return o.team === "T" && o.alive && (onSite(K.site, o.x, o.y) || DM.hypot(o.x-K.site.x, o.y-K.site.y) < 450); });
     if(!K.tt._fastGo && pickSig && aliveCount("T") >= 4 && (tick - roundStartTick > 22*TICK_HZ || ourOnSite) && iglTake(K.tt, pickSig.tick)){
-      tFastGo(K.tt, function(){ tPhaseSet(K.tt, "execute", "tBrainExecGo"); K.tt.execStart = tick; siteHeatPending[K.tt.site] = 1;
+      tFastGo(K.tt, function(){ tPhaseSet(K.tt, "execute", "tBrainExecGo"); K.tt.execStart = tick;
         voiceLog("T", "pick"+K.tt.site, "IGL", "минус на "+K.tt.site+", заходим сразу!");
         logEvent("T: выход на "+K.tt.site+"! (сняли CT на сайте)"); });
     }
@@ -311,7 +311,7 @@ function tBrainMidTake(K){
       var was = K.tt.site;
       if(seenHere > 0 && seenOther === 0 && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "добивание", "последних видели у своего сайта")){ tSetSite(K.tt, K.other);   // (22.11, Ж16) последних видели у нас, но сайт берётся — добиваем здесь
         K.site = SITES[K.tt.site]; K.g = GEO[K.tt.site]; K.other = K.tt.site === "A" ? "B" : "A"; }
-      K.tt.fewGo = true; tPhaseSet(K.tt, "execute", "tBrainMidTake"); K.tt.execStart = tick; siteHeatPending[K.tt.site] = 1;
+      K.tt.fewGo = true; tPhaseSet(K.tt, "execute", "tBrainMidTake"); K.tt.execStart = tick;
       voiceLog("T", "few"+roundNum, "IGL", was !== K.tt.site ? "ПЕРЕКОЛЛ "+was+" → "+K.tt.site+": их осталось "+aCT+", на "+was+" видели — заходим сейчас!"
                                                            : "их осталось "+aCT+" — заходим сейчас, бомба на "+K.tt.site+"!");
       logEvent("T: выход на "+K.tt.site+"! (CT осталось "+aCT+")"); });
@@ -330,7 +330,7 @@ function tBrainMidTake(K){
     // (v381, М132) или по расстановке: на нашем сайте видели одного, и по увиденному в других районах там больше одного не ждут
     var srS = K.tt.setupRead && tick - roundStartTick <= 40*TICK_HZ ? K.tt.setupRead.E[K.tt.site] : null;
     if(eS.seen === 1 && (beliefCount("T", BZ.siteNear[K.tt.site]||[]) < 1.4 || srS != null && srS <= 1.2) && aliveT2 >= 4 && iglReads(K.tt, "so")){
-      K.tt.soloGo = true; tFastGo(K.tt, function(){ tPhaseSet(K.tt, "execute", "tBrainMidTake"); K.tt.execStart = tick; siteHeatPending[K.tt.site] = 1;
+      K.tt.soloGo = true; tFastGo(K.tt, function(){ tPhaseSet(K.tt, "execute", "tBrainMidTake"); K.tt.execStart = tick;
         voiceLog("T", "solo"+K.tt.site, "IGL", "на "+K.tt.site+" один — заходим сейчас!");
         logEvent("T: выход на "+K.tt.site+"! (по инфе там соло)"); });
     }

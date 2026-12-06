@@ -154,9 +154,33 @@ function checkRoundEnd(){
   }
   endRound(ctAlive ? "CT" : (tAlive ? "T" : null), "elim");
 }
+function ctObserveSiteHeat(){
+  var tc = typeof teamTac !== "undefined" && teamTac.CT;
+  if(tc && tc.call && tc.call.site) siteHeatPending[tc.call.site] = 1;
+  var TI = teamIntel && teamIntel.CT;
+  if(TI && TI.plantHeard && SITES){
+    var pdA = SITES.A ? DM.hypot(TI.plantHeard.x - SITES.A.x, TI.plantHeard.y - SITES.A.y) : Infinity;
+    var pdB = SITES.B ? DM.hypot(TI.plantHeard.x - SITES.B.x, TI.plantHeard.y - SITES.B.y) : Infinity;
+    if(pdA < pdB && pdA < 600) siteHeatPending.A = 1; else if(pdB < pdA && pdB < 600) siteHeatPending.B = 1;
+  }
+  (typeof bots !== "undefined" ? bots : []).forEach(function(b){
+    var ps = b.team === "CT" && b.know && (b.know.plantSeen || (b.know.planted && !b.know.plantGuess && b.know.plantSite));
+    if(ps) siteHeatPending[ps] = 1;
+  });
+  var sig = TI && TI.sig;
+  if(!sig || !SITES) return;
+  sig.forEach(function(g){
+    if(g.type !== "spotted" && g.type !== "sound" && g.type !== "died") return;
+    var dA = SITES.A ? DM.hypot(g.x - SITES.A.x, g.y - SITES.A.y) : Infinity;
+    var dB = SITES.B ? DM.hypot(g.x - SITES.B.x, g.y - SITES.B.y) : Infinity;
+    if(dA < 550 && dA < dB) siteHeatPending.A = 1;
+    else if(dB < 550 && dB < dA) siteHeatPending.B = 1;
+  });
+}
 function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
   if(SANDBOX.on) return simEvOut(_ev);   // (v536) песочница: раунд не кончается (sandbox)
   if(DEMOV.on) return simEvOut(_ev);     // (v571) раунд из демки: кончается по демке (demo)
+  ctObserveSiteHeat();
   for(var shk in siteHeatPending){ siteHeat[shk] = (siteHeat[shk]||0) + 1; } siteHeatPending = {};
   if(winner){ score[winner]++; }
   if(teamTac.T && teamTac.T.tac && teamTac.T.tac.style === "rush"){ RMEM.rush.push({site:teamTac.T.site, round:roundNum}); if(RMEM.rush.length > 6) RMEM.rush.shift(); }

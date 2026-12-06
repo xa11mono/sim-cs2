@@ -7048,7 +7048,7 @@
     "damage.js:148",
     "damage.js:148",
     "shoot.js:68",
-    "round.js:159",
+    "round.js:182",
     "tick-step.js:30",
     "modes.js:148",
     "modes.js:155",
@@ -7219,14 +7219,14 @@
    "var": "RUN_MATCH_SUB",
    "class": "диагностика",
    "read_by_core": [
-    "round.js:269"
+    "round.js:293"
    ]
   },
   {
    "var": "SANDBOX",
    "class": "показ",
    "read_by_core": [
-    "round.js:158",
+    "round.js:181",
     "move.js:122",
     "move.js:123",
     "tick-step.js:29",
@@ -7332,7 +7332,7 @@
     "journal.js:126",
     "items.js:55",
     "shoot.js:322",
-    "shoot.js:394",
+    "shoot.js:396",
     "tick-jump.js:10",
     "tick-step.js:151",
     "src/snapshot.js:187",
@@ -7370,13 +7370,13 @@
     "smoke-react.js:88",
     "smoke-react.js:88",
     "smoke-react.js:88",
-    "shoot.js:394",
     "shoot.js:396",
-    "shoot.js:396",
-    "shoot.js:414",
-    "shoot.js:414",
+    "shoot.js:398",
+    "shoot.js:398",
+    "shoot.js:416",
+    "shoot.js:416",
     "round.js:104",
-    "round.js:227",
+    "round.js:251",
     "modes.js:225",
     "src/snapshot.js:185",
     "src/snapshot.js:185"

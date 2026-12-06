@@ -35,8 +35,9 @@ function emitSound(src, x, y, rOpen, rWall, kind, seed){
 function reloadHeard(b, w){
   soundEv("sndBody", "reload", b.x, b.y);
   var hs = emitSound(b, b.x, b.y, 380, 220, "reload", tick*29 + (b.id.charCodeAt(b.id.length-1)||0)*7);
+  var rlUntil = tick + Math.round(((b.weapon && b.weapon.reload) || 3) * TICK_HZ);
   hs.forEach(function(o){
-    o._heardReload = {id:b.id, x:o.heardSound.x, y:o.heardSound.y, until:b.reloadUntil};
+    o._heardReload = {id:b.id, x:o.heardSound.x, y:o.heardSound.y, until:rlUntil};
     if(!o._rlVoice || o._rlVoice + 3*TICK_HZ < tick){ o._rlVoice = tick; voiceLog(o.team, "rl"+b.id, o.id, "перезарядка "+calloutName(o.heardSound.x, o.heardSound.y).replace(/^на /, "")+"!"); }
     // по голосу знают и ближние тиммейты
     bots.forEach(function(m){ if(m !== o && m.alive && m.team === o.team && nearP(m.x, m.y, m.z, o.x, o.y, o.z, 500)) m._heardReload = o._heardReload; });

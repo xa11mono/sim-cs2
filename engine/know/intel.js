@@ -221,6 +221,16 @@ function knownRole(o){
 function intelTradeMiss(bot){
   return BAL.execErr && bot.prof && hashRand(tick*29 + bot.id.charCodeAt(1)*11) < (1-prof(bot, "disc"))*0.12;
 }
+function intelKnownKillerPos(team, victim, killer, saw){
+  if(!killer) return null;
+  if(saw || bots.some(function(o){ return o.alive && o.team === team && (o._visible || []).indexOf(killer) >= 0; }))
+    return {x: killer.x, y: killer.y};
+  var BL = beliefLast[team], q = BL && BL[killer.id];
+  if(q && tick - q.tick <= 4*TICK_HZ) return {x: q.x, y: q.y};
+  var hs = victim && victim.heardSound;
+  if(hs && hs.src === killer.id && tick - hs.tick <= 4*TICK_HZ) return {x: hs.x, y: hs.y};
+  return null;
+}
 function intelDeath(victim, killer, side){
   if(!victim || roundState !== "live") return;
   // (v519, пак 09.11 п.10; А-38: «убили мид, убили двоих опорников A, а опорник другого сайта до сих пор стоит» — «T у другого сайта» считался
@@ -261,11 +271,12 @@ function intelDeath(victim, killer, side){
   // T по ней решали «сняли опорника A — заходим», «минус на другом сайте — перекол»). Нет памяти о игроке — роль неизвестна (null)
   if(killer) intelPush(killer.team, {type:"kill", x:victim.x, y:victim.y, id:victim.id, role:knownRole(victim), by:killer.id, conf:1});
   if(victim.team === "T" && !(bomb && bomb.state === "planted")) tDeathAdd(victim);
+  var kpKnown = killer ? intelKnownKillerPos(victim.team, victim, killer, saw) : null;
   // журнал смертей для IGL: кто, где, в какой фазе, откуда стреляли, разменяли ли
   if(teamTac.T && bomb && bomb.state !== "planted"){
     var TTd = teamTac.T; TTd._dl = TTd._dl || [];
     if(victim.team === "T"){
-      var kx0 = killer ? (saw ? killer.x : killer.x + (hashRand(tick*17+3)-0.5)*160) : null, ky0 = killer ? (saw ? killer.y : killer.y + (hashRand(tick*19+5)-0.5)*160) : null;
+      var kx0 = kpKnown ? kpKnown.x : null, ky0 = kpKnown ? kpKnown.y : null;
       TTd._dl.push({t:"T", tick:tick, x:victim.x, y:victim.y, kx:kx0, ky:ky0, kid:killer ? killer.id : null, role:victim.tRole, phase:TTd.phase, traded:false});
     } else {
       TTd._dl.push({t:"CT", tick:tick, x:victim.x, y:victim.y, phase:TTd.phase});
@@ -279,8 +290,8 @@ function intelDeath(victim, killer, side){
   // сразу выходит на убийцу, пока тот перезаряжается/меняет позицию; это
   // срывает бота с тактики на ~3.5с). Разменивают 1–2 ближайших ПО ПУТИ.
   var traders = [];
-  if(killer && killer.alive){
-    var kp = saw ? {x:killer.x, y:killer.y} : {x:killer.x + (hashRand(tick*31 + 5)-0.5)*160, y:killer.y + (hashRand(tick*57 + 9)-0.5)*160};
+  if(killer && killer.alive && kpKnown){
+    var kp = {x: kpKnown.x, y: kpKnown.y};
     var cands = [];
     bots.forEach(function(o){
       if(!o.alive || o.team !== victim.team || o === victim || o.planting || o.defusing || o._sawEnemy) return;
@@ -332,7 +343,7 @@ function intelDeath(victim, killer, side){
   // подменяет и в одиночку и при двух живых: дыра у него под боком, его место от этого не открывается
   if(!traders.length && fillPh && !(bomb && bomb.state === "planted") && aliveCount(victim.team) >= 2 && !teamSaving(victim.team)){
     var fc = victim.post && DM.hypot(victim.post.x-victim.x, victim.post.y-victim.y) < 600 ? {x:victim.post.x, y:victim.post.y} : {x:victim.x, y:victim.y};
-    var fl = killer ? {x:killer.x + (saw ? 0 : (hashRand(tick*37+7)-0.5)*160), y:killer.y + (saw ? 0 : (hashRand(tick*41+3)-0.5)*160)} : (victim.post && victim.post.look) || null;
+    var fl = kpKnown ? {x:kpKnown.x, y:kpKnown.y} : ((victim.post && victim.post.look) || null);
     var fBest = null, fL = Infinity;
     // решает по тому, что знает команда (владелец 13.10: «умно, а то будут дырки в защите»): место ещё кто-то держит (свой
     // ≤400 px) — подменять незачем; уходит только тот, чьё место остаётся под присмотром (рядом напарник ≤ TRADE_R) и у кого
@@ -363,9 +374,9 @@ function intelDeath(victim, killer, side){
   }
   // IGL: энтри сняли на выходе — вторая волна не пикает тот же угол "в лоб":
   // ближайший с флешкой кидает поп-флешку на убийцу, размен идёт под неё
-  if(victim.team === "T" && killer && killer.alive && teamTac.T && teamTac.T.phase === "execute" &&
+  if(victim.team === "T" && killer && killer.alive && kpKnown && teamTac.T && teamTac.T.phase === "execute" &&
      (victim.tRole === "entry" || !teamTac.T._popDone)){
-    var kpF = {x:killer.x + (saw ? 0 : (hashRand(tick*23+1)-0.5)*140), y:killer.y + (saw ? 0 : (hashRand(tick*29+2)-0.5)*140)};
+    var kpF = {x: kpKnown.x, y: kpKnown.y};
     var flc = bots.filter(function(o){ return o.alive && o.team === "T" && o !== victim && o.nades && o.nades.flash > 0 && !o.planting &&
       !(bomb.state === "carried" && bomb.carrier === o) && DM.hypot(o.x-victim.x, o.y-victim.y) < 750; })
       .sort(function(a, c){ var ta = traders.some(function(T){ return T.b === a; }) ? 200 : 0, tc = traders.some(function(T){ return T.b === c; }) ? 200 : 0;
@@ -388,12 +399,12 @@ function intelDeath(victim, killer, side){
     if(intelTradeMiss(b)){ noteMistake(b, "не разменял "+victim.id); return; }
     // стрелка не видели и он не рядом — это не трейд, а второй пик в тот же
     // прострелянный угол: не лезть туда же ~8с (держать, ждать, обходить)
-    if(!saw || (killer && DM.hypot(killer.x-b.x, killer.y-b.y) > 650)){
+    if(!kpKnown || (killer && DM.hypot(kpKnown.x-b.x, kpKnown.y-b.y) > 650)){
       knowAvoidPeek(b, {x:victim.x, y:victim.y}, 8);
       return;
     }
     tradeAlertSet(b, 150);
-    if(killer){ knowSound(b, {x:killer.x, y:killer.y, tick:tick, team:killer.team, src:killer.id, kind:"call"}); }
+    if(killer && kpKnown){ knowSound(b, {x:kpKnown.x, y:kpKnown.y, tick:tick, team:killer.team, src:killer.id, kind:"call"}); }
   });
 }
 // лог коллов — не спамить: раз в 4с на команду+зону
