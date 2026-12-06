@@ -37,22 +37,35 @@ function pickSaveSpot(b){
   return best ? {x:best.x, y:best.y} : {x:CT_SPAWN.x, y:CT_SPAWN.y};
 }
 // укрытие для сейва T: подальше от известных CT и от сайтов, не на виду у живых CT
-// (v381, М137) доля раундов, где T в меньшинстве до планта выжили без планта (сейв), у про: [T][CT] → [> 55 с, 30–55 с, < 30 с до конца
-// раунда]; демки Ancient + Mirage, среднее двух карт (tools/measure: скрипт в DECISIONS v381), 30–316 раундов на клетку
-var T_SAVE_PRO = {1: {2: [0.09, 0.06, 0.18], 3: [0.04, 0.09, 0.18], 4: [0.05, 0.10, 0.27], 5: [0.02, 0.09, 0.21]},
-                  2: {3: [0.10, 0.11, 0.20], 4: [0.08, 0.14, 0.27], 5: [0.08, 0.19, 0.35]}};
-// (v519, пак 09.11 п.22; А-19: «бежал ставить в клатче 1в3 и на полпути получил сейв, хотя успевал») решение о сейве — одно на расклад живых в раунде:
-// кусок времени (> 55 / 30–55 / < 30 с) берётся тот, когда расклад появился, а не перебрасывается кубик, когда время пересекает 55 и 30 с
-var TSAVE_K = {};
-function tSaveRoll(aT, aC, secLeft){
-  var P = T_SAVE_PRO[aT] && T_SAVE_PRO[aT][Math.min(aC, 5)]; if(!P) return false;
-  var key = matchNum+":"+roundNum+":"+aT+"v"+aC;
-  if(TSAVE_K[key] == null) TSAVE_K[key] = secLeft > 55 ? 0 : (secLeft > 30 ? 1 : 2);
-  var k = TSAVE_K[key];
-  return hashRand(roundNum*911 + matchNum*37 + aT*101 + aC*13 + k*7) < P[k];
+// (Т5-P1, D2/X7) контекстная оценка сейва T по изоляции сайтов, реальному времени до планта (evalTravel) и раскладу, вместо броска кубика T_SAVE_PRO
+function tBestPlantSec(ts){
+  if(!bomb || (bomb.state !== "carried" && bomb.state !== "dropped")) return Infinity;
+  var src = bomb.state === "carried" ? bomb.carrier : null; if(src && !src.alive) return Infinity;
+  var best = Infinity;
+  ["A", "B"].forEach(function(k){
+    var S = SITES[k];
+    ts.forEach(function(b){
+      var sec = src
+        ? (b === src ? evalTravel(b, S, {padSec: PLANT_TICKS/TICK_HZ}).sec : Infinity)
+        : (evalTravel(b, bomb, {targetZ: bomb.z}).sec + evalTravel(bomb, S, {noWeapon: true, padSec: PLANT_TICKS/TICK_HZ}).sec);
+      if(sec < best) best = sec;
+    });
+  });
+  return best;
 }
-// (v434) сейвить ли T сейчас — одно решение для начала сейва и для пересмотра (brain-t): раунд безнадёжен по доле про для этого расклада
-// (tSaveRoll), есть что сохранять (оружие ≥ 1500 в среднем и перейдёт в следующий раунд — saveWorth, 530), носитель не на сайте
+function tSaveEvaluate(ts, aT, aC, secLeft){
+  if(aT >= aC) return false;
+  var bestPlantSec = tBestPlantSec(ts);
+  if(!Number.isFinite(bestPlantSec) || bestPlantSec > secLeft) return true;
+  if(aT === 1 && aC >= 2 || aC - aT >= 2){
+    var aLvl = siteAssess("T", "A").level, bLvl = siteAssess("T", "B").level;
+    var slack = secLeft - bestPlantSec;
+    if((aLvl === "held" && bLvl === "held") || slack < 15) return true;
+  }
+  return false;
+}
+// (v434) сейвить ли T сейчас — одно решение для начала сейва и для пересмотра (brain-t):
+// реальный плант на пустой сайт (tPlantChance) отменяет сейв; иначе учитываем экономику (saveWorth, запас денег) и контекст времени/изоляции
 function tSaveWant(ts, aT, aC, secLeft, site){
   if(!ts.length) return false;
   // (00_PLAN п.10, ответ владельца 6А: «сейв отменяется, когда известна позиция противников и их можно изолировать») все живые CT замечены
@@ -65,7 +78,7 @@ function tSaveWant(ts, aT, aC, secLeft, site){
   var Ts = bots.filter(function(o){ return o.team === "T"; }), inc = nextLossIncome("T");
   var bank = Ts.reduce(function(a, o){ return a + o.money + inc; }, 0), need = Ts.reduce(function(a, o){ return a + fullNeedU(o); }, 0) + gunVal*aT;
   if(bank >= need) return false;
-  return gunVal >= 1500 && !carOn && saveWorth("T") && tSaveRoll(aT, aC, secLeft);
+  return gunVal >= 1500 && !carOn && saveWorth("T") && tSaveEvaluate(ts, aT, aC, secLeft);
 }
 // (00_PLAN п.10, ответ владельца 6А, 05.11: «если последний игрок ещё может безопасно забрать бомбу и установить её, он должен оценить
 // возможность завершить раунд; прятаться ради оружия при реальной возможности установки — плохое решение») есть ли у T реальный плант по
@@ -77,8 +90,12 @@ function tPlantChance(ts, secLeft){
   return ["A","B"].filter(function(k){
     if(siteAssess("T", k).level !== "empty") return false;
     var S = SITES[k];
-    return ts.some(function(b){ var L = src ? (b === src ? pathLenTo(b, S.x, S.y) : Infinity) : pathLenTo(b, bomb.x, bomb.y) + polyLen(pathPts(bomb.x, bomb.y, S.x, S.y, bomb.z));
-      return L/SPEED + PLANT_TICKS/TICK_HZ < secLeft; });
+    return ts.some(function(b){
+      var sec = src
+        ? (b === src ? evalTravel(b, S, {padSec: PLANT_TICKS/TICK_HZ}).sec : Infinity)
+        : (evalTravel(b, bomb, {targetZ: bomb.z}).sec + evalTravel(bomb, S, {noWeapon: true, padSec: PLANT_TICKS/TICK_HZ}).sec);
+      return sec < secLeft;
+    });
   })[0] || null;   // сайт, куда успевают (A раньше B — порядок проверки; оба пусты — редкость)
 }
 // сейв T: каждый живой — к своему месту сейва (один раз выбранному), бомбу не ставит

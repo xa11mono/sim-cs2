@@ -185,12 +185,17 @@ function decideRoundType0(team){
   // тому хватит и после эко.
   var canBare = mates.filter(function(b){ return b.money >= fullNeed(b); }).length;
   if(canBare >= 4) return BW("full", "на винтовки и броню хватает — гранаты на остаток");
-  // (v560, В94: «слишком часто эко, когда мог быть форс или хаф-бай») про с $2000–3500 на игрока, когда после эко хватило бы на фулл, всё равно
-  // форсят / берут хаф: CT 46 %, T 39 % таких раундов (форс против эко, без фулла; демки Ancient, оценка денег tools/pro/eco_est.py, n 324 / 199),
-  // против фулла соперника — так же (CT 33 % форс / 36 % эко, T 38 / 50). Было: всегда «копим» → эко CT 18–23 % (про 13 %)
+  // (Т5-P1, D6/X7) контекстное решение о форс/хаф-бае вместо жребия FORCE_SHARE:
+  // форс/хаф оправдан при хорошей подушке лосс-бонуса/денег (avgM >= 2900 или lossLevel >= 3), при отставании по счёту/угрозе матч-пойнта,
+  // или когда соперник по нашей оценке не на комфортном фулле
   if(canFullNext >= 4){
-    var avgM = teamMoney / mates.length;
-    if(avgM >= FORCE_MIN && hashRand(roundNum*131 + matchNum*17 + (team === "CT" ? 3 : 4)) < FORCE_SHARE[team]) return BW(canFull >= 2 ? "half" : "force", "могли копить, но у про так форсят "+Math.round(FORCE_SHARE[team]*100)+" % раз (деньги $"+Math.round(avgM)+")");
+    var avgM = teamMoney / mates.length, te = teamEco[team];
+    var eRead = typeof enemyEcoGuess === "function" ? enemyEcoGuess(team) : {};
+    var behindScore = score[enemy] - score[team] >= 2 || score[enemy] >= matchWinTarget() - 2;
+    var cushionOk = avgM >= 2900 || (te && te.lossLevel >= 3);
+    var foeWeak = !!(eRead.eco || eRead.force);
+    var wantForce = avgM >= FORCE_MIN && (behindScore || foeWeak || (cushionOk && canFull >= 2));
+    if(wantForce) return BW(canFull >= 2 ? "half" : "force", "контекстный форс/хаф (деньги $"+Math.round(avgM)+(behindScore ? ", счёт" : foeWeak ? ", соперник без фулла" : ", подушка бонуса")+")");
     return BW("eco", "копим: после эко хватит на полный закуп");
   }
   // даже после эко на полный не хватит — копить бессмысленно, покупаем что можем

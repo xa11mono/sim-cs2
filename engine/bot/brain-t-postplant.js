@@ -193,42 +193,6 @@ function tBrainPostplant(K){
       // раз за раунд на игрока: куда смотрит дальше, видно на радаре
       voice:function(b, r){ if(r.main && b._ppSaid !== roundNum && (b._ppSaid = roundNum)) voiceLog("T", "pphold"+b.id, b.id, "смотрю бомбу "+calloutName(r.main.pt.x, r.main.pt.y).replace(/^на /,"")); }}, "postplant:hold");
     return true;
-    if(!K.tt.ppAssign) K.tt.ppAssign = {};
-    var usedP = {}; Object.keys(K.tt.ppAssign).forEach(function(id){ usedP[K.tt.ppAssign[id]] = true; });
-    ppLeft = [];
-    group.forEach(function(b){
-      if(b._ppSplit && b._ppSplit.round === roundNum){ setPost(b, b._ppSplit.pt, bp0, true, "postplant:split"); return; }
-      var nm = K.tt.ppAssign[b.id];
-      if(!nm){
-        var best = null, bd = Infinity;
-        POS[bomb.site].tPost.forEach(function(n){ if(usedP[n]) return; var zp = zonePoint(n, bp0); if(!zp) return;
-          var d = DM.hypot(zp.x-b.x, zp.y-b.y); if(DM.hypot(zp.x-bp0.x, zp.y-bp0.y) > 700) return;
-          // (1) раньше — просто ближайшая к боту позиция (часто на самом сайте,
-          // под входом CT). Теперь "стоимость": видна ли бомба, со скольких
-          // выходов CT видно точку, не стоит ли прямо на линии входа CT
-          var sp = namedSpot(n, bp0, {team: "T", must:[bp0], see:[gs.ctEntry], rMax:160, key:"pp"+Math.round(bp0.x/30)}) || zp;
-          var ex = spotExposure("T", sp.x, sp.y), db = DM.hypot(sp.x-bp0.x, sp.y-bp0.y);
-          d = d/500 + 0.9*ex + (hasLOS(sp.x, sp.y, bp0.x, bp0.y) ? 0 : 3) + (db < 150 ? 1.2 : 0) + (hasLOS(sp.x, sp.y, gs.ctEntry.x, gs.ctEntry.y) && db < 260 ? 0.8 : 0) +
-              0.6*hashRand(roundNum*131 + matchNum*17 + n.length*7 + b.id.length);
-          if(d < bd){ bd = d; best = n; } });
-        nm = best; K.tt.ppAssign[b.id] = nm || "-"; if(nm){ usedP[nm] = true; logEvent(b.id+": пост-плант с «"+nm+"»"); }
-      }
-      var pp = nm && nm !== "-" ? namedSpot(nm, bp0, {team: "T", must:[bp0], see:[gs.ctEntry], rMax:160, key:"pp"+Math.round(bp0.x/30)}) : null;
-      if(pp && hasLOS(pp.x, pp.y, bp0.x, bp0.y)) setPost(b, pp, bp0, true, "postplant:"+nm); else ppLeft.push(b);
-    });
-    groupPost(ppLeft, bp0, gs.ctEntry, "postplant", {team: "T", rMin:90, rMax:340, minGap:70, must:[bp0], hideFrom:[gs.ctEntry], see:[gs.ctEntry]});
-    // (S10) двое после планта в одной точке — один пик CT забирает обоих:
-    // второй расходится на другой угол к бомбе (кроссфайр)
-    if(group.length === 2 && !K.tt._ppSplitDone){
-      var g0 = group[0], g1 = group[1];
-      if(g0.post && g1.post && DM.hypot(g0.post.x-g1.post.x, g0.post.y-g1.post.y) < 250){
-        K.tt._ppSplitDone = tick;
-        var cand = pickSpots("ppsplit"+Math.round(bp0.x/30), bp0, 4, {team: "T", rMin:150, rMax:420, minGap:60, must:[bp0]})
-          .filter(function(q){ return DM.hypot(q.x-g0.post.x, q.y-g0.post.y) > 300; })[0];
-        if(cand){ g1._ppSplit = {round:roundNum, pt:cand}; setPost(g1, cand, bp0, true, "postplant:split");
-          voiceLog("T", "ppsplit", g1.id, "расходимся — я с другого угла на бомбу"); }
-      }
-    }
 }
 
 

@@ -7044,7 +7044,7 @@
    "class": "показ",
    "read_by_core": [
     "bomb.js:272",
-    "bomb.js:357",
+    "bomb.js:356",
     "damage.js:148",
     "damage.js:148",
     "shoot.js:68",

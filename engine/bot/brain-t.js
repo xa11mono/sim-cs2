@@ -52,9 +52,15 @@ function tBrain(){
   K.isMF = function(b){ return (b._midFlank && b._midFlank.round === roundNum) || (K.tt.phase === "setup" && b._shift && b._shift.round === roundNum); };
   if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && !b.planting && !(K.tt.fetchId === b.id)) setPost(b, b._shift.pt, b._shift.look, true, "shift"); });
   // перегруппировка IGL: лёркер больше не лёркер — идёт с основной группой как поддержка
-  // (В142, владелец 13.11 «да»: лёрк — решение раунда, а не роль на каждый раунд) лёрк одной меркой (tools/shadow/lurk_cmp.py): у про — 38 %
-  // раундов, у ботов с лёрком каждый раунд — 55 %; в раунде без лёрка лёркер играет с группой (поддержка), как при перегруппировке IGL
-  if(!K.tt._lurkR || K.tt._lurkR.round !== roundNum) K.tt._lurkR = {round: roundNum, on: hashRand(matchNum*977 + roundNum*131 + 5) < LURK_ROUND_P};
+  // (Т5-P1, D6/X7) контекстное решение о лёрке на раунд вместо жребия 0.6:
+  // быстрый раш / ранний заход (<26с) / бедный эко-закуп — все впятером на сайт; медленный дефолт/сплит/фейк или прошлые смерти на основном сайте — с лёркером
+  if(!K.tt._lurkR || K.tt._lurkR.round !== roundNum){
+    var tacS = K.tt.tac && K.tt.tac.style, rtT = teamEco.T && teamEco.T.roundType;
+    var setupS = K.tt.setupSec != null ? K.tt.setupSec : ((K.tt.tac && K.tt.tac.setupEnd) || 0);
+    var fastHit = tacS === "rush" || setupS < 26 || rtT === "eco";
+    var lurkOn = !fastHit && (tacS === "default" || tacS === "split" || tacS === "fake" || setupS >= 36 || (K.site && tDeathsNear(K.site.x, K.site.y, 600) >= 1));
+    K.tt._lurkR = {round: roundNum, on: lurkOn};
+  }
   K.roleT = function(b){ return ((K.tt.regroup || !K.tt._lurkR.on) && b.tRole === "lurker") ? "support" : b.tRole; };
   function pick(roles){ return K.ts.filter(function(b){ return roles.indexOf(K.roleT(b)) >= 0 && b !== K.fetcher && !b.planting && !K.isMF(b); }); }
   K.lurker = K.pick(["lurker"])[0];
@@ -359,19 +365,7 @@ function tBrainTeam(K){
   // (v519, пак 09.11 п.22; А-15: «один тер уходит на сейв, а второй один выходит — либо оба сейвят, либо оба выходят») отдельное правило «двое против
   // 4+, < 45 с — снайпер сейвит AWP, второй пробует» убрано: сейв — решение команды (tSaveWant ниже, по доле про для расклада 2 на N)
 
-  // (v434, PRINCIPLES М158, владелец 25.10: «сейв должен пересматриваться по ходу раунда»; м1 Mirage р11: сейв с 2 на 4, sh1ro убил двоих —
-  // 2 на 2, а сейв продолжался) расклад живых сменился — то же решение заново (tSaveWant): у про при новом раскладе не сейвят — сейв снят
-  if(K.tt.saving && bomb.state !== "planted"){
-    K.tsS = bots.filter(function(b){ return b.team === "T" && b.alive; }), K.sitS = K.tsS.length+"v"+aliveCount("CT");
-    // (00_PLAN п.10, ответ 6А) и когда появился реальный плант (tPlantChance, save-retake): сейв снят, при том же раскладе в этом раунде не включается
-    K.plantGo = tPlantChance(K.tsS, K.secLeft);
-    if(!K.plantGo && (K.sitS === K.tt.saveSit || tSaveWant(K.tsS, K.tsS.length, aliveCount("CT"), K.secLeft, K.site))){ K.tt.saveSit = K.sitS; tSaveHold(); return true; }
-    if(K.plantGo){ K.tt.plantGo = roundNum+":"+K.sitS; if(K.plantGo !== K.tt.site && tRecallOk(K.tt, K.plantGo, "плант на другом сайте", "концовка")) tSetSite(K.tt, K.plantGo); voiceLog("T", "tplgo"+roundNum, K.tsS[0].id, K.plantGo+" пустой — успеваем поставить, идём"); }
-    K.tt.saving = 0; K.tt.saveSit = null;
-    K.tsS.forEach(function(b){ retakeSetSaveSpot(b, null); if(b.post && b.post.tag === "save") clearPost(b); });
-    logEvent("T: сейв снят — теперь "+K.sitS+", играем раунд");
-    if(K.tsS[0]) voiceLog("T", "tunsave"+K.sitS, K.tsS[0].id, "теперь "+K.sitS.replace("v", " на ")+" — играем, не сейвим");
-  }
+  // (Т5-P1, F1) пересмотр сейва исполняется один раз наверху в tBrainExecGo (K.tt.saving)
 }
 
 // часть tBrain (Р3.2 команда, разрезание в прежнем порядке) — операторы строк 305–355 исходного tBrain

@@ -271,13 +271,12 @@ function bombTick(){
     // планта до конца раунда: это и были почти все проигрыши T по времени)
     if(!plantBlock(c, tac, site) && !DEMOV.on){   // (v571) раунд из демки: плант — по демке (demo)
       c.planting = true; c.plantUntil = tick + PLANT_TICKS; movePath(c, [], "bomb", 0); soundEv("sndBomb", "plant", c.baseX, c.baseY);
-      // фейк-плант (раз за раунд): свои рядом держат углы, CT по инфе рядом —
-      // начать и через ~1с бросить: CT на звук выйдут под прицел
+      // (Т5-P1, F2) контекстный фейк-плант: рядом свежий CT (слышит писк), есть союзник на прикрытии, носитель жив и здоров, времени хватает
       if(c._fakePlanted !== roundNum){
         var BLf = kvLast("T"), ctNearF = false;
-        for(var eF in BLf){ if(tick - BLf[eF].tick < 6*TICK_HZ && DM.hypot(BLf[eF].x-c.x, BLf[eF].y-c.y) < 700) ctNearF = true; }
+        for(var eF in BLf){ if(tick - BLf[eF].tick < 4*TICK_HZ && DM.hypot(BLf[eF].x-c.x, BLf[eF].y-c.y) < 700) ctNearF = true; }
         var mateF = bots.some(function(o){ return o !== c && o.alive && o.team === "T" && DM.hypot(o.x-c.x, o.y-c.y) < 350; });
-        if(ctNearF && mateF && bombTimeLeftTicks() && (ROUND_TIME_SEC - (simTime - roundStartTime)) > 25 && hashRand(roundNum*433 + matchNum*19) < 0.35){
+        if(ctNearF && mateF && !c._sawEnemy && c.hp > LOW_HP && bombTimeLeftTicks() && (ROUND_TIME_SEC - (simTime - roundStartTime)) > 25){
           c._fakePlanted = roundNum; c._fakePlantAt = tick + 64;
         }
       }

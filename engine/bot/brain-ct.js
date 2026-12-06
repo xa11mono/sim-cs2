@@ -271,11 +271,11 @@ function ctBrainRotate(K){
       send = 0;
       if(K.ct._patLog !== ks+roundNum+"|"+K.ct.call.since){ K.ct._patLog = ks+roundNum+"|"+K.ct.call.since; }
     }
-    if(K.ct.call.bombSeen && !K.ct["_bv"+ks]){ K.ct["_bv"+ks] = true;
-      voiceLog("CT", "bombrot"+ks, "CT", "бомба "+ks+"! ротейт"+(midMass < 0.9 ? " и мид" : "")); }
     if(!K.ct.call.since || K.ct.call.sinceSite !== ks){ K.ct.call.since = tick; K.ct.call.sinceSite = ks; }
     var confirmed = tick - K.ct.call.since > 1.5*TICK_HZ; // мидер/второй опорник снимаются не с первого звука
     var midMass = beliefMass("CT", BZ.midZ), otherMass = beliefMass("CT", BZ.siteNear[ko]||[]);
+    if(K.ct.call.bombSeen && !K.ct["_bv"+ks]){ K.ct["_bv"+ks] = true;
+      voiceLog("CT", "bombrot"+ks, "CT", "бомба "+ks+"! ротейт"+(midMass < 0.9 ? " и мид" : "")); }
     // ---- раздел: ротация по счёту ----
     // Сколько T живо и сколько из них уже "учтены": видели/слышали здесь (колл)
     // и свежо (≤8с) видели в другом месте. Все учтены здесь → можно снимать
