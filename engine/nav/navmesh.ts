@@ -41,7 +41,7 @@ function navAt(x: number, y: number, z?: number | null): NavArea | null{
     var d = Math.abs(zn.z - z); if(d < bd){ bd = d; best = zn; }
   }
   if(!first) return null;
-  return (best && Math.abs(best.z - first.z) > 60) ? best : first;   // разные этажи — по высоте; один этаж — как раньше
+  return (best && Math.abs(best.z - first.z) > NAV_JUMP_UP) ? best : first;   // разные этажи — по высоте; один этаж — как раньше
 }
 // (v546, владелец 10.11, Mirage A: «бот хочет запрыгнуть на ящик и не может») высота пола под точкой, если он там один (крыша ящика, уступ):
 // у точек поста высоты нет (места про, раскладки — по радару), и путь вёл на пол бота рядом с ящиком. Под точкой несколько этажей
@@ -51,7 +51,7 @@ function navOnlyZ(x: number, y: number): number | null{
   var L = NAV_GRID![Math.floor(x/NAV_GRID_C)+","+Math.floor(y/NAV_GRID_C)]; if(!L) return null; // тип: navGridBuild синхронно присваивает сетку при её отсутствии
   var lo: NavArea | null = null, hi = -Infinity;
   for(var i=0;i<L.length;i++){ var zn = NAVAREAS[L[i]]; if(NAV_BLOCKED[zn.id] || !pointInPoly(x, y, zn.points)) continue; if(!lo || zn.z < lo.z) lo = zn; hi = Math.max(hi, zn.z); }
-  return lo && hi - lo.z <= 18 ? navFloorZ(lo, x, y) : null;
+  return lo && hi - lo.z <= NAV_STEP_Z ? navFloorZ(lo, x, y) : null;
 }
 function zoneOf(x: number,y: number,z?: number | null): NavArea | null{
   // заблокированные (внутри стены) полигоны пропускаем — иначе бот, стоящий

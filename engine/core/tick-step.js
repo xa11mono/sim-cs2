@@ -189,7 +189,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           var wdCur = DM.hypot(bot.path[bot.pathIdx][0]-bot.baseX, bot.path[bot.pathIdx][1]-bot.baseY);
           // (v341, отметка владельца: karrigan по кругу у Catwalk) точку подъёма/спуска (> 40 ед. от своей высоты, проектное число) и
           // следующую за ней досрочно не пропускать: раньше подъём «срезался», и бот шёл к следующей точке понизу, под верхний этаж
-          var wpA = bot.path[bot.pathIdx], wpB = bot.path[bot.pathIdx+1], lvlOk = bot.z == null || ((wpA[2] == null || Math.abs(wpA[2] - bot.z) <= 40) && (wpB[2] == null || Math.abs(wpB[2] - bot.z) <= 40));
+          var wpA = bot.path[bot.pathIdx], wpB = bot.path[bot.pathIdx+1], lvlOk = navSameFloorZ(wpA[2], bot.z, FLOOR_TIER_Z) && navSameFloorZ(wpB[2], bot.z, FLOOR_TIER_Z);
           var clLink = wpA[3] !== "detour" && wdCur <= GAP_NEAR && wpB && (CLIMB_AT[navGapKey(wpB[0], wpB[1])] || NAV_GAP_AT[navGapKey(wpB[0], wpB[1])]);
           var clStart = clLink && (clLink.lo || clLink.a);
           var clReady = clStart && DM.hypot(wpA[0]-clStart.x, wpA[1]-clStart.y) < 1 && (wpA[2] == null || Math.abs(bot.z - wpA[2]) <= STEP_UP_Z) &&

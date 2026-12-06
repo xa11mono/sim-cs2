@@ -124,8 +124,7 @@ function defuseEta(b, from){
   // где ждут врага) меняется вместе со знанием и прыгал между двумя маршрутами (Kitchen ↔ Apartments) — оценка «кто раньше» скакала
   // (00_PLAN п.3б) путь — с высотой бота и бомбы (pathPts без высоты брал этаж наугад: оценка у стоящего бота 9,9 → 16,7 с, м11 р8)
   var T = bombKnownFor(b); if(!T) return Infinity;   // (изоляция) цель — по знанию CT (ctBombPos); не знают где — не оценить
-  var f = from || b, L = polyLen(pathPts(f.x, f.y, T.x, T.y, f.z, T.z));
-  return L/SPEED + (b.kit ? DEFUSE_KIT_TICKS : DEFUSE_TICKS)/TICK_HZ;
+  return evalTravel(b, T, {from: from || undefined, targetZ: T.z, padSec: (b.kit ? DEFUSE_KIT_TICKS : DEFUSE_TICKS)/TICK_HZ}).sec;
 }
 var DEFUSE_HEAR = 700;
 var DEFUSE_R = 30;
@@ -162,7 +161,7 @@ function ctDefuseThreat(dTicks){
   var BL = kvLast("CT"), BP = ctBombPos(); if(!BP) return true;   // (изоляция) бомба — по знанию CT
   return bots.some(function(t){ if(t.team !== "T" || !t.alive) return false; var e = BL[t.id];
     if(!e || tick - e.tick > 8*TICK_HZ) return true;
-    return polyLen(pathPts(e.x, e.y, BP.x, BP.y, e.z, BP.z))/SPEED*TICK_HZ < dTicks; });
+    return evalTravel(e, BP, {noWeapon: true, targetZ: BP.z}).ticks < dTicks; });
 }
 // (тактика 30.10, задание владельца: «T не должны на звук дефуза выходить всей командой; один проверяет / провоцирует, остальные
 // поддерживают; не пикать на каждый звук»; PRO_PLAY 6ж) ответ: "all" — все на бомбу (дефуз идёт дальше первого звука — настоящий, или
@@ -193,7 +192,7 @@ function tDefuseGo(tt, ts){
   if(cont){ if(tt._dfRead !== h0){ tt._dfRead = h0; voiceLog("T", "dfreal"+h0, heard[0].id, "дефуз не прекращается — настоящий, все на бомбу!"); } return "all"; }
   var kitGuess = DEFUSE_KIT_TICKS;   // (изоляция, 27.11; аудит C4-D) кита у врага игрок не видит — худший случай (было: истинный тип закупа CT)
   var near = heard.slice().sort(function(a, c){ return pathLenTo(a, bomb.x, bomb.y) - pathLenTo(c, bomb.x, bomb.y); })[0];
-  var travel = pathLenTo(near, bomb.x, bomb.y)/SPEED*TICK_HZ;
+  var travel = evalTravel(near, bomb, {targetZ: bomb.z}).ticks;
   var canWait = travel + 60 < kitGuess && bombTimeLeftTicks() > kitGuess + 40;
   if(!canWait) return "all";                                                // если настоящий — иначе не успеть: идут все
   if(tick - h0 < 52){                                                       // слушают ~0,8 с; один может выглянуть проверить

@@ -100,9 +100,8 @@ function tIglReplan(tt, site, other, secLeft){
         tt._rotDone = tick;
         if(hashRand(roundNum*389 + matchNum*23 + 7) < 0.6 && tRecallOk(tt, other, "перекол IGL", "ротация CT на " + tt.site)){
           tt.rebound = true;
-          var ctrR = {x:0, y:0}, tsR = bots.filter(function(b){ return b.team === "T" && b.alive; });
-          tsR.forEach(function(b){ ctrR.x += b.x/tsR.length; ctrR.y += b.y/tsR.length; });
-          var trvR = DM.hypot(ctrR.x-SITES[other].x, ctrR.y-SITES[other].y)*1.4/SPEED;
+          var tsR = bots.filter(function(b){ return b.team === "T" && b.alive; });
+          var trvR = tsR.length ? tsR.reduce(function(s, b){ return s + evalTravel(b, SITES[other]).sec; }, 0) / tsR.length : 0;
           voiceLog("T", "rotread", "IGL", toward.length+" CT ротируют на "+tt.site+" — идём на "+other+", но углы чекаем, там может кто-то остаться");
           logEvent("IGL: слышим ротацию CT на "+tt.site+" → перекол на "+other+" (не значит, что там пусто)");
           tSetSite(tt, other); tPhaseSet(tt, "setup", "tIglReplan");
@@ -120,9 +119,8 @@ function tIglReplan(tt, site, other, secLeft){
     if(tD - cD >= 2 && aliveT <= 3 && aliveCT >= aliveT && iglTake(tt, lastD)){
       tt.aborted = tick;
       var otherB = beliefCount("T", BZ.siteNear[other]||[]);
-      var ctr = {x:0, y:0}, tsA = bots.filter(function(b){ return b.team === "T" && b.alive; });
-      tsA.forEach(function(b){ ctr.x += b.x/tsA.length; ctr.y += b.y/tsA.length; });
-      var travel = DM.hypot(ctr.x-SITES[other].x, ctr.y-SITES[other].y)*1.4/SPEED;
+      var tsA = bots.filter(function(b){ return b.team === "T" && b.alive; });
+      var travel = tsA.length ? tsA.reduce(function(s, b){ return s + evalTravel(b, SITES[other]).sec; }, 0) / tsA.length : 0;
       var goOther = otherB < 1.2 && secLeft > travel + 15 && !tSiteTaking(tt) && tRecallOk(tt, other, "перекол IGL", "выход не прошёл");   // (22.11, Ж16); строгий режим — отход и повторный заход на свой сайт
       tsA.forEach(function(b){ routeDrop(b, true); stageSetStageInfo(b, null); });
       tt.takeAssign = null; tt.plantPick = null; tt.wave2 = null; tt.w1Contact = null; tt._popDone = false; tt._waitLog = false;

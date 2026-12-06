@@ -13,7 +13,7 @@ function pickSaveSpot(b){
     // (v381, М134: по замеру v381 после правки ухода T от бомбы от взрыва гибли только CT на сейве — один в 923 px, где проверки урона
     // не было, второй не успел дойти) сейв — там, куда взрыв не достаёт (на любом расстоянии) и куда успеть дойти до взрыва
     if(bomb.state === "planted" && bombDamageAt(c.x, c.y, bombKnownFor(b)) > 0) return;   // (изоляция) взрыв — от точки по знанию CT
-    if(bomb.state === "planted" && DM.hypot(c.x-b.baseX, c.y-b.baseY)*1.3/SPEED > bombTimeLeftTicks()/TICK_HZ - 1) return;   // 1,3 — путь длиннее прямой: проектное число
+    if(bomb.state === "planted" && evalTravel(b, c, {path: false, detourMul: 1.3, padSec: 1}).sec > bombTimeLeftTicks()/TICK_HZ) return;   // 1,3 — отсев до поиска пути
     var dT = Infinity, seen = false;
     ts.forEach(function(t){ dT = Math.min(dT, DM.hypot(c.x-t.x, c.y-t.y)); if(hasLOS(c.x,c.y,t.x,t.y)) seen = true; });
     if(seen || dT < 500) return;
@@ -299,7 +299,7 @@ function updateRetake(cts){
     // каждого, кто успевает дойти до своей точки сбора и ещё зайти на дефуз
     var sL = bombTimeLeftTicks()/TICK_HZ, aD = R.approaches[R.assign[def.id]] || R.approaches[0];
     var gN = defuseEta(def, aD) + 1.5;
-    need = alive.filter(function(b){ var ap = R.approaches[R.assign[b.id]] || aD; return pathLenTo(b, ap.x, ap.y)/SPEED <= sL - gN - 2; }).length;
+    need = alive.filter(function(b){ var ap = R.approaches[R.assign[b.id]] || aD; return evalTravel(b, ap, {budgetSec: sL - gN - 2}).ok; }).length;
     need = Math.max(1, need);
     if(!R.gStart) R.gStart = tick;
     var secsLeft = bombTimeLeftTicks()/TICK_HZ;
@@ -459,9 +459,9 @@ function retakePost(b, cts){
   retakeClear(b, R, cts, a, bp);
 }
 function retakeKitFor(b, bp){
-  var left = bombTimeLeftTicks()/TICK_HZ, tNo = pathLenTo(b, bp.x, bp.y)/SPEED + 10, best = null, bt = tNo;
+  var left = bombTimeLeftTicks()/TICK_HZ, tNo = evalTravel(b, bp, {padSec: 10}).sec, best = null, bt = tNo;
   groundItems.forEach(function(G){ if(G.kind !== "kit") return;
-    var t = (pathLenTo(b, G.x, G.y) + DM.hypot(G.x-bp.x, G.y-bp.y)*1.3)/SPEED + 5;   // 1,3 — путь длиннее прямой, как в ретейке выше
+    var t = evalTravel(b, G).sec + evalTravel(G, bp, {noWeapon: true, path: false, detourMul: 1.3, padSec: 5}).sec;
     if(t < bt && t + 1.5 < left){ bt = t; best = G; } });
   return best;
 }

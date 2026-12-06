@@ -18,12 +18,12 @@ function tBrainPostplant(K){
     var BLf = kvLast("T"), ctCanDefuse = false;
     // (изоляция, 27.11; аудит № 12) высота — из той же записи знания (fq.z; нет — этаж не известен), а не истинный этаж CT (teamBot(fid).z)
     for(var fid in BLf){ var fq = BLf[fid], fo = teamBot(fid); if(!fo || !fo.alive || fo.team !== "CT" || tick - fq.tick > 10*TICK_HZ) continue;
-      if(polyLen(pathPts(fq.x, fq.y, bomb.x, bomb.y, fq.z, bomb.z))/SPEED + DEFUSE_KIT_TICKS/TICK_HZ < leftS){ ctCanDefuse = true; break; } }
+      if(evalTravel(fq, bomb, {noWeapon: true, targetZ: bomb.z, padSec: DEFUSE_KIT_TICKS/TICK_HZ}).sec < leftS){ ctCanDefuse = true; break; } }
     if(ctCanDefuse) K.ts.forEach(function(b){ bombSetFlee(b, null); if(b.post && b.post.tag === "flee") clearPost(b); });
     var fleeing = (defusingNow || ctCanDefuse) ? [] : K.ts.filter(function(b){ if(b.planting) return false;
       if(b._flee === fleeKey) return true;
       var fp = bombFleePoint(b) || gs.tStage;
-      if(leftS < 6 || leftS < pathLenTo(b, fp.x, fp.y)/(SPEED*weaponSpeedMul(b)) + 2){ bombSetFlee(b, fleeKey); b._fleePt = fp; return true; }
+      if(leftS < 6 || leftS < evalTravel(b, fp, {padSec: 2}).sec){ bombSetFlee(b, fleeKey); b._fleePt = fp; return true; }
       return false; });
     if(defusingNow) K.ts.forEach(function(b){ bombSetFlee(b, null); });
     if(fleeing.length){
@@ -70,7 +70,7 @@ function tBrainPostplant(K){
       var remT = dfz ? Math.max(0, DEFUSE_KIT_TICKS - (TK.start > 0 ? tick - TK.start : 0)) : 0;
       // (п.17 владельца 29.10, м1 р4 т30711: «могли пикнуть через зону B Short, откуда отлично видно бомбу, и убить дефузера издалека») успеть —
       // дойти до первой точки по пути, откуда бомбу видно (оттуда и стреляют), а не до самой бомбы
-      var late = antiDef.filter(function(b){ return bombSightLen(b, bpA)/SPEED*TICK_HZ > remT + 24; });
+      var late = antiDef.filter(function(b){ var spd = evalTravel(b, null).speed; return bombSightLen(b, bpA)/Math.max(1, spd)*TICK_HZ > remT + 24; });
       if(dfz && late.length === antiDef.length && late.length && !K.tt._defLate){
         K.tt._defLate = tick;
         voiceLog("T", "deflate", late[0].id, "не успеваем на дефуз — сейв");

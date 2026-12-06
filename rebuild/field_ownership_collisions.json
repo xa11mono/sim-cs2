@@ -261,34 +261,6 @@
    "count": 1
   },
   {
-   "file": "igl.js",
-   "function": "tIglReplan",
-   "field": "x",
-   "expression": "ctr.x += b.x/tsA.length",
-   "count": 1
-  },
-  {
-   "file": "igl.js",
-   "function": "tIglReplan",
-   "field": "x",
-   "expression": "ctrR.x += b.x/tsR.length",
-   "count": 1
-  },
-  {
-   "file": "igl.js",
-   "function": "tIglReplan",
-   "field": "y",
-   "expression": "ctr.y += b.y/tsA.length",
-   "count": 1
-  },
-  {
-   "file": "igl.js",
-   "function": "tIglReplan",
-   "field": "y",
-   "expression": "ctrR.y += b.y/tsR.length",
-   "count": 1
-  },
-  {
    "file": "knowledge.js",
    "function": "knowRoundStart",
    "field": "alive",

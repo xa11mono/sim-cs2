@@ -72,7 +72,7 @@ function flankAssist(b){
   var sp = flankSpot(b, mate, ep);
   if(!sp) return false;
   // (v518a) идёт по задаче важнее захода — заход как отклонение (detourOk, task): цена — время дойти до точки захода
-  if(!taskCanSet(b, "repos:flank")){ var fsec = pathLenTo(b, sp.x, sp.y)/SPEED; if(!detourOk(b, "help", fsec)) return false; detourStart(b, "help", "repos:flank", fsec + 2); }
+  if(!taskCanSet(b, "repos:flank")){ var fsec = evalTravel(b, sp).sec; if(!detourOk(b, "help", fsec)) return false; detourStart(b, "help", "repos:flank", fsec + 2); }
   taskKeep(b, 0, "assist"); taskSetProbeLock(b, 0);
   setPost(b, sp, ep, true, "repos:flank");
   if(!b.post || b.post.tag !== "repos:flank") return false;

@@ -46,7 +46,7 @@ function defuseWalk(bot){
   if(!(bomb && bomb.state === "planted" && bot.team === "CT" && bot.post && taskProp(bot.post.tag, "defuseTask"))) return false;
   var BK = bombKnownFor(bot); if(!BK) return false;   // (изоляция) бомба — по знанию CT
   var d = DM.hypot(BK.x-bot.baseX, BK.y-bot.baseY); if(d >= 120) return false;
-  if(bombTimeLeftTicks()/TICK_HZ <= d/(SPEED*WALK_SPEED_FRAC) + (bot.kit ? 5 : 10) + 1.5) return false;
+  if(bombTimeLeftTicks()/TICK_HZ <= evalTravel(bot, BK, {mode: "walk", path: true, targetZ: BK.z, padSec: (bot.kit ? 5 : 10) + 1.5}).sec) return false;
   var u = hashRand(roundNum*389 + matchNum*71 + bot.id.charCodeAt(bot.id.length-1)*13);
   return u < (d < 60 ? 0.77 : 0.34);
 }
@@ -59,7 +59,7 @@ function navSnap(bot){
   // (18 ед.): раньше брался пол в ±JUMP_UP, и бота закидывало на уступ, куда не залезть; вниз — как было
   // (v347, отметка владельца: magixx «с Short провалился в Underpass» — перенос с края Short опустил на 196 ед.) вниз — не больше
   // JUMP_UP (v341 разрешало любую высоту — ошибка), вверх — только ступенька (18 ед.)
-  NAVAREAS.forEach(function(a){ if(NAV_BLOCKED[a.id] || (bot.z != null && (a.z - bot.z > 18 || bot.z - a.z > JUMP_UP))) return;
+  NAVAREAS.forEach(function(a){ if(NAV_BLOCKED[a.id] || (bot.z != null && (a.z - bot.z > NAV_STEP_Z || bot.z - a.z > JUMP_UP))) return;
     a.points.forEach(function(p, k){ var q = a.points[(k+1)%a.points.length], ex = q.x-p.x, ey = q.y-p.y, L2 = ex*ex+ey*ey || 1;
       var t = Math.max(0, Math.min(1, ((bot.baseX-p.x)*ex + (bot.baseY-p.y)*ey)/L2)), px = p.x+ex*t, py = p.y+ey*t, d = DM.hypot(px-bot.baseX, py-bot.baseY);
       if(d < nbd){ var cx = 0, cy = 0; a.points.forEach(function(r){ cx += r.x; cy += r.y; }); cx /= a.points.length; cy /= a.points.length;

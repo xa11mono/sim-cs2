@@ -7043,8 +7043,8 @@
    "var": "DEMOV",
    "class": "показ",
    "read_by_core": [
-    "bomb.js:273",
-    "bomb.js:358",
+    "bomb.js:272",
+    "bomb.js:357",
     "damage.js:148",
     "damage.js:148",
     "shoot.js:68",
@@ -7632,9 +7632,9 @@
    "field": "_overV",
    "class": "показ",
    "read_by_core": [
-    "levels.js:589",
-    "levels.js:589",
-    "levels.js:589"
+    "levels.js:590",
+    "levels.js:590",
+    "levels.js:590"
    ]
   },
   {
@@ -7668,9 +7668,9 @@
    "field": "_underV",
    "class": "показ",
    "read_by_core": [
-    "levels.js:588",
-    "levels.js:588",
-    "levels.js:588"
+    "levels.js:589",
+    "levels.js:589",
+    "levels.js:589"
    ]
   },
   {

@@ -44,7 +44,7 @@ function lurkerBrain(b, tt, other){
       var danger = route.some(function(p){ return bots.some(function(o){ var e = BLs[o.id]; return o.alive && o.team === "CT" && e && tick - e.tick <= SITE_SEEN_SEC*TICK_HZ && hasLOS(e.x, e.y, p.x, p.y); }); });
       var stack = siteAssess("T", tt.site).near >= 2;
       // CT не успевают: по таймингам команды (REACH: с какого тика враг мог бы быть в зоне) — позже, чем лёркер дойдёт до точки по пути
-      var RT = REACH.T, early = !!RT && route.every(function(p){ var z = bzOf(p.x, p.y); return z >= 0 && RT[z] > tick + pathLenTo(b, p.x, p.y)/SPEED*TICK_HZ; });
+      var RT = REACH.T, early = !!RT && route.every(function(p){ var z = bzOf(p.x, p.y); return z >= 0 && RT[z] > tick + evalTravel(b, p).ticks; });
       if(!danger && (stack || early)){
         SO = b._lurkSolo = {round:roundNum, site:other, route:route, i:0, t:0};
         voiceLog("T", "lurksolo"+roundNum, b.id, "прохожу "+other+(stack ? " — они на "+tt.site : " — туда ещё не успели")+", держу проход");
@@ -410,9 +410,8 @@ function soloMayWalk(b){
   var secLeft = ROUND_TIME_SEC - (simTime - roundStartTime);
   if(secLeft < 22) return false;
   var site = teamTac.T && SITES[teamTac.T.site]; if(!site) return false;
-  // время на шаг до точки: скорость шифта ~ SPEED*WALK_SPEED_FRAC
-  var d = DM.hypot(site.x-b.x, site.y-b.y) * 1.3;
-  if(d / (SPEED*WALK_SPEED_FRAC) > secLeft - 12) return false;
+  // время на шаг до точки по реальному маршруту (SPEED * WALK_SPEED_FRAC * weaponSpeedMul)
+  if(!evalTravel(b, site, {mode: "walk", path: true, budgetSec: secLeft - 12}).ok) return false;
   var cts = bots.filter(function(o){ return o.team === "CT" && o.alive; });
   var allKnownFar = cts.every(function(o){ var e = kvLast("T")[o.id]; return e && tick - e.tick < 5*TICK_HZ && DM.hypot(e.x-site.x, e.y-site.y) > 1100; });
   return !allKnownFar;

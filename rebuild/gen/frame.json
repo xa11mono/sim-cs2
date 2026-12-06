@@ -1757,7 +1757,8 @@
   "NAV_JUMP_UP": {
    "from": "paths.js",
    "via": [
-    "buildWaypointPath"
+    "buildWaypointPath",
+    "navAt"
    ]
   },
   "NAV_LAD": {
@@ -1782,6 +1783,12 @@
   },
   "NAV_STEP_TOL": {
    "from": "levels.js",
+   "via": [
+    "buildWaypointPath"
+   ]
+  },
+  "NAV_STEP_Z": {
+   "from": "paths.js",
    "via": [
     "buildWaypointPath"
    ]

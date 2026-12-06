@@ -370,7 +370,7 @@ function hurtReactTick(b){
       return !spotTaken(b, q); })
     .sort(function(p, q){ return DM.hypot(p.x-b.x, p.y-b.y) - DM.hypot(q.x-b.x, q.y-b.y); });
   var sp = coverPick(cand, coverZ(b), hurtT); if(!sp) return;   // (18.11) общий выбор укрытия (fight): стрелок + известные + входы, где ждут; 3D, с шагом
-  var sec = pathLenTo(b, sp.x, sp.y)/SPEED;
+  var sec = evalTravel(b, sp).sec;
   if(sec > DETOUR_MAX.hurt || (!taskCanSet(b, "repos:hurt") && !detourOk(b, "hurt", sec))) return;
   detourStart(b, "hurt", "repos:hurt", sec + 1.5);
   if(!setPost(b, sp, {x:F.x, y:F.y}, true, "repos:hurt").ok){ taskSetDetour(b, null); return; }

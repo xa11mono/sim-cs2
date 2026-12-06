@@ -81,8 +81,8 @@ function navJumpLinked(a, z){
   for(var d = 0; d < 3 && Q.length; d++){ var N = [];
     for(var q = 0; q < Q.length; q++){ var m = Q[q], E = zoneGraph[m.id] || [];
       for(var i = 0; i < E.length; i++){ var t = navArea(E[i].to); if(!t) continue;
-        if(Math.abs(t.z - z) <= 18 && Math.abs(t.z - a.z) > 18 && !NAV_CLIMB_UP[m.id+">"+t.id] && navEdgeDz(m, E[i]) <= NAV_JUMP_UP) return true;
-        if(!seen[t.id] && Math.abs(t.z - a.z) <= 18){ seen[t.id] = 1; N.push(t); } } }
+        if(Math.abs(t.z - z) <= NAV_STEP_Z && Math.abs(t.z - a.z) > NAV_STEP_Z && !NAV_CLIMB_UP[m.id+">"+t.id] && navEdgeDz(m, E[i]) <= NAV_JUMP_UP) return true;
+        if(!seen[t.id] && Math.abs(t.z - a.z) <= NAV_STEP_Z){ seen[t.id] = 1; N.push(t); } } }
     Q = N; }
   return false;
 }
@@ -119,7 +119,7 @@ function jumpFaceWait(bot, a, to){
 // время подъёма (LADDER_SPEED ед. игры/с — проектное число, в CS2 по лестнице ~ шагом), без проверок стен и пола, в конце —
 // участок другого конца и путь заново. Раньше этаж у лестницы угадывался по полу под ногами (оба этажа рядом) — бота
 // перекидывало между этажами и он «трясся»
-var CLIMB_FLOOR_TOL = 24, CLIMB_MID_R = 50, CLIMB_MAX_STEP = 76;   // См. v541/v549: допуск высоты, радиус поиска опоры, максимальная высота одного шага.
+var CLIMB_FLOOR_TOL = NAV_FLOOR_TOL, CLIMB_MID_R = 50, CLIMB_MAX_STEP = 76;   // См. v541/v549: единый допуск высоты (NAV_FLOOR_TOL), радиус поиска опоры, максимальная высота одного шага.
 var GAP_NEAR = 8, JUMP_NEAR_WAIT = 16;   // JUMP_NEAR_WAIT — тиков (0,25 с), проектное число (v551)   // (v546) ед. карты: у точки отталкивания — прыгает (проектное число)
 var LADDERS = null, LADDER_SPEED = 150, LADDER_NEAR = 40, LADDER_SEEK = 260, LADDER_FAR = 150;
 var CLIMB_BY_EDGE = {}, CLIMB_AT = {};   // (v551) подъём из демок по связи графа; по точке приземления в пути (navGapKey)
@@ -198,8 +198,9 @@ function navDropTo(a, b){
 function navLinkEndMatchesHeight(waypointZ, endZ){
   return Math.abs(waypointZ - endZ) < 1;
 }
-function navSameFloorZ(z1, z2){
-  return z1 == null || z2 == null || Math.abs(z1 - z2) <= STEP_UP_Z;
+function navSameFloorZ(z1, z2, tol){
+  var t = tol == null ? STEP_UP_Z : tol;
+  return z1 == null || z2 == null || Math.abs(z1 - z2) <= t;
 }
 function navHasClimbEdge(from,to){
   return (zoneGraph[from.area]||[]).some(function(edge){ return edge.to===to.area; });
@@ -610,7 +611,7 @@ function navUnlinkBlocked(bot, pw){
 // на любой высоте — стена во всю высоту), и боковая грань ящика под ногами стоящего на ящике была «стеной» — он не мог сойти. Плоская проверка
 // сказала «стена» — 3D-луч геометрии игры (маска «nade» — твёрдое) на высоте бота: чуть выше ступеньки (STEP_UP_Z) и на уровне тела
 // (STEP_BODY_Z); стена — если упирается. Высоты нет (Ancient без 3D, бот без z) — как было
-var STEP_UP_Z = 19, STEP_BODY_Z = 50;   // ед. игры: ступенька 18 (heightBlocked) + 1; тело — середина роста стоя (72) — проектное
+var STEP_UP_Z = NAV_STEP_Z + 1, STEP_BODY_Z = 50;   // ед. игры: ступенька NAV_STEP_Z (18) + 1; тело — середина роста стоя (72) — проектное
 function stepWall(x1, y1, x2, y2, b){
   if(!crossesWall(x1, y1, x2, y2)) return false;
   var M = MAP3D && m3(); if(!M || !b || b.z == null) return true;

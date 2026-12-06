@@ -285,7 +285,7 @@ function taskSlackSec(b){
   if(!bomb || bomb.state !== "planted") return Infinity;
   var left = bombTimeLeftTicks()/TICK_HZ;
   if(b.team === "T") return tDefuseKnow(bots.filter(function(o){ return o.alive && o.team === "T"; })).on ? 0 : Infinity;   // (изоляция, 27.11) дефуз — по знанию команды T (звук, колл, видят дефузера), как в tBrainPostplant, не по истине
-  if(teamTac.CT && teamTac.CT.saving) return b._saveSpot ? left - pathLenTo(b, b._saveSpot.x, b._saveSpot.y)/SPEED - 2 : left - 4;
+  if(teamTac.CT && teamTac.CT.saving) return b._saveSpot ? left - evalTravel(b, b._saveSpot, {padSec: 2}).sec : left - 4;
   return left - defuseEta(b) - 3;
 }
 // можно ли отклониться (cost — сколько секунд отнимет отклонение от главной задачи)
@@ -371,7 +371,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   }
   if(lv === 1 && !/^after:/.test(String(tag))){ var AF = afterTaskPick(b, pt); if(AF) return {ok: setPost(b, AF.pt, AF.look, true, "after:hold").ok, why: "после задачи: держать место", lv: lv}; }
   if(!taskCanSet(b, tag)){ var dk = taskDetourKind(b, tag);   // (v547) задача фазы — не отказ, а отклонение, если она терпит это время
-    if(!dk || !pt || !detourOk(b, dk, pathLenTo(b, pt.x, pt.y)/SPEED)) return {ok: false, why: dk ? "отклонение не успевает" : "занято задачей уровня не ниже", lv: lv};
+    if(!dk || !pt || !detourOk(b, dk, evalTravel(b, pt).sec)) return {ok: false, why: dk ? "отклонение не успевает" : "занято задачей уровня не ниже", lv: lv};
     detourStart(b, dk, tag, DETOUR_MAX[dk]); }
   var tagB = taskTagB(tag);
   var psn = (hold && pt) ? proSnap(b, pt, look, tag) : null;
@@ -463,8 +463,7 @@ function taskWalkOn(b, pt, R){
   return tick - (R.prBest || tick) < TASK_STUCK_SEC*TICK_HZ;
 }
 function taskDeadline(b, pt, holdSec, walking){
-  var v = SPEED*(walking ? WALK_SPEED_FRAC : 1)*(typeof weaponSpeedMul === "function" ? weaponSpeedMul(b) : 1);
-  return tick + Math.ceil((pathLenTo(b, pt.x, pt.y)/Math.max(1, v) + holdSec)*TICK_HZ);
+  return tick + Math.ceil(evalTravel(b, pt, {mode: walking ? "walk" : "run", padSec: holdSec}).ticks);
 }
 // (Р3.2, канал «место», шаг 1) хозяин места отвечает результатом: {ok, why — почему так (отказ арбитра, маршрут, тот же пост, поставлен),
 // lv — уровень задачи}; setPost — прежний ответ да / нет для всех старых вызовов (переходник до конца этапа); события setPost — как были
@@ -508,7 +507,7 @@ function placeStance(b, c, why){ b.crouching = c; b._stanceWhy = why; }
 function placeResetPost(b){ b.post = null; }
 function placeResetTask(b){ b._task = null; }
 function postArrivalFloorMatches(targetZ, botZ){
-  return targetZ == null || botZ == null || Math.abs(targetZ - botZ) <= 40;
+  return navSameFloorZ(targetZ, botZ, FLOOR_TIER_Z);
 }
 function updatePost(b){
   if(!b.post || b.state !== "patrol"){ taskSetAtPost(b, false); return; }

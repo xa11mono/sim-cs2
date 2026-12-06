@@ -63,7 +63,7 @@ function tBrain(){
   // ---- клатч T (один живой, бомба не стоит): играть на плант, а не на фраги ----
   // (док 6, п.18) «иду ставить» — только если успеть: бомба у него — дойти до ближнего сайта и поставить; лежит — как за бомбой (fetchOk)
   var soloCan = function(b){ if(bomb.state === "dropped") return K.fetchOk(b);
-    if(bomb.state === "carried" && bomb.carrier === b) return Math.min(pathLenTo(b, SITES.A.x, SITES.A.y), pathLenTo(b, SITES.B.x, SITES.B.y))/SPEED + PLANT_TICKS/TICK_HZ <= K.secLeft;
+    if(bomb.state === "carried" && bomb.carrier === b) return Math.min(evalTravel(b, SITES.A, {padSec: PLANT_TICKS/TICK_HZ}).sec, evalTravel(b, SITES.B, {padSec: PLANT_TICKS/TICK_HZ}).sec) <= K.secLeft;
     return false; };
   if(K.ts.length === 1 && bomb.state !== "planted" && K.tt.phase !== "postplant" && (K.tt.soloPlan || soloCan(K.ts[0]))){
     var solo = K.ts[0];
@@ -71,7 +71,7 @@ function tBrain(){
       // (п.1/п.31 владельца 29.10: м1 р1 — sh1ro один в бою на A, а «я один» перевёл сайт на B и путь отхода ушёл через T-спавн; м1 р8 —
       // через 20 с после колла «A стак» magixx пошёл ставить на A: знание о стаке «остыло», а сайт выбирался заново по карте врагов
       // × 400 + расстояние) сайт — тот, что выбрала команда; другой — только если на свой уже не успеть поставить. Сразу выход — ждать некого
-      var canK = function(k){ return pathLenTo(solo, SITES[k].x, SITES[k].y)/SPEED + PLANT_TICKS/TICK_HZ <= K.secLeft; };
+      var canK = function(k){ return evalTravel(solo, SITES[k], {padSec: PLANT_TICKS/TICK_HZ, budgetSec: K.secLeft}).ok; };
       var ks2 = K.tt.site && (canK(K.tt.site) || bomb.state !== "carried") ? K.tt.site : (K.tt.site === "A" ? "B" : "A");
       K.tt.soloPlan = ks2;
       if(ks2 !== K.tt.site){ var exS = K.tt.execStart; tSetSite(K.tt, ks2); K.tt.execStart = exS; K.site = SITES[ks2]; K.g = GEO[ks2]; K.other = ks2 === "A" ? "B" : "A"; K.plantPt = K.site.plant || K.site; }
@@ -195,7 +195,7 @@ function tBrainSiteSwitch(K){
     // пикам и ротациям (docs/PRO_PLAY.md, [1]): на выходе тоже можно, и вдвоём, если на нашем сайте видно больше CT, чем нас,
     // и носитель успевает дойти до пустого сайта (путь бегом + плант + 10 с запаса). 6 с на решение и порог — проектные числа
     var lateOK = K.tt.phase === "execute" && aliveT >= 2 && here >= aliveT + 1 && bomb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive &&
-      K.secLeft > pathLenTo(bomb.carrier, SITES[K.other].x, SITES[K.other].y)/SPEED + PLANT_TICKS/TICK_HZ + 10;
+      K.secLeft > evalTravel(bomb.carrier, SITES[K.other], {padSec: PLANT_TICKS/TICK_HZ + 10}).sec;
     var pickWin = lateOK ? 6 : 3;
     var pickOther = (K.tt.phase === "setup" || lateOK) && teamIntel.T.sig.some(function(sg){ return sg.type === "kill" && tick - sg.tick < pickWin*TICK_HZ &&
       (sg.role === ancO ? DM.hypot(sg.x-SITES[K.other].x, sg.y-SITES[K.other].y) < 600 : DM.hypot(sg.x-SITES[K.other].x, sg.y-SITES[K.other].y) < 350); });
@@ -204,7 +204,7 @@ function tBrainSiteSwitch(K){
     // носитель успевает дойти до другого сайта по пути и поставить (та же мерка, что у позднего колла) и туда не дальше, чем до своего, на 800
     // (проектное число: другой сайт — через полкарты, пока группа ждёт носителя)
     var carOK = !(bomb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive) ||
-      K.secLeft > pathLenTo(bomb.carrier, SITES[K.other].x, SITES[K.other].y)/SPEED + PLANT_TICKS/TICK_HZ + 10 &&
+      K.secLeft > evalTravel(bomb.carrier, SITES[K.other], {padSec: PLANT_TICKS/TICK_HZ + 10}).sec &&
       pathLenTo(bomb.carrier, SITES[K.other].x, SITES[K.other].y) <= pathLenTo(bomb.carrier, SITES[K.tt.site].x, SITES[K.tt.site].y) + 800;
     // (v560, В97, разбор владельца 11.11: «игрока перетягивают на B, хотя бомба не подобрана» — носитель погиб на Balcony, бомба легла на A,
     // в тот же тик «на A стак — перекол на B») бомба лежит у нашего сайта — перекол на другой не идёт: без неё там нечего делать, а нести её
@@ -265,7 +265,7 @@ function tBrainSiteSwitch(K){
       // команды (beliefCount: гипотезы врагов с направлением хода, уже со смертью своего), и другой сайт по знанию не полнее нашего: у него
       // меньше ждём врагов, или столько же, а носителю туда ближе. Было: «меньше одного врага» (0,69 < 0,9) и никого не видели и не слышали
       // за 6 с — знание о karrigan (0,69 на B против 0,57 на A) не учитывалось, и перекол уводил всех на сайт, где их ждали больше
-      if(bO < 0.9 && (bO < bH || (bO <= bH && dOc < dHc)) && K.secLeft > dOc/SPEED + PLANT_TICKS/TICK_HZ + 8 && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст") && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
+      if(bO < 0.9 && (bO < bH || (bO <= bH && dOc < dHc)) && K.secLeft > evalTravel(crC, So, {padSec: PLANT_TICKS/TICK_HZ + 8}).sec && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст") && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
         K.tt._clrReb = true; K.tt.rebound = true;
         // (ответ владельца 2) подтверждённо пуст (позиции и подходы проверены / закрыты) — выход и плант сразу; только вероятно пуст (все CT
         // замечены в другом месте) — переколл, но занимать осторожно: сетап (занять и прочекать сайт), выход — по таймингу
@@ -381,7 +381,7 @@ function tBrainBomb(K){
   // если успеть: дойти до бомбы, донести до ближнего сайта и поставить до конца раунда (бег — SPEED). Не успеть — бомбу не поднимают
   K.fetchOk = function(b){ var Bk = bomb._toSite || (bomb._toSite = {});
     var key = Math.round(bomb.x)+","+Math.round(bomb.y); if(Bk.k !== key){ Bk.k = key; Bk.d = Math.min(polyLen(pathPts(bomb.x, bomb.y, SITES.A.x, SITES.A.y, bomb.z)), polyLen(pathPts(bomb.x, bomb.y, SITES.B.x, SITES.B.y, bomb.z))); }
-    return (pathLenTo(b, bomb.x, bomb.y) + Bk.d)/SPEED + PLANT_TICKS/TICK_HZ <= K.secLeft; };
+    return evalTravel(b, bomb, {targetZ: bomb.z}).sec + Bk.d/Math.max(1, SPEED*weaponSpeedMul(b)) + PLANT_TICKS/TICK_HZ <= K.secLeft; };
   if(bomb.state === "dropped" && !K.ts.some(K.fetchOk)){ if(K.tt.fetchId){ K.tt.fetchId = null; K.tt.fetchCover = null; K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) clearPost(b); }); } }
   else if(bomb.state === "dropped"){
     var bd = Infinity;

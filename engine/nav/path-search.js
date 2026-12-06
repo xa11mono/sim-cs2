@@ -340,7 +340,7 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
     // (v551) подъём из демок по этой связи (CLIMB_BY_EDGE, levels) — то же: путь через его точку отталкивания и верх, прыгает ladderTick именно по нему
     var CLc = NAV_CLIMB_UP[cPair[ci][0]+">"+cPair[ci][1]] && CLIMB_BY_EDGE[cPair[ci][0]+">"+cPair[ci][1]];
     if(CLc){ cuts.push(ci); gapFix.push(CLc.lo, CLc.hi); CLIMB_AT[navGapKey(CLc.hi.x, CLc.hi.y)] = CLc; continue; }
-    if(cA && cB && ce.mid && !navPlane(cA).flat && !navPlane(cB).flat && navStepDz(cA, cB, ce.mid.x, ce.mid.y) > 18) cuts.push(ci); }
+    if(cA && cB && ce.mid && !navPlane(cA).flat && !navPlane(cB).flat && navStepDz(cA, cB, ce.mid.x, ce.mid.y) > NAV_STEP_Z) cuts.push(ci); }
   var path;
   if(!cuts.length) path = funnel(corridor, start0, end0);
   else { path = []; var sP = start0, prevC = 0;
@@ -474,4 +474,44 @@ function r7Path(fromId, toId, team, ctx){
     r[m - 1] = last === ti ? toId : (isNaN(+R7P.ids[last]) ? R7P.ids[last] : +R7P.ids[last]); if(m === 1) r[0] = fromId; }
   if(R7.mode === "shadow"){ var a = zoneDijkstraTS(fromId, toId, team, ctx); r7Same(a, r, ["path", fromId, toId, team]); return a; }
   return r;
+}
+
+/**
+ * Единая оценка времени перехода (C1 / У-8): путь по навмешу + множитель оружия + режим шага/приседа.
+ * @param {Object} actor Бот или стартовая точка {x, y, z, baseX, baseY, weapon, crouching, walking}.
+ * @param {Object|Array} target Точка назначения {x, y, z} или [x, y, z].
+ * @param {Object} [opts] {mode: "run"|"walk"|"crouch"|"auto", path: true|false, from, targetZ, detourMul, padSec, budgetSec, noWeapon}.
+ */
+function evalTravel(actor, target, opts){
+  var o = opts || {};
+  var mode = o.mode === "auto"
+    ? (actor && actor.crouching ? "crouch" : (actor && actor.walking ? "walk" : "run"))
+    : (o.mode || "run");
+  var wMul = (!o.noWeapon && actor && typeof weaponSpeedMul === "function") ? weaponSpeedMul(actor) : 1;
+  var walkMul = mode === "walk" ? WALK_SPEED_FRAC : 1;
+  var speed = SPEED * wMul * walkMul;
+  if(mode === "crouch" && typeof PX_UNITS === "number" && PX_UNITS > 0){
+    speed = Math.min(speed, 85 / PX_UNITS);
+  }
+  if(!target) return {dist: Infinity, speed: speed, sec: Infinity, ticks: Infinity, reachable: false, ok: false};
+  var src = o.from || actor || {};
+  var fx = src.baseX != null ? src.baseX : src.x, fy = src.baseY != null ? src.baseY : src.y, fz = src.z;
+  var isArr = Array.isArray(target);
+  var tx = isArr ? target[0] : target.x, ty = isArr ? target[1] : target.y, tz = o.targetZ != null ? o.targetZ : (isArr ? target[2] : target.z);
+  if(fx == null || fy == null || tx == null || ty == null){
+    return {dist: Infinity, speed: speed, sec: Infinity, ticks: Infinity, reachable: false, ok: false};
+  }
+  var dist;
+  if(o.path === false){
+    dist = DM.hypot(tx - fx, ty - fy) * (o.detourMul || 1);
+  } else if(!o.from && actor && actor.baseX != null && tz == null && typeof pathLenTo === "function"){
+    dist = pathLenTo(actor, tx, ty);
+  } else {
+    dist = polyLen(pathPts(fx, fy, tx, ty, fz, tz));
+  }
+  var reachable = Number.isFinite(dist);
+  var sec = reachable ? dist / Math.max(1, speed) + (o.padSec || 0) : Infinity;
+  var ticks = Number.isFinite(sec) ? sec * TICK_HZ : Infinity;
+  var ok = o.budgetSec != null ? sec <= o.budgetSec : reachable;
+  return {dist: dist, speed: speed, sec: sec, ticks: ticks, reachable: reachable, ok: ok};
 }

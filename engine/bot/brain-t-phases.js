@@ -176,7 +176,7 @@ function tBrainSetup(K){
             // бомба не лежит у нашего сайта и время есть; иначе — по плану
             var hereN = siteAssess("T", K.tt.site).near, fkN = siteAssess("T", fk).near;
             if(hereN >= 2 && fkN <= 1 && K.secLeft > 35 && !(bomb.state === "dropped" && DM.hypot(bomb.x-SITES[K.tt.site].x, bomb.y-SITES[K.tt.site].y) < BOMB_HERE_R)){
-              var trvF = DM.hypot(SITES[fk].x - SITES[K.tt.site].x, SITES[fk].y - SITES[K.tt.site].y)*1.2/SPEED;
+              var trvF = evalTravel(SITES[K.tt.site], SITES[fk], {path: true, noWeapon: true}).sec;
               tSetSite(K.tt, fk); tPhaseSet(K.tt, "setup", "tBrainSetup"); K.tt.execTick = tick + Math.round(Math.min(trvF*0.8, 12)*TICK_HZ);
               logEvent("IGL: на "+fk+" не купились, но там один, а у нас их "+hereN+" — фейк становится выходом на "+fk);
               voiceLog("T", "fakereal", "IGL", "на "+fk+" один и не уходит, у нас их "+hereN+" — заходим на "+fk);
@@ -292,7 +292,7 @@ function tBrainExecute(K){
       // 5 % времени, у ботов v269 — 13–16 % (88 демок; tools/measure/audit/carrier_plant.py)
       var ppt = K.tt.plantPick ? K.tt.plantPick.pt : K.plantPt;
       var cm = K.ts.filter(function(o){ return o !== carrier && o.alive && o.tRole !== "lurker"; });
-      var cLeft = ROUND_TIME_SEC - (tick - roundStartTick)/TICK_HZ, cWalk = polyLen(pathPts(carrier.x, carrier.y, ppt.x, ppt.y, carrier.z))/SPEED + PLANT_TICKS/TICK_HZ + 5;
+      var cLeft = ROUND_TIME_SEC - (tick - roundStartTick)/TICK_HZ, cWalk = evalTravel(carrier, ppt, {padSec: PLANT_TICKS/TICK_HZ + 5}).sec;
       var BE = K.tt.bombEsc && K.tt.bombEsc.round === roundNum && K.tt.bombEsc.cid === carrier.id ? K.tt.bombEsc : null;
       // (п.21 владельца 29.10, м1 р5 т37570: «почему бы не отложить выход… пока игрок 2 не сможет выйти с паласа, чтобы сыграть вдвоём» —
       // TN1R у огня в Palace увидел врага, и magixx в тот же тик пошёл ставить один) назначенный сопровождающий в бою — всё ещё сопровождающий:
@@ -304,7 +304,7 @@ function tBrainExecute(K){
           .sort(function(a, c){ return DM.hypot(a.x-carrier.x, a.y-carrier.y) - DM.hypot(c.x-carrier.x, c.y-carrier.y); })[0] || null;
         // (v342, отметка владельца: magixx с бомбой ждал у B «сопровождение» с A — через всю карту) сопровождающий — не дальше
         // ESC_MAX_SEC бега до носителя; иначе носитель идёт ставить сам
-        if(esc && pathLenTo(esc, carrier.x, carrier.y)/SPEED > ESC_MAX_SEC) esc = null;
+        if(esc && evalTravel(esc, carrier).sec > ESC_MAX_SEC) esc = null;
         if(esc){ BE = K.tt.bombEsc = {round: roundNum, cid: carrier.id, id: esc.id, since: tick}; voiceLog("T", "besc"+carrier.id, esc.id, "иду к бомбе — "+carrier.id+", заходим вместе"); }
       }
       // (v342) ждать сопровождение — не дольше времени по ситуации (ниже) и только если он не дальше ESC_MAX_SEC бега (проверка каждые 0,5 с;
@@ -313,7 +313,7 @@ function tBrainExecute(K){
       // знанию пуст (на сайте и у него < 0,5 CT по карте команды) или сопровождающий занят гранатой — не ждём, идём ставить
       if(esc && (beliefCount("T", BZ.siteNear[K.tt.site]||[]) < 0.5 || esc.nadeTask)) esc = null;
       if(esc && BE){ if(BE.since == null) BE.since = tick;
-        if(tick - (BE.lenT || -1e9) >= 32){ BE.lenT = tick; BE.far = pathLenTo(esc, carrier.x, carrier.y)/SPEED > ESC_MAX_SEC; }
+        if(tick - (BE.lenT || -1e9) >= 32){ BE.lenT = tick; BE.far = evalTravel(esc, carrier).sec > ESC_MAX_SEC; }
         // (00_PLAN, пакет тактики, ответ владельца 10 от 04.11: «не 8 с для всех: рядом 1,5–2,5; сопровождающий в бою 2–3; опасный проход
         // 2–3,5; ждём гранаты 3–4,5; 8 с — только при явном «держим»») сколько ждать — по ситуации, середины диапазонов (проектные числа ответа)
         var escW = !exuGate(K.tt).go ? 3.75 : siteAssess("T", K.tt.site).near >= 1 ? 2.75 : esc._sawEnemy ? 2.5 : 2.0;

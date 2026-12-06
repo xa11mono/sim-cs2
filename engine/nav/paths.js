@@ -5,6 +5,7 @@
 // live visual feedback; this heavier rebuild (graph + both wall sets) is
 // debounced to run only after the user stops adjusting. ----------
 var NAV_DROP_MAX = 200, NAV_DROP_OUT = 6, NAV_DROP_EDGE_STEP = 8, navDropLinks = 0;   // (18.11) спрыгнуть с края: ед. игры / ед. карты / шаг проверки края — проектные числа. (Т-3, 25.11) шаг края — своё имя: было NAV_DROP_STEP, как и порог обрыва (576, = 24) — одна переменная с двумя смыслами; при загрузке граф строился с 8, перестройка из редактора — с 24
+var NAV_STEP_Z = 18, FLOOR_TIER_Z = 40;   // ед. игры: физическая ступенька (heightBlocked) и допуск одного яруса / пандуса (Т4-P2b)
 var NAV_FLOOR_TOL = 24, NAV_RIDGE_W = 6, NAV_RIDGE_SIDE = 4, NAV_LINK_MIN = 6, NAV_LINK_KNEE = 16, navAutoLinks = 0;   // ед. игры / ед. карты — проектные числа (v405)
 var NAV_BLOCKED = {}, navBlockedCount = 0, navCutPortals = 0, navNarrowPortals = 0;
 // WALL_SOLID_POLYS — см. applyWalls выше
@@ -364,7 +365,7 @@ function navJumpCost0(a, edge, q){
   if(edge.gap) return tJ + (q && !edge.gap.walkOk ? NAV_JUMP_COST : 0);   // (v549) на шифте тихо — только время
   if(NAV_LAD[a.id+">"+edge.to]) return Math.abs(b.z - a.z)/LADDER_SPEED*SPEED/(q ? WALK_SPEED_FRAC : 1);   // лестница
   var dz = navEdgeDz(a, edge);
-  if(dz > 18) return tJ;
+  if(dz > NAV_STEP_Z) return tJ;
   if(dz < -LAND_SOUND_DROP) return tJ + (q ? NAV_DROP_COST : 0);
   return 0;   // (v469) тихий спуск (≤ LAND_SOUND_DROP) — без цены
 }

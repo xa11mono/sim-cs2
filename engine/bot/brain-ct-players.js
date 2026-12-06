@@ -47,7 +47,7 @@ function ctBrainPlayers(K){
       sps.forEach(function(q){ var d = DM.hypot(q.x-b.x, q.y-b.y); if(d < bsd){ bsd = d; bsp = q; } });
       // (00_PLAN, пакет тактики, ответ владельца 6 от 04.11: «плант идёт (3,2 с): успевает убить — главное; нет — сильная позиция; не бежать
       // через открытое ради безнадёжной попытки») не успевает дойти до места, откуда видно ставящего, до конца планта — не бежит (ретейк)
-      if(bsp && !hasLOS(b.x, b.y, PHs.x, PHs.y, b.z) && pathLenTo(b, bsp.x, bsp.y)/SPEED*TICK_HZ > PHs.tick + PLANT_TICKS - tick){
+      if(bsp && !hasLOS(b.x, b.y, PHs.x, PHs.y, b.z) && evalTravel(b, bsp).ticks > PHs.tick + PLANT_TICKS - tick){
         if(b._noStopLog !== PHs.tick){ b._noStopLog = PHs.tick; voiceLog("CT", "nostopT"+b.id, b.id, "не успеваю сбить плант — держу, играем ретейк"); }
         bsp = null; }
       if(bsp){

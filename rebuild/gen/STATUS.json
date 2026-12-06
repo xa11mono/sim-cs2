@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-07T02:03:51+04:00",
+  "updatedAt": "2026-12-07T02:09:25+04:00",
   "branch": "v650",
-  "commit": "ea3f56f5c784e4b48740a219a852c4daf58177c4",
-  "shortSha": "ea3f56f",
-  "dirtyFiles": 12,
-  "diskFreeGB": 21.32,
+  "commit": "b91404c6f5a5ef34315387cb5b287680248854b4",
+  "shortSha": "b91404c",
+  "dirtyFiles": 33,
+  "diskFreeGB": 21.26,
   "deployed8080": {
     "version": "v649",
     "commit": "613761d3387726b1e5ba9b72b14c7cbbbe6eaa6a",
     "port": 8080,
     "frozenUntilOwnerAcceptance": true
   },
-  "stage": "T4_P2a_done",
+  "stage": "T4_P2b_done",
   "checks": {
     "check": "pass",
     "l0": "7/7 (15.8s)",
@@ -27,5 +27,5 @@
     "status": "active_or_pending_final_report"
   },
   "openDefects": [],
-  "nextAction": "Execute T4-P2b travel-time and floor thresholds"
+  "nextAction": "Execute T4-P3 map data portability and schema checks"
 }

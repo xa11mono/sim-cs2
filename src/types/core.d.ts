@@ -118,4 +118,6 @@ declare function lookApply(b: Bot, R: LookAnswer): LookPoint | null;            
 declare function lookFilter(b: Bot, look: LookPoint | null, LD: LookDebug | null): { look: LookPoint | null; urgent: number };   // 270:690; urgent — lookUrgent (270:316): 0 / 1 / 2
 declare function botPrevFace(b: Bot, a: number | undefined): number | undefined;                      // tick-step — хозяин pfacing (Р3.2, 27.11)
 declare function _angOff(a: number, ref: number): number;                          // 260:187 — |разность углов|, приведённая
+declare var NAV_STEP_Z: number;
+declare var NAV_JUMP_UP: number;
 declare function hashRand(seed: number): number;                                   // 060:112 — [0, 1)
