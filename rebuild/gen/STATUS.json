@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-07T02:15:56+04:00",
+  "updatedAt": "2026-12-07T02:20:48+04:00",
   "branch": "v650",
-  "commit": "c6eba56ce976b5e767df234ed292014c1f333a3d",
-  "shortSha": "c6eba56",
-  "dirtyFiles": 16,
-  "diskFreeGB": 21.2,
+  "commit": "f52529c3dc9ba66be2d5acbeedf9e5c51144bc04",
+  "shortSha": "f52529c",
+  "dirtyFiles": 26,
+  "diskFreeGB": 21.15,
   "deployed8080": {
     "version": "v649",
     "commit": "613761d3387726b1e5ba9b72b14c7cbbbe6eaa6a",
     "port": 8080,
     "frozenUntilOwnerAcceptance": true
   },
-  "stage": "T5_P1_done",
+  "stage": "T5_P2_done",
   "checks": {
     "check": "pass",
     "l0": "7/7 (15.8s)",
@@ -27,5 +27,5 @@
     "status": "active_or_pending_final_report"
   },
   "openDefects": [],
-  "nextAction": "Execute T5-P2 physics/combat/nav/utility fixes and check Qwen status"
+  "nextAction": "Verify Qwen completion, inspect OPTIMIZATION_ROADMAP & FP_OBSERVER_DEFECT, execute T3"
 }

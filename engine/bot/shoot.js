@@ -1,4 +1,4 @@
-// [хозяева: aimSigma, fireVAcc, shotSetAmmo, shotSetBurstCount, shotSetLastShotTick, shotSetNextShotTick, shotSetTagUntil, shotSpread, tryShoot] (Б4) стрелять на ходу или сначала остановиться: выстрел, если попасть в корпус на текущей скорости не меньше FIRE_K от
+// [хозяева: aimSigma, fireVAcc, shotSetAmmo, shotSetBurstCount, shotSetLastShotTick, shotSetNextShotTick, shotSpread, tryShoot] (Б4) стрелять на ходу или сначала остановиться: выстрел, если попасть в корпус на текущей скорости не меньше FIRE_K от
 // «стоя». Проектное число, подобрано по демкам (b4_shots.py: первый выстрел очереди у про — 60–65 % на точной скорости ≤ 34 %
 // максимальной, 20–25 % до 60 %, остальное быстрее; медиана скорости 52–62 ед./с)
 var FIRE_K = 0.7;
@@ -256,7 +256,7 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
     var vHeadAlign = shooter._aimPitch != null ? Math.max(0.4, Math.min(1.15, 1.15 - Math.abs(shooter._aimPitch - headPitchS)*0.05)) : 1;
     pAimHead = Math.min(0.92, pAimHead * (0.45 + 0.9*shooter._place) * (0.6 + 0.6*(shooter._headLvl||0.7)) * vHeadAlign);
   }
-  pAimHead *= (BAL.hbHead || 0.75);
+  pAimHead *= 0.75;   // калибровка хитбоксов (подобрано под процент попаданий в голову)
   // (Б4) с пистолетом целятся в голову чаще (тап в голову): у про голова среди попаданий пистолетом 33–38 %, винтовкой 13–24 %
   // (Mirage, видимые цели, b4_shots.py); у ботов было 15–20 % и 18–20 % → множитель подобран по этому отношению (проектное число
   // по демкам, первый кандидат на уточнение)
@@ -318,7 +318,6 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
     else if(zr < 0.42){ mult = 1.25; armored = target.armor; hitZone = "stomach"; }
     else { mult = 1.0; armored = target.armor; hitZone = "chest"; }
     var dmg = Math.max(1, Math.round(base * mult * (armored ? w.armorPen : 1)));   // ожидаемый урон в HP (для логов); сам урон — applyDamage
-    shotSetTagUntil(target, tick + 16); // попали — на ~0.25с замедлен
     target._hitFx = {t:nowTs, head:headshot};
     if(headshot && burstIdx === 0 && (shooter._place||0) > 0.8 && target.hp <= dmg && hashRand(seedS+29) < 0.5) logEvent(shooter.id+": прицел стоял на угле — хэдшот с первой пули по "+target.id);
     var hitSnd = headshot ? (target.helmet ? "hshelm" : "hs") : (target.armor ? "kevlar" : "body");
@@ -449,7 +448,6 @@ function duelContext(bot, enemiesSeen, alliesNear){
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
-function shotSetTagUntil(bot, value){ return bot._tagUntil = value; }
 function shotSetAmmo(bot, value){ return bot.ammo = value; }
 function shotSetBurstCount(bot, value){ return bot.burstCount = value; }
 function shotSetLastShotTick(bot, value){ return bot.lastShotTick = value; }

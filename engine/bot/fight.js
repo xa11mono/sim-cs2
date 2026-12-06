@@ -457,7 +457,7 @@ function exposedTo(b, maxD, maxAge, anyLos){
   maxD = maxD || 600; maxAge = maxAge || 4*TICK_HZ;
   var BL = kvLast(b.team), out = [];
   for(var eid in BL){ var lo = BL[eid]; if(tick - lo.tick > maxAge) continue; var e = bots.filter(function(o){ return o.id === eid; })[0]; if(!e || !e.alive) continue;
-    if(DM.hypot(lo.x-b.x, lo.y-b.y) < maxD && (anyLos || hasLOS(b.x, b.y, lo.x, lo.y, b.z))) out.push({x:lo.x, y:lo.y}); }
+    if(DM.hypot(lo.x-b.x, lo.y-b.y) < maxD && (anyLos || hasLOS(b.x, b.y, lo.x, lo.y, b.z, lo.z != null ? lo.z : visFloorAt(lo.x, lo.y, b.z)))) out.push({x:lo.x, y:lo.y}); }
   // (п.5 владельца 29.10, м1 р2 т12112: zont1x с 16 HP перезаряжался на виду — метку стрелка lkpTick стёр в тот же тик) по нему самому
   // попали — откуда, он знает сам (урон + звук выстрела, heardSound «hit»): это тоже «на виду»
   var hs = b.heardSound;
@@ -620,8 +620,8 @@ function lowHpBack(b){
 // вероятностей кто-то вероятно есть и по таймингу он уже мог туда добежать,
 // идём тихо. Бегом — где пусто/враг ещё не успел, и когда надо спешить:
 // выход T, время раунда, размен, бомба, ротация на подтверждённый выход.
-// (v438) слышимость бега: тот же радиус, что у звука шагов (tick: SOUND_RADIUS_RUN × BAL.stepHearMul)
-function STEP_HEAR_R(){ return SOUND_RADIUS_RUN * (BAL.stepHearMul || 1); }
+// (v438) слышимость бега: радиус звука бега (SOUND_RADIUS_RUN)
+function STEP_HEAR_R(){ return SOUND_RADIUS_RUN; }
 function dangerWalk(b){
   if(!b.post || b.state !== "patrol" || !BZ.ids.length) return false;
   var tag = b.post.tag || "";
@@ -668,7 +668,7 @@ function dangerWalk(b){
     if(unacc){ var uc = uncW(zi); (BZ.nbr[zi]||[]).forEach(function(j){ var c = BZ.cent[j]; if(c && DM.hypot(c.x-q[0], c.y-q[1]) < 320) uc = Math.max(uc, uncW(j)); });
       if(uc >= 0.8) dz = Math.max(dz, LOOK.uncheckWalk); }
   });
-  b._dwVal = dz >= (BAL.dangerWalkThr || 0.12);
+  b._dwVal = dz >= 0.12;
   if(b._dwVal && !dwPrev) b._dwOnT = tick;
   // "чисто" в одной зоне ≠ безопасно вокруг: карта вероятностей после колла
   // "проверил — пусто" обнуляет зону, и раньше бот сразу срывался на бег и

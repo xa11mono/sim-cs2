@@ -302,13 +302,10 @@
    "r": {
     "brain-ct": 2,
     "brain-ct-players": 2,
-    "brain-t": 3,
     "contact": 1,
     "ct-early": 1,
     "damage": 2,
     "endgame": 1,
-    "fight": 2,
-    "fight-state": 2,
     "fov": 1,
     "intel": 1,
     "lurker": 1,
@@ -317,12 +314,11 @@
     "replay": 1,
     "roles": 1,
     "round": 1,
-    "shoot": 8,
+    "shoot": 7,
     "sites-spots": 1,
     "smoke": 4,
     "throw": 1,
     "tick": 3,
-    "tick-step": 2,
     "tuning": 1
    },
    "snap": "нет: SETTINGS"
@@ -1788,7 +1784,7 @@
     "ct-early": 21,
     "ct-setup": 12,
     "damage": 19,
-    "decide": 29,
+    "decide": 30,
     "economy": 1,
     "endgame": 28,
     "engagements": 12,
@@ -1815,7 +1811,7 @@
     "modes": 13,
     "move": 48,
     "navmesh": 4,
-    "path-search": 20,
+    "path-search": 21,
     "paths": 12,
     "plan": 5,
     "position": 41,
@@ -1823,7 +1819,7 @@
     "reach": 7,
     "roles": 28,
     "round": 4,
-    "save-retake": 38,
+    "save-retake": 39,
     "self": 41,
     "shoot": 38,
     "sites-spots": 18,
@@ -2420,6 +2416,7 @@
    "w": {},
    "m": {},
    "r": {
+    "save-retake": 1,
     "task": 1,
     "tick-step": 2
    },
@@ -5614,7 +5611,7 @@
    "snap": true
   },
   "NAV_DROP_STEP": {
-   "decl": "path-search.js:172",
+   "decl": "path-search.js:182",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5752,6 +5749,7 @@
    "r": {
     "levels": 2,
     "navmesh": 1,
+    "path-search": 1,
     "paths": 1
    },
    "snap": true
@@ -7131,7 +7129,7 @@
    "snap": "нет: STATIC"
   },
   "R7P": {
-   "decl": "path-search.js:427",
+   "decl": "path-search.js:437",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -7644,7 +7642,7 @@
    "snap": "нет: UI"
   },
   "RT_GAP": {
-   "decl": "save-retake.js:239",
+   "decl": "save-retake.js:243",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7655,7 +7653,7 @@
    "snap": true
   },
   "RT_WAIT": {
-   "decl": "save-retake.js:239",
+   "decl": "save-retake.js:243",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8309,7 +8307,7 @@
     "lineups": 2,
     "lurker": 1,
     "modes": 1,
-    "move": 7,
+    "move": 5,
     "path-search": 1,
     "paths": 2,
     "plan": 1,
@@ -8411,7 +8409,7 @@
    "snap": true
   },
   "STATE_LABEL": {
-   "decl": "shoot.js:420",
+   "decl": "shoot.js:419",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -8776,7 +8774,7 @@
     "ct-early": 22,
     "ct-setup": 8,
     "damage": 4,
-    "decide": 9,
+    "decide": 10,
     "demo": 2,
     "draw": 2,
     "draw-bots": 4,
@@ -8787,7 +8785,7 @@
     "events": 14,
     "exec-sync": 3,
     "fight": 34,
-    "fight-state": 16,
+    "fight-state": 15,
     "fov": 1,
     "highlights": 2,
     "igl": 23,
@@ -8967,7 +8965,7 @@
    "snap": true
   },
   "TRADE_R": {
-   "decl": "shoot.js:424",
+   "decl": "shoot.js:423",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9747,7 +9745,7 @@
    "snap": "нет: UI"
   },
   "WPM": {
-   "decl": "path-search.js:269",
+   "decl": "path-search.js:279",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -10207,7 +10205,7 @@
    "snap": "нет: STATIC"
   },
   "_rtw": {
-   "decl": "save-retake.js:240",
+   "decl": "save-retake.js:244",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -10455,7 +10453,7 @@
     "belief": 4,
     "bomb": 14,
     "brain-ct": 8,
-    "brain-t": 7,
+    "brain-t": 6,
     "brain-t-postplant": 1,
     "contact": 16,
     "ct-early": 8,
@@ -10472,7 +10470,7 @@
     "events": 10,
     "exec-sync": 8,
     "fight": 8,
-    "fight-state": 8,
+    "fight-state": 7,
     "igl": 8,
     "intel": 12,
     "items": 9,
@@ -10492,6 +10490,7 @@
     "modes": 8,
     "move": 4,
     "observer": 18,
+    "path-search": 2,
     "paths": 3,
     "plan": 8,
     "position": 5,
@@ -12693,12 +12692,12 @@
     "events": 41,
     "exec-sync": 22,
     "fight": 80,
-    "fight-state": 35,
+    "fight-state": 34,
     "fov": 9,
     "highlights": 4,
     "igl": 37,
     "intel": 38,
-    "items": 37,
+    "items": 36,
     "journal": 6,
     "killfeed": 1,
     "knowledge": 15,
@@ -12713,7 +12712,7 @@
     "look-threat": 6,
     "lurker": 44,
     "modes": 18,
-    "move": 25,
+    "move": 23,
     "nav-zones": 4,
     "observer": 33,
     "path-search": 6,
@@ -12730,7 +12729,7 @@
     "save-retake": 24,
     "scoreboard": 6,
     "self": 25,
-    "shoot": 41,
+    "shoot": 40,
     "sites-spots": 3,
     "smoke": 8,
     "smoke-react": 38,
@@ -13283,7 +13282,7 @@
   },
   "_actS": {
    "w": [
-    "fight-state.js:175 decideActionR"
+    "fight-state.js:174 decideActionR"
    ],
    "lit": [],
    "r": 2
@@ -13641,7 +13640,7 @@
   },
   "_detourTry": {
    "w": [
-    "move.js:228 moveSetDetourTry"
+    "move.js:227 moveSetDetourTry"
    ],
    "lit": [],
    "r": 2
@@ -13846,7 +13845,7 @@
   },
   "_exposedUntil": {
    "w": [
-    "shoot.js:346 tryShoot"
+    "shoot.js:345 tryShoot"
    ],
    "lit": [],
    "r": 1
@@ -14001,21 +14000,21 @@
   },
   "_fireAcc": {
    "w": [
-    "decide.js:269 resetNades"
+    "decide.js:273 resetNades"
    ],
    "lit": [],
    "r": 1
   },
   "_fireExit": {
    "w": [
-    "move.js:226 moveSetFireExit"
+    "move.js:225 moveSetFireExit"
    ],
    "lit": [],
    "r": 10
   },
   "_fireExitFire": {
    "w": [
-    "move.js:227 moveSetFireExitFire"
+    "move.js:226 moveSetFireExitFire"
    ],
    "lit": [],
    "r": 2
@@ -14211,7 +14210,7 @@
   },
   "_hitFx": {
    "w": [
-    "shoot.js:322 tryShoot"
+    "shoot.js:321 tryShoot"
    ],
    "lit": [],
    "r": 1
@@ -14260,7 +14259,7 @@
   },
   "_hs": {
    "w": [
-    "fight-state.js:333 shiftHold"
+    "fight-state.js:332 shiftHold"
    ],
    "lit": [],
    "r": 10
@@ -14686,8 +14685,7 @@
   },
   "_midFlank": {
    "w": [
-    "brain-t.js:167 tBrainExecGo",
-    "brain-t.js:302 tBrainMidTake"
+    "brain-t.js:297 tBrainMidTake"
    ],
    "lit": [],
    "r": 8
@@ -14701,7 +14699,7 @@
   },
   "_moV": {
    "w": [
-    "fight-state.js:55 decideActionR"
+    "fight-state.js:54 decideActionR"
    ],
    "lit": [],
    "r": 2
@@ -14725,8 +14723,8 @@
   },
   "_nadeCd": {
    "w": [
-    "decide.js:219 nadeBrains",
-    "decide.js:269 resetNades"
+    "decide.js:223 nadeBrains",
+    "decide.js:273 resetNades"
    ],
    "lit": [],
    "r": 3
@@ -14755,15 +14753,15 @@
   },
   "_nadeWhy": {
    "w": [
-    "decide.js:265 nadeCancel"
+    "decide.js:269 nadeCancel"
    ],
    "lit": [],
    "r": 1
   },
   "_nearBombT": {
    "w": [
-    "save-retake.js:502 retakeDefGo",
-    "save-retake.js:503 retakeDefGo"
+    "save-retake.js:506 retakeDefGo",
+    "save-retake.js:507 retakeDefGo"
    ],
    "lit": [],
    "r": 4
@@ -15313,7 +15311,7 @@
   },
   "_repeeked": {
    "w": [
-    "fight-state.js:279 afterKillReact"
+    "fight-state.js:278 afterKillReact"
    ],
    "lit": [],
    "r": 2
@@ -15327,8 +15325,8 @@
   },
   "_retreatNade": {
    "w": [
-    "decide.js:230 nadeBrains",
-    "decide.js:231 nadeBrains"
+    "decide.js:234 nadeBrains",
+    "decide.js:235 nadeBrains"
    ],
    "lit": [],
    "r": 3
@@ -15421,7 +15419,7 @@
   },
   "_saveSpot": {
    "w": [
-    "save-retake.js:524 retakeSetSaveSpot"
+    "save-retake.js:528 retakeSetSaveSpot"
    ],
    "lit": [],
    "r": 18
@@ -15501,9 +15499,7 @@
    "r": 3
   },
   "_shift": {
-   "w": [
-    "brain-t.js:167 tBrainExecGo"
-   ],
+   "w": [],
    "lit": [],
    "r": 6
   },
@@ -15688,7 +15684,7 @@
   },
   "_stopWhy": {
    "w": [
-    "move.js:229 moveSetStopWhy"
+    "move.js:228 moveSetStopWhy"
    ],
    "lit": [],
    "r": 4
@@ -15708,13 +15704,6 @@
    ],
    "lit": [],
    "r": 4
-  },
-  "_tagUntil": {
-   "w": [
-    "shoot.js:452 shotSetTagUntil"
-   ],
-   "lit": [],
-   "r": 3
   },
   "_takeAt": {
    "w": [
@@ -15743,7 +15732,7 @@
   },
   "_tcV": {
    "w": [
-    "fight-state.js:43 decideActionR"
+    "fight-state.js:42 decideActionR"
    ],
    "lit": [],
    "r": 2
@@ -15931,7 +15920,7 @@
   },
   "ammo": {
    "w": [
-    "shoot.js:453 shotSetAmmo"
+    "shoot.js:451 shotSetAmmo"
    ],
    "lit": [],
    "r": 28
@@ -15991,7 +15980,7 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 252
+   "r": 255
   },
   "baseY": {
    "w": [
@@ -16016,7 +16005,7 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 251
+   "r": 254
   },
   "blindUntil": {
    "w": [
@@ -16027,7 +16016,7 @@
   },
   "burstCount": {
    "w": [
-    "shoot.js:454 shotSetBurstCount"
+    "shoot.js:452 shotSetBurstCount"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16086,7 +16075,6 @@
     "move.js:216 moveSpeedTick",
     "move.js:217 moveSpeedTick",
     "move.js:218 moveSpeedTick",
-    "move.js:219 moveSpeedTick",
     "move.js:37 moveSpeed",
     "tick-step.js:123 stepBot",
     "tick-step.js:263 stepBot",
@@ -16097,7 +16085,7 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 58
+   "r": 56
   },
   "d": {
    "w": [],
@@ -16317,7 +16305,7 @@
     "engagements.js:157 engDecide",
     "fight-state.js:13 fightReset",
     "fight-state.js:14 fightHoldOff",
-    "fight-state.js:190 leaveHold"
+    "fight-state.js:189 leaveHold"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16340,7 +16328,7 @@
     "round.js:3",
     "weapons-bots.js:87"
    ],
-   "r": 648
+   "r": 647
   },
   "kills": {
    "w": [
@@ -16385,7 +16373,7 @@
   },
   "lastShotTick": {
    "w": [
-    "shoot.js:455 shotSetLastShotTick"
+    "shoot.js:453 shotSetLastShotTick"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16462,15 +16450,15 @@
   },
   "nadeQueue": {
    "w": [
-    "decide.js:274 nadeSetNadeQueue"
+    "decide.js:278 nadeSetNadeQueue"
    ],
    "lit": [],
    "r": 13
   },
   "nadeTask": {
    "w": [
-    "decide.js:260 nadeTaskEnd",
-    "decide.js:269 resetNades",
+    "decide.js:264 nadeTaskEnd",
+    "decide.js:273 resetNades",
     "exec-sync.js:128 exuReassign",
     "exec-sync.js:132 exuReassign",
     "exec-sync.js:133 exuReassign",
@@ -16496,7 +16484,7 @@
   },
   "nextShotTick": {
    "w": [
-    "shoot.js:456 shotSetNextShotTick"
+    "shoot.js:454 shotSetNextShotTick"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16711,7 +16699,7 @@
   },
   "retakeRole": {
    "w": [
-    "save-retake.js:525 retakeSetRetakeRole"
+    "save-retake.js:529 retakeSetRetakeRole"
    ],
    "lit": [],
    "r": 2
@@ -16915,7 +16903,7 @@
     "round.js:3",
     "weapons-bots.js:87"
    ],
-   "r": 600
+   "r": 601
   },
   "textContent": {
    "w": [
@@ -17024,23 +17012,23 @@
   },
   "x": {
    "w": [
-    "move.js:230 moveSetX"
+    "move.js:229 moveSetX"
    ],
    "lit": [
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 742
+   "r": 744
   },
   "y": {
    "w": [
-    "move.js:231 moveSetY"
+    "move.js:230 moveSetY"
    ],
    "lit": [
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 742
+   "r": 744
   },
   "z": {
    "w": [
@@ -17050,7 +17038,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 363
+   "r": 371
   }
  },
  "hidden": {

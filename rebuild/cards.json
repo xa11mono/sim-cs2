@@ -599,7 +599,6 @@
     "shotSetBurstCount",
     "shotSetLastShotTick",
     "shotSetNextShotTick",
-    "shotSetTagUntil",
     "shotSpread",
     "tryShoot"
    ],

@@ -27,9 +27,6 @@
     "_stopPlantUntil": [
       "bomb"
     ],
-    "_tagUntil": [
-      "shoot"
-    ],
     "_tradeUntil": [
       "intel"
     ],
@@ -801,13 +798,6 @@
     "exclusive": true,
     "enforce": true,
     "writer": "moveSetStopWhy"
-  },
-  "_tagUntil": {
-    "channel": "бой",
-    "ownerFile": "shoot",
-    "exclusive": true,
-    "enforce": true,
-    "writer": "shotSetTagUntil"
   },
   "_ts": {
     "channel": "бой",

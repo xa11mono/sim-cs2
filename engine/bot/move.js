@@ -216,9 +216,8 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
     bot.curSpeed = (propel ? resultSpeed : Math.max(wishWorldSpeed,resultSpeed))/PX_UNITS;
   } else if(bot.curSpeed < targetSpeed) bot.curSpeed = Math.min(targetSpeed, bot.curSpeed+maxDelta);
   else if(bot.curSpeed > targetSpeed) bot.curSpeed = Math.max(targetSpeed, bot.curSpeed-maxDelta);
-  if(tick < (bot._tagUntil||0)){ bot.curSpeed = Math.min(bot.curSpeed, SPEED*0.4); why = (why ? why + " + " : "") + "попали — замедлен"; }
   moveSetStopWhy(bot, why); MOVE.run = runSpeed; MOVE.burn = burn;
-  MOVE.wish = tick < (bot._tagUntil||0) ? Math.min(targetSpeed,SPEED*0.4) : targetSpeed;
+  MOVE.wish = targetSpeed;
   MOVE.brake = !!why;
 }
 

@@ -54,7 +54,7 @@ function stepTick(){
   //   above already cut the corner geometrically; this is what makes the
   //   bot's own motion trace that curve smoothly instead of in dead-straight
   //   segments with instant pivots at each vertex).
-  var ARRIVE_RADIUS = 40, BRAKE_RADIUS = 90, TURN_RATE = BAL.turnRate || 6.0; // (10) на повороте бот шёл дугой и тёрся о угол
+  var ARRIVE_RADIUS = 40, BRAKE_RADIUS = 90, TURN_RATE = 6.0; // (10) на повороте бот шёл дугой и тёрся о угол
   // slope = |Δz|/расстояние по отрезку пути; 0.35 отсекает обычные пологие
   // перепады этажей и ловит именно лестницы/рампы (плюс любой резкий обрыв,
   // что по факту тоже честная "точность падает, не задерживайся" ситуация)
@@ -147,7 +147,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
       if(bot._stepDist >= stride){
         bot._stepDist -= stride; if(bot._stepDist > stride) bot._stepDist = 0;
         moveSetLastStepTick(bot, tick);
-        var soundRadius = (wet ? (bot.walking ? 220 : 460) : (bot.walking ? SOUND_RADIUS_WALK : SOUND_RADIUS_RUN)) * (BAL.stepHearMul || 1);
+        var soundRadius = (wet ? (bot.walking ? 220 : 460) : (bot.walking ? SOUND_RADIUS_WALK : SOUND_RADIUS_RUN));
         soundPings.push({x:bot.baseX, y:bot.baseY, team:bot.team, born:nowTs, radius:soundRadius}); if(CL) soundEv("sndLadder", bot.baseX, bot.baseY); else { soundEv("sndStep", bot.baseX, bot.baseY); }   // (v552) на лестнице — звук лестницы
         // (4) сам знает, что шумит: бежал в пределах слышимости места, где враг вероятен
         if(roundState === "live"){ var zN = bzOf(bot.x, bot.y); if(zN >= 0){ var nearZ = [zN].concat(BZ.nbr[zN]||[]);

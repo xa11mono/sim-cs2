@@ -36,8 +36,7 @@ function decideActionR(bot, nearestDist, alliesNear, enemiesSeen){ var RS = [];
   // (5) клатч T: один против нескольких — дуэли по одной. Видно/известно двоих
   // рядом — отойти за укрытие и взять следующего отдельно (кроме дефуза: тогда надо идти)
   if(bot.team === "T" && aliveCount("T") === 1 && aliveCount("CT") >= 2 && tick - (bot._defuseHeard||-9999) > 110){
-    var LKc = kvLast("T"), kF = enemiesSeen;
-    for(var eC in LKc){ var qC = LKc[eC]; if(tick - qC.tick < 3*TICK_HZ && nearP(qC.x, qC.y, qC.z, bot.x, bot.y, bot.z, 700) && bots.some(function(o){ return o.id === eC && o.alive; })) kF = Math.max(kF, 1) + (enemiesSeen ? 0 : 0); }
+    var LKc = kvLast("T");
     var kN = 0; for(var eC2 in LKc){ var q2 = LKc[eC2]; if(tick - q2.tick < 3*TICK_HZ && DM.hypot(q2.x-bot.x, q2.y-bot.y) < 700) kN++; }
     if(Math.max(enemiesSeen, kN) >= 2){ RS.push("Math.max(enemiesSeen, kN) >= 2"); retreatScore += 0.4; engageScore -= 0.3;
       if(bot._tcV !== roundNum){ bot._tcV = roundNum; voiceLog("T", "tcl"+roundNum, bot.id, "я один против "+aliveCount("CT")+" — не беру двоих сразу, по одному"); } }
@@ -261,7 +260,7 @@ function afterKillReact(sh, tg, w){
   if(sh.post && taskProp(sh.post.tag, "saveTask") && sh._saveSpot){
     var hereS = {x:sh.x, y:sh.y}, vpS = {x:tg.x, y:tg.y};
     var altS = pickSpots("svmv"+tick+sh.id, hereS, 4, {rMin:170, rMax:480, minGap:60, hideFrom:[vpS, hereS]})
-      .filter(function(q){ return DM.hypot(q.x-hereS.x, q.y-hereS.y) > 150 && !hasLOS(q.x, q.y, vpS.x, vpS.y); })[0];
+      .filter(function(q){ return DM.hypot(q.x-hereS.x, q.y-hereS.y) > 150 && !hasLOS(q.x, q.y, vpS.x, vpS.y, q.z != null ? q.z : sh.z, tg.z != null ? tg.z : sh.z); })[0];
     if(altS){ retakeSetSaveSpot(sh, altS); logEvent(sh.id+": на сейве — меняю позицию после фрага ("+calloutName(altS.x, altS.y)+")"); return true; }
   }
   // (v248) враги рядом — по тому, что команда знает (ЛИП ≤ 5 с, живые по киллфиду), а не настоящие позиции
@@ -274,7 +273,7 @@ function afterKillReact(sh, tg, w){
   if((sh._visible||[]).some(function(o){ return o.alive && o !== tg; })) return false;
   var pa = prof(sh, "aggr"), pr = prof(sh, "risk"), pd = prof(sh, "disc");
   var vp = {x:tg.x, y:tg.y}, here = {x:sh.x, y:sh.y};
-  if(w && w.key === "AWP" && (!BAL.awpSide || BAL.awpSide === sh.team)){
+  if(w && w.key === "AWP"){
     if(pa > 0.7 && pr > 0.7 && sh._repeeked !== roundNum && hashRand(tick*37 + sh.id.charCodeAt(1)*5) < 0.35){
       sh._repeeked = roundNum;
       logEvent(sh.id+" (AWP): рискует — остаётся на том же угле");
@@ -328,7 +327,7 @@ function shiftHold(sh, vp, exceptId, why){
   var back = walk({x: here.x + dvx/dvl*170, y: here.y + dvy/dvl*170});
   var seeL = sh.post.look ? [sh.post.look] : [];
   var np = pickSpots("hs"+tick+sh.id, back, 4, {rMin:0, rMax:200, minGap:50, see:seeL, hideFrom:[vp].concat(knownE)})
-    .filter(function(q){ return DM.hypot(q.x-here.x, q.y-here.y) > 80 && !hasLOS(q.x, q.y, vp.x, vp.y); })[0];
+    .filter(function(q){ return DM.hypot(q.x-here.x, q.y-here.y) > 80 && !hasLOS(q.x, q.y, vp.x, vp.y, q.z != null ? q.z : sh.z, vp.z != null ? vp.z : sh.z); })[0];
   if(!np) return false;
   sh._hs = {round:roundNum, tag:sh.post.tag, pt:np, t:tick};
   var lk0 = sh.post.look, tg0 = sh.post.tag;

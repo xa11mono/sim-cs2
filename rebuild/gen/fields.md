@@ -7,7 +7,7 @@
 |---|---|---|---|
 | `facing` | 11 | 7 | `lookFace · turn`, `lookTurnBy · turn`, `lookReset · turn`, `lookTick · turn`, `lookTrack · turn`, `handTurn · turn`, `freezeLookTick · turn` |
 | `walking` | 4 | 4 | `moveWalk · move`, `moveWalkTick · move`, `moveSpeedTick · move`, `stepBot · tick-step` |
-| `curSpeed` | 14 | 5 | `jumpFaceWait · levels`, `ladderTick · levels`, `moveSpeed · move`, `moveSpeedTick · move`, `stepBot · tick-step` |
+| `curSpeed` | 13 | 5 | `jumpFaceWait · levels`, `ladderTick · levels`, `moveSpeed · move`, `moveSpeedTick · move`, `stepBot · tick-step` |
 | `post` | 3 | 3 | `setPostDo · task`, `clearPostDo · task`, `placeResetPost · task` |
 | `_task` | 4 | 4 | `routeTick · task`, `setPostDo · task`, `clearPostDo · task`, `placeResetTask · task` |
 | `_reposUntil` | 1 | 1 | `taskKeep · task` |
@@ -87,7 +87,7 @@
 | `_stageInfo` | 1 | 1 | `stageSetStageInfo · igl` |
 | `_stopPlantUntil` | 1 | 1 | `bombSetStopPlantUntil · bomb` |
 | `_stopWhy` | 1 | 1 | `moveSetStopWhy · move` |
-| `_tagUntil` | 1 | 1 | `shotSetTagUntil · shoot` |
+| `_tagUntil` | 0 | 0 | — |
 | `_ts` | 1 | 1 | `engagementSetTs · engagements` |
 | `_unstickT` | 1 | 1 | `moveSetUnstickT · tick-step` |
 | `alive` | 4 | 4 | `damageSetAlive · damage` |
@@ -157,7 +157,7 @@
 
 ## `curSpeed`
 
-- **хозяин** `moveSpeedTick · move` — 6 (стр. 209, 211, 216, 217, 218, 219)
+- **хозяин** `moveSpeedTick · move` — 5 (стр. 209, 211, 216, 217, 218)
 - **хозяин** `stepBot · tick-step` — 5 (стр. 93, 123, 263, 278, 300)
 - **хозяин** `jumpFaceWait · levels` — 1 (стр. 114)
 - **хозяин** `ladderTick · levels` — 1 (стр. 270)
@@ -218,8 +218,8 @@
 - **хозяин** `nadeAskFlash · plan` — 1 (стр. 236)
 - **хозяин** `assignNadeDo · throw-checks` — 1 (стр. 62)
 - **хозяин** `lineupTick · lineups` — 1 (стр. 288)
-- **хозяин** `nadeTaskEnd · decide` — 1 (стр. 260)
-- **хозяин** `resetNades · decide` — 1 (стр. 269)
+- **хозяин** `nadeTaskEnd · decide` — 1 (стр. 264)
+- **хозяин** `resetNades · decide` — 1 (стр. 273)
 
 не бот (то же имя у другого объекта — в проверку владения не идёт): `lineupTick · lineups` (222 solo)
 
@@ -228,7 +228,7 @@
 - **хозяин** `engDecide · engagements` — 2 (стр. 136, 157)
 - **хозяин** `fightReset · fight-state` — 1 (стр. 13)
 - **хозяин** `fightHoldOff · fight-state` — 1 (стр. 14)
-- **хозяин** `leaveHold · fight-state` — 1 (стр. 190)
+- **хозяин** `leaveHold · fight-state` — 1 (стр. 189)
 
 не бот (то же имя у другого объекта — в проверку владения не идёт): `rpEnd · replay` (282 RP), `rpHold · replay` (289 RP)
 
@@ -399,11 +399,11 @@
 
 ## `_fireExit`
 
-- **хозяин** `moveSetFireExit · move` — 1 (стр. 226)
+- **хозяин** `moveSetFireExit · move` — 1 (стр. 225)
 
 ## `_fireExitFire`
 
-- **хозяин** `moveSetFireExitFire · move` — 1 (стр. 227)
+- **хозяин** `moveSetFireExitFire · move` — 1 (стр. 226)
 
 ## `_fireIn`
 
@@ -524,7 +524,7 @@
 
 ## `_saveSpot`
 
-- **хозяин** `retakeSetSaveSpot · save-retake` — 1 (стр. 524)
+- **хозяин** `retakeSetSaveSpot · save-retake` — 1 (стр. 528)
 
 ## `_sawEnemy`
 
@@ -548,11 +548,11 @@
 
 ## `_stopWhy`
 
-- **хозяин** `moveSetStopWhy · move` — 1 (стр. 229)
+- **хозяин** `moveSetStopWhy · move` — 1 (стр. 228)
 
 ## `_tagUntil`
 
-- **хозяин** `shotSetTagUntil · shoot` — 1 (стр. 452)
+
 
 ## `_ts`
 
@@ -571,7 +571,7 @@
 
 ## `ammo`
 
-- **хозяин** `shotSetAmmo · shoot` — 1 (стр. 453)
+- **хозяин** `shotSetAmmo · shoot` — 1 (стр. 451)
 
 ## `armor`
 
@@ -591,7 +591,7 @@
 
 ## `burstCount`
 
-- **хозяин** `shotSetBurstCount · shoot` — 1 (стр. 454)
+- **хозяин** `shotSetBurstCount · shoot` — 1 (стр. 452)
 
 ## `contactStreak`
 
@@ -639,7 +639,7 @@
 
 ## `lastShotTick`
 
-- **хозяин** `shotSetLastShotTick · shoot` — 1 (стр. 455)
+- **хозяин** `shotSetLastShotTick · shoot` — 1 (стр. 453)
 
 ## `lastStepTick`
 
@@ -655,7 +655,7 @@
 
 ## `nadeQueue`
 
-- **хозяин** `nadeSetNadeQueue · decide` — 1 (стр. 274)
+- **хозяин** `nadeSetNadeQueue · decide` — 1 (стр. 278)
 
 ## `nades`
 
@@ -663,7 +663,7 @@
 
 ## `nextShotTick`
 
-- **хозяин** `shotSetNextShotTick · shoot` — 1 (стр. 456)
+- **хозяин** `shotSetNextShotTick · shoot` — 1 (стр. 454)
 
 ## `onStairs`
 
@@ -683,7 +683,7 @@
 
 ## `retakeRole`
 
-- **хозяин** `retakeSetRetakeRole · save-retake` — 1 (стр. 525)
+- **хозяин** `retakeSetRetakeRole · save-retake` — 1 (стр. 529)
 
 ## `roamCheckStart`
 
@@ -747,13 +747,13 @@
 
 ## `x`
 
-- **хозяин** `moveSetX · move` — 1 (стр. 230)
+- **хозяин** `moveSetX · move` — 1 (стр. 229)
 
 не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (112 bomb), `bombTick · bomb` (235 bomb; 260 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (507 c), `knowSources · knowledge` (377 q), `knowApply · events` (71 h), `knowKill · events` (270 B.hyps[0]), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (131 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (87 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (947 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `y`
 
-- **хозяин** `moveSetY · move` — 1 (стр. 231)
+- **хозяин** `moveSetY · move` — 1 (стр. 230)
 
 не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (112 bomb), `bombTick · bomb` (235 bomb; 260 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (507 c), `knowSources · knowledge` (377 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (131 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (87 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (947 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 

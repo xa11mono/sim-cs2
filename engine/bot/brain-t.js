@@ -123,12 +123,12 @@ function tBrainExecGo(K){
     // пока не собралась на точках сбора (иначе один уже на сайте, пока
     // остальные ещё в коридоре) — но ждём не дольше ~5с и не ждём, если время
     // раунда поджимает или флаг выключен
-    var lateGrace = K.secLeft < 35 || tick - K.tt.execTick > (BAL.syncGrace||3)*TICK_HZ;
+    var lateGrace = K.secLeft < 35 || tick - K.tt.execTick > 3*TICK_HZ;
     var goNow = lateGrace;
     if(!goNow){
       var atk = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && !(b._midFlank && b._midFlank.round === roundNum); });
       var staged = atk.filter(function(b){ return b.atPost; }).length;
-      var need = Math.max(1, Math.ceil(atk.length * (BAL.syncNeed||0.7)));
+      var need = Math.max(1, Math.ceil(atk.length * 0.7));
       goNow = staged >= need;
       if(!goNow && !K.tt._waitLog){ K.tt._waitLog = true; logEvent("T: ждём — не все на точках выхода"); }
     }
@@ -161,12 +161,7 @@ function tBrainExecGo(K){
         logEvent("T: выход на "+K.tt.site+"! (сняли CT на сайте)"); });
     }
   }
-  if(bomb.state === "planted" && K.tt.phase !== "postplant"){ tPhaseSet(K.tt, "postplant", "tBrainExecGo");
-    // (v144) фланг через мид и охота имели смысл до планта. После планта у них
-    // не было исполнителя — стояли, где оставили. Теперь все в пост-плант
-    if(BAL.ppFix === true) bots.forEach(function(o){ if(o.team !== "T") return; o._midFlank = null; o._shift = null; huntSetEgC(o, null);
-      if(o.post && /^(endhunt|stage.*CTside)/.test(o.post.tag || "")) clearPost(o); });
-  }
+  if(bomb.state === "planted" && K.tt.phase !== "postplant"){ tPhaseSet(K.tt, "postplant", "tBrainExecGo"); }
 }
 
 // часть tBrain (Р3.2 команда, разрезание в прежнем порядке) — операторы строк 96–210 исходного tBrain; true — выйти из мозга

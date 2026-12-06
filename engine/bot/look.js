@@ -157,7 +157,7 @@ function lookCands0(b, W){
   enemyPositions(team).forEach(function(q){
     var d = DM.hypot(q.x-b.x, q.y-b.y); if(d < 60 || d > LOOK.maxDist) return;
     if(posClearValid(team, q.id) || (!reachPossible(team, q.z))) return;
-    if(!hasLOS(b.x, b.y, q.x, q.y, b.z)) return;
+    if(!hasLOS(b.x, b.y, q.x, q.y, b.z, visFloorAt(q.x, q.y, b.z))) return;
     var th = beliefZoneKnown(team, q.z);
     BZ.nbr[q.z].forEach(function(nn){ if(nn === zb) return; if(!reachPossible(team, nn)) return; th += LOOK.nbrW * nbrThreat(team, q.z, nn, zb); });
     if(th <= 0) return;

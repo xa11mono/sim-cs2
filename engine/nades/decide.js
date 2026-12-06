@@ -166,14 +166,18 @@ function nadeBrains(){
     var mt = nadeFlags.antiDef ? null : ts.filter(function(b){ return b.know && b.know.defuseT !== undefined && tick - b.know.defuseT <= TICK_HZ &&
       fireNadeCount(b.nades) > 0 && DM.hypot(b.x-bomb.x, b.y-bomb.y) < NADE_THROW_RANGE; })[0];
     if(mt){
-      nadeFlags.antiDef = true; if(assignNade(mt, fireNadeOwned(mt), {x:bomb.x, y:bomb.y}, "на дефуз — слышим дефуз", {bkey:"T.pp.molly."+bomb.site}).ok) mt.nadeTask.until = tick + 4*64;
+      nadeFlags.antiDef = true; if(assignNade(mt, fireNadeOwned(mt), {x:bomb.x, y:bomb.y}, "на дефуз — слышим дефуз", {bkey:"T.pp.molly."+bomb.site}).ok) mt.nadeTask.until = tick + 4*TICK_HZ;
     }
   }
   // CT: T закрыли сайт смоком на выходе — не дать спокойно занять позиции за
   // ним: HE/молотов в точки, куда T встают первыми (вход и первые углы сайта)
   if(tt.phase === "execute" && !nadeFlags["ctTake"+tt.site]){
     var gs2 = GEO[tt.site], sT = SITES[tt.site];
-    var smokeOn = smokes.some(function(sm){ return tick - sm.born < 3*TICK_HZ && (DM.hypot(sm.x-gs2.ctEntry.x, sm.y-gs2.ctEntry.y) < 260 || DM.hypot(sm.x-sT.x, sm.y-sT.y) < 300); });
+    var smokeOn = smokes.some(function(sm){
+      if(sm.team === "CT" || tick - sm.born >= 3*TICK_HZ) return false;
+      if(DM.hypot(sm.x-gs2.ctEntry.x, sm.y-gs2.ctEntry.y) >= 260 && DM.hypot(sm.x-sT.x, sm.y-sT.y) >= 300) return false;
+      return cts.some(function(b){ return DM.hypot(b.x-sm.x, b.y-sm.y) < 420 || hasLOS(b.x, b.y, sm.x, sm.y, visFloorAt(b.x, b.y), sm.z); });
+    });
     if(smokeOn){
       nadeFlags["ctTake"+tt.site] = true;
       var near = cts.filter(function(b){ return !b.nadeTask && DM.hypot(b.x-sT.x, b.y-sT.y) < 700 && (b.nades.he > 0 || fireNadeCount(b.nades) > 0); });

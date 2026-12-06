@@ -60,7 +60,7 @@ function nadeAimLimit(type, trusted){
   if(!trusted) return NADE_AIM_OK * (type === "flash" ? 2 : 1);
   var M = m3(), rad = isFireNade(type) ? fireRangePx(type) : (NADE[type] && NADE[type].radius ? NADE[type].radius : 0);
   var R = rad ? rad * (M ? M.unit / M.cell : 1) : 0;
-  return R ? Math.min(NADE_AIM_OK * 4, Math.max(NADE_AIM_OK, R)) : NADE_AIM_OK * 4;
+  return R ? Math.min(NADE_AIM_OK * 4, Math.max(NADE_AIM_OK, R)) : NADE_AIM_OK * (type === "flash" ? 2 : 1);
 }
 var NADE_GUESS_SLACK = 16;
 // (этап 3, скорость) решение для точки лайнапа (подсказка подбора из места бойца) — своё хранилище, не вытесняется общим кэшем (тот

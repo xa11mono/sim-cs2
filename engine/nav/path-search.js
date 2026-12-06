@@ -159,7 +159,17 @@ function navClampInto(a, x, y){
 // отрезки к ней — на полу своего уровня (navSegOnLevel), иначе на половину, иначе остаётся. Числа — проектные (разброс у про — проверить
 // по демкам)
 var LANE_W = 14;   // ед. карты (≈ 35 ед. игры)
-function botLane(b){ var m = /(\d)$/.exec(b && b.id || ""); return m ? 0.1 + 0.2*(+m[1] % 5) : 0.5; }
+function botLane(b){
+  if(!b || !b.team || typeof bots === "undefined") return 0.5;
+  var near = bots.filter(function(o){
+    return o && o.alive && o.team === b.team && Math.abs((o.z||0) - (b.z||0)) <= NAV_JUMP_UP &&
+      DM.hypot((o.baseX!=null?o.baseX:o.x) - (b.baseX!=null?b.baseX:b.x), (o.baseY!=null?o.baseY:o.y) - (b.baseY!=null?b.baseY:b.y)) < 240;
+  });
+  if(near.length <= 1) return 0.5;
+  near.sort(function(a, c){ return String(a.id).localeCompare(String(c.id)); });
+  var idx = near.indexOf(b);
+  return idx >= 0 ? (idx + 1) / (near.length + 1) : 0.5;
+}
 // (v408, Б5д, владелец 22.10: «идут в точку на спуске, потом расходятся») точка не сдвигалась, если высота от прошлой точки менялась
 // больше чем на 18 — на спуске со спавна T (−215 → −257) полоса не работала ни у кого, все огибали один угол. Теперь не сдвигаются
 // только точки подъёма-прыжка (fixed — середины переходов, через которые путь обязан пройти, см. cuts в buildWaypointPath); пол и стены
@@ -299,7 +309,7 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   // этажи под целью, и только потом прямая
   var tLvl = toZ ? toZ : (fz ? fz.z : 0);
   var tz = (navAt(toX, toY, tLvl) && Math.abs(navAt(toX, toY, tLvl).z - tLvl) <= JUMP_UP ? navAt(toX, toY, tLvl) : null) || navNearestZ(toX, toY, NAV_GAP_TOL, tLvl) || zoneOf(toX, toY, tLvl);
-  if(!fz || !tz) return [[toX,toY,toZ||0]];
+  if(!fz || !tz) return [];
   // (v403, отметка владельца 22.10, Mirage Window: CT0 «застрял в стене») точка поста бывает вне навмеша — в щели между этажами;
   // путь кончался самой точкой с высотой 0 («не знаю»), лестница принимала 0 за высоту (подъём на −46 рядом) и вставляла в путь
   // подъём за стеной — бот бежал к нему по прямой в стену. Теперь конец пути — ближайшая точка участка цели и его пол
@@ -323,13 +333,13 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   // путь к ближайшему достижимому месту рядом с ней
   if(!route){ route = zoneDijkstra(fz.id, tz.id, team, Object.assign({}, ctx, {nearest: true}));
     if(route && route[route.length-1] !== tz.id){ var lz = zonesById[route[route.length-1]]; if(lz){ var lc = zoneCentroid(lz); toX = lc.x; toY = lc.y; toZ = lz.z; tz = lz; } } }
-  if(!route) return [[toX,toY,toZ||0]]; // disconnected zones — direct line fallback rather than a stuck bot
+  if(!route) return []; // (Т5-P2, C4) при разрыве графа зон не вести по прямой сквозь стены
   var corridor = [], cPair = [];   // cPair — участки по обе стороны перехода (v340)
   for(var i=0;i<route.length-1;i++){
     var edge = (zoneGraph[route[i]]||[]).find(function(e){ return e.to===route[i+1]; });
     if(edge){ corridor.push(edge); cPair.push([route[i], route[i+1]]); }
   }
-  if(!corridor.length) return [[toX,toY,toZ||0]];
+  if(!corridor.length) return [];
   // (v340, отметка владельца: sh1ro «пытается запрыгнуть, а его отталкивает») натянутый путь срезал угол мимо ступеньки, по
   // которой только и можно подняться, — под край верхнего пола (+96, выше прыжка), и бот стоял у стены. Теперь на каждом
   // подъёме-прыжке (> 18 ед. у края, navStepDz) путь проходит через середину перехода; нить натягивается между ними.
