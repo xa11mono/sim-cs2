@@ -58,7 +58,12 @@ allLineups().forEach(function(lu){
 var bad = 0, s = JSON.stringify({g:normal,pre:pre}, function(k, v){ if(typeof v === "number" && !isFinite(v)) bad++; return v; });
 bad ? "BAD " + bad : s'''
 f = os.path.join(tempfile.mkdtemp(), 'bake.js'); open(f, 'w').write(js)
-r = subprocess.run(['node', os.path.join(ROOT, 'src', 'q.js'), sim, '@' + f], capture_output=True, text=True, timeout=3600)
+_np = [os.environ.get('NODE_PATH', ''), os.path.join(ROOT, 'tools', 'rebuild', 'node_modules'), os.path.join(ROOT, 'node_modules')]
+if os.environ.get('APPDATA'):
+    _np.append(os.path.join(os.environ['APPDATA'], 'npm', 'node_modules', '@playwright', 'cli', 'node_modules'))
+    _np.append(os.path.join(os.environ['APPDATA'], 'npm', 'node_modules'))
+_env = dict(os.environ, NODE_PATH=os.pathsep.join(p for p in _np if p))
+r = subprocess.run(['node', os.path.join(ROOT, 'src', 'q.js'), sim, '@' + f], capture_output=True, text=True, timeout=3600, env=_env)
 txt = r.stdout.strip()
 if not txt.startswith('{'):
     sys.exit('ошибка: ' + (txt or r.stderr)[-500:])

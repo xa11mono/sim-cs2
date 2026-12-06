@@ -39,7 +39,7 @@ function lookPathAheadPoint(b: Bot): { x: number; y: number; z: number } | null{
   return null;
 }
 function lookWantPitchDeg(b: Bot, look: LookPoint | null): number{
-  var ez = (b.z ?? 0) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
   var tx: number, ty: number, tz: number;
   if(b._sawEnemy && b._nearestEnemyBot){
     var e = b._nearestEnemyBot, eLift = e._boost && e._boost.top ? (e._boost.lift || 0) : 0;
@@ -48,7 +48,7 @@ function lookWantPitchDeg(b: Bot, look: LookPoint | null): number{
     var headVis = vp.head, bodyVis = vp.body || !!vp.side;
     var awpBody = !!(b.weapon && b.weapon.key === "AWP" && bodyVis);
     var th = (!awpBody && headVis) ? (e.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2) : (e.crouching ? VIS_BODY.crouch[0] : VIS_BODY.stand[0]);
-    tx = e.x; ty = e.y; tz = visFloorAt(e.x, e.y, e.z) + th;
+    tx = e.x; ty = e.y; tz = visBotZ(e) + th;
   } else if(look){
     tx = look.x; ty = look.y;
     var tzBase: number | null | undefined = look.z;

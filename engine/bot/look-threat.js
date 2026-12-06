@@ -141,7 +141,8 @@ var REAR_WHY = "тыл";   // (только для разбора взгляда
 var EWL = {};
 function enemywardLook(team, p){
   if(!BZ.portal) bzPortals();
-  var k = team+Math.round(p.x/24)+","+Math.round(p.y/24); if(k in EWL) return EWL[k];
+  var pz = p.z != null ? p.z : null;
+  var k = team+Math.round(p.x/24)+","+Math.round(p.y/24)+","+(pz!=null?Math.round(pz/32):"n"); if(k in EWL) return EWL[k];
   var ED = enemySpawnDist(team), zp = bzOf(p.x, p.y), best = null, bs = Infinity;
   if(zp >= 0) BZ.portal.forEach(function(row, i){ for(var js in row){ var j = +js, q = row[j];
     // проход из зоны i в зону j, смотрим "в сторону j"
@@ -149,9 +150,10 @@ function enemywardLook(team, p){
     if(j === zp) continue;                          // проход в мою же зону (он у меня за спиной)
     if(!(ED[j] < ED[i])) continue;                  // только проходы, ведущие к врагу
     if(ED[j] > ED[zp] + LOOK.rearMargin) continue;  // не в тыл
-    if(!hasLOS(p.x, p.y, q.x, q.y)) continue;
+    var qz = q.z != null ? q.z : navOnlyZ(q.x, q.y);
+    if(!hasLOS(p.x, p.y, q.x, q.y, pz, qz)) continue;
     var sc = ED[j] + 0.35*d;                        // раньше всего враг + не слишком далеко
-    if(sc < bs){ bs = sc; best = {x:q.x, y:q.y, z:q.z != null ? q.z : navOnlyZ(q.x, q.y)}; } } });
+    if(sc < bs){ bs = sc; best = {x:q.x, y:q.y, z:qz}; } } });
   EWL[k] = best; return best;
 }
 // (v151) где враг появится, если пойдёт из зоны j ко мне: последняя видимая

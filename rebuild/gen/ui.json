@@ -2168,7 +2168,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 926,
+   "line": 927,
    "what": "событие",
    "el": "#btn3d",
    "ev": "click",
@@ -2188,7 +2188,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 933,
+   "line": 934,
    "what": "событие",
    "el": "#cv3",
    "ev": "contextmenu",
@@ -2204,7 +2204,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 934,
+   "line": 935,
    "what": "событие",
    "el": "#cv3",
    "ev": "wheel",
@@ -2220,7 +2220,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 940,
+   "line": 941,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointerdown",
@@ -2236,7 +2236,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 941,
+   "line": 942,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointermove",
@@ -2255,7 +2255,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 952,
+   "line": 953,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointerup",
@@ -2276,7 +2276,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 964,
+   "line": 965,
    "what": "событие",
    "el": "el",
    "ev": "click",
@@ -2292,7 +2292,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 984,
+   "line": 985,
    "what": "событие",
    "el": "el",
    "ev": "change",
@@ -2308,7 +2308,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1103,
+   "line": 1104,
    "what": "событие",
    "el": "script",
    "ev": "load",
@@ -2324,7 +2324,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1104,
+   "line": 1105,
    "what": "событие",
    "el": "script",
    "ev": "error",
@@ -2340,7 +2340,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1107,
+   "line": 1108,
    "what": "событие",
    "el": "button",
    "ev": "click",
@@ -2360,7 +2360,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1125,
+   "line": 1126,
    "what": "событие",
    "el": "document",
    "ev": "pointerlockchange",
@@ -2376,7 +2376,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1130,
+   "line": 1131,
    "what": "событие",
    "el": "document",
    "ev": "pointerlockerror",
@@ -2392,7 +2392,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1135,
+   "line": 1136,
    "what": "событие",
    "el": "document",
    "ev": "mousemove",
@@ -2408,7 +2408,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1142,
+   "line": 1143,
    "what": "событие",
    "el": "document",
    "ev": "mouseup",
@@ -2424,7 +2424,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1161,
+   "line": 1162,
    "what": "событие",
    "el": "window",
    "ev": "keydown",
@@ -2440,7 +2440,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1161,
+   "line": 1162,
    "what": "событие",
    "el": "window",
    "ev": "keyup",
@@ -2456,7 +2456,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1162,
+   "line": 1163,
    "what": "событие",
    "el": "window",
    "ev": "blur",
@@ -2472,7 +2472,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1164,
+   "line": 1165,
    "what": "событие",
    "el": "window",
    "ev": "DOMContentLoaded",
@@ -2492,7 +2492,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1171,
+   "line": 1172,
    "what": "событие",
    "el": "script",
    "ev": "load",
@@ -2512,7 +2512,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1166,
+   "line": 1167,
    "what": "событие",
    "el": "window",
    "ev": "DOMContentLoaded",
@@ -7168,31 +7168,33 @@
     "problem-watch.js:6",
     "problem-watch.js:6",
     "problem-watch.js:7",
-    "problem-watch.js:7",
-    "problem-watch.js:7",
-    "problem-watch.js:7",
-    "problem-watch.js:15",
-    "problem-watch.js:15",
-    "problem-watch.js:15",
-    "problem-watch.js:18",
-    "problem-watch.js:20",
-    "problem-watch.js:21",
+    "problem-watch.js:8",
+    "problem-watch.js:8",
+    "problem-watch.js:8",
+    "problem-watch.js:8",
+    "problem-watch.js:16",
+    "problem-watch.js:16",
+    "problem-watch.js:16",
+    "problem-watch.js:19",
     "problem-watch.js:21",
     "problem-watch.js:22",
     "problem-watch.js:22",
     "problem-watch.js:23",
+    "problem-watch.js:23",
     "problem-watch.js:24",
-    "problem-watch.js:24",
-    "problem-watch.js:27",
-    "problem-watch.js:27",
-    "problem-watch.js:33",
-    "problem-watch.js:49",
-    "problem-watch.js:76",
-    "problem-watch.js:77",
-    "problem-watch.js:78",
-    "problem-watch.js:79",
-    "problem-watch.js:81",
-    "problem-watch.js:86",
+    "problem-watch.js:25",
+    "problem-watch.js:25",
+    "problem-watch.js:28",
+    "problem-watch.js:28",
+    "problem-watch.js:34",
+    "problem-watch.js:65",
+    "problem-watch.js:69",
+    "problem-watch.js:97",
+    "problem-watch.js:98",
+    "problem-watch.js:99",
+    "problem-watch.js:100",
+    "problem-watch.js:102",
+    "problem-watch.js:107",
     "lab-rec.js:30",
     "lab-rec.js:30",
     "lab-rec.js:30",
@@ -7328,9 +7330,9 @@
     "journal.js:107",
     "journal.js:121",
     "journal.js:126",
-    "items.js:53",
-    "shoot.js:319",
-    "shoot.js:391",
+    "items.js:55",
+    "shoot.js:322",
+    "shoot.js:394",
     "tick-jump.js:10",
     "tick-step.js:151",
     "src/snapshot.js:187",
@@ -7341,6 +7343,7 @@
    "var": "paused",
    "class": "показ",
    "read_by_core": [
+    "problem-watch.js:128",
     "src/snapshot.js:267"
    ]
   },
@@ -7367,11 +7370,11 @@
     "smoke-react.js:88",
     "smoke-react.js:88",
     "smoke-react.js:88",
-    "shoot.js:391",
-    "shoot.js:393",
-    "shoot.js:393",
-    "shoot.js:411",
-    "shoot.js:411",
+    "shoot.js:394",
+    "shoot.js:396",
+    "shoot.js:396",
+    "shoot.js:414",
+    "shoot.js:414",
     "round.js:104",
     "round.js:227",
     "modes.js:225",
@@ -7629,9 +7632,9 @@
    "field": "_overV",
    "class": "показ",
    "read_by_core": [
-    "levels.js:586",
-    "levels.js:586",
-    "levels.js:586"
+    "levels.js:589",
+    "levels.js:589",
+    "levels.js:589"
    ]
   },
   {
@@ -7656,7 +7659,7 @@
    "field": "_stopWhy",
    "class": "диагностика",
    "read_by_core": [
-    "problem-watch.js:11",
+    "problem-watch.js:12",
     "trace.js:38",
     "trace.js:38"
    ]
@@ -7665,9 +7668,9 @@
    "field": "_underV",
    "class": "показ",
    "read_by_core": [
-    "levels.js:585",
-    "levels.js:585",
-    "levels.js:585"
+    "levels.js:588",
+    "levels.js:588",
+    "levels.js:588"
    ]
   },
   {
@@ -7679,7 +7682,7 @@
    "field": "_walkWhy",
    "class": "диагностика",
    "read_by_core": [
-    "problem-watch.js:11",
+    "problem-watch.js:12",
     "trace.js:38"
    ]
   },

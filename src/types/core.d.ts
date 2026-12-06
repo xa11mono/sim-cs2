@@ -106,6 +106,7 @@ declare var VIS_EYE: { stand: number; crouch: number };
 declare var VIS_BODY: { stand: readonly number[]; crouch: readonly number[] };
 declare function visParts(vx: number, vy: number, vC: boolean | undefined, tx: number, ty: number, tC: boolean | undefined, bodyOk?: boolean, vz?: number, tz?: number, vLift?: number, tLift?: number): { head: boolean; body: boolean; side?: number };
 declare function visFloorAt(x: number, y: number, z?: number): number;
+declare function visBotZ(b: Bot): number;
 declare function m3(): unknown;
 declare function m3FloorAt(M: unknown, x: number, y: number, z?: number): number | null;
 declare function navAt(x: number, y: number, z?: number | null): NavArea | null;

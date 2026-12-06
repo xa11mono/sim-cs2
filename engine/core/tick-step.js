@@ -192,7 +192,9 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           var wpA = bot.path[bot.pathIdx], wpB = bot.path[bot.pathIdx+1], lvlOk = bot.z == null || ((wpA[2] == null || Math.abs(wpA[2] - bot.z) <= 40) && (wpB[2] == null || Math.abs(wpB[2] - bot.z) <= 40));
           var clLink = wpA[3] !== "detour" && wdCur <= GAP_NEAR && wpB && (CLIMB_AT[navGapKey(wpB[0], wpB[1])] || NAV_GAP_AT[navGapKey(wpB[0], wpB[1])]);
           var clStart = clLink && (clLink.lo || clLink.a);
-          var clReady = clStart && DM.hypot(wpA[0]-clStart.x, wpA[1]-clStart.y) < 1 && (wpA[2] == null || Math.abs(bot.z - wpA[2]) <= STEP_UP_Z);
+          var clReady = clStart && DM.hypot(wpA[0]-clStart.x, wpA[1]-clStart.y) < 1 && (wpA[2] == null || Math.abs(bot.z - wpA[2]) <= STEP_UP_Z) &&
+            !crossesWall(bot.baseX, bot.baseY, wpB[0], wpB[1]) &&
+            !(fires.length && fireOnSeg(bot.baseX, bot.baseY, wpB[0], wpB[1], bot.z) && !fireOnSeg(bot.baseX, bot.baseY, wpA[0], wpA[1], bot.z));
           // (v555, отметка владельца м300 р5: путь обходил молотов на Cross по краю, а срезанный угол вёл прямо в огонь — бот 4,5 с ждал у края)
           // и не срезать, если прямая до следующей точки идёт через огонь (а до этой — нет)
           if(wdCur <= 1 || clReady || (wpA[3] !== "detour" && wdCur < ARRIVE_RADIUS &&
@@ -424,13 +426,19 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // следующей точке пути хотя бы на 8px — путь плохой, берём новый.
         if(bot._progPath !== bot.path || bot._progIdx !== bot.pathIdx){
           var pLast = bot.path[bot.path.length-1];
-          var sameGoal = pLast && bot._progGoal && DM.hypot(pLast[0]-bot._progGoal[0], pLast[1]-bot._progGoal[1]) < 4;
-          var nearProg = bot._progAt && DM.hypot(bot.baseX-bot._progAt.x, bot.baseY-bot._progAt.y) < 16;
+          var sameGoal = pLast && bot._progGoal && DM.hypot(pLast[0]-bot._progGoal[0], pLast[1]-bot._progGoal[1]) < 4 && navSameFloorZ(pLast[2], bot._progGoal[2]);
+          var nearProg = bot._progAt && DM.hypot(bot.baseX-bot._progAt.x, bot.baseY-bot._progAt.y) < 16 && navSameFloorZ(bot.z, bot._progAt.z);
+          var advancedSamePath = bot._progPath === bot.path && bot._progIdx !== bot.pathIdx;
           bot._progPath = bot.path; bot._progIdx = bot.pathIdx;
-          if(!(sameGoal && nearProg)){
+          if(advancedSamePath || !(sameGoal && nearProg)){
             bot._progBest = Infinity; bot._progTick = tick;
-            bot._progGoal = pLast ? [pLast[0], pLast[1]] : null;
-            bot._progAt = {x:bot.baseX, y:bot.baseY};
+            bot._progGoal = pLast ? [pLast[0], pLast[1], pLast[2]] : null;
+            bot._progAt = {x:bot.baseX, y:bot.baseY, z:bot.z};
+          } else {
+            // При перестроении пути в той же точке к той же конечной цели сохраняем _progTick,
+            // но пересчитываем базовую дистанцию _progBest до новой текущей точки маршрута.
+            var pwNow = bot.path[bot.pathIdx];
+            bot._progBest = pwNow ? DM.hypot(pwNow[0]-bot.baseX, pwNow[1]-bot.baseY) : Infinity;
           }
         }
         // (v373, заплатка; сторож: «застой» — бот с путём и скоростью стоит на месте: на ящике/уступе, которого нет в графе, путь

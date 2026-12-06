@@ -157,21 +157,24 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   // стреляет только туда, куда смотрит: прицел должен быть почти на цели —
   // вблизи цель большая, можно стрелять сразу; вдали надо довести прицел
   var aimD = 0, headPitchS = 0, bodyPitchS = 0;
-  var fz0s = visFloorAt(shooter.x, shooter.y, shooter.z), fz1s = visFloorAt(target.x, target.y, target.z);
+  var fz0s = visBotZ(shooter), fz1s = visBotZ(target);
   var ezS = fz0s + (shooter.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
   var headZS = fz1s + (target.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2);
   var bodyZS = fz1s + (target.crouching ? VIS_BODY.crouch[0] : VIS_BODY.stand[0]);
   headPitchS = -DM.atan2((headZS - ezS) / PX_UNITS, Math.max(8, dist)) * 180 / Math.PI;
   bodyPitchS = -DM.atan2((bodyZS - ezS) / PX_UNITS, Math.max(8, dist)) * 180 / Math.PI;
+  var vpT = prefire ? {head: true, body: true, side: 0} : visParts(shooter.x, shooter.y, shooter.crouching, target.x, target.y, target.crouching, undefined, shooter.z, target.z, boostLift(shooter), boostLift(target));
+  var headOnly = !!(vpT.head && !vpT.body), bodyOnly = !!(!vpT.head && vpT.body);
   if(shooter.facing !== undefined){
     var aimA = DM.atan2(target.y-shooter.y, target.x-shooter.x);
     aimD = Math.abs(DM.wrapPi(aimA - shooter.facing));
     if(aimD > Math.min(AIM_FIRE_CONE, Math.max(0.05, 2.5*bA))){ fireReady(shooter, target, 0); return simEvOut(_ev); }
   }
   if(shooter._aimPitch != null){
-    var loP = Math.min(headPitchS, bodyPitchS), hiP = Math.max(headPitchS, bodyPitchS);
+    var loP = headOnly ? headPitchS : bodyOnly ? bodyPitchS : Math.min(headPitchS, bodyPitchS);
+    var hiP = headOnly ? headPitchS : bodyOnly ? bodyPitchS : Math.max(headPitchS, bodyPitchS);
     var vOutRad = (shooter._aimPitch < loP ? loP - shooter._aimPitch : shooter._aimPitch > hiP ? shooter._aimPitch - hiP : 0) * Math.PI / 180;
-    var vCone = Math.max(AIM_FIRE_CONE, 2.5 * bA);
+    var vCone = Math.min(AIM_FIRE_CONE, Math.max(0.05, 2.5 * (headOnly ? hA : bA)));
     if(vOutRad > vCone){ fireReady(shooter, target, 0); return simEvOut(_ev); }
     aimD = DM.hypot(aimD, vOutRad);
   }
@@ -189,7 +192,7 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   var tapFrom = w.key === "USP" ? 45 : (w.spam >= 30 ? 0 : (w.slot === "secondary" ? 110 : 160));
   // (v530, отметка владельца 10.11 «зажимают, когда половина пуль идёт в укрытие»: с 450 px видна одна голова — 13 пуль за 2 с, попала 1) отсечка
   // или зажим — по размеру того, что видно: из-за укрытия торчит только голова — цель размером с голову, очередь в неё не идёт
-  var headOnly = false; if(!prefire){ var vpT = visParts(shooter.x, shooter.y, shooter.crouching, target.x, target.y, target.crouching, undefined, shooter.z, target.z, boostLift(shooter), boostLift(target)); headOnly = !!(vpT.head && !vpT.body); }
+  if(prefire) headOnly = false;
   // (v583a, Д7, владелец 17.11: «про бы не зажимал всю обойму, стрелял короткими очередями или тапами»; 16,7 тыс. очередей винтовок про, Mirage —
   // tools: один тап на 1000–1500 ед. 82 %, 1500+ — 87 %, остальное 2–3 пули; пауза между очередями — медиана 0,5 с) дальше tapFrom — очередь
   // из TAP_LEN пуль (тап или 2–3 по долям про для дистанции), потом пауза не меньше TAP_PAUSE. Было: «ждать, пока остынет разброс» — выстрел
@@ -262,7 +265,7 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   if(w.key === "SSG") pAimHead = Math.max(pAimHead, 0.8); // скаут — в голову (корпус не убивает)
   var aimHead = w.key !== "AWP" && hashRand(seedS+5) < pAimHead;
   // (v241) целится в то, что видно: голова за укрытием не видна — в тело; видна только голова — в голову
-  var vParts = visParts(shooter.x, shooter.y, shooter.crouching, target.x, target.y, target.crouching, undefined, shooter.z, target.z, boostLift(shooter), boostLift(target));
+  var vParts = vpT;
   var SP = shooter._smkParts; if(SP && SP.id === target.id && SP.t === tick) vParts = {head: vParts.head && SP.head, body: vParts.body && SP.body};   // (v548) сквозь дыру в дыму — только то, что в окошке
   if(!vParts.head && vParts.body) aimHead = false; else if(vParts.head && !vParts.body) aimHead = true;
   // (М149, владелец 20.10) видно только плечо (цель за углом или ящиком) — целится в него, а цель это замечает: по ней стреляют,

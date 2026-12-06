@@ -239,7 +239,8 @@ function exposedShiftTick(b){
 // (v442, док владельца 27.10: «падает FPS»; отметка р7 — на тике решений 40–73 пути, почти все отсюда) кэш — на все точки q, пока бот в той же
 // клетке 16 ед. (раньше одна запись: варианты взгляда перебирают несколько q подряд, и каждая выталкивала прошлую). Ответ тот же
 function appearFrom(b, q){
-  var pk = Math.round(b.x/16)+","+Math.round(b.y/16), k = Math.round(q.x/40)+","+Math.round(q.y/40);
+  var bz = b.z != null ? Math.round(b.z/32) : "n", qz = q.z != null ? Math.round(q.z/32) : "n";
+  var pk = Math.round(b.x/16)+","+Math.round(b.y/16)+","+bz, k = Math.round(q.x/40)+","+Math.round(q.y/40)+","+qz;
   if(b._apfP !== pk){ b._apfP = pk; b._apfC = {}; }
   if(k in b._apfC) return b._apfC[k];
   var v = appearFromCalc(b, q); b._apfC[k] = v; return v;
@@ -310,8 +311,8 @@ function cornerLook0(b, p, from){
   var oz = o.z != null ? o.z : (b ? b.z : null), pz = p.z != null ? p.z : null;
   if(smokes.length){ var se = smokeEdge(o, p); if(se) return se; }
   if(hasLOS(o.x, o.y, p.x, p.y, oz, pz)) return p;
-  var pk = Math.round(o.x/24)+","+Math.round(o.y/24)+"|"+Math.round(p.x/80)+","+Math.round(p.y/80);
-  // та же позиция наблюдателя и та же цель, прежний угол всё ещё виден — не пересчитываем
+  var pk = Math.round(o.x/24)+","+Math.round(o.y/24)+","+(oz!=null?Math.round(oz/32):"n")+"|"+Math.round(p.x/80)+","+Math.round(p.y/80)+","+(pz!=null?Math.round(pz/32):"n");
+  // та же позиция наблюдателя и та же цель на том же этаже, прежний угол всё ещё виден — не пересчитываем
   if(b._cornerPK === pk && b._cornerPt && DM.hypot(b._cornerPt.x-o.x, b._cornerPt.y-o.y) > 40 && hasLOS(o.x, o.y, b._cornerPt.x, b._cornerPt.y, oz, b._cornerPt.z)) return b._cornerPt;
   b._cornerPK = pk;
   // угол — место, где путь к цели уходит из видимости (уточнённая кромка угла на реальных этажах)

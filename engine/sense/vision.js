@@ -183,6 +183,10 @@ function visFloorAt(x, y, z){
   if(z != null && l !== -Infinity && Math.abs(z - l) < Math.abs(z - f)) return l;
   return f;
 }
+function visBotZ(b){
+  var bz = b.z != null ? b.z : visFloorAt(b.x, b.y, b.z);
+  return bz + (typeof boostLift === "function" ? boostLift(b) : 0);
+}
 
 // ---------- высокие стены на линии (2D, точно) ----------
 // (А5) по геометрии отдельных «высоких стен» нет — всё делает луч (visMarch)

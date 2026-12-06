@@ -32,12 +32,14 @@ var HEAD_HALF = 2.2;  // полуразмер головы, px (~11 юнитов
 function bulletVictim(sh, ex, ey, skip){
   var dx = ex-sh.x, dy = ey-sh.y, L = DM.hypot(dx, dy); if(L < 1) return null;
   var ux = dx/L, uy = dy/L, best = null, bt = L;
+  var shZ = visBotZ(sh), tgtZ = skip && skip.z != null ? visBotZ(skip) : null;
   for(var i=0;i<bots.length;i++){
     var m = bots[i]; if(m === sh || m === skip || !m.alive) continue;
     var px = m.x-sh.x, py = m.y-sh.y, t = px*ux + py*uy;
     if(t <= 0 || t >= bt) continue;
     if(Math.abs(px*uy - py*ux) > BODY_HALF) continue;
-    if(!hasLOS(sh.x, sh.y, m.x, m.y)) continue;
+    if(tgtZ != null && m.z != null && sh.z != null){ var lz = shZ + (tgtZ - shZ)*(t/L); if(Math.abs(visBotZ(m) - lz) > 76) continue; }
+    if(!hasLOS(sh.x, sh.y, m.x, m.y, sh.z, m.z)) continue;
     best = m; bt = t;
   }
   return best;
@@ -61,7 +63,7 @@ function bulletLineHit(sh, ex, ey, skip, seed, note){
 // упирался в край пола) headOnly — видна только голова: линия промаха — на высоте головы цели, а не груди
 function bulletClip3(sh, ex, ey, tgt, headOnly){
   var c = rayClipWalls(sh.x, sh.y, ex, ey), M = typeof m3 === "function" ? m3() : null; if(!M || !tgt) return c;
-  var az = visFloorAt(sh.x, sh.y, sh.z) + (sh.crouching ? VIS_EYE.crouch : VIS_EYE.stand), tz = visFloorAt(tgt.x, tgt.y, tgt.z) + (headOnly ? (tgt.crouching ? VIS_EYE.crouch : VIS_EYE.stand) - 2 : 40);
+  var az = visBotZ(sh) + (sh.crouching ? VIS_EYE.crouch : VIS_EYE.stand), tz = visBotZ(tgt) + (headOnly ? (tgt.crouching ? VIS_EYE.crouch : VIS_EYE.stand) - 2 : 40);
   var dT = DM.hypot(tgt.x-sh.x, tgt.y-sh.y) || 1, L = DM.hypot(c.x-sh.x, c.y-sh.y), bz = az + (tz - az)*L/dT;
   var h = m3Cast(M, sh.x, sh.y, az, c.x, c.y, bz, "sight", true);
   return h && h.t < 1 ? {x: sh.x + (c.x-sh.x)*h.t, y: sh.y + (c.y-sh.y)*h.t, wall: true, z: az + (bz-az)*h.t} : {x:c.x, y:c.y, wall:c.wall, z:bz};

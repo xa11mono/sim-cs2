@@ -198,6 +198,9 @@ function navDropTo(a, b){
 function navLinkEndMatchesHeight(waypointZ, endZ){
   return Math.abs(waypointZ - endZ) < 1;
 }
+function navSameFloorZ(z1, z2){
+  return z1 == null || z2 == null || Math.abs(z1 - z2) <= STEP_UP_Z;
+}
 function navHasClimbEdge(from,to){
   return (zoneGraph[from.area]||[]).some(function(edge){ return edge.to===to.area; });
 }

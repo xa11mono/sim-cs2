@@ -113,7 +113,8 @@ function d3Frame(opt){
     if(hasAimP){
       var ap0 = fpb._prevAimPitch != null ? fpb._prevAimPitch : fpb._aimPitch;
       var apI = fpb._aimPitch != null ? (paused ? fpb._aimPitch : ap0 + (fpb._aimPitch - ap0)*al0) : null;
-      pD = Math.max(-1.48, Math.min(1.48, apI != null ? -apI * Math.PI / 180 : firingPitch));
+      var rawP = firingPitch != null ? firingPitch : (-apI * Math.PI / 180);
+      pD = Math.max(-1.48, Math.min(1.48, rawP));
     } else if(aimed){
       pD = Math.atan2((lt.z+d3LookHeight(fpb,lt))*D3_KZ-ez, Math.max(8,Math.hypot(lt.x-fx,lt.y-fy)));
     }

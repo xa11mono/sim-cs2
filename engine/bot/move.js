@@ -238,7 +238,7 @@ function recoverPhysicalRoute(bot){
   var target=path[idx];
   var origin=bot._pmotion;
   if(!target || !origin?.onGround) return false;
-  var prevTry=bot._detourTry, sameSpot=prevTry && tick - prevTry.t < 240 && DM.hypot(bot.baseX - prevTry.x, bot.baseY - prevTry.y) < 20;
+  var prevTry=bot._detourTry, sameSpot=prevTry && tick - prevTry.t < 240 && DM.hypot(bot.baseX - prevTry.x, bot.baseY - prevTry.y) < 20 && navSameFloorZ(bot.z, prevTry.z);
   if(sameSpot && prevTry.n >= 2) return false;
   var x=bot.baseX,y=bot.baseY,z=bot.z, heading=DM.atan2(target[1]-y,target[0]-x);
   var geom=m3(), trace=nadeTraceFn(), bodies=physicalPlayerNeighbors(geom,x,y,bot);
@@ -282,7 +282,7 @@ function recoverPhysicalRoute(bot){
   var avoid=typeof botAvoidClimbs === "function" ? botAvoidClimbs(bot) : undefined;
   var onward=reconnect ? path.slice(idx) : buildWaypointPath(candidate[0],candidate[1],candidate[2],last[0],last[1],last[2],bot.team,botLane(bot),bot.walking,avoid);
   if(!reconnect && (!onward || !onward.length)) return false;
-  moveSetDetourTry(bot,{x:x,y:y,t:tick,n:sameSpot ? prevTry.n + 1 : 1});
+  moveSetDetourTry(bot,{x:x,y:y,z:z,t:tick,n:sameSpot ? prevTry.n + 1 : 1});
   movePath(bot,[candidate].concat(onward || []),"physical-detour",0);
   return true;
 }
