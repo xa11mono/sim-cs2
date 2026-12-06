@@ -78,9 +78,27 @@ function request() {
     timings.push(['проверки (всего)', Date.now() - t]);
     // сцены против реестра
     L.push('', '## Все сцены реестра (' + sc.length + '): ответ против записанного в реестре');
-    sc.forEach(({ s, x }) => { const r = x.r; if (!r.ok) { bad.push('сцена ' + s.id); L.push('- ' + s.id + ': **ошибка исполнения** — ' + r.error); return; }
-      let got = null; try { const v = JSON.parse(r.output); got = v && typeof v === 'object' && 'ok' in v ? !!v.ok : null; } catch (e) {}
-      const want = typeof s.ok === 'boolean' ? s.ok : null, diff = got !== null && want !== null && got !== want;
+    sc.forEach(({ s, x }) => {
+      const r = x.r;
+      if (r?.ok !== true) { bad.push('сцена ' + s.id); L.push('- ' + s.id + ': **ошибка исполнения** — ' + (r?.error || 'результат отсутствует')); return; }
+      let value;
+      if (typeof r.output === 'string') {
+        try { value = JSON.parse(r.output); } catch (e) {}
+      }
+      // Отметки возвращают булево условие, сценарии аудита — объект результата.
+      const got = s.file === 'rebuild/scenarios.json' ? value : value?.ok;
+      if (typeof got !== 'boolean') {
+        bad.push('сцена ' + s.id + ' (некорректный результат)');
+        L.push('- ' + s.id + ': **сцена не вернула булев результат** — ' + String(r.output).slice(0, 160));
+        return;
+      }
+      const want = s.ok;
+      if ((s.status === 'preserve' || Object.hasOwn(s, 'ok')) && typeof want !== 'boolean') {
+        bad.push('сцена ' + s.id + ' (нет эталона)');
+        L.push('- ' + s.id + ': **нет булева эталона в реестре**');
+        return;
+      }
+      const diff = typeof want === 'boolean' && got !== want;
       if (diff && s.status === 'preserve') bad.push('сцена ' + s.id + ' (preserve)'); else if (diff) note.push(s.id);
       L.push('- ' + s.id + ' [' + (s.status || '?') + ']: ' + r.output.slice(0, 160) + (diff ? ' — **ok ' + got + ', в реестре ' + want + '**' : '') + (r.cached ? ' · кэш' : '')); });
     L.push('', '## Инварианты и ядра', ...chk.map(([k, x]) => '- ' + k + ': код ' + x.r.code + ' — ' + x.r.t + (x.r.cached ? ' · кэш' : '')));

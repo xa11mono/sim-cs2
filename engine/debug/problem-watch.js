@@ -4,7 +4,8 @@ var PROB_STALL_SEC = 5, PROB_STALL_MOVE = 25, PROB_TUG_SEC = 2, PROB_SHOW_SEC = 
 var PROB = {n: {stall: 0, nav: 0, tug: 0}, ev: [], s: {}, round: -1, match: -1};
 function probReset(){
   PROB.n = {stall: 0, nav: 0, tug: 0}; PROB.sub = {}; PROB.ep = 0; PROB.all = []; PROB.ev = [];
-  PROB.s = {}; PROB.round = -1; PROB.match = -1; PROB.revision = 2;
+  PROB.routeResets = [];
+  PROB.s = {}; PROB.round = -1; PROB.match = -1; PROB.revision = 3;
 }
 function probTrace(b){
   var A = (typeof dlogOf === "function" ? dlogOf(b, "_dlogA") : []), a = A[A.length-1];
@@ -12,7 +13,7 @@ function probTrace(b){
     look: b.lookReason || null, state: b.state, arb: a ? [a[0], a[2]] : null};
 }
 function probSync(){
-  if(PROB.match !== matchNum || PROB.revision !== 2){ probReset(); PROB.match = matchNum; }
+  if(PROB.match !== matchNum || PROB.revision !== 3){ probReset(); PROB.match = matchNum; }
 }
 function probEvent(kind, b, text, sub, facts){
   var ep = kind === "stall" ? ++PROB.ep : null;
@@ -26,12 +27,25 @@ function probEvent(kind, b, text, sub, facts){
 }
 function probState(b){ return PROB.s[b.id] || (PROB.s[b.id] = {round:roundNum}); }
 // Ход сообщает попытку в точке, где уже известны результат и пройденное расстояние.
-function probStep(b, blocked, moving, target){
+function probStep(b, blocked, target, fromX, fromY, fromZ){
   if(probTick.on === false || roundState !== "live") return;
   probSync();
   var s = probState(b);
   if(s.round !== roundNum) s = PROB.s[b.id] = {round:roundNum};
-  s.stepTick = tick; s.blocked = blocked; s.moving = moving;
+  s.stepTick = tick; s.blocked = blocked; s.progress = 0;
+  // Точка detour служит обходу препятствия. Для продвижения сравниваем ноги с ближайшей точкой исходного пути.
+  var goal = target;
+  if(goal[3] === "detour"){
+    var i = b.pathIdx;
+    while(i < b.path.length && b.path[i][3] === "detour") i++;
+    goal = b.path[i];
+  }
+  if(goal && (fromX !== b.baseX || fromY !== b.baseY || fromZ !== b.z)){
+    var fromHeight = goal[2] == null || fromZ == null ? 0 : (fromZ-goal[2])/PX_UNITS;
+    var toHeight = goal[2] == null || b.z == null ? 0 : (b.z-goal[2])/PX_UNITS;
+    s.progress = DM.hypot3(fromX-goal[0],fromY-goal[1],fromHeight) -
+      DM.hypot3(b.baseX-goal[0],b.baseY-goal[1],toHeight);
+  }
   if(blocked){
     var at = s.stepTarget || (s.stepTarget = []);
     at[0] = target[0]; at[1] = target[1]; at[2] = target[2];
@@ -44,10 +58,17 @@ function probNav(b, reason, from){
   probSync();
   probEvent("nav", b, "коррекция навигации: " + reason, reason, {from:from, to:to});
 }
+// I-10 читает сбросы непустого пути отдельно от эпизодов stall.
+function probRouteReset(b, reason){
+  if(probTick.on === false || roundState !== "live" || !b.path.length) return;
+  probSync();
+  PROB.routeResets.push({id:b.id, tick:tick, round:roundNum, reason:reason});
+}
 function probClose(s, reason){
   if(s.stallSeq != null){
     var facts = PROB.all[s.stallSeq].facts, f = s.samples;
     facts.bounds = [f.minX,f.minY,f.maxX,f.maxY];
+    facts.activeTicks = f.activeTicks;
     facts.endTick = tick; facts.end = reason;
   }
   s.stallSeq = null; s.samples = null;
@@ -87,37 +108,40 @@ function probTick(){
     var busy = b.planting || b.defusing || b._climb || b._fall || b._jc || b._boost || b._sawEnemy || b._fc ||
       tick < (b.blindUntil||0) || tick < (b.throwUntil||0) || b._fireWaitT === tick;
     probReversal(b, s, !!busy);
-    var p = b.post, wants = p && !b.atPost && b.state === "patrol" && !b.holding &&
-      !(b._sbOff && !b._sbGo) && DM.hypot(p.x-b.baseX,p.y-b.baseY) > 40;
-    if(!wants || busy || s.stepTick === tick && s.blocked === "fire"){
+    var p = b.post;
+    if(!p || b.atPost){
       if(s.samples) probClose(s, "intent-ended");
       return;
     }
-    var waypoint = s.stepTick === tick && s.moving && !s.blocked && b.pathIdx > s.pathIdx && s.pathLength === b.path.length;
-    s.pathLength = b.path.length; s.pathIdx = b.pathIdx;
+    var paused = busy || b.state !== "patrol" || b.holding || (b._sbOff && !b._sbGo) ||
+      DM.hypot(p.x-b.baseX,p.y-b.baseY) <= 40 || (s.stepTick === tick && s.blocked === "fire");
     var x = b.baseX, y = b.baseY, z = b.z, f = s.samples;
     if(f){
       f.minX = Math.min(f.minX,x); f.maxX = Math.max(f.maxX,x);
       f.minY = Math.min(f.minY,y); f.maxY = Math.max(f.maxY,y);
-      if(waypoint || DM.hypot(f.maxX-f.minX,f.maxY-f.minY) >= PROB_STALL_MOVE || f.area !== b._area && f.z !== z){
-        probClose(s, waypoint ? "waypoint-progress" : "progress");
+      if(s.stepTick === tick && f.lastTick !== tick) f.progress += s.progress;
+      if(f.progress >= PROB_STALL_MOVE){
+        probClose(s, "progress");
         f = null;
       }
     }
-    if(!f) f = s.samples = {tick:tick,x:x,y:y,z:z,area:b._area,minX:x,maxX:x,minY:y,maxY:y,tag:null,tasks:[],firstBlock:null};
-    if(f.tag !== p.tag){
-      f.tag = p.tag;
-      var change = [tick,p.tag,p.x,p.y,p.z];
-      f.tasks.push(change);
+    if(paused){
+      if(f) f.lastTick = tick;
+      return;
     }
+    if(!f) f = s.samples = {tick:tick,lastTick:tick,activeTicks:0,progress:0,x:x,y:y,z:z,minX:x,maxX:x,minY:y,maxY:y,tasks:[],firstBlock:null};
+    if(f.lastTick !== tick) f.activeTicks++;
+    f.lastTick = tick;
+    var last = f.tasks[f.tasks.length-1];
+    if(!last || last[1] !== p.tag || last[2] !== p.x || last[3] !== p.y || last[4] !== p.z) f.tasks.push([tick,p.tag,p.x,p.y,p.z]);
     if(!f.firstBlock && s.stepTick === tick && s.blocked){
       f.firstBlock = {tick:tick, reason:s.blocked, target:s.stepTarget.slice(0,3), point:[x,y,z]};
     }
-    if(s.stallSeq == null && tick-f.tick >= PROB_STALL_SEC*TICK_HZ){
+    if(s.stallSeq == null && f.activeTicks >= PROB_STALL_SEC*TICK_HZ){
       var block = f.firstBlock;
       s.stallSeq = probEvent("stall", b, block ? "нет продвижения: " + block.reason : "нет продвижения к посту; причина не подтверждена",
         block ? "blockedStep" : "unexplained", {fromTick:f.tick,endTick:null,from:[f.x,f.y,f.z], tasks:f.tasks,
-          firstBlock:block, pathIdx:b.pathIdx, bounds:[f.minX,f.minY,f.maxX,f.maxY]});
+          firstBlock:block, activeTicks:f.activeTicks, pathIdx:b.pathIdx, bounds:[f.minX,f.minY,f.maxX,f.maxY]});
     }
   });
 }

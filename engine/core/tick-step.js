@@ -263,7 +263,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           moveY = DM.sin(bot.heading) * step;
         }
         var nx = bot.baseX+moveX, ny = bot.baseY+moveY;
-        var startX = bot.baseX, startY = bot.baseY, stepBlock = false;
+        var startX = bot.baseX, startY = bot.baseY, startZ = bot.z, stepBlock = false;
         // walls are a physical obstacle for movement (not just LOS) — a
         // straight zone-to-portal-to-zone line can still clip a wall corner
         // on a hand-drawn map, so check before committing the step.
@@ -342,7 +342,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // otherwise the bot "moves" by fractions of a pixel forever instead
         // of ever giving up on a bad straight-line path.
         var actuallyMoved = DM.hypot(bot.baseX-startX, bot.baseY-startY);
-        if(!fwSkip && !fireWait) probStep(bot, actuallyMoved <= step*0.15 ? stepBlock : false, actuallyMoved > step*0.15, target);
+        if(!fwSkip && !fireWait) probStep(bot, actuallyMoved <= step*0.15 ? stepBlock : false, target, startX, startY, startZ);
         // (v403) высота бота — одно место navFollowFloor (levels): после шага здесь и после любого другого движения за тик (конец цикла)
         if(actuallyMoved > 0 && !physicalRoute) navFollowFloor(bot);
         if(fireWait || (usedMotion && !bot._pmotion.onGround)){ moveSetStuckTicks(bot, 0); bot._np = null; bot._netStuck = 0; bot._progTick = tick; bot._progBest = Infinity; bot._idleT = tick; botTrail(bot, []); }
@@ -369,6 +369,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
             if(bot.pathIdx < bot.path.length-1) bot.pathIdx++;
             bot._netStuck = 0;
           } else if(!physicalRoute || !recoverPhysicalRoute(bot)){
+            probRouteReset(bot, "route-blocked");
             if(!physicalRoute) escapeWallLine(bot);
             movePath(bot,[],"route-blocked",0);
           }
@@ -404,6 +405,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
             // свободную сторону, иначе он так и будет стоять до конца раунда.
             bot._stuckResets = (bot._stuckResets||0) + 1;
             var recovered = physicalRoute && recoverPhysicalRoute(bot);
+            if(!recovered) probRouteReset(bot, "route-blocked");
             if(!physicalRoute && bot._stuckResets >= 2) escapeWallLine(bot);
             if(bot._stuckResets >= 2 || !navOnFloor(bot.baseX, bot.baseY, bot)){ bot._stuckResets = 0;
               if(!physicalRoute) navSnap(bot);
@@ -458,6 +460,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           if(pd < bot._progBest - 8){ bot._progBest = pd; bot._progTick = tick; }
           else if(tick - bot._progTick > 96){
             navUnlinkBlocked(bot, pw);
+            probRouteReset(bot, "progress-timeout");
             bot.path = []; bot.pathIdx = 0; moveSetStuckTicks(bot, 0);
           }
         }

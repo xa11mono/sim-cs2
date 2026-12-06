@@ -122,15 +122,35 @@
       }
       p.x = b.x; p.y = b.y;
     });
-    // I-09, I-10 — по журналу сторожа движения (545: перенос «nav», застревание «stall»)
-    var PE = (typeof PROB !== 'undefined' && PROB.all) || [];
-    if(st.probLog !== PE){ st.probLog = PE; st.pe = 0; st.stall = {}; }
-    var from = st.pe || 0;
-    for(var i = from; i < PE.length; i++){ var e = PE[i]; if(e.kind === 'nav') hit('I-09', {id: e.id}, {text: e.text, seq: i, eventTick: e.tick, facts: e.facts || null});
-      if(e.kind === 'stall'){ var w = st.stall, a = (w[e.id] = (w[e.id] || []).filter(function(old){ return old.round === e.round && e.tick-old.tick < 5*TICK_HZ; }));
-        a.push(e);
-        if(a.length === 3) hit('I-10',{id:e.id},{from:a[0].tick,until:e.tick,contributors:a.map(function(old){ return old.seq; })}); } }
-    st.pe = PE.length;
+    if(typeof PROB !== 'undefined' && PROB.all){
+      var PE = PROB.all;
+      if(st.probLog !== PE){ st.probLog = PE; st.pe = 0; }
+      for(var i = st.pe; i < PE.length; i++){
+        var e = PE[i];
+        if(e.kind === 'nav') hit('I-09', {id:e.id}, {text:e.text, seq:i, eventTick:e.tick, facts:e.facts || null});
+      }
+      st.pe = PE.length;
+
+      var resets = PROB.routeResets;
+      if(resets){
+        if(st.resetLog !== resets){ st.resetLog = resets; st.resetIndex = 0; st.resetByBot = {}; }
+        for(var j = st.resetIndex; j < resets.length; j++){
+          var reset = resets[j];
+          var previous = st.resetByBot[reset.id] || [];
+          var third = previous[previous.length - 3];
+          var continuing = third && third.round === reset.round && reset.tick - third.tick <= 5*TICK_HZ;
+          var recent = previous.filter(function(old){
+            return old.round === reset.round && reset.tick - old.tick < 5*TICK_HZ;
+          });
+          recent.push(reset);
+          st.resetByBot[reset.id] = recent;
+          if(recent.length === 3 && !continuing){
+            hit('I-10', {id:reset.id}, {rule:'route-resets-v1', from:recent[0].tick, until:reset.tick, contributors:recent.slice()});
+          }
+        }
+        st.resetIndex = resets.length;
+      }
+    }
     // I-06, I-19: фетч бомбы — сборщик далеко от бомбы, стоит, прикрывающий тоже стоит: длительность (счётчик; 5 с из определения — эпизод)
     var tt = typeof teamTac !== 'undefined' && teamTac.T;
     if(L && tt && tt.fetchId && bomb.state === 'dropped'){ var fb = bots.filter(function(o){ return o.id === tt.fetchId; })[0], cv = tt.fetchCover && bots.filter(function(o){ return o.id === tt.fetchCover.id; })[0];

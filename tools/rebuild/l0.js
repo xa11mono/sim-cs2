@@ -13,6 +13,7 @@ const steps = [
   // (procguard: одновременный рост, Job Object, повторы), пуск задания ПК только при правке request.json (H-20). Долгие тесты системы
   // проверок (сборка пачкой = по одной, полнота ключа кэша сборок, procguard_test) — в L2 (tools/rebuild/l2.js)
   ['исполнитель сцен (изоляция контекстов)', ['node', ['--test', path.join(ROOT, 'tools', 'tests', 'scene_batch.test.js')]]],
+  ['регрессии диагностики и приёмки', ['node', ['--test', path.join(ROOT, 'tools', 'tests', 'diagnostics_regression.test.js')]]],
   ['модель раннера ПК (procguard)', [process.platform === 'win32' ? 'python' : 'python3', [path.join(ROOT, 'tools', 'measure', 'runner-validation', 'test_runner.py')]]],
   ['пуск задания ПК (H-20)', [process.platform === 'win32' ? 'python' : 'python3', [path.join(ROOT, 'tools', 'measure', 'request_guard_test.py')]]]
 ];

@@ -1,4 +1,4 @@
-"""Validate contributions in a revision 2 watch recording before aggregating it."""
+"""Validate contributions in a revision 2 or 3 watch recording before aggregating it."""
 from collections import Counter
 
 
@@ -9,7 +9,7 @@ def watch_revision(record):
     revision = watch.get("revision", 1)
     if revision == 1:
         return revision
-    if revision != 2 or not watch.get("complete") or watch.get("errors"):
+    if revision not in (2, 3) or not watch.get("complete") or watch.get("errors"):
         raise ValueError("диагностическая запись неполна или версия неизвестна")
     if watch["match"] != record["match"] or watch["toTick"] != record["ticks"]:
         raise ValueError("границы диагностики и матча не совпали")
@@ -23,6 +23,7 @@ def validate_watch(watch, movement):
     if not isinstance(movement, list):
         raise ValueError("отсутствует полный журнал движения")
     counts = Counter({k: 0 for k in ("stall", "nav", "tug", "wait", "flip", "danger", "kills", "smokeProjected")})
+    last_stall_end = {}
     for seq, row in enumerate(movement):
         if len(row) < 12 or row[9] != seq or not isinstance(row[11], dict):
             raise ValueError(f"пропуск или неполная причина PROB#{seq}")
@@ -32,6 +33,14 @@ def validate_watch(watch, movement):
             facts = row[11]
             if not facts["fromTick"] <= row[0] <= (watch["toTick"] if facts["endTick"] is None else facts["endTick"]) <= watch["toTick"]:
                 raise ValueError(f"некорректные границы PROB#{seq}")
+            if watch["revision"] == 3:
+                end = watch["toTick"] if facts["endTick"] is None else facts["endTick"]
+                active = facts["activeTicks"]
+                key = row[7], row[1]
+                if (type(active) is not int or not 0 <= active <= end - facts["fromTick"] or
+                        facts["fromTick"] < last_stall_end.get(key, 0)):
+                    raise ValueError(f"некорректная длительность или наложение stall в PROB#{seq}")
+                last_stall_end[key] = end + (facts["endTick"] is None)
         counts[row[2]] += 1
         counts[row[3]] += 1
         if row[2] == "stall":

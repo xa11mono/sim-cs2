@@ -23,7 +23,7 @@ for f in sorted(glob.glob(os.path.join(HERE, 'runs', run, 'rec_*.json'))):
     if not R: continue
     nr = len(R); w = (d.get('watch') or {}).get('n', {})
     row = {'матч': os.path.basename(f)[4:-5]}
-    smoke = 'smokeProjected' if revision == 2 else 'smokeKill'
+    smoke = 'smokeProjected' if revision >= 2 else 'smokeKill'
     for k in ('stall', 'nav', 'tug', 'flip', 'danger', 'wait', smoke):
         row[k + ' /100 р'] = w.get(k, 0) * 100.0 / nr
     for side in ('CT', 'T'):

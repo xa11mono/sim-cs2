@@ -181,7 +181,9 @@
   function report(externalProb){
     var n = {}, ev = {}, dangerBy = {}, rows = Object.assign({},all);
     var nade = {rounds:0,hands:{},intent:{},reached:{},thrown:{},lost:{},lostWhy:{},unassigned:{},detonated:{}};
-    var movement = typeof PROB !== "undefined" && PROB.revision === 2 ? PROB.all : [];
+    var revision = typeof PROB !== "undefined" && PROB.revision;
+    var hasMovement = (revision === 2 || revision === 3) && Array.isArray(PROB.all);
+    var movement = hasMovement ? PROB.all : [];
     ["stall","nav","tug","wait","flip","danger","kills","smokeProjected"].forEach(function(k){
       n[k] = (rows[k] || []).length;
       ev[k] = (rows[k] || []).slice(0,40);
@@ -200,7 +202,8 @@
       if(e.stage === "lost") inc(nade.lostWhy,e.type+"|"+r[2],e.delta);
     });
     var errors = supported ? (simEvIn.errs || []).slice(errorStart) : ["missing-owner-events"];
-    return {revision:2, match:match, toTick:tick, complete:supported && errors.length === 0 && matchNum === match,
+    if(!hasMovement) errors.push("missing-movement-events");
+    return {revision:revision === 3 ? 3 : 2, match:match, toTick:tick, complete:supported && errors.length === 0 && matchNum === match,
       errors:errors, counts:{watch:next,movement:movement.length}, movementSource:externalProb ? "REC.prob" : "WATCH.all.movement",
       n:n, ev:ev, all:rows, emptyBy:{}, dangerBy:dangerBy, nade:nade};
   }
