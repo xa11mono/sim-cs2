@@ -289,9 +289,12 @@ function lookPlan(team){
     if(p && !p.fresh){
       var moving=lookMoving(b), S=b._sl;
       var dwell=MAP.turnmodel?.dwell?.[b.walking ? "walk" : "run"]?.[1] ?? 9;
-      var checked=!moving || S?.key===p.j && S.focusSince!=null && tick-S.focusSince>=dwell;
-      var cc = (b._chk && tick < b._chk.until && (!moving || b._chk.moving)) ?
-        b._lkC.find(function(c){ return c.j === b._chk.j; }) : null;
+      var focused=S?.focusSince!=null && tick-S.focusSince>=dwell;
+      var checked=!moving || S?.key===p.j && focused;
+      var check=b._chk;
+      if(check?.moving && S?.key===check.j && focused) check.done=true;
+      var cc = (check && !check.done && tick < check.until && (!moving || check.moving)) ?
+        b._lkC.find(function(c){ return c.j === check.j; }) : null;
       if(cc && cc.sc >= LOOK.minScore) p = cc;
       else if(checked && tick >= (b._chkNext||0)){
         var alt = null, minAngle=moving ? SL.glMin : LOOK.checkAng;
@@ -455,7 +458,7 @@ function smoothLookFilter(b, look, urgent, LD){
   if(dA < SL.refine){ S.pt = {x:look.x,y:look.y,z:look.z}; return look; }          // то же направление — просто уточняем точку (В147: до 5°, было до 20° — SL.same; сдвиги 5–20° шли без удержания: крупных поворотов в 1,7 раза больше про)
   // (v583a, Д4) на ходу та же зона плана — держим её: точка зоны с нового места (угол меняется сам), срок удержания не сбрасывается
   var kN = slKey(b);
-  if(moving && !urgent && b._chk?.moving && tick<b._chk.until && kN===b._chk.j && kN!==S.key){
+  if(moving && !urgent && b._chk?.moving && !b._chk.done && tick<b._chk.until && kN===b._chk.j && kN!==S.key){
     slNew(b, look); return look;
   }
   // (отметка владельца 18.11, видео игрока 6 у B: «хочет смотреть на край зоны, а смотрит в стену и ящик») точка той же зоны на ходу пересчитывалась

@@ -145,7 +145,6 @@ function lookAngleCand(b, moving){
   // (отметка владельца 18.11, м1 р2, видео игрока 6: «почему жёлтая линия левее») на ходу угол из дележа весом меньше LOOK.claimMin (угрозы почти
   // нет: 0,00–0,03) взгляд не ведёт — смотрит по ходу и на углы по пути (cornerLook). Было: такие углы менялись каждые 0,25–0,5 с (Jungle → Vent →
   // Window → CT Spawn за 0,8 с), рука догоняла их на 90–180° и не успевала
-  if(moving && !(b._lkPick && b._lkPick.sc >= LOOK.claimMin)) return null;
   // (v259, В2) после планта на бегу не идёт спиной вперёд ради угла из дележа (догадка, не свежая угроза): смотрит, куда идёт.
   // Отход (repos, flee, save) — исключение. После планта у ботов спиной было T 20 % / CT 15 %, у про 10 / 6,5 %
   if(moving && bomb && bomb.state === "planted" && !(b.post && taskProp(b.post.tag, "lookAlongRetreat")) && !(b.lastIntel && tick - b.lastIntel.tick < CAUTION_TICKS) &&
@@ -156,6 +155,12 @@ function lookAngleCand(b, moving){
   var retain=moving && held?.plan && held.key===b._lkPick?.j && old &&
     DM.hypot(old.x-b.x,old.y-b.y)>=60 && _angOff(DM.atan2(old.y-b.y,old.x-b.x),lookHeading(b))<=1.9;
   var pt=retain ? lookControlPoint(b,old) : null;
+  var activeCheck=b._chk;
+  // Снижение оценки не прерывает начатую визуальную проверку, пока
+  // на том же направлении видна цель и проверка ещё не закончена.
+  var finishing=pt && activeCheck?.moving && !activeCheck.done &&
+    tick<activeCheck.until && activeCheck.j===held.key;
+  if(moving && !(b._lkPick && b._lkPick.sc>=LOOK.claimMin) && !finishing) return null;
   if(!pt) pt=lookControlPoint(b,b._lkPt);
   if(!pt) pt=lookControlPoint(b,appearFrom(b,b._lkPt)) || lookControlPoint(b,cornerLook(b,b._lkPt));
   return pt ? {lvl:LOOK_LEVEL.angle,kind:"look",pt:pt,sc:1,plan:b._lkPick} : null;
