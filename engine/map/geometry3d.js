@@ -352,6 +352,7 @@ function m3NadeTrace(M, A, B, r, surface){
   // (этап 3, скорость) плоскости треугольника / блока считаются один раз и хранятся (M.nTriPl, M.nHullPl, F.pl): то же число, без
   // пересчёта и новых массивов на каждый ход каждой гранаты; ответ — бит в бит прежний
   if(!M.nTriSeen){ M.nTriSeen = new Uint32Array(M.triFlag.length); M.nHullSeen = new Uint32Array(M.hullFlag.length); M.nStamp = 0; M.nTriPl = new Map(); M.nHullPl = [];
+    M.nDenseTri = []; M.nDenseTriCount = 0;
     var T0 = M.tri, nt = M.triFlag.length, XY = M.nTriXY = new Float32Array(nt*4);   // охват треугольника по x, y (один раз)
     for(var kk = 0; kk < nt; kk++){ var oo = kk*9; XY[kk*4] = Math.min(T0[oo], T0[oo+3], T0[oo+6]); XY[kk*4+1] = Math.max(T0[oo], T0[oo+3], T0[oo+6]);
       XY[kk*4+2] = Math.min(T0[oo+1], T0[oo+4], T0[oo+7]); XY[kk*4+3] = Math.max(T0[oo+1], T0[oo+4], T0[oo+7]); } }
@@ -359,23 +360,45 @@ function m3NadeTrace(M, A, B, r, surface){
   var x0 = Math.min(ax, B[0]) - r, x1 = Math.max(ax, B[0]) + r, y0 = Math.min(ay, B[1]) - r, y1 = Math.max(ay, B[1]) + r;
   var z0 = Math.min(az, B[2]) - r, z1 = Math.max(az, B[2]) + r;
   var BU = M.unit * M.B, BN = M.BN;
+  // Перекрывающиеся срезы по Z нужны только плотным корзинам. Срез
+  // хранит кандидатов в исходном порядке, точный отсев остаётся ниже.
+  var level = Math.floor(z0/32), slabLow = level*32, slabHigh = slabLow + 64, inSlab = z1 <= slabHigh;
   var i0 = Math.max(0, Math.floor((x0 - M.X0) / BU)), i1 = Math.min(BN - 1, Math.floor((x1 - M.X0) / BU));
   var j0 = Math.max(0, Math.floor((M.Y0 - y1) / BU)), j1 = Math.min(BN - 1, Math.floor((M.Y0 - y0) / BU));
-  var best = null, T = M.tri, hb = M.hullBox;
+  var best = null, hb = M.hullBox, xy = M.nTriXY, tz = M.triZ;
+  var triSeen = M.nTriSeen, hullSeen = M.nHullSeen, triFlag = M.triFlag, hullFlag = M.hullFlag;
   for(var j = j0; j <= j1; j++) for(var i = i0; i <= i1; i++){
     var b = j*BN + i, lt = M.bTri[b], lh = M.bHull[b];
+    if(inSlab && lt.length >= 128){
+      var levels = M.nDenseTri[b], subset = levels?.get(level);
+      if(!subset){
+        if(M.nDenseTriCount >= 4096){ M.nDenseTri.length = 0; M.nDenseTriCount = 0; levels = null; }
+        if(!levels) levels = M.nDenseTri[b] = new Map();
+        subset = [];
+        for(var s=0; s<lt.length; s++){
+          var sk = lt[s];
+          if((triFlag[sk] & 2) && tz[sk*2] <= slabHigh && tz[sk*2+1] >= slabLow) subset.push(sk);
+        }
+        levels.set(level,subset); M.nDenseTriCount++;
+      }
+      lt = subset;
+    }
     for(var n = 0; n < lt.length; n++){
-      var k = lt[n]; if(M.nTriSeen[k] === stamp) continue; M.nTriSeen[k] = stamp;
-      if(!(M.triFlag[k] & 2) || M.triZ[k*2] > z1 || M.triZ[k*2+1] < z0) continue;
-      var XY = M.nTriXY, k4 = k*4;
-      if(XY[k4] > x1 || XY[k4+1] < x0 || XY[k4+2] > y1 || XY[k4+3] < y0) continue;
+      var k = lt[n]; if(!(triFlag[k] & 2) || tz[k*2] > z1 || tz[k*2+1] < z0) continue;
+      var k4 = k*4;
+      if(xy[k4] > x1 || xy[k4+1] < x0 || xy[k4+2] > y1 || xy[k4+3] < y0) continue;
+      // Границы одинаковы для всех корзин запроса. Метки нужны только
+      // прошедшим отсев примитивам, чтобы не повторять отсечение плоскостями.
+      if(triSeen[k] === stamp) continue;
+      triSeen[k] = stamp;
       var tp = m3TriPl(M, k), h = tp ? m3BoxPlanes(tp, ax, ay, az, dx, dy, dz, r) : null;
       if(h && (!surface || h[3]*surface > 0.7) && (!best || h[0] < best.f)) best = {f: h[0], n: [h[1], h[2], h[3]], mat: M.mats[M.triMat[k]], sky: false, prim: "tri"};
     }
     for(n = 0; n < lh.length; n++){
-      var hh = lh[n]; if(M.nHullSeen[hh] === stamp) continue; M.nHullSeen[hh] = stamp;
-      if(!(M.hullFlag[hh] & 2)) continue;
+      var hh = lh[n]; if(!(hullFlag[hh] & 2)) continue;
       var q6 = hh*6; if(hb[q6] > x1 || hb[q6+3] < x0 || hb[q6+1] > y1 || hb[q6+4] < y0 || hb[q6+2] > z1 || hb[q6+5] < z0) continue;
+      if(hullSeen[hh] === stamp) continue;
+      hullSeen[hh] = stamp;
       var pl = M.nHullPl[hh];
       if(!pl){ pl = []; for(var q = M.hullOff[hh]; q < M.hullOff[hh+1]; q++) pl.push(M.hullP[q*4], M.hullP[q*4+1], M.hullP[q*4+2], M.hullP[q*4+3]);
         m3BevelPush(pl, hb[q6], hb[q6+1], hb[q6+2], hb[q6+3], hb[q6+4], hb[q6+5]); M.nHullPl[hh] = pl; }
@@ -413,7 +436,7 @@ function m3BoxPlanes(pl, ax, ay, az, dx, dy, dz, r){
 // (Р6, 27.11) память между матчами: ленивые плоскости треугольников и блоков (nTriPl, nHullPl) — ответ функции от неизменяемой геометрии;
 // новый матч начинает с пустых — куча возвращается к уровню после загрузки (Ancient: ~91 тыс. записей ≈ 100 МБ к 20 000 тикам, растёт до числа
 // треугольников). Игра та же: m3TriPl / m3HullPl считают заново то же число (проверка — отпечатки, rebuild/R6_SPEED.md)
-function m3MatchRelease(){ var M = typeof M3 !== "undefined" ? M3 : null; if(M && M.nTriPl){ M.nTriPl.clear(); M.nHullPl.length = 0; } }
+function m3MatchRelease(){ var M = typeof M3 !== "undefined" ? M3 : null; if(M && M.nTriPl){ M.nTriPl.clear(); M.nHullPl.length = 0; M.nDenseTri.length = 0; M.nDenseTriCount = 0; } }
 // (Р6 К-10б, 27.11) рост памяти внутри матча: запись — 44 числа (~0,4 КБ), у Ancient к концу матча ~449 тыс. записей; хранилище ограничено
 // M3_TRIPL_MAX записями (полное — очищается, как PATHQ). Плоскости — функция неизменного треугольника, пересчёт даёт те же биты: на игру
 // предел не влияет (проектное число размера памяти, не поведения; отпечатки — rebuild/R6_R7.md)

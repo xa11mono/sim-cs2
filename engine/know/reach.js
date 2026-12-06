@@ -48,7 +48,7 @@ function bzDist(src){
   }
   return D;
 }
-function bzOf(x, y){
+function bzOf(x, y, readOnly){
   var k = (x>>4)+","+(y>>4);
   if(k in BZ.grid) return BZ.grid[k];
   var best = -1, bd = Infinity;
@@ -58,7 +58,7 @@ function bzOf(x, y){
     var c = BZ.cent[i]; if(!c) continue;
     var d = DM.hypot(c.x-x, c.y-y); if(d < bd){ bd = d; best = i; }
   }
-  BZ.grid[k] = best;
+  if(!readOnly) BZ.grid[k] = best;
   return best;
 }
 var belief = {CT:{}, T:{}};
