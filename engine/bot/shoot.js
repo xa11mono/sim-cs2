@@ -156,11 +156,24 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   var hA = DM.atan(HEAD_HALF/Math.max(8,dist)), bA = DM.atan(BODY_HALF/Math.max(8,dist));
   // стреляет только туда, куда смотрит: прицел должен быть почти на цели —
   // вблизи цель большая, можно стрелять сразу; вдали надо довести прицел
-  var aimD = 0;
+  var aimD = 0, headPitchS = 0, bodyPitchS = 0;
+  var fz0s = visFloorAt(shooter.x, shooter.y, shooter.z), fz1s = visFloorAt(target.x, target.y, target.z);
+  var ezS = fz0s + (shooter.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var headZS = fz1s + (target.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2);
+  var bodyZS = fz1s + (target.crouching ? VIS_BODY.crouch[0] : VIS_BODY.stand[0]);
+  headPitchS = -DM.atan2((headZS - ezS) / PX_UNITS, Math.max(8, dist)) * 180 / Math.PI;
+  bodyPitchS = -DM.atan2((bodyZS - ezS) / PX_UNITS, Math.max(8, dist)) * 180 / Math.PI;
   if(shooter.facing !== undefined){
     var aimA = DM.atan2(target.y-shooter.y, target.x-shooter.x);
     aimD = Math.abs(DM.wrapPi(aimA - shooter.facing));
     if(aimD > Math.min(AIM_FIRE_CONE, Math.max(0.05, 2.5*bA))){ fireReady(shooter, target, 0); return simEvOut(_ev); }
+  }
+  if(shooter._aimPitch != null){
+    var loP = Math.min(headPitchS, bodyPitchS), hiP = Math.max(headPitchS, bodyPitchS);
+    var vOutRad = (shooter._aimPitch < loP ? loP - shooter._aimPitch : shooter._aimPitch > hiP ? shooter._aimPitch - hiP : 0) * Math.PI / 180;
+    var vCone = Math.max(AIM_FIRE_CONE, 2.5 * bA);
+    if(vOutRad > vCone){ fireReady(shooter, target, 0); return simEvOut(_ev); }
+    aimD = DM.hypot(aimD, vOutRad);
   }
   // (v263, Б1) свой на линии огня — не стреляет, как настоящий игрок: пуля попала бы в него
   var onLine = bulletVictim(shooter, target.x, target.y, target);
@@ -237,7 +250,8 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   // первые пули на появление: если прицел стоял на угле и на уровне головы —
   // целит в голову куда чаще (ваншот "на выходе"); если доводил прицел — в тело
   if(burstIdx <= 1 && shooter._place != null){
-    pAimHead = Math.min(0.92, pAimHead * (0.45 + 0.9*shooter._place) * (0.6 + 0.6*(shooter._headLvl||0.7)));
+    var vHeadAlign = shooter._aimPitch != null ? Math.max(0.4, Math.min(1.15, 1.15 - Math.abs(shooter._aimPitch - headPitchS)*0.05)) : 1;
+    pAimHead = Math.min(0.92, pAimHead * (0.45 + 0.9*shooter._place) * (0.6 + 0.6*(shooter._headLvl||0.7)) * vHeadAlign);
   }
   pAimHead *= (BAL.hbHead || 0.75);
   // (Б4) с пистолетом целятся в голову чаще (тап в голову): у про голова среди попаданий пистолетом 33–38 %, винтовкой 13–24 %

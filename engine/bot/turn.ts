@@ -8,7 +8,106 @@
 // и tick.js (фриз); порядок вызовов в тике тот же (lookTick — из resolveEngagements, freezeLookTick — из stepTick).
 function lookFace(b: Bot, a: Angle, why: string): void{ b.facing = a; b._faceWhy = why; }
 function lookTurnBy(b: Bot, d: Angle, why: string): void{ b.facing! += d; b._faceWhy = why; }   // тип: доворот — после первой записи взгляда (lookTick, freezeLookTick), как в .js
-function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; }
+function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; }
+
+function lookPathAheadPoint(b: Bot): { x: number; y: number; z: number } | null{
+  var bz = b.z ?? 0;
+  if(b._climb && b._climb.jump && b._climb.to){
+    var cz = b._climb.to.z != null ? b._climb.to.z : bz;
+    return {x: b._climb.to.x, y: b._climb.to.y, z: cz};
+  }
+  if(b.path && b.path.length && b.pathIdx != null && b.pathIdx < b.path.length){
+    var px: number = b.x, py: number = b.y, pz: number = bz, acc = 0, need = 140;
+    for(var i = b.pathIdx; i < b.path.length; i++){
+      var wp = b.path[i], nx = wp[0], ny = wp[1], nz = wp[2] != null ? wp[2] : pz;
+      var seg = DM.hypot(nx - px, ny - py);
+      if(acc + seg >= need && seg > 1){
+        var q = (need - acc) / seg;
+        return {x: px + (nx - px)*q, y: py + (ny - py)*q, z: pz + (nz - pz)*q};
+      }
+      acc += seg; px = nx; py = ny; pz = nz;
+      if(i === b.path.length - 1 && acc > 20) return {x: px, y: py, z: pz};
+    }
+  }
+  if(b.facing !== undefined){
+    var ax = b.x + DM.cos(b.facing)*140, ay = b.y + DM.sin(b.facing)*140;
+    var M = m3(), fz = M && b.z != null ? m3FloorAt(M, ax, ay, b.z) : null;
+    if(fz == null){ var a = navAt(ax, ay, b.z); fz = a ? navFloorZ(a, ax, ay) : bz; }
+    if(Math.abs(fz - bz) > 140) fz = bz;
+    return {x: ax, y: ay, z: fz};
+  }
+  return null;
+}
+function lookWantPitchDeg(b: Bot, look: LookPoint | null): number{
+  var ez = (b.z ?? 0) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var tx: number, ty: number, tz: number;
+  if(b._sawEnemy && b._nearestEnemyBot){
+    var e = b._nearestEnemyBot, eLift = e._boost && e._boost.top ? (e._boost.lift || 0) : 0;
+    var bLift = b._boost && b._boost.top ? (b._boost.lift || 0) : 0;
+    var vp = visParts(b.x, b.y, b.crouching, e.x, e.y, e.crouching, undefined, b.z, e.z, bLift, eLift);
+    var headVis = vp.head, bodyVis = vp.body || !!vp.side;
+    var awpBody = !!(b.weapon && b.weapon.key === "AWP" && bodyVis);
+    var th = (!awpBody && headVis) ? (e.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2) : (e.crouching ? VIS_BODY.crouch[0] : VIS_BODY.stand[0]);
+    tx = e.x; ty = e.y; tz = visFloorAt(e.x, e.y, e.z) + th;
+  } else if(look){
+    tx = look.x; ty = look.y;
+    var tzBase: number | null | undefined = look.z;
+    if(tzBase == null){
+      var M = m3();
+      tzBase = M && b.z != null ? m3FloorAt(M, tx, ty, b.z) : null;
+      if(tzBase == null){ var na = navAt(tx, ty, b.z); tzBase = na ? navFloorZ(na, tx, ty) : (b.z ?? 0); }
+    }
+    var aimH = look.aimHeight != null ? look.aimHeight : (VIS_EYE.stand - 2);
+    tz = tzBase + aimH;
+  } else {
+    var ap = lookPathAheadPoint(b);
+    if(!ap) return 0;
+    tx = ap.x; ty = ap.y; tz = ap.z + (VIS_EYE.stand - 2);
+  }
+  var dist = Math.max(8, DM.hypot(tx - b.x, ty - b.y));
+  var deg = -DM.atan2((tz - ez) / PX_UNITS, dist) * 180 / Math.PI;
+  return Math.max(-85, Math.min(85, deg));
+}
+function pitchTurnStep(b: Bot, wantDeg: number): void{
+  b._prevAimPitch = b._aimPitch != null ? b._aimPitch : wantDeg;
+  if(b._aimPitch == null){ b._aimPitch = wantDeg; b._pitchVel = 0; return; }
+  var err = wantDeg - b._aimPitch;
+  var posture = (b.curSpeed || 0) * PX_UNITS >= 130 ? "moving" : "still";
+  var TM = MAP.turnmodel, profile = TM && TM.pitchMotion && (posture === "moving" ? TM.pitchMotion.moving : TM.pitchMotion.still);
+  var turns = TM && TM.pitchTurns && (posture === "moving" ? TM.pitchTurns.moving : TM.pitchTurns.still);
+  if(turns && turns.length){
+    var ang = Math.abs(err), high = turns.findIndex(function(row){ return row[0] >= ang; });
+    if(high < 0) high = turns.length - 1;
+    var upper = turns[high], lower = high > 0 ? turns[high - 1] : profile ? [0, profile[0], profile[1]] : upper;
+    var mix = upper === lower ? 0 : Math.min(1, (ang - lower[0]) / Math.max(1e-6, upper[0] - lower[0]));
+    profile = [lower[1] + (upper[1] - lower[1])*mix, lower[2] + (upper[2] - lower[2])*mix];
+  }
+  var dt = 1 / TICK_HZ;
+  if(profile){
+    var cap = profile[0], accel = profile[1], vel = b._pitchVel || 0;
+    var dv = accel * dt;
+    if(Math.abs(err) < 0.05 && Math.abs(vel) < 1.5){ b._aimPitch = wantDeg; b._pitchVel = 0; return; }
+    // На больших углах (>= 2.5°) ограничиваем скорость тормозным профилем,
+    // на малых углах переходим в апериодический линейный режим без перелётов и пилы.
+    var wish = Math.abs(err) < 2.5
+      ? Math.max(-cap, Math.min(cap, err * 9.0))
+      : (err > 0 ? 1 : -1) * Math.min(cap, Math.sqrt(1.4 * accel * Math.abs(err)));
+    var rate = vel + Math.max(-dv, Math.min(dv, wish - vel));
+    var off = (vel + rate) * 0.5 * dt;
+    if(err * off > 0 && Math.abs(off) >= Math.abs(err)){
+      b._aimPitch = wantDeg;
+      b._pitchVel = Math.abs(rate) <= dv * 1.1 ? 0 : rate * 0.35;
+    } else {
+      b._aimPitch += off;
+      b._pitchVel = rate;
+    }
+  } else {
+    if(Math.abs(err) < 0.02){ b._aimPitch = wantDeg; b._pitchVel = 0; return; }
+    var step = 90 * dt;
+    b._aimPitch += Math.max(-step, Math.min(step, err));
+    b._pitchVel = 0;
+  }
+}
 
 var AIM_TRACK_BAND = 0.03;   // рад (≈ 1,7°) — меньше прицел в бою не доводит (проектное число; конус выстрела вдали — 0,05)
 var AIM_TRACK_MIN = 0.002;   // рад за тик — меньше не доворачивает при ведении цели (≈ 7°/с; проектное число)
@@ -34,7 +133,9 @@ function lookTick(): void{
     var LD: LookDebug | null = LOOKDBG.on ? {tick: tick, reason: b.lookReason || null, raw: look ? {x: look.x, y: look.y} : null, steps: []} : null;
     var LF = lookFilter(b, look, LD), slUrg = LF.urgent; look = LF.look;
     if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = b.lookReason || null; b._ld = LD; }
-    lookSetLookTarget(b, look ? {x:look.x,y:look.y,z:look.z} : null);
+    lookSetLookTarget(b, look ? (look.aimHeight != null ? {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight} : {x:look.x,y:look.y,z:look.z}) : null);
+    if(!(b.throwUntil && tick < b.throwUntil && !b._sawEnemy)) pitchTurnStep(b, lookWantPitchDeg(b, look));
+    else b._prevAimPitch = b._aimPitch;
     // (v153) бросает гранату — смотрит туда, куда кинул, пока бросок не закончен
     // (раньше за 0,2с после броска взгляд щёлкал обратно — самый частый "рывок")
     if(look && b.throwUntil && tick < b.throwUntil && !b._sawEnemy) look = null;
@@ -171,6 +272,8 @@ function freezeLookTick(): void{
     // рисования (draw), как в живом раунде (строка «bot.pfacing» ниже): на закупке не запоминался, и большой радар каждый
     // тик заново проводил взгляд от угла прошлого раунда до нынешнего
     botPrevFace(b, b.facing);
+    b._prevAimPitch = b._aimPitch != null ? b._aimPitch : 0;
+    if(b._aimPitch == null) b._aimPitch = 0;
     var F = b._fz;
     if(!F || F.round !== roundNum){ F = b._fz = {round: roundNum, until: tick, target: b.facing!}; }   // тип: взгляд задан строкой 160
     if(tick >= F.until){

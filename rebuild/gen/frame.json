@@ -650,12 +650,6 @@
     "look-debug"
    ]
   },
-  "VIS_BODY": {
-   "from": "vision.js",
-   "by": [
-    "view3d-frame"
-   ]
-  },
   "VIS_CELL": {
    "from": "vision.js",
    "by": [
@@ -1906,6 +1900,12 @@
     "buildWaypointPath"
    ]
   },
+  "VIS_BODY": {
+   "from": "vision.js",
+   "via": [
+    "visParts"
+   ]
+  },
   "VIS_CEIL_H": {
    "from": "vision.js",
    "via": [
@@ -2158,6 +2158,7 @@
  },
  "bot": [
   "F",
+  "_aimPitch",
   "_bomb",
   "_boost",
   "_climb",
@@ -2189,6 +2190,8 @@
   "_overV",
   "_paused",
   "_plantAbort",
+  "_pmotion",
+  "_prevAimPitch",
   "_reloading",
   "_runWhy",
   "_sawEnemy",

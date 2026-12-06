@@ -268,6 +268,18 @@
    "ok": true,
    "status": "preserve",
    "note": "Адаптированный снимок Mirage. Проверена инициализация начала окна и прохождение обоих ботов"
+  },
+  {
+   "id": "mir_magixx_canopy",
+   "file": "rebuild/scenarios.json",
+   "ok": true,
+   "status": "preserve"
+  },
+  {
+   "id": "mir_magixx_bshort",
+   "file": "rebuild/scenarios.json",
+   "ok": true,
+   "status": "preserve"
   }
  ]
 }

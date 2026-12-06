@@ -1,0 +1,107 @@
+{
+  "summary": {
+    "rawTris": 1216299,
+    "clippedOutOfMap": 0,
+    "dupRemoved": 1022,
+    "degRemoved": 14451,
+    "lod0Tris": 630616,
+    "lod1Tris": 359877,
+    "lod2Tris": 178836,
+    "shadowTris": 175336,
+    "anomalies": {
+      "repLock": 1041,
+      "repKeep": 476,
+      "grew0": 0,
+      "grew1": 0,
+      "grew2": 0,
+      "skinny0": 0,
+      "skinny1": 0,
+      "skinny2": 0
+    },
+    "byCat": {
+      "metal_thin": {
+        "raw": 300266,
+        "lod0": 143944,
+        "lod1": 67253,
+        "lod2": 0
+      },
+      "crates_wood": {
+        "raw": 189550,
+        "lod0": 152896,
+        "lod1": 83863,
+        "lod2": 44533
+      },
+      "flat_arch": {
+        "raw": 283561,
+        "lod0": 195014,
+        "lod1": 115851,
+        "lod2": 82145
+      },
+      "stairs": {
+        "raw": 2158,
+        "lod0": 2095,
+        "lod1": 1103,
+        "lod2": 926
+      },
+      "bags_smooth": {
+        "raw": 41763,
+        "lod0": 22069,
+        "lod1": 11050,
+        "lod2": 6432
+      },
+      "deco_clutter": {
+        "raw": 205601,
+        "lod0": 57183,
+        "lod1": 31989,
+        "lod2": 0
+      },
+      "foliage_cards": {
+        "raw": 6064,
+        "lod0": 6064,
+        "lod1": 5654,
+        "lod2": 3500
+      },
+      "cloth_thin": {
+        "raw": 21218,
+        "lod0": 21192,
+        "lod1": 21192,
+        "lod2": 21192
+      },
+      "trunks": {
+        "raw": 45640,
+        "lod0": 30159,
+        "lod1": 21922,
+        "lod2": 20108
+      }
+    },
+    "chunks": 81,
+    "verts": 1427844,
+    "drawsLod0": 178,
+    "drawsLod1": 178,
+    "drawsLod2": 177,
+    "drawsShadow": 125,
+    "binBytes": 25215930,
+    "bounds": [
+      -373.80523681640625,
+      -179.1999969482422,
+      -134.99609375,
+      2021.815185546875,
+      324.43511962890625,
+      2230.800048828125
+    ]
+  },
+  "extra": {
+    "map": "mirage",
+    "vpkPath": "D:\\SteamLibrary\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\maps\\de_mirage.vpk",
+    "sceneObjectsTotal": 335,
+    "sceneObjectsOverlaySkipped": 300,
+    "sceneObjectsExternalMissing": [],
+    "aggObjectsTotal": 260,
+    "aggMeshesTotal": 3023,
+    "aggMeshesLodSkipped": 0,
+    "excludedServiceTris": 354,
+    "unknownMaterials": {},
+    "knownMaterialsCount": 261,
+    "modelsLoadedCount": 295
+  }
+}

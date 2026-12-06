@@ -151,7 +151,7 @@ function enemywardLook(team, p){
     if(ED[j] > ED[zp] + LOOK.rearMargin) continue;  // не в тыл
     if(!hasLOS(p.x, p.y, q.x, q.y)) continue;
     var sc = ED[j] + 0.35*d;                        // раньше всего враг + не слишком далеко
-    if(sc < bs){ bs = sc; best = {x:q.x, y:q.y}; } } });
+    if(sc < bs){ bs = sc; best = {x:q.x, y:q.y, z:q.z != null ? q.z : navOnlyZ(q.x, q.y)}; } } });
   EWL[k] = best; return best;
 }
 // (v151) где враг появится, если пойдёт из зоны j ко мне: последняя видимая
@@ -160,13 +160,14 @@ function enemywardLook(team, p){
 var APPEAR = {}, APPEAR_N = 0;
 function appearPoint(o, j){
   var c = BZ.cent[j]; if(!c) return null;
-  var k = Math.round(o.x/24)+","+Math.round(o.y/24)+"|"+j;
+  var k = Math.round(o.x/24)+","+Math.round(o.y/24)+","+(o.z!=null?Math.round(o.z/32):"n")+"|"+j;
   if(k in APPEAR) return APPEAR[k];
-  var wp = buildWaypointPath(c.x, c.y, 0, o.x, o.y, 0), last = null;
+  var cz = c.z != null ? c.z : navOnlyZ(c.x, c.y);
+  var wp = buildWaypointPath(c.x, c.y, cz, o.x, o.y, o.z != null ? o.z : null), last = null;
   // идём по пути врага к нам: первая точка, которую видно, — место появления
-  for(var i=0; i<wp.length; i++){ var q = {x:wp[i][0], y:wp[i][1]}, d = DM.hypot(q.x-o.x, q.y-o.y);
+  for(var i=0; i<wp.length; i++){ var q = {x:wp[i][0], y:wp[i][1], z:wp[i][2]}, d = DM.hypot(q.x-o.x, q.y-o.y);
     if(d < 50) break;
-    if(hasLOS(o.x, o.y, q.x, q.y, o.z)){ last = q; break; } }
+    if(hasLOS(o.x, o.y, q.x, q.y, o.z, q.z)){ last = q; break; } }
   if(++APPEAR_N > 20000){ APPEAR = {}; APPEAR_N = 0; }   // (v520, лаги м200 р2) счётчик, а не Object.keys на каждой записи
   APPEAR[k] = last; return last;
 }

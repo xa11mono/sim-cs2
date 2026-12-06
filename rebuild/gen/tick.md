@@ -10,6 +10,7 @@
     - `matchBegin` (round) — если simTime - roundEndTime >= 7
   - `freezeLookTick` (turn) — если roundState === "freeze"
   - `nadePrecalcTick` (throw) — если roundState === "freeze"
+  - `spotExposureWarmTick` (sites-spots) — если roundState === "freeze"
     - `roundSetState` (round) — если simTime >= roundStartTime
     - `freezeFxReset` (round) — если simTime >= roundStartTime
     - `logEvent` (journal) — если simTime >= roundStartTime

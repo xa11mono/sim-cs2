@@ -225,6 +225,7 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function moveSetFireExit(bot, value){ return bot._fireExit = value; }
 function moveSetFireExitFire(bot, value){ return bot._fireExitFire = value; }
+function moveSetDetourTry(bot, value){ return bot._detourTry = value; }
 function moveSetStopWhy(bot, value){ return bot._stopWhy = value; }
 function moveSetX(bot, value){ return bot.x = value; }
 function moveSetY(bot, value){ return bot.y = value; }
@@ -232,11 +233,15 @@ function moveSetY(bot, value){ return bot.y = value; }
 // Если короткий отрезок перекрыт, выбираем новую точку для ввода. Положение
 // остаётся собственностью физического шага, точка не переносит бота.
 function recoverPhysicalRoute(bot){
-  var path=bot.path, target=path[bot.pathIdx];
+  var path=bot.path, idx=bot.pathIdx;
+  while(idx < path.length && path[idx][3] === "detour") idx++;
+  var target=path[idx];
   var origin=bot._pmotion;
   if(!target || !origin?.onGround) return false;
+  var prevTry=bot._detourTry, sameSpot=prevTry && tick - prevTry.t < 240 && DM.hypot(bot.baseX - prevTry.x, bot.baseY - prevTry.y) < 20;
+  if(sameSpot && prevTry.n >= 2) return false;
   var x=bot.baseX,y=bot.baseY,z=bot.z, heading=DM.atan2(target[1]-y,target[0]-x);
-  var geom=m3(), trace=nadeTraceFn();
+  var geom=m3(), trace=nadeTraceFn(), bodies=physicalPlayerNeighbors(geom,x,y,bot);
   // Точка пути может остаться на верхней стороне уступа после того, как
   // корпус пришёл на соседнюю опору. Проверяем физический прыжок с этой опоры.
   var rise=target[2]-z;
@@ -247,7 +252,8 @@ function recoverPhysicalRoute(bot){
     startPhysicalClimb(bot,climb);
     if(climb.physical){
       navSetClimb(bot,climb);
-      movePath(bot,path,"physical-step-up",bot.pathIdx+1);
+      moveSetDetourTry(bot,null);
+      movePath(bot,path,"physical-step-up",idx+1);
       return true;
     }
   }
@@ -256,7 +262,7 @@ function recoverPhysicalRoute(bot){
   if(bot.crouching) speed=Math.min(speed,85);
   for(var i=1;i<=7;i++){
     var angle=heading+(i%2 ? 1 : -1)*Math.ceil(i/2)*Math.PI/4;
-    var command={x:DM.cos(angle),y:-DM.sin(angle),speed:speed,crouch:bot.crouching};
+    var command={x:DM.cos(angle),y:-DM.sin(angle),speed:speed,crouch:bot.crouching,bodies:bodies};
     var predicted=origin;
     for(var t=0;t<18;t++) predicted=globalThis.playerMotionTick(predicted,command,trace,NADE_P);
     if(!predicted.onGround || Math.abs(predicted.z-z)>STEP_UP_Z) continue;
@@ -269,11 +275,14 @@ function recoverPhysicalRoute(bot){
       !navSegNoDrop(px,py,pz,target[0],target[1],target[2]) ||
       navPlayerWall(px,py,pz,target[0],target[1],target[2]);
     var distance=DM.hypot(target[0]-px,target[1]-py)+(blocked ? 64/PX_UNITS : 0);
-    if(distance<best){ best=distance; candidate=[px,py,pz,"detour"]; reconnect=!blocked; }
+    if(distance<best){ best=distance; candidate=[px,py,pz,"detour"]; reconnect=!blocked && distance < DM.hypot(target[0]-x,target[1]-y) + 8; }
   }
   if(!candidate) return false;
   var last=path[path.length-1];
-  var onward=reconnect ? path.slice(bot.pathIdx) : buildWaypointPath(candidate[0],candidate[1],candidate[2],last[0],last[1],last[2],bot.team,botLane(bot),bot.walking);
+  var avoid=typeof botAvoidClimbs === "function" ? botAvoidClimbs(bot) : undefined;
+  var onward=reconnect ? path.slice(idx) : buildWaypointPath(candidate[0],candidate[1],candidate[2],last[0],last[1],last[2],bot.team,botLane(bot),bot.walking,avoid);
+  if(!reconnect && (!onward || !onward.length)) return false;
+  moveSetDetourTry(bot,{x:x,y:y,t:tick,n:sameSpot ? prevTry.n + 1 : 1});
   movePath(bot,[candidate].concat(onward || []),"physical-detour",0);
   return true;
 }

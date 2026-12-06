@@ -1,0 +1,123 @@
+{
+  "summary": {
+    "rawTris": 9154493,
+    "clippedOutOfMap": 13087,
+    "dupRemoved": 1870,
+    "degRemoved": 24107,
+    "lod0Tris": 2376648,
+    "lod1Tris": 1159838,
+    "lod2Tris": 775054,
+    "shadowTris": 739727,
+    "anomalies": {
+      "repLock": 2770,
+      "repKeep": 756,
+      "grew0": 0,
+      "grew1": 0,
+      "grew2": 0,
+      "skinny0": 0,
+      "skinny1": 0,
+      "skinny2": 0
+    },
+    "byCat": {
+      "flat_arch": {
+        "raw": 872160,
+        "lod0": 457000,
+        "lod1": 253494,
+        "lod2": 172640
+      },
+      "bags_smooth": {
+        "raw": 244238,
+        "lod0": 106992,
+        "lod1": 58939,
+        "lod2": 36290
+      },
+      "ruins_stone": {
+        "raw": 2041122,
+        "lod0": 861898,
+        "lod1": 413060,
+        "lod2": 263585
+      },
+      "ancient_bricks": {
+        "raw": 251529,
+        "lod0": 240683,
+        "lod1": 0,
+        "lod2": 0
+      },
+      "crates_wood": {
+        "raw": 280565,
+        "lod0": 163545,
+        "lod1": 114336,
+        "lod2": 75389
+      },
+      "cloth_thin": {
+        "raw": 28188,
+        "lod0": 28053,
+        "lod1": 28053,
+        "lod2": 28053
+      },
+      "foliage_cards": {
+        "raw": 49920,
+        "lod0": 49872,
+        "lod1": 46186,
+        "lod2": 35327
+      },
+      "trunks": {
+        "raw": 653655,
+        "lod0": 201959,
+        "lod1": 120245,
+        "lod2": 91203
+      },
+      "stairs": {
+        "raw": 602246,
+        "lod0": 263416,
+        "lod1": 124065,
+        "lod2": 72567
+      },
+      "metal_thin": {
+        "raw": 4220,
+        "lod0": 3230,
+        "lod1": 1460,
+        "lod2": 0
+      }
+    },
+    "chunks": 165,
+    "verts": 5920060,
+    "drawsLod0": 379,
+    "drawsLod1": 379,
+    "drawsLod2": 379,
+    "drawsShadow": 265,
+    "binBytes": 101377398,
+    "bounds": [
+      -415.1625061035156,
+      -108.78526306152344,
+      -370.1625061035156,
+      2227.60009765625,
+      605.15283203125,
+      2445.41259765625
+    ]
+  },
+  "extra": {
+    "map": "ancient",
+    "vpkPath": "D:\\SteamLibrary\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\maps\\de_ancient.vpk",
+    "sceneObjectsTotal": 99,
+    "sceneObjectsOverlaySkipped": 13,
+    "sceneObjectsExternalMissing": [
+      "models/props/de_aztec/hr_aztec/aztec_sculpture/aztec_sculpture_floor_relief_edge_128_round_01.vmdl",
+      "models/props/de_aztec/hr_aztec/aztec_sculpture/aztec_sculpture_floor_relief_edge_128_round_01.vmdl",
+      "models/props/de_aztec/hr_aztec/aztec_walls/aztec_wall_stone_05_corner_debris_01.vmdl",
+      "models/props/de_aztec/hr_aztec/aztec_walls/aztec_wall_stone_05_corner_debris_01.vmdl",
+      "models/props/de_aztec/hr_aztec/aztec_water/aztec_water_cascade_01c.vmdl",
+      "models/props/de_aztec/hr_aztec/aztec_water/aztec_water_cascade_02c.vmdl",
+      "models/props/de_aztec/hr_aztec/aztec_water/aztec_water_cascade_03c.vmdl"
+    ],
+    "aggObjectsTotal": 273,
+    "aggMeshesTotal": 4733,
+    "aggMeshesLodSkipped": 17,
+    "excludedServiceTris": 24538,
+    "unknownMaterials": {
+      "materials/de_aztec/hr_aztec/skylight.vmat": 2
+    },
+    "knownMaterialsCount": 177,
+    "modelsLoadedCount": 352
+  }
+}

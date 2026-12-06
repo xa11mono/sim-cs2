@@ -206,13 +206,24 @@ function navPathUsesJump(bot,from){
   return previous && DM.hypot(previous[0]-from.x,previous[1]-from.y)<0.5 ||
     bot._area===from.area && DM.hypot(bot.baseX-from.x,bot.baseY-from.y)<=GAP_NEAR;
 }
+function botAvoidClimbs(bot){
+  var bc=bot && bot._badClimbs; if(!bc) return undefined;
+  var avoid=null;
+  for(var k in bc){ if(bc[k]>tick){ (avoid || (avoid=new Set())).add(k); } else delete bc[k]; }
+  return avoid;
+}
 function navStartJumpLink(bot,climb,from){
   var status=startPhysicalClimb(bot,climb);
   if(status==="settling") return false;
   if(m3() && !climb.physical){
-    var goal=bot.path[bot.path.length-1];
-    var path=goal ? buildWaypointPath(bot.baseX,bot.baseY,bot.z,goal[0],goal[1],goal[2],bot.team,botLane(bot),bot.walking,new Set([from.area+">"+climb.to.area])) : [];
-    movePath(bot,path,"climb-blocked",0);
+    var ek=from.area+">"+climb.to.area;
+    var bc=bot._badClimbs || navSetBadClimbs(bot,{});
+    bc[ek]=tick + 10*TICK_HZ;
+    var goal=bot.path[bot.path.length-1], avoid=botAvoidClimbs(bot);
+    var path=goal ? buildWaypointPath(bot.baseX,bot.baseY,bot.z,goal[0],goal[1],goal[2],bot.team,botLane(bot),bot.walking,avoid) : [];
+    if((!path || !path.length) && goal && avoid && avoid.size>1)
+      path=buildWaypointPath(bot.baseX,bot.baseY,bot.z,goal[0],goal[1],goal[2],bot.team,botLane(bot),bot.walking,new Set([ek]));
+    movePath(bot,path || [],"climb-blocked",0);
     return false;
   }
   navSetClimb(bot,climb);
@@ -660,6 +671,7 @@ function laddersReset(){ LADDERS = null; }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function navSetArea(bot, value){ return bot._area = value; }
+function navSetBadClimbs(bot, value){ return bot._badClimbs = value; }
 function navSetClimb(bot, value){ return bot._climb = value; }
 function navSetFall(bot, value){ return bot._fall = value; }
 function navSetLandAt(bot, value){ return bot._landAt = value; }

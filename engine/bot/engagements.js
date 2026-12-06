@@ -242,14 +242,14 @@ function assignNewDestination(bot, tick){
     var foe = bot._nearestEnemyBot || (bot.lastIntel ? {x:bot.lastIntel.x, y:bot.lastIntel.y} : null);
     var cv = foe ? findCover(bot, foe) : null;
     var tgt = cv || bot.spawnPt;
-    movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, tgt.x, tgt.y, 0, bot.team, botLane(bot)), "fight", 0);
+    movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, tgt.x, tgt.y, 0, bot.team, botLane(bot), false, botAvoidClimbs(bot)), "fight", 0);
     engagementSetPickTick(bot, tick);
     return;
   }
   if(bot.post && bot.state === "patrol"){
     if(bot.atPost || bot.planting || bot.defusing) return; // стоит на посту — путь не нужен
     var epp = fireSafe(bot.post, bot);
-    movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, epp.x, epp.y, (epp === bot.post && bot.post.z) || 0, bot.team, botLane(bot), bot.walking), "fight", 0);   // (v546) высота поста (ящик), если известна
+    movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, epp.x, epp.y, (epp === bot.post && bot.post.z) || 0, bot.team, botLane(bot), bot.walking, botAvoidClimbs(bot)), "fight", 0);   // (v546) высота поста (ящик), если известна
     engagementSetPickTick(bot, tick);
     return;
   }
@@ -258,7 +258,7 @@ function assignNewDestination(bot, tick){
     var route = ROAM_ROUTES[bot.team];
     if(route && route.length){
       var rp = route[bot.roamIdx % route.length];
-      movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, rp.x, rp.y, 0, bot.team, botLane(bot), bot.walking), "fight", 0);
+      movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, rp.x, rp.y, 0, bot.team, botLane(bot), bot.walking, botAvoidClimbs(bot)), "fight", 0);
       engagementSetPickTick(bot, tick); roamSetRoamTarget(bot, rp);
       return;
     }

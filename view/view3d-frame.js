@@ -1,10 +1,9 @@
 // [хозяева: d3Frame, d3Tag] ========== Кадр Tactical 3D Rendering v1.0 ==========
 function d3LookHeight(bot, target){
   if(target.aimHeight!=null) return target.aimHeight;
-  // Контакт уточняет только стойку уже выбранной цели. Порядок
-  // списка видимых игроков не задаёт направление камеры.
+  // Контакт уточняет только стойку уже выбранной цели; до контакта прицел держится на уровне головы стоящего противника.
   var contact = bot._sawEnemy && bot._visible?.find(function(o){ return o.x===target.x && o.y===target.y && o.z===target.z; });
-  return contact ? (contact.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2) : VIS_BODY.stand[0];
+  return contact ? (contact.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2) : (VIS_EYE.stand - 2);
 }
 function d3BlendPose(a,b,t){
   return {...b, x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t,
@@ -111,8 +110,11 @@ function d3Frame(opt){
     var nowP = (tick+al0)/TICK_HZ, FP = D3.fpP;
     var resetPitch = !FP || FP.id !== fpb.id || nowP < FP.t || nowP - FP.t > 0.5;
     var pD = resetPitch ? 0 : FP.target;
-    if(hasAimP){ pD = Math.max(-1.48, Math.min(1.48, fpb._aimPitch != null ? -fpb._aimPitch * Math.PI / 180 : firingPitch)); }
-    else if(aimed){
+    if(hasAimP){
+      var ap0 = fpb._prevAimPitch != null ? fpb._prevAimPitch : fpb._aimPitch;
+      var apI = fpb._aimPitch != null ? (paused ? fpb._aimPitch : ap0 + (fpb._aimPitch - ap0)*al0) : null;
+      pD = Math.max(-1.48, Math.min(1.48, apI != null ? -apI * Math.PI / 180 : firingPitch));
+    } else if(aimed){
       pD = Math.atan2((lt.z+d3LookHeight(fpb,lt))*D3_KZ-ez, Math.max(8,Math.hypot(lt.x-fx,lt.y-fy)));
     }
     if(resetPitch){

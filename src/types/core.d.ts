@@ -8,6 +8,15 @@ interface Bot {
   alive: boolean;
   x: Px;
   y: Px;
+  z?: GameUnits;
+  curSpeed?: number;
+  crouching?: boolean;
+  walking?: boolean;
+  path?: number[][];
+  pathIdx?: number;
+  weapon?: { key?: string };
+  _boost?: { top?: boolean; lift?: number };
+  _climb?: { jump?: boolean; to?: { x: Px; y: Px; z?: number } };
   /** взгляд, рад; undefined — после lookReset (530) до первого поворота. Не приведён к [−π, π] (У-6) — поэтому number, а не Angle:
    *  повороты прибавляются (`facing += d`), метка Angle потребовала бы приведения типа в каждой записи — это Р3 вместе с каналом */
   facing: number | undefined;
@@ -20,6 +29,10 @@ interface Bot {
   lookReason?: string | null;
   _lookLvl?: number;
   lookTarget?: LookPoint | null;
+  /** вертикальный угол прицела, град (CS2: − вверх, + вниз) */
+  _aimPitch?: number | null;
+  _prevAimPitch?: number | null;
+  _pitchVel?: number;
   /** до какого тика стоит на броске гранаты (380:312) */
   throwUntil?: number;
   /** цель взгляда прошлого тика (275) */
@@ -42,7 +55,13 @@ interface LookDebug { tick: number; reason: string | null; raw: { x: number; y: 
 type Quartiles = readonly number[];
 interface TurnModelBin { pk?: Quartiles; T?: Quartiles; ratio?: Quartiles; gap?: Quartiles; corr?: number }
 interface TurnModelSub { pb?: number; bdeg?: Quartiles; bgap?: Quartiles; p?: number; at?: Quartiles; share?: Quartiles }
-interface TurnModel { bins: number[]; model: { [ctxBin: string]: TurnModelBin | undefined }; sub?: { [ctxBin: string]: TurnModelSub | undefined } }
+interface TurnModel {
+  bins: number[];
+  model: { [ctxBin: string]: TurnModelBin | undefined };
+  sub?: { [ctxBin: string]: TurnModelSub | undefined };
+  pitchMotion?: { moving?: readonly number[]; still?: readonly number[] };
+  pitchTurns?: { moving?: readonly (readonly number[])[]; still?: readonly (readonly number[])[] };
+}
 /** набор карты (010:5, data/maps/<карта>/) — поля, которые читают файлы .ts */
 interface MapPack {
   turnmodel?: TurnModel;
@@ -82,6 +101,14 @@ declare var LOOK: { readonly planTicks: number };
 declare var LOOK_LEVEL: { [level: string]: number };    // 270:468
 declare var LOOKDBG: { on: boolean };              // 270:460
 declare var AIM_LAG: number;                       // 490:12 — с
+declare var PX_UNITS: number;
+declare var VIS_EYE: { stand: number; crouch: number };
+declare var VIS_BODY: { stand: readonly number[]; crouch: readonly number[] };
+declare function visParts(vx: number, vy: number, vC: boolean | undefined, tx: number, ty: number, tC: boolean | undefined, bodyOk?: boolean, vz?: number, tz?: number, vLift?: number, tLift?: number): { head: boolean; body: boolean; side?: number };
+declare function visFloorAt(x: number, y: number, z?: number): number;
+declare function m3(): unknown;
+declare function m3FloorAt(M: unknown, x: number, y: number, z?: number): number | null;
+declare function navAt(x: number, y: number, z?: number | null): NavArea | null;
 declare function lookPlan(team: string): void;                                     // 270:252
 declare function lookArbiter(b: Bot): LookPoint | null;                            // 270 — прежний ответ «точка»
 /** ответ арбитра взгляда (270, Р3.2 взгляд ш.1): точка, уровень LOOK_LEVEL, причина, заявки (null — заявок не было: «враг виден») */
