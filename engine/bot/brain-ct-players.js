@@ -281,7 +281,7 @@ function ctBrainPlayers(K){
         // (v285, владелец 14.10: «в 2-1-2 пропадает опорник на A») 2-1-2 — это двое на A, мид, двое на B: роумер — второй на B
         // (roam212), ротатор — второй на A (раньше — к «горячему» сайту или на точку про-ротатора Alley/Red Room между сайтами,
         // и на A оставался один)
-        var ks = "A";
+        var ks = siteHeat.A >= siteHeat.B ? "A" : "B";
         var ap2 = anchorPosOf(ks);
         if(!secondOnSite(b, ks, ap2))
         groupPost([b], GEO[ks].anchor, GEO[ks].tEntry, "anchor2"+ks, {team: "CT", rMin:70, rMax:230, minGap:60, see:[GEO[ks].tEntry], hideFrom:[GEO[ks].tStage],
@@ -320,7 +320,7 @@ function ctBrainPlayers(K){
       // сайт, роумер — вторым на другой (раньше роумер бродил своим маршрутом
       // и часто уходил на тот же A, а на B оставался один опорник)
       var hot = siteHeat.A >= siteHeat.B ? "A" : "B", ko2 = hot === "A" ? "B" : "A", apR = anchorPosOf(ko2);
-      if(!(proRolePost(b, "roam", PRO_ROLE.roam212, GEO.B.anchor, GEO.B.tEntry, "anchor2B")))
+      if(!(proRolePost(b, "roam", PRO_ROLE.roam212, GEO[ko2].anchor, GEO[ko2].tEntry, "anchor2"+ko2)))
       groupPost([b], GEO[ko2].anchor, GEO[ko2].tEntry, "anchor2"+ko2, {team: "CT", rMin:70, rMax:230, minGap:60, see:[GEO[ko2].tEntry], hideFrom:[GEO[ko2].tStage],
         cross: apR ? {from:apR, pt:GEO[ko2].tEntry} : null});
     }

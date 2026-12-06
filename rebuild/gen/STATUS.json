@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-07T01:58:59+04:00",
+  "updatedAt": "2026-12-07T02:03:51+04:00",
   "branch": "v650",
-  "commit": "ecc5decc6d82092b821a3a620eccefbc056d2bc6",
-  "shortSha": "ecc5dec",
-  "dirtyFiles": 11,
-  "diskFreeGB": 21.36,
+  "commit": "ea3f56f5c784e4b48740a219a852c4daf58177c4",
+  "shortSha": "ea3f56f",
+  "dirtyFiles": 12,
+  "diskFreeGB": 21.32,
   "deployed8080": {
     "version": "v649",
     "commit": "613761d3387726b1e5ba9b72b14c7cbbbe6eaa6a",
     "port": 8080,
     "frozenUntilOwnerAcceptance": true
   },
-  "stage": "T4_P1_done",
+  "stage": "T4_P2a_done",
   "checks": {
     "check": "pass",
     "l0": "7/7 (15.8s)",
@@ -27,5 +27,5 @@
     "status": "active_or_pending_final_report"
   },
   "openDefects": [],
-  "nextAction": "T4-P2: единый владелец роли роумера (ctRoleNow/b.role) и 2-1-2 посты (X9/X10)"
+  "nextAction": "Execute T4-P2b travel-time and floor thresholds"
 }

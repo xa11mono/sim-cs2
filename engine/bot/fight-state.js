@@ -30,9 +30,9 @@ function decideActionR(bot, nearestDist, alliesNear, enemiesSeen){ var RS = [];
   // than just making it score worse (a bad-enough alternative could still win otherwise).
   if(bot.onStairs) { RS.push("bot.onStairs"); holdScore = -Infinity; }
   // роумер играет от информации: увидел — охотнее уходит, чем лезет в дуэль
-  if(bot.role === "roamer"){ RS.push("bot.role === 'roamer'"); retreatScore += 0.12; engageScore -= 0.05; }
   // план §5: роль и оружие — это веса в той же формуле, а не отдельный код
-  var r = bot.tRole, wk = bot.weapon && bot.weapon.key;
+  var r = ctRoleRead(bot), wk = bot.weapon && bot.weapon.key;
+  if(r === "roamer"){ RS.push("ctRoleNow === 'roamer'"); retreatScore += 0.12; engageScore -= 0.05; }
   // (5) клатч T: один против нескольких — дуэли по одной. Видно/известно двоих
   // рядом — отойти за укрытие и взять следующего отдельно (кроме дефуза: тогда надо идти)
   if(bot.team === "T" && aliveCount("T") === 1 && aliveCount("CT") >= 2 && tick - (bot._defuseHeard||-9999) > 110){

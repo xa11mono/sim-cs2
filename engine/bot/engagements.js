@@ -166,11 +166,12 @@ function engDecide(){
     if(tick - (b._duckT || -1e9) >= DECISION_INTERVAL_TICKS) duckDecide(b, firing ? DUCK_PRO.spray : (b._sawEnemy && b._nearestEnemyBot ? DUCK_PRO.first : 0), 11);
     if(next === "retreat" && !b.forcedRetreat){
       // роумер отходит на предыдущую точку маршрута, а не на спавн
-      var rt = (b.role === "roamer" && b.roamPrevPt) ? b.roamPrevPt : b.spawnPt;
+      var roleNowB = ctRoleRead(b);
+      var rt = (isRoamer(b) && b.roamPrevPt) ? b.roamPrevPt : b.spawnPt;
       // опорник отходит не на спавн, а к CT-входу своего сайта — ждать помощь/ретейк;
       // T во время выхода — назад к точке сбора
-      if(b.tRole === "anchorA") rt = GEO.A.ctEntry;
-      else if(b.tRole === "anchorB") rt = GEO.B.ctEntry;
+      if(roleNowB === "anchorA") rt = GEO.A.ctEntry;
+      else if(roleNowB === "anchorB") rt = GEO.B.ctEntry;
       else if(b.team === "T" && teamTac.T && GEO[teamTac.T.site]) rt = GEO[teamTac.T.site].tStage;
       var wp = buildWaypointPath(b.baseX, b.baseY, b.z, rt.x, rt.y, rt.z||0, b.team);
       // Отход не должен вести на врага: раньше "дальняя" точка отхода (спавн,
@@ -253,7 +254,7 @@ function assignNewDestination(bot, tick){
     engagementSetPickTick(bot, tick);
     return;
   }
-  if(bot.role === "roamer" && bot.state === "patrol"){
+  if(isRoamer(bot) && bot.state === "patrol"){
     if(bot.roamChecking) return; // стоит на чеке — путь не нужен
     var route = ROAM_ROUTES[bot.team];
     if(route && route.length){

@@ -405,6 +405,20 @@ function ctRoleShift(b, S, RT){
   return role;
 }
 function ROLE_LABEL_CT(r){ return {anchorA:"опорник A", anchorB:"опорник B", mid:"мидер", rotator:"ротатор", roamer:"роумер"}[r] || r; }
+function ctRoleRead(b){
+  if(!b) return null;
+  if(b.team !== "CT") return b.tRole;
+  var ct = typeof teamTac !== "undefined" ? teamTac.CT : null;
+  var RT = ct && ct._roleTake && ct._roleTake.k === matchNum + ":" + roundNum ? ct._roleTake : null;
+  return RT && RT.sh && RT.sh[b.id]
+    ? RT.sh[b.id].role
+    : (RT && RT.by && RT.by[b.id] && RT.by[b.id] !== "-")
+      ? RT.by[b.id]
+      : b.tRole;
+}
+function isRoamer(b){
+  return !!b && b.team === "CT" && ctRoleRead(b) === "roamer";
+}
 var events = []; var killfeed = []; // объявлены здесь, до loadOppProfile(), которая пишет в лог сразу при старте
 var simTime = 0; // тоже нужен logEvent-у при старте
 if(typeof OPP !== "undefined" && OPP) loadOppProfile();

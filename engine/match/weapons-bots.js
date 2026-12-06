@@ -162,15 +162,14 @@ function buildRoamRoutes(){
     ROAM_ROUTES[team] = user.length >= 2 ? user : buildAutoRoamRoute(team);
     ROAM_ROUTES[team].forEach(function(p){ p.cleared = -99999; });
   });
-  bots.forEach(function(b){ if(b.role==="roamer"){ roamSetRoamIdx(b, 0); roamSetRoamChecking(b, false); roamSetRoamTarget(b, null); movePath(b, [], "roam-routes", 0); } });
+  bots.forEach(function(b){ if(b.team === "CT"){ roamSetRoamIdx(b, 0); roamSetRoamChecking(b, false); roamSetRoamTarget(b, null); movePath(b, [], "roam-routes", 0); } });
 }
 function initRoam(b){
   roamSetRoamIdx(b, 0); roamSetRoamChecking(b, false); roamSetRoamCheckUntil(b, 0); roamSetRoamCheckStart(b, 0);
   roamSetRoamTarget(b, null); roamSetRoamPrevPt(b, null); roamSetRoamLookPt(b, null); roamSetRoamSoundHandled(b, -1); roamSetRoamSoundLockUntil(b, 0);
 }
-// по одному роумеру в команде — последний бот (CT4 / T4)
-// роумер — только у CT (CT4); у T последний бот — лёркер со своей логикой (lurkerBrain)
-bots.forEach(function(b){ b.role = (b.id==="CT4") ? "roamer" : null; initRoam(b); });
+// по одному роумеру в команде — динамически через ctRoleNow(b) === "roamer" (слот больше не прибит к CT4)
+bots.forEach(function(b){ b.role = null; initRoam(b); });
 buildRoamRoutes();
 ROAM_READY = true;
 

@@ -17,7 +17,7 @@ buildSites();
 
 function roamPtLabel(p){ var zid = /^zone\d+$/.test(p.name||"") ? p.name : zoneIdAt(p.x, p.y); return zid ? zoneLabel(zid) : (p.name||"точка"); }
 function updateRoamer(bot){
-  if(bot.role !== "roamer" || bot.state !== "patrol") return;
+  if(!isRoamer(bot) || bot.state !== "patrol") return;
   var route = ROAM_ROUTES[bot.team]; if(!route || !route.length) return;
   if(bot.roamChecking){
     if(tick >= bot.roamCheckUntil){
