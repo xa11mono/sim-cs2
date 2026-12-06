@@ -5,29 +5,29 @@
      (память позволяет), снятые переигрываются по одному, после фазы cap = par;
   2. следующая фаза — матчи меньше: фактическая параллельность снова доходит до par (ограничение прошлой фазы не переносится);
   3. Firefox с верной оценкой пика: ни одного снятия, прогноз держит запас.
-Запуск: python3 tools/measure/procguard_test.py   (только Linux / macOS: процессы — sleep)"""
+Запуск: python tools/measure/procguard_test.py"""
 import os, sys, time, subprocess
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import procguard as G
 
 TOTAL, BASE = 16000, 2000          # МБ: всего, занято системой
 GROW_S = 1.5                       # матч растёт до пика за столько секунд
-PEAK = {}                          # pid → пик, МБ
-T0 = {}
+MATCHES = {}                       # pid → процесс, пик памяти и начало матча
 def fake_mem():
-    used = BASE + sum(cur(p) for p in list(PEAK) if alive(p))
+    used = BASE + sum(row[1] for row in fake_procs().values())
     return TOTAL, TOTAL - used
-def alive(p):
-    try: os.kill(p, 0); return os.path.exists('/proc/%d' % p) and open('/proc/%d/stat' % p).read().split()[2] != 'Z'
-    except OSError: return False
-def cur(p): return int(PEAK[p] * min(1.0, 0.3 + 0.7 * (time.time() - T0[p]) / GROW_S))
 def fake_procs():
-    return {p: (1, cur(p), '') for p in list(PEAK) if alive(p)}
+    now = time.monotonic()
+    return {pid: (1, int(peak * min(1.0, 0.3 + 0.7 * (now - start) / GROW_S)), '')
+            for pid, (process, peak, start) in MATCHES.items() if process.poll() is None}
 G.mem_mb, G.procs = fake_mem, fake_procs
 _Popen = subprocess.Popen
 class P2(_Popen):
     def __init__(self, cmd, **kw):
-        super().__init__(cmd, **kw); PEAK[self.pid] = int(kw['env']['FAKE_PEAK']); T0[self.pid] = time.time()
+        super().__init__(cmd, **kw)
+        peak = (kw.get('env') or {}).get('FAKE_PEAK')
+        if peak is not None:
+            MATCHES[self.pid] = self, int(peak), time.monotonic()
 G.subprocess.Popen = P2
 import tempfile
 TEMP = tempfile.TemporaryDirectory(prefix='procguard-test-')
@@ -40,7 +40,7 @@ def pool(par, est, engine='chromium'):
     return G.Pool(par, cfg, None, log=LOG.append)
 def task(i, secs, peak, tag, engine='chromium'):
     g = os.path.join(TEMP.name, '%s_%d.json' % (tag, i))
-    return {'name': '%s m%d' % (tag, i), 'cmd': [sys.executable, '-c', 'import time; time.sleep(%g)' % secs], 'engine': engine, 'est_key': engine + ':' + tag,
+    return {'name': '%s m%d' % (tag, i), 'cmd': [sys.executable, '-I', '-S', '-c', 'import time; time.sleep(%g)' % secs], 'engine': engine, 'est_key': engine + ':' + tag,
             'env': dict(os.environ, FAKE_PEAK=str(peak)), 'guard': g}, g
 import json
 def guards(G_):
