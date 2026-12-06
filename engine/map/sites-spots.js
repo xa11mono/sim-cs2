@@ -197,8 +197,8 @@ var spotCache = {};
 // к его спавну, чем моя) видят точку. Про встаёт так, чтобы его видели с
 // одного выхода за раз; точка под 3–4 выходами — смерть от первого же захода
 var ED_CACHE = {CT:null, T:null}, EXP_CACHE = {}, EXP_WARM = null;
-function spotExposureDistances(team){
-  var sp = team === "CT" ? T_SPAWN : CT_SPAWN, z0 = bzOf(sp.x, sp.y);
+function spotExposureDistances(team, readOnly){
+  var sp = team === "CT" ? T_SPAWN : CT_SPAWN, z0 = bzOf(sp.x, sp.y, readOnly);
   return bzDist(z0 >= 0 ? [z0] : []);
 }
 function spotExposurePrepared(){
@@ -209,14 +209,15 @@ function spotExposurePrepared(){
 function spotExposure(team, x, y){
   if(!BZ.ids.length || !team) return 0;
   var ck = team+Math.round(x/12)+","+Math.round(y/12); if(EXP_CACHE[ck] !== undefined) return EXP_CACHE[ck];
-  var ED = ED_CACHE[team] || (ED_CACHE[team] = spotExposureDistances(team));
-  // Готовый ответ берём для точной координаты. Округлённая ячейка
-  // заполняется при том же первом запросе, что и при обычном расчёте.
-  var prepared = spotExposurePrepared()?.[team]?.get(x+","+y);
-  return (EXP_CACHE[ck] = prepared ?? spotExposureAt(x,y,ED));
+  var ED = ED_CACHE[team] || (ED_CACHE[team] = spotExposureDistances(team)), zc = bzOf(x,y);
+  // Клетки BZ.grid назначает первый игровой запрос. Готовый ответ
+  // годится, пока этому запросу соответствуют зона и расстояния от спавна.
+  var W = spotExposurePrepared(), prepared = W?.[team]?.get(x+","+y);
+  if(prepared?.[0] === zc && ED.every(function(d,i){ return d === W.dist[team][i]; })) return (EXP_CACHE[ck] = prepared[1]);
+  return (EXP_CACHE[ck] = spotExposureAt(x,y,zc,ED));
 }
-function spotExposureAt(x,y,ED){
-  var zc = bzOf(x, y), bins = {}, n = 0;
+function spotExposureAt(x,y,zc,ED){
+  var bins = {}, n = 0;
   if(zc >= 0){
     var my = ED[zc], eye = visFloorAt(x,y) + VIS_EYE.stand;
     for(var j=0;j<BZ.ids.length;j++){
@@ -237,7 +238,7 @@ function spotExposureWarmTick(){
   if(!BZ.ids.length || !m3()) return;
   var W = spotExposurePrepared() || (EXP_WARM = {idx:0,CT:new Map(),T:new Map(),
     zones:BZ.ids,samples:ZONE_SAMPLES,nav:NAVAREAS,geometry:VIS_GEN,
-    ct:spotExposureDistances("CT"),t:spotExposureDistances("T")});
+    dist:{CT:spotExposureDistances("CT",true),T:spotExposureDistances("T",true)}});
   // За тик закупки готовим до трёх центров навмеша для каждой стороны.
   // Это производный кэш карты, решение о посте принимает мозг в раунде.
   for(var end=Math.min(NAVAREAS.length,W.idx+3); W.idx<end; W.idx++){
@@ -245,8 +246,9 @@ function spotExposureWarmTick(){
     if(NAV_BLOCKED[area.id] || !(zoneGraph[area.id]||[]).length) continue;
     var c=zoneCentroid(area), key=c.x+","+c.y;
     if(W.CT.has(key)) continue;
-    W.CT.set(key,spotExposureAt(c.x,c.y,W.ct));
-    W.T.set(key,spotExposureAt(c.x,c.y,W.t));
+    var zc = bzOf(c.x,c.y,true);
+    W.CT.set(key,[zc,spotExposureAt(c.x,c.y,zc,W.dist.CT)]);
+    W.T.set(key,[zc,spotExposureAt(c.x,c.y,zc,W.dist.T)]);
   }
 }
 function pickSpots(key, center, count, o){

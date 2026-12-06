@@ -78,6 +78,12 @@ function lookKnowPt(b, q, zb, mates, moving){
   if(b._fc && pt && pt !== mvp && !srcVis && _angOff(DM.atan2(pt.y-b.y, pt.x-b.x), za) > CORNER_FIGHT_OFF){ var dl0 = Math.min(220, d); pt = {x: b.x + DM.cos(za)*dl0, y: b.y + DM.sin(za)*dl0};
     // (владелец 18.11: «всегда в сторону врага; стоит в упор к стенке — не в стенку, а чуть за край стенки, чтобы враг выходил под прицел»)
     if(lookWallClose(b, pt)){ var ce0 = cornerLook(b, q); if(ce0) pt = ce0; } }
+  if(pt && !q.commit && lookPtFloorAim(b,pt)?.aimHeight === VIS_BODY.stand[0]){
+    // У предполагаемого выхода видна только нижняя часть. Проверяем
+    // соседний угол подхода на уровне головы, пока противник не виден.
+    var edge = lookControlPoint(b,cornerLook(b,q));
+    if(edge?.aimHeight === VIS_EYE.stand - 2) pt = edge;
+  }
   // (v281) видимой точки нет — место, где враг на своём пути зайдёт в мою зону
   if(!pt){ var wq0 = lookKnowPath(b, q);
     for(var wi0 = 0; wi0 < wq0.length; wi0++){ if(bzOf(wq0[wi0][0], wq0[wi0][1]) === zb){ var ep = {x: wq0[wi0][0], y: wq0[wi0][1]}; if(DM.hypot(ep.x-b.x, ep.y-b.y) > 40) pt = ep; break; } } }
