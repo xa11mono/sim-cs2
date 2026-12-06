@@ -16,6 +16,7 @@ MAP_FILES = ('map.json', 'navmesh.json', 'map3d.json', 'zones.json', 'walls.json
 # (v512) nadeguess.json — подборы бросков лайнапов, посчитанные заранее (tools/nades/guess_bake.py): в MAP только если отпечаток
 # кода подбора и данных карты (nade_hash) тот же, с которым считали; иначе игра считает их сама во freeze-тайм, как раньше
 NADE_SRC = ('035', '080', '360', '365', '380', '385', '390', '400')   # (Р4.2а) метки файлов (rebuild/files.json id), чьи тексты входят в хэш подбора гранат
+NADE_PRE_SRC = ('dmath', 'geometry3d', 'navmesh', 'levels', 'paths', 'flight', 'throw', 'lineups', 'smoke')
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MAPS = os.path.join(HERE, '..', 'data', 'maps')
@@ -46,6 +47,19 @@ def nade_hash(name):
     return h.hexdigest()[:16]
 
 
+def nade_pre_hash(data_hash):
+    # Полные подборы сохраняют прежний отпечаток. Узкие зависят и от кода
+    # трассировки, навмеша и полёта под актуальными именами модулей.
+    import hashlib
+    import gamesrc
+    h = hashlib.sha1(data_hash.encode())
+    for fn, meta in gamesrc.game_meta().items():
+        if meta['id'] in NADE_PRE_SRC:
+            h.update(fn.encode())
+            h.update(gamesrc.read_game_file(fn))
+    return h.hexdigest()[:16]
+
+
 def map_js(name):
     d = os.path.join(MAPS, name)
     # (15.11, перестройка) набор карты без обязательного файла — ошибка сборки с понятным текстом, а не страница, которая падает
@@ -65,7 +79,7 @@ def map_js(name):
         # (17.11) внутри пересчёта подбора (NADEGUESS_BAKING) — всегда без файла: подбор считается с нуля, старый файл не трогается
         if fn == 'nadeguess.json' and os.environ.get('NADEGUESS_BAKING'): continue
         txt = open(os.path.join(d, fn), encoding='utf-8').read().strip()
-        if fn == 'nadeguess.json' and json.loads(txt).get('v') != nade_hash(name):
+        if fn == 'nadeguess.json' and not nade_cache_current(txt, name):
             # (15.11, владелец: «чтобы не надо было считать руками») устаревший подбор бросков сборка пересчитывает сама
             # (tools/nades/guess_bake.py, ~20 с, без матчей) — раньше молча не включала, и игра шла без него (Mirage с v581a).
             # Внутри самого пересчёта (NADEGUESS_BAKING) — без файла: подбор считается с нуля.
@@ -74,12 +88,18 @@ def map_js(name):
             bake = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools', 'nades', 'guess_bake.py')
             r = subprocess.run([sys.executable, bake, '--map', name], env=dict(os.environ, NADEGUESS_BAKING='1'))
             txt = open(os.path.join(d, fn), encoding='utf-8').read().strip() if r.returncode == 0 else ''
-            if not txt or json.loads(txt).get('v') != nade_hash(name):
+            if not txt or not nade_cache_current(txt, name):
                 sys.exit('ОШИБКА СБОРКИ: подбор бросков %s не пересчитался (код %s) — без него игра другая; пересчитать: python3 tools/nades/guess_bake.py --map %s' % (name, r.returncode, name))
         json.loads(txt)  # битый файл — ошибка сборки, а не страницы
         parts.append(',' + json.dumps(fn[:-5]) + ':' + txt)
     js = ''.join(parts) + '}'
     return js.replace('</', '<\\/'), meta
+
+
+def nade_cache_current(text, name):
+    data = json.loads(text)
+    version = nade_hash(name)
+    return data.get('v') == version and data.get('vp') == nade_pre_hash(version) and isinstance(data.get('pre'), dict)
 
 
 def inject_map(html, name, need=('@@MAP@@', '@@MAP_NAME@@')):

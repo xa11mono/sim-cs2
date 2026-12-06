@@ -97,11 +97,21 @@ function nadeGuess(type, x, y, z, tx, ty, duck, wide){
   // (v570, отметка владельца м1 р3 12,1 с, T1: «долго стоит на точке лайнапа и не кидает») — один раз, как будто её посчитали заново: было — при каждом
   // запросе, до проверки лимита тика, и бросок не проходил никогда («пауза: подбор броска» каждый тик). «Уже оплачена» — переменная игры
   // (в снимке): после перемотки цена снова списывается один раз, как в первый раз
-  if(g !== undefined && nadeGuess.rt[k] && !NADE_GUESS_PAID[k]){ if(NADE_TICK.t !== tick){ NADE_TICK.t = tick; NADE_TICK.n = 0; } NADE_TICK.n += nadeGuess.rt[k]; NADE_GUESS_PAID[k] = 1; }
-  if(g === undefined){ g = nadeSolve(type, x, y, z, tx, ty, duck, wide);
-    var A = luAimFor(type, x, y, tx, ty);
-    if(A) g = nadeBetter(type, g, nadeSolve(type, x, y, z, tx, ty, duck, wide, {yaw: A.yaw, pitch: A.pitch, strength: A.strength, jump: A.jump, e3: A.err, levelOk: true}));
-    nadeGuessStore(k, g); nadeGuess.rt[k] = A ? 2 : 1; NADE_GUESS_PAID[k] = 1; }
+  if(g === undefined){
+    var baked = MAP.nadeguess?.pre?.[k];
+    if(baked){
+      // Дополнительные варианты экономят вычисление, сохраняя
+      // прежнее списание бюджета первого запроса и после перемотки.
+      g = baked[0]; nadeGuess.rt[k] = baked[1];
+    } else {
+      g = nadeSolve(type, x, y, z, tx, ty, duck, wide);
+      var A = luAimFor(type, x, y, tx, ty);
+      if(A) g = nadeBetter(type, g, nadeSolve(type, x, y, z, tx, ty, duck, wide, {yaw: A.yaw, pitch: A.pitch, strength: A.strength, jump: A.jump, e3: A.err, levelOk: true}));
+      nadeGuess.rt[k] = A ? 2 : 1; NADE_GUESS_PAID[k] = 1;
+    }
+    nadeGuessStore(k, g);
+  }
+  if(nadeGuess.rt[k] && !NADE_GUESS_PAID[k]){ if(NADE_TICK.t !== tick){ NADE_TICK.t = tick; NADE_TICK.n = 0; } NADE_TICK.n += nadeGuess.rt[k]; NADE_GUESS_PAID[k] = 1; }
   return g;
 }
 // ключ подсказки, посчитанной в игре → сколько подборов она стоила (В86). Свойство функции, а не переменная: живёт, как память подсказок,

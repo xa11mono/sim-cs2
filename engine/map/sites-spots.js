@@ -67,7 +67,7 @@ function buildSites(){
     SITES[k] = {key:k, x:sp.x, y:sp.y, poly:poly};
     var ps = sitePlantSpot(SITES[k]); SITES[k].plant = ps;
   });
-  spotCache = {}; OUTWARD_CACHE = {}; EXP_CACHE = {}; ED_CACHE = {CT:null, T:null};
+  spotCache = {}; OUTWARD_CACHE = {}; EXP_CACHE = {}; ED_CACHE = {CT:null, T:null}; EXP_WARM = null;
   ["A","B"].forEach(function(k){
     var s = SITES[k];
     var tp = pathPts(T_SPAWN.x, T_SPAWN.y, s.x, s.y);
@@ -196,29 +196,58 @@ var spotCache = {};
 // (2) открытые углы: сколько РАЗНЫХ направлений со стороны врага (зоны ближе
 // к его спавну, чем моя) видят точку. Про встаёт так, чтобы его видели с
 // одного выхода за раз; точка под 3–4 выходами — смерть от первого же захода
-var ED_CACHE = {CT:null, T:null}, EXP_CACHE = {};
+var ED_CACHE = {CT:null, T:null}, EXP_CACHE = {}, EXP_WARM = null;
+function spotExposureDistances(team){
+  var sp = team === "CT" ? T_SPAWN : CT_SPAWN, z0 = bzOf(sp.x, sp.y);
+  return bzDist(z0 >= 0 ? [z0] : []);
+}
+function spotExposurePrepared(){
+  var W = EXP_WARM;
+  return W && W.zones === BZ.ids && W.samples === ZONE_SAMPLES &&
+    W.nav === NAVAREAS && W.geometry === VIS_GEN ? W : null;
+}
 function spotExposure(team, x, y){
   if(!BZ.ids.length || !team) return 0;
   var ck = team+Math.round(x/12)+","+Math.round(y/12); if(EXP_CACHE[ck] !== undefined) return EXP_CACHE[ck];
-  var ED = ED_CACHE[team];
-  if(!ED){ var sp = team === "CT" ? T_SPAWN : CT_SPAWN, z0 = bzOf(sp.x, sp.y); ED = ED_CACHE[team] = bzDist(z0 >= 0 ? [z0] : []); }
+  var ED = ED_CACHE[team] || (ED_CACHE[team] = spotExposureDistances(team));
+  // Готовый ответ берём для точной координаты. Округлённая ячейка
+  // заполняется при том же первом запросе, что и при обычном расчёте.
+  var prepared = spotExposurePrepared()?.[team]?.get(x+","+y);
+  return (EXP_CACHE[ck] = prepared ?? spotExposureAt(x,y,ED));
+}
+function spotExposureAt(x,y,ED){
   var zc = bzOf(x, y), bins = {}, n = 0;
   if(zc >= 0){
-    var my = ED[zc];
+    var my = ED[zc], eye = visFloorAt(x,y) + VIS_EYE.stand;
     for(var j=0;j<BZ.ids.length;j++){
       if(j === zc || !(ED[j] < my - 80)) continue;
       var smp = ZONE_SAMPLES[BZ.ids[j]] || (BZ.cent[j] ? [BZ.cent[j]] : []);
       for(var k=0;k<smp.length && k<5;k++){
         var q = smp[k], d = DM.hypot(q.x-x, q.y-y); if(d < 60 || d > 1000) continue;
-        if(!hasLOS(x, y, q.x, q.y)) continue;
+        if(!visLine(x,y,eye,q.x,q.y,visFloorAt(q.x,q.y)+VIS_EYE.stand,false)) continue;
         var bi = Math.round(DM.atan2(q.y-y, q.x-x)/0.55); if(bi === -6) bi = 6;
         if(!bins[bi]){ bins[bi] = 1; n++; }
         break;
       }
     }
   }
-  EXP_CACHE[ck] = n;
   return n;
+}
+function spotExposureWarmTick(){
+  if(!BZ.ids.length || !m3()) return;
+  var W = spotExposurePrepared() || (EXP_WARM = {idx:0,CT:new Map(),T:new Map(),
+    zones:BZ.ids,samples:ZONE_SAMPLES,nav:NAVAREAS,geometry:VIS_GEN,
+    ct:spotExposureDistances("CT"),t:spotExposureDistances("T")});
+  // За тик закупки готовим до трёх центров навмеша для каждой стороны.
+  // Это производный кэш карты, решение о посте принимает мозг в раунде.
+  for(var end=Math.min(NAVAREAS.length,W.idx+3); W.idx<end; W.idx++){
+    var area=NAVAREAS[W.idx];
+    if(NAV_BLOCKED[area.id] || !(zoneGraph[area.id]||[]).length) continue;
+    var c=zoneCentroid(area), key=c.x+","+c.y;
+    if(W.CT.has(key)) continue;
+    W.CT.set(key,spotExposureAt(c.x,c.y,W.ct));
+    W.T.set(key,spotExposureAt(c.x,c.y,W.t));
+  }
 }
 function pickSpots(key, center, count, o){
   simEvIn("pickSpots", arguments);
