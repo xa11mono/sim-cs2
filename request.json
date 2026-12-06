@@ -1,0 +1,121 @@
+{
+  "_": "v649a 0d169481 · Mirage и Ancient: движение, взгляд, фризы",
+  "branch": "measure/v649-live-performance",
+  "par": 8,
+  "resume": true,
+  "guard": {
+    "reserve_mb": 5120
+  },
+  "fp": [
+    {
+      "label": "v648_l2_base_mirage",
+      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
+      "map": "mirage",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "trace": false,
+      "engine": "chromium"
+    },
+    {
+      "label": "v648_l2_base_ancient",
+      "ref": "ed3893e2faef8877b5282831326b28435ecaecfa",
+      "map": "ancient",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "trace": false,
+      "engine": "chromium"
+    }
+  ],
+  "rec": [
+    {
+      "label": "v648_live649-performance_mirage",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
+      "map": "mirage",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true,
+      "fingerprint": true
+    },
+    {
+      "label": "v648_live649-performance_ancient",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
+      "map": "ancient",
+      "matches": [
+        3,
+        7,
+        11,
+        13,
+        17,
+        19,
+        23,
+        29
+      ],
+      "ticks": 900000,
+      "complete": true,
+      "fingerprint": true
+    }
+  ],
+  "inv": [
+    {
+      "label": "v648_l2_inv_live649-performance_mirage",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
+      "map": "mirage",
+      "matches": [],
+      "special": true
+    },
+    {
+      "label": "v648_l2_inv_live649-performance_ancient",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
+      "map": "ancient",
+      "matches": [],
+      "special": true
+    }
+  ],
+  "prof": [
+    {
+      "label": "v648_l2_prof_live649-performance_mirage",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
+      "map": "mirage",
+      "match": 3,
+      "ticks": 20000,
+      "repeat": 3
+    },
+    {
+      "label": "v648_l2_prof_live649-performance_ancient",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
+      "map": "ancient",
+      "match": 3,
+      "ticks": 20000,
+      "repeat": 3
+    }
+  ],
+  "resume_from": {
+    "results": "07a728075b98393ebfa3e507a614a55189deaa37",
+    "runner": "35e3308516b5f97b0a08c8d17f1944ae144d3696"
+  }
+}
