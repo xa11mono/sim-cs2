@@ -24,5 +24,28 @@
   "each": "if(!SCN.p && tick >= SCN.t0){ SCN.p = {}; SCN.n0 = (PROB.all || PROB.ev).length; bots.forEach(function(b){ if(b.id === 'CT1' || b.id === 'CT3') SCN.p[b.id] = [b.x, b.y]; }); }",
   "check": "(PROB.all || PROB.ev).slice(SCN.n0 || 0).every(function(e){ return !(e.kind === 'stall' && (e.id === 'CT1' || e.id === 'CT3')); }) && ['CT1','CT3'].every(function(id){ var b = bots.find(function(x){ return x.id === id; }), p = SCN.p && SCN.p[id]; return b && p && (!b.alive || Math.hypot(b.x - p[0], b.y - p[1]) > 200); })",
   "note": "200 px и 10 с — проектные числа; снимок формата 1 с _info до 18.11 — открывается переходником MK_SNAP_UP[1] (src/marks.js, вопрос 13): АДАПТИРОВАННОЕ открытие старой ситуации текущим кодом, не воспроизведение старой сборкой (с 26.11)"
+ },
+ {
+  "id": "mir_magixx_canopy",
+  "map": "mirage",
+  "mark": "mark-mirage-m1-t10354-1796554369035 (м1 р2, 0:52, MAGIXX на B Plat): смотрел вверх на синий навес B Site",
+  "snap": "tools/marks/snaps/mir_magixx_t10354_snap.json.gz",
+  "steps": 1,
+  "ask": "MAGIXX (T3) на B Plat с инфой по Van/Bench смотрит вниз на уровень головы 3D-цели (aimPitch > 5°), а не в горизонт 0° на синий навес?",
+  "when": "bots.some(function(b){ return b.id === 'T3' && b.alive && b.z > -70; })",
+  "check": "(function(){ var b = bots.find(function(x){ return x.id === 'T3'; }); return !!(b && b.lookTarget && b.lookTarget.z != null && b.lookTarget.z < -100 && (b.lookTarget.aimHeight || 0) >= 60 && (b._aimPitch || 0) > 5); })()",
+  "note": "Причина до исправления: appearFrom/lookKnowPt теряли z цели, view3d-frame сбрасывал pitch в 0°, а при наличии z использовал уровень груди (52) вместо головы (62)."
+ },
+ {
+  "id": "mir_magixx_bshort",
+  "map": "mirage",
+  "mark": "mark-mirage-m1-t11188-1796554195489 (м1 р2, 11310-11750, MAGIXX в Arches): целил в столб Arches ниже головы вместо выхода B Short",
+  "snap": "tools/marks/snaps/mir_magixx_t11188_snap.json.gz",
+  "steps": 562,
+  "ask": "MAGIXX (T3) на тиках 11310-11750 контролирует выход B Short на уровне головы без потери 3D-цели и не утыкается взглядом в столб?",
+  "when": "bots.some(function(b){ return b.id === 'T3' && b.alive; })",
+  "each": "var b = bots.find(function(x){ return x.id === 'T3'; }); if(!b || !b.alive || tick < 11310 || tick > 11750) return; SCN.n = (SCN.n || 0) + 1; if(!b.lookReason || !b.lookTarget || b.lookTarget.z == null) SCN.bad = (SCN.bad || 0) + 1; SCN.maxP = Math.max(SCN.maxP || 0, Math.abs(b._aimPitch || 0)); if(tick >= 11551){ var deg = ((b.facing * 180 / Math.PI) % 360 + 360) % 360; if(deg < 55 || deg > 92) SCN.badYaw = (SCN.badYaw || 0) + 1; }",
+  "check": "(SCN.n || 0) === 441 && !(SCN.bad) && (SCN.maxP || 0) <= 3 && !(SCN.badYaw)",
+  "note": "Причина до исправления: visZ от статичного ZONE_DANGER обнулял угрозы Short/Kitchen, ppProGroup ставил post.look в Vent за стенами, кэш cornerLook не учитывал позицию наблюдателя, а pitch на ближнем крае падал до -5.3°."
  }
 ]

@@ -26,7 +26,7 @@ type Ticks = Brand<number, "Ticks">;
 // --- точки
 /** точка на плоскости, px радара */
 interface P2 { x: Px; y: Px }
-interface LookPoint extends P2 { z?: number }
+interface LookPoint extends P2 { z?: number; aimHeight?: number }
 /** точка с высотой: x, y — px радара, z — единицы игры */
 interface P3 extends P2 { z: GameUnits }
 

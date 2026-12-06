@@ -36,34 +36,27 @@ function lookCands0(b, W){
   // (отметка владельца 18.11, м33 р1 т4055, magixx: «смотрел на Doors, потом отвернулся на вход из B Window») угроза из Kitchen шла к входу
   // в мою зону через Doors и Empty — обе я вижу: враг сначала покажется там. Угроза, которая течёт через видимую мне зону, считается у самой
   // этой зоны (её кандидат), а не у точки дальше по его пути (раньше вход в 87 ед. брал «близко ×2» и перевешивал Doors)
-  var visZ = {}; (ZONE_DANGER[BZ.ids[zb]]||[]).forEach(function(zid){ var q = BZ.idx[zid]; if(q !== undefined) visZ[q] = 1; });
   var explain=LOOKDBG.on || DLOG && DLOG.on;
   var D = LOOKDBG.on ? (b._ldZones = {}) : null, mateZ = {};   // mateZ — зоны, где стоит свой (v583a, Д5): туда не смотрим ни на зону, ни на вход из неё   // (v273) разбор взгляда: только запись для выбранного бота
-  (ZONE_DANGER[BZ.ids[zb]]||[]).forEach(function(zid){
-    var j = BZ.idx[zid]; if(j === undefined || j === zb) return;
-    var cz = BZ.cent[j]; if(!cz || DM.hypot(cz.x-b.x, cz.y-b.y) > LOOK.maxDist){ if(D && cz) D[j] = {skip: "далеко"}; return; }
-    if(isRearZone(team, zb, j, b)){ if(D) D[j] = {skip: REAR_WHY}; return; }   // (v148) свой тыл — не угроза
-    // 1) сколько врагов оттуда вероятно выйдет
-    var th = beliefZoneKnown(team, j), nBest = -1, nVal = 0, dz = D ? (D[j] = {bel: th, nbr: 0, hab: 0, unc: 0, tim: 0, wd: Wd[zid]||0}) : null;
+  var calcZoneTh = function(j, skipVis, recDz){
+    var zid = BZ.ids[j], th = beliefZoneKnown(team, j), nBest = -1, nVal = 0;
+    var dz = recDz && D ? (D[j] = {bel: th, nbr: 0, hab: 0, unc: 0, tim: 0, wd: Wd[zid]||0}) : null;
     BZ.nbr[j].forEach(function(nn){ if(nn === zb) return;
       if(!reachPossible(team, nn)) return;
-      if(visZ[nn]) return;   // (18.11) враг идёт через зону, которую я вижу, — увижу его там (у её кандидата), а не дальше по пути
+      if(skipVis && skipVis[nn]) return;   // враг идёт через зону, которая реально видна с позиции бота
       var v = LOOK.nbrW * nbrThreat(team, j, nn, zb);
       if(PW[j+","+nn]) v *= LOOK.watchedNbr;          // вход видит свой — враг выйдет на него первым
       th += v; if(dz) dz.nbr += v; if(v > nVal){ nVal = v; nBest = nn; } });
     if(habZ[j] && (reachPossible(team, j))){ th += LOOK.habitW; if(dz) dz.hab = LOOK.habitW; }
     if(moving){ var uw = LOOK.uncheckW * uncheckedW(team, j); th += uw; if(dz) dz.unc = uw; }   // стоя — держит главный угол, непроверенные углы чекает на ходу
-    // тайминг: инфы ещё нет — смотрим туда, где враг МОЖЕТ появиться раньше всего.
-    // Зона, куда враг не может попасть незаметно (тупик за спиной своего), даёт 0
     var R = REACH[team];
     if(R){ var rmin = R[j]; BZ.nbr[j].forEach(function(nn){ if(nn !== zb && R[nn] < rmin) rmin = R[nn]; });
       if(isFinite(rmin)){ var tw0 = LOOK.timingW * DM.exp(-Math.max(0, rmin - tick)/(LOOK.timingSec*TICK_HZ)); th += tw0; if(dz) dz.tim = tw0; } }
     if(dz) dz.th = th;
-    if(th <= 0){ if(dz) dz.skip = "угрозы нет"; return; }
-    // 2) точка взгляда: видимая точка зоны, ближайшая к проходу, откуда идёт угроза
+    return {th: th, nBest: nBest, nVal: nVal, dz: dz};
+  };
+  var pickZonePt = function(j, zid, cz, nBest, nVal, dz){
     var ref = (nBest >= 0 && nVal > beliefZoneKnown(team, j)) ? (BZ.portal && BZ.portal[j][nBest]) || BZ.cent[nBest] : null;
-    // врага в этой зоне недавно (≤8с) видели/слышали — целимся туда, где он был,
-    // а не в любую точку большой зоны (Mid — это полкарты)
     var BLr = kvLast(team), lkBest = null, lkAge = 1e9;
     for(var eidr in BLr){ var lr = BLr[eidr]; if(!lr || tick - lr.tick > 8*TICK_HZ || tick - lr.tick >= lkAge) continue;
       if(bzOf(lr.x, lr.y) !== j) continue;
@@ -72,25 +65,57 @@ function lookCands0(b, W){
     if(lkBest && LOOK.lkRef !== false) ref = lkBest;
     var apZ = !lkBest ? appearPoint(b, (nBest >= 0 && nVal > beliefZoneKnown(team, j)) ? nBest : j) : null;
     var smp = ZONE_SAMPLES[zid] || [cz], c = null, cd = Infinity;
-    smp.forEach(function(q){ var dq = DM.hypot(q.x-b.x, q.y-b.y); if(dq < 50 || !hasLOS(b.x, b.y, q.x, q.y, b.z)) return;
-      var key = ref ? DM.hypot(q.x-ref.x, q.y-ref.y) : dq; if(key < cd){ cd = key; c = q; } });
-    if(apZ && bzOf(apZ.x, apZ.y) === j || apZ && (nBest >= 0 && bzOf(apZ.x, apZ.y) === nBest)) c = apZ;
-    if(!c){ if(dz) dz.skip = "не видно"; return; }
+    var checkExt = function(pt){
+      var d0 = DM.hypot(pt.x-b.x, pt.y-b.y);
+      if(d0 >= 200) return pt;
+      var ext = {x:b.x+(pt.x-b.x)/d0*200, y:b.y+(pt.y-b.y)/d0*200, z:pt.z};
+      return hasLOS(b.x, b.y, ext.x, ext.y, b.z, ext.z) ? ext : null;
+    };
+    smp.forEach(function(q){ var dq = DM.hypot(q.x-b.x, q.y-b.y); if(dq < 50) return;
+      var key = ref ? DM.hypot(q.x-ref.x, q.y-ref.y) : (dq < 200 ? DM.hypot(q.x-cz.x, q.y-cz.y) + 180 : dq);
+      if(key >= cd) return;
+      if(!hasLOS(b.x, b.y, q.x, q.y, b.z, q.z) || !lookControlPoint(b, q)) return;
+      var qx = checkExt(q); if(!qx) return;
+      cd = key; c = qx; });
+    if(apZ && (bzOf(apZ.x, apZ.y) === j || (nBest >= 0 && bzOf(apZ.x, apZ.y) === nBest))){
+      var apx = lookControlPoint(b, apZ) ? checkExt(apZ) : null;
+      if(apx && (!c || DM.hypot(apZ.x-b.x, apZ.y-b.y) >= 140)) c = apx;
+    }
+    if(!c){ if(dz) dz.skip = "не видно"; return null; }
+    return c;
+  };
+  // Шаг 1: определяем, какие опасные зоны реально видны с текущей позиции (x, y, z) бота, а не вообще из всей зоны zb.
+  // Иначе невидимый сосед (напр. Short из Arches) удалял поток угрозы из B Short и сам отсеивался как «не видно».
+  var visZ = {}, prelim = [];
+  (ZONE_DANGER[BZ.ids[zb]]||[]).forEach(function(zid){
+    var j = BZ.idx[zid]; if(j === undefined || j === zb) return;
+    var cz = BZ.cent[j]; if(!cz || DM.hypot(cz.x-b.x, cz.y-b.y) > LOOK.maxDist){ if(D && cz) D[j] = {skip: "далеко"}; return; }
+    if(isRearZone(team, zb, j, b)){ if(D) D[j] = {skip: REAR_WHY}; return; }   // (v148) свой тыл — не угроза
+    var r0 = calcZoneTh(j, null, true);
+    if(r0.th <= 0){ if(r0.dz) r0.dz.skip = "угрозы нет"; return; }
+    var c = pickZonePt(j, zid, cz, r0.nBest, r0.nVal, r0.dz);
+    if(!c) return;
+    visZ[j] = 1;
+    prelim.push({j: j, zid: zid, cz: cz, c: c, nBest0: r0.nBest});
+  });
+  // Шаг 2: пересчитываем угрозу с учётом реально видимых зон visZ и оцениваем кандидатов
+  prelim.forEach(function(p0){
+    var j = p0.j, zid = p0.zid, r1 = calcZoneTh(j, visZ, true);
+    if(r1.th <= 0){ if(r1.dz) r1.dz.skip = "угрозы нет"; return; }
+    var c = (r1.nBest !== p0.nBest0) ? (pickZonePt(j, zid, p0.cz, r1.nBest, r1.nVal, r1.dz) || p0.c) : p0.c;
     var d = DM.hypot(c.x-b.x, c.y-b.y);
-    // (v261, В4) точка ближе 200 px, за которой сразу стена, — смотреть некуда (взгляд в стену у носа): не кандидат
-    if(d < 200){ var ext = {x:b.x+(c.x-b.x)/d*200, y:b.y+(c.y-b.y)/d*200}; if(!hasLOS(b.x, b.y, ext.x, ext.y, b.z)){ if(dz) dz.skip = "у носа стена"; return; } c = ext; d = 200; }
     var za = DM.atan2(c.y-b.y, c.x-b.x);
     var fresh = freshThreatNear(team, c);
     // 3) оценка
-    var sc = th * (0.4 + (Wd[zid]||0)) / (1 + d/(moving ? LOOK.distMove : LOOK.distHold));
-    var F = explain ? [["угроза зоны", th], ["простреливает меня", 0.4 + (Wd[zid]||0)], ["дистанция " + Math.round(d), 1/(1 + d/(moving ? LOOK.distMove : LOOK.distHold))]] : null;
+    var sc = r1.th * (0.4 + (Wd[zid]||0)) / (1 + d/(moving ? LOOK.distMove : LOOK.distHold));
+    var F = explain ? [["угроза зоны", r1.th], ["простреливает меня", 0.4 + (Wd[zid]||0)], ["дистанция " + Math.round(d), 1/(1 + d/(moving ? LOOK.distMove : LOOK.distHold))]] : null;
     var behind = moving ? _angOff(za, hdA) > 1.9 : (atHold && postA !== null && _angOff(za, postA) > 2.2);
     if(d < LOOK.closeR && !behind){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
     if(fresh){ sc *= LOOK.freshK; if(F) F.push(["свежая угроза", LOOK.freshK]); }
     if(postA !== null && _angOff(za, postA) < 0.9){ sc *= LOOK.postK; if(F) F.push(["угол поста", LOOK.postK]); }
     if(moving){ var hd = _angOff(za, hdA); if(hd < 0.9){ sc *= LOOK.headK; if(F) F.push(["по ходу", LOOK.headK]); } else if(hd > 1.9 && !(fresh && d <= 250)){ sc *= rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove; if(F) F.push([rearCov(c) ? "за спиной (прикрыт)" : "за спиной", rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
     else if(behind && !fresh){ sc *= LOOK.behindHold; if(F) F.push(["за спиной поста", LOOK.behindHold]); }
-    if(!fresh){ var mk = lookMateAhead(b, mates, j, c, d, za, F); if(!mk){ mateZ[j] = 1; if(dz) dz.skip = "там стоит свой"; return; } sc *= mk; }
+    if(!fresh){ var mk = lookMateAhead(b, mates, j, c, d, za, F); if(!mk){ mateZ[j] = 1; if(r1.dz) r1.dz.skip = "там стоит свой"; return; } sc *= mk; }
     out.push({j:j, pt:c, sc:sc, fresh:fresh, a:za, f:F});
   });
   // входы в СВОЮ зону: враг из соседней зоны сначала войдёт туда, где стоит бот
@@ -198,22 +223,30 @@ var KWL_CELL = 24, KWL_TTL = 32;   // проектные числа
 // смотрел на выход из Kitchen, где стоял T4): свой у точки появления (140 px) или в самой зоне угрозы рядом с ней (260 px) — 0 (не смотреть);
 // свой на моей линии к ней — «свой на линии». Множитель веса; F — разбор
 // пол в точке c, который видно с глаз бота (из всех полов этой точки по 3D-геометрии; не видно ни один — null)
-function lookPtFloor(b, c){
+function lookPtFloorAim(b, c){
   var M = typeof m3 === "function" ? m3() : null; if(!M || b.z == null) return null;
   var ez = b.z + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
-  var hint = c.z ?? b.z;
+  var lp = b._lpfa;
+  if(!lp || lp.t !== tick || Math.abs(lp.bx - b.x) >= 8 || Math.abs(lp.by - b.y) >= 8 || Math.abs(lp.ez - ez) >= 6){
+    lp = b._lpfa = {t: tick, bx: b.x, by: b.y, ez: ez, m: {}};
+  }
+  var ck = Math.round(c.x/12) + "," + Math.round(c.y/12) + "," + (c.z != null ? Math.round(c.z/8) : "n");
+  if(ck in lp.m) return lp.m[ck];
+  var hint = c.z ?? b.z, res = null;
   var F = m3Floors(M, c.x, c.y).slice().sort(function(p,q){ return Math.abs(p-hint)-Math.abs(q-hint); });
   for(var i = 0; i < F.length; i++){
     if(c.z != null && Math.abs(F[i]-hint)>NAV_FLOOR_TOL) break;
-    if(visMarch(b.x,b.y,ez,c.x,c.y,F[i]+VIS_BODY.stand[0])) return F[i];
+    if(visMarch(b.x,b.y,ez,c.x,c.y,F[i]+VIS_EYE.stand)){ res = {z: F[i], aimHeight: VIS_EYE.stand - 2}; break; }
+    if(visMarch(b.x,b.y,ez,c.x,c.y,F[i]+VIS_BODY.stand[0])){ res = {z: F[i], aimHeight: VIS_BODY.stand[0]}; break; }
   }
-  return null;
+  return (lp.m[ck] = res);
 }
+function lookPtFloor(b, c){ var r = lookPtFloorAim(b, c); return r ? r.z : null; }
 function lookControlPoint(b, pt){
   if(!pt) return null;
   if(!m3() || b.z==null) return lookVisible(b,pt) ? pt : null;
-  var z=lookPtFloor(b,pt);
-  return z==null ? null : {x:pt.x,y:pt.y,z:z};
+  var r=lookPtFloorAim(b,pt);
+  return r ? {x:pt.x,y:pt.y,z:r.z,aimHeight:pt.aimHeight != null ? pt.aimHeight : r.aimHeight} : null;
 }
 // свой на том же уровне, что точка взгляда (этаж zf — lookPtFloor): иначе он стоит над / под ней и угол не закрывает. Одно место для «там стоит
 // свой» (lookMateAhead) и «на линии свой» (здесь и lookOnMate, 250); на линии — свой на моём уровне или на уровне точки
@@ -230,21 +263,18 @@ function knownWayLook(b){
   var BL = kvLast(b.team), best = null;
   for(var id in BL){ var l = BL[id]; if(!l) continue; var age = (tick - l.tick)/TICK_HZ; if(age > KNOWN_SEC) continue;
     var e = bots.filter(function(o){ return o.id === id; })[0]; if(!e || !e.alive) continue;   // жив — видно по табло
-    if(!best || age < best.age) best = {id:id, x:l.x, y:l.y, age:age}; }
+    if(!best || age < best.age) best = {id:id, x:l.x, y:l.y, z:l.z, age:age}; }
   if(!best || DM.hypot(best.x-b.x, best.y-b.y) < 120) return null;
-  // (Д3, скорость; облако м7: в долгих тиках поиск пути зовут прежде всего отсюда — путь к известному врагу каждый тик каждого бота с
-  // точной позиции) путь — тот же, пока бот в той же клетке KWL_CELL и враг (и его место — с той же клеткой) тот же, не дольше KWL_TTL тиков
-  // (проектные числа, как кэш appearPoint — клетка 24). Сдвигает игру на доли — проверка прогоном
   var KC = b._kwl, kk = best.id+"|"+Math.round(best.x/KWL_CELL)+","+Math.round(best.y/KWL_CELL)+"|"+Math.round(b.x/KWL_CELL)+","+Math.round(b.y/KWL_CELL);
   var P = KC && KC.k === kk && tick - KC.t <= KWL_TTL && KC.t <= tick ? KC.P : null;
-  if(!P){ P = buildWaypointPath(b.x, b.y, b.z, best.x, best.y, null, b.team); b._kwl = {k:kk, t:tick, P:P}; }
+  if(!P){ P = buildWaypointPath(b.x, b.y, b.z, best.x, best.y, best.z != null ? best.z : null, b.team); b._kwl = {k:kk, t:tick, P:P}; }
   if(!P || !P.length) return null;
-  var px = b.x, py = b.y, walked = 0, far = null;
+  var px = b.x, py = b.y, pz = b.z, walked = 0, far = null;
   for(var i=0;i<P.length && walked < 400;i++){
-    var qx = P[i][0], qy = P[i][1], L = DM.hypot(qx-px, qy-py), n = Math.max(1, Math.ceil(L/20));
-    for(var k=1;k<=n && walked < 400;k++){ var x = px+(qx-px)*k/n, y = py+(qy-py)*k/n; walked += L/n;
-      if(!hasLOS(b.x, b.y, x, y, b.z)){ i = P.length; break; } far = {x:x, y:y}; }
-    px = qx; py = qy;
+    var qx = P[i][0], qy = P[i][1], qz = P[i][2], L = DM.hypot(qx-px, qy-py), n = Math.max(1, Math.ceil(L/20));
+    for(var k=1;k<=n && walked < 400;k++){ var x = px+(qx-px)*k/n, y = py+(qy-py)*k/n, z = (pz != null && qz != null) ? pz + (qz-pz)*k/n : qz; walked += L/n;
+      if(!hasLOS(b.x, b.y, x, y, b.z, z)){ i = P.length; break; } far = {x:x, y:y, z:z}; }
+    px = qx; py = qy; pz = qz;
   }
   if(!far || DM.hypot(far.x-b.x, far.y-b.y) < 60) return null;
   // (Г2, 04.11, разбор отметок п.28: T1 смотрел в андер, где стоит T0) на этом пути стоит свой — враг сначала выйдет на него: путь закрыт
@@ -371,7 +401,7 @@ var SL_MORE = 2, SL_THREAT = 1;   // проектные числа: SL_MORE — 
 function slKey(b){ return b.lookReason === "look" && b._lkPick ? b._lkPick.j : (b.lookReason || null); }
 function slSub(k){ return typeof k === "string" && /(open|^glance)$/.test(k); }   // замена без угрозы — не досматривается ради угрозы
 function slVal(b, k){ var c = (b._lkC || []).filter(function(x){ return x.j === k; })[0]; return c ? c.sc : 0; }   // вес зоны k в текущем дележе
-function slNew(b, pt){ return (b._sl = {pt: pt ? {x:pt.x,y:pt.y,z:pt.z} : null, since: tick, key: pt ? slKey(b) : null, plan: !!pt && b.lookReason === "look" && !!b._lkPick, val: pt && b._lkPick ? (b._lkPick.sc || 0) : 0, lvl: pt ? b._lookLvl : 0, post:b.post?.id}); }
+function slNew(b, pt){ return (b._sl = {pt: pt ? {x:pt.x,y:pt.y,z:pt.z,aimHeight:pt.aimHeight} : null, since: tick, key: pt ? slKey(b) : null, plan: !!pt && b.lookReason === "look" && !!b._lkPick, val: pt && b._lkPick ? (b._lkPick.sc || 0) : 0, lvl: pt ? b._lookLvl : 0, post:b.post?.id}); }
 // (К3) вход за спиной, откуда команда допускает врага, — для того, кто идёт последним: своих позади (в REAR_MATE_R, за линией плеч) нет.
 // REAR_MATE_R, радиус входов 400 — проектные числа
 var REAR_MATE_R = 500, REAR_EVERY = [3, 6];
@@ -407,8 +437,11 @@ function smoothLookFilter(b, look, urgent, LD){
       var rr = tick >= (b._rearNext || 0) ? lookRearThreat(b) : null; if(rr && rr.w > bs){ bs = rr.w; best = rr.pt; b._rearNext = tick + Math.round((REAR_EVERY[0] + (REAR_EVERY[1]-REAR_EVERY[0])*hashRand(tick*7 + b.id.charCodeAt(b.id.length-1)))*TICK_HZ); }
       // (19.11, владелец, фото 3: «почему взгляд через стенки») точка «мельком» — середина зоны за стеной: как у любого взгляда (lookFilter) — туда, откуда
       // враг выйдет на мою линию (appearFrom / cornerLook); видимой нет — мельком не смотрит
-      if(best && !lookVisible(b, best)){ var bv = appearFrom(b, best) || cornerLook(b, best); best = bv && lookVisible(b, bv) ? bv : null; }
-      if(best){ b._gl = {pt:{x:best.x, y:best.y}, until: tick + SL.glDur}; look = b._gl.pt; lookReasonSet(b, "glance"); }
+      if(best && !lookVisible(b, best)){
+        var bv = appearFrom(b, best), bvOk = bv && lookVisible(b, bv) ? bv : cornerLook(b, best);
+        best = bvOk && lookVisible(b, bvOk) ? bvOk : null;
+      }
+      if(best){ var b3 = lookControlPoint(b, best) || best; b._gl = {pt:{x:b3.x, y:b3.y, z:b3.z, aimHeight:b3.aimHeight}, until: tick + SL.glDur}; look = b._gl.pt; lookReasonSet(b, "glance"); }
     }
   } else if(!moving) b._gl = null;
   // (v259, В1) «нет цели — смотрю по ходу» — такое же направление, как любое: держится не меньше holdMove и к
@@ -428,10 +461,19 @@ function smoothLookFilter(b, look, urgent, LD){
   if(S && S.pt && moving && _angOff(DM.atan2(S.pt.y-b.y, S.pt.x-b.x), lookHeading(b)) > 1.9){ b._sl = S = null; }
   // (v583a, владелец 17.11, кадр CT1 у Connector: «забежал за несколько стен, а смотрит в старую точку — прилип прицел») на ходу держимая точка
   // скрылась за стеной — держать нечего: удержание снимается (проверка раз в 4 тика — путь бота «за угол» за это время короче шага)
-  if(S?.pt && (tick & 3) === 0 && (S.pt.z!=null ? !lookControlPoint(b,S.pt) : moving && !lookVisible(b,S.pt))){ b._sl = S = null; }
+  if(S?.pt && (moving ? (tick & 3) === 0 : (tick & 7) === 0) && (S.pt.z!=null ? !lookControlPoint(b,S.pt) : moving && !lookVisible(b,S.pt))){ b._sl = S = null; if(moving || b.curSpeed > 10) LOOK_REPLAN[b.team] = true; }
   if(!look){
     if(S?.proposal) S.proposal=null;
-    if(!moving){ return look; }
+    if(!moving){
+      if(S && S.pt && !slSub(S.key) && tick - S.since < slHold(b, S, false)){
+        var svis = S.pt.z != null ? lookControlPoint(b, S.pt) : (lookVisible(b, S.pt) ? S.pt : null);
+        if(svis){ if(S.plan && !b.lookReason) lookReasonSet(b, "look"); return svis; }
+        var sAlt = lookControlPoint(b, appearFrom(b, S.pt)) || lookControlPoint(b, cornerLook(b, S.pt)) || lookControlPoint(b, b.post?.look);
+        b._sl = S = null; LOOK_REPLAN[b.team] = true;
+        if(sAlt){ lookReasonSet(b, "look"); return sAlt; }
+      }
+      return look;
+    }
     if(urgent === 2){ b._sl = null; return look; }
     if(S && S.pt && !slSub(S.key) && tick - S.since < slHold(b, S, true)) return S.pt;   // угол ещё не «досмотрели» (мельком / замену — не досматривает)
     if(!S || S.pt) slNew(b, null); // переходим на «по ходу»
@@ -458,7 +500,8 @@ function smoothLookFilter(b, look, urgent, LD){
   } else if(S?.proposal) S.proposal=null;
   if(urgent === 2 || !S){ slNew(b, look); return look; }
   if(!S.pt){                                                                     // сейчас смотрит по ходу
-    if(moving && tick - S.since < slHold(b, S, true, !!urgent)) return null;
+    var strongAngle = (b.lookReason === "look" && b._lkPick && b._lkPick.sc >= LOOK.claimMin) || b.lookReason === "corner";
+    if(moving && !strongAngle && tick - S.since < slHold(b, S, true, !!urgent)) return null;
     slNew(b, look); return look;
   }
   // На том же посту сохраняем открытый порученный угол при слабом
@@ -473,8 +516,8 @@ function smoothLookFilter(b, look, urgent, LD){
   var dA = Math.abs(DM.wrapPi(aN-aS));
   // (В147) стоя, без срочности, держимая точка не уточняется до конца срока удержания: точка плана осмотра «гуляет» на 1–5° при пересчёте, и
   // рука доворачивала на каждый сдвиг — у ботов стоя 34 мелких поворота в минуту против 9 у про (tools/measure/motion/turn_rate.py)
-  if(dA < SL.refine && !moving && !urgent){ if(tick - S.since < slHold(b, S, false)) return S.pt; S.pt = {x:look.x,y:look.y,z:look.z}; S.since = tick; S.hold = null; return look; }   // уточнил — новый срок
-  if(dA < SL.refine){ S.pt = {x:look.x,y:look.y,z:look.z}; return look; }          // то же направление — просто уточняем точку (В147: до 5°, было до 20° — SL.same; сдвиги 5–20° шли без удержания: крупных поворотов в 1,7 раза больше про)
+  if(dA < SL.refine && !moving && !urgent){ if(tick - S.since < slHold(b, S, false)) return S.pt; S.pt = {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight}; S.since = tick; S.hold = null; return look; }   // уточнил — новый срок
+  if(dA < SL.refine){ S.pt = {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight}; return look; }          // то же направление — просто уточняем точку (В147: до 5°, было до 20° — SL.same; сдвиги 5–20° шли без удержания: крупных поворотов в 1,7 раза больше про)
   // (v583a, Д4) на ходу та же зона плана — держим её: точка зоны с нового места (угол меняется сам), срок удержания не сбрасывается
   if(selectedCheck){
     slNew(b, look); return look;
@@ -483,8 +526,8 @@ function smoothLookFilter(b, look, urgent, LD){
   // каждый тик («откуда выйдет на мою линию» — appearFrom / cornerLook) и прыгала между краями (Kitchen ↔ B Window, 50–70°): рука рывком к одной,
   // пауза — цель уже на другой, прицел полсекунды между ними, в стене. Держит прежнюю точку, пока она видна; скрылась — берёт новую
   if(moving && S.plan && b.lookReason === "look" && kN === S.key){
-    if(S.pt && (S.pt.z!=null ? lookControlPoint(b,S.pt) : lookVisible(b,S.pt))) return S.pt;
-    S.pt = {x:look.x,y:look.y,z:look.z}; return look;
+    if(S.pt && lookVisible(b,S.pt)) return S.pt;
+    S.pt = {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight}; return look;
   }
   // (v583a, Д1) важнее держимого — сразу, без досматривания: уровень арбитра выше (звук, команда, бой) или вес в дележе вдвое больше;
   // вес держимого — на момент, когда угол взяли (проверенный угол теряет вес сам — это не «стал важнее другой»); у замены («open», «glance») —

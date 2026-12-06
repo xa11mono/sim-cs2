@@ -83,22 +83,34 @@ function holdRelevant(b, pt){
 // Угол впереди по пути: последняя видимая точка пути, за которой путь уходит
 // из видимости. Оттуда и выйдет враг — туда прицел (ближний угол первым), а
 // последние метры до него — шагом и медленнее ("режем угол по кусочку").
+function _refineEdge3D(b, a, c){
+  var az = a.z != null ? a.z : (b ? b.z : null), cz = c.z != null ? c.z : az;
+  var lo = 0, hi = 1;
+  for(var it = 0; it < 5; it++){
+    var m = (lo + hi)*0.5, mx = a.x + (c.x - a.x)*m, my = a.y + (c.y - a.y)*m;
+    var mz = az != null && cz != null ? az + (cz - az)*m : az;
+    if(hasLOS(b.x, b.y, mx, my, b.z, mz)) lo = m; else hi = m;
+  }
+  var rz = az != null && cz != null ? az + (cz - az)*lo : az;
+  return {x: a.x + (c.x - a.x)*lo, y: a.y + (c.y - a.y)*lo, z: rz};
+}
 function aheadCorner(b){
   if(!b.path || !b.path.length || b.pathIdx >= b.path.length) return null;
-  var prev = {x:b.x, y:b.y}, acc = 0;
+  var prev = {x:b.x, y:b.y, z:b.z}, acc = 0;
   for(var i=b.pathIdx; i<b.path.length && i < b.pathIdx+8; i++){
-    var q = {x:b.path[i][0], y:b.path[i][1]}; acc += DM.hypot(q.x-prev.x, q.y-prev.y); prev = q;
+    var q = {x:b.path[i][0], y:b.path[i][1], z:b.path[i][2]}; acc += DM.hypot(q.x-prev.x, q.y-prev.y);
     if(acc > 420) return null;
-    if(!hasLOS(b.x, b.y, q.x, q.y, b.z)){
-      var vis = i > b.pathIdx ? {x:b.path[i-1][0], y:b.path[i-1][1]} : null;
-      if(!vis) return null;
+    if(!hasLOS(b.x, b.y, q.x, q.y, b.z, q.z)){
+      var vis = i > b.pathIdx ? _refineEdge3D(b, prev, q) : null;
+      if(!vis || DM.hypot(vis.x-b.x, vis.y-b.y) < 36) return null;
       return {pt:vis, beyond:q, dist:DM.hypot(vis.x-b.x, vis.y-b.y)};
     }
+    prev = q;
   }
   return null;
 }
-function pieAllowed(b){
-  // режут углы и выбирают пик заранее — когда есть время: T до выхода, охота,
+function pieSlowAllowed(b){
+  // режут углы и выбирают пик с паузой заранее — когда есть время: T до выхода, охота,
   // пробы, лёрк, ранние пики CT, CT без колла. Ротации, выход T, ретейк —
   // бегом и с командой, как у про (там решает скорость и гранаты)
   var tag = (b.post && b.post.tag) || "", tt = teamTac.T, ct = teamTac.CT;
@@ -107,14 +119,21 @@ function pieAllowed(b){
   if(b.team === "T") return !!(tt && tt.phase === "setup");
   return !(ct && (ct.call || (ct.rot && ct.rot[b.id]))) && !/^(rotate|gather|stack|anchor2)/.test(tag);
 }
+function pieAllowed(b){
+  // пре-эйм ближайшего опасного слепого угла по пути — всегда в движении (в т. ч. на ретейке/постпланте/выходе),
+  // без торможения и пауз из pieSlowAllowed
+  return !!(b.path && b.path.length && b.pathIdx < b.path.length);
+}
 function pieBusy(b){
   return !b.alive || !pieAllowed(b) || b.state !== "patrol" || b._sawEnemy || b.planting || b.defusing || b.holding || b.atPost ||
+    (b.throwUntil && tick < b.throwUntil) ||
     (b.post && taskProp(b.post.tag, "pieBusy")) ||
     (bomb && bomb.state === "carried" && bomb.carrier === b && (ROUND_TIME_SEC - (simTime - roundStartTime)) < 30);
 }
 function prePeekTick(b){
   if(pieBusy(b)){ b._pie = null; if(b._ppWaitUntil && b._sawEnemy) b._ppWaitUntil = 0; return; }
-  if(tick % 8 === (b.id.charCodeAt(1) % 8)){
+  var stalePie = b._pie && (DM.hypot(b._pie.pt.x - b.x, b._pie.pt.y - b.y) < 40 || !lookVisible(b, b._pie.pt));
+  if(stalePie || !b._pie || tick % 8 === (b.id.charCodeAt(1) % 8)){
     var C = aheadCorner(b);
     if(C){
       var zB = bzOf(C.beyond.x, C.beyond.y);
@@ -122,9 +141,9 @@ function prePeekTick(b){
       var open = zB >= 0 && reachPossible(b.team, zB) &&
         !bots.some(function(o){ return o !== b && o.alive && o.team === b.team && DM.hypot(o.x-C.beyond.x, o.y-C.beyond.y) < 160; });
       C.danger = open ? (beliefZoneKnownB(b, zB) + 0.1) : 0;
-      C.slice = open && C.dist < 110;
+      C.slice = pieSlowAllowed(b) && open && C.dist < 110;
       C.t = tick; b._pie = C;
-      if(open && C.dist < 150) prePeekDecide(b, C, zB);
+      if(pieSlowAllowed(b) && open && C.dist < 150) prePeekDecide(b, C, zB);
     } else b._pie = null;
   }
   // ждёт (флешку/тиммейта/паузу) — но не дольше, и тиммейт подошёл — выходят
@@ -226,15 +245,20 @@ function appearFrom(b, q){
   var v = appearFromCalc(b, q); b._apfC[k] = v; return v;
 }
 function appearFromCalc(b, q){
-  var wp = buildWaypointPath(q.x, q.y, 0, b.x, b.y, 0); if(!wp || !wp.length) return null;
-  var prev = {x:q.x, y:q.y};
+  var qz = q.z != null ? q.z : null, bz = b.z != null ? b.z : null;
+  var wp = buildWaypointPath(q.x, q.y, qz, b.x, b.y, bz); if(!wp || !wp.length) return null;
+  var prev = {x:q.x, y:q.y, z:qz != null ? qz : wp[0][2]};
   for(var i=0;i<wp.length;i++){
-    var p = {x:wp[i][0], y:wp[i][1]};
-    if(hasLOS(b.x, b.y, p.x, p.y, b.z)){
-      // уточняем на отрезке prev→p: первая видимая точка
+    var p = {x:wp[i][0], y:wp[i][1], z:wp[i][2]};
+    if(hasLOS(b.x, b.y, p.x, p.y, b.z, p.z)){
+      // уточняем на отрезке prev→p: первая видимая точка с сохранением высоты
       var lo = 0, hi = 1;
-      for(var it=0; it<6; it++){ var m = (lo+hi)/2, mp = {x:prev.x+(p.x-prev.x)*m, y:prev.y+(p.y-prev.y)*m}; if(hasLOS(b.x, b.y, mp.x, mp.y, b.z)) hi = m; else lo = m; }
-      var r = {x:prev.x+(p.x-prev.x)*hi, y:prev.y+(p.y-prev.y)*hi};
+      for(var it=0; it<6; it++){
+        var m = (lo+hi)/2, mp = {x:prev.x+(p.x-prev.x)*m, y:prev.y+(p.y-prev.y)*m, z:(prev.z!=null&&p.z!=null)?prev.z+(p.z-prev.z)*m:p.z};
+        if(hasLOS(b.x, b.y, mp.x, mp.y, b.z, mp.z)) hi = m; else lo = m;
+      }
+      var rz = (prev.z!=null && p.z!=null) ? prev.z+(p.z-prev.z)*hi : p.z;
+      var r = {x:prev.x+(p.x-prev.x)*hi, y:prev.y+(p.y-prev.y)*hi, z:rz};
       if(DM.hypot(r.x-b.x, r.y-b.y) < 50) return null;
       return r;
     }
@@ -282,25 +306,28 @@ function cornerLook0(b, p, from){
   // (этап 3, P2-1) держит позицию и переминается (idle strafe: ±24 px вбок, ±7 вперёд — idleHold в stepTick): угол выбирается
   // от точки, где встал, а не от текущего пикселя. Раньше сдвиг на 6 px переключал «цель видна / не видна» и взгляд прыгал на 30–175°
   var H = b && b._hold;
-  var o = from || ((H && H.post === b.post && b.atPost && DM.hypot(b.x-H.ax, b.y-H.ay) <= 26) ? {x: H.ax, y: H.ay} : b);
+  var o = from || ((H && H.post === b.post && b.atPost && DM.hypot(b.x-H.ax, b.y-H.ay) <= 26) ? {x: H.ax, y: H.ay, z: b.z} : b);
+  var oz = o.z != null ? o.z : (b ? b.z : null), pz = p.z != null ? p.z : null;
   if(smokes.length){ var se = smokeEdge(o, p); if(se) return se; }
-  if(hasLOS(o.x, o.y, p.x, p.y, o.z)) return p;
-  var pk = Math.round(p.x/80)+","+Math.round(p.y/80);
-  // та же цель и прежний угол всё ещё виден — не пересчитываем (переминание на
-  // месте иначе меняло "ближайший угол" и бот вертел головой)
-  // (этап 4, P1) угол, выбранный по пути (бот тогда стоял дальше), мог оказаться точкой, куда бот потом встал: «смотреть» в
-  // точку под ногами — направление прыгает от сдвига на пиксели (repos:assist: угол = место поста, повороты 78–152°).
-  // Старый угол годится, только если он не ближе 30 px — как и при выборе нового (ниже)
-  if(b._cornerPK === pk && b._cornerPt && DM.hypot(b._cornerPt.x-o.x, b._cornerPt.y-o.y) > 30 && hasLOS(o.x, o.y, b._cornerPt.x, b._cornerPt.y, o.z)) return b._cornerPt;
+  if(hasLOS(o.x, o.y, p.x, p.y, oz, pz)) return p;
+  var pk = Math.round(o.x/24)+","+Math.round(o.y/24)+"|"+Math.round(p.x/80)+","+Math.round(p.y/80);
+  // та же позиция наблюдателя и та же цель, прежний угол всё ещё виден — не пересчитываем
+  if(b._cornerPK === pk && b._cornerPt && DM.hypot(b._cornerPt.x-o.x, b._cornerPt.y-o.y) > 40 && hasLOS(o.x, o.y, b._cornerPt.x, b._cornerPt.y, oz, b._cornerPt.z)) return b._cornerPt;
   b._cornerPK = pk;
-  // угол — это место, где путь к цели уходит из видимости: последняя видимая
-  // точка пути по навмешу (оттуда враг и выйдет). Раньше брались видимые точки
-  // соседних зон — и бот часто смотрел в случайный угол
-  var wp = buildWaypointPath(o.x, o.y, 0, p.x, p.y, 0), vis = null;
+  // угол — место, где путь к цели уходит из видимости (уточнённая кромка угла на реальных этажах)
+  var wp = buildWaypointPath(o.x, o.y, oz, p.x, p.y, pz), vis = null, prevQ = null;
   for(var wi=0; wi<wp.length; wi++){
-    var q0 = {x:wp[wi][0], y:wp[wi][1]};
-    if(hasLOS(o.x, o.y, q0.x, q0.y, o.z)){ if(DM.hypot(q0.x-o.x, q0.y-o.y) > 30) vis = q0; }
-    else break;
+    var q0 = {x:wp[wi][0], y:wp[wi][1], z:wp[wi][2]};
+    if(hasLOS(o.x, o.y, q0.x, q0.y, oz, q0.z)){
+      if(DM.hypot(q0.x-o.x, q0.y-o.y) > 40) vis = q0;
+      prevQ = q0;
+    } else {
+      if(prevQ){
+        var ref = _refineEdge3D({x:o.x, y:o.y, z:oz}, prevQ, q0);
+        if(DM.hypot(ref.x-o.x, ref.y-o.y) > 40) vis = ref;
+      }
+      break;
+    }
   }
   if(vis){ b._cornerPt = vis; return vis; }
   var zi = bzOf(p.x, p.y), cand = [];
@@ -310,7 +337,7 @@ function cornerLook0(b, p, from){
   var best = null, bd = Infinity;
   cand.forEach(function(q){
     var dq = DM.hypot(q.x-o.x, q.y-o.y); if(dq < 40) return;
-    if(!hasLOS(o.x, o.y, q.x, q.y, o.z)) return;
+    if(!hasLOS(o.x, o.y, q.x, q.y, oz, q.z)) return;
     var sc = DM.hypot(q.x-p.x, q.y-p.y) + 0.15*dq;
     if(sc < bd){ bd = sc; best = q; }
   });

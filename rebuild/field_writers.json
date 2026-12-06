@@ -28,6 +28,11 @@
   "_aimFix": [
    "turn · lookSetAimFix"
   ],
+  "_aimPitch": [
+   "turn · freezeLookTick",
+   "turn · lookReset",
+   "turn · pitchTurnStep"
+  ],
   "_aimTrk": [
    "turn · lookTick",
    "turn · lookTrack"
@@ -240,9 +245,6 @@
   ],
   "_fakePlanted": [
    "bomb · bombTick"
-  ],
-  "_pmotion": [
-   "tick-step · moveSetPhysicalMotion"
   ],
   "_fall": [
    "levels · navSetFall"
@@ -513,12 +515,11 @@
   "_ldZones": [
    "look · lookCands0"
   ],
-  "_lkAltPt": [
-   "look-arbiter · lookAngleCand",
-   "look-arbiter · lookAssigned"
-  ],
   "_lkC": [
    "look · lookSetLkC"
+  ],
+  "_lastEnemyAim": [
+   "look-arbiter · lookApply"
   ],
   "_lkPick": [
    "look · lookPlan"
@@ -546,6 +547,9 @@
   ],
   "_lpDone": [
    "endgame · ctLandPunish"
+  ],
+  "_lpfa": [
+   "look · lookPtFloorAim"
   ],
   "_lurkArr": [
    "lurker · lurkSetLurkArr"
@@ -718,12 +722,19 @@
   "_pie": [
    "look-peek · prePeekTick"
   ],
+  "_pitchVel": [
+   "turn · lookReset",
+   "turn · pitchTurnStep"
+  ],
   "_place": [
    "shoot · tryShoot"
   ],
   "_plantAbort": [
    "bomb · bombActAbort",
    "bomb · bombTick"
+  ],
+  "_pmotion": [
+   "tick-step · moveSetPhysicalMotion"
   ],
   "_posMem": [
    "position · posRoundEnd"
@@ -765,8 +776,11 @@
   "_preAim": [
    "shoot · tryShoot"
   ],
-  "_proM": [
-   "task · proSpotLook"
+  "_prevAimPitch": [
+   "turn · freezeLookTick",
+   "turn · lookReset",
+   "turn · lookTick",
+   "turn · pitchTurnStep"
   ],
   "_proRole": [
    "pro-positions · proRolePost"
@@ -1093,8 +1107,6 @@
    "move · movePlace",
    "round · resetRound",
    "tick · navSnap",
-   "tick-jump · jumpCheckTick",
-   "tick-keys · strafeKeysTick",
    "tick-step · stepBot"
   ],
   "baseY": [
@@ -1106,8 +1118,6 @@
    "move · movePlace",
    "round · resetRound",
    "tick · navSnap",
-   "tick-jump · jumpCheckTick",
-   "tick-keys · strafeKeysTick",
    "tick-step · stepBot"
   ],
   "blindUntil": [
@@ -1483,7 +1493,6 @@
    "move · moveSetY"
   ],
   "z": [
-   "knowledge · hearReal",
    "levels · navSetZ"
   ]
  }

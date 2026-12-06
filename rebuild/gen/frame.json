@@ -650,12 +650,6 @@
     "look-debug"
    ]
   },
-  "VIS_BODY": {
-   "from": "vision.js",
-   "by": [
-    "view3d-frame"
-   ]
-  },
   "VIS_CELL": {
    "from": "vision.js",
    "by": [
@@ -1904,6 +1898,12 @@
    "from": "events.js",
    "via": [
     "buildWaypointPath"
+   ]
+  },
+  "VIS_BODY": {
+   "from": "vision.js",
+   "via": [
+    "visParts"
    ]
   },
   "VIS_CEIL_H": {

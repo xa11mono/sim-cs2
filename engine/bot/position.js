@@ -372,8 +372,17 @@ function ppProGroup(members, bp, site, tag){
   ppCheckStep(members, bp);
   members.forEach(function(b){ var A = b._ppPro; if(!A || A.key !== key){ return; }
     var C = b._ppChk; if(C && tick - C.t0 < PP_CHK_DUR*TICK_HZ){ if(setPost(b, C.pt, C.look, true, tag).ok && b.post && b.post.tag === tag){ b.post.ppAlt = 1; taskSetSetupLook(b.post, 1); b.post.lookMoving = 1; } return; }   // (этап B, М3) только свой пост
-    var s = Z.spots[A.i], a = s.look && s.look[0] ? s.look[0][0] : DM.atan2(bp.y-s.y, bp.x-s.x);
-    if(setPost(b, {x: s.x, y: s.y, pro: 1}, {x: s.x + DM.cos(a)*PP_LOOK_D, y: s.y + DM.sin(a)*PP_LOOK_D}, true, tag).ok && b.post && b.post.tag === tag) b.post.ppAlt = 1;   // (этап B, М3)   // место пост-планта: угол про не навязывается — взгляд по дележу команды (look, владелец 17.11: «живее»)
+    var s = Z.spots[A.i], sz = navOnlyZ(s.x, s.y);
+    var pickLookPt = function(ang){
+      for(var dl of [PP_LOOK_D, 220, 160, 110, 75]){
+        var lp = {x: s.x + DM.cos(ang)*dl, y: s.y + DM.sin(ang)*dl};
+        if(hasLOS(s.x, s.y, lp.x, lp.y, sz)) return lp;
+      }
+      return null;
+    };
+    var lkA = (s.look && s.look[0] ? s.look[0][0] : DM.atan2(bp.y-s.y, bp.x-s.x));
+    var ppLook = pickLookPt(lkA) || (s.look && s.look[1] ? pickLookPt(s.look[1][0]) : null) || pickLookPt(DM.atan2(bp.y-s.y, bp.x-s.x)) || {x: s.x + DM.cos(lkA)*PP_LOOK_D, y: s.y + DM.sin(lkA)*PP_LOOK_D};
+    if(setPost(b, {x: s.x, y: s.y, pro: 1}, ppLook, true, tag).ok && b.post && b.post.tag === tag) b.post.ppAlt = 1;   // (этап B, М3)   // место пост-планта: угол про не навязывается — взгляд по дележу команды (look, владелец 17.11: «живее»)
   });
   return members.filter(function(b){ return !(b._ppPro && b._ppPro.key === key); });   // кому места не досталось
 }

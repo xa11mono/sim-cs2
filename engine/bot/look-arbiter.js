@@ -67,12 +67,12 @@ function lookKnowPt(b, q, zb, mates, moving){
   // (Г2, 04.11, разбор отметок п.18: T4 стрелял сверху из B Apartments через окно, линия видна в обе стороны — CT1 смотрел «где он появится
   // по пути» в Kitchen, себе за спину) место знания видно отсюда (3D, с его высотой) — смотреть на само место; не видно — как раньше
   var srcVis = hasLOS(b.x, b.y, q.x, q.y, b.z, q.z);
-  var apf = srcVis ? null : appearFrom(b, q); if(apf) apf = {x: apf.x, y: apf.y, vis: true};
+  var apf = srcVis ? null : appearFrom(b, q); if(apf) apf = {x: apf.x, y: apf.y, z: apf.z, vis: true};
   // (отметка владельца 18.11, м5 р2 т6916, CT1 на Catwalk: «смотреть, куда придёт враг», нарисовал — вниз-влево, куда T0 уходил под Catwalk)
   // свой контакт пропал из вида — сначала туда, где он покажется, если идёт дальше, куда шёл (два последних «видели» команды ≤ MOVE_SEEN с:
   // направление; первая видимая отсюда точка этой линии на его этаже). Его путь ко мне (appearFrom) — если такой точки нет
   var mvp = (!srcVis && q.commit && q.id) ? lookMovePt(b, q) : null;
-  var pt = srcVis ? {x: q.x, y: q.y} : (mvp || apf || cornerLook(b, q) || openToward(b, za, LOOK.sndOpen));
+  var pt = srcVis ? {x: q.x, y: q.y, z: q.z, aimHeight: q.aimHeight} : (mvp || apf || cornerLook(b, q) || openToward(b, za, LOOK.sndOpen));
   // (v568, отметка владельца м3 р1 47 с, CT1: «смотрит вообще не туда, откуда стреляли») в перестрелке (_fc) враг выйдет на линию, через
   // которую стреляли, а не из прохода по пути пешком: точка по пути дальше CORNER_FIGHT_OFF от направления на него — смотреть по этой линии
   if(b._fc && pt && pt !== mvp && !srcVis && _angOff(DM.atan2(pt.y-b.y, pt.x-b.x), za) > CORNER_FIGHT_OFF){ var dl0 = Math.min(220, d); pt = {x: b.x + DM.cos(za)*dl0, y: b.y + DM.sin(za)*dl0};
@@ -110,27 +110,25 @@ function lookKnowCands(b){
   // бой: прикрыть второй угол по просьбе тиммейта, спам в смок, свой контакт (v367; держится, пока видно или видели ≤ 1 с)
   if(b._coverDir && tick < b._coverDir.until && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "cover", pt: cornerLook(b, b._coverDir.pt) || b._coverDir.pt, sc: 1});
   if(b._spam && tick < b._spam.until) out.push({lvl: LOOK_LEVEL.fight, kind: "spam", pt: b._spam.pt, sc: 2});
-  if(lookContactFresh(b) && !ignoredShooter(b, b._contact.id)) add(LOOK_LEVEL.fight, "contact", {x: b._contact.x, y: b._contact.y, id: b._contact.id, age: 0, commit: true}, 3);
+  if(lookContactFresh(b) && !ignoredShooter(b, b._contact.id)){
+    var cAim = (b._lastEnemyAim && b._lastEnemyAim.id === b._contact.id && tick - b._lastEnemyAim.at <= LOOK_FRESH) ? b._lastEnemyAim.aimH : undefined;
+    add(LOOK_LEVEL.fight, "contact", {x: b._contact.x, y: b._contact.y, z: b._contact.z, aimHeight: cAim, id: b._contact.id, age: 0, commit: true}, 3);
+  }
   // свои уши ≤ 1 с; бросок гранаты рядом — враг точно там (v359)
   var hs = b.heardSound;
   // (v570, В135) выстрел / попадание от невидимого стрелка — взгляд, только если бот обратил на него внимание (noticeShooter, knowledge)
   if(hs && tick - hs.tick <= LOOK_FRESH && !((hs.kind === "shots" || hs.kind === "hit") && !noticeShooter(b, hs.src))) add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, age: tick - hs.tick}, hs.kind === "nade" ? LOOK.freshK : 1);
   // убили тиммейта рядом ≤ 3 с: туда, откуда убили (убийцу видел он — точка на радаре), иначе место смерти.
-  // (п.26 владельца 29.10, м1 р7: CT на B смотрели в Kitchen по смерти kyousuke на Ramp — проверки «рядом» в коде не было, срабатывала
-  // любая смерть на карте) «рядом» — то же, что у отхода CT «свой убит рядом» (roles: FB.deathR по прямой и по пути)
   var sg = teamIntel[b.team] && teamIntel[b.team].sig;
-  // (отметка владельца 18.11, м33 р1 т2629, kyousuke: «смотрит Jungle, т. к. убили на миду, но забывает про врага на A») было ≤ 3 с на уровне
-  // «свои уши» — вес 0,11 перебивал угрозу 9,4 (арбитр по уровням); теперь, как свой звук и инфа команды, ≤ LOOK_FRESH: дальше убийца уже в
-  // знании команды (киллфид) и взвешивается вместе со всеми в оценке углов
   if(sg) for(var i = sg.length-1; i >= 0; i--){ var s = sg[i]; if(tick - s.tick > LOOK_FRESH) break;
     if(s.type !== "died" || s.id === b.id) continue;
     if(DM.hypot(s.x-b.x, s.y-b.y) >= FB.deathR || polyLen(pathPts(b.x, b.y, s.x, s.y, b.z)) >= FB.deathR) continue;
-    add(LOOK_LEVEL.sound, "death", {x: s.kx != null ? s.kx : s.x, y: s.kx != null ? s.ky : s.y, age: tick - s.tick}); break; }
+    add(LOOK_LEVEL.sound, "death", {x: s.kx != null ? s.kx : s.x, y: s.kx != null ? s.ky : s.y, z: s.kx != null ? s.kz : s.z, age: tick - s.tick}); break; }
   // команда знает сейчас: видят (радар) / слышали / сказали ≤ 1 с; в упор (≤ 250 px) — та же «свежая угроза», что у зоны
   var BL = kvLast(b.team);
   for(var eid in BL){ var lo = BL[eid]; if(!lo || tick - lo.tick > LOOK_FRESH) continue;
     var eb = bots.filter(function(o){ return o.id === eid; })[0]; if(!eb || !eb.alive) continue;
-    add(LOOK_LEVEL.team, "team", {x: lo.x, y: lo.y, age: tick - lo.tick}, lo.src === "spotted" && DM.hypot(lo.x-b.x, lo.y-b.y) <= 250 ? LOOK.freshK : 1); }
+    add(LOOK_LEVEL.team, "team", {x: lo.x, y: lo.y, z: lo.z, age: tick - lo.tick}, lo.src === "spotted" && DM.hypot(lo.x-b.x, lo.y-b.y) <= 250 ? LOOK.freshK : 1); }
   return out;
 }
 var KNOW_NEAR_SLACK = 60;
@@ -174,6 +172,16 @@ function lookArbiter(b){ return lookApply(b, lookArbiterR(b)); }
 function lookReasonSet(b, kind){ b.lookReason = kind; }
 function lookApply(b, R){
   b._lookLvl = R.lvl; b.lookReason = R.kind;
+  if(R.kind === "enemy" && R.pt && R.pt.id){
+    var lea = b._lastEnemyAim;
+    if(!lea || lea.id !== R.pt.id || (tick & 1) === 0){
+      var vpE = typeof visParts === "function" ? visParts(b.x, b.y, b.crouching, R.pt.x, R.pt.y, R.pt.crouching, undefined, b.z, R.pt.z) : null;
+      var eh = (vpE && !vpE.head && (vpE.body || vpE.side)) ? (R.pt.crouching ? VIS_BODY.crouch[0] : VIS_BODY.stand[0]) : (R.pt.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2);
+      b._lastEnemyAim = {id: R.pt.id, at: tick, aimH: eh};
+    } else {
+      lea.at = tick;
+    }
+  }
   if(LOOKDBG.on) b._ldArb = R.C ? R.C.map(function(c){ return {lvl: c.lvl, kind: c.kind, sc: c.sc, pt: c.pt}; }) : null;
   if(DLOG && DLOG.on) lookTrace(b, R);
   return R.pt;
@@ -205,22 +213,37 @@ function lookTrace(b, R){
       target:pt ? [pt.x,pt.y,pt.z] : null,line,cand,zones});
   B.lkPrev = {kind:R.kind,lvl:R.lvl,key};
 }
+function lookResolve3D(b, pt){
+  if(!pt || !b) return pt;
+  if(pt.z != null && pt.aimHeight != null) return pt;
+  var ctrl = typeof lookControlPoint === "function" ? lookControlPoint(b, pt) : null;
+  if(ctrl) return pt.aimHeight != null ? {x: ctrl.x, y: ctrl.y, z: ctrl.z, aimHeight: pt.aimHeight} : ctrl;
+  var z = pt.z;
+  if(z == null){
+    var M = typeof m3 === "function" ? m3() : null;
+    if(M && b.z != null) z = m3FloorAt(M, pt.x, pt.y, b.z);
+    if(z == null && typeof navOnlyZ === "function") z = navOnlyZ(pt.x, pt.y);
+    if(z == null) z = b.z;
+  }
+  return {x: pt.x, y: pt.y, z: z, aimHeight: pt.aimHeight != null ? pt.aimHeight : (VIS_EYE.stand - 2)};
+}
 function lookArbiterR(b){
   var moving = lookMoving(b);
   var C = lookKnowCands(b), ang = lookAngleCand(b, moving);
   if(ang) C.push(ang);
   else {
     // (v135) угол по пути, за которым может быть враг: прицел на край
-    var P = b._pie; if(P && P.danger > 0 && tick - P.t < 16 && P.dist < 320 && hasLOS(b.x, b.y, P.pt.x, P.pt.y, b.z)) C.push({lvl: LOOK_LEVEL.corner, kind: "corner", pt: P.pt, sc: P.danger});
+    var P = b._pie; if(P && P.danger > 0 && tick - P.t < 16 && P.dist < 320 && hasLOS(b.x, b.y, P.pt.x, P.pt.y, b.z, P.pt.z)) C.push({lvl: LOOK_LEVEL.corner, kind: "corner", pt: P.pt, sc: P.danger});
     if(!moving && b.atPost && b.post?.look){
-      var pp=b.post.look, postAim=lookControlPoint(b,pp) || lookControlPoint(b,appearFrom(b,pp) || cornerLook(b,pp));
+      var pp=b.post.look, postAim=lookControlPoint(b,pp) || lookControlPoint(b,appearFrom(b,pp)) || lookControlPoint(b,cornerLook(b,pp));
       C.push({lvl:LOOK_LEVEL.post,kind:"post",pt:postAim,sc:1,task:b.post.tag,requested:pp});
     }
   }
   var jl = jumpLook(b); if(jl) C.push(jl);
   var best = null;
   C.forEach(function(c){ if(c.pt && (!best || c.lvl > best.lvl || c.lvl === best.lvl && c.sc > best.sc)) best = c; });
-  return {pt: best ? best.pt : null, lvl: best ? best.lvl : 0, kind: best ? best.kind : null, C: C};
+  var bestPt = best ? lookResolve3D(b, best.pt) : null;
+  return {pt: bestPt, lvl: best ? best.lvl : 0, kind: best ? best.kind : null, C: C};
 }
 // (v548, владелец 10.11, скрины прыжка с фургона на B Apps: «разбег — смотрит на машину; запрыгивает — по дуге поворачивает к приземлению»)
 // взгляд у прыжка через щель (NAV_GAPS, paths) — как у про (gaps_bake: yaw0 — при отталкивании, yaw1 — при приземлении, к направлению прыжка):
@@ -274,8 +297,8 @@ function lookFilter(b, look, LD){
   // нет — где он выйдет на линию / по ходу его движения)
   var ordinary=b._lookLvl<=LOOK_LEVEL.angle && !b._sawEnemy;
   if(ordinary && look && look.z==null && !lookVisible(b, look)){
-    var apL = appearFrom(b, look) || cornerLook(b, look);
-    if(apL && apL !== look && lookVisible(b, apL)){ look = apL; if(LD) LD.steps.push("точка за стеной — смотрю, откуда выйдет"); } }
+    var apL = lookControlPoint(b,appearFrom(b,look)) || lookControlPoint(b,cornerLook(b,look));
+    if(apL){ look = apL; if(LD) LD.steps.push("точка за стеной — смотрю, откуда выйдет"); } }
   if(look && ordinary && lookOnMate(b, look)){ var alt = lookControlPoint(b,openDirLook(b));
     if(alt){ look = alt; lookReasonSet(b, "open"); if(LD) LD.steps.push("на линии свой — взял другое открытое направление"); }
     // Направление движения и уже начатый поворот остаются у их хозяев.
@@ -294,6 +317,7 @@ function lookFilter(b, look, LD){
   }
   var urg = lookUrgent(b), lk0 = look, traceLength=LD?.steps.length;
   look = smoothLookFilter(b, look, urg, LD);
+  if(look) look = lookResolve3D(b, look);
   if(LD){ LD.urgent = urg; if(look !== lk0 && traceLength===LD.steps.length) LD.steps.push(look ? "плавность: держит прежний угол ещё " + (b._sl ? Math.max(0, ((b._sl.hold || 0) - (tick - b._sl.since))/TICK_HZ).toFixed(1) : "?") + " с" : "плавность: пока смотрит по ходу");
     if(b.lookReason === "glance") LD.steps.push("на бегу мельком глянул на опасный угол сбоку"); }
   return {look: look, urgent: urg};
