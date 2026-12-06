@@ -73,11 +73,12 @@ function smgFor(team, b){
     else { if(h < 0.10) return WEAPONS.MP7; if(h < 0.12) return WEAPONS.UMP; } }
   return team === "CT" ? WEAPONS.MP9 : WEAPONS.MAC10;
 }
-// (v271) пистолет на эко / форсе без основного — доли у про (tools/pro/buy_pro.py); null — остаётся стартовый
-var PRO_PISTOL = {
+// (v271, Т4-P3) пистолет на эко/форсе: сначала данные карты MAP.pro.pistol, фолбэк — общая про-таблица (tools/pro/buy_pro.py)
+var DEFAULT_PRO_PISTOL = {
   eco:   {CT:[["FIVE7",0.32],["DEAGLE",0.21],["P250",0.06]], T:[["TEC9",0.34],["DEAGLE",0.255],["P250",0.08]]},
   force: {CT:[["FIVE7",0.44],["DEAGLE",0.21],["P250",0.03]], T:[["TEC9",0.42],["DEAGLE",0.24],["P250",0.06]]}
 };
+var PRO_PISTOL = (MAP.pro && MAP.pro.pistol) || DEFAULT_PRO_PISTOL;
 function proPistol(b, kind, salt){
   var L = PRO_PISTOL[kind][b.team], h = hashRand(pHash(b.id)*17 + roundNum*7 + matchNum*3 + salt), acc = 0;
   for(var i = 0; i < L.length; i++){ acc += L[i][1]; if(h < acc) return L[i][0]; }
@@ -150,7 +151,8 @@ function decideRoundType(team){
   // (v560, В94) «у них фулл — эко, копим на полный» и «у них фулл — хаф-бай не берём» убраны: у про против фулла с теми же деньгами форс / хаф — треть раундов (доля — в FORCE_SHARE)
   return base;
 }
-var FORCE_SHARE = {CT: 0.46, T: 0.39}, FORCE_MIN = 2000;   // доля форса / хафа, когда можно копить; $ на игрока — ниже не форсят (демки, В94)
+var DEFAULT_FORCE_SHARE = {CT: 0.46, T: 0.39};
+var FORCE_SHARE = (MAP.pro && MAP.pro.forceShare) || DEFAULT_FORCE_SHARE, FORCE_MIN = 2000;   // доля форса / хафа по карте или общий про-фолбэк (демки, В94)
 function decideRoundType0(team){
   // (v566) причина решения — для «Разбора команды» (team), игру не меняет
   var BW = function(r, why){ teamEco[team].buyWhy = why; return r; };

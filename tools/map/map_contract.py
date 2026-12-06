@@ -66,5 +66,28 @@ def check_contract(root, maps, manifest):
             if not target.is_relative_to(data.resolve()) or not target.is_file():
                 print(f'{name} map.json: radar asset missing or outside map directory')
                 bad += 1
+        _print_portability_notices(name, cache)
         print(f'{name}: {bad - start} runtime contract issues')
     return bad
+
+
+def _print_portability_notices(name, cache):
+    tac = cache.get('tactics.json') or {}
+    cs = cache.get('ctshare.json') or {}
+    if not isinstance(tac, dict):
+        return
+    setups = tac.get('ctSetups') or []
+    full_share = ((cs.get('by') or {}).get('full') or {}) if isinstance(cs, dict) else {}
+    partial_roles = [s.get('id') for s in setups if len((s.get('roles') or {})) < 5]
+    missing_share = [s.get('id') for s in setups if full_share and s.get('id') not in full_share]
+    retakes = [s.get('id') for s in setups if str(s.get('id', '')).lower().startswith('retake') or s.get('retakeSite')]
+    tt = tac.get('tTactics') or []
+    no_weight = sum(1 for t in tt if isinstance(t, dict) and t.get('weight') is None)
+    if partial_roles:
+        print(f'{name} notice: {len(partial_roles)}/{len(setups)} ctSetups have <5 roles (ctSeatRoles uses full-pool/POS fallback)')
+    if missing_share:
+        print(f'{name} notice: ctSetups absent in ctshare.by.full (fallback weight CT_SHARE_MIN): {missing_share}')
+    if not retakes:
+        print(f'{name} notice: no explicit retake* setup IDs (chooseCtSetup uses light-site heuristic)')
+    if tt and no_weight:
+        print(f'{name} notice: {no_weight}/{len(tt)} tTactics omit weight (uniform 1.0)')

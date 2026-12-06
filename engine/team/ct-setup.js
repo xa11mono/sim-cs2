@@ -96,6 +96,26 @@ function ctShareW(S){
   return Math.max(CT_SHARE_MIN, B[S.id] || 0);
 }
 var CTSET_DBG = null;
+function ctSetupHasExplicitRetake(){
+  return CT_SETUPS.some(function(X){ return /^retake/i.test(X.id) || !!X.retakeSite; });
+}
+function ctSetupSiteLoad(S, k){
+  if(!S || !S.roles) return 2;
+  var n = 0;
+  Object.keys(S.roles).forEach(function(r){
+    var R = S.roles[r];
+    var pt = (R && R.spot) ? {x: R.spot[0], y: R.spot[1]} : (R && R.pos && R.pos[0] ? zonePoint(R.pos[0], SITES[k]) : null);
+    if(pt && typeof ctSideOf === "function" && ctSideOf(pt.x, pt.y) === k) n++;
+  });
+  return n;
+}
+function ctSetupIsRetake(S, k){
+  if(!S || !k) return false;
+  if(S.id === "retake" + k || S.retakeSite === k) return true;
+  if(ctSetupHasExplicitRetake()) return false;
+  var other = k === "A" ? "B" : "A";
+  return S.stack === other || ctSetupSiteLoad(S, k) < 2;
+}
 function chooseCtSetup(){
   var last = roundHist.slice(-4), lost = {A:0, B:0};
   last.forEach(function(r){ if(r.planted && r.winner === "T" && r.ctSite) lost[r.ctSite]++; });   // (изоляция, M-A) взгляд CT
@@ -110,7 +130,9 @@ function chooseCtSetup(){
     // (В142, v580) стак — без множителя «T ходили на этот сайт» (было ×6 при 3 из 4, ×2 при 2): у про его нет — демки Mirage, все 5 CT живы
     // на 18-й с: ≥ 3 CT на A после 0–1 / 2 / 3–4 выходов T на A из 4 прошлых — 12 / 9 / 7 % (на B — 2 / 2 / 0 %). С множителем у ботов стаков
     // 66 % раундов против 36 % по долям про, мид пустой 29 % против 11 %, на A ≥ 3 — 19 % против 10 % (прогоны 240 + 241)
-    if(/^retake/.test(S.id)){ var k = S.id.slice(-1); if(lost[k] >= 2){ w *= 6; why[S.id] = "на "+k+" проигрываем "+lost[k]+" раунда — играем от ретейка"; } }
+    ["A", "B"].forEach(function(k){
+      if(lost[k] >= 2 && ctSetupIsRetake(S, k)){ w *= 6; why[S.id] = "на "+k+" проигрываем "+lost[k]+" раунда — играем от ретейка"; }
+    });
     if(S.roles && Object.keys(S.roles).some(function(r){ return S.roles[r].early; })){
       if(avgExec < 25) w *= 0.4; else if(avgExec > 45){ w *= 1.15; why[S.id] = "T выходят поздно (~"+Math.round(avgExec)+"с) — есть время за инфой"; }
     }
@@ -125,7 +147,7 @@ function chooseCtSetup(){
       if(TOUT.CT.avoid.indexOf(S.id) >= 0) w *= 0.15;
       if(CP.stack && S.stack === CP.stack) w *= 6;
       if(CP.avoidZone && setupUsesZone(S, CP.avoidZone)) w *= 0.35;   // (v461) где умирали — эти раунды там не стоим
-      if(CP.retake && S.id === "retake" + CP.retake) w *= 4;
+      if(CP.retake && ctSetupIsRetake(S, CP.retake)) w *= 4;
       if(CP.midAgg && S.midAggressive) w *= 4; }   // (v469) план «ранний пик AWP на миде»
     return w;
   });
@@ -156,23 +178,43 @@ var SEAT_FIXED = 100, PR_FIX = MAP.tactics.playerRoles || {};
 // местах роли во ВСЕХ расстановках (а не в выпавшей в этом раунде), дальше роль игрока держится; расстановка меняет только места внутри роли.
 // Было: перебор заново каждый раунд по местам выпавшей расстановки (+SEAT_KEEP 0,15 за прошлую роль) — опорник A переходил от игрока к игроку
 function ctSeatRoles(S){
-  if(!S || !S.roles) return;
-  var team = bots.filter(function(b){ return b.team === "CT"; }), roles = Object.keys(S.roles);
-  if(team.length !== 5 || roles.length !== 5) return;
+  var team = bots.filter(function(b){ return b.team === "CT"; });
+  if(team.length !== 5) return;
+  var baseRoles = (typeof TEAM_ROLES !== "undefined" && TEAM_ROLES && Array.isArray(TEAM_ROLES.CT))
+    ? TEAM_ROLES.CT
+    : ["anchorA","anchorB","mid","rotator","roamer"];
+  var roles = (S && S.roles && Object.keys(S.roles).length === 5)
+    ? Object.keys(S.roles)
+    : baseRoles.slice();
   var key = matchNum+':'+SIDE_TEAM.CT+':'+(roundNum > HALF_ROUNDS ? 2 : 1);
   if(team.every(function(b){ return b._seatSide === key && b._seatRole && roles.indexOf(b._seatRole) >= 0; })){
     team.forEach(function(b){ roleSetT(b, b._seatRole); }); return; }
   // (v409, владелец 22.10: «почему TeSeS опорник?») мера — доля времени игрока в демках на позициях этой роли (сумма, без оружия): кто там
-  // чаще стоит, тот и играет
+  // чаще стоит, тот и играет; работает и для карт с неполным S.roles (например, Ancient) через общий пул расстановок и POS
   var NP = {}, share = function(who, q){ if(NP[who] == null){ NP[who] = 0; KNOW_POSITIONS.points.forEach(function(p){ if(p.side === "CT") NP[who] += (p.byP && p.byP[who]) || 0; }); }
     return NP[who] ? ((q.byP && q.byP[who]) || 0)/NP[who] : 0; };
-  var setups = CT_SETUPS.filter(function(X){ return X.roles && roles.every(function(r){ return X.roles[r]; }); });
+  var fallbackPos = {
+    anchorA: (POS.A && POS.A.ctHold) || [],
+    anchorB: (POS.B && POS.B.ctHold) || [],
+    mid: (POS.M && POS.M.ctHold) || []
+  };
+  var roleZoneNames = {};
+  roles.forEach(function(r){
+    var seenN = {}, list = [];
+    CT_SETUPS.forEach(function(X){
+      var R = X && X.roles && X.roles[r];
+      if(!R) return;
+      var srcPos = (R.pos || []).concat((R.early && R.early.pos) || []);
+      srcPos.forEach(function(nm){ if(!seenN[nm]){ seenN[nm] = 1; list.push(nm); } });
+    });
+    if(!list.length && fallbackPos[r]) fallbackPos[r].forEach(function(nm){ if(!seenN[nm]){ seenN[nm] = 1; list.push(nm); } });
+    roleZoneNames[r] = list;
+  });
   var A = team.map(function(b){ return roles.map(function(r){
-    var sum = 0;
-    setups.forEach(function(X){ var names = X.roles[r].pos || [], seen = {};
-      names.forEach(function(nm){ var ids = zonesByName(nm);
-        KNOW_POSITIONS.points.forEach(function(q){ if(q.side !== "CT" || seen[q.id]) return; if(q.zid === undefined) q.zid = zoneIdAt(q.x, q.y) || null;
-          if(q.zid && ids.indexOf(q.zid) >= 0){ seen[q.id] = 1; sum += share(nick(b.id), q); } }); }); });
+    var sum = 0, seen = {};
+    (roleZoneNames[r] || []).forEach(function(nm){ var ids = zonesByName(nm);
+      KNOW_POSITIONS.points.forEach(function(q){ if(q.side !== "CT" || seen[q.id]) return; if(q.zid === undefined) q.zid = zoneIdAt(q.x, q.y) || null;
+        if(q.zid && ids.indexOf(q.zid) >= 0){ seen[q.id] = 1; sum += share(nick(b.id), q); } }); });
     var fixR = PR_FIX[nick(b.id)] && PR_FIX[nick(b.id)].CT;
     return sum + (fixR === r ? SEAT_FIXED : 0) + (b.tRole === r ? SEAT_KEEP : 0); }); });
   var bestSum = -1, bestP = null;

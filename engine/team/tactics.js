@@ -198,12 +198,12 @@ function coachPlan(side){
 }
 var DEF_GROUP_R = 450;   // (v450) ед. карты: «район группы» для мест дефолта — проектное число (≈ зона и её соседи)
 var DEF_STAGE_SEC = 25;   // (v444) из демок Mirage — см. chooseTactic, need
-// доли про по закупу T: трое T на сайте к 25 с / 25–50 с / позже или никогда (демки Ancient, 92 демки, tools/pro/eco_play.py; PRO_PLAY §4;
-// Mirage — те же, пока не посчитаны на ПК). «Хаф» в демках не отделён от форса — его доли
-var TAC_TEMPO = {pistol:{fast:0.24, mid:0.36, late:0.40}, eco:{fast:0.06, mid:0.20, late:0.74}, force:{fast:0.14, mid:0.21, late:0.65},
-                 half:{fast:0.14, mid:0.21, late:0.65}, full:{fast:0.08, mid:0.16, late:0.76}};
+// (Т4-P3) приоритет данных карты (MAP.tactics.tempo / MAP.tactics.plantMed); общий фолбэк — Ancient (92 демки, tools/pro/eco_play.py)
+var DEFAULT_TAC_TEMPO = {pistol:{fast:0.24}, eco:{fast:0.06}, force:{fast:0.14}, half:{fast:0.14}, full:{fast:0.08}};
+var TAC_TEMPO = (MAP.tactics && MAP.tactics.tempo) || DEFAULT_TAC_TEMPO;
 var TAC_TEMPO_NAME = {fast:"быстро", mid:"обычно", late:"поздно"};
-var PLANT_MED = {pistol:42, eco:48, force:59, half:59, full:70};   // (v560) медиана планта T у про по закупу, с (демки Ancient, tools/pro/eco_play.py)
+var DEFAULT_PLANT_MED = {pistol:42, eco:48, force:59, half:59, full:70};
+var PLANT_MED = (MAP.tactics && MAP.tactics.plantMed) || DEFAULT_PLANT_MED;
 // темп раунда для показа — по запланированному выходу: раш / выход до 25 с — быстро, до 50 с — обычно, позже — поздно (как доли про)
 function tacTempoNow(tt){ if(!tt) return "mid"; if(tt.tac && tt.tac.style === "rush") return "fast"; var s = ((tt.execTick || roundStartTick) - roundStartTick)/TICK_HZ; return s <= 25 ? "fast" : (s <= 50 ? "mid" : "late"); }
 // (v560, В95: «пауза и перекол не связаны с новой системой закупа») быстро / медленно вышли в прошлом раунде — от обычного для его закупа: пороги
