@@ -2168,7 +2168,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 895,
+   "line": 920,
    "what": "событие",
    "el": "#btn3d",
    "ev": "click",
@@ -2188,7 +2188,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 902,
+   "line": 927,
    "what": "событие",
    "el": "#cv3",
    "ev": "contextmenu",
@@ -2204,7 +2204,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 903,
+   "line": 928,
    "what": "событие",
    "el": "#cv3",
    "ev": "wheel",
@@ -2220,7 +2220,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 909,
+   "line": 934,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointerdown",
@@ -2236,7 +2236,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 910,
+   "line": 935,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointermove",
@@ -2255,7 +2255,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 921,
+   "line": 946,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointerup",
@@ -2276,7 +2276,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 933,
+   "line": 958,
    "what": "событие",
    "el": "el",
    "ev": "click",
@@ -2292,7 +2292,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 953,
+   "line": 978,
    "what": "событие",
    "el": "el",
    "ev": "change",
@@ -2308,7 +2308,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1072,
+   "line": 1097,
    "what": "событие",
    "el": "script",
    "ev": "load",
@@ -2324,7 +2324,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1073,
+   "line": 1098,
    "what": "событие",
    "el": "script",
    "ev": "error",
@@ -2340,7 +2340,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1076,
+   "line": 1101,
    "what": "событие",
    "el": "button",
    "ev": "click",
@@ -2360,7 +2360,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1094,
+   "line": 1119,
    "what": "событие",
    "el": "document",
    "ev": "pointerlockchange",
@@ -2376,7 +2376,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1099,
+   "line": 1124,
    "what": "событие",
    "el": "document",
    "ev": "pointerlockerror",
@@ -2392,7 +2392,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1104,
+   "line": 1129,
    "what": "событие",
    "el": "document",
    "ev": "mousemove",
@@ -2408,7 +2408,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1111,
+   "line": 1136,
    "what": "событие",
    "el": "document",
    "ev": "mouseup",
@@ -2424,7 +2424,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1130,
+   "line": 1155,
    "what": "событие",
    "el": "window",
    "ev": "keydown",
@@ -2440,7 +2440,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1130,
+   "line": 1155,
    "what": "событие",
    "el": "window",
    "ev": "keyup",
@@ -2456,7 +2456,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1131,
+   "line": 1156,
    "what": "событие",
    "el": "window",
    "ev": "blur",
@@ -2472,7 +2472,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1133,
+   "line": 1158,
    "what": "событие",
    "el": "window",
    "ev": "DOMContentLoaded",
@@ -2492,7 +2492,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1140,
+   "line": 1165,
    "what": "событие",
    "el": "script",
    "ev": "load",
@@ -2512,7 +2512,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1135,
+   "line": 1160,
    "what": "событие",
    "el": "window",
    "ev": "DOMContentLoaded",
@@ -6137,7 +6137,7 @@
   },
   {
    "file": "app.js",
-   "line": 383,
+   "line": 391,
    "what": "requestAnimationFrame",
    "el": "—",
    "ev": "requestAnimationFrame",
@@ -6183,7 +6183,7 @@
   },
   {
    "file": "app.js",
-   "line": 420,
+   "line": 428,
    "what": "событие",
    "el": "#hlP",
    "ev": "input",
@@ -6201,7 +6201,7 @@
   },
   {
    "file": "app.js",
-   "line": 422,
+   "line": 430,
    "what": "событие",
    "el": "#btnFreshMatch",
    "ev": "click",
@@ -6243,7 +6243,7 @@
   },
   {
    "file": "app.js",
-   "line": 423,
+   "line": 431,
    "what": "setInterval",
    "el": "—",
    "ev": "setInterval",
@@ -6259,7 +6259,7 @@
   },
   {
    "file": "app.js",
-   "line": 434,
+   "line": 442,
    "what": "requestAnimationFrame",
    "el": "—",
    "ev": "requestAnimationFrame",
@@ -6305,7 +6305,7 @@
   },
   {
    "file": "app.js",
-   "line": 439,
+   "line": 447,
    "what": "событие",
    "el": "d",
    "ev": "toggle",
@@ -6321,7 +6321,7 @@
   },
   {
    "file": "app.js",
-   "line": 440,
+   "line": 448,
    "what": "событие",
    "el": "document",
    "ev": "mousedown",
@@ -6337,7 +6337,7 @@
   },
   {
    "file": "app.js",
-   "line": 441,
+   "line": 449,
    "what": "событие",
    "el": "document",
    "ev": "keydown",
@@ -6355,7 +6355,7 @@
   },
   {
    "file": "app.js",
-   "line": 443,
+   "line": 451,
    "what": "событие",
    "el": "#btnPause",
    "ev": "click",
@@ -6371,7 +6371,7 @@
   },
   {
    "file": "app.js",
-   "line": 451,
+   "line": 459,
    "what": "событие",
    "el": "#btnExportProject",
    "ev": "click",
@@ -6387,7 +6387,7 @@
   },
   {
    "file": "app.js",
-   "line": 474,
+   "line": 482,
    "what": "событие",
    "el": "#btnRestartRound",
    "ev": "click",
@@ -7086,10 +7086,10 @@
     "sites-spots.js:235",
     "knowledge.js:107",
     "knowledge.js:110",
-    "look.js:35",
-    "look.js:35",
-    "look-arbiter.js:167",
-    "look-arbiter.js:167",
+    "look.js:40",
+    "look.js:40",
+    "look-arbiter.js:173",
+    "look-arbiter.js:173",
     "lineups.js:274",
     "lineups.js:282",
     "move.js:26",
@@ -7141,11 +7141,11 @@
    "var": "LOOKDBG",
    "class": "диагностика",
    "read_by_core": [
-    "look.js:35",
-    "look.js:36",
-    "look.js:298",
+    "look.js:40",
+    "look.js:41",
+    "look.js:303",
     "look-arbiter.js:5",
-    "look-arbiter.js:166",
+    "look-arbiter.js:172",
     "turn.ts:34"
    ]
   },
@@ -7210,7 +7210,7 @@
    "var": "REAR_WHY",
    "class": "диагностика",
    "read_by_core": [
-    "look.js:40"
+    "look.js:45"
    ]
   },
   {
@@ -7332,7 +7332,7 @@
     "shoot.js:305",
     "shoot.js:377",
     "tick-jump.js:10",
-    "tick-step.js:150",
+    "tick-step.js:151",
     "src/snapshot.js:187",
     "src/snapshot.js:187"
    ]
@@ -7350,9 +7350,9 @@
    "read_by_core": [
     "round.js:104",
     "tick-jump.js:10",
-    "tick-step.js:150",
-    "tick-step.js:154",
-    "tick-step.js:154",
+    "tick-step.js:151",
+    "tick-step.js:155",
+    "tick-step.js:155",
     "modes.js:225",
     "src/snapshot.js:185",
     "src/snapshot.js:185"
@@ -7629,9 +7629,9 @@
    "field": "_overV",
    "class": "показ",
    "read_by_core": [
-    "levels.js:561",
-    "levels.js:561",
-    "levels.js:561"
+    "levels.js:575",
+    "levels.js:575",
+    "levels.js:575"
    ]
   },
   {
@@ -7665,9 +7665,9 @@
    "field": "_underV",
    "class": "показ",
    "read_by_core": [
-    "levels.js:560",
-    "levels.js:560",
-    "levels.js:560"
+    "levels.js:574",
+    "levels.js:574",
+    "levels.js:574"
    ]
   },
   {

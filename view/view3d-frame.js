@@ -6,13 +6,31 @@ function d3LookHeight(bot, target){
   var contact = bot._sawEnemy && bot._visible?.find(function(o){ return o.x===target.x && o.y===target.y && o.z===target.z; });
   return contact ? (contact.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2) : VIS_BODY.stand[0];
 }
+function d3WorkerPose(bot, pose, enabled){
+  if(!enabled) return pose;
+  var hist=D3.workerPose || (D3.workerPose={}), entry=hist[bot.id];
+  if(!entry || tick-entry.tick > FRAME_CATCHUP_MS/TICK_MS){
+    hist[bot.id]={tick:tick, since:nowTs, duration:0, from:pose, to:pose, last:pose};
+    return pose;
+  }
+  if(tick!==entry.tick){
+    entry.duration=(tick-entry.tick)*TICK_MS;
+    entry.tick=tick; entry.since=nowTs;
+    entry.from=entry.last; entry.to=pose;
+  }
+  if(!entry.duration) return pose;
+  var t=Math.min(1,Math.max(0,(nowTs-entry.since)/entry.duration)), a=entry.from, b=entry.to;
+  return entry.last={...pose, x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t,
+    z:a.z+(b.z-a.z)*t, fz:a.fz+(b.fz-a.fz)*t,
+    facing:a.facing+DM.wrapPi(b.facing-a.facing)*t};
+}
 function d3Frame(opt){
   if(!D3.on || !D3.gl) return;
   opt = opt || {};
   var prev = D3.timeline;
   if(!prev || prev.match !== matchNum || prev.round !== roundNum || tick < prev.tick){
     D3.hist = {}; D3.corpse = {}; D3.pose = {};
-    D3.fpP = null;
+    D3.fpP = null; D3.workerPose = null;
   }
   D3.timeline = {match: matchNum, round: roundNum, tick: tick};
 
@@ -52,8 +70,11 @@ function d3Frame(opt){
   var fpb = recBot || ((mode === "fp" || mode === "chase") ? d3FpBot() : null), near = Math.max(1.2, dist*0.012), far = Math.max(3600, dist*6.5);
   D3.fpId = fpb ? fpb.id : null;
 
+  var workerPose=WK.on && !paused && !opt.w;
+  if(!workerPose) D3.workerPose=null;
   // Единая функция расчёта высоты ног бота в координатах сцены (без повторного подъёма в прыжке)
   var d3BotPos = function(b, alStep){
+    if(workerPose) alStep=1;
     var bx = b.px + (b.x - b.px)*alStep, by = b.py + (b.y - b.py)*alStep;
     var boostZ = (b._boost && b._boost.top ? (b._boost.lift || 0) : 0);
     var baseZ = (b.z != null ? b.z : d3FloorNear(bx, by, null)) + boostZ;
@@ -71,25 +92,30 @@ function d3Frame(opt){
         bz += 4 * jq * (1 - jq) * (JC.run ? 42 : 57) * D3_KZ;
       }
     }
-    return {x: bx, y: by, z: bz, fz: fz0, clAir: clAir, jq: jq};
+    var facing=workerPose ? (b.facing || 0) : (b._visFacing ?? b.facing ?? 0);
+    return d3WorkerPose(b,{x:bx,y:by,z:bz,fz:fz0,clAir:clAir,jq:jq,facing:facing},workerPose);
   };
 
   if(fpb){
     var al0 = Math.max(0, Math.min(1, accumulator / TICK_MS)), fpP0 = d3BotPos(fpb, al0), fx = fpP0.x, fy = fpP0.y;
-    var ff = fpb._visFacing !== undefined ? fpb._visFacing : (fpb.facing || 0);
+    var ff = fpP0.facing;
     var eh = (fpb.crouching ? 46.0 : 64.0)*D3_KZ, ez = fpP0.z + eh;
     var firingPitch = shotPitch.get(fpb.id);
     var hasAimP = fpb._aimPitch != null || firingPitch != null;
     var lt = fpb.lookTarget;
     var aimed = lt?.z != null && Math.abs(DM.wrapPi(DM.atan2(lt.y-fy,lt.x-fx)-ff)) < D3_FP_AIM;
-    var pD = 0;
+    var nowP = (tick+al0)/TICK_HZ, FP = D3.fpP;
+    var resetPitch = !FP || FP.id !== fpb.id || nowP < FP.t || nowP - FP.t > 0.5;
+    var pD = resetPitch ? 0 : FP.target;
     if(hasAimP){ pD = Math.max(-1.48, Math.min(1.48, fpb._aimPitch != null ? -fpb._aimPitch * Math.PI / 180 : firingPitch)); }
     else if(aimed){
       pD = Math.atan2((lt.z+d3LookHeight(fpb,lt))*D3_KZ-ez, Math.max(8,Math.hypot(lt.x-fx,lt.y-fy)));
     }
-    var nowP = (tick+al0)/TICK_HZ, FP = D3.fpP;
-    if(hasAimP || !FP || FP.id !== fpb.id || nowP < FP.t || nowP - FP.t > 0.5){
-      FP = D3.fpP = {id:fpb.id,p:pD,velocity:0,t:nowP};
+    if(resetPitch){
+      FP = D3.fpP = {id:fpb.id,p:pD,target:pD,velocity:0,t:nowP};
+    } else if(hasAimP){
+      if(nowP > FP.t) FP.velocity = (pD-FP.p)/(nowP-FP.t);
+      FP.p=pD; FP.target=pD; FP.t=nowP;
     } else {
       var dtP=Math.min(0.1,nowP-FP.t), errorP=pD-FP.p;
       var posture = (fpb.curSpeed || 0)*PX_UNITS >= 130 ? "moving" : "still";
@@ -106,15 +132,16 @@ function d3Frame(opt){
       if(profile){
         var accel=profile[1]*Math.PI/180, cap=profile[0]*Math.PI/180;
         var wish=Math.sign(errorP)*Math.min(cap,Math.sqrt(2*accel*Math.abs(errorP)));
-        var rate=FP.velocity+Math.max(-accel*dtP,Math.min(accel*dtP,wish-FP.velocity));
-        var offset=(FP.velocity+rate)*0.5*dtP;
-        if(errorP*offset>0 && Math.abs(offset)>=Math.abs(errorP)){ FP.p=pD;FP.velocity=0; }
-        else { FP.p+=offset;FP.velocity=rate; }
+        var velocity=Math.max(-cap,Math.min(cap,FP.velocity));
+        var rate=velocity+Math.max(-accel*dtP,Math.min(accel*dtP,wish-velocity));
+        var offset=(velocity+rate)*0.5*dtP;
+        var nextPitch=Math.max(-1.48,Math.min(1.48,FP.p+offset));
+        FP.p=nextPitch; FP.velocity=nextPitch===1.48 || nextPitch===-1.48 ? 0 : rate;
       } else {
         var stP=D3_FP_PRATE*dtP, dP=errorP*Math.min(1,dtP*D3_FP_PEASE);
         FP.p+=Math.max(-stP,Math.min(stP,dP));
       }
-      FP.t=nowP;
+      FP.target=pD; FP.t=nowP;
     }
     tgt = [fx + Math.cos(ff)*Math.cos(FP.p)*100, ez + Math.sin(FP.p)*100, fy + Math.sin(ff)*Math.cos(FP.p)*100];
     eye = [fx, ez, fy];
@@ -383,7 +410,7 @@ function d3Frame(opt){
         gl.bindVertexArray(fch.vao);
         for(var fdi = 0; fdi < fdraws.length; fdi++){
           var fdr = fdraws[fdi], lid = fdr.layerId;
-          if(lid === 1 || lid === 2) continue;
+          if(lid === 1 || lid === 2 || (lid === 5 && (isPovSky || !showRoofs))) continue;
           if(lid === 3 && (!D3.finEnv || (!showFoliage && (fdr.isRoof & 2)))) continue;
           if(lid === 4 && !D3.finBase) continue;
           if(lid === 3) gl.uniform1f(pVis.u.uFogAmt, Math.min(0.65, fogAmt + 0.25));
@@ -627,7 +654,7 @@ function d3Frame(opt){
     gl.depthMask(true);
     if(lift > 3){ var wl = [1, 1, 1, 0.5]; line([x, fz + 0.5, y], [x, z, y], wl, wl); }
 
-    var vf = b._visFacing !== undefined ? b._visFacing : (b.facing || 0);
+    var vf = bp.facing;
     var legPhase = Math.sin(ps.stride) * swing;
     var kneeFwd = 2.6 * cr + 1.8 * land + (inAir ? 2.4 : 0);
     var hipY = 15.8 - 7.1 * cr - 1.5 * land + (inAir ? 0.6 : 0);

@@ -150,8 +150,14 @@ function lookAngleCand(b, moving){
   // Отход (repos, flee, save) — исключение. После планта у ботов спиной было T 20 % / CT 15 %, у про 10 / 6,5 %
   if(moving && bomb && bomb.state === "planted" && !(b.post && taskProp(b.post.tag, "lookAlongRetreat")) && !(b.lastIntel && tick - b.lastIntel.tick < CAUTION_TICKS) &&
      _angOff(DM.atan2(b._lkPt.y-b.y, b._lkPt.x-b.x), lookHeading(b)) > 1.9) return null;
-  var pt=lookControlPoint(b,b._lkPt);
-  if(!pt) pt=lookControlPoint(b,appearFrom(b,b._lkPt) || cornerLook(b,b._lkPt));
+  // Пока бот контролирует ту же область, видимая точка удержания
+  // остаётся кандидатом и при перестроении точки зоны из нового места.
+  var held=b._sl, old=held?.pt;
+  var retain=moving && held?.plan && held.key===b._lkPick?.j && old &&
+    DM.hypot(old.x-b.x,old.y-b.y)>=60 && _angOff(DM.atan2(old.y-b.y,old.x-b.x),lookHeading(b))<=1.9;
+  var pt=retain ? lookControlPoint(b,old) : null;
+  if(!pt) pt=lookControlPoint(b,b._lkPt);
+  if(!pt) pt=lookControlPoint(b,appearFrom(b,b._lkPt)) || lookControlPoint(b,cornerLook(b,b._lkPt));
   return pt ? {lvl:LOOK_LEVEL.angle,kind:"look",pt:pt,sc:1,plan:b._lkPick} : null;
 }
 // (Р3.2, канал «взгляд», шаг 1) заявки и ответ арбитра — отдельно от исполнения: lookArbiterR собирает заявки (кандидаты с уровнем

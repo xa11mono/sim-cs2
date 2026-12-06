@@ -89,7 +89,11 @@ function lookTick(): void{
         if(Math.abs(dd) >= HAND_START) lookSetAimFix(b, true); else if(Math.abs(dd) <= 0.01) lookSetAimFix(b, false);
         handTurn(b, dd, "n");
       }
-    } else if(b._hand) b._hand=null;   // пропущенные тики старого поворота не догоняем одним кадром
+    } else if(b._hand && tick < b._hand.t0 + b._hand.T){
+      // Пока арбитр выбирает следующее направление, начатый поворот
+      // сохраняет свой профиль. Увиденный враг по-прежнему перебивает его.
+      handTurn(b, 0, "n");
+    }
   });
 }
 

@@ -662,6 +662,12 @@
     "look-debug"
    ]
   },
+  "VIS_EYE": {
+   "from": "vision.js",
+   "by": [
+    "view3d-frame"
+   ]
+  },
   "VIS_FLOOR_EPS": {
    "from": "vision.js",
    "by": [
@@ -1439,12 +1445,6 @@
     "buildWaypointPath"
    ]
   },
-  "CLIMB_TRUST_N": {
-   "from": "levels.js",
-   "via": [
-    "buildWaypointPath"
-   ]
-  },
   "COVER": {
    "from": "walls-heights-cover.js",
    "via": [
@@ -1914,13 +1914,6 @@
     "visFloorAt",
     "visParts",
     "visReady"
-   ]
-  },
-  "VIS_EYE": {
-   "from": "vision.js",
-   "via": [
-    "hasLOS",
-    "visParts"
    ]
   },
   "VIS_HEAD": {

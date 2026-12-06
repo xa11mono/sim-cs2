@@ -264,15 +264,19 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   if(isFireNade(type) && smokes.some(function(sm){ return DM.hypot(sm.x-tx, sm.y-ty) < smokeRadiusNow(sm) + fireRangePx(type)*MOLLY_SMOKE_TOUCH; })){ nadeFail("smokeOut"); return false; }
   if(type === "smoke" && fires.some(function(f){ return f.team === b.team && DM.hypot(f.x-tx, f.y-ty) < NADE.smoke.radius + fireRangePx(f.type)*MOLLY_SMOKE_TOUCH; })){ nadeFail("ownFire"); return false; }
   if(lob && !trusted && nadeTallWall(b.x, b.y, tx, ty, type)){ nadeFail("wall"); nadeNoteFail(b, type, tx, ty); return false; }   // (v373) сквозь стену — только как кидают про (MAP.nadelanes)
-  if(!m3()){ nadeFail("noGeo"); return false; }
+  var M = m3();
+  if(!M){ nadeFail("noGeo"); return false; }
+  if(!nadeBudgetLeft()){ nadeFail("budget"); return false; }
   // (физика гранат) как кинуть — подбор физикой (nadeSolve) из ТОГО состояния, из которого граната полетит: место бойца (x, y),
   // его пол (z), присед. Лайнап: from — точка навигации и данных лайнапа, не место вылета (30.10, ошибка PR #2: бросок подбирался для
   // from, а летел из места бойца — до 36 px в стороне, лайнапы ложились в 183–185 px от цели); решение для from — только подсказка
   // (guess), с которой начинается подбор из места бойца. Не нашлось броска отсюда — отказ с причиной (задание снимается, назад не идёт)
   var bz = b.z != null ? b.z : visFloorAt(b.x, b.y), guess = null;
   if(from){   // (v493) и стоя ровно в точке: решение точки лайнапа — с прицелом про (luAimFor), подбор с нуля его не находит
-    var na = navAtLevel(from.x, from.y, bz), fz = na ? na.z : bz;
-    guess = nadeGuess(type, from.x, from.y, fz, tx, ty, b.crouching, !!trusted);
+    // Подсказка относится к опоре в точке лайнапа. Высота бойца вдали
+    // от неё выбирает этаж, но сама не задаёт высоту старта подсказки.
+    var na = navAtLevel(from.x, from.y, bz), fz = na ? na.z : m3FloorAt(M, from.x, from.y, bz);
+    if(fz != null && Math.abs(fz-bz) <= JUMP_UP) guess = nadeGuess(type, from.x, from.y, fz, tx, ty, b.crouching, !!trusted);
   }
   // (разбег) бросок на ходу — подсказка подбора: эталон броска про (поворот, наклон, сила, прыжок на бинде), уточняется с фактической скоростью
   var RG = b.nadeTask && b.nadeTask.runPh === "go" ? runupFor(b.nadeTask) : null;
@@ -287,7 +291,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   // (прогон 126, Mirage м53: молотов «T Ramp» с ошибкой подбора 378 ед. — в пределах прежних 400 — ударил в стену в 25 px и загорелся у
   // своего, тот застрял в огне: 30 «переносов»). Радиус — NADE (px радара → ед. игры); флешке радиуса нет — как было (× 4)
   if(S.e3 > nadeAimLimit(type, trusted)){ nadeFail("far"); nadeNoteFail(b, type, tx, ty); return false; }
-  var a = DM.atan2(ty-b.y, tx-b.x), M = m3(), F = m3Game(M, b.x, b.y);
+  var a = DM.atan2(ty-b.y, tx-b.x), F = m3Game(M, b.x, b.y);
   // вылет — тот бросок, что подобрала физика (S): в полёте — состояние физики (ед. игры: p, v, t, касания — 385), x, y, z — где
   // граната сейчас (радар; z — ед. игры), tx, ty — где сработает по расчёту той же физики (другие решения смотрят туда)
   // лайнап не идеален: исполнение со своей ошибкой — ошибка прицела (поворот и наклон), куда граната с ней упадёт — решает физика.

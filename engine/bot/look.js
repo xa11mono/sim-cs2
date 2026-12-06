@@ -284,16 +284,24 @@ function lookPlan(team){
   list.forEach(function(b){
     var p = b._lkPick, why = [];
     if(p && p.sc < LOOK.minScore){ why.push("лучший угол слабее порога " + LOOK.minScore); p = null; }
-    // (v260, В3) стоя без свежей инфы — изредка проверяет второй сильный угол, если он сбоку/за спиной
-    // (игрок на месте не держит спиной вход, откуда тоже могут прийти). Угол, который держит тиммейт, уже
-    // ослаблен дележом выше и сюда не проходит. Числа LOOK.check* — проектные
-    if(p && !p.fresh && !lookMoving(b)){
-      var cc = (b._chk && tick < b._chk.until) ? b._lkC.filter(function(c){ return c.j === b._chk.j; })[0] : null;
+    // Углы, закрытые тиммейтом, уже ослаблены дележом. На маршруте
+    // переводим взгляд после проверки текущего направления и на видимый угол впереди.
+    if(p && !p.fresh){
+      var moving=lookMoving(b), S=b._sl;
+      var dwell=MAP.turnmodel?.dwell?.[b.walking ? "walk" : "run"]?.[1] ?? 9;
+      var checked=!moving || S?.key===p.j && S.focusSince!=null && tick-S.focusSince>=dwell;
+      var cc = (b._chk && tick < b._chk.until && (!moving || b._chk.moving)) ?
+        b._lkC.find(function(c){ return c.j === b._chk.j; }) : null;
       if(cc && cc.sc >= LOOK.minScore) p = cc;
-      else if(tick >= (b._chkNext||0)){
-        var alt = null;
-        b._lkC.forEach(function(c){ if(c.fresh || c.j === p.j || c.sc < LOOK.checkK*p.sc/(p.j === b._lkZ ? LOOK.stick : 1) || _angOff(c.a, p.a) < LOOK.checkAng) return; if(!alt || c.sc > alt.sc) alt = c; });
-        if(alt){ b._chk = {j:alt.j, until: tick + Math.round(LOOK.checkDur*TICK_HZ)}; p = alt; why.push("проверяет второй угол");
+      else if(checked && tick >= (b._chkNext||0)){
+        var alt = null, minAngle=moving ? SL.glMin : LOOK.checkAng;
+        var minScore = LOOK.checkK*p.sc/(p.j === b._lkZ ? LOOK.stick : 1);
+        b._lkC.forEach(function(c){
+          if(c.fresh || c.j === p.j || c.sc < minScore || _angOff(c.a,p.a)<minAngle || alt && c.sc<=alt.sc) return;
+          if(moving && (_angOff(c.a,lookHeading(b))>1.9 || !lookControlPoint(b,c.pt))) return;
+          alt=c;
+        });
+        if(alt){ b._chk = {j:alt.j, until: tick + Math.round(LOOK.checkDur*TICK_HZ), moving:moving}; p = alt; why.push("проверяет второй угол");
           b._chkNext = tick + Math.round((1 + hashRand(tick*7 + b.id.charCodeAt(b.id.length-1)*13)) * LOOK.checkEvery*TICK_HZ); }
       }
     } else b._chk = null;
@@ -439,6 +447,7 @@ function smoothLookFilter(b, look, urgent, LD){
     return S.pt;
   }
   var aS = DM.atan2(S.pt.y-b.y, S.pt.x-b.x);
+  if(moving) S.focusSince=b.facing!=null && _angOff(b.facing,aS)<=SL.refine ? S.focusSince ?? tick : null;
   var dA = Math.abs(DM.wrapPi(aN-aS));
   // (В147) стоя, без срочности, держимая точка не уточняется до конца срока удержания: точка плана осмотра «гуляет» на 1–5° при пересчёте, и
   // рука доворачивала на каждый сдвиг — у ботов стоя 34 мелких поворота в минуту против 9 у про (tools/measure/motion/turn_rate.py)
@@ -446,6 +455,9 @@ function smoothLookFilter(b, look, urgent, LD){
   if(dA < SL.refine){ S.pt = {x:look.x,y:look.y,z:look.z}; return look; }          // то же направление — просто уточняем точку (В147: до 5°, было до 20° — SL.same; сдвиги 5–20° шли без удержания: крупных поворотов в 1,7 раза больше про)
   // (v583a, Д4) на ходу та же зона плана — держим её: точка зоны с нового места (угол меняется сам), срок удержания не сбрасывается
   var kN = slKey(b);
+  if(moving && !urgent && b._chk?.moving && tick<b._chk.until && kN===b._chk.j && kN!==S.key){
+    slNew(b, look); return look;
+  }
   // (отметка владельца 18.11, видео игрока 6 у B: «хочет смотреть на край зоны, а смотрит в стену и ящик») точка той же зоны на ходу пересчитывалась
   // каждый тик («откуда выйдет на мою линию» — appearFrom / cornerLook) и прыгала между краями (Kitchen ↔ B Window, 50–70°): рука рывком к одной,
   // пауза — цель уже на другой, прицел полсекунды между ними, в стене. Держит прежнюю точку, пока она видна; скрылась — берёт новую

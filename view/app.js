@@ -323,13 +323,21 @@ function wkSend(m){ WK.busy = true; WK.w.postMessage(m); }
 function wkApplyFrame(){
   if(!WK.F) return false;
   var t0 = performance.now();
-  frameApply(WK.F); WK.F = null; wkStatApply(performance.now() - t0);
+  var F = WK.F;
+  WK.F = null;
+  frameApply(F, true);   // пакет уже распакован для этой страницы и больше нигде не хранится
+  wkStatApply(performance.now() - t0);
   return true;
 }
 function wkFrame(ms){
   if(WK.hand) return;
   wkApplyFrame();
-  WK.pend += ms; if(!WK.busy && WK.pend > 0){ WK.fresh = false; wkSend({cmd: "adv", ms: WK.pend, now: nowTs}); WK.pend = 0; }
+  WK.pend += ms;
+  if(ms>0 && !WK.busy && WK.pend > 0){
+    var batch = Math.min(WK.pend, FRAME_CATCHUP_MS);
+    WK.pend -= batch; WK.fresh = false;
+    wkSend({cmd: "adv", ms: batch, now: nowTs});
+  }
 }
 // симуляция — на страницу: снимок Worker (и снимки перемотки) → страница; then — когда страница уже ведёт игру
 function wkToPage(then, why){
