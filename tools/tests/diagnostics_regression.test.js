@@ -211,3 +211,13 @@ test('WATCH сохраняет ревизию PROB для разделения �
   delete world.PROB.all;
   assert.equal(world.WATCH.report(true).complete, false);
 });
+
+test('parseInvReport отклоняет неполный JSON, ошибки наблюдателя evErrs и строгие инварианты', () => {
+  const { parseInvReport } = require('../rebuild/checks_lib.js');
+  assert.equal(parseInvReport('', 15000).ok, false);
+  assert.equal(parseInvReport('{}', 15000).ok, false);
+  assert.equal(parseInvReport(JSON.stringify({ endTick: 500, evErrs: [], inv: {} }), 15000).ok, false);
+  assert.equal(parseInvReport(JSON.stringify({ endTick: 15000, evErrs: ['err'], inv: {} }), 15000).ok, false);
+  assert.equal(parseInvReport(JSON.stringify({ endTick: 15000, evErrs: [], inv: { 'I-01': { n: 2 } } }), 15000).ok, false);
+  assert.equal(parseInvReport(JSON.stringify({ endTick: 15000, evErrs: [], inv: { 'I-01': { n: 0 }, 'I-04': { n: 0 } } }), 15000).ok, true);
+});

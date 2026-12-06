@@ -116,9 +116,22 @@ const lastLine = r => (r.out.trim().split('\n').filter(Boolean).pop() || r.err.t
 const fpTask = (b, m, n) => ({ est: estOf('fp', [b.sha, n, 15000]), fn: () => cached('fp', [b.sha, n, 15000], 0, async () => {
   const r = await run('node', [path.join(ROOT, 'src', 'q.js'), b.file, 'freshMatch(' + n + '); while(tick < 15000) stepTick(); ' + HASH]); const h = r.out.trim().split('\n').pop();
   return r.code || !/^\d+$/.test(h) ? { ok: false, h: 'ошибка', err: (r.err || r.out).trim().slice(-200) } : { ok: true, h }; }) });
+const STRICT_INV = ['I-01', 'I-04', 'I-14', 'I-21'];
+function parseInvReport(raw, ticks) {
+  let rep; try { rep = JSON.parse(raw); } catch (e) { return { ok: false, bad: ['некорректный JSON инвариантов'] }; }
+  if (!rep || typeof rep !== 'object' || !rep.inv || !Array.isArray(rep.evErrs)) return { ok: false, bad: ['неполный отчёт инвариантов'] };
+  const bad = [];
+  if (ticks && !(rep.endTick >= ticks)) bad.push('endTick ' + rep.endTick + ' < ' + ticks);
+  if (rep.evErrs.length) bad.push('evErrs=' + rep.evErrs.length);
+  STRICT_INV.forEach(id => { if ((rep.inv[id]?.n || 0) > 0) bad.push(id + '=' + rep.inv[id].n); });
+  return { ok: !bad.length, bad, rep };
+}
 const invTask = (b, m) => ({ est: estOf('inv', [b.sha, 3, 15000]), fn: () => cached('inv', [b.sha, 3, 15000], 0, async () => { const o = path.join(os.tmpdir(), 'l1inv_' + process.pid + '_' + m + '.json');
-  const r = await run('node', [path.join(ROOT, 'tools', 'measure', 'inv_run.js'), b.file, '--match=3', '--ticks=15000', '--out=' + o]); try { fs.unlinkSync(o); } catch (e) {}
-  return { ok: !/тайм-аут|сигнал/.test(r.err), code: r.code, t: lastLine(r) }; }) });
+  const r = await run('node', [path.join(ROOT, 'tools', 'measure', 'inv_run.js'), b.file, '--match=3', '--ticks=15000', '--out=' + o]);
+  let raw = ''; try { raw = fs.readFileSync(o, 'utf8'); } catch (e) {} try { fs.unlinkSync(o); } catch (e) {}
+  const p = parseInvReport(raw, 15000), timedOut = /тайм-аут|сигнал/.test(r.err);
+  const ok = !timedOut && r.code === 0 && p.ok;
+  return { ok, code: ok ? 0 : (r.code || 1), t: p.ok ? lastLine(r) : (p.bad.join(', ') || lastLine(r)) }; }) });
 const i23Task = (b, m) => ({ est: estOf('i23', [b.sha, 3, 3000, 6000]), fn: () => cached('i23', [b.sha, 3, 3000, 6000], 0, async () => {
   const r = await run('node', [path.join(ROOT, 'tools', 'measure', 'diverge.js'), b.file, b.file, '--match=3', '--snap-at=3000', '--ticks=6000']);
   return { ok: !/тайм-аут|сигнал/.test(r.err), code: r.code, t: lastLine(r) }; }) });
@@ -133,5 +146,5 @@ const sceneTask = (id, b, sims) => { const deps = SR.sceneInfo(id).deps.map(f =>
     const r = await H.scenes.run(id, sims); return 'error' in r ? { ok: false, error: r.error } : { ok: true, output: r.output }; }) }; };
 
 module.exports = { ROOT, ARGS, opt, val, NOCACHE, VERIFY, PAR, TASK_MS, git, short, OUTD, CACHE, env, PY, sha256, fileSha, sec, run, H, cleanup,
-  queueEnter, queueLeave, availMb, pool, cached, estOf, EXCL, CHK, inputKey, pruneBuilds, buildAll, fpTask, invTask, i23Task, shTask, sceneTask, SR, lastLine,
+  queueEnter, queueLeave, availMb, pool, cached, estOf, EXCL, CHK, inputKey, pruneBuilds, buildAll, fpTask, parseInvReport, invTask, i23Task, shTask, sceneTask, SR, lastLine,
   timings, stat, mem: () => ({ running, memWaits, peakRunning }) };

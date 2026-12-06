@@ -65,8 +65,17 @@ function diverge(extra) {
   } else {
     const p = await page(browser), r = await play(p, true);
     Object.assign(rep, { endTick: r.tick, round: r.round, evErrs: r.evErrs, inv: r.inv });
+    if (r.evErrs.length) console.log('evErrs: ' + r.evErrs.length + ' — ' + JSON.stringify(r.evErrs[0]));
     for (const [id, v] of Object.entries(r.inv).sort()) console.log(id + ': ' + v.n + (v.hist ? ' | наибольшее по ключу: ' + JSON.stringify(Object.entries(v.hist).sort((a, b) => b[1] - a[1]).slice(0, 4)) : '') + (v.eps.length ? ' | первый: ' + JSON.stringify(v.eps[0]).slice(0, 160) : ''));
   }
   if (opt('out', '')) fs.writeFileSync(opt('out', ''), JSON.stringify(rep, null, 1));
   await browser.close();
+  if (args.includes('--strict')) {
+    const bad = (rep.neutral && !rep.neutral.same) ||
+      (rep['I-22'] && !rep['I-22'].same) ||
+      (rep['I-23'] && rep['I-23'].exit !== 0) ||
+      (rep.evErrs && rep.evErrs.length > 0) ||
+      (rep.inv && ['I-01', 'I-04', 'I-14', 'I-21'].some(id => (rep.inv[id]?.n || 0) > 0));
+    if (bad) process.exitCode = 1;
+  }
 })();
