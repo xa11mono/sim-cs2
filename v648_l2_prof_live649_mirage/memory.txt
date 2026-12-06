@@ -1,0 +1,3 @@
+код 0
+{"afterLoad":{"heapUsedMB":53.1,"heapTotalMB":100.5,"nodes":3059},"after20kTicks":{"heapUsedMB":90.9,"heapTotalMB":100.6,"nodes":2938},"after40kTicks":{"heapUsedMB":109.7,"heapTotalMB":125.7,"nodes":3430}}
+
