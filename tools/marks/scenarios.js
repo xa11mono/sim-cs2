@@ -16,7 +16,7 @@
 "use strict";
 const { chromium } = require("playwright");
 const fs = require("fs"), path = require("path"), os = require("os"), cp = require("child_process");
-const ROOT = path.resolve(__dirname, "..", "..");
+const ROOT = path.resolve(__dirname, "..", ".."), PY = process.env.PYTHON || (process.platform === "win32" ? "python" : "python3");
 const opt = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith("--")).map(a => a.slice(2).split("=")));
 (async () => {
   let list = JSON.parse(fs.readFileSync(opt.list ? path.resolve(opt.list) : path.join(ROOT, "rebuild", "scenarios.json"), "utf8"));
@@ -25,7 +25,7 @@ const opt = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith("-
   if (!list.length) { console.log("сценариев нет"); return; }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "scen_")), sims = {};
   // --sim=страница.html — проверить другую сборку (например, версию, в которой поставлена отметка: там ответ должен быть «нет»)
-  for (const m of new Set(list.map(s => s.map))) { if (opt.sim) { sims[m] = path.resolve(opt.sim); continue; } sims[m] = path.join(tmp, m + ".html"); cp.execFileSync("python3", [path.join(ROOT, "src", "build.py"), "--map", m, sims[m]], { stdio: "ignore" }); }
+  for (const m of new Set(list.map(s => s.map))) { if (opt.sim) { sims[m] = path.resolve(opt.sim); continue; } sims[m] = path.join(tmp, m + ".html"); cp.execFileSync(PY, [path.join(ROOT, "src", "build.py"), "--map", m, sims[m]], { stdio: "ignore" }); }
   const br = await chromium.launch(); let bad = 0, skip = 0; const rows = [];
   for (const s of list) {
     const pg = await br.newPage(); await pg.route(/^https?:/, r => r.abort());

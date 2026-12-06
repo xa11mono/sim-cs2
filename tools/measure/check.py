@@ -50,7 +50,7 @@ for (sd, rt), n in sorted(NR.items()):
 
 # --- сравнение раскладов
 sit_out = os.path.join(HERE, 'results', 'situations_%s_%s.json' % (MAP, RUN))
-subprocess.run(['python3', os.path.join(HERE, 'situations.py'), '--map', MAP, RUN, '--out=' + sit_out], check=True, stdout=subprocess.DEVNULL)
+subprocess.run([sys.executable, os.path.join(HERE, 'situations.py'), '--map', MAP, RUN, '--out=' + sit_out], check=True, stdout=subprocess.DEVNULL)
 sit = json.load(open(sit_out))
 
 rep = {'карта': MAP, 'замер': RUN, 'раундов': rounds, 'ревизия диагностики': next(iter(revisions), None),

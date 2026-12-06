@@ -1,0 +1,26 @@
+{
+  "updatedAt": "2026-12-07T01:08:12+04:00",
+  "branch": "v650",
+  "commit": "c102a2050f9939723e2b34c11947f1d256b0a946",
+  "shortSha": "c102a20",
+  "dirtyFiles": 12,
+  "diskFreeGB": 22.34,
+  "deployed8080": {
+    "version": "v649",
+    "commit": "613761d3387726b1e5ba9b72b14c7cbbbe6eaa6a",
+    "port": 8080,
+    "frozenUntilOwnerAcceptance": true
+  },
+  "stage": "T1a_done",
+  "checks": {
+    "check": "pass",
+    "l0": "7/7 (15.8s)"
+  },
+  "qwenAudit": {
+    "mechanicsRegistry": "rebuild/mechanics-audit/MECHANICS_REGISTRY.json",
+    "perfAuditDir": "rebuild/perf-audit",
+    "status": "active_or_pending_final_report"
+  },
+  "openDefects": [],
+  "nextAction": "T2a: интегрировать и проверить v650a (783b3b9)"
+}

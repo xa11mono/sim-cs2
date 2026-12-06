@@ -65,7 +65,7 @@ except Exception: fnt = None
 for i, (s, im) in enumerate(ims):
     x, y = (i % cols)*tw, (i//cols)*(th+22); S.paste(im.resize((tw, th)), (x, y+22)); d.text((x+6, y+2), '%+.1f s' % s, fill=(255, 220, 120), font=fnt)
 S.save(out)`;
-  cp.execFileSync('python3', ['-c', py, JSON.stringify(shots), String(cols), path.join(outDir, 'sheet.png')]);
+  cp.execFileSync(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'), ['-c', py, JSON.stringify(shots), String(cols), path.join(outDir, 'sheet.png')]);
   try{ cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(1/every*0.5), '-pattern_type', 'glob', '-i', path.join(outDir, 'f_*.png'), '-vf', 'scale=640:-1', path.join(outDir, 'frames.gif')]); }catch(e){}
   console.log('кадров ' + shots.length + ', сверка: ' + chk + ', папка ' + outDir);
 })();

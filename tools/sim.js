@@ -5,8 +5,15 @@
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process');
 const ROOT = path.resolve(__dirname, '..');
 const PY = process.platform === 'win32' ? 'python' : 'python3';
-const NODE_PATH = [process.env.NODE_PATH, path.join(ROOT, 'tools', 'rebuild', 'node_modules'), '/opt/node-tools/node_modules', '/opt/npm-tools/node_modules']
-  .filter(Boolean).join(path.delimiter);
+const NODE_PATH = [
+  process.env.NODE_PATH,
+  path.join(ROOT, 'tools', 'rebuild', 'node_modules'),
+  path.join(ROOT, 'node_modules'),
+  process.env.APPDATA ? path.join(process.env.APPDATA, 'npm', 'node_modules', '@playwright', 'cli', 'node_modules') : '',
+  process.env.APPDATA ? path.join(process.env.APPDATA, 'npm', 'node_modules') : '',
+  '/opt/node-tools/node_modules',
+  '/opt/npm-tools/node_modules'
+].filter(Boolean).join(path.delimiter);
 const FP_MATCHES = [3, 7, 11, 13, 17, 19, 23, 29];   // те же матчи, что tools/measure/fingerprint.sh (CLAUDE.md §8)
 
 function run(cmd, args, opt) {
@@ -26,7 +33,7 @@ function markV2(sub, a) {
     F[r] = path.join(tmp, r + '.json'); fs.writeFileSync(F[r], S.file.endsWith('.gz') ? require('zlib').gunzipSync(b) : b); });
   let sim = opt(a, 'sim', null);
   if (!sim) { if (!I.buildHash || !I.map) { console.error('в пакете нет identity.buildHash / map — укажите --sim=…'); return 2; }
-    sim = path.join(tmp, 'sim.html'); if (run('python3', [path.join(ROOT, 'tools', 'marks', 'mark_build.py'), '--src=' + I.buildHash.slice(0, 16), '--map=' + I.map, '--out=' + sim])) return 1; }
+    sim = path.join(tmp, 'sim.html'); if (run(PY, [path.join(ROOT, 'tools', 'marks', 'mark_build.py'), '--src=' + I.buildHash.slice(0, 16), '--map=' + I.map, '--out=' + sim])) return 1; }
   const rest = a.filter(x => !x.startsWith('--sim=') && x !== dir), tool = path.join(ROOT, 'tools', 'marks', MARK_V2[sub] + '.js');
   const need = r => { if (!F[r]) { console.error('в пакете нет снимка «' + (r === 'before' ? 'до' : 'момент') + '»'); return false; } return true; };
   if (sub === 'replay') return run('node', [tool, 'check', sim, dir]);

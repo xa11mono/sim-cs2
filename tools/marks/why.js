@@ -6,7 +6,7 @@
 //   тик — по умолчанию тик отметки; меньше тика снимка — нельзя (след пишется от снимка: снимок до отметки — за 15 с, как окно следа)
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), zlib = require('zlib');
-const ROOT = path.resolve(__dirname, '..', '..');
+const ROOT = path.resolve(__dirname, '..', '..'), PY = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 const pos = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const A = Object.fromEntries(process.argv.slice(2).filter(a => a.startsWith('--')).map(a => { const t = a.slice(2), i = t.indexOf('='); return i < 0 ? [t, '1'] : [t.slice(0, i), t.slice(i + 1)]; }));
 if (pos.length < 2) { console.error('node tools/sim.js why <отметка> <бот> [тик] [--sim=…] [--map=…] [--json=…]'); process.exit(2); }
@@ -16,7 +16,7 @@ if (SC) { SNAP = path.resolve(ROOT, SC.pre || SC.snap); MAPN = MAPN || SC.map; i
 else { SNAP = path.resolve(MARK); if (!fs.existsSync(SNAP)) { console.error('нет отметки «' + MARK + '» в rebuild/scenarios.json и нет файла'); process.exit(2); } }
 if (!MAPN) { console.error('карта не известна: --map=ancient|mirage'); process.exit(2); }
 let SIM = A.sim ? path.resolve(A.sim) : null;
-if (!SIM) { SIM = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'why_')), MAPN + '.html'); cp.execFileSync('python3', [path.join(ROOT, 'src', 'build.py'), '--map', MAPN, SIM], { stdio: 'ignore' }); }
+if (!SIM) { SIM = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'why_')), MAPN + '.html'); cp.execFileSync(PY, [path.join(ROOT, 'src', 'build.py'), '--map', MAPN, SIM], { stdio: 'ignore' }); }
 
 // в странице: состояние каналов у хозяев и след решений по всем ключам, по времени
 const COLLECT = `(function(id){
