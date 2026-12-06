@@ -1,6 +1,6 @@
 {
-  "_": "L2 56b766dc · Э1 + полная парная матрица движения, I-22/I-30, профили",
-  "branch": "measure/v648-movement-gaze",
+  "_": "v649a 0d169481 · Mirage и Ancient: движение, взгляд, фризы",
+  "branch": "measure/v649-live-performance",
   "par": 8,
   "resume": true,
   "guard": {
@@ -44,8 +44,8 @@
   ],
   "rec": [
     {
-      "label": "v648_climbturn_mirage",
-      "ref": "56b766dcd1096d7ded55311438e4cd9891c23795",
+      "label": "v648_live649-performance_mirage",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
       "map": "mirage",
       "matches": [
         3,
@@ -62,8 +62,8 @@
       "fingerprint": true
     },
     {
-      "label": "v648_climbturn_ancient",
-      "ref": "56b766dcd1096d7ded55311438e4cd9891c23795",
+      "label": "v648_live649-performance_ancient",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
       "map": "ancient",
       "matches": [
         3,
@@ -82,15 +82,15 @@
   ],
   "inv": [
     {
-      "label": "v648_l2_inv_climbturn_mirage",
-      "ref": "56b766dcd1096d7ded55311438e4cd9891c23795",
+      "label": "v648_l2_inv_live649-performance_mirage",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
       "map": "mirage",
       "matches": [],
       "special": true
     },
     {
-      "label": "v648_l2_inv_climbturn_ancient",
-      "ref": "56b766dcd1096d7ded55311438e4cd9891c23795",
+      "label": "v648_l2_inv_live649-performance_ancient",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
       "map": "ancient",
       "matches": [],
       "special": true
@@ -98,16 +98,16 @@
   ],
   "prof": [
     {
-      "label": "v648_l2_prof_climbturn_mirage",
-      "ref": "56b766dcd1096d7ded55311438e4cd9891c23795",
+      "label": "v648_l2_prof_live649-performance_mirage",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
       "map": "mirage",
       "match": 3,
       "ticks": 20000,
       "repeat": 3
     },
     {
-      "label": "v648_l2_prof_climbturn_ancient",
-      "ref": "56b766dcd1096d7ded55311438e4cd9891c23795",
+      "label": "v648_l2_prof_live649-performance_ancient",
+      "ref": "0d1694818568e2f98e2d4d32b6ead11c7f6e4847",
       "map": "ancient",
       "match": 3,
       "ticks": 20000,
@@ -115,7 +115,7 @@
     }
   ],
   "resume_from": {
-    "results": "a5ef13fc6446dec7b7e1dd5285d31676168a4985",
-    "runner": "43beb288e5eadfa9d2742df15ba003612f3ee2b2"
+    "results": "07a728075b98393ebfa3e507a614a55189deaa37",
+    "runner": "35e3308516b5f97b0a08c8d17f1944ae144d3696"
   }
 }
