@@ -25,17 +25,35 @@ if regular is None:
     js += 'NADE_PRECALC_N = 1e9; while(NADE_PRECALC_I < allLineups().length) nadePrecalcTick();\n'
 js += r'''
 var normal = Object.assign({}, nadeGuessStore.all()), pre = {};
+if(!NAV_GRID) navGridBuild();
+function lineupSupportLevels(x,y){
+  var levels = new Set(), a = navAt(x,y,null);
+  if(a) levels.add(a.z);
+  // navAtLevel проверяет участок под точкой и полы до 12 px по осям.
+  // Перебираем уровни соседних ячеек и оставляем те, которые он принимает.
+  for(var j=Math.floor((y-12)/NAV_GRID_C);j<=Math.floor((y+12)/NAV_GRID_C);j++){
+    for(var i=Math.floor((x-12)/NAV_GRID_C);i<=Math.floor((x+12)/NAV_GRID_C);i++){
+      for(var index of NAV_GRID[i+","+j] || []){
+        var z = NAVAREAS[index].z;
+        if(!levels.has(z) && navAtLevel(x,y,z)?.z === z) levels.add(z);
+      }
+    }
+  }
+  return levels;
+}
 // Попытка с безопасной дистанции до точки лайнапа использует узкий
 // подбор для своей гранаты. Он отличается от полного подбора на месте.
 allLineups().forEach(function(lu){
   if(!lu || !lu.from || !lu.to) return;
-  var a = navAt(lu.from.x,lu.from.y,null), type = nadeCanonType(lu.type);
-  if(!a || !NADE[type]) return;
-  var x=lu.from.x,y=lu.from.y,z=a.z,tx=lu.to.x,ty=lu.to.y;
-  var key=nadeGuessKey(type,x,y,z,tx,ty,false,false);
-  if(key in pre) return;
-  var g=nadeGuess(type,x,y,z,tx,ty,false,false);
-  pre[key]=[g,nadeGuess.rt[key]];
+  var type = nadeCanonType(lu.type);
+  if(!NADE[type]) return;
+  var x=lu.from.x,y=lu.from.y,tx=lu.to.x,ty=lu.to.y;
+  for(var z of lineupSupportLevels(x,y)){
+    var key=nadeGuessKey(type,x,y,z,tx,ty,false,false);
+    if(key in pre) continue;
+    var g=nadeGuess(type,x,y,z,tx,ty,false,false);
+    pre[key]=[g,nadeGuess.rt[key]];
+  }
 });
 var bad = 0, s = JSON.stringify({g:normal,pre:pre}, function(k, v){ if(typeof v === "number" && !isFinite(v)) bad++; return v; });
 bad ? "BAD " + bad : s'''

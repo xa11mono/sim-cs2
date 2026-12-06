@@ -57,6 +57,9 @@ def nade_pre_hash(data_hash):
         if meta['id'] in NADE_PRE_SRC:
             h.update(fn.encode())
             h.update(gamesrc.read_game_file(fn))
+    baker = os.path.join(HERE, '..', 'tools', 'nades', 'guess_bake.py')
+    with open(baker, encoding='utf-8') as source:
+        h.update(source.read().encode())
     return h.hexdigest()[:16]
 
 
