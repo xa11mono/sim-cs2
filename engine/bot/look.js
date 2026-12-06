@@ -500,7 +500,7 @@ function smoothLookFilter(b, look, urgent, LD){
   } else if(S?.proposal) S.proposal=null;
   if(urgent === 2 || !S){ slNew(b, look); return look; }
   if(!S.pt){                                                                     // сейчас смотрит по ходу
-    var strongAngle = (b.lookReason === "look" && b._lkPick && b._lkPick.sc >= LOOK.claimMin) || b.lookReason === "corner";
+    var strongAngle = b.lookReason === "look" || b.lookReason === "corner";
     if(moving && !strongAngle && tick - S.since < slHold(b, S, true, !!urgent)) return null;
     slNew(b, look); return look;
   }

@@ -164,7 +164,14 @@ function lookAngleCand(b, moving){
   // на том же направлении видна цель и проверка ещё не закончена.
   var finishing=pt && activeCheck?.moving && !activeCheck.done &&
     tick<activeCheck.until && activeCheck.j===held.key;
-  if(moving && !(b._lkPick && b._lkPick.sc>=LOOK.claimMin) && !finishing) return null;
+  if(moving && !(b._lkPick && b._lkPick.sc>=LOOK.claimMin) && !finishing){
+    // Угол прямо по пути проверяем и при слабом весе дележа, если туда
+    // уже мог добраться противник и команда давно не проверяла область.
+    var j = b._lkPick?.j;
+    if(typeof j !== "number" || j < 0 || j >= BZ.ids.length ||
+       _angOff(lookHeading(b),b._lkPick.a)>SL.glMin ||
+       !reachPossible(b.team,j) || uncheckedW(b.team,j)<1) return null;
+  }
   if(!pt) pt=lookControlPoint(b,b._lkPt);
   if(!pt) pt=lookControlPoint(b,appearFrom(b,b._lkPt)) || lookControlPoint(b,cornerLook(b,b._lkPt));
   return pt ? {lvl:LOOK_LEVEL.angle,kind:"look",pt:pt,sc:1,plan:b._lkPick} : null;
