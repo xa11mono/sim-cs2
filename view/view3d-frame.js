@@ -6,23 +6,27 @@ function d3LookHeight(bot, target){
   var contact = bot._sawEnemy && bot._visible?.find(function(o){ return o.x===target.x && o.y===target.y && o.z===target.z; });
   return contact ? (contact.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2) : VIS_BODY.stand[0];
 }
+function d3BlendPose(a,b,t){
+  return {...b, x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t,
+    z:a.z+(b.z-a.z)*t, fz:a.fz+(b.fz-a.fz)*t,
+    facing:a.facing+DM.wrapPi(b.facing-a.facing)*t};
+}
 function d3WorkerPose(bot, pose, enabled){
   if(!enabled) return pose;
   var hist=D3.workerPose || (D3.workerPose={}), entry=hist[bot.id];
-  if(!entry || tick-entry.tick > FRAME_CATCHUP_MS/TICK_MS){
-    hist[bot.id]={tick:tick, since:nowTs, duration:0, from:pose, to:pose, last:pose};
+  if(!entry || tick<entry.tick || tick-entry.tick > FRAME_CATCHUP_MS/TICK_MS){
+    hist[bot.id]={tick:tick,since:nowTs,duration:0,from:pose,to:pose};
     return pose;
   }
-  if(tick!==entry.tick){
-    entry.duration=(tick-entry.tick)*TICK_MS;
-    entry.tick=tick; entry.since=nowTs;
-    entry.from=entry.last; entry.to=pose;
-  }
-  if(!entry.duration) return pose;
-  var t=Math.min(1,Math.max(0,(nowTs-entry.since)/entry.duration)), a=entry.from, b=entry.to;
-  return entry.last={...pose, x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t,
-    z:a.z+(b.z-a.z)*t, fz:a.fz+(b.fz-a.fz)*t,
-    facing:a.facing+DM.wrapPi(b.facing-a.facing)*t};
+  var t=entry.duration ? Math.min(1,Math.max(0,(nowTs-entry.since)/entry.duration)) : 1;
+  var current=d3BlendPose(entry.from,entry.to,t);
+  if(tick===entry.tick) return current;
+  // Продолжаем от положения на текущем кадре, даже если с прошлого
+  // пакета не было отрисовки. Из пачки тиков сглаживаем её последний шаг.
+  var span=(tick-entry.tick)*TICK_MS;
+  var from=d3BlendPose(current,pose,1-TICK_MS/span);
+  hist[bot.id]={tick:tick,since:nowTs,duration:TICK_MS,from:from,to:pose};
+  return from;
 }
 function d3Frame(opt){
   if(!D3.on || !D3.gl) return;
