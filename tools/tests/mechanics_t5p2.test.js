@@ -65,12 +65,19 @@ test('T5-P2: динамика на Mirage: botLane не привязан к ци
       var brokenPath = buildWaypointPath(ct1.baseX, ct1.baseY, ct1.z, SITES.A.x, SITES.A.y, SITES.A.z || 0, "CT");
       nearIds.forEach(function(id){ zoneGraph[id] = saved[id]; });
       R7.mode = prevR7;
-      return { soloLane: soloLane, pairA: pairA, pairB: pairB, flashLim: flashLim, brokenLen: brokenPath.length };
+      // I-21: угол взгляда b.facing всегда в [-Math.PI, Math.PI] во фризе и игре
+      var maxAbsFacing = 0;
+      for(var t = 0; t < 1200; t++){
+        stepTick();
+        bots.forEach(function(b){ if(b.facing !== undefined){ var a = Math.abs(b.facing); if(a > maxAbsFacing) maxAbsFacing = a; } });
+      }
+      return { soloLane: soloLane, pairA: pairA, pairB: pairB, flashLim: flashLim, brokenLen: brokenPath.length, maxAbsFacing: maxAbsFacing };
     })()`);
     assert.equal(res.soloLane, 0.5, 'одинокий бот идёт по центру (0.5), а не по цифре id');
     assert.notEqual(res.pairA, res.pairB, 'соседние союзники расходятся по разным полосам');
     assert.ok(res.flashLim <= 200, `допуск флешки должен быть <= 200 (получено ${res.flashLim})`);
     assert.equal(res.brokenLen, 0, 'при разрыве графа зон путь не ведёт по прямой сквозь стены');
+    assert.ok(res.maxAbsFacing <= Math.PI + 1e-9, `I-21: |facing| превысил PI (${res.maxAbsFacing})`);
   } finally {
     if (fs.existsSync(tmpJs)) fs.unlinkSync(tmpJs);
   }
