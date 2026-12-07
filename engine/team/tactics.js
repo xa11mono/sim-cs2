@@ -330,3 +330,39 @@ function chooseTactic(){
     (M && M.n ? ", в этом матче "+M.w+"/"+M.n : "")+")");
   chooseCtSetup();
 }
+// (H-1, v651, аудит производительности Qwen 07.12: первый live-тик первого раунда матча 118–150 мс — мозги обеих
+// команд впервые считают «длина пути до…» для десятков пар (igl сравнение сайтов, ct-early инфо, выбор сайта T,
+// reachability лёрка) + база типовых мест врага knowSpotBase (~60 путей спавн→точка) + путь каждого бота до поста
+// и мест расстановки) прогрев в последних тиках закупки теми же вызовами pathLenTo / knowSpotBase: входы во фризе
+// совпадают со входами первого live-тика (боты стоят на спавне, posts/роли выбраны в buyPhase), TTL 32 покрывает
+// зазор — боевой запрос попадает в кэш. Состояние игры не меняется: заполняются только кэши. Бюджет — мс на тик.
+// Слои: прогрев чужой команды не читает — planWarmTick("CT") греет свои posts/роли CT и цели сайтов, planWarmTick("T") — свои.
+var WARMQ = {CT: {round: -1, q: [], t0: 0}, T: {round: -1, q: [], t0: 0}, spots: 0};
+function planWarmTick(team){
+  if(tick < roundStartTick - 30) return;   // греем последние ~30 тиков закупки (PATHQ_TTL 32)
+  var budget = 4;   // мс на тик закупки — проектное число
+  if(!WARMQ.spots){ WARMQ.spots = 1; knowSpotBase("CT"); knowSpotBase("T"); }   // база мест врага — знание карты, детерминирована
+  var W = WARMQ[team];
+  if(W.round !== roundNum){
+    W.round = roundNum; W.q = [];
+    var tg = [];
+    ["A", "B"].forEach(function(k){ if(SITES[k]) tg.push(SITES[k]); });
+    if(GEO.tMid) tg.push(GEO.tMid); if(GEO.ctMid) tg.push(GEO.ctMid);
+    // инфо-точки у спавна соперника (ct-early «успею ли к месту», infoPoint) — цель тоже статична в фризе
+    var opp = team === "CT" ? T_SPAWN : CT_SPAWN; if(opp) tg.push(opp);
+    var S = team === "CT" && teamTac.CT && teamTac.CT.setup;
+    bots.forEach(function(b){
+      if(!b.alive || b.team !== team) return;
+      if(b.post) W.q.push({b: b, x: b.post.x, y: b.post.y});
+      tg.forEach(function(pt){ W.q.push({b: b, x: pt.x, y: pt.y}); });
+      if(S && S.roles) Object.keys(S.roles).forEach(function(role){ var pt = ctRolePt(S, role); if(pt) W.q.push({b: b, x: pt.x, y: pt.y}); });
+    });
+  }
+  if(!W.q.length) return;
+  if(!W.t0) W.t0 = performance.now();
+  while(W.q.length && performance.now() - W.t0 < budget){
+    var it = W.q.shift();
+    if(!it.b.alive) continue;
+    pathLenTo(it.b, it.x, it.y);
+  }
+}

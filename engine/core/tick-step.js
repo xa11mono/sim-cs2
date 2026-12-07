@@ -21,7 +21,7 @@ function stepTick(){
     return;
   }
   if(roundState === "freeze"){
-    freezeLookTick(); nadePrecalcTick(); spotExposureWarmTick();   // статические расчёты геометрии во время закупки
+    freezeLookTick(); nadePrecalcTick(); spotExposureWarmTick(); planWarmTick("CT"); planWarmTick("T");   // статические расчёты геометрии во время закупки (+H-1 v651: прогрев путей планировщиков, tactics.js)
     if(simTime >= roundStartTime){ roundSetState("live"); freezeFxReset(); logEvent("Freeze-тайм окончен — раунд пошёл"); }
     return;
   }
