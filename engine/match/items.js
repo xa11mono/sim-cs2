@@ -93,8 +93,10 @@ var NADE_DROP_ORDER = ["molly","inc","smoke","he","flash"];
 function dropWeaponOnDeath(b){
   var j = function(){ return dropOnFloor(b.x + (hashRand(tick*7 + groundItems.length)*16 - 8), b.y + (hashRand(tick*13 + groundItems.length)*16 - 8), b.z); };   // (00_PLAN) на пол (bomb)
   var w0 = dropOnFloor(b.x, b.y, b.z);
-  if(b.primary && WEAPONS[b.primary]) groundWeapons.push({key:b.primary, x:w0.x, y:w0.y, t:tick, from:b.id});
-  else if(b.secondary && WEAPONS[b.secondary]){ var p0 = j(); groundItems.push({kind:"pistol", key:b.secondary, x:p0.x, y:p0.y, t:tick, from:b.id}); }
+  // (У-18, v651, аудит механик Qwen 06.12: было — поднятое оружие с полным магазином, искажало экономику дуэлей
+  // и пикапов, в CS2 dropped gun сохраняет патроны) дроп несёт текущий магазин (перезарядка после подбора — как с своим)
+  if(b.primary && WEAPONS[b.primary]) groundWeapons.push({key:b.primary, x:w0.x, y:w0.y, t:tick, from:b.id, ammo:b.ammo});
+  else if(b.secondary && WEAPONS[b.secondary]){ var p0 = j(); groundItems.push({kind:"pistol", key:b.secondary, x:p0.x, y:p0.y, t:tick, from:b.id, ammo:b.weapon === WEAPONS[b.secondary] ? b.ammo : null}); }
   var N = b.nades || {}, nt = NADE_DROP_ORDER.filter(function(k){ return (N[k]||0) > 0; })[0];
   if(nt){ var p1 = j(); groundItems.push({kind:"nade", key:nt, x:p1.x, y:p1.y, t:tick, from:b.id}); }
   if(b.team === "CT" && b.kit){ var p2 = j(); groundItems.push({kind:"kit", key:"kit", x:p2.x, y:p2.y, t:tick, from:b.id}); }
@@ -118,8 +120,8 @@ function itemPickupTick(){
       else if(G.kind === "pistol"){
         if(!b.secondary || WEAPONS[G.key].tier <= WEAPONS[b.secondary].tier) continue;
         var held = b.weapon === WEAPONS[b.secondary];
-        groundItems.push({kind:"pistol", key:b.secondary, x:b.x, y:b.y, t:tick, from:b.id});
-        equipmentSetSecondary(b, G.key); equipmentSetSecAmmo(b, null); if(held){ equipmentSetWeapon(b, WEAPONS[G.key]); reloadSetAmmoFor(b, null); }
+        groundItems.push({kind:"pistol", key:b.secondary, x:b.x, y:b.y, t:tick, from:b.id, ammo:held ? b.ammo : null});
+        equipmentSetSecondary(b, G.key); equipmentSetSecAmmo(b, null); if(held){ equipmentSetWeapon(b, WEAPONS[G.key]); reloadSetAmmoFor(b, null); if(G.ammo != null) shotSetAmmo(b, Math.min(WEAPONS[G.key].mag, G.ammo)); }   // (У-18, v651) пистолет с земли — с чужим магазином
       } else continue;
       groundItems.splice(i, 1);
       logEvent(b.id+" подобрал "+(G.kind === "kit" ? "кит" : G.kind === "nade" ? NADE[nadeCanonType(G.key)].name : WEAPONS[G.key].name)+(G.from ? " ("+G.from+")" : ""));
@@ -268,8 +270,10 @@ function weaponPickupTick(){
       if(DM.hypot(G.x-b.baseX, G.y-b.baseY) > 38 || pickValue(b, G.key) <= cur) continue; // 38 ≥ радиуса "дошёл" (34), иначе стоял рядом и не поднимал
       if(G.key === "AWP" && !awpAllowed(b) && cur >= 5) continue; // снайпу — снайперу
       groundWeapons.splice(i, 1);
-      if(b.primary && !sellItem(b, b.primary)) groundWeapons.push({key:b.primary, x:b.x, y:b.y, t:tick, from:b.id});   // (v334) купил в этом раунде — продаёт
-      equipmentSetPrimary(b, G.key); equipmentSetWeapon(b, WEAPONS[G.key]); reloadSetAmmoFor(b, null); b._pickGo = null;
+      if(b.primary && !sellItem(b, b.primary)) groundWeapons.push({key:b.primary, x:b.x, y:b.y, t:tick, from:b.id, ammo:b.weapon === WEAPONS[b.primary] ? b.ammo : null});   // (v334) купил в этом раунде — продаёт
+      equipmentSetPrimary(b, G.key); equipmentSetWeapon(b, WEAPONS[G.key]); reloadSetAmmoFor(b, null);
+      if(G.ammo != null) shotSetAmmo(b, Math.min(WEAPONS[G.key].mag, G.ammo));   // (У-18, v651) поднятое оружие — с магазином владельца; полный — только если уронить не успели
+      b._pickGo = null;
       logEvent(b.id+" подобрал "+WEAPONS[G.key].name+(G.from ? " ("+G.from+")" : ""));
       soundEv("sndPickup", b, "w");   // (v338) звук подбора — только показ
       return;

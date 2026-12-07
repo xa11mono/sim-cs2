@@ -227,7 +227,7 @@ function buyItem(b, key){
   economySetMoney(b, b.money - (w.price));
   // купил основное поверх старого: купленное в этом раунде — продаёт, иначе старое падает под ноги (как в CS2)
   if(w.slot === "primary" && b.primary && b.primary !== key && WEAPONS[b.primary] && !sellItem(b, b.primary)){
-    groundWeapons.push({key:b.primary, x:b.x + 6, y:b.y + 6, t:tick, from:b.id});
+    groundWeapons.push({key:b.primary, x:b.x + 6, y:b.y + 6, t:tick, from:b.id, ammo:b.weapon === WEAPONS[b.primary] ? b.ammo : null});   // (У-18, v651) выброшенное при покупке — со своим магазином
     FREEZE_FX.push({kind:"throw", from:b.id, key:b.primary, t:tick});
   }
   if(w.slot === "primary") equipmentSetPrimary(b, key); else equipmentSetSecondary(b, key);

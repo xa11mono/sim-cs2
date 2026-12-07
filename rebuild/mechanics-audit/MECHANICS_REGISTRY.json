@@ -381,7 +381,8 @@
       "loc": "engine/nav/path-search.js:200-260",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "refuted-v650",
+      "note": "v650/v651 проверка: zoneDijkstra:5 — ctx.avoid идёт в TS-эталон, r7 только без avoid; L2 2M сверок 0 расхождений"
     },
     {
       "id": "D1",

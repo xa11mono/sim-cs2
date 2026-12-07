@@ -138,6 +138,9 @@ function tBrainSetup(K){
       // копим факт "видели опорника у фейкового сайта" пока не поздно — читать
       // фейк можно только если реально знаем, что там кто-то БЫЛ
       if(!K.tt._fakeCtSeen && intelEstimate("T", gf.anchor.x, gf.anchor.y, 550, 4*TICK_HZ).n > 0) K.tt._fakeCtSeen = tick;
+      // (C-5, v651) «видели кого-то у фейкового сайта» — по центру сайта (само знание о стороне), а не только по
+      // синтетической опорной точке: враг, видимый на любой части фейкуемого сайта, — то же основание считать, что за ним следят
+      if(!K.tt._fakeCtSeen && intelEstimate("T", SITES[fk].x, SITES[fk].y, 620, 4*TICK_HZ).n > 0) K.tt._fakeCtSeen = tick;
       if(tick < K.tt.execTick - 14*TICK_HZ){
         stagePost(fakers, fk);
       } else {

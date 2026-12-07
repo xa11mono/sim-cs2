@@ -137,12 +137,23 @@ function nadeBrains(){
               mollies.filter(function(b){ return npCanUse(b, fireNadeOwned(b), "exec", null); })[0];
     var molT = g.anchor, molWhy = "выжечь опорника";
     {
+      // (C-5, v651, по указанию владельца: знаниевая цель вместо синтетической) приоритет цели: где врага видели свежим
+      // (командное знание kvLast этой стороны, не истина) > любимый угол из памяти привычек > синтетическая точка опорника.
+      // «Виденный» берётся последний по времени и только если он в разумной близости к сайту (цель — держать сайт, не гоняться)
+      var seen = null;
       bots.forEach(function(o){
+        if(o.team !== "CT" || !o.alive) return;
+        var q = kvLast("T")[o.id]; if(!q || tick - q.tick > 10*TICK_HZ) return;
+        if(DM.hypot(q.x-site.x, q.y-site.y) > 520) return;
+        if(!seen || q.tick > seen.tick) seen = q;
+      });
+      if(seen){ molT = {x:seen.x, y:seen.y}; molWhy = "по виденному на сайте"; }
+      if(!seen) bots.forEach(function(o){
         if(o.team !== "CT" || !o.alive) return;
         var h = habitTop(o.id, 2); if(!h || DM.hypot(h.x-site.x, h.y-site.y) > 380) return;
         molT = {x:h.x, y:h.y}; molWhy = "в любимый угол "+o.id;
       });
-      if(molWhy !== "выжечь опорника") logEvent("T: знают привычку — молотов "+molWhy+" ("+(zoneUserName(zoneIdAt(molT.x, molT.y))||"сайт "+tt.site)+")");
+      if(molWhy !== "выжечь опорника") logEvent("T: молотов выхода — "+molWhy+" ("+(zoneUserName(zoneIdAt(molT.x, molT.y))||"сайт "+tt.site)+")");
     }
     if(mol) assignNade(mol, fireNadeOwned(mol), molT, molWhy, {bkey:"T.exec.molly."+tt.site, now:true, range:1200});
   }
