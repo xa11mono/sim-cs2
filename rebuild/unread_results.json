@@ -9,7 +9,7 @@
   "brain-t · tBrainBomb · setPost": 1,
   "brain-t-phases · tBrainExecute · setPost": 10,
   "brain-t-phases · tBrainSetup · setPost": 1,
-  "brain-t-postplant · tBrainPostplant · setPost": 9,
+  "brain-t-postplant · tBrainPostplant · setPost": 6,
   "contact · contactTick · assignNade": 2,
   "ct-early · ctClutch · setPost": 1,
   "ct-early · ctEarlyPeek · setPost": 1,

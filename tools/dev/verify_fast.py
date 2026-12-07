@@ -129,10 +129,11 @@ def main():
         ("check", ["node", "tools/sim.js", "check"], ("engine", "view", "src", "rebuild", "docs"), False),
         ("l0", ["node", "tools/sim.js", "l0"], ("engine", "view", "src", "tools", "rebuild"), False),
         ("diag_tests", ["node", "--test", "tools/tests/diagnostics_regression.test.js"], ("engine/debug", "engine/core", "tools/rebuild/l2.js", "tools/measure", "tools/tests/diagnostics_regression.test.js"), False),
+        ("v650_unit_tests", ["node", "--test", "tools/tests/v649_p1_fixes.test.js", "tools/tests/isolation_p1.test.js", "tools/tests/roles_p2.test.js", "tools/tests/travel_p2b.test.js", "tools/tests/portability_p3.test.js", "tools/tests/contextual_t5p1.test.js", "tools/tests/mechanics_t5p2.test.js", "tools/tests/perf_t3.test.js"], ("engine", "view", "rebuild", "tools/tests", "data/maps"), False),
         ("aim_tests", ["node", "--test", "tools/tests/aim_invariants_edge.test.js", "tools/tests/aim_regression.test.js"], ("engine/bot", "view/view3d-frame.js", "tools/tests"), False),
     ]
     if "--only-fast" in args:
-        steps = steps[:3]
+        steps = steps[:4]
     for name, cmd, prefs, heavy in steps:
         rc = run_step(name, cmd, prefs, use_cache=use_cache, heavy=heavy)
         if rc != 0:

@@ -263,8 +263,9 @@
     "lineupTask"
    ],
    "files": [
+    "move.js",
     "plan.js",
-    "throw.js"
+    "throw-checks.js"
    ]
   },
   "lurkBack": {
@@ -407,16 +408,6 @@
     "brain-t-phases.js"
    ]
   },
-  "postplant:split": {
-   "lv": 8,
-   "level": "ретейк/сбор/ротация",
-   "props": [
-    "ownLine"
-   ],
-   "files": [
-    "brain-t-postplant.js"
-   ]
-  },
   "postplant:time:…": {
    "lv": 8,
    "level": "ретейк/сбор/ротация",
@@ -425,16 +416,6 @@
    ],
    "files": [
     "igl.js"
-   ]
-  },
-  "postplant:…": {
-   "lv": 8,
-   "level": "ретейк/сбор/ротация",
-   "props": [
-    "ownLine"
-   ],
-   "files": [
-    "brain-t-postplant.js"
    ]
   },
   "probeHide": {
@@ -928,7 +909,7 @@
     "exactSpot"
    ],
    "files": [
-    "sandbox.js"
+    "modes.js"
    ]
   },
   "shift": {
@@ -1043,25 +1024,26 @@
   }
  },
  "dynamic": [
-  "sites-spots.js:273",
+  "sites-spots.js:327",
   "task.js:67",
-  "task.js:335",
-  "task.js:389",
-  "ct-setup.js:289",
-  "save-retake.js:391",
-  "save-retake.js:398",
-  "save-retake.js:399",
-  "save-retake.js:426",
-  "save-retake.js:429",
+  "task.js:258",
+  "task.js:316",
+  "task.js:373",
+  "ct-setup.js:330",
+  "save-retake.js:440",
+  "save-retake.js:447",
+  "save-retake.js:448",
+  "save-retake.js:475",
+  "save-retake.js:478",
   "position.js:374",
-  "position.js:376",
-  "position.js:411",
-  "roles.js:100",
-  "pro-positions.js:81",
+  "position.js:385",
+  "position.js:419",
+  "roles.js:102",
+  "pro-positions.js:83",
   "ct-early.js:86",
   "ct-early.js:99",
   "endgame.js:259",
   "contact.js:243",
-  "fight-state.js:337"
+  "fight-state.js:335"
  ]
 }
