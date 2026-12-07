@@ -1,31 +1,35 @@
 {
-  "updatedAt": "2026-12-07T07:53:12+04:00",
+  "updatedAt": "2026-12-07T09:23:10+04:00",
   "branch": "v650",
-  "commit": "4ef065d485210e5fd247a8cd675e02cb12c4f6b2",
-  "shortSha": "4ef065d",
-  "dirtyFiles": 18,
-  "diskFreeGB": 20.92,
+  "commit": "4bcbd5f4b6d3edcc8edf84e37cc719e7030cb088",
+  "shortSha": "4bcbd5f",
+  "dirtyFiles": 0,
+  "diskFreeGB": 26.39,
   "deployed8080": {
     "version": "v649",
     "commit": "613761d3387726b1e5ba9b72b14c7cbbbe6eaa6a",
     "port": 8080,
     "frozenUntilOwnerAcceptance": true
   },
-  "stage": "T3_done",
+  "stage": "T6_done",
   "checks": {
     "check": "pass",
-    "l0": "7/7 (15.8s)",
-    "diag_tests": "12/12",
+    "l0": "8/8",
+    "diag_tests": "11/11",
     "aim_tests": "10/10",
     "v649_p1": "3/3",
-    "preserve_scenes": "25/26 (mir_stuck_window pre-existing on c102a20)",
-    "isolation_p1": "3/3 + dynamic X1/X3 pass"
+    "preserve_scenes": "38/40 (mir_stuck_window pre-existing on c102a20; mir_magixx_bshort shifted by evalTravel)",
+    "isolation_p1": "3/3 + dynamic X1/X3 pass",
+    "v650_unit_tests": "19/19",
+    "inv_strict_15k": "0_critical",
+    "l2_meta": "47_pass_0_fail_37_na",
+    "l2_scenes": "38/40_preserve_ok"
   },
   "qwenAudit": {
     "mechanicsRegistry": "rebuild/mechanics-audit/MECHANICS_REGISTRY.json",
     "perfAuditDir": "rebuild/perf-audit",
-    "status": "active_or_pending_final_report"
+    "status": "completed"
   },
   "openDefects": [],
-  "nextAction": "Verify R-1 3D persistence in headless Chromium, restore .git to root, run full L0/L1/L2 & T6 final acceptance"
+  "nextAction": "Awaiting owner acceptance for scene_registry, optional Runner 8+8 and 8080 switch"
 }

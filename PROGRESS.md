@@ -1,4 +1,21 @@
-# sim-cs2 v649 — состояние работы
+# sim-cs2 v650 — состояние работы
+
+## 7 декабря 2026 · завершение программы T0–T6 (`v650`)
+
+- **Актуальная ветка и коммит кода:** ветка `v650` (рабочая копия `scratch/v649-unified`, код `4bcbd5f` + финальная фиксация документации). Живой `.git` перенесён в корень `C:\Projects\sim-cs2-v647a\.git`, в корне установлена ветка `v649` без перезаписи рабочих файлов (`http://127.0.0.1:8080/` продолжает обслуживать замороженную `v649`).
+- **Выполненные пакеты (`T1a`..`T6`):**
+  - `T1a` (`18e6f1a`): компактный `AGENTS.md`, `rebuild/gen/STATUS.json`, `symbols_index.json`, `tools/dev/verify_fast.py`, фикс `python`/`NODE_PATH`.
+  - `T2a` (`8c63d71`, `3dfac64`) + `T2b` (`ecc5dec`): диагностика `v650a` (`I-10`, строгие `inv_run`/`l2`) и 4 P1-исправления `v649`.
+  - `T4-P1..P3` (`ea3f56f`, `b91404c`, `c84533a`, `c6eba56`): изоляция знаний (`siteHeat`, `intelKnownKillerPos`, `dmgLo`, `lastShotTick`/`reloadUntil`), унификация роумера/2-1-2, единый `evalTravel` и допуски этажей `NAV_STEP_Z`/`FLOOR_TIER_Z`, переносимость `ctSeatRoles`/ретейков/per-map таблиц и проверки `map_contract.py`.
+  - `T5-P1..P2` (`f52529c`, `4ef065d`, `53f4f0d`): контекстные решения вместо монеток (сейв T, лёрк, форс/хаф, фейк-плант), снятие `_tagUntil`, контекстный `botLane`, отказ от прямой сквозь стены, фильтр дымов CT, Z в `hasLOS`, нормализация `b.facing = DM.wrapPi(...)` (`I-21: 0`).
+  - `T3` (`1dbc753`): исправление сброса 3D `g:D3` (`R-1`), индикатор `#v3LoadNote` и повтор загрузки (`R-2`), `D3.noTags` + клиппинг союзников в FP (`R-3`), AABB `pointInPoly` (`H-5`), прогрев `r7PathUp` и кэш `ctProZones` (`Mirage 3000t: 9226 → 8941 мс` при побитовой эквивалентности `1735978932`, `Ancient 7366 мс`, `1933856422`).
+- **Результаты финальной верификации:**
+  - `verify_fast --no-cache` (`53f4f0d`): `check` (`6.60 с`), `l0` (`14.96 с`), `diag_tests` (`11/11`), `v650_unit_tests` (`19/19`), `aim_tests` (`10/10`) — **все PASS**.
+  - Chromium `R-1/R-2/R-3` на Mirage: **PASS** (`D3.on === true`, `visualState === "ready"` после `freshMatch(3)` и `mkMatchClean()`, `D3.noTags === true` в FP, `pageerrors = []`).
+  - `inv_run --strict` (`15 000` тиков Mirage/Ancient): **`0` критических нарушений** (`I-01 = I-04 = I-14 = I-21 = 0`).
+  - Полный `L2` (`4bcbd5f`, `807 с`): инварианты `0`, `I-23 = 0` до тика `9016`, Rust = TS `0` расхождений, метаморфный набор **`47/0/37` (`0` утечек)**, тесты проверок `да`, сцены `38/40` (`mir_stuck_window` pre-existing до `35651a8`; `mir_magixx_bshort` изменилась из-за честного `evalTravel` для `CT4` на `t=11210` в `T4-P2b`).
+- **Git и очистка диска:** сохранён и проверен `D:\sim-cs2-backup\2026-12-07\sim-cs2-v650.bundle` (`28` веток), `.git` в корне `C:\Projects\sim-cs2-v647a`, свободно **`26.39 ГБ`** на `C:`.
+- **Отчёт приёмки:** `docs/reports/V650_FINAL_ACCEPTANCE.md` и сводка для Obsidian `docs/reports/V650_OBSIDIAN_SUMMARY.md`.
 
 ## 6 декабря 2026 · контрольная точка v649 перед очисткой и полным L2/Runner
 
