@@ -1,0 +1,733 @@
+{
+  "meta": {
+    "project": "sim-cs2 (v647a tree, интегрированная v649 от 06.12.2026)",
+    "revisionBasis": "CHANGELOG.md head = v649; .git отсутствует в дереве",
+    "date": "2026-12-07",
+    "method": "статический обход engine/ (7 подсистем) + перекрёстная ручная верификация + динамические seed-пробеги Node-ядра; опора на rebuild/BEHAVIOR_BACKLOG.md и прошлые аудиты без дублирования",
+    "classes": {
+      "A": "корректен",
+      "B": "допустимая эвристика",
+      "C": "искусственная механика вместо анализа",
+      "D": "устаревший/конфликт/дубль",
+      "E": "нарушение изоляции"
+    },
+    "status": [
+      "confirmed",
+      "suspected",
+      "hypothesis"
+    ],
+    "dynamicRuns": [
+      {
+        "map": "mirage",
+        "core": ".tmp/audit/core-mirage.js (NADEGUESS_BAKING=1)",
+        "seed": 64901,
+        "rounds": 12,
+        "observed": "siteHeat растёт в раундах без записей CT-инфа; hit-slowdown подтверждён (tick 2112 T2 speed 7 ≤ 36); tradeR-кандидаты с src=call имели свежее знание (чистая утечка не поймана этим прогоном)"
+      },
+      {
+        "map": "mirage",
+        "seed": 64907,
+        "rounds": 9,
+        "observed": "feedKill-обёртка: 0 смертей с невидимым убийцей; hit-slow tick 1664; heat растёт каждый раунд"
+      },
+      {
+        "map": "ancient",
+        "seed": 64903,
+        "rounds": 6,
+        "observed": "выбранные CT-сетапы midStack/retakeA/retakeB — ни один не имеет 5 ролей → ctSeatRoles не сработал ни разу; MAP.pro.awpBy/jumps/boosts=false; zones без centers/sites/navZone; hit-slow 6 сэмплов; ZONE_DANGER синхронен (59)"
+      },
+      {
+        "map": "mirage",
+        "seed": 64911,
+        "note": "role-пробег: расхождения слот/tRole/ctRoleNow + roam-move (см. findings/H)"
+      }
+    ]
+  },
+  "mechanics": [
+    {
+      "id": "A1",
+      "zone": "sense/know",
+      "name": "Позиция убийцы из истины в размене/флеше/тейк-пуше",
+      "loc": "engine/know/intel.js:268,283,335,368,396; engine/know/voice.js:178",
+      "kind": "истина + hash-джиттер ±140..180 → knowSound/knowIntel src:\"call\"",
+      "class": "E",
+      "priority": "P1",
+      "status": "confirmed",
+      "evidence": "чтение killer.x при !saw; :396 — без джиттера в память разменивающего; детектор truth_reads не видит (параметрическое чтение)",
+      "dynamic": "probe seeds 64901/64907 (17 раундов): 0 смертей с невидимым убийцей; дверь подтверждена кодом, штатным матчем не воспроизводится — нужна сцена (COUNTEREXAMPLES X3)",
+      "consumers": "trade/fill/peek/flash-решения обеих сторон",
+      "fix": "запись по образцу intel.js:234-241: координаты только из saw/слуха; иначе — зональная гипотеза через belief, не percept-факт"
+    },
+    {
+      "id": "A2",
+      "zone": "sense/know",
+      "name": "Фабрикация percept-событий kind:\"call\"/\"fade\" как услышанных",
+      "loc": "engine/sense/sound.js:115-117; engine/know/intel.js:396,194",
+      "kind": "гипотеза оформляется как звук",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "consumers": "~48 мест чтения heardSound/lastIntel",
+      "fix": "тип «вывод» в модели знаний; чтение — только по типу"
+    },
+    {
+      "id": "A3",
+      "zone": "sense/know",
+      "name": "Истинная перезарядка врага",
+      "loc": "engine/sense/sound.js:39-41",
+      "kind": "чтение R.until врага → _heardReload (точная граница окна)",
+      "class": "E",
+      "priority": "P2",
+      "status": "confirmed",
+      "consumers": "peek/reload-тактика (intel.js:67,262)",
+      "fix": "собыие перезарядки → звук (sndReload) → память «слышал, значит ~N с»; окно — из оружия+памяти, не R.until"
+    },
+    {
+      "id": "A4",
+      "zone": "sense/know",
+      "name": "smokeFadeTick: sm.until без фильтра команды; _fadeVoice — общая ячейка",
+      "loc": "engine/sense/sound.js:125-136",
+      "class": "E",
+      "priority": "P3",
+      "status": "confirmed",
+      "fix": "фильтр sm.team === враг; флаг на (smoke,team)"
+    },
+    {
+      "id": "A5",
+      "zone": "sense/know",
+      "name": "curSpeed врага/жертвы прямо",
+      "loc": "engine/know/intel.js:80,277",
+      "class": "E",
+      "priority": "P3",
+      "status": "confirmed",
+      "fix": "через канал звука шагов / тишины выстрела"
+    },
+    {
+      "id": "A6",
+      "zone": "sense/know",
+      "name": "Тихий колл: _heardReload копируется союзникам ≤500px",
+      "loc": "engine/sense/sound.js:148-152",
+      "class": "E",
+      "priority": "P3",
+      "status": "confirmed",
+      "fix": "voiceLog-канал с дистанцией слышимости"
+    },
+    {
+      "id": "A7",
+      "zone": "sense/know",
+      "name": "knowRoundStart: vx=SPEED*0.31 как «движение»",
+      "loc": "engine/know/knowledge.js:71-74",
+      "class": "C",
+      "priority": "P3",
+      "status": "confirmed",
+      "fix": "явный флаг isMoving вместо порога скорости"
+    },
+    {
+      "id": "A8",
+      "zone": "sense/know",
+      "name": "Одночелюстные каналы heardSound/lastIntel (У-11)",
+      "loc": "engine/know/knowledge.js:109,126",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "fix": "структура событий с приоритетами (запрещено 00_PLAN §2, не сделано)",
+      "note": "+ ~48 мест чтения"
+    },
+    {
+      "id": "A9",
+      "zone": "sense/know",
+      "name": "Окно собственного звука <4 тика у роумера",
+      "loc": "engine/sense/fov.js:41",
+      "class": "D",
+      "priority": "P2",
+      "status": "suspected",
+      "fix": "сверить единицы с 3*TICK_HZ командного канала"
+    },
+    {
+      "id": "A10",
+      "zone": "sense/know",
+      "name": "Литералы 64/96/160 вместо TICK_HZ",
+      "loc": "engine/know/knowledge.js:14-17; engine/know/intel.js:153; engine/sense/sound.js:116-117; engine/bot/engagements.js:149",
+      "class": "D",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "A11",
+      "zone": "sense/know",
+      "name": "Детектор чтений истины слеп к параметрическим/цикловым чтениям",
+      "loc": "tools/rebuild/truth_reads.js;rebuild/truth_known.json",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "fix": "regex по идентификаторам врага в выражениях + интеграция в приёмку",
+      "note": "73 записи; в шапке реестра сами признаны слепые зоны: ids.map(teamBot), killer в событиях, поля внутри функций"
+    },
+    {
+      "id": "B1",
+      "zone": "fight",
+      "name": "Две модели HP врага: точная (duelBalance) vs нижняя граница (teamIntel.hurt)",
+      "loc": "engine/bot/fight.js:233,240,314,346;engine/bot/shoot.js:326-341",
+      "kind": "_hitOut точная сумма → eHp в оценке дуэли",
+      "class": "E",
+      "priority": "P1",
+      "status": "confirmed",
+      "fix": "единый источник — HP-граница из own-попаданий; бой читает её"
+    },
+    {
+      "id": "B2",
+      "zone": "fight",
+      "name": "lastShotTick врага как «слышно»",
+      "loc": "engine/bot/fight.js:375,382",
+      "class": "E",
+      "priority": "P2",
+      "status": "confirmed",
+      "fix": "канал sndShot/knowHear"
+    },
+    {
+      "id": "B3",
+      "zone": "fight",
+      "name": "Замедление при попадании до 0.4·SPEED на 16 тиков",
+      "loc": "engine/bot/shoot.js:447;engine/bot/move.js:219,221",
+      "class": "C",
+      "priority": "P1",
+      "status": "confirmed",
+      "dynamic": "seed 64901 tick 2112: T2 speed=7 при cap 36 — механика активна в живой игре",
+      "fix": "убрать или заменить на обоснованную模型 (в CS2 нет); влияет на все дуэли"
+    },
+    {
+      "id": "B4",
+      "zone": "fight",
+      "name": "Фантомные BAL-ручки (вне tuning.js)",
+      "loc": "engine/bot/shoot.js:256;engine/bot/fight.js:607,654;engine/bot/fight-state.js:277;engine/core/tick-step.js:57;engine/bot/brain-t.js:120,125,161",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "fix": "объявить в tuning.js с источниками или удалить ветки; ppFix-гейт — выключенный фикс (мёртвая очистка _midFlank/_shift)"
+    },
+    {
+      "id": "B5",
+      "zone": "fight",
+      "name": "Пост-килл пуш жребием pPush 0.75/0.35+0.4·pa",
+      "loc": "engine/bot/fight-state.js:221-222",
+      "class": "C",
+      "priority": "P2",
+      "status": "confirmed",
+      "fix": "оценка позиции/угроз вместо кости"
+    },
+    {
+      "id": "B6",
+      "zone": "fight",
+      "name": "decideActionR базовые веса 0.45/0.35/0.15 без источника",
+      "loc": "engine/bot/fight-state.js:180-220",
+      "class": "B",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "B7",
+      "zone": "fight",
+      "name": "visLag (реакция на невидимого 3..10+3 тика; −2 за спринт)",
+      "loc": "engine/bot/shoot.js:124-131",
+      "class": "B",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "частично закрыт prefire-моделью v520"
+    },
+    {
+      "id": "B8",
+      "zone": "fight",
+      "name": "clutchMul = 1.1−0.2·prof.clutch",
+      "loc": "engine/bot/shoot.js:121",
+      "class": "B",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "B9",
+      "zone": "fight",
+      "name": "duelTTK: враг всегда в броне",
+      "loc": "engine/bot/fight.js:208",
+      "class": "B",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "B10",
+      "zone": "fight",
+      "name": "Три определения «союзник рядом» (550 / TRADE_R=272 / sees)",
+      "loc": "engine/bot/fight-state.js:180;engine/bot/shoot.js:420",
+      "class": "D",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "B11",
+      "zone": "fight",
+      "name": "PEEK_PRO: 92 демки Ancient для обеих карт/сторон",
+      "loc": "engine/bot/fight.js:4-6",
+      "class": "B",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "B12",
+      "zone": "fight",
+      "name": "Холд-гейты взгляда: частичное слияние дублей (slHold), остаются LOOK.stick/_chk/S.proposal/glance",
+      "loc": "engine/bot/look.js:355-380",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "fix": "завершить слияние (бэклог §1)"
+    },
+    {
+      "id": "B13",
+      "zone": "fight",
+      "name": "hasLOS без высоты — живые образцы",
+      "loc": "engine/bot/fight.js:443;engine/bot/look.js:160;engine/bot/fight-state.js:264,331;engine/bot/position.js:264,266",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "пересчёт 07.12: 74 из 152 вызовов hasLOS без целевой высоты"
+    },
+    {
+      "id": "B14",
+      "zone": "fight",
+      "name": "turn.ts: накопленный facing (У-6)",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "B15",
+      "zone": "fight",
+      "name": "enemyPositions: frac про-частот как веса кандидатов угляд",
+      "loc": "engine/bot/look.js:150-175",
+      "class": "B",
+      "priority": "P2",
+      "status": "suspected",
+      "note": "мягкий потомок proLook: фильтруются геометрией/угрозой, но при пустом знании — чистая статистика"
+    },
+    {
+      "id": "B16",
+      "zone": "fight",
+      "name": "hashRand(tick+11) — кость без id (лог-метка)",
+      "loc": "engine/bot/engagements.js:80",
+      "class": "D",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "B17",
+      "zone": "fight",
+      "name": "target.hp прямо — только logEvent",
+      "loc": "engine/bot/shoot.js:320",
+      "class": "E",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "C1",
+      "zone": "move/nav",
+      "name": "«успею ли» без weaponSpeedMul/по пути, ~40 мест (У-8)",
+      "loc": "engine/core/tick.js:47-60;engine/bot/move.js:330-420",
+      "class": "C",
+      "priority": "P1",
+      "status": "confirmed",
+      "fix": "единая evalTravel(игрок,путь) с оружием/режимом (00_PLAN п.7)"
+    },
+    {
+      "id": "C2",
+      "zone": "move/nav",
+      "name": "7+ порогов «тот же этаж» (18/19/24/40/60/64/72) (У-13)",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "C3",
+      "zone": "move/nav",
+      "name": "Семейство анти-фриз заплаток с магическими сбросами",
+      "loc": "engine/core/tick.js:5-25;engine/core/tick-step.js:140-200;engine/nav/levels.js:211;engine/bot/move.js:150-180",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "единственный владелец причины — probNav — появился поздно; детекторы конкурируют"
+    },
+    {
+      "id": "C4",
+      "zone": "move/nav",
+      "name": "Direct-line fallback при разрыве графа зон",
+      "loc": "engine/nav/path-search.js:326",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "fix": "не «сквозь мир», а честная задача unreachable с явным ререйтом"
+    },
+    {
+      "id": "C5",
+      "zone": "move/nav",
+      "name": "botLane: полоса из цифры id",
+      "loc": "engine/nav/path-search.js:162",
+      "class": "C",
+      "priority": "P2",
+      "status": "confirmed",
+      "fix": "расхождение из ширины прохода и позиций идущих впереди"
+    },
+    {
+      "id": "C6",
+      "zone": "move/nav",
+      "name": "Два ядра zoneDijkstra (r7 WASM / TS) с побитовой копией фильтров",
+      "loc": "engine/nav/path-search.js:200-260",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "D1",
+      "zone": "team",
+      "name": "siteHeat: память CT о выходах T из истины матча",
+      "loc": "engine/bot/brain-t.js:136,153,314,333;engine/match/round.js:160;engine/team/tactics.js:10;engine/bot/brain-ct-players.js:303,322",
+      "class": "E",
+      "priority": "P1",
+      "status": "confirmed",
+      "dynamic": "seed 64901: раунды 2,3,4,6,7,8,11 — прирост heat при нулевых записях CT-инфа (уточнение по kvLast — probe2)",
+      "fix": "накопление только из CT-знания (kills/sights/hears с зонами)"
+    },
+    {
+      "id": "D2",
+      "zone": "team",
+      "name": "Сейв T — жребий по про-таблице 1vX×время",
+      "loc": "engine/team/save-retake.js:42-52,56-68",
+      "class": "C",
+      "priority": "P1",
+      "status": "confirmed",
+      "note": "гейты gunVal/saveWorth/siteAssess есть; ядро решения — доля",
+      "fix": "оценка изоляции/тайминга, доля — лишь prior"
+    },
+    {
+      "id": "D3",
+      "zone": "team",
+      "name": "«Игра от ретейка» мертва на Mirage",
+      "loc": "engine/team/ct-setup.js:110-130",
+      "class": "D",
+      "priority": "P1",
+      "status": "confirmed"
+    },
+    {
+      "id": "D4",
+      "zone": "team",
+      "name": "Role-расстановка CT мертва на Ancient: ctSeatRoles требует roles.length===5, в данных 0/25suites",
+      "loc": "engine/team/ct-setup.js:159-161",
+      "class": "D",
+      "priority": "P1",
+      "status": "confirmed",
+      "dynamic": "ancient seed 64903: сетапы midStack/retakeA/retakeB — ни один с 5 ролями",
+      "note": "+ doubleMid不在 ctshare → вес 0.01"
+    },
+    {
+      "id": "D5",
+      "zone": "team",
+      "name": "tTactics.weight отсутствует в Ancient-наборе",
+      "loc": "engine/team/tactics.js:245; data/maps/ancient/tactics.json",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "D6",
+      "zone": "team",
+      "name": "LURK_ROUND_P=0.6 — жребий раунда",
+      "loc": "engine/team/lurker.js:14; engine/bot/brain-t.js:57",
+      "class": "C",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "D7",
+      "zone": "team",
+      "name": "Экономика: форс/хаф жребием по Ancient-доле; 45% форс после пистолетки; rifleFor 0.5",
+      "loc": "engine/team/economy.js:153,167,191,62-66",
+      "class": "C",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "D8",
+      "zone": "team",
+      "name": "TAC_TEMPO/PLANT_MED — Ancient-числа в коде для обеих карт; mid/late мёртвы",
+      "loc": "engine/team/tactics.js:202-206",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "D9",
+      "zone": "team",
+      "name": "PRO_PISTOL захардкожен при существующем data/pro/buys.json",
+      "loc": "engine/team/economy.js:77-83",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "D10",
+      "zone": "team",
+      "name": "STACK_K ×0.75 (262 выхода, обоснован) применяется к весу тактики без контекста закупа/времени",
+      "loc": "engine/team/tactics.js:76,264",
+      "class": "B",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "D11",
+      "zone": "team",
+      "name": "CT hopeless-сейв: числовые правила, перекрывающие BAL.saveGap",
+      "loc": "engine/bot/brain-ct.js:409-417",
+      "class": "B",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "строка 411 дублирует правило строки 409 литералом 3 вместо BAL.saveGap"
+    },
+    {
+      "id": "D12",
+      "zone": "team",
+      "name": "tSiteHist пишется без потребителей; siteHeat псевдо-инициализация {A:1,B:1}",
+      "class": "D",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "E1",
+      "zone": "nades",
+      "name": "Допуск броска флешки NADE_AIM_OK×4 (радиуса нет)",
+      "loc": "engine/nades/throw.js:140-160",
+      "class": "C",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "для смок/HE/молотов ограничение по радиусу введено (шаг 1б)"
+    },
+    {
+      "id": "E2",
+      "zone": "nades",
+      "name": "ctTake-реакция по глобальному smokes без фильтра команды/восприятия; точка — геометрия 0.35",
+      "loc": "engine/nades/decide.js:174-182",
+      "class": "B",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "E3",
+      "zone": "nades",
+      "name": "Планирование флеша «под пик» без модели ослепляемых",
+      "loc": "engine/nades/decide.js:125-145;engine/bot/look-peek.js:60-80",
+      "class": "B",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "F1",
+      "zone": "brains/match",
+      "name": "Мёртвые зоны/дубли: postplant ppAssign (после return true), brain-t «сейв снят» ×2, brain-ct pri() дубль-ветки, midMass до инициализации, off=false, kF",
+      "loc": "engine/bot/brain-t-postplant.js:195-230; engine/bot/brain-t.js:103-118/364-379; engine/bot/brain-ct.js:275,337/346,39-40; engine/bot/brain-ct-players.js:174; engine/bot/fight-state.js:40",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "ppAssign-блок — мёртвая выдача именных про-постов постплантa"
+    },
+    {
+      "id": "F2",
+      "zone": "match",
+      "name": "Фейк-плант — жребий 0.35/раунд",
+      "loc": "engine/match/bomb.js:281-282,350-354",
+      "class": "C",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "F3",
+      "zone": "match",
+      "name": "Б-3 остаток: сборщик ждёт занятого прикрывающего без дедлайна/переназначения; FC.id=null липкий",
+      "loc": "engine/bot/brain-t.js:370-420",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "F4",
+      "zone": "match",
+      "name": "У-10: конец окна размена внутри функции-чтения taskKeepUntil",
+      "loc": "engine/bot/task.js:236-241",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed"
+    },
+    {
+      "id": "F5",
+      "zone": "match",
+      "name": "У-18: поднятое оружие с полным магазином",
+      "loc": "engine/match/items.js:270,120",
+      "class": "D",
+      "priority": "P1",
+      "status": "confirmed",
+      "note": "искажает экономику дуэлей и пикапов"
+    },
+    {
+      "id": "F6",
+      "zone": "match",
+      "name": "clutchInfo: журнал → тактика (общественный итог, но канал показа участвует)",
+      "loc": "engine/match/journal.js:140-141;engine/team/tactics.js:124",
+      "class": "D",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "F7",
+      "zone": "brains",
+      "name": "DELAY волн T {entry:0,awp:40,support:20,igl:90} без источника",
+      "loc": "engine/bot/brain-t-phases.js:202,283",
+      "class": "B",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "G1",
+      "zone": "data",
+      "name": "Покрытие данных Ancient ≠ Mirage: ctSetups.roles 0/25, tTactics.weight, playerRoles, geoMid, awpBy, jumps, boosts, zones.centers/sites/navZone, sightSolid, demorounds — отсутствуют; pro.prior из 12 матчей против 92 демок остального набора",
+      "loc": "data/maps/ancient/tactics.json;data/maps/ancient/pro.json;data/maps/ancient/zones.json",
+      "class": "D",
+      "priority": "P1",
+      "status": "confirmed",
+      "note": "целые механики тихо выключены на Ancient"
+    },
+    {
+      "id": "G2",
+      "zone": "data",
+      "name": "MAP.pro.look — испечён в обе карты, потребителей нет (остаток proLook)",
+      "class": "D",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "G3",
+      "zone": "toolchain",
+      "name": "Bake-цепочка nadeguess разорвана в главном дереве: mapset требует v/vp/pre, guess_bake пишет v/g; baker входит в собственный хэш",
+      "loc": "src/mapset.py:105;tools/nades/guess_bake.py:50",
+      "class": "D",
+      "priority": "P1",
+      "status": "confirmed",
+      "evidence": "эксперимент: обе сборки ядер падали (код 0, «не пересчитался»); v совпадает, vp расходится",
+      "fix": "донести обновлённый guess_bake.py в main (это tooling, не движок)"
+    },
+    {
+      "id": "H1",
+      "zone": "personalities",
+      "name": "PROFILES aim 0.92–1.18 / react 16–27 — ручные числа без цитат; aggr влияет на кости, на позиции — слабо; off-angle обнулён (см. F1)",
+      "loc": "engine/team/rosters.js:5-30",
+      "class": "B",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "H2",
+      "zone": "communication",
+      "name": "voice — хозяин слияния, но обходится прямыми write-функциями (A2); voiceDeadR не инвалидируется между раундами (гипотеза)",
+      "loc": "engine/know/voice.js:185-192",
+      "class": "D",
+      "priority": "P3",
+      "status": "suspected"
+    },
+    {
+      "id": "H1r",
+      "zone": "roles/anchors",
+      "name": "Роумер: два хозяина роли — слот b.role (fov/engagements/move/fight-state) против ctRoleNow/tRole (мозги/экономика/intel)",
+      "loc": "engine/match/weapons-bots.js:173;engine/sense/fov.js:20;engine/bot/engagements.js:169,256;engine/bot/move.js:60;engine/bot/fight-state.js:33;engine/bot/brain-ct-players.js:7",
+      "class": "D",
+      "priority": "P1",
+      "status": "confirmed",
+      "evidence": "b.role ставится один раз по id=='CT4' и никогда не обновляется; ctSeatRoles/ctRoleShift двигают tRole",
+      "fix": "единственный доступ к роли (ctRoleNow); roam-механизм слушает его",
+      "dynamic": "probe4 seed 64911: расхождение стабильно все 8 раундов (CT4 anchorA/roamer-slot, CT1 roamer/-); roam-мув 1 из 8 (посты подавляют), но fight-state смещение и patrol-окна — на неверном игроке; посты CT1: anchor2B (r3,4,8) и anchor2A (r6) — подтверждение H4c"
+    },
+    {
+      "id": "H2a",
+      "zone": "roles/anchors",
+      "name": "GEO[k].anchor — синтетическая точка опорника (55/45 сайт+ctEntry, без демок) как цель гранат, точка броска, референс фейк-контроля и безопасности планта",
+      "loc": "engine/map/sites-spots.js:80;engine/nades/lineups.js:346,348,352,353;engine/nades/decide.js:112,138;engine/bot/brain-t-phases.js:140,159;engine/map/sites-spots.js:119",
+      "class": "B",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "для молотов есть надстройка знания (habitTop, decide.js:139-146) — верный паттерн; смоки/флешки/фейк-чеки — только геометрия",
+      "fix": "целевые точки — из PRO_ROLE/про-позиций с тем же двухуровневым паттерном"
+    },
+    {
+      "id": "H3b",
+      "zone": "roles/anchors",
+      "name": "2-1-2: ротатор «вторым на горячий сайт» (комментарий владельца 14.10) фактически закреплён за A (ks=\"A\")",
+      "loc": "engine/bot/brain-ct-players.js:283-285",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "комментарий устарел после правки v285; siteHeat в ветке не участвует"
+    },
+    {
+      "id": "H4c",
+      "zone": "roles/anchors",
+      "name": "2-1-2 roamer: proRolePost игнорирует ko2 — ref GEO.B.anchor и тег anchor2B при ветке «второй на другой сайт»",
+      "loc": "engine/bot/brain-ct-players.js:322-325",
+      "class": "D",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "при hot=B (ko2=A) данные roam212 ставят на B; фолбэк — на ko2; два разных смысла одного решения"
+    },
+    {
+      "id": "H5d",
+      "zone": "roles/anchors",
+      "name": "BAL.stable2nd — фантомная ручка #9 (не в tuning.js; undefined!==false включает кэш)",
+      "loc": "engine/team/ct-early.js:114;engine/core/tuning.js:11-35",
+      "class": "D",
+      "priority": "P3",
+      "status": "confirmed"
+    },
+    {
+      "id": "H6e",
+      "zone": "roles/anchors",
+      "name": "Roam-патруль: взгляд на спавн врага (не на угрозы), pie-цикл 136 тиков, окно своего звука 4 тика",
+      "loc": "engine/sense/fov.js:60-76;engine/bot/move.js:303-317;engine/sense/fov.js:41",
+      "class": "C",
+      "priority": "P2",
+      "status": "confirmed",
+      "note": "частично A9"
+    }
+  ],
+  "backlogRecheck": {
+    "fixed": [
+      "У-1 (v649)",
+      "У-2 (v647a)",
+      "У-4 (в check)",
+      "У-13 (частично: 40→? см. C2)",
+      "У-17",
+      "У-18 (НЕТ — жив, F5)",
+      "П-01",
+      "П-03 (по коду)",
+      "П-06",
+      "Р2-3 computeZoneDanger (синхронно mapBoot)",
+      "ротейтер×hold (rotatorHold в коде нет)"
+    ],
+    "alive": [
+      "У-5 (в booleans-канале, вне зоны)",
+      "У-7 (B13)",
+      "У-8 (C1)",
+      "У-10 (F4)",
+      "У-11 (A8)",
+      "У-12 (A13→мертвые данные)",
+      "У-15 (tick-step.js:63)",
+      "У-16 (закрыт NADE_FC)",
+      "У-18 (F5)",
+      "Б-1 (частично: 96-тик детектор)",
+      "Б-3 (F3)",
+      "П-04 (по коду — бюджет временем, owner запретил)",
+      "П-05 (TASK_PROP 46 + инлайн-регексы)"
+    ]
+  }
+}

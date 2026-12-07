@@ -1,0 +1,554 @@
+[
+ {
+  "tick": 960,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   634,
+   1414
+  ],
+  "z": -263,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 960,
+  "bot": "CT3",
+  "nick": "karrigan",
+  "at": [
+   630,
+   1403
+  ],
+  "z": -263,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 976,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   638,
+   1418
+  ],
+  "z": -268,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 976,
+  "bot": "CT3",
+  "nick": "karrigan",
+  "at": [
+   634,
+   1397
+  ],
+  "z": -267,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 992,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1754,
+   687
+  ],
+  "z": -165,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1008,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1783,
+   776
+  ],
+  "z": -165,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1008,
+  "bot": "T4",
+  "nick": "zont1x",
+  "at": [
+   1778,
+   789
+  ],
+  "z": -165,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1040,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1770,
+   752
+  ],
+  "z": -164,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1040,
+  "bot": "T4",
+  "nick": "zont1x",
+  "at": [
+   1764,
+   765
+  ],
+  "z": -165,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1056,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1776,
+   756
+  ],
+  "z": -164,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1056,
+  "bot": "T4",
+  "nick": "zont1x",
+  "at": [
+   1755,
+   761
+  ],
+  "z": -165,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1072,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1763,
+   733
+  ],
+  "z": -165,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1072,
+  "bot": "T4",
+  "nick": "zont1x",
+  "at": [
+   1756,
+   746
+  ],
+  "z": -165,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1088,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1777,
+   734
+  ],
+  "z": -164,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1088,
+  "bot": "T4",
+  "nick": "zont1x",
+  "at": [
+   1762,
+   745
+  ],
+  "z": -165,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   712,
+   1576
+  ],
+  "z": -242,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   698,
+   1588
+  ],
+  "z": -244,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1782,
+   748
+  ],
+  "z": -168,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "T4",
+  "nick": "zont1x",
+  "at": [
+   1768,
+   732
+  ],
+  "z": -164,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1120,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   723,
+   1597
+  ],
+  "z": -238,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1120,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   709,
+   1600
+  ],
+  "z": -241,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1136,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   740,
+   1612
+  ],
+  "z": -224,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1136,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   721,
+   1607
+  ],
+  "z": -239,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1152,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   735,
+   1605
+  ],
+  "z": -232,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1264,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   947,
+   1616
+  ],
+  "z": -172,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1264,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   929,
+   1622
+  ],
+  "z": -168,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1456,
+  "bot": "CT2",
+  "nick": "TeSeS",
+  "at": [
+   500,
+   944
+  ],
+  "z": -168,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1456,
+  "bot": "CT3",
+  "nick": "karrigan",
+  "at": [
+   494,
+   924
+  ],
+  "z": -168,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1664,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1416,
+   1324
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1664,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1405,
+   1308
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1680,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1405,
+   1321
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1680,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1404,
+   1306
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1696,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1404,
+   1319
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1696,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1405,
+   1306
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1712,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1405,
+   1321
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1712,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1405,
+   1308
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1728,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1405,
+   1321
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1728,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1406,
+   1308
+  ],
+  "z": -176,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1920,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   1077,
+   1418
+  ],
+  "z": -180,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1920,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   1064,
+   1420
+  ],
+  "z": -180,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1936,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   1073,
+   1398
+  ],
+  "z": -180,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1936,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   1059,
+   1413
+  ],
+  "z": -180,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 3360,
+  "bot": "CT2",
+  "nick": "TeSeS",
+  "at": [
+   960,
+   695
+  ],
+  "z": -169,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3360,
+  "bot": "CT3",
+  "nick": "karrigan",
+  "at": [
+   972,
+   682
+  ],
+  "z": -168,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3376,
+  "bot": "CT2",
+  "nick": "TeSeS",
+  "at": [
+   956,
+   684
+  ],
+  "z": -168,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3376,
+  "bot": "CT3",
+  "nick": "karrigan",
+  "at": [
+   978,
+   692
+  ],
+  "z": -167,
+  "why": " MATE1",
+  "tight": 0
+ }
+]

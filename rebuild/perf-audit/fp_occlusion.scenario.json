@@ -1,0 +1,27 @@
+{
+  "_": "Сценарий FP-обзора (аудит производительности/3D, 07.12). Формат — как rebuild/scenarios.json (pre/tick/check); добавляется в реестр сцен после согласования (в основное дерево не внедрялся, т.к. сценарии трогает приёмка Р8). Прогон харнессом: node rebuild/perf-audit/_fp_scan.js <url> --match N",
+  "scenarios": [
+    {
+      "id": "S-FP-01",
+      "title": "FP-камера TN1R, Mirage м3 р1 тик 1975: кадр не перекрыт однотонной поверхностью",
+      "map": "mirage", "match": 3, "tick": 1975, "bot": "T2",
+      "pre": "freshMatch(3); while(tick<1974) stepTick(); paused=true; accumulator=0; D3.cam='fp'; D3.fpLock='T2'; D3.fpYaw=0; D3.fpPitch=0; d3Frame();",
+      "check": "(function(){ var e=D3.eye,M=m3(),tr=nadeTraceFn(),g=m3Game(M,e[0],e[2]),ez=e[1]/0.4; var tgp=m3Game(M,D3.tgt[0],D3.tgt[2]),tz=D3.tgt[1]/0.4; var vx=tgp[0]-g[0],vy=tgp[1]-g[1],vz=tz-ez,vl=Math.hypot(vx,vy,vz)||1; var vr=tr([g[0],g[1],ez],[g[0]+vx/vl*45,g[1]+vy/vl*45,ez+vz/vl*45],8); var dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],tight=0; for(var i=0;i<6;i++){var r=tr([g[0],g[1],ez],[g[0]+dirs[i][0]*40,g[1]+dirs[i][1]*40,ez+dirs[i][2]*40],8); if(r&&r.t<0.5)tight++;} return JSON.stringify({ok: tight<5 && !(vr&&vr.t<0.6), tight: tight, viewHit: vr?+vr.t.toFixed(2):null}); })()",
+      "expect": "ok=true",
+      "origin": "дефект владельца 07.12: матч 3, раунд 1, тик 1975, FP за TN1R — экран перекрыт однотонной поверхностью"
+    },
+    {
+      "id": "S-FP-02",
+      "title": "FP-скан без INSIDE/WALL35/VIEWBLOCKED: обе карты, матчи 3/7/11, тики 960–3400, все живые боты",
+      "map": "mirage+ancient", "match": "3,7,11",
+      "harness": "node rebuild/perf-audit/_fp_scan.js <url> --match N --out scan.json",
+      "expect": "0 событий INSIDE/WALL35/VIEWBLOCKED; MATEFRONT — только в спавн-кластерах первых 30 тиков live-фазы (не дефект камеры)",
+      "acceptance": "после исправления: скан чистый; живой прогон _fp_live.js даёт нормальный кадр; sim.js check + 22/22 сцен без регрессий; метка владельца из исходного сообщения воспроизведена и гаснет"
+    }
+  ],
+  "criteria": {
+    "кадр": "доля площади кадра FP, покрытая гранью полигона, не являющейся целью взгляда, ≤ 30% (замер покадровой съёмкой сканера на 100 случайных (бот,тик) парах)",
+    "поведение": "исправление не вносит смещение камеры в пустоту: выталкивание считается только при пересечении глаза с визуальным солидом/торсом; в открытом пространстве камера совпадает с глазами бота с точностью ≤2 ед.",
+    "регресс": "sim.js check 0 ошибок; L0; 22/22 сцен; отпечаток 6 матчей не меняется (правка только показа)"
+  }
+}

@@ -1,0 +1,1610 @@
+[
+ {
+  "tick": 960,
+  "bot": "CT2",
+  "nick": "TeSeS",
+  "at": [
+   975,
+   196
+  ],
+  "z": 29,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 960,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   977,
+   190
+  ],
+  "z": 29,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 960,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   998,
+   1780
+  ],
+  "z": -160,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 960,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1005,
+   1775
+  ],
+  "z": -159,
+  "why": " MATE2",
+  "tight": 0
+ },
+ {
+  "tick": 960,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1018,
+   1760
+  ],
+  "z": -159,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 976,
+  "bot": "CT2",
+  "nick": "TeSeS",
+  "at": [
+   973,
+   203
+  ],
+  "z": 24,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 976,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   977,
+   198
+  ],
+  "z": 26,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 976,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1003,
+   1774
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 976,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1009,
+   1770
+  ],
+  "z": -163,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 976,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1023,
+   1755
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 992,
+  "bot": "CT2",
+  "nick": "TeSeS",
+  "at": [
+   968,
+   223
+  ],
+  "z": 23,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 992,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   984,
+   216
+  ],
+  "z": 23,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 992,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1009,
+   1755
+  ],
+  "z": -163,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 992,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1028,
+   1764
+  ],
+  "z": -163,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1008,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   1042,
+   205
+  ],
+  "z": 24,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1008,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   1029,
+   203
+  ],
+  "z": 24,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1024,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1033,
+   1718
+  ],
+  "z": -160,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1024,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1063,
+   1737
+  ],
+  "z": -163,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1024,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1085,
+   1734
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1040,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1047,
+   1708
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1040,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1072,
+   1721
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1040,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1062,
+   1699
+  ],
+  "z": -164,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1040,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1085,
+   1723
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1056,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1053,
+   1697
+  ],
+  "z": -165,
+  "why": " MATE2",
+  "tight": 0
+ },
+ {
+  "tick": 1056,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1072,
+   1707
+  ],
+  "z": -163,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1056,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1067,
+   1686
+  ],
+  "z": -166,
+  "why": " MATE2",
+  "tight": 0
+ },
+ {
+  "tick": 1056,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1085,
+   1709
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1072,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   1024,
+   291
+  ],
+  "z": 24,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1072,
+  "bot": "CT3",
+  "nick": "karrigan",
+  "at": [
+   1030,
+   312
+  ],
+  "z": 25,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1072,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1058,
+   1686
+  ],
+  "z": -166,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1072,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1072,
+   1695
+  ],
+  "z": -164,
+  "why": " MATE2",
+  "tight": 0
+ },
+ {
+  "tick": 1072,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1085,
+   1698
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1088,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   1006,
+   307
+  ],
+  "z": 25,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1088,
+  "bot": "CT3",
+  "nick": "karrigan",
+  "at": [
+   1008,
+   320
+  ],
+  "z": 26,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1088,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   974,
+   333
+  ],
+  "z": 27,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1088,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1059,
+   1667
+  ],
+  "z": -169,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1088,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1072,
+   1678
+  ],
+  "z": -166,
+  "why": " MATE2",
+  "tight": 0
+ },
+ {
+  "tick": 1088,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1085,
+   1690
+  ],
+  "z": -164,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   990,
+   308
+  ],
+  "z": 25,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "CT3",
+  "nick": "karrigan",
+  "at": [
+   984,
+   321
+  ],
+  "z": 25,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1061,
+   1647
+  ],
+  "z": -170,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1075,
+   1656
+  ],
+  "z": -170,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1104,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1084,
+   1679
+  ],
+  "z": -165,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1120,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1069,
+   1631
+  ],
+  "z": -174,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1120,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1083,
+   1632
+  ],
+  "z": -171,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1120,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1081,
+   1659
+  ],
+  "z": -168,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1136,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1079,
+   1619
+  ],
+  "z": -175,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1136,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1094,
+   1616
+  ],
+  "z": -167,
+  "why": " MATE2",
+  "tight": 0
+ },
+ {
+  "tick": 1136,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1081,
+   1635
+  ],
+  "z": -171,
+  "why": " MATE2",
+  "tight": 0
+ },
+ {
+  "tick": 1152,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   969,
+   350
+  ],
+  "z": 29,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1152,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   964,
+   365
+  ],
+  "z": 37,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1152,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1084,
+   1616
+  ],
+  "z": -172,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1152,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1107,
+   1613
+  ],
+  "z": -160,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1152,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1088,
+   1629
+  ],
+  "z": -169,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1168,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   960,
+   353
+  ],
+  "z": 30,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1168,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   963,
+   365
+  ],
+  "z": 37,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1168,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1090,
+   1616
+  ],
+  "z": -169,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1168,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1095,
+   1628
+  ],
+  "z": -166,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1184,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   953,
+   353
+  ],
+  "z": 29,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1184,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   963,
+   365
+  ],
+  "z": 37,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1184,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1100,
+   1613
+  ],
+  "z": -160,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1184,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1097,
+   1627
+  ],
+  "z": -165,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1200,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   949,
+   355
+  ],
+  "z": 29,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1200,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   964,
+   367
+  ],
+  "z": 37,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1200,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1116,
+   1602
+  ],
+  "z": -160,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1200,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1102,
+   1618
+  ],
+  "z": -163,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1216,
+  "bot": "CT0",
+  "nick": "kyousuke",
+  "at": [
+   944,
+   372
+  ],
+  "z": 37,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1216,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   964,
+   366
+  ],
+  "z": 37,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1280,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   969,
+   357
+  ],
+  "z": 30,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1280,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   966,
+   370
+  ],
+  "z": 37,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1296,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   956,
+   361
+  ],
+  "z": 37,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1296,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   968,
+   374
+  ],
+  "z": 45,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1312,
+  "bot": "CT1",
+  "nick": "m0NESY",
+  "at": [
+   945,
+   370
+  ],
+  "z": 37,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1312,
+  "bot": "CT4",
+  "nick": "NiKo",
+  "at": [
+   965,
+   369
+  ],
+  "z": 37,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1360,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1386,
+   1569
+  ],
+  "z": -149,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1360,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1382,
+   1549
+  ],
+  "z": -131,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1376,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1387,
+   1559
+  ],
+  "z": -143,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1376,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1393,
+   1545
+  ],
+  "z": -122,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1408,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1388,
+   1568
+  ],
+  "z": -148,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1408,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1386,
+   1549
+  ],
+  "z": -129,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1424,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1385,
+   1555
+  ],
+  "z": -137,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1424,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1398,
+   1538
+  ],
+  "z": -108,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1472,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1400,
+   1531
+  ],
+  "z": -97,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 1472,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1384,
+   1548
+  ],
+  "z": -128,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 1568,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1452,
+   1495
+  ],
+  "z": -49,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2080,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1635,
+   1269
+  ],
+  "z": 8,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2096,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1623,
+   1243
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2096,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1630,
+   1261
+  ],
+  "z": 8,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2112,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1623,
+   1241
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2112,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1627,
+   1254
+  ],
+  "z": 4,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2128,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1623,
+   1233
+  ],
+  "z": 8,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2128,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1624,
+   1249
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2144,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1625,
+   1223
+  ],
+  "z": 8,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2144,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1621,
+   1240
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2160,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1630,
+   1212
+  ],
+  "z": 3,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2160,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1606,
+   1310
+  ],
+  "z": 1,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2160,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1618,
+   1232
+  ],
+  "z": 8,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2176,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1606,
+   1296
+  ],
+  "z": 2,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2176,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1596,
+   1283
+  ],
+  "z": 5,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2192,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1612,
+   1290
+  ],
+  "z": 1,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2192,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1596,
+   1283
+  ],
+  "z": 5,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2208,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1611,
+   1271
+  ],
+  "z": 9,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2208,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1596,
+   1283
+  ],
+  "z": 5,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2512,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1445,
+   1195
+  ],
+  "z": 87,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2528,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1435,
+   1194
+  ],
+  "z": 91,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2544,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1429,
+   1193
+  ],
+  "z": 94,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2544,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1416,
+   1190
+  ],
+  "z": 106,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2560,
+  "bot": "T1",
+  "nick": "sh1ro",
+  "at": [
+   1429,
+   1189
+  ],
+  "z": 94,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2560,
+  "bot": "T2",
+  "nick": "TN1R",
+  "at": [
+   1416,
+   1179
+  ],
+  "z": 106,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2896,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1625,
+   1218
+  ],
+  "z": 8,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2896,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1610,
+   1227
+  ],
+  "z": 8,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2912,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1624,
+   1234
+  ],
+  "z": 8,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2912,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1611,
+   1235
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2928,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1624,
+   1247
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2928,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1611,
+   1244
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2944,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1621,
+   1255
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2944,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1606,
+   1245
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2960,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1619,
+   1258
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2960,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1606,
+   1245
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2976,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1617,
+   1261
+  ],
+  "z": 8,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 2976,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1606,
+   1245
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2992,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1617,
+   1258
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 2992,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1608,
+   1245
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3008,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1622,
+   1258
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3008,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1609,
+   1245
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3024,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1625,
+   1252
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3024,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1611,
+   1246
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3040,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1625,
+   1244
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3040,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1612,
+   1249
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3056,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1624,
+   1242
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3056,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1610,
+   1247
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3072,
+  "bot": "T0",
+  "nick": "donk",
+  "at": [
+   1623,
+   1233
+  ],
+  "z": 4,
+  "why": " MATE1",
+  "tight": 0
+ },
+ {
+  "tick": 3072,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1610,
+   1247
+  ],
+  "z": 4,
+  "why": " MATEFRONT1",
+  "tight": 0
+ },
+ {
+  "tick": 3088,
+  "bot": "T3",
+  "nick": "magixx",
+  "at": [
+   1616,
+   1251
+  ],
+  "z": 4,
+  "why": " MATEFRONT1",
+  "tight": 0
+ }
+]

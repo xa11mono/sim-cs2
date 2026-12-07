@@ -1,0 +1,2210 @@
+{
+ "meta": {
+  "rev": "v649 (CHANGELOG 06.12; дерево не менялось 07.12)",
+  "date": "2026-12-06T22:14:22.326Z",
+  "machine": "Ryzen 7 7800X3D / 16GB / RTX 3070 / Win10; Chromium(Edge 144)/headless-shell, WebGL2",
+  "harness": "rebuild/perf-audit/_pf.js (rAF-дельты, stepTick-обёртка, CDP Profiler 250мкс, nvidia-smi 1Гц)",
+  "notes": [
+   "часть прогонов цепочки-2 с меткой 3d была фактически 2D (дефект R-1) — заменены цепочкой-3",
+   "GC PerformanceObserver в Edge не эмитит — GC по CDP self",
+   "rAF в окне без vsync-капа: p50 5мс = 200fps; на 60Гц мониторе владельца p50=16.7"
+  ]
+ },
+ "runs": {
+  "b8080_ancient_3d": {
+   "mode": "live2d",
+   "page": "ancient-radar.html",
+   "headless": false,
+   "secs": 40,
+   "frames": {
+    "n": 9764,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 5.1,
+    "p999": 35,
+    "max": 635.1,
+    "over": {
+     "50": 10,
+     "100": 4,
+     "16.67": 18,
+     "33.3": 12
+    }
+   },
+   "frameJS": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+   },
+   "ticks": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null,
+    "over50": 0,
+    "over500": 0,
+    "rate": 0
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 6,
+    "ms": 1038
+   },
+   "gpuUtil": {
+    "avg": 36,
+    "max": 44
+   },
+   "heapMB": null,
+   "d3": null,
+   "wk": null,
+   "selfTop": [
+    [
+     "(idle):-1",
+     56.4
+    ],
+    [
+     "(program):-1",
+     11.5
+    ],
+    [
+     "mkUnpack:43978",
+     10.5
+    ],
+    [
+     "(anon):43978",
+     6.6
+    ],
+    [
+     "decode:-1",
+     1.7
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.5
+    ],
+    [
+     "d3Frame:43978",
+     1.4
+    ],
+    [
+     "(garbage collector):-1",
+     1.2
+    ],
+    [
+     "draw2:43978",
+     0.5
+    ],
+    [
+     "drawImage:-1",
+     0.5
+    ],
+    [
+     "uniform4fv:-1",
+     0.4
+    ],
+    [
+     "bindBuffer:-1",
+     0.4
+    ]
+   ],
+   "errs": [],
+   "slowTicks": []
+  },
+  "b8080_mirage_3d": {
+   "mode": "live2d",
+   "page": "mirage-radar.html",
+   "headless": false,
+   "secs": 40,
+   "frames": {
+    "n": 9798,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 5.1,
+    "p999": 35,
+    "max": 675.1,
+    "over": {
+     "50": 8,
+     "100": 5,
+     "16.67": 16,
+     "33.3": 12
+    }
+   },
+   "frameJS": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+   },
+   "ticks": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null,
+    "over50": 0,
+    "over500": 0,
+    "rate": 0
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 7,
+    "ms": 1249
+   },
+   "gpuUtil": {
+    "avg": 38,
+    "max": 43
+   },
+   "heapMB": null,
+   "d3": null,
+   "wk": null,
+   "selfTop": [
+    [
+     "(idle):-1",
+     56.5
+    ],
+    [
+     "(program):-1",
+     12
+    ],
+    [
+     "mkUnpack:54705",
+     9.8
+    ],
+    [
+     "(anon):54705",
+     7
+    ],
+    [
+     "decode:-1",
+     1.6
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.6
+    ],
+    [
+     "(garbage collector):-1",
+     1.2
+    ],
+    [
+     "d3Frame:54705",
+     1.2
+    ],
+    [
+     "draw2:54705",
+     0.5
+    ],
+    [
+     "uniform4fv:-1",
+     0.4
+    ],
+    [
+     "drawImage:-1",
+     0.4
+    ],
+    [
+     "d3Tag:54705",
+     0.3
+    ]
+   ],
+   "errs": [],
+   "slowTicks": []
+  },
+  "m_2d_headless": {
+   "mode": "live2d",
+   "page": "page-mirage.html",
+   "headless": true,
+   "secs": 25,
+   "frames": {
+    "n": 1509,
+    "p50": 16.7,
+    "p95": 16.7,
+    "p99": 16.8,
+    "p999": 83.2,
+    "max": 133.3,
+    "over": {
+     "50": 5,
+     "100": 1,
+     "16.67": 948,
+     "33.3": 7
+    }
+   },
+   "frameJS": {
+    "n": 1509,
+    "p50": 1.699999988079071,
+    "p95": 6.9000000059604645,
+    "max": 122.09999999403954
+   },
+   "ticks": {
+    "n": 1642,
+    "p50": 1,
+    "p95": 5.8,
+    "p99": 9.2,
+    "max": 121.3,
+    "over50": 2,
+    "over500": 0,
+    "rate": 64.2
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 5,
+    "ms": 390
+   },
+   "gpuUtil": {
+    "avg": 27,
+    "max": 41
+   },
+   "heapMB": {
+    "first": 159.3,
+    "last": 159.3,
+    "min": 159.3,
+    "max": 159.3
+   },
+   "d3": null,
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     66.7
+    ],
+    [
+     "(program):-1",
+     18.2
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     3.9
+    ],
+    [
+     "relax:30148",
+     0.8
+    ],
+    [
+     "m3NadeTrace:28879",
+     0.8
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     0.5
+    ],
+    [
+     "mkSnapshot:63575",
+     0.3
+    ],
+    [
+     "hypot2:1744",
+     0.3
+    ],
+    [
+     "pointInPoly:27858",
+     0.3
+    ],
+    [
+     "fillText:-1",
+     0.3
+    ],
+    [
+     "drawImage:-1",
+     0.3
+    ],
+    [
+     "(garbage collector):-1",
+     0.3
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     121,
+     961,
+     1,
+     "live"
+    ],
+    [
+     64,
+     981,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "m_3d_gpu": {
+   "mode": "live3d",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 30,
+   "frames": {
+    "n": 5872,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 10,
+    "p999": 80,
+    "max": 140.1,
+    "over": {
+     "50": 10,
+     "100": 4,
+     "16.67": 16,
+     "33.3": 13
+    }
+   },
+   "frameJS": {
+    "n": 5872,
+    "p50": 0.5,
+    "p95": 4.5999999940395355,
+    "max": 118.89999997615814
+   },
+   "ticks": {
+    "n": 1967,
+    "p50": 1.5,
+    "p95": 5.9,
+    "p99": 9.5,
+    "max": 118.1,
+    "over50": 2,
+    "over500": 0,
+    "rate": 64
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 6,
+    "ms": 484
+   },
+   "gpuUtil": {
+    "avg": 28,
+    "max": 62
+   },
+   "heapMB": {
+    "first": 110.6,
+    "last": 110.6,
+    "min": 110.6,
+    "max": 110.6
+   },
+   "d3": null,
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     64.1
+    ],
+    [
+     "(program):-1",
+     12.5
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     4.7
+    ],
+    [
+     "getBoundingClientRect:-1",
+     0.9
+    ],
+    [
+     "(anon):51400",
+     0.9
+    ],
+    [
+     "fillText:-1",
+     0.9
+    ],
+    [
+     "m3NadeTrace:28879",
+     0.7
+    ],
+    [
+     "relax:30148",
+     0.7
+    ],
+    [
+     "drawImage:-1",
+     0.7
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     0.7
+    ],
+    [
+     "pointInPoly:27858",
+     0.5
+    ],
+    [
+     "mkSnapshot:63575",
+     0.4
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     118,
+     961,
+     1,
+     "live"
+    ],
+    [
+     63,
+     981,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "m_3d_headless": {
+   "mode": "live3d",
+   "page": "page-mirage.html",
+   "headless": true,
+   "secs": 30,
+   "frames": {
+    "n": 1804,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "p999": 116.7,
+    "max": 300,
+    "over": {
+     "50": 8,
+     "100": 4,
+     "16.67": 1113,
+     "33.3": 10
+    }
+   },
+   "frameJS": {
+    "n": 1804,
+    "p50": 2.199999988079071,
+    "p95": 8.800000011920929,
+    "max": 120.80000001192093
+   },
+   "ticks": {
+    "n": 1968,
+    "p50": 1.6,
+    "p95": 6.9,
+    "p99": 10.5,
+    "max": 119.9,
+    "over50": 2,
+    "over500": 0,
+    "rate": 63.7
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 7,
+    "ms": 714
+   },
+   "gpuUtil": {
+    "avg": 21,
+    "max": 46
+   },
+   "heapMB": {
+    "first": 202.2,
+    "last": 202.2,
+    "min": 202.2,
+    "max": 202.2
+   },
+   "d3": null,
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     63
+    ],
+    [
+     "(program):-1",
+     18.4
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     4.8
+    ],
+    [
+     "relax:30148",
+     1.1
+    ],
+    [
+     "m3NadeTrace:28879",
+     0.9
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     0.6
+    ],
+    [
+     "pointInPoly:27858",
+     0.4
+    ],
+    [
+     "mkSnapshot:63575",
+     0.4
+    ],
+    [
+     "hypot2:1744",
+     0.4
+    ],
+    [
+     "fillText:-1",
+     0.3
+    ],
+    [
+     "(garbage collector):-1",
+     0.3
+    ],
+    [
+     "(anon):51400",
+     0.3
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     120,
+     961,
+     1,
+     "live"
+    ],
+    [
+     65,
+     981,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "m_dbg": {
+   "mode": "live2d",
+   "page": "page-mirage.html",
+   "headless": true,
+   "secs": 6,
+   "frames": {
+    "n": 364,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 66.6,
+    "over": {
+     "50": 1,
+     "100": 0,
+     "16.67": 222,
+     "33.3": 1
+    }
+   },
+   "ticks": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null,
+    "over50": 0,
+    "over500": 0,
+    "rate": 0
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 0,
+    "ms": 0
+   },
+   "gpuUtil": null,
+   "heapMB": {
+    "first": 141.1,
+    "last": 141.1,
+    "min": 141.1,
+    "max": 141.1
+   },
+   "d3": null,
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [],
+   "errs": [],
+   "slowTicks": []
+  },
+  "p_3dh_gpu": {
+   "mode": "live3dh",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 30,
+   "frames": {
+    "n": 6311,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 10,
+    "p999": 60.1,
+    "max": 130,
+    "over": {
+     "50": 8,
+     "100": 1,
+     "16.67": 14,
+     "33.3": 10
+    }
+   },
+   "frameJS": {
+    "n": 6311,
+    "p50": 0.699999988079071,
+    "p95": 5,
+    "max": 119.09999999403954
+   },
+   "ticks": {
+    "n": 2098,
+    "p50": 1.7,
+    "p95": 6.5,
+    "p99": 9.6,
+    "max": 117.4,
+    "over50": 2,
+    "over500": 0,
+    "rate": 64.1
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 6,
+    "ms": 470
+   },
+   "gpuUtil": {
+    "avg": 36,
+    "max": 41
+   },
+   "heapMB": {
+    "first": 132.4,
+    "last": 199.3,
+    "min": 112.3,
+    "max": 231.1
+   },
+   "d3": {
+    "drawCalls": 174,
+    "tris": 146908,
+    "chunks": "26/81",
+    "shadowMs": 2,
+    "confirmedFrames": 30
+   },
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     62.2
+    ],
+    [
+     "(program):-1",
+     10.2
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     4.3
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.2
+    ],
+    [
+     "d3Frame:53208",
+     0.9
+    ],
+    [
+     "relax:30148",
+     0.9
+    ],
+    [
+     "m3NadeTrace:28879",
+     0.8
+    ],
+    [
+     "(anon):65555",
+     0.7
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     0.6
+    ],
+    [
+     "pointInPoly:27858",
+     0.6
+    ],
+    [
+     "mkSnapshot:63575",
+     0.4
+    ],
+    [
+     "draw2:53752",
+     0.4
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     117,
+     961,
+     1,
+     "live"
+    ],
+    [
+     61,
+     981,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "p_3dp_gpu": {
+   "mode": "live3dp",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 30,
+   "frames": {
+    "n": 6305,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 10,
+    "p999": 60,
+    "max": 130,
+    "over": {
+     "50": 8,
+     "100": 1,
+     "16.67": 15,
+     "33.3": 11
+    }
+   },
+   "frameJS": {
+    "n": 6305,
+    "p50": 0.699999988079071,
+    "p95": 4.9000000059604645,
+    "max": 128.7999999821186
+   },
+   "ticks": {
+    "n": 2098,
+    "p50": 1.7,
+    "p95": 6.2,
+    "p99": 9.5,
+    "max": 127,
+    "over50": 2,
+    "over500": 0,
+    "rate": 64.2
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 6,
+    "ms": 471
+   },
+   "gpuUtil": {
+    "avg": 36,
+    "max": 41
+   },
+   "heapMB": {
+    "first": 133.2,
+    "last": 191.5,
+    "min": 113,
+    "max": 237.9
+   },
+   "d3": {
+    "drawCalls": 174,
+    "tris": 146908,
+    "chunks": "26/81",
+    "shadowMs": 2,
+    "confirmedFrames": 30
+   },
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     62.6
+    ],
+    [
+     "(program):-1",
+     10.1
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     4.2
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.3
+    ],
+    [
+     "d3Frame:53208",
+     0.9
+    ],
+    [
+     "m3NadeTrace:28879",
+     0.9
+    ],
+    [
+     "relax:30148",
+     0.8
+    ],
+    [
+     "(anon):65555",
+     0.6
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     0.6
+    ],
+    [
+     "pointInPoly:27858",
+     0.5
+    ],
+    [
+     "mkSnapshot:63575",
+     0.4
+    ],
+    [
+     "drawImage:-1",
+     0.4
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     127,
+     961,
+     1,
+     "live"
+    ],
+    [
+     65,
+     981,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "p_anc3d_gpu": {
+   "mode": "live3d",
+   "page": "page-ancient.html",
+   "headless": false,
+   "secs": 30,
+   "frames": {
+    "n": 6278,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 10,
+    "p999": 65,
+    "max": 130.1,
+    "over": {
+     "50": 9,
+     "100": 4,
+     "16.67": 15,
+     "33.3": 11
+    }
+   },
+   "frameJS": {
+    "n": 6278,
+    "p50": 0.699999988079071,
+    "p95": 4.699999988079071,
+    "max": 127.5
+   },
+   "ticks": {
+    "n": 2093,
+    "p50": 1.8,
+    "p95": 6.4,
+    "p99": 8.7,
+    "max": 126,
+    "over50": 2,
+    "over500": 0,
+    "rate": 64
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 5,
+    "ms": 442
+   },
+   "gpuUtil": {
+    "avg": 37,
+    "max": 61
+   },
+   "heapMB": {
+    "first": 366,
+    "last": 317.8,
+    "min": 170.1,
+    "max": 366
+   },
+   "d3": {
+    "drawCalls": 337,
+    "tris": 473315,
+    "chunks": "57/165",
+    "shadowMs": 1,
+    "confirmedFrames": 30
+   },
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     62.1
+    ],
+    [
+     "(program):-1",
+     10.4
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     3.5
+    ],
+    [
+     "m3NadeTrace:18152",
+     1.4
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.4
+    ],
+    [
+     "d3Frame:42481",
+     0.9
+    ],
+    [
+     "(anon):18843",
+     0.9
+    ],
+    [
+     "hypot2:1744",
+     0.6
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     0.6
+    ],
+    [
+     "(anon):54828",
+     0.5
+    ],
+    [
+     "relax:19421",
+     0.5
+    ],
+    [
+     "(anon):18881",
+     0.5
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     115,
+     961,
+     1,
+     "live"
+    ],
+    [
+     126,
+     1127,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "p_crowd_gpu": {
+   "mode": "live3d",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 40,
+   "frames": {
+    "n": 8301,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 5.1,
+    "p999": 55,
+    "max": 145.1,
+    "over": {
+     "50": 11,
+     "100": 3,
+     "16.67": 21,
+     "33.3": 14
+    }
+   },
+   "frameJS": {
+    "n": 8301,
+    "p50": 0.6000000238418579,
+    "p95": 1.4000000059604645,
+    "max": 142.5
+   },
+   "ticks": {
+    "n": 2742,
+    "p50": 0.1,
+    "p95": 1.2,
+    "p99": 2.6,
+    "max": 140.1,
+    "over50": 2,
+    "over500": 0,
+    "rate": 64
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 7,
+    "ms": 580
+   },
+   "gpuUtil": {
+    "avg": 36,
+    "max": 41
+   },
+   "heapMB": {
+    "first": 133.5,
+    "last": 206.9,
+    "min": 111,
+    "max": 206.9
+   },
+   "d3": {
+    "drawCalls": 258,
+    "tris": 265506,
+    "chunks": "43/81",
+    "shadowMs": 1,
+    "confirmedFrames": 40
+   },
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     74.4
+    ],
+    [
+     "(program):-1",
+     9.2
+    ],
+    [
+     "getBoundingClientRect:-1",
+     2.1
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     1.2
+    ],
+    [
+     "d3Frame:53208",
+     0.7
+    ],
+    [
+     "drawImage:-1",
+     0.7
+    ],
+    [
+     "(anon):46270",
+     0.5
+    ],
+    [
+     "draw2:53752",
+     0.5
+    ],
+    [
+     "mkSnapshot:63575",
+     0.4
+    ],
+    [
+     "uniform4fv:-1",
+     0.4
+    ],
+    [
+     "(anon):5",
+     0.4
+    ],
+    [
+     "bindBuffer:-1",
+     0.3
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     140,
+     961,
+     1,
+     "live"
+    ],
+    [
+     72,
+     2332,
+     2,
+     "live"
+    ]
+   ]
+  },
+  "p_dbg_idle3d": {
+   "mode": "idle3d",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 6,
+   "frames": {
+    "n": 13269,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 5.1,
+    "p999": 5.1,
+    "max": 90.1,
+    "over": {
+     "50": 3,
+     "100": 0,
+     "16.67": 4,
+     "33.3": 3
+    }
+   },
+   "frameJS": {
+    "n": 13269,
+    "p50": 0.29999998211860657,
+    "p95": 0.4000000059604645,
+    "max": 6.299999982118607
+   },
+   "ticks": {
+    "n": 7,
+    "p50": 1,
+    "p95": 1.3,
+    "p99": 1.3,
+    "max": 1.5,
+    "over50": 0,
+    "over500": 0,
+    "rate": 0.1
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 1,
+    "ms": 75
+   },
+   "gpuUtil": {
+    "avg": 28,
+    "max": 57
+   },
+   "heapMB": {
+    "first": 113.2,
+    "last": 113,
+    "min": 111,
+    "max": 113.5
+   },
+   "d3": null,
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     89.6
+    ],
+    [
+     "(program):-1",
+     5.1
+    ],
+    [
+     "(anon):51400",
+     0.7
+    ],
+    [
+     "drawImage:-1",
+     0.6
+    ],
+    [
+     "(anon):51065",
+     0.4
+    ],
+    [
+     "fillText:-1",
+     0.3
+    ],
+    [
+     "lineTo:-1",
+     0.3
+    ],
+    [
+     "(anon):5",
+     0.2
+    ],
+    [
+     "(anon):65555",
+     0.2
+    ],
+    [
+     "(garbage collector):-1",
+     0.1
+    ],
+    [
+     "getElementById:-1",
+     0.1
+    ],
+    [
+     "stroke:-1",
+     0.1
+    ]
+   ],
+   "errs": [],
+   "slowTicks": []
+  },
+  "p_idle3d_gpu": {
+   "mode": "idle3d",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 20,
+   "frames": {
+    "n": 4435,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 5.1,
+    "p999": 25,
+    "max": 105.1,
+    "over": {
+     "50": 2,
+     "100": 2,
+     "16.67": 6,
+     "33.3": 5
+    }
+   },
+   "frameJS": {
+    "n": 4435,
+    "p50": 0.19999998807907104,
+    "p95": 0.4000000059604645,
+    "max": 7.0999999940395355
+   },
+   "ticks": {
+    "n": 7,
+    "p50": 0.9,
+    "p95": 1.1,
+    "p99": 1.1,
+    "max": 1.7,
+    "over50": 0,
+    "over500": 0,
+    "rate": 0.3
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 1,
+    "ms": 83
+   },
+   "gpuUtil": {
+    "avg": 35,
+    "max": 51
+   },
+   "heapMB": {
+    "first": 110.6,
+    "last": 118.1,
+    "min": 110.5,
+    "max": 133.7
+   },
+   "d3": {
+    "drawCalls": 302,
+    "tris": 280633,
+    "chunks": "70/81",
+    "shadowMs": 2,
+    "confirmedFrames": 20
+   },
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     92.5
+    ],
+    [
+     "(program):-1",
+     3.3
+    ],
+    [
+     "drawImage:-1",
+     0.4
+    ],
+    [
+     "(anon):51065",
+     0.3
+    ],
+    [
+     "scoreboardUpdate:55219",
+     0.2
+    ],
+    [
+     "get:52420",
+     0.2
+    ],
+    [
+     "(anon):5",
+     0.2
+    ],
+    [
+     "getBoundingClientRect:-1",
+     0.2
+    ],
+    [
+     "(anon):65555",
+     0.2
+    ],
+    [
+     "fillText:-1",
+     0.1
+    ],
+    [
+     "requestAnimationFrame:-1",
+     0.1
+    ],
+    [
+     "d3Frame:53208",
+     0.1
+    ]
+   ],
+   "errs": [],
+   "slowTicks": []
+  },
+  "p_m2d_gpu": {
+   "mode": "live2d",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 25,
+   "frames": {
+    "n": 4915,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 5.1,
+    "p999": 74.9,
+    "max": 134.9,
+    "over": {
+     "50": 8,
+     "100": 3,
+     "16.67": 13,
+     "33.3": 10
+    }
+   },
+   "frameJS": {
+    "n": 4915,
+    "p50": 0.5,
+    "p95": 4.0999999940395355,
+    "max": 120.60000002384186
+   },
+   "ticks": {
+    "n": 1640,
+    "p50": 1.2,
+    "p95": 6,
+    "p99": 8.8,
+    "max": 119.3,
+    "over50": 2,
+    "over500": 0,
+    "rate": 64
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 4,
+    "ms": 327
+   },
+   "gpuUtil": {
+    "avg": 35,
+    "max": 72
+   },
+   "heapMB": {
+    "first": 161.2,
+    "last": 171.3,
+    "min": 109.8,
+    "max": 191.1
+   },
+   "d3": null,
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     69.5
+    ],
+    [
+     "(program):-1",
+     8
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     4.5
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.1
+    ],
+    [
+     "m3NadeTrace:28879",
+     0.9
+    ],
+    [
+     "(anon):51400",
+     0.9
+    ],
+    [
+     "fillText:-1",
+     0.8
+    ],
+    [
+     "relax:30148",
+     0.7
+    ],
+    [
+     "drawImage:-1",
+     0.7
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     0.5
+    ],
+    [
+     "pointInPoly:27858",
+     0.4
+    ],
+    [
+     "(anon):51065",
+     0.4
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     119,
+     961,
+     1,
+     "live"
+    ],
+    [
+     66,
+     981,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "p_ovl_gpu": {
+   "mode": "overlays3d",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 30,
+   "frames": {
+    "n": 6280,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 10,
+    "p999": 59.9,
+    "max": 130,
+    "over": {
+     "50": 8,
+     "100": 2,
+     "16.67": 15,
+     "33.3": 10
+    }
+   },
+   "frameJS": {
+    "n": 6280,
+    "p50": 1.2000000178813934,
+    "p95": 5.5999999940395355,
+    "max": 118.30000001192093
+   },
+   "ticks": {
+    "n": 2102,
+    "p50": 1.7,
+    "p95": 6.4,
+    "p99": 9.6,
+    "max": 116.1,
+    "over50": 2,
+    "over500": 0,
+    "rate": 64.1
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 6,
+    "ms": 459
+   },
+   "gpuUtil": {
+    "avg": 36,
+    "max": 43
+   },
+   "heapMB": {
+    "first": 118.8,
+    "last": 241.3,
+    "min": 114.8,
+    "max": 241.3
+   },
+   "d3": {
+    "drawCalls": 174,
+    "tris": 146908,
+    "chunks": "26/81",
+    "shadowMs": 1,
+    "confirmedFrames": 30
+   },
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     52.1
+    ],
+    [
+     "(program):-1",
+     10.3
+    ],
+    [
+     "(anon):50586",
+     9.7
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     4.4
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.3
+    ],
+    [
+     "m3NadeTrace:28879",
+     0.9
+    ],
+    [
+     "relax:30148",
+     0.8
+    ],
+    [
+     "d3Frame:53208",
+     0.8
+    ],
+    [
+     "(anon):65555",
+     0.6
+    ],
+    [
+     "pointInPoly:27858",
+     0.5
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     0.5
+    ],
+    [
+     "mkSnapshot:63575",
+     0.4
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     116,
+     961,
+     1,
+     "live"
+    ],
+    [
+     61,
+     981,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "p_soak_gpu": {
+   "mode": "live3d",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 150,
+   "frames": {
+    "n": 28635,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 15,
+    "p999": 60,
+    "max": 190,
+    "over": {
+     "50": 34,
+     "100": 8,
+     "16.67": 161,
+     "33.3": 62
+    }
+   },
+   "frameJS": {
+    "n": 28635,
+    "p50": 0.7000000178813934,
+    "p95": 6.300000011920929,
+    "max": 185.7000000178814
+   },
+   "ticks": {
+    "n": 9837,
+    "p50": 1.8,
+    "p95": 10,
+    "p99": 18.7,
+    "max": 184.7,
+    "over50": 17,
+    "over500": 0,
+    "rate": 63.9
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 31,
+    "ms": 2668
+   },
+   "gpuUtil": {
+    "avg": 37,
+    "max": 44
+   },
+   "heapMB": {
+    "first": 132.4,
+    "last": 309.3,
+    "min": 112.2,
+    "max": 374.7
+   },
+   "d3": {
+    "drawCalls": 259,
+    "tris": 271358,
+    "chunks": "54/81",
+    "shadowMs": 2,
+    "confirmedFrames": 150
+   },
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     55.6
+    ],
+    [
+     "(program):-1",
+     10.8
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     4.9
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.5
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     1.5
+    ],
+    [
+     "m3NadeTrace:28879",
+     1.4
+    ],
+    [
+     "relax:30148",
+     1.2
+    ],
+    [
+     "d3Frame:53208",
+     1
+    ],
+    [
+     "pointInPoly:27858",
+     0.8
+    ],
+    [
+     "buildWaypointPath0:30428",
+     0.7
+    ],
+    [
+     "(anon):65555",
+     0.6
+    ],
+    [
+     "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+     0.5
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     122,
+     961,
+     1,
+     "live"
+    ],
+    [
+     64,
+     981,
+     1,
+     "live"
+    ],
+    [
+     51,
+     2240,
+     1,
+     "live"
+    ],
+    [
+     63,
+     961,
+     1,
+     "live"
+    ],
+    [
+     130,
+     981,
+     1,
+     "live"
+    ],
+    [
+     63,
+     1368,
+     1,
+     "live"
+    ],
+    [
+     185,
+     2468,
+     1,
+     "live"
+    ],
+    [
+     130,
+     2548,
+     1,
+     "live"
+    ],
+    [
+     126,
+     2562,
+     1,
+     "live"
+    ],
+    [
+     175,
+     2748,
+     1,
+     "live"
+    ],
+    [
+     55,
+     961,
+     1,
+     "live"
+    ],
+    [
+     67,
+     981,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "p_spam_gpu": {
+   "mode": "live3d",
+   "page": "page-mirage.html",
+   "headless": false,
+   "secs": 40,
+   "frames": {
+    "n": 7665,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 15.1,
+    "p999": 90,
+    "max": 255,
+    "over": {
+     "50": 17,
+     "100": 7,
+     "16.67": 72,
+     "33.3": 30
+    }
+   },
+   "frameJS": {
+    "n": 7665,
+    "p50": 0.8999999761581421,
+    "p95": 7.299999982118607,
+    "max": 248.80000001192093
+   },
+   "ticks": {
+    "n": 2735,
+    "p50": 2,
+    "p95": 11,
+    "p99": 22,
+    "max": 244.5,
+    "over50": 8,
+    "over500": 0,
+    "rate": 63.6
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 14,
+    "ms": 1531
+   },
+   "gpuUtil": {
+    "avg": 36,
+    "max": 46
+   },
+   "heapMB": {
+    "first": 126.1,
+    "last": 290.3,
+    "min": 120.9,
+    "max": 290.3
+   },
+   "d3": {
+    "drawCalls": 235,
+    "tris": 229405,
+    "chunks": "43/81",
+    "shadowMs": 1,
+    "confirmedFrames": 40
+   },
+   "wk": {
+    "n": 0,
+    "bytes": 0,
+    "mb": 0,
+    "enc": 0,
+    "dec": 0,
+    "ap": 0,
+    "max": 0,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     45.1
+    ],
+    [
+     "(program):-1",
+     14.3
+    ],
+    [
+     "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+     5.5
+    ],
+    [
+     "getBoundingClientRect:-1",
+     2.5
+    ],
+    [
+     "m3NadeTrace:28879",
+     2.2
+    ],
+    [
+     "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+     1.5
+    ],
+    [
+     "relax:30148",
+     1.3
+    ],
+    [
+     "domHtml:55133",
+     1.1
+    ],
+    [
+     "d3Frame:53208",
+     0.9
+    ],
+    [
+     "pointInPoly:27858",
+     0.9
+    ],
+    [
+     "r7PathStale:30681",
+     0.6
+    ],
+    [
+     "buildWaypointPath0:30428",
+     0.6
+    ]
+   ],
+   "errs": [],
+   "slowTicks": [
+    [
+     120,
+     961,
+     1,
+     "live"
+    ],
+    [
+     80,
+     981,
+     1,
+     "live"
+    ],
+    [
+     202,
+     2486,
+     1,
+     "live"
+    ],
+    [
+     116,
+     2516,
+     1,
+     "live"
+    ],
+    [
+     60,
+     2573,
+     1,
+     "live"
+    ],
+    [
+     73,
+     2576,
+     1,
+     "live"
+    ],
+    [
+     99,
+     2651,
+     1,
+     "live"
+    ],
+    [
+     245,
+     2720,
+     1,
+     "live"
+    ]
+   ]
+  },
+  "p_w3d_gpu": {
+   "mode": "live3d",
+   "page": "page-mirage-w.html?worker=1",
+   "headless": false,
+   "secs": 30,
+   "frames": {
+    "n": 6450,
+    "p50": 5,
+    "p95": 5.1,
+    "p99": 5.1,
+    "p999": 20.1,
+    "max": 105,
+    "over": {
+     "50": 3,
+     "100": 1,
+     "16.67": 8,
+     "33.3": 3
+    }
+   },
+   "frameJS": {
+    "n": 6450,
+    "p50": 0.7000000178813934,
+    "p95": 1,
+    "max": 8.400000005960464
+   },
+   "ticks": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "p99": null,
+    "max": null,
+    "over50": 0,
+    "over500": 0,
+    "rate": 0
+   },
+   "gc": {
+    "n": 0,
+    "ms": 0
+   },
+   "longTasks": {
+    "n": 1,
+    "ms": 74
+   },
+   "gpuUtil": {
+    "avg": 38,
+    "max": 40
+   },
+   "heapMB": {
+    "first": 148,
+    "last": 290,
+    "min": 105.5,
+    "max": 408.3
+   },
+   "d3": {
+    "drawCalls": 203,
+    "tris": 140908,
+    "chunks": "37/81",
+    "shadowMs": 1,
+    "confirmedFrames": 30
+   },
+   "wk": {
+    "n": 2471,
+    "bytes": 600426441,
+    "mb": 330105,
+    "enc": 6967,
+    "dec": 3951,
+    "ap": 205,
+    "max": 6,
+    "long": 0
+   },
+   "selfTop": [
+    [
+     "(idle):-1",
+     61.4
+    ],
+    [
+     "(program):-1",
+     10.4
+    ],
+    [
+     "mkUnpack:116665",
+     8.6
+    ],
+    [
+     "(anon):116676",
+     2.7
+    ],
+    [
+     "decode:-1",
+     1.2
+    ],
+    [
+     "d3Frame:106152",
+     1.2
+    ],
+    [
+     "(garbage collector):-1",
+     1.1
+    ],
+    [
+     "getBoundingClientRect:-1",
+     1.1
+    ],
+    [
+     "draw2:106696",
+     0.6
+    ],
+    [
+     "(anon):118499",
+     0.5
+    ],
+    [
+     "drawImage:-1",
+     0.4
+    ],
+    [
+     "uniform4fv:-1",
+     0.4
+    ]
+   ],
+   "errs": [],
+   "slowTicks": []
+  }
+ }
+}

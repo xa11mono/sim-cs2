@@ -1,0 +1,4142 @@
+setup: ok | ng: 312
+live: idle
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":302,"ch":81}
+{
+ "page": "page-mirage.html",
+ "mode": "idle3d",
+ "match": 3,
+ "secs": 20,
+ "headless": false,
+ "ng": "injected",
+ "frames": {
+  "n": 4435,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 5.1,
+  "p999": 25,
+  "max": 105.1,
+  "over": {
+   "50": 2,
+   "100": 2,
+   "16.67": 6,
+   "33.3": 5
+  }
+ },
+ "frameJS": {
+  "n": 4435,
+  "p50": 0.19999998807907104,
+  "p95": 0.4000000059604645,
+  "max": 7.0999999940395355
+ },
+ "ticks": {
+  "n": 7,
+  "p50": 0.9,
+  "p95": 1.1,
+  "p99": 1.1,
+  "max": 1.7,
+  "over50": 0,
+  "over500": 0,
+  "rate": 0.3
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 1,
+  "ms": 83
+ },
+ "profileTotMs": 20319,
+ "selfTop": [
+  [
+   "(idle):-1",
+   92.5
+  ],
+  [
+   "(program):-1",
+   3.3
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "(anon):51065",
+   0.3
+  ],
+  [
+   "scoreboardUpdate:55219",
+   0.2
+  ],
+  [
+   "get:52420",
+   0.2
+  ],
+  [
+   "(anon):5",
+   0.2
+  ],
+  [
+   "getBoundingClientRect:-1",
+   0.2
+  ],
+  [
+   "(anon):65555",
+   0.2
+  ],
+  [
+   "fillText:-1",
+   0.1
+  ],
+  [
+   "requestAnimationFrame:-1",
+   0.1
+  ],
+  [
+   "d3Frame:53208",
+   0.1
+  ],
+  [
+   "(anon):51400",
+   0.1
+  ],
+  [
+   "centroidOf:31432",
+   0.1
+  ],
+  [
+   "getElementById:-1",
+   0.1
+  ],
+  [
+   "matchMedia:-1",
+   0.1
+  ],
+  [
+   "drawBots:51399",
+   0.1
+  ],
+  [
+   "draw:50139",
+   0.1
+  ],
+  [
+   "isBlastHud:55074",
+   0.1
+  ],
+  [
+   "pnum:31323",
+   0.1
+  ],
+  [
+   "frame:8",
+   0.1
+  ],
+  [
+   "rr:65073",
+   0
+  ],
+  [
+   "set:52433",
+   0
+  ],
+  [
+   "drawMiniBomb:65490",
+   0
+  ],
+  [
+   "(anon):55233",
+   0
+  ],
+  [
+   "miniDraw:65429",
+   0
+  ],
+  [
+   "mixC:51482",
+   0
+  ],
+  [
+   "seriesUpdate:55108",
+   0
+  ],
+  [
+   "now:-1",
+   0
+  ],
+  [
+   "obsFrame:65118",
+   0
+  ],
+  [
+   "domHtml:55133",
+   0
+  ],
+  [
+   "plKeys:55383",
+   0
+  ],
+  [
+   "drawTracers:50893",
+   0
+  ],
+  [
+   "plCardUpdate:55517",
+   0
+  ],
+  [
+   "domText:55126",
+   0
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   0
+  ],
+  [
+   "(garbage collector):-1",
+   0
+  ],
+  [
+   "fill:-1",
+   0
+  ],
+  [
+   "navAt:27886",
+   0
+  ],
+  [
+   "clearRect:-1",
+   0
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   92.5
+  ],
+  [
+   "frame:8",
+   4.2
+  ],
+  [
+   "frame:70800",
+   4.1
+  ],
+  [
+   "frameBody:70808",
+   4
+  ],
+  [
+   "(anon):5",
+   3.9
+  ],
+  [
+   "(program):-1",
+   3.3
+  ],
+  [
+   "d3Draw2D:52437",
+   2.1
+  ],
+  [
+   "draw:50139",
+   2.1
+  ],
+  [
+   "miniDraw:65429",
+   1
+  ],
+  [
+   "drawTracers:50893",
+   0.6
+  ],
+  [
+   "(anon):51065",
+   0.6
+  ],
+  [
+   "scoreboardUpdate:55219",
+   0.5
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "drawMiniBomb:65490",
+   0.4
+  ],
+  [
+   "d3Frame:53208",
+   0.4
+  ],
+  [
+   "drawBots:51399",
+   0.4
+  ],
+  [
+   "(anon):65555",
+   0.4
+  ],
+  [
+   "(anon):51400",
+   0.3
+  ],
+  [
+   "playersUpdate:55640",
+   0.2
+  ],
+  [
+   "(anon):55641",
+   0.2
+  ],
+  [
+   "(anon):55658",
+   0.2
+  ],
+  [
+   "get:52420",
+   0.2
+  ],
+  [
+   "plCardUpdate:55517",
+   0.2
+  ],
+  [
+   "obsFrame:65118",
+   0.2
+  ],
+  [
+   "getBoundingClientRect:-1",
+   0.2
+  ],
+  [
+   "obsFullView:65101",
+   0.1
+  ],
+  [
+   "fillText:-1",
+   0.1
+  ],
+  [
+   "requestAnimationFrame:-1",
+   0.1
+  ],
+  [
+   "obsFreeRect:65072",
+   0.1
+  ],
+  [
+   "centroidOf:31432",
+   0.1
+  ],
+  [
+   "(anon):55233",
+   0.1
+  ],
+  [
+   "wrapRect:70490",
+   0.1
+  ],
+  [
+   "getElementById:-1",
+   0.1
+  ],
+  [
+   "rr:65073",
+   0.1
+  ],
+  [
+   "matchMedia:-1",
+   0.1
+  ],
+  [
+   "seriesUpdate:55108",
+   0.1
+  ],
+  [
+   "isBlastHud:55074",
+   0.1
+  ],
+  [
+   "d3SpawnCam:52331",
+   0.1
+  ],
+  [
+   "pnum:31323",
+   0.1
+  ]
+ ],
+ "errs": []
+}
+setup: ok | ng: 312
+live: live
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":277,"ch":81}
+{
+ "page": "page-mirage.html",
+ "mode": "live3dh",
+ "match": 3,
+ "secs": 30,
+ "headless": false,
+ "ng": "injected",
+ "frames": {
+  "n": 6311,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 10,
+  "p999": 60.1,
+  "max": 130,
+  "over": {
+   "50": 8,
+   "100": 1,
+   "16.67": 14,
+   "33.3": 10
+  }
+ },
+ "frameJS": {
+  "n": 6311,
+  "p50": 0.699999988079071,
+  "p95": 5,
+  "max": 119.09999999403954
+ },
+ "ticks": {
+  "n": 2098,
+  "p50": 1.7,
+  "p95": 6.5,
+  "p99": 9.6,
+  "max": 117.4,
+  "over50": 2,
+  "over500": 0,
+  "rate": 64.1
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 6,
+  "ms": 470
+ },
+ "profileTotMs": 30479,
+ "selfTop": [
+  [
+   "(idle):-1",
+   62.2
+  ],
+  [
+   "(program):-1",
+   10.2
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   4.3
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.2
+  ],
+  [
+   "d3Frame:53208",
+   0.9
+  ],
+  [
+   "relax:30148",
+   0.9
+  ],
+  [
+   "m3NadeTrace:28879",
+   0.8
+  ],
+  [
+   "(anon):65555",
+   0.7
+  ],
+  [
+   "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+   0.6
+  ],
+  [
+   "pointInPoly:27858",
+   0.6
+  ],
+  [
+   "mkSnapshot:63575",
+   0.4
+  ],
+  [
+   "draw2:53752",
+   0.4
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "(anon):5",
+   0.4
+  ],
+  [
+   "hypot2:1744",
+   0.4
+  ],
+  [
+   "(garbage collector):-1",
+   0.3
+  ],
+  [
+   "uniform4fv:-1",
+   0.3
+  ],
+  [
+   "d3Tag:54195",
+   0.3
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "buildWaypointPath0:30428",
+   0.3
+  ],
+  [
+   "scoreboardUpdate:55219",
+   0.3
+  ],
+  [
+   "(anon):53884",
+   0.2
+  ],
+  [
+   "get:52420",
+   0.2
+  ],
+  [
+   "(anon):51078",
+   0.2
+  ],
+  [
+   "(anon):2295",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.2
+  ],
+  [
+   "zoneDijkstraTS:30125",
+   0.2
+  ],
+  [
+   "r7PathStale:30681",
+   0.2
+  ],
+  [
+   "visFloorAt:29416",
+   0.2
+  ],
+  [
+   "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+   0.2
+  ],
+  [
+   "stepBot:6747",
+   0.2
+  ],
+  [
+   "(anon):51400",
+   0.2
+  ],
+  [
+   "r7CastK:29156",
+   0.2
+  ],
+  [
+   "(anon):65019",
+   0.2
+  ],
+  [
+   "d3M4Bone:51924",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ],
+  [
+   "frame:8",
+   0.2
+  ],
+  [
+   "drawElements:-1",
+   0.1
+  ],
+  [
+   "(anon):33373",
+   0.1
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   62.2
+  ],
+  [
+   "frame:8",
+   27.1
+  ],
+  [
+   "frame:70800",
+   27
+  ],
+  [
+   "frameBody:70808",
+   26.9
+  ],
+  [
+   "(anon):5",
+   25.9
+  ],
+  [
+   "stepTick:7",
+   14.8
+  ],
+  [
+   "stepTick:6668",
+   14.8
+  ],
+  [
+   "(program):-1",
+   10.2
+  ],
+  [
+   "teamBrains:55902",
+   7
+  ],
+  [
+   "teamBrains:43187",
+   7
+  ],
+  [
+   "d3Frame:53208",
+   5.2
+  ],
+  [
+   "r7Cast:29191",
+   4.5
+  ],
+  [
+   "r7CastK:29156",
+   4.5
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   4.3
+  ],
+  [
+   "buildWaypointPath:30407",
+   3.9
+  ],
+  [
+   "buildWaypointPath0:30428",
+   3.9
+  ],
+  [
+   "visLine:29500",
+   3.6
+  ],
+  [
+   "resolveEngagements:5964",
+   3.5
+  ],
+  [
+   "pathQ:31450",
+   3.2
+  ],
+  [
+   "tBrain:34501",
+   3.2
+  ],
+  [
+   "pathLenTo:36057",
+   3
+  ],
+  [
+   "(anon):36058",
+   2.9
+  ],
+  [
+   "ctBrain:42013",
+   2.9
+  ],
+  [
+   "r7_cast:0",
+   2.9
+  ],
+  [
+   "ctBrainPlayers:42421",
+   2.7
+  ],
+  [
+   "(anon):42422",
+   2.7
+  ],
+  [
+   "tBrainSiteSwitch:34693",
+   2.6
+  ],
+  [
+   "(anon):53884",
+   2.6
+  ],
+  [
+   "lookTick:9409",
+   2.6
+  ],
+  [
+   "ctSetupRole:33161",
+   2.5
+  ],
+  [
+   "zoneDijkstra:30118",
+   2.5
+  ],
+  [
+   "d3Draw2D:52437",
+   2.5
+  ],
+  [
+   "draw:50139",
+   2.4
+  ],
+  [
+   "hasLOS:30628",
+   2.3
+  ],
+  [
+   "lookPlan:39026",
+   2
+  ],
+  [
+   "draw2:53752",
+   1.8
+  ],
+  [
+   "spotExposureWarmTick:31739",
+   1.7
+  ],
+  [
+   "spotExposureAt:31716",
+   1.7
+  ],
+  [
+   "miniDraw:65429",
+   1.5
+  ]
+ ],
+ "errs": []
+}
+setup: ok | ng: 312
+live: live
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":277,"ch":81}
+{
+ "page": "page-mirage.html",
+ "mode": "live3dp",
+ "match": 3,
+ "secs": 30,
+ "headless": false,
+ "ng": "injected",
+ "frames": {
+  "n": 6305,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 10,
+  "p999": 60,
+  "max": 130,
+  "over": {
+   "50": 8,
+   "100": 1,
+   "16.67": 15,
+   "33.3": 11
+  }
+ },
+ "frameJS": {
+  "n": 6305,
+  "p50": 0.699999988079071,
+  "p95": 4.9000000059604645,
+  "max": 128.7999999821186
+ },
+ "ticks": {
+  "n": 2098,
+  "p50": 1.7,
+  "p95": 6.2,
+  "p99": 9.5,
+  "max": 127,
+  "over50": 2,
+  "over500": 0,
+  "rate": 64.2
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 6,
+  "ms": 471
+ },
+ "profileTotMs": 30456,
+ "selfTop": [
+  [
+   "(idle):-1",
+   62.6
+  ],
+  [
+   "(program):-1",
+   10.1
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   4.2
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.3
+  ],
+  [
+   "d3Frame:53208",
+   0.9
+  ],
+  [
+   "m3NadeTrace:28879",
+   0.9
+  ],
+  [
+   "relax:30148",
+   0.8
+  ],
+  [
+   "(anon):65555",
+   0.6
+  ],
+  [
+   "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+   0.6
+  ],
+  [
+   "pointInPoly:27858",
+   0.5
+  ],
+  [
+   "mkSnapshot:63575",
+   0.4
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "hypot2:1744",
+   0.4
+  ],
+  [
+   "draw2:53752",
+   0.4
+  ],
+  [
+   "(garbage collector):-1",
+   0.4
+  ],
+  [
+   "(anon):5",
+   0.4
+  ],
+  [
+   "d3Tag:54195",
+   0.3
+  ],
+  [
+   "uniform4fv:-1",
+   0.3
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "buildWaypointPath0:30428",
+   0.3
+  ],
+  [
+   "scoreboardUpdate:55219",
+   0.2
+  ],
+  [
+   "get:52420",
+   0.2
+  ],
+  [
+   "(anon):51078",
+   0.2
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.2
+  ],
+  [
+   "(anon):51400",
+   0.2
+  ],
+  [
+   "zoneDijkstraTS:30125",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ],
+  [
+   "(anon):53884",
+   0.2
+  ],
+  [
+   "(anon):65019",
+   0.2
+  ],
+  [
+   "r7PathStale:30681",
+   0.2
+  ],
+  [
+   "visFloorAt:29416",
+   0.2
+  ],
+  [
+   "(anon):2295",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "d3M4Bone:51924",
+   0.2
+  ],
+  [
+   "pathPts:31462",
+   0.1
+  ],
+  [
+   "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+   0.1
+  ],
+  [
+   "stepBot:6747",
+   0.1
+  ],
+  [
+   "uniform3fv:-1",
+   0.1
+  ],
+  [
+   "enableVertexAttribArray:-1",
+   0.1
+  ],
+  [
+   "m3BoxPlanes:28983",
+   0.1
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   62.6
+  ],
+  [
+   "frame:8",
+   26.8
+  ],
+  [
+   "frame:70800",
+   26.7
+  ],
+  [
+   "frameBody:70808",
+   26.6
+  ],
+  [
+   "(anon):5",
+   25.6
+  ],
+  [
+   "stepTick:7",
+   14.8
+  ],
+  [
+   "stepTick:6668",
+   14.7
+  ],
+  [
+   "(program):-1",
+   10.1
+  ],
+  [
+   "teamBrains:55902",
+   6.9
+  ],
+  [
+   "teamBrains:43187",
+   6.9
+  ],
+  [
+   "d3Frame:53208",
+   5.1
+  ],
+  [
+   "r7Cast:29191",
+   4.4
+  ],
+  [
+   "r7CastK:29156",
+   4.4
+  ],
+  [
+   "r7_cast:0",
+   4.2
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   4.2
+  ],
+  [
+   "buildWaypointPath:30407",
+   3.8
+  ],
+  [
+   "buildWaypointPath0:30428",
+   3.8
+  ],
+  [
+   "resolveEngagements:5964",
+   3.5
+  ],
+  [
+   "visLine:29500",
+   3.5
+  ],
+  [
+   "pathQ:31450",
+   3.1
+  ],
+  [
+   "tBrain:34501",
+   3.1
+  ],
+  [
+   "ctBrain:42013",
+   3
+  ],
+  [
+   "pathLenTo:36057",
+   2.9
+  ],
+  [
+   "(anon):36058",
+   2.9
+  ],
+  [
+   "ctBrainPlayers:42421",
+   2.7
+  ],
+  [
+   "(anon):42422",
+   2.7
+  ],
+  [
+   "lookTick:9409",
+   2.6
+  ],
+  [
+   "ctSetupRole:33161",
+   2.6
+  ],
+  [
+   "tBrainSiteSwitch:34693",
+   2.5
+  ],
+  [
+   "(anon):53884",
+   2.5
+  ],
+  [
+   "d3Draw2D:52437",
+   2.4
+  ],
+  [
+   "draw:50139",
+   2.4
+  ],
+  [
+   "zoneDijkstra:30118",
+   2.4
+  ],
+  [
+   "hasLOS:30628",
+   2.2
+  ],
+  [
+   "lookPlan:39026",
+   1.9
+  ],
+  [
+   "draw2:53752",
+   1.8
+  ],
+  [
+   "spotExposureWarmTick:31739",
+   1.7
+  ],
+  [
+   "spotExposureAt:31716",
+   1.7
+  ],
+  [
+   "miniDraw:65429",
+   1.5
+  ]
+ ],
+ "errs": []
+}
+setup: ok | ng: 312
+live: live
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":277,"ch":81}
+{
+ "page": "page-mirage.html",
+ "mode": "overlays3d",
+ "match": 3,
+ "secs": 30,
+ "headless": false,
+ "ng": "injected",
+ "frames": {
+  "n": 6280,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 10,
+  "p999": 59.9,
+  "max": 130,
+  "over": {
+   "50": 8,
+   "100": 2,
+   "16.67": 15,
+   "33.3": 10
+  }
+ },
+ "frameJS": {
+  "n": 6280,
+  "p50": 1.2000000178813934,
+  "p95": 5.5999999940395355,
+  "max": 118.30000001192093
+ },
+ "ticks": {
+  "n": 2102,
+  "p50": 1.7,
+  "p95": 6.4,
+  "p99": 9.6,
+  "max": 116.1,
+  "over50": 2,
+  "over500": 0,
+  "rate": 64.1
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 6,
+  "ms": 459
+ },
+ "profileTotMs": 30531,
+ "selfTop": [
+  [
+   "(idle):-1",
+   52.1
+  ],
+  [
+   "(program):-1",
+   10.3
+  ],
+  [
+   "(anon):50586",
+   9.7
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   4.4
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.3
+  ],
+  [
+   "m3NadeTrace:28879",
+   0.9
+  ],
+  [
+   "relax:30148",
+   0.8
+  ],
+  [
+   "d3Frame:53208",
+   0.8
+  ],
+  [
+   "(anon):65555",
+   0.6
+  ],
+  [
+   "pointInPoly:27858",
+   0.5
+  ],
+  [
+   "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+   0.5
+  ],
+  [
+   "mkSnapshot:63575",
+   0.4
+  ],
+  [
+   "draw2:53752",
+   0.4
+  ],
+  [
+   "get:52420",
+   0.4
+  ],
+  [
+   "hypot2:1744",
+   0.4
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "d3Tag:54195",
+   0.3
+  ],
+  [
+   "(garbage collector):-1",
+   0.3
+  ],
+  [
+   "uniform4fv:-1",
+   0.3
+  ],
+  [
+   "(anon):5",
+   0.3
+  ],
+  [
+   "buildWaypointPath0:30428",
+   0.3
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "(anon):51188",
+   0.2
+  ],
+  [
+   "(anon):53884",
+   0.2
+  ],
+  [
+   "(anon):65019",
+   0.2
+  ],
+  [
+   "scoreboardUpdate:55219",
+   0.2
+  ],
+  [
+   "visFloorAt:29416",
+   0.2
+  ],
+  [
+   "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+   0.2
+  ],
+  [
+   "zoneDijkstraTS:30125",
+   0.2
+  ],
+  [
+   "(anon):2295",
+   0.2
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.2
+  ],
+  [
+   "(anon):51400",
+   0.2
+  ],
+  [
+   "(anon):51065",
+   0.2
+  ],
+  [
+   "drawRays:50583",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "r7PathStale:30681",
+   0.2
+  ],
+  [
+   "uniform3fv:-1",
+   0.2
+  ],
+  [
+   "r7CastK:29156",
+   0.2
+  ],
+  [
+   "pathPts:31462",
+   0.1
+  ],
+  [
+   "isBlastHud:55074",
+   0.1
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   52.1
+  ],
+  [
+   "frame:8",
+   37.1
+  ],
+  [
+   "frame:70800",
+   37
+  ],
+  [
+   "frameBody:70808",
+   36.9
+  ],
+  [
+   "(anon):5",
+   35.9
+  ],
+  [
+   "stepTick:7",
+   15
+  ],
+  [
+   "stepTick:6668",
+   15
+  ],
+  [
+   "d3Draw2D:52437",
+   12.9
+  ],
+  [
+   "draw:50139",
+   12.9
+  ],
+  [
+   "(program):-1",
+   10.3
+  ],
+  [
+   "drawRays:50583",
+   10.1
+  ],
+  [
+   "(anon):50586",
+   10
+  ],
+  [
+   "teamBrains:55902",
+   7.1
+  ],
+  [
+   "teamBrains:43187",
+   7
+  ],
+  [
+   "d3Frame:53208",
+   5
+  ],
+  [
+   "r7Cast:29191",
+   4.6
+  ],
+  [
+   "r7CastK:29156",
+   4.6
+  ],
+  [
+   "r7_cast:0",
+   4.4
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   4.4
+  ],
+  [
+   "buildWaypointPath:30407",
+   3.9
+  ],
+  [
+   "buildWaypointPath0:30428",
+   3.8
+  ],
+  [
+   "visLine:29500",
+   3.7
+  ],
+  [
+   "resolveEngagements:5964",
+   3.5
+  ],
+  [
+   "tBrain:34501",
+   3.2
+  ],
+  [
+   "pathQ:31450",
+   3.2
+  ],
+  [
+   "ctBrain:42013",
+   3
+  ],
+  [
+   "pathLenTo:36057",
+   3
+  ],
+  [
+   "(anon):36058",
+   2.9
+  ],
+  [
+   "ctBrainPlayers:42421",
+   2.8
+  ],
+  [
+   "(anon):42422",
+   2.7
+  ],
+  [
+   "tBrainSiteSwitch:34693",
+   2.6
+  ],
+  [
+   "ctSetupRole:33161",
+   2.6
+  ],
+  [
+   "lookTick:9409",
+   2.5
+  ],
+  [
+   "(anon):53884",
+   2.4
+  ],
+  [
+   "zoneDijkstra:30118",
+   2.4
+  ],
+  [
+   "hasLOS:30628",
+   2.3
+  ],
+  [
+   "lookPlan:39026",
+   1.9
+  ],
+  [
+   "spotExposureWarmTick:31739",
+   1.7
+  ],
+  [
+   "spotExposureAt:31716",
+   1.7
+  ]
+ ],
+ "errs": []
+}
+setup: ok | ng: 0
+live: live
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":288,"ch":81}
+{
+ "page": "page-mirage-w.html?worker=1",
+ "mode": "live3d",
+ "match": 3,
+ "secs": 30,
+ "headless": false,
+ "ng": "off",
+ "frames": {
+  "n": 6450,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 5.1,
+  "p999": 20.1,
+  "max": 105,
+  "over": {
+   "50": 3,
+   "100": 1,
+   "16.67": 8,
+   "33.3": 3
+  }
+ },
+ "frameJS": {
+  "n": 6450,
+  "p50": 0.7000000178813934,
+  "p95": 1,
+  "max": 8.400000005960464
+ },
+ "ticks": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "p99": null,
+  "max": null,
+  "over50": 0,
+  "over500": 0,
+  "rate": 0
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 1,
+  "ms": 74
+ },
+ "profileTotMs": 30442,
+ "selfTop": [
+  [
+   "(idle):-1",
+   61.4
+  ],
+  [
+   "(program):-1",
+   10.4
+  ],
+  [
+   "mkUnpack:116665",
+   8.6
+  ],
+  [
+   "(anon):116676",
+   2.7
+  ],
+  [
+   "decode:-1",
+   1.2
+  ],
+  [
+   "d3Frame:106152",
+   1.2
+  ],
+  [
+   "(garbage collector):-1",
+   1.1
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.1
+  ],
+  [
+   "draw2:106696",
+   0.6
+  ],
+  [
+   "(anon):118499",
+   0.5
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "(anon):116576",
+   0.4
+  ],
+  [
+   "d3Tag:107139",
+   0.4
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "(anon):104344",
+   0.3
+  ],
+  [
+   "(anon):5",
+   0.3
+  ],
+  [
+   "(anon):104022",
+   0.3
+  ],
+  [
+   "(anon):106828",
+   0.3
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.3
+  ],
+  [
+   "(anon):117963",
+   0.3
+  ],
+  [
+   "get:105364",
+   0.3
+  ],
+  [
+   "scoreboardUpdate:108163",
+   0.2
+  ],
+  [
+   "dec:116670",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "drawElements:-1",
+   0.2
+  ],
+  [
+   "uniform3fv:-1",
+   0.2
+  ],
+  [
+   "(anon):117949",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ],
+  [
+   "d3M4Bone:104868",
+   0.2
+  ],
+  [
+   "(anon):116667",
+   0.2
+  ],
+  [
+   "enableVertexAttribArray:-1",
+   0.2
+  ],
+  [
+   "fillText:-1",
+   0.1
+  ],
+  [
+   "getElementById:-1",
+   0.1
+  ],
+  [
+   "bindVertexArray:-1",
+   0.1
+  ],
+  [
+   "drawArrays:-1",
+   0.1
+  ],
+  [
+   "(anon):108177",
+   0.1
+  ],
+  [
+   "isBlastHud:108018",
+   0.1
+  ],
+  [
+   "obsScore:117935",
+   0.1
+  ],
+  [
+   "frame:8",
+   0.1
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   61.4
+  ],
+  [
+   "frame:8",
+   14.1
+  ],
+  [
+   "frame:123744",
+   14
+  ],
+  [
+   "frameBody:123752",
+   13.9
+  ],
+  [
+   "WK.w.onmessage:123561",
+   13
+  ],
+  [
+   "wkMsg:123514",
+   12.9
+  ],
+  [
+   "(anon):5",
+   12.2
+  ],
+  [
+   "mkUnpack:116665",
+   11.6
+  ],
+  [
+   "(program):-1",
+   10.4
+  ],
+  [
+   "d3Frame:106152",
+   6.5
+  ],
+  [
+   "(anon):106828",
+   3.2
+  ],
+  [
+   "d3Draw2D:105381",
+   3
+  ],
+  [
+   "draw:103083",
+   2.9
+  ],
+  [
+   "(anon):116676",
+   2.9
+  ],
+  [
+   "draw2:106696",
+   2.3
+  ],
+  [
+   "miniDraw:118373",
+   1.4
+  ],
+  [
+   "decode:-1",
+   1.2
+  ],
+  [
+   "(garbage collector):-1",
+   1.1
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.1
+  ],
+  [
+   "wrapRect:123434",
+   0.9
+  ],
+  [
+   "d3Attr:104986",
+   0.8
+  ],
+  [
+   "obsFrame:118062",
+   0.8
+  ],
+  [
+   "drawTracers:103837",
+   0.8
+  ],
+  [
+   "drawBots:104343",
+   0.7
+  ],
+  [
+   "(anon):118499",
+   0.7
+  ],
+  [
+   "(anon):104009",
+   0.7
+  ],
+  [
+   "wkFrame:123623",
+   0.7
+  ],
+  [
+   "obsPickBest:117982",
+   0.7
+  ],
+  [
+   "(anon):117984",
+   0.7
+  ],
+  [
+   "obsScore:117935",
+   0.6
+  ],
+  [
+   "wkApplyFrame:123614",
+   0.6
+  ],
+  [
+   "(anon):104344",
+   0.6
+  ],
+  [
+   "scoreboardUpdate:108163",
+   0.6
+  ],
+  [
+   "frameApply:116595",
+   0.6
+  ],
+  [
+   "(anon):104022",
+   0.5
+  ],
+  [
+   "drawMiniBomb:118434",
+   0.5
+  ],
+  [
+   "frameList:116575",
+   0.5
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ]
+ ],
+ "errs": []
+}
+setup: ok | ng: 160
+live: live
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":328,"ch":165}
+{
+ "page": "page-ancient.html",
+ "mode": "live3d",
+ "match": 3,
+ "secs": 30,
+ "headless": false,
+ "ng": "injected",
+ "frames": {
+  "n": 6278,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 10,
+  "p999": 65,
+  "max": 130.1,
+  "over": {
+   "50": 9,
+   "100": 4,
+   "16.67": 15,
+   "33.3": 11
+  }
+ },
+ "frameJS": {
+  "n": 6278,
+  "p50": 0.699999988079071,
+  "p95": 4.699999988079071,
+  "max": 127.5
+ },
+ "ticks": {
+  "n": 2093,
+  "p50": 1.8,
+  "p95": 6.4,
+  "p99": 8.7,
+  "max": 126,
+  "over50": 2,
+  "over500": 0,
+  "rate": 64
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 5,
+  "ms": 442
+ },
+ "profileTotMs": 30466,
+ "selfTop": [
+  [
+   "(idle):-1",
+   62.1
+  ],
+  [
+   "(program):-1",
+   10.4
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   3.5
+  ],
+  [
+   "m3NadeTrace:18152",
+   1.4
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.4
+  ],
+  [
+   "d3Frame:42481",
+   0.9
+  ],
+  [
+   "(anon):18843",
+   0.9
+  ],
+  [
+   "hypot2:1744",
+   0.6
+  ],
+  [
+   "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+   0.6
+  ],
+  [
+   "(anon):54828",
+   0.5
+  ],
+  [
+   "relax:19421",
+   0.5
+  ],
+  [
+   "(anon):18881",
+   0.5
+  ],
+  [
+   "draw2:43025",
+   0.5
+  ],
+  [
+   "zoneCentroid:18841",
+   0.5
+  ],
+  [
+   "m3BoxPlanes:18256",
+   0.4
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "(anon):5",
+   0.4
+  ],
+  [
+   "(garbage collector):-1",
+   0.3
+  ],
+  [
+   "pointInPoly:17131",
+   0.3
+  ],
+  [
+   "mkSnapshot:52848",
+   0.3
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "d3Tag:43468",
+   0.3
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.3
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "scoreboardUpdate:44492",
+   0.2
+  ],
+  [
+   "(anon):43157",
+   0.2
+  ],
+  [
+   "(anon):40673",
+   0.2
+  ],
+  [
+   "drawElements:-1",
+   0.2
+  ],
+  [
+   "m3TriPl:18292",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ],
+  [
+   "buildWaypointPath0:19701",
+   0.2
+  ],
+  [
+   "r7PathStale:19954",
+   0.2
+  ],
+  [
+   "uniform3fv:-1",
+   0.2
+  ],
+  [
+   "d3M4Bone:41197",
+   0.2
+  ],
+  [
+   "bindVertexArray:-1",
+   0.2
+  ],
+  [
+   "enableVertexAttribArray:-1",
+   0.2
+  ],
+  [
+   "(anon):54292",
+   0.2
+  ],
+  [
+   "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+   0.2
+  ],
+  [
+   "stepBot:6747",
+   0.1
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   62.1
+  ],
+  [
+   "frame:8",
+   27.1
+  ],
+  [
+   "frame:60073",
+   26.9
+  ],
+  [
+   "frameBody:60081",
+   26.9
+  ],
+  [
+   "(anon):5",
+   25.8
+  ],
+  [
+   "stepTick:7",
+   15
+  ],
+  [
+   "stepTick:6668",
+   14.9
+  ],
+  [
+   "(program):-1",
+   10.4
+  ],
+  [
+   "teamBrains:45175",
+   7.7
+  ],
+  [
+   "teamBrains:32460",
+   7.7
+  ],
+  [
+   "d3Frame:42481",
+   5.8
+  ],
+  [
+   "buildWaypointPath:19680",
+   4.1
+  ],
+  [
+   "buildWaypointPath0:19701",
+   4.1
+  ],
+  [
+   "r7CastK:18429",
+   3.7
+  ],
+  [
+   "r7Cast:18464",
+   3.7
+  ],
+  [
+   "r7_cast:0",
+   3.5
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   3.5
+  ],
+  [
+   "pathQ:20723",
+   3.5
+  ],
+  [
+   "pathLenTo:25330",
+   3.3
+  ],
+  [
+   "(anon):25331",
+   3.3
+  ],
+  [
+   "resolveEngagements:5964",
+   3.1
+  ],
+  [
+   "tBrain:23774",
+   3
+  ],
+  [
+   "ctBrain:31286",
+   2.7
+  ],
+  [
+   "(anon):43157",
+   2.7
+  ],
+  [
+   "ctBrainPlayers:31694",
+   2.5
+  ],
+  [
+   "(anon):31695",
+   2.5
+  ],
+  [
+   "visLine:18773",
+   2.5
+  ],
+  [
+   "walk:20775",
+   2.4
+  ],
+  [
+   "snapToWalkable:18878",
+   2.4
+  ],
+  [
+   "(anon):18881",
+   2.4
+  ],
+  [
+   "m3NadeTrace:18152",
+   2.2
+  ],
+  [
+   "draw2:43025",
+   2.1
+  ],
+  [
+   "d3Draw2D:41710",
+   2.1
+  ],
+  [
+   "draw:39412",
+   2
+  ],
+  [
+   "lookTick:9409",
+   1.9
+  ],
+  [
+   "tBrainSetup:24276",
+   1.9
+  ],
+  [
+   "zonePoint:11924",
+   1.8
+  ],
+  [
+   "zoneDijkstra:19391",
+   1.8
+  ],
+  [
+   "lurkerBrain:22872",
+   1.8
+  ]
+ ],
+ "errs": []
+}
+setup: ok | ng: 312
+live: live
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":277,"ch":81}
+livepre: soak3
+{
+ "page": "page-mirage.html",
+ "mode": "live3d",
+ "match": 3,
+ "secs": 150,
+ "headless": false,
+ "ng": "injected",
+ "frames": {
+  "n": 28635,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 15,
+  "p999": 60,
+  "max": 190,
+  "over": {
+   "50": 34,
+   "100": 8,
+   "16.67": 161,
+   "33.3": 62
+  }
+ },
+ "frameJS": {
+  "n": 28635,
+  "p50": 0.7000000178813934,
+  "p95": 6.300000011920929,
+  "max": 185.7000000178814
+ },
+ "ticks": {
+  "n": 9837,
+  "p50": 1.8,
+  "p95": 10,
+  "p99": 18.7,
+  "max": 184.7,
+  "over50": 17,
+  "over500": 0,
+  "rate": 63.9
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 31,
+  "ms": 2668
+ },
+ "profileTotMs": 151608,
+ "selfTop": [
+  [
+   "(idle):-1",
+   55.6
+  ],
+  [
+   "(program):-1",
+   10.8
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   4.9
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.5
+  ],
+  [
+   "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+   1.5
+  ],
+  [
+   "m3NadeTrace:28879",
+   1.4
+  ],
+  [
+   "relax:30148",
+   1.2
+  ],
+  [
+   "d3Frame:53208",
+   1
+  ],
+  [
+   "pointInPoly:27858",
+   0.8
+  ],
+  [
+   "buildWaypointPath0:30428",
+   0.7
+  ],
+  [
+   "(anon):65555",
+   0.6
+  ],
+  [
+   "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+   0.5
+  ],
+  [
+   "drawImage:-1",
+   0.5
+  ],
+  [
+   "draw2:53752",
+   0.5
+  ],
+  [
+   "r7PathStale:30681",
+   0.4
+  ],
+  [
+   "mkSnapshot:63575",
+   0.4
+  ],
+  [
+   "hypot2:1744",
+   0.4
+  ],
+  [
+   "(garbage collector):-1",
+   0.4
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "(anon):5",
+   0.3
+  ],
+  [
+   "d3Tag:54195",
+   0.3
+  ],
+  [
+   "(anon):51078",
+   0.3
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "zoneDijkstraTS:30125",
+   0.3
+  ],
+  [
+   "(anon):53884",
+   0.2
+  ],
+  [
+   "get:52420",
+   0.2
+  ],
+  [
+   "visFloorAt:29416",
+   0.2
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.2
+  ],
+  [
+   "(anon):2295",
+   0.2
+  ],
+  [
+   "scoreboardUpdate:55219",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "m3BoxPlanes:28983",
+   0.2
+  ],
+  [
+   "(anon):51400",
+   0.2
+  ],
+  [
+   "uniform3fv:-1",
+   0.2
+  ],
+  [
+   "zoneOf:27918",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ],
+  [
+   "r7CastK:29156",
+   0.2
+  ],
+  [
+   "dist2:27939",
+   0.2
+  ],
+  [
+   "stepBot:6747",
+   0.2
+  ],
+  [
+   "d3M4Bone:51924",
+   0.2
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   55.6
+  ],
+  [
+   "frame:8",
+   33
+  ],
+  [
+   "frame:70800",
+   32.9
+  ],
+  [
+   "frameBody:70808",
+   32.8
+  ],
+  [
+   "(anon):5",
+   31.6
+  ],
+  [
+   "stepTick:7",
+   20.3
+  ],
+  [
+   "stepTick:6668",
+   20.3
+  ],
+  [
+   "(program):-1",
+   10.8
+  ],
+  [
+   "buildWaypointPath:30407",
+   8.1
+  ],
+  [
+   "buildWaypointPath0:30428",
+   8
+  ],
+  [
+   "teamBrains:55902",
+   7.8
+  ],
+  [
+   "teamBrains:43187",
+   7.8
+  ],
+  [
+   "resolveEngagements:5964",
+   7
+  ],
+  [
+   "pathQ:31450",
+   6.4
+  ],
+  [
+   "lookTick:9409",
+   5.9
+  ],
+  [
+   "d3Frame:53208",
+   5.4
+  ],
+  [
+   "r7Cast:29191",
+   5.1
+  ],
+  [
+   "r7CastK:29156",
+   5.1
+  ],
+  [
+   "r7_cast:0",
+   4.9
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   4.9
+  ],
+  [
+   "zoneDijkstra:30118",
+   4.7
+  ],
+  [
+   "pathLenTo:36057",
+   4.3
+  ],
+  [
+   "(anon):36058",
+   4.2
+  ],
+  [
+   "visLine:29500",
+   4
+  ],
+  [
+   "tBrain:34501",
+   3.6
+  ],
+  [
+   "lookPlan:39026",
+   3.5
+  ],
+  [
+   "(anon):38565",
+   2.8
+  ],
+  [
+   "beliefAsBot:38215",
+   2.8
+  ],
+  [
+   "lookCands:38564",
+   2.8
+  ],
+  [
+   "lookCands0:38569",
+   2.8
+  ],
+  [
+   "(anon):39033",
+   2.8
+  ],
+  [
+   "r7Path:30689",
+   2.7
+  ],
+  [
+   "(anon):53884",
+   2.6
+  ],
+  [
+   "hasLOS:30628",
+   2.6
+  ],
+  [
+   "d3Draw2D:52437",
+   2.5
+  ],
+  [
+   "draw:50139",
+   2.5
+  ],
+  [
+   "(anon):9422",
+   2.4
+  ],
+  [
+   "ctBrain:42013",
+   2.3
+  ],
+  [
+   "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+   2.1
+  ]
+ ],
+ "errs": []
+}
+setup: ok | ng: 312
+live: live
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":277,"ch":81}
+livepre: crowd
+{
+ "page": "page-mirage.html",
+ "mode": "live3d",
+ "match": 3,
+ "secs": 40,
+ "headless": false,
+ "ng": "injected",
+ "frames": {
+  "n": 8301,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 5.1,
+  "p999": 55,
+  "max": 145.1,
+  "over": {
+   "50": 11,
+   "100": 3,
+   "16.67": 21,
+   "33.3": 14
+  }
+ },
+ "frameJS": {
+  "n": 8301,
+  "p50": 0.6000000238418579,
+  "p95": 1.4000000059604645,
+  "max": 142.5
+ },
+ "ticks": {
+  "n": 2742,
+  "p50": 0.1,
+  "p95": 1.2,
+  "p99": 2.6,
+  "max": 140.1,
+  "over50": 2,
+  "over500": 0,
+  "rate": 64
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 7,
+  "ms": 580
+ },
+ "profileTotMs": 40582,
+ "selfTop": [
+  [
+   "(idle):-1",
+   74.4
+  ],
+  [
+   "(program):-1",
+   9.2
+  ],
+  [
+   "getBoundingClientRect:-1",
+   2.1
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   1.2
+  ],
+  [
+   "d3Frame:53208",
+   0.7
+  ],
+  [
+   "drawImage:-1",
+   0.7
+  ],
+  [
+   "(anon):46270",
+   0.5
+  ],
+  [
+   "draw2:53752",
+   0.5
+  ],
+  [
+   "mkSnapshot:63575",
+   0.4
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "(anon):5",
+   0.4
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "fillText:-1",
+   0.3
+  ],
+  [
+   "(anon):51400",
+   0.3
+  ],
+  [
+   "PL_MONEY:55511",
+   0.2
+  ],
+  [
+   "(anon):65555",
+   0.2
+  ],
+  [
+   "(garbage collector):-1",
+   0.2
+  ],
+  [
+   "(anon):53884",
+   0.2
+  ],
+  [
+   "d3Tag:54195",
+   0.2
+  ],
+  [
+   "(anon):51078",
+   0.2
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "uniform3fv:-1",
+   0.2
+  ],
+  [
+   "enableVertexAttribArray:-1",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ],
+  [
+   "(anon):51065",
+   0.1
+  ],
+  [
+   "drawArrays:-1",
+   0.1
+  ],
+  [
+   "get:52420",
+   0.1
+  ],
+  [
+   "domHtml:55133",
+   0.1
+  ],
+  [
+   "d3M4Bone:51924",
+   0.1
+  ],
+  [
+   "drawTracers:50893",
+   0.1
+  ],
+  [
+   "domText:55126",
+   0.1
+  ],
+  [
+   "scoreboardUpdate:55219",
+   0.1
+  ],
+  [
+   "rpCl:46241",
+   0.1
+  ],
+  [
+   "(anon):63586",
+   0.1
+  ],
+  [
+   "drawElements:-1",
+   0.1
+  ],
+  [
+   "bindVertexArray:-1",
+   0.1
+  ],
+  [
+   "zoneOf:27918",
+   0.1
+  ],
+  [
+   "centroidOf:31432",
+   0.1
+  ],
+  [
+   "isBlastHud:55074",
+   0.1
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   74.4
+  ],
+  [
+   "frame:8",
+   15.8
+  ],
+  [
+   "frame:70800",
+   15.7
+  ],
+  [
+   "frameBody:70808",
+   15.7
+  ],
+  [
+   "(anon):5",
+   14
+  ],
+  [
+   "(program):-1",
+   9.2
+  ],
+  [
+   "d3Frame:53208",
+   5
+  ],
+  [
+   "rpFrame:66457",
+   3.1
+  ],
+  [
+   "rpDraw:66597",
+   3
+  ],
+  [
+   "rpWorldDraw:66757",
+   3
+  ],
+  [
+   "draw:50139",
+   3
+  ],
+  [
+   "rpWorldWith:46249",
+   2.9
+  ],
+  [
+   "stepTick:7",
+   2.8
+  ],
+  [
+   "stepTick:6668",
+   2.8
+  ],
+  [
+   "(anon):53884",
+   2.5
+  ],
+  [
+   "botsWithReplay:31099",
+   2.4
+  ],
+  [
+   "(anon):66778",
+   2.4
+  ],
+  [
+   "getBoundingClientRect:-1",
+   2.1
+  ],
+  [
+   "draw2:53752",
+   2
+  ],
+  [
+   "d3Draw2D:52437",
+   1.8
+  ],
+  [
+   "wrapRect:70490",
+   1.7
+  ],
+  [
+   "spotExposureWarmTick:31739",
+   1.2
+  ],
+  [
+   "visLine:29500",
+   1.2
+  ],
+  [
+   "r7CastK:29156",
+   1.2
+  ],
+  [
+   "r7Cast:29191",
+   1.2
+  ],
+  [
+   "spotExposureAt:31716",
+   1.2
+  ],
+  [
+   "d3ReplayFrame:52105",
+   1.2
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   1.2
+  ],
+  [
+   "js-to-wasm:iddddddi:d:0",
+   1.1
+  ],
+  [
+   "miniDraw:65429",
+   1
+  ],
+  [
+   "drawTracers:50893",
+   0.8
+  ],
+  [
+   "teamBrains:55902",
+   0.8
+  ],
+  [
+   "teamBrains:43187",
+   0.8
+  ],
+  [
+   "d3Attr:52042",
+   0.7
+  ],
+  [
+   "(anon):51065",
+   0.7
+  ],
+  [
+   "drawImage:-1",
+   0.7
+  ],
+  [
+   "mkSnapshot:63575",
+   0.7
+  ],
+  [
+   "mkCheckpoint:63762",
+   0.7
+  ],
+  [
+   "mkAfterTicks:63790",
+   0.7
+  ]
+ ],
+ "errs": []
+}
+setup: ok | ng: 312
+live: live
+mode: 3d:true
+3D рендер подтверждён, drawCalls>0 на сэмпле 1
+D3: {"vs":"ready","fs":"ready","on":true,"gl":true,"dc":277,"ch":81}
+livepre: spam
+{
+ "page": "page-mirage.html",
+ "mode": "live3d",
+ "match": 3,
+ "secs": 40,
+ "headless": false,
+ "ng": "injected",
+ "frames": {
+  "n": 7665,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 15.1,
+  "p999": 90,
+  "max": 255,
+  "over": {
+   "50": 17,
+   "100": 7,
+   "16.67": 72,
+   "33.3": 30
+  }
+ },
+ "frameJS": {
+  "n": 7665,
+  "p50": 0.8999999761581421,
+  "p95": 7.299999982118607,
+  "max": 248.80000001192093
+ },
+ "ticks": {
+  "n": 2735,
+  "p50": 2,
+  "p95": 11,
+  "p99": 22,
+  "max": 244.5,
+  "over50": 8,
+  "over500": 0,
+  "rate": 63.6
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 14,
+  "ms": 1531
+ },
+ "profileTotMs": 40737,
+ "selfTop": [
+  [
+   "(idle):-1",
+   45.1
+  ],
+  [
+   "(program):-1",
+   14.3
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   5.5
+  ],
+  [
+   "getBoundingClientRect:-1",
+   2.5
+  ],
+  [
+   "m3NadeTrace:28879",
+   2.2
+  ],
+  [
+   "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+   1.5
+  ],
+  [
+   "relax:30148",
+   1.3
+  ],
+  [
+   "domHtml:55133",
+   1.1
+  ],
+  [
+   "d3Frame:53208",
+   0.9
+  ],
+  [
+   "pointInPoly:27858",
+   0.9
+  ],
+  [
+   "r7PathStale:30681",
+   0.6
+  ],
+  [
+   "buildWaypointPath0:30428",
+   0.6
+  ],
+  [
+   "(anon):65555",
+   0.6
+  ],
+  [
+   "hypot2:1744",
+   0.5
+  ],
+  [
+   "(garbage collector):-1",
+   0.5
+  ],
+  [
+   "mkSnapshot:63575",
+   0.5
+  ],
+  [
+   "draw2:53752",
+   0.5
+  ],
+  [
+   "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+   0.4
+  ],
+  [
+   "PL_MONEY:55511",
+   0.4
+  ],
+  [
+   "bindBuffer:-1",
+   0.4
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "(anon):5",
+   0.4
+  ],
+  [
+   "drawImage:-1",
+   0.3
+  ],
+  [
+   "zoneDijkstraTS:30125",
+   0.3
+  ],
+  [
+   "d3Tag:54195",
+   0.3
+  ],
+  [
+   "m3BoxPlanes:28983",
+   0.3
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.3
+  ],
+  [
+   "visFloorAt:29416",
+   0.3
+  ],
+  [
+   "uniform1f:-1",
+   0.3
+  ],
+  [
+   "(anon):2295",
+   0.3
+  ],
+  [
+   "(anon):51400",
+   0.2
+  ],
+  [
+   "(anon):51078",
+   0.2
+  ],
+  [
+   "get:52420",
+   0.2
+  ],
+  [
+   "plItem:55453",
+   0.2
+  ],
+  [
+   "(anon):53884",
+   0.2
+  ],
+  [
+   "(anon):65019",
+   0.2
+  ],
+  [
+   "dist2:27939",
+   0.2
+  ],
+  [
+   "navFloorNear:8801",
+   0.2
+  ],
+  [
+   "nadeStep2:13229",
+   0.2
+  ],
+  [
+   "scoreboardUpdate:55219",
+   0.2
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   45.1
+  ],
+  [
+   "frame:8",
+   39.4
+  ],
+  [
+   "frame:70800",
+   39.3
+  ],
+  [
+   "frameBody:70808",
+   39.2
+  ],
+  [
+   "(anon):5",
+   37.6
+  ],
+  [
+   "stepTick:7",
+   23.9
+  ],
+  [
+   "stepTick:6668",
+   23.8
+  ],
+  [
+   "(program):-1",
+   14.3
+  ],
+  [
+   "teamBrains:55902",
+   10
+  ],
+  [
+   "teamBrains:43187",
+   10
+  ],
+  [
+   "buildWaypointPath:30407",
+   9
+  ],
+  [
+   "buildWaypointPath0:30428",
+   8.9
+  ],
+  [
+   "pathQ:31450",
+   7.2
+  ],
+  [
+   "d3Frame:53208",
+   6.3
+  ],
+  [
+   "resolveEngagements:5964",
+   6.2
+  ],
+  [
+   "r7Cast:29191",
+   5.7
+  ],
+  [
+   "r7CastK:29156",
+   5.7
+  ],
+  [
+   "pathLenTo:36057",
+   5.6
+  ],
+  [
+   "r7_cast:0",
+   5.5
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   5.5
+  ],
+  [
+   "(anon):36058",
+   5.5
+  ],
+  [
+   "zoneDijkstra:30118",
+   5.3
+  ],
+  [
+   "lookTick:9409",
+   4.9
+  ],
+  [
+   "visLine:29500",
+   4.5
+  ],
+  [
+   "ctBrain:42013",
+   4.3
+  ],
+  [
+   "tBrain:34501",
+   4.1
+  ],
+  [
+   "(anon):42422",
+   4
+  ],
+  [
+   "d3Draw2D:52437",
+   3.9
+  ],
+  [
+   "ctBrainPlayers:42421",
+   3.9
+  ],
+  [
+   "draw:50139",
+   3.9
+  ],
+  [
+   "lookPlan:39026",
+   3.8
+  ],
+  [
+   "hasLOS:30628",
+   3.5
+  ],
+  [
+   "tBrainSiteSwitch:34693",
+   3.4
+  ],
+  [
+   "r7Path:30689",
+   3
+  ],
+  [
+   "(anon):38565",
+   3
+  ],
+  [
+   "beliefAsBot:38215",
+   3
+  ],
+  [
+   "lookCands:38564",
+   3
+  ],
+  [
+   "lookCands0:38569",
+   2.9
+  ],
+  [
+   "(anon):39033",
+   2.9
+  ]
+ ],
+ "errs": []
+}
+bb: match started, 3d clicked
+{
+ "page": "mirage-radar.html",
+ "mode": "live2d",
+ "match": 3,
+ "secs": 40,
+ "headless": false,
+ "ng": "off",
+ "frames": {
+  "n": 9798,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 5.1,
+  "p999": 35,
+  "max": 675.1,
+  "over": {
+   "50": 8,
+   "100": 5,
+   "16.67": 16,
+   "33.3": 12
+  }
+ },
+ "frameJS": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "max": null
+ },
+ "ticks": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "p99": null,
+  "max": null,
+  "over50": 0,
+  "over500": 0,
+  "rate": 0
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 7,
+  "ms": 1249
+ },
+ "profileTotMs": 40571,
+ "selfTop": [
+  [
+   "(idle):-1",
+   56.5
+  ],
+  [
+   "(program):-1",
+   12
+  ],
+  [
+   "mkUnpack:54705",
+   9.8
+  ],
+  [
+   "(anon):54705",
+   7
+  ],
+  [
+   "decode:-1",
+   1.6
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.6
+  ],
+  [
+   "(garbage collector):-1",
+   1.2
+  ],
+  [
+   "d3Frame:54705",
+   1.2
+  ],
+  [
+   "draw2:54705",
+   0.5
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "d3Tag:54705",
+   0.3
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "get:54705",
+   0.3
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.2
+  ],
+  [
+   "scoreboardUpdate:54705",
+   0.2
+  ],
+  [
+   "dec:54705",
+   0.2
+  ],
+  [
+   "obsLos:54705",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   0.2
+  ],
+  [
+   "obsScore:54705",
+   0.2
+  ],
+  [
+   "frameBody:54705",
+   0.2
+  ],
+  [
+   "enableVertexAttribArray:-1",
+   0.2
+  ],
+  [
+   "uniform3fv:-1",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ],
+  [
+   "d3M4Bone:54705",
+   0.2
+  ],
+  [
+   "drawElements:-1",
+   0.1
+  ],
+  [
+   "draw:54705",
+   0.1
+  ],
+  [
+   "fillText:-1",
+   0.1
+  ],
+  [
+   "drawArrays:-1",
+   0.1
+  ],
+  [
+   "isBlastHud:54705",
+   0.1
+  ],
+  [
+   "requestAnimationFrame:-1",
+   0.1
+  ],
+  [
+   "getElementById:-1",
+   0.1
+  ],
+  [
+   "domHtml:54705",
+   0.1
+  ],
+  [
+   "bindVertexArray:-1",
+   0.1
+  ],
+  [
+   "drawBots:54705",
+   0.1
+  ],
+  [
+   "rr:54705",
+   0.1
+  ],
+  [
+   "line:54705",
+   0.1
+  ],
+  [
+   "miniDraw:54705",
+   0.1
+  ],
+  [
+   "centroidOf:54705",
+   0.1
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   56.5
+  ],
+  [
+   "WK.w.onmessage:54705",
+   15.4
+  ],
+  [
+   "wkMsg:54705",
+   15.3
+  ],
+  [
+   "frame:54705",
+   14.9
+  ],
+  [
+   "frameBody:54705",
+   14.7
+  ],
+  [
+   "mkUnpack:54705",
+   13.7
+  ],
+  [
+   "(anon):54705",
+   12
+  ],
+  [
+   "(program):-1",
+   12
+  ],
+  [
+   "d3Frame:54705",
+   6.1
+  ],
+  [
+   "d3Draw2D:54705",
+   3
+  ],
+  [
+   "draw:54705",
+   3
+  ],
+  [
+   "draw2:54705",
+   2.1
+  ],
+  [
+   "decode:-1",
+   1.6
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.6
+  ],
+  [
+   "obsFrame:54705",
+   1.5
+  ],
+  [
+   "miniDraw:54705",
+   1.5
+  ],
+  [
+   "obsPickBest:54705",
+   1.3
+  ],
+  [
+   "obsScore:54705",
+   1.3
+  ],
+  [
+   "wrapRect:54705",
+   1.3
+  ],
+  [
+   "(garbage collector):-1",
+   1.2
+  ],
+  [
+   "drawTracers:54705",
+   0.8
+  ],
+  [
+   "wkFrame:54705",
+   0.8
+  ],
+  [
+   "d3Attr:54705",
+   0.8
+  ],
+  [
+   "wkApplyFrame:54705",
+   0.7
+  ],
+  [
+   "frameApply:54705",
+   0.7
+  ],
+  [
+   "drawBots:54705",
+   0.7
+  ],
+  [
+   "scoreboardUpdate:54705",
+   0.5
+  ],
+  [
+   "obsLos:54705",
+   0.4
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "drawImage:-1",
+   0.4
+  ],
+  [
+   "drawMiniBomb:54705",
+   0.4
+  ],
+  [
+   "playersUpdate:54705",
+   0.4
+  ],
+  [
+   "d3AutoCam:54705",
+   0.3
+  ],
+  [
+   "plCardUpdate:54705",
+   0.3
+  ],
+  [
+   "d3Tag:54705",
+   0.3
+  ],
+  [
+   "bindBuffer:-1",
+   0.3
+  ],
+  [
+   "get:54705",
+   0.3
+  ],
+  [
+   "obsFreeRect:54705",
+   0.3
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.2
+  ]
+ ],
+ "errs": []
+}
+bb: match started, 3d clicked
+{
+ "page": "ancient-radar.html",
+ "mode": "live2d",
+ "match": 3,
+ "secs": 40,
+ "headless": false,
+ "ng": "off",
+ "frames": {
+  "n": 9764,
+  "p50": 5,
+  "p95": 5.1,
+  "p99": 5.1,
+  "p999": 35,
+  "max": 635.1,
+  "over": {
+   "50": 10,
+   "100": 4,
+   "16.67": 18,
+   "33.3": 12
+  }
+ },
+ "frameJS": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "max": null
+ },
+ "ticks": {
+  "n": 0,
+  "p50": null,
+  "p95": null,
+  "p99": null,
+  "max": null,
+  "over50": 0,
+  "over500": 0,
+  "rate": 0
+ },
+ "gc": {
+  "n": 0,
+  "ms": 0
+ },
+ "longTasks": {
+  "n": 6,
+  "ms": 1038
+ },
+ "profileTotMs": 40460,
+ "selfTop": [
+  [
+   "(idle):-1",
+   56.4
+  ],
+  [
+   "(program):-1",
+   11.5
+  ],
+  [
+   "mkUnpack:43978",
+   10.5
+  ],
+  [
+   "(anon):43978",
+   6.6
+  ],
+  [
+   "decode:-1",
+   1.7
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.5
+  ],
+  [
+   "d3Frame:43978",
+   1.4
+  ],
+  [
+   "(garbage collector):-1",
+   1.2
+  ],
+  [
+   "draw2:43978",
+   0.5
+  ],
+  [
+   "drawImage:-1",
+   0.5
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "bindBuffer:-1",
+   0.4
+  ],
+  [
+   "d3Tag:43978",
+   0.3
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.3
+  ],
+  [
+   "dec:43978",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "obsScore:43978",
+   0.2
+  ],
+  [
+   "scoreboardUpdate:43978",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ],
+  [
+   "drawElements:-1",
+   0.2
+  ],
+  [
+   "uniform3fv:-1",
+   0.2
+  ],
+  [
+   "enableVertexAttribArray:-1",
+   0.2
+  ],
+  [
+   "drawArrays:-1",
+   0.2
+  ],
+  [
+   "domHtml:43978",
+   0.2
+  ],
+  [
+   "frameBody:43978",
+   0.2
+  ],
+  [
+   "fillText:-1",
+   0.2
+  ],
+  [
+   "d3M4Bone:43978",
+   0.1
+  ],
+  [
+   "bindVertexArray:-1",
+   0.1
+  ],
+  [
+   "obsLos:43978",
+   0.1
+  ],
+  [
+   "getElementById:-1",
+   0.1
+  ],
+  [
+   "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+   0.1
+  ],
+  [
+   "draw:43978",
+   0.1
+  ],
+  [
+   "requestAnimationFrame:-1",
+   0.1
+  ],
+  [
+   "isBlastHud:43978",
+   0.1
+  ],
+  [
+   "d3Model:43978",
+   0.1
+  ],
+  [
+   "line:43978",
+   0.1
+  ],
+  [
+   "miniDraw:43978",
+   0.1
+  ],
+  [
+   "get:43978",
+   0.1
+  ],
+  [
+   "uniform1i:-1",
+   0.1
+  ],
+  [
+   "rr:43978",
+   0.1
+  ]
+ ],
+ "inclTop": [
+  [
+   "(root):-1",
+   100
+  ],
+  [
+   "(idle):-1",
+   56.4
+  ],
+  [
+   "WK.w.onmessage:43978",
+   16.3
+  ],
+  [
+   "wkMsg:43978",
+   16.2
+  ],
+  [
+   "frame:43978",
+   14.6
+  ],
+  [
+   "frameBody:43978",
+   14.4
+  ],
+  [
+   "mkUnpack:43978",
+   14.4
+  ],
+  [
+   "(anon):43978",
+   11.7
+  ],
+  [
+   "(program):-1",
+   11.5
+  ],
+  [
+   "d3Frame:43978",
+   7.1
+  ],
+  [
+   "draw2:43978",
+   2.4
+  ],
+  [
+   "d3Draw2D:43978",
+   2.2
+  ],
+  [
+   "draw:43978",
+   2.2
+  ],
+  [
+   "decode:-1",
+   1.7
+  ],
+  [
+   "miniDraw:43978",
+   1.7
+  ],
+  [
+   "getBoundingClientRect:-1",
+   1.5
+  ],
+  [
+   "(garbage collector):-1",
+   1.2
+  ],
+  [
+   "wrapRect:43978",
+   1.1
+  ],
+  [
+   "obsPickBest:43978",
+   1
+  ],
+  [
+   "obsFrame:43978",
+   1
+  ],
+  [
+   "obsScore:43978",
+   1
+  ],
+  [
+   "d3Attr:43978",
+   0.9
+  ],
+  [
+   "wkFrame:43978",
+   0.8
+  ],
+  [
+   "wkApplyFrame:43978",
+   0.7
+  ],
+  [
+   "frameApply:43978",
+   0.7
+  ],
+  [
+   "scoreboardUpdate:43978",
+   0.6
+  ],
+  [
+   "drawBots:43978",
+   0.6
+  ],
+  [
+   "drawImage:-1",
+   0.5
+  ],
+  [
+   "uniform4fv:-1",
+   0.4
+  ],
+  [
+   "playersUpdate:43978",
+   0.4
+  ],
+  [
+   "d3AutoCam:43978",
+   0.4
+  ],
+  [
+   "drawMiniBomb:43978",
+   0.4
+  ],
+  [
+   "bindBuffer:-1",
+   0.4
+  ],
+  [
+   "plCardUpdate:43978",
+   0.3
+  ],
+  [
+   "d3Tag:43978",
+   0.3
+  ],
+  [
+   "vertexAttribPointer:-1",
+   0.3
+  ],
+  [
+   "obsLos:43978",
+   0.3
+  ],
+  [
+   "dec:43978",
+   0.2
+  ],
+  [
+   "uniform1f:-1",
+   0.2
+  ],
+  [
+   "uniformMatrix4fv:-1",
+   0.2
+  ]
+ ],
+ "errs": []
+}

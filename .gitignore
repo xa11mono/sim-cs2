@@ -29,3 +29,4 @@ graphify-out/
 .tmp/
 *.pyc
 rebuild/unread_results.json.gen
+[char]10+# v651 (реорганизация, Qwen): рабочие песочницы агентов и крупные воспроизводимые дампы исследований+[char]10+scratch/+[char]10+data/nades_ai/physics_bench_*.json+[char]10+data/nades_ai/database.normalized.json+[char]10+data/nades_ai/problem_frame_logs.json+[char]10+data/nades_ai/baselines/

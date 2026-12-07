@@ -1,0 +1,39 @@
+{
+  "map": "mirage",
+  "style": "urban_flat",
+  "format": "V3F1",
+  "provenance": {
+    "buildings_and_roofs": "computed_from_visual_and_play_contour",
+    "plinth_base": "computed_outer_contour_plinth",
+    "environment": "none",
+    "skybox_meshes_recovered": 0
+  },
+  "trisTotal": 26920,
+  "trisByLayer": {
+    "walls": 14178,
+    "roofs": 9954,
+    "env": 0,
+    "base": 2788
+  },
+  "verts": 52234,
+  "chunks": 21,
+  "drawsMain": 63,
+  "drawsShadow": 63,
+  "degenerateSkipped": 0,
+  "playableOverlapCells": 0,
+  "plinthBoundsY": [
+    -174.0,
+    -154.0
+  ],
+  "globalBounds": [
+    -16.0,
+    -174.0,
+    80.0,
+    2080.0,
+    264.0,
+    1976.0
+  ],
+  "visualBytes": 25192962,
+  "finishBytes": 952748,
+  "sizeOverheadPct": 3.78
+}

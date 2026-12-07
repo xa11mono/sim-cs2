@@ -1,0 +1,39 @@
+{
+  "map": "ancient",
+  "style": "ancient_ruins",
+  "format": "V3F1",
+  "provenance": {
+    "buildings_and_roofs": "computed_from_visual_and_play_contour",
+    "plinth_base": "computed_outer_contour_plinth",
+    "environment": "vpk_recovered_skybox",
+    "skybox_meshes_recovered": 35
+  },
+  "trisTotal": 39060,
+  "trisByLayer": {
+    "walls": 22598,
+    "roofs": 9598,
+    "env": 4300,
+    "base": 2564
+  },
+  "verts": 78812,
+  "chunks": 37,
+  "drawsMain": 98,
+  "drawsShadow": 65,
+  "degenerateSkipped": 0,
+  "playableOverlapCells": 0,
+  "plinthBoundsY": [
+    -102.0,
+    -78.0
+  ],
+  "globalBounds": [
+    -466.94,
+    -102.0,
+    -413.0,
+    2156.88,
+    777.38,
+    2494.81
+  ],
+  "visualBytes": 101128200,
+  "finishBytes": 1392796,
+  "sizeOverheadPct": 1.38
+}

@@ -1,0 +1,369 @@
+{
+ "summary": {
+  "page": "page-mirage.html",
+  "mode": "live2d",
+  "match": 3,
+  "secs": 6,
+  "headless": true,
+  "ngInjected": true,
+  "frames": {
+   "n": 364,
+   "p50": 16.7,
+   "p95": 16.8,
+   "p99": 16.8,
+   "max": 66.6,
+   "over": {
+    "50": 1,
+    "100": 0,
+    "16.67": 222,
+    "33.3": 1
+   }
+  },
+  "ticks": {
+   "n": 0,
+   "p50": null,
+   "p95": null,
+   "p99": null,
+   "max": null,
+   "over50": 0,
+   "over500": 0,
+   "rate": 0
+  },
+  "gc": {
+   "n": 0,
+   "ms": 0
+  },
+  "longTasks": {
+   "n": 0,
+   "ms": 0
+  },
+  "fn": [
+   [
+    "frame",
+    364,
+    139
+   ],
+   [
+    "draw",
+    363,
+    100
+   ],
+   [
+    "miniDraw",
+    363,
+    19
+   ],
+   [
+    "scoreboardUpdate",
+    363,
+    10
+   ],
+   [
+    "obsFrame",
+    363,
+    6
+   ],
+   [
+    "playersUpdate",
+    61,
+    6
+   ],
+   [
+    "renderEcon",
+    46,
+    2
+   ],
+   [
+    "stepTick",
+    2,
+    1
+   ],
+   [
+    "obsOverlay",
+    363,
+    0
+   ],
+   [
+    "renderVoice",
+    1,
+    0
+   ],
+   [
+    "renderFeed",
+    1,
+    0
+   ],
+   [
+    "m3SolidHit",
+    10,
+    0
+   ],
+   [
+    "pointInPoly",
+    308,
+    0
+   ],
+   [
+    "navAt",
+    12,
+    0
+   ]
+  ],
+  "errs": []
+ },
+ "samples": [
+  {
+   "s": 0,
+   "st": {
+    "tick": 1,
+    "rs": "freeze",
+    "rn": 1,
+    "ph": "setup",
+    "smokes": 0,
+    "fires": 0,
+    "air": 0,
+    "tracers": 0,
+    "pending": -1,
+    "d3": {
+     "dc": 0,
+     "tr": 0,
+     "ch": "0/0",
+     "shMs": 0
+    },
+    "wk": {
+     "n": 0,
+     "bytes": 0,
+     "mb": 0,
+     "enc": 0,
+     "dec": 0,
+     "ap": 0,
+     "max": 0,
+     "long": 0
+    },
+    "acc": 119.82,
+    "lf": 5222.2,
+    "heap": 141.1
+   },
+   "cdp": {
+    "ScriptDuration": 3.871,
+    "LayoutDuration": 0.033,
+    "RecalcStyleDuration": 0.017,
+    "TaskDuration": 4.415,
+    "JSHeapUsedSize": 85233024,
+    "Nodes": 3077
+   }
+  },
+  {
+   "s": 1,
+   "st": {
+    "tick": 1,
+    "rs": "freeze",
+    "rn": 1,
+    "ph": "setup",
+    "smokes": 0,
+    "fires": 0,
+    "air": 0,
+    "tracers": 0,
+    "pending": -1,
+    "d3": {
+     "dc": 0,
+     "tr": 0,
+     "ch": "0/0",
+     "shMs": 0
+    },
+    "wk": {
+     "n": 0,
+     "bytes": 0,
+     "mb": 0,
+     "enc": 0,
+     "dec": 0,
+     "ap": 0,
+     "max": 0,
+     "long": 0
+    },
+    "acc": 119.82,
+    "lf": 6238.9,
+    "heap": 141.1
+   },
+   "cdp": {
+    "ScriptDuration": 3.894,
+    "LayoutDuration": 0.033,
+    "RecalcStyleDuration": 0.017,
+    "TaskDuration": 4.601,
+    "JSHeapUsedSize": 87299108,
+    "Nodes": 3081
+   }
+  },
+  {
+   "s": 2,
+   "st": {
+    "tick": 1,
+    "rs": "freeze",
+    "rn": 1,
+    "ph": "setup",
+    "smokes": 0,
+    "fires": 0,
+    "air": 0,
+    "tracers": 0,
+    "pending": -1,
+    "d3": {
+     "dc": 0,
+     "tr": 0,
+     "ch": "0/0",
+     "shMs": 0
+    },
+    "wk": {
+     "n": 0,
+     "bytes": 0,
+     "mb": 0,
+     "enc": 0,
+     "dec": 0,
+     "ap": 0,
+     "max": 0,
+     "long": 0
+    },
+    "acc": 119.82,
+    "lf": 7238.8,
+    "heap": 141.1
+   },
+   "cdp": {
+    "ScriptDuration": 3.916,
+    "LayoutDuration": 0.033,
+    "RecalcStyleDuration": 0.017,
+    "TaskDuration": 4.784,
+    "JSHeapUsedSize": 89325464,
+    "Nodes": 3085
+   }
+  },
+  {
+   "s": 3,
+   "st": {
+    "tick": 1,
+    "rs": "freeze",
+    "rn": 1,
+    "ph": "setup",
+    "smokes": 0,
+    "fires": 0,
+    "air": 0,
+    "tracers": 0,
+    "pending": -1,
+    "d3": {
+     "dc": 0,
+     "tr": 0,
+     "ch": "0/0",
+     "shMs": 0
+    },
+    "wk": {
+     "n": 0,
+     "bytes": 0,
+     "mb": 0,
+     "enc": 0,
+     "dec": 0,
+     "ap": 0,
+     "max": 0,
+     "long": 0
+    },
+    "acc": 119.82,
+    "lf": 8238.7,
+    "heap": 141.1
+   },
+   "cdp": {
+    "ScriptDuration": 3.938,
+    "LayoutDuration": 0.034,
+    "RecalcStyleDuration": 0.017,
+    "TaskDuration": 4.965,
+    "JSHeapUsedSize": 91375272,
+    "Nodes": 3089
+   }
+  },
+  {
+   "s": 4,
+   "st": {
+    "tick": 1,
+    "rs": "freeze",
+    "rn": 1,
+    "ph": "setup",
+    "smokes": 0,
+    "fires": 0,
+    "air": 0,
+    "tracers": 0,
+    "pending": -1,
+    "d3": {
+     "dc": 0,
+     "tr": 0,
+     "ch": "0/0",
+     "shMs": 0
+    },
+    "wk": {
+     "n": 0,
+     "bytes": 0,
+     "mb": 0,
+     "enc": 0,
+     "dec": 0,
+     "ap": 0,
+     "max": 0,
+     "long": 0
+    },
+    "acc": 119.82,
+    "lf": 9255.4,
+    "heap": 141.1
+   },
+   "cdp": {
+    "ScriptDuration": 3.959,
+    "LayoutDuration": 0.034,
+    "RecalcStyleDuration": 0.017,
+    "TaskDuration": 5.15,
+    "JSHeapUsedSize": 93382660,
+    "Nodes": 3093
+   }
+  },
+  {
+   "s": 5,
+   "st": {
+    "tick": 1,
+    "rs": "freeze",
+    "rn": 1,
+    "ph": "setup",
+    "smokes": 0,
+    "fires": 0,
+    "air": 0,
+    "tracers": 0,
+    "pending": -1,
+    "d3": {
+     "dc": 0,
+     "tr": 0,
+     "ch": "0/0",
+     "shMs": 0
+    },
+    "wk": {
+     "n": 0,
+     "bytes": 0,
+     "mb": 0,
+     "enc": 0,
+     "dec": 0,
+     "ap": 0,
+     "max": 0,
+     "long": 0
+    },
+    "acc": 119.82,
+    "lf": 10255.3,
+    "heap": 141.1
+   },
+   "cdp": {
+    "ScriptDuration": 3.979,
+    "LayoutDuration": 0.034,
+    "RecalcStyleDuration": 0.017,
+    "TaskDuration": 5.331,
+    "JSHeapUsedSize": 95442116,
+    "Nodes": 3097
+   }
+  }
+ ],
+ "slowTicks": [],
+ "topOver": [
+  [
+   66.6,
+   2
+  ]
+ ]
+}
