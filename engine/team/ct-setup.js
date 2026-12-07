@@ -363,14 +363,19 @@ function ctSpotPick(b, S, role){
   return pick >= 0 ? RS.by[b.id] : null;
 }
 var CT_PRO_ZONE = {occ: 0.003, tShare: 0.5, path: 900, n: 6};   // (v570) проектные числа: зона CT у про — доля ≥ 0,3 %, T < половины
+var _CTPZ_CACHE = {};
 function ctProZones(ref){
   var ZP = MAP.zoneprops && MAP.zoneprops.zones; if(!ZP || !ref) return [];
+  var ck = (!fires.length && typeof VIS_GEN !== "undefined") ? (Math.round(ref.x)+","+Math.round(ref.y)+"|"+VIS_GEN) : null;
+  if(ck && _CTPZ_CACHE[ck]) return _CTPZ_CACHE[ck];
   var zr = ZP[zoneIdAt(ref.x, ref.y)], side = zr && zr.side !== "M" ? zr.side : null, out = [];   // мид — места с обеих сторон рядом (Connector, Short)
   Object.keys(ZP).forEach(function(k){ var z = ZP[k];
     if(!z.name || !(z.occ >= CT_PRO_ZONE.occ) || z.tShare == null || z.tShare >= CT_PRO_ZONE.tShare || (side && z.side !== side && z.side !== "M")) return;
     var q = zonePoint(z.name, ref); if(!q) return; var L = polyLen(pathPts(ref.x, ref.y, q.x, q.y)); if(L > CT_PRO_ZONE.path) return;
     out.push({n: z.name, L: L}); });
-  return out.sort(function(a, c){ return a.L - c.L; }).slice(0, CT_PRO_ZONE.n).map(function(o){ return o.n; });
+  var res = out.sort(function(a, c){ return a.L - c.L; }).slice(0, CT_PRO_ZONE.n).map(function(o){ return o.n; });
+  if(ck) _CTPZ_CACHE[ck] = res;
+  return res;
 }
 // (отметка владельца 18.11, м1 р2 т8395: «игрок 6 стоит у Hole, когда на миду уже есть игрок; шорт должен смотреть шестой») роль погибшего CT не
 // пропадает: её берёт живой с ролью ниже по важности (CT_ROLE_PRI — проектный порядок: опорники, мидер, ротатор, роумер), один раз за раунд, кто

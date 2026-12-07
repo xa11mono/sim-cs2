@@ -135,13 +135,13 @@
 | timeout.js:241 | #btnToTake | click | меняет игру | timeoutForce |  | автотест |
 | timeout.js:243 | #btnRpGo | click | меняет игру | rpJump |  | нет автотеста |
 | timeout.js:244 | #btnToGo | click | меняет игру | rpJump |  | нет автотеста |
-| view3d-frame.js:927 | #btn3d | click | меняет игру | d3Toggle |  | автотест |
-| view3d-frame.js:942 | #cv3 | pointermove | меняет игру |  | .x, .y | нет автотеста |
-| view3d-frame.js:953 | #cv3 | pointerup | меняет игру | playersUpdate |  | нет автотеста |
-| view3d-frame.js:1108 | button | click | меняет игру | d3Toggle |  | нет автотеста |
-| view3d-frame.js:1165 | window | DOMContentLoaded | меняет игру | d3PlayerSetup |  | нет автотеста |
-| view3d-frame.js:1167 | window | DOMContentLoaded | меняет игру | d3Toggle |  | нет автотеста |
-| view3d-frame.js:1172 | script | load | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:928 | #btn3d | click | меняет игру | d3Toggle |  | автотест |
+| view3d-frame.js:943 | #cv3 | pointermove | меняет игру |  | .x, .y | нет автотеста |
+| view3d-frame.js:954 | #cv3 | pointerup | меняет игру | playersUpdate |  | нет автотеста |
+| view3d-frame.js:1109 | button | click | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:1166 | window | DOMContentLoaded | меняет игру | d3PlayerSetup |  | нет автотеста |
+| view3d-frame.js:1168 | window | DOMContentLoaded | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:1173 | script | load | меняет игру | d3Toggle |  | нет автотеста |
 | app.js:220 | #sndVol | input | настройки / данные карты |  |  | автотест |
 | app.js:222 | #btnSnd | click | настройки / данные карты |  |  | автотест |
 | app.js:308 | WK.w | message | настройки / данные карты |  |  | нет автотеста |
@@ -157,7 +157,7 @@
 | replay-play.js:314 | #chkRp | change | настройки / данные карты |  |  | автотест |
 | replay-play.js:315 | #selRp | change | настройки / данные карты |  |  | автотест |
 | scoreboard.js:529 | #chkBlastAds | change | настройки / данные карты |  |  | нет автотеста |
-| view3d-frame.js:985 | el | change | настройки / данные карты |  |  | нет автотеста |
+| view3d-frame.js:986 | el | change | настройки / данные карты |  |  | нет автотеста |
 | app.js:214 | document | ev | только показ |  |  | нет автотеста |
 | app.js:229 | — | setTimeout | только показ |  |  | нет автотеста |
 | app.js:431 | — | setInterval | только показ |  |  | нет автотеста |
@@ -269,19 +269,20 @@
 | team.js:8 | chkTeamDbg | change | только показ |  |  | нет автотеста |
 | timeout.js:30 | TS.el.skip | click | только показ |  |  | нет автотеста |
 | timeout.js:240 | #btnToLast | click | только показ |  |  | автотест |
-| view3d-frame.js:934 | #cv3 | contextmenu | только показ |  |  | нет автотеста |
-| view3d-frame.js:935 | #cv3 | wheel | только показ |  |  | нет автотеста |
-| view3d-frame.js:941 | #cv3 | pointerdown | только показ |  |  | нет автотеста |
-| view3d-frame.js:965 | el | click | только показ |  |  | нет автотеста |
-| view3d-frame.js:1104 | script | load | только показ |  |  | нет автотеста |
-| view3d-frame.js:1105 | script | error | только показ |  |  | нет автотеста |
-| view3d-frame.js:1126 | document | pointerlockchange | только показ |  |  | нет автотеста |
-| view3d-frame.js:1131 | document | pointerlockerror | только показ |  |  | нет автотеста |
-| view3d-frame.js:1136 | document | mousemove | только показ |  |  | нет автотеста |
-| view3d-frame.js:1143 | document | mouseup | только показ |  |  | нет автотеста |
-| view3d-frame.js:1162 | window | keydown | только показ |  |  | нет автотеста |
-| view3d-frame.js:1162 | window | keyup | только показ |  |  | нет автотеста |
-| view3d-frame.js:1163 | window | blur | только показ |  |  | нет автотеста |
+| view3d-frame.js:935 | #cv3 | contextmenu | только показ |  |  | нет автотеста |
+| view3d-frame.js:936 | #cv3 | wheel | только показ |  |  | нет автотеста |
+| view3d-frame.js:942 | #cv3 | pointerdown | только показ |  |  | нет автотеста |
+| view3d-frame.js:966 | el | click | только показ |  |  | нет автотеста |
+| view3d-frame.js:1105 | script | load | только показ |  |  | нет автотеста |
+| view3d-frame.js:1106 | script | error | только показ |  |  | нет автотеста |
+| view3d-frame.js:1127 | document | pointerlockchange | только показ |  |  | нет автотеста |
+| view3d-frame.js:1132 | document | pointerlockerror | только показ |  |  | нет автотеста |
+| view3d-frame.js:1137 | document | mousemove | только показ |  |  | нет автотеста |
+| view3d-frame.js:1144 | document | mouseup | только показ |  |  | нет автотеста |
+| view3d-frame.js:1163 | window | keydown | только показ |  |  | нет автотеста |
+| view3d-frame.js:1163 | window | keyup | только показ |  |  | нет автотеста |
+| view3d-frame.js:1164 | window | blur | только показ |  |  | нет автотеста |
+| view3d.js:1048 | — | setTimeout | только показ |  |  | нет автотеста |
 | voice-console.js:27 | window | keydown Backquote | только показ |  |  | нет автотеста |
 
-Итого: обработчиков 279, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.
+Итого: обработчиков 280, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.

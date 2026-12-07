@@ -235,6 +235,7 @@ function spotExposureAt(x,y,zc,ED){
   return n;
 }
 function spotExposureWarmTick(){
+  if(typeof r7PathUp === "function" && typeof R7 !== "undefined" && R7.K && R7.mode !== "ts" && typeof R7P !== "undefined" && (!R7P.g || r7PathStale())) r7PathUp();
   if(!BZ.ids.length || !m3()) return;
   var W = spotExposurePrepared() || (EXP_WARM = {idx:0,CT:new Map(),T:new Map(),
     zones:BZ.ids,samples:ZONE_SAMPLES,nav:NAVAREAS,geometry:VIS_GEN,

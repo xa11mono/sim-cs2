@@ -87,7 +87,6 @@
 | `_stageInfo` | 1 | 1 | `stageSetStageInfo · igl` |
 | `_stopPlantUntil` | 1 | 1 | `bombSetStopPlantUntil · bomb` |
 | `_stopWhy` | 1 | 1 | `moveSetStopWhy · move` |
-| `_tagUntil` | 0 | 0 | — |
 | `_ts` | 1 | 1 | `engagementSetTs · engagements` |
 | `_unstickT` | 1 | 1 | `moveSetUnstickT · tick-step` |
 | `alive` | 4 | 4 | `damageSetAlive · damage` |
@@ -480,7 +479,7 @@
 
 ## `_mistakes`
 
-- **хозяин** `setupSetMistakes · ct-setup` — 1 (стр. 518)
+- **хозяин** `setupSetMistakes · ct-setup` — 1 (стр. 523)
 
 ## `_nadeNo`
 
@@ -549,10 +548,6 @@
 ## `_stopWhy`
 
 - **хозяин** `moveSetStopWhy · move` — 1 (стр. 228)
-
-## `_tagUntil`
-
-
 
 ## `_ts`
 
@@ -749,13 +744,13 @@
 
 - **хозяин** `moveSetX · move` — 1 (стр. 229)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (112 bomb), `bombTick · bomb` (235 bomb; 260 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (507 c), `knowSources · knowledge` (377 q), `knowApply · events` (71 h), `knowKill · events` (270 B.hyps[0]), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (131 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (87 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (947 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (112 bomb), `bombTick · bomb` (235 bomb; 260 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (512 c), `knowSources · knowledge` (377 q), `knowApply · events` (71 h), `knowKill · events` (270 B.hyps[0]), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (131 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (87 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (948 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `y`
 
 - **хозяин** `moveSetY · move` — 1 (стр. 230)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (112 bomb), `bombTick · bomb` (235 bomb; 260 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (507 c), `knowSources · knowledge` (377 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (131 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (87 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (947 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (112 bomb), `bombTick · bomb` (235 bomb; 260 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (512 c), `knowSources · knowledge` (377 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (131 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (87 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (948 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `z`
 

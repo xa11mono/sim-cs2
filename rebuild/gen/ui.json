@@ -2167,8 +2167,24 @@
    "localStorage": false
   },
   {
+   "file": "view3d.js",
+   "line": 1048,
+   "what": "setTimeout",
+   "el": "—",
+   "ev": "setTimeout",
+   "keys": [],
+   "class": "только показ",
+   "commands": [],
+   "direct_game": [],
+   "direct_fields": [],
+   "direct_map": [],
+   "game_via_calls": [],
+   "map_via_calls": [],
+   "localStorage": false
+  },
+  {
    "file": "view3d-frame.js",
-   "line": 927,
+   "line": 928,
    "what": "событие",
    "el": "#btn3d",
    "ev": "click",
@@ -2188,7 +2204,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 934,
+   "line": 935,
    "what": "событие",
    "el": "#cv3",
    "ev": "contextmenu",
@@ -2204,7 +2220,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 935,
+   "line": 936,
    "what": "событие",
    "el": "#cv3",
    "ev": "wheel",
@@ -2220,7 +2236,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 941,
+   "line": 942,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointerdown",
@@ -2236,7 +2252,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 942,
+   "line": 943,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointermove",
@@ -2255,7 +2271,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 953,
+   "line": 954,
    "what": "событие",
    "el": "#cv3",
    "ev": "pointerup",
@@ -2276,7 +2292,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 965,
+   "line": 966,
    "what": "событие",
    "el": "el",
    "ev": "click",
@@ -2292,7 +2308,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 985,
+   "line": 986,
    "what": "событие",
    "el": "el",
    "ev": "change",
@@ -2308,7 +2324,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1104,
+   "line": 1105,
    "what": "событие",
    "el": "script",
    "ev": "load",
@@ -2324,7 +2340,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1105,
+   "line": 1106,
    "what": "событие",
    "el": "script",
    "ev": "error",
@@ -2340,7 +2356,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1108,
+   "line": 1109,
    "what": "событие",
    "el": "button",
    "ev": "click",
@@ -2360,7 +2376,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1126,
+   "line": 1127,
    "what": "событие",
    "el": "document",
    "ev": "pointerlockchange",
@@ -2376,7 +2392,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1131,
+   "line": 1132,
    "what": "событие",
    "el": "document",
    "ev": "pointerlockerror",
@@ -2392,7 +2408,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1136,
+   "line": 1137,
    "what": "событие",
    "el": "document",
    "ev": "mousemove",
@@ -2408,7 +2424,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1143,
+   "line": 1144,
    "what": "событие",
    "el": "document",
    "ev": "mouseup",
@@ -2424,7 +2440,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1162,
+   "line": 1163,
    "what": "событие",
    "el": "window",
    "ev": "keydown",
@@ -2440,7 +2456,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1162,
+   "line": 1163,
    "what": "событие",
    "el": "window",
    "ev": "keyup",
@@ -2456,7 +2472,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1163,
+   "line": 1164,
    "what": "событие",
    "el": "window",
    "ev": "blur",
@@ -2472,7 +2488,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1165,
+   "line": 1166,
    "what": "событие",
    "el": "window",
    "ev": "DOMContentLoaded",
@@ -2492,7 +2508,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1172,
+   "line": 1173,
    "what": "событие",
    "el": "script",
    "ev": "load",
@@ -2512,7 +2528,7 @@
   },
   {
    "file": "view3d-frame.js",
-   "line": 1167,
+   "line": 1168,
    "what": "событие",
    "el": "window",
    "ev": "DOMContentLoaded",
@@ -7083,7 +7099,7 @@
    "var": "DLOG",
    "class": "диагностика",
    "read_by_core": [
-    "sites-spots.js:266",
+    "sites-spots.js:267",
     "knowledge.js:107",
     "knowledge.js:110",
     "look.js:39",

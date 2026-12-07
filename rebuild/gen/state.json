@@ -1030,7 +1030,7 @@
    "snap": true
   },
   "CT_ROLE_PRI": {
-   "decl": "ct-setup.js:379",
+   "decl": "ct-setup.js:384",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -1072,7 +1072,7 @@
    "snap": true
   },
   "CT_SHIFT": {
-   "decl": "ct-setup.js:412",
+   "decl": "ct-setup.js:417",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -1084,7 +1084,7 @@
    "snap": true
   },
   "CT_SIDE_THR": {
-   "decl": "ct-setup.js:412",
+   "decl": "ct-setup.js:417",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -1096,7 +1096,7 @@
    "snap": true
   },
   "CT_SITE_COVER": {
-   "decl": "ct-setup.js:379",
+   "decl": "ct-setup.js:384",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1221,6 +1221,7 @@
     "d3FreeVisual · view3d": 4,
     "d3Hist · view3d": 1,
     "d3Init · view3d": 10,
+    "d3LoadBadge · view3d": 1,
     "d3LoadFinish · view3d": 8,
     "d3LoadVisual · view3d": 9,
     "d3NadeCam · view3d": 1,
@@ -1235,10 +1236,10 @@
     "app": 8,
     "lab": 7,
     "replay-play": 6,
-    "view3d": 203,
+    "view3d": 208,
     "view3d-frame": 363
    },
-   "snap": true
+   "snap": "нет: UI"
   },
   "D3_CUT": {
    "decl": "view3d.js:9",
@@ -1273,7 +1274,7 @@
    "snap": true
   },
   "D3_FB": {
-   "decl": "view3d.js:1084",
+   "decl": "view3d.js:1110",
    "init": "Literal",
    "w": {
     "d3FloorBlocks · view3d": 1
@@ -5678,7 +5679,7 @@
    "snap": true
   },
   "NAV_GRID": {
-   "decl": "navmesh.ts:22",
+   "decl": "navmesh.ts:36",
    "init": "Literal",
    "w": {
     "navGridBuild · navmesh": 1,
@@ -5701,7 +5702,7 @@
    "snap": true
   },
   "NAV_GRID_C": {
-   "decl": "navmesh.ts:22",
+   "decl": "navmesh.ts:36",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6529,7 +6530,7 @@
    "snap": true
   },
   "PORTAL_MIN_OVERLAP": {
-   "decl": "navmesh.ts:96",
+   "decl": "navmesh.ts:110",
    "init": "Literal",
    "w": {
     "rebuildNav · paths": 1
@@ -6541,7 +6542,7 @@
    "snap": true
   },
   "PORTAL_TOL": {
-   "decl": "navmesh.ts:96",
+   "decl": "navmesh.ts:110",
    "init": "Literal",
    "w": {
     "rebuildNav · paths": 1
@@ -7124,7 +7125,8 @@
    "r": {
     "geometry3d": 29,
     "path-search": 4,
-    "round": 1
+    "round": 1,
+    "sites-spots": 3
    },
    "snap": "нет: STATIC"
   },
@@ -7137,7 +7139,8 @@
     "r7PathUp · path-search": 6
    },
    "r": {
-    "path-search": 23
+    "path-search": 23,
+    "sites-spots": 2
    },
    "snap": "нет: STATIC"
   },
@@ -7346,7 +7349,7 @@
    "snap": true
   },
   "RND_PART": {
-   "decl": "ct-setup.js:468",
+   "decl": "ct-setup.js:473",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -9309,6 +9312,7 @@
    },
    "m": {},
    "r": {
+    "ct-setup": 2,
     "look-debug": 1,
     "sites-spots": 2,
     "vision": 2
@@ -10153,6 +10157,18 @@
    },
    "snap": true
   },
+  "_CTPZ_CACHE": {
+   "decl": "ct-setup.js:366",
+   "init": "ObjectExpression",
+   "w": {},
+   "m": {
+    "ctProZones · ct-setup": 1
+   },
+   "r": {
+    "ct-setup": 3
+   },
+   "snap": true
+  },
   "_ED": {
    "decl": "look-threat.js:90",
    "init": "ObjectExpression",
@@ -10165,6 +10181,18 @@
     "round": 1
    },
    "snap": true
+  },
+  "_POLY_BB": {
+   "decl": "navmesh.ts:11",
+   "init": "ConditionalExpression",
+   "w": {},
+   "m": {
+    "pointInPoly · navmesh": 1
+   },
+   "r": {
+    "navmesh": 3
+   },
+   "snap": "нет: кэш"
   },
   "_POSL": {
    "decl": "lurker.js:299",
@@ -10255,7 +10283,7 @@
    "snap": "нет: UI"
   },
   "aggrObs": {
-   "decl": "ct-setup.js:498",
+   "decl": "ct-setup.js:503",
    "init": "ObjectExpression",
    "w": {
     "loadOppProfile · tactics": 1,
@@ -11010,7 +11038,7 @@
    "snap": true
   },
   "events": {
-   "decl": "ct-setup.js:464",
+   "decl": "ct-setup.js:469",
    "init": "ArrayExpression",
    "w": {},
    "m": {
@@ -11039,6 +11067,7 @@
    "r": {
     "app": 1,
     "contact": 1,
+    "ct-setup": 1,
     "damage": 5,
     "decide": 3,
     "draw-fx": 1,
@@ -11268,7 +11297,7 @@
    "snap": true
   },
   "killfeed": {
-   "decl": "ct-setup.js:464",
+   "decl": "ct-setup.js:469",
    "init": "ArrayExpression",
    "w": {
     "warmEnd · modes": 1,
@@ -12026,7 +12055,7 @@
    "snap": true
   },
   "roundStartTick": {
-   "decl": "ct-setup.js:514",
+   "decl": "ct-setup.js:519",
    "init": "Literal",
    "w": {
     "matchBegin · round": 1,
@@ -12307,7 +12336,7 @@
    "snap": true
   },
   "simTime": {
-   "decl": "ct-setup.js:465",
+   "decl": "ct-setup.js:470",
    "init": "Literal",
    "w": {
     "matchBegin · round": 1,
@@ -14692,7 +14721,7 @@
   },
   "_mistakes": {
    "w": [
-    "ct-setup.js:518 setupSetMistakes"
+    "ct-setup.js:523 setupSetMistakes"
    ],
    "lit": [],
    "r": 3
@@ -16051,7 +16080,7 @@
   },
   "cool": {
    "w": [
-    "ct-setup.js:425 (верх файла)"
+    "ct-setup.js:430 (верх файла)"
    ],
    "lit": [],
    "r": 0
@@ -16250,7 +16279,7 @@
   },
   "fresh": {
    "w": [
-    "ct-setup.js:425 (верх файла)"
+    "ct-setup.js:430 (верх файла)"
    ],
    "lit": [],
    "r": 0
@@ -16895,7 +16924,7 @@
   },
   "team": {
    "w": [
-    "ct-setup.js:425 (верх файла)"
+    "ct-setup.js:430 (верх файла)"
    ],
    "lit": [
     "fight.js:245",
@@ -16934,7 +16963,7 @@
    "w": [
     "app.js:211 (верх файла)",
     "app.js:223 (верх файла)",
-    "view3d.js:1364 d3Toggle"
+    "view3d.js:1391 d3Toggle"
    ],
    "lit": [],
    "r": 0
@@ -17018,7 +17047,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 744
+   "r": 745
   },
   "y": {
    "w": [
@@ -17028,7 +17057,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 744
+   "r": 745
   },
   "z": {
    "w": [
@@ -17038,7 +17067,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 371
+   "r": 370
   }
  },
  "hidden": {

@@ -1020,26 +1020,52 @@ function d3LoadFinish(){
   });
 }
 
-function d3LoadVisual(){
-  if(D3.visualState === "loading" || D3.visualState === "ready") return;
+function d3LoadBadge(msg, show){
+  if(typeof document === "undefined") return;
+  var el = D3.loadEl || document.getElementById("v3LoadNote");
+  if(!show){ if(el) el.hidden = true; return; }
+  if(!el){
+    var c = document.getElementById("cv3"), p = c && c.parentElement;
+    if(!p) return;
+    el = document.createElement("div");
+    el.setAttribute("id", "v3LoadNote");
+    el.style.cssText = "position:absolute;top:12px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:6px;background:rgba(15,20,28,0.82);color:#e6edf3;font:13px/1.3 sans-serif;pointer-events:none;z-index:20;";
+    p.appendChild(el);
+    D3.loadEl = el;
+  }
+  el.textContent = msg || "Загрузка 3D-геометрии…";
+  el.hidden = false;
+}
+
+function d3LoadVisual(attempt){
+  var tr = attempt || 0;
+  if(!tr && (D3.visualState === "loading" || D3.visualState === "ready")) return;
   D3.visualState = "loading";
+  d3LoadBadge("Загрузка 3D-геометрии…", !!D3.on);
   var t0 = performance.now(), id = d3MapId();
   var url = "data/maps/" + id + "/world_visual.bin";
-  fetch(url).then(function(r){
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
+  fetch(url, ctrl ? {signal: ctrl.signal} : undefined).then(function(r){
     if(!r.ok) throw new Error("HTTP " + r.status);
     return r.arrayBuffer();
   }).then(function(buf){
-    if(!D3.gl) return;
+    if(timer) clearTimeout(timer);
+    if(!D3.gl){ d3LoadBadge("", false); return; }
     d3FreeVisual();
     D3.visual = d3ParseVisual(buf);
     D3.visualState = "ready";
+    d3LoadBadge("", false);
     D3.stats.loadMs = +(performance.now() - t0).toFixed(1);
     D3.stats.chunksTotal = D3.visual.chunks.length;
     d3BuildShadow();
     D3.dirty = true;
   }).catch(function(err){
+    if(timer) clearTimeout(timer);
+    if(tr < 1 && D3.gl){ d3LoadVisual(tr + 1); return; }
     D3.visualState = "fallback";
     D3.coll = true;
+    d3LoadBadge("", false);
     if(typeof logEvent === "function") logEvent("Загружен fallback-режим коллизий 3D: " + (err && err.message || err));
     D3.dirty = true;
   });
@@ -1359,6 +1385,7 @@ function d3Toggle(on){
   D3.on = on;
   D3.dirty = true;
   ["cv3", "v3Lab", "v3Tools"].forEach(function(id){ var el = document.getElementById(id); if(el) el.hidden = !on; });
+  d3LoadBadge("Загрузка 3D-геометрии…", on && D3.visualState === "loading");
   if(!on){ var xc0 = document.getElementById("v3Cross"); if(xc0) xc0.hidden = true; }
   var b = document.getElementById("btn3d");
   if(b){ b.classList.toggle("on", on); b.title = D3.failed ? "3D-вид недоступен: " + D3.failed : b.title; }

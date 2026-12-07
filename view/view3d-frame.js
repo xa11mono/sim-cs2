@@ -245,7 +245,7 @@ function d3Frame(opt){
   D3.tgt = tgt;
   var V = d3Look(eye, tgt);
   var Pm = d3Persp(fov, Wc/Hc, near, far), VP = d3Mul(Pm, V);
-  D3.VP = VP; D3.W = cw; D3.H = ch; D3.eye = eye; D3.dist = dist; D3.noTags = !!opt.noTags;
+  D3.VP = VP; D3.W = cw; D3.H = ch; D3.eye = eye; D3.dist = dist; D3.noTags = !!opt.noTags || mode === "fp";
   if(!opt.w){
     var xc = D3.crossEl || (D3.crossEl = document.getElementById("v3Cross"));
     if(xc){ var on3 = mode === "fp" && (!!D3.fpId || !!manual); if(xc.hidden === on3) xc.hidden = !on3; }
@@ -618,6 +618,7 @@ function d3Frame(opt){
     if(b.alive && D3.corpse[b.id]) delete D3.corpse[b.id];
     if(!b.alive){ d3Corpse(b, draw, col, z); return; }
     if(b.id === D3.fpId) return;
+    if(mode === "fp" && eye && (x - eye[0])*(x - eye[0]) + (y - eye[2])*(y - eye[2]) < 26*26 && Math.abs(z - eye[1]) < 45) return;
 
     var lift = Math.max(0, z - fz);
     var ps = poseMap[b.id] || (poseMap[b.id] = {cr: b.crouching ? 1 : 0, aim: 0, land: 0, wasAir: false, stride: 0, lastT: tick + al});

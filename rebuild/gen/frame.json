@@ -2108,6 +2108,23 @@
     "zoneUserName"
    ]
   },
+  "_POLY_BB": {
+   "from": "navmesh.ts",
+   "via": [
+    "allLineups",
+    "buildWaypointPath",
+    "builtinAllowed",
+    "calloutName",
+    "covList",
+    "hasLOS",
+    "m3",
+    "nadeTraceFn",
+    "navAt",
+    "plantBlock",
+    "visFloorAt",
+    "visParts"
+   ]
+  },
   "_WB": {
    "from": "task.js",
    "via": [

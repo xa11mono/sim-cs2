@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-07T02:20:48+04:00",
+  "updatedAt": "2026-12-07T07:53:12+04:00",
   "branch": "v650",
-  "commit": "f52529c3dc9ba66be2d5acbeedf9e5c51144bc04",
-  "shortSha": "f52529c",
-  "dirtyFiles": 26,
-  "diskFreeGB": 21.15,
+  "commit": "4ef065d485210e5fd247a8cd675e02cb12c4f6b2",
+  "shortSha": "4ef065d",
+  "dirtyFiles": 18,
+  "diskFreeGB": 20.92,
   "deployed8080": {
     "version": "v649",
     "commit": "613761d3387726b1e5ba9b72b14c7cbbbe6eaa6a",
     "port": 8080,
     "frozenUntilOwnerAcceptance": true
   },
-  "stage": "T5_P2_done",
+  "stage": "T3_done",
   "checks": {
     "check": "pass",
     "l0": "7/7 (15.8s)",
@@ -27,5 +27,5 @@
     "status": "active_or_pending_final_report"
   },
   "openDefects": [],
-  "nextAction": "Verify Qwen completion, inspect OPTIMIZATION_ROADMAP & FP_OBSERVER_DEFECT, execute T3"
+  "nextAction": "Verify R-1 3D persistence in headless Chromium, restore .git to root, run full L0/L1/L2 & T6 final acceptance"
 }

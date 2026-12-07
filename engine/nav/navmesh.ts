@@ -8,9 +8,23 @@
 // которые могли не совпадать друг с другом).
 var zonesById: Record<number, NavArea | undefined>, zoneGraph: NavGraph, portalCount: number, portalMissing: number, wallSegs: WallSegment[];
 
+var _POLY_BB = typeof WeakMap !== "undefined" ? new WeakMap<readonly NavXY[], [number, number, number, number]>() : null;
+
 function pointInPoly(px: number,py: number,points: readonly NavXY[]): boolean{
+  var n = points.length;
+  if(n < 3) return false;
+  if(_POLY_BB){
+    var bb = _POLY_BB.get(points);
+    if(!bb){
+      var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for(var k=0;k<n;k++){ var p = points[k]; if(p.x<x0) x0=p.x; if(p.x>x1) x1=p.x; if(p.y<y0) y0=p.y; if(p.y>y1) y1=p.y; }
+      bb = [x0, x1, y0, y1];
+      _POLY_BB.set(points, bb);
+    }
+    if(px < bb[0] || px > bb[1] || py < bb[2] || py > bb[3]) return false;
+  }
   var inside = false;
-  for(var i=0,j=points.length-1;i<points.length;j=i++){
+  for(var i=0,j=n-1;i<n;j=i++){
     var xi=points[i].x, yi=points[i].y, xj=points[j].x, yj=points[j].y;
     var intersect = ((yi>py)!==(yj>py)) && (px < (xj-xi)*(py-yi)/(yj-yi)+xi);
     if(intersect) inside = !inside;
