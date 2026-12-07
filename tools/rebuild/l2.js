@@ -48,7 +48,9 @@ async function buildCores(tmp) {
 function metaArgs(p) { const a = ['--family=' + p.family, '--match=' + p.match, '--at=' + p.at];
   if (p.after) a.push('--after=' + p.after); if (p.observer) a.push('--observer=' + p.observer); if (p.ticks) a.push('--ticks=' + p.ticks);
   if (p.probe) a.push('--probe'); if (p.positive) a.push('--positive'); if (p.want) a.push('--want=' + p.want); return a; }
-const metaTask = (core, p) => ({ est: C.estOf('meta', [core.sha, p]), fn: () => C.cached('meta', [core.sha, p], 0, async () => {
+let _metaSha;
+const metaSha = () => _metaSha || (_metaSha = C.fileSha(path.join(ROOT, 'tools', 'rebuild', 'meta_know.js')));
+const metaTask = (core, p) => ({ est: C.estOf('meta', [core.sha, metaSha(), p]), fn: () => C.cached('meta', [core.sha, metaSha(), p], 0, async () => {
   const r = await run('node', [path.join(ROOT, 'tools', 'rebuild', 'meta_know.js'), core.file].concat(metaArgs(p)));
   const j = r.out.slice(r.out.indexOf('{')); try { JSON.parse(j); return { ok: true, json: j }; } catch (e) { return { ok: false, err: (r.err || r.out).trim().slice(-300) }; } }) });
 
