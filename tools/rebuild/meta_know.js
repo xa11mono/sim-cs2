@@ -32,7 +32,7 @@ EV(`globalThis.MK_SIG = function(obs){
   own.forEach(function(b){
     // своё снаряжение (основное, пистолет) — законный вход: подобрал под ногами — физика, а не решение
     P.b[b.id] = [b.hp, b.alive, b.primary || null, b.secondary || null, (b._visible || []).map(function(e){ return [e.id, e.x, e.y, e.z, e.crouching, e.alive, e.weapon && e.weapon.key,
-      typeof seenPrimary === 'function' ? seenPrimary(e, b) : null, !!(bomb && bomb.carrier === e && (typeof backSeen !== 'function' || (KNOW.seeC4Back && backSeen(b, e))))]; }),
+      typeof seenPrimary === 'function' ? seenPrimary(e, b) : null, !!(bomb && bomb.carrier === e && (typeof backSeen !== 'function' || (KNOW.seeC4Back && backSeen(b, e)))), !!(e.throwUntil && e.throwUntil > tick)]; }),
       b.heardSound ? [b.heardSound.kind, b.heardSound.x, b.heardSound.y, b.heardSound.tick] : null,
       // лежащая / заложенная бомба в поле зрения этого бота (то же зрение, что у датчика knowTeamLook)
       bomb && (bomb.state === 'dropped' || bomb.state === 'planted') && b.alive && tick >= (b.blindUntil||0) && DM.hypot(bomb.x-b.x, bomb.y-b.y) <= KNOW.lookRange && inFov(b, bomb.x, bomb.y) && hasVision(b.x, b.y, bomb.x, bomb.y) ? [bomb.x, bomb.y] : null];
