@@ -330,20 +330,20 @@ function chooseTactic(){
     (M && M.n ? ", в этом матче "+M.w+"/"+M.n : "")+")");
   chooseCtSetup();
 }
-// (H-1, v651, аудит производительности Qwen 07.12: первый live-тик первого раунда матча 118–150 мс — мозги обеих
-// команд впервые считают «длина пути до…» для десятков пар (igl сравнение сайтов, ct-early инфо, выбор сайта T,
-// reachability лёрка) + база типовых мест врага knowSpotBase (~60 путей спавн→точка) + путь каждого бота до поста
-// и мест расстановки) прогрев в последних тиках закупки теми же вызовами pathLenTo / knowSpotBase: входы во фризе
-// совпадают со входами первого live-тика (боты стоят на спавне, posts/роли выбраны в buyPhase), TTL 32 покрывает
-// зазор — боевой запрос попадает в кэш. Состояние игры не меняется: заполняются только кэши. Бюджет — мс на тик.
+// (H-1, v651 / fix v652-x20: детерминированный прогрев очередей в окне закупки без wall-clock performance.now())
 // Слои: прогрев чужой команды не читает — planWarmTick("CT") греет свои posts/роли CT и цели сайтов, planWarmTick("T") — свои.
-var WARMQ = {CT: {round: -1, q: [], t0: 0}, T: {round: -1, q: [], t0: 0}, spots: 0};
+var WARMQ = {CT: {round: -1, q: [], lastTick: 0}, T: {round: -1, q: [], lastTick: 0}, spots: 0, spotsTick: -1, spotsRound: -1};
 function planWarmTick(team){
   if(tick < roundStartTick - 30) return;   // греем последние ~30 тиков закупки (PATHQ_TTL 32)
-  var budget = 4;   // мс на тик закупки — проектное число
-  if(!WARMQ.spots){ WARMQ.spots = 1; knowSpotBase("CT"); knowSpotBase("T"); }   // база мест врага — знание карты, детерминирована
+  // разводим knowSpotBase("CT") и knowSpotBase("T") на разные тики фриза, чтобы не создавать пик в одном тике
+  if(WARMQ.spotsRound !== roundNum || tick < (WARMQ[team].lastTick || 0)){
+    if(tick < (WARMQ[team].lastTick || 0)) WARMQ.spots = 0;
+    WARMQ.spotsRound = roundNum;
+  }
+  if(WARMQ.spots === 0 && WARMQ.spotsTick !== tick){ WARMQ.spots = 1; WARMQ.spotsTick = tick; knowSpotBase("CT"); }
+  else if(WARMQ.spots === 1 && WARMQ.spotsTick !== tick){ WARMQ.spots = 2; WARMQ.spotsTick = tick; knowSpotBase("T"); }
   var W = WARMQ[team];
-  if(W.round !== roundNum){
+  if(W.round !== roundNum || tick < W.lastTick){
     W.round = roundNum; W.q = [];
     var tg = [];
     ["A", "B"].forEach(function(k){ if(SITES[k]) tg.push(SITES[k]); });
@@ -358,9 +358,11 @@ function planWarmTick(team){
       if(S && S.roles) Object.keys(S.roles).forEach(function(role){ var pt = ctRolePt(S, role); if(pt) W.q.push({b: b, x: pt.x, y: pt.y}); });
     });
   }
+  W.lastTick = tick;
   if(!W.q.length) return;
-  if(!W.t0) W.t0 = performance.now();
-  while(W.q.length && performance.now() - W.t0 < budget){
+  var rem = Math.max(1, roundStartTick - tick);
+  var take = Math.max(3, Math.ceil(W.q.length / rem));
+  for(var wi = 0; wi < take && W.q.length; wi++){
     var it = W.q.shift();
     if(!it.b.alive) continue;
     pathLenTo(it.b, it.x, it.y);
