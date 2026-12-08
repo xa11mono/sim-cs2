@@ -88,6 +88,15 @@ function tBrain(){
   }
   var stageOpt = function(k){ return {rMax:200, minGap:50, hideFrom:[SITES[k], GEO[k].anchor], see:[GEO[k].tEntry], avoidNades: tDeathSpots()}; };
   K.midOpt = {team: "T", rMax:160, minGap:50, see:[GEO.tMidLook]};
+  if(typeof routeContactWindow === "function" && GEO.tMid && GEO.ctMid){
+    var midBot0 = bots.filter(function(b){ return b.team === "T" && b.alive && (b.tRole === "support" || b.tRole === "awp"); })[0];
+    if(midBot0){
+      var cwMid = routeContactWindow(midBot0, GEO.tMid, "CT");
+      if(cwMid && (cwMid.windowClosed || cwMid.arriveAt > cwMid.foeP50 + 2.0)){
+        K.midOpt.hideFrom = [GEO.ctMid];
+      }
+    }
+  }
   if(!K.tt.tMidPick){
     var tm = POS.M.tHold, tmi = weightedPick(tm.length, roundNum*389 + matchNum*7);
     K.tt.tMidPick = tm[tmi] === "TMID" ? null : tm[tmi];

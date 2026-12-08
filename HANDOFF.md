@@ -1,5 +1,22 @@
 # sim-cs2 v652-x20 — точка продолжения (Ultra X20)
 
+## Завершение этапа D5 — тайминги ETA, прострелы wallbang, аудит звука и приёмка D4/D5 (08.12.2026)
+
+Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  
+Демон `8080` (D2-сборка) и замороженные деревья (`v649`, `v650`, `v650a`) не затронуты.
+
+### 1. Что выполнено и проверено в D5 ([D5_TACTICS_TIMINGS_REPORT.md](docs/reports/D5_TACTICS_TIMINGS_REPORT.md), [SOUND_AUDIT.md](docs/reports/SOUND_AUDIT.md))
+- **Калибровка ETA (`engine/know/reach.js`, `ct-early.js`, `brain-t.js`):** `ROUTE_ETA` (`p10/p50/p90` от `spawnearly` + `nav_geom`), `routeContactWindow()`, вертикальный учёт `|dz|>40` в `bzDist()`/`reachStepOne()`, отмена опоздавшего раннего пика и корректировка `K.midOpt` без чтения позиций врага.
+- **Прострелы wallbangs (`walls-heights-cover.js`, `items.js`, `smoke-react.js`, `tick-step.js`):** `wbTraceRay()` / `wbCanShoot()` / `wallbangBullet()` / `wallbangTick()` и `bulletLineHit(..., {wallbang:true, dmgMul, wbExit})`. Подключены `mollyAreaEval().smokedOut` и `heAreaEval().allyRisk` в `throw-checks.js`.
+- **Аудит звука (`sound.js`, `tick.js`, `shoot.js`, `throw.js`, `bomb.js`, `view/app.js`):** 3D-учёт этажей `dz`, перевод каналов `hit`/`nade`/`plant`/`defuse` на `hearPos(..., occl)`, запрет тихого дефуза через этаж (`dz > 95`), `sndDedup(E)` и охрана `!paused` при показе.
+- **Верификация D4/D5:** `verify_fast --no-cache` — **6/6 PASS** (вкл. `v652_d4_nades_tactics` + `v652_d5_timings_wb_sound` и `aim_tests 10/10`), `nade_physics_test` — **58/58 PASS**, `inv_run --strict` 15k Mirage/Ancient — **EXIT 0**, `meta_know.js` — **6/6 чисто**, 12k Mirage/Ancient (`wbShots 9/0` и `20/3`, `stuckBotTicks=0`).
+
+### 2. Точный следующий шаг — переход к этапу D6 (UI, HUD, 3D-камеры, анимации)
+1. **Обязательно (§8.7 мастер-плана + глобальные правила):** прочитать и применять дизайн-скиллы `frontend-design`, `impeccable`, `reference-design`, `ui-motion`, `ui-styling`, `ui-ux-pro-max` и использовать `playwright-cli` для реальной визуальной проверки, сравнения композиции, читаемости и плавности без визуальных регрессий.
+2. После D6 — **Этап D7** (финальная интеграция, 3-точечный замер производительности vs D1 baseline, запись MP4-демонстраций, приёмка на `8080`).
+
+---
+
 ## Завершение этапа D4 — Nades.ai, геометрия гранат, тактики и CT гипотезы (08.12.2026)
 
 Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  

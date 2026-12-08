@@ -143,9 +143,17 @@ var UTIL_WAIT = 7, UTIL_WAIT_RUSH = 2.5, UTIL_AT_ENTRY = 140, UTIL_MIN_LEFT = 25
 function defuseSound(ct){
   bots.forEach(function(o){
     if(!o.alive || o.team !== "T") return;
-    // (v519, пак 09.11 п.19; А-36: «простреливают ровно в ту точку, где стоит бомба, а игрок может стоять чуть дальше») звук — от дефузера (там он
-    // сидит; звук дефуза слышно рядом с бомбой — DEFUSE_HEAR), а не из точки бомбы
-    if(DM.hypot(o.x-bomb.x, o.y-bomb.y) < DEFUSE_HEAR){ o._defuseHeard = tick; knowHear(o, {x:ct.x, y:ct.y, z:ct.z, tick:tick, team:"CT", kind:"defuse"}); }
+    // (v519, пак 09.11 п.19; А-36 + D5 §7.5) звук — от дефузера (с hearPos и учётом 3D-этажа/стен)
+    var dD = DM.hypot(o.x-bomb.x, o.y-bomb.y);
+    var dzD = (o.z != null && ct.z != null) ? Math.abs(o.z - ct.z) : 0;
+    if(dzD > 95) return;
+    var occD = (dzD > 70) || !hasLOS(o.x, o.y, ct.x, ct.y, o.z, ct.z);
+    var dEff = dzD > 40 ? DM.hypot(dD, dzD * 0.85) : dD;
+    if(dEff < (occD ? DEFUSE_HEAR * 0.78 : DEFUSE_HEAR)){
+      o._defuseHeard = tick;
+      var hpD = hearPos(o, ct.x, ct.y, tick*13 + o.id.charCodeAt(0)*7, occD) || {x:ct.x, y:ct.y};
+      knowHear(o, {x:hpD.x, y:hpD.y, z:ct.z, tick:tick, team:"CT", kind:"defuse", occl:occD});
+    }
   });
 }
 // (6) звук дефуза длится, пока дефузят: T рядом слышат, что он продолжается
@@ -154,8 +162,19 @@ function defuseContTick(){
   if(!bomb || bomb.state !== "planted") return;
   var dfz = bots.filter(function(o){ return o.alive && o.defusing; })[0];
   if(!dfz || tick % 8) return;
-  bots.forEach(function(o){ if(o.alive && o.team === "T" && DM.hypot(o.x-bomb.x, o.y-bomb.y) < DEFUSE_HEAR){ o._defuseCont = tick;
-    knowHear(o, {x:dfz.x, y:dfz.y, z:dfz.z, tick:tick, team:"CT", kind:"defuse"}); } });   // (v519) звук идёт — от дефузера
+  bots.forEach(function(o){
+    if(!o.alive || o.team !== "T") return;
+    var dD = DM.hypot(o.x-bomb.x, o.y-bomb.y);
+    var dzD = (o.z != null && dfz.z != null) ? Math.abs(o.z - dfz.z) : 0;
+    if(dzD > 95) return;
+    var occD = (dzD > 70) || !hasLOS(o.x, o.y, dfz.x, dfz.y, o.z, dfz.z);
+    var dEff = dzD > 40 ? DM.hypot(dD, dzD * 0.85) : dD;
+    if(dEff < (occD ? DEFUSE_HEAR * 0.78 : DEFUSE_HEAR)){
+      o._defuseCont = tick;
+      var hpD = hearPos(o, dfz.x, dfz.y, tick*13 + o.id.charCodeAt(0)*7, occD) || {x:dfz.x, y:dfz.y};
+      knowHear(o, {x:hpD.x, y:hpD.y, z:dfz.z, tick:tick, team:"CT", kind:"defuse", occl:occD});
+    }
+  });
 }
 // T решают, бежать ли на звук дефуза сейчас: если время позволяет — ~0.8с
 // ждут, продолжается ли звук (настоящий дефуз) или стих (фейк — CT ждут пика).
@@ -291,8 +310,13 @@ function bombTick(){
       bots.forEach(function(o){
         if(o.team !== "CT" || !o.alive) return;
         var dH = DM.hypot(o.x-c.x, o.y-c.y);
-        if(dH < 520 || (dH < 850 && hasLOS(o.x, o.y, c.x, c.y, o.z)))
-          knowHear(o, {x:c.x, y:c.y, tick:tick, team:"T", src:c.id, kind:"plant", occl:!hasLOS(o.x, o.y, c.x, c.y, o.z)});
+        var dzP = (o.z != null && c.z != null) ? Math.abs(o.z - c.z) : 0;
+        var dEffP = dzP > 40 ? DM.hypot(dH, dzP * 0.85) : dH;
+        var occP = (dzP > 70) || !hasLOS(o.x, o.y, c.x, c.y, o.z, c.z);
+        if(dEffP < 520 || (dEffP < 850 && !occP)){
+          var hpP = hearPos(o, c.x, c.y, tick*19 + o.id.charCodeAt(0)*11, occP) || {x:c.x, y:c.y};
+          knowHear(o, {x:hpP.x, y:hpP.y, tick:tick, team:"T", src:c.id, kind:"plant", occl:occP});
+        }
       });
     }
   } else if(bomb.state === "dropped"){

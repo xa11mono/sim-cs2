@@ -164,6 +164,15 @@ function ctEarlyPeek(b, ct){
   var g = GEO[k], stg = b.tRole === "mid" ? (GEO.tMid || g.tStage) : g.tStage;
   // уже слышим/видим T рядом с точкой выхода — поздно, не лезем
   if(intelEstimate("CT", g.tEntry.x, g.tEntry.y, 600, 4*TICK_HZ).n > 0){ E.st = 2; return false; }
+  // (D5 §7.1/§7.4) оценка окна первого контакта: если окно раннего тайминга закрыто или бот не успевает к p50 подхода T — отмена
+  if(E.st === 0){
+    var cwEarly = typeof routeContactWindow === "function" ? routeContactWindow(b, b.tRole === "mid" ? GEO.ctMid : g.tEntry, "T") : null;
+    if(cwEarly && (cwEarly.windowClosed || cwEarly.arriveAt > cwEarly.foeP50 + 2.5)){
+      E.st = 2;
+      logEvent(b.id+": ранний пик отменён — окно тайминга закрыто ("+cwEarly.arriveAt+"с > T p50 "+cwEarly.foeP50+"с)");
+      return false;
+    }
+  }
   // (v560, В88, разбор владельца 11.11: «странная точка раннего пика на спавне») мид без мида в расстановке выглядывает от своего места —
   // пока места ещё нет (первые тики раунда), точка не выбирается: раньше бралась от спавна CT, где он стоял
   if(!E.pt && b.tRole === "mid" && !midSide && !b.post) return false;

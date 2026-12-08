@@ -97,14 +97,14 @@ function blindBullet(b, pt){
   return true;
 }
 function smokeSpamTick(){
-  if(!smokes.length && !bots.some(function(b){ return (b._spam && b._spam.blind) || (b._blind && b._blind.fire && tick < b.blindUntil); })){ bots.forEach(function(b){ b._spam = null; }); return; }
+  if(!smokes.length && !bots.some(function(b){ return (b._spam && (b._spam.blind || b._spam.wb)) || (b._blind && b._blind.fire && tick < b.blindUntil); })){ bots.forEach(function(b){ b._spam = null; }); return; }
   bots.forEach(function(b){
     if(!b.alive) return;
     var P = b._spam;
     // (v554) P.blind — очередь вслепую после флешки (onBlind, sound): дыма нет, слепота её не отменяет
     // (v556) нож в руках (идёт резать дефузящего, knifeDefuseTick 450) — очередь кончается здесь, у хозяина, а не там
     if(P && (tick > P.until || b._sawEnemy || b.planting || b.defusing || b._reloading || b.ammo <= 0 || b._knife || (tick < b.blindUntil) !== !!P.blind ||
-             (!P.blind && (smokes.indexOf(P.s) < 0 || (tick % 16 === 0 && !smokeEnemyPossible(b, P.s, P.pt, P.seen)))))){ b._spam = null; P = null; }
+             (!P.blind && !P.wb && (smokes.indexOf(P.s) < 0 || (tick % 16 === 0 && !smokeEnemyPossible(b, P.s, P.pt, P.seen)))))){ b._spam = null; P = null; }
     // (v554 → v556 сюда) ослеплённый с причиной (onBlind, 460: видел врага ≤ 1 с до вспышки, он рядом) — очередь вслепую в ту точку, один раз
     var BF = b._blind && b._blind.fire;
     if(!P && BF && tick < b.blindUntil && !b._sawEnemy && b.ammo > 0 && !b._reloading && !b._knife){ blindSetFire(b._blind, null);
@@ -125,10 +125,11 @@ function smokeSpamTick(){
       // (отметка владельца 18.11, м5 р2 т6916, CT1 на Catwalk: «на радаре стреляет в пол») цель прямо под краем Catwalk — линия от глаз к
       // её груди упирается в бортик края через 32 ед. (3D-геометрия, bulletClip3), до смока пуля не долетает. Живой игрок так не простреливает:
       // упёрся — прострел снят (слепой не видит, куда стреляет, — как есть)
-      if(!P.blind){ var cl0 = bulletClip3(b, P.pt.x, P.pt.y, P.pt), sm0 = P.s || smokes.filter(function(s){ return segHitsCircle(b.x, b.y, P.pt.x, P.pt.y, s.x, s.y, smokeRadiusNow(s)); })[0];
+      if(!P.blind && !P.wb){ var cl0 = bulletClip3(b, P.pt.x, P.pt.y, P.pt), sm0 = P.s || smokes.filter(function(s){ return segHitsCircle(b.x, b.y, P.pt.x, P.pt.y, s.x, s.y, smokeRadiusNow(s)); })[0];
         if(cl0.wall && (!sm0 || DM.hypot(cl0.x-b.x, cl0.y-b.y) < DM.hypot(sm0.x-b.x, sm0.y-b.y) - smokeRadiusNow(sm0))){ b._spam = null; return; } }
-      var fired = blindBullet(b, P.blind ? {x:P.pt.x, y:P.pt.y, z:P.pt.z, spread:BLIND_SPREAD} : P.pt);
-      if(fired && ++P.shot >= SMK.bullets){ P.shot = 0; P.bursts--; P.nextBurst = tick + (P.urgent ? 0 : SMK.burstGap); if(P.bursts <= 0) b._spam = null; }   // (v555) на дефуз — без пауз
+      var fired = P.wb ? wallbangBullet(b, P.pt, P.wbTrace) : blindBullet(b, P.blind ? {x:P.pt.x, y:P.pt.y, z:P.pt.z, spread:BLIND_SPREAD} : P.pt);
+      var limBullets = P.bullets || SMK.bullets;
+      if(fired && ++P.shot >= limBullets){ P.shot = 0; P.bursts--; P.nextBurst = tick + (P.urgent ? 0 : SMK.burstGap); if(P.bursts <= 0) b._spam = null; }   // (v555) на дефуз — без пауз
       return;
     }
     if(b._sawEnemy || b.planting || b.defusing || b._reloading || tick < b.blindUntil || b.ammo <= 0 || !b.weapon) return;
@@ -220,6 +221,65 @@ function smokeShiftOnDetonate(s){
     if(!inside && !segHitsCircle(b.x, b.y, lk.x, lk.y, s.x, s.y, NADE.smoke.radius)) return;   // смок не на его линии
     if(!inside && hashRand(s.born*53 + b.id.charCodeAt(0)*29 + b.id.length) >= SMK.shiftP) return;
     shiftHold(b, {x:s.x, y:s.y}, null, "смок закрыл угол");
+  });
+}
+
+// (D5 §7.2) Внутриигровой прострел (wallbang) по легальному знанию о враге (без чтения скрытых координат)
+var WB_CD = {};
+function wallbangBullet(b, pt, trace){
+  var w = b.weapon; if(!w || b.ammo <= 0 || !trace || !trace.ok) return false;
+  shotSetAmmo(b, +b.ammo - 1); shotSetLastShotTick(b, tick); shotSetNextShotTick(b, tick + (w.fireIntervalTicks || 6));
+  var a = DM.atan2(pt.y - b.y, pt.x - b.x) + (hashRand(tick * 41 + (b.nextShotTick | 0) + Math.round(b.x)) - 0.5) * 0.04;
+  var dist = Math.min(w.range || 1100, DM.hypot(pt.x - b.x, pt.y - b.y) + 220);
+  var ex = b.x + DM.cos(a) * dist, ey = b.y + DM.sin(a) * dist;
+  var sv = bulletLineHit(b, ex, ey, null, tick * 43 + (b.nextShotTick | 0) * 13, "прострел " + trace.mat, {wallbang: true, dmgMul: trace.mult, wbExit: trace.exit});
+  var shotZ = visFloorAt(b.x, b.y, b.z) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var endZ = pt.z != null ? visFloorAt(pt.x, pt.y, pt.z) + VIS_BODY.stand[0] : shotZ;
+  if(sv){ endZ = visFloorAt(sv.x, sv.y, sv.z) + 38; ex = sv.x; ey = sv.y; }
+  tracers.push(showStamp({wc: tracerClass(b.weapon), wk: w.key, sil: !!w.silenced, x1: b.x, y1: b.y, x2: ex, y2: ey, z1: shotZ, z2: endZ, sid: b.id, tk: tick, team: b.team, born: nowTs, hit: !!sv, miss: !sv, wb: true}, tracers[tracers.length - 1]));
+  if(tracers.length > 60) tracers.shift();
+  soundEv("sndShot", w, b.x, b.y);
+  bots.forEach(function(o){
+    if(!o.alive || o.team === b.team) return;
+    var dz = (o.z != null && b.z != null) ? Math.abs(o.z - b.z) : 0;
+    var los = dz <= 70 && hasLOS(o.x, o.y, b.x, b.y, o.z, b.z);
+    var hr = (los ? GUN_HEAR_OPEN : GUN_HEAR_WALL) * (w.silenced ? 0.55 : 1);
+    var dO = dz > 40 ? DM.hypot(DM.hypot(o.x - b.x, o.y - b.y), dz * 0.85) : DM.hypot(o.x - b.x, o.y - b.y);
+    if(o !== sv && dO >= hr) return;
+    var hp = hearPos(o, b.x, b.y, tick * 19 + Math.round(o.x) * 7 + (b.nextShotTick | 0), !los) || {x: b.x, y: b.y};
+    knowHear(o, {x: hp.x, y: hp.y, tick: tick, team: b.team, src: b.id, kind: o === sv ? "hit" : "shots", occl: !los});
+  });
+  return true;
+}
+function wallbangTick(){
+  if(roundState !== "live"){ WB_CD = {}; return; }
+  if(tick % 8) return;
+  if(typeof wbCanShoot !== "function") return;
+  bots.forEach(function(b){
+    if(!b.alive || b._spam || b._sawEnemy || b.planting || b.defusing || b._reloading || tick < (b.blindUntil || 0)) return;
+    if(b._fc || b.curSpeed > 45 * SPD_K || tick < (WB_CD[b.id] || 0)) return;
+    if(!b.weapon || b._knife || (b.ammo || 0) < 8) return;
+    var pt = null;
+    var hs = b.heardSound;
+    if(hs && hs.team && hs.team !== b.team && tick - hs.tick <= 3 * TICK_HZ && (hs.kind === "steps" || hs.kind === "shots" || hs.kind === "hit" || hs.kind === "plant" || hs.kind === "defuse")){
+      pt = {x: hs.x, y: hs.y, z: hs.z != null ? hs.z : b.z};
+    } else if(b.lastIntel && tick - b.lastIntel.tick <= 2.5 * TICK_HZ){
+      pt = {x: b.lastIntel.x, y: b.lastIntel.y, z: b.lastIntel.z != null ? b.lastIntel.z : b.z};
+    } else if(typeof teamIntel !== "undefined" && teamIntel[b.team] && Array.isArray(teamIntel[b.team].sig)){
+      var sig = teamIntel[b.team].sig;
+      for(var si = sig.length - 1; si >= 0; si--){
+        var g = sig[si];
+        if(tick - g.tick <= 2.5 * TICK_HZ && (g.type === "spotted" || g.type === "sound") && !sigFoeDead(g)){
+          pt = {x: g.x, y: g.y, z: b.z}; break;
+        }
+      }
+    }
+    if(!pt) return;
+    var res = wbCanShoot(b, pt);
+    if(!res || !res.ok) return;
+    WB_CD[b.id] = tick + 4 * TICK_HZ;
+    b._spam = {pt: pt, wb: true, wbTrace: res, seen: true, bursts: 1, bullets: 3, shot: 0, nextBurst: tick + Math.max(4, (b.reactionTicks || 12) >> 1), until: tick + 2 * TICK_HZ};
+    logEvent(b.id + ": простреливает " + (res.item && res.item.name ? res.item.name : res.mat));
   });
 }
 

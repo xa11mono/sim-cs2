@@ -374,8 +374,14 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
       if((vpN.head || vpN.body) && !smokeBlocks(o.x, o.y, b.x, b.y) && inFov(o, b.x, b.y) && tick >= (o.blindUntil||0)){
         intelPush(enemyTeam, {type:"spotted", x:b.x, y:b.y, id:b.id, by:o.id, conf:1});
         knowIntel(o, {x:b.x, y:b.y, tick:tick}, "seen-throw");
-      } else if(dd <= NADE_HEAR_R){
-        knowHear(o, {x:b.x, y:b.y, tick:tick, team:b.team, src:b.id, kind:"nade"});
+      } else {
+        var dzN = (o.z != null && b.z != null) ? Math.abs(o.z - b.z) : 0;
+        var dEffN = dzN > 40 ? DM.hypot(dd, dzN * 0.85) : dd;
+        var occN = (dzN > 70) || !hasLOS(o.x, o.y, b.x, b.y, o.z, b.z);
+        if(dEffN <= (occN ? NADE_HEAR_R * 0.75 : NADE_HEAR_R)){
+          var hpN = hearPos(o, b.x, b.y, tick*23 + o.id.charCodeAt(0)*11 + (b.id.charCodeAt(b.id.length-1)||0)*7, occN) || {x:b.x, y:b.y};
+          knowHear(o, {x:hpN.x, y:hpN.y, tick:tick, team:b.team, src:b.id, kind:"nade", occl:occN});
+        }
       }
     });
   }

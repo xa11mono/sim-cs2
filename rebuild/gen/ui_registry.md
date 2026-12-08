@@ -5,11 +5,11 @@
 | файл:строка | элемент | событие / клавиши | класс | команды ядра | прямо пишет в игру | проверка |
 |---|---|---|---|---|---|---|
 | app.js:249 | window | error | меняет игру | showFatal |  | нет автотеста |
-| app.js:318 | WK.w | error | меняет игру | showFatal |  | нет автотеста |
-| app.js:400 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
-| app.js:439 | #btnFreshMatch | click | меняет игру | freshMatch, logEvent, seriesNew, warmStart |  | автотест |
-| app.js:451 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
-| app.js:491 | #btnRestartRound | click | меняет игру | draw, logEvent, resetRound |  | автотест |
+| app.js:330 | WK.w | error | меняет игру | showFatal |  | нет автотеста |
+| app.js:412 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
+| app.js:451 | #btnFreshMatch | click | меняет игру | freshMatch, logEvent, seriesNew, warmStart |  | автотест |
+| app.js:463 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
+| app.js:503 | #btnRestartRound | click | меняет игру | draw, logEvent, resetRound |  | автотест |
 | demo.js:37 | DV_PANEL_EL | click | меняет игру | dvRender, dvStart, dvStop |  | нет автотеста |
 | demo.js:57 | — | setInterval | меняет игру | dvRender |  | нет автотеста |
 | demo.js:58 | #btnDemoView | click | меняет игру | dvToggle |  | автотест |
@@ -144,9 +144,9 @@
 | view3d-frame.js:1180 | script | load | меняет игру | d3Toggle |  | нет автотеста |
 | app.js:220 | #sndVol | input | настройки / данные карты |  |  | автотест |
 | app.js:222 | #btnSnd | click | настройки / данные карты |  |  | автотест |
-| app.js:317 | WK.w | message | настройки / данные карты |  |  | нет автотеста |
-| app.js:329 | L | message | настройки / данные карты |  |  | нет автотеста |
-| app.js:437 | #hlP | input | настройки / данные карты |  |  | автотест |
+| app.js:329 | WK.w | message | настройки / данные карты |  |  | нет автотеста |
+| app.js:341 | L | message | настройки / данные карты |  |  | нет автотеста |
+| app.js:449 | #hlP | input | настройки / данные карты |  |  | автотест |
 | killfeed.js:148 | #econ | pointerdown | настройки / данные карты |  |  | нет автотеста |
 | killfeed.js:150 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
 | lab.js:412 | g("labErr") | click | настройки / данные карты |  |  | нет автотеста |
@@ -160,12 +160,12 @@
 | view3d-frame.js:993 | el | change | настройки / данные карты |  |  | нет автотеста |
 | app.js:214 | document | ev | только показ |  |  | нет автотеста |
 | app.js:229 | — | setTimeout | только показ |  |  | нет автотеста |
-| app.js:440 | — | setInterval | только показ |  |  | нет автотеста |
-| app.js:456 | d | toggle | только показ |  |  | нет автотеста |
-| app.js:457 | document | mousedown | только показ |  |  | нет автотеста |
-| app.js:458 | document | keydown Escape | только показ |  |  | нет автотеста |
-| app.js:460 | #btnPause | click | только показ |  |  | автотест |
-| app.js:468 | #btnExportProject | click | только показ |  |  | нет автотеста |
+| app.js:452 | — | setInterval | только показ |  |  | нет автотеста |
+| app.js:468 | d | toggle | только показ |  |  | нет автотеста |
+| app.js:469 | document | mousedown | только показ |  |  | нет автотеста |
+| app.js:470 | document | keydown Escape | только показ |  |  | нет автотеста |
+| app.js:472 | #btnPause | click | только показ |  |  | автотест |
+| app.js:480 | #btnExportProject | click | только показ |  |  | нет автотеста |
 | fx.js:20 | window | resize | только показ |  |  | автотест |
 | killfeed.js:118 | — | setTimeout | только показ |  |  | нет автотеста |
 | lab.js:188 | sc | error | только показ |  |  | нет автотеста |

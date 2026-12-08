@@ -252,13 +252,25 @@ function sndDispatch(E){
   var F = {sndBomb:sndBomb, sndNade:sndNade, sndBody:sndBody, sndShot:sndShot, sndPickup:sndPickup, sndStep:sndStep, sndLadder:sndLadder}[E[1]];
   if(F) F.apply(null, E.slice(5));
 }
+var SND_SEEN = {}, SND_SEEN_N = 0, SND_LAST_KEY = "", SND_LAST_TICK = -1;
+function sndDedup(E){
+  var rk = matchNum + ":" + roundNum;
+  if(rk !== SND_LAST_KEY || tick < SND_LAST_TICK || SND_SEEN_N > 256){ SND_SEEN = {}; SND_SEEN_N = 0; SND_LAST_KEY = rk; }
+  SND_LAST_TICK = tick;
+  var x = typeof E[5] === "number" ? Math.round(E[5]/16) : (E[5] && typeof E[5].x === "number" ? Math.round(E[5].x/16) : 0);
+  var y = typeof E[6] === "number" ? Math.round(E[6]/16) : (E[5] && typeof E[5].y === "number" ? Math.round(E[5].y/16) : 0);
+  var k = rk + ":" + E[2] + ":" + E[1] + ":" + x + ":" + y;
+  if(SND_SEEN[k]) return true;
+  SND_SEEN[k] = 1; SND_SEEN_N++;
+  return false;
+}
 function showSync(){
   // (17.11, перестройка) события игры для показа (journal: showEv / soundEv) — разбор раз в кадр; киллфид — по KF_DIRTY; писк бомбы — здесь
   if(KF_DIRTY){ KF_DIRTY = false; renderFeed(); }
   for(var qi = 0; qi < SHOW_Q.length; qi++){ var E = SHOW_Q[qi];
     try{
       if(E[0] === "snd"){
-        if(SND.on && !RP.on && E[3] === matchNum && E[4] === roundNum && tick >= E[2] && tick-E[2] <= TICK_HZ/4) sndDispatch(E);
+        if(!paused && SND.on && !RP.on && E[3] === matchNum && E[4] === roundNum && tick >= E[2] && tick-E[2] <= TICK_HZ/4 && !sndDedup(E)) sndDispatch(E);
       }
       else if(E[0] === "banner") showBanner(E[1], E[2], E[3]);
       else if(E[0] === "sideSwap"){ plSelected = null; showBanner(E[1], null, 3000); }

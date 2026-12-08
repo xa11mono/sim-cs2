@@ -65,6 +65,7 @@ function stepTick(){
   //    (ecoKnowSeeTick, smokeSpamTick, infoFallbackTick, smokeHeTick, teamInfoTick, posTick, knowTick, teamTick, beliefTick)
   resolveEngagements(); ecoKnowSeeTick();   // (Г1) с каким оружием видели врагов — для подсчёта их денег
   smokeSpamTick();
+  wallbangTick();
   infoFallbackTick();
   smokeHeTick();
   teamInfoTick(); // раздел 11: коллы из восприятия этого тика → командная память

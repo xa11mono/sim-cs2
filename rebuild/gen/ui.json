@@ -6110,7 +6110,7 @@
   },
   {
    "file": "app.js",
-   "line": 317,
+   "line": 329,
    "what": "событие",
    "el": "WK.w",
    "ev": "message",
@@ -6126,7 +6126,7 @@
   },
   {
    "file": "app.js",
-   "line": 318,
+   "line": 330,
    "what": "событие",
    "el": "WK.w",
    "ev": "error",
@@ -6146,7 +6146,7 @@
   },
   {
    "file": "app.js",
-   "line": 329,
+   "line": 341,
    "what": "событие",
    "el": "L",
    "ev": "message",
@@ -6162,7 +6162,7 @@
   },
   {
    "file": "app.js",
-   "line": 400,
+   "line": 412,
    "what": "requestAnimationFrame",
    "el": "—",
    "ev": "requestAnimationFrame",
@@ -6208,7 +6208,7 @@
   },
   {
    "file": "app.js",
-   "line": 437,
+   "line": 449,
    "what": "событие",
    "el": "#hlP",
    "ev": "input",
@@ -6226,7 +6226,7 @@
   },
   {
    "file": "app.js",
-   "line": 439,
+   "line": 451,
    "what": "событие",
    "el": "#btnFreshMatch",
    "ev": "click",
@@ -6268,7 +6268,7 @@
   },
   {
    "file": "app.js",
-   "line": 440,
+   "line": 452,
    "what": "setInterval",
    "el": "—",
    "ev": "setInterval",
@@ -6284,7 +6284,7 @@
   },
   {
    "file": "app.js",
-   "line": 451,
+   "line": 463,
    "what": "requestAnimationFrame",
    "el": "—",
    "ev": "requestAnimationFrame",
@@ -6330,7 +6330,7 @@
   },
   {
    "file": "app.js",
-   "line": 456,
+   "line": 468,
    "what": "событие",
    "el": "d",
    "ev": "toggle",
@@ -6346,7 +6346,7 @@
   },
   {
    "file": "app.js",
-   "line": 457,
+   "line": 469,
    "what": "событие",
    "el": "document",
    "ev": "mousedown",
@@ -6362,7 +6362,7 @@
   },
   {
    "file": "app.js",
-   "line": 458,
+   "line": 470,
    "what": "событие",
    "el": "document",
    "ev": "keydown",
@@ -6380,7 +6380,7 @@
   },
   {
    "file": "app.js",
-   "line": 460,
+   "line": 472,
    "what": "событие",
    "el": "#btnPause",
    "ev": "click",
@@ -6396,7 +6396,7 @@
   },
   {
    "file": "app.js",
-   "line": 468,
+   "line": 480,
    "what": "событие",
    "el": "#btnExportProject",
    "ev": "click",
@@ -6412,7 +6412,7 @@
   },
   {
    "file": "app.js",
-   "line": 491,
+   "line": 503,
    "what": "событие",
    "el": "#btnRestartRound",
    "ev": "click",
@@ -7068,8 +7068,8 @@
    "var": "DEMOV",
    "class": "показ",
    "read_by_core": [
-    "bomb.js:276",
-    "bomb.js:360",
+    "bomb.js:295",
+    "bomb.js:384",
     "damage.js:148",
     "damage.js:148",
     "shoot.js:68",
@@ -7353,14 +7353,15 @@
    "class": "показ",
    "read_by_core": [
     "smoke-react.js:88",
+    "smoke-react.js:239",
     "journal.js:107",
     "journal.js:121",
     "journal.js:126",
-    "items.js:55",
+    "items.js:59",
     "shoot.js:321",
     "shoot.js:395",
     "tick-jump.js:10",
-    "tick-step.js:151",
+    "tick-step.js:152",
     "src/snapshot.js:233",
     "src/snapshot.js:233"
    ]
@@ -7379,9 +7380,9 @@
    "read_by_core": [
     "round.js:104",
     "tick-jump.js:10",
-    "tick-step.js:151",
-    "tick-step.js:155",
-    "tick-step.js:155",
+    "tick-step.js:152",
+    "tick-step.js:156",
+    "tick-step.js:156",
     "modes.js:225",
     "src/snapshot.js:231",
     "src/snapshot.js:231"
@@ -7396,11 +7397,16 @@
     "smoke-react.js:88",
     "smoke-react.js:88",
     "smoke-react.js:88",
+    "smoke-react.js:239",
+    "smoke-react.js:239",
+    "smoke-react.js:239",
+    "smoke-react.js:240",
+    "smoke-react.js:240",
     "shoot.js:395",
     "shoot.js:397",
     "shoot.js:397",
-    "shoot.js:415",
-    "shoot.js:415",
+    "shoot.js:422",
+    "shoot.js:422",
     "round.js:104",
     "round.js:251",
     "modes.js:225",

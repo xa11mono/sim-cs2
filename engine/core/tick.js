@@ -27,9 +27,11 @@ function moveSoundEmit(bot, soundRadius, kind, label){
   bots.forEach(function(listener){
     if(listener===bot || !listener.alive || listener.team===bot.team) return;
     var dHear = DM.hypot(listener.x-bot.x, listener.y-bot.y);
-    if(dHear > soundRadius) return;
-    var occS = !hasLOS(listener.x, listener.y, bot.x, bot.y, listener.z, bot.z);
-    if(occS && dHear > soundRadius*0.75) return;
+    var dz = (listener.z != null && bot.z != null) ? Math.abs(listener.z - bot.z) : 0;
+    var dEff = dz > 40 ? DM.hypot(dHear, dz * 0.85) : dHear;
+    if(dEff > soundRadius) return;
+    var occS = (dz > 70) || !hasLOS(listener.x, listener.y, bot.x, bot.y, listener.z, bot.z);
+    if(occS && dEff > soundRadius*0.75) return;
     var wasStale = !listener.heardSound || (tick - listener.heardSound.tick) > 90;
     var seed = tick*331 + bot.id.charCodeAt(0)*17 + listener.id.charCodeAt(0)*11 + bot.lastStepTick;
     var jitterMag = 20 + dHear*0.12, jang = hashRand(seed) * Math.PI*2;

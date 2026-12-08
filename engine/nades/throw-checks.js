@@ -51,6 +51,21 @@ function assignNadeDo(b, type, target, why, opts){
       return {ok: false, why: "риск ослепить своего в бою"};
     }
   }
+  // (D5 §6.7) Не бросать молотов/зажигательную в уже активный смок и HE в позицию с прямым риском для союзника
+  if(isFireNade(type) && typeof mollyAreaEval === "function"){
+    var ma = mollyAreaEval(target, type);
+    if(ma && ma.smokedOut){
+      nadeFail("ownZone", "огонь в активный смок");
+      return {ok: false, why: "огонь в активный смок"};
+    }
+  }
+  if(type === "he" && typeof heAreaEval === "function"){
+    var ha = heAreaEval(target, b.team);
+    if(ha && ha.allyRisk){
+      nadeFail("ownZone", "риск HE по союзнику");
+      return {ok: false, why: "риск HE по союзнику"};
+    }
+  }
   if(nadeFailedHere(b, type, target.x, target.y)){ nadeFail("failedHere"); return {ok: false, why: NADE_FAIL}; }
   if(opts && opts.bkey && !builtinAllowed(opts.bkey)) return {ok: false, why: "встроенная граната выключена"}; // встроенная выключена или заменена своим лайнапом
   // (v428) план гранат команды (plan): граната, отложенная на более поздний момент (выход, после планта, ретейк), сейчас не тратится;

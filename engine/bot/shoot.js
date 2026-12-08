@@ -401,15 +401,22 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   bots.forEach(function(o){
     if(!o.alive || o.team === shooter.team) return;
     var dG = DM.hypot(o.x-shooter.x, o.y-shooter.y);
-    if(o === target){ knowHear(o, {x:shooter.x, y:shooter.y, tick:tick, team:shooter.team, src:shooter.id, kind:"hit"}); return; }
-    // слышимость выстрела: на прямой видимости дальше, через стены глуше
-    // (раньше было 900px во все стороны — слышали полкарты)
-    var hearR = (hasLOS(o.x, o.y, shooter.x, shooter.y, o.z, shooter.z) ? GUN_HEAR_OPEN : GUN_HEAR_WALL) * (w.silenced ? 0.55 : 1); // глушитель — слышно ближе
-    if(dG < hearR){
-      var jg = 15 + dG*0.06, ja = hashRand(tick*17 + o.id.charCodeAt(0)*7 + shooter.nextShotTick)*Math.PI*2;
-      var hpS = hearPos(o, shooter.x, shooter.y, tick*17 + o.id.charCodeAt(0)*7 + (shooter.nextShotTick|0), hearR === GUN_HEAR_WALL);
-      knowHear(o, hpS ? {x:hpS.x, y:hpS.y, tick:tick, team:shooter.team, src:shooter.id, kind:"shots", occl:hearR === GUN_HEAR_WALL}
-                         : {x:shooter.x+DM.cos(ja)*jg, y:shooter.y+DM.sin(ja)*jg, tick:tick, team:shooter.team, src:shooter.id, kind:"shots"});
+    var dz = (o.z != null && shooter.z != null) ? Math.abs(o.z - shooter.z) : 0;
+    var dEff = dz > 40 ? DM.hypot(dG, dz * 0.85) : dG;
+    var occS = (dz > 70) || !hasLOS(o.x, o.y, shooter.x, shooter.y, o.z, shooter.z);
+    var seedS = tick*17 + o.id.charCodeAt(0)*7 + (shooter.nextShotTick|0);
+    if(o === target){
+      var hpHit = hearPos(o, shooter.x, shooter.y, seedS, occS) || {x:shooter.x, y:shooter.y};
+      knowHear(o, {x:hpHit.x, y:hpHit.y, tick:tick, team:shooter.team, src:shooter.id, kind:"hit", occl:occS});
+      return;
+    }
+    // слышимость выстрела: на прямой видимости дальше, через стены и этажи глуше
+    var hearR = (occS ? GUN_HEAR_WALL : GUN_HEAR_OPEN) * (w.silenced ? 0.55 : 1); // глушитель — слышно ближе
+    if(dEff < hearR){
+      var jg = 15 + dG*0.06, ja = hashRand(seedS)*Math.PI*2;
+      var hpS = hearPos(o, shooter.x, shooter.y, seedS, occS);
+      knowHear(o, hpS ? {x:hpS.x, y:hpS.y, tick:tick, team:shooter.team, src:shooter.id, kind:"shots", occl:occS}
+                         : {x:shooter.x+DM.cos(ja)*jg, y:shooter.y+DM.sin(ja)*jg, tick:tick, team:shooter.team, src:shooter.id, kind:"shots", occl:occS});
     }
   });
   if(tracers.length > 60) tracers.shift();

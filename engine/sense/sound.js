@@ -17,13 +17,17 @@ function inWater(x, y){
   if(!(zid in WATER_Z)) WATER_Z[zid] = !!(MAP.zones.props[zid] && MAP.zones.props[zid].water);   // свойство зоны из набора карты
   return WATER_Z[zid];
 }
-// один звук для всех врагов в радиусе: по прямой слышно дальше, через стену — ближе
-function emitSound(src, x, y, rOpen, rWall, kind, seed){
+// один звук для всех врагов в радиусе: по прямой слышно дальше, через стену и на другом этаже — ближе
+function emitSound(src, x, y, rOpen, rWall, kind, seed, sz){
+  var z0 = sz != null ? sz : (src && src.z != null ? src.z : null);
   var heard = [];
   bots.forEach(function(o){
     if(!o.alive || o.team === src.team) return;
-    var d = DM.hypot(o.x-x, o.y-y); if(d > rOpen) return;
-    var occl = !hasLOS(o.x, o.y, x, y, o.z); if(occl && d > rWall) return;
+    var d = DM.hypot(o.x-x, o.y-y);
+    var dz = (z0 != null && o.z != null) ? Math.abs(o.z - z0) : 0;
+    var dEff = dz > 40 ? DM.hypot(d, dz * 0.85) : d;
+    if(dEff > rOpen) return;
+    var occl = (dz > 70) || !hasLOS(o.x, o.y, x, y, o.z, z0); if(occl && dEff > rWall) return;
     var p = hearPos(o, x, y, seed + (o.id.charCodeAt(o.id.length-1)||0)*131, occl) || {x:x, y:y};
     knowHear(o, {x:p.x, y:p.y, tick:tick, team:src.team, src:src.id, kind:kind, occl:occl});
     heard.push(o);

@@ -14,6 +14,8 @@
 // Отсюда считаются: сколько врагов вероятно у сайта (колл и число ротирующих),
 // куда смотреть, стоя на посту, и не открыта ли точка под два опасных угла.
 var BZ = {ids:[], idx:{}, nbr:[], cent:[], grid:{}, siteZ:{A:[],B:[]}, midZ:[]};
+var ZONE_Z = {};
+var ROUTE_ETA = {key: null, CT: {}, T: {}};
 function beliefBuild(){
   zoneNameCacheReset();   // (v334) кэш «зоны по названию» мог заполниться пустыми ответами до графа зон — на Mirage расстановки CT не находили ни одной зоны
   BZ.ids = ZONEMAP.zones.map(function(z){ return z.id; });
@@ -25,6 +27,9 @@ function beliefBuild(){
     if(BZ.nbr[b].indexOf(a) < 0) BZ.nbr[b].push(a);
   });
   BZ.cent = BZ.ids.map(function(id){ return ZONE_CENTROIDS[id]; });
+  ZONE_Z = {};
+  ZONEMAP.zones.forEach(function(z){ ZONE_Z[z.id] = z.z != null ? z.z : 0; });
+  ROUTE_ETA = {key: null, CT: {}, T: {}};
   BZ.grid = {};
   ["A","B"].forEach(function(k){
     BZ.siteZ[k] = [];
@@ -44,9 +49,90 @@ function bzDist(src){
     var u = -1, bd = 1e9;
     for(var i=0;i<n;i++) if(!done[i] && D[i] < bd){ bd = D[i]; u = i; }
     if(u < 0) break; done[u] = 1;
-    BZ.nbr[u].forEach(function(v){ var w = DM.hypot(BZ.cent[u].x-BZ.cent[v].x, BZ.cent[u].y-BZ.cent[v].y); if(D[u]+w < D[v]) D[v] = D[u]+w; });
+    var zu = ZONE_Z[BZ.ids[u]] || 0;
+    BZ.nbr[u].forEach(function(v){
+      var dz = Math.abs(zu - (ZONE_Z[BZ.ids[v]] || 0));
+      var w = DM.hypot(BZ.cent[u].x-BZ.cent[v].x, BZ.cent[u].y-BZ.cent[v].y) + (dz > 40 ? dz * 0.5 : 0);
+      if(D[u]+w < D[v]) D[v] = D[u]+w;
+    });
   }
   return D;
+}
+function routeEtaTable(){
+  if(!BZ.ids.length && typeof beliefBuild === "function") beliefBuild();
+  var key = (typeof MAP !== "undefined" && MAP && MAP.map ? MAP.map : "m") + ":" + BZ.ids.length;
+  if(ROUTE_ETA.key === key) return ROUTE_ETA;
+  ROUTE_ETA = {key: key, CT: {}, T: {}};
+  ["CT", "T"].forEach(function(team){
+    var sp = team === "CT" ? (typeof CT_SPAWN !== "undefined" ? CT_SPAWN : null) : (typeof T_SPAWN !== "undefined" ? T_SPAWN : null);
+    var zi = sp ? bzOf(sp.x, sp.y, true) : -1;
+    var D = zi >= 0 ? bzDist([zi]) : new Float32Array(BZ.ids.length).fill(9999);
+    var spE = (typeof MAP !== "undefined" && MAP && MAP.spawnearly && MAP.spawnearly[team]) ? MAP.spawnearly[team] : {};
+    var calByIdx = {};
+    Object.keys(spE).forEach(function(k){
+      if(k === "_about" || !spE[k] || typeof spE[k].arr !== "number") return;
+      var zp = typeof zonePoint === "function" ? zonePoint(k) : null;
+      if(zp){
+        var zi2 = bzOf(zp.x, zp.y, true);
+        if(zi2 >= 0 && !calByIdx[zi2]) calByIdx[zi2] = spE[k];
+      }
+    });
+    BZ.ids.forEach(function(id, idx){
+      var cent = BZ.cent[idx];
+      var cName = (cent && typeof calloutName === "function") ? calloutName(cent.x, cent.y).replace(/^(на|у|в)\s+/, "").replace(/[«»]/g, "") : null;
+      var cal = calByIdx[idx] || (cName && spE[cName]) || spE[id] || null;
+      var dist = D[idx] < 1e8 ? D[idx] : 1800;
+      var tBase = dist / Math.max(1, typeof SPEED === "number" ? SPEED : 100);
+      if(cal && typeof cal.arr === "number" && cal.arr > 0){
+        ROUTE_ETA[team][id] = {
+          p10: +(cal.arr * 0.85).toFixed(2),
+          p50: +cal.arr.toFixed(2),
+          p90: +(cal.arr * 1.22).toFixed(2),
+          dist: Math.round(dist),
+          source: "calibrated_spawnearly"
+        };
+      } else {
+        ROUTE_ETA[team][id] = {
+          p10: +(tBase * 0.88).toFixed(2),
+          p50: +(tBase * 1.05).toFixed(2),
+          p90: +(tBase * 1.28).toFixed(2),
+          dist: Math.round(dist),
+          source: "nav_geom"
+        };
+      }
+    });
+  });
+  return ROUTE_ETA;
+}
+function routeEtaBand(team, zoneId){
+  var T = routeEtaTable();
+  var mp = T[team] || {};
+  if(zoneId && mp[zoneId]) return mp[zoneId];
+  return {p10: 6.0, p50: 8.5, p90: 12.0, dist: 900, source: "fallback"};
+}
+function routeContactWindow(bot, pt, foeTeam){
+  if(!bot || !pt) return null;
+  foeTeam = foeTeam || (bot.team === "CT" ? "T" : "CT");
+  var elapsed = (typeof tick === "number" && typeof roundStartTick === "number" && typeof TICK_HZ === "number")
+    ? Math.max(0, (tick - roundStartTick) / TICK_HZ) : 0;
+  var tr = typeof evalTravel === "function" ? evalTravel(bot, pt, {mode: "auto"}) : {sec: 999};
+  var ownSec = Number.isFinite(tr.sec) ? +tr.sec.toFixed(2) : 999;
+  var zi = bzOf(pt.x, pt.y, true);
+  var zid = zi >= 0 ? BZ.ids[zi] : null;
+  var band = routeEtaBand(foeTeam, zid);
+  var arriveAt = +(elapsed + ownSec).toFixed(2);
+  return {
+    zoneId: zid,
+    ownSec: ownSec,
+    elapsed: +elapsed.toFixed(2),
+    arriveAt: arriveAt,
+    foeP10: band.p10,
+    foeP50: band.p50,
+    foeP90: band.p90,
+    firstContactRisk: arriveAt >= band.p10 - 0.8,
+    windowClosed: elapsed > band.p90 + 3.0,
+    source: band.source
+  };
 }
 function bzOf(x, y, readOnly){
   var k = (x>>4)+","+(y>>4);
@@ -151,9 +237,10 @@ function reachStepOne(R, clearList){
     for(var i1=0;i1<n;i1++) if(!done[i1] && D[i1] < bd){ bd = D[i1]; u = i1; }
     if(u < 0) break; done[u] = 1;
     if(fixed[u] && R[u] > tick) continue; // держат свои — дальше через неё не пройти
-    var nbu = BZ.nbr[u], cu = BZ.cent[u]; if(!cu) continue;
+    var nbu = BZ.nbr[u], cu = BZ.cent[u], zu = ZONE_Z[BZ.ids[u]] || 0; if(!cu) continue;
     for(var k0=0;k0<nbu.length;k0++){ var v = nbu[k0], cv = BZ.cent[v]; if(!cv || done[v] || fixed[v] || R[v] <= tick) continue;
-      var tv = D[u] + DM.hypot(cu.x-cv.x, cu.y-cv.y)/SPEED*TICK_HZ; if(tv < D[v]) D[v] = tv; }
+      var dz = Math.abs(zu - (ZONE_Z[BZ.ids[v]] || 0));
+      var tv = D[u] + (DM.hypot(cu.x-cv.x, cu.y-cv.y) + (dz > 40 ? dz * 0.5 : 0))/SPEED*TICK_HZ; if(tv < D[v]) D[v] = tv; }
   }
   for(var i2=0;i2<n;i2++) if(R[i2] > tick && !fixed[i2]) R[i2] = D[i2];
 }

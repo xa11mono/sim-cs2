@@ -1,5 +1,20 @@
 # sim-cs2 — состояние работы
 
+## 8 декабря 2026 · завершение этапа D5 — тайминги, прострелы, звук и приёмка D4/D5 (`v652-x20`, Ultra X20)
+
+- **Отчёты и тесты:** [D5_TACTICS_TIMINGS_REPORT.md](docs/reports/D5_TACTICS_TIMINGS_REPORT.md), [SOUND_AUDIT.md](docs/reports/SOUND_AUDIT.md), [v652_d5_timings_wb_sound.test.js](tools/tests/v652_d5_timings_wb_sound.test.js) (добавлен в `verify_fast.py`).
+- **Калибровка маршрутов ETA (§7.1, §7.4):**
+  - `engine/know/reach.js`: добавлены `ZONE_Z`, `ROUTE_ETA`, `routeEtaTable()`, `routeEtaBand()`, `routeContactWindow()` (`[p10, p50, p90]` с калибровкой `MAP.spawnearly` через `zonePoint`/`calloutName`, учёт перепада этажей `|dz|>40` в `bzDist()` и `reachStepOne()`).
+  - Подключено в `engine/team/ct-early.js` (`ctEarlyPeek`: отмена при `windowClosed` или опоздании к `foeP50 + 2.5`) и `engine/bot/brain-t.js` (`K.midOpt`).
+- **Внутриигровые прострелы (`wallbangs`, §7.2):**
+  - `engine/map/walls-heights-cover.js`: `wbSegHitsPoly()`, `wbTraceRay()` (этаж `<=90`, активные полигоны `wbList()`, отсутствие сплошной стены `solid_behind`, остаточный урон `wbAfter()`), `wbCanShoot()` (отделение prefire `direct_los_prefire`, проверка союзника `ally_in_line`).
+  - `engine/match/items.js`, `engine/nades/smoke-react.js`, `engine/core/tick-step.js`: `bulletVictim()`/`bulletLineHit()` с `wbExit` и `dmgMul`, `wallbangBullet()` и `wallbangTick()` строго по свежему легальному знанию; в `engine/nades/throw-checks.js` подключены `mollyAreaEval().smokedOut` и `heAreaEval().allyRisk`.
+- **Независимый аудит звука (§7.5):**
+  - 3D-учёт высоты `dz` и принудительное перекрытие `dz > 70` в `emitSound()` (`sound.js`) и `moveSoundEmit()` (`tick.js`).
+  - Убраны утечки точных координат в `knowHear`: `shoot.js:404` (`hit`), `throw.js:378` (`nade`), `bomb.js` (`plant`/`defuse` с `dz <= 95`) переведены на `hearPos(..., occ)`.
+  - `view/app.js`: пауза `!paused` и дедупликатор `sndDedup(E)` со сбросом при смене раунда и `seek` назад.
+- **Верификация D4/D5 (§7.6):** `verify_fast.py --no-cache` — **6/6 PASS** (`v650_unit_tests 70.0s`, `aim_tests 10/10`), `nade_physics_test.js` — **58/58 PASS**, `inv_run.js --strict` 15k Mirage/Ancient — **EXIT 0**, `meta_know.js` — **6/6 чисто**, 12k Mirage/Ancient (`wbShots 9/0` и `20/3`, `stuckBotTicks=0`).
+
 ## 8 декабря 2026 · завершение этапа D4 (+ мин. зависимости D5) (`v652-x20`, Ultra X20)
 
 - **Отчёт и реестр:** [D4_NADES_REPORT.md](docs/reports/D4_NADES_REPORT.md), [MECHANICS_REGISTRY.json](rebuild/mechanics-audit/MECHANICS_REGISTRY.json) (закрыты `E3`, `F7`, `H2a` → `fixed-d4`).

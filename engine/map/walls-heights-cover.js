@@ -261,5 +261,89 @@ function wbAt(x, y, off){
   });
   return best;
 }
+function wbSegHitsPoly(x1, y1, x2, y2, pts){
+  var objPts = (pts.length && pts[0].x == null) ? covPts(pts) : pts;
+  var ts = [];
+  if(pointInPoly(x1, y1, objPts)) ts.push(0);
+  for(var i = 0; i < objPts.length; i++){
+    var p = objPts[i], q = objPts[(i + 1) % objPts.length];
+    var rx = x2 - x1, ry = y2 - y1, sx = q.x - p.x, sy = q.y - p.y;
+    var den = rx * sy - ry * sx;
+    if(Math.abs(den) < 1e-9) continue;
+    var t = ((p.x - x1) * sy - (p.y - y1) * sx) / den;
+    var u = ((p.x - x1) * ry - (p.y - y1) * rx) / den;
+    if(t >= 0 && t <= 1 && u >= 0 && u <= 1) ts.push(t);
+  }
+  if(pointInPoly(x2, y2, objPts)) ts.push(1);
+  if(ts.length < 2) return null;
+  var t0 = Math.min.apply(null, ts), t1 = Math.max.apply(null, ts);
+  return t1 > t0 + 0.002 ? {t0: t0, t1: t1} : null;
+}
+// (D5 §7.2) Трассировка внутриигрового прострела: проверка этажа, активных поверхностей WALLBANG, отсутствия толстой непробиваемой стены и остаточного урона
+function wbTraceRay(x1, y1, z1, x2, y2, z2, wkey){
+  var w = typeof WEAPONS !== "undefined" ? WEAPONS[wkey] : null;
+  var wb = WALLBANG && WALLBANG.weapons ? WALLBANG.weapons[wkey] : null;
+  if(!w || !wb) return {ok: false, reason: "no_weapon_data"};
+  if(z1 != null && z2 != null && Math.abs(z1 - z2) > 90) return {ok: false, reason: "diff_floor"};
+  var list = wbList(), hitItem = null, bestSpan = null;
+  for(var i = 0; i < list.length; i++){
+    var c = list[i];
+    if(!c.on) continue;
+    var span = wbSegHitsPoly(x1, y1, x2, y2, covPts(c.poly));
+    if(span && (!bestSpan || span.t0 < bestSpan.t0)){
+      bestSpan = span; hitItem = c;
+    }
+  }
+  if(!hitItem || !bestSpan) return {ok: false, reason: "no_wb_surface"};
+  var penDmg = wbAfter(wb.pen, w.dmg, hitItem.mat, hitItem.t);
+  if(penDmg < 8) return {ok: false, reason: "no_penetration", mat: hitItem.mat, t: hitItem.t};
+  var len = DM.hypot(x2 - x1, y2 - y1) || 1;
+  var tOut = Math.min(0.99, bestSpan.t1 + 4 / len);
+  var tIn = Math.max(0.01, bestSpan.t0 - 2 / len);
+  // Проверка, что за простреливаемой поверхностью или перед ней нет сплошной бетонной стены (вне кусков WALLBANG)
+  var checks = [bestSpan.t0 * 0.5, tIn, tOut, Math.min(0.96, bestSpan.t1 + (1 - bestSpan.t1) * 0.7)];
+  for(var ci = 0; ci < checks.length; ci++){
+    var ct = checks[ci];
+    if(ct <= 0.02 || ct >= 0.98) continue;
+    if(ct >= bestSpan.t0 - 0.005 && ct <= bestSpan.t1 + 0.005) continue;
+    var px = x1 + (x2 - x1) * ct, py = y1 + (y2 - y1) * ct;
+    if(typeof insideSolidWall === "function" && insideSolidWall(px, py) && !wbAt(px, py)){
+      return {ok: false, reason: "solid_behind", mat: hitItem.mat, t: hitItem.t};
+    }
+  }
+  return {
+    ok: true,
+    item: hitItem,
+    mat: hitItem.mat,
+    thick: hitItem.t,
+    penDmg: +penDmg.toFixed(1),
+    mult: Math.min(0.95, penDmg / Math.max(1, w.dmg)),
+    dist: Math.round(len),
+    entry: {x: x1 + (x2 - x1) * bestSpan.t0, y: y1 + (y2 - y1) * bestSpan.t0},
+    exit: {x: x1 + (x2 - x1) * tOut, y: y1 + (y2 - y1) * tOut}
+  };
+}
+// Тактическая проверка допустимости прострела без чтения истины врагов
+function wbCanShoot(b, targetPt){
+  if(!b || !b.alive || !targetPt) return {ok: false, reason: "invalid"};
+  if(b._sawEnemy || b.planting || b.defusing || b._reloading || (typeof tick === "number" && tick < (b.blindUntil || 0))) return {ok: false, reason: "busy"};
+  if(!b.weapon || b._knife || (b.ammo || 0) < 5) return {ok: false, reason: "ammo_or_weapon"};
+  var d = DM.hypot(targetPt.x - b.x, targetPt.y - b.y);
+  if(d < 60 || d > Math.min(1100, b.weapon.range || 1100)) return {ok: false, reason: "range"};
+  var tz = targetPt.z != null ? targetPt.z : b.z;
+  if(typeof hasLOS === "function" && hasLOS(b.x, b.y, targetPt.x, targetPt.y, b.z, tz)) return {ok: false, reason: "direct_los_prefire"};
+  // Не простреливать при союзнике на линии огня
+  if(typeof bots !== "undefined"){
+    var ux = (targetPt.x - b.x) / d, uy = (targetPt.y - b.y) / d;
+    for(var i = 0; i < bots.length; i++){
+      var m = bots[i];
+      if(!m.alive || m === b || m.team !== b.team) continue;
+      if(m.z != null && b.z != null && Math.abs(m.z - b.z) > 76) continue;
+      var rx = m.x - b.x, ry = m.y - b.y, pr = rx * ux + ry * uy;
+      if(pr > 0 && pr < d && Math.abs(rx * uy - ry * ux) < 28) return {ok: false, reason: "ally_in_line"};
+    }
+  }
+  return wbTraceRay(b.x, b.y, b.z, targetPt.x, targetPt.y, tz, b.weapon.key);
+}
 
 // ---------- слой «прострелы» ----------

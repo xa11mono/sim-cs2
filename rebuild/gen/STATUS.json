@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-08T20:50:00+04:00",
-  "active_stage": "D4_done_ready_for_D5",
+  "updatedAt": "2026-12-08T21:10:00+04:00",
+  "active_stage": "D5_done_ready_for_D6",
   "status": "verified",
   "owner": "Antigravity (v652-x20)",
   "branch": "v652-x20",
@@ -24,18 +24,19 @@
     "D1: независимая проверка Qwen (Q-01..Q-09), фиксы H-1 и U-18, verify_fast build_dist (b0406a2, 9f7d232)",
     "D2: HTTP serve.py + marks.js, R-5, Worker H-3 delta, O(1) r7PathStale/bombPathLen/luBehind, d3WorkerPose и выкладка D2 на 8080 (517aa9a, 6b0be5d, 3db366b)",
     "D3: повторный аудит 67 пунктов MECHANICS_REGISTRY.json + 13 владельцев, перцепция A2-A9/H6e, фикс M1 Mirage MAGIXX (look.js/turn.ts), B4/B5/D11/F1/F3/F4/H2a (7a09500, 94fe64a)",
-    "D4: DEF_POS_CATALOG + полная замена GEO.anchor (H2a fixed-d4), контекстная память соперника OPP_MEM (OPP_MEM_DECAY=0.82), оценка геометрии/времени гранат (§6.7) и закрытие E3",
-    "D4: интеграция Nades.ai (export_for_mapset.py: Mirage 502/537 лайнапов + 154/154 комбо, Ancient 501/546 лайнапов + 106/107 комбо), NAI_AIM + runup + оптимизация nadeSolve + обновление nadeguess.json",
-    "D4: причинный планировщик execPlanBuild + переколл в exuTick + событийная готовность execRoleReady вместо DELAY (F7 fixed-d4) + многогипотезная реакция CT ctUpdateHypotheses с анти-ping-pong гистерезисом"
+    "D4: Nades.ai runtime index, DEF_POS_CATALOG + замена GEO.anchor (H2a fixed-d4), OPP_MEM, §6.7 + E3 (fixed-d4), execPlanBuild + F7 (fixed-d4), CT гипотезы + изоляция (d0a1fc3)",
+    "D5: калибровка маршрутов ETA (ROUTE_ETA p10/p50/p90 от spawnearly, routeContactWindow, 3D bzDist/reachStepOne в reach.js) + интеграция в ct-early.js и brain-t.js",
+    "D5: in-sim прострелы wallbangs (wbTraceRay, wbCanShoot в walls-heights-cover.js; bulletVictim/bulletLineHit wbExit+dmgMul в items.js; wallbangBullet/wallbangTick в smoke-react.js + tick-step.js) + подключение mollyAreaEval/heAreaEval в assignNadeDo",
+    "D5: независимый аудит звука (SOUND_AUDIT.md) — 3D-затухание/этажи в emitSound (sound.js) и moveSoundEmit (tick.js), hearPos без точных координат в shoot.js:404, throw.js:378 и bomb.js, sndDedup и защита паузы в view/app.js"
   ],
   "checks": {
     "sim_check": "PASS (0 errors, tsc 6.0.2 0 errors, 0 new truth_reads/field_writers/ui_boundary)",
-    "verify_fast_no_cache": "PASS 6/6 (check 7.39s, l0 15.93s, diag_tests 0.14s, v650_unit_tests incl. v652_d4_nades_tactics 57.88s, build_dist 11.97s, aim_tests 49.34s 10/10 incl. M2 Mirage MAGIXX t=10354)",
+    "verify_fast_no_cache": "PASS 6/6 (check 6.78s, l0 16.42s, diag_tests 0.15s, v650_unit_tests incl. D4+D5 70.0s, build_dist 12.78s, aim_tests 53.02s 10/10)",
     "nade_physics_test": "PASS 58/58 (Mirage 92.3% <=32u, Ancient 94.5% <=32u)",
     "inv_strict_15k": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-21=0)",
-    "meta_know_d4": "PASS (6/6 valid pairs clean on Mirage hp/blind/slot/c4move-probe & Ancient hp/blind; aa: A=A; diff: []; 0 leaks)",
-    "control_12k_d4": "Mirage 32023ms (-52.9% vs D3), HS 33.3%, nadeSolve 35 (p50=12.14ms/p95=39.51ms), stall=0; Ancient 28586ms (-71.4% vs D3), plants 2, HS 22.6%, nadeSolve 17 (p50=15.77ms/p95=93.77ms), stall=0"
+    "meta_know_d5": "PASS (6/6 clean on Mirage hp/blind/slot/c4move-probe & Ancient hp/blind; aa: A=A; 0 leaks)",
+    "control_12k_d5": "Mirage 33692ms (2 rounds, 2 plants, 13 kills, wb 9/0, stuckBotTicks=0); Ancient 38964ms (14 kills, wb 20/3, stall=0, stuckBotTicks=0)"
   },
-  "next": "Этап D5: калибровка маршрутов ETA (route_cal), in-sim библиотека прострелов wallbangs, независимый аудит звука (SOUND_AUDIT.md) и совместная приёмка D4/D5; далее D6 (дизайн-скиллы + playwright-cli) и D7.",
-  "limitation": "Пункт G1 (различие покрытия сырых демок Ancient/Mirage) и mir_stuck_window (снимок v1) остаются вне скоупа D4."
+  "next": "Этап D6: визуальная часть, HUD, 3D-камеры, трансляция, анимации, меню и переходы с обязательным применением дизайн-скиллов (§8.7) и визуальной проверкой через playwright-cli.",
+  "limitation": "G1 (различие сырых демок Ancient/Mirage) и mir_stuck_window (снимок v1) вне скоупа D5; тонкая акустика разрушаемого стекла (vent) и свист пули без попадания не моделируются."
 }
