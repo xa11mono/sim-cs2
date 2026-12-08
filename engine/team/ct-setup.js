@@ -300,6 +300,7 @@ function ctSetupRole(b, role, ct){
       .sort(function(p, q){ return DM.hypot(p.x-cS.x, p.y-cS.y) - DM.hypot(q.x-cS.x, q.y-cS.y); });
     if(CPk) freeS.forEach(function(q){ q.pro = 1; });   // (18.11) место про (ctspots) — точное в setPost
     if(freeS.length){ nm = zoneUserName(zoneIdAt(cS.x, cS.y)) || nm0; c = cS; lk = lkS; spots = freeS.slice(0, 3); spots._free = 1; spots._see = 1; spots._spot = 1; tryN = []; }
+    else if(CPk){ CPk.i = -1; }
   }
   for(var ti = 0; ti < tryN.length; ti++){
     var c1 = zonePoint(tryN[ti], ref); if(!c1) continue;
@@ -358,7 +359,10 @@ function ctSpotPick(b, S, role){
   var mine = RS.by[b.id]; if(mine && mine.role === role && mine.setup === S.id && mine.n === n) return mine.i >= 0 ? mine : null;
   if(!T){ var ks = Object.keys(TS).map(Number).sort(function(a, c){ return Math.abs(a - n) - Math.abs(c - n); }); T = TS[ks[0]]; }
   var others = Object.keys(RS.by).map(function(k){ return RS.by[k]; }).filter(function(o){ var ob = teamBot(o.id); return o.id !== b.id && o.side === side && o.i >= 0 && ob && ob.alive && ob.team === b.team; });
+  var soleAnchorSite = (n === 1 && (role === "anchorA" || role === "anchorB")) ? (role === "anchorA" ? "A" : "B") : null;
+  var hasNearAnchor = !!(soleAnchorSite && SITES[soleAnchorSite] && T.spots.some(function(sp){ return DM.hypot(sp.x - SITES[soleAnchorSite].x, sp.y - SITES[soleAnchorSite].y) <= 340; }));
   var w = T.spots.map(function(sp, i){
+    if(hasNearAnchor && DM.hypot(sp.x - SITES[soleAnchorSite].x, sp.y - SITES[soleAnchorSite].y) > 340) return 0;
     if(others.some(function(o){ return (o.n === n && o.i === i) || DM.hypot(o.x - sp.x, o.y - sp.y) < CT_SPOT_GAP; })) return 0;
     // пары — только из той же таблицы (тот же счёт CT на стороне): номер места из другой таблицы — другое место (было падение после пересчёта)
     var v = sp.share; others.forEach(function(o){ var P2 = (o.n === n && T.spots[o.i] && T.spots[o.i].pair) || {}; v *= (P2[i] || CT_SPOT_PAIR0); }); return v; });
@@ -447,6 +451,11 @@ function ctRoleShift(b, S, RT){
   var clr = Object.keys(CLEARZ.CT || {}).some(function(zid){ var cz = CLEARZ.CT[zid], j = BZ.idx[zid], c = j != null ? BZ.cent[j] : null; return cz && tick - cz.tick < INFO_QUIET*TICK_HZ && c && ctSideOf(c.x, c.y) === my; });
   if(!clr && freshTo < 2) return RT.sh[b.id] ? RT.sh[b.id].role : null;
   var mates = bots.filter(function(o){ if(o === b || !o.alive || o.team !== "CT") return false; var r = RT.sh[o.id] ? RT.sh[o.id].role : (RT.by[o.id] || o.tRole), p = S.roles[r] ? ctRolePt(S, r) : null; return p && ctSideOf(p.x, p.y) === my; });
+  if(!mates.length && (my === "A" || my === "B")){
+    var HcS = ct.hyps || {};
+    var hypHoldS = (HcS["fakePivot" + to] || 0) >= 0.8 || (HcS["wave1PauseWave2" + to] || 0) >= 0.8;
+    if(hypHoldS || freshTo < Math.max(3, aliveCount("T") - 1) || !clr) return RT.sh[b.id] ? RT.sh[b.id].role : null;
+  }
   if(!mates.length && T[to] < 2) return RT.sh[b.id] ? RT.sh[b.id].role : null;
   // своя роль по расстановке — на той стороне: возвращаюсь в неё; иначе — роль той стороны
   var q0 = ctRolePt(S, b.tRole), home = q0 && ctSideOf(q0.x, q0.y) === to;

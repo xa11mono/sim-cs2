@@ -1,5 +1,19 @@
 # sim-cs2 v653-intelligence-audit — точка продолжения
 
+## Волна 3B (09.12.2026) — ветка `v653-intelligence-audit`, порт `8081`
+
+1. **Что выполнено и проверено:**
+   - Экономика (`Mark 2`, `economy.js`, `smoke.js`, `plan.js`, `round.js`, `brain-t-phases.js`): `keepF` для `tier >= 5` (`GALIL`/`FAMAS`), докупка утилити на пистолетке (`T` до 3 / `CT` до 2 с приоритетом `he/flash/smoke`) — остатки R1 снизились с `$500–$600` до `$0–$150`, докупка на `force`/`half`, сброс `_tnp` после AWP/дропов, согласование `teamNadePlan` с тактикой, ожидание `exuGate` до `UTIL_WAIT` в `execRoleReady`.
+   - `nades.ai` + лайнапы (`Marks 9, 12`, ТЗ 2 §4, `lineups.js`, `plan.js`, `throw.js`, `tactics.js`): `execStart = roundStartTick` на `rush`, `luPathUnsafe` (враг `kvLast` + вражеский дым/огонь) и `naiSafeAltLineup`, вызов `execPlanBuild` + `naiTacticalTickCT`/`naiTacticalTickT` до `allLineups()`, `naiPickAndAssign` (`taskCanSet`, `360/720 px`), `nadeTallWall` навес смока под открытым небом. `naiUsed`: Mirage `2 → 67/256`, Ancient `9 → 59/109`.
+   - Координация, CT-оборона и пост-плант (`Marks 3, 6, 11, 12, 13`): полная очистка постов/хвостов в `tSetSite` и `lurkerBrain`, `w1Near` и анти-solo `plantspot` в `wave2`/`bombEscort`, `siteAssess` `allyTook`, `bombConf` отдельно от вероятностного `carrierTo`, защита `anchorB` в `ctRoleShift`/`ctBrainRotate`/`ctSpotPick` (радиус `<= 340 px` при `n=1`, отказ от отклонённого `CPk`), история раундов + аффинность оружия в `ppProGroup` и `choosePlant`.
+   - Пройдены: `gen_maps.js --check` (`0` ошибок), `node --test v653_wave2 + v653_wave3a + v653_wave3b` (**3/3 PASS**), `verify_fast.py --no-cache` (**6/6 PASS**, `v650_unit_tests 90.56s`, `aim_tests 52.86s`), [v653_wave3b_metrics.json](rebuild/perf-audit/v653_baseline/v653_wave3b_metrics.json), и live Playwright на `http://127.0.0.1:8081/{mirage,ancient}-radar.html` (`0` ошибок).
+2. **Точный следующий шаг — Волна 4 (финальная приёмка):**
+   - Парные причинные тесты всех 8 звеньев цепи ТЗ 4 (в новом тесте Волны 4).
+   - Запись `mirage_a_split_AFTER.mp4` ([v653_record_a_split.js](tools/diag/v653_record_a_split.js)) и количественное сравнение BEFORE vs AFTER.
+   - Полная приёмка (`verify_fast.py --no-cache`, `inv_run.js --strict` Mirage/Ancient, `meta_know.js`, live-проверка 8081) и итоговый отчёт пользователю (без слияния в `v652-x20` / `main` до ручной приёмки).
+
+---
+
 ## Волна 3A (09.12.2026) — ветка `v653-intelligence-audit`, порт `8081`
 
 1. **Что выполнено и проверено:**

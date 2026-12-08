@@ -49,8 +49,8 @@ function tBrain(){
   // бомбу уже подобрали — старый пост "за бомбой" снять (иначе носитель
   // стоял на месте, где она лежала, до конца раунда)
   tBrainBomb(K);
-  K.isMF = function(b){ return (b._midFlank && b._midFlank.round === roundNum) || (K.tt.phase === "setup" && b._shift && b._shift.round === roundNum); };
-  if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && !b.planting && !(K.tt.fetchId === b.id)) setPost(b, b._shift.pt, b._shift.look, true, "shift"); });
+  K.isMF = function(b){ return (b._midFlank && b._midFlank.round === roundNum && (!b._midFlank.site || b._midFlank.site === K.tt.site)) || (K.tt.phase === "setup" && b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site)); };
+  if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && !b.planting && !(K.tt.fetchId === b.id)) setPost(b, b._shift.pt, b._shift.look, true, "shift"); });
   // перегруппировка IGL: лёркер больше не лёркер — идёт с основной группой как поддержка
   // (Т5-P1, D6/X7) контекстное решение о лёрке на раунд вместо жребия 0.6:
   // быстрый раш / ранний заход (<26с) / бедный эко-закуп — все впятером на сайт; медленный дефолт/сплит/фейк или прошлые смерти на основном сайте — с лёркером
@@ -135,7 +135,7 @@ function tBrainExecGo(K){
     var lateGrace = K.secLeft < 35 || tick - K.tt.execTick > 3*TICK_HZ;
     var goNow = lateGrace;
     if(!goNow){
-      var atk = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && !(b._midFlank && b._midFlank.round === roundNum); });
+      var atk = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && !(b._midFlank && b._midFlank.round === roundNum && (!b._midFlank.site || b._midFlank.site === K.tt.site)); });
       var staged = atk.filter(function(b){ return b.atPost; }).length;
       var need = Math.max(1, Math.ceil(atk.length * 0.7));
       goNow = staged >= need;
@@ -275,7 +275,7 @@ function tBrainSiteSwitch(K){
       // команды (beliefCount: гипотезы врагов с направлением хода, уже со смертью своего), и другой сайт по знанию не полнее нашего: у него
       // меньше ждём врагов, или столько же, а носителю туда ближе. Было: «меньше одного врага» (0,69 < 0,9) и никого не видели и не слышали
       // за 6 с — знание о karrigan (0,69 на B против 0,57 на A) не учитывалось, и перекол уводил всех на сайт, где их ждали больше
-      if(bO < 0.9 && (bO < bH || (bO <= bH && dOc < dHc)) && K.secLeft > evalTravel(crC, So, {padSec: PLANT_TICKS/TICK_HZ + 8}).sec && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст") && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
+      if(bO < 0.9 && (bO < bH || (bO <= bH && dOc < dHc) || (CR.allyTook && (K.tt.phase === "setup" || bH >= 0.6))) && K.secLeft > evalTravel(crC, So, {padSec: PLANT_TICKS/TICK_HZ + 8}).sec && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст") && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
         K.tt._clrReb = true; K.tt.rebound = true;
         // (ответ владельца 2) подтверждённо пуст (позиции и подходы проверены / закрыты) — выход и плант сразу; только вероятно пуст (все CT
         // замечены в другом месте) — переколл, но занимать осторожно: сетап (занять и прочекать сайт), выход — по таймингу

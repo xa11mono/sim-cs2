@@ -211,15 +211,18 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
   if(b.tRole === "igl" || (b === carrier && b.tRole !== "entry")) return !!K.tt.wave2;
   if(b.nadeTask && b.nadeTask.exec) return false;
   var gate = exuGate(K.tt);
-  if(b.tRole === "entry") return gate.go || since >= 48;
+  var secL = ROUND_TIME_SEC - (simTime - roundStartTime);
+  var waitCap = Math.round((typeof UTIL_WAIT !== "undefined" ? UTIL_WAIT : 6) * TICK_HZ);
+  if(!gate.go && secL >= EXU_LATE && since < waitCap) return false;
+  if(b.tRole === "entry") return true;
   var entryB = K.ts.filter(function(o){ return o.tRole === "entry" && o.alive; })[0];
   var entryMoved = !entryB || !entryB.post || !/^utilWait/.test(String(entryB.post.tag));
-  if(b.tRole === "support") return (gate.go && entryMoved) || !!K.tt.w1Contact || since >= 32;
+  if(b.tRole === "support") return entryMoved || !!K.tt.w1Contact || since >= 32;
   if(b.tRole === "awp"){
     var smActive = smokes.some(function(sm){ return sm.team === "T" && DM.hypot(sm.x - K.site.x, sm.y - K.site.y) < 450; });
-    return gate.go || smActive || !!K.tt.w1Contact || since >= 24;
+    return smActive || !!K.tt.w1Contact || gate.go || since >= 24;
   }
-  return gate.go || since >= 32;
+  return true;
 }
 function tBrainExecute(K){
   if(K.lurker) lurkerBrain(K.lurker, K.tt, K.other);
@@ -232,10 +235,11 @@ function tBrainExecute(K){
     if(rush && K.tac.rushVia && tick - roundStartTick < 4*TICK_HZ) K.ts.forEach(function(b){ if(b.tRole !== "lurker") startRoute(b, K.tac.rushVia, K.tac.id); });
     if(!rush && !K.tt.wave2){
       var w1 = K.ts.filter(function(b){ return b.tRole === "entry" || b.tRole === "support" || b.tRole === "awp"; });
+      var w1Near = w1.some(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y) < 520; });
       var contact = w1.some(function(b){ return b._sawEnemy; }) ||
         teamIntel.T.sig.some(function(sg){ return (sg.type === "kill" || sg.type === "died") && sg.tick >= (K.tt.execStart != null ? K.tt.execStart : 0); });
       if(contact && !K.tt.w1Contact) K.tt.w1Contact = tick;
-      if((K.tt.w1Contact && tick - K.tt.w1Contact > 48) || since > 4.5*TICK_HZ || K.ts.length <= 2){
+      if((K.tt.w1Contact && tick - K.tt.w1Contact > 48) || !w1.length || (w1Near && since > 4.5*TICK_HZ) || since > 10*TICK_HZ || K.secLeft < 28 || K.ts.length <= 2){
         K.tt.wave2 = tick; logEvent("T: вторая волна заходит на "+K.tt.site+(K.tt.w1Contact ? " (после первого контакта)" : ""));
       }
     }
@@ -325,7 +329,13 @@ function tBrainExecute(K){
       // проектные числа: в демках про — только доля «носитель один», 5 %)
       // (v359, отметка владельца: magixx с бомбой ждал на T Ramp ~10 с, сопровождающий кидал лайнап, а на A уже никого) сайт по
       // знанию пуст (на сайте и у него < 0,5 CT по карте команды) или сопровождающий занят гранатой — не ждём, идём ставить
-      if(esc && (beliefCount("T", BZ.siteNear[K.tt.site]||[]) < 0.5 || esc.nadeTask)) esc = null;
+      var siteInfoE = siteAssess("T", K.tt.site), siteEmptyE = siteInfoE.level === "empty";
+      if(esc && siteEmptyE) esc = null;
+      if(esc && esc.nadeTask && tick - (BE ? BE.since : tick) > 3*TICK_HZ){
+        var altEsc = cm.filter(function(o){ return o !== esc && !o._sawEnemy && !o.planting && !o.nadeTask && !tradeGoing(o) && !(tick < taskKeepUntil(o, "repos")) && evalTravel(o, carrier).sec <= ESC_MAX_SEC && taskCanSet(o, "bombEscort"); })
+          .sort(function(a, c){ return DM.hypot(a.x-carrier.x, a.y-carrier.y) - DM.hypot(c.x-carrier.x, c.y-carrier.y); })[0] || null;
+        if(altEsc){ esc = altEsc; BE = K.tt.bombEsc = {round: roundNum, cid: carrier.id, id: esc.id, since: tick}; }
+      }
       if(esc && BE){ if(BE.since == null) BE.since = tick;
         if(tick - (BE.lenT || -1e9) >= 32){ BE.lenT = tick; BE.far = evalTravel(esc, carrier).sec > ESC_MAX_SEC; }
         // (00_PLAN, пакет тактики, ответ владельца 10 от 04.11: «не 8 с для всех: рядом 1,5–2,5; сопровождающий в бою 2–3; опасный проход
@@ -340,11 +350,18 @@ function tBrainExecute(K){
         else postKeep(esc);
         if(!escOk){ K.tt.bombEsc = null; esc = null; }
       }
+      var hasNearAlly = cm.some(function(o){ return nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R * 1.35) || DM.hypot(o.x - ppt.x, o.y - ppt.y) < 420; });
       if(esc && cLeft >= cWalk){
         taskSetProbeLock(esc, tick);
         if(nearP(esc.x, esc.y, esc.z, carrier.x, carrier.y, carrier.z, TRADE_R)) setPost(carrier, ppt, K.g.ctEntry, true, "plantspot");   // (v532) напарник рядом — по пути
         else if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
         else setPost(carrier, {x:carrier.x, y:carrier.y}, esc, true, "bombWait");
+      } else if(!siteEmptyE && !hasNearAlly && cm.length > 0 && cLeft > cWalk + 8){
+        var lead = cm.slice().sort(function(a, c){ return DM.hypot(a.x - carrier.x, a.y - carrier.y) - DM.hypot(c.x - carrier.x, c.y - carrier.y); })[0];
+        if(lead && evalTravel(carrier, lead).sec <= 8){
+          if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
+          else if(!setPost(carrier, {x:carrier.x, y:carrier.y}, lead, true, "bombWait").ok) stagePost([carrier], K.tt.site);
+        } else stagePost([carrier], K.tt.site);
       } else setPost(carrier, ppt, K.g.ctEntry, true, "plantspot");
     }
     // (п.4 владельца 29.10, м1 р2: «перекол на другой сайт, но туда идут не все») носитель ещё не готов ставить (ждёт вторую волну), а

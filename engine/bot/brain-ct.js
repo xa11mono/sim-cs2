@@ -162,8 +162,10 @@ function ctBrainCall(K){
     // (22.11, Ж23, разбор м271222 р6: колл «A — двое» 40 с «свежий» каждый тик по догадке «носитель на T Ramp» — тишина его не снимала)
     // obs — новое НАБЛЮДЕНИЕ о T у сайта (видели / слышали / минус свой / плант / гранаты / бомба лежит на виду); догадка (вес гипотез,
     // носитель «скорее всего там», «некому держать») колл держит, но свежим его не делает
+    var cidC = teamIntel.CT.carrierId, cRec = cidC && kvLast("CT")[cidC];
+    var carrierConfirmed = !!(K.ct.bombDown && carrierHere) || !!(carrierHere && cRec && tick - cRec.tick < 4*TICK_HZ && DM.hypot(cRec.x - SITES[k].x, cRec.y - SITES[k].y) < 550);
     var obs = est.seen + est.heard > 0 || deathsHere > 0 || !!plantHere || nadeHere > 0 || !!(K.ct.bombDown && (carrierHere || carrierTo)) || apprW >= 0.5;
-    K.res[k] = {site:k, score:score, ev:ev, count:cnt, est:est, carrier:carrierHere||carrierTo, undefended:undefended, deaths:deathsHere, plant:plantHere, nades:nadeHere, obs:obs};
+    K.res[k] = {site:k, score:score, ev:ev, count:cnt, est:est, carrier:carrierHere||carrierTo, bombConf:carrierConfirmed||!!plantHere, undefended:undefended, deaths:deathsHere, plant:plantHere, nades:nadeHere, obs:obs};
     if(obs){ if(!K.ct._obsT || K.ct._obsT.r !== roundNum) K.ct._obsT = {r: roundNum}; K.ct._obsT[k] = tick; }   // (Ж23-П4) когда у сайта было последнее наблюдение
     if(!K.best || score > K.best.score) K.best = K.res[k];
   });
@@ -186,7 +188,7 @@ function ctBrainCall(K){
     if(isNew || K.best.count > K.ct.call.count + 0.4 || tick - K.ct.call.tick > 64){
       var prevSite = K.ct.call ? K.ct.call.site : null;   // (v321, М23) колл переходит на другой сайт — «переколл»
       var prevCnt = isNew ? 0 : K.ct.call.count, prevLogged = isNew ? 0 : (K.ct.call.logged || 0);
-      K.ct.call = {logged: prevLogged, site:K.best.site, count:K.best.count, tick:tick, evTick:(isNew || K.best.obs) ? tick : (K.ct.call.evTick || K.ct.call.tick), since:(!isNew && K.ct.call.since) || tick, sinceSite:K.best.site, undefended:K.best.undefended, bombSeen: K.best.carrier || K.best.plant, seen: K.best.est ? K.best.est.seen : 0, nades: K.best.nades || 0};
+      K.ct.call = {logged: prevLogged, site:K.best.site, count:K.best.count, tick:tick, evTick:(isNew || K.best.obs) ? tick : (K.ct.call.evTick || K.ct.call.tick), since:(!isNew && K.ct.call.since) || tick, sinceSite:K.best.site, undefended:K.best.undefended, bombSeen: !!K.best.bombConf, seen: K.best.est ? K.best.est.seen : 0, nades: K.best.nades || 0};
       var how = K.best.plant ? "слышно плант" : (K.best.nades >= 2 && !K.best.est.seen) ? "гранаты на "+K.best.site+" — выход" : K.best.undefended ? "некому держать — опорник погиб" : K.best.carrier ? (K.ct.bombDown ? "бомба выбита, лежит там" : ctPlantGuessOnly() ? "плант не слышали на "+(K.best.site === "A" ? "B" : "A")+" — значит "+K.best.site : "бомба замечена") : K.best.deaths ? "минус на сайте" : (K.best.est.seen ? "вижу "+K.best.est.seen : K.best.est.heard ? "слышу" : "по инфе");
       var n1 = Math.max(1, Math.round(K.best.count));
       // в войс — только новый колл или когда их стало БОЛЬШЕ, чем уже говорили
@@ -403,8 +405,8 @@ function ctBrainRotate(K){
       // (v469, п.7 владельца 29.10, снимок м1 р4 т20487: мидер, ротатор и опорник A убиты, колл «T на A ~3», karrigan стоял на B до 1:24 —
       // его держали «двое неучтённых») ответ про-аналитика 29.10: защита A потеряна (её опорник и ещё один с той стороны мертвы) и там 3+ T —
       // опорник другого сайта стягивается сразу, не ждёт бомбу; держит свой сайт только свежая инфа о T у него (elseO), а не «двое неизвестно где»
-      if(r === (ko === "A" ? "anchorA" : "anchorB") && aLost && Math.round(K.ct.call.count) >= 3 && elseO === 0) return 3;
-      if(r === (ko === "A" ? "anchorA" : "anchorB")) return keepOther ? (K.ct.call.undefended && !(K.ct.call.unacc >= 2) && otherMass < 1 ? 3 : 99) : (allIn || K.ct.call.undefended || (need >= 3 && confirmed && otherMass < 0.35)) ? 3 : 99;
+      if(r === (ko === "A" ? "anchorA" : "anchorB") && aLost && Math.round(K.ct.call.count) >= 3 && elseO === 0 && !holdByHyp && !spread && (K.ct.call.bombSeen || unacc <= 1)) return 3;
+      if(r === (ko === "A" ? "anchorA" : "anchorB")) return keepOther ? ((allIn || K.ct.call.bombSeen) ? 3 : (K.ct.call.undefended && unacc === 0 && !holdByHyp && !spread && otherMass < 0.4 ? 3 : 99)) : (allIn || K.ct.call.undefended || (need >= 3 && confirmed && otherMass < 0.35)) ? 3 : 99;
       return 99;
     };
     // (v262, К4) кого послали — тот идёт до конца: ротация не снимается, когда «счёт» на сайте подтаял, при
@@ -412,7 +414,15 @@ function ctBrainRotate(K){
     // Новых посылаем столько, сколько ещё не хватает с учётом уже идущих. Держащий выбитую бомбу — не ротирует.
     if(!K.ct.go || K.ct.go.site !== ks) K.ct.go = {site:ks, ids:{}, tick:tick};
     var goingFar = 0;
-    K.cts.forEach(function(b){ if(K.ct.go.ids[b.id]){ K.ct.rot[b.id] = true; if(DM.hypot(b.x-sc0.x, b.y-sc0.y) >= 450) goingFar++; } });
+    K.cts.forEach(function(b){
+      if(K.ct.go.ids[b.id]){
+        if(b.tRole === (ko === "A" ? "anchorA" : "anchorB") && !K.ct.call.bombSeen && !allIn && DM.hypot(b.x-sc0.x, b.y-sc0.y) > 520 && (elseO > 0 || otherMass >= 0.85 || holdByHyp || spread)){
+          delete K.ct.go.ids[b.id];
+          return;
+        }
+        K.ct.rot[b.id] = true; if(DM.hypot(b.x-sc0.x, b.y-sc0.y) >= 450) goingFar++;
+      }
+    });
     // (отметка владельца 18.11 №7: «почему у тиммейта 3 раза путь пересобрался, пока седьмой стрелялся») опорник другого сайта уже у сайта колла
     // (пришёл к выбитой бомбе, ≤ 450) — играет этот сайт, а не уходит по роли на свой через перестрелку: в раздачу ротации шли только те, кто
     // дальше 450, и karrigan с A ушёл «опорником B» (473,flight), потом «выйти на врага», потом снова на B

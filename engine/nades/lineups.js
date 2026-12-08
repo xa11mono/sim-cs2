@@ -160,8 +160,19 @@ var SOLO_LU_PATH = 900;   // px пути (≈ 6 с бега) — проектн�
 function lineupTick(){
   if(roundState !== "live" || !teamTac.T) return;
   var tt = teamTac.T, ct = teamTac.CT, since = tick - roundStartTick, _luSpotC = {};
+  if((tt.phase === "execute" || preExecNow(tt) || preExecWalk(tt)) && typeof execPlanBuild === "function"){
+    execPlanBuild(tt, bomb && bomb.state === "carried" ? bomb.carrier : null, "T");
+  }
+  if(typeof naiTacticalTickCT === "function") naiTacticalTickCT(ct, since);
+  if(typeof naiTacticalTickT === "function") naiTacticalTickT(tt, bomb && bomb.state === "carried" ? bomb.carrier : null, since);
   allLineups().forEach(function(L){
     var key = "lu"+L.id; if(nadeFlags[key]) return;
+    if(L.team === "T" && L.trigger === "exec" && tt._execPlan && tt._execPlan.site === tt.site && tt._execPlan.slotsAssigned > 0){
+      if(L.type === "smoke" && tt._execPlan.critCount >= 2){ nadeFlags[key] = true; return; }
+      if(bots.some(function(o){ return o.alive && o.team === L.team && o.nadeTask && o.nadeTask.comboId && o.nadeTask.type === L.type && DM.hypot(o.nadeTask.x - L.to.x, o.nadeTask.y - L.to.y) < 180; })){
+        nadeFlags[key] = true; return;
+      }
+    }
     // (v150) про-лайнап: в этом раунде кидается с вероятностью, как у про
     // (v423, 3в) кубик — на цель (группу лайнапов одной цели, proRollGroup), а не на каждое место броска
     if(L.pro && nadeFlags["pr"+L.id] === undefined) proRollGroup(L);
@@ -242,7 +253,7 @@ function lineupTick(){
     var okBot = function(b){ if(!(b.team === L.team && b.alive && luHasStock(b, 1) &&
       !b.planting && !b.defusing && !(bomb.state === "carried" && bomb.carrier === b))) return false;
       var S = spotOf(b); if(!S || (!(L.pro && L.grp) && !npCanUse(b, luRealType(b), luM, luZ))) return false;
-      var F = S.from; return DM.hypot(b.x-F.x, b.y-F.y) < maxD && pathLenTo(b, F.x, F.y) < maxD && !luBehind(b, F); };
+      var F = S.from; return DM.hypot(b.x-F.x, b.y-F.y) < maxD && pathLenTo(b, F.x, F.y) < maxD && !luBehind(b, F) && !luPathUnsafe(b, F); };
     // (v359, р7) кто уже стоит на сайте T (взял его) — с сайта за гранатой назад не уходит
     var onTSite = function(b){ var S = L.team === "T" && tt && SITES[tt.site]; return !!S && (onSite(S, b.x, b.y) || DM.hypot(b.x-S.x, b.y-S.y) < 450) && DM.hypot(L.from.x-S.x, L.from.y-S.y) > DM.hypot(b.x-S.x, b.y-S.y) + 200; };
     var cand = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !onTSite(b); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
@@ -269,7 +280,7 @@ function lineupTick(){
       var busyN = (solo.nadeTask && (solo.nadeTask.type === sTp || (isFireNade(lt) && isFireNade(solo.nadeTask.type))) ? 1 : 0) + (solo.nadeQueue||[]).filter(function(q){ return q.type === sTp || (isFireNade(lt) && isFireNade(q.type)); }).length;
       // (v519, пак 09.11 п.14; Р-23: «игрока тащит с другого конца карты кинуть гранату») раскид одним — только из точек броска в пределах
       // SOLO_LU_PATH по пути от него; дальше — кидает тот, кому ближе (как обычно)
-      if(luHasStock(solo, busyN + 1) && !solo.planting && (solo.nadeQueue||[]).length < 4 && !onTSite(solo) && pathLenTo(solo, L.from.x, L.from.y) <= SOLO_LU_PATH){
+      if(luHasStock(solo, busyN + 1) && !solo.planting && (solo.nadeQueue||[]).length < 4 && !onTSite(solo) && !luPathUnsafe(solo, L.from) && pathLenTo(solo, L.from.x, L.from.y) <= SOLO_LU_PATH){
         nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
         if(!solo.nadeTask){
           var sP = Math.max(7, Math.ceil(pathLenTo(solo, L.from.x, L.from.y)/SPEED + LU_REACH_PAD));
@@ -355,6 +366,38 @@ function luOpenToFoe(L){
   if(R[zi] > tick + LU_REACH_MARGIN*TICK_HZ) return false;
   if(L._los === undefined) L._los = hasLOS(L.from.x, L.from.y, L.to.x, L.to.y) ? 1 : 0;
   return !!L._los;
+}
+// Маршрут к точке броска проходит через известного врага (только kvLast) или вражеский дым/огонь — не идём туда ради гранаты (Mark 9)
+function luPathUnsafe(b, fromPt){
+  if(!b || !fromPt) return false;
+  if(DM.hypot(b.x - fromPt.x, b.y - fromPt.y) <= 70) return false;
+  var mx = (b.x + fromPt.x) * 0.5, my = (b.y + fromPt.y) * 0.5;
+  var fz = navOnlyZ(fromPt.x, fromPt.y);
+  var BL = kvLast(b.team);
+  for(var eid in BL){
+    var rec = BL[eid];
+    if(!rec || tick - rec.tick > 5 * TICK_HZ) continue;
+    if(DM.hypot(rec.x - fromPt.x, rec.y - fromPt.y) < 950 && !smokeBlocks(rec.x, rec.y, fromPt.x, fromPt.y, rec.z, fz) && hasLOS(rec.x, rec.y, fromPt.x, fromPt.y, rec.z)) return true;
+    if(DM.hypot(rec.x - mx, rec.y - my) < 850 && !smokeBlocks(rec.x, rec.y, mx, my, rec.z, b.z) && hasLOS(rec.x, rec.y, mx, my, rec.z) && !hasLOS(rec.x, rec.y, b.x, b.y, rec.z)) return true;
+  }
+  if(DM.hypot(b.x - fromPt.x, b.y - fromPt.y) > 140 && smokes.some(function(s){ var r = smokeRadiusNow(s); return r > 12 && s.team !== b.team && areaSegHits(s, r, b.x, b.y, fromPt.x, fromPt.y); })) return true;
+  if(fires.length && fireOnSeg(b.x, b.y, fromPt.x, fromPt.y, b.z)) return true;
+  return false;
+}
+function naiSafeAltLineup(b, team, site, trigger, type, destPt){
+  var cands = naiLineupsBy(team, site, trigger, type);
+  var best = null, bd = Infinity;
+  for(var i = 0; i < cands.length; i++){
+    var alt = cands[i];
+    if(!alt || !alt.from || !alt.to) continue;
+    if(DM.hypot(alt.to.x - destPt.x, alt.to.y - destPt.y) > 170) continue;
+    if(!naiBotCanThrow(b, alt)) continue;
+    if(typeof luBehind === "function" && luBehind(b, alt.from)) continue;
+    if(luPathUnsafe(b, alt.from)) continue;
+    var d = pathLenTo(b, alt.from.x, alt.from.y);
+    if(d <= EXEC_REACH && d < bd){ bd = d; best = alt; }
+  }
+  return best;
 }
 // (док 6) точка броска цели L для бойца b: среди лайнапов той же цели (группа про, 320) своей стороны и сайта — ближайшая по пути из тех,
 // откуда ему можно: хозяину цели по плану гранат — любая; остальным — в зоне его гранаты (npCanUse) или (CT) в зоне, где он сейчас стоит.

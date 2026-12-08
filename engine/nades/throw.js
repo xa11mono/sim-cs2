@@ -202,6 +202,8 @@ function nadeTallWall(x1, y1, x2, y2, type){
   if(!crossesWall(x1, y1, x2, y2)) return false;
   if(nadeLaneFroms(x2, y2).some(function(q){ return DM.hypot(q.x-x1, q.y-y1) <= NADE_LANE_FROM; })) return false;
   var P = (MAP.pro && MAP.pro.nadeWallP90) || {}, lim = type && type !== "smoke" ? P[type] : 0;
+  // Для дыма под открытым небом разрешаем навес через тонкие/средние стенки: 3D-подбор в nadePickThrow проверит реальный перелёт
+  if(type === "smoke" && !nadeCovered(x1, y1) && !nadeCovered(x2, y2)) lim = Math.max(P.molly || 140, 180);
   if(!lim) return true;
   // (v375, отметка владельца: «кинул гранату в стену, она залетела внутрь помещения») через стену навесом — только под открытое
   // небо: в помещение (крыша над целью) — через проход или как кидали про

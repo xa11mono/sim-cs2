@@ -311,7 +311,9 @@ function buyFullKit(b, idx){
   // БРОСАЮТ за раунд (MAP.pro.nadesBy); покупают больше: полный закуп «с гранатами» — ≈ $5000 T / $6000 CT (ProSettings, гайд по экономике
   // CS2; docs/PRO_PLAY.md) — после оружия, брони и кита это ≈ 4 гранаты. Остаток денег сверх того, что нужно на фулл в следующем раунде
   // при поражении, — до 4 гранат по набору роли (NADE_WISH_PRO), без плана (момент «сейчас», своя зона: npBought)
-  var keepF = Math.max(0, fullNeed(b) - nextLossIncome(b.team)), wishF = NADE_WISH_PRO[b.tRole] || NADE_WISH[b.tRole] || [];
+  var curW = b.primary ? WEAPONS[b.primary] : null;
+  var keepF = (curW && curW.tier >= 5 && armorHpOf(b) >= ARMOR_REBUY.tight) ? 0 : Math.max(0, fullNeed(b) - nextLossIncome(b.team));
+  var wishF = NADE_WISH_PRO[b.tRole] || NADE_WISH[b.tRole] || [];
   wishF.forEach(function(t){ var nt = isFireNade(t) ? fireNadeForTeam(b.team) : t, pr = nadePrice(nt, b.team), tot = nadeTotalCount(b.nades);
     var can = isFireNade(nt) ? fireNadeCount(b.nades) < 1 : (nt === "flash" ? b.nades.flash < 2 : b.nades[nt] < 1);
     if(tot < 4 && b.money - pr >= keepF && can){ economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); } });
@@ -342,8 +344,21 @@ function buyForPlayer(b, type, idx){
     else if(b.team === "T" && hP < 0.07) buyItem(b, "P250");
     // (v293, Э-пункт, владелец 14.10: «на пистолетке не покупают гранаты») кому команда отдала гранату — берёт её вместо кевлара
     var PN = teamNadePlan(b.team, "pistol")[b.id];
-    if(PN){ if(!b.nades) nadeSetNades(b, emptyNades()); PN.forEach(function(t){ var nt = isFireNade(t) ? fireNadeForTeam(b.team) : t, pr = nadePrice(nt, b.team); if(b.money >= pr){ economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); } }); }
+    if(PN){ if(!b.nades) nadeSetNades(b, emptyNades()); PN.forEach(function(t){ var nt = isFireNade(t) ? fireNadeForTeam(b.team) : t, pr = nadePrice(nt, b.team), tot = nadeTotalCount(b.nades); var slotOk = nt === "flash" ? b.nades.flash < 2 : isFireNade(nt) ? fireNadeCount(b.nades) < 1 : b.nades[nt] < 1; if(tot < 4 && slotOk && b.money >= pr){ economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); } }); }
     else if(!b.secondary || b.secondary === (b.team === "CT" ? "USP" : "GLOCK")) buyArmor(b, false, ARMOR_REBUY.pistol);
+    // Докупаем утилити на остаток денег после кевлара/плана пистолетки, чтобы не оставлять $500–$600 неиспользованными
+    if(b.money >= 200){
+      if(!b.nades) nadeSetNades(b, emptyNades());
+      var pCap = b.team === "CT" ? 2 : 3;
+      var pOrder = b.team === "T" ? ["smoke", "flash", "he", "flash", "molly"] : ["he", "flash", "smoke"];
+      for(var pi = 0; pi < pOrder.length && b.money >= 200 && nadeTotalCount(b.nades) < pCap; pi++){
+        var pRaw = pOrder[pi], pNt = isFireNade(pRaw) ? fireNadeForTeam(b.team) : pRaw, pPr = nadePrice(pNt, b.team);
+        var pSlot = pNt === "flash" ? b.nades.flash < 2 : isFireNade(pNt) ? fireNadeCount(b.nades) < 1 : b.nades[pNt] < 1;
+        if(!pSlot || b.money < pPr) continue;
+        if(isFireNade(pNt) && nadeTotalCount(b.nades) >= 2) continue;
+        economySetMoney(b, b.money - pPr); nadeChangeStock(b.nades, pNt, 1); npBought(b, pNt);
+      }
+    }
   } else if(type === "full"){
     if(!b.nades) nadeSetNades(b, emptyNades());
     buyFullKit(b, idx);

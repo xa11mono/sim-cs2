@@ -7164,7 +7164,7 @@
     "damage.js:168",
     "damage.js:168",
     "shoot.js:69",
-    "round.js:184",
+    "round.js:185",
     "tick-step.js:30",
     "modes.js:151",
     "modes.js:158",
@@ -7199,7 +7199,7 @@
    "var": "DLOG",
    "class": "диагностика",
    "read_by_core": [
-    "sites-spots.js:376",
+    "sites-spots.js:396",
     "knowledge.js:120",
     "knowledge.js:127",
     "look.js:39",
@@ -7208,8 +7208,8 @@
     "look-arbiter.js:213",
     "contact.js:423",
     "contact.js:423",
-    "lineups.js:329",
-    "lineups.js:337",
+    "lineups.js:340",
+    "lineups.js:348",
     "move.js:26",
     "move.js:26",
     "trace.js:9",
@@ -7361,14 +7361,14 @@
    "var": "RUN_MATCH_SUB",
    "class": "диагностика",
    "read_by_core": [
-    "round.js:306"
+    "round.js:307"
    ]
   },
   {
    "var": "SANDBOX",
    "class": "показ",
    "read_by_core": [
-    "round.js:183",
+    "round.js:184",
     "move.js:122",
     "move.js:123",
     "tick-step.js:29",
@@ -7423,8 +7423,8 @@
    "var": "WARM",
    "class": "показ",
    "read_by_core": [
-    "round.js:99",
-    "round.js:99",
+    "round.js:100",
+    "round.js:100",
     "modes.js:56",
     "modes.js:60",
     "modes.js:61",
@@ -7464,7 +7464,7 @@
     "damage.js:297",
     "damage.js:297",
     "decide.js:312",
-    "round.js:106",
+    "round.js:107",
     "modes.js:240"
    ]
   },
@@ -7498,7 +7498,7 @@
    "var": "soundPings",
    "class": "показ",
    "read_by_core": [
-    "round.js:106",
+    "round.js:107",
     "tick-jump.js:10",
     "tick-step.js:152",
     "tick-step.js:156",
@@ -7527,8 +7527,8 @@
     "shoot.js:409",
     "shoot.js:434",
     "shoot.js:434",
-    "round.js:106",
-    "round.js:263",
+    "round.js:107",
+    "round.js:264",
     "modes.js:240",
     "src/snapshot.js:232",
     "src/snapshot.js:232"

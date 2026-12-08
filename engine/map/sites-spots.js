@@ -248,7 +248,7 @@ function sitePlantOptions(k){
 }
 function choosePlant(tt){
   if(tt.plantPick) return tt.plantPick;
-  var O = sitePlantOptions(tt.site);
+  var O = sitePlantOptions(tt.site), site = SITES[tt.site], g = GEO[tt.site];
   var ctA = aliveCount("CT"), tA = aliveCount("T");
   // CT не меньше, чем нас — прячем бомбу от их входа (дефуз под наш огонь);
   // нас заметно больше — открытый плант, держим снаружи; иначе дефолт
@@ -257,7 +257,27 @@ function choosePlant(tt){
   // держать снаружи — ставим туда, куда долетит молотов с позиции пост-планта
   var hasMol = bots.some(function(b){ return b.team === "T" && b.alive && fireNadeCount(b.nades) > 0; });
   if(hasMol && tA >= 2 && O.molly && hashRand(roundNum*61 + matchNum) < 0.5) kind = "molly";
-  tt.plantPick = {pt:O[kind], kind:kind};
+  if(!RMEM._plM || RMEM._plM !== matchNum){ RMEM._plM = matchNum; RMEM._plH = {}; }
+  var plHist = RMEM._plH[tt.site] || (RMEM._plH[tt.site] = []);
+  var PP = sitePlantPro(tt.site).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); }).slice(0, 6);
+  var pickedPt = O[kind];
+  if(kind !== "molly" && PP.length > 1 && g){
+    var wts = PP.map(function(c){
+      var w = Math.max(0.08, c.share || 0.1), cz = navOnlyZ(c.x, c.y);
+      if(kind === "safe" && g.ctEntry && !hasLOS(c.x, c.y, g.ctEntry.x, g.ctEntry.y, cz)) w *= 1.6;
+      else if(kind === "open" && g.tEntry && hasLOS(c.x, c.y, g.tEntry.x, g.tEntry.y, cz)) w *= 1.6;
+      var rep = plHist.filter(function(h){ return h.r !== roundNum && roundNum - h.r <= 2 && DM.hypot(c.x - h.x, c.y - h.y) < 35; }).length;
+      if(rep > 0) w *= 0.35;
+      return w;
+    });
+    var wSum = wts.reduce(function(a, v){ return a + v; }, 0);
+    var hrP = hashRand(matchNum * 997 + roundNum * 131 + tt.site.charCodeAt(0) * 17) * wSum;
+    var pi = wts.length - 1;
+    for(var i = 0; i < wts.length; i++){ hrP -= wts[i]; if(hrP <= 0){ pi = i; break; } }
+    pickedPt = {x: PP[pi].x, y: PP[pi].y};
+  }
+  plHist.push({r: roundNum, x: pickedPt.x, y: pickedPt.y}); if(plHist.length > 4) plHist.shift();
+  tt.plantPick = {pt: pickedPt, kind: kind};
   logEvent("T: плант "+({safe:"в безопасную точку (не видно со входа CT)", open:"открытый — держим снаружи", def:"дефолтный", molly:"под молотов — сбить дефуз с пост-планта"})[kind]+" на "+tt.site);
   return tt.plantPick;
 }

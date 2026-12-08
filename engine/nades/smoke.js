@@ -139,6 +139,17 @@ function buyNades(b, type){
       var fullSlot = nt === "flash" ? b.nades.flash >= 2 : isFireNade(nt) ? fireNadeCount(b.nades) >= 1 : b.nades[nt] >= 1;
       if(tot >= 4 || fullSlot || b.money < pr || b.money - pr < keepE) return;
       economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); });
+    if(type === "eco") return;
+    var keepHF = type === "half" && !(teamEco[b.team] && teamEco[b.team].bonus) ? Math.max(0, fullNeed(b) - nextLossIncome(b.team)) : 0;
+    var capHF = type === "force" ? 3 : 2;
+    var wishHF = NADE_WISH_PRO[b.tRole] || ["smoke", "flash", "he", "flash"];
+    for(var wi = 0; wi < wishHF.length && nadeTotalCount(b.nades) < capHF; wi++){
+      var ntH = isFireNade(wishHF[wi]) ? fireNadeForTeam(b.team) : wishHF[wi], prH = nadePrice(ntH, b.team);
+      var slotOkH = ntH === "flash" ? b.nades.flash < 2 : isFireNade(ntH) ? fireNadeCount(b.nades) < 1 : b.nades[ntH] < 1;
+      if(!slotOkH || b.money < prH) continue;
+      if(type === "half" && (isFireNade(ntH) || b.money - prH < keepHF + 200)) continue;
+      economySetMoney(b, b.money - prH); nadeChangeStock(b.nades, ntH, 1); npBought(b, ntH);
+    }
     return;
   }
   var wish = (NADE_WISH_PRO[b.tRole]) || NADE_WISH[b.tRole] || [];

@@ -216,22 +216,35 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   // (v450, владелец 28.10: «в экономике после главной тактики писать перекол») — для показа (killfeed): откуда и куда перекол
   if(old && site && old !== site) (tt.recalls || (tt.recalls = [])).push({from: old, to: site, sec: Math.round((tick - roundStartTick)/TICK_HZ)});
   tt.site = site; tt.execStart = null; tt.plantPick = null;
+  if(old && old !== site){
+    tt._defZ = null; tt._execPlan = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
+  }
   // (п.4 владельца 29.10, м1 р2 т11617: после перекола B→A T1 остался на «siteholdA: B Boost») места на сайте (takeAssign) — под
   // старый сайт; сбрасывались только в двух местах смены из пяти
   if(old !== site) tt.takeAssign = null;
-  nadeFlags.tExec = false; nadeFlags.tExecSm = false; nadeFlags.peekFlashPlanned = false;
+  nadeFlags.tExec = false; nadeFlags.tExecSm = false; nadeFlags.peekFlashPlanned = false; nadeFlags.naiTExecFill = false;
   bots.forEach(function(b){
     if(b.team !== "T") return;
     // маршрут тактики задан под старый сайт — снят и помечен пройденным, чтобы тактика не запустила его заново
     // (раньше два пути смены обнуляли и «пройден», и группа снова шла по маршруту к старому сайту)
     routeDrop(b, "пройден"); stageSetStageInfo(b, null);
+    if(old && old !== site){
+      lurkSetLurkPh(b, undefined); lurkSetLurkIdx(b, 0); lurkSetLurkArr(b, 0);
+      if(b._probe) lurkSetProbe(b, null);
+    }
     // (п.4 владельца 29.10, м1 р2: после перекола B→A носитель ещё 3 с шёл на «stageB» в B Apartments) пост под старый сайт (стадия,
-    // зачистка, удержание) — снят: новый даст тактика под новый сайт
+    // зачистка, удержание, дефолт, лёрк, шифт, ожидание) — снят: новый даст тактика под новый сайт
     var tg = b.post && b.post.tag;
     // (v519, пак 09.11 п.12) и проба под старый сайт (у пробы свой тег probe…, раньше не снималась — после перекола бот ещё шёл «посмотреть» старый сайт)
-    if(old && old !== site && tg && (tg.indexOf("stage" + old) === 0 || tg.indexOf("sitehold" + old) === 0 || tg.indexOf("clear" + old) === 0 || (tg.indexOf("probe" + old) === 0))){ clearPost(b); if(b._probe) lurkSetProbe(b, null); }
+    var oldPost = old && old !== site && tg && (
+      tg.indexOf("stage" + old) === 0 || tg.indexOf("sitehold" + old) === 0 || tg.indexOf("clear" + old) === 0 ||
+      tg.indexOf("probe" + old) === 0 || tg.indexOf("default") === 0 || tg.indexOf("lurk") === 0 ||
+      tg === "shift" || tg === "utilWait" || tg === "bombWait" || tg === "bombEscort" ||
+      (tg === "plantspot" && !b.planting)
+    );
+    if(oldPost) clearPost(b);
     var t = b.nadeTask;
-    if(old && old !== site && t && SITES[old] && DM.hypot(t.x-SITES[old].x, t.y-SITES[old].y) < DM.hypot(t.x-SITES[site].x, t.y-SITES[site].y)){
+    if(old && old !== site && t && (t.exec || (t.site && t.site !== site) || (SITES[old] && DM.hypot(t.x-SITES[old].x, t.y-SITES[old].y) < DM.hypot(t.x-SITES[site].x, t.y-SITES[site].y)))){
       nadeCancel(b, "igl-site"); if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
     }
   });

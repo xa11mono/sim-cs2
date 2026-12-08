@@ -343,6 +343,9 @@ function ppCheckStep(members, bp){
 }
 function ppProGroup(members, bp, site, tag){
   var Z = ppProZone(bp, site); if(!Z) return null;
+  if(!RMEM._ppM || RMEM._ppM !== matchNum){ RMEM._ppM = matchNum; RMEM._ppH = {}; }
+  var zKey = site + ":" + Math.round(Z.x) + "," + Math.round(Z.y);
+  var hist = RMEM._ppH[zKey] || (RMEM._ppH[zKey] = []);
   var key = roundNum + ":" + Math.round(Z.x) + "," + Math.round(Z.y);
   var taken = {}, chosen = [];
   members.forEach(function(b){ var A = b._ppPro; if(A && A.key === key){ taken[A.i] = (taken[A.i] || 0) + 1; chosen.push(Z.spots[A.i]); } });
@@ -351,9 +354,20 @@ function ppProGroup(members, bp, site, tag){
   free.forEach(function(b){ T[b.id] = Z.spots.map(function(s){ return pathLenTo(b, s.x, s.y)/(SPEED*weaponSpeedMul(b)); }); });   // один раз на раздачу
   while(free.length){
     var bb = null, bi = -1, bs = -1;
-    free.forEach(function(b){ Z.spots.forEach(function(s, i){
+    free.forEach(function(b){
+      var wKey = b.primary || b.secondary, wObj = wKey && WEAPONS[wKey], isSniper = wKey === "AWP" || wKey === "SSG", isClose = wObj && wObj.tier <= 3;
+      var bidH = 0; for(var hi = 0; hi < b.id.length; hi++) bidH = (bidH * 31 + b.id.charCodeAt(hi)) % 100003;
+      Z.spots.forEach(function(s, i){
       var sc = s.share*DM.exp(-Math.max(0, T[b.id][i] - (s.tArr || 0))/PP_LATE);
       if(taken[i]) sc *= DM.pow(s.two || 0, taken[i]);
+      // Штраф за повтор позиции в последних 3 раундах + соответствие дистанции оружию + воспроизводимый разброс (Mark 13)
+      var rep = hist.filter(function(h){ return h.i === i && h.r !== roundNum && roundNum - h.r <= 3; }).length;
+      if(rep > 0) sc *= DM.pow(0.45, rep);
+      var dB = DM.hypot(s.x - Z.x, s.y - Z.y);
+      if(isSniper) sc *= (dB >= 260 ? 1.35 : 0.72);
+      else if(isClose) sc *= (dB <= 300 ? 1.28 : 0.80);
+      var jv = hashRand(matchNum * 4099 + roundNum * 257 + i * 31 + bidH * 13);
+      sc *= (0.72 + 0.56 * jv);
       var a0 = s.look && s.look[0] ? s.look[0][0] : null;
       if(a0 !== null && chosen.some(function(c){ return c !== s && DM.hypot(c.x-s.x, c.y-s.y) < 120 && c.look && c.look[0] && _angOff(c.look[0][0], a0) < 0.52; })) sc *= PP_DUP;
       // (отметка владельца 18.11, м5 р1: «все пошли в рампу — одной гранатой закроешь; лучше распределять, как на B — каждый своё») кто с кем
@@ -363,9 +377,11 @@ function ppProGroup(members, bp, site, tag){
       chosen.forEach(function(c){ var j = Z.spots.indexOf(c); if(c === s || j < 0) return;
         if(c.pair && s.share > 0) sc *= Math.max(0.25, Math.min(2, ((c.pair[i] || 0) + 0.02)/s.share));
         if(_angOff(DM.atan2(c.y-Z.y, c.x-Z.x), bs0) < PP_SIDE) sc *= PP_SIDE_K; });
-      if(sc > bs){ bs = sc; bb = b; bi = i; } }); });
+      if(sc > bs){ bs = sc; bb = b; bi = i; } });
+    });
     if(!bb || bs <= 0) break;
     bb._ppPro = {key: key, i: bi}; taken[bi] = (taken[bi] || 0) + 1; chosen.push(Z.spots[bi]);
+    hist.push({r: roundNum, i: bi}); if(hist.length > 12) hist.shift();
     free = free.filter(function(o){ return o !== bb; });
     voiceLog("T", "pppro"+bb.id, bb.id, "после планта встаю " + calloutName(Z.spots[bi].x, Z.spots[bi].y).replace(/^на /,""));
   }

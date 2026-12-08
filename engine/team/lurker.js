@@ -18,6 +18,10 @@ function lurkGoNow(tt){ return tt.phase === "setup" && tt.execTick && tick >= tt
 function lurkerBrain(b, tt, other){
   var go = GEO[other];
   if(!b._lurkPlan || b._lurkPlan.round !== roundNum || b._lurkPlan.site !== other){
+    if(b._lurkPlan && b._lurkPlan.round === roundNum && b._lurkPlan.site !== other){
+      b._lurkSolo = null; b._lurkGo = null;
+      if(b.post && /^lurk/.test(b.post.tag)) clearPost(b);
+    }
     // (v561, этап 2 docs/tasks/PLAN_TACTICS_V2.md: одиночка T гибнет в первые 30 с в 2–3 раза чаще про; PRO_PLAY §6з: «лёркер не бежит туда,
     // где его ждут: факт прошлых раундов → предположение») путь лёрка — тот, на котором в этом матче T погибали реже (память смертей T, по точкам
     // пути); поровну — жребий, как было
@@ -254,7 +258,7 @@ function tProbes(tt, ts){
           movers.forEach(function(o, oi){
             var zn = SH[oi % SH.length], pt = zonePoint(zn.pos, o), lk = zonePoint(zn.look, pt);
             if(!pt) return;
-            o._shift = {round:roundNum, pt:pt, look:lk || GEO[key.charAt(0)].anchor, name:zn.pos};
+            o._shift = {round:roundNum, site:key.charAt(0), pt:pt, look:lk || GEO[key.charAt(0)].anchor, name:zn.pos};
             voiceLog("T", "sh"+o.id, o.id, "там пусто — иду на "+zn.pos);
           });
         }
@@ -383,8 +387,13 @@ function siteAssess(team, k){
   bots.forEach(function(o){ if(o.team !== foe || !o.alive) return; var q = BL[o.id];
     var fresh = q && tick - q.tick <= SITE_SEEN_SEC*TICK_HZ;
     if(fresh && DM.hypot(q.x-S.x, q.y-S.y) <= SITE_AWAY) near++; else if(!fresh) unknown++; });
-  var level = near ? "held" : unknown === 0 ? "empty" : unknown === 1 ? "weak" : "held";
-  return {unknown: unknown, near: near, level: level, confirmed: level === "empty" && siteConfirmed(team, k)};
+  var allyOn = bots.some(function(o){
+    return o.team === team && o.alive && !o._sawEnemy &&
+      (onSite(S, o.x, o.y) || (DM.hypot(o.x - S.x, o.y - S.y) < 280 && hasLOS(o.x, o.y, S.x, S.y, o.z)));
+  });
+  var allyTook = !!(allyOn && near === 0);
+  var level = near ? "held" : (allyTook || unknown === 0) ? "empty" : unknown === 1 ? "weak" : "held";
+  return {unknown: unknown, near: near, level: level, confirmed: level === "empty" && (allyTook || siteConfirmed(team, k)), allyTook: allyTook};
 }
 // (00_PLAN, пакет тактики, ответ владельца 2 от 04.11: «три уровня — не проверен / вероятно пуст / подтверждённо пуст; одна чистая точка — мало;
 // проверены основные позиции, подходы неизвестны — занимать осторожно; подходы проверены или закрыты дымом / своими — можно ставить; пусто = нет
