@@ -31,7 +31,9 @@ function warmSpawn(b, rnd){
   // (v311, владелец 14.10: «как в CS2 — возрождаются на спавне») на спавне своей стороны, с разбросом точек спавна
   var sp = b.team === "T" ? T_SPAWN : CT_SPAWN, a0 = rnd()*Math.PI*2, r0 = 20 + rnd()*60;
   var q = walk({x: sp.x + DM.cos(a0)*r0, y: sp.y + DM.sin(a0)*r0}) || sp;
-  b.baseX = moveSetX(b, botPrevX(b, q.x)); b.baseY = moveSetY(b, botPrevY(b, q.y)); damageSetAlive(b, true); damageSetHp(b, 100); b._wPath = null; engagementSetSawEnemy(b, false); b._wRespawn = 0;
+  b.baseX = moveSetX(b, botPrevX(b, q.x)); b.baseY = moveSetY(b, botPrevY(b, q.y));
+  var wa = navAt(b.x, b.y, null); navSetArea(b, wa ? wa.id : null); if(wa) navSetZ(b, navFloorZ(wa, b.x, b.y));
+  damageSetAlive(b, true); damageSetHp(b, 100); b._wPath = null; engagementSetSawEnemy(b, false); b._wRespawn = 0;
   equipmentSetPrimary(b, b.team === "T" ? "AK" : "M4"); equipmentSetWeapon(b, WEAPONS[b.primary] || b.weapon); shotSetAmmo(b, b.weapon.mag); reloadSetReloading(b, false); reloadSetAmmoFor(b, b.weapon.key);
   damageSetArmor(b, true); damageSetHelmet(b, true); damageSetArmorHp(b, 100); engagementSetTs(b, {}); engagementSetContactStreak(b, 0); damageSetBlindUntil(b, 0); shotSetNextShotTick(b, 0); bombActReset(b);
 }
@@ -103,6 +105,7 @@ function warmTick(dt, rnd, foeOf){
     else { var nx = b.x + DM.cos(b.heading)*st, ny = b.y + DM.sin(b.heading)*st;
       if(stepBlocked(b.x, b.y, nx, ny, b)){ nx = b.x + dx/(d||1)*st; ny = b.y + dy/(d||1)*st; moveSetHeading(b, want); }
       moveSetX(b, b.baseX = nx); moveSetY(b, b.baseY = ny); }
+    var wa = navAt(b.x, b.y, b.z); if(wa){ navSetArea(b, wa.id); navSetZ(b, navFloorZ(wa, b.x, b.y)); }
     warmTurn(b, b.heading, AIM_TURN_RATE*dt);
     moveSpeed(b, b._wv, "warm");
   });

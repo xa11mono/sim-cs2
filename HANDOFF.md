@@ -1,5 +1,15 @@
 # sim-cs2 v652-x20 — точка продолжения (Ultra X20)
 
+## Хотфикс 5 live-регрессий на порту 8080 (08.12.2026)
+
+1. **Игроки на полу в 3D:** `warmSpawn`/`warmTick` (`engine/core/modes.js`) + fallback `d3BotPos` (`view/view3d-frame.js`) — боты стоят на полу в разминке и во фризтайме (`Mirage`/`Ancient`).
+2. **Версия `652` и звуки CS2:** добавлена запись `(v652)` в `docs/DECISIONS.md`, релизные страницы пересобраны через `src/mkpub.py` (`версия 652, 08.12`, вшиты `108` звуков CS2 включая `pickup_weapon_1/2` и `pickup_grenade`).
+3. **Вкладка `Гранаты · nades.ai`:** `tools/marks/serve.py` обслуживает `/data/nades_ai/*` с fallback в корневой `data/nades_ai` и JSON 404.
+4. **Лаборатория сценариев и таймлайн:** `matchBegin()` (`engine/match/round.js`) сохраняет `LAB` через `mkMatchClean()`, `labStartReached("execute")` (`engine/debug/lab-rec.js`) ждёт `roundState === "live"`, `labChapters()` (`engine/debug/lab-chapters.js`) не допускает перекрытий глав, `view/lab.js` скрывает текст у узких сегментов `< 4.5%`.
+5. **Сервер `8080` перезапущен** с новым `serve.py`, контрольные скриншоты сохранены и проверены в `rebuild/perf-audit/d7_final/hotfix_verify/`.
+
+---
+
 ## Завершение этапа D7 и выпуск на 8080 (08.12.2026)
 
 Активная ветка и worktree: **`v652-x20`** (`449f4e1`) в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  

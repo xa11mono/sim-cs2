@@ -17,9 +17,25 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SAVED_DIR = os.path.join(ROOT, "tools", "marks", "saved")
+NADES_AI_DIRS = []
 _MARKS_META_CACHE = {}  # fn -> (mtime_ns, size, doc_meta)
 _STATIC_CACHE_EXTS = (".bin", ".woff2", ".png", ".wasm")
 _COPY_BUF_BYTES = 1024 * 1024
+
+
+def _resolve_nades_ai(path_only):
+    rel = unquote(path_only[len("/data/nades_ai/"):]).lstrip("/\\")
+    if not rel or "\x00" in rel:
+        return None
+    for base in NADES_AI_DIRS:
+        base_real = os.path.realpath(base)
+        cand = os.path.realpath(os.path.join(base_real, rel))
+        try:
+            if os.path.commonpath([base_real, cand]) == base_real and os.path.isfile(cand):
+                return cand
+        except ValueError:
+            continue
+    return None
 
 
 def safe_id(name):
@@ -181,6 +197,21 @@ class SimHandler(http.server.SimpleHTTPRequestHandler):
                 self.wfile.write(chunk)
                 rem -= len(chunk)
 
+    def _serve_nades_ai(self, path_only, head_only=False):
+        p = _resolve_nades_ai(path_only)
+        if not p:
+            return self._send_json(404, {"ok": False, "error": "not found"})
+        st = os.stat(p)
+        ctype = "application/json; charset=utf-8" if p.lower().endswith(".json") else self.guess_type(p)
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(st.st_size))
+        self.end_headers()
+        if head_only:
+            return
+        with open(p, "rb") as f:
+            shutil.copyfileobj(f, self.wfile, _COPY_BUF_BYTES)
+
     def do_HEAD(self):
         self._cache_header_sent = False
         parsed = urlparse(self.path)
@@ -188,6 +219,8 @@ class SimHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
+        if parsed.path.startswith("/data/nades_ai/"):
+            return self._serve_nades_ai(parsed.path, head_only=True)
         if self._is_cacheable_static(parsed.path):
             return self._serve_static_fast(parsed.path, head_only=True)
         return super().do_HEAD()
@@ -199,6 +232,8 @@ class SimHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(204)
             self.end_headers()
             return
+        if parsed.path.startswith("/data/nades_ai/"):
+            return self._serve_nades_ai(parsed.path, head_only=False)
         if parsed.path == "/_api/marks":
             qs = parse_qs(parsed.query or "")
             full = qs.get("full", ["0"])[0] in ("1", "true", "yes")
@@ -270,16 +305,23 @@ class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
 
 
 def main():
-    global SAVED_DIR
+    global SAVED_DIR, NADES_AI_DIRS
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--directory", default=ROOT)
     ap.add_argument("--marks-dir", default=None)
+    ap.add_argument("--nades-ai-dir", default=None)
     args = ap.parse_args()
     if args.marks_dir:
         SAVED_DIR = os.path.abspath(args.marks_dir)
     os.makedirs(SAVED_DIR, exist_ok=True)
     serve_dir = os.path.abspath(args.directory)
+    cand_dirs = []
+    if args.nades_ai_dir:
+        cand_dirs.append(os.path.abspath(args.nades_ai_dir))
+    cand_dirs.append(os.path.join(serve_dir, "data", "nades_ai"))
+    cand_dirs.append(os.path.abspath(os.path.join(serve_dir, "..", "..", "data", "nades_ai")))
+    NADES_AI_DIRS = [d for i, d in enumerate(cand_dirs) if d not in cand_dirs[:i] and os.path.isdir(d)]
     handler = functools.partial(SimHandler, directory=serve_dir)
     with ReusableTCPServer(("127.0.0.1", args.port), handler) as httpd:
         print(f"sim-cs2 server listening on http://127.0.0.1:{args.port}/ (marks -> {SAVED_DIR})", flush=True)

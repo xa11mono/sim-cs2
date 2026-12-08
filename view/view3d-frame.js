@@ -88,7 +88,8 @@ function d3Frame(opt){
     if(workerPose) alStep=1;
     var bx = b.px + (b.x - b.px)*alStep, by = b.py + (b.y - b.py)*alStep;
     var boostZ = (b._boost && b._boost.top ? (b._boost.lift || 0) : 0);
-    var baseZ = (b.z != null ? b.z : d3FloorNear(bx, by, null)) + boostZ;
+    var rawZ = (b.z != null && !(b._area == null && b.z === 0 && !b._pmotion && !b._fall && !b._climb)) ? b.z : d3FloorNear(bx, by, null);
+    var baseZ = rawZ + boostZ;
     var fz0 = d3FloorBelow(bx, by, baseZ + 2)*D3_KZ, bz = baseZ*D3_KZ;
     var CL = b._climb, clAir = CL && CL.jump ? (CL.air || 0) : 0;
     if(clAir > 0 && clAir < 1 && !b._pmotion){

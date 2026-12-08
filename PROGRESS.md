@@ -1,5 +1,13 @@
 # sim-cs2 — состояние работы
 
+## 8 декабря 2026 · хотфикс 5 live-регрессий на порту 8080 (`v652-x20`)
+
+- **Высота ботов в 3D (`engine/core/modes.js`, `view/view3d-frame.js`):** в `warmSpawn()`/`warmTick()` высота и навмеш-зона ставятся через `navAt()` + `navFloorZ()`; в `d3BotPos()` добавлен fallback на `d3FloorNear()` при нулевой высоте до первого `resetRound()`. Игроки в разминке и во фризтайме стоят ровно на полу на Mirage и Ancient (подтверждено скриншотами `rebuild/perf-audit/d7_final/hotfix_verify/`).
+- **Публикация `src/mkpub.py`, версия `652` и звуки CS2 (`docs/DECISIONS.md`):** добавлена верхняя запись `(v652)`, `mirage-radar.html` (`17.88 МБ`) и `ancient-radar.html` (`29.48 МБ`) пересобраны через `src/mkpub.py` — в шапке `версия 652, 08.12`, вшиты все 108 звуков CS2 (`SND_DATA`, включая `pickup_weapon_1/2` и `pickup_grenade`, декодирование `108` буферов проверено в браузере) и разминка.
+- **Лаборатория «Гранаты · nades.ai» (`tools/marks/serve.py`):** добавлена раздача `/data/nades_ai/*` через `_serve_nades_ai()` с безопасным fallback в корневой каталог `data/nades_ai` и JSON 404 (вместо HTML `<!DOCTYPE ...>`). Вкладка в браузере загружает `537` лайнапов и `154` комбо без ошибок.
+- **Запуск тактик в Лаборатории и таймлайн (`engine/match/round.js`, `engine/debug/lab-rec.js`, `engine/debug/lab-chapters.js`, `view/lab.js`):** `LAB` сохраняется при очистке матча `mkMatchClean()` в `matchBegin()`; `labStartReached("execute")` требует `roundState === "live"`; `labChapters()` игнорирует `execute` до `live` и подрезает перекрытие соседних глав; `labBar()` скрывает подпись для глав шириной `< 4.5%`. Проверено в браузере на `Сплит B: Apps + Short, поздний` (`splitB_bapartment`, перекол/отмотка `eventTick=2553`, старт `tick=1945`).
+- **Регрессионные тесты (`tools/tests/v652_d6_visual_hud_perf.test.js`):** добавлены проверки высоты в разминке/матче, сохранения `LAB` после `freshMatch`, защиты `execute` во фризтайме, отсутствия перекрытий глав, `serve.py` `/data/nades_ai/` и `mkpub` артефактов.
+
 ## 8 декабря 2026 · завершение этапа D7 — финальная интеграция, 3-точечный perf, MP4-видео и релиз на 8080 (`v652-x20`)
 
 - **Финальный отчёт и артефакты:** [D7_FINAL_RELEASE_REPORT.md](docs/reports/D7_FINAL_RELEASE_REPORT.md), [perf_3point_comparison.svg](rebuild/perf-audit/d7_final/perf_3point_comparison.svg), [VIDEO_MANIFEST.md](rebuild/perf-audit/d7_final/videos/VIDEO_MANIFEST.md).

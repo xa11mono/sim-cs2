@@ -306,6 +306,73 @@ test("D6 visual, observer director, PiP, FPS caps, and Mirage/Ancient 3D/HUD aud
         await ctx.close();
       });
     }
+
+    await t.test("Hotfix regression checks: warmup/spawn Z, LAB persistence, execute guard, nades_ai & mkpub assets", async () => {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const page = await ctx.newPage();
+      await page.goto(`${baseUrl}/dist/sim-mirage.html?worker=0`, { waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => typeof window.__ev === "function", null, { timeout: 30000 });
+
+      const simChecks = await page.evaluate(() => window.__ev(`(function(){
+        freshMatch(1);
+        var fmMaxDz = Math.max.apply(null, bots.map(function(b){ return Math.abs(b.z - d3FloorBelow(b.x, b.y, b.z + 2)); }));
+        warmStart(1, Math.random);
+        var wmInitMaxDz = Math.max.apply(null, bots.map(function(b){ return Math.abs(b.z - d3FloorBelow(b.x, b.y, b.z + 2)); }));
+        var wmAnyZero = bots.some(function(b){ return b.z === 0; });
+
+        // LAB preservation across freshMatch + execute guard during freeze
+        labSet({ tTac: "splitB_bapartment", ctSetup: null, strict: true });
+        freshMatch(196019);
+        var labAfter = LAB ? LAB.tTac : null;
+        var pickedTac = teamTac && teamTac.T && teamTac.T.tac ? teamTac.T.tac.id : null;
+        var oldPhase = teamTac.T.phase;
+        teamTac.T.phase = "execute";
+        var execDuringFreeze = labStartReached("execute");
+        teamTac.T.phase = oldPhase;
+
+        // Overlap trimming in labChapters
+        var fakeR = {
+          t0: 0, tick: 3200,
+          ev: [
+            { t: 960, k: "live" },
+            { t: 1920, k: "phase", a: "execute" },
+            { t: 2400, k: "bomb", a: "planting" },
+            { t: 2600, k: "bomb", a: "planted" },
+            { t: 3100, k: "roundEnd", a: "T", x: "elim" }
+          ],
+          start: { tick: 960, tactic: "splitB_bapartment", loadout: {} },
+          path: {}, tk: {}, end: { tick: 3200 }
+        };
+        var chRes = labChapters(fakeR, { tactic: { id: "splitB_bapartment", style: "split", site: "B", setupEnd: 30 }, groups: [] });
+        var chs = chRes.chapters.filter(function(c){ return c.from != null; });
+        var overlaps = 0;
+        for (var i = 1; i < chs.length; i++) if (chs[i - 1].to > chs[i].from) overlaps++;
+
+        labSet(null);
+        return { fmMaxDz, wmInitMaxDz, wmAnyZero, labAfter, pickedTac, execDuringFreeze, overlaps };
+      })()`));
+
+      assert.ok(simChecks.fmMaxDz < 10, `freshMatch spawn Z dz=${simChecks.fmMaxDz}`);
+      assert.ok(simChecks.wmInitMaxDz < 12, `warmStart spawn Z dz=${simChecks.wmInitMaxDz}`);
+      assert.equal(simChecks.wmAnyZero, false, "warmStart не должен оставлять b.z === 0");
+      assert.equal(simChecks.labAfter, "splitB_bapartment", "LAB должен сохраняться после freshMatch");
+      assert.equal(simChecks.pickedTac, "splitB_bapartment", "chooseTactic должен выбрать закреплённую тактику LAB");
+      assert.equal(simChecks.execDuringFreeze, false, "labStartReached('execute') не должен срабатывать во фризтайме");
+      assert.equal(simChecks.overlaps, 0, "labChapters не должен давать перекрывающиеся [from, to]");
+      await ctx.close();
+
+      // Проверка mkpub артефактов (версия 652 + SND_DATA + pickup_weapon/pickup_grenade) и serve.py fallback
+      const serveSrc = fs.readFileSync(path.join(ROOT, "tools", "marks", "serve.py"), "utf8");
+      assert.match(serveSrc, /_serve_nades_ai/, "serve.py должен обслуживать /data/nades_ai/");
+      for (const pubName of ["mirage-radar.html", "ancient-radar.html"]) {
+        const pubPath = path.join(ROOT, pubName);
+        if (fs.existsSync(pubPath)) {
+          const s = fs.readFileSync(pubPath, "utf8");
+          assert.match(s, /версия 652,\s*\d{2}\.\d{2}/, `${pubName} должен содержать актуальную версию 652`);
+          assert.ok(s.includes("SND_DATA") && s.includes("pickup_weapon_1") && s.includes("pickup_grenade"), `${pubName} должен содержать вшитый SND_DATA`);
+        }
+      }
+    });
   } finally {
     await browser.close();
     await new Promise((resolve) => srv.close(resolve));

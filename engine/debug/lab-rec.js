@@ -100,7 +100,7 @@ function labStartReached(st){ var T = teamTac && teamTac.T; st = st || "buy";
   if(st.indexOf("sit:") === 0) return !!labSit(st.slice(4));
   if(st === "buy") return true;
   if(st === "setup") return roundState === "live" && !!T && T.phase !== "freeze";
-  if(st === "execute") return !!T && T.phase === "execute";
+  if(st === "execute") return roundState === "live" && !!T && T.phase === "execute";
   if(st === "contact") return !!LABREC && LABREC.ev.some(function(e){ return e.k === "dmg" || e.k === "kill"; });
   if(st === "plant") return !!bomb && bomb.state === "planted";
   if(st === "clutch") return roundState === "live" && (aliveCount("T") === 1 || aliveCount("CT") === 1);

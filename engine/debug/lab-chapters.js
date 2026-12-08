@@ -26,7 +26,9 @@ function labChapters(R, P){
   // первый игрок стороны в районе сайта (по маршруту зон)
   var arrive = function(s, side){ var best = null; Object.keys(R.path || {}).forEach(function(id){ if(team(id) !== side) return; (R.path[id] || []).some(function(p){ var c = p[1] !== "†" && typeof zonePoint === "function" ? zonePoint(p[1], SITES[s]) : null;
     if(c && site(c.x, c.y) === s && DM.hypot(c.x - SITES[s].x, c.y - SITES[s].y) < 260){ if(best == null || p[0] < best) best = p[0]; return true; } return false; }); }); return best; };
-  var execT = ph("execute"), plan, W = {};
+  var execRaw = ph("execute");
+  var execT = live == null ? null : (first(function(e){ return e.k === "phase" && e.a === "execute" && e.t >= live; }) || (execRaw != null ? live : null));
+  var plan, W = {};
   W.buy = [t0, live]; W.end = [endT, last];
   if(P.side === "CT" || P.ctFocus){ plan = ["buy", "ctSetup", "hold", "retakePrep", "retake", "defuse", "end"]; var ctIn = planted != null ? arrive(planted && E.filter(function(e){ return e.t === planted && e.k === "bomb"; }).map(function(e){ return site(e.px, e.py); })[0] || real || "A", "CT") : null;
     W.ctSetup = [live, contact]; W.hold = [contact, planted]; W.retakePrep = [planted, ctIn != null && ctIn > planted ? ctIn : null]; W.retake = [W.retakePrep[1], defusing]; W.defuse = [defusing, endT]; }
@@ -50,6 +52,12 @@ function labChapters(R, P){
     else if(to == null || to < from){ to = endT != null ? endT : last; st = k === "end" ? "выполнена" : (endT != null ? "прервана концом раунда" : "идёт"); }
     if(recall != null && from != null && recall >= from && recall <= to && k !== "decide") note = "перекол на " + ((E.filter(function(e){ return e.k === "recall"; })[0] || {}).v || "?");
     out.push({key: k, name: LAB_CH_NAME[k] || k, from: from, to: from == null ? null : to, status: st, note: note}); });
+  var prevCh = null;
+  out.forEach(function(ch){
+    if(ch.from == null) return;
+    if(prevCh && ch.from >= prevCh.from && prevCh.to > ch.from) prevCh.to = ch.from;
+    prevCh = ch;
+  });
   return {plan: plan, chapters: out, groups: labGroupTracks(R, P), style: style, real: real, fake: fake};
 }
 // исходные групп: первый / последний момент, когда группа розыгрыша дошла до своей точки сбора (stage) — по маршруту зон
