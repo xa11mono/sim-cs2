@@ -1,0 +1,3014 @@
+{
+  "date": "2026-12-08T15:00:08.763Z",
+  "mirage": {
+    "totalTicks": 20000,
+    "p50": 1.794,
+    "p95": 11.334,
+    "p99": 18.502,
+    "max": 232.939,
+    "freezeMax": 19.868,
+    "freezeP99": 3.823,
+    "over15625": 357,
+    "over50": 45,
+    "over100": 17,
+    "firstLives": [
+      {
+        "round": 1,
+        "tick": 961,
+        "dtMs": 56.36,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 47.18
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 40.35
+            }
+          ],
+          [
+            "pickSpots",
+            {
+              "n": 28,
+              "ms": 22.85
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 56,
+              "ms": 22.08
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 49,
+              "ms": 17.91
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 5707,
+              "ms": 10
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 6981,
+              "ms": 9.49
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 77,
+              "ms": 9.29
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1971,
+              "ms": 8.34
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 4987,
+              "ms": 7.74
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 21,
+              "ms": 7.09
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 6.21
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 5962,
+        "dtMs": 41.05,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 33.82
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 98,
+              "ms": 26.77
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 18.56
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 44,
+              "ms": 15.9
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 14.49
+            }
+          ],
+          [
+            "tBrainSetup",
+            {
+              "n": 1,
+              "ms": 14.35
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 122,
+              "ms": 9.17
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1684,
+              "ms": 7.22
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 4235,
+              "ms": 6.92
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 26,
+              "ms": 6.57
+            }
+          ],
+          [
+            "pickSpots",
+            {
+              "n": 10,
+              "ms": 6.47
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 4.63
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 12253,
+        "dtMs": 48.13,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 40.58
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 28.43
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 101,
+              "ms": 27.37
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 49,
+              "ms": 19.07
+            }
+          ],
+          [
+            "pickSpots",
+            {
+              "n": 18,
+              "ms": 13.25
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 11.31
+            }
+          ],
+          [
+            "tBrainSetup",
+            {
+              "n": 1,
+              "ms": 11.16
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 121,
+              "ms": 9.41
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1969,
+              "ms": 8.46
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 4962,
+              "ms": 8.1
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 3761,
+              "ms": 7.22
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 4319,
+              "ms": 6.82
+            }
+          ]
+        ]
+      },
+      {
+        "round": 4,
+        "tick": 17519,
+        "dtMs": 33.98,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 27.69
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 56,
+              "ms": 22.31
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 20.45
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 49,
+              "ms": 19.12
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 80,
+              "ms": 9.77
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 2020,
+              "ms": 7.93
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 24,
+              "ms": 7.7
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 5134,
+              "ms": 7.56
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 6.35
+            }
+          ],
+          [
+            "tBrainSetup",
+            {
+              "n": 1,
+              "ms": 6.24
+            }
+          ],
+          [
+            "pickSpots",
+            {
+              "n": 8,
+              "ms": 4.62
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 4.2
+            }
+          ]
+        ]
+      }
+    ],
+    "spikeCountOver20": 146,
+    "topSpikes": [
+      {
+        "round": 3,
+        "tick": 13034,
+        "rs": "live",
+        "dtMs": 232.94,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 230.9
+            }
+          ],
+          [
+            "nadeGuess",
+            {
+              "n": 1,
+              "ms": 230.86
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 2,
+              "ms": 230.84
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 736313,
+              "ms": 153.5
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 0.67
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.67
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 0.61
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 354,
+              "ms": 0.57
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 0.32
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 93,
+              "ms": 0.2
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 5982,
+        "rs": "live",
+        "dtMs": 197.77,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 196.21
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 195.98
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 628407,
+              "ms": 128.18
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.59
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 0.5
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 364,
+              "ms": 0.44
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 0.32
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 114,
+              "ms": 0.26
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 0.22
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 0.14
+            }
+          ]
+        ]
+      },
+      {
+        "round": 4,
+        "tick": 17903,
+        "rs": "live",
+        "dtMs": 178.45,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 176.38
+            }
+          ],
+          [
+            "nadeGuess",
+            {
+              "n": 1,
+              "ms": 176.34
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 2,
+              "ms": 176.32
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 625153,
+              "ms": 109.94
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 0.69
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.65
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 382,
+              "ms": 0.5
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 0.5
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 0.21
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 120,
+              "ms": 0.21
+            }
+          ]
+        ]
+      },
+      {
+        "round": 4,
+        "tick": 19518,
+        "rs": "live",
+        "dtMs": 167.15,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 157.01
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 1039,
+              "ms": 144.54
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 88.84
+            }
+          ],
+          [
+            "bombPathLen",
+            {
+              "n": 2999,
+              "ms": 69.34
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 65.56
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 114,
+              "ms": 42.12
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 2309,
+              "ms": 24.75
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 6278,
+              "ms": 24.29
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 992,
+              "ms": 19.91
+            }
+          ],
+          [
+            "evalTravel",
+            {
+              "n": 2452,
+              "ms": 13.28
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 14992,
+        "rs": "live",
+        "dtMs": 164.52,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 138.96
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 508,
+              "ms": 106.82
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 726,
+              "ms": 97.99
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 1466,
+              "ms": 65.37
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 1318,
+              "ms": 49.1
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 115288,
+              "ms": 47
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 1014,
+              "ms": 39.58
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 31.42
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 7009,
+              "ms": 27.27
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 22.03
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 16136,
+        "rs": "live",
+        "dtMs": 163.26,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 158.79
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 414,
+              "ms": 118.31
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 363,
+              "ms": 117.56
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 370,
+              "ms": 57.24
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 363,
+              "ms": 55.02
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 108246,
+              "ms": 39.32
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 36.44
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 850,
+              "ms": 27.24
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 3419,
+              "ms": 15.68
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 2267,
+              "ms": 3.65
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 15188,
+        "rs": "live",
+        "dtMs": 154.04,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 147.27
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 3,
+              "ms": 112.02
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 300124,
+              "ms": 86.32
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 251,
+              "ms": 28.46
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 398,
+              "ms": 25.58
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 812,
+              "ms": 15.39
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1350,
+              "ms": 9.03
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 554,
+              "ms": 8.59
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 4978,
+              "ms": 7.85
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 498,
+              "ms": 7.39
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 15448,
+        "rs": "live",
+        "dtMs": 153.4,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 135.48
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 316,
+              "ms": 101.27
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 384,
+              "ms": 91.54
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 326,
+              "ms": 54.78
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 317,
+              "ms": 49.4
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 104429,
+              "ms": 40.09
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 39.23
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 795,
+              "ms": 30.48
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 2890,
+              "ms": 15.13
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 9.96
+            }
+          ]
+        ]
+      },
+      {
+        "round": 4,
+        "tick": 17538,
+        "rs": "live",
+        "dtMs": 142,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 130.89
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 130.62
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 406379,
+              "ms": 89.16
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 10.08
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 22,
+              "ms": 9.3
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 35,
+              "ms": 9.22
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 63,
+              "ms": 6.34
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 45,
+              "ms": 5.44
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 11,
+              "ms": 3.19
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 34,
+              "ms": 2.24
+            }
+          ]
+        ]
+      },
+      {
+        "round": 4,
+        "tick": 18567,
+        "rs": "live",
+        "dtMs": 128.57,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 116.19
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 116.06
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 206013,
+              "ms": 94.55
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 12,
+              "ms": 9.98
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 9.83
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 20,
+              "ms": 9.05
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 8,
+              "ms": 9.05
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 18,
+              "ms": 6.22
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 6,
+              "ms": 4.97
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 467,
+              "ms": 2.08
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 8320,
+        "rs": "live",
+        "dtMs": 127.51,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 114.81
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 114.59
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 371785,
+              "ms": 75.31
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 10.23
+            }
+          ],
+          [
+            "lookTick",
+            {
+              "n": 1,
+              "ms": 10.03
+            }
+          ],
+          [
+            "lookPlan",
+            {
+              "n": 2,
+              "ms": 9.71
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 30,
+              "ms": 4.9
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 1934,
+              "ms": 2.92
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 1674,
+              "ms": 2.88
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 29,
+              "ms": 1.94
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 12740,
+        "rs": "live",
+        "dtMs": 126.74,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 124.2
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 124.03
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 350289,
+              "ms": 86.7
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 1.1
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.7
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 446,
+              "ms": 0.65
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 0.48
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 0.44
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 2,
+              "ms": 0.43
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 0.42
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 12272,
+        "rs": "live",
+        "dtMs": 124.98,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 110.32
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 110.07
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 337067,
+              "ms": 71.05
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 10.14
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 30,
+              "ms": 8.15
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 26,
+              "ms": 7.6
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 71,
+              "ms": 7.04
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 41,
+              "ms": 4.41
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 11,
+              "ms": 3.29
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 1559,
+              "ms": 1.85
+            }
+          ]
+        ]
+      },
+      {
+        "round": 4,
+        "tick": 18525,
+        "rs": "live",
+        "dtMs": 119.38,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 100.98
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 2,
+              "ms": 89.9
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 193763,
+              "ms": 75.74
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 71,
+              "ms": 20.64
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 150,
+              "ms": 19.35
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 68,
+              "ms": 16.52
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 14.51
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1529,
+              "ms": 8.27
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 77,
+              "ms": 8.26
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 7,
+              "ms": 6.26
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 14902,
+        "rs": "live",
+        "dtMs": 113.86,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 101.25
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 100.75
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 310233,
+              "ms": 68.79
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 9.61
+            }
+          ],
+          [
+            "lookTick",
+            {
+              "n": 1,
+              "ms": 9.34
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 22,
+              "ms": 7
+            }
+          ],
+          [
+            "lookArbiter",
+            {
+              "n": 6,
+              "ms": 5.39
+            }
+          ],
+          [
+            "lookPlan",
+            {
+              "n": 1,
+              "ms": 3.6
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 1626,
+              "ms": 2.47
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 2.27
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ancient": {
+    "totalTicks": 20000,
+    "p50": 1.586,
+    "p95": 7.804,
+    "p99": 15.898,
+    "max": 236.229,
+    "freezeMax": 13.216,
+    "freezeP99": 3.368,
+    "over15625": 206,
+    "over50": 26,
+    "over100": 11,
+    "firstLives": [
+      {
+        "round": 1,
+        "tick": 961,
+        "dtMs": 64,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 56.42
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 44.8
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 56,
+              "ms": 30.2
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 59,
+              "ms": 26.44
+            }
+          ],
+          [
+            "pickSpots",
+            {
+              "n": 13,
+              "ms": 23.27
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1276,
+              "ms": 15.29
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 3154,
+              "ms": 14.84
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 10.92
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 82,
+              "ms": 8.86
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 5330,
+              "ms": 8.5
+            }
+          ],
+          [
+            "tBrainSetup",
+            {
+              "n": 1,
+              "ms": 8.4
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 4060,
+              "ms": 7.6
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 7803,
+        "dtMs": 45.29,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 39.56
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 34.79
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 66,
+              "ms": 30.27
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 59,
+              "ms": 26.77
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1511,
+              "ms": 15.6
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 3759,
+              "ms": 15.33
+            }
+          ],
+          [
+            "pickSpots",
+            {
+              "n": 11,
+              "ms": 8.76
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 92,
+              "ms": 8.3
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 26,
+              "ms": 7.27
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 3827,
+              "ms": 6.84
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 3827,
+              "ms": 6.17
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 4.57
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 16519,
+        "dtMs": 80.05,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 73.28
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 56.82
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 124,
+              "ms": 55.63
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 64,
+              "ms": 46.44
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1866,
+              "ms": 22.59
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 4711,
+              "ms": 22.15
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 154,
+              "ms": 18.71
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 30,
+              "ms": 16.11
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 15.75
+            }
+          ],
+          [
+            "tBrainSetup",
+            {
+              "n": 1,
+              "ms": 15.56
+            }
+          ],
+          [
+            "pickSpots",
+            {
+              "n": 12,
+              "ms": 15.44
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 3296,
+              "ms": 7.41
+            }
+          ]
+        ]
+      }
+    ],
+    "spikeCountOver20": 148,
+    "topSpikes": [
+      {
+        "round": 3,
+        "tick": 16741,
+        "rs": "live",
+        "dtMs": 236.23,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 234.09
+            }
+          ],
+          [
+            "nadeGuess",
+            {
+              "n": 1,
+              "ms": 234.06
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 2,
+              "ms": 233.98
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 628309,
+              "ms": 165.54
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.88
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 0.7
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 0.43
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 309,
+              "ms": 0.41
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 0.32
+            }
+          ],
+          [
+            "tBrainSetup",
+            {
+              "n": 1,
+              "ms": 0.29
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 11656,
+        "rs": "live",
+        "dtMs": 220.95,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 210.45
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 5,
+              "ms": 156.37
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 466999,
+              "ms": 137.46
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 324,
+              "ms": 53.46
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 346,
+              "ms": 53.11
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 699,
+              "ms": 43.13
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 3968,
+              "ms": 30.93
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 364,
+              "ms": 6.52
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 5.15
+            }
+          ],
+          [
+            "lookTick",
+            {
+              "n": 1,
+              "ms": 4.81
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 10601,
+        "rs": "live",
+        "dtMs": 170.31,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 168.02
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 277593,
+              "ms": 120.45
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 3,
+              "ms": 105.1
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 456,
+              "ms": 62.11
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 373,
+              "ms": 60.95
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 926,
+              "ms": 58.25
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 5267,
+              "ms": 45.03
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 371,
+              "ms": 1.66
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 371,
+              "ms": 1.59
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 0.89
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 16667,
+        "rs": "live",
+        "dtMs": 168.31,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 166.24
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 166.12
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 410955,
+              "ms": 120.23
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 0.96
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 0.64
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.62
+            }
+          ],
+          [
+            "tBrainSetup",
+            {
+              "n": 1,
+              "ms": 0.61
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 0.42
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 319,
+              "ms": 0.41
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 4,
+              "ms": 0.31
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 9961,
+        "rs": "live",
+        "dtMs": 161.34,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 154.21
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 504,
+              "ms": 84.69
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 144042,
+              "ms": 79.75
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 382,
+              "ms": 78.28
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 70.4
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 1025,
+              "ms": 52.37
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 382,
+              "ms": 32.7
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 381,
+              "ms": 31.8
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 5073,
+              "ms": 25.58
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 2.95
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 10896,
+        "rs": "live",
+        "dtMs": 160.82,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 145.69
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 719,
+              "ms": 130.51
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 119.99
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 253,
+              "ms": 84.24
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 4121,
+              "ms": 59.14
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 10988,
+              "ms": 58.34
+            }
+          ],
+          [
+            "bombPathLen",
+            {
+              "n": 1194,
+              "ms": 27.45
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 20.9
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 744,
+              "ms": 11.25
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 6105,
+              "ms": 9.64
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 16539,
+        "rs": "live",
+        "dtMs": 128.45,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 127.06
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 126.7
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 326770,
+              "ms": 88.98
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 0.69
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.54
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 0.35
+            }
+          ],
+          [
+            "tBrainSetup",
+            {
+              "n": 1,
+              "ms": 0.3
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 0.19
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 100,
+              "ms": 0.16
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 75,
+              "ms": 0.13
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 10075,
+        "rs": "live",
+        "dtMs": 123.17,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 119.9
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 146084,
+              "ms": 66.65
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 64.12
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 140,
+              "ms": 54.68
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 171,
+              "ms": 54.52
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 247,
+              "ms": 25.94
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 247,
+              "ms": 25.9
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 295,
+              "ms": 25.81
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 2210,
+              "ms": 18.21
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 1.35
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 18920,
+        "rs": "live",
+        "dtMs": 121.66,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 112.84
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 112.69
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 317044,
+              "ms": 78.94
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 6.51
+            }
+          ],
+          [
+            "lookTick",
+            {
+              "n": 1,
+              "ms": 6.13
+            }
+          ],
+          [
+            "lookPlan",
+            {
+              "n": 2,
+              "ms": 5.94
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 1614,
+              "ms": 3.35
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 1366,
+              "ms": 3.04
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 7,
+              "ms": 1.64
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.84
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 10267,
+        "rs": "live",
+        "dtMs": 106.03,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 98.48
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 143243,
+              "ms": 66.02
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 62.02
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 311,
+              "ms": 35.44
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 351,
+              "ms": 33.55
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 720,
+              "ms": 26.39
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 2919,
+              "ms": 18.88
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 4.32
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 310,
+              "ms": 4.17
+            }
+          ],
+          [
+            "r7Path",
+            {
+              "n": 308,
+              "ms": 4.1
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 17327,
+        "rs": "live",
+        "dtMs": 103.55,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 100.37
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 100.14
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 341594,
+              "ms": 64.69
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 1.16
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 0.79
+            }
+          ],
+          [
+            "lookTick",
+            {
+              "n": 1,
+              "ms": 0.75
+            }
+          ],
+          [
+            "m3Cast",
+            {
+              "n": 407,
+              "ms": 0.7
+            }
+          ],
+          [
+            "lookArbiter",
+            {
+              "n": 10,
+              "ms": 0.68
+            }
+          ],
+          [
+            "stepBot",
+            {
+              "n": 10,
+              "ms": 0.62
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 4,
+              "ms": 0.56
+            }
+          ]
+        ]
+      },
+      {
+        "round": 3,
+        "tick": 19815,
+        "rs": "live",
+        "dtMs": 99.43,
+        "top": [
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 97.04
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 403,
+              "ms": 92.15
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 104,
+              "ms": 49.2
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 49
+            }
+          ],
+          [
+            "ctBrain",
+            {
+              "n": 1,
+              "ms": 46.99
+            }
+          ],
+          [
+            "bombPathLen",
+            {
+              "n": 359,
+              "ms": 41.54
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1793,
+              "ms": 36.51
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 4752,
+              "ms": 36.11
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 410,
+              "ms": 4.03
+            }
+          ],
+          [
+            "hasLOS",
+            {
+              "n": 1346,
+              "ms": 2.83
+            }
+          ]
+        ]
+      },
+      {
+        "round": 1,
+        "tick": 4144,
+        "rs": "live",
+        "dtMs": 86.63,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 69.91
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 37.4
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 95341,
+              "ms": 36.59
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 135,
+              "ms": 32.6
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 71,
+              "ms": 30.24
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 179,
+              "ms": 22.23
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 1198,
+              "ms": 11
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 7.65
+            }
+          ],
+          [
+            "lookTick",
+            {
+              "n": 1,
+              "ms": 7.35
+            }
+          ],
+          [
+            "lookPlan",
+            {
+              "n": 2,
+              "ms": 6.84
+            }
+          ]
+        ]
+      },
+      {
+        "round": 2,
+        "tick": 11328,
+        "rs": "live",
+        "dtMs": 80.62,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 67.9
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 106610,
+              "ms": 43.1
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 39.51
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 168,
+              "ms": 28.59
+            }
+          ],
+          [
+            "luBehind",
+            {
+              "n": 176,
+              "ms": 27.76
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 388,
+              "ms": 23.21
+            }
+          ],
+          [
+            "navPlayerWall",
+            {
+              "n": 2869,
+              "ms": 15.24
+            }
+          ],
+          [
+            "resolveEngagements",
+            {
+              "n": 1,
+              "ms": 5.32
+            }
+          ],
+          [
+            "lookTick",
+            {
+              "n": 1,
+              "ms": 4.97
+            }
+          ],
+          [
+            "lookPlan",
+            {
+              "n": 2,
+              "ms": 4.84
+            }
+          ]
+        ]
+      },
+      {
+        "round": 1,
+        "tick": 1137,
+        "rs": "live",
+        "dtMs": 75.37,
+        "top": [
+          [
+            "updateNadeTasks",
+            {
+              "n": 1,
+              "ms": 71.17
+            }
+          ],
+          [
+            "nadeSolve",
+            {
+              "n": 1,
+              "ms": 70.65
+            }
+          ],
+          [
+            "m3NadeTrace",
+            {
+              "n": 179436,
+              "ms": 52.65
+            }
+          ],
+          [
+            "teamBrains",
+            {
+              "n": 1,
+              "ms": 2.98
+            }
+          ],
+          [
+            "tBrain",
+            {
+              "n": 1,
+              "ms": 2.35
+            }
+          ],
+          [
+            "buildWaypointPath",
+            {
+              "n": 5,
+              "ms": 2.26
+            }
+          ],
+          [
+            "pathLenTo",
+            {
+              "n": 4,
+              "ms": 2.15
+            }
+          ],
+          [
+            "zoneDijkstra",
+            {
+              "n": 6,
+              "ms": 1.31
+            }
+          ],
+          [
+            "evalTravel",
+            {
+              "n": 2,
+              "ms": 1.03
+            }
+          ],
+          [
+            "zoneDijkstraTS",
+            {
+              "n": 1,
+              "ms": 0.75
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,5 +1,24 @@
 # sim-cs2 — состояние работы
 
+## 8 декабря 2026 · завершение этапа D2 и промежуточная выкладка 8080 (`v652-x20`, Ultra X20)
+
+- **Ветка и база:** `v652-x20` в `C:\Projects\sim-cs2-v647a\scratch\v651-perf` (отчёты в `docs/reports/D2_PERF_REPORT.md`, сырые замеры в `rebuild/perf-audit/d2_results/`).
+- **Транспорт, память и браузер (`serve.py`, `src/marks.js`, `view/view3d*.js`, `view/draw*.js`):**
+  - `GET /_api/marks` разделён на быстрые метаданные (`313.6 МБ → 410.7 КБ`, `6.5–7.1 мс`) и ленивую загрузку `GET /_api/marks/<id>` (`99–108 мс`); для `.bin` добавлены `ETag`/`304`/`do_HEAD`/`Range`/`Cache-Control: public, max-age=3600`, для `/favicon.ico` — `204` (убраны 404).
+  - Пик JS Heap в Edge WebGL2 снижен на Mirage **`2505 → 487.2 МБ`** (−5.1×), на Ancient **`3727 → 496.5 МБ`** (−7.5×).
+  - `R-5`: устранена фиктивная 2D-отрисовка под 3D (`D3_NULLCTX`/`D3_NULLGRAD` убраны, оставлены чистые `updateVisFacing()` и `drawHud()`).
+  - В `d3WorkerPose` добавлены teleport guard (`>120 px` XY, `>80` Z, `!alive`) и сглаживание джиттера пакетов Worker.
+- **Канал Worker (`H-3 / C-7`, `src/snapshot.js`, `tools/node/core_build.py`, `view/app.js`):**
+  - Версионированный delta-протокол (`__epoch`, `__seq`, `__full`, авто-`resync`, проекция ботов по `FRAME_BOT_FIELDS` с сохранением ссылки `bomb.carrier === bots[i]`, пропуск двойного `mkPack`).
+  - По замерам `worker_check.js --measure=20`: Mirage `79.4 КБ/кадр` (`enc 2.76 мс`, `dec 0.47 мс`, `apply 0.06 мс`, `long=0`), Ancient `77.9 КБ/кадр` (`enc 2.49 мс`, `dec 0.46 мс`, `apply 0.07 мс`, `long=0`).
+- **Симуляция и тики (`paths.js`, `levels.js`, `path-search.js`, `bomb.js`, `save-retake.js`, `lineups.js`, `tactics.js`, `sites-spots.js`):**
+  - O(1) `r7PathStale()` через `NAV_GRAPH_VER` / `navGraphBump()`; кэш `BOMB_PATH_C` и O(1)-фильтры в `pickSaveSpot`; кэш `_luSpotC` и отсев по неравенству треугольника в `luBehind`; прогрев `W.pz` (`ctProZones`) и `spotExposureWarmTick` `3→12`.
+  - По чистому замеру Node (`20 000` тиков, матч №3): Mirage `max 546.3 → 175.4 мс` (−67.9%, `over15.625: 410 → 348`, 100% бит-в-бит паритет до `15 000` тика); Ancient `p99 all 16.00 → 14.62 мс` (< 15.625 мс), `max 207.2 → 169.4 мс`, `over15.625: 208 → 184`.
+- **Матрица Edge WebGL2 (RTX 3070) и gates:**
+  - Mirage 3D: `199.6 FPS`, `1% low 161.2 FPS`, `max 35 мс`, `longTasks 0`, `pageErrors=[]`; Ancient 3D: `199.9 FPS`, `1% low 188.0 FPS`, `max 10.0 мс`, `>16.7: 0`, `longTasks 0`, `pageErrors=[]`.
+  - Пройдены `sim.js check` (0 ошибок), `sim.js l0` (`8/8`), `v652_d2_perf.test.js` (`2/2`, в `verify_fast.py`), `inv_run.js --strict` (Mirage & Ancient `EXIT 0`).
+- **Обновление мастер-плана:** в D6 добавлен п. `8.7` (обязательное применение скиллов `frontend-design`, `impeccable`, `reference-design`, `ui-motion`, `ui-styling`, `ui-ux-pro-max` и `playwright-cli`).
+
 ## 8 декабря 2026 · завершение этапа D1 (`v652-x20`, Ultra X20)
 
 - **Ветка и база:** `v652-x20` в `C:\Projects\sim-cs2-v647a\scratch\v651-perf` (от `v651` `5853796`).

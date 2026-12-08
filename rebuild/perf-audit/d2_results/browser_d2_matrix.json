@@ -1,0 +1,514 @@
+{
+  "baseUrl": "http://127.0.0.1:8090",
+  "date": "2026-12-08T15:14:40.539Z",
+  "maps": {
+    "mirage": {
+      "map": "mirage",
+      "url": "http://127.0.0.1:8090/mirage-radar.html",
+      "gpu": {
+        "vendor": "Google Inc. (NVIDIA)",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "cold": {
+        "navMs": 3392,
+        "d3ReadyMs": 666,
+        "loadHeapMB": 125.2,
+        "fetches": [
+          {
+            "url": "/_api/marks",
+            "status": 200,
+            "cacheControl": "no-store",
+            "etag": null,
+            "contentLength": "410744",
+            "ms": 1646
+          },
+          {
+            "url": "data/maps/mirage/world_visual.bin",
+            "status": 200,
+            "cacheControl": "public, max-age=3600",
+            "etag": "W/\"25215930-1796644576742745400\"",
+            "contentLength": "25215930",
+            "ms": 27.8
+          },
+          {
+            "url": "data/maps/mirage/world_finish.bin",
+            "status": 200,
+            "cacheControl": "public, max-age=3600",
+            "etag": "W/\"952864-1796644576665309700\"",
+            "contentLength": "952864",
+            "ms": 27.5
+          }
+        ]
+      },
+      "warm": {
+        "navMs": 2476,
+        "d3ReadyMs": 2,
+        "fetches": [
+          {
+            "url": "data/maps/mirage/world_finish.bin",
+            "status": 200,
+            "cacheControl": "public, max-age=3600",
+            "etag": "W/\"952864-1796644576665309700\"",
+            "contentLength": "952864",
+            "ms": 262.1
+          },
+          {
+            "url": "data/maps/mirage/world_visual.bin",
+            "status": 200,
+            "cacheControl": "public, max-age=3600",
+            "etag": "W/\"25215930-1796644576742745400\"",
+            "contentLength": "25215930",
+            "ms": 262.5
+          },
+          {
+            "url": "/_api/marks",
+            "status": 200,
+            "cacheControl": "no-store",
+            "etag": null,
+            "contentLength": "410744",
+            "ms": 259.9
+          }
+        ]
+      },
+      "live3D": {
+        "secs": 45,
+        "tickStart": 117,
+        "tickEnd": 3029,
+        "tickRate": 64.08,
+        "drawCalls": {
+          "framesWithDc": 9066,
+          "totalFrames": 9066,
+          "avg": 224,
+          "min": 116,
+          "max": 309
+        },
+        "frames": {
+          "n": 9066,
+          "avgFps": 199.6,
+          "low1Fps": 161.2,
+          "low01Fps": 66.5,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 9.9,
+          "max": 35,
+          "over16_7": 2,
+          "over33_3": 1,
+          "over50": 0,
+          "over100": 0
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 192.4,
+          "end": 352,
+          "max": 487.2
+        }
+      },
+      "fp": {
+        "fpOn": true,
+        "secs": 20,
+        "tickStart": 3125,
+        "tickEnd": 4421,
+        "tickRate": 64.19,
+        "drawCalls": {
+          "framesWithDc": 4024,
+          "totalFrames": 4024,
+          "avg": 173,
+          "min": 116,
+          "max": 235
+        },
+        "frames": {
+          "n": 4024,
+          "avgFps": 199.4,
+          "low1Fps": 151.9,
+          "low01Fps": 57.1,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 9.9,
+          "max": 30,
+          "over16_7": 1,
+          "over33_3": 0,
+          "over50": 0,
+          "over100": 0
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 262,
+          "end": 538.3,
+          "max": 674
+        }
+      },
+      "view2D": {
+        "secs": 20,
+        "tickStart": 4501,
+        "tickEnd": 5779,
+        "tickRate": 63.29,
+        "drawCalls": {
+          "framesWithDc": 0,
+          "totalFrames": 3985,
+          "avg": 0,
+          "min": 0,
+          "max": 0
+        },
+        "frames": {
+          "n": 3985,
+          "avgFps": 197.4,
+          "low1Fps": 85.1,
+          "low01Fps": 12.2,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 10,
+          "max": 135,
+          "over16_7": 2,
+          "over33_3": 2,
+          "over50": 2,
+          "over100": 1
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 310,
+          "end": 443.7,
+          "max": 649.6
+        }
+      },
+      "soak3Matches": [
+        {
+          "match": 1,
+          "d3Active": true,
+          "tickRate": 64.52,
+          "avgFps": 199.5,
+          "low1Fps": 157.6,
+          "dcAvg": 200,
+          "longTasks": {
+            "n": 2,
+            "totalMs": 1096,
+            "maxMs": 972
+          },
+          "heapMB": {
+            "start": 495.5,
+            "end": 585.8,
+            "max": 585.8
+          }
+        },
+        {
+          "match": 2,
+          "d3Active": true,
+          "tickRate": 63.47,
+          "avgFps": 200,
+          "low1Fps": 195.8,
+          "dcAvg": 249,
+          "longTasks": {
+            "n": 0,
+            "totalMs": 0,
+            "maxMs": 0
+          },
+          "heapMB": {
+            "start": 633.7,
+            "end": 720.4,
+            "max": 720.4
+          }
+        },
+        {
+          "match": 3,
+          "d3Active": true,
+          "tickRate": 65.41,
+          "avgFps": 200,
+          "low1Fps": 196.1,
+          "dcAvg": 251,
+          "longTasks": {
+            "n": 0,
+            "totalMs": 0,
+            "maxMs": 0
+          },
+          "heapMB": {
+            "start": 757.2,
+            "end": 849,
+            "max": 849
+          }
+        }
+      ],
+      "smoke": {
+        "pauseWorks": true,
+        "back10Works": true,
+        "marks": {
+          "ok": true,
+          "count": 10,
+          "bytes": 312265,
+          "ms": 7.1,
+          "hasRawInMeta": false,
+          "lazyFirstMs": 108
+        }
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    "ancient": {
+      "map": "ancient",
+      "url": "http://127.0.0.1:8090/ancient-radar.html",
+      "gpu": {
+        "vendor": "Google Inc. (NVIDIA)",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "cold": {
+        "navMs": 3927,
+        "d3ReadyMs": 591,
+        "loadHeapMB": 191.6,
+        "fetches": [
+          {
+            "url": "/_api/marks",
+            "status": 200,
+            "cacheControl": "no-store",
+            "etag": null,
+            "contentLength": "410744",
+            "ms": 460.1
+          },
+          {
+            "url": "data/maps/ancient/world_visual.bin",
+            "status": 200,
+            "cacheControl": "public, max-age=3600",
+            "etag": "W/\"101377398-1796644575957007400\"",
+            "contentLength": "101377398",
+            "ms": 26.7
+          },
+          {
+            "url": "data/maps/ancient/world_finish.bin",
+            "status": 200,
+            "cacheControl": "public, max-age=3600",
+            "etag": "W/\"1392796-1796195878741461200\"",
+            "contentLength": "1392796",
+            "ms": 27.1
+          }
+        ]
+      },
+      "warm": {
+        "navMs": 2860,
+        "d3ReadyMs": 1,
+        "fetches": [
+          {
+            "url": "data/maps/ancient/world_finish.bin",
+            "status": 200,
+            "cacheControl": "public, max-age=3600",
+            "etag": "W/\"1392796-1796195878741461200\"",
+            "contentLength": "1392796",
+            "ms": 308.3
+          },
+          {
+            "url": "data/maps/ancient/world_visual.bin",
+            "status": 200,
+            "cacheControl": "public, max-age=3600",
+            "etag": "W/\"101377398-1796644575957007400\"",
+            "contentLength": "101377398",
+            "ms": 308.9
+          },
+          {
+            "url": "/_api/marks",
+            "status": 200,
+            "cacheControl": "no-store",
+            "etag": null,
+            "contentLength": "410744",
+            "ms": 306.1
+          }
+        ]
+      },
+      "live3D": {
+        "secs": 45,
+        "tickStart": 127,
+        "tickEnd": 3039,
+        "tickRate": 64.06,
+        "drawCalls": {
+          "framesWithDc": 9085,
+          "totalFrames": 9085,
+          "avg": 328,
+          "min": 159,
+          "max": 565
+        },
+        "frames": {
+          "n": 9085,
+          "avgFps": 199.9,
+          "low1Fps": 188,
+          "low01Fps": 137.2,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 5.1,
+          "max": 10,
+          "over16_7": 0,
+          "over33_3": 0,
+          "over50": 0,
+          "over100": 0
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 323.1,
+          "end": 366.5,
+          "max": 496.5
+        }
+      },
+      "fp": {
+        "fpOn": true,
+        "secs": 20,
+        "tickStart": 3119,
+        "tickEnd": 4414,
+        "tickRate": 64.27,
+        "drawCalls": {
+          "framesWithDc": 4016,
+          "totalFrames": 4016,
+          "avg": 291,
+          "min": 149,
+          "max": 453
+        },
+        "frames": {
+          "n": 4016,
+          "avgFps": 199.4,
+          "low1Fps": 152,
+          "low01Fps": 61.5,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 9.9,
+          "max": 35,
+          "over16_7": 1,
+          "over33_3": 1,
+          "over50": 0,
+          "over100": 0
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 304.1,
+          "end": 404.2,
+          "max": 617.5
+        }
+      },
+      "view2D": {
+        "secs": 20,
+        "tickStart": 4494,
+        "tickEnd": 5790,
+        "tickRate": 64.2,
+        "drawCalls": {
+          "framesWithDc": 0,
+          "totalFrames": 4022,
+          "avg": 0,
+          "min": 0,
+          "max": 0
+        },
+        "frames": {
+          "n": 4022,
+          "avgFps": 199.3,
+          "low1Fps": 146.3,
+          "low01Fps": 57.2,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 10,
+          "max": 20,
+          "over16_7": 2,
+          "over33_3": 0,
+          "over50": 0,
+          "over100": 0
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 568.9,
+          "end": 628.2,
+          "max": 660.8
+        }
+      },
+      "soak3Matches": [
+        {
+          "match": 1,
+          "d3Active": true,
+          "tickRate": 63.3,
+          "avgFps": 198.9,
+          "low1Fps": 126.4,
+          "dcAvg": 368,
+          "longTasks": {
+            "n": 0,
+            "totalMs": 0,
+            "maxMs": 0
+          },
+          "heapMB": {
+            "start": 467,
+            "end": 563.8,
+            "max": 563.8
+          }
+        },
+        {
+          "match": 2,
+          "d3Active": true,
+          "tickRate": 65.19,
+          "avgFps": 200,
+          "low1Fps": 196.1,
+          "dcAvg": 351,
+          "longTasks": {
+            "n": 0,
+            "totalMs": 0,
+            "maxMs": 0
+          },
+          "heapMB": {
+            "start": 600.2,
+            "end": 684.1,
+            "max": 684.1
+          }
+        },
+        {
+          "match": 3,
+          "d3Active": true,
+          "tickRate": 63.44,
+          "avgFps": 200,
+          "low1Fps": 195.4,
+          "dcAvg": 352,
+          "longTasks": {
+            "n": 0,
+            "totalMs": 0,
+            "maxMs": 0
+          },
+          "heapMB": {
+            "start": 720.9,
+            "end": 808,
+            "max": 808
+          }
+        }
+      ],
+      "smoke": {
+        "pauseWorks": true,
+        "back10Works": true,
+        "marks": {
+          "ok": true,
+          "count": 10,
+          "bytes": 312265,
+          "ms": 6.5,
+          "hasRawInMeta": false,
+          "lazyFirstMs": 98.8
+        }
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    }
+  }
+}

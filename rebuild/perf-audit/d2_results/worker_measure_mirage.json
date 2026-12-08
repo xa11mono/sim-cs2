@@ -1,0 +1,18 @@
+{
+ "browser": "chromium",
+ "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.8154.6 Safari/537.36",
+ "sec": 20,
+ "frames": 1181,
+ "fps": 59,
+ "ticks": 1280,
+ "worker_on": true,
+ "bytes_avg": 79376,
+ "bytes_max": 256573,
+ "enc_ms_avg": 2.76,
+ "dec_ms_avg": 0.47,
+ "apply_ms_avg": 0.06,
+ "page_ms_max": 1.8,
+ "long_by_transfer": 0,
+ "long_tasks_all": 0,
+ "errors": []
+}

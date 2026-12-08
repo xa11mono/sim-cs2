@@ -1,5 +1,25 @@
 # sim-cs2 v652-x20 — точка продолжения (Ultra X20)
 
+## Завершение этапа D2 — производительность, память и выкладка 8080 (08.12.2026)
+
+Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  
+Замороженное корневое дерево `C:\Projects\sim-cs2-v647a` (`v649`) не менялось; точка отката `v649` сохранена в `C:\Projects\sim-cs2-v647a\scratch\rollback_v649_8080\`.
+
+### 1. Что выполнено и проверено в D2 (`docs/reports/D2_PERF_REPORT.md`)
+- **HTTP `/_api/marks` и кэш ресурсов (`tools/marks/serve.py`, `src/marks.js`):** отдача списка сокращена в **764×** (`313.6 МБ → 410.7 КБ`, `6.5–7.1 мс`) с ленивой загрузкой `/_api/marks/<id>` (`99–108 мс`), добавлены `ETag`/`304`/`do_HEAD`/`Range`/`max-age=3600` для `.bin` и `204` на `/favicon.ico`. Пик JS Heap в Edge 3D снизился в **5.1–7.5×** (`2505 → 487.2 МБ` Mirage, `3727 → 496.5 МБ` Ancient).
+- **`R-5` и `d3WorkerPose` (`view/draw-map.js`, `view/draw.js`, `view/view3d.js`, `view/view3d-frame.js`):** удалена скрытая 2D-отрисовка под 3D (`D3_NULLCTX`/`D3_NULLGRAD`), добавлен teleport guard (`>120 px` XY, `>80` Z, `!alive`) и сглаживание джиттера доставки Worker.
+- **`H-3 / C-7` Worker delta-протокол (`src/snapshot.js`, `src/marks_build.py`, `tools/node/core_build.py`, `view/app.js`):** `__epoch`/`__seq`/`__full` + `resync`, проекция ботов по `FRAME_BOT_FIELDS` с сохранением ссылки `bomb.carrier`, пропуск двойного `mkPack` горячих полей. `worker_check.js --measure=20`: `79.4 / 77.9 КБ/кадр`, `dec 0.47 / 0.46 мс`, `long_by_transfer=0`.
+- **Оптимизация тиковых пиков (`paths.js`, `levels.js`, `path-search.js`, `bomb.js`, `save-retake.js`, `lineups.js`, `tactics.js`, `sites-spots.js`):** O(1) `r7PathStale()` (`NAV_GRAPH_VER`/`navGraphBump()`), кэш `BOMB_PATH_C` + O(1)-фильтры в `pickSaveSpot`, `_luSpotC` + отсев по неравенству треугольника в `luBehind`, прогрев `ctProZones` и `spotExposureWarmTick` `3→12`. Mirage Node `max 546.3 → 175.4 мс` (`100%` бит-в-бит `hash9000`); Ancient `p99 all 16.00 → 14.62 мс` (< 15.625 мс).
+- **Тесты и Edge WebGL2-матрица:** `v652_d2_perf.test.js` (`2/2 PASS`, в `verify_fast.py`), `sim.js check` (`0` ошибок), `sim.js l0` (`8/8`), `inv_run.js --strict` (`EXIT 0` Mirage/Ancient), Edge WebGL2 (RTX 3070): Mirage `199.6 FPS` (`1% low 161.2`), Ancient `199.9 FPS` (`1% low 188.0`, `max 10.0 мс`, `>16.7: 0`), `pageErrors=[]`, `consoleErrors=[]`.
+- **Оценка §4.5 (Rust/Go):** переписывание `serve.py` / сима на Rust/Go отклонено — оптимизированный `ThreadingHTTPServer` + `r7` WASM уже закрыли узкие места end-to-end (`cargo`/`go` в `PATH` отсутствуют).
+- **Мастер-план D6:** добавлен п. `8.7` с обязательным применением дизайн-скиллов (`frontend-design`, `impeccable`, `reference-design`, `ui-motion`, `ui-styling`, `ui-ux-pro-max`) и `playwright-cli`.
+
+### 2. Точный следующий шаг — переход к этапу D3
+1. Провести повторный аудит механик Qwen и Antigravity по `MECHANICS_REGISTRY.json` и пройти по всем владельцам (`perception`, `knowledge`, `communication`, `look`, `movement`, `decision/task`, `plan`, `fight`, `shoot`, `position`, `nades`, `economy`, `round`).
+2. Разобрать и закрыть `mir_magixx_bshort` / `M1 Mirage MAGIXX` (`lookPlan`), оставшиеся синтетические `GEO.anchor`, каналы знаний `A8/B12`, плавность взгляда 3D и метаморфные тесты без всеведения.
+
+---
+
 ## Завершение этапа D1 — проверка Qwen, baseline и P0-фиксы (08.12.2026)
 
 Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf` (база: `v651` `5853796` поверх `v650` `5ba8d85`). Корневое дерево (`v649` `c102a20` / `613761d`) не изменялось. Серверы `8090`/`8091` остановлены после проверки.

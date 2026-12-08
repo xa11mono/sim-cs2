@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-08T18:30:00+04:00",
-  "active_stage": "D1_done_ready_for_D2",
+  "updatedAt": "2026-12-08T19:25:00+04:00",
+  "active_stage": "D2_done_ready_for_D3",
   "status": "verified",
   "owner": "Antigravity (v652-x20)",
   "branch": "v652-x20",
@@ -12,27 +12,31 @@
   "candidate": "v652-x20",
   "worktree": "C:/Projects/sim-cs2-v647a/scratch/v651-perf",
   "deployed8080": {
-    "version": "v649",
-    "commit": "613761d",
+    "version": "v652-d2",
+    "sourceWorktree": "C:/Projects/sim-cs2-v647a/scratch/v651-perf",
+    "marksDir": "C:/Projects/sim-cs2-v647a/tools/marks/saved",
+    "rollbackBackup": "C:/Projects/sim-cs2-v647a/scratch/rollback_v649_8080",
     "port": 8080,
-    "frozenUntilD2Acceptance": true
+    "rootRepoUnmodified": true
   },
   "done": [
-    "D1: мастер-план Ultra X20 (rev.2) и правила раздела 10 добавлены в docs/plans/ и AGENTS.md (059e7cb)",
-    "D1: независимая проверка Qwen (Q-01..Q-09) и парный baseline Node + Edge WebGL2 RTX 3070 (v650/v651/v652-x20)",
-    "D1: исправлен баг H-1 planWarmTick (WARMQ=0 во всех раундах 1..5, r1: Mirage 68.2->56.0 мс, Ancient 72.8->56.5 мс, паритет сохранён)",
-    "D1: исправлен баг У-18 (reloadSetAmmoFor + dropPrimAmmo + _onPistol; тест 7->7->7 и дроп 11)",
-    "D1: исправлен баг verify_fast.py (добавлен шаг build_dist перед aim_tests); добавлен v652_d1_qwen_fixes.test.js",
-    "D1: отчёт docs/reports/QWEN_VERIFICATION.md и сырые замеры в rebuild/perf-audit/d1_baseline/"
+    "D1: мастер-план Ultra X20 (rev.2) и правила раздела 10 добавлены в docs/plans/ и AGENTS.md (059e7cb); в D6 добавлен п. 8.7 (дизайн-скиллы и playwright-cli)",
+    "D1: независимая проверка Qwen (Q-01..Q-09), фиксы H-1 и U-18, verify_fast build_dist (b0406a2, 9f7d232)",
+    "D2: HTTP serve.py + marks.js (/_api/marks 313.6 МБ -> 410.7 КБ метаданных, lazy fetch, ETag/304, Range, do_HEAD, /favicon.ico 204)",
+    "D2: R-5 (убрана скрытая 2D-отрисовка под 3D в view3d.js/draw.js/draw-map.js)",
+    "D2: H-3/C-7 версионированный delta-протокол Worker + проекция FRAME_BOT_FIELDS + resync + пропуск двойного mkPack (~290-451 КБ -> ~77 КБ/кадр, long_by_transfer=0)",
+    "D2: O(1) r7PathStale() через NAV_GRAPH_VER, кэш BOMB_PATH_C + O(1) фильтры pickSaveSpot, кэш _luSpotC и отсев luBehind, прогрев W.pz/spotExposureWarmTick (Mirage max 546->175 мс, Ancient p99 14.62 мс < 15.625)",
+    "D2: d3WorkerPose teleport guard (>120 px XY, >80 Z, !alive) и сглаживание джиттера доставки",
+    "D2: отчёт docs/reports/D2_PERF_REPORT.md (вкл. оценку §4.5 Rust/Go), тест v652_d2_perf.test.js, сырые замеры в rebuild/perf-audit/d2_results/"
   ],
   "checks": {
-    "sim_check": "PASS (0 errors, 0 new writers/truth_reads)",
-    "l0": "PASS (8/8, 15.8s)",
-    "verify_fast_no_cache": "check/l0/diag_tests/v650_unit_tests(incl. D1)/build_dist PASS; aim_tests 9/10 (pre-existing M1 Mirage MAGIXX / mir_magixx_bshort from v650 T4-P2b)",
+    "sim_check": "PASS (0 errors, 0 new writers/truth_reads, tsc 0 errors)",
+    "l0": "PASS (8/8, 14.9s)",
+    "verify_fast_no_cache": "check/l0/diag_tests/v650_unit_tests(incl. D1+D2)/build_dist PASS; aim_tests 9/10 (pre-existing M1 Mirage MAGIXX / mir_magixx_bshort)",
     "inv_strict_15k": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-21=0)",
-    "browser_smoke_8090": "PASS (Mirage & Ancient: RTX 3070 WebGL2 dc>0, FP ok, freshMatch keeps 3D, pause/back10/marks ok, pageErrors=[])"
+    "worker_check_measure_20": "PASS (Mirage 79.4 KB/frame, dec 0.47ms, long=0; Ancient 77.9 KB/frame, dec 0.46ms, long=0)",
+    "edge_webgl2_matrix": "PASS (Mirage 3D 199.6 fps / 1% low 161.2 / Heap max 487.2 MB; Ancient 3D 199.9 fps / 1% low 188.0 / max 10ms / Heap max 496.5 MB; FP/2D/soak/marks ok, pageErrors=[], consoleErrors=[])"
   },
-  "processes": "none (8090/8091 stopped after test)",
-  "next": "Этап D2: оптимизация /_api/marks (313.6 МБ -> метаданные), Cache-Control .bin, остаток 1-го live-тика, delta-кадры Worker, интерполяция, профилирование и выкладка D2-кандидата на 8080 после шлюза.",
-  "limitation": "mir_magixx_bshort (M1) и mir_stuck_window (снимок v1) остаются pre-existing FAIL без подгонки эталона до разбора lookPlan в D3."
+  "next": "Этап D3: повторный аудит механик Qwen и Antigravity (MECHANICS_REGISTRY.json, GEO.anchor, mir_magixx_bshort / lookPlan, A8/B12, взгляды/повороты, метаморфные тесты без всеведения).",
+  "limitation": "mir_magixx_bshort (M1) и mir_stuck_window (снимок v1) ждут разбора в D3; динамический nadeSolve с vel (до 236 мс) перенесён в D4."
 }
