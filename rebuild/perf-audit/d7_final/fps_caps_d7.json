@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-08T18:18:09.094Z",
+  "results": [
+    {
+      "mode": "auto_3d",
+      "fpsCap": "auto",
+      "pipOn": false,
+      "avgFps": 200,
+      "avgLow1": 196,
+      "avgMs": 5,
+      "tickRate": 64.6
+    },
+    {
+      "mode": "cap60_3d",
+      "fpsCap": "60",
+      "pipOn": false,
+      "avgFps": 50,
+      "avgLow1": 50,
+      "avgMs": 20,
+      "tickRate": 65
+    },
+    {
+      "mode": "cap144_3d",
+      "fpsCap": "144",
+      "pipOn": false,
+      "avgFps": 99.7,
+      "avgLow1": 81.6,
+      "avgMs": 10.03,
+      "tickRate": 65.2
+    },
+    {
+      "mode": "cap200_3d",
+      "fpsCap": "200",
+      "pipOn": false,
+      "avgFps": 199.8,
+      "avgLow1": 184.7,
+      "avgMs": 5,
+      "tickRate": 65
+    },
+    {
+      "mode": "auto_3d_pip",
+      "fpsCap": "auto",
+      "pipOn": true,
+      "avgFps": 200,
+      "avgLow1": 196,
+      "avgMs": 5,
+      "tickRate": 64.8
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "date": "2026-12-08T18:57:43.394Z",
+  "report": {
+    "mirage": {
+      "url": "http://127.0.0.1:8080/mirage-radar.html",
+      "wkOn": true,
+      "hasMenu": true,
+      "d3": {
+        "state": "ready",
+        "fin": "ready",
+        "drawCalls": 285,
+        "chunks": 81
+      },
+      "fp": {
+        "cam": "fp",
+        "noTags": true
+      },
+      "netLog": [
+        {
+          "url": "http://127.0.0.1:8080/data/maps/mirage/world_visual.bin",
+          "status": 200,
+          "etag": "W/\"25215930-1796644576742745400\""
+        },
+        {
+          "url": "http://127.0.0.1:8080/data/maps/mirage/world_finish.bin",
+          "status": 200,
+          "etag": "W/\"952864-1796644576665309700\""
+        },
+        {
+          "url": "http://127.0.0.1:8080/_api/marks",
+          "status": 200,
+          "etag": null
+        }
+      ],
+      "httpErrs": [],
+      "pageErrs": []
+    },
+    "ancient": {
+      "url": "http://127.0.0.1:8080/ancient-radar.html",
+      "wkOn": true,
+      "hasMenu": true,
+      "d3": {
+        "state": "ready",
+        "fin": "ready",
+        "drawCalls": 323,
+        "chunks": 165
+      },
+      "fp": {
+        "cam": "fp",
+        "noTags": true
+      },
+      "netLog": [
+        {
+          "url": "http://127.0.0.1:8080/_api/marks",
+          "status": 200,
+          "etag": null
+        },
+        {
+          "url": "http://127.0.0.1:8080/data/maps/ancient/world_visual.bin",
+          "status": 200,
+          "etag": "W/\"101377398-1796644575957007400\""
+        },
+        {
+          "url": "http://127.0.0.1:8080/data/maps/ancient/world_finish.bin",
+          "status": 200,
+          "etag": "W/\"1392796-1796195878741461200\""
+        }
+      ],
+      "httpErrs": [],
+      "pageErrs": []
+    }
+  }
+}

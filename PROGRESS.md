@@ -1,5 +1,15 @@
 # sim-cs2 — состояние работы
 
+## 8 декабря 2026 · завершение этапа D7 — финальная интеграция, 3-точечный perf, MP4-видео и релиз на 8080 (`v652-x20`)
+
+- **Финальный отчёт и артефакты:** [D7_FINAL_RELEASE_REPORT.md](docs/reports/D7_FINAL_RELEASE_REPORT.md), [perf_3point_comparison.svg](rebuild/perf-audit/d7_final/perf_3point_comparison.svg), [VIDEO_MANIFEST.md](rebuild/perf-audit/d7_final/videos/VIDEO_MANIFEST.md).
+- **Сборка и контракты (SHA `449f4e1`):** собраны релизные страницы `mirage-radar.html` / `ancient-radar.html` (`--worker-default`) и `dist/sim-{mirage,ancient}{-w,}.html`; пройдены `verify_fast --no-cache` (**6/6 PASS**), `gen_maps --check`, `frame_contract --check`, `snap_vars_test`, `nade_physics_test` (**58/58**), `inv_run --strict` 15k Mirage/Ancient (**EXIT 0**), `L2` (Rust=TS `0` расхождений `2.19M`/`1.64M`, `I-23 = 0`, `39/40` сцен + `4` улучшившихся `known`, с разбором `mirage_slot_T_1700` и `mir_stuck_window`).
+- **3-точечное сравнение (`D1 → D2 → D7`):**
+  - Node 20k: Mirage `avg 3.34 → 3.16 → 2.47 мс`, `p99 19.39 → 18.42 → 14.65 мс`, `max 546.3 → 175.4 → 153.3 мс`; Ancient `avg 2.91 мс`, `p95 7.45 мс`.
+  - Worker (`--measure=20`): Mirage `80 012 B/кадр`, Ancient `78 025 B/кадр`, `apply 0.07 мс`, `long=0`.
+  - Edge WebGL2 (`RTX 3070`, `1600×900`): Mirage `199.3 FPS` (`1% low 144.4`), пик JS Heap `2505 → 376.5 МБ`; Ancient `199.9 FPS` (`1% low 190.0`), пик JS Heap `3727 → 386.7 МБ`, `longTasks = 0`, soak 3× `200 FPS`, PiP при 200 FPS без просадки (`tickRate ~64–65 Гц`).
+- **Видеодемонстрации MP4 и выкладка `8080`:** записано 8 уникальных H.264 MP4-клипов + общий 112.5-с ролик `sim_cs2_v652_x20_showcase.mp4`; откат D2 зафиксирован в `scratch/rollback_v652_d2_8080/README.txt`; порт `8080` переключён и подтверждён live-проверкой (`mirage-radar.html` и `ancient-radar.html`, `0` ошибок).
+
 ## 8 декабря 2026 · завершение этапа D6 — визуальная система, обсервер-режиссёр, настройки FPS и аудит HUD/3D (`v652-x20`, Ultra X20)
 
 - **Отчёты и тесты:** [D6_VISUAL_OBSERVER_REPORT.md](docs/reports/D6_VISUAL_OBSERVER_REPORT.md), [MAP_VISUAL_AUDIT.md](docs/reports/MAP_VISUAL_AUDIT.md), [v652_d6_visual_hud_perf.test.js](tools/tests/v652_d6_visual_hud_perf.test.js) (подключён в `verify_fast.py`).

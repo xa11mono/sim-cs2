@@ -1,0 +1,306 @@
+{
+  "date": "2026-12-08T18:55:44.526Z",
+  "commit": "449f4e1",
+  "showcase": {
+    "path": "rebuild/perf-audit/d7_final/videos/sim_cs2_v652_x20_showcase.mp4",
+    "bytes": 14178075
+  },
+  "clips": [
+    {
+      "id": "mirage_01_a_exec",
+      "map": "mirage",
+      "seed": 5,
+      "round": 3,
+      "tTac": "splitA_tetris",
+      "label": "Mirage · A Split (Ramp + Palace)",
+      "match": 5,
+      "tick": 17472,
+      "lab": {
+        "seed": 5,
+        "round": 3,
+        "startTick": 14693,
+        "eventTick": 16897
+      },
+      "tac": {
+        "id": "splitA_tetris",
+        "name": "Сплит A: Ramp + Palace",
+        "site": "A"
+      },
+      "ctSetup": {
+        "logged": 2,
+        "site": "A",
+        "count": 1.0228646654868498,
+        "tick": 17430,
+        "evTick": 17472,
+        "since": 16808,
+        "sinceSite": "A",
+        "undefended": true,
+        "seen": 1,
+        "nades": 2,
+        "unacc": 3
+      },
+      "obs": "установка C4",
+      "d3State": "ready",
+      "drawCalls": 328,
+      "mp4": "rebuild/perf-audit/d7_final/videos/mirage_01_a_exec.mp4",
+      "bytes": 2262721,
+      "trimStartSec": 84.94
+    },
+    {
+      "id": "mirage_02_a_split_mid",
+      "map": "mirage",
+      "seed": 7,
+      "tTac": "splitA_cross",
+      "label": "Mirage · A Split (Mid Connector + Palace)",
+      "match": 7,
+      "round": 2,
+      "tick": 8124,
+      "lab": {
+        "seed": 7,
+        "round": 2,
+        "startTick": 5278,
+        "eventTick": 7548
+      },
+      "tac": {
+        "id": "defA_cross",
+        "name": "Дефолт → поздний выход A через Connector",
+        "site": "A"
+      },
+      "ctSetup": {
+        "logged": 1,
+        "site": "A",
+        "count": 0.38783383453783243,
+        "tick": 8004,
+        "evTick": 8059,
+        "since": 7419,
+        "sinceSite": "A",
+        "undefended": false,
+        "seen": 0,
+        "nades": 0,
+        "unacc": 3
+      },
+      "obs": "наблюдение: TN1R",
+      "d3State": "ready",
+      "drawCalls": 251,
+      "mp4": "rebuild/perf-audit/d7_final/videos/mirage_02_a_split_mid.mp4",
+      "bytes": 1414730,
+      "trimStartSec": 36.86
+    },
+    {
+      "id": "mirage_03_b_exec",
+      "map": "mirage",
+      "seed": 3,
+      "tTac": "execB_bapartment",
+      "label": "Mirage · B Execute (Apps)",
+      "match": 3,
+      "round": 2,
+      "tick": 8076,
+      "lab": {
+        "seed": 3,
+        "round": 2,
+        "startTick": 5362,
+        "eventTick": 7486
+      },
+      "tac": {
+        "id": "defB_bapartment",
+        "name": "Дефолт → поздний выход B через Apps",
+        "site": "B"
+      },
+      "ctSetup": {
+        "logged": 3,
+        "site": "B",
+        "count": 1.8307785373181105,
+        "tick": 8053,
+        "evTick": 8076,
+        "since": 7409,
+        "sinceSite": "B",
+        "undefended": true,
+        "seen": 1,
+        "nades": 1,
+        "unacc": 2
+      },
+      "obs": "дуэль: TeSeS",
+      "d3State": "ready",
+      "drawCalls": 304,
+      "mp4": "rebuild/perf-audit/d7_final/videos/mirage_03_b_exec.mp4",
+      "bytes": 1505198,
+      "trimStartSec": 38.07
+    },
+    {
+      "id": "mirage_04_b_alt_fake",
+      "map": "mirage",
+      "seed": 11,
+      "tTac": "fakeA_B",
+      "label": "Mirage · Fake A -> B Execute",
+      "match": 11,
+      "round": 2,
+      "tick": 4595,
+      "lab": {
+        "seed": 11,
+        "round": 2,
+        "startTick": 3757,
+        "eventTick": 3757
+      },
+      "tac": {
+        "id": "rushB",
+        "name": "Раш B через Apps",
+        "site": "B"
+      },
+      "ctSetup": null,
+      "obs": "подготовка раунда",
+      "d3State": "ready",
+      "drawCalls": 118,
+      "mp4": "rebuild/perf-audit/d7_final/videos/mirage_04_b_alt_fake.mp4",
+      "bytes": 1315779,
+      "trimStartSec": 10.16
+    },
+    {
+      "id": "ancient_01_a_exec",
+      "map": "ancient",
+      "seed": 9,
+      "round": 2,
+      "tTac": "fastA",
+      "label": "Ancient · A Fast Main (Mid Control)",
+      "match": 9,
+      "tick": 7678,
+      "lab": {
+        "seed": 9,
+        "round": 2,
+        "startTick": 4409,
+        "eventTick": 7100
+      },
+      "tac": {
+        "id": "fastA",
+        "name": "Быстрый A мейном, мид держат",
+        "site": "A"
+      },
+      "ctSetup": {
+        "logged": 3,
+        "site": "A",
+        "count": 3.0281951760407537,
+        "tick": 7618,
+        "evTick": 7678,
+        "since": 7553,
+        "sinceSite": "A",
+        "undefended": false,
+        "seen": 3,
+        "nades": 0,
+        "unacc": 2
+      },
+      "obs": "дуэль: magixx",
+      "d3State": "ready",
+      "drawCalls": 406,
+      "mp4": "rebuild/perf-audit/d7_final/videos/ancient_01_a_exec.mp4",
+      "bytes": 2304347,
+      "trimStartSec": 31.99
+    },
+    {
+      "id": "ancient_02_a_split_mid",
+      "map": "ancient",
+      "seed": 1,
+      "round": 2,
+      "tTac": "splitA",
+      "label": "Ancient · A Split (Main + Donut)",
+      "match": 1,
+      "tick": 11368,
+      "lab": {
+        "seed": 1,
+        "round": 2,
+        "startTick": 6181,
+        "eventTick": 10781
+      },
+      "tac": {
+        "id": "splitA",
+        "name": "Сплит A (мейн + донат)",
+        "site": "A"
+      },
+      "ctSetup": null,
+      "obs": "наблюдение: magixx",
+      "d3State": "ready",
+      "drawCalls": 367,
+      "mp4": "rebuild/perf-audit/d7_final/videos/ancient_02_a_split_mid.mp4",
+      "bytes": 2388154,
+      "trimStartSec": 47.08
+    },
+    {
+      "id": "ancient_03_b_exec",
+      "map": "ancient",
+      "seed": 3,
+      "tTac": "execB",
+      "label": "Ancient · B Execute (Ramp)",
+      "match": 3,
+      "round": 2,
+      "tick": 10194,
+      "lab": {
+        "seed": 3,
+        "round": 2,
+        "startTick": 5911,
+        "eventTick": 9624
+      },
+      "tac": {
+        "id": "caveB",
+        "name": "Выход B через кейв",
+        "site": "B"
+      },
+      "ctSetup": {
+        "logged": 1,
+        "site": "A",
+        "count": 1,
+        "tick": 10166,
+        "evTick": 10194,
+        "since": 9841,
+        "sinceSite": "A",
+        "undefended": true,
+        "seen": 1,
+        "nades": 0,
+        "unacc": 4
+      },
+      "obs": "exec: zont1x",
+      "d3State": "ready",
+      "drawCalls": 292,
+      "mp4": "rebuild/perf-audit/d7_final/videos/ancient_03_b_exec.mp4",
+      "bytes": 1876230,
+      "trimStartSec": 61.78
+    },
+    {
+      "id": "ancient_04_b_alt",
+      "map": "ancient",
+      "seed": 11,
+      "tTac": "splitB",
+      "label": "Ancient · B Split (Ramp + Cave)",
+      "match": 11,
+      "round": 2,
+      "tick": 8103,
+      "lab": {
+        "seed": 11,
+        "round": 2,
+        "startTick": 3944,
+        "eventTick": 7529
+      },
+      "tac": {
+        "id": "ramp3caveB",
+        "name": "B: трое рампа + один кейв",
+        "site": "B"
+      },
+      "ctSetup": {
+        "logged": 3,
+        "site": "B",
+        "count": 2.5772922774776816,
+        "tick": 8081,
+        "evTick": 8103,
+        "since": 6801,
+        "sinceSite": "B",
+        "undefended": true,
+        "seen": 1,
+        "nades": 1,
+        "unacc": 2
+      },
+      "obs": "plant: NiKo",
+      "d3State": "ready",
+      "drawCalls": 300,
+      "mp4": "rebuild/perf-audit/d7_final/videos/ancient_04_b_alt.mp4",
+      "bytes": 2349879,
+      "trimStartSec": 39.76
+    }
+  ]
+}

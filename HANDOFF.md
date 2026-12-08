@@ -1,5 +1,22 @@
 # sim-cs2 v652-x20 — точка продолжения (Ultra X20)
 
+## Завершение этапа D7 и выпуск на 8080 (08.12.2026)
+
+Активная ветка и worktree: **`v652-x20`** (`449f4e1`) в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  
+Боевой сервер `8080` переключён на `v652-x20`: `http://127.0.0.1:8080/mirage-radar.html` и `http://127.0.0.1:8080/ancient-radar.html`.  
+Точки отката: D2 (`3db366b`) — `scratch/rollback_v652_d2_8080/README.txt`; исходная `v649` — `scratch/rollback_v649_8080/`. Корневой каталог `C:\Projects\sim-cs2-v647a` не модифицирован.
+
+### 1. Что выполнено и проверено в D7 ([D7_FINAL_RELEASE_REPORT.md](docs/reports/D7_FINAL_RELEASE_REPORT.md))
+- **Сборка и контракты:** релизные страницы `mirage-radar.html`, `ancient-radar.html` и сборки `dist/sim-{mirage,ancient}{-w,}.html`; пройдены `verify_fast --no-cache` (**6/6 PASS**), `gen_maps --check`, `frame_contract --check`, `snap_vars_test`, `nade_physics_test` (**58/58**), `inv_run --strict` 15k Mirage/Ancient (**EXIT 0**), `L2` (Rust=TS `0` расх. `2.19M`/`1.64M`, `I-23 = 0`, `39/40` сцен + `4` улучш. `known`).
+- **3-точечный замер (`D1 → D2 → D7`):** график [perf_3point_comparison.svg](rebuild/perf-audit/d7_final/perf_3point_comparison.svg); Node 20k Mirage `avg 3.34 → 2.47 мс`, `p99 19.39 → 14.65 мс`, `max 546.3 → 153.3 мс`; Edge WebGL2 `199.3/199.9 FPS`, JS Heap `-6.65×`/`-9.64×` (`376.5`/`386.7 МБ`), `longTasks = 0`, `Worker` `80/78 КБ/кадр`.
+- **Видео MP4 и live `8080`:** 8 уникальных MP4-эпизодов + общий [sim_cs2_v652_x20_showcase.mp4](rebuild/perf-audit/d7_final/videos/sim_cs2_v652_x20_showcase.mp4) ([VIDEO_MANIFEST.md](rebuild/perf-audit/d7_final/videos/VIDEO_MANIFEST.md)), live-приёмка на `8080` (`WK.on=true`, 3D `ready`, FP `noTags`, `0` ошибок).
+
+### 2. Остаточные задачи (вне скоупа текущего релиза)
+1. При необходимости адаптировать архивный снимок v1 `mir_stuck_window` (`preserve: false` с D1) и доработать сравнение `b.heardSound` vs `know.heard` в харнессе `meta_know.js` (из-за `HEAR_PRIO` на паре `mirage_slot_T_1700`).
+2. При появлении удалённого раннера — опционально запустить `node tools/rebuild/l2.js --request` для 8+8 ПК.
+
+---
+
 ## Завершение этапа D6 — визуальная система, обсервер-режиссёр, настройки FPS и аудит HUD/3D (08.12.2026)
 
 Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  
