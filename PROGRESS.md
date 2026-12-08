@@ -1,5 +1,22 @@
 # sim-cs2 — состояние работы
 
+## 8 декабря 2026 · завершение этапа D3 (`v652-x20`, Ultra X20)
+
+- **Отчёт и реестр:** [D3_SECOND_AUDIT.md](docs/reports/D3_SECOND_AUDIT.md), [MECHANICS_REGISTRY.json](rebuild/mechanics-audit/MECHANICS_REGISTRY.json) (перепроверены все 67 пунктов: 25 `verified-v650`, 2 `verified-d1`, 1 `refuted-v650`, 17 `fixed-d3`, 21 `calibrated-keep`, 1 `deferred-d4`). Проведён систематический аудит 13 игровых владельцев.
+- **Перцепция и контракт знаний (`A2–A9`, `H6e`):**
+  - `engine/know/knowledge.js`: таблица приоритетов `HEAR_PRIO`, защита свежего `heardSound` и прямого `lastIntel` от перезаписи `call`/`fade` (раздельный канал `_heardCall`), `I-16=0` с явным `origin="fade"`.
+  - `engine/sense/sound.js`: `reloadHeard` оценивает перезарядку только по известному оружию врага (`know.enemies[].seen`) с задержкой голосовой доставки `readyAt = 0.35*TICK_HZ` вместо телепатии; `sm._fadeVoice` разделён по командам.
+  - `engine/know/intel.js`: наблюдаемая скорость `(x-px, y-py)*TICK_HZ` вместо скрытого `curSpeed`.
+  - `engine/sense/fov.js`: окно собственного звука роумера увеличено до `<3*TICK_HZ` (без синтетических коллов), взгляд роумера при проверке точки направлен на реальный `threatEntrances`/`enemywardLook`.
+- **3D-взгляд и `M1 Mirage MAGIXX` (`B12`, `look.js`, `turn.ts`):**
+  - В `pickZonePt` исправлен отсев `checkExt` для видимых проходов `<200 px` за стенами коридоров (`B Short`), привязка `ref` через портал соседней зоны и бонус `LOOK.stick` с углом `<0.9`; в `smoothLookFilter` добавлен событийный fallback + `LOOK_REPLAN[b.team] = true`.
+  - В `turn.ts` (`lookWantPitchDeg`) добавлено плавное удержание post-kill pitch до 24 тиков при остановке (`postKillJumps = 0`).
+  - **`aim_tests`: 10/10 PASS (`aim_regression.test.js` 6/6, включая `M1 Mirage MAGIXX`, `badYaw=0`, `maxPitch=1.52°`)**.
+- **Бой, задачи, мёртвый код и якоря (`B4/H5d`, `B5`, `D11`, `F1`, `F3`, `F4`, `H2a`):**
+  - Контекстный `postKillDecide`/AWP repeek/`swing` в `fight-state.js` (патроны, `!_reloading`, `!blindUntil`, `!smokeBlocks`, `HT_r`).
+  - `taskKeepUntil` в `task.js` очищен от побочных эффектов (`taskLocksTick` в `updatePost`); в `brain-t.js` `fetchCover` получил переназначение и 4-секундный таймаут; в `brain-ct.js` и `brain-ct-players.js` удалены мёртвые ветки `pri()`, литерал `3` и `off=false`; `BAL.stable2nd: true` объявлен в `tuning.js`; не-гранатные якоря в `endgame.js` и `ct-early.js` переведены на `siteDefCenter(k)` (`sites-spots.js`).
+- **Верификация:** `verify_fast.py --no-cache` — **6/6 PASS** (вкл. новый `tools/tests/v652_d3_mechanics.test.js` и `aim_tests 10/10`), `meta_know.js` Mirage/Ancient — **7/7 годных пар чисто** (0 утечек), сравнение `baseline_d3 → after_d3` (Mirage HS `14.3% → 26.2%`, `kills 11 → 12`).
+
 ## 8 декабря 2026 · завершение этапа D2 и промежуточная выкладка 8080 (`v652-x20`, Ultra X20)
 
 - **Ветка и база:** `v652-x20` в `C:\Projects\sim-cs2-v647a\scratch\v651-perf` (отчёты в `docs/reports/D2_PERF_REPORT.md`, сырые замеры в `rebuild/perf-audit/d2_results/`).

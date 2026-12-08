@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-08T19:25:00+04:00",
-  "active_stage": "D2_done_ready_for_D3",
+  "updatedAt": "2026-12-08T20:10:00+04:00",
+  "active_stage": "D3_done_ready_for_D4",
   "status": "verified",
   "owner": "Antigravity (v652-x20)",
   "branch": "v652-x20",
@@ -22,21 +22,21 @@
   "done": [
     "D1: мастер-план Ultra X20 (rev.2) и правила раздела 10 добавлены в docs/plans/ и AGENTS.md (059e7cb); в D6 добавлен п. 8.7 (дизайн-скиллы и playwright-cli)",
     "D1: независимая проверка Qwen (Q-01..Q-09), фиксы H-1 и U-18, verify_fast build_dist (b0406a2, 9f7d232)",
-    "D2: HTTP serve.py + marks.js (/_api/marks 313.6 МБ -> 410.7 КБ метаданных, lazy fetch, ETag/304, Range, do_HEAD, /favicon.ico 204)",
-    "D2: R-5 (убрана скрытая 2D-отрисовка под 3D в view3d.js/draw.js/draw-map.js)",
-    "D2: H-3/C-7 версионированный delta-протокол Worker + проекция FRAME_BOT_FIELDS + resync + пропуск двойного mkPack (~290-451 КБ -> ~77 КБ/кадр, long_by_transfer=0)",
-    "D2: O(1) r7PathStale() через NAV_GRAPH_VER, кэш BOMB_PATH_C + O(1) фильтры pickSaveSpot, кэш _luSpotC и отсев luBehind, прогрев W.pz/spotExposureWarmTick (Mirage max 546->175 мс, Ancient p99 14.62 мс < 15.625)",
-    "D2: d3WorkerPose teleport guard (>120 px XY, >80 Z, !alive) и сглаживание джиттера доставки",
-    "D2: отчёт docs/reports/D2_PERF_REPORT.md (вкл. оценку §4.5 Rust/Go), тест v652_d2_perf.test.js, сырые замеры в rebuild/perf-audit/d2_results/"
+    "D2: HTTP serve.py + marks.js, R-5, Worker H-3 delta, O(1) r7PathStale/bombPathLen/luBehind, d3WorkerPose и выкладка D2 на 8080 (517aa9a, 6b0be5d, 3db366b)",
+    "D3: повторный аудит всех 67 пунктов MECHANICS_REGISTRY.json (25 verified-v650, 2 verified-d1, 1 refuted-v650, 17 fixed-d3, 21 calibrated-keep, 1 deferred-d4) и 13 игровых владельцев; подтверждено отсутствие B3 hit-slowdown",
+    "D3: перцепция и контракт знаний A2-A9/H6e (knowledge.js HEAR_PRIO + _heardCall + origin='fade', sound.js reloadHeard без чтения b.weapon.reload + задержка readyAt + раздельный _fadeVoice[team], intel.js визуальное смещение, fov.js threatEntrances + окно 3*TICK_HZ)",
+    "D3: системный фикс M1 Mirage MAGIXX и 3D-взгляда (look.js checkExt для проходов <200px, ref через портал соседней зоны, LOOK.stick с _angOff<0.9, событийный LOOK_REPLAN в smoothLookFilter; turn.ts удержание post-kill pitch при остановке)",
+    "D3: устранение B4/H5d (BAL.stable2nd), B5 (контекстный post-kill push/repeek/swing), D11 (BAL.saveGap), F1 (мёртвые pri()/off), F3 (переназначение и таймаут fetchCover), F4/У-10 (чистый taskKeepUntil + taskLocksTick), H2a (siteDefCenter(k) для endgame/ct-early)"
   ],
   "checks": {
     "sim_check": "PASS (0 errors, 0 new writers/truth_reads, tsc 0 errors)",
-    "l0": "PASS (8/8, 14.9s)",
-    "verify_fast_no_cache": "check/l0/diag_tests/v650_unit_tests(incl. D1+D2)/build_dist PASS; aim_tests 9/10 (pre-existing M1 Mirage MAGIXX / mir_magixx_bshort)",
-    "inv_strict_15k": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-21=0)",
-    "worker_check_measure_20": "PASS (Mirage 79.4 KB/frame, dec 0.47ms, long=0; Ancient 77.9 KB/frame, dec 0.46ms, long=0)",
-    "edge_webgl2_matrix": "PASS (Mirage 3D 199.6 fps / 1% low 161.2 / Heap max 487.2 MB; Ancient 3D 199.9 fps / 1% low 188.0 / max 10ms / Heap max 496.5 MB; FP/2D/soak/marks ok, pageErrors=[], consoleErrors=[])"
+    "l0": "PASS (8/8, 15.32s)",
+    "verify_fast_no_cache": "PASS 6/6 (check 7.02s, l0 15.32s, diag_tests 0.14s, v650_unit_tests incl. D3 58.22s, build_dist 11.30s, aim_tests 47.67s 10/10 incl. M1 Mirage MAGIXX)",
+    "inv_strict_15k": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-16=I-21=0)",
+    "meta_know_d3": "PASS (7/7 valid pairs clean on Mirage hp/blind/slot & Ancient hp/blind/slot/c4move; aa: A=A; 0 leaks)",
+    "yaw_pitch_4000t": "PASS (postKillJumps=0 on Mirage 4000 ticks)",
+    "baseline_vs_after_12k": "Mirage HS 14.3% -> 26.2%, kills 11 -> 12; Ancient plants 0 -> 1, HS 25.0% -> 22.5%"
   },
-  "next": "Этап D3: повторный аудит механик Qwen и Antigravity (MECHANICS_REGISTRY.json, GEO.anchor, mir_magixx_bshort / lookPlan, A8/B12, взгляды/повороты, метаморфные тесты без всеведения).",
-  "limitation": "mir_magixx_bshort (M1) и mir_stuck_window (снимок v1) ждут разбора в D3; динамический nadeSolve с vel (до 236 мс) перенесён в D4."
+  "next": "Этап D4 (+ минимальные зависимости D5): каталог позиций обороны и покрытий эффектов гранат (замена гранатного GEO.anchor), дефолты и память о сопернике, полноценный импорт Nades.ai + траекторный bake в ядре, каузальный планировщик атак и многогипотезная реакция CT.",
+  "limitation": "mir_stuck_window (снимок v1) остаётся вне активных правок D3; гранатный GEO.anchor и E3 перенесены в D4 по мастер-плану (§5.2 C5)."
 }

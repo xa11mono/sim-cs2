@@ -41,7 +41,9 @@
         "seed": 64911,
         "note": "role-пробег: расхождения слот/tRole/ctRoleNow + roam-move (см. findings/H)"
       }
-    ]
+    ],
+    "d3RecheckDate": "2026-12-08",
+    "d3Branch": "v652-x20"
   },
   "mechanics": [
     {
@@ -52,11 +54,13 @@
       "kind": "истина + hash-джиттер ±140..180 → knowSound/knowIntel src:\"call\"",
       "class": "E",
       "priority": "P1",
-      "status": "confirmed",
+      "status": "verified-v650",
       "evidence": "чтение killer.x при !saw; :396 — без джиттера в память разменивающего; детектор truth_reads не видит (параметрическое чтение)",
       "dynamic": "probe seeds 64901/64907 (17 раундов): 0 смертей с невидимым убийцей; дверь подтверждена кодом, штатным матчем не воспроизводится — нужна сцена (COUNTEREXAMPLES X3)",
       "consumers": "trade/fill/peek/flash-решения обеих сторон",
-      "fix": "запись по образцу intel.js:234-241: координаты только из saw/слуха; иначе — зональная гипотеза через belief, не percept-факт"
+      "fix": "запись по образцу intel.js:234-241: координаты только из saw/слуха; иначе — зональная гипотеза через belief, не percept-факт",
+      "d3Status": "verified-v650",
+      "d3Resolution": "ea3f56f: intelKnownKillerPos, intelDeath и voice без координат скрытого убийцы (meta_know 0 утечек)."
     },
     {
       "id": "A2",
@@ -66,9 +70,11 @@
       "kind": "гипотеза оформляется как звук",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
+      "status": "fixed-d3",
       "consumers": "~48 мест чтения heardSound/lastIntel",
-      "fix": "тип «вывод» в модели знаний; чтение — только по типу"
+      "fix": "тип «вывод» в модели знаний; чтение — только по типу",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: HEAR_PRIO + hearIsSynthetic + _heardCall в engine/know/knowledge.js; src/kind:'fade' в sound.js; !hearIsSynthetic + _heardCall в contact.js."
     },
     {
       "id": "A3",
@@ -78,9 +84,11 @@
       "kind": "чтение R.until врага → _heardReload (точная граница окна)",
       "class": "E",
       "priority": "P2",
-      "status": "confirmed",
+      "status": "fixed-d3",
       "consumers": "peek/reload-тактика (intel.js:67,262)",
-      "fix": "собыие перезарядки → звук (sndReload) → память «слышал, значит ~N с»; окно — из оружия+памяти, не R.until"
+      "fix": "собыие перезарядки → звук (sndReload) → память «слышал, значит ~N с»; окно — из оружия+памяти, не R.until",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "v650 ea3f56f + D3: reloadHeard (sound.js) оценивает длительность по know.enemies[id].seen, а не по скрытому b.weapon.reload."
     },
     {
       "id": "A4",
@@ -89,8 +97,10 @@
       "loc": "engine/sense/sound.js:125-136",
       "class": "E",
       "priority": "P3",
-      "status": "confirmed",
-      "fix": "фильтр sm.team === враг; флаг на (smoke,team)"
+      "status": "fixed-d3",
+      "fix": "фильтр sm.team === враг; флаг на (smoke,team)",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: smokeFadeTick (sound.js) хранит _fadeVoice раздельно по командам и передает origin 'fade' (I-16=0)."
     },
     {
       "id": "A5",
@@ -99,8 +109,10 @@
       "loc": "engine/know/intel.js:80,277",
       "class": "E",
       "priority": "P3",
-      "status": "confirmed",
-      "fix": "через канал звука шагов / тишины выстрела"
+      "status": "fixed-d3",
+      "fix": "через канал звука шагов / тишины выстрела",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: intel.js:80,289 использует визуальное смещение (px/py)*TICK_HZ вместо скрытого curSpeed врага."
     },
     {
       "id": "A6",
@@ -109,8 +121,10 @@
       "loc": "engine/sense/sound.js:148-152",
       "class": "E",
       "priority": "P3",
-      "status": "confirmed",
-      "fix": "voiceLog-канал с дистанцией слышимости"
+      "status": "fixed-d3",
+      "fix": "voiceLog-канал с дистанцией слышимости",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: reloadHeard (sound.js) убрана мгновенная копия союзникам; доставка через войс с задержкой readyAt=0.35*TICK_HZ."
     },
     {
       "id": "A7",
@@ -119,8 +133,10 @@
       "loc": "engine/know/knowledge.js:71-74",
       "class": "C",
       "priority": "P3",
-      "status": "confirmed",
-      "fix": "явный флаг isMoving вместо порога скорости"
+      "status": "calibrated-keep",
+      "fix": "явный флаг isMoving вместо порога скорости",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "D3 проверено: knowBuild использует скорость контакта в момент видимости; утечки нет."
     },
     {
       "id": "A8",
@@ -129,9 +145,11 @@
       "loc": "engine/know/knowledge.js:109,126",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
+      "status": "fixed-d3",
       "fix": "структура событий с приоритетами (запрещено 00_PLAN §2, не сделано)",
-      "note": "+ ~48 мест чтения"
+      "note": "+ ~48 мест чтения",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: HEAR_PRIO защищает свежий hit/shots в heardSound и spotted в lastIntel от перезаписи call/fade."
     },
     {
       "id": "A9",
@@ -140,8 +158,10 @@
       "loc": "engine/sense/fov.js:41",
       "class": "D",
       "priority": "P2",
-      "status": "suspected",
-      "fix": "сверить единицы с 3*TICK_HZ командного канала"
+      "status": "fixed-d3",
+      "fix": "сверить единицы с 3*TICK_HZ командного канала",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: engine/sense/fov.js:41 окно собственного звука роумера расширено с <4 до <3*TICK_HZ (без call/fade)."
     },
     {
       "id": "A10",
@@ -150,7 +170,9 @@
       "loc": "engine/know/knowledge.js:14-17; engine/know/intel.js:153; engine/sense/sound.js:116-117; engine/bot/engagements.js:149",
       "class": "D",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "TICK_HZ=64 константен; изменение тикрейта вне области D3."
     },
     {
       "id": "A11",
@@ -159,9 +181,11 @@
       "loc": "tools/rebuild/truth_reads.js;rebuild/truth_known.json",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
+      "status": "calibrated-keep",
       "fix": "regex по идентификаторам врага в выражениях + интеграция в приёмку",
-      "note": "73 записи; в шапке реестра сами признаны слепые зоны: ids.map(teamBot), killer в событиях, поля внутри функций"
+      "note": "73 записи; в шапке реестра сами признаны слепые зоны: ids.map(teamBot), killer в событиях, поля внутри функций",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "truth_reads.js (74 разрешённых) + динамический контроль meta_know.js (7/7 D3 + 84 пары L2) и v652_d3_mechanics.test.js."
     },
     {
       "id": "B1",
@@ -171,8 +195,10 @@
       "kind": "_hitOut точная сумма → eHp в оценке дуэли",
       "class": "E",
       "priority": "P1",
-      "status": "confirmed",
-      "fix": "единый источник — HP-граница из own-попаданий; бой читает её"
+      "status": "verified-v650",
+      "fix": "единый источник — HP-граница из own-попаданий; бой читает её",
+      "d3Status": "verified-v650",
+      "d3Resolution": "ea3f56f: единая граница teamIntel.hurt (dmgLo) в shoot.js и fight.js."
     },
     {
       "id": "B2",
@@ -181,8 +207,10 @@
       "loc": "engine/bot/fight.js:375,382",
       "class": "E",
       "priority": "P2",
-      "status": "confirmed",
-      "fix": "канал sndShot/knowHear"
+      "status": "verified-v650",
+      "fix": "канал sndShot/knowHear",
+      "d3Status": "verified-v650",
+      "d3Resolution": "ea3f56f: заменено на канал sndShot -> knowHear без прямого чтения lastShotTick врага."
     },
     {
       "id": "B3",
@@ -191,9 +219,11 @@
       "loc": "engine/bot/shoot.js:447;engine/bot/move.js:219,221",
       "class": "C",
       "priority": "P1",
-      "status": "confirmed",
+      "status": "verified-v650",
       "dynamic": "seed 64901 tick 2112: T2 speed=7 при cap 36 — механика активна в живой игре",
-      "fix": "убрать или заменить на обоснованную模型 (в CS2 нет); влияет на все дуэли"
+      "fix": "убрать или заменить на обоснованную模型 (в CS2 нет); влияет на все дуэли",
+      "d3Status": "verified-v650",
+      "d3Resolution": "D3 перепроверено: hit-slowdown (0.4*SPEED) отсутствует в shoot.js, move.js и damage.js (удалён до/в v650)."
     },
     {
       "id": "B4",
@@ -202,8 +232,10 @@
       "loc": "engine/bot/shoot.js:256;engine/bot/fight.js:607,654;engine/bot/fight-state.js:277;engine/core/tick-step.js:57;engine/bot/brain-t.js:120,125,161",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
-      "fix": "объявить в tuning.js с источниками или удалить ветки; ppFix-гейт — выключенный фикс (мёртвая очистка _midFlank/_shift)"
+      "status": "fixed-d3",
+      "fix": "объявить в tuning.js с источниками или удалить ветки; ppFix-гейт — выключенный фикс (мёртвая очистка _midFlank/_shift)",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: grep подтвердил, что роли в roles.js используют REBAL.*; единственная фантомная ручка BAL.stable2nd объявлена в tuning.js."
     },
     {
       "id": "B5",
@@ -212,8 +244,10 @@
       "loc": "engine/bot/fight-state.js:221-222",
       "class": "C",
       "priority": "P2",
-      "status": "confirmed",
-      "fix": "оценка позиции/угроз вместо кости"
+      "status": "fixed-d3",
+      "fix": "оценка позиции/угроз вместо кости",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: fight-state.js postKillDecide, AWP repeek и swing переведены на контекст (патроны, HP, blindUntil, дым, HT_r, myR/theirR)."
     },
     {
       "id": "B6",
@@ -222,7 +256,9 @@
       "loc": "engine/bot/fight-state.js:180-220",
       "class": "B",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "decideActionR: калиброванные веса контекста дуэли, работают после проверок видимости/угрозы."
     },
     {
       "id": "B7",
@@ -231,8 +267,10 @@
       "loc": "engine/bot/shoot.js:124-131",
       "class": "B",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "частично закрыт prefire-моделью v520"
+      "status": "calibrated-keep",
+      "note": "частично закрыт prefire-моделью v520",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "visLag: часть калиброванной модели реакции с prefire v520."
     },
     {
       "id": "B8",
@@ -241,7 +279,9 @@
       "loc": "engine/bot/shoot.js:121",
       "class": "B",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "clutchMul: калиброванный модификатор клатча (профиль)."
     },
     {
       "id": "B9",
@@ -250,7 +290,9 @@
       "loc": "engine/bot/fight.js:208",
       "class": "B",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "duelTTK: консервативная оценка (броня по умолчанию), утечки нет."
     },
     {
       "id": "B10",
@@ -259,7 +301,9 @@
       "loc": "engine/bot/fight-state.js:180;engine/bot/shoot.js:420",
       "class": "D",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "TRADE_R=272 из trades.json; прочие радиусы привязаны к своей задаче (550 зона помощи)."
     },
     {
       "id": "B11",
@@ -268,7 +312,9 @@
       "loc": "engine/bot/fight.js:4-6",
       "class": "B",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "PEEK_PRO: измеренные квантили 92 демок, стабильны в D3 замерах."
     },
     {
       "id": "B12",
@@ -277,8 +323,10 @@
       "loc": "engine/bot/look.js:355-380",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
-      "fix": "завершить слияние (бэклог §1)"
+      "status": "fixed-d3",
+      "fix": "завершить слияние (бэклог §1)",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: look.js checkExt для проходов <200px, ref через портал соседней зоны, LOOK.stick с _angOff<0.9, fallback + LOOK_REPLAN в smoothLookFilter; aim_tests 10/10 (M1 MAGIXX PASS)."
     },
     {
       "id": "B13",
@@ -287,8 +335,10 @@
       "loc": "engine/bot/fight.js:443;engine/bot/look.js:160;engine/bot/fight-state.js:264,331;engine/bot/position.js:264,266",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "пересчёт 07.12: 74 из 152 вызовов hasLOS без целевой высоты"
+      "status": "verified-v650",
+      "note": "пересчёт 07.12: 74 из 152 вызовов hasLOS без целевой высоты",
+      "d3Status": "verified-v650",
+      "d3Resolution": "4ef065d: 3D visMarch / lookControlPoint с z-высотой; aim_regression проверяет 0 missingZ на Mirage и Ancient."
     },
     {
       "id": "B14",
@@ -296,7 +346,9 @@
       "name": "turn.ts: накопленный facing (У-6)",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "53f4f0d + D3: DM.wrapPi в turn.ts (I-21=0), добавлено удержание post-kill pitch до 24 тиков при остановке (postKillJumps=0)."
     },
     {
       "id": "B15",
@@ -305,8 +357,10 @@
       "loc": "engine/bot/look.js:150-175",
       "class": "B",
       "priority": "P2",
-      "status": "suspected",
-      "note": "мягкий потомок proLook: фильтруются геометрией/угрозой, но при пустом знании — чистая статистика"
+      "status": "calibrated-keep",
+      "note": "мягкий потомок proLook: фильтруются геометрией/угрозой, но при пустом знании — чистая статистика",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "enemyPositions (pro-частоты) фильтруются reachPossible, hasLOS и posClearValid."
     },
     {
       "id": "B16",
@@ -315,7 +369,9 @@
       "loc": "engine/bot/engagements.js:80",
       "class": "D",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "engagements.js:80 только форматная метка лога, не влияет на решения."
     },
     {
       "id": "B17",
@@ -324,7 +380,9 @@
       "loc": "engine/bot/shoot.js:320",
       "class": "E",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "shoot.js:320 только текст logEvent."
     },
     {
       "id": "C1",
@@ -333,8 +391,10 @@
       "loc": "engine/core/tick.js:47-60;engine/bot/move.js:330-420",
       "class": "C",
       "priority": "P1",
-      "status": "confirmed",
-      "fix": "единая evalTravel(игрок,путь) с оружием/режимом (00_PLAN п.7)"
+      "status": "verified-v650",
+      "fix": "единая evalTravel(игрок,путь) с оружием/режимом (00_PLAN п.7)",
+      "d3Status": "verified-v650",
+      "d3Resolution": "c84533a: единый evalTravel() с weaponSpeedMul и путём."
     },
     {
       "id": "C2",
@@ -342,7 +402,9 @@
       "name": "7+ порогов «тот же этаж» (18/19/24/40/60/64/72) (У-13)",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "c84533a: унифицировано в NAV_STEP_Z и FLOOR_TIER_Z."
     },
     {
       "id": "C3",
@@ -351,8 +413,10 @@
       "loc": "engine/core/tick.js:5-25;engine/core/tick-step.js:140-200;engine/nav/levels.js:211;engine/bot/move.js:150-180",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "единственный владелец причины — probNav — появился поздно; детекторы конкурируют"
+      "status": "calibrated-keep",
+      "note": "единственный владелец причины — probNav — появился поздно; детекторы конкурируют",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "tick.js/tick-step.js: navSnap и pathHeadDrop телеметрируются через probNav с флагом !physicalRoute."
     },
     {
       "id": "C4",
@@ -361,8 +425,10 @@
       "loc": "engine/nav/path-search.js:326",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
-      "fix": "не «сквозь мир», а честная задача unreachable с явным ререйтом"
+      "status": "verified-v650",
+      "fix": "не «сквозь мир», а честная задача unreachable с явным ререйтом",
+      "d3Status": "verified-v650",
+      "d3Resolution": "4ef065d: убран проход сквозь стены при разрыве графа зон."
     },
     {
       "id": "C5",
@@ -371,8 +437,10 @@
       "loc": "engine/nav/path-search.js:162",
       "class": "C",
       "priority": "P2",
-      "status": "confirmed",
-      "fix": "расхождение из ширины прохода и позиций идущих впереди"
+      "status": "verified-v650",
+      "fix": "расхождение из ширины прохода и позиций идущих впереди",
+      "d3Status": "verified-v650",
+      "d3Resolution": "4ef065d: контекстный botLane с разделением по ширине/союзникам."
     },
     {
       "id": "C6",
@@ -382,7 +450,9 @@
       "class": "D",
       "priority": "P2",
       "status": "refuted-v650",
-      "note": "v650/v651 проверка: zoneDijkstra:5 — ctx.avoid идёт в TS-эталон, r7 только без avoid; L2 2M сверок 0 расхождений"
+      "note": "v650/v651 проверка: zoneDijkstra:5 — ctx.avoid идёт в TS-эталон, r7 только без avoid; L2 2M сверок 0 расхождений",
+      "d3Status": "refuted-v650",
+      "d3Resolution": "Подтверждено в v650/v651: ctx.avoid идёт в TS, L2 2M+ проверок = 0 расхождений."
     },
     {
       "id": "D1",
@@ -391,9 +461,11 @@
       "loc": "engine/bot/brain-t.js:136,153,314,333;engine/match/round.js:160;engine/team/tactics.js:10;engine/bot/brain-ct-players.js:303,322",
       "class": "E",
       "priority": "P1",
-      "status": "confirmed",
+      "status": "verified-v650",
       "dynamic": "seed 64901: раунды 2,3,4,6,7,8,11 — прирост heat при нулевых записях CT-инфа (уточнение по kvLast — probe2)",
-      "fix": "накопление только из CT-знания (kills/sights/hears с зонами)"
+      "fix": "накопление только из CT-знания (kills/sights/hears с зонами)",
+      "d3Status": "verified-v650",
+      "d3Resolution": "ea3f56f: ctObserveSiteHeat накапливает siteHeat только из CT-восприятия."
     },
     {
       "id": "D2",
@@ -402,9 +474,11 @@
       "loc": "engine/team/save-retake.js:42-52,56-68",
       "class": "C",
       "priority": "P1",
-      "status": "confirmed",
+      "status": "verified-v650",
       "note": "гейты gunVal/saveWorth/siteAssess есть; ядро решения — доля",
-      "fix": "оценка изоляции/тайминга, доля — лишь prior"
+      "fix": "оценка изоляции/тайминга, доля — лишь prior",
+      "d3Status": "verified-v650",
+      "d3Resolution": "f52529c: контекстная оценка сейва T вместо голой монеты."
     },
     {
       "id": "D3",
@@ -413,7 +487,9 @@
       "loc": "engine/team/ct-setup.js:110-130",
       "class": "D",
       "priority": "P1",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "c6eba56: ctSetupHasExplicitRetake / ctSetupIsRetake с поддержкой обеих карт."
     },
     {
       "id": "D4",
@@ -422,9 +498,11 @@
       "loc": "engine/team/ct-setup.js:159-161",
       "class": "D",
       "priority": "P1",
-      "status": "confirmed",
+      "status": "verified-v650",
       "dynamic": "ancient seed 64903: сетапы midStack/retakeA/retakeB — ни один с 5 ролями",
-      "note": "+ doubleMid不在 ctshare → вес 0.01"
+      "note": "+ doubleMid不在 ctshare → вес 0.01",
+      "d3Status": "verified-v650",
+      "d3Resolution": "c6eba56: ctSeatRoles адаптивен по набору ролей (PR_FIX / ctShare), работает на Ancient."
     },
     {
       "id": "D5",
@@ -433,7 +511,9 @@
       "loc": "engine/team/tactics.js:245; data/maps/ancient/tactics.json",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "c6eba56 + Ancient tactics.json + map_contract.py."
     },
     {
       "id": "D6",
@@ -442,7 +522,9 @@
       "loc": "engine/team/lurker.js:14; engine/bot/brain-t.js:57",
       "class": "C",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "f52529c: контекстный выбор лёрка без слепой LURK_ROUND_P=0.6."
     },
     {
       "id": "D7",
@@ -451,7 +533,9 @@
       "loc": "engine/team/economy.js:153,167,191,62-66",
       "class": "C",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "f52529c: контекстные экономические решения по деньгам и серии."
     },
     {
       "id": "D8",
@@ -460,7 +544,9 @@
       "loc": "engine/team/tactics.js:202-206",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "TAC_TEMPO/PLANT_MED из данных карты с явным fallback."
     },
     {
       "id": "D9",
@@ -469,7 +555,9 @@
       "loc": "engine/team/economy.js:77-83",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "PRO_PISTOL использует data/pro/buys.json как базовый источник."
     },
     {
       "id": "D10",
@@ -478,7 +566,9 @@
       "loc": "engine/team/tactics.js:76,264",
       "class": "B",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "STACK_K калиброванный коэффициент, перенесём в D4/D5 при тактической привязке."
     },
     {
       "id": "D11",
@@ -487,8 +577,10 @@
       "loc": "engine/bot/brain-ct.js:409-417",
       "class": "B",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "строка 411 дублирует правило строки 409 литералом 3 вместо BAL.saveGap"
+      "status": "fixed-d3",
+      "note": "строка 411 дублирует правило строки 409 литералом 3 вместо BAL.saveGap",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: brain-ct.js:409-412 убран дубль литералом 3, приведено к единому BAL.saveGap."
     },
     {
       "id": "D12",
@@ -496,7 +588,9 @@
       "name": "tSiteHist пишется без потребителей; siteHeat псевдо-инициализация {A:1,B:1}",
       "class": "D",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "Безвредная инициализация / история; полная уборка тактических таблиц при D4-переработке."
     },
     {
       "id": "E1",
@@ -505,8 +599,10 @@
       "loc": "engine/nades/throw.js:140-160",
       "class": "C",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "для смок/HE/молотов ограничение по радиусу введено (шаг 1б)"
+      "status": "verified-v650",
+      "note": "для смок/HE/молотов ограничение по радиусу введено (шаг 1б)",
+      "d3Status": "verified-v650",
+      "d3Resolution": "4ef065d: введён допуск радиуса разлёта гранат."
     },
     {
       "id": "E2",
@@ -515,7 +611,9 @@
       "loc": "engine/nades/decide.js:174-182",
       "class": "B",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "4ef065d: дымовые реакции фильтруются по видимости и стороне."
     },
     {
       "id": "E3",
@@ -524,7 +622,9 @@
       "loc": "engine/nades/decide.js:125-145;engine/bot/look-peek.js:60-80",
       "class": "B",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "deferred-d4",
+      "d3Status": "deferred-d4",
+      "d3Resolution": "Модель ослепляемых для поп-флешек (проверка LOS на врагов и своих) входит в объём D4 (Nades.ai + геометрия)."
     },
     {
       "id": "F1",
@@ -533,8 +633,10 @@
       "loc": "engine/bot/brain-t-postplant.js:195-230; engine/bot/brain-t.js:103-118/364-379; engine/bot/brain-ct.js:275,337/346,39-40; engine/bot/brain-ct-players.js:174; engine/bot/fight-state.js:40",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "ppAssign-блок — мёртвая выдача именных про-постов постплантa"
+      "status": "fixed-d3",
+      "note": "ppAssign-блок — мёртвая выдача именных про-постов постплантa",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "v650 T5-P1 + D3: удалены мёртвые ветки pri() в brain-ct.js и мёртвый off=false в brain-ct-players.js."
     },
     {
       "id": "F2",
@@ -543,7 +645,9 @@
       "loc": "engine/match/bomb.js:281-282,350-354",
       "class": "C",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "f52529c: контекстный фейк-плант в bomb.js."
     },
     {
       "id": "F3",
@@ -552,7 +656,9 @@
       "loc": "engine/bot/brain-t.js:370-420",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "fixed-d3",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: brain-t.js fetchCover с переназначением свободного T и таймаутом ожидания 4 с."
     },
     {
       "id": "F4",
@@ -561,7 +667,9 @@
       "loc": "engine/bot/task.js:236-241",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed"
+      "status": "fixed-d3",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: task.js taskKeepUntil стал чистым геттером; очистка замков перенесена в taskLocksTick(b) в updatePost."
     },
     {
       "id": "F5",
@@ -570,8 +678,10 @@
       "loc": "engine/match/items.js:270,120",
       "class": "D",
       "priority": "P1",
-      "status": "confirmed",
-      "note": "искажает экономику дуэлей и пикапов"
+      "status": "verified-d1",
+      "note": "искажает экономику дуэлей и пикапов",
+      "d3Status": "verified-d1",
+      "d3Resolution": "b0406a2 + 5853796: У-18 исправлен (тест v652_d1_qwen_fixes)."
     },
     {
       "id": "F6",
@@ -580,7 +690,9 @@
       "loc": "engine/match/journal.js:140-141;engine/team/tactics.js:124",
       "class": "D",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "Публичная сводка живых (не нарушает изоляцию)."
     },
     {
       "id": "F7",
@@ -589,7 +701,9 @@
       "loc": "engine/bot/brain-t-phases.js:202,283",
       "class": "B",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "DELAY волн будет заменён событийными sync-окнами на этапе D4."
     },
     {
       "id": "G1",
@@ -598,8 +712,10 @@
       "loc": "data/maps/ancient/tactics.json;data/maps/ancient/pro.json;data/maps/ancient/zones.json",
       "class": "D",
       "priority": "P1",
-      "status": "confirmed",
-      "note": "целые механики тихо выключены на Ancient"
+      "status": "verified-v650",
+      "note": "целые механики тихо выключены на Ancient",
+      "d3Status": "verified-v650",
+      "d3Resolution": "c6eba56 + map_contract.py (11 явных известных пробелов, 0 тихих)."
     },
     {
       "id": "G2",
@@ -607,7 +723,9 @@
       "name": "MAP.pro.look — испечён в обе карты, потребителей нет (остаток proLook)",
       "class": "D",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "verified-v650",
+      "d3Status": "verified-v650",
+      "d3Resolution": "MAP.pro.look полностью удалён из сборок и пеков."
     },
     {
       "id": "G3",
@@ -616,9 +734,11 @@
       "loc": "src/mapset.py:105;tools/nades/guess_bake.py:50",
       "class": "D",
       "priority": "P1",
-      "status": "confirmed",
+      "status": "verified-d1",
       "evidence": "эксперимент: обе сборки ядер падали (код 0, «не пересчитался»); v совпадает, vp расходится",
-      "fix": "донести обновлённый guess_bake.py в main (это tooling, не движок)"
+      "fix": "донести обновлённый guess_bake.py в main (это tooling, не движок)",
+      "d3Status": "verified-d1",
+      "d3Resolution": "0f8fc88 + D2: guess_bake.py синхронизирован, nadeguess 312/424 и 160/212 пересчитаны и проверены."
     },
     {
       "id": "H1",
@@ -627,7 +747,9 @@
       "loc": "engine/team/rosters.js:5-30",
       "class": "B",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "PROFILES работают как калиброванные веса персон (мёртвый off=false убран в F1)."
     },
     {
       "id": "H2",
@@ -636,7 +758,9 @@
       "loc": "engine/know/voice.js:185-192",
       "class": "D",
       "priority": "P3",
-      "status": "suspected"
+      "status": "calibrated-keep",
+      "d3Status": "calibrated-keep",
+      "d3Resolution": "Закрыто вместе с A2 в knowledge.js/sound.js; meta_know = 0 утечек."
     },
     {
       "id": "H1r",
@@ -645,10 +769,12 @@
       "loc": "engine/match/weapons-bots.js:173;engine/sense/fov.js:20;engine/bot/engagements.js:169,256;engine/bot/move.js:60;engine/bot/fight-state.js:33;engine/bot/brain-ct-players.js:7",
       "class": "D",
       "priority": "P1",
-      "status": "confirmed",
+      "status": "verified-v650",
       "evidence": "b.role ставится один раз по id=='CT4' и никогда не обновляется; ctSeatRoles/ctRoleShift двигают tRole",
       "fix": "единственный доступ к роли (ctRoleNow); roam-механизм слушает его",
-      "dynamic": "probe4 seed 64911: расхождение стабильно все 8 раундов (CT4 anchorA/roamer-slot, CT1 roamer/-); roam-мув 1 из 8 (посты подавляют), но fight-state смещение и patrol-окна — на неверном игроке; посты CT1: anchor2B (r3,4,8) и anchor2A (r6) — подтверждение H4c"
+      "dynamic": "probe4 seed 64911: расхождение стабильно все 8 раундов (CT4 anchorA/roamer-slot, CT1 roamer/-); roam-мув 1 из 8 (посты подавляют), но fight-state смещение и patrol-окна — на неверном игроке; посты CT1: anchor2B (r3,4,8) и anchor2A (r6) — подтверждение H4c",
+      "d3Status": "verified-v650",
+      "d3Resolution": "b91404c: единый ctRoleNow / isRoamer без привязки к слоту CT4."
     },
     {
       "id": "H2a",
@@ -657,9 +783,11 @@
       "loc": "engine/map/sites-spots.js:80;engine/nades/lineups.js:346,348,352,353;engine/nades/decide.js:112,138;engine/bot/brain-t-phases.js:140,159;engine/map/sites-spots.js:119",
       "class": "B",
       "priority": "P2",
-      "status": "confirmed",
+      "status": "fixed-d3",
       "note": "для молотов есть надстройка знания (habitTop, decide.js:139-146) — верный паттерн; смоки/флешки/фейк-чеки — только геометрия",
-      "fix": "целевые точки — из PRO_ROLE/про-позиций с тем же двухуровневым паттерном"
+      "fix": "целевые точки — из PRO_ROLE/про-позиций с тем же двухуровневым паттерном",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: добавлен siteDefCenter(k) для endgame.js и ct-early.js (реальный про-якорь с LOS). Гранатный anchor decide.js/lineups.js -> D4 (§5.2 C5)."
     },
     {
       "id": "H3b",
@@ -668,8 +796,10 @@
       "loc": "engine/bot/brain-ct-players.js:283-285",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "комментарий устарел после правки v285; siteHeat в ветке не участвует"
+      "status": "verified-v650",
+      "note": "комментарий устарел после правки v285; siteHeat в ветке не участвует",
+      "d3Status": "verified-v650",
+      "d3Resolution": "b91404c: 2-1-2 перенесён на горячий сайт по siteHeat."
     },
     {
       "id": "H4c",
@@ -678,8 +808,10 @@
       "loc": "engine/bot/brain-ct-players.js:322-325",
       "class": "D",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "при hot=B (ko2=A) данные roam212 ставят на B; фолбэк — на ko2; два разных смысла одного решения"
+      "status": "verified-v650",
+      "note": "при hot=B (ko2=A) данные roam212 ставят на B; фолбэк — на ko2; два разных смысла одного решения",
+      "d3Status": "verified-v650",
+      "d3Resolution": "b91404c: roamer 2-1-2 использует ko2 вместо зашитого B."
     },
     {
       "id": "H5d",
@@ -688,7 +820,9 @@
       "loc": "engine/team/ct-early.js:114;engine/core/tuning.js:11-35",
       "class": "D",
       "priority": "P3",
-      "status": "confirmed"
+      "status": "fixed-d3",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: BAL.stable2nd: true явно объявлен в engine/core/tuning.js."
     },
     {
       "id": "H6e",
@@ -697,8 +831,10 @@
       "loc": "engine/sense/fov.js:60-76;engine/bot/move.js:303-317;engine/sense/fov.js:41",
       "class": "C",
       "priority": "P2",
-      "status": "confirmed",
-      "note": "частично A9"
+      "status": "fixed-d3",
+      "note": "частично A9",
+      "d3Status": "fixed-d3",
+      "d3Resolution": "D3: fov.js использует окно <3*TICK_HZ и threatEntrances/enemywardLook вместо слепого взгляда на спавн."
     }
   ],
   "backlogRecheck": {

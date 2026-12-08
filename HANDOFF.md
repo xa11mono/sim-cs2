@@ -1,5 +1,30 @@
 # sim-cs2 v652-x20 — точка продолжения (Ultra X20)
 
+## Завершение этапа D3 — повторный аудит механик, контракт знаний и 3D-взгляд (08.12.2026)
+
+Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  
+Демон `8080` (D2-сборка) и замороженные деревья (`v649`, `v650`, `v650a`) не затронуты.
+
+### 1. Что выполнено и проверено в D3 ([D3_SECOND_AUDIT.md](docs/reports/D3_SECOND_AUDIT.md))
+- **Реестр `MECHANICS_REGISTRY.json` (67/67):** перепроверен весь код Qwen/Antigravity (25 `verified-v650`, 2 `verified-d1`, 1 `refuted-v650`, 17 `fixed-d3`, 21 `calibrated-keep`, 1 `deferred-d4`), включая подтверждение отсутствия `B3` (`hit-slowdown`) и разбор всех 13 владельцев.
+- **Перцепция и изоляция (`knowledge.js`, `sound.js`, `intel.js`, `fov.js`, `contact.js`, `round.js`):**
+  - Приоритеты `HEAR_PRIO` + `_heardCall`, защита свежего `heardSound`/`lastIntel`, передача `origin="fade"` (`I-16=0`).
+  - `reloadHeard` без чтения скрытого `b.weapon.reload` и с голосовой задержкой `readyAt = 0.35*TICK_HZ`; `_fadeVoice[team]`; визуальное смещение в `intel.js`; окно слуха роумера `3*TICK_HZ` и взгляд по `threatEntrances`.
+- **3D-взгляд, коридоры и посткилл (`look.js`, `turn.ts`):**
+  - Фикс `checkExt` в `pickZonePt` для узких проходов `<200 px`, `ref` через портал соседней зоны, `LOOK.stick` только при `_angOff<0.9`, событийный `LOOK_REPLAN` в `smoothLookFilter`.
+  - Удержание post-kill pitch в `lookWantPitchDeg` (`postKillJumps = 0`).
+  - **`aim_tests` = 10/10 PASS (`M1 Mirage MAGIXX` впервые полностью зелёный: `badYaw=0`, `bad=0`, `maxPitch=1.52°`)!**
+- **Бой, задачи, мёртвый код и не-гранатные якоря:**
+  - Контекстный post-kill push/repeek/swing в `fight-state.js`; чистый геттер `taskKeepUntil` + `taskLocksTick` в `task.js`; таймаут/переназначение `fetchCover` в `brain-t.js`; чистка мёртвых веток в `brain-ct.js`/`brain-ct-players.js`; `BAL.stable2nd: true` в `tuning.js`; `siteDefCenter(k)` в `sites-spots.js`/`endgame.js`/`ct-early.js`.
+- **Ворота и метаморфика:** `verify_fast --no-cache` — **6/6 PASS** (вкл. `v652_d3_mechanics.test.js`), `meta_know.js` Mirage/Ancient — **7/7 годных пар чисто**.
+
+### 2. Точный следующий шаг — переход к этапу D4 (+ минимальные зависимости D5)
+1. Сначала минимальные зависимости D5: каталог позиций обороны (реальные укрытия/LOS/отходы/кроссфаеры — заменить оставшийся гранатный `GEO.anchor`), семейства дефолтов, геометрия/покрытие эффектов гранат, модель памяти о сопернике.
+2. Полноценный импорт `data/nades_ai/` в единый версионированный каталог + траекторный bake, физически валидируемый в том же ядре (броски со статики/разбега/прыжка).
+3. Каузальный планировщик командных выходов, комбо гранат и многогипотезная реакция CT (без чтения скрытого плана T), событийная синхронизация волн выхода вместо `DELAY` (`F7`) + модель ослепляемых (`E3`).
+
+---
+
 ## Завершение этапа D2 — производительность, память и выкладка 8080 (08.12.2026)
 
 Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  
