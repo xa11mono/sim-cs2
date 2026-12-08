@@ -1,0 +1,158 @@
+{
+  "baseUrl": "http://127.0.0.1:8091",
+  "date": "2026-12-08T14:13:44.531Z",
+  "maps": {
+    "mirage": {
+      "map": "mirage",
+      "url": "http://127.0.0.1:8091/mirage-radar.html",
+      "navMs": 4837,
+      "d3ReadyMs": 166,
+      "gpu": {
+        "vendor": "Google Inc. (NVIDIA)",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "fetches": [
+        {
+          "url": "/_api/marks",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "313596964",
+          "ms": 2948.7
+        },
+        {
+          "url": "data/maps/mirage/world_finish.bin",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "952864",
+          "ms": 27.6
+        },
+        {
+          "url": "data/maps/mirage/world_visual.bin",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "25215930",
+          "ms": 27.8
+        }
+      ],
+      "smoke": null,
+      "live3D": {
+        "secs": 45,
+        "tickStart": 183,
+        "tickEnd": 3092,
+        "tickRate": 64.05,
+        "drawCalls": {
+          "framesWithDc": 9035,
+          "totalFrames": 9035,
+          "avg": 216,
+          "min": 119,
+          "max": 412
+        },
+        "frames": {
+          "n": 9035,
+          "avgFps": 198.9,
+          "low1Fps": 128.9,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 10,
+          "max": 50,
+          "over16_7": 8,
+          "over33_3": 3,
+          "over50": 0,
+          "over100": 0
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 1069.2,
+          "end": 796.2,
+          "max": 2076.1
+        }
+      },
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ]
+    },
+    "ancient": {
+      "map": "ancient",
+      "url": "http://127.0.0.1:8091/ancient-radar.html",
+      "navMs": 4545,
+      "d3ReadyMs": 85,
+      "gpu": {
+        "vendor": "Google Inc. (NVIDIA)",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "fetches": [
+        {
+          "url": "/_api/marks",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "313596964",
+          "ms": 2852
+        },
+        {
+          "url": "data/maps/ancient/world_finish.bin",
+          "status": 404,
+          "cacheControl": "no-store",
+          "contentLength": "469",
+          "ms": 30.5
+        },
+        {
+          "url": "data/maps/ancient/world_visual.bin",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "101377398",
+          "ms": 31.3
+        }
+      ],
+      "smoke": null,
+      "live3D": {
+        "secs": 45,
+        "tickStart": 193,
+        "tickEnd": 3092,
+        "tickRate": 63.86,
+        "drawCalls": {
+          "framesWithDc": 8999,
+          "totalFrames": 8999,
+          "avg": 293,
+          "min": 123,
+          "max": 586
+        },
+        "frames": {
+          "n": 8999,
+          "avgFps": 198.3,
+          "low1Fps": 105.6,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 10,
+          "max": 115.1,
+          "over16_7": 7,
+          "over33_3": 5,
+          "over50": 3,
+          "over100": 1
+        },
+        "longTasks": {
+          "n": 1,
+          "totalMs": 61,
+          "maxMs": 61
+        },
+        "heapMB": {
+          "start": 832.3,
+          "end": 1016.5,
+          "max": 2123.1
+        }
+      },
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ]
+    }
+  }
+}

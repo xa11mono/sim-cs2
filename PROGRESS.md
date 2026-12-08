@@ -1,4 +1,14 @@
-# sim-cs2 v650 — состояние работы
+# sim-cs2 — состояние работы
+
+## 8 декабря 2026 · завершение этапа D1 (`v652-x20`, Ultra X20)
+
+- **Ветка и база:** `v652-x20` в `C:\Projects\sim-cs2-v647a\scratch\v651-perf` (от `v651` `5853796`).
+- **Независимая проверка Qwen (`docs/reports/QWEN_VERIFICATION.md`):**
+  - Исправлен баг `H-1` (`engine/team/tactics.js`, `planWarmTick`): убран незануляемый `W.t0 = performance.now()`, очередь `WARMQ` теперь полностью опустошается во всех раундах 1..5 (`warmBefore={ct:0, t:0, spots:2}`), r1 снижен (`Mirage 68.2 → 56.0 мс`, `Ancient 72.8 → 56.5 мс`), паритет `hash9000` (`3044987035` / `1798967314`) сохранён.
+  - Исправлен баг `У-18` (`engine/match/items.js`, `engine/team/economy.js`): устранена перезапись магазина на следующем тике в `assist.js:145` из-за `reloadSetAmmoFor(b, null)` и потеря патронов при смерти с пистолетом в руках (`7 → 7 → 7`, дроп на пистолете = `11`).
+  - Исправлена методика `tools/dev/verify_fast.py` (добавлен кэшируемый шаг `build_dist` перед `aim_tests`).
+  - Зафиксирован разбор `mir_magixx_bshort` / `M1 Mirage MAGIXX` и `mir_stuck_window`, снят парный baseline Node + Edge WebGL2 (RTX 3070) в `rebuild/perf-audit/d1_baseline/`.
+  - Выявлен главный ботлнек загрузки/памяти для D2: `GET /_api/marks` отдаёт `313.6 МБ` (`~2.9 с`, пик heap `2.5–3.7 ГБ`).
 
 ## 7 декабря 2026 · завершение программы T0–T6 (`v650`)
 

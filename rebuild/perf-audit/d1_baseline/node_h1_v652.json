@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-08",
+  "commitBase": "v652-x20 (fixed H-1 + U-18)",
+  "match": 3,
+  "roundsLimit": 5,
+  "mirage": {
+    "core": "core-v652-mirage.js",
+    "rounds": [
+      {"round": 1, "tick": 961, "dtMs": 56.03, "warmBefore": {"ct": 0, "t": 0, "spots": 2}},
+      {"round": 2, "tick": 5962, "dtMs": 38.66, "warmBefore": {"ct": 0, "t": 0, "spots": 2}},
+      {"round": 3, "tick": 12253, "dtMs": 44.57, "warmBefore": {"ct": 0, "t": 0, "spots": 2}},
+      {"round": 4, "tick": 17519, "dtMs": 30.51, "warmBefore": {"ct": 0, "t": 0, "spots": 2}},
+      {"round": 5, "tick": 23359, "dtMs": 38.35, "warmBefore": {"ct": 0, "t": 0, "spots": 2}}
+    ],
+    "liveStats": {"n": 22905, "p50": 2.239, "p95": 11.026, "p99": 18.303, "max": 519.432, "over15_6": 387},
+    "hash9000": 3044987035
+  },
+  "ancient": {
+    "core": "core-v652-ancient.js",
+    "rounds": [
+      {"round": 1, "tick": 961, "dtMs": 56.45, "warmBefore": {"ct": 0, "t": 0, "spots": 2}},
+      {"round": 2, "tick": 7803, "dtMs": 46.06, "warmBefore": {"ct": 0, "t": 0, "spots": 2}},
+      {"round": 3, "tick": 14951, "dtMs": 44.91, "warmBefore": {"ct": 0, "t": 0, "spots": 2}},
+      {"round": 4, "tick": 22610, "dtMs": 40.53, "warmBefore": {"ct": 0, "t": 0, "spots": 2}},
+      {"round": 5, "tick": 31250, "dtMs": 42.1, "warmBefore": {"ct": 0, "t": 0, "spots": 2}}
+    ],
+    "liveStats": {"n": 32529, "p50": 1.75, "p95": 7.928, "p99": 16.096, "max": 196.821, "over15_6": 346},
+    "hash9000": 1798967314
+  }
+}

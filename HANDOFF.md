@@ -1,3 +1,31 @@
+# sim-cs2 v652-x20 — точка продолжения (Ultra X20)
+
+## Завершение этапа D1 — проверка Qwen, baseline и P0-фиксы (08.12.2026)
+
+Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf` (база: `v651` `5853796` поверх `v650` `5ba8d85`). Корневое дерево (`v649` `c102a20` / `613761d`) не изменялось. Серверы `8090`/`8091` остановлены после проверки.
+
+### 1. Что выполнено и проверено в D1
+- **Правила и план (`059e7cb`):** `docs/plans/SIM-CS2_ULTRA_X20_MASTER_PLAN.md` (rev. 2), раздел 4 (правила экономии разд. 10) в `AGENTS.md`.
+- **Независимая проверка Qwen (`docs/reports/QWEN_VERIFICATION.md`):**
+  - Подтверждён и исправлен баг **H-1** (`engine/team/tactics.js`, `planWarmTick`): `W.t0` никогда не сбрасывался, оставляя `WARMQ` непрогретой (`ct: 34..50, t: 23..25`). Переведено на детерминированный прогрев без `performance.now()` с разведением `knowSpotBase("CT")` и `knowSpotBase("T")` на разные тики фриза: `WARMQ = 0` перед 1-м live-тиком во всех раундах 1..5, `r1` Mirage `68.17 → 56.03 мс`, Ancient `72.77 → 56.45 мс`, `max` Ancient `296 → 196.8 мс`, битовый паритет `hash9000` (`3044987035` / `1798967314`) сохранён.
+  - Подтверждён и исправлен баг **У-18** (`engine/match/items.js`, `engine/team/economy.js`): `reloadSetAmmoFor(b, null)` сбрасывал магазин поднятого оружия обратно в полный (`7 → 30`) на следующем тике в `assist.js:145`; при смерти на пистолете в дроп основного попадали патроны пистолета (`17` вместо `11`). Исправлено через `dropPrimAmmo`/`applyPickupAmmo`.
+  - Подтверждено по коду: `C-5` (`decide.js` + `belief.js:60` без утечки), `C-4` (`ctx.avoid` → TS-эталон), `C-9` (`pro.look`/`MCM` удалены), `0f8fc88` (реорганизация без битых ссылок).
+  - Выявлен и исправлен дефект методики **`verify_fast.py`**: добавлен кэшируемый шаг `build_dist` перед `aim_tests`, чтобы тесты никогда не гонялись на устаревшем `dist/` (как произошло в `v650`).
+  - Разбор спорных сцен: `mir_magixx_bshort` / `M1 Mirage MAGIXX` (`v650 == v651`, легальные шаги `CT0`/`CT4`, выбор края сектора `(582, 594)` в `lookPlan` после сдвига `evalTravel`), `mir_stuck_window` (снимок v1, `CT1` вылез по Z на `121 px < 200`, `CT3` остался в Under).
+- **Проверки `v652-x20`:**
+  - `node tools/sim.js check`: **PASS** (0 ошибок).
+  - `node tools/sim.js l0`: **PASS** (8/8, `15.8 с`).
+  - `python tools/dev/verify_fast.py --no-cache`: `check`, `l0`, `diag_tests`, `v650_unit_tests` (включая новый `tools/tests/v652_d1_qwen_fixes.test.js`), `build_dist` — **PASS**; `aim_tests` — `9/10` (`M1 Mirage MAGIXX`, унаследовано от `v650 T4-P2b`).
+  - `inv_run.js --strict` (`15 000` тиков): Mirage и Ancient `EXIT=0` (`I-01 = I-04 = I-14 = I-21 = 0`).
+  - Smoke-test и парный baseline Edge WebGL2 (RTX 3070, `8090`/`8091`): `pageErrors=[]`, `dc>0`, FP/Worker/freshMatch/pause/back10/`_api/marks` — **OK** (`rebuild/perf-audit/d1_baseline/`).
+
+### 2. Точный следующий шаг — переход к этапу D2
+1. Оптимизация `GET /_api/marks` (`313.6 МБ` за запрос, `2.9 с`, пик `usedJSHeapSize 2.5–3.7 ГБ`) и `Cache-Control` для `.bin` в `tools/marks/serve.py` + `src/marks.js` (с сохранением совместимости контракта отметок).
+2. Профилирование остатка 1-го live-тика (`38–56 мс`: `pickSpots` / `ct-early` / `igl`) и `nadeSolve` пиков; проектирование и проверка delta-кадров Worker (`mkUnpack 8.8%`) и плавной интерполяции бегущих ботов; устранение `404` при загрузке.
+3. Парный замер D2 на `8090` vs D1 baseline, прогон матрицы стресс-тестов и промежуточная выкладка оптимизированного кандидата по шлюзу раздела 4.6 мастер-плана.
+
+---
+
 # sim-cs2 v650 — точка продолжения
 
 ## Итоговая контрольная точка программы T0–T6 (07.12.2026)

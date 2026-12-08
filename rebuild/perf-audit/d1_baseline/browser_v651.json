@@ -1,0 +1,239 @@
+{
+  "baseUrl": "http://127.0.0.1:8090",
+  "date": "2026-12-08T14:11:28.046Z",
+  "maps": {
+    "mirage": {
+      "map": "mirage",
+      "url": "http://127.0.0.1:8090/mirage-radar.html",
+      "navMs": 3928,
+      "d3ReadyMs": 699,
+      "gpu": {
+        "vendor": "Google Inc. (NVIDIA)",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "fetches": [
+        {
+          "url": "/_api/marks",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "313596964",
+          "ms": 2944.8
+        },
+        {
+          "url": "data/maps/mirage/world_visual.bin",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "25215930",
+          "ms": 26.8
+        },
+        {
+          "url": "data/maps/mirage/world_finish.bin",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "952864",
+          "ms": 26.6
+        },
+        {
+          "url": "/_api/marks",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "313596964",
+          "ms": 2682.5
+        },
+        {
+          "url": "/_api/marks",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "143",
+          "ms": 7.7
+        },
+        {
+          "url": "/_api/marks/d1-smoke-test",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "35",
+          "ms": 5.1
+        }
+      ],
+      "smoke": {
+        "worker2dRate": 69.5,
+        "fpCheck": {
+          "fpOn": true,
+          "dc": 45062,
+          "w": 1600,
+          "h": 815
+        },
+        "afterFreshMatch": {
+          "dc": 93090,
+          "btn3dActive": true
+        },
+        "pauseWorks": true,
+        "back10Works": true,
+        "marksApi": {
+          "getOk": true,
+          "count": 10,
+          "postOk": true,
+          "delOk": true
+        }
+      },
+      "live3D": {
+        "secs": 45,
+        "tickStart": 79,
+        "tickEnd": 2989,
+        "tickRate": 63.99,
+        "drawCalls": {
+          "framesWithDc": 9055,
+          "totalFrames": 9055,
+          "avg": 219,
+          "min": 99,
+          "max": 292
+        },
+        "frames": {
+          "n": 9055,
+          "avgFps": 199.2,
+          "low1Fps": 138.9,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 5.2,
+          "max": 35,
+          "over16_7": 8,
+          "over33_3": 2,
+          "over50": 0,
+          "over100": 0
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 1550.3,
+          "end": 988.3,
+          "max": 2505.3
+        }
+      },
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)",
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ]
+    },
+    "ancient": {
+      "map": "ancient",
+      "url": "http://127.0.0.1:8090/ancient-radar.html",
+      "navMs": 4134,
+      "d3ReadyMs": 594,
+      "gpu": {
+        "vendor": "Google Inc. (NVIDIA)",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 (0x00002484) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+      },
+      "fetches": [
+        {
+          "url": "/_api/marks",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "313596964",
+          "ms": 2841.9
+        },
+        {
+          "url": "data/maps/ancient/world_visual.bin",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "101377398",
+          "ms": 30.3
+        },
+        {
+          "url": "data/maps/ancient/world_finish.bin",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "1392796",
+          "ms": 30.2
+        },
+        {
+          "url": "/_api/marks",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "313596964",
+          "ms": 2768.3
+        },
+        {
+          "url": "/_api/marks",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "143",
+          "ms": 3.3
+        },
+        {
+          "url": "/_api/marks/d1-smoke-test",
+          "status": 200,
+          "cacheControl": "no-store",
+          "contentLength": "35",
+          "ms": 6.2
+        }
+      ],
+      "smoke": {
+        "worker2dRate": 64,
+        "fpCheck": {
+          "fpOn": true,
+          "dc": 60203,
+          "w": 1600,
+          "h": 815
+        },
+        "afterFreshMatch": {
+          "dc": 107026,
+          "btn3dActive": true
+        },
+        "pauseWorks": true,
+        "back10Works": true,
+        "marksApi": {
+          "getOk": true,
+          "count": 10,
+          "postOk": true,
+          "delOk": true
+        }
+      },
+      "live3D": {
+        "secs": 45,
+        "tickStart": 87,
+        "tickEnd": 2999,
+        "tickRate": 64.01,
+        "drawCalls": {
+          "framesWithDc": 9069,
+          "totalFrames": 9069,
+          "avg": 316,
+          "min": 159,
+          "max": 521
+        },
+        "frames": {
+          "n": 9069,
+          "avgFps": 199.4,
+          "low1Fps": 150.3,
+          "p50": 5,
+          "p95": 5.1,
+          "p99": 5.1,
+          "p999": 5.1,
+          "max": 55,
+          "over16_7": 4,
+          "over33_3": 3,
+          "over50": 1,
+          "over100": 0
+        },
+        "longTasks": {
+          "n": 0,
+          "totalMs": 0,
+          "maxMs": 0
+        },
+        "heapMB": {
+          "start": 1292.5,
+          "end": 1189.4,
+          "max": 3727.2
+        }
+      },
+      "pageErrors": [],
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 404 (File not found)"
+      ]
+    }
+  }
+}

@@ -1,35 +1,38 @@
 {
-  "updatedAt": "2026-12-07T09:23:10+04:00",
-  "branch": "v650",
-  "commit": "4bcbd5f4b6d3edcc8edf84e37cc719e7030cb088",
-  "shortSha": "4bcbd5f",
-  "dirtyFiles": 0,
-  "diskFreeGB": 26.39,
+  "updatedAt": "2026-12-08T18:30:00+04:00",
+  "active_stage": "D1_done_ready_for_D2",
+  "status": "verified",
+  "owner": "Antigravity (v652-x20)",
+  "branch": "v652-x20",
+  "baseline": {
+    "v649_8080": "613761d",
+    "v650": "5ba8d85",
+    "v651_qwen": "5853796"
+  },
+  "candidate": "v652-x20",
+  "worktree": "C:/Projects/sim-cs2-v647a/scratch/v651-perf",
   "deployed8080": {
     "version": "v649",
-    "commit": "613761d3387726b1e5ba9b72b14c7cbbbe6eaa6a",
+    "commit": "613761d",
     "port": 8080,
-    "frozenUntilOwnerAcceptance": true
+    "frozenUntilD2Acceptance": true
   },
-  "stage": "T6_done",
+  "done": [
+    "D1: мастер-план Ultra X20 (rev.2) и правила раздела 10 добавлены в docs/plans/ и AGENTS.md (059e7cb)",
+    "D1: независимая проверка Qwen (Q-01..Q-09) и парный baseline Node + Edge WebGL2 RTX 3070 (v650/v651/v652-x20)",
+    "D1: исправлен баг H-1 planWarmTick (WARMQ=0 во всех раундах 1..5, r1: Mirage 68.2->56.0 мс, Ancient 72.8->56.5 мс, паритет сохранён)",
+    "D1: исправлен баг У-18 (reloadSetAmmoFor + dropPrimAmmo + _onPistol; тест 7->7->7 и дроп 11)",
+    "D1: исправлен баг verify_fast.py (добавлен шаг build_dist перед aim_tests); добавлен v652_d1_qwen_fixes.test.js",
+    "D1: отчёт docs/reports/QWEN_VERIFICATION.md и сырые замеры в rebuild/perf-audit/d1_baseline/"
+  ],
   "checks": {
-    "check": "pass",
-    "l0": "8/8",
-    "diag_tests": "11/11",
-    "aim_tests": "10/10",
-    "v649_p1": "3/3",
-    "preserve_scenes": "38/40 (mir_stuck_window pre-existing on c102a20; mir_magixx_bshort shifted by evalTravel)",
-    "isolation_p1": "3/3 + dynamic X1/X3 pass",
-    "v650_unit_tests": "19/19",
-    "inv_strict_15k": "0_critical",
-    "l2_meta": "47_pass_0_fail_37_na",
-    "l2_scenes": "38/40_preserve_ok"
+    "sim_check": "PASS (0 errors, 0 new writers/truth_reads)",
+    "l0": "PASS (8/8, 15.8s)",
+    "verify_fast_no_cache": "check/l0/diag_tests/v650_unit_tests(incl. D1)/build_dist PASS; aim_tests 9/10 (pre-existing M1 Mirage MAGIXX / mir_magixx_bshort from v650 T4-P2b)",
+    "inv_strict_15k": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-21=0)",
+    "browser_smoke_8090": "PASS (Mirage & Ancient: RTX 3070 WebGL2 dc>0, FP ok, freshMatch keeps 3D, pause/back10/marks ok, pageErrors=[])"
   },
-  "qwenAudit": {
-    "mechanicsRegistry": "rebuild/mechanics-audit/MECHANICS_REGISTRY.json",
-    "perfAuditDir": "rebuild/perf-audit",
-    "status": "completed"
-  },
-  "openDefects": [],
-  "nextAction": "Awaiting owner acceptance for scene_registry, optional Runner 8+8 and 8080 switch"
+  "processes": "none (8090/8091 stopped after test)",
+  "next": "Этап D2: оптимизация /_api/marks (313.6 МБ -> метаданные), Cache-Control .bin, остаток 1-го live-тика, delta-кадры Worker, интерполяция, профилирование и выкладка D2-кандидата на 8080 после шлюза.",
+  "limitation": "mir_magixx_bshort (M1) и mir_stuck_window (снимок v1) остаются pre-existing FAIL без подгонки эталона до разбора lookPlan в D3."
 }

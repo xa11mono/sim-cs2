@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-08",
+  "match": 3,
+  "roundsLimit": 5,
+  "mirage": {
+    "v650": {
+      "core": "core-v650-mirage.js",
+      "rounds": [
+        {"round": 1, "tick": 961, "dtMs": 65.03, "warmBefore": null},
+        {"round": 2, "tick": 5962, "dtMs": 39.74, "warmBefore": null},
+        {"round": 3, "tick": 12253, "dtMs": 47.53, "warmBefore": null},
+        {"round": 4, "tick": 17519, "dtMs": 34.37, "warmBefore": null},
+        {"round": 5, "tick": 23359, "dtMs": 42.3, "warmBefore": null}
+      ],
+      "liveStats": {"n": 22905, "p50": 2.207, "p95": 10.745, "p99": 17.684, "max": 583.796, "over15_6": 349},
+      "hash9000": 3044987035
+    },
+    "v651": {
+      "core": "core-v651-mirage.js",
+      "rounds": [
+        {"round": 1, "tick": 961, "dtMs": 68.17, "warmBefore": {"ct": 49, "t": 23, "spots": 1}},
+        {"round": 2, "tick": 5962, "dtMs": 40.62, "warmBefore": {"ct": 50, "t": 25, "spots": 1}},
+        {"round": 3, "tick": 12253, "dtMs": 45.74, "warmBefore": {"ct": 50, "t": 25, "spots": 1}},
+        {"round": 4, "tick": 17519, "dtMs": 31.28, "warmBefore": {"ct": 50, "t": 25, "spots": 1}},
+        {"round": 5, "tick": 23359, "dtMs": 41.98, "warmBefore": {"ct": 50, "t": 25, "spots": 1}}
+      ],
+      "liveStats": {"n": 22905, "p50": 2.199, "p95": 10.843, "p99": 18.152, "max": 531.627, "over15_6": 354},
+      "hash9000": 3044987035
+    }
+  },
+  "ancient": {
+    "v650": {
+      "core": "core-v650-ancient.js",
+      "rounds": [
+        {"round": 1, "tick": 961, "dtMs": 77.94, "warmBefore": null},
+        {"round": 2, "tick": 7803, "dtMs": 49.45, "warmBefore": null},
+        {"round": 3, "tick": 14951, "dtMs": 48.78, "warmBefore": null},
+        {"round": 4, "tick": 22610, "dtMs": 51.84, "warmBefore": null},
+        {"round": 5, "tick": 30929, "dtMs": 56.59, "warmBefore": null}
+      ],
+      "liveStats": {"n": 32208, "p50": 1.704, "p95": 7.522, "p99": 15.468, "max": 296.698, "over15_6": 317},
+      "hash9000": 1798967314
+    },
+    "v651": {
+      "core": "core-v651-ancient.js",
+      "rounds": [
+        {"round": 1, "tick": 961, "dtMs": 72.77, "warmBefore": {"ct": 34, "t": 23, "spots": 1}},
+        {"round": 2, "tick": 7803, "dtMs": 48.03, "warmBefore": {"ct": 25, "t": 25, "spots": 1}},
+        {"round": 3, "tick": 14951, "dtMs": 47.77, "warmBefore": {"ct": 30, "t": 25, "spots": 1}},
+        {"round": 4, "tick": 22610, "dtMs": 51.34, "warmBefore": {"ct": 35, "t": 25, "spots": 1}},
+        {"round": 5, "tick": 30929, "dtMs": 56.11, "warmBefore": {"ct": 35, "t": 25, "spots": 1}}
+      ],
+      "liveStats": {"n": 32208, "p50": 1.718, "p95": 7.536, "p99": 15.364, "max": 295.819, "over15_6": 319},
+      "hash9000": 1798967314
+    }
+  }
+}
