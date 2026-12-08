@@ -72,27 +72,7 @@ function draw(){
   drawBots(K);
   if(typeof NAI_BENCH !== "undefined" && NAI_BENCH.draw2d) NAI_BENCH.draw2d(ctx);
   if(draw.noHud) return;   // (v463) кадр повтора клатча (replay): только мир, без табло и панелей
-  domText(document.getElementById("hContacts"), K.contacts/1);   // (v397, М146) только изменившееся — см. domText
-  var ctEl = document.getElementById("contact"), ctD = K.contacts>0 ? "block" : "none"; if(ctEl.style.display !== ctD) ctEl.style.display = ctD;
-  domText(document.getElementById("hTick"), tick);
-  domText(document.getElementById("hTime"), simTime.toFixed(1)+"s");
-  var rtLeft = roundState === "live" ? Math.max(0, ROUND_TIME_SEC - (simTime - roundStartTime)) : (roundState === "freeze" ? ROUND_TIME_SEC : 0);
-  if(bomb && bomb.state === "planted") rtLeft = Math.max(0, (bomb.explodeTick - tick)/TICK_HZ);
-  var bst = "—";
-  if(bomb){
-    if(bomb.state === "carried") bst = "у "+(bomb.carrier?bomb.carrier.id:"?") + (bomb.carrier && bomb.carrier.planting ? " · закладывает" : "");
-    else if(bomb.state === "dropped") bst = "на земле";
-    else if(bomb.state === "planted"){
-      var dfz = bots.filter(function(b){ return b.defusing; })[0];
-      bst = "заложена на "+bomb.site+(dfz ? " · дефуз "+dfz.id+" "+Math.max(0,(dfz.defuseUntil-tick)/TICK_HZ).toFixed(1)+"с" : "");
-    } else if(bomb.state === "defused") bst = "обезврежена";
-    else if(bomb.state === "exploded") bst = "взорвалась";
-  }
-  domText(document.getElementById("hBomb"), bst);
-  scoreboardUpdate(rtLeft);
-  if(!draw._plN || ++draw._plN > ((typeof isBlastHud === "function" && isBlastHud()) ? 2 : 6)){ draw._plN = 1; playersUpdate(); }
-  if(!draw._econN || ++draw._econN > 8){ draw._econN = 1; renderEcon(); }
-  kfExpireTick();   // (v437) затухание строк киллфида
+  drawHud(K.contacts);
 
   // (v437, владелец 27.10) плашки «ЗАКУПКА · раунд N» больше нет — время закупа на табло, типы закупа и тактика — в «Экономике»
   if(roundState === "matchover" && !(typeof isBlastHud === "function" && isBlastHud())){
@@ -113,5 +93,29 @@ function draw(){
     // (карточка итога раунда — HTML-оверлей #roundCard; отсчёт до следующего раунда — полоса внизу карточки, 640)
     ctx.restore();
   }
+}
+function drawHud(contacts){
+  var c = (contacts || 0) / 1;
+  domText(document.getElementById("hContacts"), c);   // (v397, М146) только изменившееся — см. domText
+  var ctEl = document.getElementById("contact"), ctD = c > 0 ? "block" : "none"; if(ctEl.style.display !== ctD) ctEl.style.display = ctD;
+  domText(document.getElementById("hTick"), tick);
+  domText(document.getElementById("hTime"), simTime.toFixed(1)+"s");
+  var rtLeft = roundState === "live" ? Math.max(0, ROUND_TIME_SEC - (simTime - roundStartTime)) : (roundState === "freeze" ? ROUND_TIME_SEC : 0);
+  if(bomb && bomb.state === "planted") rtLeft = Math.max(0, (bomb.explodeTick - tick)/TICK_HZ);
+  var bst = "—";
+  if(bomb){
+    if(bomb.state === "carried") bst = "у "+(bomb.carrier?bomb.carrier.id:"?") + (bomb.carrier && bomb.carrier.planting ? " · закладывает" : "");
+    else if(bomb.state === "dropped") bst = "на земле";
+    else if(bomb.state === "planted"){
+      var dfz = bots.filter(function(b){ return b.defusing; })[0];
+      bst = "заложена на "+bomb.site+(dfz ? " · дефуз "+dfz.id+" "+Math.max(0,(dfz.defuseUntil-tick)/TICK_HZ).toFixed(1)+"с" : "");
+    } else if(bomb.state === "defused") bst = "обезврежена";
+    else if(bomb.state === "exploded") bst = "взорвалась";
+  }
+  domText(document.getElementById("hBomb"), bst);
+  scoreboardUpdate(rtLeft);
+  if(!draw._plN || ++draw._plN > ((typeof isBlastHud === "function" && isBlastHud()) ? 2 : 6)){ draw._plN = 1; playersUpdate(); }
+  if(!draw._econN || ++draw._econN > 8){ draw._econN = 1; renderEcon(); }
+  kfExpireTick();   // (v437) затухание строк киллфида
 }
 

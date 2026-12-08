@@ -13,18 +13,25 @@ function d3BlendPose(a,b,t){
 function d3WorkerPose(bot, pose, enabled){
   if(!enabled) return pose;
   var hist=D3.workerPose || (D3.workerPose={}), entry=hist[bot.id];
-  if(!entry || tick<entry.tick || tick-entry.tick > FRAME_CATCHUP_MS/TICK_MS){
+  if(!entry || !bot.alive || tick<entry.tick || tick-entry.tick > FRAME_CATCHUP_MS/TICK_MS){
     hist[bot.id]={tick:tick,since:nowTs,duration:0,from:pose,to:pose};
     return pose;
   }
   var t=entry.duration ? Math.min(1,Math.max(0,(nowTs-entry.since)/entry.duration)) : 1;
   var current=d3BlendPose(entry.from,entry.to,t);
   if(tick===entry.tick) return current;
+  // Защита от телепорта (смерть/респаун/отмотка/перенос) — не интерполируем через карту
+  if(Math.hypot(pose.x-current.x, pose.y-current.y) > 120 || Math.abs(pose.z-current.z) > 80){
+    hist[bot.id]={tick:tick,since:nowTs,duration:0,from:pose,to:pose};
+    return pose;
+  }
   // Продолжаем от положения на текущем кадре, даже если с прошлого
-  // пакета не было отрисовки. Из пачки тиков сглаживаем её последний шаг.
-  var span=(tick-entry.tick)*TICK_MS;
+  // пакета не было отрисовки. При 1-тиковом шаге сглаживаем джиттер доставки Worker.
+  var stepTicks=tick-entry.tick, span=stepTicks*TICK_MS;
   var from=d3BlendPose(current,pose,1-TICK_MS/span);
-  hist[bot.id]={tick:tick,since:nowTs,duration:TICK_MS,from:from,to:pose};
+  var dtArr=nowTs-entry.since;
+  var dur=stepTicks===1 && dtArr>TICK_MS && dtArr<TICK_MS*2.2 ? (TICK_MS*0.5+dtArr*0.5) : TICK_MS;
+  hist[bot.id]={tick:tick,since:nowTs,duration:dur,from:from,to:pose};
   return from;
 }
 function d3Frame(opt){

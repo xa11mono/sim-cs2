@@ -443,10 +443,10 @@
    "damage · applyDamage"
   ],
   "_idle": [
-   "draw-map · drawNav"
+   "draw-map · updateVisFacing"
   ],
   "_idlePhase": [
-   "draw-map · drawNav"
+   "draw-map · updateVisFacing"
   ],
   "_idleT": [
    "tick-step · stepBot"
@@ -1050,7 +1050,7 @@
    "brain-t-phases · tBrainExecute"
   ],
   "_visFacing": [
-   "draw-map · drawNav",
+   "draw-map · updateVisFacing",
    "modes · warmTurn"
   ],
   "_visLag": [

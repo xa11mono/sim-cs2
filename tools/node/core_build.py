@@ -40,12 +40,15 @@ glue = ('\n// (Р5) конец загрузки ядра без показа: т
         '  else if(m.cmd === "adv"){ if(m.ms > 0) clockPause(false); clockAcc(accumulator + m.ms); while(accumulator >= TICK_MS){ stepTick(); clockAcc(accumulator - TICK_MS); } mkAfterTicks(); }\n'
         '  else if(m.cmd === "to"){ clockPause(false); while(tick < m.t){ stepTick(); mkAfterTicks(); } }\n'
         '  else if(m.cmd === "set"){ Object.keys(m.v).forEach(function(k){ eval(k + " = m.v[k]"); }); }\n'
-        '  else if(m.cmd === "restore"){ mkRestore(m.S); if(m.cp){ MK.cps = m.cp.cps; MK.cpMatch = m.cp.m; MK.lastCpTick = m.cp.t; } if(m.dlog) DLOG.by = m.dlog; }\n'
+        '  else if(m.cmd === "restore"){ mkRestore(m.S); if(m.cp){ MK.cps = m.cp.cps; MK.cpMatch = m.cp.m; MK.lastCpTick = m.cp.t; } if(m.dlog) DLOG.by = m.dlog; frameResetDelta(); }\n'
+        '  else if(m.cmd === "resync"){ frameResetDelta(); }\n'
+        '  if(m.cmd === "init" || m.cmd === "set") frameResetDelta();\n'
         '  if(m.cmd === "snap") return {tick: tick, S: mkSnapshot(), cp: m.cp ? {cps: MK.cps, m: MK.cpMatch, t: MK.lastCpTick} : null, dlog: DLOG.by};\n'
+        '  if(SIM_SHOW && typeof document === "undefined" && typeof importScripts === "function") return {tick: tick, packed: frameTakePack(m.cmd === "resync")};\n'
         '  return {tick: tick, F: SIM_SHOW ? frameTake() : frameMake()}; }\n'
-        # (Р5.2) кадр Worker'а — переносимым ArrayBuffer (текст mkPack в UTF-8: без копии при передаче); enc — мс на упаковку (замер передачи)
-        'if(typeof document === "undefined" && typeof importScripts === "function"){ SIM_SHOW = true; self.onmessage = function(e){ var r = coreCmd(e.data);\n'
-        '  if(!r.F){ postMessage(r); return; } var t0 = performance.now(), u = new TextEncoder().encode(mkPack(r.F));\n'
+        # (Р5.2 / H-3 v652-x20) delta-кадр Worker'а — переносимым ArrayBuffer (UTF-8 без копии при передаче)
+        'if(typeof document === "undefined" && typeof importScripts === "function"){ SIM_SHOW = true; self.onmessage = function(e){ var t0 = performance.now(), r = coreCmd(e.data);\n'
+        '  if(r.packed == null && !r.F){ postMessage(r); return; } var s = r.packed != null ? r.packed : mkPack(r.F), u = new TextEncoder().encode(s);\n'
         '  postMessage({tick: r.tick, B: u.buffer, enc: performance.now() - t0}, [u.buffer]); }; }\n'
         'globalThis.coreCmd = coreCmd;\n'
         '})();\n')

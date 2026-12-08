@@ -196,6 +196,7 @@ async function mkBlobData(id){ if(!id) return null; var r = await fetch("/_blob/
 // выгрузка: из создаваемой отметки (m = MK.cur) или из сохранённой (d: база / импорт)
 async function mkExportObj(m, d){
   if(d && d.raw) return d.raw;                                   // импортированная — исходный файл без изменений
+  if(d && d.serverId && mkCanDisk()){ var dr = await fetch("/_api/marks/" + encodeURIComponent(d.serverId), {cache: "no-store"}); if(dr.ok) return dr.json(); throw new Error("отметка на сервере не найдена: HTTP " + dr.status); }
   if(d && d.rawAsset) return JSON.parse(await mkBlobText(d.rawAsset));
   var doc, snapshot, pre, image = null, td;
   if(m){ doc = { match: m.match, tick: m.tick, round: m.round, roundTime: m.roundTime, category: mkEl("mkCat").value, priority: mkEl("mkPrioU").checked ? "urgent" : "normal",
@@ -270,7 +271,7 @@ async function mkImportOne(ex, warn){
       await MK.db.collection("marks").doc("imp" + Date.now() + Math.floor(Math.random()*1000)).set(row); return; }catch(e){ mkToast("в базе страницы не сохранилась — оставляю в браузере: " + (e && e.message || e)); } }
   var loc = Object.assign({id: "local-imp-" + Date.now(), raw: ex}, row); mkMergeLocal([loc]); mkIdb("put", loc); mkDiskSave(loc);
 }
-function mkKeyOf(d){ return (d && d.raw && d.raw.id) || (d && d.importId) || (d && d.id) || ""; }
+function mkKeyOf(d){ return (d && d.raw && d.raw.id) || (d && d.serverId) || (d && d.importId) || (d && d.id) || ""; }
 function mkMergeLocal(items){
   if(!items || !items.length) return false;
   MK.local = MK.local || [];
@@ -348,6 +349,12 @@ function mkRenderList(){
 function mkJump(d){
   mkEl("mkList").style.display = "none";
   if(d.raw) return mkOpenExport(d.raw, d.imported ? "Загруженная отметка" : "Отметка");
+  if(d.serverId && mkCanDisk()){
+    fetch("/_api/marks/" + encodeURIComponent(d.serverId), {cache: "no-store"})
+      .then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function(ex){ mkOpenExport(ex, "Отметка"); }, function(e){ mkToast("Не удалось открыть отметку: " + (e && e.message)); });
+    return;
+  }
   if(d.rawAsset){ mkBlobText(d.rawAsset).then(function(t){ mkOpenExport(JSON.parse(t), "Загруженная отметка"); }, function(e){ mkToast("Не удалось открыть файл отметки: " + (e && e.message)); }); return; }
   if(!d.snapAsset){ mkToast("У этой отметки нет снимка игры (сделана до v175) — открыть точно нельзя"); return; }
   if(MK.busy) return;

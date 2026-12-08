@@ -129,6 +129,7 @@ function mkGraphTo(Lp){
   // кэш путей без команды (WPM, в снимке) в игре держит ссылку на сам граф (WPM.graph === zoneGraph; вырезание связи её не меняет);
   // в снимке она — копия графа: привязать к графу страницы, иначе кэш сбросится и пути пересчитаются не так, как в игре
   if(typeof WPM !== "undefined" && WPM.graph) WPM.graph = zoneGraph;
+  if(ch && typeof navGraphBump === "function") navGraphBump();
   return ch;
 }
 function mkSnapshot(){
@@ -175,6 +176,51 @@ function frameTake(){
   RC_HALF = null;
   return F;
 }
+// (H-3 / C-7, v652-x20) версионированный delta-протокол кадра Worker с проекцией полей бота по FRAME_BOT_FIELDS
+var _WF_EPOCH = 0, _WF_SEQ = 0, _WF_PREV = null, _WF_MATCH = -1, _WF_ROUND = -1, _WF_TICK = -1, _WF_EVERY = 128;
+function frameResetDelta(){ _WF_EPOCH++; _WF_SEQ = 0; _WF_PREV = null; _WF_MATCH = -1; _WF_ROUND = -1; _WF_TICK = -1; }
+function frameBotMap(){
+  if(typeof bots === "undefined" || !Array.isArray(bots) || typeof FRAME_BOT_FIELDS === "undefined" || !FRAME_BOT_FIELDS.length) return null;
+  var bm = new Map();
+  for(var i = 0; i < bots.length; i++){
+    var b = bots[i];
+    if(!b || typeof b !== "object") continue;
+    var sb = {};
+    for(var j = 0; j < FRAME_BOT_FIELDS.length; j++){
+      var fk = FRAME_BOT_FIELDS[j];
+      if(fk in b) sb[fk] = b[fk];
+    }
+    bm.set(b, sb);
+  }
+  return bm;
+}
+function frameTakePack(forceFull){
+  var L = frameList(), bm = frameBotMap();
+  var hot = {bots: 1, tick: 1, simTime: 1, SHOW_Q: 1, tracers: 1, soundPings: 1, nades: 1};
+  var needFull = !!forceFull || !_WF_PREV || (_WF_SEQ % _WF_EVERY === 0) ||
+    _WF_MATCH !== matchNum || _WF_ROUND !== roundNum || tick < _WF_TICK;
+  if(needFull && !_WF_PREV) _WF_PREV = {};
+  var o = {__frame: 1, __full: needFull ? 1 : 0, __epoch: _WF_EPOCH, __seq: ++_WF_SEQ};
+  for(var i = 0; i < L.length; i++){
+    var k = L[i][0], v = L[i][1]();
+    if(k === "bots" && bm) v = v.map(function(b){ return bm.get(b) || b; });
+    if(hot[k]){
+      o[k] = v;
+      continue;
+    }
+    var pv = (v === null || typeof v !== "object") ? v : mkPack(v, bm);
+    if(needFull || !Object.is(_WF_PREV[k], pv)){
+      o[k] = v;
+      _WF_PREV[k] = pv;
+    }
+  }
+  o.__refs = mkSnapRefs(o);
+  _WF_MATCH = matchNum; _WF_ROUND = roundNum; _WF_TICK = tick;
+  SHOW_Q.length = 0;
+  VOICE_DIRTY = KF_DIRTY = LOG_DIRTY = false;
+  RC_HALF = null;
+  return mkPack(o, bm);
+}
 function frameApply(F, owned){ var c = owned ? F : structuredClone(F), L = frameList(), Lp = NAV_UNLINKED.slice(); L.forEach(function(e){ if(e[0] in c) e[2](c[e[0]]); });
   if("NAV_UNLINKED" in c) mkGraphTo(Lp);
   if(c.__refs) mkRefsApply(c.__refs, function(n, v){ L.forEach(function(e){ if(e[0] === n) e[2](v); }); }); }
@@ -191,13 +237,14 @@ function mkRebaseShow(){
 // объекты ссылаются друг на друга (бот → цель → бот), поэтому каждый объект
 // записывается один раз, а ссылки — номером. Сохраняются Map/Set, массивы чисел,
 // регулярные выражения, NaN/Infinity/-0/undefined — ровно то, что умеет structuredClone.
-function mkPack(root){
+function mkPack(root, botMap){
   var ids = new Map(), objs = [];
   function num(v){ return v !== v ? {n:"NaN"} : v === Infinity ? {n:"I"} : v === -Infinity ? {n:"-I"} : (v === 0 && 1/v < 0) ? {n:"-0"} : v; }
   function enc(v){
     if(v === undefined) return {u:1};
     if(typeof v === "number") return num(v);
     if(v === null || typeof v !== "object") return v;
+    if(botMap && botMap.has(v)) v = botMap.get(v);
     if(ids.has(v)) return {r:ids.get(v)};
     var id = objs.length, o, i; ids.set(v, id); objs.push(null);
     if(Array.isArray(v)){ o = {a:[]}; for(i = 0; i < v.length; i++) o.a.push(enc(v[i])); }

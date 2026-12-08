@@ -283,15 +283,24 @@ function showSync(){
 // разминка, песочница, демо, новый матч / раунд, отметка (M), перемотка, повтор, пауза-таймаут, серия, хайлайты. Ни один режим не идёт
 // (WK_IDLE_MS подряд) — снимок страницы обратно в Worker (restore, со снимками перемотки). Редакторы карты, правки карты из базы страницы —
 // меняют данные карты, которых нет в снимке: симуляция остаётся на странице до перезагрузки (WK.stay — причина)
-var WK = {on: false, w: null, F: null, busy: false, pend: 0, cb: null, hand: false, after: [], stay: "", idle: 0, local: false, fresh: true};
+var WK = {on: false, w: null, F: null, busy: false, pend: 0, cb: null, hand: false, after: [], stay: "", idle: 0, local: false, fresh: true, epoch: -1, seq: 0, resync: false};
 var WK_IDLE_MS = 1000;   // проектное число: пауза без режимов до возврата в Worker (чтобы цепочка «кнопка → режим» не возвращалась на полпути)
 var WK_VIEW = /^(chk(Los|Tracers|Sound|Calls|Roam|Paths|Prob|Why|LookDbg|TeamDbg|Outline|Walls|Heights|Cover|Wallbang|Vis|Zones|Points|Danger|Navmesh|Portals|Rp)|btnPause|inpMatchNum|selRp|selHud|btnModeStd|btnModeBlast|btnBlastExit|btnBlastPause|chkBlastAds|btnSnd|sndVol|btnObs|btnObsMap|btn3d|v3[A-Za-z]+|btnExportProject|btnMarks|mkLX|mkX)$/;
 // хранилище браузера (настройки и правки, которые ядро читает при загрузке) — в Worker то же, что у страницы; запись ядра — странице (ls)
 function wkLs(){ var D = {}; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); D[k] = localStorage.getItem(k); } }catch(e){} return D; }
 function wkMsg(d){
-  if(d.ls){ (Array.isArray(d.ls[0]) ? d.ls : [d.ls]).forEach(function(p){ try{ if(p[1] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], p[1]); }catch(e){} }); if(!d.F && !d.S) return; }
+  if(d.ls){ (Array.isArray(d.ls[0]) ? d.ls : [d.ls]).forEach(function(p){ try{ if(p[1] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], p[1]); }catch(e){} }); if(!d.F && !d.S && !d.B) return; }
   if(d.S){ var f = WK.cb; WK.cb = null; if(f) f(d); return; }
   if(d.B){ var t0 = performance.now(); d.F = mkUnpack(new TextDecoder().decode(d.B)); wkStat(d.B.byteLength, d.enc, performance.now() - t0); }
+  if(d.F && d.F.__frame && d.F.__seq != null){
+    var fOk = d.F.__full || (d.F.__epoch === WK.epoch && d.F.__seq === WK.seq + 1);
+    if(!fOk){
+      WK.F = null; WK.busy = false;
+      if(!WK.resync){ WK.resync = true; wkSend({cmd: "resync", now: nowTs}); }
+      return;
+    }
+    WK.epoch = d.F.__epoch; WK.seq = d.F.__seq; WK.resync = false;
+  }
   WK.F = d.F; WK.busy = false;
 }
 // (Р5.2) замер передачи кадров: байт на кадр, мс упаковки (Worker), распаковки и применения (страница); длинная задача по вине передачи —
@@ -333,7 +342,7 @@ function wkFrame(ms){
   if(WK.hand) return;
   wkApplyFrame();
   WK.pend += ms;
-  if(ms>0 && !WK.busy && WK.pend > 0){
+  if(ms>0 && !WK.busy && !WK.resync && WK.pend > 0){
     var batch = Math.min(WK.pend, FRAME_CATCHUP_MS);
     WK.pend -= batch; WK.fresh = false;
     wkSend({cmd: "adv", ms: batch, now: nowTs});
@@ -349,7 +358,7 @@ function wkToPage(then, why){
     // Кадр, который был в пути при передаче управления, уже забрал события у Worker.
     if(wkApplyFrame()){ rpRecord(); showSync(); }
     mkRestore(d.S); if(d.cp){ MK.cps = d.cp.cps; MK.cpMatch = d.cp.m; MK.lastCpTick = d.cp.t; } if(d.dlog) DLOG.by = d.dlog;   // журнал решений — вне снимка, с переходом
-    WK.on = false; WK.hand = false; WK.F = null; WK.pend = 0; WK.idle = 0; clockAcc(0);
+    WK.on = false; WK.hand = false; WK.F = null; WK.pend = 0; WK.idle = 0; WK.epoch = -1; WK.seq = 0; WK.resync = false; clockAcc(0);
     var A = WK.after; WK.after = []; A.forEach(function(f){ f(); }); };
   WK.w.postMessage({cmd: "snap", cp: !WK.local, now: nowTs});
 }
@@ -367,7 +376,7 @@ function wkPageFrame(dt){
     WK.stay = edited ? "правки карты с этой страницы" : "редактор"; return; }
   if(wkMode()){ WK.idle = 0; return; }
   WK.idle += dt; if(WK.idle < WK_IDLE_MS) return;
-  WK.on = true; WK.busy = true; WK.idle = 0; WK.pend = 0; WK.F = null; WK.fresh = false;
+  WK.on = true; WK.busy = true; WK.idle = 0; WK.pend = 0; WK.F = null; WK.fresh = false; WK.epoch = -1; WK.seq = 0; WK.resync = false;
   WK.w.postMessage({cmd: "restore", S: mkSnapshot(), cp: {cps: MK.cps, m: MK.cpMatch, t: MK.lastCpTick}, dlog: DLOG.by, now: nowTs});
 }
 // управление, которое меняет игру: событие задерживается, симуляция переходит на страницу, событие повторяется

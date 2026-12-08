@@ -680,17 +680,12 @@ function d3FlyThru(){
   return {eye: e, tgt: t};
 }
 
-var D3_NULLGRAD = {addColorStop: function(){}};
-var D3_NULLCTX = (typeof Proxy !== "undefined") ? new Proxy({}, {get: function(t, k){
-  if(k in t) return t[k];
-  if(k === "createLinearGradient" || k === "createRadialGradient" || k === "createPattern") return function(){ return D3_NULLGRAD; };
-  if(k === "measureText") return function(){ return {width: 0}; };
-  if(k === "getTransform") return function(){ return {a: 1, b: 0, c: 0, d: 1, e: 0, f: 0}; };
-  return function(){};
-}, set: function(t, k, v){ t[k] = v; return true; }}) : null;
+// (R-5, v652-x20) при активном 3D 2D-радар скрыт — обновляем только _visFacing и DOM HUD без прогона draw() через Proxy
 function d3Draw2D(){
-  if(!D3_NULLCTX){ draw(); return; }
-  var c0 = ctx; ctx = D3_NULLCTX; try{ draw(); } finally { ctx = c0; }
+  if(typeof updateVisFacing === "function") updateVisFacing();
+  if(typeof drawHud === "function" && typeof draw !== "undefined" && !draw.noHud){
+    drawHud(typeof countLiveContacts === "function" ? countLiveContacts() : 0);
+  }
 }
 
 // ---------- Загрузка оптимизированного визуального меша (V3D1) ----------
