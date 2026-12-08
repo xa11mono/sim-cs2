@@ -60,6 +60,9 @@ function lookWantPitchDeg(b: Bot, look: LookPoint | null): number{
     var aimH = look.aimHeight != null ? look.aimHeight : (VIS_EYE.stand - 2);
     tz = tzBase + aimH;
   } else {
+    if(b._killHowT != null && tick - b._killHowT <= 24 && b._aimPitch != null && (b.curSpeed || 0) < 10){
+      return b._aimPitch;
+    }
     var ap = lookPathAheadPoint(b);
     if(!ap) return 0;
     tx = ap.x; ty = ap.y; tz = ap.z + (VIS_EYE.stand - 2);

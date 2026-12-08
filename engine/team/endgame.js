@@ -122,7 +122,7 @@ function endgameBrain(){
         }
         var sitesO = ["A","B"].sort(function(p, q){ return DM.hypot(SITES[q].x-hunter.x, SITES[q].y-hunter.y) - DM.hypot(SITES[p].x-hunter.x, SITES[p].y-hunter.y); });
         var kL = bSite || ERl[b.id] || (ERl[b.id] = sitesO[Math.max(0, oi - 1) % 2]);
-        var gL = GEO[kL], lp = (gL && gL.anchor) || SITES[kL];
+        var lp = siteDefCenter(kL);
         if(setPost(b, lp, {x:kp.x, y:kp.y}, true, "endhunt").ok && !(b._egL && b._egL.round === roundNum && b._egL.k === kL)){ b._egL = {round:roundNum, k:kL};
           voiceLog(team, "egline"+b.id+roundNum, b.id, "держу "+kL+" — "+hunter.id+" на нём, не дадим поставить"); }
         return;
@@ -151,7 +151,7 @@ function endgameBrain(){
             voiceLog(team, "egbf"+b.id+roundNum, b.id, "захожу на них с другой стороны"); } return; } }
       }
       if(bSite && b !== hunter && !(BS && BS.ord.indexOf(b.id) === 0) && (kAge > (hunting ? 6 : 3)*TICK_HZ || d > 700)){
-        var gS = GEO[bSite], sp = (gS && gS.anchor) || SITES[bSite];
+        var sp = siteDefCenter(bSite);
         if(setPost(b, sp, {x:kp.x, y:kp.y}, true, "endhunt").ok && !(b._egL && b._egL.round === roundNum && b._egL.k === bSite)){ b._egL = {round:roundNum, k:bSite};
           voiceLog(team, "egbs"+b.id+roundNum, b.id, "бомба "+bSite+", иду"); }
         return;

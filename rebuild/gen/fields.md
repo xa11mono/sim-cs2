@@ -23,7 +23,7 @@
 | `phase` | 1 | 1 | `tPhaseSet · igl` |
 | `lookReason` | 2 | 2 | `lookReasonSet · look-arbiter`, `lookApply · look-arbiter` |
 | `_lookLvl` | 1 | 1 | `lookApply · look-arbiter` |
-| `heardSound` | 2 | 2 | `knowHear · knowledge`, `knowSound · knowledge` |
+| `heardSound` | 3 | 2 | `knowHear · knowledge`, `knowSound · knowledge` |
 | `lastIntel` | 1 | 1 | `knowIntel · knowledge` |
 | `planting` | 6 | 3 | `bombActReset · bomb`, `resetBomb · bomb`, `bombTick · bomb` |
 | `defusing` | 5 | 3 | `bombActReset · bomb`, `resetBomb · bomb`, `bombTick · bomb` |
@@ -139,13 +139,13 @@
 
 ## `facing`
 
-- **хозяин** `handTurn · turn` — 3 (стр. 228, 235, 238)
-- **хозяин** `lookTick · turn` — 2 (стр. 144, 162)
-- **хозяин** `freezeLookTick · turn` — 2 (стр. 270, 286)
+- **хозяин** `handTurn · turn` — 3 (стр. 231, 238, 241)
+- **хозяин** `lookTick · turn` — 2 (стр. 147, 165)
+- **хозяин** `freezeLookTick · turn` — 2 (стр. 273, 289)
 - **хозяин** `lookFace · turn` — 1 (стр. 9)
 - **хозяин** `lookTurnBy · turn` — 1 (стр. 10)
 - **хозяин** `lookReset · turn` — 1 (стр. 11)
-- **хозяин** `lookTrack · turn` — 1 (стр. 205)
+- **хозяин** `lookTrack · turn` — 1 (стр. 208)
 
 ## `walking`
 
@@ -164,22 +164,22 @@
 
 ## `post`
 
-- **хозяин** `setPostDo · task` — 1 (стр. 446)
-- **хозяин** `clearPostDo · task` — 1 (стр. 498)
-- **хозяин** `placeResetPost · task` — 1 (стр. 507)
+- **хозяин** `setPostDo · task` — 1 (стр. 454)
+- **хозяин** `clearPostDo · task` — 1 (стр. 506)
+- **хозяин** `placeResetPost · task` — 1 (стр. 515)
 
 не бот (то же имя у другого объекта — в проверку владения не идёт): `labChapters · lab-chapters` (46 W)
 
 ## `_task`
 
 - **хозяин** `routeTick · task` — 1 (стр. 66)
-- **хозяин** `setPostDo · task` — 1 (стр. 401)
-- **хозяин** `clearPostDo · task` — 1 (стр. 498)
-- **хозяин** `placeResetTask · task` — 1 (стр. 508)
+- **хозяин** `setPostDo · task` — 1 (стр. 409)
+- **хозяин** `clearPostDo · task` — 1 (стр. 506)
+- **хозяин** `placeResetTask · task` — 1 (стр. 516)
 
 ## `_reposUntil`
 
-- **хозяин** `taskKeep · task` — 1 (стр. 253)
+- **хозяин** `taskKeep · task` — 1 (стр. 261)
 
 ## `_waitPopUntil`
 
@@ -191,23 +191,23 @@
 
 ## `_tradeUntil`
 
-- **хозяин** `tradeAlertSet · intel` — 1 (стр. 420)
-- **хозяин** `tradeEnd · intel` — 1 (стр. 423)
+- **хозяин** `tradeAlertSet · intel` — 1 (стр. 422)
+- **хозяин** `tradeEnd · intel` — 1 (стр. 425)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `tradeStart · intel` (419 o)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `tradeStart · intel` (421 o)
 
 ## `_tradeLock`
 
-- **хозяин** `tradeEnd · intel` — 1 (стр. 423)
+- **хозяин** `tradeEnd · intel` — 1 (стр. 425)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `tradeStart · intel` (419 o)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `tradeStart · intel` (421 o)
 
 ## `state`
 
 - **хозяин** `fightStateDo · fight-state` — 1 (стр. 4)
 - **хозяин** `fightReset · fight-state` — 1 (стр. 13)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `dropBomb · bomb` (112 bomb), `bombTick · bomb` (260 bomb; 301 bomb; 318 bomb), `exuThrown · exec-sync` (70 it), `exuLanded · exec-sync` (82 it), `exuFail · exec-sync` (86 it), `exuReassign · exec-sync` (138 it), `exuTick · exec-sync` (150 it; 152 it; 156 it), `bombPassTick · sound` (87 bomb), `checkRoundEnd · round` (141 bomb), `dvTick · modes` (181 bomb; 182 bomb), `mapEdQueueSave · map-walls` (66 S; 67 S), `mapEdSaveNow · map-walls` (74 S; 81 S; 82 S)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `dropBomb · bomb` (116 bomb), `bombTick · bomb` (264 bomb; 305 bomb; 322 bomb), `exuThrown · exec-sync` (70 it), `exuLanded · exec-sync` (82 it), `exuFail · exec-sync` (86 it), `exuReassign · exec-sync` (138 it), `exuTick · exec-sync` (150 it; 152 it; 156 it), `bombPassTick · sound` (104 bomb), `checkRoundEnd · round` (141 bomb), `dvTick · modes` (181 bomb; 182 bomb), `mapEdQueueSave · map-walls` (66 S; 67 S), `mapEdSaveNow · map-walls` (74 S; 81 S; 82 S)
 
 ## `nadeTask`
 
@@ -216,11 +216,11 @@
 - **хозяин** `(верх файла) · smoke` — 1 (стр. 104)
 - **хозяин** `nadeAskFlash · plan` — 1 (стр. 236)
 - **хозяин** `assignNadeDo · throw-checks` — 1 (стр. 62)
-- **хозяин** `lineupTick · lineups` — 1 (стр. 288)
-- **хозяин** `nadeTaskEnd · decide` — 1 (стр. 264)
-- **хозяин** `resetNades · decide` — 1 (стр. 273)
+- **хозяин** `lineupTick · lineups` — 1 (стр. 292)
+- **хозяин** `nadeTaskEnd · decide` — 1 (стр. 275)
+- **хозяин** `resetNades · decide` — 1 (стр. 284)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `lineupTick · lineups` (222 solo)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `lineupTick · lineups` (226 solo)
 
 ## `holding`
 
@@ -233,7 +233,7 @@
 
 ## `crouching`
 
-- **хозяин** `placeStance · task` — 1 (стр. 506)
+- **хозяин** `placeStance · task` — 1 (стр. 514)
 
 ## `path`
 
@@ -262,35 +262,35 @@
 
 ## `heardSound`
 
+- **хозяин** `knowSound · knowledge` — 2 (стр. 109, 116)
 - **хозяин** `knowHear · knowledge` — 1 (стр. 104)
-- **хозяин** `knowSound · knowledge` — 1 (стр. 106)
 
 ## `lastIntel`
 
-- **хозяин** `knowIntel · knowledge` — 1 (стр. 109)
+- **хозяин** `knowIntel · knowledge` — 1 (стр. 123)
 
 ## `planting`
 
-- **хозяин** `bombTick · bomb` — 4 (стр. 247, 254, 259, 273)
+- **хозяин** `bombTick · bomb` — 4 (стр. 251, 258, 263, 277)
 - **хозяин** `bombActReset · bomb` — 1 (стр. 19)
-- **хозяин** `resetBomb · bomb` — 1 (стр. 100)
+- **хозяин** `resetBomb · bomb` — 1 (стр. 104)
 
 ## `defusing`
 
-- **хозяин** `bombTick · bomb` — 3 (стр. 316, 318, 357)
+- **хозяин** `bombTick · bomb` — 3 (стр. 320, 322, 361)
 - **хозяин** `bombActReset · bomb` — 1 (стр. 19)
-- **хозяин** `resetBomb · bomb` — 1 (стр. 100)
+- **хозяин** `resetBomb · bomb` — 1 (стр. 104)
 
 ## `_route`
 
 - **хозяин** `routeTick · task` — 2 (стр. 58, 65)
-- **хозяин** `routeDrop · task` — 2 (стр. 251, 252)
+- **хозяин** `routeDrop · task` — 2 (стр. 259, 260)
 - **хозяин** `startRoute · task` — 1 (стр. 52)
-- **хозяин** `setPostDo · task` — 1 (стр. 365)
+- **хозяин** `setPostDo · task` — 1 (стр. 373)
 
 ## `_routeDone`
 
-- **хозяин** `routeDrop · task` — 2 (стр. 251, 252)
+- **хозяин** `routeDrop · task` — 2 (стр. 259, 260)
 - **хозяин** `routeTick · task` — 1 (стр. 65)
 
 ## `baseX`
@@ -330,7 +330,7 @@
 
 ## `_aimFix`
 
-- **хозяин** `lookSetAimFix · turn` — 1 (стр. 292)
+- **хозяин** `lookSetAimFix · turn` — 1 (стр. 295)
 
 ## `_ammoFor`
 
@@ -338,11 +338,11 @@
 
 ## `_area`
 
-- **хозяин** `navSetArea · levels` — 1 (стр. 677)
+- **хозяин** `navSetArea · levels` — 1 (стр. 678)
 
 ## `_blind`
 
-- **хозяин** `soundSetBlind · sound` — 1 (стр. 230)
+- **хозяин** `soundSetBlind · sound` — 1 (стр. 248)
 
 ## `_blindBy`
 
@@ -354,11 +354,11 @@
 
 ## `_climb`
 
-- **хозяин** `navSetClimb · levels` — 1 (стр. 679)
+- **хозяин** `navSetClimb · levels` — 1 (стр. 680)
 
 ## `_contact`
 
-- **хозяин** `contactSetContact · contact` — 1 (стр. 398)
+- **хозяин** `contactSetContact · contact` — 1 (стр. 399)
 
 ## `_covLog`
 
@@ -370,7 +370,7 @@
 
 ## `_detour`
 
-- **хозяин** `taskSetDetour · task` — 1 (стр. 554)
+- **хозяин** `taskSetDetour · task` — 1 (стр. 563)
 
 ## `_dmgBy`
 
@@ -378,7 +378,7 @@
 
 ## `_drawUntil`
 
-- **хозяин** `equipmentSetDrawUntil · items` — 1 (стр. 341)
+- **хозяин** `equipmentSetDrawUntil · items` — 1 (стр. 357)
 
 ## `_egC`
 
@@ -386,7 +386,7 @@
 
 ## `_fall`
 
-- **хозяин** `navSetFall · levels` — 1 (стр. 680)
+- **хозяин** `navSetFall · levels` — 1 (стр. 681)
 
 ## `_fc`
 
@@ -394,7 +394,7 @@
 
 ## `_fillLock`
 
-- **хозяин** `taskSetFillLock · task` — 1 (стр. 555)
+- **хозяин** `taskSetFillLock · task` — 1 (стр. 564)
 
 ## `_fireExit`
 
@@ -410,7 +410,7 @@
 
 ## `_flee`
 
-- **хозяин** `bombSetFlee · bomb` — 1 (стр. 369)
+- **хозяин** `bombSetFlee · bomb` — 1 (стр. 373)
 
 ## `_heDone`
 
@@ -443,27 +443,27 @@
 
 ## `_knife`
 
-- **хозяин** `equipmentSetKnife · items` — 1 (стр. 343)
+- **хозяин** `equipmentSetKnife · items` — 1 (стр. 359)
 
 ## `_landAt`
 
-- **хозяин** `navSetLandAt · levels` — 1 (стр. 681)
+- **хозяин** `navSetLandAt · levels` — 1 (стр. 682)
 
 ## `_lkC`
 
-- **хозяин** `lookSetLkC · look` — 1 (стр. 547)
+- **хозяин** `lookSetLkC · look` — 1 (стр. 560)
 
 ## `_lkPt`
 
-- **хозяин** `lookSetLkPt · look` — 1 (стр. 548)
+- **хозяин** `lookSetLkPt · look` — 1 (стр. 561)
 
 ## `_lkTop`
 
-- **хозяин** `lookSetLkTop · look` — 1 (стр. 549)
+- **хозяин** `lookSetLkTop · look` — 1 (стр. 562)
 
 ## `_lkZ`
 
-- **хозяин** `lookSetLkZ · look` — 1 (стр. 550)
+- **хозяин** `lookSetLkZ · look` — 1 (стр. 563)
 
 ## `_lurkArr`
 
@@ -499,7 +499,7 @@
 
 ## `_onPistol`
 
-- **хозяин** `soundSetOnPistol · sound` — 1 (стр. 232)
+- **хозяин** `soundSetOnPistol · sound` — 1 (стр. 250)
 
 ## `_probe`
 
@@ -507,7 +507,7 @@
 
 ## `_probeLock`
 
-- **хозяин** `taskSetProbeLock · task` — 1 (стр. 556)
+- **хозяин** `taskSetProbeLock · task` — 1 (стр. 565)
 
 ## `_reloading`
 
@@ -515,15 +515,15 @@
 
 ## `_roamSoundHandled`
 
-- **хозяин** `roamSetRoamSoundHandled · fov` — 1 (стр. 80)
+- **хозяин** `roamSetRoamSoundHandled · fov` — 1 (стр. 89)
 
 ## `_roamSoundLockUntil`
 
-- **хозяин** `roamSetRoamSoundLockUntil · fov` — 1 (стр. 81)
+- **хозяин** `roamSetRoamSoundLockUntil · fov` — 1 (стр. 90)
 
 ## `_saveSpot`
 
-- **хозяин** `retakeSetSaveSpot · save-retake` — 1 (стр. 528)
+- **хозяин** `retakeSetSaveSpot · save-retake` — 1 (стр. 532)
 
 ## `_sawEnemy`
 
@@ -531,7 +531,7 @@
 
 ## `_secAmmo`
 
-- **хозяин** `equipmentSetSecAmmo · items` — 1 (стр. 344)
+- **хозяин** `equipmentSetSecAmmo · items` — 1 (стр. 360)
 
 ## `_stabT`
 
@@ -543,7 +543,7 @@
 
 ## `_stopPlantUntil`
 
-- **хозяин** `bombSetStopPlantUntil · bomb` — 1 (стр. 370)
+- **хозяин** `bombSetStopPlantUntil · bomb` — 1 (стр. 374)
 
 ## `_stopWhy`
 
@@ -559,7 +559,7 @@
 
 ## `alive`
 
-- `knowRoundStart · knowledge` — 1 (стр. 310)
+- `knowRoundStart · knowledge` — 1 (стр. 324)
 - `knowKill · events` — 1 (стр. 250)
 - **хозяин** `damageSetAlive · damage` — 1 (стр. 262)
 - `plCardUpdate · scoreboard` — 1 (стр. 428)
@@ -578,7 +578,7 @@
 
 ## `atPost`
 
-- **хозяин** `taskSetAtPost · task` — 1 (стр. 557)
+- **хозяин** `taskSetAtPost · task` — 1 (стр. 566)
 
 ## `blindUntil`
 
@@ -630,7 +630,7 @@
 ## `kit`
 
 - `buyFullKit · economy` — 2 (стр. 271, 292)
-- **хозяин** `equipmentSetKit · items` — 1 (стр. 345)
+- **хозяин** `equipmentSetKit · items` — 1 (стр. 361)
 
 ## `lastShotTick`
 
@@ -642,7 +642,7 @@
 
 ## `lookTarget`
 
-- **хозяин** `lookSetLookTarget · turn` — 1 (стр. 293)
+- **хозяин** `lookSetLookTarget · turn` — 1 (стр. 296)
 
 ## `money`
 
@@ -650,7 +650,7 @@
 
 ## `nadeQueue`
 
-- **хозяин** `nadeSetNadeQueue · decide` — 1 (стр. 278)
+- **хозяин** `nadeSetNadeQueue · decide` — 1 (стр. 289)
 
 ## `nades`
 
@@ -670,7 +670,7 @@
 
 ## `primary`
 
-- **хозяин** `equipmentSetPrimary · items` — 1 (стр. 346)
+- **хозяин** `equipmentSetPrimary · items` — 1 (стр. 362)
 
 ## `reloadUntil`
 
@@ -678,35 +678,35 @@
 
 ## `retakeRole`
 
-- **хозяин** `retakeSetRetakeRole · save-retake` — 1 (стр. 529)
+- **хозяин** `retakeSetRetakeRole · save-retake` — 1 (стр. 533)
 
 ## `roamCheckStart`
 
-- **хозяин** `roamSetRoamCheckStart · fov` — 1 (стр. 83)
+- **хозяин** `roamSetRoamCheckStart · fov` — 1 (стр. 92)
 
 ## `roamCheckUntil`
 
-- **хозяин** `roamSetRoamCheckUntil · fov` — 1 (стр. 84)
+- **хозяин** `roamSetRoamCheckUntil · fov` — 1 (стр. 93)
 
 ## `roamChecking`
 
-- **хозяин** `roamSetRoamChecking · fov` — 1 (стр. 82)
+- **хозяин** `roamSetRoamChecking · fov` — 1 (стр. 91)
 
 ## `roamIdx`
 
-- **хозяин** `roamSetRoamIdx · fov` — 1 (стр. 85)
+- **хозяин** `roamSetRoamIdx · fov` — 1 (стр. 94)
 
 ## `roamLookPt`
 
-- **хозяин** `roamSetRoamLookPt · fov` — 1 (стр. 86)
+- **хозяин** `roamSetRoamLookPt · fov` — 1 (стр. 95)
 
 ## `roamPrevPt`
 
-- **хозяин** `roamSetRoamPrevPt · fov` — 1 (стр. 87)
+- **хозяин** `roamSetRoamPrevPt · fov` — 1 (стр. 96)
 
 ## `roamTarget`
 
-- **хозяин** `roamSetRoamTarget · fov` — 1 (стр. 88)
+- **хозяин** `roamSetRoamTarget · fov` — 1 (стр. 97)
 
 ## `roundDmg`
 
@@ -718,11 +718,11 @@
 
 ## `secondary`
 
-- **хозяин** `equipmentSetSecondary · items` — 1 (стр. 347)
+- **хозяин** `equipmentSetSecondary · items` — 1 (стр. 363)
 
 ## `setupLook`
 
-- **хозяин** `taskSetSetupLook · task` — 1 (стр. 558)
+- **хозяин** `taskSetSetupLook · task` — 1 (стр. 567)
 
 ## `stateSince`
 
@@ -738,22 +738,22 @@
 
 ## `weapon`
 
-- **хозяин** `equipmentSetWeapon · items` — 1 (стр. 350)
+- **хозяин** `equipmentSetWeapon · items` — 1 (стр. 366)
 
 ## `x`
 
 - **хозяин** `moveSetX · move` — 1 (стр. 229)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (112 bomb), `bombTick · bomb` (235 bomb; 260 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (512 c), `knowSources · knowledge` (377 q), `knowApply · events` (71 h), `knowKill · events` (270 B.hyps[0]), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (131 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (87 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (948 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (239 bomb; 264 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (512 c), `knowSources · knowledge` (391 q), `knowApply · events` (71 h), `knowKill · events` (270 B.hyps[0]), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (132 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (104 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (955 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `y`
 
 - **хозяин** `moveSetY · move` — 1 (стр. 230)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (112 bomb), `bombTick · bomb` (235 bomb; 260 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (512 c), `knowSources · knowledge` (377 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (131 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (87 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (948 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (239 bomb; 264 bomb), `saveOppProfile · tactics` (55 o), `habitAdd · ct-setup` (512 c), `knowSources · knowledge` (391 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (411 h), `infoGo · ct-early` (360 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (132 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (274 t), `nadesTick · damage` (227 n), `bombPassTick · sound` (104 bomb), `dvTick · modes` (181 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (955 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `z`
 
-- **хозяин** `navSetZ · levels` — 1 (стр. 682)
+- **хозяин** `navSetZ · levels` — 1 (стр. 683)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyNavTransform · zones` (241 q), `bombTick · bomb` (260 bomb), `hurtReactTick · contact` (369 q), `teamNadePlan · plan` (90 w), `nadesTick · damage` (227 n)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyNavTransform · zones` (241 q), `bombTick · bomb` (264 bomb), `hurtReactTick · contact` (370 q), `teamNadePlan · plan` (90 w), `nadesTick · damage` (227 n)

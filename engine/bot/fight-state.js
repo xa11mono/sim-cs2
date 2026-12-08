@@ -215,17 +215,21 @@ function postKillDecide(sh, tg, vp, here){
         logEvent(sh.id+": после фрага откат — "+(sh.hp <= 45 ? "мало HP" : "их ещё "+known.length+" рядом")); return true; }
     }
   }
-  // 2) добор: известный враг рядом один (или ранен), сам цел, есть размен или перевес
-  if(!tPP && known.length <= 1 && sh.hp > 50 && (mates >= 1 || my > their || hurtK || ctMust)){
-    var pPush = (ctMust ? 0.75 : 0.35 + 0.4*pa);
-    if(hashRand(seed) < pPush){
-      var tgt = known[0] ? {x:known[0].x, y:known[0].y} : vp;
-      var sw = pickSpots("pkp"+tick+sh.id, vp, 4, {rMax:150, minGap:40, see:[tgt]})
-        .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 60; })[0] || vp;
-      taskKeep(sh, 0, "afterkill");
-      setPost(sh, sw, tgt, true, "repos:push");
-      if(sh.post && sh.post.tag === "repos:push"){ leaveHold(sh); taskKeep(sh, tick + 3*TICK_HZ, "afterkill");
-        logEvent(sh.id+": после фрага добирает — "+(known.length ? "второй рядом" : "дальше по месту фрага")); return true; }
+  // 2) добор: известный враг рядом один (или ранен), сам цел, патроны есть, не ослеплён — контекстная оценка вместо слепой монетки (B5)
+  var minAmmo = Math.max(3, Math.ceil(((sh.weapon && sh.weapon.mag) || 20) * 0.2));
+  if(!tPP && known.length <= 1 && sh.hp > 50 && !sh._reloading && (sh.ammo || 0) >= minAmmo && tick >= (sh.blindUntil || 0) && (mates >= 1 || my > their || hurtK || ctMust)){
+    var tgt = known[0] ? {x:known[0].x, y:known[0].y} : vp;
+    if(!smokeBlocks(sh.x, sh.y, tgt.x, tgt.y)){
+      var pushScore = (ctMust ? 2.0 : 0) + (hurtK ? 1.8 : 0) + (mates >= 1 ? 1.4 : 0) + (my > their ? 0.9 : 0) + (sh.hp >= 75 ? 0.6 : 0) + (pa - 0.5) * 1.2;
+      var doPush = pushScore >= 2.2 || (pushScore >= 1.3 && hashRand(seed) < (pushScore - 1.3) / 0.9);
+      if(doPush){
+        var sw = pickSpots("pkp"+tick+sh.id, vp, 4, {rMax:150, minGap:40, see:[tgt]})
+          .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 60; })[0] || vp;
+        taskKeep(sh, 0, "afterkill");
+        setPost(sh, sw, tgt, true, "repos:push");
+        if(sh.post && sh.post.tag === "repos:push"){ leaveHold(sh); taskKeep(sh, tick + 3*TICK_HZ, "afterkill");
+          logEvent(sh.id+": после фрага добирает — "+(known.length ? "второй рядом" : "дальше по месту фрага")); return true; }
+      }
     }
   }
   return false;
@@ -273,8 +277,11 @@ function afterKillReact(sh, tg, w){
   if((sh._visible||[]).some(function(o){ return o.alive && o !== tg; })) return false;
   var pa = prof(sh, "aggr"), pr = prof(sh, "risk"), pd = prof(sh, "disc");
   var vp = {x:tg.x, y:tg.y}, here = {x:sh.x, y:sh.y};
+  var myR = aliveCount(sh.team), theirR = aliveCount(tg.team);
+  var HT_r = teamIntel[sh.team] && teamIntel[sh.team].hurt;
   if(w && w.key === "AWP"){
-    if(pa > 0.7 && pr > 0.7 && sh._repeeked !== roundNum && hashRand(tick*37 + sh.id.charCodeAt(1)*5) < 0.35){
+    if(pa > 0.7 && pr > 0.7 && sh.hp > 60 && (sh.ammo || 0) > 0 && tick >= (sh.blindUntil || 0) &&
+       foesNear.length <= 1 && (mates >= 1 || myR >= theirR) && sh._repeeked !== roundNum && hashRand(tick*37 + sh.id.charCodeAt(1)*5) < 0.35){
       sh._repeeked = roundNum;
       logEvent(sh.id+" (AWP): рискует — остаётся на том же угле");
       return true;
@@ -302,7 +309,11 @@ function afterKillReact(sh, tg, w){
   // это его новая точка (роль больше не возвращает на старую)
   var pkR = postKillDecide(sh, tg, vp, here); if(pkR) return true;
   var foes700 = foesNear.filter(function(o){ return nearP(o.x, o.y, o.z, sh.x, sh.y, sh.z, 700); });
-  if(mates >= 1 && roundGoal(sh.team) !== "keepGuns" && pa >= 0.75 && pr >= 0.7 && sh.hp > 60 && foes700.length >= 1 && foes700.length <= 2 && hashRand(tick*41 + sh.id.charCodeAt(1)*3) < pa*0.6){
+  var swingAmmo = Math.max(4, Math.ceil(((w && w.mag) || 20) * 0.25));
+  var swingHurt = foes700.some(function(o){ var hk = HT_r && HT_r[o.id]; return hk && hk.hp <= 40 && tick - hk.tick < 8*TICK_HZ; });
+  if(mates >= 1 && roundGoal(sh.team) !== "keepGuns" && pa >= 0.75 && pr >= 0.7 && sh.hp > 60 && !sh._reloading &&
+     (sh.ammo || 0) >= swingAmmo && tick >= (sh.blindUntil || 0) && foes700.length >= 1 && foes700.length <= 2 &&
+     !smokeBlocks(sh.x, sh.y, vp.x, vp.y) && (myR >= theirR || swingHurt) && hashRand(tick*41 + sh.id.charCodeAt(1)*3) < pa*0.6){
     var sw = pickSpots("swing"+tick+sh.id, vp, 3, {rMax:140, minGap:40})[0] || vp;
     var nf = foesNear.slice().sort(function(a, c){ return DM.hypot(a.x-vp.x, a.y-vp.y) - DM.hypot(c.x-vp.x, c.y-vp.y); })[0];
     if(!setPostRenew(sh, "afterkill", sw, {x:nf.x, y:nf.y}, true, "repos:swing").ok || !sh.post || sh.post.tag !== "repos:swing") return false;   // (этап B, М2)

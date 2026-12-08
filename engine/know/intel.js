@@ -77,7 +77,8 @@ function teamInfoTick(){
       if(!(LS[e.id] && tick - LS[e.id] < 8)){ LS[e.id] = tick;
         // сам видит — знает сразу (lastIntel), команда — через колл
         commSend(b.team, {type:"spotted", x:e.x, y:e.y, z:e.z, id:e.id, by:b.id, conf:1}, b.id);   // (18.11) z — этаж, где его видели (взгляд «по ходу его движения», 270)
-        if(e.curSpeed < 30 && bomb.state !== "planted") habitAdd(e.id, e.x, e.y, 0.125); }
+        var visSpd = (e.px != null && e.py != null) ? DM.hypot(e.x - e.px, e.y - e.py) * TICK_HZ : 0;
+        if(visSpd < 30 && bomb.state !== "planted") habitAdd(e.id, e.x, e.y, 0.125); }
       // (изоляция, P-C) носитель — по C4 на спине, если она видна на модели (KNOW.seeC4Back, источники — ISOLATION.md) и спина на виду (backSeen)
       if(KNOW.seeC4Back && bomb && bomb.state === "carried" && bomb.carrier === e && backSeen(b, e)){
         var prevCar = teamIntel[b.team].carrier;
@@ -285,7 +286,8 @@ function intelDeath(victim, killer, side){
     }
   }
   // (изоляция, M-B) место погибшего знает команда убийцы (убийца его видел); смерть без убийцы-врага (бомба, падение) — места не знают
-  if(killer && killer.team !== victim.team && (victim.curSpeed||0) < 40 && !(bomb && bomb.state === "planted")) habitAdd(victim.id, victim.x, victim.y, 1);
+  var vicVisSpd = (victim.px != null && victim.py != null) ? DM.hypot(victim.x - victim.px, victim.y - victim.py) * TICK_HZ : 0;
+  if(killer && killer.team !== victim.team && vicVisSpd < 40 && !(bomb && bomb.state === "planted")) habitAdd(victim.id, victim.x, victim.y, 1);
   // ---- размен как рефлекс (про-уровень: тиммейт умер рядом — ближайший
   // сразу выходит на убийцу, пока тот перезаряжается/меняет позицию; это
   // срывает бота с тактики на ~3.5с). Разменивают 1–2 ближайших ПО ПУТИ.

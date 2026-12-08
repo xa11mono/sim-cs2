@@ -62,6 +62,18 @@ function lookCands0(b, W){
       if(bzOf(lr.x, lr.y) !== j) continue;
       var er = bots.filter(function(o){ return o.id === eidr; })[0]; if(!er || !er.alive) continue;
       lkBest = lr; lkAge = tick - lr.tick; }
+    // Если враг обнаружен не в самой зоне j, а в соседней к ней зоне nn (напр., Underpath → B Short), привязываем фокус к порталу входа
+    if(!lkBest && BZ.nbr[j] && BZ.nbr[j].length){
+      var adjAge = 5*TICK_HZ + 1;
+      for(var eidn in BLr){ var lrn = BLr[eidn]; if(!lrn || tick - lrn.tick > 5*TICK_HZ || tick - lrn.tick >= adjAge) continue;
+        var jn = bzOf(lrn.x, lrn.y);
+        if(jn >= 0 && jn !== j && BZ.nbr[j].indexOf(jn) >= 0){
+          var ern = bots.filter(function(o){ return o.id === eidn; })[0]; if(!ern || !ern.alive) continue;
+          ref = (BZ.portal && BZ.portal[j] && BZ.portal[j][jn]) || {x:lrn.x, y:lrn.y, z:lrn.z};
+          adjAge = tick - lrn.tick;
+        }
+      }
+    }
     if(lkBest && LOOK.lkRef !== false) ref = lkBest;
     var apZ = !lkBest ? appearPoint(b, (nBest >= 0 && nVal > beliefZoneKnown(team, j)) ? nBest : j) : null;
     var smp = ZONE_SAMPLES[zid] || [cz], c = null, cd = Infinity;
@@ -69,10 +81,11 @@ function lookCands0(b, W){
       var d0 = DM.hypot(pt.x-b.x, pt.y-b.y);
       if(d0 >= 200) return pt;
       var ext = {x:b.x+(pt.x-b.x)/d0*200, y:b.y+(pt.y-b.y)/d0*200, z:pt.z};
-      return hasLOS(b.x, b.y, ext.x, ext.y, b.z, ext.z) ? ext : null;
+      // Точка pt уже проверена на hasLOS и lookControlPoint; если продление на 200 px упирается в дальнюю стену коридора — не выкидываем реальный проход!
+      return (hasLOS(b.x, b.y, ext.x, ext.y, b.z, ext.z) && lookControlPoint(b, ext)) ? ext : pt;
     };
     smp.forEach(function(q){ var dq = DM.hypot(q.x-b.x, q.y-b.y); if(dq < 50) return;
-      var key = ref ? DM.hypot(q.x-ref.x, q.y-ref.y) : (dq < 200 ? DM.hypot(q.x-cz.x, q.y-cz.y) + 180 : dq);
+      var key = ref ? DM.hypot(q.x-ref.x, q.y-ref.y) : (dq < 140 ? DM.hypot(q.x-cz.x, q.y-cz.y) + 40 : dq);
       if(key >= cd) return;
       if(!hasLOS(b.x, b.y, q.x, q.y, b.z, q.z) || !lookControlPoint(b, q)) return;
       var qx = checkExt(q); if(!qx) return;
@@ -294,8 +307,8 @@ function lookPlan(team){
     // (v583a, владелец 17.11: «игрок 3 смотрит в смок, а Short никто не видит») угол, на который у меня линия закрыта дымом, — мне виден только
     // край дыма: вес ×LOOK_SMOKE_K (проектное число); свежий (только что видел / слышал) — как есть
     if(smokes.length) b._lkC.forEach(function(c){ if(!c.fresh && c.pt && smokeBlocks(b.x, b.y, c.pt.x, c.pt.y)){ c.sc *= LOOK_SMOKE_K; if(c.f) c.f.push(["в дым", LOOK_SMOKE_K]); } });
-    // инерция: текущее направление получает бонус
-    b._lkC.forEach(function(c){ if(c.j === b._lkZ){ c.sc *= LOOK.stick; if(c.f) c.f.push(["уже смотрит сюда", LOOK.stick]); } });
+    // инерция: текущее направление получает бонус, только если взгляд реально направлен близко к этому кандидату
+    b._lkC.forEach(function(c){ if(c.j === b._lkZ && (b.facing == null || _angOff(c.a, b.facing) < 0.9)){ c.sc *= LOOK.stick; if(c.f) c.f.push(["уже смотрит сюда", LOOK.stick]); } });
     b._lkPick = null;
   });
   // жадный делёж: самый важный угол команды берёт тот, у кого он важнее всего
@@ -468,7 +481,18 @@ function smoothLookFilter(b, look, urgent, LD){
       if(S && S.pt && !slSub(S.key) && tick - S.since < slHold(b, S, false)){
         var svis = S.pt.z != null ? lookControlPoint(b, S.pt) : (lookVisible(b, S.pt) ? S.pt : null);
         if(svis){ if(S.plan && !b.lookReason) lookReasonSet(b, "look"); return svis; }
-        var sAlt = lookControlPoint(b, appearFrom(b, S.pt)) || lookControlPoint(b, cornerLook(b, S.pt)) || lookControlPoint(b, b.post?.look);
+      }
+      var fallbackSrc = (S && S.pt) || b._lkPt;
+      if(fallbackSrc || (b.post && b.post.look)){
+        var sAlt = (fallbackSrc ? (lookControlPoint(b, appearFrom(b, fallbackSrc)) || lookControlPoint(b, cornerLook(b, fallbackSrc))) : null)
+          || lookControlPoint(b, b.post && b.post.look)
+          || lookControlPoint(b, b.post && b.post.look && cornerLook(b, b.post.look));
+        if(!sAlt && b._lkC && b._lkC.length){
+          for(var ci = 0; ci < b._lkC.length; ci++){
+            var cp = b._lkC[ci] && b._lkC[ci].pt && lookControlPoint(b, b._lkC[ci].pt);
+            if(cp){ sAlt = cp; break; }
+          }
+        }
         b._sl = S = null; LOOK_REPLAN[b.team] = true;
         if(sAlt){ lookReasonSet(b, "look"); return sAlt; }
       }

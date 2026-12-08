@@ -90,6 +90,24 @@ function buildSites(){
   var ab = pathPts(SITES.A.x, SITES.A.y, SITES.B.x, SITES.B.y);
   GEO.rotator = walk(pointAtFrac(ab, 0.5));
 }
+// (D3, H2a) реальная позиция защиты сайта k из про-ролей (проходима, видит tEntry) вместо синтетического 55/45 якоря GEO.anchor
+function siteDefCenter(k){
+  var g = GEO[k], ck = "_sdc_" + k;
+  if(spotCache[ck]) return spotCache[ck];
+  var res = null, roleNames = typeof PRO_ROLE !== "undefined" && PRO_ROLE["anchor" + k];
+  if(Array.isArray(roleNames) && typeof zonePoint === "function" && g && g.tEntry){
+    for(var i = 0; i < roleNames.length; i++){
+      var zp = zonePoint(roleNames[i], SITES[k]);
+      if(!zp || insideSolidWall(zp.x, zp.y)) continue;
+      var wp = walk(zp);
+      if(!wp || insideSolidWall(wp.x, wp.y)) continue;
+      if(hasLOS(wp.x, wp.y, g.tEntry.x, g.tEntry.y, wp.z, g.tEntry.z)){ res = wp; break; }
+      if(!res) res = wp;
+    }
+  }
+  spotCache[ck] = res || (g && g.anchor) || SITES[k];
+  return spotCache[ck];
+}
 // бомбу можно ставить только ВНУТРИ зоны сайта (если она есть); раньше
 // хватало быть в 110px от центра — и плант получался рядом с сайтом, а не на нём
 function onSite(site, x, y){

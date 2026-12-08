@@ -340,11 +340,6 @@ function ctBrainRotate(K){
       // опорник другого сайта стягивается сразу, не ждёт бомбу; держит свой сайт только свежая инфа о T у него (elseO), а не «двое неизвестно где»
       if(r === (ko === "A" ? "anchorA" : "anchorB") && aLost && Math.round(K.ct.call.count) >= 3 && elseO === 0) return 3;
       if(r === (ko === "A" ? "anchorA" : "anchorB")) return keepOther ? (K.ct.call.undefended && !(K.ct.call.unacc >= 2) && otherMass < 1 ? 3 : 99) : (allIn || K.ct.call.undefended || (need >= 3 && confirmed && otherMass < 0.35)) ? 3 : 99;
-      // "сайт пустой, опорник погиб" — это не догадка по карте вероятностей, а
-      // точный факт (в реальной игре об этом сказали бы в голос) — под такой
-      // колл идёт даже единственный живой ротатор, а не только по порогу need
-      if(r === "mid") return (K.ct.call.undefended || (K.ct.call.bombSeen && midMass < 0.9) || (need >= 2 && confirmed && midMass < 0.5)) ? 2 : 99;
-      if(r === (ko === "A" ? "anchorA" : "anchorB")) return (K.ct.call.undefended || (need >= 3 && confirmed && otherMass < 0.35)) ? 3 : 99;
       return 99;
     };
     // (v262, К4) кого послали — тот идёт до конца: ротация не снимается, когда «счёт» на сайте подтаял, при
@@ -407,9 +402,9 @@ function ctBrainSave(K){
     K.cts.forEach(function(b){ var add = 0; groundWeapons.forEach(function(G){ if(DM.hypot(G.x-b.x, G.y-b.y) < 450 && itemKnown("CT", G) && weaponValue(G.key) > weaponValue(b.primary) &&
       intelEstimate("CT", G.x, G.y, 450, 5*TICK_HZ).n === 0) add = Math.max(add, WEAPONS[G.key].price); }); equip += add/Math.max(1, K.cts.length); });
     var hopeless = (K.cts.length === 1 && tsAlive >= BAL.saveGap) || (K.cts.length <= tsAlive - BAL.saveGap) || needSecs > secs;
-    // (v158) у про после взрыва живы 2,1 CT, у ботов было 1,2: сейвят раньше
-    hopeless = hopeless || (K.cts.length >= 2 && K.cts.length <= tsAlive - 2) || (K.cts.length === 1 && tsAlive >= 3) ||
-      (K.cts.length === 1 && tsAlive === 2 && !(K.cts[0].kit && needSecs + 8 < secs)); // 2v4 — ещё пробуем, 1v3/1v4/2v5 — сейв
+    // (v158, D11) у про после взрыва живы 2,1 CT, у ботов было 1,2: 1v2 без времени с китом тоже сейв (правило 1vBAL.saveGap и N<=ts-2 — без дубля литерала 3)
+    hopeless = hopeless || (K.cts.length >= 2 && K.cts.length <= tsAlive - 2) ||
+      (K.cts.length === 1 && tsAlive === 2 && !(K.cts[0].kit && needSecs + 8 < secs));
     if(K.ct._noResave && !(needSecs > secs)) hopeless = false;
     // (v530, отметка владельца 10.11 «не идёт дефузить»: все T мертвы, до взрыва 10,9 с, дефуз 6,4 с — а оба CT шли «на сейв», включённый раньше)
     // врагов не осталось (видно по табло) — сохранять не от кого: решает только «успеть ли дефузнуть» (снятие уже включённого сейва — ниже)

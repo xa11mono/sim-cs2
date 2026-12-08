@@ -243,7 +243,7 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
     engagementSetPickTick(b, -999); engagementSetContactStreak(b, 0); engagementSetTs(b, {}); shotSetNextShotTick(b, 0);
     fightReset(b); engagementSetDecisionTick(b, -999); engagementSetForcedRetreat(b, false);
     lookReset(b); moveSetHeading(b, undefined); moveSpeed(b, 0, "reset"); placeStance(b, false, "reset"); engagementSetHoldSinceTick(b, -999); moveSetOnStairs(b, false);
-    knowIntel(b, null); moveWalk(b, false, "reset"); moveSetLastStepTick(b, -999); knowSound(b, null);
+    knowIntel(b, null); moveWalk(b, false, "reset"); moveSetLastStepTick(b, -999); knowSound(b, null); soundSetHeardReload(b, null);
     shotSetBurstCount(b, 0); shotSetLastShotTick(b, -999); reloadSetAmmoFor(b, null); reloadSetReloading(b, false); soundSetOnPistol(b, null); equipmentSetSecAmmo(b, null); soundSetBlind(b, null); fightSetFc(b, null); botTrail(b, []); equipmentSetKnife(b, false); equipmentSetDrawUntil(b, 0); moveSetStuckTicks(b, 0);
     lookSetLookTarget(b, null); lookReasonSet(b, null);
     initRoam(b);

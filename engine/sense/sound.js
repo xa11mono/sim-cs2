@@ -35,12 +35,29 @@ function emitSound(src, x, y, rOpen, rWall, kind, seed){
 function reloadHeard(b, w){
   soundEv("sndBody", "reload", b.x, b.y);
   var hs = emitSound(b, b.x, b.y, 380, 220, "reload", tick*29 + (b.id.charCodeAt(b.id.length-1)||0)*7);
-  var rlUntil = tick + Math.round(((b.weapon && b.weapon.reload) || 3) * TICK_HZ);
   hs.forEach(function(o){
-    o._heardReload = {id:b.id, x:o.heardSound.x, y:o.heardSound.y, until:rlUntil};
-    if(!o._rlVoice || o._rlVoice + 3*TICK_HZ < tick){ o._rlVoice = tick; voiceLog(o.team, "rl"+b.id, o.id, "перезарядка "+calloutName(o.heardSound.x, o.heardSound.y).replace(/^на /, "")+"!"); }
-    // по голосу знают и ближние тиммейты
-    bots.forEach(function(m){ if(m !== o && m.alive && m.team === o.team && nearP(m.x, m.y, m.z, o.x, o.y, o.z, 500)) m._heardReload = o._heardReload; });
+    // Изоляция (A3): слушатель оценивает длительность перезарядки только по оружию врага, которое видел/знает команда, а не по скрытому b.weapon.reload
+    var kn = o.know && o.know.enemies && o.know.enemies[b.id] && o.know.enemies[b.id].seen;
+    var wk = kn && (kn.weapon || kn.primary);
+    var estSec = (wk && WEAPONS[wk] && WEAPONS[wk].reload) || 2.5;
+    var rlUntil = tick + Math.round(estSec * TICK_HZ);
+    var hp = (o.heardSound && o.heardSound.src === b.id && o.heardSound.kind === "reload") ? o.heardSound : (o.ears && o.ears.length ? o.ears[o.ears.length - 1] : o.heardSound);
+    if(!hp) return;
+    soundSetHeardReload(o, {id:b.id, x:hp.x, y:hp.y, until:rlUntil, readyAt:tick});
+    var spoke = !o._rlVoice || o._rlVoice + 3*TICK_HZ < tick;
+    if(spoke){ o._rlVoice = tick; voiceLog(o.team, "rl"+b.id, o.id, "перезарядка "+calloutName(hp.x, hp.y).replace(/^на /, "")+"!"); }
+    // Информация союзникам рядом (≤500 px) — только после голосового колла и с задержкой доставки ~0.35 с (A6), не мгновенно на том же тике
+    if(spoke){
+      var callDelay = Math.round(0.35 * TICK_HZ), callReady = tick + callDelay;
+      if(callReady < rlUntil){
+        var callRec = {id:b.id, x:hp.x, y:hp.y, until:rlUntil, readyAt:callReady};
+        bots.forEach(function(m){
+          if(m !== o && m.alive && m.team === o.team && nearP(m.x, m.y, m.z, o.x, o.y, o.z, 500) && (!m._heardReload || tick >= m._heardReload.until)){
+            soundSetHeardReload(m, callRec);
+          }
+        });
+      }
+    }
   });
 }
 // пик на перезарядку: держит угол рядом (≤450), сам не в бою, HP > 50 —
@@ -49,7 +66,7 @@ function reloadPeek(b){
   var R = b._heardReload;
   // (v442, док владельца 27.10, р9: zont1x «пикает на перезарядку», сам перезаряжаясь 15/30) пикает на перезарядку врага — только с полным
   // магазином: сам перезаряжается — не выходит
-  if(!R || tick >= R.until || b._sawEnemy || b.planting || b.defusing || b.hp <= 50 || b._reloading) return false;
+  if(!R || (R.readyAt && tick < R.readyAt) || tick >= R.until || b._sawEnemy || b.planting || b.defusing || b.hp <= 50 || b._reloading) return false;
   if(b._rlPeekDone === R.until) return false;
   var d = DM.hypot(R.x-b.x, R.y-b.y); if(d > 450 || d < 60) return false;
   b._rlPeekDone = R.until;
@@ -135,9 +152,10 @@ function smokeFadeTick(){
       if(!far) return;
       sm._fadeReady[b.id] = 1;
       var a = DM.atan2(sm.y-b.y, sm.x-b.x), ex = {x: sm.x + DM.cos(a)*NADE.smoke.radius, y: sm.y + DM.sin(a)*NADE.smoke.radius};
-      knowIntel(b, {x:ex.x, y:ex.y, tick:tick, src:"call"}); // прицел на выход из дыма — префайр, если выйдет
-      knowSound(b, {x:ex.x, y:ex.y, tick:tick, team:b.team === "CT" ? "T" : "CT", src:"?", kind:"call"});
-      if(!sm._fadeVoice){ sm._fadeVoice = 1; voiceLog(b.team, "fade"+Math.round(sm.x)+b.team, b.id, "смок спадает — готовьтесь"); }
+      knowIntel(b, {x:ex.x, y:ex.y, tick:tick, src:"fade"}, "fade"); // прицел на выход из дыма — префайр, если выйдет
+      knowSound(b, {x:ex.x, y:ex.y, tick:tick, team:b.team === "CT" ? "T" : "CT", src:"?", kind:"fade"}, "fade");
+      sm._fadeVoice = sm._fadeVoice || {};
+      if(!sm._fadeVoice[b.team]){ sm._fadeVoice[b.team] = 1; voiceLog(b.team, "fade"+Math.round(sm.x)+b.team, b.id, "смок спадает — готовьтесь"); }
     });
   });
 }
@@ -230,3 +248,4 @@ function pistolBack(b){
 function soundSetBlind(bot, value){ return bot._blind = value; }
 function blindSetFire(blind, value){ blind.fire = value; }
 function soundSetOnPistol(bot, value){ return bot._onPistol = value; }
+function soundSetHeardReload(bot, value){ return bot._heardReload = value; }

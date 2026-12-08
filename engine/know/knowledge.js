@@ -103,10 +103,24 @@ function knowHear(o, s, label){
   knowSound(o, hearReal(o, s), "hearing");
   if(o.heardSound && /^приземление/.test(label || "")) o.heardSound.land = true;   // (v343) метка звука для ctLandPunish
 }
-function knowSound(o, s, origin){ var _ev = simEvIn("knowSound", arguments), was = o.heardSound; o.heardSound = s;
+var HEAR_PRIO = {hit: 5, plant: 4, defuse: 4, shots: 3, reload: 3, nade: 3, steps: 2, water: 2, zoom: 2, call: 1, fade: 1};
+function hearIsSynthetic(s){ return !!(s && (s.kind === "call" || s.kind === "fade")); }
+function knowSound(o, s, origin){ var _ev = simEvIn("knowSound", arguments), was = o.heardSound;
+  if(!s){ o.heardSound = null; o._heardCall = null; simEvOut(_ev); return; }
+  if(hearIsSynthetic(s)) o._heardCall = s;
+  if(was && was.team && s !== was){
+    var pCur = HEAR_PRIO[was.kind] || 1, pNew = HEAR_PRIO[s.kind] || 1, age = tick - was.tick;
+    if(hearIsSynthetic(s) && age < 96 && pCur > pNew){ simEvOut(_ev); return; }
+    if(!hearIsSynthetic(s) && age < 64 && pCur > pNew){ simEvOut(_ev); return; }
+  }
+  o.heardSound = s;
   if(DLOG.on && s && s !== was) dlog(o, "знание", "звук «" + (s.kind || "?") + "»" + (s.src ? " от " + s.src : ""), "_dlogK");
   simEvOut(_ev); }
-function knowIntel(o, I, origin){ var _ev = simEvIn("knowIntel", arguments); o.lastIntel = I;
+function knowIntel(o, I, origin){ var _ev = simEvIn("knowIntel", arguments), cur = o.lastIntel;
+  if(I && (I.src === "call" || I.src === "fade") && cur && tick - cur.tick < 48 && (!cur.src || cur.src === "spotted")){
+    simEvOut(_ev); return;
+  }
+  o.lastIntel = I;
   if(DLOG.on && I) dlog(o, "знание", "последнее место врага" + (I.src ? " (" + I.src + ")" : I.id ? " (видел " + I.id + ")" : ""), "_dlogK");
   simEvOut(_ev); }
 

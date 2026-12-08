@@ -33,6 +33,7 @@ interface Bot {
   _aimPitch?: number | null;
   _prevAimPitch?: number | null;
   _pitchVel?: number;
+  _killHowT?: number | null;
   /** до какого тика стоит на броске гранаты (380:312) */
   throwUntil?: number;
   /** цель взгляда прошлого тика (275) */

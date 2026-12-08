@@ -38,7 +38,7 @@ function updateRoamer(bot){
   // (после смены цели по звуку ~3с не дёргается на каждый следующий шаг —
   // иначе при двух источниках звука метался бы между точками туда-сюда)
   var snd = null, sndKey = null;
-  if(bot.heardSound && tick - bot.heardSound.tick < 4){ snd = bot.heardSound; sndKey = "own"+snd.tick; }
+  if(bot.heardSound && !hearIsSynthetic(bot.heardSound) && tick - bot.heardSound.tick < 3*TICK_HZ){ snd = bot.heardSound; sndKey = "own"+snd.tick; }
   else if(typeof teamIntel !== "undefined"){
     var TIsig = teamIntel[bot.team].sig;
     for(var si2 = TIsig.length-1; si2 >= 0; si2--){
@@ -66,9 +66,18 @@ function updateRoamer(bot){
     roamSetRoamChecking(bot, true);
     roamSetRoamCheckStart(bot, tick); roamSetRoamCheckUntil(bot, tick + ROAM_CHECK_TICKS);
     movePath(bot, [], "roam", 0);
-    // смотрим туда, откуда вероятнее придёт враг — в сторону его спавна
-    var en = bot.team==="CT" ? T_SPAWN : CT_SPAWN;
-    roamSetRoamLookPt(bot, {x:en.x, y:en.y});
+    // (H6e) смотрим на наиболее угрожаемый видимый вход на пути врага, а не слепо в центр спавна
+    var rLook = null;
+    if(typeof threatEntrances === "function"){
+      var thEnts = threatEntrances(bot.team, {x:bot.x, y:bot.y}, 650);
+      for(var ti = 0; ti < thEnts.length; ti++){
+        var te = thEnts[ti];
+        if(te && te.pt && DM.hypot(te.pt.x - bot.x, te.pt.y - bot.y) > 40 && hasLOS(bot.x, bot.y, te.pt.x, te.pt.y, bot.z, te.pt.z)){ rLook = te.pt; break; }
+      }
+    }
+    if(!rLook && typeof enemywardLook === "function") rLook = enemywardLook(bot.team, bot);
+    if(!rLook){ var en = bot.team==="CT" ? T_SPAWN : CT_SPAWN; rLook = {x:en.x, y:en.y}; }
+    roamSetRoamLookPt(bot, rLook);
   }
 }
 

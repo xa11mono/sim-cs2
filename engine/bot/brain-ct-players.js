@@ -169,13 +169,9 @@ function ctBrainPlayers(K){
       // раунд — одна из них; первые в списке чаще, последние — как офф-угол
       var names = (PRO_ROLE["anchor"+kA]), ents = [GEO[kA].tEntry].concat(entryPts(kA));
       var ni = posPickName(b, names, roundNum*131 + matchNum*977 + (kA==="A"?1:2));
-      var offP = (b.prof) ? 0.08 + 0.3*prof(b, "aggr") : 0.2; // агрессивный чаще берёт нестандартный угол
-      var off = hashRand(roundNum*577 + matchNum*31 + (kA==="A"?3:4)) < offP;
-      off = false;
-      if(off) ni = names.length - 1 - Math.floor(hashRand(roundNum*11 + matchNum)*Math.min(3, names.length));
       var nsp = namedSpot(names[ni], GEO[kA].anchor, {team: "CT", see:ents, hideFrom:[GEO[kA].tStage], key:"hold"+kA});
       var holdPt = nsp || opts[pickI];
-      if(nsp && b._holdLog !== roundNum){ holdSetHoldLog(b, roundNum); logEvent(b.id+": держит "+kA+" с «"+names[ni]+"»"+(off ? " (офф-угол)" : "")); }
+      if(nsp && b._holdLog !== roundNum){ holdSetHoldLog(b, roundNum); logEvent(b.id+": держит "+kA+" с «"+names[ni]+"»"); }
       // (плант 74%) опорник один на сайте, а туда идут 3+ (колл/гранаты выхода):
       // раньше стоял на своём угле и умирал первым, и сайт брали 4 на 0. Про в
       // такой ситуации отходит к входу CT, тянет время и остаётся живым на ретейк

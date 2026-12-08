@@ -232,16 +232,24 @@ var TASK_ROUTE_CANCEL = 8;   // задача этого уровня и выше
 var TASK_STALE = 96;   // проектное число (= POST_DWELL)
 // срок удержания задач, которые ставятся один раз (числа — те же, что были у замков своих механик). Функция, а не таблица
 // функций: снимок «Отметить момент» копирует все глобальные var (structuredClone функций не умеет)
+// (D3, F4/У-10) чистый геттер без побочных эффектов; очистка истёкших замков — в taskLocksTick(b)
 function taskKeepUntil(b, tag){
   var f = /^(contact|tradeR|fill|repos|rebal)/.exec(String(tag)); if(!f) return 0;
   if(f[1] === "contact") return b._contact && b._contact.lock ? b._contact.until : 0;   // CONTACT_HOLD
-  if(f[1] === "tradeR"){ var L = b._tradeLock; if(!L) return 0;   // окно размена 3,5 с; кончилось, а убийцу не сняли — туда же второй раз не лезет
-    if(tick >= L.until){ knowAvoidPeek(b, L.at, 6); tradeEnd(b); return 0; } return L.until; }
-  if(f[1] === "fill"){ var FL = b._fillLock; if(!FL) return 0;   // ≤ 15 с, пока план не сдвинулся (T — смена фазы, CT — «играем ретейк»), бомба
-    if(tick >= FL.until || (bomb && bomb.state === "planted") || (FL.team === "T" ? !(teamTac.T && teamTac.T.phase === FL.ph) : !!(teamTac.CT && teamTac.CT.playRetake))){ taskSetFillLock(b, null); return 0; }
+  if(f[1] === "tradeR"){ var L = b._tradeLock; return (L && tick < L.until) ? L.until : 0; }
+  if(f[1] === "fill"){ var FL = b._fillLock;
+    if(!FL || tick >= FL.until || (bomb && bomb.state === "planted") || (FL.team === "T" ? !(teamTac.T && teamTac.T.phase === FL.ph) : !!(teamTac.CT && teamTac.CT.playRetake))) return 0;
     return FL.until; }
   if(f[1] === "repos") return b._reposUntil || 0;
   return b._rebal && b._rebal.round === roundNum ? Infinity : 0;   // ребаланс — до конца раунда
+}
+function taskLocksTick(b){
+  var L = b._tradeLock;
+  if(L && tick >= L.until){ knowAvoidPeek(b, L.at, 6); tradeEnd(b); }
+  var FL = b._fillLock;
+  if(FL && (tick >= FL.until || (bomb && bomb.state === "planted") || (FL.team === "T" ? !(teamTac.T && teamTac.T.phase === FL.ph) : !!(teamTac.CT && teamTac.CT.playRetake)))){
+    taskSetFillLock(b, null);
+  }
 }
 // (17.11, перестройка, фаза 3 шаг 3) срок перестановки в бою (repos:*) — у арбитра места: механики не пишут свой замок _reposUntil
 // (было 32 места в 8 файлах), а просят taskKeep(b, до_тика, причина); читают — taskKeepUntil(b, "repos"). Причина — b._keepWhy
@@ -510,6 +518,7 @@ function postArrivalFloorMatches(targetZ, botZ){
   return navSameFloorZ(targetZ, botZ, FLOOR_TIER_Z);
 }
 function updatePost(b){
+  taskLocksTick(b);
   if(!b.post || b.state !== "patrol"){ taskSetAtPost(b, false); return; }
   var ep = fireSafe(b.post, b);
   if(ep !== b.post && b.atPost && DM.hypot(ep.x-b.baseX, ep.y-b.baseY) > 34){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }

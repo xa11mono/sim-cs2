@@ -81,7 +81,7 @@ function flankPost(b, F, planted){
   // с последней его зоны на сайт (вход CT), без захода на сторону T
   if(CF.end === "site"){
     var rr = CF.route[fk] || [], lastZ = rr.length ? zonePoint(rr[rr.length-1], g.ctEntry) : null;
-    var ptsS = [{p: lastZ || g.ctEntry, look: SITES[F.site], tag: "flank0"}, {p: planted && ctBombPos() ? walk(ctBombPos()) : g.anchor, look: g.tEntry, tag: "flank1"}];
+    var ptsS = [{p: lastZ || g.ctEntry, look: SITES[F.site], tag: "flank0"}, {p: planted && ctBombPos() ? walk(ctBombPos()) : siteDefCenter(F.site), look: g.tEntry, tag: "flank1"}];
     if(F.stage >= ptsS.length) return false;
     var PS = ptsS[F.stage]; setPost(b, PS.p, PS.look, true, PS.tag);
     if(b.atPost && b.post && b.post.tag === PS.tag){ if(!F.arr) F.arr = tick; if(tick - F.arr > 40){ F.stage++; F.arr = 0; } }
@@ -254,8 +254,8 @@ function ctClutch(b, ct){
       voiceLog("CT", "clutchsw"+C.site, b.id, (plantSite ? "плант на "+want : carSite ? "бомба у "+want : deathSite === want ? "наших убили на "+want : "инфа на "+want)+" — иду туда");
     }
   }
-  var k = C.site, g = GEO[k];
-  holdGroup([b], {key:"clutch"+k, center:g.anchor, rArea:280, rMax:340,
+  var k = C.site, g = GEO[k], defCtr = siteDefCenter(k);
+  holdGroup([b], {key:"clutch"+k, center:defCtr, rArea:280, rMax:340,
     voice:function(bb, r){ if(r.main) voiceLog("CT", "clutchpos"+k+Math.round(r.main.pt.x/60), bb.id, "встаю под "+calloutName(r.main.pt.x, r.main.pt.y).replace(/^на /,"")+(r.open - (r.main ? r.main.wn : 0) < 0.2 ? ", остальные входы закрыты" : "")); }}, "clutch:"+k);
   return true;
   // (v142) позиция под реальные входы: откуда вероятно придут — туда смотреть

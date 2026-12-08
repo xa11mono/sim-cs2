@@ -100,7 +100,8 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -135,7 +136,8 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -172,7 +174,8 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -228,6 +231,7 @@
     ".roamTarget",
     ".x",
     ".y",
+    "NAV_GRAPH_VER",
     "userZonesSaveTimer"
    ],
    "map_via_calls": [
@@ -264,6 +268,7 @@
     ".roamTarget",
     ".x",
     ".y",
+    "NAV_GRAPH_VER",
     "userZonesSaveTimer"
    ],
    "map_via_calls": [
@@ -306,6 +311,7 @@
     ".x",
     ".y",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
@@ -355,6 +361,7 @@
     ".x",
     ".y",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
@@ -774,12 +781,12 @@
     ".x",
     ".y",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast",
-    "beliefSeen"
+    "beliefLast"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -851,12 +858,12 @@
     ".x",
     ".y",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast",
-    "beliefSeen"
+    "beliefLast"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -929,12 +936,12 @@
     ".x",
     ".y",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast",
-    "beliefSeen"
+    "beliefLast"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1106,11 +1113,11 @@
     ".y",
     ".z",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief",
-    "beliefLast"
+    "belief"
    ],
    "map_via_calls": [
     "BUILTIN_OFF",
@@ -1164,13 +1171,13 @@
     ".y",
     ".z",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
     "beliefLast",
-    "beliefSeen",
-    "userZonesSaveTimer"
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1217,13 +1224,13 @@
     ".y",
     ".z",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
     "beliefLast",
-    "beliefSeen",
-    "zoneLayerRebuildTimer"
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1276,13 +1283,13 @@
     ".y",
     ".z",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
     "beliefLast",
-    "beliefSeen",
-    "userZonesSaveTimer"
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1320,7 +1327,8 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1358,7 +1366,8 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -7099,9 +7108,9 @@
    "var": "DLOG",
    "class": "диагностика",
    "read_by_core": [
-    "sites-spots.js:267",
-    "knowledge.js:107",
-    "knowledge.js:110",
+    "sites-spots.js:285",
+    "knowledge.js:117",
+    "knowledge.js:124",
     "look.js:39",
     "look.js:39",
     "look-arbiter.js:199",
@@ -7137,15 +7146,15 @@
    "var": "KNOW_LOG",
    "class": "диагностика",
    "read_by_core": [
-    "knowledge.js:277"
+    "knowledge.js:291"
    ]
   },
   {
    "var": "KNOW_TRACE",
    "class": "диагностика",
    "read_by_core": [
-    "knowledge.js:275",
-    "knowledge.js:275"
+    "knowledge.js:289",
+    "knowledge.js:289"
    ]
   },
   {
@@ -7159,10 +7168,10 @@
    "read_by_core": [
     "look.js:39",
     "look.js:40",
-    "look.js:344",
+    "look.js:357",
     "look-arbiter.js:5",
     "look-arbiter.js:198",
-    "turn.ts:133"
+    "turn.ts:136"
    ]
   },
   {
@@ -7228,7 +7237,7 @@
    "var": "REAR_WHY",
    "class": "диагностика",
    "read_by_core": [
-    "look.js:93"
+    "look.js:106"
    ]
   },
   {
