@@ -188,6 +188,7 @@ function bzPortals(){
   BZ.nbr.forEach(function(L, i){ L.forEach(function(j){ if(j < i) return;
     var p = bzPortalPt(ZONEMAP.zones[i], ZONEMAP.zones[j]);
     if(!p){ var ci = BZ.cent[i], cj = BZ.cent[j]; p = {x:(ci.x+cj.x)/2, y:(ci.y+cj.y)/2}; }
+    if(p.floor == null && typeof navOnlyZ === "function"){ var pz0 = navOnlyZ(p.x, p.y); if(pz0 != null) p = {x: p.x, y: p.y, floor: pz0}; }
     BZ.portal[i][j] = p; BZ.portal[j][i] = p; }); });
 }
 // какие проходы между зонами сейчас видит команда (враг, прошедший через них, был бы замечен)
@@ -195,10 +196,11 @@ function portalWatched(team){
   if(!BZ.portal) bzPortals();
   var mates = bots.filter(function(o){ return o.alive && o.team === team && tick >= (o.blindUntil||0); });
   var W = {};
-  BZ.portal.forEach(function(row, i){ for(var js in row){ var j = +js; if(j < i) continue; var p = row[j], ok = false;
+  BZ.portal.forEach(function(row, i){ for(var js in row){ var j = +js; if(j < i) continue; var p = row[j], pz = p.floor != null ? p.floor : null, ok = false;
     for(var m=0;m<mates.length && !ok;m++){ var o = mates[m], d = DM.hypot(p.x-o.x, p.y-o.y);
-      if(d < 90) ok = true;
-      else if(d < CONE_R*1.4 && inFov(o, p.x, p.y) && hasVision(o.x, o.y, p.x, p.y)) ok = true; }
+      var sameZ = o.z == null || pz == null || (typeof navSameFloorZ === "function" ? navSameFloorZ(o.z, pz, 80) : true);
+      if(d < 90){ if(sameZ && hasVision(o.x, o.y, p.x, p.y, o.z, pz)) ok = true; }
+      else if(d < CONE_R*1.4 && inFov(o, p.x, p.y) && hasVision(o.x, o.y, p.x, p.y, o.z, pz)) ok = true; }
     if(ok){ W[i+","+j] = 1; W[j+","+i] = 1; } } });
   return W;
 }

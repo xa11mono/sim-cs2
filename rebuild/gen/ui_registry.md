@@ -50,15 +50,15 @@
 | lab.js:429 | tl | mousemove | меняет игру | labBar |  | нет автотеста |
 | lab.js:430 | tl | mouseup | меняет игру | labBar, labSeek |  | нет автотеста |
 | lab.js:431 | el | click | меняет игру | labSeek |  | нет автотеста |
-| lab.js:534 | g("labIsLink") | click | меняет игру | labIssueOpen |  | нет автотеста |
-| lab.js:535 | g("labIsCom") | click | меняет игру | labIssueOpen |  | нет автотеста |
-| lab.js:536 | g("labIsOrig") | click | меняет игру | labEpisode |  | нет автотеста |
-| lab.js:537 | g("labIsCmp") | click | меняет игру | labBar, labRun |  | нет автотеста |
-| lab.js:544 | g("labIsFix") | click | меняет игру | labRun |  | нет автотеста |
-| lab.js:545 | ab | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:557 | — | setTimeout | меняет игру | labEpisode |  | нет автотеста |
-| lab.js:574 | #labImOk | click | меняет игру | labOpen |  | нет автотеста |
-| lab.js:578 | — | setTimeout | меняет игру | labInit |  | нет автотеста |
+| lab.js:544 | g("labIsLink") | click | меняет игру | labIssueOpen |  | нет автотеста |
+| lab.js:545 | g("labIsCom") | click | меняет игру | labIssueOpen |  | нет автотеста |
+| lab.js:546 | g("labIsOrig") | click | меняет игру | labEpisode |  | нет автотеста |
+| lab.js:547 | g("labIsCmp") | click | меняет игру | labBar, labRun |  | нет автотеста |
+| lab.js:554 | g("labIsFix") | click | меняет игру | labRun |  | нет автотеста |
+| lab.js:555 | ab | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:567 | — | setTimeout | меняет игру | labEpisode |  | нет автотеста |
+| lab.js:584 | #labImOk | click | меняет игру | labOpen |  | нет автотеста |
+| lab.js:588 | — | setTimeout | меняет игру | labInit |  | нет автотеста |
 | lineup-editor.js:65 | #warn | id === "luName" ? "input" : "c | меняет игру | draw, refreshLineupList |  | нет автотеста |
 | lineup-editor.js:100 | btn | click | меняет игру | draw, refreshLineupList |  | нет автотеста |
 | lineup-editor.js:103 | row | click | меняет игру | selectLineup |  | нет автотеста |
@@ -155,7 +155,7 @@
 | killfeed.js:154 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
 | lab.js:416 | g("labErr") | click | настройки / данные карты |  |  | нет автотеста |
 | lab.js:451 | #labOutOk | click | настройки / данные карты |  |  | нет автотеста |
-| lab.js:494 | #labErrOk | click | настройки / данные карты |  |  | нет автотеста |
+| lab.js:504 | #labErrOk | click | настройки / данные карты |  |  | нет автотеста |
 | lineup-editor.js:119 | window | mouseup | настройки / данные карты |  |  | нет автотеста |
 | observer.js:643 | #btnObsMap | click | настройки / данные карты |  |  | автотест |
 | replay-play.js:316 | #chkRp | change | настройки / данные карты |  |  | автотест |
@@ -182,14 +182,14 @@
 | lab.js:417 | g("labMarks") | click | только показ |  |  | нет автотеста |
 | lab.js:418 | g("labMark") | click | только показ |  |  | нет автотеста |
 | lab.js:428 | tl | mousedown | только показ |  |  | нет автотеста |
-| lab.js:475 | cb | change | только показ |  |  | нет автотеста |
-| lab.js:476 | #labKnow | click | только показ |  |  | нет автотеста |
-| lab.js:493 | #labErrNo | click | только показ |  |  | нет автотеста |
-| lab.js:533 | g("labIsX") | click | только показ |  |  | нет автотеста |
-| lab.js:564 | #labExC | click | только показ |  |  | нет автотеста |
-| lab.js:565 | #labExX | click | только показ |  |  | нет автотеста |
-| lab.js:566 | fb | click | только показ |  |  | нет автотеста |
-| lab.js:573 | #labImX | click | только показ |  |  | нет автотеста |
+| lab.js:485 | cb | change | только показ |  |  | нет автотеста |
+| lab.js:486 | #labKnow | click | только показ |  |  | нет автотеста |
+| lab.js:503 | #labErrNo | click | только показ |  |  | нет автотеста |
+| lab.js:543 | g("labIsX") | click | только показ |  |  | нет автотеста |
+| lab.js:574 | #labExC | click | только показ |  |  | нет автотеста |
+| lab.js:575 | #labExX | click | только показ |  |  | нет автотеста |
+| lab.js:576 | fb | click | только показ |  |  | нет автотеста |
+| lab.js:583 | #labImX | click | только показ |  |  | нет автотеста |
 | lineup-editor.js:71 | #warn | keydown | только показ |  |  | нет автотеста |
 | lineup-editor.js:98 | #luBuiltinDet | toggle | только показ |  |  | нет автотеста |
 | lineup-editor.js:207 | — | setTimeout | только показ |  |  | нет автотеста |

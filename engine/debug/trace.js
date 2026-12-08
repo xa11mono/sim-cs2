@@ -7,8 +7,39 @@
 // подмены функций); взгляд и ход — обёртка над teamBrains (contact, не канал). Числа — проектные
 var DLOG_SEC = 15, DLOG_MAX = 60, DLOG = {on: true, by: {}, observed: {}};
 function dlogBot(b){ return DLOG.by[b.id] || (DLOG.by[b.id] = {}); }
-function dlogOf(b, key){ var B = b && DLOG.observed[b.id], L = (B && B[key || "_dlog"]) || [];
-  return L.length && L[L.length-1][0] > tick ? L.filter(function(e){ return e[0] <= tick; }) : L; }
+function dlogOf(b, key){
+  if(!b) return [];
+  var k = key || "_dlog";
+  if(k === "*"){
+    var channels = [
+      [DLOG.by[b.id] && DLOG.by[b.id]._dlogK, 0, false],
+      [b.team && DLOG.by["team:" + b.team] && DLOG.by["team:" + b.team]._dlog, 1, true],
+      [DLOG.observed[b.id] && DLOG.observed[b.id]._dlogA || (DLOG.by[b.id] && DLOG.by[b.id]._dlogA), 2, false],
+      [DLOG.observed[b.id] && DLOG.observed[b.id]._dlog || (DLOG.by[b.id] && DLOG.by[b.id]._dlog), 3, false],
+      [DLOG.by[b.id] && DLOG.by[b.id]._dlogL, 4, false],
+      [DLOG.by[b.id] && DLOG.by[b.id]._dlogF, 5, false],
+      [DLOG.by[b.id] && DLOG.by[b.id]._dlogG, 6, false],
+      [DLOG.by[b.id] && DLOG.by[b.id]._dlogM, 7, false],
+      [DLOG.by[b.id] && DLOG.by[b.id]._dlog2, 8, false]
+    ];
+    var out = [], seen = {};
+    channels.forEach(function(ch){
+      var L = ch[0], ord = ch[1], isTeam = ch[2]; if(!L || !L.length) return;
+      L.forEach(function(e){
+        if(!e || e[0] > tick || tick - e[0] > DLOG_SEC*TICK_HZ) return;
+        var kind = isTeam ? "команда:" + e[1] : e[1];
+        var dk = e[0] + "|" + kind + "|" + e[2];
+        if(seen[dk]) return; seen[dk] = 1;
+        out.push({row: e.length > 3 ? [e[0], kind, e[2], e[3]] : [e[0], kind, e[2]], ord: ord});
+      });
+    });
+    out.sort(function(a, c){ return (a.row[0] - c.row[0]) || (a.ord - c.ord); });
+    return out.map(function(x){ return x.row; });
+  }
+  var B = (k === "_dlog" || k === "_dlogA") ? (b.team ? DLOG.observed[b.id] : DLOG.by[b.id]) : DLOG.by[b.id];
+  var L = (B && B[k]) || [];
+  return L.length && L[L.length-1][0] > tick ? L.filter(function(e){ return e[0] <= tick; }) : L;
+}
 // (Р3.2, канал «команда») след решений команды (фаза плана и т. п.) — вне состояния игры, как след бота: dlogTeam("T", вид, текст)
 function dlogTeam(side, kind, text){ if(!DLOG.on || !side) return; dlog({id: "team:" + side}, kind, text); }
 // data — поля записи для инструментов (сторож PROB читает их, а не текст; Р-9)

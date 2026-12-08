@@ -135,13 +135,15 @@ function lookTick(): void{
     else look = lookArbiter(b);
     var LD: LookDebug | null = LOOKDBG.on ? {tick: tick, reason: b.lookReason || null, raw: look ? {x: look.x, y: look.y} : null, steps: []} : null;
     var LF = lookFilter(b, look, LD), slUrg = LF.urgent; look = LF.look;
-    if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = b.lookReason || null; b._ld = LD; }
+    var throwHold = !!(b.throwUntil && tick < b.throwUntil && !b._sawEnemy && slUrg < 2);
+    if(throwHold){
+      look = null;
+      if(LD) LD.steps.push("добрасывает гранату — держит линию броска");
+    }
+    if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = throwHold ? "throw" : (b.lookReason || null); b._ld = LD; }
     lookSetLookTarget(b, look ? (look.aimHeight != null ? {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight} : {x:look.x,y:look.y,z:look.z}) : null);
-    if(!(b.throwUntil && tick < b.throwUntil && !b._sawEnemy)) pitchTurnStep(b, lookWantPitchDeg(b, look));
+    if(!throwHold) pitchTurnStep(b, lookWantPitchDeg(b, look));
     else b._prevAimPitch = b._aimPitch;
-    // (v153) бросает гранату — смотрит туда, куда кинул, пока бросок не закончен
-    // (раньше за 0,2с после броска взгляд щёлкал обратно — самый частый "рывок")
-    if(look && b.throwUntil && tick < b.throwUntil && !b._sawEnemy) look = null;
     if(look){
       var want = DM.atan2(look.y-b.y, look.x-b.x);
       if(b.facing === undefined) b.facing = DM.wrapPi(want);

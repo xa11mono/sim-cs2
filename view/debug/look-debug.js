@@ -153,6 +153,14 @@ function lookDbgPanel(force){
   if(b._spam && tick < b._spam.until) src.push("простреливает смок → " + esc(calloutName(b._spam.pt.x, b._spam.pt.y)));
   if(tick < (b.blindUntil||0)) src.push("ослеплён ещё " + ((b.blindUntil-tick)/TICK_HZ).toFixed(1) + " с");
   h.push('<div class="ld-s"><div class="ld-k">Что он знает (источники)</div>' + (src.length ? src.join('<br>') : '<span class="ld-f">свежего ничего</span>') + '</div>');
+  if(typeof dlogOf === "function"){
+    var DL = dlogOf(b, "*");
+    if(DL && DL.length){
+      h.push('<div class="ld-s"><div class="ld-k">След решений (DLOG, все каналы)</div><div class="ld-f">' +
+        DL.slice(-10).reverse().map(function(e){ var sec = typeof roundStartTick === "number" ? ((e[0] - roundStartTick)/TICK_HZ).toFixed(1) + " с" : "т." + e[0];
+          return esc(sec + " · [" + e[1] + "] " + e[2]); }).join('<br>') + '</div></div>');
+    }
+  }
   var Z = b._ldZones || {}, zl = Object.keys(Z).map(function(j){ return [+j, Z[j]]; }).filter(function(r){ return (r[1].th||0) > 0.005; }).sort(function(x, y){ return (y[1].th||0) - (x[1].th||0); }).slice(0, 8);
   if(zl.length) h.push('<div class="ld-s"><div class="ld-k">Опасность зон, откуда могут прийти (из оценки взгляда)</div><table><tr class="ld-f"><td>зона</td><td>итог</td><td>враг тут</td><td>соседи</td><td>тайминг</td><td>непров.</td><td>привычка</td></tr>' +
     zl.map(function(r){ var d = r[1], zn = zoneUserName(BZ.ids[r[0]]) || BZ.ids[r[0]];
@@ -197,21 +205,28 @@ function lookDbgDraw(){
   // остальные зоны с ожиданием врага — только число
   BZ.ids.forEach(function(id, j){ if(Z[j] || !(m[j] >= 0.05)) return; var c = BZ.cent[j]; if(!c) return;
     ctx.font = (8*s1) + "px 'IBM Plex Mono',monospace"; ctx.textAlign = "center"; ctx.fillStyle = "rgba(240,170,160,.9)"; ctx.fillText("враг " + ldN(m[j]), c.x, c.y); });
-  // 3) варианты взгляда: лучи с баллами, выбранный — толстый
-  var P = b._ldPlan;
+  // 3) варианты взгляда: лучи с баллами, выбранный — толстый (если перебит арбитром/фильтром — пунктиром)
+  var L = b._ld, P = b._ldPlan;
+  var rsCur = L && (L.reasonFinal || L.reason);
+  var planActive = !!(P && (!rsCur || rsCur === "look") && tick - P.tick <= LOOK.planTicks * 2);
   if(P){ var cs = P.cands.slice().sort(function(x, y){ return y.sc - x.sc; }).slice(0, 8), smx = Math.max(0.001, cs.length ? cs[0].sc : 1);
     cs.forEach(function(c, i){ var pick = c.j === P.pick, k = Math.max(0.15, c.sc/smx);
       ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(c.pt.x, c.pt.y);
-      ctx.strokeStyle = pick ? "#e8dc5a" : "rgba(200,220,255," + (0.25 + 0.5*k).toFixed(3) + ")"; ctx.lineWidth = (pick ? 3 : 1 + k)*s1;
-      if(!pick) ctx.setLineDash([5*s1, 4*s1]); ctx.stroke(); ctx.setLineDash([]);
+      if(pick && planActive){ ctx.strokeStyle = "#e8dc5a"; ctx.lineWidth = 3*s1; }
+      else if(pick){ ctx.strokeStyle = "rgba(232,220,90,0.42)"; ctx.lineWidth = 1.5*s1; ctx.setLineDash([4*s1, 4*s1]); }
+      else { ctx.strokeStyle = "rgba(200,220,255," + (0.25 + 0.5*k).toFixed(3) + ")"; ctx.lineWidth = (1 + k)*s1; ctx.setLineDash([5*s1, 4*s1]); }
+      ctx.stroke(); ctx.setLineDash([]);
       if(c.src){ ctx.beginPath(); ctx.moveTo(c.src.x, c.src.y); ctx.lineTo(c.pt.x, c.pt.y); ctx.strokeStyle = "rgba(127,208,192,.8)"; ctx.lineWidth = 1*s1; ctx.setLineDash([2*s1, 3*s1]); ctx.stroke(); ctx.setLineDash([]); }
-      var t = (i+1) + " " + ldCandName(c) + " · " + ldN(c.sc, 3); ctx.font = (pick ? "700 " : "") + (8.5*s1) + "px 'IBM Plex Mono',monospace"; ctx.textAlign = "center";
+      var t = (i+1) + " " + ldCandName(c) + (pick && !planActive ? " (перебит)" : "") + " · " + ldN(c.sc, 3); ctx.font = (pick && planActive ? "700 " : "") + (8.5*s1) + "px 'IBM Plex Mono',monospace"; ctx.textAlign = "center";
       var tw = ctx.measureText(t).width; ctx.fillStyle = "rgba(10,12,9,.82)"; ctx.fillRect(c.pt.x - tw/2 - 2*s1, c.pt.y - 8*s1, tw + 4*s1, 11*s1);
-      ctx.fillStyle = pick ? "#e8dc5a" : "#cfe0f5"; ctx.fillText(t, c.pt.x, c.pt.y); }); }
-  // 4) итог: куда смотрит (белая линия) и источники
-  var L = b._ld;
+      ctx.fillStyle = pick ? (planActive ? "#e8dc5a" : "rgba(232,220,90,0.75)") : "#cfe0f5"; ctx.fillText(t, c.pt.x, c.pt.y); }); }
+  // 4) итог: куда смотрит (белая линия), текущий угол прицела руки и источники
   if(L && L.final){ ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(L.final.x, L.final.y); ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.5*s1; ctx.stroke();
     ctx.beginPath(); ctx.arc(L.final.x, L.final.y, 4*s1, 0, Math.PI*2); ctx.stroke(); }
+  if(b.facing != null && (!L || !L.final || Math.abs(Math.atan2(Math.sin(Math.atan2(L.final.y-b.y, L.final.x-b.x) - b.facing), Math.cos(Math.atan2(L.final.y-b.y, L.final.x-b.x) - b.facing))) > 0.1)){
+    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + Math.cos(b.facing)*90, b.y + Math.sin(b.facing)*90);
+    ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 1.2*s1; ctx.setLineDash([3*s1, 3*s1]); ctx.stroke(); ctx.setLineDash([]);
+  }
   var mark = function(p, col, t){ ctx.beginPath(); ctx.arc(p.x, p.y, 5*s1, 0, Math.PI*2); ctx.strokeStyle = col; ctx.lineWidth = 1.5*s1; ctx.stroke();
     ctx.font = (8*s1) + "px 'IBM Plex Mono',monospace"; ctx.textAlign = "left"; ctx.fillStyle = col; ctx.fillText(t, p.x + 7*s1, p.y + 3*s1); };
   var hs = b.heardSound; if(hs && tick - hs.tick < 6*TICK_HZ) mark(hs, "#7fd0c0", "звук " + ((tick-hs.tick)/TICK_HZ).toFixed(1) + " с");

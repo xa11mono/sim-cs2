@@ -64,13 +64,24 @@ function contactInfo(b){
     if(saving){ if(mateFight0(id) && hasLOS(b.x, b.y, e.x, e.y, b.z, e.z)) take(e.x, e.y, e.src === "spotted", id, e.z); continue; }
     if(trade || retakeHunt || myZ[zoneIdAt3(e.x, e.y, e.z)] || (mateFights(id) && (phase || calm()))) take(e.x, e.y, e.src === "spotted", id, e.z); }
   // (v469) бросок гранаты (слышно чеку / бросок) — не контакт (ответ про-аналитика: на гранату вдали не реагировать); её место знание получает
-  // (v570, В135) выстрел / попадание от невидимого стрелка — контакт, только если бот обратил на него внимание (noticeShooter, knowledge)
-  var hs = b.heardSound; if(hs && !((hs.kind === "shots" || hs.kind === "hit") && !noticeShooter(b, hs.src)) && hs.team && hs.team !== b.team && hs.kind !== "nade" && tick - hs.tick <= CONTACT_AGE*TICK_HZ && !deadSrc(hs.src) && (!hearIsSynthetic(hs) || trade || myZ[zoneIdAt3(hs.x, hs.y, hs.z)])) take(hs.x, hs.y, hs.kind === "hit", hs.src, hs.z);
+  // прямой обстрел по себе (hit) и свежее ранение не глушатся noticeShooter и могут быть дальше 700 px (до 1600 px)
+  var hs = b.heardSound;
+  if(hs && !(hs.kind === "shots" && !noticeShooter(b, hs.src)) && hs.team && hs.team !== b.team && hs.kind !== "nade" && tick - hs.tick <= CONTACT_AGE*TICK_HZ && !deadSrc(hs.src) && (!hearIsSynthetic(hs) || trade || myZ[zoneIdAt3(hs.x, hs.y, hs.z)])){
+    if(hs.kind === "hit"){
+      var dh = DM.hypot(hs.x - b.x, hs.y - b.y);
+      if(dh < bd){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: true, id: hs.src || null}; }
+      else if(!best && dh < 1600){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: true, id: hs.src || null, farHit: true}; }
+    } else take(hs.x, hs.y, false, hs.src, hs.z);
+  }
+  if(!best && b._hurtT && tick - b._hurtT <= CONTACT_AGE*TICK_HZ && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
+    var dh2 = DM.hypot(b._hurtFrom.x - b.x, b._hurtFrom.y - b.y);
+    if(dh2 < 1600){ bd = dh2; best = {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, seen: true, id: null, farHit: dh2 >= CONTACT_R}; }
+  }
   var hc = b._heardCall; if(hc && hc !== hs && hc.team && hc.team !== b.team && tick - hc.tick <= CONTACT_AGE*TICK_HZ && !deadSrc(hc.src) && (trade || myZ[zoneIdAt3(hc.x, hc.y, hc.z)])) take(hc.x, hc.y, false, hc.src, hc.z);   // (v560, В101 / D3 A2+A8): сохранённый колл не затирает реальный звук и остаётся доступным для реакции
   // (v448, док владельца 28.10 №4: у игрока 1 «якорь контакт холд, когда он далеко, не стрелялся и никого не видел») своя флешка —
   // контакт только если кинута себе под пик («флешу себе и выхожу»); раньше любая своя флешка (на сайт за 700 ед.) давала «держу свой контакт»
   var N = b._lastNade; if(!best && N && N.type === "flash" && N.self && tick - N.t >= NADE.flash.fuse - 8 && tick - N.t < NADE.flash.fuse + 40 && DM.hypot(N.x-b.x, N.y-b.y) < CONTACT_R) best = {x:N.x, y:N.y, own:true};
-  return best ? {x:best.x, y:best.y, z:best.z, d:bd, seen:!!best.seen, own:!!best.own, id:best.id || null} : null;
+  return best ? {x:best.x, y:best.y, z:best.z, d:bd, seen:!!best.seen, own:!!best.own, farHit:!!best.farHit, id:best.id || null} : null;
 }
 function contactCritical(b, C){
   if(b.planting || b.defusing) return true;
@@ -129,7 +140,11 @@ function contactTick(b){
   // (v438) уточнилось место врага, а с точки выхода его теперь не видно — точка выбирается заново (ниже), а не держится старая
   // не чаще раза в секунду (проектное число): враг на ходу, и точка, выбранная сейчас, через тик снова «не видит» — бот метался бы
   var swLost = K && K.tag === "contact:swing" && K.pt && tick - (b._contactT||0) >= TICK_HZ && !hasLOS(K.pt.x, K.pt.y, C.x, C.y, b.z);
-  if(K && DM.hypot(C.x-K.x, C.y-K.y) < 120 && !reMate && !swLost){ K.x = C.x; K.y = C.y; if(C.id) K.id = C.id; K.until = tick + CONTACT_HOLD*TICK_HZ; return; }
+  if(K && DM.hypot(C.x-K.x, C.y-K.y) < 120 && !reMate && !swLost){ if(C.z != null && K.z !== C.z){ contactSetContact(b, Object.assign({}, K, {x: C.x, y: C.y, z: C.z, id: C.id || K.id, until: tick + CONTACT_HOLD*TICK_HZ})); return; } K.x = C.x; K.y = C.y; if(C.id) K.id = C.id; K.until = tick + CONTACT_HOLD*TICK_HZ; return; }
+  if(C.farHit){
+    contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false}); b._contactT = tick;
+    return;
+  }
   if(reMate) b._mateReT = tick;
   if(b._contactT && tick - b._contactT < CONTACT_GAP*TICK_HZ && !K) return;
   var look = {x:C.x, y:C.y};
@@ -283,9 +298,16 @@ function delayTarget(b){
   ["A","B"].forEach(function(k){
     var ent = GEO[k] && GEO[k].tEntry; if(!ent) return;
     var src = {}, onS = {};
-    sig.forEach(function(sg){ if(!sg.id || sg.id === "?") return;
-      if((sg.type === "sound" || sg.type === "spotted") && tick - sg.tick < 2.5*TICK_HZ && DM.hypot(sg.x-ent.x, sg.y-ent.y) < 700) src[sg.id] = 1;
-      if(sg.type === "spotted" && tick - sg.tick < 1.5*TICK_HZ && DM.hypot(sg.x-SITES[k].x, sg.y-SITES[k].y) < 220) onS[sg.id] = 1; });
+    sig.forEach(function(sg){
+      var hasNamed = sg.id && sg.id !== "?";
+      if(!hasNamed && !(sg.type === "sound" && sg.by)) return;
+      var skey = hasNamed ? sg.id : ("snd:" + Math.round(sg.x/120) + "," + Math.round(sg.y/120));
+      if((sg.type === "sound" || sg.type === "spotted") && tick - sg.tick < 2.5*TICK_HZ && DM.hypot(sg.x-ent.x, sg.y-ent.y) < 700){
+        src[skey] = 1;
+        if(!hasNamed && (sg.count || 1) >= 2) src[skey + "#2"] = 1;
+      }
+      if(hasNamed && sg.type === "spotted" && tick - sg.tick < 1.5*TICK_HZ && DM.hypot(sg.x-SITES[k].x, sg.y-SITES[k].y) < 220) onS[sg.id] = 1;
+    });
     if(Object.keys(src).length < (early ? 1 : 2) || Object.keys(onS).length > 1) return;
     var ok = function(o){ var d = DM.hypot(o.x-ent.x, o.y-ent.y); return d < NADE_THROW_RANGE*1.1 && d > 150; };
     if(!ok(b)) return;
@@ -297,13 +319,17 @@ function delayTarget(b){
   // броска, — кидает ближайший, кто может. У про гранаты CT рвутся рядом с T (демки Mirage, 5249 гранат CT: HE — 43 % ближе 150 px от T,
   // молотов — 75 % ближе 400 px), до планта их 9,5 за раунд; у ботов задержка была только у входов A / B — гранат CT вдвое меньше про
   if(!best){
-    var fresh = sig.filter(function(sg){ return sg.id && sg.id !== "?" && ((sg.type === "spotted" && tick - sg.tick < 1.5*TICK_HZ) || (sg.type === "sound" && tick - sg.tick < 2.5*TICK_HZ)); })
-      .sort(function(p, q){ return q.tick - p.tick; });
+    var fresh = sig.filter(function(sg){
+      var hasNamed = sg.id && sg.id !== "?";
+      if(!hasNamed && !(sg.type === "sound" && sg.by)) return false;
+      return ((sg.type === "spotted" && tick - sg.tick < 1.5*TICK_HZ) || (sg.type === "sound" && tick - sg.tick < 2.5*TICK_HZ));
+    }).sort(function(p, q){ return q.tick - p.tick; });
     fresh.some(function(sg){
       var dB = DM.hypot(b.x-sg.x, b.y-sg.y); if(dB < DELAY_SAFE || dB > NADE_THROW_RANGE) return false;
       if(bots.some(function(o){ return o !== b && delayCanThrow(o) && DM.hypot(o.x-sg.x, o.y-sg.y) >= DELAY_SAFE && DM.hypot(o.x-sg.x, o.y-sg.y) < dB; })) return false;
-      var nN = {}; fresh.forEach(function(q){ if(DM.hypot(q.x-sg.x, q.y-sg.y) < DELAY_GROUP_R) nN[q.id] = 1; });
-      best = {x:sg.x, y:sg.y, d:dB, why:calloutName(sg.x, sg.y), seen: sg.type === "spotted", n: Object.keys(nN).length}; return true; });
+      var nN = {}, cMax = sg.count || 1;
+      fresh.forEach(function(q){ if(DM.hypot(q.x-sg.x, q.y-sg.y) < DELAY_GROUP_R){ var qk = (q.id && q.id !== "?") ? q.id : ("snd:" + Math.round(q.x/120) + "," + Math.round(q.y/120)); nN[qk] = 1; cMax = Math.max(cMax, q.count || 1); } });
+      best = {x:sg.x, y:sg.y, d:dB, why:calloutName(sg.x, sg.y), seen: sg.type === "spotted", n: Math.max(Object.keys(nN).length, cMax)}; return true; });
   }
   return best;
 }
@@ -363,31 +389,38 @@ function hurtReactTick(b){
     if(s.team !== b.team && tick - s.born <= HURT_REACT && DM.hypot(s.x-b.x, s.y-b.y) < NADE.smoke.radius && (!SM || s.born > SM.born)) SM = s; });
   var smT = SM ? SM.born : 0;
   var evT = Math.max(b._hurtT || 0, shotT, smT); if(!b.alive || !evT || b._hurtDone === evT) return;
-  b._hurtDone = evT;
   var kind = evT === (b._hurtT || 0) ? "hurt" : (evT === shotT ? "miss" : "smoke"), miss = kind === "miss";
-  if(tick - evT > HURT_REACT || b._sawEnemy || b._fc || (kind === "hurt" && b._hurtSrc === "молотов")) return;
+  if(tick - evT > HURT_REACT) return;
+  if(b._sawEnemy || b._fc || (kind === "hurt" && b._hurtSrc === "молотов") || (kind === "hurt" && b._hurtSrc === "зажигательная")) return;
   if(kind === "smoke"){
+    b._hurtDone = evT;
     var tr = b._trail || [], back = null;
     for(var ti = tr.length-1; ti >= 0 && !back; ti--){ var q = tr[ti]; if(DM.hypot(q.x-SM.x, q.y-SM.y) > NADE.smoke.radius + 30) back = q; }
     if(back && taskCanSet(b, "repos:back") && setPost(b, {x:back.x, y:back.y}, {x:SM.x, y:SM.y}, true, "repos:back").ok){ taskKeep(b, tick + 3*TICK_HZ, "contact");
       logEvent(b.id+": смок соперника лёг на меня — назад из дыма"); }
     return;
   }
+  if(tick > evT && (tick - evT) % 8 !== 0) return;
   var F = miss ? {x:hs.x, y:hs.y, z:hs.z} : b._hurtFrom; if(!F || contactCritical(b)) return;
   // (v560, В101) задача бомбы (несёт ставить) больше не запрет сама по себе: терпит ли она шаг за укрытие — решает её правило отклонения
   // (detourOk ниже, 110: ставит / дефузит / убегает от взрыва — нет; несёт на точку и время есть — да)
   var fz = F.z != null ? F.z : null, hurtT = coverThreats(b, [{x:F.x, y:F.y, z:fz}]);
-  var cand = pickSpots("hurt"+Math.round(b.x/30)+","+Math.round(b.y/30)+"|"+Math.round(F.x/60)+","+Math.round(F.y/60), {x:b.x, y:b.y}, COVER_CANDS, {rMax:HURT_R, minGap:30, hideFrom:[F].concat(hurtT.exp)})
-    .filter(function(q){ var a = b.z == null ? null : navAtLevel(q.x, q.y, b.z); if(b.z != null && !a) return false; q.z = a ? a.z : b.z;
-      return !spotTaken(b, q); })
-    .sort(function(p, q){ return DM.hypot(p.x-b.x, p.y-b.y) - DM.hypot(q.x-b.x, q.y-b.y); });
-  var sp = coverPick(cand, coverZ(b), hurtT); if(!sp) return;   // (18.11) общий выбор укрытия (fight): стрелок + известные + входы, где ждут; 3D, с шагом
+  var findHurtCover = function(rLim, pTag){
+    var cand = pickSpots(pTag+Math.round(b.x/30)+","+Math.round(b.y/30)+"|"+Math.round(F.x/60)+","+Math.round(F.y/60), {x:b.x, y:b.y}, COVER_CANDS, {rMax:rLim, minGap:30, hideFrom:[F].concat(hurtT.exp)})
+      .filter(function(q){ var a = b.z == null ? null : navAtLevel(q.x, q.y, b.z); if(b.z != null && !a) return false; q.z = a ? a.z : b.z;
+        return !spotTaken(b, q) && evalTravel(b, q).sec <= DETOUR_MAX.hurt; })
+      .sort(function(p, q){ return DM.hypot(p.x-b.x, p.y-b.y) - DM.hypot(q.x-b.x, q.y-b.y); });
+    return coverPick(cand, coverZ(b), hurtT);
+  };
+  var sp = findHurtCover(HURT_R, "hurt") || findHurtCover(380, "hurtW"); if(!sp) return;
   var sec = evalTravel(b, sp).sec;
   if(sec > DETOUR_MAX.hurt || (!taskCanSet(b, "repos:hurt") && !detourOk(b, "hurt", sec))) return;
   detourStart(b, "hurt", "repos:hurt", sec + 1.5);
   if(!setPost(b, sp, {x:F.x, y:F.y}, true, "repos:hurt").ok){ taskSetDetour(b, null); return; }
+  b._hurtDone = evT;
   if(b.state === "hold") leaveHold(b);
   taskKeep(b, 0, "contact"); taskSetProbeLock(b, 0);
+  if(DLOG && DLOG.on) dlog(b, "укрытие", (miss ? "обстрел" : "ранен ("+b._hurtSrc+")")+" с "+calloutName(F.x, F.y)+" → уход за укрытие", "_dlogK");
   logEvent(b.id+": "+(miss ? "по мне стреляют" : "ранен ("+b._hurtSrc+")")+" — ухожу из-под линии "+calloutName(F.x, F.y)+" за укрытие");
 }
 function teamBrains(){

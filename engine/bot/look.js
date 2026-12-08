@@ -319,7 +319,7 @@ function lookPlan(team){
     if(!bestB){ left.forEach(function(b){ b._lkPick = null; }); break; }
     bestB._lkPick = bestC;
     left.splice(left.indexOf(bestB), 1);
-    if(!(bestC.sc < LOOK.claimMin)) left.forEach(function(o){ if(DM.hypot(o.x-bestB.x, o.y-bestB.y) > LOOK.claimR) return;
+    if(!(bestC.sc < LOOK.claimMin) && (bestB._lookLvl || 0) < LOOK_LEVEL.sound) left.forEach(function(o){ if(DM.hypot(o.x-bestB.x, o.y-bestB.y) > LOOK.claimR) return;
       o._lkC.forEach(function(c){ if(c.fresh) return;
         if(c.j === bestC.j || DM.hypot(c.pt.x-bestC.pt.x, c.pt.y-bestC.pt.y) < 220){ c.sc *= LOOK.claim; if(c.f) c.f.push(["угол держит " + bestB.id, LOOK.claim]); } }); });
   }
@@ -339,11 +339,12 @@ function lookPlan(team){
       var cc = (check && !check.done && tick < check.until && (!moving || check.moving)) ?
         b._lkC.find(function(c){ return c.j === check.j; }) : null;
       if(cc && cc.sc >= LOOK.minScore) p = cc;
-      else if(checked && tick >= (b._chkNext||0)){
+      else if(checked && tick >= (b._chkNext||0) && (moving || p.sc < SL_THREAT)){
         var alt = null, minAngle=moving ? SL.glMin : LOOK.checkAng;
         var minScore = LOOK.checkK*p.sc/(p.j === b._lkZ ? LOOK.stick : 1);
         b._lkC.forEach(function(c){
           if(c.fresh || c.j === p.j || c.sc < minScore || _angOff(c.a,p.a)<minAngle || alt && c.sc<=alt.sc) return;
+          if(!moving && p.sc >= SL_THREAT && c.sc < p.sc * 0.75) return;
           if(moving && (_angOff(c.a,lookHeading(b))>1.9 || !lookControlPoint(b,c.pt))) return;
           alt=c;
         });
@@ -381,11 +382,13 @@ function lookUrgent(b){
   if(b.lookReason === "look" && b._lkPick && b._lkPick.fresh) return 1;
   if(b.lookReason === "jump") return 2;   // (v551) разворот к прыжку — сразу (иначе «плавность» держала прежний угол, бот прыгал боком)
   if(b._sawEnemy || b._lookLvl >= LOOK_LEVEL.fight) return 2;   // (v381) уровень «бой» арбитра: контакт, спам, второй угол
+  var hs = b.heardSound;
+  if(hs && hs.kind === "hit" && hs.team && hs.team !== b.team && tick - hs.tick <= LOOK_FRESH) return 2;
+  if(b._hurtT && tick - b._hurtT <= LOOK_FRESH && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная") return 2;
   if(b._lookLvl >= LOOK_LEVEL.team) return 1;                   // (v381) свежий звук / смерть рядом / инфа команды ≤ 1 с
   if(b.planting || b.defusing) return 2;
   if(tick < (b.blindUntil||0) + 32) return 2;
   if(b.lastIntel && tick - b.lastIntel.tick < 48) return 1;
-  var hs = b.heardSound;
   if(hs && hs.team && hs.team !== b.team && tick - hs.tick < 24 && DM.hypot(hs.x-b.x, hs.y-b.y) < 700) return 1;
   // (v261, В6) рядом убили тиммейта (окно размена) или враг шумел совсем близко (≤300 px, ≤1,5 с — те же числа,
   // что у кандидата «звук/контакт») — игрок настороже: поворачивается быстро, не досматривая старый угол
@@ -560,7 +563,7 @@ function smoothLookFilter(b, look, urgent, LD){
   // (v583a, Д5, владелец 17.11, кадр +2,4 с: «а вот сюда он зачем смотрит») держимая зона выпала из кандидатов — угрозы там больше нет, там встал
   // свой, она стала тылом: досматривать нечего (м302 р2, T3: Empty → «угрозы нет», а удержание держало её ещё 9,5 с)
   if(S.plan && S.key != null && b._lkC && !b._lkC.some(function(x){ return x.j === S.key; })){ slNew(b, look); return look; }
-  if(b._lookLvl > (S.lvl || 0) || b.lookReason === "look" && kN != null && (slSub(S.key) || moving && S.plan && slVal(b, kN) >= Math.max(SL_MORE*(S.val || 0), SL_THREAT)) && slVal(b, kN) > 0){ slNew(b, look); return look; }
+  if(b._lookLvl > (S.lvl || 0) || b.lookReason === "look" && kN != null && (slSub(S.key) || S.plan && slVal(b, kN) >= Math.max(SL_MORE*(S.val || 0), SL_THREAT)) && slVal(b, kN) > 0){ slNew(b, look); return look; }
   var hold = slHold(b, S, moving, !!urgent);   // (15.11) тревога — паузы про в перестрелке; было SL.holdAlert (16 тиков, проектное)
   if(tick - S.since < hold) return S.pt;                                    // старое ещё не "досмотрели"
   slNew(b, look);

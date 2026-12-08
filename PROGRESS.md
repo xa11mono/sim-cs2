@@ -1,5 +1,22 @@
 # sim-cs2 — состояние работы
 
+## 9 декабря 2026 · Волна 3A пострелизного аудита v653 (`v653-intelligence-audit`, порт 8081)
+
+- **Взгляд, белые vs жёлтые линии и отладка (`engine/bot/{look-arbiter.js,look-threat.js,look.js,turn.ts}`, `view/debug/look-debug.js`):**
+  - Подключён `b.post?.setupLook` в `lookAngleCand` для стоящих на сетапе ботов при отсутствии сильной (`>= LOOK.claimMin`) или свежей угрозы дележа.
+  - В `bzPortals` и `portalWatched` добавлены 3D-высота `p.floor`, проверка `navSameFloorZ(o.z, pz, 80)` + `hasVision` в радиусе `< 90 px` и 3D-Z в конусе обзора (Underpath не «контролирует» B Short).
+  - В `lookPlan`: освобождены тиммейты от штрафа `LOOK.claim`, когда взявший угол бот занят срочным взглядом (`_lookLvl >= LOOK_LEVEL.sound`); стоячий бот не срывается на второй слабый угол при `p.sc >= SL_THREAT && alt.sc < p.sc * 0.75`.
+  - В `look.js`: разблокирован стоячий `SL_MORE` (убрано `moving &&`); `lookUrgent` возвращает `2` при свежем `hit`/`_hurtT`.
+  - В `turn.ts`: при `slUrg >= 2` бросок гранаты (`throwUntil`) не замораживает поворот взгляда; `LD.reasonFinal = "throw"` синхронизирован с `LD.final = null`.
+  - В `view/debug/look-debug.js`: перебитый жёлтый луч плана рисуется пунктиром `(перебит)`, добавлен короткий луч текущего `b.facing` и секция «След решений (DLOG, все каналы)».
+- **Самоуязвимость, реакция на огонь и голос (`engine/know/{knowledge.js,voice.js}`, `engine/bot/{contact.js,task.js}`):**
+  - В `knowSound` / `lookKnowCands` / `contactInfo` сняты подавление `noticeShooter` и лимиты `700 px` / `holdRelevant` / `cov` / `kMin` для прямого обстрела (`kind === "hit"` до `1600 px` и `_hurtT`), без навязывания бега через всю карту на `farHit`.
+  - В `hurtReactTick` добавлены повторы раз в 8 тиков в окне `HURT_REACT`, фильтрация кандидатов по `evalTravel(b, q).sec <= DETOUR_MAX.hurt` (`3.5` с в `task.js`), расширенный поиск укрытия до `380 px` и установка `_hurtDone` только после успешного `setPost(..., "repos:hurt")`.
+  - В `voice.js`: `teamNotice` и `teamChannel` передают `hit`/`hurt` (приоритет `1` для `hit`, сохранена совместимость `b:kind` без добавления `b:sound`); `teamHeardToIntel` открывает `REACH` и при `h.weight >= 0.35` передаёт реальный `id` вместо `"?"` (без ложной точечной засветки на старте раунда); `delayTarget` в `contact.js` учитывает голосовые коллы `type === "sound" && by` по пространственному ключу и `sg.count`.
+- **Единый причинный след решений (`engine/debug/trace.js`, `view/lab.js`):**
+  - `dlogOf(b, "*")` собирает в хронологическом порядке все каналы (`_dlogK`, `team:*`, `_dlogA`, `_dlog`, `_dlogL`, `_dlogF`, `_dlogG`, `_dlogM`, `_dlog2`) при строгом сохранении контракта `_dlog`/`_dlogA` в `DLOG.observed` для `PROB`. `labInspect` переведён на `dlogOf(b, "*")`.
+- **Верификация Волны 3A:** `gen_maps.js --check` (`0` ошибок), `node --test tools/tests/v653_wave2_combat_physics.test.js tools/tests/v653_wave3a_gaze_self_dlog.test.js` (**2/2 PASS**, Mirage & Ancient), `verify_fast.py --no-cache` (**6/6 PASS**: `check 6.95s`, `l0 15.25s`, `diag_tests 0.14s`, `v650_unit_tests 79.45s`, `build_dist 11.73s`, `aim_tests 51.45s`), `v653_marks_repro.js` -> [v653_wave3a_metrics.json](rebuild/perf-audit/v653_baseline/v653_wave3a_metrics.json) (`earlyLandSoundsCount=0`, `gapRunOk=16/16`, `Ancient seed 3 T4 -> repos:hurt`), live Playwright на `http://127.0.0.1:8081/mirage-radar.html` (`0` ошибок, панель `#lookDbg` и секция `СЛЕД РЕШЕНИЙ (DLOG, ВСЕ КАНАЛЫ)` отображаются корректно).
+
 ## 9 декабря 2026 · Волна 2 пострелизного аудита v653 (`v653-intelligence-audit`, порт 8081)
 
 - **VPK 3D-прострелы и UI-слой (`engine/map/geometry3d.js`, `engine/map/walls-heights-cover.js`, `engine/match/items.js`, `engine/bot/shoot.js`, `engine/nades/smoke-react.js`, `view/editors/map-cover.js`):**

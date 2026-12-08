@@ -74,7 +74,7 @@ function teamText(m){
   if(m.kind === "defuse") return "дефузят!";
   if(m.kind === "death") return "убили с " + z + (m.awp ? ", AWP" : "");
   if(m.kind === "flash") return "флешу!";
-  if(m.kind === "hear") return (m.count >= 3 ? "несколько, " : m.count === 2 ? "двое, " : "") + (m.sound === "shots" ? "стреляют " : m.sound === "water" ? "шаги в воде " : m.sound === "nade" ? "граната с " : "шаги ") + z;
+  if(m.kind === "hear") return (m.count >= 3 ? "несколько, " : m.count === 2 ? "двое, " : "") + (m.sound === "hit" ? "стреляют по мне " : m.sound === "hurt" ? "ранение " : m.sound === "shots" ? "стреляют " : m.sound === "water" ? "шаги в воде " : m.sound === "nade" ? "граната с " : "шаги ") + z;
   var n = m.count >= 3 ? "несколько" : m.count === 2 ? "двое" : "один";
   if(m.awp && m.count === 1) return "AWP " + z;
   return n + " " + z + (m.awp ? ", один с AWP" : "");
@@ -86,7 +86,7 @@ function teamCovered(T, m){
   if(m.kind === "death" || m.kind === "igl" || m.kind === "script" || m.kind === "flash") return false;   // про своего убийцу / колл / свою гранату — всегда новость
   // звук — место понятно грубо: сказанное про эту зону или соседнюю — уже не новость
   // («двое» там, где сказано про одного, — новость)
-  if(m.kind === "hear") return teamNear(m.zone).some(function(z){ var t = T.threats[z]; return t && tick - t.tick <= teamSec(TEAM.board) && (t.count || 0) >= (m.count || 1); });
+  if(m.kind === "hear") return teamNear(m.zone).some(function(z){ var t = T.threats[z]; return t && tick - t.tick <= teamSec(TEAM.board) && (t.count || 0) >= (m.count || 1) && (m.sound !== "hit" || t.sound === "hit"); });
   var t = T.threats[m.zone];
   if(!t || tick - t.tick > teamSec(TEAM.board)) return false;
   return t.count >= m.count && (!m.awp || t.awp);    // «шаги там» (count 0) не покрывает «вижу одного»
@@ -142,21 +142,22 @@ function teamNotice(b){
     if(s.kind === "defuse" && b.team === "T"){ teamPropose(b, {kind: "defuse"}); continue; }
     // (док 6, п.19: р15 T закинули с B Apartments смок, флешку и HE — «прилетела из B Apartments» было только надписью, знание команды
     // не менялось, ротации не было) откуда кинули гранату — тоже «слышу врага там»: говорится в войс и идёт в знание команды
-    if(s.kind !== "steps" && s.kind !== "water" && s.kind !== "shots" && s.kind !== "nade") continue;
+    if(s.kind !== "steps" && s.kind !== "water" && s.kind !== "shots" && s.kind !== "nade" && s.kind !== "hit" && s.kind !== "hurt") continue;
     if(!s.zone) continue;
     // шумит тот, кого я сейчас вижу, — про него уже «see»
     var vis = (b._visible || []).some(function(e){ return DM.hypot(e.x-s.x, e.y-s.y) <= s.err + 30; });
     if(vis) continue;
     // тот же шум продолжается (стрельба, бег) — сказал один раз; снова — только после
-    // паузы TEAM.board без звуков в этой и соседних зонах — или когда по слуху их стало больше
+    // паузы TEAM.board без звуков в этой и соседних зонах — или когда по слуху их стало больше; обстрел себя (hit) — всегда срочно
     var near = teamNear(s.zone), quietFor = Infinity, told = 0;
     near.forEach(function(z){ var t = V.heardAt[z]; if(t !== undefined){ quietFor = Math.min(quietFor, tick - t.tick); told = Math.max(told, t.n); } });
     // больше, чем их живых (киллфид видят все), — не бывает
     var n = Math.min(aliveCount(b.team === "CT" ? "T" : "CT"), knowSources(K, function(h){ return near.indexOf(h.zone) >= 0; }, KNOW.srcSec).length);
+    if(n <= 0 && s.kind === "hit") n = 1;
     if(n <= 0) continue;
     var again = quietFor < teamSec(TEAM.board);
     V.heardAt[s.zone] = {tick: tick, n: again ? Math.max(told, n) : n};
-    if(again && n <= told) continue;
+    if(again && n <= told && s.kind !== "hit") continue;
     teamPropose(b, {kind: "hear", zone: s.zone, sound: s.kind, count: n});
   }
   // plant: видел, как ставят (CT)
@@ -208,7 +209,7 @@ function teamChannel(T){
     else if(m.zone && m.kind !== "death" && m.kind !== "script"){   // «дым там» — не угроза на доске
       var t = T.threats[m.zone], fresh = t && tick - t.tick <= teamSec(TEAM.board);
       T.threats[m.zone] = {count: Math.max(m.count || 0, fresh ? t.count || 0 : 0), awp: !!m.awp || (fresh && t.awp),
-                           tick: tick, by: m.by, kind: m.kind};
+                           tick: tick, by: m.by, kind: m.kind, sound: m.sound || (fresh && t.sound) || null};
     }
     // (этап 3, P2-2) «флешу!» — кто дослушал до хлопка, знает и отворачивается (detonate)
     if(m.kind === "flash" && m.nade){ m.nade.warned = m.nade.warned || {}; mates.forEach(function(o){ if(o.alive && o.id !== m.by) m.nade.warned[o.id] = tick; }); }
@@ -219,7 +220,8 @@ function teamChannel(T){
   }
   if(T.speaking || !T.queue.length) return;
   // кто следующий: срочное — первым, дальше по порядку
-  T.queue.sort(function(a, b){ return (TEAM_PRIO[b.kind] - TEAM_PRIO[a.kind]) || (a.ready - b.ready) || (a.id - b.id); });
+  var prioOf = function(q){ return (q.kind === "hear" && q["sound"] === "hit") ? 1 : TEAM_PRIO[q.kind]; };
+  T.queue.sort(function(a, b){ var pb = (b.kind === "hear" && b["sound"] === "hit") ? 1 : TEAM_PRIO[b.kind]; return (pb - prioOf(a)) || (a.ready - b.ready) || (a.id - b.id); });
   while(T.queue.length){
     var crowd = T.queue.length >= TEAM.crowd;
     var n = T.queue.shift(), sp = teamBot(n.by), why = null;
@@ -231,7 +233,7 @@ function teamChannel(T){
     // как враг за дымом) звук без имени: после него в этой зоне убит враг (киллфид) — это был он; правило v273 (knowKill: свой звук
     // ≤ 300 px от места фрага, полученный до него, забывается) — и для колла, который ещё не прозвучал
     else if(n.kind === "hear" && n.zone && teamHeardDied(T.team, n)) why = "враг уже убит";
-    else if(crowd && TEAM_PRIO[n.kind] === 0) why = "не до того — в канале толпа";
+    else if(crowd && prioOf(n) === 0) why = "не до того — в канале толпа";
     else if(!sp || (!sp.alive && !(n.kind === "death" && tick - sp.voice.diedAt <= teamSec(TEAM.deadTalk)))) why = "говорящий погиб";
     if(why) continue;   // не прозвучало (устарело / уже сказано / враг убит / толпа / говорящий погиб)
     var words = n.text.split(/\s+/).length;
@@ -241,17 +243,43 @@ function teamChannel(T){
   }
 }
 
-// договорённое в войсе — в память команды v166 (teamIntel): «где и что», без «кто» (id "?")
+// договорённое в войсе — в память команды (teamIntel): без утечки правды, по гипотезам знания команды teamAgent
 function teamHeardToIntel(team, m){
   var g = knowGraph();
   if(m.kind === "plant" && SITES[m.site]){
     var st = SITES[m.site];
+    if(typeof REACH !== "undefined" && REACH[team] && typeof zoneIdAt === "function" && typeof BZ !== "undefined" && BZ.idx){
+      var zP = zoneIdAt(st.x, st.y); if(zP && BZ.idx[zP] !== undefined) REACH[team][BZ.idx[zP]] = Math.min(REACH[team][BZ.idx[zP]], tick);
+    }
     intelPush(team, {type:"sound", x:st.x, y:st.y, id:"?", by:m.by, kind:"plant", conf:0.9});
     teamIntel[team].plantHeard = {site:m.site, tick:tick, x:st.x, y:st.y};
     return;
   }
   if(m.kind !== "hear" || !g.c[m.zone]) return;
-  intelPush(team, {type:"sound", x:g.c[m.zone].x, y:g.c[m.zone].y, id:"?", by:m.by, kind:m.sound, conf:0.4, count:m.count});
+  if(typeof REACH !== "undefined" && REACH[team] && typeof BZ !== "undefined" && BZ.idx && BZ.idx[m.zone] !== undefined){
+    REACH[team][BZ.idx[m.zone]] = Math.min(REACH[team][BZ.idx[m.zone]], tick);
+  }
+  var cf = m.sound === "hit" ? 0.7 : 0.4, cands = [], TA = typeof teamAgent === "function" ? teamAgent(team) : null;
+  if(TA && TA.know && TA.know.enemies){
+    for(var eid in TA.know.enemies){
+      var B = TA.know.enemies[eid]; if(!B || B.visible) continue;
+      var bestH = null;
+      (B.hyps || []).forEach(function(h){
+        if(h.heard && h.voice && h.zone === m.zone && h.htick === tick && h.weight >= 0.35 && (!bestH || h.weight > bestH.weight)) bestH = h;
+      });
+      if(bestH) cands.push({id: eid, w: bestH.weight, x: bestH.x != null ? bestH.x : g.c[m.zone].x, y: bestH.y != null ? bestH.y : g.c[m.zone].y});
+    }
+  }
+  if(cands.length){
+    cands.sort(function(a, b){ return b.w - a.w; });
+    var lim = Math.min(cands.length, Math.max(1, m.count || 1));
+    for(var ci = 0; ci < lim; ci++){
+      var c = cands[ci];
+      intelPush(team, {type:"sound", x:c.x, y:c.y, id:c.id, by:m.by, kind:m.sound, conf:cf, count:m.count});
+    }
+    return;
+  }
+  intelPush(team, {type:"sound", x:g.c[m.zone].x, y:g.c[m.zone].y, id:"?", by:m.by, kind:m.sound, conf:cf, count:m.count});
 }
 // ---------- раз в тик, после knowTick ----------
 function teamTick(){

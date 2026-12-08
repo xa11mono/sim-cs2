@@ -107,6 +107,9 @@ var HEAR_PRIO = {hit: 5, plant: 4, defuse: 4, shots: 3, reload: 3, nade: 3, step
 function hearIsSynthetic(s){ return !!(s && (s.kind === "call" || s.kind === "fade")); }
 function knowSound(o, s, origin){ var _ev = simEvIn("knowSound", arguments), was = o.heardSound;
   if(!s){ o.heardSound = null; o._heardCall = null; simEvOut(_ev); return; }
+  if(s.kind === "hit" && s.src){
+    var N = o._notice || (o._notice = {}); N[s.src] = {t: tick, ok: true};
+  }
   if(hearIsSynthetic(s)) o._heardCall = s;
   if(was && was.team && s !== was){
     var pCur = HEAR_PRIO[was.kind] || 1, pNew = HEAR_PRIO[s.kind] || 1, age = tick - was.tick;
@@ -396,7 +399,7 @@ function knowHearing(b){
 function knowSources(K, test, sec){
   var src = [];
   if(K) K.heard.forEach(function(h){
-    if(tick - h.tick > sec*TICK_HZ || (h.kind !== "steps" && h.kind !== "water" && h.kind !== "shots" && h.kind !== "nade") || !test(h)) return;
+    if(tick - h.tick > sec*TICK_HZ || (h.kind !== "steps" && h.kind !== "water" && h.kind !== "shots" && h.kind !== "nade" && h.kind !== "hit" && h.kind !== "hurt") || !test(h)) return;
     // (v358, владелец: «пишется двое Underpass, а живой только один») один бегущий враг за sec с шумит в разных местах —
     // раньше каждое место дальше srcApart считалось новым врагом. Теперь источник «идёт» за звуком: тот же, если до его
     // последнего звука не дальше srcApart + путь бегом за прошедшее время

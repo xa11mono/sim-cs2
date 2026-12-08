@@ -5512,7 +5512,7 @@
   },
   {
    "file": "lab.js",
-   "line": 475,
+   "line": 485,
    "what": "событие",
    "el": "cb",
    "ev": "change",
@@ -5528,7 +5528,7 @@
   },
   {
    "file": "lab.js",
-   "line": 476,
+   "line": 486,
    "what": "событие",
    "el": "#labKnow",
    "ev": "click",
@@ -5544,7 +5544,7 @@
   },
   {
    "file": "lab.js",
-   "line": 493,
+   "line": 503,
    "what": "событие",
    "el": "#labErrNo",
    "ev": "click",
@@ -5560,7 +5560,7 @@
   },
   {
    "file": "lab.js",
-   "line": 494,
+   "line": 504,
    "what": "событие",
    "el": "#labErrOk",
    "ev": "click",
@@ -5576,7 +5576,7 @@
   },
   {
    "file": "lab.js",
-   "line": 533,
+   "line": 543,
    "what": "событие",
    "el": "g(\"labIsX\")",
    "ev": "click",
@@ -5592,7 +5592,7 @@
   },
   {
    "file": "lab.js",
-   "line": 534,
+   "line": 544,
    "what": "событие",
    "el": "g(\"labIsLink\")",
    "ev": "click",
@@ -5636,7 +5636,7 @@
   },
   {
    "file": "lab.js",
-   "line": 535,
+   "line": 545,
    "what": "событие",
    "el": "g(\"labIsCom\")",
    "ev": "click",
@@ -5680,7 +5680,7 @@
   },
   {
    "file": "lab.js",
-   "line": 536,
+   "line": 546,
    "what": "событие",
    "el": "g(\"labIsOrig\")",
    "ev": "click",
@@ -5724,7 +5724,7 @@
   },
   {
    "file": "lab.js",
-   "line": 537,
+   "line": 547,
    "what": "событие",
    "el": "g(\"labIsCmp\")",
    "ev": "click",
@@ -5769,7 +5769,7 @@
   },
   {
    "file": "lab.js",
-   "line": 544,
+   "line": 554,
    "what": "событие",
    "el": "g(\"labIsFix\")",
    "ev": "click",
@@ -5813,7 +5813,7 @@
   },
   {
    "file": "lab.js",
-   "line": 545,
+   "line": 555,
    "what": "событие",
    "el": "ab",
    "ev": "click",
@@ -5857,7 +5857,7 @@
   },
   {
    "file": "lab.js",
-   "line": 557,
+   "line": 567,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -5901,7 +5901,7 @@
   },
   {
    "file": "lab.js",
-   "line": 564,
+   "line": 574,
    "what": "событие",
    "el": "#labExC",
    "ev": "click",
@@ -5917,7 +5917,7 @@
   },
   {
    "file": "lab.js",
-   "line": 565,
+   "line": 575,
    "what": "событие",
    "el": "#labExX",
    "ev": "click",
@@ -5933,7 +5933,7 @@
   },
   {
    "file": "lab.js",
-   "line": 566,
+   "line": 576,
    "what": "событие",
    "el": "fb",
    "ev": "click",
@@ -5949,7 +5949,7 @@
   },
   {
    "file": "lab.js",
-   "line": 573,
+   "line": 583,
    "what": "событие",
    "el": "#labImX",
    "ev": "click",
@@ -5965,7 +5965,7 @@
   },
   {
    "file": "lab.js",
-   "line": 574,
+   "line": 584,
    "what": "событие",
    "el": "#labImOk",
    "ev": "click",
@@ -6009,7 +6009,7 @@
   },
   {
    "file": "lab.js",
-   "line": 578,
+   "line": 588,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -7200,25 +7200,51 @@
    "class": "диагностика",
    "read_by_core": [
     "sites-spots.js:376",
-    "knowledge.js:117",
-    "knowledge.js:124",
+    "knowledge.js:120",
+    "knowledge.js:127",
     "look.js:39",
     "look.js:39",
-    "look-arbiter.js:202",
-    "look-arbiter.js:202",
+    "look-arbiter.js:213",
+    "look-arbiter.js:213",
+    "contact.js:423",
+    "contact.js:423",
     "lineups.js:329",
     "lineups.js:337",
     "move.js:26",
     "move.js:26",
     "trace.js:9",
     "trace.js:9",
-    "trace.js:10",
-    "trace.js:13",
+    "trace.js:15",
+    "trace.js:15",
+    "trace.js:16",
+    "trace.js:16",
+    "trace.js:17",
+    "trace.js:17",
+    "trace.js:17",
+    "trace.js:17",
+    "trace.js:18",
+    "trace.js:18",
+    "trace.js:18",
     "trace.js:18",
     "trace.js:19",
     "trace.js:19",
+    "trace.js:20",
+    "trace.js:20",
     "trace.js:21",
+    "trace.js:21",
+    "trace.js:22",
+    "trace.js:22",
+    "trace.js:23",
+    "trace.js:23",
     "trace.js:39",
+    "trace.js:39",
+    "trace.js:39",
+    "trace.js:44",
+    "trace.js:49",
+    "trace.js:50",
+    "trace.js:50",
+    "trace.js:52",
+    "trace.js:70",
     "src/snapshot.js:94",
     "src/snapshot.js:94",
     "src/snapshot.js:118",
@@ -7237,15 +7263,15 @@
    "var": "KNOW_LOG",
    "class": "диагностика",
    "read_by_core": [
-    "knowledge.js:305"
+    "knowledge.js:308"
    ]
   },
   {
    "var": "KNOW_TRACE",
    "class": "диагностика",
    "read_by_core": [
-    "knowledge.js:303",
-    "knowledge.js:303"
+    "knowledge.js:306",
+    "knowledge.js:306"
    ]
   },
   {
@@ -7259,9 +7285,9 @@
    "read_by_core": [
     "look.js:39",
     "look.js:40",
-    "look.js:357",
+    "look.js:358",
     "look-arbiter.js:5",
-    "look-arbiter.js:201",
+    "look-arbiter.js:212",
     "turn.ts:136"
    ]
   },
@@ -7772,8 +7798,8 @@
    "field": "_runWhy",
    "class": "диагностика",
    "read_by_core": [
-    "trace.js:38",
-    "trace.js:38"
+    "trace.js:69",
+    "trace.js:69"
    ]
   },
   {
@@ -7786,8 +7812,8 @@
    "class": "диагностика",
    "read_by_core": [
     "problem-watch.js:12",
-    "trace.js:38",
-    "trace.js:38"
+    "trace.js:69",
+    "trace.js:69"
    ]
   },
   {
@@ -7809,7 +7835,7 @@
    "class": "диагностика",
    "read_by_core": [
     "problem-watch.js:12",
-    "trace.js:38"
+    "trace.js:69"
    ]
   },
   {

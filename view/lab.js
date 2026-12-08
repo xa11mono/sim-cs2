@@ -455,7 +455,7 @@ function labInspect(){
   var U = LABV.ui; if(!U || !U.ins.classList.contains("on")) return;
   var b = LABV.player ? teamBot(LABV.player) : null;
   if(!b){ U.ins.innerHTML = "<b>Инспектор</b><div class=ln>выберите игрока на панели таймлайна</div>"; return; }
-  var T = teamTac && teamTac[b.team], know = b.know || {}, L = typeof dlogOf === "function" ? dlogOf(b) : [];
+  var T = teamTac && teamTac[b.team], know = b.know || {}, L = typeof dlogOf === "function" ? dlogOf(b, "*") : [];
   var foes = bots.filter(function(o){ return o.team !== b.team && o.alive; });
   var vis = (b._visible || []).map(function(o){ return nick(o.id || o); });
   var kv = typeof kvLast === "function" ? kvLast(b.team) : {};
@@ -468,7 +468,17 @@ function labInspect(){
   U.ins.innerHTML = "<b>Инспектор · тик " + tick + "</b> <button id=labKnow>" + (LABV.knowView ? "объективно" : "знание игрока") + "</button>" +
     rows.map(function(r){ return "<div class=ln><span style='color:var(--text-dim)'>" + labEsc(r[0]) + ":</span> " + labEsc(r[1]) + "</div>"; }).join("") +
     "<div class=ln><b>След решений</b> (восприятие → знание → варианты → решение → арбитр → исполнение; DLOG, последние " + (typeof DLOG_SEC !== "undefined" ? DLOG_SEC : "?") + " с)</div>" +
-    (L.length ? L.slice(-14).reverse().map(function(e){ return "<div class=ln>" + Math.round((e[0] - (LABREC ? LABREC.t0 : 0))/TICK_HZ) + " с · " + labEsc(Array.isArray(e) ? e.slice(1).map(function(x){ return typeof x === "object" ? JSON.stringify(x) : x; }).join(" · ") : JSON.stringify(e)) + "</div>"; }).join("") : "<div class=ln>пусто</div>");
+    (L.length ? L.slice(-24).reverse().map(function(e){
+      var dt = e[3], extra = "";
+      if(dt && typeof dt === "object"){
+        var parts = [];
+        if(dt.chose) parts.push("выбор: " + dt.chose);
+        if(dt.area) parts.push(dt.area);
+        if(dt.line) parts.push(dt.line);
+        extra = parts.length ? " (" + parts.join(" · ") + ")" : "";
+      }
+      return "<div class=ln>" + Math.round((e[0] - (LABREC ? LABREC.t0 : 0))/TICK_HZ) + " с · <b>" + labEsc(e[1] || "") + "</b> · " + labEsc((e[2] || "") + extra) + "</div>";
+    }).join("") : "<div class=ln>пусто</div>");
   // слои отладки — те же флажки панели «Слои» (без копий): включаются здесь для выбранного игрока (обсервер следит за ним)
   var L0 = [].slice.call(document.querySelectorAll("input[id^=chk]")).filter(function(c){ return c.parentNode && /label/i.test(c.parentNode.tagName); });
   U.ins.insertAdjacentHTML("beforeend", "<div class=ln><b>Слои</b> " + L0.map(function(c){ return "<label style='display:inline-block;margin-right:6px'><input type=checkbox data-layer='" + c.id + "'" + (c.checked ? " checked" : "") + "> " + labEsc(c.parentNode.textContent.trim()) + "</label>"; }).join("") + "</div>");

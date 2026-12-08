@@ -55,10 +55,11 @@ function lookMovePt(b, q){
   return null;
 }
 function lookKnowPt(b, q, zb, mates, moving){
-  var d = DM.hypot(q.x-b.x, q.y-b.y); if(d > 700 || d < 20) return null;
+  var maxD = (q.directHit || q.commit) ? 1600 : 700;
+  var d = DM.hypot(q.x-b.x, q.y-b.y); if(d > maxD || d < 20) return null;
   // (v279, владелец 14.10: якорь B развернулся спиной к Ramp на бой на миде в 650 px) держит пост — дальняя инфа вне его угла не
   // отвлекает (holdRelevant: > 550 px и вне ±66° от угла поста)
-  if(!q.commit && !holdRelevant(b, q)) return null;
+  if(!q.commit && !q.directHit && !holdRelevant(b, q)) return null;
   var za = DM.atan2(q.y-b.y, q.x-b.x);
   // (Г2, 04.11, ответ владельца 2: «отходит от известного врага — контролирует направление его повторного появления, не смотрит в одну
   // точку, уходя в другую сторону») правило «на бегу за спину — только самый свежий (≤ 0,3 с) и близкий (≤ 250)» убрано: известный враг
@@ -88,8 +89,8 @@ function lookKnowPt(b, q, zb, mates, moving){
   // (v281) видимой точки нет — место, где враг на своём пути зайдёт в мою зону
   if(!pt){ var wq0 = lookKnowPath(b, q);
     for(var wi0 = 0; wi0 < wq0.length; wi0++){ if(bzOf(wq0[wi0][0], wq0[wi0][1]) === zb){ var ep = {x: wq0[wi0][0], y: wq0[wi0][1]}; if(DM.hypot(ep.x-b.x, ep.y-b.y) > 40) pt = ep; break; } } }
-  // (v296, И37) враг рядом (≤ 250 px), а ни угла, ни точки появления — смотрим прямо на место, где он был
-  if(!pt && d <= 250) pt = {x:q.x, y:q.y};
+  // (v296, И37) враг рядом (≤ 250 px), а ни угла, ни точки появления — смотрим прямо на место, где он был; прямой обстрел — всегда
+  if(!pt && (q.directHit || d <= 250)) pt = {x:q.x, y:q.y, z:q.z};
   if(!pt) return null;
   // (v277) враг от шума к боту сначала выйдет на тиммейта, стоящего на его пути, — угол закрыт им
   var cov = null;
@@ -108,10 +109,10 @@ function lookKnowCands(b){
   for(var ek in BLk){ var lk = BLk[ek], ok = teamBot(ek); if(!lk || !ok || !ok.alive || tick - lk.tick > BACK_KNOW*TICK_HZ) continue;
     var dk = polyLen(pathPts(lk.x, lk.y, b.x, b.y, null, b.z)); if(dk < kMin) kMin = dk; }
   var add = function(lvl, kind, q, k){
-    var c = lookKnowPt(b, q, zb, mates, moving); if(!c || (c.cov && !q.commit)) return;   // путь закрывает свой — угол его
+    var c = lookKnowPt(b, q, zb, mates, moving); if(!c || (c.cov && !q.commit && !q.directHit)) return;   // путь закрывает свой — угол его
     // (отметка владельца 18.11, м5 р2 т6382, CT1 на B Short: шаги T этажом ниже — по прямой 200, по пути 924 — перебили врага, убившего своего,
     // в 422 по пути) «близко» — по пути с высотами (сколько ему идти до меня), а не по прямой
-    var dW = c.d; if(!q.commit){ var wp = lookKnowPath(b, q); if(wp.length > 1) dW = Math.max(dW, polyLen(wp)); if(dW > kMin + KNOW_NEAR_SLACK) return; }
+    var dW = c.d; if(!q.commit && !q.directHit){ var wp = lookKnowPath(b, q); if(wp.length > 1) dW = Math.max(dW, polyLen(wp)); if(dW > kMin + KNOW_NEAR_SLACK) return; }
     out.push({lvl: lvl, kind: kind, pt: c.pt, sc: LOOK.contactW * (dW < 300 ? 2 : 1) / (1 + dW/700) * Math.max(0.05, 1 - q.age/192) * (k || 1)});
   };
   // бой: удержание направления ослеплённого (когда стоит), прикрыть второй угол по просьбе тиммейта, спам в смок, свой контакт (v367)
@@ -125,8 +126,14 @@ function lookKnowCands(b){
   // свои уши ≤ 1 с; взрыв HE уже прошёл, а на ходу дальние выстрелы (>520 open / 360 wall) остаются в памяти и не срывают угол (corner/look)
   var hs = b.heardSound;
   var hsShotOk = !hs || hs.kind !== "shots" || !moving || DM.hypot(hs.x - b.x, hs.y - b.y) <= (hs.occl ? 360 : 520);
-  // (v570, В135) выстрел / попадание от невидимого стрелка — взгляд, только если бот обратил на него внимание (noticeShooter, knowledge)
-  if(hs && hs.kind !== "he" && hsShotOk && tick - hs.tick <= LOOK_FRESH && !((hs.kind === "shots" || hs.kind === "hit") && !noticeShooter(b, hs.src))) add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, occl: !!hs.occl, age: tick - hs.tick}, hs.kind === "nade" ? LOOK.freshK : 1);
+  // прямой обстрел/попадание по боту (hit) и свежее ранение никогда не подавляются noticeShooter
+  var hitHs = !!(hs && hs.kind === "hit");
+  if(hs && hs.kind !== "he" && hsShotOk && tick - hs.tick <= LOOK_FRESH && !(hs.kind === "shots" && !noticeShooter(b, hs.src))){
+    add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, occl: !!hs.occl, age: tick - hs.tick, directHit: hitHs}, hitHs ? 3 : (hs.kind === "nade" ? LOOK.freshK : 1));
+  }
+  if(!(hitHs && tick - hs.tick <= LOOK_FRESH) && b._hurtT && tick - b._hurtT <= LOOK_FRESH && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
+    add(LOOK_LEVEL.sound, "sound", {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, occl: false, age: tick - b._hurtT, directHit: true}, 3);
+  }
   // убили тиммейта рядом ≤ 3 с: туда, откуда убили (убийцу видел он — точка на радаре), иначе место смерти.
   var sg = teamIntel[b.team] && teamIntel[b.team].sig;
   if(sg) for(var i = sg.length-1; i >= 0; i--){ var s = sg[i]; if(tick - s.tick > LOOK_FRESH) break;
@@ -147,6 +154,10 @@ function lookAngleCand(b, moving){
   if(b.post?.lookMoving && b.post.look){
     var check=lookControlPoint(b,b.post.look);
     if(check) return {lvl:LOOK_LEVEL.angle,kind:"post",pt:check,sc:1};
+  }
+  if(!moving && b.atPost && b.post?.setupLook && b.post.look && (!b._lkPick || (!b._lkPick.fresh && b._lkPick.sc < LOOK.claimMin))){
+    var sCheck = lookControlPoint(b, b.post.look) || lookControlPoint(b, appearFrom(b, b.post.look)) || lookControlPoint(b, cornerLook(b, b.post.look));
+    if(sCheck) return {lvl: LOOK_LEVEL.angle, kind: "post", pt: sCheck, sc: 1};
   }
   if(!b._lkPt) return null;
   // (отметка владельца 18.11, м1 р2, видео игрока 6: «почему жёлтая линия левее») на ходу угол из дележа весом меньше LOOK.claimMin (угрозы почти

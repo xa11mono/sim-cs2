@@ -1,5 +1,19 @@
 # sim-cs2 v653-intelligence-audit — точка продолжения
 
+## Волна 3A (09.12.2026) — ветка `v653-intelligence-audit`, порт `8081`
+
+1. **Что выполнено и проверено:**
+   - Взгляд и отладка (`look-arbiter.js`, `look-threat.js`, `look.js`, `turn.ts`, `look-debug.js`): подключён `setupLook`, добавлен 3D Z + `hasVision` в `bzPortals`/`portalWatched`, освобождён `LOOK.claim` для занятых боем ботов, разблокирован стоячий `SL_MORE`, `throwUntil` прерывается на `slUrg === 2`, уточнён показ жёлтого/белого/фактического луча + DLOG.
+   - Самоуязвимость и войс (`knowledge.js`, `contact.js`, `task.js`, `voice.js`): сняты подавление `noticeShooter` и жёсткий предел `700 px` / `holdRelevant` для `hit`/`_hurtT`; `hurtReactTick` фильтрует укрытия по `evalTravel <= DETOUR_MAX.hurt` (`3.5` с), имеет retry и радиус `380 px`; `voice.js` транслирует `hit`/`hurt`, `teamHeardToIntel` открывает `REACH` и при `weight >= 0.35` передаёт `id` вместо `"?"`, `delayTarget` принимает голосовые коллы `sound`.
+   - Единый след решений (`trace.js`, `lab.js`): `dlogOf(b, "*")` объединяет все каналы и команду без поломки `PROB`.
+   - Пройдены: `gen_maps.js --check`, `v653_wave2_combat_physics.test.js` + `v653_wave3a_gaze_self_dlog.test.js` (**2/2 PASS**), `verify_fast.py --no-cache` (**6/6 PASS**, включая `v650_unit_tests 79.45s` и `aim_tests 51.45s`), `v653_marks_repro.js` -> [v653_wave3a_metrics.json](rebuild/perf-audit/v653_baseline/v653_wave3a_metrics.json), и live Playwright на `http://127.0.0.1:8081/mirage-radar.html` (`0` ошибок).
+2. **Точный следующий шаг — Волна 3B:**
+   - Экономика (`Mark 2`): `teamNadePlan` под выбранный `teamTac`/`execPlanBuild`, трата остатка `$500–600` на пистолетке, форс/хаф, `fullNeed` tier 5 `GALIL`/`FAMAS`, окно ожидания `execRoleReady`.
+   - `nades.ai` + лайнапы (`Marks 9, 12` + `ТЗ 2 §4`): полный индекс (CT + mid/insta + `allLineups`), порядок тика `execPlanBuild` vs `lineupTick`, `npCanUse`, rush `execStart`, угроза/дым на маршруте, локальный fallback (`nadeTallWall`).
+   - Координация, перепланирование, CT-оборона и пост-плант (`Marks 3, 6, 11, 12, 13`): `tSetSite` сброс `_lurkPlan`/`_shift`/`default`, анти-solo-C4 в `wave2`/`plantspot`, `siteAssess` `allyTookEmptySite`, `ctRoleShift` anchorB + `holdByHyp` + обратимый `ct.go.ids`, `ppProGroup`/`choosePlant` память раундов и соответствие оружию/роли.
+
+---
+
 ## Волна 2 (09.12.2026) — ветка `v653-intelligence-audit`, порт `8081`
 
 1. **Что выполнено и проверено:**

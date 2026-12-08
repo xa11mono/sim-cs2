@@ -269,6 +269,12 @@
     "app"
    ]
   },
+  "LOOK": {
+   "from": "look-threat.js",
+   "by": [
+    "look-debug"
+   ]
+  },
   "LOOKDBG": {
    "from": "look-arbiter.js",
    "by": [
@@ -1025,6 +1031,7 @@
   "roundStartTick": {
    "from": "ct-setup.js",
    "by": [
+    "look-debug",
     "team"
    ]
   },
@@ -1211,7 +1218,8 @@
   "dlogOf": {
    "from": "trace.js",
    "by": [
-    "lab"
+    "lab",
+    "look-debug"
    ]
   },
   "fireRadiusNow": {
@@ -2659,7 +2667,8 @@
   "dlogOf": {
    "from": "trace.js",
    "by": [
-    "lab"
+    "lab",
+    "look-debug"
    ]
   },
   "dvAt": {

@@ -1,0 +1,694 @@
+{
+  "generatedAt": "2026-12-08T22:37:48.767Z",
+  "gitHead": "b10b7b3",
+  "mirage": {
+    "jumps": {
+      "laddersTotal": 57,
+      "laddersOk": 49,
+      "laddersFailSample": [
+        {
+          "from": 306,
+          "to": 283,
+          "dz": 80,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 2060,
+          "to": 1911,
+          "dz": 74,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 2070,
+          "to": 1940,
+          "dz": 111.7,
+          "onGround": true,
+          "step1": true,
+          "step2": false
+        },
+        {
+          "from": 2111,
+          "to": 1960,
+          "dz": 93,
+          "onGround": true,
+          "step1": true,
+          "step2": false
+        },
+        {
+          "from": 2304,
+          "to": 2277,
+          "dz": 74.7,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 2345,
+          "to": 2312,
+          "dz": 71,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 2345,
+          "to": 2312,
+          "dz": 71,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 2485,
+          "to": 2484,
+          "dz": 136,
+          "onGround": true,
+          "step1": false,
+          "step2": false
+        }
+      ],
+      "gapsTotal": 16,
+      "gapRunOk": 16,
+      "gapWalkOk": 16,
+      "gapFailRun": [],
+      "holeWall": false,
+      "ventWall": false,
+      "nadeTaskBlocksStepJump": false
+    },
+    "match1Marks": {
+      "earlyLandSounds": [],
+      "totalLandSounds": 61,
+      "ct0PathInit": {
+        "tick": 961,
+        "len": 952,
+        "zones": [
+          "CT Spawn",
+          "Hole",
+          "Window",
+          "Mid",
+          "Underpath"
+        ]
+      },
+      "ct0WinArriveTick": {
+        "tick": 1460,
+        "secSinceLive": 7.81,
+        "zone": "Window"
+      },
+      "r2CTBMin": 0,
+      "r2BEmptyTicks": 496,
+      "markChecks": {
+        "t1416": {
+          "ct0Pos": [
+            791,
+            1072,
+            -168
+          ],
+          "ct0PathRem": 375,
+          "tLeftoverMoney": [
+            {
+              "id": "T0",
+              "money": 500,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T1",
+              "money": 600,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T2",
+              "money": 600,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T3",
+              "money": 150,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T4",
+              "money": 150,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            }
+          ]
+        },
+        "t1672": {
+          "r1ExecTick": null,
+          "r1FirstContactTick": 1557,
+          "tNadesThrownBefore1672": 3,
+          "tLeftoverMoney": [
+            {
+              "id": "T0",
+              "alive": true,
+              "money": 500,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T1",
+              "alive": true,
+              "money": 600,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T2",
+              "alive": true,
+              "money": 600,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T3",
+              "alive": true,
+              "money": 150,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T4",
+              "alive": true,
+              "money": 150,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            }
+          ]
+        },
+        "t2886": {
+          "site": "B",
+          "phase": "setup",
+          "bots": [
+            {
+              "id": "CT0",
+              "alive": true,
+              "pos": [
+                1207,
+                438,
+                -79
+              ],
+              "task": "flank0",
+              "lookR": "look"
+            },
+            {
+              "id": "CT1",
+              "alive": true,
+              "pos": [
+                813,
+                1188,
+                -168
+              ],
+              "task": "repos:flank",
+              "lookR": "team"
+            },
+            {
+              "id": "CT2",
+              "alive": false,
+              "pos": [
+                990,
+                1473,
+                -180
+              ],
+              "task": "rotate",
+              "lookR": "enemy"
+            },
+            {
+              "id": "CT3",
+              "alive": true,
+              "pos": [
+                416,
+                395,
+                -128
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "CT4",
+              "alive": true,
+              "pos": [
+                926,
+                1628,
+                -168
+              ],
+              "task": "contact:hold",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T0",
+              "alive": false,
+              "pos": [
+                1390,
+                1321,
+                -176
+              ],
+              "task": "repos:back",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T1",
+              "alive": true,
+              "pos": [
+                1268,
+                1416,
+                -168
+              ],
+              "task": "stageB",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T2",
+              "alive": false,
+              "pos": [
+                1314,
+                1564,
+                -38
+              ],
+              "task": "contact:swing",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T3",
+              "alive": true,
+              "pos": [
+                1573,
+                1272,
+                -264
+              ],
+              "task": "stageB",
+              "lookR": "look"
+            },
+            {
+              "id": "T4",
+              "alive": true,
+              "pos": [
+                1285,
+                919,
+                -201
+              ],
+              "task": "lurk0",
+              "lookR": "look"
+            }
+          ]
+        },
+        "t3290": {
+          "site": "B",
+          "phase": "execute",
+          "bots": [
+            {
+              "id": "CT0",
+              "alive": true,
+              "pos": [
+                1023,
+                526,
+                -232
+              ],
+              "task": "endhunt",
+              "lookR": "look"
+            },
+            {
+              "id": "CT1",
+              "alive": true,
+              "pos": [
+                1033,
+                1309,
+                -168
+              ],
+              "task": "repos:killmove",
+              "lookR": null
+            },
+            {
+              "id": "CT2",
+              "alive": false,
+              "pos": [
+                990,
+                1473,
+                -180
+              ],
+              "task": "rotate",
+              "lookR": "enemy"
+            },
+            {
+              "id": "CT3",
+              "alive": true,
+              "pos": [
+                416,
+                395,
+                -128
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "CT4",
+              "alive": true,
+              "pos": [
+                993,
+                1504,
+                -180
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "T0",
+              "alive": false,
+              "pos": [
+                1390,
+                1321,
+                -176
+              ],
+              "task": "repos:back",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T1",
+              "alive": false,
+              "pos": [
+                1263,
+                1408,
+                -168
+              ],
+              "task": "stageB",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T2",
+              "alive": false,
+              "pos": [
+                1314,
+                1564,
+                -38
+              ],
+              "task": "contact:swing",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T3",
+              "alive": true,
+              "pos": [
+                1807,
+                912,
+                -168
+              ],
+              "task": "plantspot",
+              "lookR": "jump"
+            },
+            {
+              "id": "T4",
+              "alive": false,
+              "pos": [
+                994,
+                923,
+                -269
+              ],
+              "task": "repos:hurt",
+              "lookR": "enemy"
+            }
+          ]
+        },
+        "t3980": {
+          "site": "B",
+          "phase": "execute",
+          "bots": [
+            {
+              "id": "CT0",
+              "alive": true,
+              "pos": [
+                686,
+                384,
+                -45
+              ],
+              "task": "flank0",
+              "lookR": null
+            },
+            {
+              "id": "CT1",
+              "alive": true,
+              "pos": [
+                1280,
+                1439,
+                -168
+              ],
+              "task": "probeInfo",
+              "lookR": "look"
+            },
+            {
+              "id": "CT2",
+              "alive": false,
+              "pos": [
+                990,
+                1473,
+                -180
+              ],
+              "task": "rotate",
+              "lookR": "enemy"
+            },
+            {
+              "id": "CT3",
+              "alive": true,
+              "pos": [
+                416,
+                395,
+                -128
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "CT4",
+              "alive": true,
+              "pos": [
+                974,
+                1226,
+                -168
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "T0",
+              "alive": false,
+              "pos": [
+                1390,
+                1321,
+                -176
+              ],
+              "task": "repos:back",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T1",
+              "alive": false,
+              "pos": [
+                1263,
+                1408,
+                -168
+              ],
+              "task": "stageB",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T2",
+              "alive": false,
+              "pos": [
+                1314,
+                1564,
+                -38
+              ],
+              "task": "contact:swing",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T3",
+              "alive": true,
+              "pos": [
+                1661,
+                452,
+                -249
+              ],
+              "task": "plantspot",
+              "lookR": "look"
+            },
+            {
+              "id": "T4",
+              "alive": false,
+              "pos": [
+                994,
+                923,
+                -269
+              ],
+              "task": "repos:hurt",
+              "lookR": "enemy"
+            }
+          ]
+        }
+      }
+    },
+    "stats": {
+      "map": "mirage",
+      "kills": 15,
+      "wbShots": 0,
+      "smokeShots": 0,
+      "kfFlags": {
+        "wall": 0,
+        "smoke": 0,
+        "hs": 4,
+        "blind": 0,
+        "noscope": 0,
+        "flashAss": 0
+      },
+      "nades": {
+        "total": 28,
+        "naiUsed": 2,
+        "proUsed": 11
+      },
+      "earlyLandTicks": 0,
+      "plantSpotsBySeed": []
+    }
+  },
+  "ancient": {
+    "jumps": {
+      "laddersTotal": 4,
+      "laddersOk": 4,
+      "laddersFailSample": [],
+      "gapsTotal": 0,
+      "gapRunOk": 0,
+      "gapWalkOk": 0,
+      "gapFailRun": [],
+      "holeWall": null,
+      "ventWall": null,
+      "nadeTaskBlocksStepJump": false
+    },
+    "stats": {
+      "map": "ancient",
+      "kills": 12,
+      "wbShots": 0,
+      "smokeShots": 0,
+      "kfFlags": {
+        "wall": 0,
+        "smoke": 2,
+        "hs": 8,
+        "blind": 0,
+        "noscope": 0,
+        "flashAss": 0
+      },
+      "nades": {
+        "total": 35,
+        "naiUsed": 9,
+        "proUsed": 11
+      },
+      "earlyLandTicks": 0,
+      "plantSpotsBySeed": [
+        {
+          "seed": 1,
+          "round": 1,
+          "site": "A",
+          "tSpots": [
+            {
+              "id": "T1",
+              "x": 392,
+              "y": 622,
+              "tag": "repos:finish"
+            },
+            {
+              "id": "T2",
+              "x": 478,
+              "y": 624,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T4",
+              "x": 546,
+              "y": 554,
+              "tag": "postplant:pro"
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "round": 1,
+          "site": "A",
+          "tSpots": [
+            {
+              "id": "T1",
+              "x": 723,
+              "y": 464,
+              "tag": "contact:swing"
+            },
+            {
+              "id": "T3",
+              "x": 546,
+              "y": 555,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T4",
+              "x": 1000,
+              "y": 1123,
+              "tag": "repos:hurt"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
