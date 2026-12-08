@@ -158,6 +158,7 @@ function mkRestore(data){ var c = structuredClone(data); for(var f = c.__fmt || 
   var L = mkSnapList(); L.forEach(function(e){ if(e[0] in c) e[2](c[e[0]]); });
   if("NAV_UNLINKED" in c) mkGraphTo(Lp);
   if(c.__refs) mkRefsApply(c.__refs, function(n, v){ L.forEach(function(e){ if(e[0] === n) e[2](v); }); });
+  if(typeof SHOW_Q !== "undefined" && Array.isArray(SHOW_Q)) SHOW_Q.length = 0;
   mkExtRestore(c.__ext); mkRebaseShow(); }
 // (Р5.1, 26.11) кадр показа (frameMake): снимок только переменных, которые читает показ и меняет симуляция (FRAME_VARS — состав из rebuild/gen/frame.json,
 // вставляет src/marks_build.py), со ссылками на неизменяемые данные (__refs), как у снимка. frameApply — разложить кадр в переменные этой

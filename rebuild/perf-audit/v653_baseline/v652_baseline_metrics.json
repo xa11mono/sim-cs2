@@ -1,0 +1,950 @@
+{
+  "generatedAt": "2026-12-08T20:27:53.076Z",
+  "gitHead": "6ed1d3a",
+  "mirage": {
+    "jumps": {
+      "laddersTotal": 57,
+      "laddersOk": 18,
+      "laddersFailSample": [
+        {
+          "from": 275,
+          "to": 161,
+          "dz": 80,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 275,
+          "to": 168,
+          "dz": 77,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 275,
+          "to": 173,
+          "dz": 76,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 275,
+          "to": 176,
+          "dz": 76,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 275,
+          "to": 189,
+          "dz": 76,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 275,
+          "to": 189,
+          "dz": 76,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 275,
+          "to": 189,
+          "dz": 76,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 306,
+          "to": 283,
+          "dz": 80,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 378,
+          "to": 302,
+          "dz": 74,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 275,
+          "to": 387,
+          "dz": 76,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        }
+      ],
+      "gapsTotal": 16,
+      "gapRunOk": 0,
+      "gapWalkOk": 0,
+      "gapFailRun": [],
+      "holeWall": true,
+      "ventWall": true,
+      "nadeTaskBlocksStepJump": true
+    },
+    "match1Marks": {
+      "earlyLandSounds": [
+        {
+          "round": 1,
+          "tick": 965,
+          "rt": 5,
+          "x": 1747,
+          "y": 747
+        },
+        {
+          "round": 1,
+          "tick": 966,
+          "rt": 6,
+          "x": 631,
+          "y": 1474
+        },
+        {
+          "round": 1,
+          "tick": 966,
+          "rt": 6,
+          "x": 584,
+          "y": 1404
+        },
+        {
+          "round": 1,
+          "tick": 966,
+          "rt": 6,
+          "x": 1747,
+          "y": 672
+        },
+        {
+          "round": 1,
+          "tick": 966,
+          "rt": 6,
+          "x": 1747,
+          "y": 710
+        },
+        {
+          "round": 1,
+          "tick": 967,
+          "rt": 7,
+          "x": 587,
+          "y": 1413
+        },
+        {
+          "round": 1,
+          "tick": 967,
+          "rt": 7,
+          "x": 1809,
+          "y": 826
+        },
+        {
+          "round": 1,
+          "tick": 967,
+          "rt": 7,
+          "x": 1808,
+          "y": 818
+        },
+        {
+          "round": 1,
+          "tick": 968,
+          "rt": 8,
+          "x": 607,
+          "y": 1442
+        },
+        {
+          "round": 1,
+          "tick": 968,
+          "rt": 8,
+          "x": 635,
+          "y": 1415
+        },
+        {
+          "round": 2,
+          "tick": 7198,
+          "rt": 5,
+          "x": 1747,
+          "y": 787
+        },
+        {
+          "round": 2,
+          "tick": 7199,
+          "rt": 6,
+          "x": 584,
+          "y": 1404
+        },
+        {
+          "round": 2,
+          "tick": 7199,
+          "rt": 6,
+          "x": 1748,
+          "y": 671
+        },
+        {
+          "round": 2,
+          "tick": 7199,
+          "rt": 6,
+          "x": 1747,
+          "y": 710
+        },
+        {
+          "round": 2,
+          "tick": 7200,
+          "rt": 7,
+          "x": 584,
+          "y": 1473
+        },
+        {
+          "round": 2,
+          "tick": 7200,
+          "rt": 7,
+          "x": 587,
+          "y": 1413
+        },
+        {
+          "round": 2,
+          "tick": 7200,
+          "rt": 7,
+          "x": 631,
+          "y": 1404
+        },
+        {
+          "round": 2,
+          "tick": 7200,
+          "rt": 7,
+          "x": 1807,
+          "y": 817
+        },
+        {
+          "round": 2,
+          "tick": 7201,
+          "rt": 8,
+          "x": 607,
+          "y": 1442
+        }
+      ],
+      "totalLandSounds": 130,
+      "ct0PathInit": {
+        "tick": 961,
+        "len": 2401,
+        "zones": [
+          "CT Spawn",
+          "Hole",
+          "Kitchen",
+          "Doors",
+          "Empty",
+          "B Window",
+          "E-Box",
+          "B Short",
+          "Short",
+          "Ladder",
+          "Vent",
+          "Window",
+          "Mid",
+          "Underpath"
+        ]
+      },
+      "ct0WinArriveTick": null,
+      "r2CTBMin": 0,
+      "r2BEmptyTicks": 769,
+      "markChecks": {
+        "t1416": {
+          "ct0Pos": [
+            589,
+            945,
+            -168
+          ],
+          "ct0PathRem": 1782,
+          "tLeftoverMoney": [
+            {
+              "id": "T0",
+              "money": 500,
+              "nades": {
+                "smoke": 1,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T1",
+              "money": 600,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T2",
+              "money": 600,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T3",
+              "money": 150,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T4",
+              "money": 150,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            }
+          ]
+        },
+        "t1672": {
+          "r1ExecTick": null,
+          "r1FirstContactTick": 1559,
+          "tNadesThrownBefore1672": 3,
+          "tLeftoverMoney": [
+            {
+              "id": "T0",
+              "alive": false,
+              "money": 500,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 1,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T1",
+              "alive": true,
+              "money": 600,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T2",
+              "alive": true,
+              "money": 600,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T3",
+              "alive": true,
+              "money": 150,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            },
+            {
+              "id": "T4",
+              "alive": true,
+              "money": 150,
+              "nades": {
+                "smoke": 0,
+                "flash": 0,
+                "he": 0,
+                "molly": 0,
+                "inc": 0
+              }
+            }
+          ]
+        },
+        "t2886": {
+          "site": "B",
+          "phase": "setup",
+          "bots": [
+            {
+              "id": "CT0",
+              "alive": true,
+              "pos": [
+                934,
+                768,
+                -168
+              ],
+              "task": "mid",
+              "lookR": "look"
+            },
+            {
+              "id": "CT1",
+              "alive": true,
+              "pos": [
+                422,
+                432,
+                -143
+              ],
+              "task": "probeInfo",
+              "lookR": "jump"
+            },
+            {
+              "id": "CT2",
+              "alive": true,
+              "pos": [
+                989,
+                1383,
+                -180
+              ],
+              "task": "set:rotator",
+              "lookR": "look"
+            },
+            {
+              "id": "CT3",
+              "alive": true,
+              "pos": [
+                431,
+                373,
+                -128
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "CT4",
+              "alive": true,
+              "pos": [
+                1005,
+                1222,
+                -168
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "T0",
+              "alive": false,
+              "pos": [
+                1417,
+                1314,
+                -176
+              ],
+              "task": "repos:hurt",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T1",
+              "alive": true,
+              "pos": [
+                1769,
+                1149,
+                -251
+              ],
+              "task": "lineup",
+              "lookR": "look"
+            },
+            {
+              "id": "T2",
+              "alive": true,
+              "pos": [
+                1400,
+                723,
+                -174
+              ],
+              "task": "lineup",
+              "lookR": "look"
+            },
+            {
+              "id": "T3",
+              "alive": true,
+              "pos": [
+                1577,
+                431,
+                -136
+              ],
+              "task": "stageB",
+              "lookR": null
+            },
+            {
+              "id": "T4",
+              "alive": true,
+              "pos": [
+                1787,
+                813,
+                -165
+              ],
+              "task": "lurk0",
+              "lookR": null
+            }
+          ]
+        },
+        "t3290": {
+          "site": "B",
+          "phase": "setup",
+          "bots": [
+            {
+              "id": "CT0",
+              "alive": true,
+              "pos": [
+                928,
+                774,
+                -168
+              ],
+              "task": "mid",
+              "lookR": "look"
+            },
+            {
+              "id": "CT1",
+              "alive": true,
+              "pos": [
+                351,
+                427,
+                -80
+              ],
+              "task": "rotate",
+              "lookR": "look"
+            },
+            {
+              "id": "CT2",
+              "alive": true,
+              "pos": [
+                1000,
+                1371,
+                -180
+              ],
+              "task": "rotate",
+              "lookR": "look"
+            },
+            {
+              "id": "CT3",
+              "alive": true,
+              "pos": [
+                436,
+                356,
+                -124
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "CT4",
+              "alive": true,
+              "pos": [
+                1003,
+                1208,
+                -168
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "T0",
+              "alive": false,
+              "pos": [
+                1417,
+                1314,
+                -176
+              ],
+              "task": "repos:hurt",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T1",
+              "alive": true,
+              "pos": [
+                1769,
+                1149,
+                -252
+              ],
+              "task": "lineup",
+              "lookR": "look"
+            },
+            {
+              "id": "T2",
+              "alive": true,
+              "pos": [
+                1459,
+                452,
+                -212
+              ],
+              "task": "stageB",
+              "lookR": "jump"
+            },
+            {
+              "id": "T3",
+              "alive": true,
+              "pos": [
+                1088,
+                452,
+                -81
+              ],
+              "task": "stageB",
+              "lookR": "look"
+            },
+            {
+              "id": "T4",
+              "alive": true,
+              "pos": [
+                1729,
+                521,
+                -261
+              ],
+              "task": "lurk0",
+              "lookR": null
+            }
+          ]
+        },
+        "t3980": {
+          "site": "B",
+          "phase": "execute",
+          "bots": [
+            {
+              "id": "CT0",
+              "alive": true,
+              "pos": [
+                928,
+                774,
+                -168
+              ],
+              "task": "mid",
+              "lookR": "look"
+            },
+            {
+              "id": "CT1",
+              "alive": true,
+              "pos": [
+                394,
+                459,
+                -158
+              ],
+              "task": "rotate",
+              "lookR": "sound"
+            },
+            {
+              "id": "CT2",
+              "alive": true,
+              "pos": [
+                844,
+                929,
+                -168
+              ],
+              "task": "rotate",
+              "lookR": "jump"
+            },
+            {
+              "id": "CT3",
+              "alive": true,
+              "pos": [
+                446,
+                361,
+                -125
+              ],
+              "task": "ambush",
+              "lookR": "sound"
+            },
+            {
+              "id": "CT4",
+              "alive": true,
+              "pos": [
+                1003,
+                1208,
+                -168
+              ],
+              "task": "anchor",
+              "lookR": "look"
+            },
+            {
+              "id": "T0",
+              "alive": false,
+              "pos": [
+                1417,
+                1314,
+                -176
+              ],
+              "task": "repos:hurt",
+              "lookR": "enemy"
+            },
+            {
+              "id": "T1",
+              "alive": true,
+              "pos": [
+                1760,
+                641,
+                -164
+              ],
+              "task": "siteholdB:Underpath",
+              "lookR": "jump"
+            },
+            {
+              "id": "T2",
+              "alive": true,
+              "pos": [
+                1289,
+                353,
+                -136
+              ],
+              "task": "siteholdB:B Boost",
+              "lookR": "look"
+            },
+            {
+              "id": "T3",
+              "alive": true,
+              "pos": [
+                632,
+                382,
+                -48
+              ],
+              "task": "plantspot",
+              "lookR": "look"
+            },
+            {
+              "id": "T4",
+              "alive": true,
+              "pos": [
+                1274,
+                359,
+                -136
+              ],
+              "task": "lurk0",
+              "lookR": "look"
+            }
+          ]
+        }
+      }
+    },
+    "stats": {
+      "map": "mirage",
+      "kills": 13,
+      "wbShots": 0,
+      "smokeShots": 0,
+      "kfFlags": {
+        "wall": 0,
+        "smoke": 0,
+        "hs": 7,
+        "blind": 0,
+        "noscope": 0,
+        "flashAss": 0
+      },
+      "nades": {
+        "total": 41,
+        "naiUsed": 0,
+        "proUsed": 19
+      },
+      "earlyLandTicks": 0,
+      "plantSpotsBySeed": [
+        {
+          "seed": 2,
+          "round": 1,
+          "site": "A",
+          "tSpots": [
+            {
+              "id": "T1",
+              "x": 1110,
+              "y": 1496,
+              "tag": "postplant:time:CT"
+            },
+            {
+              "id": "T4",
+              "x": 1038,
+              "y": 1204,
+              "tag": "lurkBack"
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "round": 1,
+          "site": "B",
+          "tSpots": [
+            {
+              "id": "T0",
+              "x": 364,
+              "y": 640,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T1",
+              "x": 406,
+              "y": 444,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T2",
+              "x": 903,
+              "y": 627,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T3",
+              "x": 471,
+              "y": 507,
+              "tag": "postplant:pro"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ancient": {
+    "jumps": {
+      "laddersTotal": 4,
+      "laddersOk": 1,
+      "laddersFailSample": [
+        {
+          "from": 6,
+          "to": 61,
+          "dz": 78,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 97,
+          "to": 61,
+          "dz": 78,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        },
+        {
+          "from": 6,
+          "to": 61,
+          "dz": 78,
+          "onGround": true,
+          "step1": false,
+          "step2": null
+        }
+      ],
+      "gapsTotal": 0,
+      "gapRunOk": 0,
+      "gapWalkOk": 0,
+      "gapFailRun": [],
+      "holeWall": null,
+      "ventWall": null,
+      "nadeTaskBlocksStepJump": true
+    },
+    "stats": {
+      "map": "ancient",
+      "kills": 13,
+      "wbShots": 0,
+      "smokeShots": 0,
+      "kfFlags": {
+        "wall": 0,
+        "smoke": 0,
+        "hs": 11,
+        "blind": 0,
+        "noscope": 0,
+        "flashAss": 0
+      },
+      "nades": {
+        "total": 31,
+        "naiUsed": 0,
+        "proUsed": 12
+      },
+      "earlyLandTicks": 0,
+      "plantSpotsBySeed": [
+        {
+          "seed": 1,
+          "round": 1,
+          "site": "A",
+          "tSpots": [
+            {
+              "id": "T0",
+              "x": 735,
+              "y": 480,
+              "tag": "contact:swing"
+            },
+            {
+              "id": "T1",
+              "x": 679,
+              "y": 485,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T2",
+              "x": 689,
+              "y": 498,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T3",
+              "x": 546,
+              "y": 557,
+              "tag": "postplant:pro"
+            }
+          ]
+        },
+        {
+          "seed": 2,
+          "round": 1,
+          "site": "B",
+          "tSpots": [
+            {
+              "id": "T0",
+              "x": 1564,
+              "y": 954,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T3",
+              "x": 1527,
+              "y": 870,
+              "tag": "postplant:pro"
+            }
+          ]
+        },
+        {
+          "seed": 3,
+          "round": 1,
+          "site": "B",
+          "tSpots": [
+            {
+              "id": "T0",
+              "x": 1638,
+              "y": 841,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T2",
+              "x": 1462,
+              "y": 835,
+              "tag": "postplant:pro"
+            },
+            {
+              "id": "T3",
+              "x": 1527,
+              "y": 895,
+              "tag": "postplant:pro"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

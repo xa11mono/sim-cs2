@@ -254,7 +254,7 @@ function bombTick(){
   if(!bomb) return;
   if(bomb.state === "carried"){
     var c = bomb.carrier;
-    if(!c || !c.alive){ dropBomb(c); return; }
+    if(!c || !c.alive){ if(c && c.planting) soundEv("sndBomb", "stopPlant", c.baseX, c.baseY); dropBomb(c); return; }
     bomb.x = c.x; bomb.y = c.y;
     // плант: носитель на сайте цели во время execute, врага прямо сейчас не видит
     var tac = teamTac.T;
@@ -268,6 +268,7 @@ function bombTick(){
         var hitRecent = c._hurtT && tick - c._hurtT < 20;
         if(sh && sh.alive && (hitRecent || dSh < 700)){
           c.planting = false; c._noPlantUntil = tick + 1.2*TICK_HZ; c._fakePlantAt = 0; c._plantAbort = {t:tick, why: "стреляют: " + (sh.id||"") + " в " + Math.round(dSh) + (c._visible && c._visible.indexOf(sh) >= 0 ? " (вижу)" : " (не вижу)")};   // (v414, М155) для подписи
+          soundEv("sndBomb", "stopPlant", c.baseX, c.baseY);
           if(!c._prV || tick - c._prV > 8*TICK_HZ){ c._prV = tick; logEvent(c.id+": по мне стреляют — бросил плант, отвечаю"); }
           return;
         }
@@ -275,6 +276,7 @@ function bombTick(){
       // фейк-плант: начал ставить — CT слышат и выходят сбивать — прервал
       if(c._fakePlantAt && tick >= c._fakePlantAt){
         c.planting = false; c._fakePlantAt = 0; c._noPlantUntil = tick + 90; c._plantAbort = {t:tick, why:"фейк-плант"};
+        soundEv("sndBomb", "stopPlant", c.baseX, c.baseY);
         voiceLog("T", "fakeplant", c.id, "фейк-плант — сейчас выйдут сбивать, держите!");
         return;
       }
@@ -379,6 +381,7 @@ function bombTick(){
           bomb.fakeDone = true;
           cand.fakeUntil = tick + 26; cand.fakeHoldUntil = tick + 26 + 110;
           movePath(cand, [], "bomb", 0);
+          soundEv("sndBomb", "defuse", cand.baseX, cand.baseY);
           defuseSound(cand);
           logEvent(cand.id+" фейк-дефуз — ловит пик на звук");
         } else if(!DEMOV.on){   // (v571) раунд из демки: дефуз — по демке (demo)

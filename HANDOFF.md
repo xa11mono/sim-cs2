@@ -1,4 +1,16 @@
-# sim-cs2 v652-x20 — точка продолжения (Ultra X20)
+# sim-cs2 v653-intelligence-audit — точка продолжения
+
+## Волна 0–1 (09.12.2026) — ветка `v653-intelligence-audit`, порт `8081`
+
+1. **Что выполнено:**
+   - Развёрнута изолированная ветка `v653-intelligence-audit` и сервер `http://127.0.0.1:8081/mirage-radar.html` (`v652-x20` и порт `8080` не тронуты).
+   - Сняты базовые метрики [v652_baseline_metrics.json](rebuild/perf-audit/v653_baseline/v652_baseline_metrics.json), видео A Split BEFORE ([mirage_a_split_before.json](rebuild/perf-audit/v653_baseline/mirage_a_split_before.json)) и отчёт [V653_AUDIT_BASELINE_AND_GAPS.md](docs/reports/V653_AUDIT_BASELINE_AND_GAPS.md).
+   - Волна 1: реальный crouch-jump CS2 (`DUCK_LIFT=18u`), проход `Hole`/`Vent` в приседе, исправление `ladderTick` / `evalTravel` / `knowEnemySpots(moved)` / `SP_ALIASES`, сброс `_pmotion`/`SHOW_Q` и удаление синтетического звука (`sndNoise`/`sndTone`/`SND_GUN`).
+   - Метрики Волны 1 ([v653_wave1_metrics.json](rebuild/perf-audit/v653_baseline/v653_wave1_metrics.json)): Mirage `LADDERS` `18/57 → 49/57 (86.0%)`, Ancient `1/4 → 4/4 (100%)`, `NAV_GAPS` `16/16`, `holeWall=false`, `ventWall=false`, `CT0` `2401 px → 952 px (Hole -> Window)` (прибытие `тик 1460`), ранние звуки приземления `19 → 0`, `r2BEmptyTicks: 769 → 496`.
+   - Многоэтажный слух (`lookKnowPt`, `hearPos`, `pathLenTo`, `contact.inSector`): исключён провал взгляда под бетонный пол на смещённых по слуху координатах; `verify_fast.py --no-cache` — **6/6 PASS**.
+2. **Точный следующий шаг — Волна 2:** VPK 3D прострелы (`wallbangs`) + UI-слой, 3D дымы и дырки от пуль, флешки и отворот, 3D-слух, CS2 killfeed.
+
+---
 
 ## Хотфикс 5 live-регрессий на порту 8080 (08.12.2026)
 

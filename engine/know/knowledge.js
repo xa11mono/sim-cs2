@@ -216,7 +216,21 @@ function knowEnemySpots(team, id){
   if(!K || !K.enemies || K.key !== matchNum + ":" + roundNum) return [];
   var B = K.enemies[id]; if(!B) return [];
   if(B.visible) return [{x: B.last.x, y: B.last.y, w: 1}];
-  return (B.hyps || []).map(function(h){ var p = h.type === "held" ? h : (h.zone && g.c[h.zone]); return p ? {x: p.x, y: p.y, w: h.weight || 0} : null; }).filter(Boolean);
+  return (B.hyps || []).map(function(h){
+    if(h.type === "held") return {x: h.x, y: h.y, w: h.weight || 0};
+    if(h.type === "moved" && h.windows && h.windows.length){
+      var zAct = null;
+      for(var wi = 0; wi < h.windows.length; wi++){
+        if(tick >= h.windows[wi].t0) zAct = h.windows[wi].zone;
+        else break;
+      }
+      if(!zAct) return null;   // враг по времени ещё не мог покинуть held-зону
+      var pz = g.c[zAct];
+      return pz ? {x: pz.x, y: pz.y, w: h.weight || 0} : null;
+    }
+    var p = h.zone && g.c[h.zone];
+    return p ? {x: p.x, y: p.y, w: h.weight || 0} : null;
+  }).filter(Boolean);
 }
 
 // ---------- гипотезы от последнего точного контакта ----------

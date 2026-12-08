@@ -232,8 +232,18 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
       var spot = SS[perm[mi % perm.length]];
       if(spot && !insideSolidWall(spot[0], spot[1])){ moveSetX(b, spot[0]); moveSetY(b, spot[1]); }
     }
-    var nsp = navAt(b.x, b.y, null); navSetArea(b, nsp ? nsp.id : null); if(nsp) navSetZ(b, nsp.z);   // (v321) высота — по навмешу под точкой спавна; (v323) и участок
+    var nsp = navAt(b.x, b.y, null); navSetArea(b, nsp ? nsp.id : null);
+    if(nsp){
+      var zSpawn = navFloorZ(nsp, b.x, b.y);
+      var M3sp = typeof m3 === "function" ? m3() : null;
+      if(M3sp){
+        var fSp = m3FloorAt(M3sp, b.x, b.y, zSpawn + 12);
+        if(fSp != null && Math.abs(fSp - zSpawn) <= 10) zSpawn = fSp;
+      }
+      navSetZ(b, zSpawn);
+    }   // (v321/v653) 3D-пол под точкой спавна без завышения .nav
     jumpSetJump(b, null); jumpSetBoost(b, null); jumpSetJc(b, null); nadeSetNadeT(b, null); nadeSetNadeNo(b, null);   // (v340) интервал гранат — с нового раунда заново; (v489) память отказавших бросков
+    moveSetPhysicalMotion(b, null); navSetLandAt(b, 0);
     // (v375, отметки владельца: «заспавнился на Tetris / на сайте A в начале раунда») подъём по лестнице/ящику, начатый в конце
     // прошлого раунда, продолжался после спавна — бота тянуло обратно туда, где он лез. Всё движение прошлого раунда — сброс
     navSetClimb(b, null); moveSetFireExit(b, null); moveSetFireExitFire(b, null); moveSetUnstickT(b, null); placeResetTask(b); moveSetHold(b, null);

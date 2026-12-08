@@ -147,11 +147,11 @@ function pickSaveSpotT(b){
 // до бомбы + дефуз > остаток таймера).
 // (п.6/30 владельца 29.10, м1 р8: лайнап выбран по пути 1100, а шёл 2046 — с v469 движение платит за известных врагов, а длина «сколько
 // идти» считалась без этого) длина — того же пути, по которому бот пойдёт (цена команды за известных врагов, его полоса)
-function pathLenTo(b, x, y){
-  var Q = PATHQ_Q, p = pathQ("l"+b.team+"|"+b.id+"|"+Math.round(b.baseX/Q)+","+Math.round(b.baseY/Q)+","+Math.round((b.z||0)/32)+">"+Math.round(x/Q)+","+Math.round(y/Q), function(){ return buildWaypointPath(b.baseX, b.baseY, b.z, x, y, 0, b.team, botLane(b)); });
+function pathLenTo(b, x, y, tz){
+  var Q = PATHQ_Q, kz = tz != null ? ","+Math.round(tz/32) : "", p = pathQ("l"+b.team+"|"+b.id+"|"+Math.round(b.baseX/Q)+","+Math.round(b.baseY/Q)+","+Math.round((b.z||0)/32)+">"+Math.round(x/Q)+","+Math.round(y/Q)+kz, function(){ return buildWaypointPath(b.baseX, b.baseY, b.z, x, y, tz != null ? tz : 0, b.team, botLane(b)); });
   if(!p || !p.length){
     var d0 = DM.hypot(x - b.baseX, y - b.baseY);
-    return d0 < 64 && navSameFloorZ(b.z, undefined, FLOOR_TIER_Z) ? d0 : Infinity;
+    return d0 < 64 && navSameFloorZ(b.z, tz, FLOOR_TIER_Z) ? d0 : Infinity;
   }
   var L = 0, px = b.baseX, py = b.baseY;
   p.forEach(function(q){ L += DM.hypot(q[0]-px, q[1]-py); px = q[0]; py = q[1]; });

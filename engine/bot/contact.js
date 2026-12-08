@@ -26,8 +26,8 @@ function contactInfo(b){
   // выше, оттуда не видно; zont1x в Palace держал контакт на шаги m0NESY под собой) contact hold — держать линию, по которой враг выйдет
   // (ответ про-аналитика 29.10: на далёкие шаги, пока враг не вошёл в сектор обстрела, и на гранату вдали — не реагировать). Враг, которого
   // сейчас не видно, — контакт, только если его место (с его этажом) видно отсюда или с поста: иначе держать нечего
-  var inSector = function(x, y, z){ return hasLOS(b.x, b.y, x, y, b.z, z) || (b.post && DM.hypot(b.post.x-b.x, b.post.y-b.y) < 160 && hasLOS(b.post.x, b.post.y, x, y, b.post.z != null ? b.post.z : b.z, z)); };
-  var take = function(x, y, seen, id, z){ var d = DM.hypot(x-b.x, y-b.y); if(d >= bd) return; if(!seen){ d = pathLenTo(b, x, y); if(d >= bd || !inSector(x, y, z)) return; }
+  var inSector = function(x, y, z){ if(z != null && typeof navSameFloorZ === "function" && !navSameFloorZ(visFloorAt(x, y, z), z, 48)) return false; return hasLOS(b.x, b.y, x, y, b.z, z) || (b.post && DM.hypot(b.post.x-b.x, b.post.y-b.y) < 160 && hasLOS(b.post.x, b.post.y, x, y, b.post.z != null ? b.post.z : b.z, z)); };
+  var take = function(x, y, seen, id, z){ var d = DM.hypot(x-b.x, y-b.y); if(d >= bd) return; if(!seen){ d = pathLenTo(b, x, y, z); if(d >= bd || !inSector(x, y, z)) return; }
     bd = d; best = {x:x, y:y, z:z, seen:seen, id:id || null}; };
   // (v435, М168, скрин владельца 26.10: после фрага «держит свой контакт» на месте убитого) источник — живой враг: убитый (киллфид)
   // контактом не бывает — ни то, где его видел, ни его звук (раньше их брали ещё 2,5 с после смерти и держали взгляд на трупе)

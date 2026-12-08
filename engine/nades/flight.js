@@ -431,12 +431,33 @@
         return body && (!terrain || body.f<terrain.f) ? body : terrain;
       };
     }
-    var dt = 1 / (P.TICK || 64), JUMP_V = P.JUMP_V || 301.993, GRAV_P = P.GRAV_P || 800;
+    var dt = 1 / (P.TICK || 64), JUMP_V = P.JUMP_V || 301.993, GRAV_P = P.GRAV_P || 800, DUCK_LIFT = P.DUCK_LIFT || 18;
     var x = state.x, y = state.y, z = state.z;
     var vx = state.vx, vy = state.vy, vz = state.vz, onGround = state.onGround;
+    var duckAir = !!state.duckAir && !onGround;
     var jumped = intent.jump && onGround;
     if (jumped) { onGround = false; vz = JUMP_V; }
-    var crouch = intent.crouch;
+    var crouch = !!intent.crouch;
+    // Проверка потолка при вставании из приседа (нельзя встать внутри проёма 54..72u)
+    if (!crouch && state.crouch && trace) {
+      var hcStand = trace([x, y, z + 38], [x, y, z + 56], 16, -1);
+      if (hcStand && hcStand.n[2] < -0.7) crouch = true;
+    }
+    // CS2 duck-in-air (crouch-jump): переход в присед в воздухе подтягивает ноги на DUCK_LIFT (18u), сохраняя верх капсулы 54u
+    if (!onGround && crouch && !duckAir && !state.crouch) {
+      z += DUCK_LIFT;
+      duckAir = true;
+    } else if (!onGround && !crouch && duckAir) {
+      var hdDuck = trace ? trace([x, y, z + 16], [x, y, z + 16 - DUCK_LIFT], 16, 1) : null;
+      if (hdDuck && hdDuck.n[2] > 0.7) {
+        z -= DUCK_LIFT * Math.max(0, hdDuck.f);
+        vz = 0;
+        onGround = true;
+      } else {
+        z -= DUCK_LIFT;
+      }
+      duckAir = false;
+    }
     var horizontal;
     if(intent.brake && onGround && (vx || vy)){
       var momentum=DM.hypot(vx,vy);
@@ -518,7 +539,10 @@
       }
     }
 
-    return {x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,onGround:onGround,crouch:crouch,jumped:jumped,contact:horizontalContact,travel:travel};
+    if (onGround) duckAir = false;
+    var outPM = {x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,onGround:onGround,crouch:crouch,jumped:jumped,contact:horizontalContact,travel:travel};
+    if (duckAir) outPM.duckAir = true;
+    return outPM;
   }
 
   var api = { playerMotionTick: playerMotionTick, playerHorizontalVelocity: playerHorizontalVelocity, NADE_P: P, nadeSpawnState: nadeSpawnState, nadeLaunch: nadeLaunch, nadeState: nadeState, nadeStep: nadeStep, nadeFly: nadeFly, nadeThrow: nadeThrow, nadeAim: nadeAim };

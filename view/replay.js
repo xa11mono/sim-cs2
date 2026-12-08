@@ -45,10 +45,7 @@ function showSnd(kind, g){
   if(typeof SND === "undefined" || !SND.on || !SND.ctx) return;
   RP.sndOwn = true;
   try{
-    if(kind === "chat"){ if(!sndPlay("chat_talk", g || 0.6, 0)) sndTone(0.12, 0.05, 1800, "sine"); }
-    else if(kind === "whoosh"){ sndNoise((g || 0.22), 0.32, "bandpass", 900, 0.6); sndNoise((g || 0.22)*0.6, 0.45, "highpass", 3200, 0.4, 0.04); }
-    else if(kind === "hit"){ sndTone(g || 0.22, 0.2, 95, "sine", 0, 45); sndNoise((g || 0.22)*0.8, 0.14, "lowpass", 420, 0.7); }
-    else if(kind === "pop"){ sndTone(g || 0.1, 0.07, 1100, "triangle", 0, 1700); }
+    if(kind === "chat") sndPlay("chat_talk", g || 0.6, 0);
   }catch(e){}
   RP.sndOwn = false;
 }

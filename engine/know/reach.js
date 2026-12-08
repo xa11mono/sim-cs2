@@ -69,9 +69,11 @@ function routeEtaTable(){
     var D = zi >= 0 ? bzDist([zi]) : new Float32Array(BZ.ids.length).fill(9999);
     var spE = (typeof MAP !== "undefined" && MAP && MAP.spawnearly && MAP.spawnearly[team]) ? MAP.spawnearly[team] : {};
     var calByIdx = {};
+    var SP_ALIASES = {"Market":"Kitchen","Ladder Room":"Ladder","Underpass":"Underpath","Window B":"B Window","E Box":"E-Box","Palms":"Palm","CT Stairs":"CT","Trash A":"A Trash","Trash B":"B Trash"};
     Object.keys(spE).forEach(function(k){
       if(k === "_about" || !spE[k] || typeof spE[k].arr !== "number") return;
-      var zp = typeof zonePoint === "function" ? zonePoint(k) : null;
+      var kUse = SP_ALIASES[k] || k;
+      var zp = typeof zonePoint === "function" ? (zonePoint(kUse) || zonePoint(k)) : null;
       if(zp){
         var zi2 = bzOf(zp.x, zp.y, true);
         if(zi2 >= 0 && !calByIdx[zi2]) calByIdx[zi2] = spE[k];
@@ -83,7 +85,7 @@ function routeEtaTable(){
       var cal = calByIdx[idx] || (cName && spE[cName]) || spE[id] || null;
       var dist = D[idx] < 1e8 ? D[idx] : 1800;
       var tBase = dist / Math.max(1, typeof SPEED === "number" ? SPEED : 100);
-      if(cal && typeof cal.arr === "number" && cal.arr > 0){
+      if(cal && typeof cal.arr === "number" && cal.arr > 0 && cal.arr >= tBase * 0.55){
         ROUTE_ETA[team][id] = {
           p10: +(cal.arr * 0.85).toFixed(2),
           p50: +cal.arr.toFixed(2),

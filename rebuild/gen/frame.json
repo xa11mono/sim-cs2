@@ -296,7 +296,8 @@
   "MANUAL_WALLS": {
    "from": "walls-heights-cover.js",
    "by": [
-    "draw-map"
+    "draw-map",
+    "observer"
    ]
   },
   "MAP": {
@@ -367,7 +368,6 @@
   "P": {
    "from": "flight.js",
    "by": [
-    "app",
     "demo",
     "draw-layers",
     "lab",
@@ -1057,6 +1057,7 @@
     "draw",
     "killfeed",
     "lab",
+    "observer",
     "replay",
     "scoreboard"
    ]
@@ -2275,6 +2276,7 @@
  "bot": [
   "F",
   "_aimPitch",
+  "_area",
   "_bomb",
   "_boost",
   "_climb",
@@ -2282,6 +2284,7 @@
   "_contact",
   "_coverDir",
   "_dvName",
+  "_fall",
   "_fc",
   "_fcSnap",
   "_fcWhy",
@@ -2422,6 +2425,7 @@
    "from": "intel.js",
    "by": [
     "killfeed",
+    "observer",
     "team"
    ]
   },

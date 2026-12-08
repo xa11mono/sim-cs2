@@ -35,7 +35,7 @@ function moveSoundEmit(bot, soundRadius, kind, label){
     var wasStale = !listener.heardSound || (tick - listener.heardSound.tick) > 90;
     var seed = tick*331 + bot.id.charCodeAt(0)*17 + listener.id.charCodeAt(0)*11 + bot.lastStepTick;
     var jitterMag = 20 + dHear*0.12, jang = hashRand(seed) * Math.PI*2;
-    var hpF = hearPos(listener, bot.x, bot.y, seed, occS);
+    var hpF = hearPos(listener, bot.x, bot.y, seed, occS, bot.z);
     knowHear(listener, hpF ? {x:hpF.x, y:hpF.y, tick:tick, team:bot.team, src:bot.id, kind:kind, occl:occS}
                               : {x:bot.x+DM.cos(jang)*jitterMag, y:bot.y+DM.sin(jang)*jitterMag, tick:tick, team:bot.team, src:bot.id, kind:"steps", occl:occS}, label);
     if(wasStale) logEvent(listener.id+" услышал "+label+" ("+bot.team+")"+(occS ? " за стеной" : ""));

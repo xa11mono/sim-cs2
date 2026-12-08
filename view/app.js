@@ -28,22 +28,18 @@ function sndPlay(key, g, far, delay){
   var c = SND.ctx, t0 = c.currentTime + (delay||0), src = c.createBufferSource(); src.buffer = B;
   var fl = c.createBiquadFilter(); fl.type = "lowpass"; fl.frequency.value = 18000 - 15000*Math.min(1, far||0);
   var gn = c.createGain(); gn.gain.value = g;
-  src.connect(fl); fl.connect(gn); gn.connect(SND.master); src.start(t0); return true;
+  src.connect(fl); fl.connect(gn); gn.connect(SND.master); src.start(t0);
+  SND.lastSrc = src;
+  return true;
 }
 var SND_R = {step:600, shot:2000, awp:2600, nade:1500, bomb:1200};   // (v326) дальше слышно
 function sndInit(){
   if(SND.ctx) return;
   var C = window.AudioContext || window.webkitAudioContext; if(!C) return;
   SND.ctx = new C(); SND.master = SND.ctx.createGain(); SND.master.gain.value = SND.vol != null ? SND.vol : 0.85;
-  // (v469, п.11 владельца 29.10: «когда много звуков в один момент — сильный перегруз») за 50 мс могло сойтись до ~18 звуков (SND_CAP), их сумма
-  // шла прямо в выход громкостью 0,85 и обрезалась (клиппинг). Теперь общий канал — через компрессор-ограничитель: тихие звуки как были,
-  // пики прижимаются, а не обрезаются. Числа — обычные для ограничителя (порог −10 дБ, сильное сжатие, быстрая атака) — проектные
   var lim = SND.ctx.createDynamicsCompressor ? SND.ctx.createDynamicsCompressor() : null;
   if(lim){ lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.15; SND.master.connect(lim); lim.connect(SND.ctx.destination); }
-  else SND.master.connect(SND.ctx.destination);   // (v325) громче по просьбе владельца; (v326) соединение с колонками было закомментировано по ошибке — звука не было вовсе
-  var len = SND.ctx.sampleRate, buf = SND.ctx.createBuffer(1, len, SND.ctx.sampleRate), d = buf.getChannelData(0), sd = 12345;
-  for(var i=0;i<len;i++){ sd = (sd*1103515245 + 12345) & 0x7fffffff; d[i] = sd/0x3fffffff - 1; }
-  SND.noise = buf;
+  else SND.master.connect(SND.ctx.destination);
   sndLoad();
 }
 // (v333, М53, владелец: «каша из звуков в толпе») у каждого вида звука свой лимит за 50 мс: шаги — 3, выстрелы — 4, прочее — 3;
@@ -70,30 +66,15 @@ function sndGain(x, y, R, cat){
   if(cat === "step" && t - (SND.loudT||0) < 150) g *= 0.5;
   return g;
 }
-function sndNoise(g, dur, type, f, q, delay){
-  var c = SND.ctx, t0 = c.currentTime + (delay||0), src = c.createBufferSource(); src.buffer = SND.noise;
-  var fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q || 1;
-  var gn = c.createGain(); gn.gain.setValueAtTime(g, t0); gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-  src.connect(fl); fl.connect(gn); gn.connect(SND.master); src.start(t0, Math.random()*0.5); src.stop(t0 + dur + 0.02);
-}
-function sndTone(g, dur, f, type, delay, f2){
-  var c = SND.ctx, t0 = c.currentTime + (delay||0), o = c.createOscillator(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t0);
-  if(f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
-  var gn = c.createGain(); gn.gain.setValueAtTime(g, t0); gn.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
-  o.connect(gn); gn.connect(SND.master); o.start(t0); o.stop(t0 + dur + 0.02);
-}
-function sndStep(x, y){   // (v327) шаг как в CS — «тук-тук» пяткой и носком по камню: два коротких щелчка + глухой стук (было 500 Гц и тихо — не слышно)
+function sndStep(x, y){
   var g = sndGain(x, y, SND_R.step, "step"); if(!g) return;
-  var sk = "step_0" + (1 + Math.floor(Math.random()*8)); if(sndPlay(sk, 0.9*g, SND.far)) return;   // (v331) запись шага по бетону
-  sndNoise(0.75*g, 0.03, "bandpass", 1600, 1.5); sndTone(0.4*g, 0.05, 160, "triangle", 0, 80);
-  sndNoise(0.5*g, 0.025, "bandpass", 2100, 1.5, 0.07);
+  var sk = "step_0" + (1 + Math.floor(Math.random()*8));
+  sndPlay(sk, 0.9*g, SND.far);
 }
-// (v552, владелец 11.11: «звука подъёма по лестнице нету») перекладина лестницы — записи владельца (v553, 11.11), без них — синтез; свой лимит («other»), не теряется среди шагов бегущих. Только показ
 function sndLadder(x, y){
   var g = sndGain(x, y, SND_R.step*1.2, "other"); if(!g) return;
-  var key = sndRec("ladder", 0); if(key && sndPlay(key, 0.9*g, SND.far)) return;   // (v553) записи владельца ladder_1…5 (data/sounds/extra); нет — синтез
-  sndTone(0.5*g, 0.09, 620, "square", 0, 540); sndTone(0.3*g, 0.12, 1240, "triangle", 0.005, 1100);
-  sndNoise(0.35*g, 0.04, "bandpass", 3200, 4);
+  var key = sndRec("ladder", 0);
+  if(key) sndPlay(key, 0.9*g, SND.far);
 }
 // (v338, владелец прислал записи CS2) покупка и подбор: оружие — pickup_weapon_1/_2, граната — pickup_grenade. Слышно рядом
 // с игроком (радиус шагов, проектное число); не больше 3 за 50 мс (закуп всей команды — не каша). Только показ.
@@ -115,13 +96,10 @@ function sndPickup(b, kind, buy){
 var BUY_GAIN = 0.35;
 // (v333, М55) звуки тела: приземление, попадание (в броню / в тело / в голову — с шлемом и без), горение. Только показ
 function sndBody(kind, x, y, o){
-  var g = sndGain(x, y, SND_R.step*1.6, kind === "land" ? "land" : "other"); if(!g) return;   // (v335) приземление — свой лимит, не «три ближайших бегущих»
-  var base = {reload:"b_reload", draw:"b_draw", jump:"b_jump", land:"b_land", burn:"b_burn", kevlar:"b_kevlar", body:"b_body", hshelm:"b_hshelm", hs:"b_hs"}[kind];
+  var g = sndGain(x, y, SND_R.step*1.6, kind === "land" ? "land" : "other"); if(!g) return;
+  var base = {land:"b_land", burn:"b_burn", kevlar:"b_kevlar", body:"b_body", hshelm:"b_hshelm", hs:"b_hs"}[kind];
   var key = base && sndRec(base, 0);
-  if(key && sndPlay(key, (kind === "land" ? 1.0 : 0.7)*g, SND.far)) return;
-  if(kind === "reload"){ sndNoise(g*0.22, 0.065, "bandpass", 2100, 0.8); sndNoise(g*0.19, 0.045, "bandpass", 3100, 1.1, 0.19); }
-  else if(kind === "draw") sndNoise(g*0.16, 0.07, "bandpass", 1700, 1.1);
-  else if(kind === "jump") sndNoise(g*0.14, 0.05, "lowpass", 650, 0.8);
+  if(key) sndPlay(key, (kind === "land" ? 1.0 : 0.7)*g, SND.far);
 }
 // огонь горит — тихий треск, пока горит (одна петля на огонь)
 // (звуковые узлы держим в SND.fireMap, а не на объекте огня: огонь идёт в снимок отметок, узлы туда копировать нельзя — v325)
@@ -158,49 +136,36 @@ function sndFireTick(){
 // (v327, владелец: «выстрелы громкие, нужно похоже на CS») выстрел — три слоя, как устроен звук выстрела: щелчок (2–3 мс,
 // высокие), «хлопок» (полоса 1,5–3 кГц, 30–60 мс), «тело» (низкий тон с падением частоты) и хвост-эхо (низкий шум 0,2–0,6 с).
 // Числа слоёв по оружию — на слух (проектные), сами звуки Valve копировать нельзя
-var SND_GUN = {
-  rifle:  {crack:0.30, cf:2200, body:0.32, bf:150, tail:0.16, tl:0.35},
-  ak:     {crack:0.30, cf:1800, body:0.40, bf:120, tail:0.18, tl:0.40},
-  pistol: {crack:0.26, cf:2800, body:0.18, bf:220, tail:0.08, tl:0.20},
-  deagle: {crack:0.34, cf:2000, body:0.40, bf:110, tail:0.18, tl:0.45},
-  smg:    {crack:0.22, cf:2600, body:0.20, bf:190, tail:0.08, tl:0.22},
-  awp:    {crack:0.40, cf:1600, body:0.55, bf:90,  tail:0.26, tl:0.80},
-  sil:    {crack:0.10, cf:3200, body:0.12, bf:260, tail:0.03, tl:0.10}
-};
 function sndShot(w, x, y){
   var k = (w && w.key) || "", awp = k === "AWP", g = sndGain(x, y, awp ? SND_R.awp : SND_R.shot, "shot"); if(!g) return;
-  var P = w && w.silenced ? SND_GUN.sil : awp ? SND_GUN.awp : /AK|GALIL/.test(k) ? SND_GUN.ak : /DEAGLE|R8/.test(k) ? SND_GUN.deagle :
-          /USP|GLOCK|P2000|P250|FIVE|TEC|CZ|DUAL/.test(k) ? SND_GUN.pistol : /MP|MAC|UMP|P90|BIZON/.test(k) ? SND_GUN.smg : SND_GUN.rifle;
-  g *= 0.6;   // общий уровень выстрелов — ниже шагов не опускается, но не оглушает
-  var rk = sndRec(k, SND.far); if(rk && sndPlay(rk, 0.9*g, SND.far > 0.55 ? 0 : SND.far)) return;   // (v331) есть запись — она (дальняя уже глухая)
-  sndNoise(P.crack*1.4*g, 0.004, "highpass", 5000, 0.7);
-  sndNoise(P.crack*g, 0.05, "bandpass", P.cf, 0.9);
-  sndTone(P.body*g, 0.09, P.bf, "sine", 0, P.bf*0.45);
-  sndNoise(P.tail*g, P.tl, "lowpass", 600, 0.5, 0.02);
+  g *= 0.6;
+  var rk = sndRec(k, SND.far); if(rk) sndPlay(rk, 0.9*g, SND.far > 0.55 ? 0 : SND.far);
 }
 function sndNade(type, x, y){
   var g = sndGain(x, y, SND_R.nade); if(!g) return;
   var rt = (type === "inc" && !SND.buf.n_inc) ? "molly" : type;
-  var rec = type === "extinguish" ? "n_extinguish" : sndRec("n_" + rt, SND.far);   // (v331) n_smoke, n_flash, n_he, n_molly, n_throw, n_bounce
-  if(rec && sndPlay(rec, (type === "throw" || type === "bounce" ? 0.6 : 1)*g, SND.far > 0.55 ? 0 : SND.far)) return;
-  if(type === "smoke"){ sndTone(0.2*g, 0.05, 900, "square"); sndNoise(0.35*g, 1.6, "highpass", 2500, 0.5, 0.03); }
-  else if(type === "flash"){ sndNoise(0.8*g, 0.12, "highpass", 1500, 0.7); sndTone(0.12*g, 1.2, 3200, "sine", 0.05); }
-  else if(type === "he"){ sndNoise(1.0*g, 0.7, "lowpass", 300, 0.8); sndTone(0.6*g, 0.5, 70, "sine", 0, 35); }
-  else if(type === "molly" || type === "inc"){ sndTone(0.25*g, 0.12, 2400, "triangle", 0, 1800); sndNoise(0.5*g, 0.9, "bandpass", 900, 0.5, 0.05); }
-  else if(type === "throw"){ sndNoise(0.15*g, 0.12, "bandpass", 700, 2); }
-  else if(type === "bounce"){ sndTone(0.15*g, 0.04, 1300, "triangle"); }
+  var rec = type === "extinguish" ? "n_extinguish" : sndRec("n_" + rt, SND.far);
+  if(rec) sndPlay(rec, (type === "throw" || type === "bounce" ? 0.6 : 1)*g, SND.far > 0.55 ? 0 : SND.far);
+}
+function sndBombStopPlant(){
+  if(SND.plantNodes){
+    SND.plantNodes.forEach(function(s){ try{ s.stop(); }catch(e){} });
+    SND.plantNodes = null;
+  }
 }
 function sndBomb(kind, x, y){
+  if(kind === "stopPlant"){ sndBombStopPlant(); return; }
   var g = sndGain(x, y, SND_R.bomb); if(!g) return;
-  // (v331) записи: c4_beep, c4_key1..7, c4_initiate, c4_disarmstart, c4_disarmfinish, c4_explode; нет записи — синтез
-  var R = {beep:"c4_beep", planted:"c4_initiate", defuse:"c4_disarmstart", defused:"c4_disarmfinish", boom:"c4_explode", final:"c4_final"}[kind];   // (v553) final — запись владельца «бомба вот-вот взорвётся»
-  if(R && sndPlay(R, (kind === "beep" ? 0.7 : 0.9)*g, SND.far)) return;
-  if(kind === "beep") sndTone(0.25*g, 0.09, 2800, "sine");
-  else if(kind === "plant"){ var rk = !!SND.buf.c4_key1; for(var i=0;i<7;i++){ if(!rk || !sndPlay("c4_key"+(i+1), 0.8*g, SND.far, i*0.32)) sndTone(0.18*g, 0.07, 1500 + (i%3)*250, "square", i*0.32); } }
-  else if(kind === "planted") sndTone(0.3*g, 0.3, 2000, "sine", 0, 1600);
-  else if(kind === "defuse"){ sndNoise(0.3*g, 0.06, "bandpass", 3000, 2); for(var j=0;j<4;j++) sndTone(0.12*g, 0.04, 2200, "square", 0.15 + j*0.12); }
-  else if(kind === "boom"){ sndNoise(1.0*g, 2.2, "lowpass", 220, 0.6); sndTone(0.8*g, 1.4, 55, "sine", 0, 25); }
-  else if(kind === "defused") sndTone(0.25*g, 0.5, 1200, "sine", 0, 2400);
+  var R = {beep:"c4_beep", planted:"c4_initiate", defuse:"c4_disarmstart", defused:"c4_disarmfinish", boom:"c4_explode", final:"c4_final"}[kind];
+  if(kind === "planted" || kind === "boom" || kind === "defused") sndBombStopPlant();
+  if(R){ sndPlay(R, (kind === "beep" ? 0.7 : 0.9)*g, SND.far); return; }
+  if(kind === "plant"){
+    sndBombStopPlant();
+    SND.plantNodes = [];
+    for(var i=0;i<7;i++){
+      if(sndPlay("c4_key"+(i+1), 0.8*g, SND.far, i*0.32) && SND.lastSrc) SND.plantNodes.push(SND.lastSrc);
+    }
+  }
 }
 // писк бомбы — расписание в журнале матча (435 bombBeepTick, в тике); здесь — только звук и вспышка кромки (showSync)
 (function(){
@@ -223,7 +188,7 @@ function sndBomb(kind, x, y){
     SND.on = !SND.on; b.className = SND.on ? "on" : ""; b.textContent = "Звук"; b.title = b.title.replace(/ — (вкл|выкл)$/, "") + (SND.on ? " — вкл" : " — выкл");
     try{ localStorage.setItem("sndOff", SND.on ? "0" : "1"); }catch(e){}
     if(!SND.on) return;
-    var go = function(){ sndTone(0.35, 0.12, 880, "sine"); sndTone(0.35, 0.12, 1320, "sine", 0.13); };
+    var go = function(){ if(SND.buf.chat_talk) sndPlay("chat_talk", 0.45, 0); };
     if(SND.ctx.state !== "running") SND.ctx.resume().then(go, function(){}); else go();
     setTimeout(function(){ if(SND.on && SND.ctx.state !== "running") b.textContent = "Звук: заблокирован (" + SND.ctx.state + ")"; }, 600);
   });

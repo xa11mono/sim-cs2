@@ -496,7 +496,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     }
     if(!usedMotion && !physicalRoute && !bot._climb && !bot._boost) navFollowFloor(bot);
     if(!usedMotion){
-      moveSetPhysicalMotion(bot,null);
+      if(!(traversing && carriedMotion?.onGround)) moveSetPhysicalMotion(bot,null);
       if(physicalRoute) moveSpeed(bot,0,"physical-contact");
     }
     moveSetX(bot, bot.baseX);

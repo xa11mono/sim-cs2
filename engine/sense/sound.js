@@ -3,13 +3,30 @@
 // примерно (±15%). Через стену звук глуше: слышно ближе, направление расплывается
 // (±15–20°), дистанция гуляет сильнее (±30%). Раньше услышанная точка = реальная
 // + случайный сдвиг в ЛЮБУЮ сторону, одинаковый для открытого места и стен.
-function hearPos(o, sx, sy, seed, occl){
+function hearPos(o, sx, sy, seed, occl, sz){
   var d = DM.hypot(sx-o.x, sy-o.y), a = DM.atan2(sy-o.y, sx-o.x);
   var sa = occl ? 0.30 : 0.10, sd = occl ? 0.30 : 0.15;
   var ra = hashRand(seed) + hashRand(seed*7+3) - 1;       // треугольное −1…1: чаще около нуля
   var rd = hashRand(seed*13+5) + hashRand(seed*17+11) - 1;
   var pd = Math.max(20, d*(1 + rd*sd)), pa = a + ra*sa;
-  return {x:o.x + DM.cos(pa)*pd, y:o.y + DM.sin(pa)*pd};
+  var px = o.x + DM.cos(pa)*pd, py = o.y + DM.sin(pa)*pd;
+  if(sz != null && typeof navAt === "function"){
+    var okF = function(x, y){ var n = navAt(x, y, sz); return n && (typeof navSameFloorZ !== "function" || navSameFloorZ(n.z, sz, 48)); };
+    if(!okF(px, py)){
+      for(var t of [0.6, 0.3, 0.15]){
+        var cx = sx + (px - sx)*t, cy = sy + (py - sy)*t;
+        if(okF(cx, cy)) return {x:cx, y:cy};
+      }
+      var n0 = navAt(sx, sy, sz);
+      if(n0 && n0.x0 != null && n0.x1 != null){
+        var bx = Math.max(n0.x0 + 1, Math.min(n0.x1 - 1, px)), by = Math.max(n0.y0 + 1, Math.min(n0.y1 - 1, py));
+        if(DM.hypot(bx - sx, by - sy) >= 2) return {x:bx, y:by};
+      }
+      var jx = sx + (px - sx)*0.12, jy = sy + (py - sy)*0.12;
+      return DM.hypot(jx - sx, jy - sy) >= 1 ? {x:jx, y:jy} : {x:sx + DM.cos(pa)*8, y:sy + DM.sin(pa)*8};
+    }
+  }
+  return {x:px, y:py};
 }
 var WATER_Z = {};
 function inWater(x, y){
@@ -28,7 +45,7 @@ function emitSound(src, x, y, rOpen, rWall, kind, seed, sz){
     var dEff = dz > 40 ? DM.hypot(d, dz * 0.85) : d;
     if(dEff > rOpen) return;
     var occl = (dz > 70) || !hasLOS(o.x, o.y, x, y, o.z, z0); if(occl && dEff > rWall) return;
-    var p = hearPos(o, x, y, seed + (o.id.charCodeAt(o.id.length-1)||0)*131, occl) || {x:x, y:y};
+    var p = hearPos(o, x, y, seed + (o.id.charCodeAt(o.id.length-1)||0)*131, occl, z0) || {x:x, y:y};
     knowHear(o, {x:p.x, y:p.y, tick:tick, team:src.team, src:src.id, kind:kind, occl:occl});
     heard.push(o);
   });

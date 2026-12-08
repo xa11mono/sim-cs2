@@ -66,13 +66,14 @@ function lookKnowPt(b, q, zb, mates, moving){
   // (v280) туда, где враг от шума появится (первая видимая точка его пути ко мне); (v287) видна с места бота — не пересчитывать
   // (Г2, 04.11, разбор отметок п.18: T4 стрелял сверху из B Apartments через окно, линия видна в обе стороны — CT1 смотрел «где он появится
   // по пути» в Kitchen, себе за спину) место знания видно отсюда (3D, с его высотой) — смотреть на само место; не видно — как раньше
-  var srcVis = hasLOS(b.x, b.y, q.x, q.y, b.z, q.z);
-  var apf = srcVis ? null : appearFrom(b, q); if(apf) apf = {x: apf.x, y: apf.y, z: apf.z, vis: true};
+  var qFloor = q.z != null ? visFloorAt(q.x, q.y, q.z) : null;
+  var srcVis = !q.occl && (q.z == null || (typeof navSameFloorZ === "function" ? navSameFloorZ(qFloor, q.z, 48) : true)) && hasLOS(b.x, b.y, q.x, q.y, b.z, q.z);
+  var apf = srcVis ? null : appearFrom(b, q); if(apf){ var apfZ = visFloorAt(apf.x, apf.y, apf.z); apf = {x: apf.x, y: apf.y, z: apfZ != null ? apfZ : apf.z, vis: true}; }
   // (отметка владельца 18.11, м5 р2 т6916, CT1 на Catwalk: «смотреть, куда придёт враг», нарисовал — вниз-влево, куда T0 уходил под Catwalk)
   // свой контакт пропал из вида — сначала туда, где он покажется, если идёт дальше, куда шёл (два последних «видели» команды ≤ MOVE_SEEN с:
   // направление; первая видимая отсюда точка этой линии на его этаже). Его путь ко мне (appearFrom) — если такой точки нет
   var mvp = (!srcVis && q.commit && q.id) ? lookMovePt(b, q) : null;
-  var pt = srcVis ? {x: q.x, y: q.y, z: q.z, aimHeight: q.aimHeight} : (mvp || apf || cornerLook(b, q) || openToward(b, za, LOOK.sndOpen));
+  var pt = srcVis ? {x: q.x, y: q.y, z: qFloor != null ? qFloor : q.z, aimHeight: q.aimHeight} : (mvp || apf || cornerLook(b, q) || openToward(b, za, LOOK.sndOpen));
   // (v568, отметка владельца м3 р1 47 с, CT1: «смотрит вообще не туда, откуда стреляли») в перестрелке (_fc) враг выйдет на линию, через
   // которую стреляли, а не из прохода по пути пешком: точка по пути дальше CORNER_FIGHT_OFF от направления на него — смотреть по этой линии
   if(b._fc && pt && pt !== mvp && !srcVis && _angOff(DM.atan2(pt.y-b.y, pt.x-b.x), za) > CORNER_FIGHT_OFF){ var dl0 = Math.min(220, d); pt = {x: b.x + DM.cos(za)*dl0, y: b.y + DM.sin(za)*dl0};
@@ -123,7 +124,7 @@ function lookKnowCands(b){
   // свои уши ≤ 1 с; бросок гранаты рядом — враг точно там (v359)
   var hs = b.heardSound;
   // (v570, В135) выстрел / попадание от невидимого стрелка — взгляд, только если бот обратил на него внимание (noticeShooter, knowledge)
-  if(hs && tick - hs.tick <= LOOK_FRESH && !((hs.kind === "shots" || hs.kind === "hit") && !noticeShooter(b, hs.src))) add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, age: tick - hs.tick}, hs.kind === "nade" ? LOOK.freshK : 1);
+  if(hs && tick - hs.tick <= LOOK_FRESH && !((hs.kind === "shots" || hs.kind === "hit") && !noticeShooter(b, hs.src))) add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, occl: !!hs.occl, age: tick - hs.tick}, hs.kind === "nade" ? LOOK.freshK : 1);
   // убили тиммейта рядом ≤ 3 с: туда, откуда убили (убийцу видел он — точка на радаре), иначе место смерти.
   var sg = teamIntel[b.team] && teamIntel[b.team].sig;
   if(sg) for(var i = sg.length-1; i >= 0; i--){ var s = sg[i]; if(tick - s.tick > LOOK_FRESH) break;

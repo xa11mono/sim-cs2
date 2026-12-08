@@ -189,12 +189,19 @@ function navSegNoDrop(x0, y0, z0, x1, y1, z1){
 }
 // Сверяет пологий отрезок коридора с тем же swept box, который исполняет шаг.
 // Перепады разных уровней обрабатываются штатными переходами навмеша.
+function m3FloorNearNav(geom, x, y, z){
+  if(!geom || z == null || typeof m3FloorAt !== "function") return z;
+  var fz = m3FloorAt(geom, x, y, z + 12);
+  return (fz != null && fz >= z - 10 && fz <= z + 4) ? fz : z;
+}
 function navPlayerWall(x0,y0,z0,x1,y1,z1){
   var geom=m3();
   if(!geom || z0==null || z1==null || Math.abs(z1-z0)>STEP_UP_Z) return false;
   var start=m3Game(geom,x0,y0), end=m3Game(geom,x1,y1);
-  for(var height of [20,44,56]){
-    var hit=m3NadeTrace(geom,[start[0],start[1],z0+height],[end[0],end[1],z1+height],16);
+  var fz0=m3FloorNearNav(geom,x0,y0,z0), fz1=m3FloorNearNav(geom,x1,y1,z1);
+  // Проём 54..72u (Hole, Vent) проходим присев (слои 20, 38) через auto-crouch в botPathMotion; блокируем только если непроходим и в приседе.
+  for(var height of [20,38]){
+    var hit=m3NadeTrace(geom,[start[0],start[1],fz0+height],[end[0],end[1],fz1+height],16);
     if(hit && Math.abs(hit.n[2])<0.7 && hit.f<1) return true;
   }
   return false;
@@ -515,6 +522,11 @@ function evalTravel(actor, target, opts){
     dist = DM.hypot(tx - fx, ty - fy) * (o.detourMul || 1);
   } else if(!o.from && actor && actor.baseX != null && tz == null && typeof pathLenTo === "function"){
     dist = pathLenTo(actor, tx, ty);
+  } else if(!o.from && actor && actor.baseX != null && typeof buildWaypointPath === "function"){
+    var bLane = typeof botLane === "function" ? botLane(actor) : undefined;
+    var bAvoid = typeof botAvoidClimbs === "function" ? botAvoidClimbs(actor) : undefined;
+    var pts = buildWaypointPath(fx, fy, fz, tx, ty, tz, actor.team, bLane, mode === "walk", bAvoid);
+    dist = pts && pts.length ? polyLen([[fx, fy, fz]].concat(pts)) : Infinity;
   } else {
     dist = polyLen(pathPts(fx, fy, tx, ty, fz, tz));
   }
