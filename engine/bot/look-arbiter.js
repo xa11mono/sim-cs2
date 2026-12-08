@@ -114,17 +114,19 @@ function lookKnowCands(b){
     var dW = c.d; if(!q.commit){ var wp = lookKnowPath(b, q); if(wp.length > 1) dW = Math.max(dW, polyLen(wp)); if(dW > kMin + KNOW_NEAR_SLACK) return; }
     out.push({lvl: lvl, kind: kind, pt: c.pt, sc: LOOK.contactW * (dW < 300 ? 2 : 1) / (1 + dW/700) * Math.max(0.05, 1 - q.age/192) * (k || 1)});
   };
-  // бой: прикрыть второй угол по просьбе тиммейта, спам в смок, свой контакт (v367; держится, пока видно или видели ≤ 1 с)
+  // бой: удержание направления ослеплённого (когда стоит), прикрыть второй угол по просьбе тиммейта, спам в смок, свой контакт (v367)
+  if(!moving && b._blind && tick < b._blind.until && b._blind.face && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "blind", pt: b._blind.face, sc: 3});
   if(b._coverDir && tick < b._coverDir.until && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "cover", pt: cornerLook(b, b._coverDir.pt) || b._coverDir.pt, sc: 1});
   if(b._spam && tick < b._spam.until) out.push({lvl: LOOK_LEVEL.fight, kind: "spam", pt: b._spam.pt, sc: 2});
   if(lookContactFresh(b) && !ignoredShooter(b, b._contact.id)){
     var cAim = (b._lastEnemyAim && b._lastEnemyAim.id === b._contact.id && tick - b._lastEnemyAim.at <= LOOK_FRESH) ? b._lastEnemyAim.aimH : undefined;
     add(LOOK_LEVEL.fight, "contact", {x: b._contact.x, y: b._contact.y, z: b._contact.z, aimHeight: cAim, id: b._contact.id, age: 0, commit: true}, 3);
   }
-  // свои уши ≤ 1 с; бросок гранаты рядом — враг точно там (v359)
+  // свои уши ≤ 1 с; взрыв HE уже прошёл, а на ходу дальние выстрелы (>520 open / 360 wall) остаются в памяти и не срывают угол (corner/look)
   var hs = b.heardSound;
+  var hsShotOk = !hs || hs.kind !== "shots" || !moving || DM.hypot(hs.x - b.x, hs.y - b.y) <= (hs.occl ? 360 : 520);
   // (v570, В135) выстрел / попадание от невидимого стрелка — взгляд, только если бот обратил на него внимание (noticeShooter, knowledge)
-  if(hs && tick - hs.tick <= LOOK_FRESH && !((hs.kind === "shots" || hs.kind === "hit") && !noticeShooter(b, hs.src))) add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, occl: !!hs.occl, age: tick - hs.tick}, hs.kind === "nade" ? LOOK.freshK : 1);
+  if(hs && hs.kind !== "he" && hsShotOk && tick - hs.tick <= LOOK_FRESH && !((hs.kind === "shots" || hs.kind === "hit") && !noticeShooter(b, hs.src))) add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, occl: !!hs.occl, age: tick - hs.tick}, hs.kind === "nade" ? LOOK.freshK : 1);
   // убили тиммейта рядом ≤ 3 с: туда, откуда убили (убийцу видел он — точка на радаре), иначе место смерти.
   var sg = teamIntel[b.team] && teamIntel[b.team].sig;
   if(sg) for(var i = sg.length-1; i >= 0; i--){ var s = sg[i]; if(tick - s.tick > LOOK_FRESH) break;

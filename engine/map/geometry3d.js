@@ -45,12 +45,16 @@ function m3SolidFill(M){
       M.fill.push({p: pl, box: [g.x0, g.y0, g.z0, g.x1, g.y1, g.z1], id: it.id}); }
   });
 }
-function m3SegPlanes(pl, ax, ay, az, dx, dy, dz){   // как m3SegHull, по списку плоскостей [nx, ny, nz, d] → t входа или −1
+function m3SegPlanesSpan(pl, ax, ay, az, dx, dy, dz){
   var t0 = 0, t1 = 1;
   for(var q = 0; q < pl.length; q++){ var n = pl[q], s = n[0]*ax + n[1]*ay + n[2]*az - n[3], v = n[0]*dx + n[1]*dy + n[2]*dz;
-    if(v === 0){ if(s > 0) return -1; continue; }
-    var t = -s / v; if(v < 0){ if(t > t0) t0 = t; } else if(t < t1) t1 = t; if(t0 > t1) return -1; }
-  return t0;
+    if(v === 0){ if(s > 0) return null; continue; }
+    var t = -s / v; if(v < 0){ if(t > t0) t0 = t; } else if(t < t1) t1 = t; if(t0 > t1) return null; }
+  return {t0: t0, t1: t1};
+}
+function m3SegPlanes(pl, ax, ay, az, dx, dy, dz){   // как m3SegHull, по списку плоскостей [nx, ny, nz, d] → t входа или −1
+  var sp = m3SegPlanesSpan(pl, ax, ay, az, dx, dy, dz);
+  return sp ? sp.t0 : -1;
 }
 // ---------- распаковка zlib (RFC 1950/1951; заголовок 2 байта, хвост adler32 не проверяется) ----------
 var ZI_LB = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
@@ -192,7 +196,7 @@ function m3SegTri(M, k, ax, ay, az, dx, dy, dz){   // отрезок A + t·D, t
   var t = (e2x*qx + e2y*qy + e2z*qz) * inv;
   return (t >= 0 && t <= 1) ? t : -1;
 }
-function m3SegHull(M, h, ax, ay, az, dx, dy, dz){   // → [t входа, номер плоскости] или null
+function m3SegHullSpan(M, h, ax, ay, az, dx, dy, dz){   // → {t0, t1, pl} (вход и выход в выпуклом блоке) или null
   var P = M.hullP, t0 = 0, t1 = 1, pl = -1;
   for(var q = M.hullOff[h]; q < M.hullOff[h+1]; q++){
     var nx = P[q*4], ny = P[q*4+1], nz = P[q*4+2], d = P[q*4+3];
@@ -202,7 +206,76 @@ function m3SegHull(M, h, ax, ay, az, dx, dy, dz){   // → [t входа, ном
     if(v < 0){ if(t > t0){ t0 = t; pl = q; } } else if(t < t1) t1 = t;
     if(t0 > t1) return null;
   }
-  return [t0, pl];
+  return {t0: t0, t1: t1, pl: pl};
+}
+function m3SegHull(M, h, ax, ay, az, dx, dy, dz){   // → [t входа, номер плоскости] или null
+  var sp = m3SegHullSpan(M, h, ax, ay, az, dx, dy, dz);
+  return sp ? [sp.t0, sp.pl] : null;
+}
+function m3TraceSolids(M, ax, ay, az, bx, by, bz, kind, maxHits, earlyStopThick){
+  if(!M) return [];
+  var dx = bx - ax, dy = by - ay, dz = bz - az;
+  var k2 = M.unit / M.cell;
+  var wax = M.X0 + ax * k2, way = M.Y0 - ay * k2, wdx = dx * k2, wdy = -dy * k2;
+  var lenU = Math.sqrt(wdx*wdx + wdy*wdy + dz*dz);
+  if(lenU < 1) return [];
+  if(!m3Cast(M, ax, ay, az, bx, by, bz, kind || "sight", false)) return [];
+  var epsT = Math.min(0.02, 0.35 / lenU), limit = maxHits || 12, out = [], tCur = 0;
+  var maxThick = (typeof WB_RULES !== "undefined" && WB_RULES && WB_RULES.max_thick) || 90;
+  function pt(t){ return {x: ax + dx*t, y: ay + dy*t, z: az + dz*t}; }
+  function isThinTriMat(s){
+    var m = String(s || "").toLowerCase();
+    return m.indexOf("glass") >= 0 || m.indexOf("chainlink") >= 0 || m.indexOf("vent") >= 0 ||
+      m.indexOf("wood") >= 0 || m.indexOf("cardboard") >= 0 || m.indexOf("sheetrock") >= 0 ||
+      m.indexOf("plaster") >= 0 || m.indexOf("plastic") >= 0 || m.indexOf("metalpanel") >= 0 ||
+      m.indexOf("barrel") >= 0 || m.indexOf("ladder") >= 0;
+  }
+  for(var step = 0; step < limit && tCur < 1 - 1e-5; step++){
+    var p0 = pt(tCur);
+    var h = m3CastTS(M, p0.x, p0.y, p0.z, bx, by, bz, kind || "sight", true);
+    if(!h || h.t == null) break;
+    var tIn = tCur + h.t * (1 - tCur);
+    if(h.hull !== undefined || h.fill !== undefined){
+      var sp = h.hull !== undefined
+        ? m3SegHullSpan(M, h.hull, wax, way, az, wdx, wdy, dz)
+        : (M.fill && M.fill[h.fill] ? m3SegPlanesSpan(M.fill[h.fill].p, wax, way, az, wdx, wdy, dz) : null);
+      var tOutH = sp ? Math.min(1, Math.max(tIn, sp.t1)) : Math.min(1, tIn + epsT * 8);
+      var thH = Math.max(2, (tOutH - tIn) * lenU);
+      var aP = pt(tIn), bP = pt(tOutH);
+      out.push({t0: tIn, t1: tOutH, thickU: thH, mat: h.mat || "default", prim: h.hull !== undefined ? "hull" : "fill",
+        x0: aP.x, y0: aP.y, z0: aP.z, x1: bP.x, y1: bP.y, z1: bP.z});
+      if(earlyStopThick > 0 && thH > earlyStopThick) break;
+      tCur = Math.max(tIn + epsT, tOutH + epsT);
+      continue;
+    }
+    var tProbe = tIn + epsT;
+    if(tProbe < 1 - 1e-5 && h.tri !== undefined){
+      var pN = pt(tProbe);
+      var h2 = m3CastTS(M, pN.x, pN.y, pN.z, bx, by, bz, kind || "sight", true);
+      if(h2 && h2.t != null){
+        var tNext = tProbe + h2.t * (1 - tProbe);
+        var gapU = (tNext - tIn) * lenU;
+        if(gapU >= 0.5 && gapU <= maxThick){
+          var aT = pt(tIn), bT = pt(tNext);
+          var thT = Math.max(2, gapU);
+          out.push({t0: tIn, t1: tNext, thickU: thT, mat: h.mat || "default", prim: "tri",
+            x0: aT.x, y0: aT.y, z0: aT.z, x1: bT.x, y1: bT.y, z1: bT.z});
+          if(earlyStopThick > 0 && thT > earlyStopThick) break;
+          tCur = Math.max(tIn + epsT, tNext + epsT);
+          continue;
+        }
+      }
+    }
+    var thin = isThinTriMat(h.mat);
+    var leafThick = thin ? (String(h.mat || "").toLowerCase().indexOf("glass") >= 0 || String(h.mat || "").toLowerCase().indexOf("chainlink") >= 0 ? 2 : 8) : (maxThick + 2);
+    var tLeafOut = Math.min(1, tIn + leafThick / lenU);
+    var aS = pt(tIn), bS = pt(tLeafOut);
+    out.push({t0: tIn, t1: tLeafOut, thickU: leafThick, mat: h.mat || "default", prim: h.fill !== undefined ? "fill" : "tri",
+      x0: aS.x, y0: aS.y, z0: aS.z, x1: bS.x, y1: bS.y, z1: bS.z});
+    if(earlyStopThick > 0 && leafThick > earlyStopThick) break;
+    tCur = tIn + epsT;
+  }
+  return out;
 }
 // ---------- луч ----------
 // 1) столбики (клетка 5 ед.): идём по клеткам линии, в каждой — z линии от входа до выхода против отрезков клетки; ни одного

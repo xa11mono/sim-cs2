@@ -25,7 +25,7 @@ var KNOW = {
   heldFloor:   0.03,  // проектное число: ниже held не опускается без факта
   lookEvery:   8,     // как часто бот «оглядывает» точки гипотез, тиков
   lookRange:   1100,  // проектное число: дальше точку не разглядеть, px
-  soundL: {steps:0.85, water:0.85, shots:0.9, hit:0.9, reload:0.8, nade:0.5, plant:0.9, defuse:0.9},  // проектные числа: насколько звук говорит «враг там»
+  soundL: {steps:0.85, water:0.85, shots:0.9, hit:0.9, hurt:0.85, reload:0.8, zoom:0.75, nade:0.5, bounce:0.65, drop:0.6, he:0.75, plant:0.9, defuse:0.9},  // проектные числа: насколько звук говорит «враг там»
   voiceL: {see:0.9, hear:0.7, death:0.9},   // проектные числа: то же для войса
   unknownCompat: 0.3, // проектное число: moved_unknown объясняет звук хуже конкретной ветки
   sameSource:  1.5,   // с: тот же звук из того же места — тот же источник
@@ -54,7 +54,7 @@ function teamSawGun(team, eid, key){ return bots.some(function(b){ var B = b.tea
 function seenPrimary(e, o){ var h = e.weapon && WEAPONS[e.weapon.key];
   if(h && h.slot === "primary") return e.weapon.key;
   return KNOW.seePrimaryBack && e.primary && WEAPONS[e.primary] && backSeen(o, e) ? e.primary : null; }
-var KNOW_SAY = {steps:"шаги", water:"всплески в воде", shots:"стрельбу", hit:"что стреляют по мне", reload:"перезарядку", nade:"бросок гранаты", plant:"плант", defuse:"дефуз"};
+var KNOW_SAY = {steps:"шаги", water:"всплески в воде", shots:"стрельбу", hit:"что стреляют по мне", hurt:"ранение", reload:"перезарядку", zoom:"зум прицела", nade:"бросок гранаты", bounce:"отскок гранаты", drop:"сброс оружия", he:"взрыв HE", plant:"плант", defuse:"дефуз"};
 // позиции про из 88 демок Ancient (tools/map/positions_bake.py в ветке rebuild-v238; поля: сторона, тип, x, y,
 // доля раундов, spread, варианты места [x, y, доля]); n / byP / byW — в скольких раундах там стояли все / каждый
 // из наших 10 игроков / с каким оружием, repeat — вернулся ли на ту же позицию в следующем раунде, w — в скольких раундах

@@ -207,9 +207,28 @@ function wbAfter(pen, dmg, mat, t){
   var lost = dmg*share + R.wep_k/pen*pm*3 + pm*t*t/R.thick_div;
   return Math.max(0, dmg - lost);
 }
+function wbWeaponData(wkey){
+  if(!WALLBANG || !WALLBANG.weapons) return null;
+  return WALLBANG.weapons[wkey] || (wkey === "ELITE" ? WALLBANG.weapons.DUALIES : null);
+}
+function wbVpkMat(surfName){
+  var s = String(surfName || "").toLowerCase();
+  if(s.indexOf("glass") >= 0) return "glass";
+  if(s.indexOf("chainlink") >= 0 || s.indexOf("metalvent") >= 0 || s.indexOf("ladder") >= 0) return "grate";
+  if(s.indexOf("wood_panel") >= 0 || s.indexOf("cardboard") >= 0 || s.indexOf("wood_basket") >= 0 || s.indexOf("sheetrock") >= 0) return "plywood";
+  if(s.indexOf("wood_crate") >= 0 || s.indexOf("wood_furniture") >= 0 || s.indexOf("plastic") >= 0 ||
+     s.indexOf("computer") >= 0 || s.indexOf("upholstery") >= 0 || s.indexOf("rubber") >= 0 || s.indexOf("carpet") >= 0) return "wood_crate";
+  if(s.indexOf("wood") >= 0) return "wood";
+  if(s.indexOf("metalpanel") >= 0 || s.indexOf("metal_sheet") >= 0 || s.indexOf("metal_barrel") >= 0) return "metal_sheet";
+  if(s.indexOf("metal") >= 0) return "metal_box";
+  if(s.indexOf("plaster") >= 0) return "plaster";
+  if(s.indexOf("tile") >= 0 || s.indexOf("pottery") >= 0) return "tile";
+  if(s.indexOf("brick") >= 0) return "brick";
+  return "concrete";
+}
 // урон оружия игры (WEAPONS) в грудь после стены: [без брони, в броне]
 function wbChest(wkey, mat, t){
-  var w = WEAPONS[wkey], wb = WALLBANG.weapons[wkey];
+  var w = WEAPONS[wkey], wb = wbWeaponData(wkey);
   if(!w || !wb) return null;
   var d = wbAfter(wb.pen, w.dmg, mat, t);
   return [d, d*w.armorPen];
@@ -279,12 +298,8 @@ function wbSegHitsPoly(x1, y1, x2, y2, pts){
   var t0 = Math.min.apply(null, ts), t1 = Math.max.apply(null, ts);
   return t1 > t0 + 0.002 ? {t0: t0, t1: t1} : null;
 }
-// (D5 §7.2) Трассировка внутриигрового прострела: проверка этажа, активных поверхностей WALLBANG, отсутствия толстой непробиваемой стены и остаточного урона
-function wbTraceRay(x1, y1, z1, x2, y2, z2, wkey){
-  var w = typeof WEAPONS !== "undefined" ? WEAPONS[wkey] : null;
-  var wb = WALLBANG && WALLBANG.weapons ? WALLBANG.weapons[wkey] : null;
-  if(!w || !wb) return {ok: false, reason: "no_weapon_data"};
-  if(z1 != null && z2 != null && Math.abs(z1 - z2) > 90) return {ok: false, reason: "diff_floor"};
+// (v653) 3D-трассировка прострела на геометрии VPK (с поддержкой оверрайдов WB_OWN и фолбэком 2D для карт без VPK / синтетических точек)
+function wbTraceRay2D(x1, y1, x2, y2, w, wb){
   var list = wbList(), hitItem = null, bestSpan = null;
   for(var i = 0; i < list.length; i++){
     var c = list[i];
@@ -300,7 +315,6 @@ function wbTraceRay(x1, y1, z1, x2, y2, z2, wkey){
   var len = DM.hypot(x2 - x1, y2 - y1) || 1;
   var tOut = Math.min(0.99, bestSpan.t1 + 4 / len);
   var tIn = Math.max(0.01, bestSpan.t0 - 2 / len);
-  // Проверка, что за простреливаемой поверхностью или перед ней нет сплошной бетонной стены (вне кусков WALLBANG)
   var checks = [bestSpan.t0 * 0.5, tIn, tOut, Math.min(0.96, bestSpan.t1 + (1 - bestSpan.t1) * 0.7)];
   for(var ci = 0; ci < checks.length; ci++){
     var ct = checks[ci];
@@ -313,6 +327,7 @@ function wbTraceRay(x1, y1, z1, x2, y2, z2, wkey){
   }
   return {
     ok: true,
+    source: "radar2d",
     item: hitItem,
     mat: hitItem.mat,
     thick: hitItem.t,
@@ -321,6 +336,64 @@ function wbTraceRay(x1, y1, z1, x2, y2, z2, wkey){
     dist: Math.round(len),
     entry: {x: x1 + (x2 - x1) * bestSpan.t0, y: y1 + (y2 - y1) * bestSpan.t0},
     exit: {x: x1 + (x2 - x1) * tOut, y: y1 + (y2 - y1) * tOut}
+  };
+}
+function wbTraceRay(x1, y1, z1, x2, y2, z2, wkey){
+  var w = typeof WEAPONS !== "undefined" ? WEAPONS[wkey] : null;
+  var wb = wbWeaponData(wkey);
+  if(!w || !wb) return {ok: false, reason: "no_weapon_data"};
+  if(z1 != null && z2 != null && !navSameFloorZ(z1, z2, 95)) return {ok: false, reason: "diff_floor"};
+  var M = typeof m3 === "function" ? m3() : null;
+  if(!M || typeof m3TraceSolids !== "function") return wbTraceRay2D(x1, y1, x2, y2, w, wb);
+  var pu = (typeof MAP !== "undefined" && MAP.pxUnits) || 2.5;
+  var len2D = DM.hypot(x2 - x1, y2 - y1) || 1;
+  var f1 = z1 != null ? z1 : (typeof visFloorAt === "function" ? visFloorAt(x1, y1) : 0);
+  var f2 = z2 != null ? z2 : (typeof visFloorAt === "function" ? visFloorAt(x2, y2) : f1);
+  var az = f1 + 52, bz = f2 + 44;
+  var distU = Math.sqrt(len2D*len2D*pu*pu + (bz-az)*(bz-az));
+  if(distU > ((WB_RULES && WB_RULES.max_dist) || 3000)) return {ok: false, reason: "too_far"};
+  var maxThick = (WB_RULES && WB_RULES.max_thick) || 90;
+  var segs = m3TraceSolids(M, x1, y1, az, x2, y2, bz, "sight", 5, maxThick);
+  if(!segs.length){
+    return wbTraceRay2D(x1, y1, x2, y2, w, wb);
+  }
+  var curDmg = w.dmg, maxWalls = (WB_RULES && WB_RULES.max_walls) || 4;
+  var hits = [], totalThick = 0;
+  for(var i = 0; i < segs.length; i++){
+    var s = segs[i];
+    if(i >= maxWalls) return {ok: false, reason: "no_penetration", mat: hits[0] ? hits[0].mat : wbVpkMat(s.mat), t: Math.round(totalThick)};
+    var mx = (s.x0 + s.x1) * 0.5, my = (s.y0 + s.y1) * 0.5;
+    var ov = wbAt(mx, my, true);
+    if(ov && ov.own && !ov.on) return {ok: false, reason: "no_penetration", mat: ov.mat || wbVpkMat(s.mat), t: Math.round(s.thickU)};
+    var matKey = (ov && ov.on && ov.mat) ? ov.mat : wbVpkMat(s.mat);
+    var thick = (ov && ov.on && ov.t) ? Math.min(s.thickU, ov.t) : s.thickU;
+    if(thick > maxThick) return {ok: false, reason: "no_penetration", mat: matKey, t: Math.round(thick)};
+    curDmg = wbAfter(wb.pen, curDmg, matKey, thick);
+    totalThick += thick;
+    if(curDmg < 8) return {ok: false, reason: "no_penetration", mat: matKey, t: Math.round(thick)};
+    hits.push({
+      mat: matKey, vpkMat: s.mat, thick: Math.round(thick * 10) / 10, prim: s.prim,
+      x0: s.x0, y0: s.y0, z0: s.z0, x1: s.x1, y1: s.y1, z1: s.z1, remDmg: +curDmg.toFixed(1)
+    });
+  }
+  var first = hits[0], last = hits[hits.length - 1], lastSeg = segs[segs.length - 1];
+  var tExit = Math.min(0.995, lastSeg.t1 + 2.5 / len2D);
+  var exX = x1 + (x2 - x1) * tExit, exY = y1 + (y2 - y1) * tExit, exZ = az + (bz - az) * tExit;
+  var ovItem = wbAt((first.x0 + first.x1) * 0.5, (first.y0 + first.y1) * 0.5, false);
+  return {
+    ok: true,
+    source: "vpk3d",
+    item: ovItem || null,
+    mat: first.mat,
+    vpkMat: first.vpkMat,
+    thick: Math.round(totalThick * 10) / 10,
+    penDmg: +curDmg.toFixed(1),
+    mult: Math.min(0.95, curDmg / Math.max(1, w.dmg)),
+    dist: Math.round(len2D),
+    distU: Math.round(distU),
+    hits: hits,
+    entry: {x: first.x0, y: first.y0, z: first.z0},
+    exit: {x: exX, y: exY, z: exZ}
   };
 }
 // Тактическая проверка допустимости прострела без чтения истины врагов

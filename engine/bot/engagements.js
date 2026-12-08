@@ -40,8 +40,10 @@ function engSee(){
       // (М140, В4) высокие стены проверяет visParts — и у плеч цели: центр за углом, а край тела виден
       var ctP = visParts(ct.x, ct.y, ct.crouching, t.x, t.y, t.crouching, true, ct.z, t.z, boostLift(ct), boostLift(t)), tP = visParts(t.x, t.y, t.crouching, ct.x, ct.y, ct.crouching, true, t.z, ct.z, boostLift(t), boostLift(ct));   // (v575) на подсадке глаза выше
       if(!(ctP.head || ctP.body) && !(tP.head || tP.body)) return;
-      // ван-вей: стоящий в самом краю дыма видит наружу, а его снаружи — нет
-      var smk = smokeBlocks(ct.x,ct.y,t.x,t.y), ctOW = false, tOW = false;
+      // ван-вей / 3D дым по высоте глаз
+      var ctEyeZ = visFloorAt(ct.x, ct.y, ct.z) + (ct.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+      var tEyeZ = visFloorAt(t.x, t.y, t.z) + (t.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+      var smk = smokeBlocks(ct.x,ct.y,t.x,t.y,ctEyeZ,tEyeZ), ctOW = false, tOW = false;
       // (v548) сквозь дым по дырам от пуль видна только часть тела, которая попала в окошко (smokeHoleParts, smoke) — и цель — только она
       if(smk){ ctOW = oneWaySees(ct, t); tOW = oneWaySees(t, ct);   // кромка дыма (ван-вей) — как раньше, целиком
         if(!ctOW){ var ctH = smokeHoleParts(ct, t); ctP = {head: ctP.head && ctH.head, body: ctP.body && ctH.body}; if(ctP.head || ctP.body){ ctOW = true; ct._smkParts = {id: t.id, t: tick, head: ctP.head, body: ctP.body}; } }
@@ -49,8 +51,10 @@ function engSee(){
         if(!ctOW && !tOW) return; }
       // вне поля зрения видно только того, с кем контакт уже идёт (видел его ≤ 0,125 с назад). (аудит 11.10) Раньше хватало
       // контакта с ЛЮБЫМ врагом (contactStreak > 0): в перестрелке бот видел всех врагов на линии на 360°, и второго за спиной тоже
-      var ctSees = (ctP.head || ctP.body) && (!smk || ctOW) && tick >= ct.blindUntil && (inFov(ct, t.x, t.y) || seenRecently(ct, t));
-      var tSees  = (tP.head || tP.body) && (!smk || tOW) && tick >= t.blindUntil  && (inFov(t, ct.x, ct.y) || seenRecently(t, ct));
+      var ctBlindOk = tick >= ct.blindUntil || (ct.blindUntil - tick <= 48 && dist < 500 && inFov(ct, t.x, t.y));
+      var tBlindOk = tick >= t.blindUntil || (t.blindUntil - tick <= 48 && dist < 500 && inFov(t, ct.x, ct.y));
+      var ctSees = (ctP.head || ctP.body) && (!smk || ctOW) && ctBlindOk && (inFov(ct, t.x, t.y) || seenRecently(ct, t));
+      var tSees  = (tP.head || tP.body) && (!smk || tOW) && tBlindOk  && (inFov(t, ct.x, ct.y) || seenRecently(t, ct));
       if(!ctSees && !tSees) return;
       if(ctSees) (ct._seenAt || (ct._seenAt = {}))[t.id] = tick;
       if(tSees) (t._seenAt || (t._seenAt = {}))[ct.id] = tick;

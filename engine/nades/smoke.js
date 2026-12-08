@@ -176,10 +176,18 @@ function segHitsCircle(x1,y1,x2,y2,cx,cy,r){
 function areaHas(o, r, px, py){ return DM.hypot(px - o.x, py - o.y) < r; }
 function areaSegHits(o, r, x1, y1, x2, y2){ return segHitsCircle(x1,y1,x2,y2,o.x,o.y,r); }
 // (v548) дыра от пули — не «прозрачный» дым по всей высоте: сквозь дым видно только то, что попадает в окошко (smokeHoleParts, ниже)
-function smokeBlocks(x1,y1,x2,y2){
+function smokeBlocks(x1,y1,x2,y2,z1,z2){
+  var hasZ = z1 != null && z2 != null;
+  var dx = x2 - x1, dy = y2 - y1, L2 = dx*dx + dy*dy;
   for(var i=0;i<smokes.length;i++){
     var s = smokes[i], r = smokeRadiusNow(s);
-    if(r > 8 && areaSegHits(s, r, x1,y1,x2,y2)) return true;
+    if(r <= 8 || !areaSegHits(s, r, x1,y1,x2,y2)) continue;
+    if(hasZ && s.z != null){
+      var t = L2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((s.x-x1)*dx + (s.y-y1)*dy)/L2));
+      var zr = z1 + (z2 - z1)*t;
+      if(zr < s.z - 16 || zr > s.z + 128) continue;
+    }
+    return true;
   }
   return false;
 }
@@ -208,9 +216,11 @@ function smokeHolePass(s, r, x1, y1, z1, x2, y2, z2){
   var K = MAP.pxUnits || 2.5, n = Math.max(2, Math.ceil((t2 - t1)*Math.sqrt(a)*K/(SMOKE_HOLE.r/2)));
   for(var i = 0; i <= n; i++){ var t = t1 + (t2 - t1)*i/n, px = (x1 + dx*t)*K, py = (y1 + dy*t)*K, pz = z1 + (z2 - z1)*t;
     if(!H.some(function(h){ if(h.until <= tick) return false;
-        var ux = (h.x2-h.x1)*K, uy = (h.y2-h.y1)*K, uz = h.z2-h.z1, ul = DM.hypot3(ux, uy, uz); if(ul < 1) return false;
-        var wx = px - h.x1*K, wy = py - h.y1*K, wz = pz - h.z1, c = (wx*ux + wy*uy + wz*uz)/ul;
-        return wx*wx + wy*wy + wz*wz - c*c <= SMOKE_HOLE.r*SMOKE_HOLE.r; })) return false; }
+        var ux = (h.x2-h.x1)*K, uy = (h.y2-h.y1)*K, uz = h.z2-h.z1, u2 = ux*ux + uy*uy + uz*uz; if(u2 < 1) return false;
+        var wx = px - h.x1*K, wy = py - h.y1*K, wz = pz - h.z1;
+        var pr = Math.max(0, Math.min(1, (wx*ux + wy*uy + wz*uz)/u2));
+        var rx = wx - ux*pr, ry = wy - uy*pr, rz = wz - uz*pr;
+        return rx*rx + ry*ry + rz*rz <= SMOKE_HOLE.r*SMOKE_HOLE.r; })) return false; }
   return true;
 }
 // что из тела цели t видно бойцу v сквозь дым по дырам (голова / тело — те же точки, что в visParts, 040)
@@ -232,24 +242,31 @@ function smokeRadiusNow(s){
   if(s.holeUntil && tick < s.holeUntil){ var hp = (s.holeUntil - tick)/s.holeLen; hole = 0.3 + 0.7*(1 - Math.min(1, hp*1.4)); }
   return NADE.smoke.radius * grow * (0.4 + 0.6*fade) * hole;
 }
-function hasVision(x1,y1,x2,y2){ return hasLOS(x1,y1,x2,y2) && !smokeBlocks(x1,y1,x2,y2); }
-// видит ли v цель t сквозь дым "ван-веем": v в самом краю дыма (глубина ≤30%
-// радиуса) и смотрит НАРУЖУ — видит; снаружи в дым видно только того, кто
-// стоит на самой кромке (≤8%). Любой другой дым на линии — закрывает.
+function hasVision(x1,y1,x2,y2,z1,z2){ return hasLOS(x1,y1,x2,y2,z1,z2) && !smokeBlocks(x1,y1,x2,y2,z1,z2); }
+// (v653) 3D-видимость сквозь дым CS2: симметричная кромка (≤ 14% радиуса) и ближний контакт внутри дыма (< 55u), с проверкой высоты цилиндра
 function oneWaySees(v, t){
-  var ok = true, any = false;
+  var ok = true, any = false, pu = MAP.pxUnits || 2.5, closeR = 55 / pu;
+  var vz = visFloorAt(v.x, v.y, v.z) + (v.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var tz = visFloorAt(t.x, t.y, t.z) + (t.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var dx = t.x - v.x, dy = t.y - v.y, L2 = dx*dx + dy*dy;
   for(var i=0;i<smokes.length;i++){
     var s = smokes[i], r = smokeRadiusNow(s);
     if(r <= 8 || !segHitsCircle(v.x, v.y, t.x, t.y, s.x, s.y, r)) continue;
+    if(s.z != null){
+      var tt = L2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((s.x-v.x)*dx + (s.y-v.y)*dy)/L2));
+      var zr = vz + (tz - vz)*tt;
+      if(zr < s.z - 16 || zr > s.z + 128) continue;
+    }
     any = true;
     var dv = DM.hypot(v.x-s.x, v.y-s.y), dt = DM.hypot(t.x-s.x, t.y-s.y);
+    if(dv < r && dt < r && DM.hypot(dx, dy) < closeR) continue;
     if(dv < r && dt >= r){
-      var depth = (r - dv)/r;
-      var ox = v.x-s.x, oy = v.y-s.y, lx = t.x-v.x, ly = t.y-v.y;
-      var cosA = (ox*lx + oy*ly)/Math.max(1, DM.hypot(ox, oy)*DM.hypot(lx, ly));
-      if(!(depth <= 0.3 && cosA > 0.34)) ok = false;
+      var depthV = (r - dv)/r;
+      var ox = v.x-s.x, oy = v.y-s.y;
+      var cosA = (ox*dx + oy*dy)/Math.max(1, DM.hypot(ox, oy)*DM.hypot(dx, dy));
+      if(!(depthV <= 0.14 && cosA > 0.25)) ok = false;
     } else if(dv >= r && dt < r){
-      if((r - dt)/r > 0.08) ok = false;       // цель в дыму глубже кромки — снаружи не видно
+      if((r - dt)/r > 0.14) ok = false;
     } else ok = false;
   }
   return any && ok;

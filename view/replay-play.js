@@ -105,10 +105,12 @@ function rpFeed(E, P){
   R.kills.forEach(function(k, i){ if(k.t > P.rt) return; if(k.att === C.id && k.vicTeam !== C.side) kc++;
     if(P.feedShown[i] || P.rt - k.t > 4*TICK_HZ) return; if(k.t < P.segs[P.si].a - 0.2*TICK_HZ) return; P.feedShown[i] = 1; add = true;
     var W = WEAPONS[k.w], wn = W ? W.name : k.w, wkey = k.w === "KNIFE" && k.attTeam === "T" ? "KNIFE_T" : k.w;
-    var row = document.createElement("div"); row.className = "kf" + (k.att === C.id ? " me" : "");
-    var h = k.attN ? '<span class="' + String(k.attTeam).toLowerCase() + '">' + esc(k.attN) + '</span>' : '';
+    var row = document.createElement("div"); row.className = "kf" + (k.att === C.id ? " me" : "") + (k.tk && !k.suicide ? " tk" : "");
+    var h = (!k.attN || (k.suicide && k.attN === k.vicN)) ? '' : '<span class="' + String(k.attTeam).toLowerCase() + '">' + esc(k.attN) + '</span>';
+    if(k.as && typeof kfSvg === "function") h += (k.asFlash ? kfSvg("flash", "md fl", KF_MOD_T.flash) : '<span class="pl">+</span>') + '<span class="' + String(k.asTeam || k.attTeam).toLowerCase() + ' as">' + esc(k.as) + '</span>';
+    if(k.blind && typeof kfSvg === "function") h += kfSvg("blind", "md", KF_MOD_T.blind);
     h += (typeof kfSvg === "function" && kfSvg(wkey, "wp", wn)) || '<span class="w">' + esc(wn) + '</span>';
-    ["smoke","wall","hs","noscope","blind"].forEach(function(m){ if(k[m] && typeof kfSvg === "function") h += kfSvg(m, "md", KF_MOD_T[m]); });
+    ["inair","noscope","smoke","wall","hs"].forEach(function(m){ if(k[m] && typeof kfSvg === "function") h += kfSvg(m, "md", KF_MOD_T[m]); });
     row.innerHTML = h + '<span class="' + String(k.vicTeam).toLowerCase() + '">' + esc(k.vicN) + '</span>';
     E.feed.insertBefore(row, E.feed.firstChild); while(E.feed.children.length > 5) E.feed.removeChild(E.feed.lastChild); });
   var ke = E.l3.querySelector(".rp-k"); if(ke && ke.textContent !== String(kc)){ ke.textContent = String(kc); ke.classList.remove("pop"); void ke.offsetWidth; ke.classList.add("pop"); }

@@ -304,6 +304,7 @@
    "from": "zones.js",
    "by": [
     "draw",
+    "draw-fx",
     "lab",
     "lab-schemes",
     "lab-tactics",
@@ -510,7 +511,8 @@
   "SMOKE_HOLE": {
    "from": "smoke.js",
    "by": [
-    "draw-fx"
+    "draw-fx",
+    "view3d-frame"
    ]
   },
   "SPD_K": {
@@ -1384,10 +1386,22 @@
     "lab"
    ]
   },
+  "visFloorAt": {
+   "from": "vision.js",
+   "by": [
+    "map-cover"
+   ]
+  },
   "walk": {
    "from": "sites-spots.js",
    "by": [
     "view3d-frame"
+   ]
+  },
+  "wbTraceRay": {
+   "from": "walls-heights-cover.js",
+   "by": [
+    "map-cover"
    ]
   },
   "zoneDangerSync": {
@@ -1468,7 +1482,8 @@
     "plantBlock",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "COV_HIGH": {
@@ -1482,7 +1497,8 @@
     "plantBlock",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "DEF_POS_CATALOG": {
@@ -1615,7 +1631,8 @@
     "nadeTraceFn",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "M3_SKIN": {
@@ -1632,7 +1649,8 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
-    "builtinLineups"
+    "builtinLineups",
+    "wbTraceRay"
    ]
   },
   "M3_TRIPL_MAX": {
@@ -1655,7 +1673,8 @@
     "nadeTraceFn",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "NAVZ_FLOOR": {
@@ -1671,7 +1690,8 @@
     "visFloorAt",
     "visParts",
     "visReady",
-    "wbList"
+    "wbList",
+    "wbTraceRay"
    ]
   },
   "NAVZ_NEAR": {
@@ -1687,7 +1707,8 @@
     "visFloorAt",
     "visParts",
     "visReady",
-    "wbList"
+    "wbList",
+    "wbTraceRay"
    ]
   },
   "NAV_CLIMB_UP": {
@@ -1812,7 +1833,8 @@
     "visFloorAt",
     "visParts",
     "visReady",
-    "wbList"
+    "wbList",
+    "wbTraceRay"
    ]
   },
   "NAV_STEP_TOL": {
@@ -1840,7 +1862,8 @@
     "visFloorAt",
     "visParts",
     "visReady",
-    "wbList"
+    "wbList",
+    "wbTraceRay"
    ]
   },
   "PLANT_CELL": {
@@ -1898,7 +1921,8 @@
     "builtinLineups",
     "hasLOS",
     "m3Line",
-    "visParts"
+    "visParts",
+    "wbTraceRay"
    ]
   },
   "R7P": {
@@ -1914,7 +1938,8 @@
     "builtinLineups",
     "hasLOS",
     "m3Line",
-    "visParts"
+    "visParts",
+    "wbTraceRay"
    ]
   },
   "ROUTE_ENEMY_SIDE": {
@@ -1954,7 +1979,8 @@
   "STEP_UP_Z": {
    "from": "levels.js",
    "via": [
-    "buildWaypointPath"
+    "buildWaypointPath",
+    "wbTraceRay"
    ]
   },
   "TEAMK": {
@@ -1978,7 +2004,8 @@
     "hasLOS",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "VIS_HEAD": {
@@ -2011,7 +2038,8 @@
     "hasLOS",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "WALK_SPEED_FRAC": {
@@ -2023,7 +2051,8 @@
   "WALLBANG": {
    "from": "walls-heights-cover.js",
    "via": [
-    "wbList"
+    "wbList",
+    "wbTraceRay"
    ]
   },
   "WALL_SOLID_POLYS": {
@@ -2036,19 +2065,22 @@
     "hasLOS",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "WB_AUTO": {
    "from": "walls-heights-cover.js",
    "via": [
-    "wbList"
+    "wbList",
+    "wbTraceRay"
    ]
   },
   "WB_RULES": {
    "from": "walls-heights-cover.js",
    "via": [
-    "wbAfter"
+    "wbAfter",
+    "wbTraceRay"
    ]
   },
   "WPM": {
@@ -2109,7 +2141,8 @@
     "nadeTraceFn",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "ZI_DE": {
@@ -2124,7 +2157,8 @@
     "nadeTraceFn",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "ZI_LB": {
@@ -2139,7 +2173,8 @@
     "nadeTraceFn",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "ZI_LE": {
@@ -2154,7 +2189,8 @@
     "nadeTraceFn",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "ZI_ORD": {
@@ -2169,7 +2205,8 @@
     "nadeTraceFn",
     "visFloorAt",
     "visParts",
-    "visReady"
+    "visReady",
+    "wbTraceRay"
    ]
   },
   "ZONE_DEFAULT_LABEL": {
@@ -3153,7 +3190,8 @@
    "from": "vision.js",
    "by": [
     "draw-fx",
-    "look-debug"
+    "look-debug",
+    "map-cover"
    ]
   },
   "visInvalidate": {
@@ -3242,6 +3280,12 @@
    "from": "walls-heights-cover.js",
    "by": [
     "map-wallbang"
+   ]
+  },
+  "wbTraceRay": {
+   "from": "walls-heights-cover.js",
+   "by": [
+    "map-cover"
    ]
   },
   "zlInv": {

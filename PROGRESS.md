@@ -1,5 +1,23 @@
 # sim-cs2 — состояние работы
 
+## 9 декабря 2026 · Волна 2 пострелизного аудита v653 (`v653-intelligence-audit`, порт 8081)
+
+- **VPK 3D-прострелы и UI-слой (`engine/map/geometry3d.js`, `engine/map/walls-heights-cover.js`, `engine/match/items.js`, `engine/bot/shoot.js`, `engine/nades/smoke-react.js`, `view/editors/map-cover.js`):**
+  - Добавлены `m3SegHullSpan`, `m3SegPlanesSpan` и `m3TraceSolids` (с быстрым WASM pre-check `m3Cast` и `earlyStopThick`).
+  - Добавлены `wbWeaponData` (`ELITE → DUALIES`), `wbVpkMat` (маппинг 40 материалов Mirage + 18 Ancient) и 3D VPK `wbTraceRay` (с оверрайдами `WB_OWN` и 2D-фолбэком `wbTraceRay2D`).
+  - Исправлен `mods.wall = true` в `bulletLineHit` + 3D headshot; в `tryShoot` на краю укрытия проверяется `wbTraceRay` (`edgeWallbang`) + добавлен `smokeHoleFlight`; в `wallbangTick` добавлен быстрый фильтр `wbd.pen >= 1.5` и дистанции `<= 700`.
+  - В `view/editors/map-cover.js` добавлена 2-точечная 3D VPK-проба (`Shift + клик ×2`, ПКМ сброс) с выводом материалов VPK, толщины и остаточного урона `AK / AWP / M4 / DEAGLE / GLOCK`.
+- **3D-дымы и дырки от пуль (`engine/nades/smoke.js`, `engagements.js`, `vision.js`, `damage.js`, `throw.js`, `view/draw-fx.js`, `view/view3d-frame.js`):**
+  - `smokeBlocks(x1,y1,x2,y2,z1,z2)` проверяет высоту цилиндра дыма `[z - 16, z + 128]`; проброшены 3D Z во все вызовы; `smokeHolePass` использует точный clamped 3D-отрезок; `oneWaySees` переведён на симметричную CS2-кромку (`<= 0.14`) и контакт `< 55u` внутри дыма; синхронизированы радиусы дыр в 2D/3D и убран двойной `bloom`.
+- **Флешки (`engine/core/tuning.js`, `damage.js`, `throw.js`, `look-arbiter.js`, `engagements.js`, `shoot.js`):**
+  - `BAL.flashMax = 4.2`; `flashDirK` учитывает 3D `_aimPitch` и плавную угловую кривую CS2; при `dodge`/предупреждении бот физически отворачивается через `lookFace(..., "flash-dodge")`; `onBlind` срабатывает и при сильном тимфлеше (`> 1.0s`); `nd.aware` проверяет реальный 3D слух/зрение; стоящий ослеплённый бот (`!moving`) удерживает `b._blind.face`; частичное ослепление (`<= 48` тиков) допускает неточную стрельбу с `mods.blind`.
+- **3D-слух (`weapons-bots.js`, `knowledge.js`, `smoke-react.js`, `damage.js`, `bomb.js`, `modes.js`):**
+  - `GUN_HEAR_OPEN = 920`, `GUN_HEAR_WALL = 640`; добавлены `zoom`, `bounce`, `drop`, `he`, `hurt` в `KNOW.soundL` и `KNOW_SAY`; проброшен 3D `sz` в `hearPos`/`knowHear`; `applyDamage` шлёт `"hurt"`, взрыв HE шлёт `"he"`, `nadeBounceHear` шлёт `"bounce"`, `bombTick` (`% 64`) шлёт `"plant"` скрытым за препятствием/дымом CT.
+  - В `lookKnowCands` отфильтрован `he` и дальние выстрелы `shots` на ходу (`> 520 / 360` px), чтобы не сбивать pre-aim углов при движении.
+- **Киллфид CS2 (`journal.js`, `damage.js`, `shoot.js`, `modes.js`, `view/hud/killfeed.js`, `view/replay.js`, `view/replay-play.js`, `rebuild/field_ownership_collisions.json`):**
+  - `feedKill` принимает `wall || wallbang`, `inair`, `suicide`; `applyDamage` разделяет `tk` и `suicide`; `awpNoscope` расширен на `SSG` (42 мрад); `dvTick` передаёт реальное оружие и `hs`; порядок иконок в HUD и реплее приведён к CS2 (`[att][+ as][blind][weapon][inair][noscope][smoke][wall][hs][vic]`).
+- **Верификация Волны 2:** `node --test tools/tests/v653_wave2_combat_physics.test.js` (Mirage & Ancient PASS), `v652_d5_timings_wb_sound.test.js` (**2/2 PASS**), `verify_fast.py --no-cache` (**6/6 PASS**, включая `v650_unit_tests 85.45s` и `aim_tests 50.85s`), `v653_marks_repro.js` -> [v653_wave2_metrics.json](rebuild/perf-audit/v653_baseline/v653_wave2_metrics.json) (все метрики Волны 1 без регрессий; в коротком 2-раундовом репро `wbShots=0`, `kfFlags.wall=0`, `kfFlags.smoke=2` Ancient, `kfFlags.hs=4/8`), live Playwright на `http://127.0.0.1:8081/mirage-radar.html` (`0` ошибок, 2-точечная VPK-проба отработала корректно).
+
 ## 9 декабря 2026 · Волна 0–1 пострелизного аудита v653 (`v653-intelligence-audit`, порт 8081)
 
 - **Изоляция и база (`v652`):** создана изолированная ветка/worktree `v653-intelligence-audit` от `6ed1d3a` и отдельный сервер `http://127.0.0.1:8081/` (`mirage-radar.html`, `dist/sim-mirage.html`). Стабильная ветка `v652-x20` и порт `8080` не затронуты. Сохранён отчёт аудита [V653_AUDIT_BASELINE_AND_GAPS.md](docs/reports/V653_AUDIT_BASELINE_AND_GAPS.md), базовый замер [v652_baseline_metrics.json](rebuild/perf-audit/v653_baseline/v652_baseline_metrics.json) и видео A Split BEFORE в [mirage_a_split_before.json](rebuild/perf-audit/v653_baseline/mirage_a_split_before.json).

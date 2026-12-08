@@ -119,6 +119,45 @@ mapEdAddTab({
 var chkWallbang = document.getElementById("chkWallbang");
 function wbLayerOn(){ return chkWallbang.checked || (mapEdOn() && MAPED.tab === "wallbang"); }
 function wbColor(mat, a){ var c = (WB_MAT[mat] || WB_MAT.wood).col; return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+function wbProbeDraw(S){
+  var st = chkWallbang._wbProbe;
+  if(!st || !st.a) return;
+  ctx.save();
+  if(!st.b){
+    ctx.fillStyle = "#5eead4"; ctx.beginPath(); ctx.arc(st.a.x, st.a.y, 4.5 / S, 0, Math.PI * 2); ctx.fill();
+    ctx.restore(); return;
+  }
+  var r = st.cache;
+  if(!r && typeof wbTraceRay === "function"){
+    var az = typeof visFloorAt === "function" ? visFloorAt(st.a.x, st.a.y) : 0;
+    var bz = typeof visFloorAt === "function" ? visFloorAt(st.b.x, st.b.y) : az;
+    var wkList = ["AK", "AWP", "M4", "DEAGLE", "GLOCK"], byW = {};
+    wkList.forEach(function(wk){ byW[wk] = wbTraceRay(st.a.x, st.a.y, az, st.b.x, st.b.y, bz, wk); });
+    r = st.cache = {a: {x: st.a.x, y: st.a.y, z: az}, b: {x: st.b.x, y: st.b.y, z: bz}, byW: byW};
+  }
+  if(!r){ ctx.restore(); return; }
+  var ak = r.byW.AK || {}, awp = r.byW.AWP || {};
+  var col = ak.ok ? "#4ade80" : (awp.ok ? "#facc15" : "#f87171");
+  ctx.strokeStyle = col; ctx.lineWidth = 2.4 / S; ctx.beginPath(); ctx.moveTo(r.a.x, r.a.y); ctx.lineTo(r.b.x, r.b.y); ctx.stroke();
+  [r.a, r.b].forEach(function(p){ ctx.fillStyle = col; ctx.beginPath(); ctx.arc(p.x, p.y, 4 / S, 0, Math.PI * 2); ctx.fill(); });
+  var hits = (ak.ok && ak.hits) ? ak.hits : (awp.ok && awp.hits ? awp.hits : []);
+  hits.forEach(function(h){
+    ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(h.x0, h.y0, 3 / S, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(h.x1, h.y1, 3 / S, 0, Math.PI * 2); ctx.fill();
+  });
+  var mx = (r.a.x + r.b.x) * 0.5, my = (r.a.y + r.b.y) * 0.5;
+  var summary = ak.ok
+    ? ("VPK " + (ak.vpkMat || ak.mat) + " · " + ak.thick + "u | AK:" + Math.round(ak.penDmg) + " AWP:" + (awp.ok ? Math.round(awp.penDmg) : 0))
+    : (awp.ok ? ("VPK " + (awp.vpkMat || awp.mat) + " · " + awp.thick + "u | только AWP:" + Math.round(awp.penDmg)) : ("не пробивается (" + (ak.reason || "solid") + ")"));
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  var sp = typeof navWorldToScreen === "function" ? navWorldToScreen(mx, my) : {x: mx * S + view.panX, y: my * S + view.panY};
+  ctx.font = "600 11px 'IBM Plex Sans',sans-serif";
+  var tw = ctx.measureText(summary).width + 12;
+  ctx.fillStyle = "rgba(10,14,9,0.92)"; ctx.fillRect(sp.x - tw * 0.5, sp.y - 24, tw, 18);
+  ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(sp.x - tw * 0.5, sp.y - 24, tw, 18);
+  ctx.fillStyle = "#eef2e6"; ctx.textAlign = "center"; ctx.fillText(summary, sp.x, sp.y - 11);
+  ctx.restore();
+}
 function wbDraw(){
   if(!wbLayerOn()) return;
   var S = view.scale, ed = mapEdOn() && MAPED.tab === "wallbang";
@@ -136,6 +175,7 @@ function wbDraw(){
       for(var k = -1; k <= 1; k++){ ctx.beginPath(); ctx.moveTo(c.pt[0] - r, c.pt[1] + k*r*0.6); ctx.lineTo(c.pt[0] + r, c.pt[1] + k*r*0.6); ctx.stroke(); }
     }
   });
+  wbProbeDraw(S);
   wbLegend();
 }
 function wbLegend(){
@@ -144,7 +184,7 @@ function wbLegend(){
   if(ec && ec.offsetHeight) by = Math.min(by, ec.getBoundingClientRect().top - cv.getBoundingClientRect().top - 10);
   var used = {}; wbList().forEach(function(c){ if(c.on) used[c.mat] = 1; });
   var mats = Object.keys(WB_MAT).filter(function(k){ return used[k]; });
-  var x0 = 20 + (hgtLayerOn() ? 332 : 0) + (covLayerOn() ? 332 : 0), w = 330, h = 62 + mats.length*19, y0 = by - h + 26;
+  var x0 = 20 + (hgtLayerOn() ? 332 : 0) + (covLayerOn() ? 332 : 0), w = 330, h = 76 + mats.length*19, y0 = by - h + 26;
   ctx.fillStyle = "rgba(10,14,9,0.9)"; ctx.fillRect(x0 - 8, y0 - 26, w + 16, h);
   ctx.strokeStyle = "rgba(120,140,100,0.6)"; ctx.lineWidth = 1; ctx.strokeRect(x0 - 8.5, y0 - 26.5, w + 17, h + 1);
   ctx.font = "11px 'IBM Plex Sans',sans-serif"; ctx.fillStyle = "#e8ecdd"; ctx.textAlign = "left";
@@ -163,6 +203,8 @@ function wbLegend(){
   ctx.fillStyle = "#c9cfbd";
   ctx.fillText("Остальное — камень/бетон толще 90 ед.: не пробивается.", x0, y);
   ctx.fillText("Наведи на кусок — материал, толщина, урон AK и AWP.", x0, y + 14);
+  ctx.fillStyle = "#9fd89a";
+  ctx.fillText("Shift+клик ×2 — проба 3D-прострела VPK между точками (ПКМ сброс).", x0, y + 28);
   ctx.restore();
 }
 
@@ -206,5 +248,15 @@ cv.addEventListener("mousemove", function(e){
   wbTip.style.left = px + "px"; wbTip.style.top = py + "px";
 });
 cv.addEventListener("mouseleave", function(){ wbTip.style.display = "none"; });
+cv.addEventListener("mousedown", function(e){
+  if(!wbLayerOn()) return;
+  var st = chkWallbang._wbProbe || (chkWallbang._wbProbe = {a: null, b: null, cache: null});
+  if(e.button === 2 && st.a){ st.a = null; st.b = null; st.cache = null; draw(); return; }
+  if(e.button !== 0 || !e.shiftKey) return;
+  var w = navScreenToWorld(e.clientX, e.clientY);
+  if(!st.a || (st.a && st.b)){ st.a = {x: w.x, y: w.y}; st.b = null; st.cache = null; }
+  else { st.b = {x: w.x, y: w.y}; st.cache = null; }
+  draw();
+});
 chkWallbang.addEventListener("change", function(){ if(!this.checked) wbTip.style.display = "none"; draw(); });
 

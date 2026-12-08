@@ -179,7 +179,16 @@ function dvTick(){
   while(DEMOV.ei < R.ev.length && R.ev[DEMOV.ei][1] <= t){ var e = R.ev[DEMOV.ei++], A = B[e[2]];
     if(e[0] === "shot" && A && A.alive){ shotSetLastShotTick(A, tick); dvHearShot(A); }
     else if(e[0] === "hurt" && A && B[e[3]] && B[e[3]].alive){ var V = B[e[3]]; knowHear(V, {x: A.x, y: A.y, tick: tick, team: A.team, src: A.id, kind: "hit"}); V._shotAtT = tick; V._shotAtBy = A; }
-    else if(e[0] === "death" && B[e[3]] && B[e[3]].alive){ DEMOV.allow = true; applyDamage(A || B[e[3]], B[e[3]], 999, "bullet", {}); DEMOV.allow = false; }
+    else if(e[0] === "death" && B[e[3]] && B[e[3]].alive){
+      var dWkey = null, dAtt = A || B[e[3]];
+      if(e[4] && WEAPONS[e[4]]) dWkey = e[4];
+      else if(A){
+        var dvRec = R.players[e[2]] ? dvAt(e[2], t) : null, dvWName = dvRec && dvRec[7];
+        if(dvWName){ for(var wk0 in WEAPONS) if(WEAPONS[wk0].name === dvWName){ dWkey = wk0; break; } }
+        if(!dWkey) dWkey = (A.weapon && A.weapon.key) || A.primary || A.secondary;
+      }
+      DEMOV.allow = true; applyDamage(dAtt, B[e[3]], 999, "bullet", {wkey: dWkey || undefined, hs: !!e[5]}); DEMOV.allow = false;
+    }
     else if(e[0] === "nade" && e[3] === "smoke") smokes.push({x: e[4], y: e[5], born: tick, until: tick + NADE.smoke.life, team: A ? A.team : "T"});
     else if(e[0] === "plant"){ bomb.state = "planted"; bomb.x = e[3]; bomb.y = e[4]; bomb.carrier = null; bomb.plantTick = tick; bomb.explodeTick = tick + BOMB_TICKS; bomb.site = R.site; }
     else if(e[0] === "defused"){ bomb.state = "defused"; }
@@ -190,10 +199,13 @@ function dvPlace(){ var t = tick - DEMOV.t0;
   Object.keys(DEMOV.BOT).forEach(function(s){ var x = DEMOV.BOT[s]; if(!x.alive) return; var q = dvAt(s, t), q1 = dvAt(s, t - 8);
     moveSetX(x, x.baseX = botPrevX(x, q[1])); moveSetY(x, x.baseY = botPrevY(x, q[2])); lookFace(x, q[4], "demo"); moveSpeed(x, DM.hypot(q[1]-q1[1], q[2]-q1[2]) / (8/TICK_HZ), "demo"); if(q[6] > 0) damageSetHp(x, q[6]); }); }
 // выстрел демки слышат враги — как в игре (shoot: слышимость по прямой / сквозь стены, место — с ошибкой hearPos)
-function dvHearShot(sh){ bots.forEach(function(o){ if(!o.alive || o.team === sh.team) return; var dG = DM.hypot(o.x-sh.x, o.y-sh.y);
-  var hearR = hasLOS(o.x, o.y, sh.x, sh.y, o.z, sh.z) ? GUN_HEAR_OPEN : GUN_HEAR_WALL; if(dG >= hearR) return;
-  var hp = hearPos(o, sh.x, sh.y, tick*17 + o.id.charCodeAt(0)*7, hearR === GUN_HEAR_WALL);
-  knowHear(o, {x: hp ? hp.x : sh.x, y: hp ? hp.y : sh.y, tick: tick, team: sh.team, src: sh.id, kind: "shots"}); }); }
+function dvHearShot(sh){ bots.forEach(function(o){ if(!o.alive || o.team === sh.team) return;
+  var dG = DM.hypot(o.x-sh.x, o.y-sh.y), dz = (o.z != null && sh.z != null) ? Math.abs(o.z - sh.z) : 0;
+  var dEff = dz > 40 ? DM.hypot(dG, dz * 0.85) : dG;
+  var occ = dz > 70 || !hasLOS(o.x, o.y, sh.x, sh.y, o.z, sh.z);
+  var hearR = occ ? GUN_HEAR_WALL : GUN_HEAR_OPEN; if(dEff >= hearR) return;
+  var hp = hearPos(o, sh.x, sh.y, tick*17 + o.id.charCodeAt(0)*7, occ, sh.z);
+  knowHear(o, {x: hp ? hp.x : sh.x, y: hp ? hp.y : sh.y, z: sh.z, tick: tick, team: sh.team, src: sh.id, kind: "shots", occl: occ}); }); }
 // ---- песочница: команды показа (панель, мышь) — (Р5, 27.11) были прямыми записями в обработчиках view/sandbox.js
 // включение / выключение (sbToggle): расчётная часть; кнопку, панель и рисунок обновляет показ
 // ответ: true — заодно кончилась разминка (показ: warmShow(false))

@@ -344,8 +344,18 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   // кто может увернуться от этой флешки: видел бросающего или был рядом (слышит чеку)
   if(type === "flash"){
     nd.aware = {};
-    // (этап 3, P2-2) и свои: кто рядом или видел бросок, знает о нём так же, как враг; остальным — колл «флешу!» в войсе
-    bots.forEach(function(o){ if(o.alive && o !== b && (DM.hypot(o.x-b.x, o.y-b.y) < 450 || hasVision(o.x, o.y, b.x, b.y))) nd.aware[o.id] = true; });
+    // (v653) 3D-осознание летящей флешки: слышал бросок по 3D или увидел в конусе взгляда без дыма/стен
+    var bEz = visBotZ(b) + VIS_EYE.stand;
+    bots.forEach(function(o){
+      if(!o.alive || o === b) return;
+      var dA = DM.hypot(o.x-b.x, o.y-b.y), dzA = (o.z != null && b.z != null) ? Math.abs(o.z - b.z) : 0;
+      var dEffA = dzA > 40 ? DM.hypot(dA, dzA * 0.85) : dA;
+      var losA = dzA <= 70 && hasLOS(o.x, o.y, b.x, b.y, o.z, b.z);
+      var heardA = dEffA <= (losA ? NADE_HEAR_R : NADE_HEAR_R * 0.75);
+      var oEz = visBotZ(o) + VIS_EYE.stand;
+      var seenA = tick >= (o.blindUntil||0) && inFov(o, b.x, b.y) && hasVision(o.x, o.y, b.x, b.y, oEz, bEz);
+      if(heardA || seenA) nd.aware[o.id] = true;
+    });
   }
   nadesInAir.push(nd); simEvOut(simEvIn("nadeLaunch", [nd])); soundEv("sndNade", "throw", b.x, b.y);
   b._thrownT = tick;   // (22.11, Ж23-П4) бросок слышно — бот знает, что мог себя выдать (220 knowMeRevealed)
@@ -371,16 +381,17 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
       // (Б3, З9) «видит» — как радар: visParts (стены, укрытия, пол, стойка — 3D-геометрия игры) и дым; раньше hasVision
       // (стены радара + пол, без укрытий и стойки) — 8–19 % «видел бросок» без линии
       var vpN = visParts(o.x, o.y, o.crouching, b.x, b.y, b.crouching, true, o.z, b.z);
-      if((vpN.head || vpN.body) && !smokeBlocks(o.x, o.y, b.x, b.y) && inFov(o, b.x, b.y) && tick >= (o.blindUntil||0)){
-        intelPush(enemyTeam, {type:"spotted", x:b.x, y:b.y, id:b.id, by:o.id, conf:1});
-        knowIntel(o, {x:b.x, y:b.y, tick:tick}, "seen-throw");
+      var oEzN = visBotZ(o) + (o.crouching ? VIS_EYE.crouch : VIS_EYE.stand), bEzN = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+      if((vpN.head || vpN.body) && !smokeBlocks(o.x, o.y, b.x, b.y, oEzN, bEzN) && inFov(o, b.x, b.y) && tick >= (o.blindUntil||0)){
+        intelPush(enemyTeam, {type:"spotted", x:b.x, y:b.y, z:b.z, id:b.id, by:o.id, conf:1});
+        knowIntel(o, {x:b.x, y:b.y, z:b.z, tick:tick}, "seen-throw");
       } else {
         var dzN = (o.z != null && b.z != null) ? Math.abs(o.z - b.z) : 0;
         var dEffN = dzN > 40 ? DM.hypot(dd, dzN * 0.85) : dd;
         var occN = (dzN > 70) || !hasLOS(o.x, o.y, b.x, b.y, o.z, b.z);
         if(dEffN <= (occN ? NADE_HEAR_R * 0.75 : NADE_HEAR_R)){
-          var hpN = hearPos(o, b.x, b.y, tick*23 + o.id.charCodeAt(0)*11 + (b.id.charCodeAt(b.id.length-1)||0)*7, occN) || {x:b.x, y:b.y};
-          knowHear(o, {x:hpN.x, y:hpN.y, tick:tick, team:b.team, src:b.id, kind:"nade", occl:occN});
+          var hpN = hearPos(o, b.x, b.y, tick*23 + o.id.charCodeAt(0)*11 + (b.id.charCodeAt(b.id.length-1)||0)*7, occN, b.z) || {x:b.x, y:b.y};
+          knowHear(o, {x:hpN.x, y:hpN.y, z:b.z, tick:tick, team:b.team, src:b.id, kind:"nade", occl:occN});
         }
       }
     });

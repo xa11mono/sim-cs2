@@ -103,8 +103,8 @@ function feedKill(att, vic, wkey, hs, mods){ var _ev = simEvIn("feedKill", argum
   teamDeath(att, vic);   // до киллфида в знании: видел убийцу — успевает сказать, откуда
   knowKill(att, vic);
   var as = killAssist(att, vic); if(as){ var ab = teamBot(as.id); if(ab) ab.assists = (ab.assists||0) + 1; }   // (v518d) ассист — в счёт
-  killfeed.unshift(showStamp({kind:"kill", att:att?nick(att.id):"?", attTeam:att?att.team:"", as:as?nick(as.id):null, asFlash:as&&as.flash, asTeam:as?as.team:"",
-    vic:nick(vic.id), vicTeam:vic.team, w:wkey, hs:hs, smoke:!!mods.smoke, wall:!!mods.wall, noscope:!!mods.noscope, blind:!!mods.blind, tk:!!mods.tk, t:nowTs, at:simTime}, killfeed[0]));
+  killfeed.unshift(showStamp({kind:"kill", att:(mods.suicide && att === vic) ? null : (att?nick(att.id):"?"), attTeam:(mods.suicide && att === vic) ? "" : (att?att.team:""), as:as?nick(as.id):null, asFlash:as&&as.flash, asTeam:as?as.team:"",
+    vic:nick(vic.id), vicTeam:vic.team, w:wkey, hs:hs, smoke:!!mods.smoke, wall:!!(mods.wall || mods.wallbang), noscope:!!mods.noscope, blind:!!mods.blind, inair:!!mods.inair, suicide:!!mods.suicide, tk:!!mods.tk, t:nowTs, at:simTime}, killfeed[0]));
   if(killfeed.length > 8) killfeed.length = 8;
   KF_DIRTY = true;   // (17.11) киллфид рисует кадр (app)
   // мультикилл-баннер

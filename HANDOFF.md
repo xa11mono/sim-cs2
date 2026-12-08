@@ -1,5 +1,20 @@
 # sim-cs2 v653-intelligence-audit — точка продолжения
 
+## Волна 2 (09.12.2026) — ветка `v653-intelligence-audit`, порт `8081`
+
+1. **Что выполнено и проверено:**
+   - Реализованы все 5 блоков Волны 2: VPK 3D-прострелы + 2-точечная UI-проба (`geometry3d.js`, `walls-heights-cover.js`, `items.js`, `shoot.js`, `smoke-react.js`, `map-cover.js`), 3D-дымы с цилиндром `[z-16, z+128]` и clamped дырками (`smoke.js`, `draw-fx.js`, `view3d-frame.js`), флешки (`BAL.flashMax=4.2`, 3D pitch, отворот `lookFace`, `!moving` `b._blind.face`, частичный блайнд), 3D-слух (`GUN_HEAR_OPEN=920`, `GUN_HEAR_WALL=640`, `zoom/bounce/drop/he/hurt`, C4-бип, сохранение pre-aim `movingPrePct >= 15%`), и CS2 киллфид (`SSG` noscope, `suicide` vs `tk`, `dvTick` реальное оружие, порядок иконок `[att][+ as][blind][weapon][inair][noscope][smoke][wall][hs][vic]`).
+   - Пересобраны `mirage-radar.html` / `ancient-radar.html` (`--map`), `nadeguess.json`, `rebuild/gen/*`, `dist/sim-{mirage,ancient}.html`.
+   - Пройдены: `v653_wave2_combat_physics.test.js` (**1/1 PASS**), `v652_d5_timings_wb_sound.test.js` (**2/2 PASS**), `verify_fast.py --no-cache` (**6/6 PASS**, включая `v650_unit_tests` и `aim_tests`), `v653_marks_repro.js` -> [v653_wave2_metrics.json](rebuild/perf-audit/v653_baseline/v653_wave2_metrics.json), и живая проверка на `http://127.0.0.1:8081/mirage-radar.html`.
+2. **Точный следующий шаг — Волна 3:**
+   - Взгляд и белые/жёлтые линии (`look-debug.js`, `post.setupLook`, `lookApply`/`smoothLookFilter` `SL_MORE`, `turn.ts` `throwUntil`, `lookPlan` claim sharing, `portalWatched`).
+   - Самозащита и реакция на огонь (`noticeShooter()` при `kind:"hit"`, снятие hard-cap `700 px` для прямых попаданий, `holdRelevant`, `hurtReactTick`, `teamNotice` + `intelPush` вместо `id:"?"`).
+   - Разбор решений `dlogOf` (объединение `DLOG.by` каналов и `team:*`).
+   - Экономика (`teamNadePlan`, пистолетка $500–600, форс/хаф, tier 5 `GALIL`/`FAMAS`, окно `execRoleReady`).
+   - `nades.ai` + лайнапы + координация / контр-защита / пост-плант (отметки 2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 14).
+
+---
+
 ## Волна 0–1 (09.12.2026) — ветка `v653-intelligence-audit`, порт `8081`
 
 1. **Что выполнено:**

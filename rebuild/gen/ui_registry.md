@@ -90,7 +90,8 @@
 | map-cover.js:60 | #medCH | change | меняет игру | medCApply |  | нет автотеста |
 | map-cover.js:61 | #medCAuto | click | меняет игру | medCAuto |  | нет автотеста |
 | map-cover.js:62 | #medCDel | click | меняет игру | medCDelete |  | нет автотеста |
-| map-cover.js:209 | #chkWallbang | change | меняет игру | draw |  | автотест |
+| map-cover.js:251 | cv | mousedown | меняет игру | draw |  | нет автотеста |
+| map-cover.js:261 | #chkWallbang | change | меняет игру | draw |  | автотест |
 | map-heights.js:151 | cv | mousemove | меняет игру | hgtTipText |  | нет автотеста |
 | map-heights.js:210 | b | click | меняет игру | medHApply |  | нет автотеста |
 | map-heights.js:211 | b | click | меняет игру | medHApply |  | нет автотеста |
@@ -116,7 +117,7 @@
 | observer.js:633 | #btnWarmSkip | click | меняет игру | warmEnd |  | автотест |
 | observer.js:637 | #chkWarm | change | меняет игру | warmEnd |  | автотест |
 | observer.js:638 | #selSeries | change | меняет игру | seriesNew |  | автотест |
-| replay-play.js:317 | — | setTimeout | меняет игру | rpGoto |  | нет автотеста |
+| replay-play.js:319 | — | setTimeout | меняет игру | rpGoto |  | нет автотеста |
 | sandbox.js:22 | el | click | меняет игру | draw, sbAi, sbRemove, sbRender, sbWalkNext |  | нет автотеста |
 | sandbox.js:81 | cv | mousedown | меняет игру | draw, logEvent, sbOrder, sbRender, sbRevive |  | нет автотеста |
 | sandbox.js:89 | window | mousemove | меняет игру | draw, sbPlace |  | нет автотеста |
@@ -135,13 +136,13 @@
 | timeout.js:241 | #btnToTake | click | меняет игру | timeoutForce |  | автотест |
 | timeout.js:243 | #btnRpGo | click | меняет игру | rpJump |  | нет автотеста |
 | timeout.js:244 | #btnToGo | click | меняет игру | rpJump |  | нет автотеста |
-| view3d-frame.js:942 | #btn3d | click | меняет игру | d3Toggle |  | автотест |
-| view3d-frame.js:957 | #cv3 | pointermove | меняет игру |  | .x, .y | нет автотеста |
-| view3d-frame.js:968 | #cv3 | pointerup | меняет игру | playersUpdate |  | нет автотеста |
-| view3d-frame.js:1125 | button | click | меняет игру | d3Toggle |  | нет автотеста |
-| view3d-frame.js:1182 | window | DOMContentLoaded | меняет игру | d3PlayerSetup |  | нет автотеста |
-| view3d-frame.js:1184 | window | DOMContentLoaded | меняет игру | d3Toggle |  | нет автотеста |
-| view3d-frame.js:1189 | script | load | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:940 | #btn3d | click | меняет игру | d3Toggle |  | автотест |
+| view3d-frame.js:955 | #cv3 | pointermove | меняет игру |  | .x, .y | нет автотеста |
+| view3d-frame.js:966 | #cv3 | pointerup | меняет игру | playersUpdate |  | нет автотеста |
+| view3d-frame.js:1123 | button | click | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:1180 | window | DOMContentLoaded | меняет игру | d3PlayerSetup |  | нет автотеста |
+| view3d-frame.js:1182 | window | DOMContentLoaded | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:1187 | script | load | меняет игру | d3Toggle |  | нет автотеста |
 | app.js:185 | #sndVol | input | настройки / данные карты |  |  | автотест |
 | app.js:187 | #btnSnd | click | настройки / данные карты |  |  | автотест |
 | app.js:294 | WK.w | message | настройки / данные карты |  |  | нет автотеста |
@@ -150,17 +151,17 @@
 | app.js:506 | #btnPerfReset | click | настройки / данные карты |  |  | нет автотеста |
 | app.js:507 | #btnBlastPause | click | настройки / данные карты |  |  | нет автотеста |
 | app.js:554 | #hlP | input | настройки / данные карты |  |  | автотест |
-| killfeed.js:148 | #econ | pointerdown | настройки / данные карты |  |  | нет автотеста |
-| killfeed.js:150 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
+| killfeed.js:152 | #econ | pointerdown | настройки / данные карты |  |  | нет автотеста |
+| killfeed.js:154 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
 | lab.js:416 | g("labErr") | click | настройки / данные карты |  |  | нет автотеста |
 | lab.js:451 | #labOutOk | click | настройки / данные карты |  |  | нет автотеста |
 | lab.js:494 | #labErrOk | click | настройки / данные карты |  |  | нет автотеста |
 | lineup-editor.js:119 | window | mouseup | настройки / данные карты |  |  | нет автотеста |
 | observer.js:643 | #btnObsMap | click | настройки / данные карты |  |  | автотест |
-| replay-play.js:314 | #chkRp | change | настройки / данные карты |  |  | автотест |
-| replay-play.js:315 | #selRp | change | настройки / данные карты |  |  | автотест |
+| replay-play.js:316 | #chkRp | change | настройки / данные карты |  |  | автотест |
+| replay-play.js:317 | #selRp | change | настройки / данные карты |  |  | автотест |
 | scoreboard.js:529 | #chkBlastAds | change | настройки / данные карты |  |  | нет автотеста |
-| view3d-frame.js:1000 | el | change | настройки / данные карты |  |  | нет автотеста |
+| view3d-frame.js:998 | el | change | настройки / данные карты |  |  | нет автотеста |
 | app.js:179 | document | ev | только показ |  |  | нет автотеста |
 | app.js:194 | — | setTimeout | только показ |  |  | нет автотеста |
 | app.js:496 | e | change | только показ |  |  | нет автотеста |
@@ -171,7 +172,7 @@
 | app.js:578 | #btnPause | click | только показ |  |  | автотест |
 | app.js:586 | #btnExportProject | click | только показ |  |  | нет автотеста |
 | fx.js:20 | window | resize | только показ |  |  | автотест |
-| killfeed.js:118 | — | setTimeout | только показ |  |  | нет автотеста |
+| killfeed.js:122 | — | setTimeout | только показ |  |  | нет автотеста |
 | lab.js:188 | sc | error | только показ |  |  | нет автотеста |
 | lab.js:195 | ex | error | только показ |  |  | нет автотеста |
 | lab.js:274 | g("labSeedNew") | click | только показ |  |  | нет автотеста |
@@ -194,8 +195,8 @@
 | lineup-editor.js:207 | — | setTimeout | только показ |  |  | нет автотеста |
 | look-debug.js:106 | #chkLookDbg | change | только показ |  |  | автотест |
 | map-cover.js:58 | b | click | только показ |  |  | нет автотеста |
-| map-cover.js:196 | cv | mousemove | только показ |  |  | нет автотеста |
-| map-cover.js:208 | cv | mouseleave | только показ |  |  | нет автотеста |
+| map-cover.js:238 | cv | mousemove | только показ |  |  | нет автотеста |
+| map-cover.js:250 | cv | mouseleave | только показ |  |  | нет автотеста |
 | map-heights.js:162 | cv | mouseleave | только показ |  |  | нет автотеста |
 | map-heights.js:163 | #chkHeights | change | только показ |  |  | автотест |
 | map-heights.js:209 | b | click | только показ |  |  | нет автотеста |
@@ -227,10 +228,10 @@
 | observer.js:655 | cv | mousedown | только показ |  |  | нет автотеста |
 | observer.js:656 | cv | mouseup | только показ |  |  | нет автотеста |
 | observer.js:661 | window | keydown o O щ Щ | только показ |  |  | автотест |
-| replay-play.js:308 | — | setTimeout | только показ |  |  | нет автотеста |
-| replay-play.js:316 | #btnRpLast | click | только показ |  |  | автотест |
-| replay.js:245 | RP_EL.skip | click | только показ |  |  | нет автотеста |
-| replay.js:246 | window | keydown Escape Space | только показ |  |  | нет автотеста |
+| replay-play.js:310 | — | setTimeout | только показ |  |  | нет автотеста |
+| replay-play.js:318 | #btnRpLast | click | только показ |  |  | автотест |
+| replay.js:246 | RP_EL.skip | click | только показ |  |  | нет автотеста |
+| replay.js:247 | window | keydown Escape Space | только показ |  |  | нет автотеста |
 | sandbox.js:96 | window | mouseup | только показ |  |  | нет автотеста |
 | scoreboard.js:126 | — | setTimeout | только показ |  |  | нет автотеста |
 | scoreboard.js:329 | an | finish | только показ |  |  | нет автотеста |
@@ -273,20 +274,20 @@
 | team.js:8 | chkTeamDbg | change | только показ |  |  | нет автотеста |
 | timeout.js:30 | TS.el.skip | click | только показ |  |  | нет автотеста |
 | timeout.js:240 | #btnToLast | click | только показ |  |  | автотест |
-| view3d-frame.js:949 | #cv3 | contextmenu | только показ |  |  | нет автотеста |
-| view3d-frame.js:950 | #cv3 | wheel | только показ |  |  | нет автотеста |
-| view3d-frame.js:956 | #cv3 | pointerdown | только показ |  |  | нет автотеста |
-| view3d-frame.js:980 | el | click | только показ |  |  | нет автотеста |
-| view3d-frame.js:1121 | script | load | только показ |  |  | нет автотеста |
-| view3d-frame.js:1122 | script | error | только показ |  |  | нет автотеста |
-| view3d-frame.js:1143 | document | pointerlockchange | только показ |  |  | нет автотеста |
-| view3d-frame.js:1148 | document | pointerlockerror | только показ |  |  | нет автотеста |
-| view3d-frame.js:1153 | document | mousemove | только показ |  |  | нет автотеста |
-| view3d-frame.js:1160 | document | mouseup | только показ |  |  | нет автотеста |
-| view3d-frame.js:1179 | window | keydown | только показ |  |  | нет автотеста |
-| view3d-frame.js:1179 | window | keyup | только показ |  |  | нет автотеста |
-| view3d-frame.js:1180 | window | blur | только показ |  |  | нет автотеста |
+| view3d-frame.js:947 | #cv3 | contextmenu | только показ |  |  | нет автотеста |
+| view3d-frame.js:948 | #cv3 | wheel | только показ |  |  | нет автотеста |
+| view3d-frame.js:954 | #cv3 | pointerdown | только показ |  |  | нет автотеста |
+| view3d-frame.js:978 | el | click | только показ |  |  | нет автотеста |
+| view3d-frame.js:1119 | script | load | только показ |  |  | нет автотеста |
+| view3d-frame.js:1120 | script | error | только показ |  |  | нет автотеста |
+| view3d-frame.js:1141 | document | pointerlockchange | только показ |  |  | нет автотеста |
+| view3d-frame.js:1146 | document | pointerlockerror | только показ |  |  | нет автотеста |
+| view3d-frame.js:1151 | document | mousemove | только показ |  |  | нет автотеста |
+| view3d-frame.js:1158 | document | mouseup | только показ |  |  | нет автотеста |
+| view3d-frame.js:1177 | window | keydown | только показ |  |  | нет автотеста |
+| view3d-frame.js:1177 | window | keyup | только показ |  |  | нет автотеста |
+| view3d-frame.js:1178 | window | blur | только показ |  |  | нет автотеста |
 | view3d.js:1048 | — | setTimeout | только показ |  |  | нет автотеста |
 | voice-console.js:27 | window | keydown Backquote | только показ |  |  | нет автотеста |
 
-Итого: обработчиков 284, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.
+Итого: обработчиков 285, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.

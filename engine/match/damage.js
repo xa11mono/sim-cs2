@@ -81,11 +81,21 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
         // поп-флешка из-за стены почти всегда застаёт врасплох
         var pD = ((n.aware && n.aware[b.id]) ? 0.5 + 0.3*prof(b, "disc") + 0.1*(b.skill-0.8)/0.4 : 0.3);
         var dodge = hashRand(tick*29 + b.id.charCodeAt(0)*13 + b.id.length*7) < pD;
-        if(dodge){ dirK *= 0.3; if(dirK > 0.1) logEvent(b.id+" отвернулся от флешки"); }
+        if(dodge){
+          if(typeof lookFace === "function" && b.facing !== undefined){
+            lookFace(b, DM.wrapPi(DM.atan2(n.y - b.y, n.x - b.x) + Math.PI), "flash-dodge");
+          }
+          dirK *= 0.3; if(dirK > 0.1) logEvent(b.id+" отвернулся от флешки");
+        }
       }
       var secs = BAL.flashMax * dirK * Math.max(0, 1 - d/1100);
       // свои, кто знает про флешку (бросил сам / колл «флешу!»), отворачиваются — слепит их редко и слабо
-      if(warned) secs *= (b === n.thrower ? 0.05 : 0.18);
+      if(warned){
+        if(b !== n.thrower && dirK > 0.35 && typeof lookFace === "function" && b.facing !== undefined){
+          lookFace(b, DM.wrapPi(DM.atan2(n.y - b.y, n.x - b.x) + Math.PI), "flash-dodge");
+        }
+        secs *= (b === n.thrower ? 0.05 : 0.18);
+      }
       if(secs > 0.35){
         var lkBefore = b.lastIntel || (b._nearestEnemyBot ? {x:b._nearestEnemyBot.x, y:b._nearestEnemyBot.y, tick:tick} : null);
         var blindEvent = simEvIn("flashExposure", [n,b,secs,dirK,warned]);
@@ -93,7 +103,7 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
         simEvOut(blindEvent);
         engagementSetContactStreak(b, 0); engagementSetTs(b, {}); knowIntel(b, null);
         if(secs > 1.2) logEvent(b.id+" ослеплён"+(b.team===n.team?" своей флешкой":"")+" ("+secs.toFixed(1)+"с)");
-        if(b.team !== n.team && secs > 0.8) onBlind(b, lkBefore || {x:n.x, y:n.y});
+        if((b.team !== n.team && secs > 0.8) || (b.team === n.team && secs > 1.0)) onBlind(b, lkBefore || {x:n.x, y:n.y});
       }
     });
   }
@@ -113,6 +123,16 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
       if(n.z != null ? !(visMarch(n.x, n.y, nz + 4, b.x, b.y, bf + 36) || visMarch(n.x, n.y, nz + 4, b.x, b.y, bf + VIS_EYE.stand)) : !hasLOS(n.x, n.y, b.x, b.y, null, b.z)) return;
       var dmg = NADE.he.dmg * (1 - d/NADE.he.radius);
       applyDamage(n.thrower, b, dmg, "HE", {armorRatio: b.armor ? NADE.he.armorK : null, source:n, from:{x:n.x, y:n.y, z:n.z}});
+    });
+    if(roundState === "live") bots.forEach(function(o){
+      if(!o.alive || (n.team && o.team === n.team)) return;
+      var dH = DM.hypot(o.x - n.x, o.y - n.y), dzH = (o.z != null && n.z != null) ? Math.abs(o.z - n.z) : 0;
+      var dEffH = dzH > 40 ? DM.hypot(dH, dzH * 0.85) : dH;
+      var occH = (dzH > 70) || !hasLOS(o.x, o.y, n.x, n.y, o.z, n.z);
+      if(dEffH < (occH ? 480 : 700)){
+        var hpH = hearPos(o, n.x, n.y, tick*31 + o.id.charCodeAt(0)*7, occH, n.z) || {x:n.x, y:n.y};
+        knowHear(o, {x:hpH.x, y:hpH.y, z:n.z, tick:tick, team:n.team, src:n.thrower ? n.thrower.id : "?", kind:"he", occl:occH});
+      }
     });
   }
   nadeFx.push({type:T, x:n.x, y:n.y, z:n.z, born:tick});
@@ -165,7 +185,7 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
   // слышат враги раненого (moveSoundEmit — как шаги: за стеной ближе, место — пятно): пуля и HE — как бег (таблица владельца: 800–900 ед.,
   // «как бег / чуть громче»), огонь — 600 / 800 бега. Чаще раза в HURT_SND_GAP у одного игрока не повторяется (проектное число)
   if(roundState === "live" && src !== "C4" && tick - (b._hurtSndT || -1e9) >= HURT_SND_GAP){ b._hurtSndT = tick; var fireH = src === "молотов" || src === "зажигательная";
-    moveSoundEmit(b, SOUND_RADIUS_RUN*(fireH ? 600/800 : 1), "steps", fireH ? "горит в огне" : "попадание"); }
+    moveSoundEmit(b, SOUND_RADIUS_RUN*(fireH ? 600/800 : 1), "hurt", fireH ? "горит в огне" : "попадание"); }
   if(b.hp > 0) return simEvOut(_ev, false);
   damageSetAlive(b, false); damageSetDeaths(b, +b.deaths + 1); b._killer = att && att !== b ? att.id : null;   // (v330) кто убил — для обсервера (показ)
   dropWeaponOnDeath(b);
@@ -179,7 +199,9 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
   else if(mate) economySetMoney(att, Math.max(0, att.money + FF_TK_CASH));
   var wkey = o.wkey || (src === "HE" ? "HE" : src === "зажигательная" ? "INC" : "MOLOTOV");
   logEvent((att?att.id:(src === "C4" ? "бомба" : "?"))+" ["+(o.wkey ? (WEAPONS[o.wkey] ? WEAPONS[o.wkey].name : o.wkey) : src)+"] "+(mate ? "убил своего " : att === b ? "убил себя " : "устранил ")+b.id+(o.note||""), true);
-  var mods = o.mods || {}; if(mate || att === b) mods.tk = true;
+  var mods = o.mods || {};
+  if(mate) mods.tk = true;
+  else if(att === b || (!att && (src === "fall" || src === "world"))) mods.suicide = true;
   // (v288) чем убит — только для показа: иконка у крестика на радаре
   b._killHow = {round: roundNum, w: src === "C4" ? "C4" : (src === "HE" || src === "молотов" || src === "зажигательная") ? wkey : null, smoke: !!mods.smoke, blind: !!mods.blind};
   if(!o.noFeed) feedKill(att, b, wkey, !!o.hs, mods);
@@ -192,28 +214,50 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
 // (v419) насколько флешка в точке n слепит b по направлению взгляда: 0 — не видит / дальше 1000, иначе 1 / 0,5 / 0,12 (прямо /
 // краем глаза / спиной). Одно место: хлопок (выше) и проверка перед броском «не слепит своих» (flashSafeFor, contact)
 function flashDirK(b, n){
-  var d = n.z != null ? DM.hypot3(b.x-n.x, b.y-n.y, (n.z - visFloorAt(b.x, b.y, b.z) - VIS_EYE.stand)/(MAP.pxUnits || 2.5)) : DM.hypot(b.x-n.x, b.y-n.y);
+  var ez = visFloorAt(b.x, b.y, b.z) + VIS_EYE.stand;
+  var d = n.z != null ? DM.hypot3(b.x-n.x, b.y-n.y, (n.z - ez)/(MAP.pxUnits || 2.5)) : DM.hypot(b.x-n.x, b.y-n.y);
   if(d > 1000 || !flashSeen(b, n)) return 0;
   var a = DM.atan2(n.y-b.y, n.x-b.x);
-  var off = b.facing === undefined ? 0 : Math.abs(DM.wrapPi(a - b.facing));
-  // (v554, владелец 11.11: «что там с углом обзора») угол — в 3D: разрыв высоко над головой / под ногами — не «прямо в лицо», хотя по радару
-  // направление то же (взгляд — по горизонтали, глаза на высоте роста)
-  if(n.z != null){ var K = MAP.pxUnits || 2.5, hd = DM.hypot(n.x-b.x, n.y-b.y)*K, vd = n.z - (visFloorAt(b.x, b.y, b.z) + VIS_EYE.stand);
-    off = DM.acos(Math.max(-1, Math.min(1, DM.cos(off)*hd/Math.max(1e-6, DM.hypot(hd, vd))))); }
-  return off < 0.55 ? 1 : (off < 1.6 ? 0.5 : 0.12);  // смотрел прямо / краем глаза / спиной
+  var yaw = b.facing === undefined ? a : b.facing;
+  var pitchRad = ((b._aimPitch != null ? b._aimPitch : 0) * Math.PI) / 180;
+  var cosP = DM.cos(pitchRad), sinP = -DM.sin(pitchRad);
+  var vx = cosP * DM.cos(yaw), vy = cosP * DM.sin(yaw), vz = sinP;
+  var K = MAP.pxUnits || 2.5;
+  var rx = (n.x - b.x) * K, ry = (n.y - b.y) * K, rz = n.z != null ? (n.z - ez) : 0;
+  var rL = DM.hypot3(rx, ry, rz) || 1;
+  var dot3 = (vx*rx + vy*ry + vz*rz) / rL;
+  var off = DM.acos(Math.max(-1, Math.min(1, dot3)));
+  if(off <= 0.925) return 1.0;
+  if(off <= 1.257) return 0.65;
+  if(off <= 1.763) return 0.25;
+  return d < 360 ? 0.08 : 0;
 }
 function flashSeen(b, n){
   // (v519, пак 09.11 п.4; А-22 / Р-7: «флешка, которая взрывается в стене, — надо учитывать высоту: над крышами на радаре она в стене») разрыв с
   // высотой (флешка в полёте, 385) — линия от глаз бойца (его пол + рост) до точки разрыва той же 3D-геометрией карты: над крышей — видно, за
   // стеной — нет. Точка без высоты (проверка перед броском «не слепит своих», 350) — как было: край в 30 / 60 ед. вне стены
-  if(n.z != null){ var ez = visFloorAt(b.x, b.y, b.z) + VIS_EYE.stand;
-    return !smokeBlocks(b.x, b.y, n.x, n.y) && (visMarch(b.x, b.y, ez, n.x, n.y, n.z) || visMarch(b.x, b.y, ez, n.x, n.y, n.z + 16)); }
-  if(!insideSolidWall(n.x, n.y) && hasVision(b.x, b.y, n.x, n.y)) return true;
+  var ez = visFloorAt(b.x, b.y, b.z) + VIS_EYE.stand;
+  if(n.z != null){
+    return !smokeBlocks(b.x, b.y, n.x, n.y, ez, n.z) && (visMarch(b.x, b.y, ez, n.x, n.y, n.z) || visMarch(b.x, b.y, ez, n.x, n.y, n.z + 16)); }
+  if(!insideSolidWall(n.x, n.y) && hasVision(b.x, b.y, n.x, n.y, ez, ez)) return true;
   for(var r = 30; r <= 60; r += 30) for(var k = 0; k < 8; k++){
     var a = k*Math.PI/4, x = n.x + DM.cos(a)*r, y = n.y + DM.sin(a)*r;
-    if(!insideSolidWall(x, y) && hasVision(b.x, b.y, x, y)) return true;
+    if(!insideSolidWall(x, y) && hasVision(b.x, b.y, x, y, ez, ez)) return true;
   }
   return false;
+}
+function nadeBounceHear(n){
+  if(roundState !== "live" || !n || !n.team) return;
+  bots.forEach(function(o){
+    if(!o.alive || o.team === n.team) return;
+    var dB = DM.hypot(o.x - n.x, o.y - n.y), dzB = (o.z != null && n.z != null) ? Math.abs(o.z - n.z) : 0;
+    var dEffB = dzB > 40 ? DM.hypot(dB, dzB * 0.85) : dB;
+    var occB = (dzB > 70) || !hasLOS(o.x, o.y, n.x, n.y, o.z, n.z);
+    if(dEffB < (occB ? 180 : 260)){
+      var hpB = hearPos(o, n.x, n.y, tick*29 + o.id.charCodeAt(0)*11, occB, n.z) || {x:n.x, y:n.y};
+      knowHear(o, {x:hpB.x, y:hpB.y, z:n.z, tick:tick, team:n.team, src:n.thrower ? n.thrower.id : "?", kind:"bounce", occl:occB});
+    }
+  });
 }
 function nadesTick(){
   var nTr = nadesInAir.length ? nadeTraceFn() : null;   // луч гранаты (m3NadeTrace); не глобальная var: снимок «Отметить момент» не копирует функции
@@ -225,7 +269,7 @@ function nadesTick(){
     // клеток 2D-сетки удалены
     var nb0 = n.bounces.length, how = nadeStep(n, nTr);
     var R = m3Radar(m3(), n.p[0], n.p[1]); n.x = R[0]; n.y = R[1]; n.z = n.p[2];
-    if(n.bounces.length > nb0) soundEv("sndNade", "bounce", n.x, n.y);
+    if(n.bounces.length > nb0){ soundEv("sndNade", "bounce", n.x, n.y); nadeBounceHear(n); }
     if(tick % 2 === 0){ n.trail.push([n.x, n.y, n.z]); if(n.trail.length > 40) n.trail.shift(); }
     if(!how) continue;
     nadesInAir.splice(i,1);

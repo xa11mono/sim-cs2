@@ -53,13 +53,19 @@ function bulletLineHit(sh, ex, ey, skip, seed, note, opts){
   var o = opts || {};
   var sv = bulletVictim(sh, ex, ey, skip, o.wbExit); if(!sv) return null;
   var w = sh.weapon, sd = DM.hypot(sv.x-sh.x, sv.y-sh.y), sz = hashRand(seed);
-  var sm = sz < 0.22 ? 0.75 : (sz < 0.42 ? 1.25 : 1.0), sArm = sz >= 0.22 && sv.armor;
+  var isHead = !!(w && w.key !== "AWP" && sz >= 0.88);
+  var sm = isHead ? 4.0 : (sz < 0.22 ? 0.75 : (sz < 0.42 ? 1.25 : 1.0));
+  var armored = isHead ? sv.helmet : (sz >= 0.22 && sv.armor);
   var sdmg = w.dmg * DM.pow(w.rm, sd*PX_UNITS/500) * sm * (o.dmgMul != null ? o.dmgMul : 1);
   if(sdmg < 1) return null;
-  sv._hitFx = {t:nowTs, head:false};
-  var mods = {blind: tick < (sh.blindUntil||0), smoke: !!smokeBlocks(sh.x, sh.y, sv.x, sv.y)};
-  if(o.wallbang) mods.wallbang = true;
-  applyDamage(sh, sv, sdmg, "bullet", {armorRatio: sArm ? w.armorPen : null, wkey:w.key, reward:w.killReward||300, note:" ("+note+", дист. "+Math.round(sd)+")", mods: mods});   // (v554) значки киллфида
+  sv._hitFx = {t:nowTs, head:isHead};
+  var shZ = visBotZ(sh) + (sh.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var svZ = visBotZ(sv) + (sv.crouching ? VIS_EYE.crouch : VIS_EYE.stand) - (isHead ? 2 : 18);
+  var mods = {blind: tick < (sh.blindUntil||0), smoke: !!smokeBlocks(sh.x, sh.y, sv.x, sv.y, shZ, svZ)};
+  if(o.wallbang || o.wall) mods.wall = true;
+  if(sh._pmotion && !sh._pmotion.onGround) mods.inair = true;
+  if(isHead) soundEv("sndBody", sv.helmet ? "hshelm" : "hs", sv.x, sv.y);
+  applyDamage(sh, sv, sdmg, "bullet", {armorRatio: armored ? w.armorPen : null, wkey:w.key, hs:isHead, reward:w.killReward||300, note:(isHead?" (в голову)":"")+" ("+note+", дист. "+Math.round(sd)+")", mods: mods});   // (v554) значки киллфида
   return sv;
 }
 // (v519, пак 09.11 п.15; Р-2: «трассеры проходят через укрытия») пуля мимо — летит по 3D-геометрии карты (та же, что видимость: ящики, укрытия,

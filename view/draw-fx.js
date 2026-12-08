@@ -27,7 +27,7 @@ function drawSmokes(K){
     (sm.bholes || []).forEach(function(h){
       if(h.until <= tick) return;
       ctx.save(); ctx.beginPath(); ctx.arc(sm.x, sm.y, rr, 0, Math.PI*2); ctx.clip();
-      ctx.strokeStyle = "rgba(20,24,18,"+(0.55*(h.until - tick)/SMOKE_HOLE.life)+")"; ctx.lineWidth = SMOKE_HOLE.w*2; ctx.lineCap = "round";
+      ctx.strokeStyle = "rgba(20,24,18,"+(0.55*(h.until - tick)/SMOKE_HOLE.life)+")"; ctx.lineWidth = (SMOKE_HOLE.r / ((typeof MAP !== "undefined" && MAP.pxUnits) || 2.5))*2; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(h.x1, h.y1); ctx.lineTo(h.x2, h.y2); ctx.stroke(); ctx.restore();
     });
     K.timeArc(sm.x, sm.y, rr + 3.5/K.S0, left, sm.team, fade);

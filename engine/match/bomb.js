@@ -151,7 +151,7 @@ function defuseSound(ct){
     var dEff = dzD > 40 ? DM.hypot(dD, dzD * 0.85) : dD;
     if(dEff < (occD ? DEFUSE_HEAR * 0.78 : DEFUSE_HEAR)){
       o._defuseHeard = tick;
-      var hpD = hearPos(o, ct.x, ct.y, tick*13 + o.id.charCodeAt(0)*7, occD) || {x:ct.x, y:ct.y};
+      var hpD = hearPos(o, ct.x, ct.y, tick*13 + o.id.charCodeAt(0)*7, occD, ct.z) || {x:ct.x, y:ct.y};
       knowHear(o, {x:hpD.x, y:hpD.y, z:ct.z, tick:tick, team:"CT", kind:"defuse", occl:occD});
     }
   });
@@ -171,7 +171,7 @@ function defuseContTick(){
     var dEff = dzD > 40 ? DM.hypot(dD, dzD * 0.85) : dD;
     if(dEff < (occD ? DEFUSE_HEAR * 0.78 : DEFUSE_HEAR)){
       o._defuseCont = tick;
-      var hpD = hearPos(o, dfz.x, dfz.y, tick*13 + o.id.charCodeAt(0)*7, occD) || {x:dfz.x, y:dfz.y};
+      var hpD = hearPos(o, dfz.x, dfz.y, tick*13 + o.id.charCodeAt(0)*7, occD, dfz.z) || {x:dfz.x, y:dfz.y};
       knowHear(o, {x:hpD.x, y:hpD.y, z:dfz.z, tick:tick, team:"CT", kind:"defuse", occl:occD});
     }
   });
@@ -316,8 +316,8 @@ function bombTick(){
         var dEffP = dzP > 40 ? DM.hypot(dH, dzP * 0.85) : dH;
         var occP = (dzP > 70) || !hasLOS(o.x, o.y, c.x, c.y, o.z, c.z);
         if(dEffP < 520 || (dEffP < 850 && !occP)){
-          var hpP = hearPos(o, c.x, c.y, tick*19 + o.id.charCodeAt(0)*11, occP) || {x:c.x, y:c.y};
-          knowHear(o, {x:hpP.x, y:hpP.y, tick:tick, team:"T", src:c.id, kind:"plant", occl:occP});
+          var hpP = hearPos(o, c.x, c.y, tick*19 + o.id.charCodeAt(0)*11, occP, c.z) || {x:c.x, y:c.y};
+          knowHear(o, {x:hpP.x, y:hpP.y, z:c.z, tick:tick, team:"T", src:c.id, kind:"plant", occl:occP});
         }
       });
     }
@@ -330,6 +330,19 @@ function bombTick(){
       !((b.tRole === "entry" || b.tRole === "awp") && aliveTp > 2 && !(teamTac.T && teamTac.T.fetchId === b.id)); })[0];
     if(pick){ bomb.state = "carried"; bomb.carrier = pick; logEvent(pick.id+" подобрал бомбу"); }
   } else if(bomb.state === "planted"){
+    if(roundState === "live" && tick % 64 === 0 && typeof knowHear === "function" && typeof hearPos === "function"){
+      bots.forEach(function(o){
+        if(!o.alive || o.team !== "CT") return;
+        var dB = DM.hypot(o.x - bomb.x, o.y - bomb.y), dzB = (o.z != null && bomb.z != null) ? Math.abs(o.z - bomb.z) : 0;
+        var dEffB = dzB > 40 ? DM.hypot(dB, dzB * 0.85) : dB;
+        var occB = (dzB > 70) || !hasLOS(o.x, o.y, bomb.x, bomb.y, o.z, bomb.z);
+        var hidB = occB || (typeof smokeBlocks === "function" && smokeBlocks(o.x, o.y, bomb.x, bomb.y, (o.z != null ? o.z : 0) + VIS_EYE.stand, bomb.z + 8));
+        if(hidB && dEffB < (occB ? 220 : 320)){
+          var hpB = hearPos(o, bomb.x, bomb.y, tick*17 + o.id.charCodeAt(0)*13, occB, bomb.z) || {x:bomb.x, y:bomb.y};
+          knowHear(o, {x:hpB.x, y:hpB.y, z:bomb.z, tick:tick, team:"T", src:"?", kind:"plant", occl:occB});
+        }
+      });
+    }
     var def = bots.filter(function(b){ return b.defusing && b.alive; })[0];
     if(def){
       // увидел врага посреди дефуза: если время терпит — бросает дефуз и дерётся,

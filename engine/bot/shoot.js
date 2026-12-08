@@ -35,11 +35,12 @@ function fireVAcc(sh, tg, dist){
 // дистанция ближе 230 px (575 ед.). AWP_NOSCOPE — разброс AWP без прицела стоя, тыс. рад: данные игры CS2 (80,8 против 2,0 в прицеле)
 var AWP_NOSCOPE = 80.8;
 function awpNoscope(sh, tg, dist){
-  if(!sh.weapon || sh.weapon.key !== "AWP") return false;
+  if(!sh.weapon || (sh.weapon.key !== "AWP" && sh.weapon.key !== "SSG")) return false;
   // (v526, владелец 10.11: «в упор некоторые успевают и в прицеле»; «если есть время прицелиться — в прицел») кто стоял и уже целился в это
   // место (держал угол), тот уже в прицеле — без прицела стреляет только застигнутый: на ходу / развернулся на врага
   if(sh._heldAim) return false;
-  var bA = DM.atan(BODY_HALF/Math.max(8, dist)), a = aimSigma(sh, tg, dist), w0 = shotSpread(sh, 0), ns = DM.hypot(w0, AWP_NOSCOPE/1000);
+  var nsVal = sh.weapon.key === "SSG" ? 42 : AWP_NOSCOPE;
+  var bA = DM.atan(BODY_HALF/Math.max(8, dist)), a = aimSigma(sh, tg, dist), w0 = shotSpread(sh, 0), ns = DM.hypot(w0, nsVal/1000);
   var pB = function(sp){ return 1 - DM.exp(-(bA*bA)/(2*(sp*sp + a*a))); };
   return pB(ns) >= FIRE_K * pB(w0);
 }
@@ -74,7 +75,7 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   // отступающий стреляет на отходе (раньше не стрелял вообще — его просто
   // расстреливали в спину); бег и так режет ему точность
   if(shooter.planting || shooter.defusing) return simEvOut(_ev); // руки заняты
-  if(tick < shooter.blindUntil || tick < (shooter.throwUntil||0)) return simEvOut(_ev); // ослеплён / бросает гранату
+  if((shooter.blindUntil || 0) - tick > 48 || tick < (shooter.throwUntil||0)) return simEvOut(_ev); // полностью ослеплён / бросает гранату
   if(!saveShootOk(shooter, target)) return simEvOut(_ev);   // (v547) сейв — проходит мимо
   if(ambushHoldFire(shooter, target)) return simEvOut(_ev);   // (К1, 18.11) засада: пропускаю / подхожу в спину, пока он меня не видит (assist)
   // план §3: "бот, держащий угол, может выстрелить до того как истечёт обычная
@@ -216,7 +217,7 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   // в упор цель огромная и промахнуться почти невозможно, на длинной дистанции
   // в голову попадают редко — как в CS, а не одинаковые 50% на любой дистанции.
   var sk = shooter.skill;
-  var noscope = awpNoscope(shooter, target, dist), nsS = noscope ? AWP_NOSCOPE/1000 : 0;   // без прицела — разброс оружия без прицела (данные игры)
+  var noscope = awpNoscope(shooter, target, dist), nsS = noscope ? (shooter.weapon.key === "SSG" ? 42 : AWP_NOSCOPE)/1000 : 0;   // без прицела — разброс оружия без прицела (данные игры)
   var wSpread = DM.hypot(shotSpread(shooter, (shooter._jc && shooter._jc.run ? SPEED*weaponSpeedMul(shooter) : Math.max(shooter.curSpeed || 0, Math.abs((shooter._keys || {}).v || 0)))), nsS);   // (v575) и качание A / D (tick); в прыжке на бегу — как на полном ходу
   var comp = 0.55 + 0.35*Math.max(0, Math.min(1, (sk-0.8)/0.4));
   var recoilErr = w.recoil/1000 * Math.max(0, burstIdx-1) * (1-comp) * 1.6;
@@ -232,6 +233,8 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   if(prefire) sM *= 1.6 + 1.8*(1-prefireConfidence);
   if(shooter.atPost && shooter.curSpeed < 10) sM /= BAL.holdAcc;
   if(w.scoped && shooter.curSpeed < 10 && dist > 300) sM *= 0.8; // AUG/SG в прицеле на дистанции
+  var blindLeft = (shooter.blindUntil || 0) - tick;
+  if(blindLeft > 0) sM *= (1 + 2.4 * blindLeft / 48);
   var sigma = Math.sqrt(wSpread*wSpread + rest2) * sM;
   // (Б4, контрстрейф) стрелять сейчас или сначала погасить скорость: игрок жмёт, когда попасть в корпус на ходу почти так же
   // вероятно, как стоя (не ниже FIRE_K от этого) — вблизи цель большая, и на ходу попадает (пистолет, ПП стреляют с бега),
@@ -294,13 +297,18 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   // (v375, отметка владельца: «стреляют в упор и не убивают, выстрелили всю обойму» — T2 на ящике Tetris, z −50, а пол под ним
   // −164: проверка пули шла от пола под ногами, не от бота — пули «уходили в ящик», хотя видимость (visParts) считалась по z)
   // высота — та же, что у видимости: бота (z), иначе пол под точкой
+  var edgeWallbang = false, wbMult = 1;
   if(hbZone){ var fz0 = visFloorAt(shooter.x, shooter.y, shooter.z), fz1 = visFloorAt(target.x, target.y, target.z);   // то же правило, что в visParts
     if(shooter.z != null && Math.abs(fz0 - shooter.z) > JUMP_UP) fz0 = shooter.z; if(target.z != null && Math.abs(fz1 - target.z) > JUMP_UP) fz1 = target.z;
     var vz0 = fz0 + (shooter.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
     // (М149) пуля летит в свою точку и поперёк линии (ux): в плечо, видное из-за угла, — попадает, в середину за углом — нет
     var bL = DM.hypot(target.x - shooter.x, target.y - shooter.y) || 1, bk = ux / PX_UNITS / bL;
     var bx = target.x - (target.y - shooter.y)*bk, by = target.y + (target.x - shooter.x)*bk;
-    if(!visMarch(shooter.x, shooter.y, vz0, bx, by, fz1 + Math.max(4, uy))){ hbZone = null; shooter._covShot = tick; } }
+    if(!visMarch(shooter.x, shooter.y, vz0, bx, by, fz1 + Math.max(4, uy))){
+      var wbEdge = typeof wbTraceRay === "function" ? wbTraceRay(shooter.x, shooter.y, shooter.z, bx, by, fz1, w.key) : null;
+      if(wbEdge && wbEdge.ok){ edgeWallbang = true; wbMult = wbEdge.mult || 0.7; }
+      else { hbZone = null; shooter._covShot = tick; }
+    } }
   // (v570) счёт своих пуль, ушедших в край / укрытие (видно по попаданиям в стену — как живому игроку): читает перестрелка (fight, место пика)
   fightRecordCoverSample(shooter);
   headshot = hbZone === "head"; hit = !!hbZone;
@@ -308,7 +316,7 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   var shotZ = visFloorAt(shooter.x, shooter.y, shooter.z) + (shooter.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
   var endZ = shotZ;
   if(hit){
-    var base = w.dmg * DM.pow(w.rm, dist*PX_UNITS/500);
+    var base = w.dmg * DM.pow(w.rm, dist*PX_UNITS/500) * wbMult;
     var zr = hashRand(seedS+11), mult, armored;
     if(headshot){ mult = 4; armored = target.helmet; hitZone = "head"; }
     else if(hbZone === "legs"){ mult = 0.75; armored = false; hitZone = "legs"; }
@@ -322,7 +330,8 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
     if(headshot && burstIdx === 0 && (shooter._place||0) > 0.8 && target.hp <= dmg && hashRand(seedS+29) < 0.5) logEvent(shooter.id+": прицел стоял на угле — хэдшот с первой пули по "+target.id);
     var hitSnd = headshot ? (target.helmet ? "hshelm" : "hs") : (target.armor ? "kevlar" : "body");
     soundEv("sndBody", hitSnd, target.x, target.y);
-    var killed = applyDamage(shooter, target, base * mult, "bullet", {armorRatio: armored ? w.armorPen : null, wkey:w.key, hs:headshot, reward:w.killReward||300, mods:{blind: shooter.blindUntil > tick, smoke: smokeBlocks(shooter.x, shooter.y, target.x, target.y), noscope: noscope},
+    var tgtZShot = visFloorAt(target.x, target.y, target.z) + (hitZone === "head" ? (target.crouching ? VIS_EYE.crouch : VIS_EYE.stand) - 2 : 38);
+    var killed = applyDamage(shooter, target, base * mult, "bullet", {armorRatio: armored ? w.armorPen : null, wkey:w.key, hs:headshot, reward:w.killReward||300, mods:{blind: shooter.blindUntil > tick, smoke: smokeBlocks(shooter.x, shooter.y, target.x, target.y, shotZ, tgtZShot), wall: edgeWallbang, noscope: noscope, inair: !!(shooter._pmotion && !shooter._pmotion.onGround)},
       note:(headshot?" (в голову)":"")+" (дист. "+Math.round(dist)+", +$"+(w.killReward||300)+")"});
     if(!killed){
       var HT = teamIntel[shooter.team].hurt || (teamIntel[shooter.team].hurt = {});
@@ -392,7 +401,10 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
     var impactHeight = hitZone === "head" ? (target.crouching ? VIS_EYE.crouch : VIS_EYE.stand) - 2 : hitZone === "legs" ? 16 : hitZone === "stomach" ? 34 : 40;
     endZ = visFloorAt(target.x, target.y, target.z) + impactHeight;
   }
-  tracers.push(showStamp({wc:tracerClass(shooter.weapon), wk:shooter.weapon && shooter.weapon.key, sil:!!(shooter.weapon && shooter.weapon.silenced), x1:shooter.x, y1:shooter.y, x2:endX, y2:endY, z1:shotZ, z2:endZ, sid:shooter.id, team:shooter.team, born:nowTs, hit:hit, head:headshot, prefire:prefire, miss:!hit, zone:hitZone,
+  if(smokes && smokes.length && typeof smokeHoleFlight === "function"){
+    smokeHoleFlight(shooter, {x: endX, y: endY, z: endZ}, {x: endX, y: endY, z: endZ});
+  }
+  tracers.push(showStamp({wc:tracerClass(shooter.weapon), wk:shooter.weapon && shooter.weapon.key, sil:!!(shooter.weapon && shooter.weapon.silenced), x1:shooter.x, y1:shooter.y, x2:endX, y2:endY, z1:shotZ, z2:endZ, sid:shooter.id, team:shooter.team, born:nowTs, hit:hit, head:headshot, prefire:prefire, miss:!hit, zone:hitZone, wb: edgeWallbang,
     tk:tick, sdx:shooter.x-(shooter.px != null ? shooter.px : shooter.x), sdy:shooter.y-(shooter.py != null ? shooter.py : shooter.y),   // (v414, М154) сдвиг за тик — для рисования
     tdx: hit ? target.x-(target.px != null ? target.px : target.x) : 0, tdy: hit ? target.y-(target.py != null ? target.py : target.y) : 0}, tracers[tracers.length - 1]));
   soundEv("sndShot", shooter.weapon, shooter.x, shooter.y);
@@ -406,17 +418,17 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
     var occS = (dz > 70) || !hasLOS(o.x, o.y, shooter.x, shooter.y, o.z, shooter.z);
     var seedS = tick*17 + o.id.charCodeAt(0)*7 + (shooter.nextShotTick|0);
     if(o === target){
-      var hpHit = hearPos(o, shooter.x, shooter.y, seedS, occS) || {x:shooter.x, y:shooter.y};
-      knowHear(o, {x:hpHit.x, y:hpHit.y, tick:tick, team:shooter.team, src:shooter.id, kind:"hit", occl:occS});
+      var hpHit = hearPos(o, shooter.x, shooter.y, seedS, occS, shooter.z) || {x:shooter.x, y:shooter.y};
+      knowHear(o, {x:hpHit.x, y:hpHit.y, z:shooter.z, tick:tick, team:shooter.team, src:shooter.id, kind:"hit", occl:occS});
       return;
     }
     // слышимость выстрела: на прямой видимости дальше, через стены и этажи глуше
     var hearR = (occS ? GUN_HEAR_WALL : GUN_HEAR_OPEN) * (w.silenced ? 0.55 : 1); // глушитель — слышно ближе
     if(dEff < hearR){
       var jg = 15 + dG*0.06, ja = hashRand(seedS)*Math.PI*2;
-      var hpS = hearPos(o, shooter.x, shooter.y, seedS, occS);
-      knowHear(o, hpS ? {x:hpS.x, y:hpS.y, tick:tick, team:shooter.team, src:shooter.id, kind:"shots", occl:occS}
-                         : {x:shooter.x+DM.cos(ja)*jg, y:shooter.y+DM.sin(ja)*jg, tick:tick, team:shooter.team, src:shooter.id, kind:"shots", occl:occS});
+      var hpS = hearPos(o, shooter.x, shooter.y, seedS, occS, shooter.z);
+      knowHear(o, hpS ? {x:hpS.x, y:hpS.y, z:shooter.z, tick:tick, team:shooter.team, src:shooter.id, kind:"shots", occl:occS}
+                         : {x:shooter.x+DM.cos(ja)*jg, y:shooter.y+DM.sin(ja)*jg, z:shooter.z, tick:tick, team:shooter.team, src:shooter.id, kind:"shots", occl:occS});
     }
   });
   if(tracers.length > 60) tracers.shift();

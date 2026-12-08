@@ -782,16 +782,14 @@ function d3Frame(opt){
       while(HA.length < 24){ HA.push(0); HB.push(0); }
       hdraw = function(m, M4, tint, lit, soft){
         gl.uniform1f(pM.u.uSoft, soft || 0); gl.uniform1f(pM.u.uShDisc, 0.0);
-        gl.uniform1i(pM.u.uHn, HL.length); gl.uniform1f(pM.u.uHr, 7);
+        gl.uniform1i(pM.u.uHn, HL.length); gl.uniform1f(pM.u.uHr, SMOKE_HOLE.r / ((typeof MAP !== "undefined" && MAP.pxUnits) || 2.5));
         gl.uniform3fv(pM.u.uHa, new Float32Array(HA)); gl.uniform3fv(pM.u.uHb, new Float32Array(HB));
         gl.uniformMatrix4fv(pM.u.uM, false, M4); gl.uniform4fv(pM.u.uTint, tint); gl.uniform1f(pM.u.uLit, lit);
         d3Attr(gl, pM.aP, m.p, 3); d3Attr(gl, pM.aN, m.n, 3); d3Attr(gl, pM.aC, m.c, 4);
         gl.drawArrays(gl.TRIANGLES, 0, m.cnt); D3.stats.drawCalls++;
       };
     }
-    var ageSm = Math.max(0, tick - sm.born);
-    var bloom = Math.min(1, 0.25 + 0.75 * (1 - Math.pow(1 - Math.min(1, ageSm / 14), 2)));
-    var rrB = rr * bloom;
+    var rrB = rr;
     hdraw(D3.disc, d3Model(sm.x, zz + 0.4, sm.y, rrB * 0.96, 1, rrB * 0.96), [0.58, 0.62, 0.58, 0.22 * fade], 0.35, 0.4);
     hdraw(D3.sphere, d3Model(sm.x, zz + rrB*0.46, sm.y, rrB*0.86, rrB*0.62, rrB*0.86), [0.76, 0.78, 0.74, 0.90*fade], 0.58, 0.35);
     for(var q = 0; q < 14; q++){

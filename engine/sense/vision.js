@@ -238,7 +238,7 @@ function visLine(ax, ay, az, bx, by, bz, smoke){
   visReady();
   if(visWallHit(ax, ay, bx, by)) return false;
   if(!visMarch(ax, ay, az, bx, by, bz)) return false;
-  return !(smoke && smokeBlocks(ax, ay, bx, by));
+  return !(smoke && smokeBlocks(ax, ay, bx, by, az, bz));
 }
 // что у цели t видно из глаз v: {head, body} (стойка — по умолчанию текущая у ботов;
 // vC/tC — «присел» для проверки «а если присесть»). Только геометрия, без дыма;
