@@ -993,11 +993,16 @@ function d3BuildShadow(includeRoofs){
   D3.dirty = true;
 }
 
+function d3AssetUrl(rel){
+  if(typeof location !== "undefined" && /\/dist\/[^/]*$/.test(location.pathname)) return "../" + rel;
+  return rel;
+}
+
 function d3LoadFinish(){
   if(D3.finishState === "loading" || D3.finishState === "ready") return;
   D3.finishState = "loading";
   var t0 = performance.now(), id = d3MapId();
-  fetch("data/maps/" + id + "/world_finish.bin").then(function(r){
+  fetch(d3AssetUrl("data/maps/" + id + "/world_finish.bin")).then(function(r){
     if(!r.ok) throw new Error("HTTP " + r.status);
     return r.arrayBuffer();
   }).then(function(buf){
@@ -1038,7 +1043,7 @@ function d3LoadVisual(attempt){
   D3.visualState = "loading";
   d3LoadBadge("Загрузка 3D-геометрии…", !!D3.on);
   var t0 = performance.now(), id = d3MapId();
-  var url = "data/maps/" + id + "/world_visual.bin";
+  var url = d3AssetUrl("data/maps/" + id + "/world_visual.bin");
   var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 60000) : null;
   fetch(url, ctrl ? {signal: ctrl.signal} : undefined).then(function(r){
@@ -1069,7 +1074,7 @@ function d3LoadVisual(attempt){
 function d3EnsureWire(){
   if(D3.wireData || D3.wireLoading || !D3.visual || !D3.gl) return D3.wireData;
   D3.wireLoading = true;
-  var gl = D3.gl, V = D3.visual, url = "data/maps/" + d3MapId() + "/world_visual.bin";
+  var gl = D3.gl, V = D3.visual, url = d3AssetUrl("data/maps/" + d3MapId() + "/world_visual.bin");
   fetch(url).then(function(r){ return r.arrayBuffer(); }).then(function(buf){
     D3.wireLoading = false;
     if(!D3.gl || !D3.wire) return;

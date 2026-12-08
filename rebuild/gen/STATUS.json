@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-08T21:10:00+04:00",
-  "active_stage": "D5_done_ready_for_D6",
+  "updatedAt": "2026-12-08T21:37:00+04:00",
+  "active_stage": "D6_done_ready_for_D7",
   "status": "verified",
   "owner": "Antigravity (v652-x20)",
   "branch": "v652-x20",
@@ -25,18 +25,18 @@
     "D2: HTTP serve.py + marks.js, R-5, Worker H-3 delta, O(1) r7PathStale/bombPathLen/luBehind, d3WorkerPose и выкладка D2 на 8080 (517aa9a, 6b0be5d, 3db366b)",
     "D3: повторный аудит 67 пунктов MECHANICS_REGISTRY.json + 13 владельцев, перцепция A2-A9/H6e, фикс M1 Mirage MAGIXX (look.js/turn.ts), B4/B5/D11/F1/F3/F4/H2a (7a09500, 94fe64a)",
     "D4: Nades.ai runtime index, DEF_POS_CATALOG + замена GEO.anchor (H2a fixed-d4), OPP_MEM, §6.7 + E3 (fixed-d4), execPlanBuild + F7 (fixed-d4), CT гипотезы + изоляция (d0a1fc3)",
-    "D5: калибровка маршрутов ETA (ROUTE_ETA p10/p50/p90 от spawnearly, routeContactWindow, 3D bzDist/reachStepOne в reach.js) + интеграция в ct-early.js и brain-t.js",
-    "D5: in-sim прострелы wallbangs (wbTraceRay, wbCanShoot в walls-heights-cover.js; bulletVictim/bulletLineHit wbExit+dmgMul в items.js; wallbangBullet/wallbangTick в smoke-react.js + tick-step.js) + подключение mollyAreaEval/heAreaEval в assignNadeDo",
-    "D5: независимый аудит звука (SOUND_AUDIT.md) — 3D-затухание/этажи в emitSound (sound.js) и moveSoundEmit (tick.js), hearPos без точных координат в shoot.js:404, throw.js:378 и bomb.js, sndDedup и защита паузы в view/app.js"
+    "D5: калибровка маршрутов ETA (ROUTE_ETA p10/p50/p90 от spawnearly, routeContactWindow, 3D bzDist/reachStepOne в reach.js) + интеграция в ct-early.js и brain-t.js (d9a8fae)",
+    "D5: in-sim прострелы wallbangs + независимый аудит звука (SOUND_AUDIT.md, D5_TACTICS_TIMINGS_REPORT.md) (d9a8fae)",
+    "D6: меню «Графика» (#ddPerf: FPS cap, qual, DPR cap, #perfHud, #pipBox + #btnPerfReset), планировщик perfShouldRender (64 Гц инвариантность), OBS_DIR + midShot, PIP (tactical/arena_cam/player_cam + .pip-dim), .v3-cut + reduced-motion",
+    "D6: исправление раннего вызова perfSyncQual, d3AssetUrl для /dist/ 3D-ассетов, вёрстка #perfHud/#pipBox в Standard & BLAST HUD, аудит карт (MAP_VISUAL_AUDIT.md), 7 скриншотов в playwright-cli и тест v652_d6_visual_hud_perf.test.js (4/4 PASS)"
   ],
   "checks": {
     "sim_check": "PASS (0 errors, tsc 6.0.2 0 errors, 0 new truth_reads/field_writers/ui_boundary)",
-    "verify_fast_no_cache": "PASS 6/6 (check 6.78s, l0 16.42s, diag_tests 0.15s, v650_unit_tests incl. D4+D5 70.0s, build_dist 12.78s, aim_tests 53.02s 10/10)",
-    "nade_physics_test": "PASS 58/58 (Mirage 92.3% <=32u, Ancient 94.5% <=32u)",
-    "inv_strict_15k": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-21=0)",
-    "meta_know_d5": "PASS (6/6 clean on Mirage hp/blind/slot/c4move-probe & Ancient hp/blind; aa: A=A; 0 leaks)",
-    "control_12k_d5": "Mirage 33692ms (2 rounds, 2 plants, 13 kills, wb 9/0, stuckBotTicks=0); Ancient 38964ms (14 kills, wb 20/3, stall=0, stuckBotTicks=0)"
+    "verify_fast_no_cache": "PASS 6/6 (check 7.19s, l0 15.9s, diag_tests 0.14s, v650_unit_tests incl. D1..D6 85.19s, build_dist 12.04s, aim_tests 51.68s 10/10)",
+    "d6_visual_hud_perf_test": "PASS 4/4 (47.25s; 64Hz determinism, localStorage persistence/reset, OBS_DIR/PIP, Mirage+Ancient 2D/BLAST/3D/FP zero errors & zero overlaps)",
+    "inv_strict_15k_d6": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-21=0)",
+    "playwright_cli_visual": "PASS (7 PNGs inspected via read_file; 0 console errors; Mirage 81 chunks ready, Ancient 165 chunks 766771 tris 443 drawCalls ready; reduced-motion 0.001s)"
   },
-  "next": "Этап D6: визуальная часть, HUD, 3D-камеры, трансляция, анимации, меню и переходы с обязательным применением дизайн-скиллов (§8.7) и визуальной проверкой через playwright-cli.",
-  "limitation": "G1 (различие сырых демок Ancient/Mirage) и mir_stuck_window (снимок v1) вне скоупа D5; тонкая акустика разрушаемого стекла (vent) и свист пули без попадания не моделируются."
+  "next": "Этап D7 (§9 мастер-плана): финальная интеграция, полный прогон L2 / snap_vars_test / frame_contract / gen_maps, 3-точечный замер производительности vs D1 baseline, запись обязательных MP4-демонстраций и переключение боевого сервера 8080 на v652-x20.",
+  "limitation": "Внешнее сравнение с живым клиентом CS2 (Valve screenshots) не проводилось (UNKNOWN); G1 и mir_stuck_window (снимок v1) остаются вне скоупа D6."
 }

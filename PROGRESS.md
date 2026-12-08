@@ -1,5 +1,16 @@
 # sim-cs2 — состояние работы
 
+## 8 декабря 2026 · завершение этапа D6 — визуальная система, обсервер-режиссёр, настройки FPS и аудит HUD/3D (`v652-x20`, Ultra X20)
+
+- **Отчёты и тесты:** [D6_VISUAL_OBSERVER_REPORT.md](docs/reports/D6_VISUAL_OBSERVER_REPORT.md), [MAP_VISUAL_AUDIT.md](docs/reports/MAP_VISUAL_AUDIT.md), [v652_d6_visual_hud_perf.test.js](tools/tests/v652_d6_visual_hud_perf.test.js) (подключён в `verify_fast.py`).
+- **Настройки графики/FPS и планировщик рендера (§8.5):**
+  - `view/page/markup.html`, `view/page/style.html`, `view/app.js`: меню «Графика» (`#ddPerf` с `#selFpsCap`, `#inpFpsCustom`, `#selQual`, `#selDprCap`, `#chkPerfHud`, `#chkPip`, `#selPipSrc`, `#btnPerfReset`), персистентность `localStorage["sim-perf-v1"]` с fallback при битом JSON, отделение частоты отрисовки (`perfShouldRender(ts)`) от тикрейта `64 Гц` и фильтр `WK_VIEW`.
+  - Исправлен `TypeError` раннего вызова `perfSyncQual()` до инициализации `PERF_CFG`, добавлен `d3AssetUrl()` в `view/view3d.js` для загрузки `world_visual.bin` / `world_finish.bin` из `/dist/`.
+- **Режиссёр, PiP и вёрстка Standard/BLAST HUD (§8.2–§8.4, §8.7):**
+  - `view/observer.js`, `view/view3d-frame.js`, `view/page/style.html`: телеметрия `OBS_DIR`, защита `midShot` (`tick - lastShotTick < 24`), вторичный кадр `#pipBox` (`tactical` / `arena_cam` / `player_cam` на ~15 Гц + `.pip-dim` в FP-дуэли), плавный 140ms срез `.v3-cut` при длинном переключении камеры и `@media (prefers-reduced-motion: reduce)`.
+  - Разведены позиции `#perfHud` и `#pipBox` в Standard HUD и BLAST HUD (`html[data-hud=blast]`) — `overlaps: []` по замерам DOM и скриншотам.
+- **Верификация D6:** `playwright-cli.cmd` (7 скриншотов Mirage/Ancient осмотрены через `read_file`, `0` консольных ошибок, `Mirage 81 chunks`, `Ancient 165 chunks / 766 771 tris`, `reduced-motion 0.001s`), `v652_d6_visual_hud_perf.test.js` (**4/4 PASS**, `47.25s`), `verify_fast.py --no-cache` (**6/6 PASS**, `v650_unit_tests 85.19s`, `aim_tests 10/10`), `inv_run.js --strict` 15k Mirage/Ancient (**EXIT 0**).
+
 ## 8 декабря 2026 · завершение этапа D5 — тайминги, прострелы, звук и приёмка D4/D5 (`v652-x20`, Ultra X20)
 
 - **Отчёты и тесты:** [D5_TACTICS_TIMINGS_REPORT.md](docs/reports/D5_TACTICS_TIMINGS_REPORT.md), [SOUND_AUDIT.md](docs/reports/SOUND_AUDIT.md), [v652_d5_timings_wb_sound.test.js](tools/tests/v652_d5_timings_wb_sound.test.js) (добавлен в `verify_fast.py`).

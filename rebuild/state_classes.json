@@ -14005,5 +14005,59 @@
 "src": "ручная",
 "why": "последний обработанный tick в view/app.js для сброса звука при seek назад",
 "cmp": "нет"
+},
+"g:PERF_CFG": {
+"class": "показ",
+"owner": "perfBindUi",
+"life": "показ",
+"snap": "нет",
+"src": "ручная",
+"why": "настройки графики и FPS cap в view/app.js",
+"cmp": "нет"
+},
+"g:PERF_ST": {
+"class": "показ",
+"owner": "perfUpdateHud",
+"life": "показ",
+"snap": "нет",
+"src": "ручная",
+"why": "телеметрия кадров FPS/1% low/Hz в view/app.js",
+"cmp": "нет"
+},
+"g:PERF_KEY": {
+"class": "неизменяемое",
+"owner": "",
+"life": "постоянно",
+"snap": "нет",
+"src": "ручная",
+"why": "ключ localStorage для настроек графики",
+"cmp": "нет"
+},
+"g:PERF_DEF": {
+"class": "неизменяемое",
+"owner": "",
+"life": "постоянно",
+"snap": "нет",
+"src": "ручная",
+"why": "значения по умолчанию настроек графики",
+"cmp": "нет"
+},
+"g:OBS_DIR": {
+"class": "показ",
+"owner": "obsFrame",
+"life": "показ",
+"snap": "нет",
+"src": "ручная",
+"why": "телеметрия режиссёра трансляции в view/observer.js",
+"cmp": "нет"
+},
+"g:PIP": {
+"class": "показ",
+"owner": "pipRender",
+"life": "показ",
+"snap": "нет",
+"src": "ручная",
+"why": "состояние окна Picture-in-Picture в view/observer.js",
+"cmp": "нет"
 }
 }

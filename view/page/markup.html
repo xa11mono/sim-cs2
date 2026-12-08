@@ -68,6 +68,22 @@
           <label class="chk" title="Стиль HUD трансляции"><select id="selHud"><option value="base">HUD: Standard</option><option value="blast">HUD: BLAST</option></select></label>
         </div>
       </details>
+      <details class="dd" id="ddPerf">
+        <summary>Графика</summary>
+        <div class="dd-menu dd-r">
+          <div class="dd-h">Производительность и кадр</div>
+          <label class="perf-row"><span>Лимит FPS</span><select id="selFpsCap" title="Ограничение частоты рендера (симуляция всегда 64 Гц)"><option value="auto">Авто (экран)</option><option value="0">Без лимита</option><option value="30">30</option><option value="60">60</option><option value="90">90</option><option value="120">120</option><option value="144">144</option><option value="165">165</option><option value="200">200</option><option value="240">240</option><option value="custom">Свой…</option></select></label>
+          <label class="perf-row" id="rowFpsCustom" hidden><span>Свой FPS</span><input type="number" id="inpFpsCustom" min="24" max="360" step="1" value="144"></label>
+          <label class="perf-row"><span>Качество 3D</span><select id="selQual" title="Тени, детализация и LOD 3D-сцены"><option value="performance">Performance</option><option value="balanced" selected>Balanced</option><option value="high">High</option></select></label>
+          <label class="perf-row"><span>Масштаб DPR</span><select id="selDprCap" title="Ограничение плотности пикселей WebGL"><option value="auto">Авто</option><option value="1">1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select></label>
+          <label class="chk"><input type="checkbox" id="chkPerfHud"><span>Телеметрия FPS и режиссуры</span></label>
+          <div class="dd-h">Дополнительный кадр</div>
+          <label class="chk"><input type="checkbox" id="chkPip"><span>Экран в экране (PiP)</span></label>
+          <label class="perf-row" id="rowPipSrc"><span>Источник PiP</span><select id="selPipSrc"><option value="tactical">Тактика 2D</option><option value="arena_cam">Виртуальная арена</option><option value="player_cam">Камера игрока</option></select></label>
+          <div class="perf-note mono" id="perfCapNote">sim 64 Hz · дисплей: авто</div>
+          <button id="btnPerfReset" type="button">Сбросить настройки графики</button>
+        </div>
+      </details>
       <span class="tb-sep"></span>
       <span class="seg" id="hudModeSeg" title="Переключение режима интерфейса (клавиша B)"><button id="btnModeStd" class="on" type="button">Standard</button><button id="btnModeBlast" type="button">BLAST</button></span>
       <span class="tb-sep"></span>
@@ -102,7 +118,7 @@
       <button id="v3Wire" title="Каркас (диагностика)" aria-label="Каркас"></button>
     </div>
     <div id="bombEdge"></div>
-    <div id="blastCtrl"><button id="btnBlastExit" type="button" title="Вернуться в Standard HUD (клавиша B)">Standard HUD</button><button id="btnBlastPause" type="button">Пауза</button><label class="chk" title="Показать или скрыть партнёрские плашки"><input type="checkbox" id="chkBlastAds" checked> партнёры</label></div>
+    <div id="blastCtrl"><button id="btnBlastExit" type="button" title="Вернуться в Standard HUD (клавиша B)">Standard HUD</button><button id="btnBlastPause" type="button">Пауза</button><button id="btnBlastPerf" type="button" title="Телеметрия FPS и режиссуры">FPS</button><label class="chk" title="Показать или скрыть партнёрские плашки"><input type="checkbox" id="chkBlastAds" checked> партнёры</label></div>
     <div id="hudBrand"><div class="hb-veto" id="hbVeto"></div></div>
     <div id="blastAdL" class="blast-ad"><span class="ba-tag">ПАРТНЁР</span><b>SIM·ARENA</b></div>
     <div id="blastAdR" class="blast-ad"><span class="ba-live"><i></i>LIVE · ДАННЫЕ</span><b>CS2·TELEMETRY</b></div>
@@ -243,6 +259,15 @@
     <div id="killfeed"></div>
     <div id="banner"></div>
     <div id="roundCard"></div>
+    <div id="perfHud" hidden aria-live="off">
+      <div class="ph-main"><b id="phFps">—</b><span>FPS</span><em class="ph-sep"></em><span>1% <b id="phLow1">—</b></span><em class="ph-sep"></em><span id="phMs">— мс</span><em class="ph-sep"></em><span id="phCap">sim 64 Hz</span></div>
+      <div class="ph-obs" id="phObs"></div>
+    </div>
+    <div id="pipBox" hidden>
+      <div class="pip-head"><span class="pip-badge" id="pipBadge">LIVE</span><select id="pipSel" title="Источник PiP"><option value="tactical">Тактика 2D</option><option value="arena_cam">Арена</option><option value="player_cam">Игрок</option></select><button id="pipClose" type="button" title="Скрыть PiP">✕</button></div>
+      <canvas id="pipCv" width="240" height="140"></canvas>
+      <div class="pip-foot" id="pipFoot"></div>
+    </div>
     <!-- (v459) повтор клатча (675_replay.js): свой холст поверх всего, полосы кадра, титр, киллфид, эмоции -->
     <div id="rp" aria-live="polite">
       <canvas id="rpCv"></canvas>

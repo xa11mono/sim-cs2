@@ -6,6 +6,8 @@
 // (панель или радар) — «слежка» за ним, пока не кликнешь снова или он не погибнет (v459).
 // (v459) Часы обсервера — тики игры, а не реальное время: на паузе он стоит (раньше на паузе перебирал игроков).
 var OBS = {on:true, id:null, since:0, deadAt:0, manualUntil:0, last:0, cx:1024, cy:1024, sc:0, tr:null, lock:null, mt:-1, tk:0}, OBS_TR = 0.6, OBS_OFF = 0.3;
+// (D6 §8.1/§8.6) Телеметрия режиссёра: выбранный ракурс, причина, топ-3 кандидатов, история переключений
+var OBS_DIR = {mode: "wide", target: null, reason: "общий план", candidates: [], rejected: [], history: [], lastSwitchTick: 0};
 // (v459) все числа обсервера — одним местом, в секундах игры. Проектные числа (это показ, не поведение)
 var OBS_K = {
   hold: 2.5, more: 1.3,           // держать игрока не меньше hold с; сменить, если другой интереснее в more раз
@@ -128,9 +130,14 @@ function obsScore(b){
   return sc;
 }
 function obsPickBest(except, within){
-  var B = null, S = 0;
+  var B = null, S = 0, list = [];
   bots.forEach(function(o){ if(o === except || !o.alive) return; if(within && Math.hypot(o.x-within.x, o.y-within.y) > OBS_K.focusR) return;
-    var v = obsScore(o); if(v > S){ S = v; B = o; } });
+    var v = obsScore(o); list.push({id: o.id, s: +v.toFixed(2)}); if(v > S){ S = v; B = o; } });
+  list.sort(function(a, c){ return c.s - a.s; });
+  if(!except && !within){
+    OBS_DIR.candidates = list.slice(0, 3);
+    OBS_DIR.rejected = list.slice(3, 6);
+  }
   return {b: B, s: S};
 }
 // сменить игрока обсервера (одно место): прошлого — «только что показывали», карточка по центру — новый
@@ -217,9 +224,18 @@ function obsFrame(ts){
       if(decisive){ var D = obsPickBest(null, F); if(D.b){ best = D.b; bs = D.s; } }
       // на выходе — переключение между его игроками: каждого держит execCycle с, потом следующий интересный у сайта
       if(F && cur && cur.alive && !curFight && held > obsT(OBS_K.execCycle) && best === cur){ var E = obsPickBest(cur); if(E.b && E.s > 1){ best = E.b; bs = curS*2; } }
-      var canSwitch = !cur || deadLong || decisive || (cur.alive && !curFight && (urgent || (held > obsT(OBS_K.hold) && bs > curS*OBS_K.more)));
-      if(best && best !== cur && canSwitch){ obsSet(best, ts, true); cur = best; }
+      var midShot = !!(cur && cur.alive && cur.lastShotTick != null && tick - cur.lastShotTick < 24);
+      var canSwitch = !cur || deadLong || decisive || (cur.alive && !curFight && !midShot && (urgent || (held > obsT(OBS_K.hold) && bs > curS*OBS_K.more)));
+      if(best && best !== cur && canSwitch){
+        obsSet(best, ts, true); cur = best;
+        OBS_DIR.lastSwitchTick = tick;
+        OBS_DIR.history.unshift({tick: tick, id: best.id, why: decisive ? (F && F.key || "фокус") : (urgent ? "бой/контакт" : "счёт")});
+        if(OBS_DIR.history.length > 12) OBS_DIR.history.length = 12;
+      }
     }
+    OBS_DIR.target = cur ? cur.id : null;
+    OBS_DIR.mode = (typeof D3 !== "undefined" && D3.on) ? D3.mode : (OBS.wide ? "wide" : "near");
+    OBS_DIR.reason = !cur ? "свободная камера" : (lockB ? "слежка: " + nick(cur.id) : (cur.defusing ? "дефуз C4" : (cur.planting ? "установка C4" : (obsFight(cur, 0.8) ? "дуэль: " + nick(cur.id) : ((obsCtx().F && obsCtx().F.key) ? obsCtx().F.key + ": " + nick(cur.id) : "наблюдение: " + nick(cur.id))))));
     // (v305) карточка по центру — всегда игрок обсервера
     if(cur && cur.alive && plSelected !== cur.id){ plSelected = cur.id; playersUpdate(); }
     if(cur){
@@ -273,7 +289,7 @@ function obsFrame(ts){
         // (v459) и быстро: перелёт wideToNear с (раньше масштаб полз ~2,5 с — бой кончался раньше, чем камера доезжала)
         if(OBS.sc) OBS.tr = {t0: ts, fx: OBS.cx, fy: OBS.cy, fsc: OBS.sc, dur: OBS_K.wideToNear, noDip: true};
       } }
-    if(OBS.wide){ OBS.tr = null; var FV = obsFullView(r); tx = FV.x; ty = FV.y; tsc = FV.sc; }
+    if(OBS.wide){ OBS.tr = null; var FV = obsFullView(r); tx = FV.x; ty = FV.y; tsc = FV.sc; OBS_DIR.mode = "wide"; if(!lockB) OBS_DIR.reason = roundState === "live" ? "общий план" : "подготовка раунда"; }
   }
   // плавно: камера доезжает за ~0,8 с; к дальнему — не быстрее 900 px карты/с (v316)
   var k = 1 - Math.exp(-dt*3.2);
@@ -644,3 +660,102 @@ function obsManual(){ OBS.manualUntil = performance.now() + 6000; OBS.sc = 0; }
     if(best) obsLockTo(best.id); else OBS.lock = null; });
   window.addEventListener("keydown", function(e){ if((e.key === "o" || e.key === "O" || e.key === "щ" || e.key === "Щ") && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")){ OBS.on = !OBS.on; OBS.sc = 0; OBS.manualUntil = 0; if(!OBS.on) fit(); } });
 })();
+
+// (D6 §8.3) Задел для арены и вторичного кадра (Picture-in-Picture, строго показ)
+var PIP = {on: false, src: "tactical", lastDraw: 0, dim: false};
+function pipRender(ts){
+  var box = typeof document !== "undefined" && document.getElementById("pipBox");
+  if(!box) return;
+  var on = typeof PERF_CFG !== "undefined" && !!PERF_CFG.pip;
+  PIP.on = on;
+  PIP.src = (typeof PERF_CFG !== "undefined" && PERF_CFG.pipSrc) || "tactical";
+  if(box.hidden === on) box.hidden = !on;
+  if(!on) return;
+  // При активной дуэли в FP не перекрывать фокус главного кадра
+  var curB = OBS.id ? teamBot(OBS.id) : null;
+  var inFpDuel = typeof D3 !== "undefined" && D3.on && D3.mode === "fp" && curB && obsFight(curB, 1.0);
+  PIP.dim = !!inFpDuel;
+  box.classList.toggle("pip-dim", inFpDuel);
+  if(ts - PIP.lastDraw < 66) return;   // ~15 Гц, без лишней нагрузки на кадр
+  PIP.lastDraw = ts;
+
+  var sel = document.getElementById("pipSel");
+  if(sel && sel.value !== PIP.src) sel.value = PIP.src;
+  var bdg = document.getElementById("pipBadge");
+  var rep = typeof RP !== "undefined" && RP.on;
+  if(bdg){ bdg.textContent = rep ? "REPLAY" : "LIVE"; bdg.classList.toggle("rep", !!rep); }
+
+  var cvP = document.getElementById("pipCv"), foot = document.getElementById("pipFoot");
+  if(!cvP || !cvP.getContext) return;
+  var x = cvP.getContext("2d"), W = cvP.width, H = cvP.height;
+  x.clearRect(0, 0, W, H);
+  x.fillStyle = "#0e130d"; x.fillRect(0, 0, W, H);
+
+  if(PIP.src === "tactical"){
+    var sc = Math.min(W / 2048, H / 2048) * 0.92, ox = (W - 2048 * sc) / 2, oy = (H - 2048 * sc) / 2;
+    x.strokeStyle = "rgba(180,195,165,0.28)"; x.lineWidth = 1;
+    if(typeof MANUAL_WALLS !== "undefined"){
+      x.beginPath();
+      for(var wi = 0; wi < MANUAL_WALLS.length; wi++){
+        var w = MANUAL_WALLS[wi];
+        x.moveTo(ox + w[0]*sc, oy + w[1]*sc); x.lineTo(ox + w[2]*sc, oy + w[3]*sc);
+      }
+      x.stroke();
+    }
+    if(typeof smokes !== "undefined"){
+      x.fillStyle = "rgba(210,220,215,0.35)";
+      smokes.forEach(function(s){ x.beginPath(); x.arc(ox + s.x*sc, oy + s.y*sc, Math.max(4, NADE.smoke.radius*sc), 0, Math.PI*2); x.fill(); });
+    }
+    bots.forEach(function(b){
+      if(!b.alive) return;
+      x.fillStyle = b.team === "CT" ? "#5a9bd9" : "#d9a24a";
+      x.beginPath(); x.arc(ox + b.x*sc, oy + b.y*sc, b.id === OBS.id ? 3.5 : 2.3, 0, Math.PI*2); x.fill();
+      if(b.id === OBS.id){ x.strokeStyle = "#fff"; x.lineWidth = 1; x.stroke(); }
+    });
+    if(typeof bomb !== "undefined" && bomb){
+      x.fillStyle = bomb.state === "planted" ? "#e5594e" : "#e7c873";
+      x.fillRect(ox + bomb.x*sc - 2, oy + bomb.y*sc - 2, 4, 4);
+    }
+    if(foot) foot.textContent = "Тактический обзор · T " + aliveCount("T") + " vs CT " + aliveCount("CT");
+  } else if(PIP.src === "arena_cam"){
+    var tSc = typeof score !== "undefined" ? (score.T || 0) : 0, ctSc = typeof score !== "undefined" ? (score.CT || 0) : 0;
+    var lead = tSc > ctSc ? "#d9a24a" : (ctSc > tSc ? "#5a9bd9" : "#b3cd63");
+    var hotEv = (typeof bomb !== "undefined" && bomb && bomb.state === "planted") ? "C4 АКТИВНА" : (curB && obsFight(curB, 1.0) ? "ДУЭЛЬ НА ЭКРАНЕ" : (roundState === "freeze" ? "ПОДГОТОВКА" : "ЭФИР АРЕНЫ"));
+    var g = x.createRadialGradient(W/2, 22, 6, W/2, H*0.65, W*0.7);
+    g.addColorStop(0, "rgba(179,205,99,0.18)"); g.addColorStop(1, "rgba(10,12,9,0.95)");
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // Сцена и трибуны арены (расширяемый прототип источника арены)
+    x.fillStyle = "rgba(217,162,74,0.16)"; x.fillRect(14, 54, 92, 46);
+    x.strokeStyle = "#d9a24a"; x.lineWidth = 1.2; x.strokeRect(14, 54, 92, 46);
+    x.fillStyle = "rgba(90,155,217,0.16)"; x.fillRect(W - 106, 54, 92, 46);
+    x.strokeStyle = "#5a9bd9"; x.strokeRect(W - 106, 54, 92, 46);
+    x.fillStyle = lead; x.fillRect(W/2 - 36, 16, 72, 18);
+    x.fillStyle = "#10140b"; x.font = "700 10px 'IBM Plex Mono',monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(tSc + " : " + ctSc, W/2, 25);
+    x.fillStyle = "#e8ebe0"; x.font = "600 10px 'Golos Text',sans-serif";
+    x.fillText("T (" + aliveCount("T") + ")", 60, 77);
+    x.fillText("CT (" + aliveCount("CT") + ")", W - 60, 77);
+    x.fillStyle = "#98a28f"; x.font = "500 9.5px 'IBM Plex Mono',monospace";
+    x.fillText(hotEv, W/2, 120);
+    if(foot) foot.textContent = "Арена · " + hotEv.toLowerCase();
+  } else {
+    var b0 = curB || bots.find(function(o){ return o.alive; }) || bots[0];
+    if(b0){
+      var colP = b0.team === "CT" ? "#5a9bd9" : "#d9a24a";
+      var stTxt = !b0.alive ? "выбыл" : (b0.defusing ? "дефуз C4" : (b0.planting ? "установка C4" : (obsFight(b0, 1.0) ? "в дуэли" : (aliveCount(b0.team) === 1 ? "клатч" : "в позиции"))));
+      x.fillStyle = b0.team === "CT" ? "rgba(90,155,217,0.16)" : "rgba(217,162,74,0.16)";
+      x.fillRect(14, 14, W - 28, H - 28);
+      x.strokeStyle = colP; x.lineWidth = 1.5; x.strokeRect(14, 14, W - 28, H - 28);
+      x.fillStyle = colP; x.beginPath(); x.arc(54, H/2, 22, 0, Math.PI*2); x.fill();
+      x.fillStyle = "#10140b"; x.font = "700 13px 'IBM Plex Mono',monospace"; x.textAlign = "center"; x.textBaseline = "middle";
+      x.fillText(b0.id, 54, H/2);
+      x.textAlign = "left"; x.fillStyle = "#e8ebe0"; x.font = "600 13px 'Golos Text',sans-serif";
+      x.fillText(nick(b0.id), 90, 46);
+      x.fillStyle = "#98a28f"; x.font = "500 11px 'IBM Plex Mono',monospace";
+      x.fillText("HP " + Math.max(0, Math.round(b0.hp || 0)) + " · " + (b0.weapon ? b0.weapon.name : "—"), 90, 68);
+      x.fillStyle = "#b3cd63";
+      x.fillText("Статус: " + stTxt, 90, 90);
+      if(foot) foot.textContent = "Камера игрока · " + nick(b0.id) + " (" + stTxt + ")";
+    }
+  }
+}

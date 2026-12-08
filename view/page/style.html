@@ -45,6 +45,7 @@
     --i-qual:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.2%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224.2%22/%3E%3Cpath d=%22M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8%22/%3E%3C/svg%3E");
     --i-coll:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3 4 7.5v9L12 21l8-4.5v-9z%22/%3E%3Cpath d=%22m4 7.5 8 4.5 8-4.5M12 12v9%22/%3E%3C/svg%3E");
     --i-wire:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 19 12 4l8 15z%22/%3E%3Cpath d=%22M8 11.5h8M12 4v15%22/%3E%3C/svg%3E");
+    --i-perf:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.1%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 14l4-4%22/%3E%3Cpath d=%22M4.93 19.07a10 10 0 1 1 14.14 0%22/%3E%3Cpath d=%22M7 17h10%22/%3E%3C/svg%3E");
   }
   *{box-sizing:border-box;}
   html{height:100%;}
@@ -106,7 +107,7 @@
   #btnBack10{--ic:var(--i-back);} #btnRestartRound{--ic:var(--i-restart);} #btnFreshMatch{--ic:var(--i-go);} #btnWarmSkip{--ic:var(--i-go);}
   #btnSnd{--ic:var(--i-mute);color:var(--text-dim);} #btnSnd.on{--ic:var(--i-snd);color:var(--accent);}
   #btnObs{--ic:var(--i-obs);} #btnObsMap{--ic:var(--i-map);} #btnMarks{--ic:var(--i-list);} #btnMark{--ic:var(--i-flag);}
-  .dd:first-child > summary{--ic:var(--i-layers);} .dd + .dd > summary{--ic:var(--i-tools);}
+  .dd:first-child > summary{--ic:var(--i-layers);} .dd + .dd > summary{--ic:var(--i-tools);} #ddPerf > summary{--ic:var(--i-perf);}
   #btnBack10:hover::before{transform:rotate(-40deg);} #btnRestartRound:hover::before{transform:rotate(60deg);}
   #btnFreshMatch:hover::before,#btnWarmSkip:hover::before{transform:translateX(2px);} #btnMark:hover::before{transform:rotate(-8deg) scale(1.1);}
   /* главное действие: песочное золото */
@@ -653,4 +654,39 @@
   body.nai-lab-active.nai-lab-clean #contact,
   body.nai-lab-active.nai-lab-clean #warn{opacity:0!important;pointer-events:none!important;}
   body.nai-lab-active.nai-lab-clean #v3Tools{left:12px;}
+
+  /* (D6) Настройки производительности, телеметрия FPS/режиссуры и PiP-задел арены */
+  .perf-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text);}
+  .perf-row[hidden]{display:none;}
+  .perf-row select,.perf-row input{min-width:118px;font-size:11.5px;padding:3px 6px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);}
+  .perf-note{font-size:10.5px;color:var(--text-dim);padding-top:4px;border-top:1px solid var(--line);}
+  #perfHud{position:absolute;top:582px;right:12px;width:232px;box-sizing:border-box;z-index:6;pointer-events:none;zoom:var(--k);
+    padding:6px 9px;border-radius:var(--r-sm);background:rgba(15,19,14,.92);border:1px solid var(--line-2);box-shadow:var(--sh-1);
+    font-family:var(--num);font-size:11px;font-variant-numeric:tabular-nums;color:var(--text-dim);}
+  #perfHud[hidden]{display:none;}
+  #perfHud .ph-main{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;line-height:1.25;}
+  #perfHud .ph-main b{color:var(--accent);font-weight:600;}
+  #perfHud .ph-sep{width:1px;height:10px;background:var(--line-2);display:inline-block;}
+  #perfHud .ph-obs{margin-top:3px;font-family:var(--ui);font-size:10.5px;color:var(--text);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+  #perfHud .ph-obs:empty{display:none;}
+  #pipBox{position:absolute;bottom:10px;right:374px;z-index:6;zoom:var(--k);width:244px;overflow:hidden;
+    background:rgba(15,19,14,.95);border:1px solid var(--line-2);border-radius:var(--r);box-shadow:var(--sh-pop);
+    transition:opacity var(--d2) var(--ease);}
+  #pipBox[hidden]{display:none;}
+  #pipBox.pip-dim{opacity:.52;}
+  html[data-hud=blast] #perfHud{left:10px;right:auto;top:324px;width:262px;zoom:var(--bk);}
+  html[data-hud=blast] body.blast-no-ads #perfHud{top:280px;}
+  html[data-hud=blast] #pipBox{right:10px;bottom:166px;zoom:var(--bk);}
+  #pipBox .pip-head{display:flex;align-items:center;gap:6px;padding:5px 7px;border-bottom:1px solid var(--line);background:rgba(25,31,22,.9);}
+  #pipBox .pip-badge{font:700 9.5px/1 var(--num);letter-spacing:.05em;padding:2px 5px;border-radius:3px;background:rgba(229,89,78,.2);color:#ff9b93;border:1px solid rgba(229,89,78,.45);}
+  #pipBox .pip-badge.rep{background:rgba(231,200,115,.18);color:var(--mark-hi);border-color:rgba(231,200,115,.45);}
+  #pipBox .pip-head select{flex:1;min-width:0;font-size:11px;padding:2px 5px;border-radius:4px;border:1px solid var(--line-2);background:var(--panel-2);color:var(--text);}
+  #pipBox #pipClose{padding:1px 6px;font-size:11px;line-height:1.2;border-color:transparent;background:transparent;box-shadow:none;color:var(--text-dim);}
+  #pipBox #pipClose:hover{color:var(--text);background:var(--panel-3);}
+  #pipCv{position:static;display:block;width:240px;height:140px;margin:0 auto;cursor:default;}
+  #pipBox .pip-foot{padding:4px 8px;font-size:10.5px;color:var(--text-dim);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
+  #pipBox .pip-foot:empty{display:none;}
+  #cv3.v3-cut{animation:v3Cut 140ms var(--ease);}
+  @keyframes v3Cut{from{opacity:.72;}to{opacity:1;}}
+  @media (prefers-reduced-motion: reduce){#cv3.v3-cut{animation:none;} #pipBox{transition:none;}}
 </style>

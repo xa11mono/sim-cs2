@@ -1,5 +1,22 @@
 # sim-cs2 v652-x20 — точка продолжения (Ultra X20)
 
+## Завершение этапа D6 — визуальная система, обсервер-режиссёр, настройки FPS и аудит HUD/3D (08.12.2026)
+
+Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  
+Демон `8080` (D2-сборка) и замороженные деревья (`v649`, `v650`, `v650a`) не затронуты.
+
+### 1. Что выполнено и проверено в D6 ([D6_VISUAL_OBSERVER_REPORT.md](docs/reports/D6_VISUAL_OBSERVER_REPORT.md), [MAP_VISUAL_AUDIT.md](docs/reports/MAP_VISUAL_AUDIT.md))
+- **Меню «Графика», FPS-лимитер и телеметрия (`markup.html`, `style.html`, `view/app.js`):** `#ddPerf` (`auto`/`0`/`30..240`/`custom`), `qual`, `dprCap`, `#perfHud`, `#btnPerfReset`, персистентность `sim-perf-v1`, независимость `64 Гц` симуляции от лимита FPS, `WK_VIEW` для Worker.
+- **Обсервер и PiP (`view/observer.js`, `view/view3d-frame.js`, `view/view3d.js`):** `OBS_DIR` + защита `midShot`, `#pipBox` (`tactical` / `arena_cam` / `player_cam` + `.pip-dim`), `140ms` срез `.v3-cut`, `@media (prefers-reduced-motion: reduce)`, фикс раннего `perfSyncQual` и `d3AssetUrl()` для `/dist/`, разводка `#perfHud`/`#pipBox` в Standard и BLAST (`html[data-hud=blast]`).
+- **Верификация D6:** 7 скриншотов в `rebuild/perf-audit/d6_visual/*.png` сняты через `playwright-cli.cmd` и осмотрены (`0` консольных ошибок, `overlaps: []`, Mirage 81 чанк / Ancient 165 чанков `ready`), `v652_d6_visual_hud_perf.test.js` (**4/4 PASS**), `verify_fast --no-cache` (**6/6 PASS**), `inv_run --strict` 15k Mirage/Ancient (**EXIT 0**).
+
+### 2. Точный следующий шаг — переход к этапу D7 (финальная интеграция и приёмка)
+1. Прогнать полный комплекс интеграционных проверок (`L2`, `snap_vars_test`, `frame_contract`, `gen_maps`, `verify_fast --no-cache`, `inv_run --strict`).
+2. Провести 3-точечный замер производительности (D1 baseline -> D2 -> итоговая D7) и записать обязательные MP4-демонстрации этапа D7.
+3. Подготовить финальный отчёт приёмки и переключить боевой сервер `8080` на проверенную финальную сборку `v652-x20`.
+
+---
+
 ## Завершение этапа D5 — тайминги ETA, прострелы wallbang, аудит звука и приёмка D4/D5 (08.12.2026)
 
 Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  

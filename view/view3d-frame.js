@@ -46,7 +46,8 @@ function d3Frame(opt){
 
   var gl = D3.gl, c = gl.canvas, r = c.getBoundingClientRect();
   var Q = D3.QUALS[D3.qual] || D3.QUALS.balanced;
-  var dpr = Math.min(Q.dprMax, window.devicePixelRatio || 1);
+  var dprLim = (typeof PERF_CFG !== "undefined" && PERF_CFG.dprCap && PERF_CFG.dprCap !== "auto") ? (+PERF_CFG.dprCap || Q.dprMax) : Q.dprMax;
+  var dpr = Math.min(dprLim, window.devicePixelRatio || 1);
   var cw = opt.w || r.width, ch = opt.h || r.height;
   var Wc = Math.max(1, Math.round(cw*dpr)), Hc = Math.max(1, Math.round(ch*dpr));
   if(c.width !== Wc || c.height !== Hc){ c.width = Wc; c.height = Hc; D3.dirty = true; }
@@ -207,12 +208,17 @@ function d3Frame(opt){
   if(!opt.w){
     var CS = D3.cs;
     var rm = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(CS && CS.mode !== mode && !rm) D3._camBlend = 20;
+    var jumpCut = CS && ((CS.mode !== mode && (mode === "fp" || CS.mode === "fp")) || Math.hypot(eye[0] - CS.eye[0], eye[2] - CS.eye[2]) > 700);
+    if(CS && CS.mode !== mode && !rm && !jumpCut) D3._camBlend = 20;
     var inBlend = (D3._camBlend || 0) > 0;
     if(inBlend) D3._camBlend--;
     var baseK = (mode === "view" && D3.cam === "view") ? 1 : (mode === "nade" ? 0.14 : mode === "flythru" ? 0.16 : mode === "spawn" ? 0.08 : mode === "target" ? 0.16 : mode === "fp" ? 1 : 0.12);
-    var k3 = rm ? 1 : (inBlend ? Math.min(baseK, 0.18) : baseK);
-    if(!CS || (CS.mode !== mode && k3 === 1)){
+    var k3 = (rm || jumpCut) ? 1 : (inBlend ? Math.min(baseK, 0.18) : baseK);
+    if(jumpCut && !rm && D3.gl && D3.gl.canvas){
+      D3._camBlend = 0;
+      D3.gl.canvas.classList.remove("v3-cut"); void D3.gl.canvas.offsetWidth; D3.gl.canvas.classList.add("v3-cut");
+    }
+    if(!CS || ((CS.mode !== mode || jumpCut) && k3 === 1)){
       CS = D3.cs = {eye: eye.slice(), tgt: tgt.slice(), fov: fov, mode: mode};
     } else {
       for(var ci = 0; ci < 3; ci++){
@@ -1019,8 +1025,10 @@ function d3Tag(b, x, y, z, col){
     var qi = D3.QUALS[qName];
     if(stB){ stB.dataset.q = qi.badge; stB.title = "Качество: " + qi.name + " (нажми — следующее)"; stB.classList.toggle("on", qName === "high"); }
     try{ localStorage.setItem("sim-3d-qual", qName); }catch(e){}
+    if(typeof perfSyncQual === "function") perfSyncQual(qName);
     if(D3.gl && D3.visual) d3BuildShadow(D3.shadowRoofs !== undefined ? D3.shadowRoofs : D3.roofs);
   };
+  D3.setQual = qSet;
   var qs0 = null; try{ qs0 = localStorage.getItem("sim-3d-qual"); }catch(e){}
   qSet(qs0 && D3.QUALS[qs0] ? qs0 : "balanced");
   tb("v3Style", function(){ qSet(QLIST[(QLIST.indexOf(D3.qual) + 1) % QLIST.length]); });

@@ -297,7 +297,7 @@ function showSync(){
 // меняют данные карты, которых нет в снимке: симуляция остаётся на странице до перезагрузки (WK.stay — причина)
 var WK = {on: false, w: null, F: null, busy: false, pend: 0, cb: null, hand: false, after: [], stay: "", idle: 0, local: false, fresh: true, epoch: -1, seq: 0, resync: false};
 var WK_IDLE_MS = 1000;   // проектное число: пауза без режимов до возврата в Worker (чтобы цепочка «кнопка → режим» не возвращалась на полпути)
-var WK_VIEW = /^(chk(Los|Tracers|Sound|Calls|Roam|Paths|Prob|Why|LookDbg|TeamDbg|Outline|Walls|Heights|Cover|Wallbang|Vis|Zones|Points|Danger|Navmesh|Portals|Rp)|btnPause|inpMatchNum|selRp|selHud|btnModeStd|btnModeBlast|btnBlastExit|btnBlastPause|chkBlastAds|btnSnd|sndVol|btnObs|btnObsMap|btn3d|v3[A-Za-z]+|btnExportProject|btnMarks|mkLX|mkX)$/;
+var WK_VIEW = /^(chk(Los|Tracers|Sound|Calls|Roam|Paths|Prob|Why|LookDbg|TeamDbg|Outline|Walls|Heights|Cover|Wallbang|Vis|Zones|Points|Danger|Navmesh|Portals|Rp|PerfHud|Pip)|btnPause|inpMatchNum|inpFpsCustom|selRp|selHud|selFpsCap|selQual|selDprCap|selPipSrc|pipSel|pipClose|btnModeStd|btnModeBlast|btnBlastExit|btnBlastPause|btnBlastPerf|chkBlastAds|btnSnd|sndVol|btnObs|btnObsMap|btn3d|v3[A-Za-z]+|btnExportProject|btnPerfReset|btnMarks|mkLX|mkX)$/;
 // хранилище браузера (настройки и правки, которые ядро читает при загрузке) — в Worker то же, что у страницы; запись ядра — странице (ls)
 function wkLs(){ var D = {}; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); D[k] = localStorage.getItem(k); } }catch(e){} return D; }
 function wkMsg(d){
@@ -406,6 +406,141 @@ function wkCatch(e){
   e.preventDefault(); e.stopImmediatePropagation(); wkToPage(again);
 }
 if(typeof window !== "undefined") window.__wkCatch = wkCatch;   // слушатели — первыми на странице (view/page/markup.html)
+// (D6 §8.5) Настройки производительности и независимый планировщик рендера (не влияет на 64 Гц тикрейт и RNG ядра)
+var PERF_KEY = "sim-perf-v1";
+var PERF_DEF = {fpsCap: "auto", customFps: 144, qual: "balanced", dprCap: "auto", perfHud: false, pip: false, pipSrc: "tactical"};
+var PERF_CFG = {fpsCap: "auto", customFps: 144, qual: "balanced", dprCap: "auto", perfHud: false, pip: false, pipSrc: "tactical"};
+var PERF_ST = {lastRender: 0, lastHud: 0, dts: [], rDts: [], fps: 0, low1: 0, avgMs: 0, hzEst: 0, capActive: 0};
+function perfCfgLoad(){
+  try{
+    var raw = localStorage.getItem(PERF_KEY);
+    if(!raw) return;
+    var p = JSON.parse(raw);
+    if(!p || typeof p !== "object") return;
+    var caps = ["auto","0","30","60","90","120","144","165","200","240","custom"];
+    if(caps.indexOf(String(p.fpsCap)) >= 0) PERF_CFG.fpsCap = String(p.fpsCap);
+    var cf = +p.customFps;
+    if(Number.isFinite(cf) && cf >= 24 && cf <= 360) PERF_CFG.customFps = Math.round(cf);
+    if(["performance","balanced","high"].indexOf(p.qual) >= 0) PERF_CFG.qual = p.qual;
+    if(["auto","1","1.25","1.5","2"].indexOf(String(p.dprCap)) >= 0) PERF_CFG.dprCap = String(p.dprCap);
+    PERF_CFG.perfHud = !!p.perfHud;
+    PERF_CFG.pip = !!p.pip;
+    if(["tactical","arena_cam","player_cam"].indexOf(p.pipSrc) >= 0) PERF_CFG.pipSrc = p.pipSrc;
+  }catch(e){ PERF_CFG = Object.assign({}, PERF_DEF); }
+}
+function perfCfgSave(){
+  try{ localStorage.setItem(PERF_KEY, JSON.stringify(PERF_CFG)); }catch(e){}
+}
+function perfCapHz(){
+  if(PERF_CFG.fpsCap === "auto" || PERF_CFG.fpsCap === "0") return 0;
+  if(PERF_CFG.fpsCap === "custom") return Math.max(24, Math.min(360, +PERF_CFG.customFps || 144));
+  return Math.max(0, +PERF_CFG.fpsCap || 0);
+}
+function perfShouldRender(ts){
+  var cap = perfCapHz();
+  PERF_ST.capActive = cap;
+  if(cap <= 0 || !PERF_ST.lastRender) return true;
+  var el = ts - PERF_ST.lastRender;
+  if(el > 250) return true;   // возврат из фона — рендерим сразу без накопления долга
+  return el >= (1000 / cap) - 0.35;
+}
+function perfSyncQual(qName){
+  if(["performance","balanced","high"].indexOf(qName) < 0) return;
+  if(!PERF_CFG) return;
+  PERF_CFG.qual = qName; perfCfgSave();
+  var sq = typeof document !== "undefined" && document.getElementById("selQual");
+  if(sq && sq.value !== qName) sq.value = qName;
+}
+function perfApplyUi(){
+  if(typeof document === "undefined") return;
+  var sf = document.getElementById("selFpsCap"), rc = document.getElementById("rowFpsCustom"), ic = document.getElementById("inpFpsCustom");
+  var sq = document.getElementById("selQual"), sd = document.getElementById("selDprCap"), ch = document.getElementById("chkPerfHud");
+  var cp = document.getElementById("chkPip"), sp = document.getElementById("selPipSrc"), ps = document.getElementById("pipSel");
+  var hud = document.getElementById("perfHud"), bp = document.getElementById("btnBlastPerf");
+  if(sf) sf.value = PERF_CFG.fpsCap;
+  if(rc) rc.hidden = PERF_CFG.fpsCap !== "custom";
+  if(ic) ic.value = String(PERF_CFG.customFps);
+  if(sq) sq.value = PERF_CFG.qual;
+  if(sd) sd.value = PERF_CFG.dprCap;
+  if(ch) ch.checked = !!PERF_CFG.perfHud;
+  if(cp) cp.checked = !!PERF_CFG.pip;
+  if(sp) sp.value = PERF_CFG.pipSrc;
+  if(ps) ps.value = PERF_CFG.pipSrc;
+  if(hud) hud.hidden = !PERF_CFG.perfHud;
+  if(bp) bp.classList.toggle("on", !!PERF_CFG.perfHud);
+  if(typeof D3 !== "undefined" && typeof D3.setQual === "function" && D3.qual !== PERF_CFG.qual) D3.setQual(PERF_CFG.qual);
+  if(typeof D3 !== "undefined") D3.dirty = true;
+}
+function perfReset(){
+  PERF_CFG = Object.assign({}, PERF_DEF);
+  perfCfgSave();
+  perfApplyUi();
+}
+function perfRecordRawDt(dt){
+  if(!(dt > 0.5 && dt < 250)) return;
+  PERF_ST.dts.push(dt);
+  if(PERF_ST.dts.length > 120) PERF_ST.dts.shift();
+  if(PERF_ST.dts.length >= 20){
+    var s = PERF_ST.dts.slice().sort(function(a, b){ return a - b; });
+    var p10 = s[Math.floor(s.length * 0.1)];
+    if(p10 >= 3.2){
+      var rawHz = 1000 / p10, std = [60, 75, 90, 120, 144, 165, 200, 240], bestHz = Math.round(rawHz);
+      std.forEach(function(h){ if(Math.abs(rawHz - h) <= h * 0.08) bestHz = h; });
+      PERF_ST.hzEst = bestHz;
+    }
+  }
+}
+function perfUpdateHud(ts){
+  if(PERF_ST.lastRender){
+    var rdt = ts - PERF_ST.lastRender;
+    if(rdt > 0.5 && rdt < 500){
+      PERF_ST.rDts.push(rdt);
+      if(PERF_ST.rDts.length > 120) PERF_ST.rDts.shift();
+    }
+  }
+  PERF_ST.lastRender = ts;
+  if(ts - PERF_ST.lastHud < 250) return;
+  PERF_ST.lastHud = ts;
+  if(PERF_ST.rDts.length >= 4){
+    var sum = 0; PERF_ST.rDts.forEach(function(v){ sum += v; });
+    var avg = sum / PERF_ST.rDts.length;
+    var sorted = PERF_ST.rDts.slice().sort(function(a, b){ return b - a; });
+    var top1 = sorted[0];
+    PERF_ST.avgMs = +avg.toFixed(1);
+    PERF_ST.fps = Math.round(1000 / Math.max(1, avg));
+    PERF_ST.low1 = Math.round(1000 / Math.max(1, top1));
+  }
+  if(typeof document === "undefined") return;
+  var note = document.getElementById("perfCapNote");
+  var cap = PERF_ST.capActive;
+  var capLabel = cap > 0 ? ("cap " + cap + " FPS") : (PERF_CFG.fpsCap === "0" ? "без лимита" : "авто");
+  var dispLabel = PERF_ST.hzEst > 0 ? ("~" + PERF_ST.hzEst + " Hz") : "оценка…";
+  if(note) note.textContent = "sim 64 Hz · " + capLabel + " · дисплей " + dispLabel;
+  if(!PERF_CFG.perfHud) return;
+  var elF = document.getElementById("phFps"), elL = document.getElementById("phLow1"), elM = document.getElementById("phMs"), elC = document.getElementById("phCap"), elO = document.getElementById("phObs");
+  if(elF) elF.textContent = PERF_ST.fps ? String(PERF_ST.fps) : "—";
+  if(elL) elL.textContent = PERF_ST.low1 ? String(PERF_ST.low1) : "—";
+  if(elM) elM.textContent = PERF_ST.avgMs ? (PERF_ST.avgMs.toFixed(1) + " мс") : "— мс";
+  if(elC) elC.textContent = "sim 64 Hz · " + capLabel + (PERF_ST.hzEst && PERF_ST.fps && cap === 0 && PERF_ST.fps <= PERF_ST.hzEst + 2 ? " (дисплей)" : "");
+  if(elO && typeof OBS_DIR !== "undefined") elO.textContent = OBS.on ? ("Режиссёр [" + OBS_DIR.mode + "]: " + OBS_DIR.reason) : "Ручная камера";
+}
+function perfBindUi(){
+  if(typeof document === "undefined") return;
+  perfCfgLoad();
+  var onCh = function(id, fn){ var e = document.getElementById(id); if(e) e.addEventListener("change", fn); };
+  onCh("selFpsCap", function(){ PERF_CFG.fpsCap = this.value; perfCfgSave(); perfApplyUi(); });
+  onCh("inpFpsCustom", function(){ var v = +this.value || 144; PERF_CFG.customFps = Math.max(24, Math.min(360, Math.round(v))); perfCfgSave(); perfApplyUi(); });
+  onCh("selQual", function(){ PERF_CFG.qual = this.value; perfCfgSave(); perfApplyUi(); });
+  onCh("selDprCap", function(){ PERF_CFG.dprCap = this.value; perfCfgSave(); perfApplyUi(); });
+  onCh("chkPerfHud", function(){ PERF_CFG.perfHud = !!this.checked; perfCfgSave(); perfApplyUi(); });
+  onCh("chkPip", function(){ PERF_CFG.pip = !!this.checked; perfCfgSave(); perfApplyUi(); });
+  onCh("selPipSrc", function(){ PERF_CFG.pipSrc = this.value; perfCfgSave(); perfApplyUi(); });
+  onCh("pipSel", function(){ PERF_CFG.pipSrc = this.value; perfCfgSave(); perfApplyUi(); });
+  var pc = document.getElementById("pipClose"); if(pc) pc.addEventListener("click", function(){ PERF_CFG.pip = false; perfCfgSave(); perfApplyUi(); });
+  var pr = document.getElementById("btnPerfReset"); if(pr) pr.addEventListener("click", perfReset);
+  var bp = document.getElementById("btnBlastPerf"); if(bp) bp.addEventListener("click", function(){ PERF_CFG.perfHud = !PERF_CFG.perfHud; perfCfgSave(); perfApplyUi(); });
+  perfApplyUi();
+}
 function frame(ts){
   try{ frameBody(ts); }catch(e){ showFatal(e); }
   requestAnimationFrame(frame);
@@ -414,6 +549,7 @@ function frameBody(ts){
   nowTs = ts; frameWrapR = null; wrapRect();
   if(typeof zoneDangerSync === "function") zoneDangerSync();   // (Р3.4) правка карты при остановленной игре — таблица для рисования
   var dt = clockFrameDt(ts);
+  perfRecordRawDt(dt);
   if(WK.on && !WK.hand && wkMode()){ if(!WK.fresh) wkToPage(); else if(!WK.busy) WK.on = false; }   // (Р5.2) режим без кнопки (разминка при загрузке): Worker ещё не играл — состояние то же, снимок не нужен
   if(WK.on){ wkFrame(paused || rpHold() ? 0 : Math.min(dt, FRAME_CATCHUP_MS)); }   // (Р5.2) симуляция в Worker: время — туда, кадр — оттуда (повтор клатча ждёт — как ниже)
   else if(!paused && WARM.on){ var wdt = Math.min(0.1, dt/1000); if(warmTick(wdt, Math.random, warmFoe)) warmShow(false); clockAcc(0); }
@@ -428,12 +564,16 @@ function frameBody(ts){
     mkAfterTicks(); labFrame();
   }
   rpRecord();   // (v459) запись для повтора клатча — только читает
-  if(!rpFrame(ts) && !tsFrame(ts)){   // идёт повтор клатча или сцена паузы — они рисуют экран сами
-    obsFrame(ts);
-    // (v573) 3D включён — 2D-кадр без растра (табло, панели, киллфид — как обычно), поверх — 3D; выключен — как было
-    if(typeof D3 !== "undefined" && D3.on && D3.gl){ d3Draw2D(); d3Frame(); }
-    else { draw(); obsOverlay(); }
-    miniDraw();
+  if(perfShouldRender(ts)){
+    if(!rpFrame(ts) && !tsFrame(ts)){   // идёт повтор клатча или сцена паузы — они рисуют экран сами
+      obsFrame(ts);
+      // (v573) 3D включён — 2D-кадр без растра (табло, панели, киллфид — как обычно), поверх — 3D; выключен — как было
+      if(typeof D3 !== "undefined" && D3.on && D3.gl){ d3Draw2D(); d3Frame(); }
+      else { draw(); obsOverlay(); }
+      miniDraw();
+      if(typeof pipRender === "function") pipRender(ts);
+    }
+    perfUpdateHud(ts);
   }
   sndFireTick();   // (v333) после применения кадра: петля огня живёт до его исчезновения
   showSync();   // (15.11, перестройка) показ того, что симуляция отметила: войс, консоль, карточка, кнопка разминки
@@ -456,6 +596,7 @@ setInterval(function(){ var el = document.getElementById("matchTick"); if(el) el
   else if(/[?&]local=1/.test(location.search)) wkLocal();
   else if(!q && el && el.getAttribute("data-default") === "1") wkStart(); })();
 coreLoadEnd();   // (Р5, 26.11) конец загрузки ядра — на прежнем месте (после настроек страницы, до разминки): BOT_INIT, MK_LOAD (engine/match/round.js)
+perfBindUi();
 navWarnShow();   // (Р8, 27.11) баннер связности навмеша — по расчёту ядра (navLinkCheck в coreLoadEnd)
 window.__ev=function(src){return eval(src);};
 /*@@WARM_AUTO@@*/
