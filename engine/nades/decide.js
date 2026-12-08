@@ -105,11 +105,16 @@ function nadeBrains(){
   }
   // T: выход — два смока (вход CT, линия опорника), флешка ПОД ПИК энтри от
   // поддержки (синхронизация двух ботов: энтри ждёт хлопка), молотов на опорника
-  var preEx = preExecNow(tt);
+  var preEx = preExecNow(tt), preWalk = preExecWalk(tt);
+  if((tt.phase === "execute" || preEx || preWalk) && typeof execPlanBuild === "function"){
+    var carT = bomb && bomb.state === "carried" ? bomb.carrier : null;
+    execPlanBuild(tt, carT, "T");
+  }
   if((tt.phase === "execute" || preEx) && !nadeFlags.tExecSm){
     nadeFlags.tExecSm = true;
     var smokers = ts.filter(function(b){ return b.nades.smoke > 0 && b.tRole !== "lurker"; });
-    var cross = {x:(g.anchor.x+g.ctEntry.x)/2, y:(g.anchor.y+g.ctEntry.y)/2};
+    var defCtr = siteDefCenter(tt.site);
+    var cross = {x:(defCtr.x+g.ctEntry.x)/2, y:(defCtr.y+g.ctEntry.y)/2};
     var eo = {now:true, range:1300};
     // (v511) смоки выхода — из лайнапов про (lineups, план команды 365). «Вход CT» / «кросс» (точки геометрии v166, не из демок; прогон 157:
     // из них — почти все провалы критичных смоков: «не долетит», «стена на пути», «не дошёл за срок») — только запасом, если у карты
@@ -123,19 +128,40 @@ function nadeBrains(){
     nadeFlags.tExec = true;
     var ent = byRole(ts, "entry");
     var fx = g.tEntry.x + (site.x-g.tEntry.x)*0.35, fy = g.tEntry.y + (site.y-g.tEntry.y)*0.35;
+    // (D4, E3) Выбор точки флешки выхода по модели ослепляемых: стремимся слепить открытые позиции защиты при низком риске для своих
+    var flTarget = {x:fx, y:fy};
+    var covFl = typeof sectorCoverageEval === "function" ? sectorCoverageEval(tt.site, "T") : null;
+    if(covFl && covFl.open && covFl.open.length){
+      var fCands = [flTarget];
+      covFl.open.slice(0, 3).forEach(function(op){
+        var mx = g.tEntry.x + (op.x - g.tEntry.x) * 0.45, my = g.tEntry.y + (op.y - g.tEntry.y) * 0.45;
+        if(!insideSolidWall(mx, my) && hasVision(op.x, op.y, mx, my)) fCands.push({x:mx, y:my});
+      });
+      var flWho = ts.filter(function(b){ return b !== ent && b.nades.flash > 0 && (b.tRole === "support" || b.tRole === "awp"); })[0] || ent;
+      if(flWho && typeof flashTeammateRisk === "function"){
+        var bFc = fCands[0], bSc = -Infinity;
+        fCands.forEach(function(fc){
+          var rk = flashTeammateRisk(flWho, fc, 96);
+          var blindCnt = covFl.open.filter(function(op){ return DM.hypot(op.x - fc.x, op.y - fc.y) < 950 && hasVision(op.x, op.y, fc.x, fc.y); }).length;
+          var sc = blindCnt * 1.2 - rk.risk * 3.0 - (rk.severe ? 5 : 0);
+          if(sc > bSc){ bSc = sc; bFc = fc; }
+        });
+        flTarget = bFc;
+      }
+    }
     var flasher = ts.filter(function(b){ return b !== ent && b.nades.flash > 0 && (b.tRole === "support" || b.tRole === "awp"); })[0];
     // (этап B, М4) энтри ждёт флешку поддержки (peekFlashPlanned), только если заказ принят; отказ — флешка себе, как без поддержки
-    if(ent && flasher && assignNade(flasher, "flash", {x:fx, y:fy}, "под пик", {now:true, bkey:"T.exec.flash."+tt.site}).ok){
+    if(ent && flasher && assignNade(flasher, "flash", flTarget, "под пик", {now:true, bkey:"T.exec.flash."+tt.site}).ok){
       nadeFlags.peekFlashPlanned = tick;
     } else if(ent && ent.nades.flash > 0){
-      assignNade(ent, "flash", {x:fx, y:fy}, "под заход", {bkey:"T.exec.flash."+tt.site}); // некому — сам себе
+      assignNade(ent, "flash", flTarget, "под заход", {bkey:"T.exec.flash."+tt.site}); // некому — сам себе
     }
     var mollies = ts.filter(function(b){ return fireNadeCount(b.nades) > 0; });
     // (v428) молотов выхода — у того, чей молотов по плану команды не отложен на после планта (plan: npCanUse); было отдельное правило
     // «единственный молотов команды берегут на пост-плант» (keepMol)
     var mol = mollies.filter(function(b){ return !(bomb.state === "carried" && bomb.carrier === b) && npCanUse(b, fireNadeOwned(b), "exec", null); })[0] ||
               mollies.filter(function(b){ return npCanUse(b, fireNadeOwned(b), "exec", null); })[0];
-    var molT = g.anchor, molWhy = "выжечь опорника";
+    var molT = siteDefCenter(tt.site), molWhy = "выжечь опорника";
     {
       // (C-5, v651, по указанию владельца: знаниевая цель вместо синтетической) приоритет цели: где врага видели свежим
       // (командное знание kvLast этой стороны, не истина) > любимый угол из памяти привычек > синтетическая точка опорника.
@@ -205,12 +231,16 @@ function nadeBrains(){
   // гранатой одна, ctDelayNade (contact): опорник кидает, когда сам знает, что группа идёт на него, и только с места
   var call = teamTac.CT && teamTac.CT.call;
   if(call && !nadeFlags["ct"+call.site]){
-    nadeFlags["ct"+call.site] = true;
-    var anc = byRole(cts, call.site === "A" ? "anchorA" : "anchorB");
-    var ge = GEO[call.site];
-    var rot = byRole(cts, "rotator");
-    if(rot && rot.nades.smoke > 0) assignNade(rot, "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site});
-    if(anc && !anc.nadeTask && anc.nades.smoke > 0) assignNade(anc, "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site});
+    var hm = teamTac.CT.hypMain || "";
+    var saveForWave2 = (/^(wave1PauseWave2|fakePivot)/.test(hm)) && !call.seen && !call.bombSeen;
+    if(!saveForWave2){
+      nadeFlags["ct"+call.site] = true;
+      var anc = byRole(cts, call.site === "A" ? "anchorA" : "anchorB");
+      var ge = GEO[call.site];
+      var rot = byRole(cts, "rotator");
+      if(rot && rot.nades.smoke > 0) assignNade(rot, "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site});
+      if(anc && !anc.nadeTask && anc.nades.smoke > 0 && (call.count >= 2 || call.bombSeen)) assignNade(anc, "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site});
+    }
   }
   // раздел 11.1: гранатный комбо — не одна граната по инфе от одного бота, а
   // несколько РАЗНЫХ типов от РАЗНЫХ тиммейтов синхронно по одному только что

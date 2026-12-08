@@ -1,0 +1,17 @@
+{
+  "map": "mirage",
+  "out_path": "C:\\Projects\\sim-cs2-v647a\\scratch\\v651-perf\\data\\maps\\mirage\\nades_ai_index.json",
+  "size_bytes": 427726,
+  "lineups_total": 537,
+  "lineups_kept": 502,
+  "lineups_moving": 157,
+  "lineups_pickup_only": 3,
+  "lineups_rejected": {
+    "tactical_miss": 25,
+    "tactical_blocked_los": 3,
+    "dedup_duplicate": 7
+  },
+  "combos_total": 154,
+  "combos_kept": 154,
+  "combos_rejected": {}
+}

@@ -43,6 +43,14 @@ function assignNadeDo(b, type, target, why, opts){
   // (v560, В98, разбор владельца 11.11: «зачем он кинул молотов» — молотов выхода «в любимый угол» кинул последний живой T, шедший за бомбой)
   // граната плана команды (bkey) — тоже с проверкой пользы и времени, кроме смока (он закрывает обзор и без известного врага)
   if(!(opts && opts.bkey) || type !== "smoke"){ var wn = nadeSelfWhyNot(b, type, target); if(wn){ nadeFail("self", wn); return {ok: false, why: wn}; } }
+  // (D4, E3) Проверка риска ослепления сражающегося/непредупреждённого союзника перед назначением флешки
+  if(type === "flash" && !(opts && opts.forC) && typeof flashTeammateRisk === "function"){
+    var fr = flashTeammateRisk(b, target, 96);
+    if(fr.severe && !(opts && /под пик|под заход/.test(String(why||"")) && fr.victims.every(function(v){ return !v.inFight; }))){
+      nadeFail("ownZone", "риск ослепить своего в бою");
+      return {ok: false, why: "риск ослепить своего в бою"};
+    }
+  }
   if(nadeFailedHere(b, type, target.x, target.y)){ nadeFail("failedHere"); return {ok: false, why: NADE_FAIL}; }
   if(opts && opts.bkey && !builtinAllowed(opts.bkey)) return {ok: false, why: "встроенная граната выключена"}; // встроенная выключена или заменена своим лайнапом
   // (v428) план гранат команды (plan): граната, отложенная на более поздний момент (выход, после планта, ретейк), сейчас не тратится;
@@ -140,7 +148,7 @@ var RUN_V = 0.9, RUN_COS = 0.94;   // скорость ≥ 90 % эталона (
 var RUN_SEC = 4, RUN_MARGIN = 8, RUN_PAST = 24, RUN_NEAR = 24;   // с — разбег не дольше (проектное); px — запас к пути разгона (проектное);
 // px — проскочил (проектное); px — «у точки»: 60 ед. — радиус, в котором бейк брал броски про у точки лайнапа (runup_bake.js), бросок из
 // фактического места (подбор считает от него)
-function runupFor(t){ if(t.runR) return t.runR; var R = MAP.runups; return R && t.luId ? R[t.luId] || null : null; }
+function runupFor(t){ if(t.runR) return t.runR; if(t.naiRunup) return t.naiRunup; var R = MAP.runups; return R && t.luId ? R[t.luId] || null : null; }
 // (v504, владелец 04.11: «в реальном CS есть гранаты, которые долетают туда, куда, кажется, не должны, — даже очень далеко: нужно правильно
 // нацелиться, кинуть с разбега, в прыжке») своя граната (не лайнап), которая с места не долетает ни стоя, ни в прыжке (подбор пробует
 // прыжок сам, 385), — бросок с разбега к цели: подбор со скоростью бега бойца (SPEED × оружие) в сторону цели и ± RUN_OWN_A; ложится в

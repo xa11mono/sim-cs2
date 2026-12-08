@@ -156,8 +156,10 @@ function selfExitFlash(b){
   });
   if(!best) return false;
   var c = best.c, ex = best.ex, dE = DM.hypot(c.x-ex.x, c.y-ex.y), kf = Math.min(1, 140/Math.max(1, dE));
+  var fxPt = {x: ex.x + (c.x-ex.x)*kf, y: ex.y + (c.y-ex.y)*kf};
+  if(typeof flashTeammateRisk === "function" && flashTeammateRisk(b, fxPt, 96).severe) return false;
   b._selfDone[c.key] = true;
-  return assignNade(b, "flash", {x: ex.x + (c.x-ex.x)*kf, y: ex.y + (c.y-ex.y)*kf}, "флешка под выход — " + (c.info ? "по знанию " : "типичное место ") + calloutName(c.x, c.y), {now:true, range:700}).ok;
+  return assignNade(b, "flash", fxPt, "флешка под выход — " + (c.info ? "по знанию " : "типичное место ") + calloutName(c.x, c.y), {now:true, range:700}).ok;
 }
 function selfNadeTick(){
   if(roundState !== "live") return;

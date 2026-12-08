@@ -1,5 +1,21 @@
 # sim-cs2 — состояние работы
 
+## 8 декабря 2026 · завершение этапа D4 (+ мин. зависимости D5) (`v652-x20`, Ultra X20)
+
+- **Отчёт и реестр:** [D4_NADES_REPORT.md](docs/reports/D4_NADES_REPORT.md), [MECHANICS_REGISTRY.json](rebuild/mechanics-audit/MECHANICS_REGISTRY.json) (закрыты `E3`, `F7`, `H2a` → `fixed-d4`).
+- **Минимальные зависимости D5 (`DEF_POS_CATALOG`, `OPP_MEM`, §6.7):**
+  - `engine/map/sites-spots.js`: каталог позиций обороны `DEF_POS_CATALOG`, `siteDefPositions()`, `siteDefSector()`, `siteDefCenter(k)` с навмеш/LOS-валидацией и `crossWith`; полностью заменены боевые и гранатные `GEO.anchor` (`decide.js`, `lineups.js`, `ct-setup.js`, `ct-early.js`, `brain-ct-players.js`, `brain-t-phases.js`).
+  - `engine/team/tactics.js`, `ct-setup.js`, `engine/match/round.js`: контекстная память соперника `OPP_MEM` (`OPP_MEM_DECAY = 0.82`, дедупликация в раунде, сброс на смене сторон, мягкие модификаторы в `chooseTactic()` / `chooseCtSetup()`).
+  - `engine/nades/smoke.js`, `look-peek.js`, `decide.js`, `throw-checks.js`, `self.js`, `damage.js`: оценка секторного покрытия дымов/огня/HE (`sectorCoverageEval`, `mollyAreaEval`, `heAreaEval`) и модель ослепляемых `flashTeammateRisk` + отворот союзников (`E3`).
+- **Интеграция `nades.ai` и физика бросков (`D4.1`):**
+  - `tools/nades_ai/export_for_mapset.py`, `src/mapset.py`, `tools/map/map_manifest.json`: компактный индекс `nades_ai_index.json` (Mirage: `502/537` лайнапов, `154/154` комбо, `427.7 КБ`; Ancient: `501/546` лайнапов, `106/107` комбо, `351.8 КБ`).
+  - `engine/nades/{lineups,throw,throw-checks,flight}.js` + пересчёт `nadeguess.json`: `NAI_AIM`, `naiIndex()`, `naiRunup`, оптимизированный `nadeSolve()`. `nade_physics_test.js` — **58/58 PASS** (`Mirage 92.3% <=32u`, `Ancient 94.5% <=32u`).
+- **Планировщик выходов и CT гипотезы:**
+  - `engine/nades/plan.js`, `exec-sync.js`: `execPlanScoreCombo`/`execPlanBuild` (полные и partial комбо, очистка в `exuTick()` при переколле, защита носителя C4 и `plantspot` без регрессии `M2 Mirage MAGIXX`).
+  - `engine/bot/brain-t-phases.js`: замена статической `DELAY` (`F7`) на событийную готовность `execRoleReady(b, tt)`.
+  - `engine/bot/brain-ct.js`, `contact.js`, `decide.js`: многогипотезная реакция CT `ctUpdateHypotheses(K)` с анти-ping-pong гистерезисом и сохранением контр-утилити (`100%` контрфактическая изоляция).
+- **Верификация:** `verify_fast.py --no-cache` — **6/6 PASS** (вкл. `v652_d4_nades_tactics.test.js` и `aim_tests 10/10`), `inv_run.js --strict` 15k Mirage/Ancient — **EXIT 0**, `meta_know.js` — **6/6 годных пар чисто**, 12k контрольный прогон ускорился в **2.1–3.5×** (`Mirage 32.0s`, `Ancient 28.6s`, `prob.stall = 0`, `stuckBotTicks = 0`).
+
 ## 8 декабря 2026 · завершение этапа D3 (`v652-x20`, Ultra X20)
 
 - **Отчёт и реестр:** [D3_SECOND_AUDIT.md](docs/reports/D3_SECOND_AUDIT.md), [MECHANICS_REGISTRY.json](rebuild/mechanics-audit/MECHANICS_REGISTRY.json) (перепроверены все 67 пунктов: 25 `verified-v650`, 2 `verified-d1`, 1 `refuted-v650`, 17 `fixed-d3`, 21 `calibrated-keep`, 1 `deferred-d4`). Проведён систематический аудит 13 игровых владельцев.

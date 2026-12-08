@@ -1,5 +1,29 @@
 # sim-cs2 v652-x20 — точка продолжения (Ultra X20)
 
+## Завершение этапа D4 — Nades.ai, геометрия гранат, тактики и CT гипотезы (08.12.2026)
+
+Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  
+Демон `8080` (D2-сборка) и замороженные деревья (`v649`, `v650`, `v650a`) не затронуты.
+
+### 1. Что выполнено и проверено в D4 ([D4_NADES_REPORT.md](docs/reports/D4_NADES_REPORT.md))
+- **Минимальные зависимости D5 & `H2a` (`DEF_POS_CATALOG`, `OPP_MEM`, §6.7):**
+  - `DEF_POS_CATALOG` и `siteDefCenter(k)` (`engine/map/sites-spots.js`) заменили все боевые и гранатные ссылки на `GEO.anchor` (`H2a` → `fixed-d4`).
+  - `OPP_MEM` (`engine/team/tactics.js`, `ct-setup.js`, `round.js`): затухание `0.82`, честный сброс на смене сторон, мягкие модификаторы выбора.
+  - `sectorCoverageEval`, `flashTeammateRisk`, `mollyAreaEval`, `heAreaEval` (`smoke.js`, `look-peek.js`, `decide.js`, `throw-checks.js`, `self.js`, `damage.js`) закрыли `E3` (`fixed-d4`).
+- **Интеграция `nades.ai` (`tools/nades_ai/export_for_mapset.py`, `src/mapset.py`, `engine/nades/*`):**
+  - `nades_ai_index.json`: Mirage `502/537` лайнапов и `154/154` комбо (`427.7 КБ`); Ancient `501/546` лайнапов и `106/107` комбо (`351.8 КБ`).
+  - `NAI_AIM`, `naiIndex()`, `naiRunup`, оптимизация `nadeSolve()` (`flight.js`) и обновление `nadeguess.json`. `nade_physics_test.js` — **58/58 PASS**.
+- **Планировщик, событийные окна (`F7`) и CT гипотезы (`plan.js`, `exec-sync.js`, `brain-t-phases.js`, `brain-ct.js`, `contact.js`):**
+  - `execPlanBuild()` / `execPlanScoreCombo()` (полные/partial комбо, очистка в `exuTick()`, защита носителя C4 и `plantspot`), замена `DELAY` (`F7` → `fixed-d4`) на `execRoleReady(b, tt)`.
+  - `ctUpdateHypotheses(K)` и `ctBrainRotate(K)` с анти-ping-pong гистерезисом и 100% контрфактической изоляцией CT.
+- **Верификация D4:** `verify_fast --no-cache` — **6/6 PASS** (вкл. `v652_d4_nades_tactics.test.js` D4.1–D4.3 и `aim_tests 10/10`), `inv_run --strict` 15k Mirage/Ancient — **EXIT 0**, `meta_know.js` — **6/6 годных пар чисто**, 12k контрольный прогон ускорился до `32.0s` (Mirage, `-52.9%`) и `28.6s` (Ancient, `-71.4%`) при `prob.stall = 0`.
+
+### 2. Точный следующий шаг — переход к этапу D5
+1. Калибровка маршрутов ETA (`route_cal`), in-sim библиотека прострелов (`wallbangs`), независимый аудит звуковой системы (`SOUND_AUDIT.md`) и совместная приёмка связки D4+D5.
+2. После D5 — этап D6 (обязательно загрузить дизайн-скиллы §8.7 + `playwright-cli`), затем D7 (финальная интеграция, 3-точечный perf, видео-демонстрация MP4 и выкладка `8080`).
+
+---
+
 ## Завершение этапа D3 — повторный аудит механик, контракт знаний и 3D-взгляд (08.12.2026)
 
 Активная ветка и worktree: **`v652-x20`** в `C:\Projects\sim-cs2-v647a\scratch\v651-perf`.  

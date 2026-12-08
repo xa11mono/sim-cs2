@@ -318,9 +318,9 @@
     // ним — поворот ±AIM_LOCAL_YAW, наклон ±AIM_LOCAL_PIT шагом 0,5° при той же силе и прыжке (≈ 0,2 тыс. полётов вместо ≈ 2–6 тыс.);
     // вышло не хуже o.guessOk — это и есть ответ, иначе — полный перебор (он может только улучшить найденное)
     if (o.guess) {
-      var g = o.guess;
-      for (var gy = -AIM_LOCAL_YAW; gy <= AIM_LOCAL_YAW + 1e-9; gy += 0.5) { yaw = g.yaw + gy;
-        for (var gp = -AIM_LOCAL_PIT; gp <= AIM_LOCAL_PIT + 1e-9; gp += 0.5) tryOne(g.pitch + gp, g.strength, g.jump); }
+      var g = o.guess, locY = vel ? 2 : AIM_LOCAL_YAW, locP = vel ? 3 : AIM_LOCAL_PIT, locStep = vel ? 1 : 0.5;
+      for (var gy = -locY; gy <= locY + 1e-9; gy += locStep) { yaw = g.yaw + gy;
+        for (var gp = -locP; gp <= locP + 1e-9; gp += locStep) tryOne(g.pitch + gp, g.strength, g.jump); }
       yaw = yaw0;
       if (o.guessOnly || best.sc <= (o.guessOk != null ? o.guessOk : AIM_JUMP_IF)) return finish();
     }
@@ -353,8 +353,9 @@
     // стены и в обход угла) на полной силе (перебор прогона 152: все найденные — сила 1), наклон шагом AIM_STEP, затем уточнение
     // наклона у лучшего. Прогон 152: из отказов «не долетит» подбор пропускал бросок в 13 / 7 из 120 (Mirage / Ancient; перебор ± 40°)
     if (o.need && best.sc > o.need) {
-      for (var by = -AIM_BANK; by <= AIM_BANK; by += 4) { if (by === 0) continue; yaw = yaw0 + by;
-        for (var pt = -75; pt <= 45; pt += AIM_STEP) tryOne(pt, 1, best.jump); }
+      var bankStepY = vel ? 6 : 4, bankStepP = vel ? 6 : AIM_STEP;
+      for (var by = -AIM_BANK; by <= AIM_BANK; by += bankStepY) { if (by === 0) continue; yaw = yaw0 + by;
+        for (var pt = -75; pt <= 45; pt += bankStepP) tryOne(pt, 1, best.jump); }
       var yb = best.yaw, pb = best.pitch; [-2, 2].forEach(function (d) { yaw = yb + d; for (var q = -8; q <= 8; q += 2) tryOne(pb + q, 1, best.jump); });
       yaw = best.yaw;
       AIM_FINE.forEach(function (st) { var b0 = best; [-st, st].forEach(function (dp) { tryOne(b0.pitch + dp, b0.strength, b0.jump); }); });

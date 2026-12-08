@@ -22,14 +22,89 @@ var lastTacticId = null;
 // команд: за эту сторону против этого соперника в матче ещё не играли. Заменяет halfReview.
 var tacMem = {}, ctRead = [], roundHist = [], ctHabit = {}, tacHist = [], ctSetupHist = [], ctSetupMem = {};
 var MEM_BOX = {};
+// (D4 / D5 мин. зависимость §6.6) Контекстная модель памяти соперника между раундами:
+// строго раздельная по наблюдающим сторонам (CT наблюдает T, T наблюдает CT), дедуплицированная на раунд,
+// разделяющая наблюдения (obs) и информативные возможности (opp), с затуханием (decay = 0.82) и сбросом при смене сторон.
+var OPP_MEM_DECAY = 0.82;
+var OPP_MEM = { CT: { patterns: {}, seenRounds: {} }, T: { patterns: {}, seenRounds: {} } };
+function oppMemClone(m){
+  return JSON.parse(JSON.stringify(m || { CT: { patterns: {}, seenRounds: {} }, T: { patterns: {}, seenRounds: {} } }));
+}
+function oppMemReset(){
+  OPP_MEM = { CT: { patterns: {}, seenRounds: {} }, T: { patterns: {}, seenRounds: {} } };
+}
+function oppMemNewRound(){
+  ["CT", "T"].forEach(function(side){
+    var box = OPP_MEM[side] || (OPP_MEM[side] = { patterns: {}, seenRounds: {} });
+    box.seenRounds = {};
+    for(var k in box.patterns){
+      var p = box.patterns[k];
+      p.obs *= OPP_MEM_DECAY;
+      p.opp *= OPP_MEM_DECAY;
+      for(var ck in (p.ctx || {})){
+        p.ctx[ck].obs *= OPP_MEM_DECAY;
+        p.ctx[ck].opp *= OPP_MEM_DECAY;
+      }
+    }
+  });
+}
+function oppMemObserve(team, patternKey, hit, ctx){
+  if((team !== "CT" && team !== "T") || !patternKey) return;
+  var box = OPP_MEM[team] || (OPP_MEM[team] = { patterns: {}, seenRounds: {} });
+  var rNum = typeof roundNum === "number" ? roundNum : 0;
+  var ctxKey = (ctx && ctx.ctxKey) ? String(ctx.ctxKey) : ((ctx && ctx.site ? ctx.site : "") + "|" + (ctx && ctx.eco ? ctx.eco : ""));
+  var dedupKey = rNum + "|" + patternKey + "|" + ctxKey;
+  var prev = box.seenRounds[dedupKey];
+  var w = (ctx && typeof ctx.weight === "number" && ctx.weight > 0) ? ctx.weight : 1;
+  var P = box.patterns[patternKey] || (box.patterns[patternKey] = { obs: 0, opp: 0, hits: 0, trials: 0, lastRound: -1, ctx: {} });
+  if(prev !== undefined){
+    // Если в этом раунде сначала записали возможность без факта, а затем появился факт — обновляем obs без раздувания opp
+    if(hit && !prev.hit){
+      P.obs += prev.w;
+      P.hits += 1;
+      P.lastRound = rNum;
+      if(ctxKey && P.ctx[ctxKey]) P.ctx[ctxKey].obs += prev.w;
+      prev.hit = true;
+    }
+    return;
+  }
+  box.seenRounds[dedupKey] = { hit: !!hit, w: w };
+  P.opp += w;
+  P.trials += 1;
+  if(hit){ P.obs += w; P.hits += 1; }
+  P.lastRound = rNum;
+  if(ctxKey && ctxKey !== "|"){
+    var C = P.ctx[ctxKey] || (P.ctx[ctxKey] = { obs: 0, opp: 0 });
+    C.opp += w;
+    if(hit) C.obs += w;
+  }
+}
+function oppMemRate(team, patternKey, ctx){
+  var box = OPP_MEM[team], P = box && box.patterns && box.patterns[patternKey];
+  if(!P || P.opp <= 0) return { rate: 0.5, conf: 0, obs: 0, opp: 0, hits: 0, trials: 0, explain: "нет наблюдений" };
+  var priorW = 2.0, baseRate = (P.obs + 0.5 * priorW) / (P.opp + priorW);
+  var rate = baseRate;
+  var ctxKey = (ctx && ctx.ctxKey) ? String(ctx.ctxKey) : ((ctx && ctx.site ? ctx.site : "") + "|" + (ctx && ctx.eco ? ctx.eco : ""));
+  if(ctxKey && P.ctx && P.ctx[ctxKey] && P.ctx[ctxKey].opp >= 1.2){
+    var C = P.ctx[ctxKey];
+    var ctxRate = (C.obs + 0.5 * priorW) / (C.opp + priorW);
+    rate = baseRate * 0.6 + ctxRate * 0.4;
+  }
+  var conf = P.opp < 1.5 ? 0 : Math.min(1, (P.opp - 1.0) / 4.0);
+  var explain = "наблюдали " + P.hits + " из " + P.trials + " инф. раундов";
+  return { rate: rate, conf: conf, obs: +P.obs.toFixed(2), opp: +P.opp.toFixed(2), hits: P.hits, trials: P.trials, explain: explain };
+}
+function oppMemExplain(team, patternKey, ctx){
+  return oppMemRate(team, patternKey, ctx).explain;
+}
 function memSnapshot(){ return {tacMem:tacMem, ctRead:ctRead, roundHist:roundHist, ctHabit:ctHabit, tacHist:tacHist, ctSetupHist:ctSetupHist, ctSetupMem:ctSetupMem,
-  aggrObs:aggrObs, siteHeat:siteHeat, tSiteHist:tSiteHist, RMEM:RMEM, nadeLandHistory:nadeLandHistory, lastTacticId:lastTacticId}; }
+  aggrObs:aggrObs, siteHeat:siteHeat, tSiteHist:tSiteHist, RMEM:RMEM, nadeLandHistory:nadeLandHistory, lastTacticId:lastTacticId, OPP_MEM:oppMemClone(OPP_MEM)}; }
 function memRestore(M){ tacMem = M.tacMem; ctRead = M.ctRead; roundHist = M.roundHist; ctHabit = M.ctHabit; tacHist = M.tacHist; ctSetupHist = M.ctSetupHist; ctSetupMem = M.ctSetupMem;
-  aggrObs = M.aggrObs; siteHeat = M.siteHeat; tSiteHist = M.tSiteHist; rmemSet(M.RMEM); nadeLandSet(M.nadeLandHistory); lastTacticId = M.lastTacticId; }
+  aggrObs = M.aggrObs; siteHeat = M.siteHeat; tSiteHist = M.tSiteHist; rmemSet(M.RMEM); nadeLandSet(M.nadeLandHistory); lastTacticId = M.lastTacticId; OPP_MEM = oppMemClone(M.OPP_MEM); }
 // новый расклад: пустая память + профиль соперника по этому раскладу
 function memStart(){
   siteHeat = {A:1, B:1}; tSiteHist = []; rmemSet({awp:[], aggro:[], rush:[], midDeath:[]}); nadeLandSet({A:[], B:[]}); lastTacticId = null;
-  tacMem = {}; ctRead = []; roundHist = []; ctHabit = {}; tacHist = []; ctSetupHist = []; ctSetupMem = {}; aggrObs = {}; loadOppProfile();
+  tacMem = {}; ctRead = []; roundHist = []; ctHabit = {}; tacHist = []; ctSetupHist = []; ctSetupMem = {}; aggrObs = {}; oppMemReset(); loadOppProfile();
 }
 function resetMatchMemory(){ MEM_BOX = {}; bots.forEach(function(b){ setupSetMistakes(b, 0); }); memStart(); }
 // Профиль соперника: что команды выучили друг о друге за матч (тактики, что
@@ -262,6 +337,11 @@ function chooseTactic(){
     // (В142, v576: у ботов «уходим от стака» ×0,3 / ×1,4 / фейк ×2,5 давало 73 % выходов на B против 37 % без стака; про почти не уходят: после
     // стака A в 2 из 3 раундов выходы A 55 % против 62 % без стака — шансы ×0,75, 262 выхода, tools/shadow/plans_mirage.json) стак — только этот множитель
     if(rd.stack && t.site === rd.stack && t.style !== "fake") w *= STACK_K;
+    // (D4 §6.6) Контекстная память T о привычках CT (без чтения внутреннего плана CT): стак на сайте и склонность к ретейкам
+    var stkM = oppMemRate("T", "ct_stack_" + t.site, {site: t.site});
+    if(stkM.conf > 0.15 && stkM.rate > 0.6 && t.style !== "fake") w *= 1 - 0.18 * stkM.conf;
+    var rtkM = oppMemRate("T", "ct_retake_heavy", {site: t.site});
+    if(rtkM.conf > 0.15 && rtkM.rate > 0.58 && t.style === "fake") w *= 1 + 0.3 * rtkM.conf;
     return w;
   });
   if(rd.stack) readTxt = "читаем CT: "+rd.stack+" — стак "+rd.n+" из "+rd.of+" раундов → уходим от "+rd.stack+" / фейк на "+rd.stack;

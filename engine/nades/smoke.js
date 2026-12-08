@@ -262,3 +262,115 @@ var FIRE_HIT_SEC = 0.2, FIRE_HIT_MAX = 8, FIRE_MARGIN = 20;   // запас 20 H
 // (17.11, перестройка — модули) запись извне — только через хозяина (импорт модуля только для чтения): история бросков — память матча (tactics), сброс раунда (round); мир гранат на кадр повтора (replay)
 function nadeLandSet(v){ nadeLandHistory = v; }
 function nadeWorldSet(sm, fi, nd, fx){ smokes = sm; fires = fi; nadesInAir = nd; nadeFx = fx; }
+// (D4 / D5 мин. зависимость §6.7 + E3) Геометрия эффектов гранат и оценка покрытия секторов / риска ослепления своих
+function smokeRemainingSec(sm){
+  if(!sm || sm.until == null) return 0;
+  return Math.max(0, (sm.until - tick) / TICK_HZ);
+}
+function sectorCoverageEval(site, team){
+  var posList = typeof siteDefPositions === "function" ? siteDefPositions(site, {withLos: true}) : [];
+  var g = GEO[site];
+  if(!posList.length && g && g.tEntry){
+    var dc = typeof siteDefCenter === "function" ? siteDefCenter(site) : (g.anchor || SITES[site]);
+    posList = [{id: site+":def", name: "default", x: dc.x, y: dc.y, losEntries: [g.tEntry]}];
+  }
+  var covered = [], expiring = [], pending = [], open = [];
+  var airSmokes = (nadesInAir || []).filter(function(n){ return n.type === "smoke" && (!team || n.team === team || true); });
+  posList.forEach(function(pos){
+    var ents = (pos.losEntries && pos.losEntries.length) ? pos.losEntries : (g && g.tEntry ? [g.tEntry] : []);
+    if(!ents.length) return;
+    var activeHit = null, expHit = false, pendHit = false;
+    ents.forEach(function(ep){
+      for(var i = 0; i < smokes.length; i++){
+        var s = smokes[i], r = smokeRadiusNow(s);
+        if(r > 8 && segHitsCircle(pos.x, pos.y, ep.x, ep.y, s.x, s.y, r)){
+          activeHit = s;
+          if(smokeRemainingSec(s) <= 2.2) expHit = true;
+        }
+      }
+      if(!activeHit){
+        for(var j = 0; j < airSmokes.length; j++){
+          var na = airSmokes[j], nx = na.tx != null ? na.tx : na.aimX, ny = na.ty != null ? na.ty : na.aimY;
+          if(nx != null && ny != null && segHitsCircle(pos.x, pos.y, ep.x, ep.y, nx, ny, NADE.smoke.radius * 0.9)) pendHit = true;
+        }
+      }
+    });
+    if(activeHit){
+      if(expHit) expiring.push(pos);
+      else covered.push(pos);
+    } else if(pendHit){
+      pending.push(pos);
+    } else {
+      open.push(pos);
+    }
+  });
+  var total = posList.length;
+  var riskDen = Math.max(1, total);
+  var residualRisk = Math.min(1, (open.length + 0.5 * expiring.length + 0.25 * pending.length) / riskDen);
+  return {
+    site: site, total: total,
+    covered: covered, expiring: expiring, pending: pending, open: open,
+    coveredRatio: total ? covered.length / total : 0,
+    residualRisk: +residualRisk.toFixed(3)
+  };
+}
+function flashTeammateRisk(thrower, detPt, etaTicks){
+  if(!thrower || !detPt || detPt.x == null || detPt.y == null) return {risk: 0, victims: [], severe: false};
+  var K = (typeof MAP !== "undefined" && MAP && MAP.pxUnits) ? MAP.pxUnits : 2.5;
+  var tSec = Math.min(1.2, Math.max(0.1, (etaTicks != null ? etaTicks : 96) / TICK_HZ));
+  var victims = [], maxRisk = 0, severe = false;
+  bots.forEach(function(o){
+    if(!o || !o.alive || o.team !== thrower.team || o === thrower) return;
+    var nv = o._nv || [0, 0, 0];
+    var vxR = nv[0] / K, vyR = -nv[1] / K;
+    var px = o.x + vxR * tSec * 0.65, py = o.y + vyR * tSec * 0.65;
+    if(typeof insideSolidWall === "function" && insideSolidWall(px, py)){ px = o.x; py = o.y; }
+    var d0 = DM.hypot(o.x - detPt.x, o.y - detPt.y);
+    var d1 = DM.hypot(px - detPt.x, py - detPt.y);
+    var d = Math.min(d0, d1);
+    if(d > 950) return;
+    var visNow = hasVision(o.x, o.y, detPt.x, detPt.y);
+    var visPred = hasVision(px, py, detPt.x, detPt.y);
+    if(!visNow && !visPred) return;
+    var refX = visPred ? px : o.x, refY = visPred ? py : o.y;
+    var ang = DM.atan2(detPt.y - refY, detPt.x - refX);
+    var off = o.facing === undefined ? 0 : Math.abs(DM.wrapPi(ang - o.facing));
+    var dirK = off < 0.55 ? 1 : (off < 1.6 ? 0.5 : 0.12);
+    var blindEst = BAL.flashMax * dirK * Math.max(0, 1 - d / 1100);
+    if(blindEst < 0.4) return;
+    var inFight = !!(o._sawEnemy || (o.lastIntel && !o.lastIntel.src && tick - o.lastIntel.tick <= 48));
+    var rScore = Math.min(1, (blindEst / BAL.flashMax) * (inFight ? 1.35 : 0.85));
+    if(rScore > maxRisk) maxRisk = rScore;
+    if((inFight && blindEst >= 0.9) || (off < 0.85 && d < 360 && blindEst >= 1.35)) severe = true;
+    victims.push({id: o.id, dist: Math.round(d), estSec: +blindEst.toFixed(2), inFight: inFight, risk: +rScore.toFixed(2)});
+  });
+  return {risk: +maxRisk.toFixed(2), victims: victims, severe: severe};
+}
+function mollyAreaEval(detPt, type){
+  if(!detPt || detPt.x == null) return {radius: 0, allyDanger: false, smokedOut: false, escapeRoutes: 0};
+  var r = fireRangePx(type || "molly");
+  var smokedOut = (smokes || []).some(function(sm){ return DM.hypot(sm.x - detPt.x, sm.y - detPt.y) < smokeRadiusNow(sm) + r * MOLLY_SMOKE_TOUCH; });
+  var allyDanger = false;
+  var esc = 0;
+  for(var k = 0; k < 4; k++){
+    var a = k * Math.PI * 0.5, tx = detPt.x + DM.cos(a) * (r + 36), ty = detPt.y + DM.sin(a) * (r + 36);
+    if(!insideSolidWall(tx, ty) && !crossesWall(detPt.x, detPt.y, tx, ty)) esc++;
+  }
+  return {radius: Math.round(r), smokedOut: smokedOut, allyDanger: allyDanger, escapeRoutes: esc};
+}
+function heAreaEval(detPt, team){
+  if(!detPt || detPt.x == null) return {radius: NADE.he.radius, allyRisk: false, enemyHits: 0};
+  var r = NADE.he.radius, allyRisk = false, enemyHits = 0;
+  if(team){
+    bots.forEach(function(o){
+      if(!o.alive || o.team !== team) return;
+      if(DM.hypot(o.x - detPt.x, o.y - detPt.y) < r && hasLOS(detPt.x, detPt.y, o.x, o.y, detPt.z != null ? detPt.z : null, o.z)) allyRisk = true;
+    });
+    var BL = typeof kvLast === "function" ? kvLast(team) : {};
+    for(var eid in BL){
+      var q = BL[eid];
+      if(q && tick - q.tick <= 5 * TICK_HZ && DM.hypot(q.x - detPt.x, q.y - detPt.y) <= r) enemyHits++;
+    }
+  }
+  return {radius: r, allyRisk: allyRisk, enemyHits: enemyHits};
+}

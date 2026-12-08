@@ -144,6 +144,16 @@ function exuReassign(it, tt){
 // каждый тик (из tBrain): задания → записи; пропавшее задание без броска — провал (с причиной); провал критичной до выхода — переназначение
 function exuTick(tt){
   if(!tt || !tt.site || roundState !== "live") return;
+  // (D4 §6.3) При переколле / смене сайта очищаем устаревшие комбо-задания и отложенные ожидания
+  bots.forEach(function(b){
+    if(b.team !== "T" || !b.alive) return;
+    if(b.nadeTask && b.nadeTask.comboId && b.nadeTask.site && b.nadeTask.site !== tt.site){
+      nadeTaskEnd(b, "переколл — отмена комбо", 1, true);
+    }
+    if(tt.phase === "execute" && b.nadeTask && b.nadeTask.notBefore && b.nadeTask.notBefore > tick + 3*TICK_HZ){
+      b.nadeTask.notBefore = tick;
+    }
+  });
   var E = exuCur(), seen = exuScan(tt), secLeft = ROUND_TIME_SEC - (simTime - roundStartTime);
   Object.keys(E.items).forEach(function(k){
     var it = E.items[k];

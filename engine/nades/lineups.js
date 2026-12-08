@@ -4,9 +4,60 @@ var LINEUPS_KEY = MAP.store + "-lineups-v1";
 var USER_LINEUPS = [];
 function luNormalizeEntry(L){
   if(!L || typeof L !== "object") return L;
-  var t = L.type || L.grenade || L.nadeType || L.weapon;
-  if(t && typeof nadeCanonType === "function") return Object.assign({}, L, {type: nadeCanonType(String(t).toLowerCase())});
-  return L;
+  var rawT = L.type || L.grenade || L.nadeType || L.sim_nade_type || L.grenade_type || L.weapon;
+  var tp = (rawT && typeof nadeCanonType === "function") ? nadeCanonType(String(rawT).toLowerCase()) : L.type;
+  var tm = (L.side && !L.team) ? (String(L.side).toUpperCase() === "CT" ? "CT" : "T") : L.team;
+  var fr = (!L.from && L.setup_sim_radar) ? {x: L.setup_sim_radar.x, y: L.setup_sim_radar.y, z: L.setup_sim_radar.z} : L.from;
+  var to = (!L.to && L.destination_sim_radar) ? {x: L.destination_sim_radar.x, y: L.destination_sim_radar.y, z: L.destination_sim_radar.z} : L.to;
+  var am = (!L.aim && L.aim_angles) ? {yaw: L.aim_angles.yaw, pitch: L.aim_angles.pitch, strength: 1, jump: !!(L.mechanics && L.mechanics.jump_throw), duck: !!(L.mechanics && L.mechanics.stance === "crouching")} : L.aim;
+  var po = (L.cross_side_pickup_flag !== undefined && L.pickupOnly === undefined) ? !!L.cross_side_pickup_flag : L.pickupOnly;
+  return Object.assign({}, L, {type: tp, team: tm, from: fr, to: to, aim: am, pickupOnly: po});
+}
+var NAI_IDX = null;
+function naiIndex(){
+  if(NAI_IDX && NAI_IDX.src === MAP.nades_ai_index) return NAI_IDX;
+  var src = MAP && MAP.nades_ai_index;
+  var byTeamSite = {}, byId = {}, byNaiId = {}, combosBy = {};
+  var lineups = (src && Array.isArray(src.lineups)) ? src.lineups : [];
+  lineups.forEach(function(l){
+    byId[l.id] = l;
+    if(l.naiId) byNaiId[l.naiId] = l;
+    var k = l.team + "|" + (l.site || "any");
+    (byTeamSite[k] || (byTeamSite[k] = [])).push(l);
+  });
+  var combos = (src && Array.isArray(src.combos)) ? src.combos : [];
+  combos.forEach(function(c){
+    var k = c.team + "|" + (c.site || "any");
+    (combosBy[k] || (combosBy[k] = [])).push(c);
+  });
+  NAI_IDX = {src: src, lineups: lineups, combos: combos, byTeamSite: byTeamSite, byId: byId, byNaiId: byNaiId, combosBy: combosBy};
+  return NAI_IDX;
+}
+function naiLineupsBy(team, site, trigger, type){
+  var I = naiIndex(), list = (I.byTeamSite[team + "|" + site] || []).concat(site !== "any" ? (I.byTeamSite[team + "|any"] || []) : []);
+  return list.filter(function(l){ return (!trigger || l.trigger === trigger) && (!type || l.type === type); });
+}
+function naiCombosBy(team, site, tacticId){
+  var I = naiIndex(), list = I.combosBy[team + "|" + site] || [];
+  if(!tacticId) return list;
+  var matched = [], rest = [];
+  list.forEach(function(c){
+    if((c.tactics || []).indexOf(tacticId) >= 0 || (c.setups || []).indexOf(tacticId) >= 0) matched.push(c);
+    else rest.push(c);
+  });
+  return matched.concat(rest);
+}
+function naiLineupById(id){
+  var I = naiIndex();
+  return I.byId[id] || I.byNaiId[id] || null;
+}
+function naiBotCanThrow(b, l){
+  if(!b || !b.alive || !b.nades || !l) return false;
+  if(l.pickupOnly){
+    if((b.team === "CT" && l.type === "molly" && (b.nades.molly||0) <= 0) ||
+       (b.team === "T" && l.type === "inc" && (b.nades.inc||0) <= 0)) return false;
+  }
+  return isFireNade(l.type) ? fireNadeCount(b.nades) > 0 : (b.nades[l.type]||0) > 0;
 }
 function importNadeAiLineups(arr){
   if(!Array.isArray(arr)) return [];
@@ -349,16 +400,16 @@ function builtinLineups(){
   if(!GEO.A || !GEO.B) return [];
   var out = [], mid = function(a, b2, f){ f = f == null ? 0.5 : f; return {x:a.x+(b2.x-a.x)*f, y:a.y+(b2.y-a.y)*f}; };
   ["A","B"].forEach(function(k){
-    var g = GEO[k], st = SITES[k];
+    var g = GEO[k], st = SITES[k], dc = siteDefCenter(k);
     out.push({key:"T.exec.ctEntry."+k, team:"T", type:"smoke", trigger:"exec", site:k, name:"вход CT", from:g.tStage, to:g.ctEntry});
-    out.push({key:"T.exec.cross."+k, team:"T", type:"smoke", trigger:"exec", site:k, name:"кросс", from:g.tStage, to:mid(g.anchor, g.ctEntry)});
+    out.push({key:"T.exec.cross."+k, team:"T", type:"smoke", trigger:"exec", site:k, name:"кросс", from:g.tStage, to:mid(dc, g.ctEntry)});
     out.push({key:"T.exec.flash."+k, team:"T", type:"flash", trigger:"exec", site:k, name:"под пик энтри", from:g.tStage, to:mid(g.tEntry, st, 0.35)});
-    out.push({key:"T.exec.molly."+k, team:"T", type:"molly", trigger:"exec", site:k, name:"выжечь опорника / любимый угол", from:g.tStage, to:g.anchor});
+    out.push({key:"T.exec.molly."+k, team:"T", type:"molly", trigger:"exec", site:k, name:"выжечь опорника / любимый угол", from:g.tStage, to:dc});
     out.push({key:"T.fake.smoke."+k, team:"T", type:"smoke", trigger:"setup", site:k, name:"фейк-смок (фейк на "+k+")", from:g.tStage, to:g.ctEntry});
     out.push({key:"T.fake.flash."+k, team:"T", type:"flash", trigger:"setup", site:k, name:"фейк-флешка (фейк на "+k+")", from:g.tStage, to:mid(g.tEntry, st, 0.4)});
     out.push({key:"T.pp.molly."+k, team:"T", type:"molly", trigger:"postplant", site:k, name:"на дефуз", from:g.tEntry, to:st.plant || st});
-    out.push({key:"CT.call.smoke."+k, team:"CT", type:"smoke", trigger:"call", site:k, name:"перекрыть вход", from:g.anchor, to:g.tEntry});
-    out.push({key:"CT.take.he."+k, team:"CT", type:"he", trigger:"exec", site:k, name:"в смок — не дать занять сайт", from:g.anchor, to:mid(g.tEntry, st, 0.35)});
+    out.push({key:"CT.call.smoke."+k, team:"CT", type:"smoke", trigger:"call", site:k, name:"перекрыть вход", from:dc, to:g.tEntry});
+    out.push({key:"CT.take.he."+k, team:"CT", type:"he", trigger:"exec", site:k, name:"в смок — не дать занять сайт", from:dc, to:mid(g.tEntry, st, 0.35)});
     out.push({key:"CT.retake.flash."+k, team:"CT", type:"flash", trigger:"retake", site:k, name:"ретейк", from:g.ctEntry, to:st.plant || st});
     out.push({key:"CT.retake.smoke."+k, team:"CT", type:"smoke", trigger:"retake", site:k, name:"отрезать вход T", from:g.ctEntry, to:g.tEntry});
   });

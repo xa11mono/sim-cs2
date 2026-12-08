@@ -262,7 +262,7 @@ function ctClutch(b, ct){
   // (один вход, максимум два), от остальных входов закрыться стеной
   if((!C.dynT || tick - C.dynT > 3*TICK_HZ || C.ptSite !== k)){
     C.dynT = tick;
-    var E = threatEntrances("CT", g.anchor, 280).filter(function(e){ return e.w > 0.03; });
+    var E = threatEntrances("CT", defCtr, 280).filter(function(e){ return e.w > 0.03; });
     if(E.length){
       var see = [E[0].pt]; if(E[1] && E[1].w > 0.6*E[0].w) see.push(E[1].pt);
       var hide = E.slice(see.length).filter(function(e){ return e.w > 0.15*E[0].w; }).map(function(e){ return e.pt; });
@@ -270,16 +270,16 @@ function ctClutch(b, ct){
       if(sig !== C.sig){
         C.sig = sig;
         // главный вход видеть обязательно (must), остальные — по возможности закрыть
-        var sp = pickSpots("clutchdyn"+sig, g.anchor, 1, {team: "CT", rMax:340, minGap:60, must:[see[0]], see:see, hideFrom:hide})[0] ||
-                 pickSpots("clutchdyn2"+sig, g.anchor, 1, {team: "CT", rMax:340, minGap:60, see:see, hideFrom:hide})[0];
+        var sp = pickSpots("clutchdyn"+sig, defCtr, 1, {team: "CT", rMax:340, minGap:60, must:[see[0]], see:see, hideFrom:hide})[0] ||
+                 pickSpots("clutchdyn2"+sig, defCtr, 1, {team: "CT", rMax:340, minGap:60, see:see, hideFrom:hide})[0];
         if(sp){ C.pt = sp; C.ptSite = k; C.look = see[0];
           voiceLog("CT", "clutchpos"+sig, b.id, "встаю под "+calloutName(see[0].x, see[0].y).replace(/^на /,"")+(hide.length ? ", закрываюсь от остальных входов" : "")); }
       }
     }
   }
   if(!C.pt || C.ptSite !== k){
-    var sps = pickSpots("clutch"+k, g.anchor, 3, {team: "CT", rMax:260, minGap:60, see:[g.tEntry], hideFrom:[g.tStage]});
-    C.pt = sps[weightedPick(sps.length, roundNum*37 + matchNum*11)] || g.anchor; C.ptSite = k;
+    var sps = pickSpots("clutch"+k, defCtr, 3, {team: "CT", rMax:260, minGap:60, see:[g.tEntry], hideFrom:[g.tStage]});
+    C.pt = sps[weightedPick(sps.length, roundNum*37 + matchNum*11)] || defCtr; C.ptSite = k;
   }
   setPost(b, C.pt, C.look || g.tEntry, true, "clutch:"+k);
   return true;

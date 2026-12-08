@@ -194,18 +194,23 @@ function prePeekDecide(b, C, zB){
   // должна хлопнуть у него перед глазами: на линии "держащий → край угла"
   var hPos = holder ? {x:holder.x, y:holder.y} : null;
   if(!hPos){ var bz0 = -1, bv0 = 0; [zB].concat(BZ.nbr[zB]||[]).forEach(function(j){ var v = beliefZoneKnownB(b, j); if(v > bv0 && BZ.cent[j]){ bv0 = v; bz0 = j; } }); if(bz0 >= 0) hPos = BZ.cent[bz0]; }
-  var popPt = C.beyond;
+  var popPt = C.beyond, bestPop = null, bestPopSc = -Infinity;
   if(hPos){ var fr = [0.35, 0.5, 0.22, 0.65];
     for(var fi=0; fi<fr.length; fi++){ var P = {x: C.pt.x + (hPos.x-C.pt.x)*fr[fi], y: C.pt.y + (hPos.y-C.pt.y)*fr[fi]};
-      if(!insideSolidWall(P.x, P.y) && hasLOS(hPos.x, hPos.y, P.x, P.y) && DM.hypot(P.x-hPos.x, P.y-hPos.y) > 90){ popPt = P; break; } } }
-  // (v506, владелец 04.11: «флешка тиммейту под пик — очень часто так выбивают позиции: один флешит, второй выходит») — просьба «накиньте
-  // флешку» (plan: nadeAskFlash — ближайший свой, с лайнапа рядом или с места; 05.11 — не только в TRADE_R); пикер ждёт хлопка и выходит.
-  // Нет такого — флешка себе, как было
-  if(holder){ var whyM = "флешу под пик "+b.id+" ("+calloutName(C.beyond.x, C.beyond.y)+")", fm = nadeAskFlash(b, popPt, whyM);
+      if(insideSolidWall(P.x, P.y) || !hasVision(hPos.x, hPos.y, P.x, P.y) || DM.hypot(P.x-hPos.x, P.y-hPos.y) <= 90) continue;
+      // (D4, E3) Модель ослепляемых: выбираем точку хлопка, которая слепит позицию врага и минимально рискует ослепить своих
+      var riskP = typeof flashTeammateRisk === "function" ? flashTeammateRisk(b, P, 96) : {risk:0, severe:false};
+      var scP = (riskP.severe ? -5 : 1 - riskP.risk) - Math.abs(fr[fi] - 0.35) * 0.2;
+      if(scP > bestPopSc){ bestPopSc = scP; bestPop = P; }
+    }
+    if(bestPop) popPt = bestPop;
+  }
+  var popRisk = typeof flashTeammateRisk === "function" ? flashTeammateRisk(b, popPt, 96) : {risk:0, severe:false};
+  if(holder && !popRisk.severe){ var whyM = "флешу под пик "+b.id+" ("+calloutName(C.beyond.x, C.beyond.y)+")", fm = nadeAskFlash(b, popPt, whyM);
     if(fm){ b._ppMate = null;
       if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — "+fm.id+" флешит мне, выхожу под хлопок"); }
       return; } }
-  if(b.nades && b.nades.flash > 0 && !b.nadeTask && b._ppFlashR !== roundNum && (holder) && assignNade(b, "flash", popPt, "флешу себе под пик", {now:true, range:700}).ok){
+  if(b.nades && b.nades.flash > 0 && !b.nadeTask && b._ppFlashR !== roundNum && holder && !popRisk.severe && assignNade(b, "flash", popPt, "флешу себе под пик", {now:true, range:700}).ok){
     b._ppFlashR = roundNum; b._ppWaitUntil = tick + 40; b._ppMate = null;
     if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — флешу себе и выхожу"); }
     return;

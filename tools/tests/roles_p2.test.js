@@ -21,5 +21,5 @@ test('T4-X10: 2-1-2 ротатор и роумер используют согл
   const s = src('engine/bot/brain-ct-players.js');
   assert.equal(s.includes('var ks = "A";'), false, 'ротатор 2-1-2 не должен хардкодить ks = "A"');
   assert.ok(s.includes('var ks = siteHeat.A >= siteHeat.B ? "A" : "B";'));
-  assert.ok(s.includes('proRolePost(b, "roam", PRO_ROLE.roam212, GEO[ko2].anchor, GEO[ko2].tEntry, "anchor2"+ko2)'));
+  assert.ok(/proRolePost\(b,\s*"roam",\s*PRO_ROLE\.roam212,\s*(?:GEO\[ko2\]\.anchor|dcR),\s*GEO\[ko2\]\.tEntry,\s*"anchor2"\+ko2\)/.test(s));
 });

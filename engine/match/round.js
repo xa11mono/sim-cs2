@@ -263,6 +263,7 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
   bots.forEach(function(b){ damageSetRoundKills(b, 0); damageSetRoundDmg(b, 0); damageSetDmgBy(b, null); damageSetBlindBy(b, null); placeResetPost(b); taskSetAtPost(b, false); bombActReset(b); retakeSetSaveSpot(b, null); huntSetHuntIdx(b, undefined); huntSetHuntArrive(b, 0); lurkSetLurkIdx(b, 0); lurkSetLurkArr(b, 0); lurkSetLurkPh(b, undefined); });
   spotCache = {};
   resetNades();
+  if(typeof oppMemNewRound === "function") oppMemNewRound();
   buyPhase();   // (v428) выбор тактики — внутри, до закупа
   resetBomb();
   logEvent("Раунд "+roundNum+" начался");

@@ -1445,6 +1445,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "covList",
     "hasLOS",
     "m3",
@@ -1459,6 +1460,8 @@
    "from": "walls-heights-cover.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "covList",
     "hasLOS",
     "plantBlock",
@@ -1471,12 +1474,21 @@
    "from": "walls-heights-cover.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "covList",
     "hasLOS",
     "plantBlock",
     "visFloorAt",
     "visParts",
     "visReady"
+   ]
+  },
+  "DEF_POS_CATALOG": {
+   "from": "sites-spots.js",
+   "via": [
+    "builtinAllowed",
+    "builtinLineups"
    ]
   },
   "FIRE_BODY": {
@@ -1596,6 +1608,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3",
     "nadeTraceFn",
@@ -1617,7 +1630,8 @@
    "via": [
     "allLineups",
     "buildWaypointPath",
-    "builtinAllowed"
+    "builtinAllowed",
+    "builtinLineups"
    ]
   },
   "M3_TRIPL_MAX": {
@@ -1634,6 +1648,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3",
     "nadeTraceFn",
@@ -1646,6 +1661,8 @@
    "from": "knowledge.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -1660,6 +1677,8 @@
    "from": "knowledge.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -1722,6 +1741,8 @@
    "from": "navmesh.ts",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -1737,6 +1758,8 @@
    "from": "navmesh.ts",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -1764,6 +1787,8 @@
    "from": "paths.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "navAt"
    ]
   },
@@ -1777,6 +1802,8 @@
    "from": "levels.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -1803,6 +1830,8 @@
    "from": "knowledge.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -1817,6 +1846,13 @@
    "from": "sites-spots.js",
    "via": [
     "plantBlock"
+   ]
+  },
+  "POS": {
+   "from": "ct-setup.js",
+   "via": [
+    "builtinAllowed",
+    "builtinLineups"
    ]
   },
   "PRO_COVER": {
@@ -1846,10 +1882,19 @@
     "builtinAllowed"
    ]
   },
+  "PRO_ROLE": {
+   "from": "pro-positions.js",
+   "via": [
+    "builtinAllowed",
+    "builtinLineups"
+   ]
+  },
   "R7": {
    "from": "geometry3d.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3Line",
     "visParts"
@@ -1864,6 +1909,8 @@
   "R7_KIND": {
    "from": "geometry3d.js",
    "via": [
+    "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3Line",
     "visParts"
@@ -1890,6 +1937,8 @@
   "SMOKE_GROW": {
    "from": "smoke.js",
    "via": [
+    "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "smokeBlocks",
     "smokeRadiusNow"
@@ -1923,6 +1972,8 @@
    "from": "vision.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "visFloorAt",
     "visParts",
@@ -1944,6 +1995,8 @@
   "VIS_SLAB": {
    "from": "vision.js",
    "via": [
+    "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "visParts"
    ]
@@ -1952,6 +2005,8 @@
    "from": "vision.js",
    "via": [
     "buildWaypointPath",
+    "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "visFloorAt",
     "visParts",
@@ -1976,6 +2031,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "visFloorAt",
     "visParts",
@@ -2012,6 +2068,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -2028,6 +2085,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -2044,6 +2102,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3",
     "nadeTraceFn",
@@ -2058,6 +2117,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3",
     "nadeTraceFn",
@@ -2072,6 +2132,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3",
     "nadeTraceFn",
@@ -2086,6 +2147,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3",
     "nadeTraceFn",
@@ -2100,6 +2162,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "hasLOS",
     "m3",
     "nadeTraceFn",
@@ -2111,7 +2174,16 @@
   "ZONE_DEFAULT_LABEL": {
    "from": "intel.js",
    "via": [
+    "builtinAllowed",
+    "builtinLineups",
     "zoneUserName"
+   ]
+  },
+  "ZONE_SYNONYMS": {
+   "from": "intel.js",
+   "via": [
+    "builtinAllowed",
+    "builtinLineups"
    ]
   },
   "_POLY_BB": {
@@ -2120,6 +2192,7 @@
     "allLineups",
     "buildWaypointPath",
     "builtinAllowed",
+    "builtinLineups",
     "calloutName",
     "covList",
     "hasLOS",
@@ -2127,8 +2200,7 @@
     "nadeTraceFn",
     "navAt",
     "plantBlock",
-    "visFloorAt",
-    "visParts"
+    "visFloorAt"
    ]
   },
   "_WB": {
@@ -2141,6 +2213,13 @@
    "from": "task.js",
    "via": [
     "wallBoxes"
+   ]
+  },
+  "_zbnCache": {
+   "from": "intel.js",
+   "via": [
+    "builtinAllowed",
+    "builtinLineups"
    ]
   },
   "_zoneSide": {
@@ -2177,6 +2256,13 @@
    "from": "zones.js",
    "via": [
     "navMapPoint"
+   ]
+  },
+  "spotCache": {
+   "from": "sites-spots.js",
+   "via": [
+    "builtinAllowed",
+    "builtinLineups"
    ]
   },
   "wallSegs": {

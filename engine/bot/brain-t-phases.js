@@ -70,7 +70,7 @@ function tBrainSetup(K){
           var lk = [GEO.A.tEntry, GEO.B.tEntry, GEO.tMidLook].filter(Boolean).sort(function(a, c){ return DM.hypot(a.x-Zp.x, a.y-Zp.y) - DM.hypot(c.x-Zp.x, c.y-Zp.y); })[0];
           // (v519, А-27: «не должно быть якорей в полностью открытых местах» — стоял в центре мида под Short, Connector, Window) место — укрытое
           // от сторон CT (мид CT, сайты), видеть вход — как было
-          groupPost([b], Zp, lk, tag, {team: "T", rMax:160, minGap:50, see:[lk], zone: zn0 ? zoneIdAt(Zp.x, Zp.y) : null, hideFrom:[GEO.ctMid, GEO.A.anchor, GEO.B.anchor].filter(Boolean)});   // (Г4, п.13: «default:Side Alley» стоял на T Spawn)
+          groupPost([b], Zp, lk, tag, {team: "T", rMax:160, minGap:50, see:[lk], zone: zn0 ? zoneIdAt(Zp.x, Zp.y) : null, hideFrom:[GEO.ctMid, siteDefCenter("A"), siteDefCenter("B")].filter(Boolean)});   // (Г4, п.13: «default:Side Alley» стоял на T Spawn)
         });
       } else {
         groupPost(K.pick(["support"]), K.tt.tMidPt || GEO.tMid, GEO.tMidLook, "tmid", K.midOpt);
@@ -102,7 +102,7 @@ function tBrainSetup(K){
             voiceLog("T", "splitdec"+gi+roundNum, mem[0].id, GN.dec[gi] === "merge" ? "своего сняли — сплит отменяем, иду к основной" : "своего сняли — держу здесь, отвлекаю ротацию");
             logEvent("T: сплит — в группе «"+(G.stage || "?")+"» погиб свой — "+(GN.dec[gi] === "merge" ? "к основной группе" : "держат позицию")); }
           if(GN.dec[gi] === "merge"){ var GM = K.tac.groups[gMain], spM = GM.stage ? (zonePoint(GM.stage, K.g.tStage) || K.g.tStage) : K.g.tStage, lkM = GM.look ? (zonePoint(GM.look, spM) || K.g.tEntry) : K.g.tEntry;
-            mem.forEach(function(b){ routeDrop(b); stageSetStageInfo(b, {from:spM, to:lkM, look: GM.look ? SITES[K.tt.site] : K.g.anchor, round:roundNum}); });
+            mem.forEach(function(b){ routeDrop(b); stageSetStageInfo(b, {from:spM, to:lkM, look: GM.look ? SITES[K.tt.site] : siteDefCenter(K.tt.site), round:roundNum}); });
             groupPost(mem, spM, lkM, "stage"+K.tt.site+(GM.stage ? ":"+GM.stage : ""), {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lkM], see:[lkM]});
             return; }
         }
@@ -112,7 +112,7 @@ function tBrainSetup(K){
         var sp = G.stage ? (zonePoint(G.stage, K.g.tStage) || K.g.tStage) : K.g.tStage;
         var lk = G.look ? (zonePoint(G.look, sp) || K.g.tEntry) : K.g.tEntry;
         var tag = "stage"+K.tt.site+(G.stage ? ":"+G.stage : "");
-        mem.forEach(function(b){ stageSetStageInfo(b, {from:sp, to:lk, look: G.look ? SITES[K.tt.site] : K.g.anchor, round:roundNum}); });
+        mem.forEach(function(b){ stageSetStageInfo(b, {from:sp, to:lk, look: G.look ? SITES[K.tt.site] : siteDefCenter(K.tt.site), round:roundNum}); });
         groupPost(mem, sp, lk, tag, {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lk], see:[lk]});
       });
     } else if(K.tac.style === "exec"){
@@ -132,12 +132,12 @@ function tBrainSetup(K){
       // его входу, показывается, кидает смок/флешку (лёркер и так там же) —
       // чтобы CT перетянули туда ротацию. Потом настоящий выход, а фейкеры
       // догоняют второй волной.
-      var fk = K.tac.fake, gf = GEO[fk];
+      var fk = K.tac.fake, gf = GEO[fk], fkDef = siteDefCenter(fk);
       stagePost(K.pick(["entry","awp","igl"]), K.tt.site);
       var fakers = K.pick(["support"]);
       // копим факт "видели опорника у фейкового сайта" пока не поздно — читать
       // фейк можно только если реально знаем, что там кто-то БЫЛ
-      if(!K.tt._fakeCtSeen && intelEstimate("T", gf.anchor.x, gf.anchor.y, 550, 4*TICK_HZ).n > 0) K.tt._fakeCtSeen = tick;
+      if(!K.tt._fakeCtSeen && intelEstimate("T", fkDef.x, fkDef.y, 550, 4*TICK_HZ).n > 0) K.tt._fakeCtSeen = tick;
       // (C-5, v651) «видели кого-то у фейкового сайта» — по центру сайта (само знание о стороне), а не только по
       // синтетической опорной точке: враг, видимый на любой части фейкуемого сайта, — то же основание считать, что за ним следят
       if(!K.tt._fakeCtSeen && intelEstimate("T", SITES[fk].x, SITES[fk].y, 620, 4*TICK_HZ).n > 0) K.tt._fakeCtSeen = tick;
@@ -149,21 +149,21 @@ function tBrainSetup(K){
           if(fakers[0]) voiceLog("T", "fake"+fk, fakers[0].id, "делаю фейк на "+fk+", вы ждите на "+K.tt.site); }
         var fakeDied = teamIntel.T.sig.some(function(sg){ return sg.type === "died" && tick - sg.tick < 10*TICK_HZ && DM.hypot(sg.x-gf.tEntry.x, sg.y-gf.tEntry.y) < 450; });
         if(fakeDied){ stagePost(fakers, fk); if(!K.tt._fakeHoldLog){ K.tt._fakeHoldLog = true; logEvent("T: на фейке сняли своего — второй не лезет туда же, держит"); } }
-        else groupPost(fakers, gf.tEntry, gf.anchor, "fake"+fk, {team: "T", rMax:120, minGap:40, see:[gf.anchor]});
+        else groupPost(fakers, gf.tEntry, fkDef, "fake"+fk, {team: "T", rMax:120, minGap:40, see:[fkDef]});
         // раздел 13: "купились ли CT на фейк" — IGL примерно оценивает это по
         // своей же инфе (не телепатия): опорник фейкового сайта, которого
         // фейкеры видели вначале, пропал из поля зрения/по последней инфе
         // (beliefLast+CLEARZ) — похоже, ушёл ротой на настоящий сайт. Читается один
         // раз за фейк, не каждый тик, и не идеально (IGL может ошибиться).
         if(!K.tt._fakeRead && tick - K.tt.fakeOn > 5*TICK_HZ && tick - K.tt.fakeOn < 16*TICK_HZ){
-          var fkZ = zoneIdAt(gf.anchor.x, gf.anchor.y);
+          var fkZ = zoneIdAt(fkDef.x, fkDef.y);
           var sawCtAtFakeEarly = !!K.tt._fakeCtSeen;
           var clearedNow = fkZ && CLEARZ.T[fkZ] && CLEARZ.T[fkZ].tick > K.tt.fakeOn;
-          var stillThere = intelEstimate("T", gf.anchor.x, gf.anchor.y, 450, 5*TICK_HZ).n > 0;
+          var stillThere = intelEstimate("T", fkDef.x, fkDef.y, 450, 5*TICK_HZ).n > 0;
           // "не видно" ≠ "ушёл" — читаем "пусто" только если кто-то из фейкеров
           // реально смотрит туда прямо сейчас (иначе просто не в курсе, а не
           // "точно знаем, что там пусто")
-          var watchingNow = K.ts.some(function(o){ return o.alive && (DM.hypot(o.x-gf.anchor.x, o.y-gf.anchor.y) < 380 || (DM.hypot(o.x-gf.anchor.x, o.y-gf.anchor.y) < 600 && hasVision(o.x, o.y, gf.anchor.x, gf.anchor.y))); });
+          var watchingNow = K.ts.some(function(o){ return o.alive && (DM.hypot(o.x-fkDef.x, o.y-fkDef.y) < 380 || (DM.hypot(o.x-fkDef.x, o.y-fkDef.y) < 600 && hasVision(o.x, o.y, fkDef.x, fkDef.y))); });
           if(sawCtAtFakeEarly && watchingNow && (clearedNow || !stillThere)){
             K.tt._fakeRead = tick;
             var save = Math.min(8*TICK_HZ, Math.max(0, K.tt.execTick - tick - 4*TICK_HZ));
@@ -199,10 +199,31 @@ function tBrainSetup(K){
 }
 
 // часть tBrain (Р3.2 команда, разрезание в прежнем порядке) — ветка строк 588–850 исходного tBrain
+// (D4 / F7) Событийная готовность ролей к заходу вместо статических счётчиков DELAY = {entry:0, awp:40, support:20, igl:90}
+function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
+  if(b.tRole !== "lurker" && utilWaitFn(b)) return false;
+  if(b.tRole === "entry" && nadeFlags.peekFlashPlanned){
+    var popped = nadeFlags.peekFlashPop && tick - nadeFlags.peekFlashPop >= 0;
+    var flying = nadesInAir.some(function(n){ return n.team === "T" && n.type === "flash" && (n.why === "под пик" || (n.why && n.why.indexOf("комбо") >= 0)); });
+    if(!popped && !(since > 3*TICK_HZ && !flying)) return false;
+  }
+  if(rush) return true;
+  if(b.tRole === "igl" || (b === carrier && b.tRole !== "entry")) return !!K.tt.wave2;
+  if(b.nadeTask && b.nadeTask.exec) return false;
+  var gate = exuGate(K.tt);
+  if(b.tRole === "entry") return gate.go || since >= 48;
+  var entryB = K.ts.filter(function(o){ return o.tRole === "entry" && o.alive; })[0];
+  var entryMoved = !entryB || !entryB.post || !/^utilWait/.test(String(entryB.post.tag));
+  if(b.tRole === "support") return (gate.go && entryMoved) || !!K.tt.w1Contact || since >= 32;
+  if(b.tRole === "awp"){
+    var smActive = smokes.some(function(sm){ return sm.team === "T" && DM.hypot(sm.x - K.site.x, sm.y - K.site.y) < 450; });
+    return gate.go || smActive || !!K.tt.w1Contact || since >= 24;
+  }
+  return gate.go || since >= 32;
+}
 function tBrainExecute(K){
   if(K.lurker) lurkerBrain(K.lurker, K.tt, K.other);
     var since = tick - (K.tt.execStart != null ? K.tt.execStart : tick);   // (v380) выход с тика 0 (раш в 1-м раунде матча): 0 — тоже время, не «нет»
-    var DELAY = {entry:0, awp:40, support:20, igl:90};
     // раздел 12: две волны. Первая — энтри (+поддержка сразу за ним на трейд,
     // AWP на линии) берёт первый контакт; вторая — IGL и носитель бомбы —
     // заходит на уже зачищенное: через ~0.75с после первого контакта/размена
@@ -250,7 +271,7 @@ function tBrainExecute(K){
       if(!mate && !inAir && !(b._utilW && b._utilW.round === roundNum)) voiceLog("T", "tradewait"+b.id+roundNum, b.id, "жду, выходим вдвоём");
       // (v349, отметка владельца: donk ждал на выходе с T Ramp на виду у NiKo — бой начинался раньше гранат) ждёт в ближайшем
       // укрытии (≤ 150 ед.: не видно с сайта, опорника и входа CT), а не там, где застала проверка
-      if(!b._utilW || b._utilW.round !== roundNum){ var g0 = GEO[K.tt.site], hf = [S0, g0 && g0.anchor, g0 && g0.ctEntry].filter(Boolean);
+      if(!b._utilW || b._utilW.round !== roundNum){ var g0 = GEO[K.tt.site], hf = [S0, siteDefCenter(K.tt.site), g0 && g0.ctEntry].filter(Boolean);
         // (v353, владелец: «донк ждёт там, где его могут убить со Stairs») укрытие — и от мест, где CT держат этот сайт (pos.ctHold/ctSecond)
         var PC = POS[K.tt.site] || {}; (PC.ctHold || []).concat(PC.ctSecond || []).forEach(function(n){ var zp = zonePoint(n, S0); if(zp) hf.push(zp); });
         // (v350) там, где стоит, его не видно — ждёт на месте; видно — в ближайшее укрытие до 80 ед. (было 150 — отходил далеко)
@@ -273,17 +294,7 @@ function tBrainExecute(K){
       return waitOn;
     };
     var ready = function(b){
-      if(b.tRole !== "lurker" && utilWait(b)) return false;
-      // энтри под флешку от тиммейта: входит в угол сразу после хлопка (≤0.5с),
-      // а если флешки не будет/не долетела за 3с — идёт без неё
-      if(b.tRole === "entry" && nadeFlags.peekFlashPlanned){
-        // (тактика 30.10) флешка уже летит — ждёт хлопка (когда — знает физика броска: etaDet), а не уходит по 3 с, пока она в воздухе
-        var popped = nadeFlags.peekFlashPop && tick - nadeFlags.peekFlashPop >= 0;
-        var flying = nadesInAir.some(function(n){ return n.team === "T" && n.type === "flash" && n.why === "под пик"; });
-        return popped || (since > 3*TICK_HZ && !flying);
-      }
-      if(!rush && (b.tRole === "igl" || (b === carrier && b.tRole !== "entry"))) return !!K.tt.wave2;
-      return since >= (DELAY[b.tRole] !== undefined ? DELAY[b.tRole] : 60);
+      return execRoleReady(b, K, since, rush, carrier, utilWait);
     };
     if(carrier && carrier.alive && !carrier.planting && ready(carrier)){
       // выбор точки — когда носитель уже на подходе к сайту (по ситуации в этот момент)
@@ -349,7 +360,7 @@ function tBrainExecute(K){
         // (v353, владелец: «тнир бежит и умирает, а донк ждёт») энтри ждёт — остальные стоят за ним (маршрут раша на паузе)
         if(eB.post && eB.post.tag === "utilWait"){
           if(o.post && o.post.tag === "utilHold" && DM.hypot(postSrc(o).x-eB.x, postSrc(o).y-eB.y) < 160) return;
-          var hfF = [SITES[K.tt.site], GEO[K.tt.site].anchor, GEO[K.tt.site].ctEntry].filter(Boolean), PCf = POS[K.tt.site] || {};
+          var hfF = [SITES[K.tt.site], siteDefCenter(K.tt.site), GEO[K.tt.site].ctEntry].filter(Boolean), PCf = POS[K.tt.site] || {};
           (PCf.ctHold || []).concat(PCf.ctSecond || []).forEach(function(n){ var zp = zonePoint(n, SITES[K.tt.site]); if(zp) hfF.push(zp); });
           var hp = pickSpots("uhold"+o.id+Math.round(fp.x/30)+","+Math.round(fp.y/30), fp, 1, {team: "T", rMax:90, minGap:24, hideFrom:hfF})[0];
           if(hp && hfF.some(function(q){ return hasLOS(hp.x, hp.y, q.x, q.y); })) hp = null;
@@ -386,7 +397,7 @@ function tBrainExecute(K){
     // энтри — стрелок уже виден ей и она сразу разменивает
     var entryB = K.ts.filter(function(b){ return b.tRole === "entry"; })[0];
     if(!rush && entryB && !entryB.atPost && since < 5*TICK_HZ){
-      rest.filter(function(b){ return b.tRole === "support" && !(b._stageInfo && b._stageInfo.round === roundNum && DM.hypot(b._stageInfo.from.x-K.g.tStage.x, b._stageInfo.from.y-K.g.tStage.y) > 250); }).forEach(function(b){ setPost(b, K.g.tEntry, K.g.anchor, true, "trade"+K.tt.site, 1); rest = rest.filter(function(o){ return o !== b; }); });
+      rest.filter(function(b){ return b.tRole === "support" && !(b._stageInfo && b._stageInfo.round === roundNum && DM.hypot(b._stageInfo.from.x-K.g.tStage.x, b._stageInfo.from.y-K.g.tStage.y) > 250); }).forEach(function(b){ setPost(b, K.g.tEntry, siteDefCenter(K.tt.site), true, "trade"+K.tt.site, 1); rest = rest.filter(function(o){ return o !== b; }); });
     }
     // занять сайт: энтри, поддержка и IGL — каждый на свою названную позицию
     // (Back Site, Triple Box, 90, Second Lane…), ближайшую к тому, откуда он зашёл
@@ -410,7 +421,7 @@ function tBrainExecute(K){
           POS[K.tt.site].tClear.forEach(function(n){ if(K.used[n]) return; var zp = zonePoint(n, K.site); if(!zp) return;
             var d = DM.hypot(zp.x-b.x, zp.y-b.y);
             // точка, которую смок закрывает от входа CT/опорника, — "занимаем под смок"
-            if(smokeUp && (smokeBlocks(zp.x, zp.y, K.g.ctEntry.x, K.g.ctEntry.y) || smokeBlocks(zp.x, zp.y, K.g.anchor.x, K.g.anchor.y))) d -= 260;
+            if(smokeUp && (smokeBlocks(zp.x, zp.y, K.g.ctEntry.x, K.g.ctEntry.y) || smokeBlocks(zp.x, zp.y, siteDefCenter(K.tt.site).x, siteDefCenter(K.tt.site).y))) d -= 260;
             if(d < bd){ bd = d; best = n; } });
           nm = best; if(nm){ K.tt.takeAssign[b.id] = nm; K.used[nm] = true;
             if(smokeUp && !K.tt._smokeTakeLog){ K.tt._smokeTakeLog = true; logEvent("T: смоки встали — занимают позиции под смоком ("+nm+")"); } }

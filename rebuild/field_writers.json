@@ -1310,6 +1310,9 @@
   "nextShotTick": [
    "shoot · shotSetNextShotTick"
   ],
+  "notBefore": [
+   "exec-sync · exuTick"
+  ],
   "onStairs": [
    "tick-step · moveSetOnStairs"
   ],

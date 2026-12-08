@@ -74,12 +74,21 @@ var nadeGuessStore = (function(){ var C = {}, G = MAP.nadeguess && MAP.nadeguess
 // (v493) прицел про для точки лайнапа (MAP.luaim, tools/nades/luaim_bake.js: броски про стоя у точки, повторённые нашей физикой ≤ 32 ед.
 // от цели) — вторая подсказка: подбор ищет ± 12° от направления на цель и не видит бросков со стены (Mirage «Jungle (выход, A)»: про —
 // поворот на ~105°). Из двух решений — лучшее (nadeBetter): Mirage — 26 из 106 таких лайнапов обычный подбор кладёт дальше 32 ед.
-var LU_AIM = null;
+var LU_AIM = null, NAI_AIM = null;
 function luAimFor(type, x, y, tx, ty){
   if(!LU_AIM){ LU_AIM = {}; var A = MAP.luaim || {};
     ((MAP.lineups && MAP.lineups.pro) || []).concat((MAP.lineups && MAP.lineups.proExtra) || []).forEach(function(l){
       if(A[l.id]) LU_AIM[nadeCanonType(l.type)+"|"+l.from.x+","+l.from.y+"|"+l.to.x+","+l.to.y] = A[l.id]; }); }
-  return LU_AIM[type+"|"+x+","+y+"|"+tx+","+ty] || (isFireNade(type) ? LU_AIM["molly|"+x+","+y+"|"+tx+","+ty] : null) || null;
+  if(!NAI_AIM){ NAI_AIM = {}; var NI = MAP.nades_ai_index && MAP.nades_ai_index.lineups || [];
+    NI.forEach(function(l){
+      if(l && l.aim && l.mv === "none"){
+        var ct = nadeCanonType(l.type), key = ct+"|"+Math.round(l.from.x)+","+Math.round(l.from.y)+"|"+Math.round(l.to.x)+","+Math.round(l.to.y);
+        if(!NAI_AIM[key]) NAI_AIM[key] = {yaw:l.aim.yaw, pitch:l.aim.pitch, strength:l.aim.strength, jump:!!l.aim.jump, err:l.err||0};
+      }
+    }); }
+  var kExact = type+"|"+x+","+y+"|"+tx+","+ty;
+  var kRound = type+"|"+Math.round(x)+","+Math.round(y)+"|"+Math.round(tx)+","+Math.round(ty);
+  return LU_AIM[kExact] || NAI_AIM[kRound] || (isFireNade(type) ? (LU_AIM["molly|"+x+","+y+"|"+tx+","+ty] || NAI_AIM["molly|"+Math.round(x)+","+Math.round(y)+"|"+Math.round(tx)+","+Math.round(ty)]) : null) || null;
 }
 // лучше: оба в 32 ед. (подбор: AIM_SAME) — смок быстрее; иначе — ближе (с этажом: «не тот этаж» хуже всего)
 function nadeBetter(type, a, b){

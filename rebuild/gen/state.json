@@ -316,7 +316,7 @@
     "round": 1,
     "shoot": 7,
     "sites-spots": 1,
-    "smoke": 4,
+    "smoke": 6,
     "throw": 1,
     "tick": 3,
     "tuning": 1
@@ -452,7 +452,7 @@
    "snap": true
   },
   "BOT_INIT": {
-   "decl": "round.js:278",
+   "decl": "round.js:279",
    "init": "Literal",
    "w": {
     "coreLoadEnd · round": 1
@@ -464,7 +464,7 @@
    "snap": "нет: STATIC"
   },
   "BUILTIN_OFF": {
-   "decl": "lineups.js:24",
+   "decl": "lineups.js:71",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -479,7 +479,7 @@
    "snap": true
   },
   "BUILTIN_OFF_BAKED": {
-   "decl": "lineups.js:24",
+   "decl": "lineups.js:71",
    "init": "MemberExpression",
    "w": {},
    "m": {},
@@ -489,7 +489,7 @@
    "snap": true
   },
   "BUILTIN_OFF_KEY": {
-   "decl": "lineups.js:24",
+   "decl": "lineups.js:71",
    "init": "BinaryExpression",
    "w": {},
    "m": {},
@@ -557,7 +557,7 @@
     "assist": 1,
     "belief": 11,
     "bomb": 2,
-    "brain-ct": 14,
+    "brain-ct": 17,
     "brain-t": 6,
     "brain-t-phases": 1,
     "contact": 1,
@@ -759,7 +759,7 @@
    "snap": true
   },
   "CLR_REB_SEC": {
-   "decl": "lineups.js:344",
+   "decl": "lineups.js:391",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -861,7 +861,7 @@
    "snap": true
   },
   "CORNER_FIGHT_OFF": {
-   "decl": "look-peek.js:293",
+   "decl": "look-peek.js:298",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -989,7 +989,7 @@
    "snap": "нет: UI"
   },
   "CROSS_BELIEF": {
-   "decl": "lineups.js:63",
+   "decl": "lineups.js:110",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -999,7 +999,7 @@
    "snap": true
   },
   "CROSS_MAX": {
-   "decl": "lineups.js:63",
+   "decl": "lineups.js:110",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1009,7 +1009,7 @@
    "snap": true
   },
   "CROSS_NEAR": {
-   "decl": "lineups.js:63",
+   "decl": "lineups.js:110",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1032,7 +1032,7 @@
    "snap": true
   },
   "CT_PRO_ZONE": {
-   "decl": "ct-setup.js:365",
+   "decl": "ct-setup.js:371",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -1042,7 +1042,7 @@
    "snap": true
   },
   "CT_ROLE_PRI": {
-   "decl": "ct-setup.js:384",
+   "decl": "ct-setup.js:390",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -1084,7 +1084,7 @@
    "snap": true
   },
   "CT_SHIFT": {
-   "decl": "ct-setup.js:417",
+   "decl": "ct-setup.js:423",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -1096,7 +1096,7 @@
    "snap": true
   },
   "CT_SIDE_THR": {
-   "decl": "ct-setup.js:417",
+   "decl": "ct-setup.js:423",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -1108,7 +1108,7 @@
    "snap": true
   },
   "CT_SITE_COVER": {
-   "decl": "ct-setup.js:384",
+   "decl": "ct-setup.js:390",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1159,7 +1159,7 @@
    "snap": true
   },
   "CT_SPOTS_RES": {
-   "decl": "ct-setup.js:339",
+   "decl": "ct-setup.js:345",
    "init": "ObjectExpression",
    "w": {
     "ctSpotPick · ct-setup": 1
@@ -1171,7 +1171,7 @@
    "snap": true
   },
   "CT_SPOT_GAP": {
-   "decl": "ct-setup.js:339",
+   "decl": "ct-setup.js:345",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1181,7 +1181,7 @@
    "snap": true
   },
   "CT_SPOT_PAIR0": {
-   "decl": "ct-setup.js:339",
+   "decl": "ct-setup.js:345",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1201,7 +1201,7 @@
    "snap": true
   },
   "CT_ZONE_RES": {
-   "decl": "ct-setup.js:227",
+   "decl": "ct-setup.js:233",
    "init": "ObjectExpression",
    "w": {
     "ctSetupRole · ct-setup": 1
@@ -1527,7 +1527,7 @@
    "snap": true
   },
   "DEFAULT_PLANT_MED": {
-   "decl": "tactics.js:205",
+   "decl": "tactics.js:280",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -1547,7 +1547,7 @@
    "snap": true
   },
   "DEFAULT_TAC_TEMPO": {
-   "decl": "tactics.js:202",
+   "decl": "tactics.js:277",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -1636,7 +1636,7 @@
    "snap": true
   },
   "DEF_GROUP_R": {
-   "decl": "tactics.js:199",
+   "decl": "tactics.js:274",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1645,8 +1645,21 @@
    },
    "snap": true
   },
+  "DEF_POS_CATALOG": {
+   "decl": "sites-spots.js:95",
+   "init": "Literal",
+   "w": {
+    "buildSites · sites-spots": 1,
+    "defPosCatalog · sites-spots": 1
+   },
+   "m": {},
+   "r": {
+    "sites-spots": 3
+   },
+   "snap": "нет"
+  },
   "DEF_STAGE_SEC": {
-   "decl": "tactics.js:200",
+   "decl": "tactics.js:275",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1772,13 +1785,13 @@
     "brain-ct": 29,
     "brain-ct-players": 21,
     "brain-t": 19,
-    "brain-t-phases": 32,
+    "brain-t-phases": 33,
     "brain-t-postplant": 10,
     "contact": 37,
     "ct-early": 21,
     "ct-setup": 12,
     "damage": 19,
-    "decide": 31,
+    "decide": 32,
     "economy": 1,
     "endgame": 28,
     "engagements": 12,
@@ -1816,8 +1829,8 @@
     "save-retake": 39,
     "self": 41,
     "shoot": 38,
-    "sites-spots": 18,
-    "smoke": 13,
+    "sites-spots": 25,
+    "smoke": 22,
     "smoke-react": 25,
     "sound": 28,
     "tactics": 1,
@@ -1884,7 +1897,7 @@
    "snap": true
   },
   "ED_CACHE": {
-   "decl": "sites-spots.js:217",
+   "decl": "sites-spots.js:308",
    "init": "ObjectExpression",
    "w": {
     "buildSites · sites-spots": 1
@@ -1943,17 +1956,18 @@
    "snap": true
   },
   "EXEC_QUEUE_N": {
-   "decl": "lineups.js:344",
+   "decl": "lineups.js:391",
    "init": "Literal",
    "w": {},
    "m": {},
    "r": {
-    "lineups": 2
+    "lineups": 2,
+    "plan": 1
    },
    "snap": true
   },
   "EXEC_QUEUE_R": {
-   "decl": "lineups.js:344",
+   "decl": "lineups.js:391",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1963,17 +1977,18 @@
    "snap": true
   },
   "EXEC_REACH": {
-   "decl": "lineups.js:344",
+   "decl": "lineups.js:391",
    "init": "Literal",
    "w": {},
    "m": {},
    "r": {
-    "lineups": 1
+    "lineups": 1,
+    "plan": 1
    },
    "snap": true
   },
   "EXEC_WAIT_SEC": {
-   "decl": "lineups.js:344",
+   "decl": "lineups.js:391",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1983,7 +1998,7 @@
    "snap": true
   },
   "EXP_CACHE": {
-   "decl": "sites-spots.js:217",
+   "decl": "sites-spots.js:308",
    "init": "ObjectExpression",
    "w": {
     "buildSites · sites-spots": 1
@@ -1997,7 +2012,7 @@
    "snap": true
   },
   "EXP_WARM": {
-   "decl": "sites-spots.js:217",
+   "decl": "sites-spots.js:308",
    "init": "Literal",
    "w": {
     "buildSites · sites-spots": 1,
@@ -2590,13 +2605,13 @@
    "r": {
     "assist": 3,
     "brain-ct": 14,
-    "brain-ct-players": 69,
+    "brain-ct-players": 61,
     "brain-t": 8,
-    "brain-t-phases": 24,
+    "brain-t-phases": 21,
     "brain-t-postplant": 1,
     "contact": 2,
     "ct-early": 26,
-    "ct-setup": 5,
+    "ct-setup": 3,
     "decide": 5,
     "engagements": 4,
     "exec-sync": 1,
@@ -2613,7 +2628,8 @@
     "reach": 3,
     "roles": 4,
     "save-retake": 5,
-    "sites-spots": 12,
+    "sites-spots": 30,
+    "smoke": 1,
     "smoke-react": 1,
     "tactics": 7,
     "timeout": 6
@@ -2787,7 +2803,7 @@
    "snap": true
   },
   "HE_DODGE_FULL": {
-   "decl": "self.js:184",
+   "decl": "self.js:186",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2797,7 +2813,7 @@
    "snap": true
   },
   "HE_DODGE_MIN": {
-   "decl": "self.js:184",
+   "decl": "self.js:186",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3112,7 +3128,7 @@
    "snap": "нет: показ (звук / HUD — фильтр mkSnapList)"
   },
   "HURT_R": {
-   "decl": "contact.js:343",
+   "decl": "contact.js:354",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3122,7 +3138,7 @@
    "snap": true
   },
   "HURT_REACT": {
-   "decl": "contact.js:343",
+   "decl": "contact.js:354",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4430,7 +4446,7 @@
    "snap": true
   },
   "LU_AT": {
-   "decl": "throw-checks.js:137",
+   "decl": "throw-checks.js:145",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4451,7 +4467,7 @@
    "snap": true
   },
   "LU_DETOUR_K": {
-   "decl": "lineups.js:315",
+   "decl": "lineups.js:362",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4461,7 +4477,7 @@
    "snap": true
   },
   "LU_DETOUR_MIN": {
-   "decl": "lineups.js:319",
+   "decl": "lineups.js:366",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4471,7 +4487,7 @@
    "snap": true
   },
   "LU_NEAR": {
-   "decl": "throw-checks.js:138",
+   "decl": "throw-checks.js:146",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4482,7 +4498,7 @@
    "snap": true
   },
   "LU_REACH_MARGIN": {
-   "decl": "lineups.js:301",
+   "decl": "lineups.js:348",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4492,7 +4508,7 @@
    "snap": true
   },
   "LU_REACH_PAD": {
-   "decl": "lineups.js:300",
+   "decl": "lineups.js:347",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4504,7 +4520,7 @@
    "snap": true
   },
   "LU_TRIG": {
-   "decl": "lineups.js:36",
+   "decl": "lineups.js:83",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -4514,7 +4530,7 @@
    "snap": true
   },
   "LU_TYPE": {
-   "decl": "lineups.js:37",
+   "decl": "lineups.js:84",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -4618,7 +4634,7 @@
     "lab-tactics": 5,
     "levels": 4,
     "lineup-editor": 1,
-    "lineups": 4,
+    "lineups": 7,
     "look": 2,
     "lurker": 2,
     "map-heights": 1,
@@ -4633,12 +4649,12 @@
     "rosters": 3,
     "round": 2,
     "scoreboard": 5,
-    "sites-spots": 6,
-    "smoke": 5,
+    "sites-spots": 10,
+    "smoke": 9,
     "sound": 2,
     "tactics": 6,
     "task": 1,
-    "throw": 12,
+    "throw": 14,
     "throw-checks": 1,
     "tick-jump": 4,
     "tick-step": 1,
@@ -4869,7 +4885,7 @@
    "w": {},
    "m": {},
    "r": {
-    "smoke": 1,
+    "smoke": 2,
     "throw": 2
    },
    "snap": true
@@ -4955,10 +4971,10 @@
     "lineups": 1,
     "modes": 1,
     "observer": 2,
-    "plan": 2,
+    "plan": 3,
     "scoreboard": 1,
     "self": 1,
-    "smoke": 5,
+    "smoke": 8,
     "smoke-react": 2,
     "sound": 3,
     "throw": 7,
@@ -4999,7 +5015,7 @@
    "snap": true
   },
   "NADE_BUDGET_N": {
-   "decl": "throw.js:140",
+   "decl": "throw.js:149",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5019,7 +5035,7 @@
    "snap": true
   },
   "NADE_FAIL": {
-   "decl": "throw.js:223",
+   "decl": "throw.js:232",
    "init": "Literal",
    "w": {
     "nadeFail · throw": 1
@@ -5033,7 +5049,7 @@
    "snap": "нет: STATIC"
   },
   "NADE_FAILS": {
-   "decl": "throw.js:228",
+   "decl": "throw.js:237",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -5043,7 +5059,7 @@
    "snap": true
   },
   "NADE_FAIL_CODE": {
-   "decl": "throw.js:232",
+   "decl": "throw.js:241",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -5055,7 +5071,7 @@
    "snap": true
   },
   "NADE_FAIL_G": {
-   "decl": "throw.js:233",
+   "decl": "throw.js:242",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -5065,7 +5081,7 @@
    "snap": true
   },
   "NADE_FC": {
-   "decl": "throw.js:235",
+   "decl": "throw.js:244",
    "init": "Literal",
    "w": {
     "nadeFail · throw": 1
@@ -5097,7 +5113,7 @@
    "snap": true
   },
   "NADE_GAP": {
-   "decl": "throw.js:221",
+   "decl": "throw.js:230",
    "init": "CallExpression",
    "w": {},
    "m": {},
@@ -5107,7 +5123,7 @@
    "snap": true
   },
   "NADE_GUESS_PAID": {
-   "decl": "throw.js:92",
+   "decl": "throw.js:101",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -5186,7 +5202,7 @@
    "snap": "нет: кэш картинок (показ)"
   },
   "NADE_LANE_FROM": {
-   "decl": "throw.js:176",
+   "decl": "throw.js:185",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5197,7 +5213,7 @@
    "snap": true
   },
   "NADE_LANE_IDX": {
-   "decl": "throw.js:176",
+   "decl": "throw.js:185",
    "init": "Literal",
    "w": {
     "nadeLaneIdx · throw": 1
@@ -5209,7 +5225,7 @@
    "snap": "нет: STATIC"
   },
   "NADE_LANE_TO": {
-   "decl": "throw.js:176",
+   "decl": "throw.js:185",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5219,7 +5235,7 @@
    "snap": true
   },
   "NADE_LEVEL_R": {
-   "decl": "throw.js:147",
+   "decl": "throw.js:156",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5229,7 +5245,7 @@
    "snap": true
   },
   "NADE_LEVEL_TOL": {
-   "decl": "throw.js:147",
+   "decl": "throw.js:156",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5269,7 +5285,7 @@
    "snap": true
   },
   "NADE_PRECALC_I": {
-   "decl": "throw.js:124",
+   "decl": "throw.js:133",
    "init": "Literal",
    "w": {
     "nadePrecalcTick · throw": 1
@@ -5281,7 +5297,7 @@
    "snap": true
   },
   "NADE_PRECALC_N": {
-   "decl": "throw.js:124",
+   "decl": "throw.js:133",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5291,7 +5307,7 @@
    "snap": true
   },
   "NADE_RETRY_D": {
-   "decl": "throw.js:244",
+   "decl": "throw.js:253",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5321,7 +5337,7 @@
    "snap": true
   },
   "NADE_SOLVE_MS": {
-   "decl": "throw.js:142",
+   "decl": "throw.js:151",
    "init": "ArrayExpression",
    "w": {},
    "m": {
@@ -5333,7 +5349,7 @@
    "snap": true
   },
   "NADE_SPOT_R": {
-   "decl": "throw-checks.js:354",
+   "decl": "throw-checks.js:362",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5343,7 +5359,7 @@
    "snap": true
   },
   "NADE_STILL_V": {
-   "decl": "throw-checks.js:123",
+   "decl": "throw-checks.js:131",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5371,7 +5387,7 @@
    "snap": true
   },
   "NADE_TICK": {
-   "decl": "throw.js:140",
+   "decl": "throw.js:149",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -5384,7 +5400,7 @@
    "snap": true
   },
   "NADE_USE_GAP": {
-   "decl": "self.js:287",
+   "decl": "self.js:289",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5437,6 +5453,32 @@
    },
    "snap": true
   },
+  "NAI_AIM": {
+   "decl": "throw.js:77",
+   "init": "Literal",
+   "w": {
+    "luAimFor · throw": 1
+   },
+   "m": {
+    "luAimFor · throw": 1
+   },
+   "r": {
+    "throw": 5
+   },
+   "snap": "нет"
+  },
+  "NAI_IDX": {
+   "decl": "lineups.js:16",
+   "init": "Literal",
+   "w": {
+    "naiIndex · lineups": 1
+   },
+   "m": {},
+   "r": {
+    "lineups": 4
+   },
+   "snap": "нет"
+  },
   "NAVAREAS": {
    "decl": "zones.js:57",
    "init": "MemberExpression",
@@ -5459,7 +5501,7 @@
     "paths": 11,
     "position": 1,
     "save-retake": 3,
-    "sites-spots": 8,
+    "sites-spots": 12,
     "task": 1,
     "throw": 1,
     "tick": 1,
@@ -6123,7 +6165,7 @@
    "snap": true
   },
   "OPP": {
-   "decl": "tactics.js:40",
+   "decl": "tactics.js:115",
    "init": "Literal",
    "w": {
     "(верх файла) · tactics": 1,
@@ -6142,7 +6184,7 @@
    "snap": true
   },
   "OPP_KEY": {
-   "decl": "tactics.js:40",
+   "decl": "tactics.js:115",
    "init": "BinaryExpression",
    "w": {},
    "m": {},
@@ -6150,6 +6192,32 @@
     "tactics": 2
    },
    "snap": true
+  },
+  "OPP_MEM": {
+   "decl": "tactics.js:29",
+   "init": "ObjectExpression",
+   "w": {
+    "memRestore · tactics": 1,
+    "oppMemReset · tactics": 1
+   },
+   "m": {
+    "oppMemNewRound · tactics": 1,
+    "oppMemObserve · tactics": 1
+   },
+   "r": {
+    "tactics": 6
+   },
+   "snap": true
+  },
+  "OPP_MEM_DECAY": {
+   "decl": "tactics.js:28",
+   "init": "Literal",
+   "w": {},
+   "m": {},
+   "r": {
+    "tactics": 4
+   },
+   "snap": "нет"
   },
   "OT_HALF": {
    "decl": "economy.js:12",
@@ -6334,7 +6402,7 @@
    "snap": true
   },
   "PLANT_CELL": {
-   "decl": "sites-spots.js:179",
+   "decl": "sites-spots.js:270",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6344,7 +6412,7 @@
    "snap": true
   },
   "PLANT_MED": {
-   "decl": "tactics.js:206",
+   "decl": "tactics.js:281",
    "init": "LogicalExpression",
    "w": {},
    "m": {},
@@ -6603,7 +6671,7 @@
     "lurker": 4,
     "position": 2,
     "save-retake": 2,
-    "sites-spots": 4,
+    "sites-spots": 7,
     "smoke-react": 3
    },
    "snap": true
@@ -6861,7 +6929,7 @@
    "snap": true
   },
   "PRE_EXEC_WALK": {
-   "decl": "lineups.js:47",
+   "decl": "lineups.js:94",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7060,7 +7128,7 @@
    "m": {},
    "r": {
     "brain-ct-players": 2,
-    "sites-spots": 2
+    "sites-spots": 8
    },
    "snap": true
   },
@@ -7076,7 +7144,7 @@
    "snap": "нет: EXTRA_STATIC"
   },
   "PR_FIX": {
-   "decl": "ct-setup.js:175",
+   "decl": "ct-setup.js:181",
    "init": "LogicalExpression",
    "w": {},
    "m": {},
@@ -7368,7 +7436,7 @@
    "snap": true
   },
   "RND_PART": {
-   "decl": "ct-setup.js:473",
+   "decl": "ct-setup.js:479",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -7685,7 +7753,7 @@
    "snap": true
   },
   "RUN_COS": {
-   "decl": "throw-checks.js:139",
+   "decl": "throw-checks.js:147",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7706,7 +7774,7 @@
    "snap": true
   },
   "RUN_MARGIN": {
-   "decl": "throw-checks.js:140",
+   "decl": "throw-checks.js:148",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7716,7 +7784,7 @@
    "snap": true
   },
   "RUN_MATCH": {
-   "decl": "round.js:289",
+   "decl": "round.js:290",
    "init": "Literal",
    "w": {
     "runMatch · round": 2
@@ -7730,7 +7798,7 @@
    "snap": "нет: STATIC"
   },
   "RUN_MATCH_SUB": {
-   "decl": "round.js:290",
+   "decl": "round.js:291",
    "init": "Literal",
    "w": {
     "runMatch · round": 1
@@ -7742,7 +7810,7 @@
    "snap": "нет: STATIC"
   },
   "RUN_NEAR": {
-   "decl": "throw-checks.js:140",
+   "decl": "throw-checks.js:148",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7753,7 +7821,7 @@
    "snap": true
   },
   "RUN_OWN_A": {
-   "decl": "throw-checks.js:150",
+   "decl": "throw-checks.js:158",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -7763,7 +7831,7 @@
    "snap": true
   },
   "RUN_PAST": {
-   "decl": "throw-checks.js:140",
+   "decl": "throw-checks.js:148",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7773,7 +7841,7 @@
    "snap": true
   },
   "RUN_SEC": {
-   "decl": "throw-checks.js:140",
+   "decl": "throw-checks.js:148",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7783,7 +7851,7 @@
    "snap": true
   },
   "RUN_STRAIGHT": {
-   "decl": "throw-checks.js:172",
+   "decl": "throw-checks.js:180",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7793,7 +7861,7 @@
    "snap": true
   },
   "RUN_V": {
-   "decl": "throw-checks.js:139",
+   "decl": "throw-checks.js:147",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7856,7 +7924,7 @@
    "snap": true
   },
   "SEAT_FIXED": {
-   "decl": "ct-setup.js:175",
+   "decl": "ct-setup.js:181",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7866,7 +7934,7 @@
    "snap": true
   },
   "SEAT_KEEP": {
-   "decl": "ct-setup.js:170",
+   "decl": "ct-setup.js:176",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8035,8 +8103,8 @@
     "round": 14,
     "save-retake": 9,
     "self": 3,
-    "sites-spots": 12,
-    "smoke": 2,
+    "sites-spots": 16,
+    "smoke": 3,
     "smoke-react": 3,
     "tactics": 2,
     "task": 2,
@@ -8083,7 +8151,7 @@
    "snap": "нет: STATIC"
   },
   "SLW_R": {
-   "decl": "exec-sync.js:192",
+   "decl": "exec-sync.js:202",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8226,7 +8294,7 @@
    "snap": "нет: показ (звук / HUD — фильтр mkSnapList)"
   },
   "SOLO_LU_PATH": {
-   "decl": "lineups.js:108",
+   "decl": "lineups.js:155",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8236,7 +8304,7 @@
    "snap": true
   },
   "SOLO_SHARE": {
-   "decl": "lineups.js:88",
+   "decl": "lineups.js:135",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8333,7 +8401,7 @@
     "move": 5,
     "path-search": 1,
     "paths": 2,
-    "plan": 1,
+    "plan": 4,
     "position": 1,
     "reach": 2,
     "save-retake": 2,
@@ -8410,7 +8478,7 @@
    "snap": true
   },
   "STACK_K": {
-   "decl": "tactics.js:76",
+   "decl": "tactics.js:151",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8487,7 +8555,7 @@
    "snap": true
   },
   "TACT_DBG": {
-   "decl": "tactics.js:214",
+   "decl": "tactics.js:289",
    "init": "Literal",
    "w": {
     "chooseTactic · tactics": 1
@@ -8499,7 +8567,7 @@
    "snap": true
   },
   "TAC_TEMPO": {
-   "decl": "tactics.js:203",
+   "decl": "tactics.js:278",
    "init": "LogicalExpression",
    "w": {},
    "m": {},
@@ -8510,7 +8578,7 @@
    "snap": true
   },
   "TAC_TEMPO_NAME": {
-   "decl": "tactics.js:204",
+   "decl": "tactics.js:279",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -8788,7 +8856,7 @@
     "assist": 16,
     "belief": 3,
     "bomb": 16,
-    "brain-ct": 17,
+    "brain-ct": 20,
     "brain-ct-players": 11,
     "brain-t": 38,
     "brain-t-phases": 25,
@@ -8806,7 +8874,7 @@
     "endgame": 16,
     "engagements": 1,
     "events": 14,
-    "exec-sync": 3,
+    "exec-sync": 4,
     "fight": 34,
     "fight-state": 16,
     "fov": 2,
@@ -8832,7 +8900,7 @@
     "nav-zones": 4,
     "observer": 10,
     "path-search": 1,
-    "plan": 6,
+    "plan": 10,
     "position": 6,
     "pro-positions": 1,
     "problem-watch": 2,
@@ -8846,6 +8914,7 @@
     "scoreboard": 10,
     "self": 15,
     "shoot": 9,
+    "smoke": 3,
     "smoke-react": 14,
     "sound": 14,
     "tactics": 1,
@@ -8883,7 +8952,7 @@
    "snap": true
   },
   "TOUT": {
-   "decl": "tactics.js:93",
+   "decl": "tactics.js:168",
    "init": "ObjectExpression",
    "w": {
     "timeoutsReset · tactics": 1
@@ -8901,7 +8970,7 @@
    "snap": true
   },
   "TO_DEATHS": {
-   "decl": "tactics.js:94",
+   "decl": "tactics.js:169",
    "init": "ObjectExpression",
    "w": {
     "swapSides · round": 1,
@@ -8916,7 +8985,7 @@
    "snap": true
   },
   "TO_FORCE": {
-   "decl": "tactics.js:94",
+   "decl": "tactics.js:169",
    "init": "Literal",
    "w": {
     "timeoutCheck · tactics": 2,
@@ -8929,7 +8998,7 @@
    "snap": true
   },
   "TO_LAST": {
-   "decl": "tactics.js:94",
+   "decl": "tactics.js:169",
    "init": "Literal",
    "w": {
     "timeoutCheck · tactics": 1
@@ -8942,7 +9011,7 @@
    "snap": true
   },
   "TO_NOW": {
-   "decl": "tactics.js:94",
+   "decl": "tactics.js:169",
    "init": "Literal",
    "w": {
     "timeoutCheck · tactics": 2,
@@ -8958,7 +9027,7 @@
    "snap": true
   },
   "TO_PLAN_ROUNDS": {
-   "decl": "tactics.js:92",
+   "decl": "tactics.js:167",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8968,7 +9037,7 @@
    "snap": true
   },
   "TO_SEC": {
-   "decl": "tactics.js:92",
+   "decl": "tactics.js:167",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9570,7 +9639,7 @@
    "snap": "нет: UI"
   },
   "WARMQ": {
-   "decl": "tactics.js:335",
+   "decl": "tactics.js:415",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -10191,7 +10260,7 @@
    "snap": true
   },
   "_CTPZ_CACHE": {
-   "decl": "ct-setup.js:366",
+   "decl": "ct-setup.js:372",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -10316,7 +10385,7 @@
    "snap": "нет: UI"
   },
   "aggrObs": {
-   "decl": "ct-setup.js:503",
+   "decl": "ct-setup.js:534",
    "init": "ObjectExpression",
    "w": {
     "loadOppProfile · tactics": 1,
@@ -10453,7 +10522,7 @@
     "contact": 20,
     "ct-early": 4,
     "ct-setup": 12,
-    "decide": 22,
+    "decide": 25,
     "draw": 14,
     "draw-bots": 2,
     "draw-fx": 34,
@@ -10479,7 +10548,7 @@
     "move": 12,
     "nav-zones": 3,
     "observer": 48,
-    "plan": 4,
+    "plan": 5,
     "position": 8,
     "pro-positions": 3,
     "replay": 23,
@@ -10516,7 +10585,7 @@
     "brain-ct": 8,
     "brain-t": 6,
     "brain-t-postplant": 1,
-    "contact": 16,
+    "contact": 17,
     "ct-early": 8,
     "ct-setup": 11,
     "damage": 6,
@@ -10529,7 +10598,7 @@
     "endgame": 11,
     "engagements": 7,
     "events": 10,
-    "exec-sync": 8,
+    "exec-sync": 9,
     "fight": 8,
     "fight-state": 7,
     "igl": 8,
@@ -10553,7 +10622,7 @@
     "observer": 18,
     "path-search": 2,
     "paths": 3,
-    "plan": 8,
+    "plan": 9,
     "position": 5,
     "problem-watch": 1,
     "reach": 3,
@@ -10568,7 +10637,7 @@
     "self": 20,
     "shoot": 4,
     "sites-spots": 1,
-    "smoke": 1,
+    "smoke": 3,
     "smoke-react": 7,
     "sound": 9,
     "tactics": 5,
@@ -11014,6 +11083,7 @@
     "observer": 24,
     "path-search": 23,
     "replay-play": 1,
+    "tactics": 26,
     "tick-keys": 10,
     "turn": 5,
     "view3d": 2
@@ -11070,7 +11140,7 @@
    "snap": true
   },
   "events": {
-   "decl": "ct-setup.js:469",
+   "decl": "ct-setup.js:475",
    "init": "ArrayExpression",
    "w": {},
    "m": {
@@ -11330,7 +11400,7 @@
    "snap": true
   },
   "killfeed": {
-   "decl": "ct-setup.js:469",
+   "decl": "ct-setup.js:475",
    "init": "ArrayExpression",
    "w": {
     "warmEnd · modes": 1,
@@ -11502,7 +11572,7 @@
     "observer": 6,
     "path-search": 6,
     "paths": 2,
-    "plan": 4,
+    "plan": 5,
     "position": 3,
     "pro-positions": 3,
     "problem-watch": 2,
@@ -11540,6 +11610,7 @@
    },
    "m": {
     "detonate · damage": 2,
+    "execPlanBuild · plan": 1,
     "lineupTick · lineups": 13,
     "nadeBrains · decide": 15,
     "proGroupDone · ct-early": 1,
@@ -11560,6 +11631,7 @@
     "igl": 6,
     "lineups": 26,
     "move": 1,
+    "plan": 1,
     "round": 1,
     "save-retake": 10,
     "self": 2
@@ -11617,7 +11689,7 @@
    "snap": true
   },
   "nadeReactCd": {
-   "decl": "self.js:178",
+   "decl": "self.js:180",
    "init": "ObjectExpression",
    "w": {
     "nadeReactReset · self": 1
@@ -11654,6 +11726,7 @@
     "replay": 2,
     "round": 1,
     "self": 2,
+    "smoke": 1,
     "throw": 1,
     "throw-checks": 2,
     "view3d": 2,
@@ -12026,7 +12099,7 @@
     "assist": 7,
     "belief": 3,
     "bomb": 10,
-    "brain-ct": 16,
+    "brain-ct": 19,
     "brain-ct-players": 31,
     "brain-t": 25,
     "brain-t-phases": 27,
@@ -12058,7 +12131,7 @@
     "lurker": 26,
     "modes": 1,
     "move": 2,
-    "plan": 6,
+    "plan": 7,
     "position": 14,
     "pro-positions": 3,
     "problem-watch": 8,
@@ -12072,7 +12145,7 @@
     "sites-spots": 1,
     "smoke": 1,
     "sound": 2,
-    "tactics": 25,
+    "tactics": 27,
     "task": 19,
     "team": 6,
     "throw": 3,
@@ -12088,7 +12161,7 @@
    "snap": true
   },
   "roundStartTick": {
-   "decl": "ct-setup.js:519",
+   "decl": "ct-setup.js:550",
    "init": "Literal",
    "w": {
     "matchBegin · round": 1,
@@ -12099,7 +12172,7 @@
    "m": {},
    "r": {
     "belief": 1,
-    "brain-ct": 2,
+    "brain-ct": 3,
     "brain-t": 6,
     "brain-t-phases": 2,
     "contact": 1,
@@ -12195,6 +12268,7 @@
     "modes": 4,
     "move": 1,
     "observer": 7,
+    "plan": 1,
     "position": 1,
     "problem-watch": 6,
     "replay": 4,
@@ -12369,7 +12443,7 @@
    "snap": true
   },
   "simTime": {
-   "decl": "ct-setup.js:470",
+   "decl": "ct-setup.js:476",
    "init": "Literal",
    "w": {
     "matchBegin · round": 1,
@@ -12454,7 +12528,7 @@
     "resetNades · decide": 1
    },
    "r": {
-    "brain-t-phases": 1,
+    "brain-t-phases": 2,
     "contact": 1,
     "damage": 7,
     "decide": 2,
@@ -12472,7 +12546,7 @@
     "replay": 2,
     "round": 1,
     "self": 1,
-    "smoke": 8,
+    "smoke": 11,
     "smoke-react": 9,
     "sound": 1,
     "throw": 1,
@@ -12503,7 +12577,7 @@
    "snap": true
   },
   "spotCache": {
-   "decl": "sites-spots.js:213",
+   "decl": "sites-spots.js:304",
    "init": "ObjectExpression",
    "w": {
     "buildSites · sites-spots": 1,
@@ -12512,11 +12586,11 @@
    },
    "m": {
     "pickSpots · sites-spots": 1,
-    "siteDefCenter · sites-spots": 1
+    "siteDefCenter · sites-spots": 2
    },
    "r": {
     "round": 1,
-    "sites-spots": 7
+    "sites-spots": 9
    },
    "snap": true
   },
@@ -12601,7 +12675,7 @@
     "decide": 1,
     "economy": 15,
     "killfeed": 1,
-    "plan": 3,
+    "plan": 5,
     "round": 7,
     "self": 4,
     "tactics": 1,
@@ -12630,12 +12704,13 @@
     "brain-t-phases": 2,
     "contact": 4,
     "ct-early": 4,
+    "ct-setup": 3,
     "damage": 4,
     "draw-fx": 2,
     "endgame": 7,
     "events": 2,
     "fight": 7,
-    "fight-state": 3,
+    "fight-state": 5,
     "fov": 2,
     "igl": 2,
     "intel": 13,
@@ -12683,10 +12758,10 @@
     "bomb": 3,
     "brain-ct": 1,
     "brain-t": 1,
-    "contact": 12,
+    "contact": 14,
     "ct-early": 2,
-    "ct-setup": 8,
-    "decide": 6,
+    "ct-setup": 12,
+    "decide": 7,
     "draw-bots": 1,
     "endgame": 11,
     "engagements": 5,
@@ -12733,7 +12808,7 @@
     "assist": 44,
     "belief": 6,
     "bomb": 47,
-    "brain-ct": 30,
+    "brain-ct": 34,
     "brain-ct-players": 15,
     "brain-t": 50,
     "brain-t-phases": 40,
@@ -12753,7 +12828,7 @@
     "endgame": 30,
     "engagements": 34,
     "events": 41,
-    "exec-sync": 22,
+    "exec-sync": 24,
     "fight": 80,
     "fight-state": 38,
     "fov": 9,
@@ -12780,7 +12855,7 @@
     "observer": 33,
     "path-search": 6,
     "paths": 2,
-    "plan": 6,
+    "plan": 11,
     "position": 14,
     "pro-positions": 1,
     "problem-watch": 20,
@@ -12794,7 +12869,7 @@
     "self": 25,
     "shoot": 40,
     "sites-spots": 3,
-    "smoke": 8,
+    "smoke": 11,
     "smoke-react": 38,
     "sound": 41,
     "tactics": 11,
@@ -13359,7 +13434,7 @@
   },
   "_afPt": {
    "w": [
-    "brain-ct-players.js:184 ctBrainPlayers"
+    "brain-ct-players.js:185 ctBrainPlayers"
    ],
    "lit": [],
    "r": 5
@@ -13458,14 +13533,14 @@
   },
   "_apfC": {
    "w": [
-    "look-peek.js:244 appearFrom"
+    "look-peek.js:249 appearFrom"
    ],
    "lit": [],
    "r": 4
   },
   "_apfP": {
    "w": [
-    "look-peek.js:244 appearFrom"
+    "look-peek.js:249 appearFrom"
    ],
    "lit": [],
    "r": 2
@@ -13507,7 +13582,7 @@
   },
   "_awpLog": {
    "w": [
-    "brain-ct-players.js:222 ctBrainPlayers"
+    "brain-ct-players.js:223 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -13601,7 +13676,7 @@
   },
   "_clr": {
    "w": [
-    "brain-t-phases.js:430 tBrainExecute"
+    "brain-t-phases.js:441 tBrainExecute"
    ],
    "lit": [],
    "r": 2
@@ -13615,7 +13690,7 @@
   },
   "_contact": {
    "w": [
-    "contact.js:399 contactSetContact"
+    "contact.js:410 contactSetContact"
    ],
    "lit": [],
    "r": 23
@@ -13633,15 +13708,15 @@
   },
   "_cornerPK": {
    "w": [
-    "look-peek.js:317 cornerLook0"
+    "look-peek.js:322 cornerLook0"
    ],
    "lit": [],
    "r": 2
   },
   "_cornerPt": {
    "w": [
-    "look-peek.js:333 cornerLook0",
-    "look-peek.js:345 cornerLook0"
+    "look-peek.js:338 cornerLook0",
+    "look-peek.js:350 cornerLook0"
    ],
    "lit": [],
    "r": 10
@@ -13689,7 +13764,7 @@
   },
   "_delayT": {
    "w": [
-    "contact.js:332 ctDelayNade"
+    "contact.js:343 ctDelayNade"
    ],
    "lit": [],
    "r": 3
@@ -13752,14 +13827,14 @@
   },
   "_dumpCd": {
    "w": [
-    "self.js:216 nadeReact"
+    "self.js:218 nadeReact"
    ],
    "lit": [],
    "r": 2
   },
   "_dumpVoice": {
    "w": [
-    "self.js:217 nadeReact"
+    "self.js:219 nadeReact"
    ],
    "lit": [],
    "r": 2
@@ -13811,35 +13886,35 @@
   },
   "_earlyAt": {
    "w": [
-    "ct-setup.js:239 ctSetupRole"
+    "ct-setup.js:245 ctSetupRole"
    ],
    "lit": [],
    "r": 4
   },
   "_earlyDone": {
    "w": [
-    "ct-setup.js:242 ctSetupRole"
+    "ct-setup.js:248 ctSetupRole"
    ],
    "lit": [],
    "r": 2
   },
   "_earlyLog": {
    "w": [
-    "ct-setup.js:332 ctSetupRole"
+    "ct-setup.js:338 ctSetupRole"
    ],
    "lit": [],
    "r": 2
   },
   "_earlyLogged": {
    "w": [
-    "ct-setup.js:333 ctSetupRole"
+    "ct-setup.js:339 ctSetupRole"
    ],
    "lit": [],
    "r": 2
   },
   "_earlySaw": {
    "w": [
-    "ct-setup.js:238 ctSetupRole"
+    "ct-setup.js:244 ctSetupRole"
    ],
    "lit": [],
    "r": 2
@@ -13901,7 +13976,7 @@
   },
   "_esT": {
    "w": [
-    "look-peek.js:232 exposedShiftTick"
+    "look-peek.js:237 exposedShiftTick"
    ],
    "lit": [],
    "r": 3
@@ -14063,7 +14138,7 @@
   },
   "_fireAcc": {
    "w": [
-    "decide.js:284 resetNades"
+    "decide.js:314 resetNades"
    ],
    "lit": [],
    "r": 1
@@ -14221,14 +14296,14 @@
   },
   "_heDodgeLog": {
    "w": [
-    "self.js:200 heDodgeTick"
+    "self.js:202 heDodgeTick"
    ],
    "lit": [],
    "r": 3
   },
   "_heDone": {
    "w": [
-    "self.js:294 nadeSetHeDone",
+    "self.js:296 nadeSetHeDone",
     "smoke-react.js:195 smokeHeTick"
    ],
    "lit": [],
@@ -14326,7 +14401,7 @@
   },
   "_hs": {
    "w": [
-    "fight-state.js:341 shiftHold"
+    "fight-state.js:343 shiftHold"
    ],
    "lit": [],
    "r": 10
@@ -14356,7 +14431,7 @@
   },
   "_hurtDone": {
    "w": [
-    "contact.js:355 hurtReactTick"
+    "contact.js:366 hurtReactTick"
    ],
    "lit": [],
    "r": 2
@@ -14545,7 +14620,7 @@
   },
   "_lastNade": {
    "w": [
-    "throw.js:331 throwNadeTry"
+    "throw.js:340 throwNadeTry"
    ],
    "lit": [],
    "r": 4
@@ -14588,10 +14663,10 @@
   },
   "_lkC": {
    "w": [
-    "look.js:560 lookSetLkC"
+    "look.js:571 lookSetLkC"
    ],
    "lit": [],
-   "r": 12
+   "r": 18
   },
   "_lkPick": {
    "w": [
@@ -14604,14 +14679,14 @@
   },
   "_lkPt": {
    "w": [
-    "look.js:561 lookSetLkPt"
+    "look.js:572 lookSetLkPt"
    ],
    "lit": [],
-   "r": 7
+   "r": 8
   },
   "_lkTop": {
    "w": [
-    "look.js:562 lookSetLkTop"
+    "look.js:573 lookSetLkTop"
    ],
    "lit": [],
    "r": 1
@@ -14625,7 +14700,7 @@
   },
   "_lkZ": {
    "w": [
-    "look.js:563 lookSetLkZ"
+    "look.js:574 lookSetLkZ"
    ],
    "lit": [],
    "r": 4
@@ -14730,14 +14805,14 @@
   },
   "_midBack": {
    "w": [
-    "brain-ct-players.js:240 ctBrainPlayers"
+    "brain-ct-players.js:241 ctBrainPlayers"
    ],
    "lit": [],
    "r": 8
   },
   "_midCareV": {
    "w": [
-    "brain-ct-players.js:256 ctBrainPlayers"
+    "brain-ct-players.js:257 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -14759,7 +14834,7 @@
   },
   "_mistakes": {
    "w": [
-    "ct-setup.js:523 setupSetMistakes"
+    "ct-setup.js:554 setupSetMistakes"
    ],
    "lit": [],
    "r": 3
@@ -14783,29 +14858,29 @@
   },
   "_mwV": {
    "w": [
-    "brain-ct-players.js:268 ctBrainPlayers"
+    "brain-ct-players.js:269 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
   },
   "_nadeCd": {
    "w": [
-    "decide.js:234 nadeBrains",
-    "decide.js:284 resetNades"
+    "decide.js:264 nadeBrains",
+    "decide.js:314 resetNades"
    ],
    "lit": [],
    "r": 3
   },
   "_nadeNo": {
    "w": [
-    "throw-checks.js:375 nadeSetNadeNo"
+    "throw-checks.js:383 nadeSetNadeNo"
    ],
    "lit": [],
    "r": 5
   },
   "_nadeT": {
    "w": [
-    "throw-checks.js:376 nadeSetNadeT"
+    "throw-checks.js:384 nadeSetNadeT"
    ],
    "lit": [],
    "r": 3
@@ -14820,7 +14895,7 @@
   },
   "_nadeWhy": {
    "w": [
-    "decide.js:280 nadeCancel"
+    "decide.js:310 nadeCancel"
    ],
    "lit": [],
    "r": 1
@@ -14912,36 +14987,36 @@
   },
   "_npz": {
    "w": [
-    "lineups.js:190 lineupTick"
+    "lineups.js:237 lineupTick"
    ],
    "lit": [],
    "r": 0
   },
   "_nv": {
    "w": [
-    "throw-checks.js:118 nadeVelTrack"
+    "throw-checks.js:126 nadeVelTrack"
    ],
    "lit": [],
    "r": 2
   },
   "_nvP": {
    "w": [
-    "throw-checks.js:118 nadeVelTrack"
+    "throw-checks.js:126 nadeVelTrack"
    ],
    "lit": [],
    "r": 2
   },
   "_odK": {
    "w": [
-    "look-peek.js:283 openDirNear"
+    "look-peek.js:288 openDirNear"
    ],
    "lit": [],
    "r": 2
   },
   "_odV": {
    "w": [
-    "look-peek.js:283 openDirNear",
-    "look-peek.js:286 openDirNear"
+    "look-peek.js:288 openDirNear",
+    "look-peek.js:291 openDirNear"
    ],
    "lit": [],
    "r": 4
@@ -14962,16 +15037,16 @@
   },
   "_olK": {
    "w": [
-    "look-peek.js:351 openLook"
+    "look-peek.js:356 openLook"
    ],
    "lit": [],
    "r": 2
   },
   "_olV": {
    "w": [
-    "look-peek.js:351 openLook",
-    "look-peek.js:359 openLook",
-    "look-peek.js:362 openLook"
+    "look-peek.js:356 openLook",
+    "look-peek.js:364 openLook",
+    "look-peek.js:367 openLook"
    ],
    "lit": [],
    "r": 5
@@ -15165,17 +15240,17 @@
   },
   "_ppFlashR": {
    "w": [
-    "look-peek.js:209 prePeekDecide"
+    "look-peek.js:214 prePeekDecide"
    ],
    "lit": [],
    "r": 2
   },
   "_ppMate": {
    "w": [
-    "look-peek.js:205 prePeekDecide",
-    "look-peek.js:209 prePeekDecide",
+    "look-peek.js:210 prePeekDecide",
     "look-peek.js:214 prePeekDecide",
-    "look-peek.js:220 prePeekDecide"
+    "look-peek.js:219 prePeekDecide",
+    "look-peek.js:225 prePeekDecide"
    ],
    "lit": [],
    "r": 6
@@ -15201,10 +15276,10 @@
   },
   "_ppV": {
    "w": [
-    "look-peek.js:206 prePeekDecide",
-    "look-peek.js:210 prePeekDecide",
+    "look-peek.js:211 prePeekDecide",
     "look-peek.js:215 prePeekDecide",
-    "look-peek.js:221 prePeekDecide"
+    "look-peek.js:220 prePeekDecide",
+    "look-peek.js:226 prePeekDecide"
    ],
    "lit": [],
    "r": 12
@@ -15213,9 +15288,9 @@
    "w": [
     "look-peek.js:134 prePeekTick",
     "look-peek.js:151 prePeekTick",
-    "look-peek.js:209 prePeekDecide",
     "look-peek.js:214 prePeekDecide",
-    "look-peek.js:220 prePeekDecide"
+    "look-peek.js:219 prePeekDecide",
+    "look-peek.js:225 prePeekDecide"
    ],
    "lit": [],
    "r": 8
@@ -15378,7 +15453,7 @@
   },
   "_repeeked": {
    "w": [
-    "fight-state.js:283 afterKillReact"
+    "fight-state.js:285 afterKillReact"
    ],
    "lit": [],
    "r": 2
@@ -15392,8 +15467,8 @@
   },
   "_retreatNade": {
    "w": [
-    "decide.js:245 nadeBrains",
-    "decide.js:246 nadeBrains"
+    "decide.js:275 nadeBrains",
+    "decide.js:276 nadeBrains"
    ],
    "lit": [],
    "r": 3
@@ -15435,7 +15510,7 @@
   },
   "_rotMidLog": {
    "w": [
-    "brain-ct-players.js:293 ctBrainPlayers"
+    "brain-ct-players.js:294 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -15496,7 +15571,7 @@
     "engagements.js:276 engagementSetSawEnemy"
    ],
    "lit": [],
-   "r": 102
+   "r": 104
   },
   "_sbGo": {
    "w": [
@@ -15523,14 +15598,14 @@
   },
   "_seatRole": {
    "w": [
-    "ct-setup.js:224 ctSeatRoles"
+    "ct-setup.js:230 ctSeatRoles"
    ],
    "lit": [],
    "r": 4
   },
   "_seatSide": {
    "w": [
-    "ct-setup.js:224 ctSeatRoles"
+    "ct-setup.js:230 ctSeatRoles"
    ],
    "lit": [],
    "r": 2
@@ -15559,8 +15634,8 @@
   },
   "_selfFlashCd": {
    "w": [
-    "self.js:268 nadeReact",
-    "self.js:270 nadeReact"
+    "self.js:270 nadeReact",
+    "self.js:272 nadeReact"
    ],
    "lit": [],
    "r": 3
@@ -15598,8 +15673,8 @@
     "look.js:471 smoothLookFilter",
     "look.js:474 smoothLookFilter",
     "look.js:477 smoothLookFilter",
-    "look.js:485 smoothLookFilter",
-    "look.js:490 smoothLookFilter"
+    "look.js:496 smoothLookFilter",
+    "look.js:501 smoothLookFilter"
    ],
    "lit": [],
    "r": 13
@@ -15613,17 +15688,17 @@
   },
   "_slw": {
    "w": [
-    "exec-sync.js:217 smokeLineTick",
-    "exec-sync.js:226 smokeLineTick",
-    "exec-sync.js:234 smokeLineTick",
-    "exec-sync.js:237 smokeLineTick"
+    "exec-sync.js:227 smokeLineTick",
+    "exec-sync.js:236 smokeLineTick",
+    "exec-sync.js:244 smokeLineTick",
+    "exec-sync.js:247 smokeLineTick"
    ],
    "lit": [],
    "r": 7
   },
   "_smk": {
    "w": [
-    "exec-sync.js:260 fireSmokeTick"
+    "exec-sync.js:270 fireSmokeTick"
    ],
    "lit": [],
    "r": 0
@@ -15774,8 +15849,8 @@
   },
   "_takeAt": {
    "w": [
-    "brain-t-phases.js:451 tBrainExecute",
-    "brain-t-phases.js:461 tBrainExecute"
+    "brain-t-phases.js:462 tBrainExecute",
+    "brain-t-phases.js:472 tBrainExecute"
    ],
    "lit": [],
    "r": 3
@@ -15813,14 +15888,14 @@
   },
   "_thrownT": {
    "w": [
-    "throw.js:342 throwNadeTry"
+    "throw.js:351 throwNadeTry"
    ],
    "lit": [],
    "r": 2
   },
   "_tnMiss": {
    "w": [
-    "throw.js:253 throwNadeDo"
+    "throw.js:262 throwNadeDo"
    ],
    "lit": [],
    "r": 2
@@ -15871,18 +15946,18 @@
   },
   "_utilW": {
    "w": [
-    "brain-t-phases.js:228 tBrainExecute",
-    "brain-t-phases.js:240 tBrainExecute",
     "brain-t-phases.js:249 tBrainExecute",
-    "brain-t-phases.js:260 tBrainExecute"
+    "brain-t-phases.js:261 tBrainExecute",
+    "brain-t-phases.js:270 tBrainExecute",
+    "brain-t-phases.js:281 tBrainExecute"
    ],
    "lit": [],
    "r": 13
   },
   "_utilWDone": {
    "w": [
-    "brain-t-phases.js:227 tBrainExecute",
-    "brain-t-phases.js:266 tBrainExecute"
+    "brain-t-phases.js:248 tBrainExecute",
+    "brain-t-phases.js:287 tBrainExecute"
    ],
    "lit": [],
    "r": 3
@@ -15983,7 +16058,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 136
+   "r": 140
   },
   "ammo": {
    "w": [
@@ -16107,6 +16182,11 @@
    "lit": [],
    "r": 0
   },
+  "clk": {
+   "w": [],
+   "lit": [],
+   "r": 1
+  },
   "contactStreak": {
    "w": [
     "engagements.js:279 engagementSetContactStreak"
@@ -16118,7 +16198,7 @@
   },
   "cool": {
    "w": [
-    "ct-setup.js:430 (верх файла)"
+    "ct-setup.js:436 (верх файла)"
    ],
    "lit": [],
    "r": 0
@@ -16206,7 +16286,7 @@
     "bomb.js:361 bombTick"
    ],
    "lit": [],
-   "r": 61
+   "r": 62
   },
   "diedAt": {
    "w": [
@@ -16232,6 +16312,11 @@
    ],
    "lit": [],
    "r": 0
+  },
+  "distCt": {
+   "w": [],
+   "lit": [],
+   "r": 1
   },
   "e3": {
    "w": [],
@@ -16262,7 +16347,7 @@
   },
   "exuThrown": {
    "w": [
-    "throw.js:346 throwNadeTry"
+    "throw.js:355 throwNadeTry"
    ],
    "lit": [],
    "r": 0
@@ -16317,7 +16402,7 @@
   },
   "fresh": {
    "w": [
-    "ct-setup.js:430 (верх файла)"
+    "ct-setup.js:436 (верх файла)"
    ],
    "lit": [],
    "r": 0
@@ -16396,7 +16481,12 @@
     "round.js:3",
     "weapons-bots.js:87"
    ],
-   "r": 652
+   "r": 655
+  },
+  "idx": {
+   "w": [],
+   "lit": [],
+   "r": 1
   },
   "kills": {
    "w": [
@@ -16499,6 +16589,11 @@
    "lit": [],
    "r": 3
   },
+  "losCount": {
+   "w": [],
+   "lit": [],
+   "r": 1
+  },
   "money": {
    "w": [
     "economy.js:454 economySetMoney"
@@ -16518,37 +16613,37 @@
   },
   "nadeQueue": {
    "w": [
-    "decide.js:289 nadeSetNadeQueue"
+    "decide.js:319 nadeSetNadeQueue"
    ],
    "lit": [],
-   "r": 13
+   "r": 14
   },
   "nadeTask": {
    "w": [
-    "decide.js:275 nadeTaskEnd",
-    "decide.js:284 resetNades",
+    "decide.js:305 nadeTaskEnd",
+    "decide.js:314 resetNades",
     "exec-sync.js:128 exuReassign",
     "exec-sync.js:132 exuReassign",
     "exec-sync.js:133 exuReassign",
-    "lineups.js:292 lineupTick",
+    "lineups.js:339 lineupTick",
     "plan.js:236 nadeAskFlash",
     "smoke.js:104 (верх файла)",
-    "throw-checks.js:105 nadeQueueNext",
-    "throw-checks.js:107 nadeQueueNext",
-    "throw-checks.js:62 assignNadeDo"
+    "throw-checks.js:113 nadeQueueNext",
+    "throw-checks.js:115 nadeQueueNext",
+    "throw-checks.js:70 assignNadeDo"
    ],
    "lit": [],
-   "r": 99
+   "r": 111
   },
   "nades": {
    "w": [
-    "throw-checks.js:377 nadeSetNades"
+    "throw-checks.js:385 nadeSetNades"
    ],
    "lit": [
     "lab-rec.js:46",
     "round.js:3"
    ],
-   "r": 136
+   "r": 148
   },
   "nextShotTick": {
    "w": [
@@ -16558,6 +16653,13 @@
     "weapons-bots.js:87"
    ],
    "r": 10
+  },
+  "notBefore": {
+   "w": [
+    "exec-sync.js:154 exuTick"
+   ],
+   "lit": [],
+   "r": 0
   },
   "onLadder": {
    "w": [],
@@ -16660,7 +16762,7 @@
     "bomb.js:277 bombTick"
    ],
    "lit": [],
-   "r": 76
+   "r": 78
   },
   "post": {
    "w": [
@@ -16669,7 +16771,7 @@
     "task.js:515 placeResetPost"
    ],
    "lit": [],
-   "r": 508
+   "r": 514
   },
   "pp": {
    "w": [
@@ -16826,7 +16928,7 @@
     "weapons-bots.js:172 (верх файла)"
    ],
    "lit": [],
-   "r": 2
+   "r": 3
   },
   "roundDmg": {
    "w": [
@@ -16952,7 +17054,7 @@
     "rosters.js:35 roleSetT"
    ],
    "lit": [],
-   "r": 141
+   "r": 148
   },
   "tag": {
    "w": [
@@ -16963,7 +17065,7 @@
   },
   "team": {
    "w": [
-    "ct-setup.js:430 (верх файла)"
+    "ct-setup.js:436 (верх файла)"
    ],
    "lit": [
     "fight.js:245",
@@ -16971,7 +17073,7 @@
     "round.js:3",
     "weapons-bots.js:87"
    ],
-   "r": 607
+   "r": 617
   },
   "textContent": {
    "w": [
@@ -16986,7 +17088,7 @@
   },
   "throwUntil": {
    "w": [
-    "throw-checks.js:380 nadeSetThrowUntil"
+    "throw-checks.js:388 nadeSetThrowUntil"
    ],
    "lit": [],
    "r": 12
@@ -17016,7 +17118,7 @@
   },
   "until": {
    "w": [
-    "brain-ct-players.js:243 ctBrainPlayers"
+    "brain-ct-players.js:244 ctBrainPlayers"
    ],
    "lit": [],
    "r": 0
@@ -17086,7 +17188,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 751
+   "r": 753
   },
   "y": {
    "w": [
@@ -17096,7 +17198,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 751
+   "r": 753
   },
   "z": {
    "w": [
@@ -17158,9 +17260,9 @@
   },
   "nadeGuess.rt": {
    "w": [
-    "throw.js:105 nadeGuess",
-    "throw.js:110 nadeGuess",
-    "throw.js:119 (верх файла)"
+    "throw.js:114 nadeGuess",
+    "throw.js:119 nadeGuess",
+    "throw.js:128 (верх файла)"
    ]
   },
   "scoreboardUpdate._lastWin": {

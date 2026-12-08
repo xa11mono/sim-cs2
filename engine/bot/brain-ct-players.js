@@ -134,7 +134,7 @@ function ctBrainPlayers(K){
       // не оставить точку вообще пустой — просто не всегда одна и та же открытая
       // точка и не всегда взгляд строго во вход по умолчанию
       var apos = anchorPosOf(call.site);
-      var rSpots = pickSpots("rotateSpots"+call.site, gc.anchor, 5, {team: "CT", rMax:230, minGap:60, see:[lookPt], hideFrom:[gc.tStage],
+      var rSpots = pickSpots("rotateSpots"+call.site, siteDefCenter(call.site), 5, {team: "CT", rMax:230, minGap:60, see:[lookPt], hideFrom:[gc.tStage],
         cross: apos ? {from:apos, pt:gc.tEntry} : null});
       var rPick = weightedPick(rSpots.length, roundNum*271 + (role==="rotator"?11:role==="roamer"?23:37));
       if(DM.hypot(b.x-siteC.x, b.y-siteC.y) > 600) safeRotate(b, rSpots[rPick] || siteC, call.site);
@@ -146,7 +146,8 @@ function ctBrainPlayers(K){
     if((role === "anchorA" || role === "anchorB") && K.ct.bombDown && K.cts.length <= 3 && !(bomb && bomb.state === "planted")){
       var kMine = role === "anchorA" ? "A" : "B", kBomb = kMine === "A" ? "B" : "A", bd = K.ct.bombDown;
       if(DM.hypot(bd.x-SITES[kBomb].x, bd.y-SITES[kBomb].y) + 250 < DM.hypot(bd.x-SITES[kMine].x, bd.y-SITES[kMine].y)){
-        var bdp = pickSpots("bdrot"+kBomb, GEO[kBomb].anchor, 3, {team: "CT", rMax:260, minGap:60, see:[{x:bd.x, y:bd.y}], hideFrom:[GEO[kBomb].tStage]})[0] || GEO[kBomb].anchor;
+        var dcB = siteDefCenter(kBomb);
+        var bdp = pickSpots("bdrot"+kBomb, dcB, 3, {team: "CT", rMax:260, minGap:60, see:[{x:bd.x, y:bd.y}], hideFrom:[GEO[kBomb].tStage]})[0] || dcB;
         var wasBd = b.post && b.post.tag === "rotate:bomb";
         if(setPost(b, bdp, {x:bd.x, y:bd.y}, true, "rotate:bomb").ok && !wasBd){ voiceLog("CT", "bdrot"+b.id+roundNum, b.id, "бомба "+kBomb+", иду с "+kMine); safeRotate(b, bdp, kBomb); }
         return;
@@ -157,11 +158,11 @@ function ctBrainPlayers(K){
       // опорник каждый раунд встаёт на одну из нескольких позиций у сайта, а не
       // всегда в одну точку — иначе T кидали бы молотов/флешку ровно в него по
       // заученной точке (в CS тоже меняют позиции, чтобы не читали)
-      var kA = role === "anchorA" ? "A" : "B";
+      var kA = role === "anchorA" ? "A" : "B", dcA = siteDefCenter(kA);
       // раздел 11.1: точки оценены и по второму направлению обзора (мид —
       // коннектор, "двойное покрытие"), и со штрафом за места, куда T в этом
       // матче уже кидали молотов/HE по этому сайту ("занимают под раскид")
-      var opts = pickSpots("anchorOpts"+kA, GEO[kA].anchor, 5, {team: "CT", rMax:230, minGap:60,
+      var opts = pickSpots("anchorOpts"+kA, dcA, 5, {team: "CT", rMax:230, minGap:60,
         see:[GEO[kA].tEntry], seeW:[{pt:GEO.ctMid, w:0.6}], hideFrom:[GEO[kA].tStage],
         avoidNades: enemyNadeSpots("CT", kA)});
       var pickI = weightedPick(opts.length, roundNum*131 + matchNum*977 + (kA==="A"?1:2));
@@ -169,7 +170,7 @@ function ctBrainPlayers(K){
       // раунд — одна из них; первые в списке чаще, последние — как офф-угол
       var names = (PRO_ROLE["anchor"+kA]), ents = [GEO[kA].tEntry].concat(entryPts(kA));
       var ni = posPickName(b, names, roundNum*131 + matchNum*977 + (kA==="A"?1:2));
-      var nsp = namedSpot(names[ni], GEO[kA].anchor, {team: "CT", see:ents, hideFrom:[GEO[kA].tStage], key:"hold"+kA});
+      var nsp = namedSpot(names[ni], dcA, {team: "CT", see:ents, hideFrom:[GEO[kA].tStage], key:"hold"+kA});
       var holdPt = nsp || opts[pickI];
       if(nsp && b._holdLog !== roundNum){ holdSetHoldLog(b, roundNum); logEvent(b.id+": держит "+kA+" с «"+names[ni]+"»"); }
       // (плант 74%) опорник один на сайте, а туда идут 3+ (колл/гранаты выхода):
@@ -280,7 +281,7 @@ function ctBrainPlayers(K){
         var ks = siteHeat.A >= siteHeat.B ? "A" : "B";
         var ap2 = anchorPosOf(ks);
         if(!secondOnSite(b, ks, ap2))
-        groupPost([b], GEO[ks].anchor, GEO[ks].tEntry, "anchor2"+ks, {team: "CT", rMin:70, rMax:230, minGap:60, see:[GEO[ks].tEntry], hideFrom:[GEO[ks].tStage],
+        groupPost([b], siteDefCenter(ks), GEO[ks].tEntry, "anchor2"+ks, {team: "CT", rMin:70, rMax:230, minGap:60, see:[GEO[ks].tEntry], hideFrom:[GEO[ks].tStage],
           cross: ap2 ? {from:ap2, pt:GEO[ks].tEntry} : null});
       } else {
         // 1-1-1: ротатор бегает по первой инфе (это делает блок ротаций выше);
@@ -308,16 +309,16 @@ function ctBrainPlayers(K){
     else if(role === "roamer" && K.ct.stack){
       // раздел 12: стак — роумер не бродит, а третьим встаёт на "горячий" сайт
       var sk = K.ct.stack, apS = anchorPosOf(sk);
-      groupPost([b], GEO[sk].anchor, GEO[sk].tEntry, "stack"+sk, {team: "CT", rMin:60, rMax:260, minGap:60, see:[GEO[sk].tEntry], hideFrom:[GEO[sk].tStage],
+      groupPost([b], siteDefCenter(sk), GEO[sk].tEntry, "stack"+sk, {team: "CT", rMin:60, rMax:260, minGap:60, see:[GEO[sk].tEntry], hideFrom:[GEO[sk].tStage],
         cross: apS ? {from:apS, pt:GEO[sk].tEntry} : null});
     }
     else if(role === "roamer" && (K.ct.setup ? K.ct.setup.rot === "212" : BAL.ctSetup === "2-1-2")){
       // 2-1-2 = двое на A, один мид, двое на B: ротатор — вторым на "горячий"
       // сайт, роумер — вторым на другой (раньше роумер бродил своим маршрутом
       // и часто уходил на тот же A, а на B оставался один опорник)
-      var hot = siteHeat.A >= siteHeat.B ? "A" : "B", ko2 = hot === "A" ? "B" : "A", apR = anchorPosOf(ko2);
-      if(!(proRolePost(b, "roam", PRO_ROLE.roam212, GEO[ko2].anchor, GEO[ko2].tEntry, "anchor2"+ko2)))
-      groupPost([b], GEO[ko2].anchor, GEO[ko2].tEntry, "anchor2"+ko2, {team: "CT", rMin:70, rMax:230, minGap:60, see:[GEO[ko2].tEntry], hideFrom:[GEO[ko2].tStage],
+      var hot = siteHeat.A >= siteHeat.B ? "A" : "B", ko2 = hot === "A" ? "B" : "A", apR = anchorPosOf(ko2), dcR = siteDefCenter(ko2);
+      if(!(proRolePost(b, "roam", PRO_ROLE.roam212, dcR, GEO[ko2].tEntry, "anchor2"+ko2)))
+      groupPost([b], dcR, GEO[ko2].tEntry, "anchor2"+ko2, {team: "CT", rMin:70, rMax:230, minGap:60, see:[GEO[ko2].tEntry], hideFrom:[GEO[ko2].tStage],
         cross: apR ? {from:apR, pt:GEO[ko2].tEntry} : null});
     }
     // роумер — свой маршрут (пост роли). (v136) Раньше снимал ЛЮБОЙ пост каждый тик — временные затеи чередовались с ним.

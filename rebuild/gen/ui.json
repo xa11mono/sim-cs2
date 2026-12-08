@@ -303,6 +303,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -317,8 +318,7 @@
     "REACH_SRC",
     "belief",
     "beliefLast",
-    "beliefSeen",
-    "zoneLayerRebuildTimer"
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -353,6 +353,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -367,8 +368,7 @@
     "REACH_SRC",
     "belief",
     "beliefLast",
-    "beliefSeen",
-    "zoneLayerRebuildTimer"
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -773,6 +773,7 @@
     "._lkZ",
     "._nv",
     ".alive",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -785,8 +786,7 @@
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief",
-    "beliefLast"
+    "belief"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -850,6 +850,7 @@
     "._lkZ",
     "._nv",
     ".alive",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -862,8 +863,7 @@
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief",
-    "beliefLast"
+    "belief"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -928,6 +928,7 @@
     "._lkZ",
     "._nv",
     ".alive",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -940,8 +941,7 @@
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief",
-    "beliefLast"
+    "belief"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1104,6 +1104,7 @@
     "._lkZ",
     "._nv",
     ".alive",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1116,8 +1117,7 @@
     "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
-    "REACH_SRC",
-    "belief"
+    "REACH_SRC"
    ],
    "map_via_calls": [
     "BUILTIN_OFF",
@@ -1162,6 +1162,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1176,8 +1177,7 @@
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast",
-    "beliefSeen"
+    "beliefLast"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1215,6 +1215,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1229,8 +1230,7 @@
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast",
-    "beliefSeen"
+    "beliefLast"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1274,6 +1274,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1288,8 +1289,7 @@
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast",
-    "beliefSeen"
+    "beliefLast"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -7108,15 +7108,15 @@
    "var": "DLOG",
    "class": "диагностика",
    "read_by_core": [
-    "sites-spots.js:285",
+    "sites-spots.js:376",
     "knowledge.js:117",
     "knowledge.js:124",
     "look.js:39",
     "look.js:39",
     "look-arbiter.js:199",
     "look-arbiter.js:199",
-    "lineups.js:278",
-    "lineups.js:286",
+    "lineups.js:329",
+    "lineups.js:337",
     "move.js:26",
     "move.js:26",
     "trace.js:9",
@@ -7244,7 +7244,7 @@
    "var": "RUN_MATCH_SUB",
    "class": "диагностика",
    "read_by_core": [
-    "round.js:293"
+    "round.js:294"
    ]
   },
   {
@@ -7343,7 +7343,7 @@
     "damage.js:253",
     "damage.js:253",
     "damage.js:253",
-    "decide.js:282",
+    "decide.js:312",
     "round.js:104",
     "modes.js:225"
    ]

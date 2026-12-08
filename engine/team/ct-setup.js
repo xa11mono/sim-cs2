@@ -133,6 +133,12 @@ function chooseCtSetup(){
     ["A", "B"].forEach(function(k){
       if(lost[k] >= 2 && ctSetupIsRetake(S, k)){ w *= 6; why[S.id] = "на "+k+" проигрываем "+lost[k]+" раунда — играем от ретейка"; }
     });
+    // (D4 §6.6) Контекстная память CT о темпе и склонности T к быстрым выходам (только по легальным наблюдениям CT)
+    var fastMem = oppMemRate("CT", "fast_hit");
+    if(fastMem.conf > 0.2){
+      if(fastMem.rate > 0.62 && S.roles && Object.keys(S.roles).some(function(r){ return S.roles[r].early; })) w *= (1 - 0.35 * fastMem.conf);
+      if(fastMem.rate < 0.35 && S.roles && Object.keys(S.roles).some(function(r){ return S.roles[r].early; })) w *= (1 + 0.15 * fastMem.conf);
+    }
     if(S.roles && Object.keys(S.roles).some(function(r){ return S.roles[r].early; })){
       if(avgExec < 25) w *= 0.4; else if(avgExec > 45){ w *= 1.15; why[S.id] = "T выходят поздно (~"+Math.round(avgExec)+"с) — есть время за инфой"; }
     }
@@ -257,7 +263,7 @@ function ctSetupRole(b, role, ct){
   var freeZ = names.filter(function(n){ var o = RZ.z[n] ? teamBot(RZ.z[n]) : null; return !o || !o.alive || o === b; });
   if(freeZ.length) names = freeZ;
   var nm0 = mineZ || (names[posPickName(b, names, roundNum*97 + role.length*13 + matchNum)]);
-  var ref = role === "anchorA" ? GEO.A.anchor : role === "anchorB" ? GEO.B.anchor : GEO.ctMid;
+  var ref = role === "anchorA" ? siteDefCenter("A") : role === "anchorB" ? siteDefCenter("B") : GEO.ctMid;
   // (v417, М153) куда смотрят про с этой точки — точка из демок (lookPt, tools/map/tactics_bake.py / ct_lookpt_add.py); по имени зоны точка
   // бралась рядом с ботом и направление терялось (Mirage, опорник A в ctStd_212: про смотрят на −52° к A, а точка зоны «CT» — на 159°, назад)
   // прятаться от мида по умолчанию — но не тогда, когда сам взгляд НАПРАВЛЕН
@@ -488,9 +494,34 @@ function rememberRound(winner){
   // сайт по знанию CT в конце раунда, ctBombSite: видели бомбу / колл / звук планта / гипотезы; ctExecSec — когда команда CT впервые узнала о
   // T на сайте, teamAgent("CT").know.siteT). Было: CT читали внутренний план T (tt.site, tt.execStart)
   var KC = teamAgent("CT").know, ctS = ctBombSite();
+  var ctExecSec = KC && KC.siteT != null ? (KC.siteT - roundStartTick)/TICK_HZ : null;
   roundHist.push({site: tt.site, planted: !!(bomb && bomb.plantTick && bomb.plantTick >= roundStartTick), winner: winner,
                   execSec: tt.execStart != null ? (tt.execStart - roundStartTick)/TICK_HZ : null, type: teamEco.T && teamEco.T.roundType,   // (v560, В95) закуп T — темп раунда меряется от него
-                  ctSite: ctS || null, ctExecSec: KC && KC.siteT != null ? (KC.siteT - roundStartTick)/TICK_HZ : null});
+                  ctSite: ctS || null, ctExecSec: ctExecSec});
+  // (D4 §6.6) Легальное пополнение OPP_MEM для обеих сторон по собственным наблюдениям (без чтения чужих внутренних полей)
+  var ctBuyRead = (teamIntel.CT && teamIntel.CT.buy && teamIntel.CT.buy.read) || "unknown";
+  if(ctS === "A" || ctS === "B"){
+    var ctOther = ctS === "A" ? "B" : "A";
+    oppMemObserve("CT", "site_" + ctS, true, {site: ctS, eco: ctBuyRead});
+    oppMemObserve("CT", "site_" + ctOther, false, {site: ctOther, eco: ctBuyRead});
+  }
+  if(ctExecSec != null){
+    oppMemObserve("CT", "fast_hit", ctExecSec < 28, {eco: ctBuyRead});
+  }
+  if(teamTac.CT && teamTac.CT.hyps && (teamTac.CT.hyps.fakePivotA > 0.45 || teamTac.CT.hyps.fakePivotB > 0.45)){
+    oppMemObserve("CT", "fake_pattern", true, {site: ctS || "any", eco: ctBuyRead});
+  } else if(ctS === "A" || ctS === "B"){
+    oppMemObserve("CT", "fake_pattern", false, {site: ctS, eco: ctBuyRead});
+  }
+  var seenTot = (tt.seenCT ? (tt.seenCT.A||0) + (tt.seenCT.B||0) : 0);
+  if(seenTot >= 2){
+    var aS = tt.seenCT.A || 0, bS = tt.seenCT.B || 0;
+    oppMemObserve("T", "ct_stack_A", aS >= 3 || (aS >= 2 && aS > bS), {site: "A"});
+    oppMemObserve("T", "ct_stack_B", bS >= 3 || (bS >= 2 && bS > aS), {site: "B"});
+  }
+  if(planted && tt.site){
+    oppMemObserve("T", "ct_retake_heavy", winner === "CT", {site: tt.site});
+  }
 }
 // ---- любимые углы CT (для T) ----
 // ошибки исполнения — в лог не каждую (чтобы не засорять), но видно, что они есть

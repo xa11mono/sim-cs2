@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-08T20:10:00+04:00",
-  "active_stage": "D3_done_ready_for_D4",
+  "updatedAt": "2026-12-08T20:50:00+04:00",
+  "active_stage": "D4_done_ready_for_D5",
   "status": "verified",
   "owner": "Antigravity (v652-x20)",
   "branch": "v652-x20",
@@ -23,20 +23,19 @@
     "D1: мастер-план Ultra X20 (rev.2) и правила раздела 10 добавлены в docs/plans/ и AGENTS.md (059e7cb); в D6 добавлен п. 8.7 (дизайн-скиллы и playwright-cli)",
     "D1: независимая проверка Qwen (Q-01..Q-09), фиксы H-1 и U-18, verify_fast build_dist (b0406a2, 9f7d232)",
     "D2: HTTP serve.py + marks.js, R-5, Worker H-3 delta, O(1) r7PathStale/bombPathLen/luBehind, d3WorkerPose и выкладка D2 на 8080 (517aa9a, 6b0be5d, 3db366b)",
-    "D3: повторный аудит всех 67 пунктов MECHANICS_REGISTRY.json (25 verified-v650, 2 verified-d1, 1 refuted-v650, 17 fixed-d3, 21 calibrated-keep, 1 deferred-d4) и 13 игровых владельцев; подтверждено отсутствие B3 hit-slowdown",
-    "D3: перцепция и контракт знаний A2-A9/H6e (knowledge.js HEAR_PRIO + _heardCall + origin='fade', sound.js reloadHeard без чтения b.weapon.reload + задержка readyAt + раздельный _fadeVoice[team], intel.js визуальное смещение, fov.js threatEntrances + окно 3*TICK_HZ)",
-    "D3: системный фикс M1 Mirage MAGIXX и 3D-взгляда (look.js checkExt для проходов <200px, ref через портал соседней зоны, LOOK.stick с _angOff<0.9, событийный LOOK_REPLAN в smoothLookFilter; turn.ts удержание post-kill pitch при остановке)",
-    "D3: устранение B4/H5d (BAL.stable2nd), B5 (контекстный post-kill push/repeek/swing), D11 (BAL.saveGap), F1 (мёртвые pri()/off), F3 (переназначение и таймаут fetchCover), F4/У-10 (чистый taskKeepUntil + taskLocksTick), H2a (siteDefCenter(k) для endgame/ct-early)"
+    "D3: повторный аудит 67 пунктов MECHANICS_REGISTRY.json + 13 владельцев, перцепция A2-A9/H6e, фикс M1 Mirage MAGIXX (look.js/turn.ts), B4/B5/D11/F1/F3/F4/H2a (7a09500, 94fe64a)",
+    "D4: DEF_POS_CATALOG + полная замена GEO.anchor (H2a fixed-d4), контекстная память соперника OPP_MEM (OPP_MEM_DECAY=0.82), оценка геометрии/времени гранат (§6.7) и закрытие E3",
+    "D4: интеграция Nades.ai (export_for_mapset.py: Mirage 502/537 лайнапов + 154/154 комбо, Ancient 501/546 лайнапов + 106/107 комбо), NAI_AIM + runup + оптимизация nadeSolve + обновление nadeguess.json",
+    "D4: причинный планировщик execPlanBuild + переколл в exuTick + событийная готовность execRoleReady вместо DELAY (F7 fixed-d4) + многогипотезная реакция CT ctUpdateHypotheses с анти-ping-pong гистерезисом"
   ],
   "checks": {
-    "sim_check": "PASS (0 errors, 0 new writers/truth_reads, tsc 0 errors)",
-    "l0": "PASS (8/8, 15.32s)",
-    "verify_fast_no_cache": "PASS 6/6 (check 7.02s, l0 15.32s, diag_tests 0.14s, v650_unit_tests incl. D3 58.22s, build_dist 11.30s, aim_tests 47.67s 10/10 incl. M1 Mirage MAGIXX)",
-    "inv_strict_15k": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-16=I-21=0)",
-    "meta_know_d3": "PASS (7/7 valid pairs clean on Mirage hp/blind/slot & Ancient hp/blind/slot/c4move; aa: A=A; 0 leaks)",
-    "yaw_pitch_4000t": "PASS (postKillJumps=0 on Mirage 4000 ticks)",
-    "baseline_vs_after_12k": "Mirage HS 14.3% -> 26.2%, kills 11 -> 12; Ancient plants 0 -> 1, HS 25.0% -> 22.5%"
+    "sim_check": "PASS (0 errors, tsc 6.0.2 0 errors, 0 new truth_reads/field_writers/ui_boundary)",
+    "verify_fast_no_cache": "PASS 6/6 (check 7.39s, l0 15.93s, diag_tests 0.14s, v650_unit_tests incl. v652_d4_nades_tactics 57.88s, build_dist 11.97s, aim_tests 49.34s 10/10 incl. M2 Mirage MAGIXX t=10354)",
+    "nade_physics_test": "PASS 58/58 (Mirage 92.3% <=32u, Ancient 94.5% <=32u)",
+    "inv_strict_15k": "PASS (Mirage EXIT 0, Ancient EXIT 0; I-01=I-04=I-14=I-21=0)",
+    "meta_know_d4": "PASS (6/6 valid pairs clean on Mirage hp/blind/slot/c4move-probe & Ancient hp/blind; aa: A=A; diff: []; 0 leaks)",
+    "control_12k_d4": "Mirage 32023ms (-52.9% vs D3), HS 33.3%, nadeSolve 35 (p50=12.14ms/p95=39.51ms), stall=0; Ancient 28586ms (-71.4% vs D3), plants 2, HS 22.6%, nadeSolve 17 (p50=15.77ms/p95=93.77ms), stall=0"
   },
-  "next": "Этап D4 (+ минимальные зависимости D5): каталог позиций обороны и покрытий эффектов гранат (замена гранатного GEO.anchor), дефолты и память о сопернике, полноценный импорт Nades.ai + траекторный bake в ядре, каузальный планировщик атак и многогипотезная реакция CT.",
-  "limitation": "mir_stuck_window (снимок v1) остаётся вне активных правок D3; гранатный GEO.anchor и E3 перенесены в D4 по мастер-плану (§5.2 C5)."
+  "next": "Этап D5: калибровка маршрутов ETA (route_cal), in-sim библиотека прострелов wallbangs, независимый аудит звука (SOUND_AUDIT.md) и совместная приёмка D4/D5; далее D6 (дизайн-скиллы + playwright-cli) и D7.",
+  "limitation": "Пункт G1 (различие покрытия сырых демок Ancient/Mirage) и mir_stuck_window (снимок v1) остаются вне скоупа D4."
 }

@@ -312,6 +312,17 @@ function ctDelayNade(b){
   if(tick - (b._delayT == null ? -1e9 : b._delayT) < DELAY_GAP*TICK_HZ || !delaySafe(b)) return;
   if(!nadeRevealOk(b)) return;   // (22.11, Ж23-П4) не нашли — задержка гранатой только с толком: свои идут, срываю плант (throw)
   var t = delayTarget(b); if(!t) return;
+  // (D4 §6.9) Если CT читает возможный фейк или паузу перед второй волной и врага не видели в упор, не сливаем последний смок/зажигалку на одиночный шум
+  var ctH = teamTac.CT && teamTac.CT.hypMain;
+  if(ctH && /^(wave1PauseWave2|fakePivot)/.test(ctH) && !t.seen && (t.n || 1) < 2){
+    var ctSm = 0, ctFi = 0;
+    bots.forEach(function(o){
+      if(!o.alive || o.team !== b.team) return;
+      if(o.nades && o.nades.smoke > 0) ctSm += o.nades.smoke;
+      ctFi += fireNadeCount(o.nades);
+    });
+    if(ctSm <= 1 && ctFi <= 1 && (!b.nades || b.nades.he <= 0)) return;
+  }
   var type = null, inSmoke = smokeCovered(t.x, t.y);
   if(inSmoke || smokeBlocks(b.x, b.y, t.x, t.y)){
     if(!contactMateFight(b, t)) return;

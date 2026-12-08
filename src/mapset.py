@@ -12,7 +12,7 @@ import base64, json, os
 NOT_MAP = {'throws.json', 'throws_check.json'}
 MAP_FILES = ('map.json', 'navmesh.json', 'map3d.json', 'zones.json', 'walls.json', 'heights.json', 'cover.json', 'wallbang.json', 'climbs.json',
              'lineups.json', 'luaim.json', 'runups.json', 'nadelanes.json', 'nadeplan.json', 'pro.json', 'tactics.json', 'defaultpos.json',
-             'ctshare.json', 'zoneprops.json', 'turnmodel.json', 'postplant.json', 'spawnearly.json', 'ctspots.json')
+             'ctshare.json', 'zoneprops.json', 'turnmodel.json', 'postplant.json', 'spawnearly.json', 'ctspots.json', 'nades_ai_index.json')
 # (v512) nadeguess.json — подборы бросков лайнапов, посчитанные заранее (tools/nades/guess_bake.py): в MAP только если отпечаток
 # кода подбора и данных карты (nade_hash) тот же, с которым считали; иначе игра считает их сама во freeze-тайм, как раньше
 NADE_SRC = ('035', '080', '360', '365', '380', '385', '390', '400')   # (Р4.2а) метки файлов (rebuild/files.json id), чьи тексты входят в хэш подбора гранат

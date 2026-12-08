@@ -80,6 +80,7 @@ function buildSites(){
     g.anchor  = walk({x: s.x*0.55 + g.ctEntry.x*0.45, y: s.y*0.55 + g.ctEntry.y*0.45});
     GEO[k] = g;
   });
+  DEF_POS_CATALOG = null;
   var mp = pathPts(CT_SPAWN.x, CT_SPAWN.y, T_SPAWN.x, T_SPAWN.y);
   GEO.ctMid = walk(pointAtFrac(mp, 0.40));  GEO.ctMidLook = walk(pointAtFrac(mp, 0.62));
   GEO.tMid  = walk(pointAtFrac(mp, 0.66));  GEO.tMidLook  = walk(pointAtFrac(mp, 0.45));
@@ -90,10 +91,100 @@ function buildSites(){
   var ab = pathPts(SITES.A.x, SITES.A.y, SITES.B.x, SITES.B.y);
   GEO.rotator = walk(pointAtFrac(ab, 0.5));
 }
-// (D3, H2a) реальная позиция защиты сайта k из про-ролей (проходима, видит tEntry) вместо синтетического 55/45 якоря GEO.anchor
+// (D4 / D5 мин. зависимость §6.5, H2a) Каталог реальных 3D-позиций защиты A / B / Mid из данных карты и навмеша
+var DEF_POS_CATALOG = null;
+function defPosCatalog(){
+  if(DEF_POS_CATALOG && DEF_POS_CATALOG._n === (NAVAREAS ? NAVAREAS.length : 0)) return DEF_POS_CATALOG;
+  var cat = {A:[], B:[], M:[], _n: NAVAREAS ? NAVAREAS.length : 0};
+  var gTgt = {
+    A: (GEO.A && GEO.A.tEntry) || SITES.A,
+    B: (GEO.B && GEO.B.tEntry) || SITES.B,
+    M: GEO.tMidLook || GEO.tMid || GEO.ctMidLook || GEO.ctMid
+  };
+  var addPos = function(site, pt, name, role, src){
+    if(!pt || pt.x == null || pt.y == null) return;
+    if(insideSolidWall(pt.x, pt.y)) return;
+    var na = typeof navAt === "function" ? navAt(pt.x, pt.y, pt.z != null ? pt.z : null) : null;
+    var wp = na ? {x:pt.x, y:pt.y, z:na.z} : walk(pt);
+    if(!wp || insideSolidWall(wp.x, wp.y)) return;
+    if(cat[site].some(function(e){ return DM.hypot(e.x - wp.x, e.y - wp.y) < 55; })) return;
+    var entries = site === "M" ? [GEO.tMid, GEO.tMidLook, GEO.ctMidLook].filter(Boolean) : ((GEO[site] && GEO[site].tEntry ? [GEO[site].tEntry] : []).concat(typeof entryPts === "function" ? entryPts(site) : []));
+    var losEntries = entries.filter(function(ep){ return hasLOS(wp.x, wp.y, ep.x, ep.y, wp.z, ep.z); }).map(function(ep){ return {x:ep.x, y:ep.y, z:ep.z}; });
+    var ctRef = site === "M" ? GEO.ctMid : ((GEO[site] && GEO[site].ctEntry) || SITES[site]);
+    var tRef = gTgt[site];
+    var hidFromT = tRef ? !hasLOS(wp.x, wp.y, tRef.x, tRef.y, wp.z, tRef.z) : false;
+    var zname = name || (typeof zoneUserName === "function" ? zoneUserName(zoneIdAt(wp.x, wp.y)) : "") || (site + "#" + (cat[site].length + 1));
+    cat[site].push({
+      id: site + ":" + cat[site].length + ":" + zname,
+      site: site, name: zname, role: role || "anchor", src: src || "map",
+      x: Math.round(wp.x), y: Math.round(wp.y), z: Math.round(wp.z != null ? wp.z : 0),
+      losCount: losEntries.length, losEntries: losEntries,
+      hiddenFromT: hidFromT, distCt: ctRef ? Math.round(DM.hypot(wp.x - ctRef.x, wp.y - ctRef.y)) : 0,
+      crossWith: [], fallbackId: null
+    });
+  };
+  ["A", "B", "M"].forEach(function(k){
+    var ref = k === "M" ? GEO.ctMid : SITES[k];
+    var pc = (typeof POS !== "undefined" && POS[k]) ? POS[k] : {};
+    var addList = function(list, role, src){
+      (list || []).forEach(function(nm){
+        var zp = typeof zonePoint === "function" ? zonePoint(nm, ref) : null;
+        if(zp) addPos(k, zp, nm, role, src);
+      });
+    };
+    if(typeof PRO_ROLE !== "undefined" && PRO_ROLE["anchor" + k]) addList(PRO_ROLE["anchor" + k], "anchor", "proRole");
+    addList(pc.ctHold, "anchor", "pos.ctHold");
+    addList(pc.ctSecond, "support", "pos.ctSecond");
+    addList(pc.ctRetake, "fallback", "pos.ctRetake");
+    if(k === "M") addList(pc.midHold, "anchor", "pos.midHold");
+    if(k === "B" && typeof PRO_ROLE !== "undefined" && PRO_ROLE.roam212) addList(PRO_ROLE.roam212, "offangle", "proRole");
+    // Добавить позиции из ctspots (если есть в MAP)
+    var cts = (MAP && MAP.ctspots && MAP.ctspots.spots && MAP.ctspots.spots[k]) || [];
+    cts.slice(0, 8).forEach(function(sp, idx){
+      if(sp && sp.x != null && sp.y != null) addPos(k, sp, sp.name || sp.z || ("spot" + idx), idx < 2 ? "anchor" : "offangle", "ctspots");
+    });
+  });
+  ["A", "B", "M"].forEach(function(k){
+    var arr = cat[k], ptE = gTgt[k];
+    arr.forEach(function(a){
+      if(ptE){
+        arr.forEach(function(b){
+          if(a === b || DM.hypot(a.x - b.x, a.y - b.y) < 90) return;
+          if(a.losCount > 0 && b.losCount > 0){
+            var ang1 = DM.atan2(a.y - ptE.y, a.x - ptE.x), ang2 = DM.atan2(b.y - ptE.y, b.x - ptE.x);
+            var da = Math.abs(DM.wrapPi(ang1 - ang2));
+            if(da >= 0.85 && da <= 2.25) a.crossWith.push(b.id);
+          }
+        });
+      }
+      var fb = arr.filter(function(b){ return b !== a && (b.role === "fallback" || b.distCt < a.distCt - 60); })
+        .sort(function(p, q){ return (p.losCount - q.losCount) || (p.distCt - q.distCt); })[0];
+      if(fb) a.fallbackId = fb.id;
+    });
+  });
+  DEF_POS_CATALOG = cat;
+  return cat;
+}
+function siteDefPositions(k, opts){
+  var list = (defPosCatalog()[k] || []).slice();
+  if(opts && opts.role) list = list.filter(function(p){ return p.role === opts.role; });
+  if(opts && opts.withLos) list = list.filter(function(p){ return p.losCount > 0; });
+  return list;
+}
+function siteDefSector(k, pt){
+  var list = defPosCatalog()[k] || []; if(!list.length || !pt) return null;
+  var best = null, bd = Infinity;
+  for(var i = 0; i < list.length; i++){ var d = DM.hypot(list[i].x - pt.x, list[i].y - pt.y); if(d < bd){ bd = d; best = list[i]; } }
+  return best;
+}
+// (D3/D4, H2a) реальная позиция защиты сайта k из каталога DEF_POS_CATALOG (проходима, 3D-пол, видит вход) вместо синтетического 55/45 якоря GEO.anchor
 function siteDefCenter(k){
   var g = GEO[k], ck = "_sdc_" + k;
   if(spotCache[ck]) return spotCache[ck];
+  var list = siteDefPositions(k);
+  var best = list.filter(function(p){ return p.role === "anchor" && p.losCount > 0; })[0] ||
+             list.filter(function(p){ return p.losCount > 0; })[0] || list[0] || null;
+  if(best){ spotCache[ck] = {x: best.x, y: best.y, z: best.z, id: best.id, name: best.name}; return spotCache[ck]; }
   var res = null, roleNames = typeof PRO_ROLE !== "undefined" && PRO_ROLE["anchor" + k];
   if(Array.isArray(roleNames) && typeof zonePoint === "function" && g && g.tEntry){
     for(var i = 0; i < roleNames.length; i++){

@@ -167,6 +167,7 @@ function ctBrainCall(K){
     if(obs){ if(!K.ct._obsT || K.ct._obsT.r !== roundNum) K.ct._obsT = {r: roundNum}; K.ct._obsT[k] = tick; }   // (Ж23-П4) когда у сайта было последнее наблюдение
     if(!K.best || score > K.best.score) K.best = K.res[k];
   });
+  ctUpdateHypotheses(K);
   // (v262, К4) одна ротация — одно решение. Ротаторы уже бегут на сайт колла — другой сайт перебивает колл
   // только новой инфой о T: там свежо видели/слышали/убили нашего и T там БОЛЬШЕ, чем на нашем, или там
   // бомба / плант (проектное правило). «Сайт пустой» — не инфа о T: опорник мог сам уйти на ротацию.
@@ -217,6 +218,55 @@ function ctBrainCall(K){
     if(lastT) K.ct._lastTOff = roundNum;
     K.ct.call = null; K.ct.go = null;
   }
+}
+
+// (D4 §6.9) Многогипотезная оценка ситуации CT строго по легальным наблюдениям (без чтения teamTac.T)
+// и anti-ping-pong гистерезис смены ведущей гипотезы
+function ctUpdateHypotheses(K){
+  if(!K || !K.ct) return null;
+  var rA = K.res.A || {score:0, ev:0, est:{seen:0, heard:0}, nades:0, deaths:0, plant:false, carrier:false, undefended:false};
+  var rB = K.res.B || {score:0, ev:0, est:{seen:0, heard:0}, nades:0, deaths:0, plant:false, carrier:false, undefended:false};
+  var midMass = typeof beliefMass === "function" && BZ && BZ.midZ ? beliefMass("CT", BZ.midZ) : 0;
+  var OT = K.ct._obsT && K.ct._obsT.r === roundNum ? K.ct._obsT : {};
+  var fakePrior = typeof oppMemRate === "function" ? oppMemRate("CT", "fake_pattern") : {rate:0.5, conf:0};
+  var scores = {};
+  var hardEvent = false;
+  ["A", "B"].forEach(function(k){
+    var o = k === "A" ? "B" : "A";
+    var R = k === "A" ? rA : rB, RO = k === "A" ? rB : rA;
+    var unkn = typeof ctUnknownT === "function" ? ctUnknownT(k) : 0;
+    var lastObs = OT[k] != null ? OT[k] : -1e9;
+    var quietTicks = lastObs > roundStartTick ? (tick - lastObs) : 1e9;
+    var seen = (R.est && R.est.seen) || 0, heard = (R.est && R.est.heard) || 0;
+    if(R.carrier || R.plant || R.undefended) hardEvent = true;
+
+    scores["pressure" + k] = (R.ev > 0 ? Math.min(1.5, R.ev * 0.45) : 0) + (seen === 1 && !R.carrier ? 0.35 : 0);
+    scores["wave1Hit" + k] = (seen >= 2 ? 1.8 : 0) + (R.plant ? 2.4 : 0) + (R.carrier ? 1.4 : 0) + ((R.nades >= 2 && (seen >= 1 || heard >= 1 || R.deaths >= 1)) ? 1.4 : 0);
+    scores["wave1PauseWave2" + k] = (!R.plant && !R.carrier && seen === 0 && quietTicks >= 3*TICK_HZ && quietTicks <= 11*TICK_HZ && unkn >= 1.6 && (RO.ev < 1 || R.nades >= 1))
+      ? (1.1 + Math.min(0.8, unkn * 0.25)) : 0;
+    scores["fakePivot" + k] = (!R.plant && !R.carrier && seen <= 1 && R.nades >= 1 && (RO.ev >= 0.8 || midMass >= 0.75 || (fakePrior.conf > 0.2 && fakePrior.rate > 0.55)) && unkn >= 1.5)
+      ? (1.05 + (RO.ev > 0 ? 0.5 : 0) + (fakePrior.conf * Math.max(0, fakePrior.rate - 0.4))) : 0;
+    scores["splitAttack" + k] = (R.ev >= 1 && midMass >= 0.85) ? (0.95 + Math.min(0.9, midMass * 0.45) + Math.min(0.6, R.ev * 0.2)) : 0;
+    scores["anchorLoss" + k] = R.undefended ? 1.75 : (R.deaths > 0 && !K.cts.some(function(b){ return b.tRole === "anchor" + k; }) ? 1.45 : 0);
+  });
+  var bestKey = null, bestSc = 0;
+  Object.keys(scores).forEach(function(key){
+    if(scores[key] > bestSc){ bestSc = scores[key]; bestKey = key; }
+  });
+  var prevKey = K.ct.hypRound === roundNum ? K.ct.hypMain : null;
+  var prevSc = prevKey && scores[prevKey] != null ? scores[prevKey] : 0;
+  var canSwitch = !prevKey || hardEvent || K.planted0 || (bestKey === prevKey) ||
+    (bestSc > prevSc * 1.35 + 0.4 && tick - (K.ct.hypSince || 0) >= 2 * TICK_HZ);
+  if(bestKey && canSwitch){
+    if(bestKey !== prevKey) K.ct.hypSince = tick;
+    K.ct.hypMain = bestKey;
+    K.ct.hypScore = +bestSc.toFixed(3);
+  } else if(prevKey){
+    K.ct.hypScore = +prevSc.toFixed(3);
+  }
+  K.ct.hypRound = roundNum;
+  K.ct.hyps = scores;
+  return K.ct.hyps;
 }
 
 // часть ctBrain (Р3.2 команда, разрезание в прежнем порядке) — операторы строк 182–326 исходного ctBrain
@@ -297,6 +347,21 @@ function ctBrainRotate(K){
     // команда реально знает у этого сайта (видели/слышали за 8 с — beliefLast, по игроку), а не по оценке «их ~2» (карта вероятностей
     // считала одного на A за двоих, второй T стоял у B незамеченным)
     allIn = tAliveN >= 1 && hereKnown >= tAliveN && unacc === 0 && elseAny === 0 && confirmed;
+    // (D4 §6.9) Учёт активных гипотез CT при решении о ротации и ретейке:
+    // при fakePivot / wave1PauseWave2 без визуального подтверждения бомбы/планта ограничиваем ротацию, чтобы не оголять второй сайт
+    var Hc = K.ct.hyps || {};
+    var holdByHyp = !K.ct.call.bombSeen && !K.ct.call.plant && ((Hc["fakePivot" + ks] || 0) >= 1.0 || (Hc["wave1PauseWave2" + ks] || 0) >= 1.0);
+    if(holdByHyp){
+      allIn = false;
+      keepOther = true;
+      send = Math.min(send, 1);
+    }
+    if((Hc["splitAttack" + ks] || 0) >= 1.1 && midMass >= 0.85 && !K.ct.call.bombSeen){
+      keepMid = true;
+    }
+    if((Hc["anchorLoss" + ks] || 0) >= 1.4 && K.cts.length <= 2 && !K.ct.call.bombSeen && !K.ct.playRetake){
+      K.ct.playRetake = {site: ks, tick: tick};
+    }
     // (v257, К1) все T здесь, другой сайт пуст — идут все (как и говорят в войс), а не «врагов + 1»
     if(allIn){ need = Math.max(need, K.cts.length); send = Math.max(0, Math.min(4, need - defenders)); }
     if(allIn && K.ct._allInLog !== ks+roundNum){ K.ct._allInLog = ks+roundNum;

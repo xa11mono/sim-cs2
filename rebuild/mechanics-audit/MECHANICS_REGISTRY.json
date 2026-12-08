@@ -622,9 +622,10 @@
       "loc": "engine/nades/decide.js:125-145;engine/bot/look-peek.js:60-80",
       "class": "B",
       "priority": "P2",
-      "status": "deferred-d4",
+      "status": "fixed-d4",
       "d3Status": "deferred-d4",
-      "d3Resolution": "Модель ослепляемых для поп-флешек (проверка LOS на врагов и своих) входит в объём D4 (Nades.ai + геометрия)."
+      "d3Resolution": "Модель ослепляемых для поп-флешек (проверка LOS на врагов и своих) входит в объём D4 (Nades.ai + геометрия).",
+      "d4Resolution": "D4 (§6.7 + E3): добавлена геометрическая проверка flashTeammateRisk() и видимость цели при планировании поп-флешек (nadeAskFlash, assignNadeDo, execPlanBuild) + превентивный отворот предупреждённых тиммейтов в self.js/look-peek.js."
     },
     {
       "id": "F1",
@@ -701,9 +702,10 @@
       "loc": "engine/bot/brain-t-phases.js:202,283",
       "class": "B",
       "priority": "P3",
-      "status": "calibrated-keep",
+      "status": "fixed-d4",
       "d3Status": "calibrated-keep",
-      "d3Resolution": "DELAY волн будет заменён событийными sync-окнами на этапе D4."
+      "d3Resolution": "DELAY волн будет заменён событийными sync-окнами на этапе D4.",
+      "d4Resolution": "D4 (F7): статическая таблица DELAY в engine/bot/brain-t-phases.js полностью заменена на событийную готовность execRoleReady(b, tt) через EXU и фактическое состояние выхода команды."
     },
     {
       "id": "G1",
@@ -783,11 +785,12 @@
       "loc": "engine/map/sites-spots.js:80;engine/nades/lineups.js:346,348,352,353;engine/nades/decide.js:112,138;engine/bot/brain-t-phases.js:140,159;engine/map/sites-spots.js:119",
       "class": "B",
       "priority": "P2",
-      "status": "fixed-d3",
+      "status": "fixed-d4",
       "note": "для молотов есть надстройка знания (habitTop, decide.js:139-146) — верный паттерн; смоки/флешки/фейк-чеки — только геометрия",
       "fix": "целевые точки — из PRO_ROLE/про-позиций с тем же двухуровневым паттерном",
       "d3Status": "fixed-d3",
-      "d3Resolution": "D3: добавлен siteDefCenter(k) для endgame.js и ct-early.js (реальный про-якорь с LOS). Гранатный anchor decide.js/lineups.js -> D4 (§5.2 C5)."
+      "d3Resolution": "D3: добавлен siteDefCenter(k) для endgame.js и ct-early.js (реальный про-якорь с LOS). Гранатный anchor decide.js/lineups.js -> D4 (§5.2 C5).",
+      "d4Resolution": "D4 (§5.2 C5): создан каталог DEF_POS_CATALOG в engine/map/sites-spots.js; все боевые и гранатные ссылки на GEO.anchor в decide.js, lineups.js, ct-setup.js, brain-ct-players.js, brain-t-phases.js и ct-early.js переведены на siteDefCenter/siteDefPositions."
     },
     {
       "id": "H3b",
