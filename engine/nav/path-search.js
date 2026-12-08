@@ -434,7 +434,7 @@ function distToSeg(px,py, s){
 // Перезагрузка — когда граф сменился (rebuildNav) или изменился на месте (navUnlinkBlocked, возврат снимка mkGraphTo: другой массив рёбер или
 // его длина у участка). Память продолжения поиска в ядре живёт столько же, сколько ZDJ в JS (тот же тик, матч, граф): номер R7P.gen меняется,
 // когда сменилась бы ZDJ.s, — поиски одного тика продолжаются и после изменения графа, как в эталоне
-var R7P = {g: null, arr: null, len: null, ix: null, ids: null, vals: null, s: null, gen: 0};
+var R7P = {g: null, ver: -1, arr: null, len: null, ix: null, ids: null, vals: null, s: null, gen: 0};
 function r7PathUp(){
   var K = R7.K, keys = Object.keys(zoneGraph), ix = new Map(), ids = [], vals = [], side = zoneSideMap();
   function add(id){ var k = String(id), i = ix.get(k); if(i === undefined){ i = ids.length; ix.set(k, i); ids.push(k); vals.push(id); } return i; }
@@ -444,13 +444,12 @@ function r7PathUp(){
     var EL = zoneGraph[k] || []; f.push(c ? c.x : 0, c ? c.y : 0, c ? 1 : 0, num, sd === undefined ? NaN : sd === null ? 0 : +sd, EL.length);
     EL.forEach(function(e){ f.push(add(e.to), e.mid.x, e.mid.y, e.z == null ? NaN : e.z, navJumpCost(z, e, true), navJumpCost(z, e, false)); }); });
   var a = new Float64Array(f), p = r7Put(new Uint8Array(a.buffer)); K.r7_path_graph(p, a.length); K.r7_free(p, a.byteLength);
-  R7P.g = zoneGraph; R7P.arr = ids.map(function(k){ return zoneGraph[k]; }); R7P.len = R7P.arr.map(function(E){ return E ? E.length : -1; });
+  R7P.g = zoneGraph; R7P.ver = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : -1;
+  R7P.arr = ids.map(function(k){ return zoneGraph[k]; }); R7P.len = R7P.arr.map(function(E){ return E ? E.length : -1; });
   R7P.ix = ix; R7P.ids = ids; R7P.vals = vals;
 }
 function r7PathStale(){
-  if(R7P.g !== zoneGraph) return true;
-  for(var i = 0; i < R7P.ids.length; i++){ var E = zoneGraph[R7P.ids[i]]; if(E !== R7P.arr[i] || (E ? E.length : -1) !== R7P.len[i]) return true; }
-  return false;
+  return R7P.g !== zoneGraph || (typeof NAV_GRAPH_VER === "number" && R7P.ver !== NAV_GRAPH_VER);
 }
 // ответ ядра или undefined (не его запрос: участка нет в графе ядра)
 function r7Path(fromId, toId, team, ctx){

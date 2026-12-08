@@ -240,9 +240,9 @@ function spotExposureWarmTick(){
   var W = spotExposurePrepared() || (EXP_WARM = {idx:0,CT:new Map(),T:new Map(),
     zones:BZ.ids,samples:ZONE_SAMPLES,nav:NAVAREAS,geometry:VIS_GEN,
     dist:{CT:spotExposureDistances("CT",true),T:spotExposureDistances("T",true)}});
-  // За тик закупки готовим до трёх центров навмеша для каждой стороны.
+  // За тик закупки готовим до 12 центров навмеша для каждой стороны.
   // Это производный кэш карты, решение о посте принимает мозг в раунде.
-  for(var end=Math.min(NAVAREAS.length,W.idx+3); W.idx<end; W.idx++){
+  for(var end=Math.min(NAVAREAS.length,W.idx+12); W.idx<end; W.idx++){
     var area=NAVAREAS[W.idx];
     if(NAV_BLOCKED[area.id] || !(zoneGraph[area.id]||[]).length) continue;
     var c=zoneCentroid(area), key=c.x+","+c.y;

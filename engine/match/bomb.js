@@ -21,13 +21,17 @@ function bombActReset(b){ b.planting = false; b.defusing = false; }
 // по сайту), не знают — null. Физика (урон взрыва, радиус дефуза) — от настоящей бомбы, без этого посредника
 function bombKnownFor(b){ return !bomb ? null : (b && b.team === "CT") ? ctBombPos() : bomb; }
 // src — откуда считать (по умолчанию настоящая бомба: физика урона); для решений CT — точка знания (bombKnownFor)
+var BOMB_PATH_C = {k: "", m: {}};
 function bombPathLen(x, y, src){
   var S = src || bomb; if(!S) return Infinity;
-  var own = S === bomb, C = own ? (bomb._pathC || (bomb._pathC = {})) : null, k = Math.round(x/8)+","+Math.round(y/8);
-  if(own && C[k] != null) return C[k];
+  var own = S === bomb;
+  var ek = own ? "" : (matchNum + ":" + roundNum + ":" + (typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0) + ":" + (fires.length ? tick : 0) + "|" + Math.round(S.x) + "," + Math.round(S.y) + "," + (S.z == null ? "" : Math.round(S.z)));
+  if(!own && BOMB_PATH_C.k !== ek){ BOMB_PATH_C.k = ek; BOMB_PATH_C.m = {}; }
+  var C = own ? (bomb._pathC || (bomb._pathC = {})) : BOMB_PATH_C.m, k = Math.round(x/8)+","+Math.round(y/8);
+  if(C[k] != null) return C[k];
   var L = Infinity;
   if(DM.hypot(x-S.x, y-S.y) < BOMB_DMG.reach){ var pts = pathPts(S.x, S.y, x, y, S.z); if(pts.length) L = polyLen(pts); }
-  if(own) C[k] = L;
+  C[k] = L;
   return L;
 }
 function bombDamageAt(x, y, src){

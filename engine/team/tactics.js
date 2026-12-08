@@ -344,13 +344,17 @@ function planWarmTick(team){
   else if(WARMQ.spots === 1 && WARMQ.spotsTick !== tick){ WARMQ.spots = 2; WARMQ.spotsTick = tick; knowSpotBase("T"); }
   var W = WARMQ[team];
   if(W.round !== roundNum || tick < W.lastTick){
-    W.round = roundNum; W.q = [];
+    W.round = roundNum; W.q = []; W.pz = [];
     var tg = [];
     ["A", "B"].forEach(function(k){ if(SITES[k]) tg.push(SITES[k]); });
     if(GEO.tMid) tg.push(GEO.tMid); if(GEO.ctMid) tg.push(GEO.ctMid);
     // инфо-точки у спавна соперника (ct-early «успею ли к месту», infoPoint) — цель тоже статична в фризе
     var opp = team === "CT" ? T_SPAWN : CT_SPAWN; if(opp) tg.push(opp);
-    var S = team === "CT" && teamTac.CT && teamTac.CT.setup;
+    var S = team === "CT" && teamTac.CT && teamTac.CT.setup, pzSeen = {};
+    if(S && S.roles) Object.keys(S.roles).forEach(function(role){
+      var pt = ctRolePt(S, role);
+      if(pt){ var pk = Math.round(pt.x)+","+Math.round(pt.y); if(!pzSeen[pk]){ pzSeen[pk] = 1; W.pz.push(pt); } }
+    });
     bots.forEach(function(b){
       if(!b.alive || b.team !== team) return;
       if(b.post) W.q.push({b: b, x: b.post.x, y: b.post.y});
@@ -359,6 +363,9 @@ function planWarmTick(team){
     });
   }
   W.lastTick = tick;
+  if(W.pz && W.pz.length && typeof ctProZones === "function"){
+    ctProZones(W.pz.shift());
+  }
   if(!W.q.length) return;
   var rem = Math.max(1, roundStartTick - tick);
   var take = Math.max(3, Math.ceil(W.q.length / rem));

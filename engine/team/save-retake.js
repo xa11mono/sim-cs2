@@ -5,19 +5,23 @@ function pickSaveSpot(b){
   var ts = [], BLs = kvLast("CT");
   for(var eidS in BLs){ var loS = BLs[eidS]; if(tick - loS.tick > 15*TICK_HZ) continue; if(bots.some(function(o){ return o.id === eidS && o.alive; })) ts.push({x:loS.x, y:loS.y}); }
   var best = null, bs = -Infinity, cands = [];
+  var bk = bomb.state === "planted" ? bombKnownFor(b) : null;
+  var leftS = bomb.state === "planted" ? bombTimeLeftTicks()/TICK_HZ : Infinity;
   NAVAREAS.forEach(function(z, i){
     if(i % 3) return; // прореживаем кандидатов — ~650 хватает с запасом
     if(NAV_BLOCKED[z.id] || !(zoneGraph[z.id]||[]).length) return;
     var c = zoneCentroid(z);
     if(insideSolidWall(c.x, c.y)) return;
+    if(DM.hypot(c.x-CT_SPAWN.x, c.y-CT_SPAWN.y) < 220) return; // не на самом спавне
+    if(bomb.state === "planted" && evalTravel(b, c, {path: false, detourMul: 1.3, padSec: 1}).sec > leftS) return;   // 1,3 — отсев до поиска пути
+    var dT = Infinity, seen = false;
+    for(var ti = 0; ti < ts.length; ti++){ var t = ts[ti], dt0 = DM.hypot(c.x-t.x, c.y-t.y); if(dt0 < dT) dT = dt0; }
+    if(dT < 500) return;
+    for(var ti2 = 0; ti2 < ts.length; ti2++){ if(hasLOS(c.x, c.y, ts[ti2].x, ts[ti2].y)){ seen = true; break; } }
+    if(seen) return;
     // (v381, М134: по замеру v381 после правки ухода T от бомбы от взрыва гибли только CT на сейве — один в 923 px, где проверки урона
     // не было, второй не успел дойти) сейв — там, куда взрыв не достаёт (на любом расстоянии) и куда успеть дойти до взрыва
-    if(bomb.state === "planted" && bombDamageAt(c.x, c.y, bombKnownFor(b)) > 0) return;   // (изоляция) взрыв — от точки по знанию CT
-    if(bomb.state === "planted" && evalTravel(b, c, {path: false, detourMul: 1.3, padSec: 1}).sec > bombTimeLeftTicks()/TICK_HZ) return;   // 1,3 — отсев до поиска пути
-    var dT = Infinity, seen = false;
-    ts.forEach(function(t){ dT = Math.min(dT, DM.hypot(c.x-t.x, c.y-t.y)); if(hasLOS(c.x,c.y,t.x,t.y)) seen = true; });
-    if(seen || dT < 500) return;
-    if(DM.hypot(c.x-CT_SPAWN.x, c.y-CT_SPAWN.y) < 220) return; // не на самом спавне
+    if(bomb.state === "planted" && bombDamageAt(c.x, c.y, bk) > 0) return;   // (изоляция) взрыв — от точки по знанию CT
     var dSelf = DM.hypot(c.x-b.baseX, c.y-b.baseY);
     var zcC = zoneIdAt(c.x, c.y), openC = zcC ? (ZONE_DANGER[zcC] || []).length : 0;   // (v375) не на виду — как у T
     var sc = Math.min(dT, 1200)*0.6 - dSelf - openC*40; // подальше от T, но не бежать через всю карту, укрыто

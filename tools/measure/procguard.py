@@ -491,6 +491,7 @@ class Pool:
                 if not grp.assign(p) or not job.assign(p):
                     raise RuntimeError('Job Object не назначен для %s: %s / %s' % (t['name'], grp.err, job.err))
             r = {'t': t, 'p': p, 'fo': fo, 'fe': fe, 'job': job, 't0': time.time(), 'start': time.monotonic(),
+                 'perf0': time.perf_counter() if hasattr(time, 'perf_counter') else None,
                  'peak': 0, 'nproc': 0, 'nproc_max': 0, 'seen': set(), 'why': None, 'kind': None,
                  'pf': pf, 'pn': 0, 'tick': None, 't_tick': time.monotonic(), 'w_tick': None, 'pstate': None, 'gap_max': 0, 'cpu': [],
                  'start_cost': self._start_cost(self._key(t)),
@@ -587,6 +588,8 @@ class Pool:
         t = r['t']; eng = t.get('engine', 'chromium')
         end = r.get('end', time.monotonic())
         dur = end - r['start']
+        if dur <= 0 and r.get('perf0') is not None and hasattr(time, 'perf_counter'):
+            dur = max(0.0, time.perf_counter() - r['perf0'])
         stats = interval_stats([(max(r['start'], x['start']), min(end, x.get('end', end)))
                                 for x in self._spans], start=r['start'], end=end)
         ok = rc == 0 and not r['why'] and (not t.get('valid') or not t.get('out') or t['valid'](t['out']))

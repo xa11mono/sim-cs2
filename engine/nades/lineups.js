@@ -108,7 +108,7 @@ function tSoloThrower(){
 var SOLO_LU_PATH = 900;   // px пути (≈ 6 с бега) — проектное число
 function lineupTick(){
   if(roundState !== "live" || !teamTac.T) return;
-  var tt = teamTac.T, ct = teamTac.CT, since = tick - roundStartTick;
+  var tt = teamTac.T, ct = teamTac.CT, since = tick - roundStartTick, _luSpotC = {};
   allLineups().forEach(function(L){
     var key = "lu"+L.id; if(nadeFlags[key]) return;
     // (v150) про-лайнап: в этом раунде кидается с вероятностью, как у про
@@ -171,7 +171,12 @@ function lineupTick(){
     // несколько точек броска: боец кидает с той, до которой ему ближе по пути (luSpotFor). Можно — с точки зоны его гранаты по плану, с точки
     // зоны, где он сейчас стоит (CT: «кидаю, откуда стою»), а хозяину цели по плану — с любой. Раньше точку давал тот лайнап группы, чьё
     // время наступило первым
-    var spotOf = function(b){ return L.pro && L.grp ? luSpotFor(b, L, npMomentOfLineup(L)) : L; };
+    var luM = npMomentOfLineup(L);
+    var spotOf = function(b){
+      if(!(L.pro && L.grp)) return L;
+      var sk = b.id + "|" + L.team + "|" + L.type + "|" + L.grp + "|" + luM;
+      return sk in _luSpotC ? _luSpotC[sk] : (_luSpotC[sk] = luSpotFor(b, L, luM));
+    };
     var cost = function(b){ var F = spotOf(b).from; return pathLenTo(b, F.x, F.y) + (b.tRole === "entry" ? 300 : 0) + nadeRoleCost(b); };
     var luHasStock = function(b, need){ need = need || 1; if(!b.nades) return false; if(lt === "inc" && !L.pro) return b.nades.inc >= need; if(isFireNade(lt)) return (L.pro || L.team === "CT") ? fireNadeCount(b.nades) >= need : b.nades.molly >= need; return b.nades[lt] >= need; };
     var luRealType = function(b){ return isFireNade(lt) ? (fireNadeOwned(b) || lt) : lt; };
@@ -179,7 +184,6 @@ function lineupTick(){
     // гранаты по плану команды (plan): граната этого типа отложена на этот момент или раньше и — до контакта / на сетапе / на выходе —
     // для зоны лайнапа (CT — где стоит бросающий, T — куда падает граната; как в tools/map/nadeplan_bake.py). Колл, ретейк, после
     // планта — помощь: зона не важна, кидает ближайший, у кого есть
-    var luM = npMomentOfLineup(L);
     // зона лайнапа — до контакта / на сетапе / на выходе (CT — откуда бросок, T — куда падает); колл, ретейк, после планта — помощь, зона
     // не важна. (v430) у T на сетапе зона снова проверяется: в v428 её сняли, думая, что из-за неё просел сетап, — причина была в другом
     // (v429, гранаты на потом); без неё лайнапы сетапа доставались кому угодно (м1 Mirage: 500–1000 ед. назад за гранатой)
@@ -315,13 +319,17 @@ var LU_DETOUR_K = 0.5;   // проектное число: доля дороги
 var LU_DETOUR_MIN = 250;
 function luBehind(b, F){
   var P = b.post; if(!P || b.atPost || P.tag === "lineup") return false;
+  var mF = pathLenTo(b, F.x, F.y), mP = pathLenTo(b, P.x, P.y);
+  var lim = Math.max(LU_DETOUR_MIN, LU_DETOUR_K*mF);
+  var dFP = DM.hypot(F.x - P.x, F.y - P.y);
+  if(mF + dFP - mP > lim) return true;
+  if(dFP === 0) return mF - mP > lim;
   // обе длины — одной меркой: путь команды (цена за известных врагов), от бота — с его этажа (pathPts берёт z 0: у Doors уходил на другой пол)
   var Q = PATHQ_Q, fp = pathQ("lb"+b.team+"|"+Math.round(F.x/Q)+","+Math.round(F.y/Q)+">"+Math.round(P.x/Q)+","+Math.round(P.y/Q), function(){ return buildWaypointPath(F.x, F.y, 0, P.x, P.y, 0, b.team); });
   var L = 0, px = F.x, py = F.y; fp.forEach(function(q){ L += DM.hypot(q[0]-px, q[1]-py); px = q[0]; py = q[1]; });
   // «не по пути»: крюк (до точки броска + от неё до своей точки − прямо) больше половины дороги до точки броска (½ — проектное число).
   // На снимке п.6: до Window 662, от Window до Short 861, от бота до Short 868 — крюк 655 из 662
-  var mF = pathLenTo(b, F.x, F.y);
-  return mF + L - pathLenTo(b, P.x, P.y) > Math.max(LU_DETOUR_MIN, LU_DETOUR_K*mF);
+  return mF + L - mP > lim;
 }
 function luSpotFor(b, L, luM){
   var tt = teamTac.T, best = null, bl = Infinity, own = npOwner(b, L), myZ = L.team === "CT" ? npZoneAt(b.x, b.y) : null;

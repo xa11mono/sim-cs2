@@ -62,7 +62,7 @@ function rebuildNav(){
 
   zonesById = {};
   NAVAREAS.forEach(function(z){ zonesById[z.id] = z; });
-  NAV_GRID = null; NAV_ZONE = null; M3_SOLID = null; laddersReset(); pathCacheReset();   // (v321) сетка участков под точкой — пересобрать
+  NAV_GRID = null; NAV_ZONE = null; M3_SOLID = null; laddersReset(); pathCacheReset(); NAV_GRAPH_VER++;   // (v321) сетка участков под точкой — пересобрать
 
   // ---------- граф с учётом стен ----------
   // navmesh и стены — два независимых слоя, и после выравнивания/калибровки
@@ -320,7 +320,7 @@ function navCutTall(){ navTallDone = true; navTallCut = 0;
     for(var id in zoneGraph){ var A = zonesById[id]; if(!A) continue;
       zoneGraph[id] = zoneGraph[id].filter(function(e){ if(NAV_CLIMB_UP[id+">"+e.to] && !climbOk[id+">"+e.to]){ navTallCut++; return false; }   // (v542) подъём из демок, отброшенный по 3D (laddersBuild), — и связи нет
         if(!e.mid || lad[id+">"+e.to] || NAV_CLIMB_UP[id+">"+e.to]) return true;
-        if(navEdgeDz(A, e) <= NAV_JUMP_UP) return true; navTallCut++; return false; }); } })();
+        if(navEdgeDz(A, e) <= NAV_JUMP_UP) return true; navTallCut++; return false; }); } NAV_GRAPH_VER++; })();
   navGapsAdd();
 }
 // (v546, владелец 10.11, Mirage A: «залезает на ящик, на второй и прыгает на верхний этаж — так быстрее») прыжки через щель из демок
@@ -347,6 +347,7 @@ function navGapsAdd(){
     zoneGraph[A.id] = (zoneGraph[A.id] || []).filter(function(e){ return e.to !== B.id; });
     zoneGraph[A.id].push({to: B.id, mid: {x: pa.x, y: pa.y}, z: B.z, left: {x: pa.x, y: pa.y}, right: {x: pa.x, y: pa.y}, gap: G});
     NAV_GAPS.push(G); NAV_GAP_AT[navGapKey(pb.x, pb.y)] = G; });
+  NAV_GRAPH_VER++;
 }
 // (v546, владелец 10.11: «чтобы бот мог выбирать разные пути: спрыгнуть, спуститься по ящикам, по лестнице — в разных ситуациях») цена
 // перехода = время + шум по режиму бота (контекст поиска ctx.quiet — бот идёт шагом, решение хозяина шага 535): прыжок / приземление стоит время
@@ -394,6 +395,8 @@ var ROUTE_PORTAL = 0;   // (v406) цена перехода между учас�
 var FIRE_DETOUR = 600;   // (v438) цена перехода через горящий огонь, ед. карты: обход до ~600 длиннее — лучше, чем сквозь огонь (проектное число)
 var KNOWN_PATH_R = 300, KNOWN_DETOUR = 500;   // (v450) проектные числа: радиус места врага, цена обхода (× вес гипотезы, док 6)
 var ZDJ = {tick: -1, graph: null, s: {}};
+var NAV_GRAPH_VER = 0;
+function navGraphBump(){ NAV_GRAPH_VER++; }
 // (док 6) места врагов по знанию команды для цены пути (zoneDijkstra) — раз в тик на команду; вес < 0,05 не берётся (проектное число: «почти нет»)
 var KPC = {};
 function knownPathSpots(team){

@@ -5,11 +5,11 @@
 | файл:строка | элемент | событие / клавиши | класс | команды ядра | прямо пишет в игру | проверка |
 |---|---|---|---|---|---|---|
 | app.js:249 | window | error | меняет игру | showFatal |  | нет автотеста |
-| app.js:309 | WK.w | error | меняет игру | showFatal |  | нет автотеста |
-| app.js:391 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
-| app.js:430 | #btnFreshMatch | click | меняет игру | freshMatch, logEvent, seriesNew, warmStart |  | автотест |
-| app.js:442 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
-| app.js:482 | #btnRestartRound | click | меняет игру | draw, logEvent, resetRound |  | автотест |
+| app.js:318 | WK.w | error | меняет игру | showFatal |  | нет автотеста |
+| app.js:400 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
+| app.js:439 | #btnFreshMatch | click | меняет игру | freshMatch, logEvent, seriesNew, warmStart |  | автотест |
+| app.js:451 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
+| app.js:491 | #btnRestartRound | click | меняет игру | draw, logEvent, resetRound |  | автотест |
 | demo.js:37 | DV_PANEL_EL | click | меняет игру | dvRender, dvStart, dvStop |  | нет автотеста |
 | demo.js:57 | — | setInterval | меняет игру | dvRender |  | нет автотеста |
 | demo.js:58 | #btnDemoView | click | меняет игру | dvToggle |  | автотест |
@@ -128,25 +128,25 @@
 | scoreboard.js:522 | #btnBlastExit | click | меняет игру | hudStyleSet |  | нет автотеста |
 | scoreboard.js:542 | window | keydown b B и И | меняет игру | hudStyleSet |  | нет автотеста |
 | scoreboard.js:562 | cv | mouseup | меняет игру | playersUpdate |  | нет автотеста |
-| src/marks.js:405 | #btnBack10 | click | меняет игру | mkBack10 |  | автотест |
-| src/marks.js:409 | #mkGo | click | меняет игру | mkSubmit |  | нет автотеста |
-| src/marks.js:412 | mkEl(id) | keydown Enter | меняет игру | mkSubmit |  | нет автотеста |
-| src/marks.js:424 | #mkItems | click | меняет игру | mkJump |  | нет автотеста |
+| src/marks.js:412 | #btnBack10 | click | меняет игру | mkBack10 |  | автотест |
+| src/marks.js:416 | #mkGo | click | меняет игру | mkSubmit |  | нет автотеста |
+| src/marks.js:419 | mkEl(id) | keydown Enter | меняет игру | mkSubmit |  | нет автотеста |
+| src/marks.js:431 | #mkItems | click | меняет игру | mkJump |  | нет автотеста |
 | timeout.js:241 | #btnToTake | click | меняет игру | timeoutForce |  | автотест |
 | timeout.js:243 | #btnRpGo | click | меняет игру | rpJump |  | нет автотеста |
 | timeout.js:244 | #btnToGo | click | меняет игру | rpJump |  | нет автотеста |
-| view3d-frame.js:928 | #btn3d | click | меняет игру | d3Toggle |  | автотест |
-| view3d-frame.js:943 | #cv3 | pointermove | меняет игру |  | .x, .y | нет автотеста |
-| view3d-frame.js:954 | #cv3 | pointerup | меняет игру | playersUpdate |  | нет автотеста |
-| view3d-frame.js:1109 | button | click | меняет игру | d3Toggle |  | нет автотеста |
-| view3d-frame.js:1166 | window | DOMContentLoaded | меняет игру | d3PlayerSetup |  | нет автотеста |
-| view3d-frame.js:1168 | window | DOMContentLoaded | меняет игру | d3Toggle |  | нет автотеста |
-| view3d-frame.js:1173 | script | load | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:935 | #btn3d | click | меняет игру | d3Toggle |  | автотест |
+| view3d-frame.js:950 | #cv3 | pointermove | меняет игру |  | .x, .y | нет автотеста |
+| view3d-frame.js:961 | #cv3 | pointerup | меняет игру | playersUpdate |  | нет автотеста |
+| view3d-frame.js:1116 | button | click | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:1173 | window | DOMContentLoaded | меняет игру | d3PlayerSetup |  | нет автотеста |
+| view3d-frame.js:1175 | window | DOMContentLoaded | меняет игру | d3Toggle |  | нет автотеста |
+| view3d-frame.js:1180 | script | load | меняет игру | d3Toggle |  | нет автотеста |
 | app.js:220 | #sndVol | input | настройки / данные карты |  |  | автотест |
 | app.js:222 | #btnSnd | click | настройки / данные карты |  |  | автотест |
-| app.js:308 | WK.w | message | настройки / данные карты |  |  | нет автотеста |
-| app.js:320 | L | message | настройки / данные карты |  |  | нет автотеста |
-| app.js:428 | #hlP | input | настройки / данные карты |  |  | автотест |
+| app.js:317 | WK.w | message | настройки / данные карты |  |  | нет автотеста |
+| app.js:329 | L | message | настройки / данные карты |  |  | нет автотеста |
+| app.js:437 | #hlP | input | настройки / данные карты |  |  | автотест |
 | killfeed.js:148 | #econ | pointerdown | настройки / данные карты |  |  | нет автотеста |
 | killfeed.js:150 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
 | lab.js:412 | g("labErr") | click | настройки / данные карты |  |  | нет автотеста |
@@ -157,15 +157,15 @@
 | replay-play.js:314 | #chkRp | change | настройки / данные карты |  |  | автотест |
 | replay-play.js:315 | #selRp | change | настройки / данные карты |  |  | автотест |
 | scoreboard.js:529 | #chkBlastAds | change | настройки / данные карты |  |  | нет автотеста |
-| view3d-frame.js:986 | el | change | настройки / данные карты |  |  | нет автотеста |
+| view3d-frame.js:993 | el | change | настройки / данные карты |  |  | нет автотеста |
 | app.js:214 | document | ev | только показ |  |  | нет автотеста |
 | app.js:229 | — | setTimeout | только показ |  |  | нет автотеста |
-| app.js:431 | — | setInterval | только показ |  |  | нет автотеста |
-| app.js:447 | d | toggle | только показ |  |  | нет автотеста |
-| app.js:448 | document | mousedown | только показ |  |  | нет автотеста |
-| app.js:449 | document | keydown Escape | только показ |  |  | нет автотеста |
-| app.js:451 | #btnPause | click | только показ |  |  | автотест |
-| app.js:459 | #btnExportProject | click | только показ |  |  | нет автотеста |
+| app.js:440 | — | setInterval | только показ |  |  | нет автотеста |
+| app.js:456 | d | toggle | только показ |  |  | нет автотеста |
+| app.js:457 | document | mousedown | только показ |  |  | нет автотеста |
+| app.js:458 | document | keydown Escape | только показ |  |  | нет автотеста |
+| app.js:460 | #btnPause | click | только показ |  |  | автотест |
+| app.js:468 | #btnExportProject | click | только показ |  |  | нет автотеста |
 | fx.js:20 | window | resize | только показ |  |  | автотест |
 | killfeed.js:118 | — | setTimeout | только показ |  |  | нет автотеста |
 | lab.js:188 | sc | error | только показ |  |  | нет автотеста |
@@ -244,45 +244,45 @@
 | src/marks.js:109 | — | setTimeout | только показ |  |  | нет автотеста |
 | src/marks.js:195 | f | load | только показ |  |  | нет автотеста |
 | src/marks.js:195 | f | error | только показ |  |  | нет автотеста |
-| src/marks.js:253 | f | change | только показ |  |  | нет автотеста |
-| src/marks.js:302 | r | upgradeneeded | только показ |  |  | нет автотеста |
-| src/marks.js:303 | r | success | только показ |  |  | нет автотеста |
-| src/marks.js:304 | q | success | только показ |  |  | нет автотеста |
-| src/marks.js:304 | q | error | только показ |  |  | нет автотеста |
-| src/marks.js:304 | r | error | только показ |  |  | нет автотеста |
-| src/marks.js:317 | — | setTimeout | только показ |  |  | нет автотеста |
-| src/marks.js:403 | #mkToast | ev | только показ |  |  | нет автотеста |
-| src/marks.js:404 | #btnMark | click | только показ |  |  | нет автотеста |
-| src/marks.js:406 | #btnMarks | click | только показ |  |  | автотест |
-| src/marks.js:407 | #mkLX | click | только показ |  |  | нет автотеста |
-| src/marks.js:408 | #mkX | click | только показ |  |  | нет автотеста |
-| src/marks.js:408 | #mkCancel | click | только показ |  |  | автотест |
-| src/marks.js:410 | #mkFile | click | только показ |  |  | нет автотеста |
-| src/marks.js:411 | #mkText | input | только показ |  |  | нет автотеста |
-| src/marks.js:413 | #mkCopy | click | только показ |  |  | нет автотеста |
-| src/marks.js:414 | #mkDlAll | click | только показ |  |  | нет автотеста |
-| src/marks.js:414 | #mkImp | click | только показ |  |  | нет автотеста |
-| src/marks.js:434 | cv | mousedown | только показ |  |  | нет автотеста |
-| src/marks.js:442 | window | keydown m M ь Ь | только показ |  |  | автотест |
-| src/marks.js:446 | #btnRestartRound | click | только показ |  |  | автотест |
-| src/marks.js:447 | #btnFreshMatch | click | только показ |  |  | автотест |
+| src/marks.js:254 | f | change | только показ |  |  | нет автотеста |
+| src/marks.js:303 | r | upgradeneeded | только показ |  |  | нет автотеста |
+| src/marks.js:304 | r | success | только показ |  |  | нет автотеста |
+| src/marks.js:305 | q | success | только показ |  |  | нет автотеста |
+| src/marks.js:305 | q | error | только показ |  |  | нет автотеста |
+| src/marks.js:305 | r | error | только показ |  |  | нет автотеста |
+| src/marks.js:318 | — | setTimeout | только показ |  |  | нет автотеста |
+| src/marks.js:410 | #mkToast | ev | только показ |  |  | нет автотеста |
+| src/marks.js:411 | #btnMark | click | только показ |  |  | нет автотеста |
+| src/marks.js:413 | #btnMarks | click | только показ |  |  | автотест |
+| src/marks.js:414 | #mkLX | click | только показ |  |  | нет автотеста |
+| src/marks.js:415 | #mkX | click | только показ |  |  | нет автотеста |
+| src/marks.js:415 | #mkCancel | click | только показ |  |  | автотест |
+| src/marks.js:417 | #mkFile | click | только показ |  |  | нет автотеста |
+| src/marks.js:418 | #mkText | input | только показ |  |  | нет автотеста |
+| src/marks.js:420 | #mkCopy | click | только показ |  |  | нет автотеста |
+| src/marks.js:421 | #mkDlAll | click | только показ |  |  | нет автотеста |
+| src/marks.js:421 | #mkImp | click | только показ |  |  | нет автотеста |
+| src/marks.js:441 | cv | mousedown | только показ |  |  | нет автотеста |
+| src/marks.js:449 | window | keydown m M ь Ь | только показ |  |  | автотест |
+| src/marks.js:453 | #btnRestartRound | click | только показ |  |  | автотест |
+| src/marks.js:454 | #btnFreshMatch | click | только показ |  |  | автотест |
 | team.js:8 | chkTeamDbg | change | только показ |  |  | нет автотеста |
 | timeout.js:30 | TS.el.skip | click | только показ |  |  | нет автотеста |
 | timeout.js:240 | #btnToLast | click | только показ |  |  | автотест |
-| view3d-frame.js:935 | #cv3 | contextmenu | только показ |  |  | нет автотеста |
-| view3d-frame.js:936 | #cv3 | wheel | только показ |  |  | нет автотеста |
-| view3d-frame.js:942 | #cv3 | pointerdown | только показ |  |  | нет автотеста |
-| view3d-frame.js:966 | el | click | только показ |  |  | нет автотеста |
-| view3d-frame.js:1105 | script | load | только показ |  |  | нет автотеста |
-| view3d-frame.js:1106 | script | error | только показ |  |  | нет автотеста |
-| view3d-frame.js:1127 | document | pointerlockchange | только показ |  |  | нет автотеста |
-| view3d-frame.js:1132 | document | pointerlockerror | только показ |  |  | нет автотеста |
-| view3d-frame.js:1137 | document | mousemove | только показ |  |  | нет автотеста |
-| view3d-frame.js:1144 | document | mouseup | только показ |  |  | нет автотеста |
-| view3d-frame.js:1163 | window | keydown | только показ |  |  | нет автотеста |
-| view3d-frame.js:1163 | window | keyup | только показ |  |  | нет автотеста |
-| view3d-frame.js:1164 | window | blur | только показ |  |  | нет автотеста |
-| view3d.js:1048 | — | setTimeout | только показ |  |  | нет автотеста |
+| view3d-frame.js:942 | #cv3 | contextmenu | только показ |  |  | нет автотеста |
+| view3d-frame.js:943 | #cv3 | wheel | только показ |  |  | нет автотеста |
+| view3d-frame.js:949 | #cv3 | pointerdown | только показ |  |  | нет автотеста |
+| view3d-frame.js:973 | el | click | только показ |  |  | нет автотеста |
+| view3d-frame.js:1112 | script | load | только показ |  |  | нет автотеста |
+| view3d-frame.js:1113 | script | error | только показ |  |  | нет автотеста |
+| view3d-frame.js:1134 | document | pointerlockchange | только показ |  |  | нет автотеста |
+| view3d-frame.js:1139 | document | pointerlockerror | только показ |  |  | нет автотеста |
+| view3d-frame.js:1144 | document | mousemove | только показ |  |  | нет автотеста |
+| view3d-frame.js:1151 | document | mouseup | только показ |  |  | нет автотеста |
+| view3d-frame.js:1170 | window | keydown | только показ |  |  | нет автотеста |
+| view3d-frame.js:1170 | window | keyup | только показ |  |  | нет автотеста |
+| view3d-frame.js:1171 | window | blur | только показ |  |  | нет автотеста |
+| view3d.js:1043 | — | setTimeout | только показ |  |  | нет автотеста |
 | voice-console.js:27 | window | keydown Backquote | только показ |  |  | нет автотеста |
 
 Итого: обработчиков 280, с автотестом 43. Прямых записей показа в игру (функции и обработчики): 23.

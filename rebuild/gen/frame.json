@@ -1712,6 +1712,12 @@
     "buildWaypointPath"
    ]
   },
+  "NAV_GRAPH_VER": {
+   "from": "paths.js",
+   "via": [
+    "buildWaypointPath"
+   ]
+  },
   "NAV_GRID": {
    "from": "navmesh.ts",
    "via": [
