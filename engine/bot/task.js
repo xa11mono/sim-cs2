@@ -64,7 +64,7 @@ function routeTick(){
     if(R.idx >= R.zones.length){
       var W = R.want; b._routeDone = R.key+"|"+roundNum; b._route = null;
       if(b._task && b._task.lv === 2) b._task = null;   // маршрут пройден — его задача кончилась, пост роли ставится сразу
-      if(W) setPost(b, W[0], W[1], W[2], W[3], W[4]);
+      if(W){ var rW = setPost(b, W[0], W[1], W[2], W[3], W[4]); if(!rW.ok && rW.why === "нет пути") b._routeDone = null; }
     }
   });
 }
@@ -84,11 +84,14 @@ function proSnap(b, pt, look, tag){
   // у Window (822,979) — стена в 28 px по направлению своего угла, у ротатора на CT — в 22 px; рядом есть точки про, откуда тот же угол открыт
   // на 370–720 px) игрок встаёт туда, откуда видно то, что он держит: сначала — только точки, откуда угол виден (линия до точки взгляда или
   // открыто по её направлению не меньше PSN.open); таких нет — как раньше, любые
+  var ptZ = pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, b.z);
+  var lkZ = look ? (look.z != null ? look.z : visFloorAt(look.x, look.y, ptZ)) : ptZ;
   for(var pass = 0; pass < 2 && !best; pass++)
   for(var i=0;i<L.length;i++){
     var s = L[i], d = DM.hypot(s[0]-pt.x, s[1]-pt.y); if(d > PSN.R) continue;
-    if(pass === 0 && look && !hasLOS(s[0], s[1], look.x, look.y)){ var la = DM.atan2(look.y-s[1], look.x-s[0]), rc = rayClipWalls(s[0], s[1], s[0]+DM.cos(la)*PSN.open, s[1]+DM.sin(la)*PSN.open); if(rc.wall) continue; }
-    if(!hasLOS(s[0], s[1], pt.x, pt.y) || insideSolidWall(s[0], s[1])) continue;
+    var sZ = visFloorAt(s[0], s[1], ptZ);
+    if(pass === 0 && look && !hasLOS(s[0], s[1], look.x, look.y, sZ, lkZ)){ var la = DM.atan2(look.y-s[1], look.x-s[0]), rc = rayClipWalls(s[0], s[1], s[0]+DM.cos(la)*PSN.open, s[1]+DM.sin(la)*PSN.open); if(rc.wall) continue; }
+    if(!hasLOS(s[0], s[1], pt.x, pt.y, sZ, ptZ) || insideSolidWall(s[0], s[1])) continue;
     if(bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.post && DM.hypot(o.post.x-s[0], o.post.y-s[1]) < PSN.occ; })) continue;
     var modes = [[s[3], s[4]]]; if(s.length > 5) modes.push([s[5], s[6]]);
     var md = 0;
@@ -392,7 +395,12 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   var psn = (hold && pt) ? proSnap(b, pt, look, tag) : null;
   // (v520, отметки владельца 09.11 м200 р1/р3: мидер у Window и NiKo у Hole — точку уводило к месту про, откуда не видно того, что держит пост:
   // (824,857) → (838,867), Mid виден → не виден) место про — только если оттуда точка взгляда поста видна не хуже, чем с выбранной
-  if(psn && look && hasLOS(pt.x, pt.y, look.x, look.y) && !hasLOS(psn.pt.x, psn.pt.y, look.x, look.y)) psn = null;
+  if(psn && look){
+    var ptxZ = pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, b.z);
+    var psnZ = psn.pt.z != null ? psn.pt.z : visFloorAt(psn.pt.x, psn.pt.y, ptxZ);
+    var lkZ0 = look.z != null ? look.z : visFloorAt(look.x, look.y, ptxZ);
+    if(hasLOS(pt.x, pt.y, look.x, look.y, ptxZ, lkZ0) && !hasLOS(psn.pt.x, psn.pt.y, look.x, look.y, psnZ, lkZ0)) psn = null;
+  }
   if(psn){ pt = psn.pt; spreadIdx = 0; }
   // (владелец 18.11: «чинить механику целиком») место про (из демок: пост-плант, места CT — pt0.pro; привязка к месту про — psn) — точное: сдвиги
   // «ради обзора» и «от своего» его не трогают (кто где стоит — решает раздача мест про). Было: только пост-плант (тег postplant:pro)
@@ -429,7 +437,9 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // (v570) держит угол (ownLine) — сначала место не ближе OWN_LINE_GAP к своим, кто держит (кроссфайер, а не плечом к плечу), кольцами
   // дальше — до OWN_LINE_RINGS (за краем сайта — тоже: место рядом, откуда виден тот же угол); нет такого — как было (личное место 70)
   if(ownL && spotTaken(b, {x:x, y:y}, "line")){
-    var la1 = look ? DM.atan2(look.y-y, look.x-x) : 0, xa = x, ya = y, losA = look && hasLOS(xa, ya, look.x, look.y), got = false;
+    var pzA = pt.z != null ? pt.z : visFloorAt(x, y, b.z);
+    var lkZA = look ? (look.z != null ? look.z : visFloorAt(look.x, look.y, pzA)) : pzA;
+    var la1 = look ? DM.atan2(look.y-y, look.x-x) : 0, xa = x, ya = y, losA = look && hasLOS(xa, ya, look.x, look.y, pzA, lkZA), got = false;
     // (v570, прогон 221: со «своей линией» Ancient wait 33 → 42 — точки дефолта T уезжали до 310 из своих зон, группа собиралась дольше)
     // дальше первого кольца — только в той же зоне карты (место из демок про — зона), а не через полкарты
     var zA = zoneIdAt(xa, ya);
@@ -438,8 +448,9 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
       if(insideSolidWall(nx, ny) || segCrossesManualWalls(xa, ya, nx, ny) || !navAt(nx, ny) || spotTaken(b, {x:nx, y:ny}, "line") || spotTaken(b, {x:nx, y:ny}, "post")) return false;
       if(r > OWN_LINE_RINGS[0] && zA != null && zoneIdAt(nx, ny) !== zA) return false;
       if(spreadBlast(b, xa, ya, nx, ny)) return false;
-      if(!hasLOS(xa, ya, nx, ny)) return false;
-      if(losA && !hasLOS(nx, ny, look.x, look.y)) return false;
+      var nzA = visFloorAt(nx, ny, pzA);
+      if(!hasLOS(xa, ya, nx, ny, pzA, nzA)) return false;
+      if(losA && !hasLOS(nx, ny, look.x, look.y, nzA, lkZA)) return false;
       x = nx; y = ny; got = true; return true; }); });
   }
   // (v570) держит угол — точку не сдвигает свой, который сейчас проходит мимо (было: точку пост-планта, выбранную в 161 ед. от соседа, сдвигало
@@ -448,12 +459,15 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
     // (v570, отметки владельца м1 р3 15,7 с и р4 57,3 с: «все по 1-3-1 стоят в одной точке», «слишком кучно стоят снова») — было: только
     // 4 точки на 80 ед.; в тесном месте все 4 заняты / за стеной — бот вставал прямо в точку своего (двое CT в (1014, 1577)). Теперь — кольца
     // дальше (до SPREAD_MAX), сначала поперёк взгляда; та же проверка: пол, без стены, не занято, виден прежний пост, обзор не отнимается
-    var la = look ? DM.atan2(look.y-y, look.x-x) : 0, x0 = x, y0 = y, losPost = look && hasLOS(x0, y0, look.x, look.y);
+    var pz0 = pt.z != null ? pt.z : visFloorAt(x, y, b.z);
+    var lkZ0p = look ? (look.z != null ? look.z : visFloorAt(look.x, look.y, pz0)) : pz0;
+    var la = look ? DM.atan2(look.y-y, look.x-x) : 0, x0 = x, y0 = y, losPost = look && hasLOS(x0, y0, look.x, look.y, pz0, lkZ0p);
     SPREAD_RINGS.some(function(r){ return SPREAD_DIRS.some(function(da){
       var nx = x0 + DM.cos(la+da)*r, ny = y0 + DM.sin(la+da)*r;
       if(insideSolidWall(nx, ny) || segCrossesManualWalls(x0, y0, nx, ny) || !navAt(nx, ny) || spotTaken(b, {x:nx, y:ny}) || spreadBlast(b, x0, y0, nx, ny)) return false;
-      if(r > SPOT_PERSONAL+10 && !hasLOS(x0, y0, nx, ny)) return false;   // дальше одного шага — та же комната, а не за углом
-      if(losPost && !hasLOS(nx, ny, look.x, look.y)) return false;   // (v520) раздвигание не отнимает обзор поста
+      var nz0 = visFloorAt(nx, ny, pz0);
+      if(r > SPOT_PERSONAL+10 && !hasLOS(x0, y0, nx, ny, pz0, nz0)) return false;   // дальше одного шага — та же комната, а не за углом
+      if(losPost && !hasLOS(nx, ny, look.x, look.y, nz0, lkZ0p)) return false;   // (v520) раздвигание не отнимает обзор поста
       x = nx; y = ny; return true; }); });
   }
   // (v570) пересчёт того же поста (свой встал рядом) дал то же место — пост и путь не трогаем (иначе путь сбрасывался бы каждый тик)
@@ -512,8 +526,10 @@ function afterTaskPick(b, pt){
   if(T && T.round === roundNum && (T.lv === 9 || T.lv === 6) && !taskAlive(b)) b._aft = {round:roundNum, x:b.baseX, y:b.baseY};
   var A = b._aft; if(!A || A.round !== roundNum || !pt) return null;
   var BL = kvLast(b.team), foe = b.team === "T" ? "CT" : "T", th = null;
+  var ptZ5 = pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, b.z), aZ5 = visFloorAt(A.x, A.y, b.z);
   bots.some(function(o){ var e = BL[o.id]; if(!o.alive || o.team !== foe || !e || tick - e.tick > SITE_SEEN_SEC*TICK_HZ) return false;
-    if(hasLOS(e.x, e.y, pt.x, pt.y) && !hasLOS(e.x, e.y, A.x, A.y)){ th = e; return true; } return false; });
+    var eZ5 = e.z != null ? e.z : visFloorAt(e.x, e.y, b.z);
+    if(hasLOS(e.x, e.y, pt.x, pt.y, eZ5, ptZ5) && !hasLOS(e.x, e.y, A.x, A.y, eZ5, aZ5)){ th = e; return true; } return false; });
   if(!th){ b._aft = null; return null; }
   if(b._aftSaid !== roundNum && (b._aftSaid = roundNum)) logEvent(b.id+": задача кончилась, но пост простреливается ("+calloutName(th.x, th.y).replace(/^на /,"")+") — остаюсь");
   return {pt:{x:A.x, y:A.y}, look:{x:th.x, y:th.y}};

@@ -179,8 +179,8 @@ function knowPlant(b){
   K.plantGuess = false;
   if(b.team === "CT" && !K.plantSite){
     var hears = function(o, q){ var dH = DM.hypot(o.x-q.x, o.y-q.y); return dH < 520 || (dH < 850 && hasLOS(o.x, o.y, q.x, q.y, o.z)); };
-    var left = ["A", "B"].filter(function(X){ var PP = sitePlantPro(X); if(!PP.length) PP = [SITES[X]];
-      return !bots.some(function(o){ return o.team === "CT" && o.alive && PP.every(function(q){ return hears(o, q); }); }); });
+    var left = ["A", "B"].filter(function(X){ var plantPts = sitePlantPro(X); if(!plantPts.length) plantPts = [SITES[X]];
+      return !bots.some(function(o){ return o.team === "CT" && o.alive && plantPts.every(function(q){ return hears(o, q); }); }); });
     if(left.length === 1){ K.plantSite = left[0]; K.plantGuess = true; }
   }
   if(b.team === "CT" && K.plantSite) knowPlantShift(K, K.plantSite);
@@ -412,10 +412,10 @@ function knowRetakeDrift(b){
   for(var id in K.enemies){
     var B = K.enemies[id]; if(B.visible || !B.last || B.last.x == null) continue;
     var from = Math.max(bomb.plantTick || tick, B.last.tick || 0);
-    if(!B._rt || B._rt.from !== from){ var P = pathPts(B.last.x, B.last.y, bomb.x, bomb.y, B.last.z, bomb.z); B._rt = {from: from, P: P && P.length ? P : [[B.last.x, B.last.y], [bomb.x, bomb.y]]}; }
-    var d = RETAKE_V/PX_UNITS*Math.max(0, (tick - from)/TICK_HZ), P = B._rt.P, L = polyLen(P), x = P[0][0], y = P[0][1];
+    if(!B._rt || B._rt.from !== from){ var rp0 = pathPts(B.last.x, B.last.y, bomb.x, bomb.y, B.last.z, bomb.z); B._rt = {from: from, P: rp0 && rp0.length ? rp0 : [[B.last.x, B.last.y], [bomb.x, bomb.y]]}; }
+    var d = RETAKE_V/PX_UNITS*Math.max(0, (tick - from)/TICK_HZ), rp = B._rt.P, L = polyLen(rp), x = rp[0][0], y = rp[0][1];
     d = Math.min(d, Math.max(0, L - RETAKE_STOP));
-    for(var i = 1; i < P.length; i++){ var sl = DM.hypot(P[i][0]-P[i-1][0], P[i][1]-P[i-1][1]); if(d <= sl){ x = P[i-1][0] + (P[i][0]-P[i-1][0])*d/(sl || 1); y = P[i-1][1] + (P[i][1]-P[i-1][1])*d/(sl || 1); break; } d -= sl; x = P[i][0]; y = P[i][1]; }
+    for(var i = 1; i < rp.length; i++){ var sl = DM.hypot(rp[i][0]-rp[i-1][0], rp[i][1]-rp[i-1][1]); if(d <= sl){ x = rp[i-1][0] + (rp[i][0]-rp[i-1][0])*d/(sl || 1); y = rp[i-1][1] + (rp[i][1]-rp[i-1][1])*d/(sl || 1); break; } d -= sl; x = rp[i][0]; y = rp[i][1]; }
     var h = knowHyp(B, "retake");
     if(!h){
       var tSeen = (tick - (B.last.tick || tick))/TICK_HZ, w = 0;

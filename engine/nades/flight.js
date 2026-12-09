@@ -285,7 +285,7 @@
       if (type === 'smoke' && best && alt && best.t > AIM_SLOW && alt.t < best.t) forceBest(alt);
       if (pool && best && pool.length && !steady({ yaw: best.yaw, pitch: best.pitch, s: best.strength, jump: best.jump })) {
         var tMax = Math.max(best.t, AIM_SLOW), seen = {}, n = 0, pick = null;
-        var C = type === 'smoke' ? pool.filter(function (c) { return c.t <= tMax; }).sort(function (a, b) { return ((a.sc > AIM_SAME) - (b.sc > AIM_SAME)) || a.t - b.t; })
+        var C = type === 'smoke' ? pool.filter(function (c) { return c.t <= tMax; }).sort(function (a, b) { return ((a.sc > AIM_SAME ? 1 : 0) - (b.sc > AIM_SAME ? 1 : 0)) || a.t - b.t; })
               : pool.slice().sort(function (a, b) { return a.sc - b.sc; });
         for (var i = 0; i < C.length && n < AIM_ROBUST_N && !pick; i++) {
           var c = C[i], key = c.yaw.toFixed(1) + '|' + c.pitch.toFixed(1) + '|' + c.s + '|' + c.jump;

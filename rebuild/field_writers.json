@@ -931,6 +931,7 @@
    "brain-ct-players · ctBrainPlayers"
   ],
   "_route": [
+   "endgame · smokeEdgeTick",
    "task · routeDrop",
    "task · routeTick",
    "task · setPostDo",
@@ -986,6 +987,7 @@
    "self · selfNadeRoundReset"
   ],
   "_shift": [
+   "brain-t · tBrain",
    "lurker · lurkResetPlan"
   ],
   "_shotAtBy": [
@@ -1398,22 +1400,12 @@
    "tick-step · moveSetOnStairs"
   ],
   "path": [
-   "levels · fireRepath",
-   "levels · ladderTick",
-   "levels · navFollowFloor",
-   "move · movePath",
-   "move · moveSpeedTick",
-   "tick · navSnap",
-   "tick-step · stepBot"
+   "move · movePath"
   ],
   "pathIdx": [
-   "levels · fireRepath",
    "levels · ladderTick",
-   "levels · navFollowFloor",
    "move · movePath",
    "move · movePathIdx",
-   "move · moveSpeedTick",
-   "tick · navSnap",
    "tick-step · stepBot"
   ],
   "pending": [

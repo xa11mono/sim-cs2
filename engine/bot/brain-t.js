@@ -43,14 +43,14 @@ function tBrain(){
   // пост "плант" у того, кто уже не носитель (поставил, отдал бомбу) — снять,
   // иначе стоял на точке планта (игроки из захода с другой стороны не получают
   // пост-плант позицию и оставались на ней до конца раунда)
-  if(tBrainTeam(K)) return;
+  tBrainTeam(K);
   // бомба на земле — ближайший (не лёркер) идёт за ней
   K.fetcher = null;
   // бомбу уже подобрали — старый пост "за бомбой" снять (иначе носитель
   // стоял на месте, где она лежала, до конца раунда)
   tBrainBomb(K);
   K.isMF = function(b){ return (b._midFlank && b._midFlank.round === roundNum && (!b._midFlank.site || b._midFlank.site === K.tt.site) && (b._midFlank.epoch == null || b._midFlank.epoch === K.tt.planEpoch)) || (K.tt.phase === "setup" && b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && (b._shift.epoch == null || b._shift.epoch === K.tt.planEpoch)); };
-  if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && (b._shift.epoch == null || b._shift.epoch === K.tt.planEpoch) && !b.planting && !(K.tt.fetchId === b.id)) setPost(b, b._shift.pt, b._shift.look, true, "shift"); });
+  if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && (b._shift.epoch == null || b._shift.epoch === K.tt.planEpoch) && !b.planting && !(K.tt.fetchId === b.id)){ var rSh = setPost(b, b._shift.pt, b._shift.look, true, "shift"); if(!rSh.ok && rSh.why === "нет пути") b._shift = null; } });
   // перегруппировка IGL: лёркер больше не лёркер — идёт с основной группой как поддержка
   // (Т5-P1, D6/X7) контекстное решение о лёрке на раунд вместо жребия 0.6:
   // быстрый раш / ранний заход (<26с) / бедный эко-закуп — все впятером на сайт; медленный дефолт/сплит/фейк или прошлые смерти на основном сайте — с лёркером
@@ -448,7 +448,8 @@ function tBrainBomb(K){
       }
       // к бомбе — когда прикрывающий рядом (350 px) или дедлайн ожидания снят; до того сборщик идёт к точке прикрытия
       var withCov = !cov || DM.hypot(cov.x-K.fetcher.x, cov.y-K.fetcher.y) <= 350;
-      setPost(K.fetcher, withCov ? {x:bomb.x, y:bomb.y} : FC.pt, withCov ? null : {x:bomb.x, y:bomb.y}, false, "fetch");
+      var rFt = setPost(K.fetcher, withCov ? {x:bomb.x, y:bomb.y, z:bomb.z} : FC.pt, withCov ? null : {x:bomb.x, y:bomb.y}, false, "fetch");
+      if(!rFt.ok && rFt.why === "нет пути" && !withCov){ FC.id = null; if(!setPost(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok) K.tt.fetchId = null; }
     }
   }
 }

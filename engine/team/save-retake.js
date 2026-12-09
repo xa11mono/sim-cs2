@@ -17,7 +17,7 @@ function pickSaveSpot(b){
     var dT = Infinity, seen = false;
     for(var ti = 0; ti < ts.length; ti++){ var t = ts[ti], dt0 = DM.hypot(c.x-t.x, c.y-t.y); if(dt0 < dT) dT = dt0; }
     if(dT < 500) return;
-    for(var ti2 = 0; ti2 < ts.length; ti2++){ if(hasLOS(c.x, c.y, ts[ti2].x, ts[ti2].y)){ seen = true; break; } }
+    for(var ti2 = 0; ti2 < ts.length; ti2++){ var cz0 = c.z != null ? c.z : visFloorAt(c.x, c.y, b.z); if(hasLOS(c.x, c.y, ts[ti2].x, ts[ti2].y, cz0, ts[ti2].z != null ? ts[ti2].z : visFloorAt(ts[ti2].x, ts[ti2].y, b.z))){ seen = true; break; } }
     if(seen) return;
     // (v381, М134: по замеру v381 после правки ухода T от бомбы от взрыва гибли только CT на сейве — один в 923 px, где проверки урона
     // не было, второй не успел дойти) сейв — там, куда взрыв не достаёт (на любом расстоянии) и куда успеть дойти до взрыва
@@ -33,7 +33,7 @@ function pickSaveSpot(b){
   cands.sort(function(a, c){ return c.sc - a.sc; });
   cands.slice(0, SAVE_TOPN).forEach(function(q){
     var pts = pathPts(b.baseX, b.baseY, q.c.x, q.c.y, b.z), L = polyLen(pts), seenP = false;
-    for(var k = 0; k < pts.length && !seenP; k++) ts.forEach(function(t){ if(!seenP && hasLOS(pts[k][0], pts[k][1], t.x, t.y)) seenP = true; });
+    for(var k = 0; k < pts.length && !seenP; k++) ts.forEach(function(t){ if(!seenP && hasLOS(pts[k][0], pts[k][1], t.x, t.y, pts[k][2] != null ? pts[k][2] : b.z, t.z != null ? t.z : visFloorAt(t.x, t.y, b.z))) seenP = true; });
     if(seenP) return;
     var sc2 = Math.min(q.dT, 1200)*0.6 - L - q.openC*40;
     if(sc2 > bs){ bs = sc2; best = q.c; } });
@@ -106,7 +106,7 @@ function tPlantChance(ts, secLeft){
 function tSaveHold(){
   bots.forEach(function(b){ if(b.team !== "T" || !b.alive) return;
     if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b));
-    if(!b.planting) setPost(b, b._saveSpot, null, true, "save"); });
+    if(!b.planting){ var rSv = setPost(b, b._saveSpot, null, true, "save"); if(!rSv.ok && rSv.why === "нет пути") retakeSetSaveSpot(b, null); } });
 }
 function pickSaveSpotT(b){
   var cts = [], BLt = kvLast("T");
@@ -122,7 +122,7 @@ function pickSaveSpotT(b){
     if(dSite < 500) return;
     var dK = Infinity, seen = false;
     known.forEach(function(k){ dK = Math.min(dK, DM.hypot(c.x-k.x, c.y-k.y)); });
-    cts.forEach(function(t){ if(hasLOS(c.x, c.y, t.x, t.y)) seen = true; });
+    cts.forEach(function(t){ var cz1 = c.z != null ? c.z : visFloorAt(c.x, c.y, b.z); if(hasLOS(c.x, c.y, t.x, t.y, cz1, t.z != null ? t.z : visFloorAt(t.x, t.y, b.z))) seen = true; });
     if(seen || dK < 550) return;
     var dSelf = DM.hypot(c.x-b.baseX, c.y-b.baseY);
     var dTS = DM.hypot(c.x-T_SPAWN.x, c.y-T_SPAWN.y);
@@ -188,8 +188,8 @@ function ctBombKnow(){
   if(P && !P.gone) return {x: P.x, y: P.y, z: P.z, site: P.site, exact: true, state: P.state};
   if(!bomb || bomb.state !== "planted") return null;
   var site = ctBombSite(); if(!site) return null;
-  var PP = sitePlantPro(site), sx = 0, sy = 0, sw = 0;
-  PP.forEach(function(q){ var w = q.share || 1; sx += q.x*w; sy += q.y*w; sw += w; });
+  var plantPts = sitePlantPro(site), sx = 0, sy = 0, sw = 0;
+  plantPts.forEach(function(q){ var w = q.share || 1; sx += q.x*w; sy += q.y*w; sw += w; });
   var c = sw ? walk({x: sx/sw, y: sy/sw}) : {x: SITES[site].x, y: SITES[site].y};
   return {x: c.x, y: c.y, z: null, site: site, exact: false, state: "planted"};
 }
@@ -201,7 +201,7 @@ function computeApproaches(){
   // только от бомбы, но и от входов T на этот сайт (данные карты: pos.entries, GEO.tEntry)
   var tIn = (site && GEO[site] ? [GEO[site].tEntry].concat(entryPts(site) || []) : []).filter(function(q){ return q && q.x != null; });
   // с запасом: укрыты и точки вокруг (14 ед. карты, проектное) — иначе край укрытия: шаг в сторону, и тебя видно
-  var hidden1 = function(x, y){ return !hasLOS(x, y, bp.x, bp.y) && !tIn.some(function(q){ return hasLOS(x, y, q.x, q.y); }); };
+  var hidden1 = function(x, y){ var bpZ = bp.z != null ? bp.z : visFloorAt(bp.x, bp.y); var hz = visFloorAt(x, y, bpZ); return !hasLOS(x, y, bp.x, bp.y, hz, bpZ) && !tIn.some(function(q){ return hasLOS(x, y, q.x, q.y, hz, q.z != null ? q.z : visFloorAt(q.x, q.y, bpZ)); }); };
   var hidden = function(x, y){ return hidden1(x, y) && [[14,0],[-14,0],[0,14],[0,-14]].every(function(o){ return insideSolidWall(x+o[0], y+o[1]) || hidden1(x+o[0], y+o[1]); }); };
   var sectors = {};
   NAVAREAS.forEach(function(z){
@@ -410,7 +410,7 @@ function retakeUtil(R, alive){
   var fls = alive.filter(function(b){ return b.nades && b.nades.flash > 0; })
     .sort(function(a, c){ return rank(a) - rank(c) || DM.hypot(a.x-bp.x, a.y-bp.y) - DM.hypot(c.x-bp.x, c.y-bp.y); });
   var fl = fls[0]; if(!fl) return null;
-  var tgt = bp, L = kvLast("CT"), bestA = Infinity;
+  var tgt = {x: bp.x, y: bp.y}, L = kvLast("CT"), bestA = Infinity;
   for(var id in L){ var e = L[id]; if(tick - e.tick > 10*TICK_HZ) continue; if(DM.hypot(e.x-bp.x, e.y-bp.y) > 650) continue;
     var dd = DM.hypot(e.x-fl.x, e.y-fl.y); if(dd < bestA){ bestA = dd; tgt = {x:e.x, y:e.y}; } }
   if(!assignNade(fl, "flash", tgt, "ретейк", {bkey:"CT.retake.flash."+bp.site, now:true, range:900}).ok) return null;
@@ -454,7 +454,7 @@ function retakePost(b, cts){
         var bwb = null; cts.forEach(function(o){ if(o.alive && (!bwb || dBp(o) > dBp(bwb))) bwb = o; });
         var nbw = bwb ? bwb.id : "-";
         if(nbw !== R.backWatch){ R.backWatch = nbw; if(bwb) voiceLog("CT", "back"+bwb.id+"@"+roundNum, bwb.id, "смотрю спину"); } }
-      if(R.backWatch === b.id){ setPost(b, a, GEO.rotator, true, gTag(b, R), 0); return; }
+      if(R.backWatch === b.id){ var rBw = setPost(b, a, GEO.rotator, true, gTag(b, R), 0); if(!rBw.ok && rBw.why === "нет пути") R.backWatch = "-"; return; }
     }
     // (док 6) уже ближе к бомбе, чем своя точка сбора, — назад на сбор не идёт: ждёт своих там, где стоит
     // (v560, В102, м1794418230042 р11 93,7 с CT1: точка сбора менялась каждые 0,1–0,3 с — бот в 484 от бомбы, его точка в 480: «ближе / дальше»
@@ -464,14 +464,15 @@ function retakePost(b, cts){
       var ptsBp = pathPts(a.x, a.y, bp.x, bp.y, a.z != null ? a.z : bp.z, bp.z);
       if(ptsBp.length && pathLenTo(b, bp.x, bp.y, bp.z) < polyLen(ptsBp)) WS[b.id] = {x:b.baseX, y:b.baseY, z:b.z};
     }
-    if(WS[b.id]){ setPost(b, WS[b.id], bp, true, gTag(b, R), 0); return; }
-    setPost(b, a, bp, true, gTag(b, R), 0);
+    if(WS[b.id]){ var rWs = setPost(b, WS[b.id], bp, true, gTag(b, R), 0); if(!rWs.ok && rWs.why === "нет пути") delete WS[b.id]; return; }
+    var rAp = setPost(b, a, bp, true, gTag(b, R), 0);
+    if(!rAp.ok && rAp.why === "нет пути") retakeClear(b, R, cts, a, bp);
     return;
   }
   if(b.retakeRole === "defuser"){
     // (v469, п.17 владельца 29.10: «чтобы искали дефузы — 10 секунд, но успевают добежать до кита и раздефузить») дефузер без кита: кит
     // своего убитого лежит рядом с дорогой — сначала за ним, если так снимет бомбу раньше (дефуз 5 с вместо 10) и успевает до взрыва
-    if(!b.kit){ var KT = retakeKitFor(b, bp); if(KT){ setPost(b, {x:KT.x, y:KT.y}, bp, true, "retakeKit"); return; } }
+    if(!b.kit){ var KT = retakeKitFor(b, bp); if(KT && setPost(b, {x:KT.x, y:KT.y, z:KT.z}, bp, true, "retakeKit").ok) return; }
     // дефузер не тапает бомбу сразу на заходе (под пост-плант позиции T):
     // сначала первый входящий чистит, дефузер — за ним. Сразу — если время
     // поджимает, он один или первый уже на сайте/погиб
@@ -480,22 +481,29 @@ function retakePost(b, cts){
       var entB = R.entryId && R.entryId !== b.id && bots.filter(function(o){ return o.id === R.entryId && o.alive; })[0];
       if(!entB) return retakeClear(b, R, cts, a, bp);
       var dsp = pickSpots("retakeD"+bp.site+"_"+(R.assign[b.id]||0), bp, 1, {team: "CT", rMin:120, rMax:320, minGap:60, must:[bp], see:[a]})[0];
-      setPost(b, dsp || a, bp, true, "retakeCover"); return;
+      if(!setPost(b, dsp || a, bp, true, "retakeCover").ok && dsp){ if(!setPost(b, a, bp, true, "retakeCover").ok) return retakeClear(b, R, cts, a, bp); }
+      return;
     }
-    setPost(b, bp, null, true, "defuse"); return;
+    var rDf = setPost(b, bp, null, true, "defuse");
+    if(!rDf.ok && rDf.why === "нет пути") retakeClear(b, R, cts, a, bp);
+    return;
   }
   // остальные заходят за первым с задержкой ~0.5с (не толпой в один проход)
   if(R.goTick >= 0 && !R.allDead){
     if(!R.delay){
       R.delay = {}; var dm = 0;
-      R.approaches.forEach(function(ap){ dm = Math.max(dm, DM.hypot(ap.x-bp.x, ap.y-bp.y)); });
-      R.approaches.forEach(function(ap, i){ R.delay[i] = Math.min(2.5*TICK_HZ, Math.max(0, (dm - DM.hypot(ap.x-bp.x, ap.y-bp.y))/SPEED*TICK_HZ)); });
+      R.approaches.forEach(function(ap){ dm = Math.max(dm, evalTravel(ap, bp, {noWeapon: true, targetZ: bp.z}).sec); });
+      R.approaches.forEach(function(ap, i){ R.delay[i] = Math.min(2.5*TICK_HZ, Math.max(0, (dm - evalTravel(ap, bp, {noWeapon: true, targetZ: bp.z}).sec)*TICK_HZ)); });
     }
     var dl = R.delay[R.assign[b.id]||0] || 0;
-    if(tick - R.goTick < dl){ setPost(b, a, bp, true, gTag(b, R), 0); return; }
+    if(tick - R.goTick < dl){
+      var rDl = setPost(b, a, bp, true, gTag(b, R), 0);
+      if(!rDl.ok && rDl.why === "нет пути") R.goTick = Math.min(R.goTick, tick - dl);
+      else return;
+    }
   }
   if(R.entryId && R.entryId !== "-" && b.id !== R.entryId && tick - R.goTick < 0.5*TICK_HZ){
-    setPost(b, a, bp, true, gTag(b, R), 0); return;
+    if(setPost(b, a, bp, true, gTag(b, R), 0).ok) return;
   }
   retakeClear(b, R, cts, a, bp);
 }
@@ -511,7 +519,8 @@ function retakeClear(b, R, cts, a, bp){
   var others = cts.filter(function(c){ return c.retakeRole !== "defuser" && !c.defusing && R.assign[c.id] === R.assign[b.id]; });
   var spots = pickSpots("retake"+bp.site+"_"+(R.assign[b.id]||0), bp, others.length, {team: "CT", rMin:80, rMax:300, minGap:90, must:[bp], see:[a]});
   var oi = Math.max(0, others.indexOf(b));
-  setPost(b, spots[oi] || bp, bp, true, (b.id === R.entryId) ? "retakeEntry" : "retake");
+  var rCl = setPost(b, spots[oi] || bp, bp, true, (b.id === R.entryId) ? "retakeEntry" : "retake");
+  if(!rCl.ok && rCl.why === "нет пути" && spots[oi]){ var rCl2 = setPost(b, bp, bp, true, (b.id === R.entryId) ? "retakeEntry" : "retake"); if(!rCl2.ok && rCl2.why === "нет пути" && b.post && (b.post.tag === "retake" || b.post.tag === "retakeEntry")) clearPost(b); }
 }
 function retakeDefGo(b, R, cts){
   var bp = ctBombPos();   // (изоляция, 27.11) где бомба — по знанию CT

@@ -25,17 +25,19 @@ function beliefZoneKnownB(b, i){
 }
 // в этой зоне (или рядом, ≤400) есть враг, которого видели/слышали ≤3с назад
 function freshThreatNear(team, c){
-  var L = kvLast(team);
-  for(var eid in L){ var lo = L[eid]; if(tick - lo.tick <= 3*TICK_HZ && DM.hypot(lo.x-c.x, lo.y-c.y) < 400){ var e = bots.filter(function(o){ return o.id === eid; })[0]; if(e && e.alive) return true; } }
+  var list = threatKnownEnemies(team, {maxAge: 3*TICK_HZ, maxDist: 9000, includeSounds: false});
+  for(var i = 0; i < list.length; i++){
+    var q = list[i];
+    if(DM.hypot(q.x - c.x, q.y - c.y) < 400 && (c.z == null || q.z == null || navSameFloorZ(c.z, q.z, FLOOR_TIER_Z))) return true;
+  }
   return false;
 }
 function recentThreatNear(team, c){
-  var L = kvLast(team), best = 1;
-  for(var eid in L){
-    var lo = L[eid], age = tick - lo.tick;
+  var list = threatKnownEnemies(team, {maxAge: 10*TICK_HZ, maxDist: 9000, includeSounds: false}), best = 1;
+  for(var i = 0; i < list.length; i++){
+    var q = list[i], age = tick - q.tick;
     if(age <= 3*TICK_HZ || age > 10*TICK_HZ) continue;
-    if(DM.hypot(lo.x - c.x, lo.y - c.y) > 450) continue;
-    var e = bots.filter(function(o){ return o.id === eid; })[0]; if(!e || !e.alive) continue;
+    if(DM.hypot(q.x - c.x, q.y - c.y) > 450 || (c.z != null && q.z != null && !navSameFloorZ(c.z, q.z, FLOOR_TIER_Z))) continue;
     var k = 1 + 0.6 * (1 - age / (10 * TICK_HZ));
     if(k > best) best = k;
   }

@@ -16,12 +16,12 @@ function egWaitPartner(b, mine, kp){
   if(b._egWait && tick - b._egWait.t > 6*TICK_HZ){ b._egWait = null; return false; }            // ждём не дольше 6с
   if(!b._egWait || b._egWait.round !== roundNum){
     var wp = pickSpots("egw"+tick+b.id, {x:b.x, y:b.y}, 3, {rMax:140, minGap:30, hideFrom:[kp]})
-      .filter(function(q){ return !hasLOS(q.x, q.y, kp.x, kp.y); })[0];
+      .filter(function(q){ var kpZ = kp.z != null ? kp.z : visFloorAt(kp.x, kp.y, b.z); return !hasLOS(q.x, q.y, kp.x, kp.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), kpZ); })[0];
     if(!wp) return false;
     b._egWait = {round:roundNum, t:tick, pt:wp};
     voiceLog(b.team, "egw"+b.id+roundNum, b.id, "жду "+part.id+", заходим вдвоём");
   }
-  setPost(b, b._egWait.pt, {x:kp.x, y:kp.y}, true, "endhunt");
+  if(!setPost(b, b._egWait.pt, {x:kp.x, y:kp.y}, true, "endhunt").ok){ b._egWait = null; return false; }
   return true;
 }
 // (v560, В93) точка обхода по зонам карты: зона в 1–2 шагах от зоны врага, с другой стороны от ведущего (угол к врагу > 100°), куда этот CT
@@ -186,17 +186,21 @@ function endgameBrain(){
         if(fsp){ huntSetEgC(b, {gk:gk, round:roundNum, spot:fsp, look:{x:kp.x, y:kp.y}, fl:K.id});
           voiceLog(team, "flank"+b.id, b.id, "захожу с фланга на "+K.id); }
       }
-      if(b._egC && b._egC.round === roundNum && b._egC.fl === K.id && mC){ setPost(b, b._egC.spot, {x:kp.x, y:kp.y}, true, "endhunt"); return; }
+      if(b._egC && b._egC.round === roundNum && b._egC.fl === K.id && mC){
+        var rF = setPost(b, b._egC.spot, {x:kp.x, y:kp.y}, true, "endhunt");
+        if(!rF.ok && rF.why === "нет пути"){ b._fsFail = {id: K.id, t: tick}; huntSetEgC(b, null); }
+        else return;
+      }
       if(!b._egC || b._egC.gk !== gk || b._egC.round !== roundNum || b._egC.fl){
         // (v521, отметка владельца 10.11: двое стояли на Tetris — «рядом» с врагом (490 px по прямой), точка «держать угол на него» бралась рядом с
         // собой и без вида на него) рядом — точка рядом, только если оттуда его видно; нет такой — подтягивается к нему, как дальний
         var farC = walk({x: kp.x + (b.x-kp.x)*Math.min(0.9, 420/Math.max(1, d)), y: kp.y + (b.y-kp.y)*Math.min(0.9, 420/Math.max(1, d))});
-        var spots = d < 650 ? pickSpots("eg:"+b.id+":"+gk, {x:b.x, y:b.y}, 2, {rMax:120, minGap:40, see:[kp]}).filter(function(q){ return hasLOS(q.x, q.y, kp.x, kp.y); }) : [];
+        var spots = d < 650 ? pickSpots("eg:"+b.id+":"+gk, {x:b.x, y:b.y}, 2, {rMax:120, minGap:40, see:[kp]}).filter(function(q){ var kpZ = kp.z != null ? kp.z : visFloorAt(kp.x, kp.y, b.z); return hasLOS(q.x, q.y, kp.x, kp.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), kpZ); }) : [];
         if(!spots.length) spots = pickSpots("egf:"+b.id+":"+gk, farC || {x:b.x, y:b.y}, 2, {rMax:200, minGap:40, see:[kp]});
         huntSetEgC(b, {gk:gk, round:roundNum, spot:spots[0], look:{x:kp.x, y:kp.y}});
       }
       if(BAL.egPair && egWaitPartner(b, mine, kp)) return;
-      if(b._egC && b._egC.spot) setPost(b, b._egC.spot, b._egC.look, true, "endhunt");
+      if(b._egC && b._egC.spot){ var rE = setPost(b, b._egC.spot, b._egC.look, true, "endhunt"); if(!rE.ok && rE.why === "нет пути") huntSetEgC(b, null); }
     });
   });
 }
@@ -259,7 +263,7 @@ function smokeEdgeTick(){
       if(!still || why || tick - W.start > 9*TICK_HZ || b.state !== "patrol" || b.planting || b.defusing){
         b._smokeWait = null;
         if(still && (why || tick - W.start > 9*TICK_HZ)){ b._smokePush = {until: tick + 4*TICK_HZ, reason: why || "долго ждать нельзя"}; logEvent(b.id+": пушит в смок — "+b._smokePush.reason); }
-        if(b.post && b.post.tag === "smokeWait"){ clearPost(b); if(W.want && W.want[0]) setPost(b, W.want[0], W.want[1], W.want[2], W.want[3]); }   // ожидание кончилось — дальше к своей точке
+        if(b.post && b.post.tag === "smokeWait"){ clearPost(b); if(W.want && W.want[0]){ var rSm = setPost(b, W.want[0], W.want[1], W.want[2], W.want[3]); if(!rSm.ok && rSm.why === "нет пути") routeDrop(b); } }   // ожидание кончилось — дальше к своей точке
         return;
       }
       // ждёт у дыма, за ним враг — HE в дым: и урон, и дыра, через которую видно

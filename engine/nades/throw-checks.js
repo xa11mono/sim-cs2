@@ -509,8 +509,8 @@ function updateNadeTask1(b){
 var NADE_SPOT_R = 450;
 function nadeThrowSpot(b, t){
   var bl = kvLast(b.team), foes = [];
-  for(var e in bl){ var q = bl[e]; if(q && tick - q.tick <= 8*TICK_HZ && bots.some(function(o){ return o.id === e && o.alive; })) foes.push({x:q.x, y:q.y}); }
-  var throwSpotExposed = function(q){ return foes.some(function(f){ return hasLOS(q.x, q.y, f.x, f.y); }); };
+  for(var e in bl){ var q = bl[e]; if(q && tick - q.tick <= 8*TICK_HZ && bots.some(function(o){ return o.id === e && o.alive; })) foes.push({x:q.x, y:q.y, z:q.z != null ? q.z : visFloorAt(q.x, q.y, b.z)}); }
+  var throwSpotExposed = function(q){ var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z); return foes.some(function(f){ return hasLOS(q.x, q.y, f.x, f.y, qz, f.z); }); };
   // (v373) кандидаты — места, откуда про кидали в эту точку (MAP.nadelanes), и точки рядом без стены на пути
   // бросок с места про — как у про (долетит ли — решит бросок); своё место — граната долетает по физике (nadeLands, физика гранат 30.10)
   var c = nadeLaneFroms(t.x, t.y).filter(function(q){ return DM.hypot(q.x-b.x, q.y-b.y) <= NADE_SPOT_R && navAt(q.x, q.y); }).map(function(q){ return {x:q.x, y:q.y, lane:true}; })

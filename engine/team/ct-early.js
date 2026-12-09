@@ -83,7 +83,8 @@ function flankPost(b, F, planted){
     var rr = CF.route[fk] || [], lastZ = rr.length ? zonePoint(rr[rr.length-1], g.ctEntry) : null;
     var ptsS = [{p: lastZ || g.ctEntry, look: SITES[F.site], tag: "flank0"}, {p: planted && ctBombPos() ? walk(ctBombPos()) : siteDefCenter(F.site), look: g.tEntry, tag: "flank1"}];
     if(F.stage >= ptsS.length) return false;
-    var PS = ptsS[F.stage]; setPost(b, PS.p, PS.look, true, PS.tag);
+    var PS = ptsS[F.stage], rPs = setPost(b, PS.p, PS.look, true, PS.tag);
+    if(!rPs.ok && rPs.why === "нет пути"){ F.stage++; F.arr = 0; }
     if(b.atPost && b.post && b.post.tag === PS.tag){ if(!F.arr) F.arr = tick; if(tick - F.arr > 40){ F.stage++; F.arr = 0; } }
     return true;
   }
@@ -96,7 +97,8 @@ function flankPost(b, F, planted){
   if(planted && F.stage === 0) return false;
   if(F.stage >= pts.length) return false;
   var P = pts[F.stage];
-  setPost(b, P.p, P.look, true, P.tag);
+  var rP = setPost(b, P.p, P.look, true, P.tag);
+  if(!rP.ok && rP.why === "нет пути"){ F.stage++; F.arr = 0; }
   // (п.20 владельца 29.10, м1 р7: kyousuke, стоя на «за укрытие на перезарядку», прошёл все три этапа фланга без захода) этап — только на
   // точке этапа (пост этого этапа), а не на любом посту, куда его увела другая задача
   if(b.atPost && b.post && b.post.tag === P.tag){
@@ -112,7 +114,12 @@ function secondOnSite(b, k, ap){
   var names = POS[k].ctSecond, ents = [GEO[k].tEntry].concat(entryPts(k));
   // точка выбирается один раз на раунд: иначе при каждом сдвиге опорника
   // (ap) ключ менялся и второй прыгал между двумя точками ("анкор-флап")
-  if(BAL.stable2nd !== false && b._2nd && b._2nd.round === roundNum && b._2nd.k === k && b._2nd.m === matchNum){ setPost(b, b._2nd.p, b._2nd.look, true, "anchor2"+k); return true; }
+  if(BAL.stable2nd !== false && b._2nd && b._2nd.round === roundNum && b._2nd.k === k && b._2nd.m === matchNum){
+    var r2 = setPost(b, b._2nd.p, b._2nd.look, true, "anchor2"+k);
+    if(r2.ok) return true;
+    if(r2.why === "нет пути") b._2nd = null;
+    else return true;
+  }
   var ni = posPickName(b, names, roundNum*211 + matchNum*37 + b.id.charCodeAt(2||1));
   var p = null;
   for(var t=0; t<names.length && !p; t++){
@@ -123,7 +130,8 @@ function secondOnSite(b, k, ap){
   if(!p) return false;
   var lk2 = lookFrom(p, ents, GEO[k].tEntry, b);
   b._2nd = {round:roundNum, m:matchNum, k:k, p:p, look:lk2};
-  setPost(b, p, lk2, true, "anchor2"+k);
+  var r2n = setPost(b, p, lk2, true, "anchor2"+k);
+  if(!r2n.ok){ if(r2n.why === "нет пути"){ b._2nd = null; return false; } return true; }
   return true;
 }
 // ранний пик за инфой: агрессивный CT (опорник/роумер/AWP) в начале раунда
@@ -201,7 +209,7 @@ function ctEarlyPeek(b, ct){
         if(zq < 0 || reachPossible("CT", zq)) break;   // туда T уже могли дойти — дальше не лезем
         if(paired(q)) nxt = q;
       }
-      if(nxt && DM.hypot(nxt.x-b.x, nxt.y-b.y) > 60){ E.pt = walk(nxt); E.arr = 0; E.deep = (E.deep||0) + 1; setPost(b, E.pt, stg, true, "earlyPeek"); return true; }
+      if(nxt && DM.hypot(nxt.x-b.x, nxt.y-b.y) > 60){ E.pt = walk(nxt); E.arr = 0; E.deep = (E.deep||0) + 1; return setPost(b, E.pt, stg, true, "earlyPeek").ok; }
       E.deepDone = true;
     }
     if(E.deepDone && tick - E.arr > 0.8*TICK_HZ){
@@ -283,7 +291,8 @@ function ctClutch(b, ct){
     var sps = pickSpots("clutch"+k, defCtr, 3, {team: "CT", rMax:260, minGap:60, see:[g.tEntry], hideFrom:[g.tStage]});
     C.pt = sps[weightedPick(sps.length, roundNum*37 + matchNum*11)] || defCtr; C.ptSite = k;
   }
-  setPost(b, C.pt, C.look || g.tEntry, true, "clutch:"+k);
+  var rCl = setPost(b, C.pt, C.look || g.tEntry, true, "clutch:"+k);
+  if(!rCl.ok){ if(rCl.why === "нет пути"){ C.pt = null; return false; } return true; }
   return true;
 }
 // ---- минус мидер: мид держит ротатор (или роумер), но не в открытую ----
@@ -328,8 +337,7 @@ function midCoverPost(b, cts){
     M = b._midCover = {round:roundNum, pt: sps[0] || GEO.ctMid};
     voiceLog("CT", "midcover", b.id, "минус мид — держу мид сам, с укрытия");
   }
-  setPost(b, M.pt, GEO.ctMidLook, true, "midcover");
-  return true;
+  return setPost(b, M.pt, GEO.ctMidLook, true, "midcover").ok;
 }
 function anchorPosOf(k){
   var a = bots.filter(function(o){ return o.team === "CT" && o.alive && o.tRole === (k === "A" ? "anchorA" : "anchorB"); })[0];
@@ -397,7 +405,7 @@ function ctInfoCheck(b, ct, cts){
       I.waitT = tick + Math.round((INFO_WAIT[0] + (INFO_WAIT[1]-INFO_WAIT[0])*hashRand(tick*17 + b.id.charCodeAt(b.id.length-1)*7))*TICK_HZ);   // (владелец 19.11: «сколько сидеть — рандомно»)
       I.hide = coverPick(pickSpots("infow"+tick+b.id, {x:b.x, y:b.y}, COVER_CANDS, {team: "CT", rMin:0, rMax:120, minGap:20, hideFrom:TC.concat(TC.exp)}), coverZ(b), TC) || {x:b.x, y:b.y};
       I.hideLook = from; voiceLog("CT", "infow"+b.id+roundNum+I.n, b.id, calloutName(I.x, I.y).replace(/^на /, "")+" пусто — жду тут"); }
-    if(I.waitT && tick < I.waitT && !stop){ setPost(b, I.hide, I.hideLook, true, "probeHide"); return b.post && b.post.tag === "probeHide"; }
+    if(I.waitT && tick < I.waitT && !stop){ var rPh = setPost(b, I.hide, I.hideLook, true, "probeHide"); return rPh.ok && b.post && b.post.tag === "probeHide"; }
     if(looked && !stop){ I.waitT = 0; var nx = infoNext(b, I.j, cts); if(nx){ infoGo(I, b, nx); voiceLog("CT", "info"+b.id+roundNum+I.n+"_"+nx.j, b.id, "пусто, иду дальше — "+calloutName(nx.c.x, nx.c.y).replace(/^на /, "")); } else stop = true; }
     // (К2, владелец 18.11: «даже если уже начался выход, он продолжает идти — это второй фланг») команда узнала о T, а я у них в тылу (моя зона
     // ближе к их спавну, чем зона, где их знают): не бросаю — иду в спину (заход, assist)
@@ -406,7 +414,7 @@ function ctInfoCheck(b, ct, cts){
       var sp = infoPoint(T_SPAWN), BLs = kvLast("CT"), myS = sp ? pathLenTo(b, sp.x, sp.y) : Infinity;
       var via = sp && ids.every(function(id){ var q = BLs[id]; return q && myS < pathLenTo(b, q.x, q.y); }) ? sp : null;
       I.on = false; if(ambushStartBack(b, ids, via ? "я у них в тылу — иду их дорогой через спавн, зайду в спину" : "я у них в тылу — захожу в спину", via, "CT")) return true; }
-    if(!stop){ setPost(b, I.pt, I.look, true, "probeInfo"); return b.post && b.post.tag === "probeInfo"; }
+    if(!stop){ var rPi = setPost(b, I.pt, I.look, true, "probeInfo"); if(!rPi.ok && rPi.why === "нет пути"){ I.on = false; if(b.post && /^probe(Info|Hide)$/.test(b.post.tag)) clearPost(b); return false; } return rPi.ok && b.post && b.post.tag === "probeInfo"; }
     I.on = false; if(b.post && /^probe(Info|Hide)$/.test(b.post.tag)) clearPost(b); return false;
   }
   if(I || R.n >= INFO_MAX || b._sawEnemy || b._contact) return false;

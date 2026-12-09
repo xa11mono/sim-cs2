@@ -41,6 +41,7 @@ function beliefBuild(){
   BZ.midZ = [];
   if(GEO.ctMid) BZ.cent.forEach(function(c,i){ if(DM.hypot(c.x-GEO.ctMid.x, c.y-GEO.ctMid.y) < 260) BZ.midZ.push(i); });
   BZ.DT = null; if(typeof OUTWARD_CACHE !== "undefined") OUTWARD_CACHE = {};
+  BZ._edgeTicks = {};
   if(typeof bzPortalReset === "function") bzPortalReset(); else BZ.portal = null;
 }
 function bzDist(src){
@@ -260,9 +261,22 @@ function reachStepOne(R, clearList){
     if(u < 0) break; done[u] = 1;
     if(fixed[u] && R[u] > tick) continue; // держат свои — дальше через неё не пройти
     var nbu = BZ.nbr[u], cu = BZ.cent[u], zu = ZONE_Z[BZ.ids[u]] || 0; if(!cu) continue;
+    var et = BZ._edgeTicks || (BZ._edgeTicks = {});
     for(var k0=0;k0<nbu.length;k0++){ var v = nbu[k0], cv = BZ.cent[v]; if(!cv || done[v] || fixed[v] || R[v] <= tick) continue;
-      var dz = Math.abs(zu - (ZONE_Z[BZ.ids[v]] || 0));
-      var tv = D[u] + (DM.hypot(cu.x-cv.x, cu.y-cv.y) + (dz > 40 ? dz * 0.5 : 0))/SPEED*TICK_HZ; if(tv < D[v]) D[v] = tv; }
+      var ek = u + "|" + v, dt = et[ek];
+      if(dt == null){
+        var zv = ZONE_Z[BZ.ids[v]] || 0;
+        if(typeof evalTravel === "function"){
+          var tr = evalTravel({x: cu.x, y: cu.y, z: zu}, {x: cv.x, y: cv.y, z: zv}, {noWeapon: true, path: false, targetZ: zv});
+          dt = tr && Number.isFinite(tr.sec) ? tr.sec * TICK_HZ : null;
+        }
+        if(dt == null){
+          var dz = Math.abs(zu - zv);
+          dt = (DM.hypot(cu.x-cv.x, cu.y-cv.y) + (dz > 40 ? dz * 0.5 : 0)) / Math.max(1, SPEED) * TICK_HZ;
+        }
+        et[ek] = dt;
+      }
+      var tv = D[u] + dt; if(tv < D[v]) D[v] = tv; }
   }
   for(var i2=0;i2<n;i2++) if(R[i2] > tick && !fixed[i2]) R[i2] = D[i2];
 }

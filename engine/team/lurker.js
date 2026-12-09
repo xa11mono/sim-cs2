@@ -52,7 +52,7 @@ function lurkerBrain(b, tt, other){
     if(!SO && !b._sawEnemy && ROUND_TIME_SEC - (simTime - roundStartTime) > EXU_LATE){
       var route = [LP.entry, go.anchor, GEO.rotator].filter(Boolean), BLs = kvLast("T");
       // опасно — известный команде (за SITE_SEEN_SEC) CT простреливает точку пути: с его места есть линия на неё
-      var danger = route.some(function(p){ return bots.some(function(o){ var e = BLs[o.id]; return o.alive && o.team === "CT" && e && tick - e.tick <= SITE_SEEN_SEC*TICK_HZ && hasLOS(e.x, e.y, p.x, p.y); }); });
+      var danger = route.some(function(p){ var pz = p.z != null ? p.z : visFloorAt(p.x, p.y, b.z); return bots.some(function(o){ var e = BLs[o.id]; return o.alive && o.team === "CT" && e && tick - e.tick <= SITE_SEEN_SEC*TICK_HZ && hasLOS(e.x, e.y, p.x, p.y, e.z != null ? e.z : visFloorAt(e.x, e.y, pz), pz); }); });
       var stack = siteAssess("T", tt.site).near >= 2;
       // CT не успевают: по таймингам команды (REACH: с какого тика враг мог бы быть в зоне) — позже, чем лёркер дойдёт до точки по пути
       var RT = REACH.T, early = !!RT && route.every(function(p){ var z = bzOf(p.x, p.y); return z >= 0 && RT[z] > tick + evalTravel(b, p).ticks; });
@@ -116,8 +116,9 @@ function lurkerBrain(b, tt, other){
       // за точкой сбора CT, со стороны их спавна — в спину ретейку
       var back = {x: a.x + (a.x-bomb.x)*0.7, y: a.y + (a.y-bomb.y)*0.7};
       var bp = walk(back);
-      setPost(b, bp, a, true, "lurkBack");
-    } else setPost(b, GEO.rotator, GEO[tt.site].ctEntry, true, "lurkRot");
+      var rLb = setPost(b, bp, a, true, "lurkBack");
+      if(!rLb.ok && rLb.why === "нет пути"){ if(!setPost(b, GEO.rotator, GEO[tt.site].ctEntry, true, "lurkRot").ok) return; }
+    } else if(!setPost(b, GEO.rotator, GEO[tt.site].ctEntry, true, "lurkRot").ok) return;
   }
 }
 // ---- раздел 12: пробы и подпуши в сетапе ----
@@ -326,7 +327,7 @@ function posClearTick(team){
     L.forEach(function(q){ var d = DM.hypot(q.x-b.x, q.y-b.y); if(d > 1100 || posClearValid(team, q.id)) return;
       if(!inFov(b, q.x, q.y) || !hasLOS(b.x, b.y, q.x, q.y, b.z) || smokeBlocks(b.x, b.y, q.x, q.y)) return;
       var until = Infinity;
-      if(R) for(var k = 0; k < R.length; k++){ if(R[k] > tick || !BZ.cent[k]) continue; var tt = tick + DM.hypot(BZ.cent[k].x-q.x, BZ.cent[k].y-q.y)/SPEED*TICK_HZ; if(tt < until) until = tt; }
+      if(R) for(var k = 0; k < R.length; k++){ if(R[k] > tick || !BZ.cent[k]) continue; var zc = BZ.cent[k], tt = tick + evalTravel({x: zc.x, y: zc.y, z: ZONE_Z[BZ.ids[k]]}, q, {noWeapon: true, targetZ: q.z}).sec*TICK_HZ; if(tt < until) until = tt; }
       POSCLR[team][q.id] = {tick: tick, until: until, by: b.id}; }); });
 }
 // (v321, М24, отметка владельца) T, проходя мимо сайта, видит его зоны (pos.tClear, входы) — если там никого, говорит

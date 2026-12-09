@@ -10,17 +10,18 @@ function ctBrainPlayers(K){
       // бомбы и от живых T, откуда их не видно; каждый — своё ближайшее такое место
       if(!b._saveSpot){ retakeSetSaveSpot(b, pickSaveSpot(b)); }
       if(b.post && taskProp(b.post.tag, "pickupTask") && taskAlive(b)) return;   // (v334, М63) по пути на сейв подбирает оружие — не перебивать
-      setPost(b, b._saveSpot, ctBombPos(), true, "save"); // взгляд — на угол, из-за которого придут от бомбы (изоляция: где бомба — по знанию CT; не знают — без взгляда)
+      var rSvC = setPost(b, b._saveSpot, ctBombPos(), true, "save"); // взгляд — на угол, из-за которого придут от бомбы (изоляция: где бомба — по знанию CT; не знают — без взгляда)
+      if(!rSvC.ok && rSvC.why === "нет пути") retakeSetSaveSpot(b, null);
       return;
     }
     if(K.ct.bombDown && K.ct.bombWatch.id === b.id){ // (v262, К5) держит выбитую бомбу и при колле
-      setPost(b, K.ct.bombWatch.pt, K.ct.bombDown, true, "bombwatch"); return; }   // (изоляция) на точку, где бомбу видели
+      if(setPost(b, K.ct.bombWatch.pt, K.ct.bombDown, true, "bombwatch").ok) return; }   // (изоляция) на точку, где бомбу видели
     if(!K.ct.saving && ctLandPunish(b)) return;   // (v547) и на ретейке («CT выбивают всех, по кому есть инфа» — владелец 10.11); терпит ли ретейк — отклонение (setPost)   // (v343) услышал приземление одного рядом — выходит на него
     if(K.ct.flank && !K.ct.flank.dead && K.ct.flank.id === b.id && !K.ct.saving && flankPost(b, K.ct.flank, K.planted)) return;
     // (35) ретейк 2 на 3+ — AWP не несут в почти проигранный ретейк: снайпер сейвит
     if(K.planted && b.primary === "AWP" && K.cts.length === 2 && aliveCount("T") >= 3 && saveWorth("CT")){
       if(!b._saveSpot){ retakeSetSaveSpot(b, pickSaveSpot(b)); voiceLog("CT", "awpsave"+b.id, b.id, "2 на "+aliveCount("T")+" — сейвлю AWP"); }
-      setPost(b, b._saveSpot, ctBombPos(), true, "save"); return;
+      var rAwpS = setPost(b, b._saveSpot, ctBombPos(), true, "save"); if(!rAwpS.ok && rAwpS.why === "нет пути") retakeSetSaveSpot(b, null); return;
     }
     if(K.planted){ retakePost(b, K.cts); return; }
     if(ctEarlyPeek(b, K.ct)) return;
@@ -51,10 +52,12 @@ function ctBrainPlayers(K){
         if(b._noStopLog !== PHs.tick){ b._noStopLog = PHs.tick; voiceLog("CT", "nostopT"+b.id, b.id, "не успеваю сбить плант — держу, играем ретейк"); }
         bsp = null; }
       if(bsp){
-        if(b._stopPlantLog !== PHs.tick){ b._stopPlantLog = PHs.tick; voiceLog("CT", "stop"+b.id, b.id, "слышу плант — иду сбивать!"); }
-        bombSetStopPlantUntil(b, tick + 2*TICK_HZ); taskKeep(b, 0, "ct");
-        setPost(b, bsp, ppt, true, "stopplant");
-        return;
+        if(taskCanSet(b, "stopplant")) taskKeep(b, 0, "ct");
+        if(setPost(b, bsp, ppt, true, "stopplant").ok){
+          if(b._stopPlantLog !== PHs.tick){ b._stopPlantLog = PHs.tick; voiceLog("CT", "stop"+b.id, b.id, "слышу плант — иду сбивать!"); }
+          bombSetStopPlantUntil(b, tick + 2*TICK_HZ);
+          return;
+        }
       }
     }
     // ---- последний CT до планта: одно решение, а не "то ротация, то опорник" ----
@@ -76,7 +79,7 @@ function ctBrainPlayers(K){
         var bestR = null, bestRN = null, brd = Infinity;
         POS[kk].ctHold.forEach(function(n){
           var q = namedSpot(n, b, {team: "CT", see:[sc0], key:"reang"}); if(!q) return;
-          var d = DM.hypot(q.x-b.x, q.y-b.y); if(d < 40 || d > 380 || !hasLOS(q.x, q.y, sc0.x, sc0.y)) return;
+          var d = DM.hypot(q.x-b.x, q.y-b.y); if(d < 40 || d > 380 || !hasLOS(q.x, q.y, sc0.x, sc0.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), sc0.z != null ? sc0.z : visFloorAt(sc0.x, sc0.y, b.z))) return;
           if(d < brd){ brd = d; bestR = q; bestRN = n; }
         });
         b._reangleNext = tick + 8*TICK_HZ;
@@ -122,16 +125,15 @@ function ctBrainPlayers(K){
           if(atEnt >= 2) voiceLog("CT", "rgo"+call.site+roundNum, b.id, "мы вдвоём у входа — заходим вместе"); }
         if(!rg.go){
           var hs0 = pickSpots("rg"+call.site, gc.ctEntry, 3, {team: "CT", rMin:40, rMax:220, minGap:55, hideFrom:[siteC, gc.tEntry], see:[gc.ctEntry]});
-          setPost(b, hs0[Object.keys(K.ct.rot).sort().indexOf(b.id) % Math.max(1, hs0.length)] || gc.ctEntry, siteC, true, "rotateHold");
-          return;
+          var rgPt = hs0[Object.keys(K.ct.rot).sort().indexOf(b.id) % Math.max(1, hs0.length)] || gc.ctEntry;
+          if(setPost(b, rgPt, siteC, true, "rotateHold").ok) return;
         }
       }
       if(K.ct.playRetake && K.ct.playRetake.site === call.site && DM.hypot(b.x-siteC.x, b.y-siteC.y) > 380){
         // ждём у входа CT, вне видимости с сайта: подтянуться к бомбе на ретейк
         var hs = pickSpots("prt"+call.site, gc.ctEntry, 4, {team: "CT", rMin:60, rMax:260, minGap:60, hideFrom:[siteC, gc.tEntry], see:[gc.ctEntry]});
         var hi2 = Object.keys(K.ct.rot).sort().indexOf(b.id);
-        setPost(b, hs[Math.max(0, hi2) % Math.max(1, hs.length)] || gc.ctEntry, gc.ctEntry, true, "rotateHold");
-        return;
+        if(setPost(b, hs[Math.max(0, hi2) % Math.max(1, hs.length)] || gc.ctEntry, gc.ctEntry, true, "rotateHold").ok) return;
       }
       // важно: сайт всё равно надо прикрыть, поэтому НЕ ждём напарника, чтобы
       // не оставить точку вообще пустой — просто не всегда одна и та же открытая
@@ -141,7 +143,8 @@ function ctBrainPlayers(K){
         cross: apos ? {from:apos, pt:gc.tEntry} : null});
       var rPick = weightedPick(rSpots.length, roundNum*271 + (role==="rotator"?11:role==="roamer"?23:37));
       if(DM.hypot(b.x-siteC.x, b.y-siteC.y) > 600) safeRotate(b, rSpots[rPick] || siteC, call.site);
-      setPost(b, rSpots[rPick], lookPt, true, "rotate", role==="rotator"?1:-1);
+      var rRot = setPost(b, rSpots[rPick], lookPt, true, "rotate", role==="rotator"?1:-1);
+      if(!rRot.ok && rRot.why === "нет пути" && rSpots[rPick] !== siteC){ var rRot2 = setPost(b, siteC, lookPt, true, "rotate", role==="rotator"?1:-1); if(!rRot2.ok && rRot2.why === "нет пути" && b.post && b.post.tag === "rotate") clearPost(b); }
       return;
     }
     // (v342, отметка владельца: «бомба выбита — колл, а NiKo стоит опорником на Palace») C4 лежит у другого сайта (колл «бомба
@@ -188,7 +191,8 @@ function ctBrainPlayers(K){
           b._afPt = {round:roundNum, k:kA, pt: afp || GEO[kA].ctEntry};
           voiceLog("CT", "afall"+kA+roundNum, b.id, "их ~"+Math.round(cl.count)+" на "+kA+", я один — отхожу к CT, тяну время, ретейк с ротацией");
         }
-        setPost(b, b._afPt.pt, SITES[kA], true, "anchor:fall");
+        var rAf = setPost(b, b._afPt.pt, SITES[kA], true, "anchor:fall");
+        if(!rAf.ok && rAf.why === "нет пути") b._afPt = null;
         return;
       }
       // (v280, владелец 14.10: игрок 7 в Dark шёл петлёй ради 54 px) место сменилось на соседнее (< 100 px — проектное число) —
@@ -197,7 +201,8 @@ function ctBrainPlayers(K){
       // сдвинутая setPost'ом (было: сдвинутая шла назад в setPost, сдвигалась снова — два места по очереди каждый тик)
       var hp0 = postSrc(b);
       if(b.post && b.post.tag === "anchor" && holdPt && DM.hypot(holdPt.x-hp0.x, holdPt.y-hp0.y) < 100) holdPt = {x:hp0.x, y:hp0.y};
-      setPost(b, holdPt, lookFrom(holdPt, ents, GEO[kA].tEntry, b), true, "anchor");
+      var rAn = setPost(b, holdPt, lookFrom(holdPt, ents, GEO[kA].tEntry, b), true, "anchor");
+      if(!rAn.ok && rAn.why === "нет пути" && opts[pickI] && opts[pickI] !== holdPt){ var rAn2 = setPost(b, opts[pickI], lookFrom(opts[pickI], ents, GEO[kA].tEntry, b), true, "anchor"); if(!rAn2.ok && rAn2.why === "нет пути" && b.post && b.post.tag === "anchor") clearPost(b); }
     }
     else if(role === "mid"){
       // раздел: дефолтная точка мида была одной и той же ВСЕГДА открытой точкой
@@ -223,9 +228,10 @@ function ctBrainPlayers(K){
           var awl = zonePoint(AW.l, SITES[AW.k]);
           var awp = namedSpot(AW.n, SITES[AW.k], {team: "CT", see: awl ? [awl] : [], hideFrom:[GEO[AW.k].tStage], key:"awp"+AW.k});
           if(awp){
-            if(b._awpLog !== roundNum){ b._awpLog = roundNum; logEvent(b.id+" (AWP): играет на "+AW.k+" с «"+AW.n+"», держит «"+AW.l+"»"); }
-            setPost(b, awp, awl || GEO[AW.k].tEntry, true, "mid");
-            return;
+            if(setPost(b, awp, awl || GEO[AW.k].tEntry, true, "mid").ok){
+              if(b._awpLog !== roundNum){ b._awpLog = roundNum; logEvent(b.id+" (AWP): играет на "+AW.k+" с «"+AW.n+"», держит «"+AW.l+"»"); }
+              return;
+            }
           }
         }
       }
@@ -245,7 +251,8 @@ function ctBrainPlayers(K){
             voiceLog("CT", "midback", b.id, "на миде их "+nMid+" — отхожу глубже, не дуэлю один");
           }
           if(nMid >= 2) b._midBack.until = tick + 8*TICK_HZ;
-          setPost(b, b._midBack.pt, GEO.ctMid, true, "mid:back");
+          var rMb = setPost(b, b._midBack.pt, GEO.ctMid, true, "mid:back");
+          if(!rMb.ok && rMb.why === "нет пути") b._midBack = null;
           return;
         }
       }
@@ -267,14 +274,15 @@ function ctBrainPlayers(K){
         var wT = b.weapon ? b.weapon.tier : 0, isAwp = b.weapon && (b.weapon.key === "AWP" || b.weapon.key === "SSG");
         if(isAwp){
           var ac = pickSpots("midAwpLong", GEO.ctMid, 6, {team: "CT", rMax:340, minGap:50, see:[GEO.ctMidLook], hideFrom:[]})
-            .filter(function(q){ return hasLOS(q.x, q.y, GEO.ctMidLook.x, GEO.ctMidLook.y); })
+            .filter(function(q){ return hasLOS(q.x, q.y, GEO.ctMidLook.x, GEO.ctMidLook.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), GEO.ctMidLook.z != null ? GEO.ctMidLook.z : visFloorAt(GEO.ctMidLook.x, GEO.ctMidLook.y, b.z)); })
             .sort(function(a, c){ return DM.hypot(c.x-GEO.ctMidLook.x, c.y-GEO.ctMidLook.y) - DM.hypot(a.x-GEO.ctMidLook.x, a.y-GEO.ctMidLook.y); });
           if(ac[0]){ mp = ac[0]; if(b._mwV !== roundNum){ b._mwV = roundNum; logEvent(b.id+" (AWP): мид с дальней точки — дистанция моя"); } }
         }   // (v520) ветка «пистолет / ПП — ближний угол, спрятанный от мида» убрана: правило на оружие ставило мидера за стену (отметка владельца
             // 09.11 м200 р1); место — общий выбор мида (midOpts: видеть мид, прятаться от T-мида), обзор поста проверяет setPost (postViewPoint)
       }
       if(mp && b._holdLog !== roundNum){ holdSetHoldLog(b, roundNum); logEvent(b.id+": мид с «"+mNames[mi]+"»"); }
-      setPost(b, mp || midOpts[midPick], midLook, true, "mid");
+      var rMid = setPost(b, mp || midOpts[midPick], midLook, true, "mid");
+      if(!rMid.ok && rMid.why === "нет пути" && mp && midOpts[midPick]){ var rMid2 = setPost(b, midOpts[midPick], midLook, true, "mid"); if(!rMid2.ok && rMid2.why === "нет пути" && b.post && b.post.tag === "mid") clearPost(b); }
     }
     else if(role === "rotator"){
       if(K.ct.setup ? K.ct.setup.rot === "212" : BAL.ctSetup === "2-1-2"){
@@ -295,7 +303,8 @@ function ctBrainPlayers(K){
           var mn = POS.M.ctHold[weightedPick(POS.M.ctHold.length, roundNum*17 + 3)];
           var mpp = namedSpot(mn, GEO.ctMid, {team: "CT", see:[GEO.ctMidLook, GEO.tMid], hideFrom:[GEO.tMid], key:"rotmid"}) || GEO.ctMid;
           if(b._rotMidLog !== roundNum){ b._rotMidLog = roundNum; logEvent(b.id+": мидер погиб — занимает мид («"+mn+"»)"); }
-          setPost(b, mpp, GEO.ctMidLook, true, "mid");
+          var rRm = setPost(b, mpp, GEO.ctMidLook, true, "mid");
+          if(!rRm.ok && rRm.why === "нет пути" && mpp !== GEO.ctMid){ var rRm2 = setPost(b, GEO.ctMid, GEO.ctMidLook, true, "mid"); if(!rRm2.ok && rRm2.why === "нет пути" && b.post && b.post.tag === "mid") clearPost(b); }
         } else {
           // Alley и так закрывают мид и опорники — ротатор ждёт ближе к сайту,
           // куда T чаще ходят: место ротатора у этого сайта (набор карты: tactics.plays.rotatorHot; Ancient — у A CT Lane,
@@ -305,7 +314,8 @@ function ctBrainPlayers(K){
           var rEnts = [GEO[hotR].tEntry].concat(entryPts(hotR)).concat([SITES[hotR]]);
           var rp = (namedSpot(rpn, SITES[hotR], {team: "CT", see:rEnts, key:"rot"+hotR})) || GEO.rotator;
           var rl = lookFrom(rp, rEnts, SITES[hotR], b);
-          setPost(b, rp, rl, true, "rotator");
+          var rRt = setPost(b, rp, rl, true, "rotator");
+          if(!rRt.ok && rRt.why === "нет пути" && rp !== GEO.rotator){ var rRt2 = setPost(b, GEO.rotator, rl, true, "rotator"); if(!rRt2.ok && rRt2.why === "нет пути" && b.post && b.post.tag === "rotator") clearPost(b); }
         }
       }
     }

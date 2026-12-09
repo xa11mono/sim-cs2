@@ -526,7 +526,7 @@
    ]
   },
   "SPD_K": {
-   "from": "tuning.js",
+   "from": "weapons-bots.js",
    "by": [
     "look-debug"
    ]
@@ -1594,7 +1594,7 @@
    ]
   },
   "KPC": {
-   "from": "paths.js",
+   "from": "knowledge.js",
    "via": [
     "buildWaypointPath"
    ]
@@ -2441,6 +2441,7 @@
   "n",
   "nadeTask",
   "nades",
+  "on",
   "onStairs",
   "path",
   "pathIdx",
@@ -2454,6 +2455,7 @@
   "primary",
   "pro",
   "prof",
+  "pt",
   "px",
   "py",
   "ready",
@@ -3561,6 +3563,15 @@
   }
  },
  "simNeedsShow": {
+  "b": {
+   "from": "timeout.js",
+   "by": [
+    "brain-t-phases"
+   ],
+   "how": [
+    "чтение"
+   ]
+  },
   "plSelected": {
    "from": "scoreboard.js",
    "by": [

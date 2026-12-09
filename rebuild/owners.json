@@ -158,18 +158,13 @@
   "path": {
     "channel": "ход",
     "files": [
-      "move",
-      "tick",
-      "tick-step",
-      "tick-jump",
-      "tick-keys",
-      "levels"
+      "move"
     ],
     "allow": [
       "movePath"
     ],
     "enforce": true,
-    "since": "фаза 3, 15.11"
+    "since": "фаза 3, 15.11; сужено до единственного movePath в v653 6A"
   },
   "nadeTask": {
     "channel": "гранаты",

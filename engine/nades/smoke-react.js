@@ -85,7 +85,7 @@ function blindBullet(b, pt){
     if(sv){
       var span = DM.hypot(cl.x-b.x, cl.y-b.y) || 1;
       endZ = shotZ + (endZ-shotZ)*DM.hypot(sv.x-b.x, sv.y-b.y)/span;
-      cl = {x:sv.x, y:sv.y};
+      cl = {x:sv.x, y:sv.y, wall: cl.wall};
     }
     tracers.push(showStamp({wc:tracerClass(b.weapon), wk:b.weapon && b.weapon.key, sil:!!(b.weapon && b.weapon.silenced), x1:b.x, y1:b.y, x2:cl.x, y2:cl.y, z1:shotZ, z2:endZ, sid:b.id, tk:tick, team:b.team, born:nowTs, hit:!!sv, miss:!sv}, tracers[tracers.length - 1])); if(tracers.length > 60) tracers.shift(); soundEv("sndShot", b.weapon, b.x, b.y);
     // (изоляция, F-C, 27.11) в кого пуля попала — знает, что стреляют по нему (урон и индикатор стороны урона в CS2); откуда — так же

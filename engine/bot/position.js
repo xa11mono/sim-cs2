@@ -129,7 +129,7 @@ function posSideOf(nm){
   var hold = ["A","B","M"].filter(function(k){ return (POS[k] && POS[k].ctHold || []).indexOf(nm) >= 0; });
   var s = hold.length === 1 ? hold[0] : null;
   if(!s){ var p = zonePoint(nm, GEO.ctMid), cs = hold.length ? hold : ["A","B","M"], ref = {A: SITES.A, B: SITES.B, M: GEO.ctMid};
-    if(p){ var c = cs.map(function(k){ return [k, DM.hypot(p.x-ref[k].x, p.y-ref[k].y)]; }).sort(function(a, d){ return a[1]-d[1]; }); s = c[0][0]; } }
+    if(p){ var c = cs.map(function(k){ return {k: k, d: DM.hypot(p.x-ref[k].x, p.y-ref[k].y)}; }).sort(function(a, d){ return a.d - d.d; }); s = c[0].k; } }
   if(s) POS_SIDE[nm] = s;   // нет точки зоны (ещё не готовы при загрузке) — не запоминается
   return s;
 }

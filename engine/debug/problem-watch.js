@@ -106,14 +106,15 @@ function probTick(){
     var s = probState(b);
     if(!b.alive){ probClose(s, "death"); delete PROB.s[b.id]; return; }
     var busy = b.planting || b.defusing || b._climb || b._fall || b._jc || b._boost || b._sawEnemy || b._fc ||
-      tick < (b.blindUntil||0) || tick < (b.throwUntil||0) || b._fireWaitT === tick;
+      tick < (b.blindUntil||0) || tick < (b.throwUntil||0) || b._fireWaitT === tick ||
+      tick < (b._waitPopUntil||0) || tick < (b._ppWaitUntil||0) || tick < (b._smokeWait||0) || tick < (b._utilW||0);
     probReversal(b, s, !!busy);
     var p = b.post;
     if(!p || b.atPost){
       if(s.samples) probClose(s, "intent-ended");
       return;
     }
-    var paused = busy || b.state !== "patrol" || b.holding || (b._sbOff && !b._sbGo) ||
+    var stallPaused = busy || b.state !== "patrol" || b.holding || (b._sbOff && !b._sbGo) ||
       DM.hypot(p.x-b.baseX,p.y-b.baseY) <= 40 || (s.stepTick === tick && s.blocked === "fire");
     var x = b.baseX, y = b.baseY, z = b.z, f = s.samples;
     if(f){
@@ -125,7 +126,7 @@ function probTick(){
         f = null;
       }
     }
-    if(paused){
+    if(stallPaused){
       if(f) f.lastTick = tick;
       return;
     }

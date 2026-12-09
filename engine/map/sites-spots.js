@@ -228,16 +228,19 @@ function sitePlantOptions(k){
   // (v381, М135, владелец 16.10: «бомба ставится на укрытии») варианты — только места, где ставили про (MAP.pro.plants из демок):
   // центры участков навмеша на сайте включали верх ящиков и укрытий. Мест про нет — как раньше, участки навмеша
   // (v519, пак 09.11 п.20) места планта — только внутри зоны сайта и не на укрытии (раньше места про не проверялись ни тем, ни другим)
-  var PP = sitePlantPro(k).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); });
-  if(covAt(def.x, def.y) && PP.length) def = {x:PP[0].x, y:PP[0].y};
+  var plantPts = sitePlantPro(k).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); });
+  if(covAt(def.x, def.y) && plantPts.length) def = {x:plantPts[0].x, y:plantPts[0].y};
   // (v519, Р-10: бомбу «можно быстро убить с Palace Exit, Тетриса и других позиций») «безопасный» — не видно ни с одного места, откуда заходят CT
   // (ctEntry и точки ретейка сайта, набор карты pos.<сайт>.ctRetake), а не только с одной точки входа
+  var siteZ = visFloorAt(def.x, def.y);
   var ctIn = [g.ctEntry].concat(((POS[k] && POS[k].ctRetake) || []).map(function(n){ return zonePoint(n, def); })).filter(function(q){ return q && q.x != null; });
-  (PP.length ? PP : (site.poly ? NAVAREAS.filter(function(z){ return !NAV_BLOCKED[z.id] && (zoneGraph[z.id]||[]).length; }).map(zoneCentroid) : [])).forEach(function(c){
-    if(!PP.length && (!pointInPoly(c.x, c.y, site.poly) || insideSolidWall(c.x, c.y))) return;
+  (plantPts.length ? plantPts : (site.poly ? NAVAREAS.filter(function(z){ return !NAV_BLOCKED[z.id] && (zoneGraph[z.id]||[]).length; }).map(zoneCentroid) : [])).forEach(function(c){
+    if(!plantPts.length && (!pointInPoly(c.x, c.y, site.poly) || insideSolidWall(c.x, c.y))) return;
+    var cz = c.z != null ? c.z : visFloorAt(c.x, c.y, siteZ);
+    var ancZ = visFloorAt(g.anchor.x, g.anchor.y, cz), teZ = visFloorAt(g.tEntry.x, g.tEntry.y, cz), tsZ = visFloorAt(g.tStage.x, g.tStage.y, cz);
     var dd = DM.hypot(c.x-def.x, c.y-def.y);
-    var sS = 2*ctIn.filter(function(q){ return !hasLOS(c.x, c.y, q.x, q.y); }).length/ctIn.length + (hasLOS(c.x, c.y, g.anchor.x, g.anchor.y) ? 0 : 0.5) - dd/400;
-    var sO = (hasLOS(c.x, c.y, g.tEntry.x, g.tEntry.y) ? 2 : 0) + (hasLOS(c.x, c.y, g.tStage.x, g.tStage.y) ? 1 : 0) - dd/400;
+    var sS = 2*ctIn.filter(function(q){ return !hasLOS(c.x, c.y, q.x, q.y, cz, q.z != null ? q.z : visFloorAt(q.x, q.y, cz)); }).length/ctIn.length + (hasLOS(c.x, c.y, g.anchor.x, g.anchor.y, cz, ancZ) ? 0 : 0.5) - dd/400;
+    var sO = (hasLOS(c.x, c.y, g.tEntry.x, g.tEntry.y, cz, teZ) ? 2 : 0) + (hasLOS(c.x, c.y, g.tStage.x, g.tStage.y, cz, tsZ) ? 1 : 0) - dd/400;
     if(sS > bs){ bs = sS; safe = {x:c.x, y:c.y}; }
     if(sO > bo){ bo = sO; open = {x:c.x, y:c.y}; }
   });
@@ -247,11 +250,13 @@ function sitePlantOptions(k){
   var ul = allLineups().filter(function(L){ return L.team === "T" && L.trigger === "postplant" && L.type === "molly" && (L.site === k || L.site === "any"); })[0];
   if(ul && pointInPoly(ul.to.x, ul.to.y, site.poly || [])) molly = {x:ul.to.x, y:ul.to.y};
   if(!molly && site.poly && POS[k]){
-    var bm = -Infinity;
+    var bm = -Infinity, cteZ = visFloorAt(g.ctEntry.x, g.ctEntry.y, siteZ);
     POS[k].tPost.forEach(function(n){ var zp = zonePoint(n, def); if(!zp) return;
-      (PP.length ? PP : NAVAREAS.filter(function(z){ return !NAV_BLOCKED[z.id] && (zoneGraph[z.id]||[]).length; }).map(zoneCentroid)).forEach(function(c){
-        if(!PP.length && !pointInPoly(c.x, c.y, site.poly)) return; var d = DM.hypot(c.x-zp.x, c.y-zp.y); if(d > NADE_THROW_RANGE*0.8) return;
-        var sc = (hasLOS(zp.x, zp.y, c.x, c.y) ? 2 : 0) + (hasLOS(c.x, c.y, g.ctEntry.x, g.ctEntry.y) ? 0 : 1) - DM.hypot(c.x-def.x, c.y-def.y)/300;
+      var zpZ = zp.z != null ? zp.z : visFloorAt(zp.x, zp.y, siteZ);
+      (plantPts.length ? plantPts : NAVAREAS.filter(function(z){ return !NAV_BLOCKED[z.id] && (zoneGraph[z.id]||[]).length; }).map(zoneCentroid)).forEach(function(c){
+        if(!plantPts.length && !pointInPoly(c.x, c.y, site.poly)) return; var d = DM.hypot(c.x-zp.x, c.y-zp.y); if(d > NADE_THROW_RANGE*0.8) return;
+        var cz2 = c.z != null ? c.z : visFloorAt(c.x, c.y, siteZ);
+        var sc = (hasLOS(zp.x, zp.y, c.x, c.y, zpZ, cz2) ? 2 : 0) + (hasLOS(c.x, c.y, g.ctEntry.x, g.ctEntry.y, cz2, cteZ) ? 0 : 1) - DM.hypot(c.x-def.x, c.y-def.y)/300;
         if(sc > bm){ bm = sc; molly = {x:c.x, y:c.y}; } }); });
   }
   site._plantOpts = {def:def, safe:safe||def, open:open||def, molly:molly};
@@ -270,10 +275,10 @@ function choosePlant(tt){
   if(hasMol && tA >= 2 && O.molly && hashRand(roundNum*61 + matchNum) < 0.5) kind = "molly";
   if(!RMEM._plM || RMEM._plM !== matchNum){ RMEM._plM = matchNum; RMEM._plH = {}; }
   var plHist = RMEM._plH[tt.site] || (RMEM._plH[tt.site] = []);
-  var PP = sitePlantPro(tt.site).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); }).slice(0, 6);
+  var plantPts = sitePlantPro(tt.site).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); }).slice(0, 6);
   var pickedPt = O[kind];
-  if(kind !== "molly" && PP.length > 1 && g){
-    var wts = PP.map(function(c){
+  if(kind !== "molly" && plantPts.length > 1 && g){
+    var wts = plantPts.map(function(c){
       var w = Math.max(0.08, c.share || 0.1), cz = navOnlyZ(c.x, c.y);
       if(kind === "safe" && g.ctEntry && !hasLOS(c.x, c.y, g.ctEntry.x, g.ctEntry.y, cz)) w *= 1.6;
       else if(kind === "open" && g.tEntry && hasLOS(c.x, c.y, g.tEntry.x, g.tEntry.y, cz)) w *= 1.6;
@@ -285,7 +290,7 @@ function choosePlant(tt){
     var hrP = hashRand(matchNum * 997 + roundNum * 131 + tt.site.charCodeAt(0) * 17) * wSum;
     var pi = wts.length - 1;
     for(var i = 0; i < wts.length; i++){ hrP -= wts[i]; if(hrP <= 0){ pi = i; break; } }
-    pickedPt = {x: PP[pi].x, y: PP[pi].y};
+    pickedPt = {x: plantPts[pi].x, y: plantPts[pi].y};
   }
   plHist.push({r: roundNum, x: pickedPt.x, y: pickedPt.y}); if(plHist.length > 4) plHist.shift();
   tt.plantPick = {pt: pickedPt, kind: kind};
@@ -312,8 +317,8 @@ function sitePlantPro(k){
     .map(function(p){ return {x: p.x, y: p.y, share: p.share}; });
 }
 function sitePlantSpot(site){
-  var PP = sitePlantPro(site.key).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); });   // (v519) в зоне, не на укрытии
-  if(PP.length) return {x: PP[0].x, y: PP[0].y};   // (v381, М135) самое частое место планта про
+  var plantPts = sitePlantPro(site.key).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); });   // (v519) в зоне, не на укрытии
+  if(plantPts.length) return {x: plantPts[0].x, y: plantPts[0].y};   // (v381, М135) самое частое место планта про
   if(!site.poly) return {x:site.x, y:site.y};
   var c = centroidOf(site.poly), best = null, bd = Infinity;
   NAVAREAS.forEach(function(z){
@@ -478,8 +483,13 @@ function weightedPick(n, seed){
 }
 // поставить группу ботов на разные позиции вокруг точки
 function groupPost(members, center, look, tag, o){
-  if(!members.length) return;
-  var spots = pickSpots(tag, center, members.length, o);
-  members.forEach(function(b, i){ setPost(b, spots[i], look, true, tag); });
+  if(!members.length) return 0;
+  var spots = pickSpots(tag, center, members.length, o), okCnt = 0;
+  members.forEach(function(b, i){
+    var r = setPost(b, spots[i], look, true, tag);
+    if(!r.ok && r.why === "нет пути" && (spots[i].x !== center.x || spots[i].y !== center.y)) r = setPost(b, center, look, true, tag);
+    if(r.ok) okCnt++;
+  });
+  return okCnt;
 }
 

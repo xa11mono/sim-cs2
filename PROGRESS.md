@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 5 завершена и верифицирована; переход к Фазе 6).
+Последнее обновление: 2026-12-09 (Фаза 6A завершена и верифицирована; переход к Фазе 6B).
 
 ## 1. Состояние репозитория и окружения
 
@@ -125,7 +125,30 @@
   - Мутационная проверка `rebuild/perf-audit/v653_phase4b/mutation_check.json` (+ повторная проверка `M4B.1` после согласования `Wave 3B`): `5/5` мутаций (`M4B.1..M4B.5`) перехвачены целевыми тестами (`KILLED: true`).
   - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`v653_tests` 115.52s, включая все тесты 4A, 4B и Wave 3B).
   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` (`I-05: 1`, `I-31: 3`) и `dist/sim-ancient.html --strict --ticks=4000` (`I-05: 2`, `I-31: 61`): оба `EXIT 0`.
-- **Следующий шаг:** Фаза 5 (Единая гранатная система — `UtilityCoordinator`, `AD-08`, `DEF-D09..D11`, отметки `2, 9, 15`).
+- **Следующий шаг:** Фаза 6B (`AD-01`, `RISK-12`, `LEG-05..08`) и Фаза 7 (полная приёмка 4 ТЗ и 20 отметок).
+
+## 2i. Итоги Фазы 6A (завершена)
+
+1. **Что исправлено и подтверждено:**
+   - **Единый владелец `b.path` (`AD-04`):** все `10` прямых записей `.path =` переведены на `movePath(...)` (`engine/bot/move.js`, `engine/core/tick-step.js`, `engine/core/tick.js`, `engine/nav/levels.js`); `rebuild/owners.json` сужен на `path.files: ["move"]`, `path.allow: ["movePath"]`.
+   - **Граница слуха/восприятия и единый `ThreatModel` (`AD-03`, `AD-06`):** `bombPassTick` переведён на 3D `nearP` + `navSameFloorZ` + `navSetZ(bomb, to.z)`, удалена синтетика `knowSound(..., kind:"fade"/"call")` в `smokeFadeTick`/`onBlind`/`intelDeath` (переведено на `knowIntel`), убран последний `taskKeep(0)` в `intel.js` (`setPostRenew`), добавлена 6-арг 3D `hasLOS` в `awpSmokeTick` и `onBlind`; в `engine/know/knowledge.js` добавлены `threatPathSpots`/`threatPathSpotsReset` и строковый режим команды `"CT"`/`"T"` в `threatKnownEnemies`, подключены `engine/nav/paths.js` (`knownPathSpots`), `engine/bot/look-threat.js` и `engine/nades/lineups.js` (`luOpenToFoe`).
+   - **Закрытие рисков `RISK-03,04,05,07,08,10,11` и `DEF-E08`:** убран shadowing `var paused` (`var stallPaused`) и добавлены `_waitPopUntil`/`_ppWaitUntil`/`_smokeWait`/`_utilW` в `engine/debug/problem-watch.js`; добавлены `navGraphBump()` в `rebuildNav`, построчная сверка `R7P.ids/arr/len` раз в тик в `r7PathStale()` и сброс `BZ._edgeTicks` в `beliefBuild()`; вынесен единый `SPEED = 90` / `SPD_K` / `ACCEL` в `engine/match/weapons-bots.js`; добавлены `HL.p` и `OPP` в `mkFp()`; убран shadowing `var PP` (`plantPts`) в `engine/know/events.js`, `engine/map/sites-spots.js`, `engine/team/save-retake.js`; `WARM.snap` вынесен в `WARM_SNAP` (`engine/core/modes.js`, `rebuild/state_classes.json`, `rebuild/gen/frame.json`); в `src/mkpub.py` внедрён `strip_line_comments`, сохраняющий многострочные шаблонные литералы и `<style>`; `tools/r7/kernels/src/cast.rs` и `tools/r7/kernels/src/lib.rs` синхронизированы (13-осевой SAT + `surface: f64`).
+   - **Закрытие `LEG-02,03,04` (`typecheck`, `Р-1`, `Р-3а`, `Р-7`, `Р-16`):** добавлен `navOnlyZ(x, y, refZ?)` (`engine/nav/navmesh.ts`), исправлены все `12` структурных TS-ошибок в `engine/`, переведены на `evalTravel` все `4` места `Р-1` (`engine/bot/fight.js`, `engine/team/lurker.js`, `engine/know/reach.js` с `path: false`, `engine/team/save-retake.js`), переведены на 6-арг 3D `hasLOS` все `46` мест `Р-3а` и исправлен `Р-3б` в `engine/bot/look-threat.js`, усилен `Р-16` на `reloadSetReloading`/`reloadSetReloadUntil` в `tools/rebuild/build_rules.js`, и закрыты все оставшиеся `67` мест `unread_results` (`Р-7` `setPost`) с корректной обработкой `.ok`/`.why` и без обхода владельцев (`tResetMidFlank`, `routeDrop`).
+2. **Какие старые механизмы удалены или изолированы:**
+   - Удалены прямые `.path =` вне `movePath`, локальный кэш `KPC` в `engine/nav/paths.js`, дубль `SPEED`/`ACCEL` в `engine/core/tuning.js`, теневой `WARM.snap` в `FRAME_VARS`, `taskKeep(0)` в `engine/know/intel.js`, локальный shadowing `paused`/`PP` и слепой regex комментариев в `src/mkpub.py`, а также все записи в `rebuild/unread_results.json` (`known: {}`) и списки исключений `Р-1`/`Р-3а` в `rebuild/build_rules_known.json`.
+3. **Какие новые архитектурные гарантии введены:**
+   - Единственный писатель `b.path` (`movePath`), `0` непрочитанных результатов `setPost`/`assignNade` (`Р-7 = 0`), `0` 4-арг вызовов `hasLOS` (`Р-3а = 0`), `0` `evalTravel`-обходов (`Р-1 = 0`), `0` структурных ошибок `typecheck --js` в `engine/`, автоматическая детекция мутаций `zoneGraph` в `r7PathStale()` раз в тик и изоляция `WARM_SNAP` вне кадрового снимка.
+4. **Чем доказано соблюдение этих гарантий:**
+   - `rebuild/perf-audit/v653_phase6a/before_test_fail.txt` (`T6A.1..T6A.5` fail BEFORE) → `rebuild/perf-audit/v653_phase6a/after_test_pass.txt` (`T6A.1..T6A.6` PASS AFTER, `pass 7 / fail 0` в `tools/tests/v653_phase6a_contracts_risks.test.js`).
+   - Мутационная проверка `rebuild/perf-audit/v653_phase6a/mutation_check.json`: `5/5` мутаций (`M6A.1..M6A.5`) перехвачены целевыми тестами (`ALL_KILLED: true`).
+   - `node tools/sim.js check` (`EXIT 0`), `node tools/rebuild/typecheck.js` (`EXIT 0`, `.ts` `0` ошибок, структурных в `engine/` `0`), `python -u tools/dev/verify_fast.py --no-cache` (`8/8 PASS`, включая `aim_tests` и `v653_tests`).
+   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0`.
+5. **Какие регрессии обнаружены и устранены:**
+   - При первичной замене `Р-1` в `reachStepOne` (`engine/know/reach.js`) вызов `evalTravel(..., {noWeapon: true, targetZ: zv})` с `path: true` завысил время переходов `BZ.nbr` на 9 рёбрах Ancient в `1.5–2.9×`, из-за чего в `tools/tests/aim_regression.test.js` показатель `movingPrePct` просел с `15.31%` до `12.35% < 15%`. Заменой на `evalTravel(..., {noWeapon: true, path: false, targetZ: zv})` нижняя оценка `REACH` восстановлена, `movingPrePct` вырос до `16.33%` (Ancient) и `19.19%` (Mirage), `aim_tests` прошёл.
+   - При закрытии `Р-7` выявлен риск ложного `clearPost` / `routeDrop` при отказе `why === "занят выше"`, а также просачивания `bombPassTick` сквозь этажи в радиусе `NEAR_P_SAME` (`40` px). Обе регрессии исправлены (`clearPost`/`routeDrop` только при `why === "нет пути"` и совпадении своего тега; в `bombPassTick` добавлена проверка `navSameFloorZ`).
+6. **Какие требования остаются открытыми:**
+   - Фаза 6B: декомпозиция швов и модульные границы (`AD-01`), покрытие `20/76` модулей `engine/` и сцен `known` (`RISK-12`, `LEG-06`, `LEG-08`), развязка формальных сеттеров `LEG-05` (`AD-04`), активный `meta_know` (`c4move`/`c4show`, `LEG-07`), пересборка `.wasm` при наличии `cargo` (`DEF-E08`).
+   - Фаза 7: полноценное выполнение 4 исходных ТЗ и независимая повторная приёмка всех 20 пользовательских отметок (`MARK-01..20`) на Mirage и Ancient, включая контрольный Mirage A Split и живую проверку на `8081`.
 
 ## 2h. Итоги Фазы 5 (завершена)
 

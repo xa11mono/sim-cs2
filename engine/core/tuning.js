@@ -40,8 +40,7 @@ try{ if(window.BAL_OVERRIDE) for(var bk in window.BAL_OVERRIDE) BAL[bk] = window
 // (3) "слишком спешат": скорость была 150px/с = 375 юнитов/с (1px ≈ 2.5 юнита),
 // в 1.5 раза быстрее CS2 (M4 225 ю/с, нож 250). Отсюда первый фраг на 7-й
 // секунде и плант на 34-й. Реальная: M4 225 ю/с = 90px/с, шифт ~0.5 от неё
-var SPD_K = 1;
-SPEED = 90; SPD_K = SPEED/150; ACCEL = 700*SPD_K;
+// SPEED, SPD_K, ACCEL задаются напрямую в weapons-bots.js (90 px/s, без перезаписи)
 
 var ROLE_LABEL = {anchorA:"опорник A", anchorB:"опорник B", mid:"мидер", rotator:"ротатор", roamer:"роумер",
                   entry:"энтри", awp:"снайпер", support:"второй (размен)", igl:"саппорт · IGL", lurker:"лёркер"};

@@ -153,9 +153,9 @@ function jumpCheckTick(b){
   }
   if(!JS || !JS.length) return;
   if(b.curSpeed > 20 || b._sawEnemy || b.planting || b.defusing || tick - (b._shotAtT||-1e9) < 2*TICK_HZ || tick - (b.lastShotTick||-1e9) < 2*TICK_HZ) return;
-  var sp = null; for(var i=0;i<JS.length;i++){ var q = JS[i]; if(q.side === b.team && DM.hypot(q.x-b.x, q.y-b.y) < 50){ sp = q; break; } }
-  if(!sp) return;
-  if(hashRand(tick*977 + b.id.charCodeAt(b.id.length-1)*31 + roundNum*7) < sp.rate/(JUMP_HOLD_SEC*TICK_HZ)){ jumpSetJc(b, {t:tick}); jumpSetJump(b, {t:tick, up:true}); }
+  var jsp = null; for(var i=0;i<JS.length;i++){ var q = JS[i]; if(q.side === b.team && DM.hypot(q.x-b.x, q.y-b.y) < 50){ jsp = q; break; } }
+  if(!jsp) return;
+  if(hashRand(tick*977 + b.id.charCodeAt(b.id.length-1)*31 + roundNum*7) < jsp.rate/(JUMP_HOLD_SEC*TICK_HZ)){ jumpSetJc(b, {t:tick}); jumpSetJump(b, {t:tick, up:true}); }
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.

@@ -140,7 +140,7 @@ function selfExitFlash(b){
     var px = b.x, py = b.y, run = 0, ex = null;
     for(var i = b.pathIdx; i < b.path.length && run <= SELF.ahead; i++){
       var q = b.path[i]; run += DM.hypot(q[0]-px, q[1]-py); px = q[0]; py = q[1];
-      if(run <= SELF.ahead && hasLOS(px, py, c.x, c.y)){ ex = {x:px, y:py}; break; }
+      if(run <= SELF.ahead && hasLOS(px, py, c.x, c.y, q[2] != null ? q[2] : b.z, c.z != null ? c.z : visFloorAt(c.x, c.y, q[2] != null ? q[2] : b.z))){ ex = {x:px, y:py}; break; }
     }
     if(!ex) return;
     if(bots.some(function(m){ return m !== b && m.alive && m.team === b.team && DM.hypot(m.x-ex.x, m.y-ex.y) < 150; })) return;   // свой уже там

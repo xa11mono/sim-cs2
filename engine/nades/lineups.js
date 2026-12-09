@@ -127,7 +127,8 @@ function tCrossSmoke(L){
   var crossing = bots.some(function(b){
     if(b.team !== "T" || !b.alive || !b.path || !b.path.length) return false;
     for(var i = b.pathIdx||0; i < Math.min(b.path.length, (b.pathIdx||0) + 4); i++){ var q = b.path[i];
-      if(!hasLOS(b.x, b.y, L.to.x, L.to.y, b.z) && hasLOS(q[0], q[1], L.to.x, L.to.y) && DM.hypot(q[0]-b.x, q[1]-b.y) < 500) return true; }
+      var ltz = L.to.z != null ? L.to.z : visFloorAt(L.to.x, L.to.y, b.z);
+      if(!hasLOS(b.x, b.y, L.to.x, L.to.y, b.z, ltz) && hasLOS(q[0], q[1], L.to.x, L.to.y, q[2] != null ? q[2] : b.z, ltz) && DM.hypot(q[0]-b.x, q[1]-b.y) < 500) return true; }
     return false; });
   if(!crossing) return false;
   nadeFlags._xsN = (nadeFlags._xsN||0) + 1;
@@ -203,7 +204,7 @@ function lineupTick(){
     // самая частая флешка CT (Chair, Mirage, 55 % раундов, 5,4 с) — под проход / удержание мида, а не под пик; облако v579 м7+м13:
     // 32 из 72 не брошенных гранат плана CT — флешки «нет выглядывающего»
     if(go && L.pro && L.team === "CT" && L.trigger === "timed" && L.type === "flash" && !npPeekReady("CT", L.to, null) &&
-       !bots.some(function(o){ return o.alive && o.team === "CT" && (hasLOS(o.x, o.y, L.to.x, L.to.y) || (o.post && hasLOS(o.post.x, o.post.y, L.to.x, L.to.y))); })) go = false;
+       !bots.some(function(o){ if(!o.alive || o.team !== "CT") return false; var ltz = L.to.z != null ? L.to.z : visFloorAt(L.to.x, L.to.y, o.z); return hasLOS(o.x, o.y, L.to.x, L.to.y, o.z, ltz) || (o.post && hasLOS(o.post.x, o.post.y, L.to.x, L.to.y, o.post.z != null ? o.post.z : o.z, ltz)); })) go = false;
     // (В142, v580) граната CT на тайминг — пока T не могли дойти до её цели (REACH, reach), если с цели видно точку броска: потом идти на эту
     // точку — выходить под прицел (прогон 240: в 18 раундах первым T заметили CT, шедшего на лайнап; у A на 10–12-й с с T Ramp — 8 убиты;
     // у про этот молотов в T Ramp летит на 4,3-й с). Известных T потом задерживает ctDelayNade (contact). Запас LU_REACH_MARGIN — на дорогу
@@ -383,9 +384,20 @@ function lineupTick(){
 var LU_REACH_PAD = 3;
 var LU_REACH_MARGIN = 2;   // с — проектное число: столько CT идёт до точки броска рядом
 function luOpenToFoe(L){
-  var R = REACH.CT, zi = bzOf(L.to.x, L.to.y); if(!R || zi < 0) return false;
+  var fz = L.from.z != null ? L.from.z : (typeof navOnlyZ === "function" ? navOnlyZ(L.from.x, L.from.y) : null);
+  var tz = L.to.z != null ? L.to.z : (typeof navOnlyZ === "function" ? navOnlyZ(L.to.x, L.to.y) : null);
+  if(fz == null) fz = visFloorAt(L.from.x, L.from.y);
+  if(tz == null) tz = visFloorAt(L.to.x, L.to.y, fz);
+  if(typeof threatKnownEnemies === "function"){
+    var th = threatKnownEnemies("CT", {maxAge: 6*TICK_HZ, maxDist: 9000, includeSounds: false});
+    for(var ti = 0; ti < th.length; ti++){
+      var q = th[ti];
+      if(DM.hypot(q.x - L.from.x, q.y - L.from.y) <= 500 && hasLOS(L.from.x, L.from.y, q.x, q.y, fz, q.z != null ? q.z : fz)) return true;
+    }
+  }
+  var R = REACH.CT, zi = bzOf(L.to.x, L.to.y, tz); if(!R || zi < 0) return false;
   if(R[zi] > tick + LU_REACH_MARGIN*TICK_HZ) return false;
-  if(L._los === undefined) L._los = hasLOS(L.from.x, L.from.y, L.to.x, L.to.y) ? 1 : 0;
+  if(L._los === undefined) L._los = hasLOS(L.from.x, L.from.y, L.to.x, L.to.y, fz, tz) ? 1 : 0;
   return !!L._los;
 }
 // Маршрут к точке броска проходит через известного врага (только kvLast) или вражеский дым/огонь — в 3D по реальным точкам пути (Mark 9)

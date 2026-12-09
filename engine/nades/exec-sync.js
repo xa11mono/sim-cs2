@@ -30,7 +30,7 @@ function exuEv(kind, it, extra){ var _ev = simEvIn("exuEv", arguments);
 // смок закрывает вид на вход T на сайт: из точки смока виден один из входов (если не видно ни одного — он о другом)
 function exuCritical(site, x, y){
   var g = GEO[site], ents = (g && g.tEntry ? [g.tEntry] : []).concat(entryPts(site) || []);
-  return ents.some(function(q){ return q && hasLOS(x, y, q.x, q.y); });
+  return ents.some(function(q){ return q && hasLOS(x, y, q.x, q.y, visFloorAt(x, y, q.z), q.z != null ? q.z : visFloorAt(q.x, q.y)); });
 }
 // (v561, этап 4 docs/tasks/PLAN_TACTICS_V2.md; В91 «промазал смоком — замены не было»; PRO_PLAY §6з: «граната засчитана, если сделала задачу»)
 // следим за всеми смоками плана команды (bkey), а не только за смоками выхода: сорвался — один раз ищем замену; ждёт выход только критичных
@@ -256,7 +256,8 @@ function smokeLineWait(b, P, S){
   for(var i = 0; i < Q.length; i++){ var q = Q[i];
     if(DM.hypot(q.x-P.x, q.y-P.y) > SLW_R) continue;
     var s = S.filter(function(s){ return s.owner !== b.id && segPtDist(s.x, s.y, q.x, q.y, P.x, P.y) <= R; })[0]; if(!s) continue;
-    if(!hasLOS(q.x, q.y, P.x, P.y) || hasLOS(q.x, q.y, b.x, b.y, null, b.z)) continue;
+    var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), pz = P.z != null ? P.z : visFloorAt(P.x, P.y, qz);
+    if(!hasLOS(q.x, q.y, P.x, P.y, qz, pz) || hasLOS(q.x, q.y, b.x, b.y, qz, b.z)) continue;
     return {s:s, q:q};
   }
   return null;

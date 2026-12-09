@@ -11858,6 +11858,15 @@
   "why": "смысловая оценка Codex (state_registry.csv)",
   "cmp": "нет: переменная файла показа (550+)"
  },
+ "g:WARM_SNAP": {
+  "class": "кэш",
+  "owner": "engine/core/modes.js (warmStart/warmEnd)",
+  "life": "разминка",
+  "snap": "нет: снимок до разминки (RISK-10, вне FRAME_VARS)",
+  "src": "v653",
+  "why": "отделено от WARM, чтобы не тянуть снимок матча в кадр UI",
+  "cmp": "нет: снимок до начала матча"
+ },
  "g:WARMQ": {
   "class": "режим",
   "owner": "",

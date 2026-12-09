@@ -102,7 +102,7 @@ function siteRebalanceTick(){
     if(R.round !== roundNum || o._sawEnemy){ o._rebal = null; return; }
     var rEnd = R.until || ((R.t || tick) + 12*TICK_HZ);
     if(tick >= rEnd){ o._rebal = null; return; }
-    if(R.pt) setPost(o, R.pt, R.look, true, R.tag);   // (v378) держит свой новый угол: вернулся к нему, если его уводила задача важнее
+    if(R.pt){ var rReb = setPost(o, R.pt, R.look, true, R.tag); if(!rReb.ok && rReb.why === "нет пути") o._rebal = null; }   // (v378) держит свой новый угол: вернулся к нему, если его уводила задача важнее
     if(tick - R.t < REBAL.minHold*TICK_HZ) return;
     var q = bots.filter(function(x){ return x.id === R.by; })[0];
     var still = q && q.alive && (R.fwd ? DM.hypot(q.x-R.fx, q.y-R.fy) < 220 : true);
@@ -118,7 +118,7 @@ function siteRebalanceTick(){
       var t = T[i], dO = DM.hypot(o.post.x-site.x, o.post.y-site.y), by = null, fwd = false;
       // тиммейт вышел туда, куда я смотрю (дальше от сайта, чем я)
       cts.forEach(function(q){ if(q === o || by) return;
-        if(!(q.curSpeed > 40*SPD_K) && DM.hypot(q.x-t.x, q.y-t.y) < REBAL.fwdR && DM.hypot(q.x-site.x, q.y-site.y) > dO + 80 && hasLOS(o.post.x, o.post.y, q.x, q.y)){ by = q; fwd = true; } });
+        if(!(q.curSpeed > 40*SPD_K) && DM.hypot(q.x-t.x, q.y-t.y) < REBAL.fwdR && DM.hypot(q.x-site.x, q.y-site.y) > dO + 80 && hasLOS(o.post.x, o.post.y, q.x, q.y, o.post.z != null ? o.post.z : o.z, q.z)){ by = q; fwd = true; } });
       // другой защитник смотрит в ту же точку, и он к ней ближе
       // (v340, владелец: «NiKo: m0NESY держит тот же угол — беру угол» и «m0NESY: NiKo держит тот же угол…» одновременно) уступает
       // один: кто дальше от угла (поровну — второй по порядку); тому, кто сам уже уходит на другой угол (_rebal), не уступают

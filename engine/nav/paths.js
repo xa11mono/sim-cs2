@@ -259,6 +259,7 @@ function rebuildNav(){
     // связи у участка»), срез ни один участок связей не лишает (Ancient −11 из 5967, Mirage −22 из 7884) — rebuild/evidence/R3/t4.json
     if(!navTallDone) navCutTall();
   }
+  if(typeof navGraphBump === "function") navGraphBump();
 }
 // при загрузке rebuildNav вызывает mapBoot (zone-danger) — после стен, до таблицы «откуда простреливается» (Р3.4)
 
@@ -398,13 +399,9 @@ var ZDJ = {tick: -1, graph: null, s: {}};
 var NAV_GRAPH_VER = 0;
 function navGraphBump(){ NAV_GRAPH_VER++; }
 // (док 6) места врагов по знанию команды для цены пути (zoneDijkstra) — раз в тик на команду; вес < 0,05 не берётся (проектное число: «почти нет»)
-var KPC = {};
 function knownPathSpots(team){
-  var C = KPC[team]; if(C && C.tick === tick && C.m === matchNum) return C.L;
-  var L = [];
-  bots.forEach(function(e){ if(!e.alive || e.team === team) return;
-    (knowEnemySpots(team, e.id) || []).forEach(function(q){ if(q.w >= 0.05) L.push({x: q.x, y: q.y, w: q.w}); }); });
-  KPC[team] = {tick: tick, m: matchNum, L: L}; return L;
+  if(typeof threatPathSpots === "function") return threatPathSpots(team);
+  return [];
 }   // (док 6) продолжаемые поиски пути этого тика (zoneDijkstra) — ключ: начало и обстановка
 // (v469) штраф отрезка пути за место врага: KNOWN_DETOUR × вес × (длина отрезка внутри круга KNOWN_PATH_R) / диаметр круга
 function knownSegCost(a, b, q){

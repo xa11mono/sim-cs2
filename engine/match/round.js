@@ -268,7 +268,7 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
     initRoam(b);
   });
   tracers.length = 0;
-  soundPings.length = 0; soundRoundReset(); journalRoundReset();
+  soundPings.length = 0; soundRoundReset(); journalRoundReset(); threatPathSpotsReset();
   ["CT","T"].forEach(function(t){ ROAM_ROUTES[t].forEach(function(p){ p.cleared = -99999; }); });
   // freeze-тайм (план §8): закуп и расстановка, никто не двигается. Таймер
   // раунда (1:55) и тайминги тактик отсчитываются от его конца.

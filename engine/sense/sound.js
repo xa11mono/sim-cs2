@@ -117,12 +117,13 @@ function bombPassTick(){
     pool = ts.filter(function(b){ return b.hp > 60; }); why = "у меня "+c.hp+" HP";
   }
   if(!pool || !pool.length) return;
-  var to = pool.filter(function(b){ return DM.hypot(b.x-c.x, b.y-c.y) < 180 && !b._sawEnemy; })
+  var to = pool.filter(function(b){ return nearP(b.x, b.y, b.z, c.x, c.y, c.z, 180) && (b.z == null || c.z == null || navSameFloorZ(b.z, c.z, FLOOR_TIER_Z)) && !b._sawEnemy; })
     .sort(function(a, b2){ return DM.hypot(a.x-c.x, a.y-c.y) - DM.hypot(b2.x-c.x, b2.y-c.y); })[0];
   if(!to || c._passTried === roundNum+"|"+to.id) return;
   c._passTried = roundNum+"|"+to.id;
   // бросает под ноги тиммейту — тот подбирает (как дроп в CS)
   bomb.state = "dropped"; bomb.carrier = null; bomb.x = to.baseX; bomb.y = to.baseY;
+  if(to.z != null && typeof navSetZ === "function") navSetZ(bomb, to.z);
   tt.fetchId = to.id;
   voiceLog("T", "pass"+c.id, c.id, "отдаю бомбу "+to.id+" ("+why+")");
   logEvent(c.id+" отдал бомбу → "+to.id);
@@ -172,8 +173,8 @@ function smokeFadeTick(){
       if(!far) return;
       sm._fadeReady[b.id] = 1;
       var a = DM.atan2(sm.y-b.y, sm.x-b.x), ex = {x: sm.x + DM.cos(a)*NADE.smoke.radius, y: sm.y + DM.sin(a)*NADE.smoke.radius};
-      knowIntel(b, {x:ex.x, y:ex.y, tick:tick, src:"fade"}, "fade"); // прицел на выход из дыма — префайр, если выйдет
-      knowSound(b, {x:ex.x, y:ex.y, tick:tick, team:b.team === "CT" ? "T" : "CT", src:"?", kind:"fade"}, "fade");
+      var smz = sm.z != null ? sm.z : visFloorAt(sm.x, sm.y, b.z);
+      knowIntel(b, {x:ex.x, y:ex.y, z:smz, tick:tick, src:"fade"}, "fade"); // прицел на выход из дыма — префайр, если выйдет
       sm._fadeVoice = sm._fadeVoice || {};
       if(!sm._fadeVoice[b.team]){ sm._fadeVoice[b.team] = 1; voiceLog(b.team, "fade"+Math.round(sm.x)+b.team, b.id, "смок спадает — готовьтесь"); }
     });
@@ -189,8 +190,10 @@ function awpSmokeTick(){
     for(var eid in BL){ var lo = BL[eid]; if(lo.src !== "spotted" || tick - lo.tick > 8*TICK_HZ) continue;
       var e = bots.filter(function(o){ return o.id === eid; })[0]; if(!e || !e.alive || !teamSawGun(team, eid, "AWP")) continue;   // (изоляция) AWP — видели
       var ap = {x:lo.x, y:lo.y};
+      var apZ = lo.z != null ? lo.z : visFloorAt(ap.x, ap.y);
       var th = bots.filter(function(b){ return b.alive && b.team === team && b.nades && b.nades.smoke > 0 && !b.nadeTask && !b._sawEnemy && b.post &&
-        DM.hypot(b.post.x-ap.x, b.post.y-ap.y) > 300 && DM.hypot(b.post.x-ap.x, b.post.y-ap.y) < 1500 && hasLOS(b.post.x, b.post.y, ap.x, ap.y); })
+        DM.hypot(b.post.x-ap.x, b.post.y-ap.y) > 300 && DM.hypot(b.post.x-ap.x, b.post.y-ap.y) < 1500 &&
+        hasLOS(b.post.x, b.post.y, ap.x, ap.y, b.post.z != null ? b.post.z : b.z, apZ); })
         .sort(function(a, c){ return DM.hypot(a.x-ap.x, a.y-ap.y) - DM.hypot(c.x-ap.x, c.y-ap.y); })[0];
       if(!th) continue;
       var sp = {x: ap.x + (th.post.x-ap.x)*0.35, y: ap.y + (th.post.y-ap.y)*0.35};
@@ -207,9 +210,10 @@ function awpSmokeTick(){
 var BLIND_FIRE_R = 700;   // (v554) проектное число: ед. игры — враг ближе, чем это, пойдёт на флешку, есть смысл стрелять вслепую
 function onBlind(b, threat){
   if(b.planting || b.defusing) return;
+  var thZ = threat.z != null ? threat.z : visFloorAt(threat.x, threat.y, b.z);
   var back = null, tr = b._trail || [];
   for(var i = tr.length-1; i >= 0; i--){ var q = tr[i]; if(DM.hypot(q.x-b.baseX, q.y-b.baseY) < 40) continue; if(DM.hypot(q.x-b.baseX, q.y-b.baseY) > 220) break;
-    if(!hasLOS(q.x, q.y, threat.x, threat.y)){ back = q; break; } }
+    if(!hasLOS(q.x, q.y, threat.x, threat.y, q.z != null ? q.z : b.z, thZ)){ back = q; break; } }
   // (v554, владелец 11.11: «ослеплённый не должен стоять — уходит в укрытие по памяти, может ошибиться и выйти на врагов») следа
   // назад нет — укрытие от угрозы по знанию карты (findCover, как после фрага): путь строится по памяти, врагов он не видит
   var wp = null;
@@ -224,7 +228,7 @@ function onBlind(b, threat){
   logEvent(b.id+": ослеплён — "+(back ? (wp && wp.length > 1 ? "уходит в укрытие по памяти" : "отходит за угол") : "присел, держит направление")+(fire ? ", стреляет вслепую туда, где видел врага" : ""));
   // (S2) тиммейт рядом закрывает угол ослеплённого: смотрит туда и готов стрелять
   var mates = bots.filter(function(o){ return o !== b && o.alive && o.team === b.team && !o._sawEnemy && tick >= (o.blindUntil||0) && nearP(o.x, o.y, o.z, b.x, b.y, b.z, 260) && !o.planting && !o.defusing; });
-  mates.forEach(function(o){ knowSound(o, {x:threat.x, y:threat.y, tick:tick, team:b.team === "CT" ? "T" : "CT", src:"?", kind:"call"}); knowIntel(o, {x:threat.x, y:threat.y, tick:tick, src:"call"}); });
+  mates.forEach(function(o){ knowIntel(o, {x:threat.x, y:threat.y, z:thZ, tick:tick, src:"call"}, "blind-cover"); });
   var cov = mates.filter(function(o){ return o.hp > 50 && !(o.post && taskProp(o.post.tag, "blindCoverBusy")); })
     .sort(function(a, c){ return DM.hypot(a.x-b.x, a.y-b.y) - DM.hypot(c.x-b.x, c.y-b.y); })[0];
   if(cov){
@@ -232,8 +236,8 @@ function onBlind(b, threat){
     // отходит по тому же проходу: оба упирались друг в друга и дёргались.
     // Теперь: если угол и так видно — стоим и целимся; иначе шаг рядом с собой,
     // не ближе ~1м к слепому и к точке, куда он отходит
-    var cs = hasLOS(cov.x, cov.y, threat.x, threat.y) ? null : pickSpots("covblind"+tick+cov.id, {x:cov.x, y:cov.y}, 3, {rMax:130, minGap:24, see:[threat]})
-          .filter(function(q){ return hasLOS(q.x, q.y, threat.x, threat.y) && DM.hypot(q.x-b.x, q.y-b.y) > 60 && !(back && DM.hypot(q.x-back.x, q.y-back.y) < 60); })[0];
+    var cs = hasLOS(cov.x, cov.y, threat.x, threat.y, cov.z, thZ) ? null : pickSpots("covblind"+tick+cov.id, {x:cov.x, y:cov.y}, 3, {rMax:130, minGap:24, see:[{x:threat.x, y:threat.y, z:thZ}]})
+          .filter(function(q){ return hasLOS(q.x, q.y, threat.x, threat.y, q.z != null ? q.z : cov.z, thZ) && DM.hypot(q.x-b.x, q.y-b.y) > 60 && !(back && DM.hypot(q.x-back.x, q.y-back.y) < 60); })[0];
     if(!cs){ cov._coverDir = {pt:{x:threat.x, y:threat.y}, until:b.blindUntil}; voiceLog(b.team, "cb"+b.id+tick, cov.id, "держу угол за "+b.id); }
     if(cs){ if(setPostRenew(cov, "sound", cs, threat, true, "repos:coverblind").ok && cov.post && cov.post.tag === "repos:coverblind"){ taskKeep(cov, tick + Math.max(2*TICK_HZ, b.blindUntil - tick), "sound"); voiceLog(b.team, "cb"+b.id, cov.id, b.id+" слепой — держу его угол"); } }
   }

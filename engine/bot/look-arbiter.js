@@ -264,6 +264,7 @@ function lookResolve3D(b, pt){
 }
 function lookArbiterR(b){
   var moving = lookMoving(b);
+  /** @type {any[]} */
   var C = lookKnowCands(b), ang = lookAngleCand(b, moving);
   if(ang) C.push(ang);
   else {

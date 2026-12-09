@@ -47,8 +47,8 @@ pub fn geo_ready() { let g = geo(); let nb = (g.bn * g.bn) as usize; g.seen = ve
         xy[k*4] = mn(t[o], t[o+3], t[o+6]); xy[k*4+1] = mx(t[o], t[o+3], t[o+6]); xy[k*4+2] = mn(t[o+1], t[o+4], t[o+7]); xy[k*4+3] = mx(t[o+1], t[o+4], t[o+7]); }
     g.tri_xy = xy; g.nseen_t = vec![0; nt]; g.nseen_h = vec![0; g.hull_flag.len()]; g.nstamp = 0; }
 #[allow(static_mut_refs)]
-pub fn nade_out(ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, r: f64, skin: f64) -> &'static [f64; 7] {
-    unsafe { geo().nade_trace(ax, ay, az, bx, by, bz, r, skin, &mut OUT); &OUT }
+pub fn nade_out(ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, r: f64, skin: f64, surface: f64) -> &'static [f64; 7] {
+    unsafe { geo().nade_trace(ax, ay, az, bx, by, bz, r, skin, surface, &mut OUT); &OUT }
 }
 #[allow(static_mut_refs)]
 pub fn cast_out(kind: u32, ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, first: u32) -> &'static [f64; 7] {
@@ -66,7 +66,7 @@ mod wasm {
     #[no_mangle] pub extern "C" fn r7_geo_fill(p: *const f64, n: usize) { geo_fill(unsafe { std::slice::from_raw_parts(p, n) }) }
     #[no_mangle] pub extern "C" fn r7_geo_ready() { geo_ready() }
     #[no_mangle] #[allow(static_mut_refs)] pub extern "C" fn r7_out() -> *const f64 { unsafe { OUT.as_ptr() } }
-    #[no_mangle] pub extern "C" fn r7_nade(ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, r: f64, skin: f64) -> f64 { nade_out(ax, ay, az, bx, by, bz, r, skin)[0] }
+    #[no_mangle] pub extern "C" fn r7_nade(ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, r: f64, skin: f64, surface: f64) -> f64 { nade_out(ax, ay, az, bx, by, bz, r, skin, surface)[0] }
     #[no_mangle] pub extern "C" fn r7_cast(kind: u32, ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, first: u32) -> f64 { cast_out(kind, ax, ay, az, bx, by, bz, first)[0] }
     // поиск пути — см. path.rs
     #[no_mangle] pub extern "C" fn r7_path_graph(p: *const f64, n: usize) { path::graph_set(unsafe { std::slice::from_raw_parts(p, n) }) }
@@ -87,7 +87,7 @@ mod node {
     // ответ — в переданный Float64Array(7) (без нового объекта на вызов)
     #[napi] pub fn cast_n(kind: u32, ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, first: u32, mut out: Float64Array) -> f64 {
         let r = cast_out(kind, ax, ay, az, bx, by, bz, first); out.copy_from_slice(r); r[0] }
-    #[napi] pub fn nade_n(ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, r: f64, skin: f64, mut out: Float64Array) -> f64 { let o = nade_out(ax, ay, az, bx, by, bz, r, skin); out.copy_from_slice(o); o[0] }
+    #[napi] pub fn nade_n(ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, r: f64, skin: f64, surface: f64, mut out: Float64Array) -> f64 { let o = nade_out(ax, ay, az, bx, by, bz, r, skin, surface); out.copy_from_slice(o); o[0] }
     #[napi] pub fn path_graph_n(v: Float64Array) { path::graph_set(&v) }
     #[napi] pub fn path_query_n(v: Float64Array, mut out: Float64Array) -> u32 { let n = path::query(&v); let o = path::out_slice(); out[..n].copy_from_slice(&o[..n]); n as u32 }
 }

@@ -257,7 +257,7 @@ function duelEval(b, F, cover){
   var eHp = knownEnemyHp(b, e.id);
   var B = duelBalance(b, e, DM.hypot(e.x-b.x, e.y-b.y), eHp, vis.length ? vis : [e]);
   var canShoot = !b._reloading && b.ammo > 0;
-  var ret = cover ? DM.hypot(cover.x-b.baseX, cover.y-b.baseY)/(SPEED*weaponSpeedMul(b)) : Infinity;
+  var ret = cover ? evalTravel(b, cover, {targetZ: cover.z != null ? cover.z : b.z}).sec : Infinity;
   return {sees: seesE, mine: B.mineT, theirs: B.theirs, ret: ret, ammoOk: canShoot, win: canShoot && !B.lose, trapped: ret >= B.theirs, bal: B.r0 > 0 && B.mineT < Infinity ? (B.theirs/B.mineT)/B.r0 : 0};
 }
 // (v523) причина последнего решения перестрелки — только запись (подпись на экране, запись матча rec2): почему ушёл с линии / остался / бой кончился

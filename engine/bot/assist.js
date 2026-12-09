@@ -334,12 +334,13 @@ function ambushTick(b, side){
         var TC = coverThreats(b, TK), dNear = function(p){ return Math.min.apply(null, TK.map(function(o){ return DM.hypot(o.x-p.x, o.y-p.y); })); }, d0 = dNear(b);
         A.spot = coverSafe({x:b.x, y:b.y}, b.z, TC) ? {x:b.x, y:b.y} : (coverPick(pickSpots("amb"+tick+b.id, {x:b.x, y:b.y}, COVER_CANDS, {team: side, rMin:0, rMax:120, minGap:20, hideFrom:TC})
           .filter(function(p){ return dNear(p) >= d0; }), coverZ(b), TC) || {x:b.x, y:b.y}); }
-      setPost(b, A.spot, A.last, true, "ambush");
+      var rAmb = setPost(b, A.spot, A.last, true, "ambush");
+      if(!rAmb.ok && rAmb.why === "нет пути") A.spot = null;
       return ambOn(b) || ambEnd(b, "задача выше");
     }
   }
   // в спину их дорогой: сначала через via (их спавн), потом за ними
-  if(A.via){ if(DM.hypot(A.via.x-b.x, A.via.y-b.y) > 120 && !seenNow.some(function(o){ return b._visible && b._visible.indexOf(o) >= 0; })){ setPost(b, A.via, A.last, true, "backstab"); return ambOn(b) || ambEnd(b, "задача выше"); } A.via = null; }
+  if(A.via){ if(DM.hypot(A.via.x-b.x, A.via.y-b.y) > 120 && !seenNow.some(function(o){ return b._visible && b._visible.indexOf(o) >= 0; })){ var rVia = setPost(b, A.via, A.last, true, "backstab"); if(!rVia.ok && rVia.why === "нет пути") A.via = null; else return ambOn(b) || ambEnd(b, "задача выше"); } else A.via = null; }
   // в спину: к последнему месту ближайшей цели, шагом; вплотную со спины — нож
   var tg = A.last.id ? teamBot(A.last.id) : null;
   if(tg && tg.alive && seenNow.indexOf(tg) >= 0 && DM.hypot(tg.x-b.x, tg.y-b.y) <= 3*KNIFE_REACH && ambPassing(b, tg) && !b._reloading){
@@ -350,7 +351,8 @@ function ambushTick(b, side){
       knowSound(tg, {x: b.x, y: b.y, z: b.z, tick: tick, team: b.team, src: b.id, kind: "hit"});
     }
   }
-  setPost(b, A.last, A.goal && SITES[A.goal] ? SITES[A.goal] : A.last, true, "backstab");   // доигрываю у сайта — взгляд на сайт
+  var rBs = setPost(b, A.last, A.goal && SITES[A.goal] ? SITES[A.goal] : A.last, true, "backstab");   // доигрываю у сайта — взгляд на сайт
+  if(!rBs.ok && rBs.why === "нет пути") return ambEnd(b, "нет пути в спину");
   return ambOn(b) || ambEnd(b, "задача выше");
 }
 

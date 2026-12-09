@@ -71,7 +71,7 @@
    "why": "свои T на пути через дым",
    "n": 1
   },
-  "lineups:lineupTick:post,x,y": {
+  "lineups:lineupTick:post,x,y,z": {
    "class": "свои",
    "why": "свои CT смотрят на точку флешки",
    "n": 1
@@ -121,7 +121,7 @@
    "why": "рассадка ролей своей команды CT",
    "n": 1
   },
-  "roles:siteRebalanceTick:curSpeed,nadeTask,post,x,y": {
+  "roles:siteRebalanceTick:curSpeed,nadeTask,post,x,y,z": {
    "class": "свои",
    "why": "ребаланс своих CT",
    "n": 1

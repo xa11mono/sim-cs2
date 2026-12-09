@@ -275,23 +275,30 @@ function ppTimeNamed(group, bp0, site, rMax){
     var A = b._ppAlt; if(!A || A.round !== roundNum || A.i !== b._ppTN.i){ A = b._ppAlt = {round: roundNum, i: b._ppTN.i, t: tick + Math.round(PP_SHIFT*TICK_HZ*(0.7 + 0.6*hashRand(tick + b.id.charCodeAt(1)))), alt: null, on: false}; }
     if(tick >= A.t && !b._sawEnemy && !b._contact && tick - (b._defuseHeard || -9999) > 2*TICK_HZ){
       A.on = !A.on; A.t = tick + Math.round(PP_SHIFT*TICK_HZ*(0.7 + 0.6*hashRand(tick*3 + b.id.charCodeAt(1))));
-      if(A.on){ var E = threatEntrances("T", bp0, 350).slice(0, 4), cur = E.filter(function(e){ return hasLOS(P.x, P.y, e.pt.x, e.pt.y); });
+      if(A.on){
+        var bpZ = bp0.z != null ? bp0.z : visFloorAt(bp0.x, bp0.y, b.z), pZ = P.z != null ? P.z : visFloorAt(P.x, P.y, bpZ);
+        var E = threatEntrances("T", bp0, 350).slice(0, 4), cur = E.filter(function(e){ return hasLOS(P.x, P.y, e.pt.x, e.pt.y, pZ, e.pt.z != null ? e.pt.z : visFloorAt(e.pt.x, e.pt.y, pZ)); });
         var other = E.filter(function(e){ return cur.indexOf(e) < 0; }).map(function(e){ return e.pt; });
         // (v560, В87, разбор владельца 11.11: «точки в открытых зонах под несколько выходов, а не в глубоких закрытых») соседняя точка — видит бомбу
         // и один другой вход, а от остальных входов спрятана (а не «видит ещё вход» любой ценой)
         var hideE = E.map(function(e){ return e.pt; }).filter(function(q){ return !other.length || q !== other[0]; });
         A.alt = other.length ? (pickSpots("ppalt"+b.id+roundNum+A.i, {x:P.x, y:P.y}, 4, {team: "T", rMin:40, rMax:PP_SHIFT_R, minGap:30, see:[other[0], bp0], hideFrom:hideE})
-          .filter(function(q){ return hasLOS(q.x, q.y, bp0.x, bp0.y) && hideE.filter(function(h){ return hasLOS(q.x, q.y, h.x, h.y); }).length <= 1; })[0] || null) : null; }
+          .filter(function(q){ var qZ = q.z != null ? q.z : visFloorAt(q.x, q.y, pZ); return hasLOS(q.x, q.y, bp0.x, bp0.y, qZ, bpZ) && hideE.filter(function(h){ return hasLOS(q.x, q.y, h.x, h.y, qZ, h.z != null ? h.z : visFloorAt(h.x, h.y, qZ)); }).length <= 1; })[0] || null) : null; }
     }
     return A.on && A.alt ? A.alt : P;
   };
   group.forEach(function(b){
-    var C = b._ppTN; if(C && C.round === roundNum && C.site === site && pts[C.i] && !used[C.i]){ used[C.i] = true; setPost(b, ppAlt(b, pts[C.i]), bp0, true, "postplant:time:"+pts[C.i].n); return; }
+    var C = b._ppTN; if(C && C.round === roundNum && C.site === site && pts[C.i] && !used[C.i]){
+      var rAlt = setPost(b, ppAlt(b, pts[C.i]), bp0, true, "postplant:time:"+pts[C.i].n);
+      if(rAlt.ok){ used[C.i] = true; return; }
+      if(rAlt.why === "нет пути"){ b._ppAlt = null; b._ppTN = null; }
+      else { used[C.i] = true; return; }
+    }
     var best = null, bd = Infinity;
     pts.forEach(function(q, i){ if(used[i]) return; var d = pathLenTo(b, q.x, q.y); if(d < bd){ bd = d; best = i; } });
     if(best == null) best = 0;   // мест меньше, чем игроков, — к ближайшему
-    used[best] = true; b._ppTN = {round: roundNum, site: site, i: best};
-    setPost(b, pts[best], bp0, true, "postplant:time:"+pts[best].n);
+    var rPp = setPost(b, pts[best], bp0, true, "postplant:time:"+pts[best].n);
+    if(rPp.ok || rPp.why !== "нет пути"){ used[best] = true; b._ppTN = {round: roundNum, site: site, i: best}; }
   });
   return true;
 }

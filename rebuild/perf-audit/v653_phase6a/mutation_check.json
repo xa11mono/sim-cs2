@@ -1,0 +1,40 @@
+{
+  "all_killed": true,
+  "results": [
+    {
+      "id": "M6A.1",
+      "target": "T6A.1",
+      "file": "engine/nav/levels.js",
+      "returncode": 1,
+      "killed": true
+    },
+    {
+      "id": "M6A.2",
+      "target": "T6A.2",
+      "file": "engine/sense/sound.js",
+      "returncode": 1,
+      "killed": true
+    },
+    {
+      "id": "M6A.3",
+      "target": "T6A.3",
+      "file": "src/snapshot.js",
+      "returncode": 1,
+      "killed": true
+    },
+    {
+      "id": "M6A.4",
+      "target": "T6A.4",
+      "file": "src/mkpub.py",
+      "returncode": 1,
+      "killed": true
+    },
+    {
+      "id": "M6A.5",
+      "target": "T6A.5",
+      "file": "rebuild/unread_results.json",
+      "returncode": 1,
+      "killed": true
+    }
+  ]
+}

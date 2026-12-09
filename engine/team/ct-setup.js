@@ -69,7 +69,12 @@ function lookFrom(p, list, fb, b){
   var near = null, nd = 350;
   list.forEach(function(e){ if(!e) return; if(sightBlockedByAlly(b, p, e)) return; var d = DM.hypot(e.x-p.x, e.y-p.y); if(d < nd){ nd = d; near = e; } });
   if(near) return outwardLook(p, near) || near;
-  for(var i=0;i<list.length;i++){ if(list[i] && !sightBlockedByAlly(b, p, list[i]) && hasLOS(p.x, p.y, list[i].x, list[i].y)) return list[i]; }
+  var pZ = p.z != null ? p.z : (b ? b.z : visFloorAt(p.x, p.y));
+  for(var i=0;i<list.length;i++){
+    var ei = list[i]; if(!ei || sightBlockedByAlly(b, p, ei)) continue;
+    var eZ = ei.z != null ? ei.z : visFloorAt(ei.x, ei.y, pZ);
+    if(hasLOS(p.x, p.y, ei.x, ei.y, pZ, eZ)) return ei;
+  }
   // ничего не подошло по 350px/прямой видимости (это нормально — точную
   // видимость дальше находит cornerLook по пути), но какой-то вход всё же
   // не закрыт союзником — берём ближайший из них, уже без ограничения в 350,
@@ -293,7 +298,8 @@ function ctSetupRole(b, role, ct){
     var cS = {x: spotP[0], y: spotP[1]};
     var lkS = (P.lookPt && {x: P.lookPt[0], y: P.lookPt[1]}) || (P.look && zonePoint(P.look, cS)) || ref;
     var spS = pickSpots("cts:"+S.id+":"+role+":spot", cS, 6, {team: "CT", rMax: CT_SPOT_R, minGap: 30, see: [lkS]});
-    var freeS = spS.filter(function(q){ return hasLOS(q.x, q.y, lkS.x, lkS.y) && !spotTaken(b, q, "post") && crossOk(q); });
+    var lkSZ = lkS.z != null ? lkS.z : visFloorAt(lkS.x, lkS.y, b.z);
+    var freeS = spS.filter(function(q){ return hasLOS(q.x, q.y, lkS.x, lkS.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), lkSZ) && !spotTaken(b, q, "post") && crossOk(q); });
     // Если точки роли временно закрыты, сохраняем профессиональное место.
     // Видимую область контроля на нём выбирает арбитр взгляда.
     if(!freeS.length && CPk) freeS = spS.filter(function(q){ return !spotTaken(b, q, "post") && crossOk(q); })
@@ -309,7 +315,8 @@ function ctSetupRole(b, role, ct){
     // (v441, док владельца 27.10, р6: мидер kyousuke с местом «B Short» встал в Stove — за дверью Apps, на стороне T) точка — в зоне своего
     // места: в 150 от точки зоны легко попасть в соседнюю, а соседняя бывает уже чужой стороной. Нет такой — как было
     var in1 = sp1.filter(function(q){ return zoneUserName(zoneIdAt(q.x, q.y)) === tryN[ti]; }); sp1 = in1.length ? in1 : sp1;
-    var see1 = sp1.filter(function(q){ return hasLOS(q.x, q.y, lk1.x, lk1.y); });
+    var lk1Z = lk1.z != null ? lk1.z : visFloorAt(lk1.x, lk1.y, b.z);
+    var see1 = sp1.filter(function(q){ return hasLOS(q.x, q.y, lk1.x, lk1.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), lk1Z); });
     // (v570, отметка владельца м1 р3 15,7 с: «все игроки по тактике 1-3-1 стоят в одной точке») — места ролей одной расстановки бывают
     // в одной зоне (мидер, ротатор, роумер — 25–57 ед. друг от друга), а сдвиг в setPost в тесном проходе не находил места. Точка, где уже
     // стоит / куда идёт свой (spotTaken), — не вариант; все заняты — следующее место роли; нигде нет — как было

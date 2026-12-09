@@ -376,8 +376,8 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
     if(hDev !== undefined) dev = hDev;
     else { var sgn = hashRand(seedS+3) < 0.5 ? -1 : 1; dev = sgn * (bA*1.15 + Math.abs(hashRand(seedS+7)-0.5)*2*sigma); }
     var far = Math.min(w.range, DM.hypot(dx,dy)*1.6 + 60);
-    var ex = shooter.x + DM.cos(ang+dev)*far, ey = shooter.y + DM.sin(ang+dev)*far;
-    var cl = bulletClip3(shooter, ex, ey, target, headOnly);   // (v583a, Д7) видна только голова — промах летит на уровне головы   // (v519) по 3D-геометрии (ящики), не только до стен редактора
+    var missEx = shooter.x + DM.cos(ang+dev)*far, missEy = shooter.y + DM.sin(ang+dev)*far;
+    var cl = bulletClip3(shooter, missEx, missEy, target, headOnly);   // (v583a, Д7) видна только голова — промах летит на уровне головы   // (v519) по 3D-геометрии (ящики), не только до стен редактора
     endX = cl.x; endY = cl.y; endZ = cl.z ?? shotZ;
     // (v263, Б1) промах летит дальше и попадает в того, кто на его пути, — в своего тоже (урон по своим — в applyDamage).
     // Куда попала — по той же доле зон, что и без хитбоксов; урон — оружия на дистанции до него

@@ -194,7 +194,11 @@ function tBrainSetup(K){
       var CS = MAP.tactics.plays.midTake.ctSide[K.tt.site === "A" ? "A" : "B"];   // куда выходят на стороне CT и куда смотрят
       var st = zonePoint(CS.stage, SITES[K.tt.site]);
       var lk = zonePoint(CS.look, st) || SITES[K.tt.site];
-      if(st) setPost(b, pickSpots("midflank"+K.tt.site, st, 2, {team: "T", rMax:150, minGap:40, see:[lk], hideFrom:[SITES[K.tt.site]]})[fl2idx(b)], lk, true, "stage"+K.tt.site+":CTside");
+      if(st){
+        var mfSp = pickSpots("midflank"+K.tt.site, st, 2, {team: "T", rMax:150, minGap:40, see:[lk], hideFrom:[SITES[K.tt.site]]});
+        var mfPt = mfSp[fl2idx(b)] || st, rMf = setPost(b, mfPt, lk, true, "stage"+K.tt.site+":CTside");
+        if(!rMf.ok && rMf.why === "нет пути" && mfPt !== st){ if(!setPost(b, st, lk, true, "stage"+K.tt.site+":CTside").ok) tResetMidFlank(b); }
+      }
     });
 }
 
@@ -290,7 +294,7 @@ function tBrainExecute(K){
         // (v350) там, где стоит, его не видно — ждёт на месте; видно — в ближайшее укрытие до 80 ед. (было 150 — отходил далеко)
         var seen = hf.some(function(q){ return hasLOS(b.x, b.y, q.x, q.y, b.z); });
         var cov = seen ? pickSpots("utilw"+Math.round(b.x/30)+","+Math.round(b.y/30)+K.tt.site, {x:b.x, y:b.y}, 1, {team: "T", rMax:80, minGap:20, hideFrom:hf})[0] : null;
-        if(cov && hf.some(function(q){ return hasLOS(cov.x, cov.y, q.x, q.y); })) cov = null;
+        if(cov && hf.some(function(q){ return hasLOS(cov.x, cov.y, q.x, q.y, cov.z != null ? cov.z : visFloorAt(cov.x, cov.y, b.z), q.z != null ? q.z : visFloorAt(q.x, q.y, b.z)); })) cov = null;
         b._utilW = {round: roundNum, t: tick, x: cov ? cov.x : b.x, y: cov ? cov.y : b.y}; }
       // (v485) предел UTIL_WAIT — и для критичного смока: без предела (v481) носитель дольше висел «ждать гранаты ↔ ставить» (прогон 133,
       // Ancient: tug с utilWait 8,7 → 12,1 на 100 раундов, «plantspot → utilWait → plantspot» 3,0). Ждёт ли команда смоков — решает exuGate
@@ -303,7 +307,7 @@ function tBrainExecute(K){
       // «ставить» (важнее ожидания по таблице арбитра) держала пост, а «готов» не наступало — бот переключался туда-обратно
       if(waitOn && b.post && b.post.tag === "plantspot" && !b.planting) clearPost(b);
       if(waitOn && b.post && b.post.tag === "utilWait") postKeep(b);
-      else if(waitOn) setPost(b, {x:b._utilW.x, y:b._utilW.y}, S0, true, "utilWait");
+      else if(waitOn){ var rUw = setPost(b, {x:b._utilW.x, y:b._utilW.y}, S0, true, "utilWait"); if(!rUw.ok && rUw.why === "нет пути"){ b._utilWDone = roundNum; waitOn = false; } }
       return waitOn;
     };
     var ready = function(b){
@@ -362,16 +366,16 @@ function tBrainExecute(K){
       var hasNearAlly = cm.some(function(o){ return nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R * 1.35) || DM.hypot(o.x - ppt.x, o.y - ppt.y) < 420; });
       if(esc && cLeft >= cWalk){
         taskSetProbeLock(esc, tick);
-        if(nearP(esc.x, esc.y, esc.z, carrier.x, carrier.y, carrier.z, TRADE_R)) setPost(carrier, ppt, K.g.ctEntry, true, "plantspot");   // (v532) напарник рядом — по пути
+        if(nearP(esc.x, esc.y, esc.z, carrier.x, carrier.y, carrier.z, TRADE_R)){ if(!setPost(carrier, ppt, K.g.ctEntry, true, "plantspot").ok) stagePost([carrier], K.tt.site); }   // (v532) напарник рядом — по пути
         else if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
-        else setPost(carrier, {x:carrier.x, y:carrier.y}, esc, true, "bombWait");
+        else if(!setPost(carrier, {x:carrier.x, y:carrier.y}, esc, true, "bombWait").ok){ if(!setPost(carrier, ppt, K.g.ctEntry, true, "plantspot").ok) stagePost([carrier], K.tt.site); }
       } else if(!siteEmptyE && !hasNearAlly && cm.length > 0 && cLeft > cWalk + 2){
         var lead = cm.slice().sort(function(a, c){ return DM.hypot(a.x - carrier.x, a.y - carrier.y) - DM.hypot(c.x - carrier.x, c.y - carrier.y); })[0];
         if(lead && evalTravel(carrier, lead).sec <= 8){
           if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
           else if(!setPost(carrier, {x:carrier.x, y:carrier.y}, lead, true, "bombWait").ok) stagePost([carrier], K.tt.site);
         } else stagePost([carrier], K.tt.site);
-      } else setPost(carrier, ppt, K.g.ctEntry, true, "plantspot");
+      } else { if(!setPost(carrier, ppt, K.g.ctEntry, true, "plantspot").ok && ppt !== K.plantPt){ if(!setPost(carrier, K.plantPt, K.g.ctEntry, true, "plantspot").ok) stagePost([carrier], K.tt.site); } }
     }
     // (п.4 владельца 29.10, м1 р2: «перекол на другой сайт, но туда идут не все») носитель ещё не готов ставить (ждёт вторую волну), а
     // поста нет — после перекола пост старого сайта снят (tSetSite): к точке подготовки нового сайта, как остальные (раньше 3,5 с стоял)
@@ -389,11 +393,11 @@ function tBrainExecute(K){
           var hfF = [SITES[K.tt.site], siteDefCenter(K.tt.site), GEO[K.tt.site].ctEntry].filter(Boolean), PCf = POS[K.tt.site] || {};
           (PCf.ctHold || []).concat(PCf.ctSecond || []).forEach(function(n){ var zp = zonePoint(n, SITES[K.tt.site]); if(zp) hfF.push(zp); });
           var hp = pickSpots("uhold"+o.id+Math.round(fp.x/30)+","+Math.round(fp.y/30), fp, 1, {team: "T", rMax:90, minGap:24, hideFrom:hfF})[0];
-          if(hp && hfF.some(function(q){ return hasLOS(hp.x, hp.y, q.x, q.y); })) hp = null;
-          setPost(o, hp || fp, SITES[K.tt.site], true, "utilHold"); return; }   // за энтри — в укрытии от мест CT (v353)
+          if(hp && hfF.some(function(q){ var oz = o.z != null ? o.z : b.z; return hasLOS(hp.x, hp.y, q.x, q.y, hp.z != null ? hp.z : visFloorAt(hp.x, hp.y, oz), q.z != null ? q.z : visFloorAt(q.x, q.y, oz)); })) hp = null;
+          var rUh = setPost(o, hp || fp, SITES[K.tt.site], true, "utilHold"); if(!rUh.ok && rUh.why === "нет пути" && hp){ var rUh2 = setPost(o, fp, SITES[K.tt.site], true, "utilHold"); if(!rUh2.ok && rUh2.why === "нет пути" && o.post && o.post.tag === "utilHold") clearPost(o); } return; }   // за энтри — в укрытии от мест CT (v353)
         if(o.post && o.post.tag === "rushFollow" && DM.hypot(postSrc(o).x-fp.x, postSrc(o).y-fp.y) < 40) return;   // не дёргать путь каждый тик; (v570) сверка — с точкой задачи (src): пост, сдвинутый раздвиганием на 80, «далеко» всегда — путь ставился каждый тик
         if(o.post && taskProp(o.post.tag, "onRoute") && o._route && o._route.pts[o._route.idx] && DM.hypot(o.post.x-o._route.pts[o._route.idx].x, o.post.y-o._route.pts[o._route.idx].y) < 40) return;   // идёт по маршруту к текущей точке
-        setPost(o, fp, SITES[K.tt.site], true, "rushFollow"); }); }
+        var rRf = setPost(o, fp, SITES[K.tt.site], true, "rushFollow"); if(!rRf.ok && rRf.why === "нет пути" && o.post && o.post.tag === "rushFollow") clearPost(o); }); }
     // (S5) ставят — двое ближних прикрывают подходы к ставящему под разными углами
     if(carrier && carrier.alive && (carrier.planting || (carrier.post && carrier.post.tag === "plantspot" && DM.hypot(carrier.x-carrier.post.x, carrier.y-carrier.post.y) < 90))){
       // (v409, владелец 22.10: «coverplant очень часто меняется, бегают по всему сайту») точки искались каждый тик вокруг того места, где
@@ -416,14 +420,15 @@ function tBrainExecute(K){
       var bestN = null, bdd = Infinity;
       POS[K.tt.site].tClear.forEach(function(n){ var zp = zonePoint(n, b); if(!zp) return; var d = DM.hypot(zp.x-b.x, zp.y-b.y); if(d < bdd){ bdd = d; bestN = n; } });
       var fp = bestN ? namedSpot(bestN, b, {team: "T", see:[K.g.tEntry, K.plantPt], key:"mf"+K.tt.site}) : K.plantPt;
-      setPost(b, fp, K.plantPt, true, "sitehold"+K.tt.site+":CT-"+(bestN||""));
+      var rMfs = setPost(b, fp, K.plantPt, true, "sitehold"+K.tt.site+":CT-"+(bestN||""));
+      if(!rMfs.ok && rMfs.why === "нет пути" && fp !== K.plantPt){ var rMfs2 = setPost(b, K.plantPt, K.plantPt, true, "sitehold"+K.tt.site+":CT-"+(bestN||"")); if(!rMfs2.ok && rMfs2.why === "нет пути" && b.post && b.post.tag.indexOf("sitehold"+K.tt.site+":CT-") === 0) clearPost(b); }
     });
     // раздел 12: "байт и трейд" — пока энтри лезет в первый угол, поддержка не
     // бежит на сайт рядом с ним, а стоит у входа с прицелом туда же: убьют
     // энтри — стрелок уже виден ей и она сразу разменивает
     var entryB = K.ts.filter(function(b){ return b.tRole === "entry"; })[0];
     if(!rush && entryB && !entryB.atPost && since < 5*TICK_HZ){
-      rest.filter(function(b){ return b.tRole === "support" && !(b._stageInfo && b._stageInfo.round === roundNum && DM.hypot(b._stageInfo.from.x-K.g.tStage.x, b._stageInfo.from.y-K.g.tStage.y) > 250); }).forEach(function(b){ setPost(b, K.g.tEntry, siteDefCenter(K.tt.site), true, "trade"+K.tt.site, 1); rest = rest.filter(function(o){ return o !== b; }); });
+      rest.filter(function(b){ return b.tRole === "support" && !(b._stageInfo && b._stageInfo.round === roundNum && DM.hypot(b._stageInfo.from.x-K.g.tStage.x, b._stageInfo.from.y-K.g.tStage.y) > 250); }).forEach(function(b){ if(setPost(b, K.g.tEntry, siteDefCenter(K.tt.site), true, "trade"+K.tt.site, 1).ok) rest = rest.filter(function(o){ return o !== b; }); });
     }
     // занять сайт: энтри, поддержка и IGL — каждый на свою названную позицию
     // (Back Site, Triple Box, 90, Second Lane…), ближайшую к тому, откуда он зашёл
@@ -475,7 +480,8 @@ function tBrainExecute(K){
                 if(!C.arr) C.arr = tick;
                 if(tick - C.arr > 32 && !b._sawEnemy){ markClear("T", cp.x, cp.y, b.id); C.i++; C.arr = 0; }
               }
-              setPost(b, cp, nxt || K.g.ctEntry, true, "clear"+K.tt.site+":"+cur);
+              var rClr = setPost(b, cp, nxt || K.g.ctEntry, true, "clear"+K.tt.site+":"+cur);
+              if(!rClr.ok && rClr.why === "нет пути"){ C.i++; C.arr = 0; }
               return;
             }
           }
@@ -499,7 +505,10 @@ function tBrainExecute(K){
             else TA.arr = tick + 10*TICK_HZ;   // глубже некуда — держит
           }
         }
-        if(tp) setPost(b, tp, K.g.ctEntry, true, (b.tRole === "entry" ? "clear" : "sitehold")+K.tt.site+":"+nm);
+        if(tp){
+          var rTp = setPost(b, tp, K.g.ctEntry, true, (b.tRole === "entry" ? "clear" : "sitehold")+K.tt.site+":"+nm);
+          if(!rTp.ok && rTp.why === "нет пути") groupPost([b], K.plantPt, K.g.ctEntry, "sitehold"+K.tt.site, {team: "T", rMin:40, rMax:210, minGap:60, see:[K.g.ctEntry]});
+        }
         else groupPost([b], K.plantPt, K.g.ctEntry, "sitehold"+K.tt.site, {team: "T", rMin:40, rMax:210, minGap:60, see:[K.g.ctEntry]});
       });
     }

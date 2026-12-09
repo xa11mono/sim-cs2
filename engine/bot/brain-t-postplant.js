@@ -28,7 +28,7 @@ function tBrainPostplant(K){
     if(defusingNow) K.ts.forEach(function(b){ bombSetFlee(b, null); });
     if(fleeing.length){
       if(!K.tt.fleeLogged){ K.tt.fleeLogged = true; logEvent("T: уходим от бомбы — сейчас рванёт"); }
-      fleeing.forEach(function(b){ setPost(b, b._fleePt || gs.tStage, {x:bomb.x, y:bomb.y}, true, "flee"); });
+      fleeing.forEach(function(b){ var rFl = setPost(b, b._fleePt || gs.tStage, {x:bomb.x, y:bomb.y}, true, "flee"); if(!rFl.ok && rFl.why === "нет пути" && b._fleePt !== gs.tStage){ b._fleePt = gs.tStage; var rFl2 = setPost(b, gs.tStage, {x:bomb.x, y:bomb.y}, true, "flee"); if(!rFl2.ok && rFl2.why === "нет пути" && b.post && b.post.tag === "flee") clearPost(b); } });
       K.ts = K.ts.filter(function(b){ return fleeing.indexOf(b) < 0; });
       if(!K.ts.length) return true;
     }
@@ -39,9 +39,11 @@ function tBrainPostplant(K){
       if(tick - (K.tt._defLateSeen || K.tt._defLate) > 2*TICK_HZ) K.tt._defLate = null;
       // (этап B, М5) решение «сейв» — того же хозяина, что «сбить дефуз»: свою прежнюю задачу (antidefuse, уровень выше) он снимает сам, как для
       // flee выше, — иначе арбитр отклонял сейв, и бот до 1,5 с шёл к бомбе
-      else { K.ts.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(b.post && b.post.tag === "antidefuse") clearPost(b); if(!b.planting) setPost(b, b._saveSpot, null, true, "save"); }); return true; }
+      else { K.ts.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(b.post && b.post.tag === "antidefuse") clearPost(b); if(!b.planting){ var rSvT = setPost(b, b._saveSpot, null, true, "save"); if(!rSvT.ok && rSvT.why === "нет пути") retakeSetSaveSpot(b, null); } }); return true; }
     }
-    var antiDef = [], dfGo = false;
+    var antiDef = [];
+    /** @type {boolean|string} */
+    var dfGo = false;
     defuseContTick();
     // (v296, владелец 14.10: «фейк-дефуз и обычный — его туда-сюда перенаправляет», отметка: раунд 1, тик 5848 — T2 за 10 тиков
     // «на время» → «на бомбу» → «на время» → «сейв») одно решение на одну попытку дефуза: кто пошёл на бомбу — идёт, пока дефуз
@@ -56,7 +58,7 @@ function tBrainPostplant(K){
         // пришёл на точку, дефуз идёт, а дефузера не видно 0,5 с — идёт прямо на бомбу
         var AS = b._adSpot && b._adSpot.round === roundNum ? b._adSpot : null;
         if(AS && b.atPost && dfNow && !b._sawEnemy){ if(!AS.arr) AS.arr = tick; else if(tick - AS.arr > 32 && !AS.push){ AS.push = true; AS.pt = bpC; voiceLog("T", "adpush"+b.id+roundNum, b.id, "отсюда бомбу не видно — иду прямо на дефуз"); } }
-        setPost(b, AS ? AS.pt : bpC, bpC, true, "antidefuse"); bombSetStopPlantUntil(b, tick + 30); });
+        var rAd1 = setPost(b, AS ? AS.pt : bpC, bpC, true, "antidefuse"); if(!rAd1.ok && rAd1.why === "нет пути" && AS && AS.pt !== bpC) AS.pt = bpC; bombSetStopPlantUntil(b, tick + 30); });
     } else
     if((dfGo = tDefuseGo(K.tt, K.ts))){
       var bpA = {x:bomb.x, y:bomb.y};
@@ -85,7 +87,7 @@ function tBrainPostplant(K){
       if(dfz && late.length === antiDef.length && late.length && !K.tt._defLate){
         K.tt._defLate = tick;
         voiceLog("T", "deflate", late[0].id, "не успеваем на дефуз — сейв");
-        late.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(b.post && b.post.tag === "antidefuse") clearPost(b); setPost(b, b._saveSpot, null, true, "save"); bombSetStopPlantUntil(b, 0); });   // (этап B, М5)
+        late.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(b.post && b.post.tag === "antidefuse") clearPost(b); var rLt = setPost(b, b._saveSpot, null, true, "save"); if(!rLt.ok && rLt.why === "нет пути") retakeSetSaveSpot(b, null); bombSetStopPlantUntil(b, 0); });   // (этап B, М5)
         antiDef = [];
       } else if(dfz) antiDef = antiDef.filter(function(b){ return late.indexOf(b) < 0; });
       var spA = pickSpots("antidef"+Math.round(bpA.x/30)+","+Math.round(bpA.y/30), bpA, 4, {team: "T", rMin:50, rMax:300, minGap:45, must:[bpA]});
@@ -99,7 +101,7 @@ function tBrainPostplant(K){
         }
         // (v555) с ножом на дефузящего (knifeDefuseTick, items) — точка сбить дефуз — сам дефузящий, а не точка с видом на бомбу
         var kD = b._knife && b._knDef ? tDefusePt(b) : null;   // (изоляция, 27.11) видимый дефузер или место звука дефуза
-        setPost(b, kD ? {x:kD.x, y:kD.y} : b._adSpot.pt, kD || bpA, true, "antidefuse"); bombSetStopPlantUntil(b, tick + 30); // бегом, не шагом
+        var rAd2 = setPost(b, kD ? {x:kD.x, y:kD.y} : b._adSpot.pt, kD || bpA, true, "antidefuse"); if(!rAd2.ok && rAd2.why === "нет пути") b._adSpot = {round:roundNum, pt:bpA}; bombSetStopPlantUntil(b, tick + 30); // бегом, не шагом
       });
       if(dfGo === "all" && antiDef.length && K.tt._adVoice !== roundNum){ K.tt._adVoice = roundNum; voiceLog("T", "antidef", antiDef[0].id, "дефузят! все на бомбу!"); }
       // байт — не обязательство: проверяющий не держится за бомбу после звука (снимется с решением «фейк»); все — до конца дефуза (как было)
@@ -168,7 +170,8 @@ function tBrainPostplant(K){
           if(tick - b._huntArrive > 90){ huntSetHuntIdx(b, pickNext(b, taken)); huntSetHuntArrive(b, 0); b._huntStart = tick; }
         }
         var hp = K.tt.huntPts[b._huntIdx];
-        setPost(b, hp, bomb ? {x:bomb.x, y:bomb.y} : null, true, "hunt");
+        var rH = setPost(b, hp, bomb ? {x:bomb.x, y:bomb.y} : null, true, "hunt");
+        if(!rH.ok && rH.why === "нет пути"){ huntSetHuntIdx(b, pickNext(b, taken)); b._huntStart = tick; }
       });
       if(hunters.length && !K.tt.huntLogged){ K.tt.huntLogged = true; logEvent("T: CT сейвят — "+hunters.map(function(h){return h.id;}).join(", ")+" идут выбивать оружие"); }
       group = group.filter(function(b){ return hunters.indexOf(b) < 0; });

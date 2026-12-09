@@ -425,9 +425,21 @@ function knowSources(K, test, sec){
   });
   return src;
 }
+function threatPathSpotsReset(){ KPC = {}; }
 function knowRoundReset(b){ b.know = null; b.ears = []; b._soundBuf = null; b._bombBeep = null; }
 
-// ---------- Единый базовый сервис угроз (Фаза 1B, AD-06) ----------
+// ---------- Единый базовый сервис угроз (Фаза 1B + 6A, AD-06) ----------
+var KPC = {};
+function threatPathSpots(team){
+  var C = KPC[team]; if(C && C.tick === tick && C.m === matchNum) return C.L;
+  var L = [];
+  bots.forEach(function(e){
+    if(e.team === team) return;
+    if(!e.alive) return;
+    (knowEnemySpots(team, e.id) || []).forEach(function(q){ if(q.w >= 0.05) L.push({x: q.x, y: q.y, z: q.z, w: q.w}); });
+  });
+  KPC[team] = {tick: tick, m: matchNum, L: L}; return L;
+}
 function threatSounds(b, maxAge, kinds){
   if(!b || !b.alive) return [];
   var ageLim = maxAge || 3*TICK_HZ, raw = [];
@@ -457,19 +469,22 @@ function threatSounds(b, maxAge, kinds){
   return out;
 }
 function threatKnownEnemies(b, opts){
-  if(!b || !b.alive) return [];
+  var isBot = b && typeof b === "object";
+  var team = isBot ? b.team : (typeof b === "string" ? b : null);
+  if(!team) return [];
+  if(isBot && !b.alive) return [];
   opts = opts || {};
   var maxAge = opts.maxAge != null ? opts.maxAge : 4*TICK_HZ;
   var maxDist = opts.maxDist != null ? opts.maxDist : 1600;
   var minW = opts.minW != null ? opts.minW : 0.25;
-  var onlySound = !!opts.onlySound;
-  var incVis = !onlySound && opts.includeVisible !== false;
+  var onlySound = isBot && !!opts.onlySound;
+  var incVis = isBot && !onlySound && opts.includeVisible !== false;
   var incLkp = opts.includeLkp !== false;
-  var incSnd = opts.includeSounds !== false;
-  var incHyps = !!opts.includeHyps;
+  var incSnd = isBot && opts.includeSounds !== false;
+  var incHyps = isBot && !!opts.includeHyps;
   var out = [];
   var distOk = function(x, y, z){
-    if(maxDist >= 9000) return true;
+    if(!isBot || maxDist >= 9000) return true;
     var d2 = DM.hypot(x - b.x, y - b.y);
     if(d2 > maxDist) return false;
     if(b.z != null && z != null){
@@ -481,21 +496,21 @@ function threatKnownEnemies(b, opts){
   if(incVis && Array.isArray(b._visible)){
     for(var vi = 0; vi < b._visible.length; vi++){
       var e = b._visible[vi];
-      if(!e || !e.alive || e.team === b.team || !distOk(e.x, e.y, e.z)) continue;
+      if(!e || !e.alive || e.team === team || !distOk(e.x, e.y, e.z)) continue;
       out.push({id: e.id, x: e.x, y: e.y, z: e.z != null ? e.z : visFloorAt(e.x, e.y), tick: tick, w: 1, src: "visible", seen: true});
     }
   }
-  if(!onlySound && b.lastIntel && tick - b.lastIntel.tick <= maxAge){
+  if(isBot && !onlySound && b.lastIntel && tick - b.lastIntel.tick <= maxAge){
     var li = b.lastIntel, lio = li.id && typeof teamBot === "function" ? teamBot(li.id) : null;
     if((!lio || lio.alive) && distOk(li.x, li.y, li.z)){
       out.push({id: li.id || null, x: li.x, y: li.y, z: li.z != null ? li.z : visFloorAt(li.x, li.y), tick: li.tick, w: 0.9, src: li.src || "spotted", seen: !li.src || li.src === "spotted"});
     }
   }
   if(incLkp && typeof kvLast === "function"){
-    var BL = kvLast(b.team) || {};
+    var BL = kvLast(team) || {};
     for(var id in BL){
       var q = BL[id], ob = typeof teamBot === "function" ? teamBot(id) : null;
-      if(!ob || !ob.alive || tick - q.tick > maxAge || ignoredShooter(b, id)) continue;
+      if(!ob || !ob.alive || tick - q.tick > maxAge || (isBot && ignoredShooter(b, id))) continue;
       if(onlySound && q.src !== "sound") continue;
       if(!distOk(q.x, q.y, q.z)) continue;
       out.push({id: id, x: q.x, y: q.y, z: q.z != null ? q.z : visFloorAt(q.x, q.y), tick: q.tick, w: q.src === "spotted" ? 0.85 : 0.65, src: q.src || "lkp", seen: q.src === "spotted"});

@@ -177,7 +177,7 @@ function prePeekDecide(b, C, zB){
   var addD = function(j){ if(j < 0 || zs[j] || !reachPossible(b.team, j)) return; zs[j] = 1;
     var bj = beliefZoneKnownB(b, j); if(bj < 0.04) return;
     var smp = ZONE_SAMPLES[BZ.ids[j]] || (BZ.cent[j] ? [BZ.cent[j]] : []), bestQ = null, bdq = Infinity;
-    smp.forEach(function(q){ var dq = DM.hypot(q.x-C.beyond.x, q.y-C.beyond.y); if(dq > 60 && dq < 900 && dq < bdq && hasLOS(C.beyond.x, C.beyond.y, q.x, q.y)){ bdq = dq; bestQ = q; } });
+    smp.forEach(function(q){ var dq = DM.hypot(q.x-C.beyond.x, q.y-C.beyond.y); var bz0 = C.beyond.z != null ? C.beyond.z : visFloorAt(C.beyond.x, C.beyond.y, b.z); if(dq > 60 && dq < 900 && dq < bdq && hasLOS(C.beyond.x, C.beyond.y, q.x, q.y, bz0, q.z != null ? q.z : visFloorAt(q.x, q.y, bz0))){ bdq = dq; bestQ = q; } });
     if(bestQ) dirs.push({pt:bestQ, a:DM.atan2(bestQ.y-C.beyond.y, bestQ.x-C.beyond.x), w:bj, d:bdq}); };
   addD(zB); (BZ.nbr[zB]||[]).forEach(function(j){ addD(j); (BZ.nbr[j]||[]).forEach(addD); });
   dirs.sort(function(a, c){ return a.d - c.d; });

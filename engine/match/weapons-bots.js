@@ -53,8 +53,10 @@ var WEAPONS = {
 for(var wk in WEAPONS){ WEAPONS[wk].key = wk; WEAPONS[wk].fireIntervalTicks = 3840/WEAPONS[wk].rpm; } // 64 тика × 60с / rpm
 
 // ---------- bots ----------
-var SPEED = 150; // px/sec, full-speed movement
-var ACCEL = 700; // px/sec^2 — counter-strafe/acceleration rate (plan §3)
+// Реальная скорость M4 225 u/s = 90 px/s (RISK-05: задано в едином источнике до tuning.js)
+var SPEED = 90; // px/sec, full-speed movement
+var SPD_K = SPEED / 150;
+var ACCEL = 700 * SPD_K; // px/sec^2 — counter-strafe/acceleration rate (plan §3)
 var WALK_SPEED_FRAC = 0.5; // "тихий шаг" (план §3) — медленнее, но тише
 // одно окно свежести на два смежных механизма плана §3: как долго "видел
 // врага здесь" (§6 память) остаётся годным поводом для префайра, и как

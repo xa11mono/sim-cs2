@@ -17,7 +17,7 @@ const RULES = [
   { id: 'Р-3б', what: 'этаж по |z| <= число — правило этажа одно (будущий sameFloor)', parts: ['decide', 'engine'], re: /abs\([^()]*\bz\b[^()]*\)\s*<=?\s*[0-9]/ },
   { id: 'Р-4', what: 'нормировка угла своим кодом (% 2π, + 3π) — только DM (dmath)', parts: ['decide', 'engine', 'infra', 'watch'], re: /%\s*\(?\s*2\s*\*\s*(Math|DM)\.PI|(Math|DM)\.PI\s*\*\s*3/ },
   { id: 'Р-5', what: 'зерно случайности от id бота своим кодом: hashRand(… .id …) — будущий botRand(b, соль)', parts: ['decide', 'engine'], re: /hashRand\([^;]*\.id\b/ },
-  { id: 'Р-16', what: 'запись перезарядки (_reloading / reloadUntil) — только у боевого цикла', parts: ['decide', 'engine'], re: /\b(_reloading|reloadUntil)\s*=[^=]/ },
+  { id: 'Р-16', what: 'запись перезарядки (_reloading / reloadUntil и её сеттеры) — только у боевого цикла', parts: ['decide', 'engine'], re: /\b(_reloading|reloadUntil)\s*=[^=]|\b(reloadSetReloading|reloadSetReloadUntil)\s*\(/ },
   { id: 'Р-17', what: 'сцены проверки пишут позицию бота (x / baseX / y / baseY) напрямую', tools: /^tools\/.*scenarios[^/]*\.js$/, re: /\.(x|baseX|y|baseY)\s*=[^=]/ }
 ];
 function parse(t) { for (const [a, b] of [['', ''], ['', '\n})();'], ['(function(){\n', ''], ['(function(){\n', '\n})();']]) { try { return { ast: acorn.parse(a + t + b, { ecmaVersion: 'latest', allowReturnOutsideFunction: true, locations: true }), off: a.length }; } catch (e) {} } return null; }
@@ -32,9 +32,13 @@ function scanFile(file, text, rules, U) {
   for (const r of rules) {
     const add = pos => { const k = r.id + ' · ' + file + ' · ' + fnAt(pos); U[k] = (U[k] || 0) + 1; };
     if (r.re) { const g = new RegExp(r.re.source, 'g'); let m; while ((m = g.exec(code))) {
-      // Р-16: gen_maps дополнительно подтверждает ровно одну фактическую запись в функции владельца.
-      const owner = r.id === 'Р-16' && OWN[m[1]];
-      if (owner?.exclusive && owner.ownerFile === SRC.fileId(file) && owner.writer === fnAt(m.index)) continue;
+      // Р-16: разрешаем прямое владение в owners.json и вызовы сеттеров reloadSet* только из разрешённых модулей цикла/режимов/оружия.
+      if (r.id === 'Р-16') {
+        const fid = SRC.fileId(file);
+        if (m[2] && ['assist', 'fight', 'modes', 'items', 'round', 'sound'].includes(fid)) continue;
+        const owner = OWN[m[1]];
+        if (owner?.exclusive && owner.ownerFile === fid && owner.writer === fnAt(m.index)) continue;
+      }
       add(m.index);
     } }
     if (r.ast && P) walk.simple(P.ast, { CallExpression(n) { if (r.ast(n)) add(n.start - P.off); } });

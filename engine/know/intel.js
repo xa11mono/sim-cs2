@@ -327,10 +327,10 @@ function intelDeath(victim, killer, side){
       swC.forEach(function(q){ var da = Math.abs(DM.wrapPi(DM.atan2(q.y-kp.y, q.x-kp.x)-aV));
         var sc = Math.min(da, 0.8) - DM.hypot(q.x-o.x, q.y-o.y)/1500; if(sc > sBest){ sBest = sc; sw = q; } });
       sw = sw || {x:victim.x, y:victim.y};
-      if(!setPost(o, sw, kp, true, "tradeR").ok) return;   // (v378) занят задачей важнее размена (бомба, сейв) — арбитр места
-      taskSetProbeLock(o, 0); taskKeep(o, 0, "call");
+      if(!setPostRenew(o, "call", sw, kp, true, "tradeR").ok) return;   // (v378) занят задачей важнее размена (бомба, сейв) — арбитр места
+      taskSetProbeLock(o, 0);
       tradeStart(o, {x:victim.x, y:victim.y}, kp);
-      knowSound(o, {x:kp.x, y:kp.y, tick:tick, team:killer.team, src:killer.id, kind:"call"});
+      knowIntel(o, {x:kp.x, y:kp.y, z:kp.z, tick:tick, src:"call"}, "trade");
       if(k === 0) voiceLog(o.team, "trade"+victim.id, o.id, "размен за "+victim.id+"!");
     });
   }
@@ -407,7 +407,7 @@ function intelDeath(victim, killer, side){
       return;
     }
     tradeAlertSet(b, 150);
-    if(killer && kpKnown){ knowSound(b, {x:kpKnown.x, y:kpKnown.y, tick:tick, team:killer.team, src:killer.id, kind:"call"}); }
+    if(killer && kpKnown){ knowIntel(b, {x:kpKnown.x, y:kpKnown.y, z:kpKnown.z, tick:tick, src:"call"}, "trade"); }
   });
 }
 // лог коллов — не спамить: раз в 4с на команду+зону

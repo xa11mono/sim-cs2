@@ -7200,40 +7200,40 @@
     "shoot.js:69",
     "round.js:186",
     "tick-step.js:30",
-    "modes.js:152",
-    "modes.js:159",
-    "modes.js:162",
-    "modes.js:162",
-    "modes.js:162",
-    "modes.js:162",
-    "modes.js:162",
-    "modes.js:166",
+    "modes.js:153",
+    "modes.js:160",
+    "modes.js:163",
+    "modes.js:163",
+    "modes.js:163",
+    "modes.js:163",
+    "modes.js:163",
     "modes.js:167",
-    "modes.js:167",
-    "modes.js:167",
-    "modes.js:169",
-    "modes.js:169",
-    "modes.js:172",
-    "modes.js:175",
-    "modes.js:178",
-    "modes.js:178",
-    "modes.js:178",
+    "modes.js:168",
+    "modes.js:168",
+    "modes.js:168",
+    "modes.js:170",
+    "modes.js:170",
+    "modes.js:173",
+    "modes.js:176",
+    "modes.js:179",
+    "modes.js:179",
     "modes.js:179",
     "modes.js:180",
-    "modes.js:180",
-    "modes.js:180",
-    "modes.js:191",
-    "modes.js:191",
-    "modes.js:199",
+    "modes.js:181",
+    "modes.js:181",
+    "modes.js:181",
+    "modes.js:192",
+    "modes.js:192",
     "modes.js:200",
-    "modes.js:200"
+    "modes.js:201",
+    "modes.js:201"
    ]
   },
   {
    "var": "DLOG",
    "class": "диагностика",
    "read_by_core": [
-    "sites-spots.js:423",
+    "sites-spots.js:428",
     "knowledge.js:136",
     "knowledge.js:143",
     "look.js:39",
@@ -7244,8 +7244,8 @@
     "look-arbiter.js:220",
     "contact.js:445",
     "contact.js:445",
-    "lineups.js:357",
-    "lineups.js:379",
+    "lineups.js:358",
+    "lineups.js:380",
     "move.js:26",
     "move.js:26",
     "trace.js:9",
@@ -7442,15 +7442,15 @@
     "move.js:122",
     "move.js:123",
     "tick-step.js:29",
-    "modes.js:149",
-    "modes.js:149",
-    "modes.js:219",
-    "modes.js:224",
-    "modes.js:224",
+    "modes.js:150",
+    "modes.js:150",
+    "modes.js:220",
     "modes.js:225",
     "modes.js:225",
-    "modes.js:225",
-    "modes.js:226"
+    "modes.js:226",
+    "modes.js:226",
+    "modes.js:226",
+    "modes.js:227"
    ]
   },
   {
@@ -7495,25 +7495,24 @@
    "read_by_core": [
     "round.js:101",
     "round.js:101",
-    "modes.js:56",
-    "modes.js:60",
+    "modes.js:57",
     "modes.js:61",
-    "modes.js:61",
-    "modes.js:67",
+    "modes.js:62",
     "modes.js:68",
-    "modes.js:68",
-    "modes.js:160",
-    "modes.js:220",
-    "modes.js:220",
-    "src/snapshot.js:304",
-    "src/snapshot.js:304"
+    "modes.js:69",
+    "modes.js:69",
+    "modes.js:161",
+    "modes.js:221",
+    "modes.js:221",
+    "src/snapshot.js:306",
+    "src/snapshot.js:306"
    ]
   },
   {
    "var": "accumulator",
    "class": "показ",
    "read_by_core": [
-    "modes.js:242"
+    "modes.js:243"
    ]
   },
   {
@@ -7533,9 +7532,9 @@
     "damage.js:297",
     "damage.js:297",
     "damage.js:297",
-    "decide.js:347",
+    "decide.js:348",
     "round.js:108",
-    "modes.js:243"
+    "modes.js:244"
    ]
   },
   {
@@ -7560,8 +7559,7 @@
    "var": "paused",
    "class": "показ",
    "read_by_core": [
-    "problem-watch.js:128",
-    "src/snapshot.js:321"
+    "src/snapshot.js:323"
    ]
   },
   {
@@ -7574,7 +7572,7 @@
     "tick-step.js:163",
     "tick-step.js:167",
     "tick-step.js:167",
-    "modes.js:243",
+    "modes.js:244",
     "src/snapshot.js:238",
     "src/snapshot.js:238"
    ]
@@ -7600,7 +7598,7 @@
     "shoot.js:425",
     "round.js:108",
     "round.js:270",
-    "modes.js:243",
+    "modes.js:244",
     "src/snapshot.js:238",
     "src/snapshot.js:238"
    ]

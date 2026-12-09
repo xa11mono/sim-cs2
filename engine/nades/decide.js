@@ -201,7 +201,7 @@ function nadeBrains(){
     var mc = ts.filter(function(b){ return fireNadeCount(b.nades) > 0 && !b.nadeTask && DM.hypot(b.x-site.x, b.y-site.y) < 750 && !(bomb.state === "carried" && bomb.carrier === b); })[0];
     var molLeft = ts.reduce(function(a, b){ return a + fireNadeCount(b.nades); }, 0);
     if(mc && (molLeft >= 2 || aliveCount("CT") <= 1)){
-      var cands = POS[tt.site].ctHold.map(function(n){ return zonePoint(n, site); }).filter(function(q){ return q && DM.hypot(q.x-mc.x, q.y-mc.y) < 650 && DM.hypot(q.x-mc.x, q.y-mc.y) > 160 && !hasLOS(mc.x, mc.y, q.x, q.y) && !fires.some(function(f){ return DM.hypot(f.x-q.x, f.y-q.y) < 120; }); })
+      var cands = POS[tt.site].ctHold.map(function(n){ return zonePoint(n, site); }).filter(function(q){ return q && DM.hypot(q.x-mc.x, q.y-mc.y) < 650 && DM.hypot(q.x-mc.x, q.y-mc.y) > 160 && !hasLOS(mc.x, mc.y, q.x, q.y, mc.z, q.z != null ? q.z : visFloorAt(q.x, q.y, mc.z)) && !fires.some(function(f){ return DM.hypot(f.x-q.x, f.y-q.y) < 120; }); })
         .sort(function(a, c){ return DM.hypot(a.x-mc.x, a.y-mc.y) - DM.hypot(c.x-mc.x, c.y-mc.y); });
       if(cands[0] && assignNade(mc, fireNadeOwned(mc), cands[0], "выжечь угол «"+(zoneUserName(zoneIdAt(cands[0].x, cands[0].y)) || "угол")+"»", {now:true, range:700}).ok){
         nadeFlags.molClear = true; logEvent(mc.id+": не знаю, есть ли кто в «"+(zoneUserName(zoneIdAt(cands[0].x, cands[0].y)) || "углу")+"», — выжигаю перед заходом"); }

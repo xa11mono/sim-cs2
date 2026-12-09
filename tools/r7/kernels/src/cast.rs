@@ -66,7 +66,8 @@ fn bevel_push(pl: &mut Vec<f64>, x0: f64, y0: f64, z0: f64, x1: f64, y1: f64, z1
 }
 #[inline] fn jmin3(a: f64, b: f64, c: f64) -> f64 { jmin(jmin(a, b), c) }
 #[inline] fn jmax3(a: f64, b: f64, c: f64) -> f64 { jmax(jmax(a, b), c) }
-// m3TriPlanes: плоскость треугольника (обе стороны), три боковые, скосы рамки; None — вырожденный
+// Точный 13-осевой SAT (как m3TriPlanes в engine/map/geometry3d.js):
+// нормаль грани ±n, 3 мировые оси (bevel_push) и до 9 пар (ребро × мировая ось).
 fn tri_planes(t: &[f32], o: usize) -> Option<Vec<f64>> {
     let v = |i: usize| t[o + i] as f64;
     let (px, py, pz, qx, qy, qz, wx, wy, wz) = (v(0), v(1), v(2), v(3), v(4), v(5), v(6), v(7), v(8));
@@ -75,22 +76,32 @@ fn tri_planes(t: &[f32], o: usize) -> Option<Vec<f64>> {
     if l < 1e-6 { return None }
     nx /= l; ny /= l; nz /= l;
     let d = nx*px + ny*py + nz*pz; let mut pl = vec![nx, ny, nz, d, -nx, -ny, -nz, -d];
-    let vv = [px, py, pz, qx, qy, qz, wx, wy, wz];
-    for a in 0..3 { let b = (a + 1) % 3; let c = (a + 2) % 3;
-        let (ex, ey, ez) = (vv[b*3]-vv[a*3], vv[b*3+1]-vv[a*3+1], vv[b*3+2]-vv[a*3+2]);
-        let (mut mx, mut my, mut mz) = (ey*nz - ez*ny, ez*nx - ex*nz, ex*ny - ey*nx); let ml = hypot3(mx, my, mz); if ml < 1e-9 { return None }
-        mx /= ml; my /= ml; mz /= ml;
-        if mx*(vv[c*3]-vv[a*3]) + my*(vv[c*3+1]-vv[a*3+1]) + mz*(vv[c*3+2]-vv[a*3+2]) > 0.0 { mx = -mx; my = -my; mz = -mz; }
-        pl.extend_from_slice(&[mx, my, mz, mx*vv[a*3] + my*vv[a*3+1] + mz*vv[a*3+2]]);
-    }
     bevel_push(&mut pl, jmin3(px, qx, wx), jmin3(py, qy, wy), jmin3(pz, qz, wz), jmax3(px, qx, wx), jmax3(py, qy, wy), jmax3(pz, qz, wz));
+    let edges = [e1x, e1y, e1z, wx - qx, wy - qy, wz - qz, px - wx, py - wy, pz - wz];
+    for ei in 0..3 {
+        let (ex, ey, ez) = (edges[ei*3], edges[ei*3 + 1], edges[ei*3 + 2]);
+        for ai in 0..3 {
+            let (mut ax, mut ay, mut az) = match ai {
+                0 => (0.0, ez, -ey),
+                1 => (-ez, 0.0, ex),
+                _ => (ey, -ex, 0.0),
+            };
+            let al = hypot3(ax, ay, az);
+            if al < 1e-6 { continue }
+            ax /= al; ay /= al; az /= al;
+            let d0 = ax*px + ay*py + az*pz;
+            let d1 = ax*qx + ay*qy + az*qz;
+            let d2 = ax*wx + ay*wy + az*wz;
+            pl.extend_from_slice(&[ax, ay, az, jmax3(d0, d1, d2), -ax, -ay, -az, -jmin3(d0, d1, d2)]);
+        }
+    }
     Some(pl)
 }
 
 impl Geo {
     // m3NadeTrace (engine/map/geometry3d.js): ход кубика гранаты ±r от A к B — первое касание. out: [вид (0 — нет, 1 — треуг., 2 — блок,
     // 3 — укрытие), доля хода f, номер, nx, ny, nz]
-    pub fn nade_trace(&mut self, ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, r: f64, skin: f64, out: &mut [f64; 7]) {
+    pub fn nade_trace(&mut self, ax: f64, ay: f64, az: f64, bx: f64, by: f64, bz: f64, r: f64, skin: f64, surface: f64, out: &mut [f64; 7]) {
         out[0] = 0.0;
         let (dx, dy, dz) = (bx - ax, by - ay, bz - az);
         self.nstamp = self.nstamp.wrapping_add(1); if self.nstamp == 0 || self.nstamp as f64 > 4e9 { for s in self.nseen_t.iter_mut() { *s = 0 } for s in self.nseen_h.iter_mut() { *s = 0 } self.nstamp = 1; }
@@ -107,7 +118,7 @@ impl Geo {
                 if (self.tri_flag[k] & 2) == 0 || (self.tri_z[k*2] as f64) > z1 || (self.tri_z[k*2+1] as f64) < z0 { continue }
                 let k4 = k * 4; if (self.tri_xy[k4] as f64) > x1 || (self.tri_xy[k4+1] as f64) < x0 || (self.tri_xy[k4+2] as f64) > y1 || (self.tri_xy[k4+3] as f64) < y0 { continue }
                 if let Some(tp) = tri_planes(&self.tri, k * 9) { if let Some(h) = box_planes(&tp, ax, ay, az, dx, dy, dz, r, skin) {
-                    if best.map_or(true, |bb| h.0 < bb.0) { best = Some((h.0, h.1, h.2, h.3, 1, k)) } } }
+                    if (surface == 0.0 || h.3 * surface > 0.7) && best.map_or(true, |bb| h.0 < bb.0) { best = Some((h.0, h.1, h.2, h.3, 1, k)) } } }
             }
             for n in self.bhull_off[b] as usize..self.bhull_off[b + 1] as usize { let hh = self.bhull[n] as usize;
                 if self.nseen_h[hh] == stamp { continue } self.nseen_h[hh] = stamp;
@@ -116,13 +127,13 @@ impl Geo {
                 if hb(0) > x1 || hb(3) < x0 || hb(1) > y1 || hb(4) < y0 || hb(2) > z1 || hb(5) < z0 { continue }
                 let mut pl = Vec::with_capacity(48); for q in self.hull_off[hh] as usize..self.hull_off[hh+1] as usize { for c in 0..4 { pl.push(self.hull_p[q*4 + c] as f64) } }
                 bevel_push(&mut pl, hb(0), hb(1), hb(2), hb(3), hb(4), hb(5));
-                if let Some(h) = box_planes(&pl, ax, ay, az, dx, dy, dz, r, skin) { if best.map_or(true, |bb| h.0 < bb.0) { best = Some((h.0, h.1, h.2, h.3, 2, hh)) } }
+                if let Some(h) = box_planes(&pl, ax, ay, az, dx, dy, dz, r, skin) { if (surface == 0.0 || h.3 * surface > 0.7) && best.map_or(true, |bb| h.0 < bb.0) { best = Some((h.0, h.1, h.2, h.3, 2, hh)) } }
             }
             i += 1.0; } j += 1.0; }
         for (fi, f) in self.fill.iter().enumerate() { let bx0 = &f.bx;
             if bx0[0] > x1 || bx0[3] < x0 || bx0[1] > y1 || bx0[4] < y0 || bx0[2] > z1 || bx0[5] < z0 { continue }
             let mut pf = Vec::with_capacity(f.pl.len()*4 + 24); for p in &f.pl { pf.extend_from_slice(p) } bevel_push(&mut pf, bx0[0], bx0[1], bx0[2], bx0[3], bx0[4], bx0[5]);
-            if let Some(h) = box_planes(&pf, ax, ay, az, dx, dy, dz, r, skin) { if best.map_or(true, |bb| h.0 < bb.0) { best = Some((h.0, h.1, h.2, h.3, 3, fi)) } }
+            if let Some(h) = box_planes(&pf, ax, ay, az, dx, dy, dz, r, skin) { if (surface == 0.0 || h.3 * surface > 0.7) && best.map_or(true, |bb| h.0 < bb.0) { best = Some((h.0, h.1, h.2, h.3, 3, fi)) } }
         }
         if let Some(bb) = best { out[0] = bb.4 as f64; out[1] = bb.0; out[2] = bb.5 as f64; out[3] = bb.1; out[4] = bb.2; out[5] = bb.3; }
     }

@@ -8,6 +8,7 @@
 var DEMOV = {on: false, i: 0, R: null, t0: 0, BOT: {}, ei: 0, allow: false};
 var SANDBOX = {on: false, sel: null, drag: null, place: null, last: 0};
 var WARM = {on:false};
+var WARM_SNAP = null;
 var RC_HALF = null;
 // (28.11, Scenario Lab S-3) закреплённые условия сценария лаборатории — вход матча, как настройки: {tTac: id тактики T (MAP.tactics.tTactics),
 // ctSetup: id расстановки CT (MAP.tactics.ctSetups)}; null — обычный матч (выбор как всегда). Читают только хозяева выбора: chooseTactic
@@ -48,8 +49,8 @@ function warmStart(n, rnd){
   freshMatch(n);
   // (v313) снимок матча до разминки: в разминке работает настоящая стрельба (знание, войс, память матча) — после неё матч
   // восстанавливается из снимка ровно таким, каким был бы без разминки
-  var snap = (typeof mkSnapshot === "function") ? mkSnapshot() : null;
-  WARM = {on:true, n:n, left:len, total:len, snap:snap, match:(mh<10?"0":"")+mh+":"+(mm?"30":"00")};
+  WARM_SNAP = (typeof mkSnapshot === "function") ? mkSnapshot() : null;
+  WARM = {on:true, n:n, left:len, total:len, match:(mh<10?"0":"")+mh+":"+(mm?"30":"00")};
   roundState = "warmup"; killfeed = []; KF_DIRTY = true;   // (Р5, 27.11) киллфид рисует кадр; кнопку и прочий показ — warmShow (view/warmup.js) у вызывающего
   bots.forEach(function(b){ warmSpawn(b, rnd); });
   KF_DIRTY = true;
@@ -58,7 +59,7 @@ function warmStart(n, rnd){
 // (Р5, 27.11) ответ: true — разминка кончилась (показ вызывающего: warmShow(false))
 function warmEnd(){
   if(!WARM.on) return false;
-  var n = WARM.n, snap = WARM.snap; WARM = {on:false};
+  var n = WARM.n, snap = WARM_SNAP; WARM = {on:false}; WARM_SNAP = null;
   freshMatch(n); if(snap && typeof mkRestore === "function") mkRestore(snap);
   killfeed = []; voiceLines = []; clockPause(false);
   return true;

@@ -12,7 +12,7 @@ function labChapters(R, P){
   var tac = P.tactic || null, style = tac ? tac.style : null, real = tac ? tac.site : null, fake = tac && tac.style === "fake" ? (MAP.tactics.tTactics.filter(function(t){ return t.id === tac.id; })[0] || {}).fake || (real === "A" ? "B" : "A") : null;
   var team = function(id){ var L = (R.start && R.start.loadout) || {}; return L[id] ? L[id].team : null; };
   var site = function(x, y){ var a = SITES.A, b = SITES.B, m = typeof GEO !== "undefined" && GEO.ctMid, d = function(p){ return p ? (x - p.x)*(x - p.x) + (y - p.y)*(y - p.y) : Infinity; };
-    var L = [["A", d(a)], ["B", d(b)], ["mid", d(m)]].sort(function(p, q){ return p[1] - q[1]; }); return L[0][0]; };
+    var L = [{k: "A", d: d(a)}, {k: "B", d: d(b)}, {k: "mid", d: d(m)}].sort(function(p, q){ return p.d - q.d; }); return L[0].k; };
   var E = R.ev, first = function(f){ for(var i = 0; i < E.length; i++) if(f(E[i])) return E[i].t; return null; }, lastOf = function(f){ for(var i = E.length - 1; i >= 0; i--) if(f(E[i])) return E[i].t; return null; };
   var t0 = R.t0, live = first(function(e){ return e.k === "live"; }) || (R.start ? R.start.tick : null), endT = first(function(e){ return e.k === "roundEnd"; }), last = R.end ? R.end.tick : R.tick || t0;
   var ph = function(n){ return first(function(e){ return e.k === "phase" && e.a === n; }); };
