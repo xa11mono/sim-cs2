@@ -90,8 +90,9 @@
 | map-cover.js:60 | #medCH | change | меняет игру | medCApply |  | нет автотеста |
 | map-cover.js:61 | #medCAuto | click | меняет игру | medCAuto |  | нет автотеста |
 | map-cover.js:62 | #medCDel | click | меняет игру | medCDelete |  | нет автотеста |
-| map-cover.js:251 | cv | mousedown | меняет игру | draw |  | нет автотеста |
-| map-cover.js:261 | #chkWallbang | change | меняет игру | draw |  | автотест |
+| map-cover.js:391 | cv | mousemove | меняет игру | draw |  | нет автотеста |
+| map-cover.js:406 | cv | mousedown | меняет игру | draw |  | нет автотеста |
+| map-cover.js:430 | #chkWallbang | change | меняет игру | draw |  | автотест |
 | map-heights.js:151 | cv | mousemove | меняет игру | hgtTipText |  | нет автотеста |
 | map-heights.js:210 | b | click | меняет игру | medHApply |  | нет автотеста |
 | map-heights.js:211 | b | click | меняет игру | medHApply |  | нет автотеста |
@@ -195,8 +196,7 @@
 | lineup-editor.js:207 | — | setTimeout | только показ |  |  | нет автотеста |
 | look-debug.js:106 | #chkLookDbg | change | только показ |  |  | автотест |
 | map-cover.js:58 | b | click | только показ |  |  | нет автотеста |
-| map-cover.js:238 | cv | mousemove | только показ |  |  | нет автотеста |
-| map-cover.js:250 | cv | mouseleave | только показ |  |  | нет автотеста |
+| map-cover.js:405 | cv | mouseleave | только показ |  |  | нет автотеста |
 | map-heights.js:162 | cv | mouseleave | только показ |  |  | нет автотеста |
 | map-heights.js:163 | #chkHeights | change | только показ |  |  | автотест |
 | map-heights.js:209 | b | click | только показ |  |  | нет автотеста |

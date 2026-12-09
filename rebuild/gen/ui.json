@@ -100,7 +100,9 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "LADDERS_PHYS",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -135,7 +137,9 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "LADDERS_PHYS",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -172,7 +176,9 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "LADDERS_PHYS",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -228,6 +234,8 @@
     ".roamTarget",
     ".x",
     ".y",
+    "LADDERS_PHYS",
+    "NAV_GRAPH_VER",
     "userZonesSaveTimer"
    ],
    "map_via_calls": [
@@ -264,6 +272,8 @@
     ".roamTarget",
     ".x",
     ".y",
+    "LADDERS_PHYS",
+    "NAV_GRAPH_VER",
     "userZonesSaveTimer"
    ],
    "map_via_calls": [
@@ -298,6 +308,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -305,14 +316,14 @@
     ".roamTarget",
     ".x",
     ".y",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast",
-    "beliefSeen",
-    "zoneLayerRebuildTimer"
+    "beliefLast"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -347,6 +358,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -354,14 +366,14 @@
     ".roamTarget",
     ".x",
     ".y",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast",
-    "beliefSeen",
-    "zoneLayerRebuildTimer"
+    "beliefLast"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -766,6 +778,7 @@
     "._lkZ",
     "._nv",
     ".alive",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -773,13 +786,12 @@
     ".roamTarget",
     ".x",
     ".y",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
-    "REACH_SRC",
-    "belief",
-    "beliefLast",
-    "beliefSeen"
+    "REACH_SRC"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -843,6 +855,7 @@
     "._lkZ",
     "._nv",
     ".alive",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -850,13 +863,12 @@
     ".roamTarget",
     ".x",
     ".y",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
-    "REACH_SRC",
-    "belief",
-    "beliefLast",
-    "beliefSeen"
+    "REACH_SRC"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -921,6 +933,7 @@
     "._lkZ",
     "._nv",
     ".alive",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -928,13 +941,12 @@
     ".roamTarget",
     ".x",
     ".y",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
-    "REACH_SRC",
-    "belief",
-    "beliefLast",
-    "beliefSeen"
+    "REACH_SRC"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1097,6 +1109,7 @@
     "._lkZ",
     "._nv",
     ".alive",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1105,12 +1118,11 @@
     ".x",
     ".y",
     ".z",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
-    "REACH_E",
-    "REACH_SRC",
-    "belief",
-    "beliefLast"
+    "REACH_E"
    ],
    "map_via_calls": [
     "BUILTIN_OFF",
@@ -1155,6 +1167,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1163,14 +1176,13 @@
     ".x",
     ".y",
     ".z",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief",
-    "beliefLast",
-    "beliefSeen",
-    "userZonesSaveTimer"
+    "belief"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1208,6 +1220,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1216,14 +1229,13 @@
     ".x",
     ".y",
     ".z",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief",
-    "beliefLast",
-    "beliefSeen",
-    "zoneLayerRebuildTimer"
+    "belief"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1267,6 +1279,7 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
+    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1275,14 +1288,13 @@
     ".x",
     ".y",
     ".z",
+    "LADDERS_PHYS",
     "LAST_CLEAR",
+    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief",
-    "beliefLast",
-    "beliefSeen",
-    "userZonesSaveTimer"
+    "belief"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1320,7 +1332,9 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "LADDERS_PHYS",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1358,7 +1372,9 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z"
+    ".z",
+    "LADDERS_PHYS",
+    "NAV_GRAPH_VER"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1880,23 +1896,32 @@
   },
   {
    "file": "map-cover.js",
-   "line": 238,
+   "line": 391,
    "what": "событие",
    "el": "cv",
    "ev": "mousemove",
    "keys": [],
-   "class": "только показ",
-   "commands": [],
+   "class": "меняет игру",
+   "commands": [
+    "draw"
+   ],
    "direct_game": [],
    "direct_fields": [],
    "direct_map": [],
-   "game_via_calls": [],
-   "map_via_calls": [],
+   "game_via_calls": [
+    "._nv",
+    ".alive",
+    ".path"
+   ],
+   "map_via_calls": [
+    "_WB",
+    "_WBn"
+   ],
    "localStorage": false
   },
   {
    "file": "map-cover.js",
-   "line": 250,
+   "line": 405,
    "what": "событие",
    "el": "cv",
    "ev": "mouseleave",
@@ -1912,7 +1937,7 @@
   },
   {
    "file": "map-cover.js",
-   "line": 251,
+   "line": 406,
    "what": "событие",
    "el": "cv",
    "ev": "mousedown",
@@ -1923,9 +1948,7 @@
    ],
    "direct_game": [],
    "direct_fields": [],
-   "direct_map": [
-    "chkWallbang"
-   ],
+   "direct_map": [],
    "game_via_calls": [
     "._nv",
     ".alive",
@@ -1939,7 +1962,7 @@
   },
   {
    "file": "map-cover.js",
-   "line": 261,
+   "line": 430,
    "what": "событие",
    "el": "#chkWallbang",
    "ev": "change",
@@ -7121,14 +7144,14 @@
    "var": "BEEP_FINAL",
    "class": "показ",
    "read_by_core": [
-    "journal.js:164"
+    "journal.js:165"
    ]
   },
   {
    "var": "BEEP_NEXT",
    "class": "показ",
    "read_by_core": [
-    "journal.js:165"
+    "journal.js:166"
    ]
   },
   {
@@ -7157,33 +7180,33 @@
     "shoot.js:69",
     "round.js:185",
     "tick-step.js:30",
-    "modes.js:151",
-    "modes.js:158",
-    "modes.js:161",
-    "modes.js:161",
-    "modes.js:161",
-    "modes.js:161",
-    "modes.js:161",
-    "modes.js:165",
+    "modes.js:152",
+    "modes.js:159",
+    "modes.js:162",
+    "modes.js:162",
+    "modes.js:162",
+    "modes.js:162",
+    "modes.js:162",
     "modes.js:166",
-    "modes.js:166",
-    "modes.js:166",
-    "modes.js:168",
-    "modes.js:168",
-    "modes.js:171",
-    "modes.js:174",
-    "modes.js:177",
-    "modes.js:177",
-    "modes.js:177",
+    "modes.js:167",
+    "modes.js:167",
+    "modes.js:167",
+    "modes.js:169",
+    "modes.js:169",
+    "modes.js:172",
+    "modes.js:175",
+    "modes.js:178",
+    "modes.js:178",
     "modes.js:178",
     "modes.js:179",
-    "modes.js:179",
-    "modes.js:179",
-    "modes.js:190",
-    "modes.js:190",
-    "modes.js:198",
+    "modes.js:180",
+    "modes.js:180",
+    "modes.js:180",
+    "modes.js:191",
+    "modes.js:191",
     "modes.js:199",
-    "modes.js:199"
+    "modes.js:200",
+    "modes.js:200"
    ]
   },
   {
@@ -7235,7 +7258,7 @@
     "trace.js:50",
     "trace.js:50",
     "trace.js:52",
-    "trace.js:70",
+    "trace.js:67",
     "src/snapshot.js:94",
     "src/snapshot.js:94",
     "src/snapshot.js:118",
@@ -7264,40 +7287,6 @@
     "knowledge.js:322",
     "knowledge.js:322"
    ]
-  },
-  {
-   "var": "LABREC",
-   "class": "диагностика",
-   "read_by_core": [
-    "lab-rec.js:12",
-    "lab-rec.js:23",
-    "lab-rec.js:27",
-    "lab-rec.js:53",
-    "lab-rec.js:69",
-    "lab-rec.js:95",
-    "lab-rec.js:104",
-    "lab-rec.js:104",
-    "lab-rec.js:117"
-   ]
-  },
-  {
-   "var": "LABREC_HOOKED",
-   "class": "диагностика",
-   "read_by_core": [
-    "lab-rec.js:11"
-   ]
-  },
-  {
-   "var": "LAB_CH_NAME",
-   "class": "показ",
-   "read_by_core": [
-    "lab-chapters.js:54"
-   ]
-  },
-  {
-   "var": "LAB_SIT_NAME",
-   "class": "показ",
-   "read_by_core": []
   },
   {
    "var": "LOG_DIRTY",
@@ -7397,15 +7386,15 @@
     "move.js:122",
     "move.js:123",
     "tick-step.js:29",
-    "modes.js:148",
-    "modes.js:148",
-    "modes.js:216",
-    "modes.js:221",
-    "modes.js:221",
-    "modes.js:222",
-    "modes.js:222",
-    "modes.js:222",
-    "modes.js:223"
+    "modes.js:149",
+    "modes.js:149",
+    "modes.js:219",
+    "modes.js:224",
+    "modes.js:224",
+    "modes.js:225",
+    "modes.js:225",
+    "modes.js:225",
+    "modes.js:226"
    ]
   },
   {
@@ -7457,9 +7446,9 @@
     "modes.js:67",
     "modes.js:68",
     "modes.js:68",
-    "modes.js:159",
-    "modes.js:217",
-    "modes.js:217",
+    "modes.js:160",
+    "modes.js:220",
+    "modes.js:220",
     "src/snapshot.js:304",
     "src/snapshot.js:304"
    ]
@@ -7468,7 +7457,7 @@
    "var": "accumulator",
    "class": "показ",
    "read_by_core": [
-    "modes.js:239"
+    "modes.js:242"
    ]
   },
   {
@@ -7490,7 +7479,7 @@
     "damage.js:297",
     "decide.js:315",
     "round.js:107",
-    "modes.js:240"
+    "modes.js:243"
    ]
   },
   {
@@ -7498,15 +7487,15 @@
    "class": "показ",
    "read_by_core": [
     "smoke-react.js:90",
-    "smoke-react.js:256",
+    "smoke-react.js:259",
     "journal.js:107",
     "journal.js:121",
     "journal.js:126",
-    "items.js:61",
+    "items.js:64",
     "shoot.js:334",
     "shoot.js:398",
     "tick-jump.js:10",
-    "tick-step.js:162",
+    "tick-step.js:163",
     "src/snapshot.js:240",
     "src/snapshot.js:240"
    ]
@@ -7526,10 +7515,10 @@
     "round.js:107",
     "round.js:270",
     "tick-jump.js:10",
-    "tick-step.js:162",
-    "tick-step.js:166",
-    "tick-step.js:166",
-    "modes.js:240",
+    "tick-step.js:163",
+    "tick-step.js:167",
+    "tick-step.js:167",
+    "modes.js:243",
     "src/snapshot.js:238",
     "src/snapshot.js:238"
    ]
@@ -7543,11 +7532,11 @@
     "smoke-react.js:90",
     "smoke-react.js:90",
     "smoke-react.js:90",
-    "smoke-react.js:256",
-    "smoke-react.js:256",
-    "smoke-react.js:256",
-    "smoke-react.js:257",
-    "smoke-react.js:257",
+    "smoke-react.js:259",
+    "smoke-react.js:259",
+    "smoke-react.js:259",
+    "smoke-react.js:260",
+    "smoke-react.js:260",
     "shoot.js:398",
     "shoot.js:400",
     "shoot.js:400",
@@ -7555,7 +7544,7 @@
     "shoot.js:425",
     "round.js:107",
     "round.js:269",
-    "modes.js:240",
+    "modes.js:243",
     "src/snapshot.js:238",
     "src/snapshot.js:238"
    ]
@@ -7824,8 +7813,8 @@
    "field": "_runWhy",
    "class": "диагностика",
    "read_by_core": [
-    "trace.js:69",
-    "trace.js:69"
+    "trace.js:66",
+    "trace.js:66"
    ]
   },
   {
@@ -7838,8 +7827,8 @@
    "class": "диагностика",
    "read_by_core": [
     "problem-watch.js:12",
-    "trace.js:69",
-    "trace.js:69"
+    "trace.js:66",
+    "trace.js:66"
    ]
   },
   {
@@ -7861,7 +7850,7 @@
    "class": "диагностика",
    "read_by_core": [
     "problem-watch.js:12",
-    "trace.js:69"
+    "trace.js:66"
    ]
   },
   {

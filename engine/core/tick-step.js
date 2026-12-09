@@ -47,6 +47,7 @@ function stepTick(){
     lkpTick();
     // 4c. Решения команд и гранат (на актуальном знании тика t)
     teamBrains();
+    if(typeof dlogAfterTeamBrains === "function") dlogAfterTeamBrains();
     if(roundState !== "live") return;
     nadeBrains();
     updateNadeTasks();

@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 2A завершена и верифицирована; переход к Фазе 2B).
+Последнее обновление: 2026-12-09 (Фаза 2B завершена и верифицирована; переход к Фазе 3).
 
 ## 1. Состояние репозитория и окружения
 
@@ -66,6 +66,21 @@
   - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests`).
   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0`.
 - **Следующий шаг:** Фаза 2B (`AD-09` полная 3D-цепочка прострелов `DEF-E05`, 3D-дым `fireSmoked`, UI-слой «Прострелы» `DEF-B05` / `MARK-18`, точечные фиксы диагностики `DEF-E07`).
+
+## 2e. Итоги Фазы 2B (завершена)
+
+- **Что исправлено и подтверждено:**
+  - 3D-цепь прострелов и 3D-огонь/дым (`DEF-E05`, `AD-09`, `engine/match/items.js`, `engine/nades/smoke-react.js`, `engine/map/geometry3d.js`, `engine/bot/look-arbiter.js`, `engine/nades/smoke.js`): `bulletVictim` всегда проверяет `lz` по 3D-высоте (даже при `skip === null`, с fallback при изолированном `vm`) и проверяет луч от `wbExit.z` через `visLine`; `blindBullet`/`wallbangBullet` передают `ez` и не блокируются мягким `b._fc` (запрет только при `forcedRetreat` или `ph === "cover"`); `m3TraceSolids` разрешает склейку только при реальном треугольнике `h2.tri !== undefined`, без тонких материалов на разрыве `> 20 u` и без air-gap с полом внутри разрыва; `b._spam.wb`/`urgent` имеет вес `8` в арбитре (выше максимума `contact` `7.2`, не перебивает видимого врага); `fireSmoked` учитывает 3D-высоту дыма (`flZ < sm.z - 24 || flZ > sm.z + 128`).
+  - UI-слой «Прострелы» (`DEF-B05`, `MARK-18`, `view/editors/map-cover.js`): добавлен кэшированный полнокартный VPK-скан `wbVpkScan()` (**752** VPK-прострела Mirage: `362 AK/M4 + 390 AWP-only`; **362** Ancient: `174 AK/M4 + 188 AWP-only`), луч наведения `WB_VPK_HOVER`, 2-колоночная легенда `wbLegend` без перекрытия `#plT`/`#plCT`/`#econ`/`#scoreboard`/`#voice`, выбор этажей `Alt+клик` в пробе.
+  - Точечные фиксы диагностики и режимов (`DEF-E07`, `engine/core/modes.js`, `engine/debug/lab-rec.js`, `engine/debug/trace.js`, `engine/core/tick-step.js`, `engine/match/journal.js`, `engine/nades/self.js`): `sbTick` ведёт `roundStartTick`, `dvPlace`/`dvTick` сохраняют `z`, починены `labSit("sideswitch")` (`SIDE_TEAM.T + "|" + SIDE_TEAM.CT`) и 3D `behind`/прыжок, удалён runtime monkey-patch `teamBrains` (явная `dlogAfterTeamBrains()` в `tick-step.js`), `roundClutchResult` использует `nick(clutchInfo.id)`, `_dumpVoice !== roundNum`.
+  - Контракты и публикации: `rebuild/state_classes.json` (`g:WB_VPK_C`, `g:WB_VPK_HOVER`, `не размечено 0`), `rebuild/gen/*`, `tools/dev/verify_fast.py` (включён `v653_phase2b_wallbang_smoke3d_diag.test.js`), пересобраны `mirage-radar.html`, `ancient-radar.html` и оба `data/maps/{mirage,ancient}/nadeguess.json`.
+- **Доказательства BEFORE/AFTER и верификация:**
+  - `rebuild/perf-audit/v653_phase2b/before_test_fail.txt` (`5/5` fail BEFORE) -> `rebuild/perf-audit/v653_phase2b/after_test_pass.txt` (`5/5` pass AFTER + `v649_p1_fixes.test.js` `3/3` pass, EXIT 0).
+  - Визуальные скриншоты `rebuild/perf-audit/v653_phase2b/mirage_wallbang_layer.png` и `ancient_wallbang_layer.png`: полные VPK-прострелы и 2-колоночная легенда по центру снизу без наложения HUD.
+  - Мутационная проверка `rebuild/perf-audit/v653_phase2b/mutation_check.json`: `4/4` мутации (`M2B.1..M2B.4`) перехвачены (`KILLED: true`).
+  - `node tools/sim.js check` (`EXIT 0`), `python src/mkpub.py` (`EXIT 0`), `python tools/dev/verify_fast.py --no-cache` (`8/8 PASS`).
+  - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0`.
+- **Следующий шаг:** Фаза 3 (`AD-05` единый конвейер взгляда, `DEF-C01..C05`, `DEF-C15`, отметки 4, 5, 10).
 
 ## 2a. Что уже выполнено и подтверждено (Wave 0–4)
 

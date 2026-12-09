@@ -148,9 +148,10 @@ function roundClutchResult(winner){
   var clutch = clutchInfo && winner && clutchInfo.team === winner;
   if(clutch){
     clutchShown = clutchInfo.id;
-    showEv("banner", "КЛАТЧ 1v"+clutchInfo.n+" — "+clutchInfo.id+"!", winner, 3200);
-    logEvent("Клатч выигран: "+clutchInfo.id+" (1v"+clutchInfo.n+")", true);
-    feedEvent("clutch", "Клатч 1 на "+clutchInfo.n+" — "+clutchInfo.id);
+    var cName = nick(clutchInfo.id);
+    showEv("banner", "КЛАТЧ 1v"+clutchInfo.n+" — "+cName+"!", winner, 3200);
+    logEvent("Клатч выигран: "+cName+" (1v"+clutchInfo.n+")", true);
+    feedEvent("clutch", "Клатч 1 на "+clutchInfo.n+" — "+cName);
   }
 }
 // (17.11) расписание писка бомбы — в тике (tick), как было; звук и вспышка кромки — события показа (перенесено из 680)

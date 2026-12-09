@@ -849,6 +849,7 @@
    "mech": "след решений (Р3.3) вне состояния игры: DLOG по номеру бота, dlog / dlogOf; инструмент why (tools/marks/why.js)",
    "owns": [
     "dlog",
+    "dlogAfterTeamBrains",
     "dlogBot",
     "dlogOf",
     "dlogTeam"

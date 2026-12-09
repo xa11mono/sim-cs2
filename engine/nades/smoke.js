@@ -75,10 +75,13 @@ function fireSmoked(f, smokesList){
       var age = tick - f.born;
       for(var i = 0; i < f.flames.length; i++){
         var fl = f.flames[i];
+        var flZ = fl.z != null ? fl.z : f.z;
+        if(sm.z != null && flZ != null && (flZ < sm.z - 24 || flZ > sm.z + 128)) continue;
         if(age >= fl.delay && DM.hypot(sm.x - fl.x, sm.y - fl.y) < sr + fl.r*1.15) return true;
       }
       return false;
     }
+    if(sm.z != null && f.z != null && (f.z < sm.z - 24 || f.z > sm.z + 128)) return false;
     return DM.hypot(sm.x - f.x, sm.y - f.y) < sr + r0*MOLLY_SMOKE_TOUCH;
   });
 }

@@ -1,0 +1,43 @@
+{
+  "phase": "2B",
+  "total": 4,
+  "killed": 4,
+  "results": [
+    {
+      "id": "M2B.1",
+      "req": "DEF-E05",
+      "file": "engine/match/items.js",
+      "pattern": "T2B\\.1",
+      "exitCode": 1,
+      "killed": true,
+      "tail": "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'CT1',\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+    },
+    {
+      "id": "M2B.2",
+      "req": "DEF-E05",
+      "file": "engine/bot/look-arbiter.js",
+      "pattern": "T2B\\.2",
+      "exitCode": 1,
+      "killed": true,
+      "tail": "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'contact',\n    expected: 'spam',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+    },
+    {
+      "id": "M2B.3",
+      "req": "AD-09",
+      "file": "engine/nades/smoke.js",
+      "pattern": "T2B\\.3",
+      "exitCode": 1,
+      "killed": true,
+      "tail": "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+    },
+    {
+      "id": "M2B.4",
+      "req": "DEF-E07",
+      "file": "engine/core/modes.js",
+      "pattern": "T2B\\.4",
+      "exitCode": 1,
+      "killed": true,
+      "tail": "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 0,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+    }
+  ]
+}

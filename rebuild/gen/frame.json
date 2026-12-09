@@ -151,6 +151,7 @@
   "DM": {
    "from": "dmath.ts",
    "by": [
+    "map-cover",
     "view3d-frame"
    ]
   },
@@ -315,6 +316,7 @@
     "lab-schemes",
     "lab-tactics",
     "lineup-editor",
+    "map-cover",
     "map-heights",
     "map-walls",
     "nav-zones",
@@ -336,6 +338,7 @@
    "from": "zones.js",
    "by": [
     "draw",
+    "map-cover",
     "map-heights",
     "observer",
     "view3d"
@@ -344,7 +347,8 @@
   "NAV_BLOCKED": {
    "from": "paths.js",
    "by": [
-    "draw"
+    "draw",
+    "map-cover"
    ]
   },
   "NAV_BOUNDARY_SEGS_RAW": {
@@ -691,7 +695,8 @@
   "WALLS_SIG": {
    "from": "walls-heights-cover.js",
    "by": [
-    "look-debug"
+    "look-debug",
+    "map-cover"
    ]
   },
   "WALL_POLYS": {
@@ -733,6 +738,7 @@
   "WB_OWN": {
    "from": "walls-heights-cover.js",
    "by": [
+    "map-cover",
     "map-wallbang"
    ]
   },
@@ -1101,12 +1107,6 @@
     "draw-fx"
    ]
   },
-  "tb": {
-   "from": "trace.js",
-   "by": [
-    "view3d-frame"
-   ]
-  },
   "teamEco": {
    "from": "economy.js",
    "by": [
@@ -1172,7 +1172,8 @@
   "zoneGraph": {
    "from": "navmesh.ts",
    "by": [
-    "draw-map"
+    "draw-map",
+    "map-cover"
    ]
   },
   "zoneLayer": {
@@ -1191,6 +1192,12 @@
   }
  },
  "fnReads": {
+  "calloutName": {
+   "from": "intel.js",
+   "by": [
+    "map-cover"
+   ]
+  },
   "clockPause": {
    "from": "tick.js",
    "by": [
@@ -1234,6 +1241,12 @@
     "lab"
    ]
   },
+  "hasLOS": {
+   "from": "path-search.js",
+   "by": [
+    "map-cover"
+   ]
+  },
   "hgtInfo": {
    "from": "walls-heights-cover.js",
    "by": [
@@ -1269,13 +1282,15 @@
    "from": "geometry3d.js",
    "by": [
     "lab",
+    "map-cover",
     "view3d"
    ]
   },
   "m3Floors": {
    "from": "geometry3d.js",
    "by": [
-    "lab"
+    "lab",
+    "map-cover"
    ]
   },
   "m3Line": {
@@ -1994,6 +2009,7 @@
    "from": "levels.js",
    "via": [
     "buildWaypointPath",
+    "navSameFloorZ",
     "wbTraceRay"
    ]
   },
@@ -2564,6 +2580,7 @@
    "from": "intel.js",
    "by": [
     "look-debug",
+    "map-cover",
     "map-wallbang",
     "nav-zones",
     "sandbox"
@@ -2671,6 +2688,7 @@
    "from": "path-search.js",
    "by": [
     "lineup-editor",
+    "map-cover",
     "map-heights",
     "map-walls",
     "nav-zones"
@@ -2751,6 +2769,7 @@
   "hasLOS": {
    "from": "path-search.js",
    "by": [
+    "map-cover",
     "observer",
     "warmup"
    ]
@@ -2868,6 +2887,7 @@
    "from": "geometry3d.js",
    "by": [
     "look-debug",
+    "map-cover",
     "view3d",
     "view3d-frame"
    ]
@@ -2882,6 +2902,12 @@
    "from": "geometry3d.js",
    "by": [
     "look-debug"
+   ]
+  },
+  "m3Floors": {
+   "from": "geometry3d.js",
+   "by": [
+    "map-cover"
    ]
   },
   "m3Game": {
@@ -2958,6 +2984,7 @@
   "navFloorZ": {
    "from": "levels.js",
    "by": [
+    "map-cover",
     "view3d"
    ]
   },
@@ -2966,6 +2993,12 @@
    "by": [
     "draw-map",
     "nav-zones"
+   ]
+  },
+  "navSameFloorZ": {
+   "from": "levels.js",
+   "by": [
+    "map-cover"
    ]
   },
   "nick": {
@@ -3331,7 +3364,8 @@
   "zoneCentroid": {
    "from": "vision.js",
    "by": [
-    "draw-map"
+    "draw-map",
+    "map-cover"
    ]
   },
   "zoneDangerSync": {

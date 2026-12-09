@@ -118,7 +118,7 @@ function lookKnowCands(b){
   // бой: удержание направления ослеплённого (когда стоит), прикрыть второй угол по просьбе тиммейта, спам в смок, свой контакт (v367)
   if(!moving && b._blind && tick < b._blind.until && b._blind.face && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "blind", pt: b._blind.face, sc: 3});
   if(b._coverDir && tick < b._coverDir.until && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "cover", pt: cornerLook(b, b._coverDir.pt) || b._coverDir.pt, sc: 1});
-  if(b._spam && tick < b._spam.until) out.push({lvl: LOOK_LEVEL.fight, kind: "spam", pt: b._spam.pt, sc: 2});
+  if(b._spam && tick < b._spam.until) out.push({lvl: LOOK_LEVEL.fight, kind: "spam", pt: b._spam.pt, sc: (b._spam.wb || b._spam.urgent) ? 8 : 2});
   if(lookContactFresh(b) && !ignoredShooter(b, b._contact.id)){
     var cAim = (b._lastEnemyAim && b._lastEnemyAim.id === b._contact.id && tick - b._lastEnemyAim.at <= LOOK_FRESH) ? b._lastEnemyAim.aimH : undefined;
     add(LOOK_LEVEL.fight, "contact", {x: b._contact.x, y: b._contact.y, z: b._contact.z, aimHeight: cAim, id: b._contact.id, age: 0, commit: true}, 3);

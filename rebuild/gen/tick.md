@@ -30,6 +30,7 @@
   - `beliefTick` (belief) — если !postRun
   - `lkpTick` (intel) — если !postRun
   - `teamBrains` (contact) — если !postRun
+    - `dlogAfterTeamBrains` (trace) — если typeof dlogAfterTeamBrains === "function"
   - `nadeBrains` (decide) — если !postRun
   - `updateNadeTasks` (throw-checks) — если !postRun
     - `tClearCalls` (lurker) — если roundState === "live" && tick % 16 === 0

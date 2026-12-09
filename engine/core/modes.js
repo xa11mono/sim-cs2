@@ -114,6 +114,7 @@ function warmTick(dt, rnd, foeOf){
 // один тик песочницы (stepTick, раунд идёт): часы раунда и бомбы стоят
 function sbTick(){
   roundStartTime += TICK_MS/1000;
+  roundStartTick += 1;
   // приказ «иди сюда» (Shift + клик): держится, пока не дошёл — задача уровня выше всех (TASK_LEVEL, «приказ песочницы»)
   // (v552, отметка владельца 11.11 «бот T залез и сразу слез»: дошёл до точки приказа на ящике — приказ снимался, бот возвращался к задаче роли
   // (siteholdA:Stairs) и уходил) приказ держится и после того, как дошёл: стоит на точке, пока не дан новый приказ (или бот погиб)
@@ -189,15 +190,17 @@ function dvTick(){
       }
       DEMOV.allow = true; applyDamage(dAtt, B[e[3]], 999, "bullet", {wkey: dWkey || undefined, hs: !!e[5]}); DEMOV.allow = false;
     }
-    else if(e[0] === "nade" && e[3] === "smoke") smokes.push({x: e[4], y: e[5], born: tick, until: tick + NADE.smoke.life, team: A ? A.team : "T"});
-    else if(e[0] === "plant"){ bomb.state = "planted"; bomb.x = e[3]; bomb.y = e[4]; bomb.carrier = null; bomb.plantTick = tick; bomb.explodeTick = tick + BOMB_TICKS; bomb.site = R.site; }
+    else if(e[0] === "nade" && e[3] === "smoke") smokes.push({x: e[4], y: e[5], z: visFloorAt(e[4], e[5]), born: tick, until: tick + NADE.smoke.life, team: A ? A.team : "T"});
+    else if(e[0] === "plant"){ bomb.state = "planted"; bomb.x = e[3]; bomb.y = e[4]; navSetZ(bomb, visFloorAt(e[3], e[4])); bomb.carrier = null; bomb.plantTick = tick; bomb.explodeTick = tick + BOMB_TICKS; bomb.site = R.site; }
     else if(e[0] === "defused"){ bomb.state = "defused"; }
   }
   dvPlace();
 }
 function dvPlace(){ var t = tick - DEMOV.t0;
   Object.keys(DEMOV.BOT).forEach(function(s){ var x = DEMOV.BOT[s]; if(!x.alive) return; var q = dvAt(s, t), q1 = dvAt(s, t - 8);
-    moveSetX(x, x.baseX = botPrevX(x, q[1])); moveSetY(x, x.baseY = botPrevY(x, q[2])); lookFace(x, q[4], "demo"); moveSpeed(x, DM.hypot(q[1]-q1[1], q[2]-q1[2]) / (8/TICK_HZ), "demo"); if(q[6] > 0) damageSetHp(x, q[6]); }); }
+    moveSetX(x, x.baseX = botPrevX(x, q[1])); moveSetY(x, x.baseY = botPrevY(x, q[2]));
+    if(q[3] != null){ navSetZ(x, q[3]); var da = navAt(q[1], q[2], q[3]); if(da) navSetArea(x, da.id); }
+    lookFace(x, q[4], "demo"); moveSpeed(x, DM.hypot(q[1]-q1[1], q[2]-q1[2]) / (8/TICK_HZ), "demo"); if(q[6] > 0) damageSetHp(x, q[6]); }); }
 // выстрел демки слышат враги — как в игре (shoot: слышимость по прямой / сквозь стены, место — с ошибкой hearPos)
 function dvHearShot(sh){ bots.forEach(function(o){ if(!o.alive || o.team === sh.team) return;
   var dG = DM.hypot(o.x-sh.x, o.y-sh.y), dz = (o.z != null && sh.z != null) ? Math.abs(o.z - sh.z) : 0;

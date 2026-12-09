@@ -1,4 +1,4 @@
-// [хозяева: dlog, dlogBot, dlogOf, dlogTeam] ---- (v384) журнал решений бота для отметок владельца: последние DLOG_SEC с — смена задачи места (и отказ), заказ / бросок гранаты (и
+// [хозяева: dlog, dlogAfterTeamBrains, dlogBot, dlogOf, dlogTeam] ---- (v384) журнал решений бота для отметок владельца: последние DLOG_SEC с — смена задачи места (и отказ), заказ / бросок гранаты (и
 // почему нет), смена причины взгляда. Только запись — игру не меняет.
 // (Р3.3, 25.11) след решений — вне состояния игры: хранилище DLOG по номеру бота (было b._dlog / b._dlog2 / b._dlLook / b._dlMove — в
 // объектах ботов, в снимке). DLOG.on управляет необязательным следом для отметок. Два журнала, нужные PROB, пишутся независимо
@@ -56,17 +56,13 @@ function dlog(b, kind, text, key, data){
   L.push(data ? [tick, kind, text, data] : [tick, kind, text]);
   while(L.length && (L.length > DLOG_MAX || tick - L[0][0] > DLOG_SEC*TICK_HZ)) L.shift();
 }
-(function(){
-  var tb = teamBrains;
-  teamBrains = function(){
-    var r = tb.apply(this, arguments);
-    for(var i = 0; i < bots.length; i++){ var b = bots[i]; if(!b.alive) continue;
-      var lr = b.lookReason || "";
-      var B = dlogBot(b);
-      if(lr !== B.look){ B.look = lr; if(lr) dlog(b, "взгляд", lr); }
-      // (15.11, перестройка, фаза 2: разбор решения по каждому каналу) ход — почему шагом / бегом / стоит (move); отдельный журнал
-      // _dlog2: _dlog читает счёт ошибок движения (problem-watch, «залип»), новые записи сдвинули бы его счёт
-      var mv = (b.walking ? "шагом: " + (b._walkWhy || "?") : b._runWhy ? "бегом: " + b._runWhy : "бегом") + (b._stopWhy ? " · стоп: " + b._stopWhy : "");
-      if(DLOG.on && mv !== B.move){ B.move = mv; dlog(b, "ход", mv, "_dlog2"); } }
-    return r; };
-})();
+function dlogAfterTeamBrains(){
+  for(var i = 0; i < bots.length; i++){ var b = bots[i]; if(!b.alive) continue;
+    var lr = b.lookReason || "";
+    var B = dlogBot(b);
+    if(lr !== B.look){ B.look = lr; if(lr) dlog(b, "взгляд", lr); }
+    // (15.11, перестройка, фаза 2: разбор решения по каждому каналу) ход — почему шагом / бегом / стоит (move); отдельный журнал
+    // _dlog2: _dlog читает счёт ошибок движения (problem-watch, «залип»), новые записи сдвинули бы его счёт
+    var mv = (b.walking ? "шагом: " + (b._walkWhy || "?") : b._runWhy ? "бегом: " + b._runWhy : "бегом") + (b._stopWhy ? " · стоп: " + b._stopWhy : "");
+    if(DLOG.on && mv !== B.move){ B.move = mv; dlog(b, "ход", mv, "_dlog2"); } }
+}

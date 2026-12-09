@@ -79,7 +79,7 @@ function blindBullet(b, pt){
     var a = DM.atan2(pt.y-b.y, pt.x-b.x) + (hashRand(tick*31 + b.id.charCodeAt(1))-0.5)*(pt.spread || 0.08);
     var cl = bulletClip3(b, b.x + DM.cos(a)*(w.range||900), b.y + DM.sin(a)*(w.range||900), {x:pt.x, y:pt.y, z:pt.z});   // (v519) по 3D-геометрии
     smokeHoleFlight(b, pt, cl);
-    var sv = bulletLineHit(b, cl.x, cl.y, null, tick*37 + b.id.charCodeAt(1)*11, b._spam && b._spam.blind ? "вслепую" : "сквозь дым");   // (Г1) пуля сквозь дым попадает в того, кто на линии
+    var sv = bulletLineHit(b, cl.x, cl.y, null, tick*37 + b.id.charCodeAt(1)*11, b._spam && b._spam.blind ? "вслепую" : "сквозь дым", {ez: cl.z != null ? cl.z - 40 : (pt.z != null ? pt.z : b.z)});   // (Г1) пуля сквозь дым попадает в того, кто на линии
     var shotZ = visFloorAt(b.x, b.y, b.z) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
     var endZ = cl.z ?? shotZ;
     if(sv){
@@ -248,7 +248,10 @@ function wallbangBullet(b, pt, trace){
     var a = DM.atan2(pt.y - b.y, pt.x - b.x) + (hashRand(tick * 41 + (b.nextShotTick | 0) + Math.round(b.x)) - 0.5) * 0.04;
     var dist = Math.min(w.range || 1100, DM.hypot(pt.x - b.x, pt.y - b.y) + 220);
     var ex = b.x + DM.cos(a) * dist, ey = b.y + DM.sin(a) * dist;
-    var sv = bulletLineHit(b, ex, ey, null, tick * 43 + (b.nextShotTick | 0) * 13, "прострел " + trace.mat, {wall: true, wallbang: true, dmgMul: trace.mult, wbExit: trace.exit});
+    var ptFloorZ = pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, b.z);
+    var dPt = Math.max(1, DM.hypot(pt.x - b.x, pt.y - b.y));
+    var ezWb = visBotZ(b) + (ptFloorZ - visBotZ(b)) * (dist / dPt);
+    var sv = bulletLineHit(b, ex, ey, null, tick * 43 + (b.nextShotTick | 0) * 13, "прострел " + trace.mat, {wall: true, wallbang: true, dmgMul: trace.mult, wbExit: trace.exit, ez: ezWb});
     var shotZ = visFloorAt(b.x, b.y, b.z) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
     var endZ = pt.z != null ? visFloorAt(pt.x, pt.y, pt.z) + VIS_BODY.stand[0] : shotZ;
     if(sv){ endZ = visFloorAt(sv.x, sv.y, sv.z) + 38; ex = sv.x; ey = sv.y; }
@@ -277,7 +280,7 @@ function wallbangTick(){
   if(typeof wbCanShoot !== "function") return;
   bots.forEach(function(b){
     if(!b.alive || b._spam || b._sawEnemy || b.planting || b.defusing || b._reloading || tick < (b.blindUntil || 0)) return;
-    if(b._fc || b.curSpeed > 60 * SPD_K || tick < (WB_CD[b.id] || 0)) return;
+    if(b.forcedRetreat || (b._fc && b._fc.ph === "cover") || b.curSpeed > 60 * SPD_K || tick < (WB_CD[b.id] || 0)) return;
     if(!b.weapon || b._knife || (b.ammo || 0) < 8) return;
     var wbd = typeof wbWeaponData === "function" ? wbWeaponData(b.weapon.key) : null;
     if(!wbd || wbd.pen < 1.5) return;

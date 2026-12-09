@@ -252,10 +252,14 @@ function m3TraceSolids(M, ax, ay, az, bx, by, bz, kind, maxHits, earlyStopThick)
     if(tProbe < 1 - 1e-5 && h.tri !== undefined){
       var pN = pt(tProbe);
       var h2 = m3CastTS(M, pN.x, pN.y, pN.z, bx, by, bz, kind || "sight", true);
-      if(h2 && h2.t != null){
+      if(h2 && h2.t != null && h2.tri !== undefined){
         var tNext = tProbe + h2.t * (1 - tProbe);
         var gapU = (tNext - tIn) * lenU;
-        if(gapU >= 0.5 && gapU <= maxThick){
+        var diffThinMat = isThinTriMat(h.mat) && h2.mat !== h.mat && gapU > 20;
+        var midP = pt((tIn + tNext) * 0.5);
+        var mf = m3Floors(M, midP.x, midP.y);
+        var airGap = mf.some(function(fz){ return midP.z >= fz + 8 && midP.z <= fz + 76; });
+        if(gapU >= 0.5 && gapU <= maxThick && !diffThinMat && !airGap){
           var aT = pt(tIn), bT = pt(tNext);
           var thT = Math.max(2, gapU);
           out.push({t0: tIn, t1: tNext, thickU: thT, mat: h.mat || "default", prim: "tri",
@@ -544,7 +548,7 @@ function m3TriPlanes(T, o){
   return pl;
 }
 if(typeof module !== "undefined" && module.exports) module.exports = {zInflate: zInflate, m3Load: m3Load, m3Line: m3Line, m3Hit: m3Hit,
-  m3Floors: m3Floors, m3FloorKinds: m3FloorKinds, m3FloorAt: m3FloorAt, m3NadeTrace: m3NadeTrace, m3BoxPlanes: m3BoxPlanes,
+  m3Floors: m3Floors, m3FloorKinds: m3FloorKinds, m3FloorAt: m3FloorAt, m3NadeTrace: m3NadeTrace, m3TraceSolids: m3TraceSolids, m3BoxPlanes: m3BoxPlanes,
   m3BoxTri: m3BoxTri, m3Cell: m3Cell, m3Game: m3Game, m3Radar: m3Radar};
 
 // ---------- (Р7, 27.11) ядра Rust: загрузка и режимы ----------

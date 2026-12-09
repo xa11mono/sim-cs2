@@ -119,6 +119,90 @@ mapEdAddTab({
 var chkWallbang = document.getElementById("chkWallbang");
 function wbLayerOn(){ return chkWallbang.checked || (mapEdOn() && MAPED.tab === "wallbang"); }
 function wbColor(mat, a){ var c = (WB_MAT[mat] || WB_MAT.wood).col; return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
+var WB_VPK_C = {key: null, list: [], mats: {}, ak: 0, awpOnly: 0};
+var WB_VPK_HOVER = null;
+function wbVpkScan(){
+  var key = (typeof MAP !== "undefined" && MAP && MAP.map ? MAP.map : "") + "|" + WALLS_SIG + "|" + JSON.stringify(WB_OWN);
+  if(WB_VPK_C.key === key) return WB_VPK_C.list;
+  var M = typeof m3 === "function" ? m3() : null;
+  if(!M || typeof wbTraceRay !== "function" || typeof NAVAREAS === "undefined"){
+    WB_VPK_C = {key: key, list: [], mats: {}, ak: 0, awpOnly: 0};
+    return WB_VPK_C.list;
+  }
+  var pts = [], seenPt = {}, cell = 80, grid = {};
+  for(var ni = 0; ni < NAVAREAS.length; ni++){
+    var ar = NAVAREAS[ni];
+    if(NAV_BLOCKED[ar.id] || !(zoneGraph[ar.id] || []).length) continue;
+    var c = zoneCentroid(ar);
+    var fz = navFloorZ(ar, c.x, c.y);
+    var pk = Math.round(c.x / 28) + "," + Math.round(c.y / 28) + "," + Math.round(fz / 48);
+    if(seenPt[pk]) continue;
+    seenPt[pk] = 1;
+    var idx = pts.length;
+    pts.push({x: c.x, y: c.y, z: fz});
+    var gk = Math.floor(c.x / cell) + "," + Math.floor(c.y / cell);
+    (grid[gk] || (grid[gk] = [])).push(idx);
+  }
+  var hitsMap = {};
+  for(var i = 0; i < pts.length; i++){
+    var a = pts[i], gx0 = Math.floor(a.x / cell), gy0 = Math.floor(a.y / cell);
+    for(var dx = -2; dx <= 2; dx++){
+      for(var dy = -2; dy <= 2; dy++){
+        var bucket = grid[(gx0 + dx) + "," + (gy0 + dy)];
+        if(!bucket) continue;
+        for(var bi = 0; bi < bucket.length; bi++){
+          var j = bucket[bi];
+          if(j <= i) continue;
+          var b = pts[j];
+          if(!navSameFloorZ(a.z, b.z, 64)) continue;
+          var d = DM.hypot(b.x - a.x, b.y - a.y);
+          if(d < 45 || d > 195) continue;
+          if(typeof hasLOS === "function" && hasLOS(a.x, a.y, b.x, b.y, a.z, b.z)) continue;
+          var rAwp = wbTraceRay(a.x, a.y, a.z, b.x, b.y, b.z, "AWP");
+          if(!rAwp || !rAwp.ok || rAwp.source !== "vpk3d" || !rAwp.hits || !rAwp.hits.length) continue;
+          var h0 = rAwp.hits[0];
+          var mx = (h0.x0 + h0.x1) * 0.5, my = (h0.y0 + h0.y1) * 0.5, mz = (h0.z0 + h0.z1) * 0.5;
+          var rAk = wbTraceRay(a.x, a.y, a.z, b.x, b.y, b.z, "AK");
+          var akOk = !!(rAk && rAk.ok);
+          var hk = Math.round(mx / 14) + "," + Math.round(my / 14) + "," + Math.round(mz / 48);
+          var prev = hitsMap[hk];
+          if(!prev || (akOk && !prev.akOk) || (akOk === prev.akOk && rAwp.penDmg > prev.awpDmg)){
+            var rM4 = wbTraceRay(a.x, a.y, a.z, b.x, b.y, b.z, "M4");
+            hitsMap[hk] = {
+              x0: h0.x0, y0: h0.y0, z0: h0.z0, x1: h0.x1, y1: h0.y1, z1: h0.z1,
+              mx: mx, my: my, mz: mz,
+              ax: a.x, ay: a.y, az: a.z, bx: b.x, by: b.y, bz: b.z,
+              mat: rAwp.mat, vpkMat: rAwp.vpkMat || rAwp.mat, thick: rAwp.thick,
+              akOk: akOk, akDmg: akOk ? rAk.penDmg : 0,
+              m4Ok: !!(rM4 && rM4.ok), m4Dmg: (rM4 && rM4.ok) ? rM4.penDmg : 0,
+              awpDmg: rAwp.penDmg,
+              prim: h0.prim,
+              callout: typeof calloutName === "function" ? calloutName(mx, my) : ""
+            };
+          }
+        }
+      }
+    }
+  }
+  var list = Object.keys(hitsMap).map(function(k){ return hitsMap[k]; });
+  var mats = {}, akCnt = 0, awpOnly = 0;
+  list.forEach(function(it){
+    mats[it.mat] = (mats[it.mat] || 0) + 1;
+    if(it.akOk) akCnt++; else awpOnly++;
+  });
+  WB_VPK_C = {key: key, list: list, mats: mats, ak: akCnt, awpOnly: awpOnly};
+  return list;
+}
+function wbVpkAt(x, y){
+  var list = wbVpkScan(); if(!list.length) return null;
+  var rMax = Math.min(18, Math.max(8, 14 / Math.max(0.25, view.scale))), best = null, bd = rMax;
+  for(var i = 0; i < list.length; i++){
+    var it = list[i], d = distToSeg(x, y, [it.x0, it.y0, it.x1, it.y1]);
+    var dm = DM.hypot(it.mx - x, it.my - y), dd = Math.min(d, dm);
+    if(dd < bd){ bd = dd; best = it; }
+  }
+  return best;
+}
 function wbProbeDraw(S){
   var st = chkWallbang._wbProbe;
   if(!st || !st.a) return;
@@ -129,8 +213,8 @@ function wbProbeDraw(S){
   }
   var r = st.cache;
   if(!r && typeof wbTraceRay === "function"){
-    var az = typeof visFloorAt === "function" ? visFloorAt(st.a.x, st.a.y) : 0;
-    var bz = typeof visFloorAt === "function" ? visFloorAt(st.b.x, st.b.y) : az;
+    var az = st.a.floorZ != null ? st.a.floorZ : (typeof visFloorAt === "function" ? visFloorAt(st.a.x, st.a.y) : 0);
+    var bz = st.b.floorZ != null ? st.b.floorZ : (typeof visFloorAt === "function" ? visFloorAt(st.b.x, st.b.y) : az);
     var wkList = ["AK", "AWP", "M4", "DEAGLE", "GLOCK"], byW = {};
     wkList.forEach(function(wk){ byW[wk] = wbTraceRay(st.a.x, st.a.y, az, st.b.x, st.b.y, bz, wk); });
     r = st.cache = {a: {x: st.a.x, y: st.a.y, z: az}, b: {x: st.b.x, y: st.b.y, z: bz}, byW: byW};
@@ -146,9 +230,10 @@ function wbProbeDraw(S){
     ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(h.x1, h.y1, 3 / S, 0, Math.PI * 2); ctx.fill();
   });
   var mx = (r.a.x + r.b.x) * 0.5, my = (r.a.y + r.b.y) * 0.5;
+  var zTag = "z " + Math.round(r.a.z) + "→" + Math.round(r.b.z);
   var summary = ak.ok
-    ? ("VPK " + (ak.vpkMat || ak.mat) + " · " + ak.thick + "u | AK:" + Math.round(ak.penDmg) + " AWP:" + (awp.ok ? Math.round(awp.penDmg) : 0))
-    : (awp.ok ? ("VPK " + (awp.vpkMat || awp.mat) + " · " + awp.thick + "u | только AWP:" + Math.round(awp.penDmg)) : ("не пробивается (" + (ak.reason || "solid") + ")"));
+    ? ("VPK " + (ak.vpkMat || ak.mat) + " · " + ak.thick + "u · " + zTag + " | AK:" + Math.round(ak.penDmg) + " AWP:" + (awp.ok ? Math.round(awp.penDmg) : 0))
+    : (awp.ok ? ("VPK " + (awp.vpkMat || awp.mat) + " · " + awp.thick + "u · " + zTag + " | только AWP:" + Math.round(awp.penDmg)) : ("не пробивается (" + (ak.reason || "solid") + ", " + zTag + ")"));
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   var sp = typeof navWorldToScreen === "function" ? navWorldToScreen(mx, my) : {x: mx * S + view.panX, y: my * S + view.panY};
   ctx.font = "600 11px 'IBM Plex Sans',sans-serif";
@@ -161,14 +246,43 @@ function wbProbeDraw(S){
 function wbDraw(){
   if(!wbLayerOn()) return;
   var S = view.scale, ed = mapEdOn() && MAPED.tab === "wallbang";
+  var vpkList = wbVpkScan();
+  vpkList.forEach(function(it){
+    var len = DM.hypot(it.x1 - it.x0, it.y1 - it.y0);
+    ctx.lineCap = "round";
+    if(len >= 1.5){
+      ctx.strokeStyle = wbColor(it.mat, it.akOk ? 0.92 : 0.7);
+      ctx.lineWidth = Math.max(3, 5 / S);
+      ctx.beginPath(); ctx.moveTo(it.x0, it.y0); ctx.lineTo(it.x1, it.y1); ctx.stroke();
+    }
+    var r = Math.max(2.6, 4.2 / S);
+    ctx.fillStyle = wbColor(it.mat, it.akOk ? 0.9 : 0.72);
+    ctx.beginPath(); ctx.arc(it.mx, it.my, r, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = Math.max(1, 1.4 / S);
+    ctx.strokeStyle = it.akOk ? "rgba(255,255,255,0.9)" : "rgba(250,204,21,0.95)";
+    if(!it.akOk) ctx.setLineDash([2.5 / S, 2 / S]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.lineCap = "butt";
+  });
+  if(WB_VPK_HOVER){
+    var hv = WB_VPK_HOVER;
+    ctx.save();
+    ctx.strokeStyle = hv.akOk ? "#4ade80" : "#facc15";
+    ctx.lineWidth = 2.2 / S;
+    ctx.beginPath(); ctx.moveTo(hv.ax, hv.ay); ctx.lineTo(hv.bx, hv.by); ctx.stroke();
+    ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(hv.x0, hv.y0, 3.6 / S, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(hv.x1, hv.y1, 3.6 / S, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
   wbList().slice().sort(function(a, b){ return covPolyArea(b.poly) - covPolyArea(a.poly); }).forEach(function(c){
+    if(!ed && !c.own && !c.byOwner && vpkList.length) return;
     if(!c.on && !ed) return;
     covPath(c.poly);
-    if(c.on){ ctx.fillStyle = wbColor(c.mat, 0.8); ctx.fill(); }
+    if(c.on){ ctx.fillStyle = wbColor(c.mat, 0.75); ctx.fill(); }
     else { ctx.fillStyle = "rgba(120,120,120,0.35)"; ctx.fill(); }
     ctx.lineJoin = "round"; ctx.lineWidth = 2/S; ctx.strokeStyle = c.on ? "rgba(255,255,255,0.95)" : "rgba(200,200,200,0.8)";
     ctx.setLineDash(c.on ? [] : [4/S, 3/S]); ctx.stroke(); ctx.setLineDash([]); ctx.lineJoin = "miter";
-    // пули: три короткие линии поперёк — «сюда стреляют»
     if(c.on){
       var r = Math.max(4, 7/S);
       ctx.strokeStyle = "rgba(20,14,8,0.9)"; ctx.lineWidth = 1.6/S;
@@ -177,34 +291,76 @@ function wbDraw(){
   });
   wbProbeDraw(S);
   wbLegend();
+  chkWallbang._wbVpkSummary = {
+    total: vpkList.length,
+    ak: WB_VPK_C.ak,
+    awpOnly: WB_VPK_C.awpOnly,
+    first: vpkList[0] ? {
+      mx: vpkList[0].mx, my: vpkList[0].my,
+      mat: vpkList[0].mat, vpkMat: vpkList[0].vpkMat,
+      sp: typeof navWorldToScreen === "function" ? navWorldToScreen(vpkList[0].mx, vpkList[0].my) : {x: vpkList[0].mx * S + view.panX, y: vpkList[0].my * S + view.panY}
+    } : null
+  };
 }
 function wbLegend(){
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-  var ec = document.getElementById("econ"), by = cv.height - 10;
-  if(ec && ec.offsetHeight) by = Math.min(by, ec.getBoundingClientRect().top - cv.getBoundingClientRect().top - 10);
-  var used = {}; wbList().forEach(function(c){ if(c.on) used[c.mat] = 1; });
+  var cvRect = cv.getBoundingClientRect();
+  var ec = document.getElementById("econ"), sb = document.getElementById("scoreboard"), vc = document.getElementById("voice");
+  var plT = document.getElementById("plT"), plCT = document.getElementById("plCT");
+  var leftMin = 20 + (hgtLayerOn() ? 332 : 0) + (covLayerOn() ? 332 : 0);
+  if(plT){ var rL = plT.getBoundingClientRect(); if(rL.width > 0) leftMin = Math.max(leftMin, Math.ceil(rL.right - cvRect.left + 12)); }
+  if(ec && ec.offsetHeight){ var rE = ec.getBoundingClientRect(); if(rE.width > 0 && rE.left - cvRect.left < cv.width * 0.4) leftMin = Math.max(leftMin, Math.ceil(rE.right - cvRect.left + 12)); }
+  var rightMax = cv.width - 16;
+  if(plCT){ var rR = plCT.getBoundingClientRect(); if(rR.width > 0) rightMax = Math.min(rightMax, Math.floor(rR.left - cvRect.left - 12)); }
+  var vpkMats = WB_VPK_C.mats || {};
+  var used = {};
+  Object.keys(vpkMats).forEach(function(k){ if(vpkMats[k] > 0) used[k] = 1; });
+  if(!Object.keys(used).length) wbList().forEach(function(c){ if(c.on) used[c.mat] = 1; });
   var mats = Object.keys(WB_MAT).filter(function(k){ return used[k]; });
-  var x0 = 20 + (hgtLayerOn() ? 332 : 0) + (covLayerOn() ? 332 : 0), w = 330, h = 76 + mats.length*19, y0 = by - h + 26;
-  ctx.fillStyle = "rgba(10,14,9,0.9)"; ctx.fillRect(x0 - 8, y0 - 26, w + 16, h);
+  var twoCol = mats.length > 4 && (rightMax - leftMin) >= 400;
+  var w = twoCol ? Math.min(440, rightMax - leftMin - 16) : Math.min(340, Math.max(220, rightMax - leftMin - 16));
+  var x0 = leftMin + 8;
+  if(x0 + w + 8 > rightMax) x0 = Math.max(8, rightMax - w - 8);
+  var rows = twoCol ? Math.ceil(mats.length / 2) : mats.length;
+  var h = 84 + rows * 19;
+  var by = cv.height - 10;
+  var xOver = function(r){ return r && r.width > 0 && r.height > 0 && (x0 - 8) < (r.right - cvRect.left) && (x0 + w + 8) > (r.left - cvRect.left); };
+  if(ec && ec.offsetHeight){ var rE2 = ec.getBoundingClientRect(); if(xOver(rE2)) by = Math.min(by, rE2.top - cvRect.top - 10); }
+  if(vc && vc.offsetHeight){ var rV2 = vc.getBoundingClientRect(); if(xOver(rV2)) by = Math.min(by, rV2.top - cvRect.top - 10); }
+  var topMin = 12;
+  if(sb && sb.offsetHeight){ var rS = sb.getBoundingClientRect(); if(rS.width > 0) topMin = Math.max(topMin, Math.ceil(rS.bottom - cvRect.top + 8)); }
+  var y0 = Math.max(topMin + 26, by - h + 26);
+  ctx.fillStyle = "rgba(10,14,9,0.92)"; ctx.fillRect(x0 - 8, y0 - 26, w + 16, h);
   ctx.strokeStyle = "rgba(120,140,100,0.6)"; ctx.lineWidth = 1; ctx.strokeRect(x0 - 8.5, y0 - 26.5, w + 17, h + 1);
-  ctx.font = "11px 'IBM Plex Sans',sans-serif"; ctx.fillStyle = "#e8ecdd"; ctx.textAlign = "left";
-  ctx.fillText("Прострелы: куски стен, которые пробивает пуля", x0, y0 - 9);
+  chkWallbang._wbLegendRect = {x: x0 - 8, y: y0 - 26, w: w + 16, h: h};
+  ctx.font = "600 11px 'IBM Plex Sans',sans-serif"; ctx.fillStyle = "#e8ecdd"; ctx.textAlign = "left";
+  var title = WB_VPK_C.list.length
+    ? ("VPK-прострелы: " + WB_VPK_C.list.length + " мест (AK/M4: " + WB_VPK_C.ak + ", только AWP: " + WB_VPK_C.awpOnly + ")")
+    : "Прострелы: куски стен, которые пробивает пуля";
+  ctx.fillText(title, x0, y0 - 9, w);
   var y = y0 + 8;
-  mats.forEach(function(k){
-    var m = WB_MAT[k];
-    ctx.fillStyle = wbColor(k, 0.9); ctx.fillRect(x0, y - 9, 18, 12);
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.strokeRect(x0 + .5, y - 8.5, 17, 11);
-    ctx.fillStyle = "#e8ecdd"; ctx.font = "600 11px 'IBM Plex Sans',sans-serif"; ctx.fillText(m.name, x0 + 26, y);
-    var ak = wbAfter(2, 36, k, 8);
-    ctx.font = "11px 'IBM Plex Sans',sans-serif"; ctx.fillStyle = "#c9cfbd";
-    ctx.fillText("AK сквозь 8 ед.: " + (ak >= 1 ? Math.round(ak) + " из 36" : "не пробивает"), x0 + 150, y);
-    y += 19;
-  });
+  var colW = twoCol ? Math.floor((w - 10) / 2) : w;
+  for(var mi = 0; mi < mats.length; mi++){
+    var k = mats[mi], m = WB_MAT[k], cnt = vpkMats[k] || 0;
+    var col = twoCol ? (mi % 2) : 0, row = twoCol ? Math.floor(mi / 2) : mi;
+    var cx = x0 + col * (colW + 10), cy = y + row * 19;
+    ctx.fillStyle = wbColor(k, 0.9); ctx.fillRect(cx, cy - 9, 16, 12);
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.strokeRect(cx + .5, cy - 8.5, 15, 11);
+    ctx.fillStyle = "#e8ecdd"; ctx.font = "600 11px 'IBM Plex Sans',sans-serif";
+    ctx.fillText(m.name + (cnt ? " (" + cnt + ")" : ""), cx + 22, cy, colW - (twoCol ? 24 : 92));
+    if(!twoCol){
+      var ak = wbAfter(2, 36, k, 8);
+      ctx.font = "11px 'IBM Plex Sans',sans-serif"; ctx.fillStyle = "#c9cfbd";
+      ctx.fillText("AK 8u: " + (ak >= 1 ? Math.round(ak) + "/36" : "нет"), cx + colW - 68, cy, 68);
+    }
+  }
+  var fy = y + rows * 19;
+  ctx.font = "11px 'IBM Plex Sans',sans-serif";
   ctx.fillStyle = "#c9cfbd";
-  ctx.fillText("Остальное — камень/бетон толще 90 ед.: не пробивается.", x0, y);
-  ctx.fillText("Наведи на кусок — материал, толщина, урон AK и AWP.", x0, y + 14);
+  ctx.fillText("Сплошной — AK/M4 · Пунктир — только AWP (толщ. > 90u не пробивает)", x0, fy, w);
+  ctx.fillText("Наведи на прострел — материал VPK, толщина и урон.", x0, fy + 14, w);
   ctx.fillStyle = "#9fd89a";
-  ctx.fillText("Shift+клик ×2 — проба 3D-прострела VPK между точками (ПКМ сброс).", x0, y + 28);
+  ctx.fillText("Shift+клик ×2 — проба VPK · Alt+клик — этаж точки · ПКМ сброс.", x0, fy + 28, w);
   ctx.restore();
 }
 
@@ -212,6 +368,19 @@ function wbLegend(){
 var wbTip = document.getElementById("wbTip");
 function wbR(v){ return Math.round(v); }
 function wbTipText(x, y){
+  var v = wbVpkAt(x, y);
+  WB_VPK_HOVER = v || null;
+  if(v){
+    var m = WB_MAT[v.mat] || {name: v.mat};
+    var t = [];
+    t.push("<b>" + (v.callout || "Прострел VPK") + "</b> · VPK");
+    t.push("VPK: <code>" + v.vpkMat + "</code> (" + m.name + ") · толщина <b>" + v.thick + " u</b> · z " + Math.round(v.mz));
+    t.push("AK-47: " + (v.akOk ? ("<b>" + Math.round(v.akDmg) + "</b> ед.") : "<b>не пробивает</b>") +
+      " · M4: " + (v.m4Ok ? ("<b>" + Math.round(v.m4Dmg) + "</b> ед.") : "нет") +
+      " · AWP: <b>" + Math.round(v.awpDmg) + "</b> ед.");
+    t.push("<span style='opacity:.75'>VPK 3D · wbTraceRay (" + (v.prim || "tri") + ")</span>");
+    return t.join("<br>");
+  }
   var c = wbAt(x, y, mapEdOn() && MAPED.tab === "wallbang"); if(!c) return null;
   var m = WB_MAT[c.mat], t = [];
   t.push("<b>" + c.name + "</b>" + (c.own ? " (правка)" : ""));
@@ -236,8 +405,10 @@ function wbTipText(x, y){
   return t.join("<br>");
 }
 cv.addEventListener("mousemove", function(e){
-  if(!wbLayerOn()){ wbTip.style.display = "none"; return; }
+  if(!wbLayerOn()){ WB_VPK_HOVER = null; wbTip.style.display = "none"; return; }
+  var prevH = WB_VPK_HOVER;
   var w = navScreenToWorld(e.clientX, e.clientY), txt = wbTipText(w.x, w.y);
+  if(prevH !== WB_VPK_HOVER) draw();
   if(!txt){ wbTip.style.display = "none"; return; }
   hgtTip.style.display = "none"; covTip.style.display = "none";   // над простреливаемым куском его подсказка главнее
   var r = cv.getBoundingClientRect();
@@ -247,16 +418,30 @@ cv.addEventListener("mousemove", function(e){
   if(py + wbTip.offsetHeight > r.height - 4) py = Math.max(4, e.clientY - r.top - wbTip.offsetHeight - 10);
   wbTip.style.left = px + "px"; wbTip.style.top = py + "px";
 });
-cv.addEventListener("mouseleave", function(){ wbTip.style.display = "none"; });
+cv.addEventListener("mouseleave", function(){ WB_VPK_HOVER = null; wbTip.style.display = "none"; });
 cv.addEventListener("mousedown", function(e){
   if(!wbLayerOn()) return;
   var st = chkWallbang._wbProbe || (chkWallbang._wbProbe = {a: null, b: null, cache: null});
   if(e.button === 2 && st.a){ st.a = null; st.b = null; st.cache = null; draw(); return; }
+  if(e.button === 0 && e.altKey && st.a && typeof m3 === "function" && typeof m3Floors === "function"){
+    var wAlt = navScreenToWorld(e.clientX, e.clientY), M = m3();
+    var targetPt = (!st.b || DM.hypot(wAlt.x - st.a.x, wAlt.y - st.a.y) <= DM.hypot(wAlt.x - st.b.x, wAlt.y - st.b.y)) ? st.a : st.b;
+    var fl = M ? m3Floors(M, targetPt.x, targetPt.y) : [];
+    if(fl.length > 1){
+      var curZ = targetPt.floorZ != null ? targetPt.floorZ : fl[fl.length - 1];
+      var idx = 0, bestDz = Infinity;
+      for(var fi = 0; fi < fl.length; fi++){ var dz = Math.abs(fl[fi] - curZ); if(dz < bestDz){ bestDz = dz; idx = fi; } }
+      targetPt.floorZ = fl[(idx + 1) % fl.length];
+      st.cache = null;
+      draw();
+    }
+    return;
+  }
   if(e.button !== 0 || !e.shiftKey) return;
   var w = navScreenToWorld(e.clientX, e.clientY);
   if(!st.a || (st.a && st.b)){ st.a = {x: w.x, y: w.y}; st.b = null; st.cache = null; }
   else { st.b = {x: w.x, y: w.y}; st.cache = null; }
   draw();
 });
-chkWallbang.addEventListener("change", function(){ if(!this.checked) wbTip.style.display = "none"; draw(); });
+chkWallbang.addEventListener("change", function(){ if(!this.checked){ WB_VPK_HOVER = null; wbTip.style.display = "none"; } draw(); });
 

@@ -1,7 +1,7 @@
 # HANDOFF — SIM-CS2 (`v653-intelligence-audit`)
 
 Дата обновления: 2026-12-09.
-Текущий этап: **Фаза 2A полностью завершена и проверена**, точка перехода в **Фазу 2B** (`AD-09` полная 3D-цепочка прострелов `DEF-E05`, 3D-дым `fireSmoked`, UI-слой «Прострелы» `DEF-B05` / `MARK-18`, точечные фиксы диагностики `DEF-E07`).
+Текущий этап: **Фаза 2B полностью завершена и проверена**, точка перехода в **Фазу 3** (`AD-05` единый конвейер взгляда и боевых реакций, `DEF-C01..C05`, `DEF-C15`, отметки 4, 5, 10).
 
 ## 1. Рабочая точка и правила изоляции
 
@@ -25,7 +25,8 @@
 
 1. Закрыты `AD-02`, `DEF-C06`, `DEF-C07`, `DEF-C16`, `RISK-01`, базовый `ThreatModel` (`AD-06`, 4 потребителя): `v653_phase1b_tick_combat_threat.test.js` (`5/5 PASS`), мутации `4/4 KILLED`, `verify_fast.py --no-cache` `8/8 PASS`, `inv_run.js --strict --ticks=4000` (Mirage и Ancient) `EXIT 0`.
 2. **Фаза 2A (завершена):** устранены 2D/3D-расщепления (`spotCache`, `ROUTE_ETA`, `bzOf`, `updatePost`, `setPostDo`, `bomb.z`), починены физика прыжков/лестниц (`flight.js` `duckAir`/потолок/перекрытые тела, 41/42 подъёмов Mirage включая `T Roof`/`Van->B Plat`/`Mid Boxes`, отсеяна фантомная стена `2060>1911`, 4/4 Ancient, `moveSpeedTick` на пологом склоне) и кэш `PATHQ` (`pathFireSig`). `v653_phase2a_physics_nav_3d.test.js` (`6/6 PASS`), мутации (`4/4 KILLED`), `verify_fast.py --no-cache` (`8/8 PASS`), `inv_run.js --strict --ticks=4000` (`EXIT 0`).
-3. Следующая задача (Фаза 2B): восстановить полную 3D-цепочку прострелов (`bulletVictim`, `m3TraceSolids`, `b._spam` vs `contact`, `wallbangTick`), 3D `fireSmoked`, UI-слой «Прострелы» в `view/editors/map-cover.js` (полный VPK-скан Mirage/Ancient, легенда вне HUD, выбор этажа пробы) и `DEF-E07`.
+3. **Фаза 2B (завершена):** восстановлена полная 3D-цепочка прострелов (`bulletVictim` 3D `lz` + `visLine`, склейка `m3TraceSolids`, `b._spam.wb`/`urgent` вес `8`, смягчение `_fc` в `wallbangTick`), добавлен 3D-фильтр высоты в `fireSmoked`, полнокартный VPK-слой «Прострелы» в `view/editors/map-cover.js` (`752` Mirage / `362` Ancient, 2-колоночная легенда вне HUD, `Alt+клик` этажи) и точечные фиксы `DEF-E07` (`modes.js`, `lab-rec.js`, `dlogAfterTeamBrains`, `journal.js`, `self.js`). `v653_phase2b_wallbang_smoke3d_diag.test.js` (`5/5 PASS`), мутации (`4/4 KILLED`), `verify_fast.py --no-cache` (`8/8 PASS`), `inv_run.js --strict --ticks=4000` (`EXIT 0`).
+4. Следующая задача (Фаза 3): единый конвейер взгляда (`AD-05`, `DEF-C01..C05`, `DEF-C15`, отметки 4, 5, 10) в `engine/bot/look-arbiter.js`, `engine/bot/look.js`, `engine/bot/look-threat.js`, `engine/bot/turn.ts`, `engine/match/damage.js` и `view/debug/look-debug.js`.
 
 ## 4. Справочные документы аудита (2026-12-09)
 

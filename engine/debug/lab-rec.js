@@ -27,7 +27,7 @@ function labRecTick(){
   var R = LABREC; if(!R || !R.on) return;
   if(!R.rs) R.rs = {}; if(!R.rm) R.rm = {};
   if(!(roundNum in R.rs)){ R.rs[roundNum] = tick; var av = function(t){ var L = bots.filter(function(b){ return b.team === t; }); return L.length ? L.reduce(function(s, b){ return s + (b.money || 0); }, 0)/L.length : 0; };
-    R.rm[roundNum] = {T: av("T"), CT: av("CT"), side: bots.map(function(b){ return b.id + b.team; }).join(","), prob: typeof PROB !== "undefined" ? PROB.n.stall + PROB.n.nav : 0}; }
+    R.rm[roundNum] = {T: av("T"), CT: av("CT"), side: (typeof SIDE_TEAM !== "undefined" && SIDE_TEAM) ? (SIDE_TEAM.T + "|" + SIDE_TEAM.CT) : bots.map(function(b){ return b.id + b.team; }).join(","), prob: typeof PROB !== "undefined" ? PROB.n.stall + PROB.n.nav : 0}; }
   var put = function(e){ var k = e.t + "|" + e.k + "|" + (e.a || "") + "|" + (e.v || "") + "|" + (e.x || ""); if(R.keys[k]) return; R.keys[k] = 1; R.ev.push(e); };
   var T = teamTac && teamTac.T, L = R.last;
   if(T){ var tac = T.tac && T.tac.id || null;
@@ -129,13 +129,13 @@ function labSit(spec){ var p = String(spec || "").split(":"), k = p[0], arg = p[
     case "reload": var b1 = A.filter(function(b){ return b.reloadUntil > tick && ((b._visible || []).length || tick - (b._lastSawT || -1e9) < 2*TICK_HZ); })[0]; return b1 ? b1.id : false;
     case "crossfire": for(var x = 0; x < A.length; x++){ var e1 = A[x], n = A.filter(function(b){ return b.team !== e1.team && (b._visible || []).indexOf(e1) >= 0; }); if(n.length >= 2) return n[0].id + "+" + n[1].id + ">" + e1.id; } return false;
     case "two": var b2 = A.filter(function(b){ return (b._visible || []).length >= 2; })[0]; return b2 ? b2.id : false;
-    case "behind": if(!live) return false; for(var y = 0; y < A.length; y++){ var b3 = A[y]; for(var z = 0; z < A.length; z++){ var e3 = A[z]; if(e3.team === b3.team) continue; var dx = e3.x - b3.x, dy = e3.y - b3.y;
+    case "behind": if(!live) return false; for(var y = 0; y < A.length; y++){ var b3 = A[y]; for(var z = 0; z < A.length; z++){ var e3 = A[z]; if(e3.team === b3.team) continue; if(b3.z != null && e3.z != null && !navSameFloorZ(b3.z, e3.z, 96)) continue; var dx = e3.x - b3.x, dy = e3.y - b3.y;
         if(dx*dx + dy*dy > 400*400) continue; var d = Math.abs(DM.wrapPi(DM.atan2(dy, dx) - (b3.facing || 0))); if(d > 2.3 && (b3._visible || []).indexOf(e3) < 0) return b3.id; } } return false;
     case "lowhp": var b4 = A.filter(function(b){ return b.hp <= 35 && (b._visible || []).length; })[0]; return b4 ? b4.id : false;
     case "blind": var b5 = A.filter(function(b){ return b.blindUntil > tick + TICK_HZ/2; })[0]; return b5 ? b5.id : false;
     case "nade": return ev("det").some(function(e){ return !arg || e.x === arg; });
     case "ladder": var b6 = A.filter(function(b){ return b.onLadder; })[0]; return b6 ? b6.id : false;
-    case "jump": var b7 = A.filter(function(b){ return b._jumpPrep; })[0]; return b7 ? b7.id : false;
+    case "jump": var b7 = A.filter(function(b){ return b._jumpPrep || (b._climb && b._climb.jump) || (b._jc && b._jc.run); })[0]; return b7 ? b7.id : false;
     case "crouch": var b8 = A.filter(function(b){ return b.crouching && (b._visible || []).length; })[0]; return b8 ? b8.id : false;
     case "stall": return !!m0 && typeof PROB !== "undefined" && PROB.n.stall + PROB.n.nav > m0.prob;
     case "plant": return planted;

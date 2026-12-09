@@ -29,10 +29,10 @@ var BODY_HALF = 6.4;  // полуширина модели, px (32 юнита)
 var HEAD_HALF = 2.2;  // полуразмер головы, px (~11 юнитов)
 // (v263, Б1) первый живой игрок на пути пули от стрелка до (ex, ey), кроме skip: тело ближе полуширины модели
 // (BODY_HALF, 32 юнита CS2) к линии и стрелку его видно (не за стеной/укрытием)
-function bulletVictim(sh, ex, ey, skip, wbExit){
+function bulletVictim(sh, ex, ey, skip, wbExit, ez){
   var dx = ex-sh.x, dy = ey-sh.y, L = DM.hypot(dx, dy); if(L < 1) return null;
   var ux = dx/L, uy = dy/L, best = null, bt = L;
-  var shZ = visBotZ(sh), tgtZ = skip && skip.z != null ? visBotZ(skip) : null;
+  var shZ = visBotZ(sh), tgtZ = ez != null ? ez : (skip && skip.z != null ? visBotZ(skip) : shZ);
   var lx0 = wbExit ? wbExit.x : sh.x, ly0 = wbExit ? wbExit.y : sh.y;
   var minT = wbExit ? DM.hypot(wbExit.x - sh.x, wbExit.y - sh.y) : 0;
   for(var i=0;i<bots.length;i++){
@@ -40,8 +40,11 @@ function bulletVictim(sh, ex, ey, skip, wbExit){
     var px = m.x-sh.x, py = m.y-sh.y, t = px*ux + py*uy;
     if(t <= minT || t >= bt) continue;
     if(Math.abs(px*uy - py*ux) > BODY_HALF) continue;
-    if(tgtZ != null && m.z != null && sh.z != null){ var lz = shZ + (tgtZ - shZ)*(t/L); if(Math.abs(visBotZ(m) - lz) > 76) continue; }
-    if(!hasLOS(lx0, ly0, m.x, m.y, sh.z, m.z)) continue;
+    if(m.z != null && sh.z != null){ var lz = shZ + (tgtZ - shZ)*(t/L); if(typeof navSameFloorZ === "function" ? !navSameFloorZ(visBotZ(m), lz, 76) : Math.abs(visBotZ(m) - lz) > 76) continue; }
+    var losOk = (wbExit && wbExit.z != null && typeof visLine === "function")
+      ? visLine(lx0, ly0, wbExit.z, m.x, m.y, visBotZ(m) + (m.crouching ? VIS_BODY.crouch[0] : VIS_BODY.stand[0]), false)
+      : hasLOS(lx0, ly0, m.x, m.y, (wbExit && wbExit.z != null) ? wbExit.z - 44 : sh.z, m.z);
+    if(!losOk) continue;
     best = m; bt = t;
   }
   return best;
@@ -51,7 +54,7 @@ function bulletVictim(sh, ex, ey, skip, wbExit){
 // урон — оружия на дистанции до него. Возвращает того, в кого попала, — или null
 function bulletLineHit(sh, ex, ey, skip, seed, note, opts){
   var o = opts || {};
-  var sv = bulletVictim(sh, ex, ey, skip, o.wbExit); if(!sv) return null;
+  var sv = bulletVictim(sh, ex, ey, skip, o.wbExit, o.ez); if(!sv) return null;
   var w = sh.weapon, sd = DM.hypot(sv.x-sh.x, sv.y-sh.y), sz = hashRand(seed);
   var isHead = !!(w && w.key !== "AWP" && sz >= 0.88);
   var sm = isHead ? 4.0 : (sz < 0.22 ? 0.75 : (sz < 0.42 ? 1.25 : 1.0));
