@@ -1,30 +1,36 @@
-# Передача состояния (`HANDOFF.md`) — аудит `v653`
+# HANDOFF — SIM-CS2 (`v653-intelligence-audit`)
 
-## Где находятся изменения и сервер
+Дата обновления: 2026-12-09.
+Текущий этап: **Фаза 0 полностью завершена и проверена**, точка перехода в **Фазу 1A** (закрытие 10 утечек FoW `DEF-A01..A10`, разделение слуха `AD-06` и 3D-зачистка знаний `DEF-C08..C12, C14`).
 
-- Рабочая копия: `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit`
-- Ветка git: `v653-intelligence-audit` (ответвлена от `v652-x20` `6ed1d3a`)
-- Экспериментальный сервер `v653`: `http://127.0.0.1:8081` (`/mirage-radar.html`, `/ancient-radar.html`, `/dist/sim-mirage.html`, `/dist/sim-ancient.html`)
-- Стабильная ветка `v652-x20` (порт `8080`) и ветка `main` не изменялись. Слияние НЕ выполнялось — ожидает ручной приёмки пользователя.
+## 1. Рабочая точка и правила изоляции
 
-## Ключевые артефакты приёмки Wave 4
+- **Ветка и каталог:** `v653-intelligence-audit` в `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit` (база Wave 4 — `11d1d9b`, затем коммит Фазы 0).
+- **Сервер приёмки v653:** `http://127.0.0.1:8081` (фоновый демон `task-2785` запущен на `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit`).
+- **Запрещено до ручной приёмки:** менять ветку `v652-x20` (`C:\Projects\sim-cs2-v647a`), порт `8080` или `main`, а также делать merge в `main` / `v652-x20`.
+- **Важно для pre-commit L0:** скрипт L0 (`tools/rebuild/doc_links.js`) проверяет каждый путь в обратных кавычках во всех `.md` файлах на существование на диске.
 
-- Итоговый отчёт: `docs/reports/V653_FINAL_AUDIT_REPORT.md`
-- Парные причинные тесты: `tools/tests/v653_wave4_causal_chain.test.js` (`v653_wave*`: `4/4 PASS`)
-- Сравнение `Mirage A Split`:
-  - `rebuild/perf-audit/v653_baseline/mirage_a_split_before.json` и `rebuild/perf-audit/v653_baseline/mirage_a_split_BEFORE.mp4`
-  - `rebuild/perf-audit/v653_baseline/mirage_a_split_after.json` и `rebuild/perf-audit/v653_baseline/mirage_a_split_AFTER.mp4`
-- Замеры по волнам: `rebuild/perf-audit/v653_baseline/v652_baseline_metrics.json` .. `rebuild/perf-audit/v653_baseline/v653_wave3b_metrics.json`
+## 2. Результаты Фазы 0
 
-## Последние подтверждённые проверки перед коммитом Wave 4
+1. **Worker / C4 / Звуки / HUD (`DEF-B01..B04`, `MARK-19`, `MARK-20`, `MARK-15` `NaN %`):**
+   - `src/snapshot.js`, `view/app.js`, `engine/team/tactics.js`, `engine/nades/smoke-react.js`: исправлены в ядре и пересобраны в `mirage-radar.html` и `ancient-radar.html`.
+   - Живая проверка Playwright на `8081` (`rebuild/perf-audit/v653_phase0_baseline/after_playwright.json`): звуки играют (`plays: 57` Mirage, `plays: 75` Ancient, `decoded: 108`, `ctxState: "running"`), C4 не мигает (`c4Flips: 0`, `newC4Seen: 0`), `econNaN: false`, `errs: []`.
+2. **Полный сброс раунда (`DEF-E06`) и CI-гейты (`DEF-E09`, `LEG-01`):**
+   - Сброс всех транзиентных полей ботов и глобалов вынесен в функции `*RoundReset` в файлах-владельцах каналов (28 файлов) с сохранением `owners.json` и `rebuild/field_writers.json`.
+   - Все 35 `"не размечено"` в `rebuild/state_classes.json` размечены (0 неразмеченных), CI-гейты (`typecheck.js`, `meta_know.js`, `frame_contract.js`, `gen_maps.js`, `src/mkpub.py`, `tools/dev/verify_fast.py`) переведены в рабочий строгий режим.
+   - `v653_phase0_transport_reset_ci.test.js`: `4/4 PASS` + `4/4 KILLED` в мутационной проверке (`rebuild/perf-audit/v653_phase0_baseline/mutation_check.json`).
+   - `verify_fast.py --no-cache`: `8/8 PASS`; `inv_run.js --strict --ticks=4000` (Mirage и Ancient): EXIT 0.
 
-- `node --test tools/tests/v653_wave2_combat_physics.test.js tools/tests/v653_wave3a_gaze_self_dlog.test.js tools/tests/v653_wave3b_eco_nades_coord.test.js tools/tests/v653_wave4_causal_chain.test.js`: `4/4 PASS`
-- `node tools/measure/inv_run.js dist/sim-mirage.html --ticks=15000 --strict`: `EXIT 0`
-- `node tools/measure/inv_run.js dist/sim-ancient.html --ticks=15000 --strict`: `EXIT 0`
-- `node tools/rebuild/meta_know.js` (`dist/core-mirage.js` & `dist/core-ancient.js`, `--match=3 --ticks=640`): `EXIT 0`, 0 утечек тумана войны
-- `python tools/dev/verify_fast.py --no-cache`: `6/6 PASS` (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `aim_tests`)
-- Live Playwright проверка на `http://127.0.0.1:8081`: `/mirage-radar.html` & `/ancient-radar.html` — `HTTP 200`, `canvasN: 6`, `0` ошибок
+## 3. Точка продолжения — Фаза 1A (далее Фазы 1B → 7)
 
-## Следующее действие
+1. Написать BEFORE-тест v653_phase1a_fow_sound_belief.test.js (`T1A.1..T1A.6`) в `tools/tests/` и зафиксировать провалы в `rebuild/perf-audit/` (папка v653_phase1a/before_test_fail.txt).
+2. Реализовать закрытие `DEF-A01..A10`, разделение физического слуха (`AD-06`) и 3D-фильтры `DEF-C08..C12, C14`.
+3. Прогнать AFTER-тест, 3/3 мутации, `meta_know.js` (`hp`, `blind`, `slot`), `verify_fast.py --no-cache`, `inv_run.js --strict`, закоммитить Фазу 1A и перейти к Фазе 1B (`AD-02`).
 
-- После ручного просмотра пользователем на `http://127.0.0.1:8081` и сравнения видео `BEFORE`/`AFTER` принять решение о слиянии `v653-intelligence-audit` в `v652-x20` и `main`.
+## 4. Справочные документы аудита (2026-12-09)
+
+Перед дальнейшими исправлениями выполнен полный read-only аудит архитектуры (`76/76` модулей `engine/`, `src/`, `tools/r7/`, `tools/rebuild/`, `view/`):
+- `docs/reports/arch_audit_v653/ARCHITECTURE_COVERAGE_MATRIX.md` — пофайловая матрица покрытия и связности (`SCC-71`);
+- `docs/reports/arch_audit_v653/ARCHITECTURE_DEFECT_REGISTRY.md` — `10` фундаментальных дефектов `AD-01..AD-10`, подтверждённые баги и `10` FoW-утечек, риски и `8` опровергнутых гипотез;
+- `docs/reports/arch_audit_v653/ARCHITECTURE_CAUSAL_MAP.md` — схема архитектуры, потоки информации, владельцы полей и привязка ко всем 20 отметкам и 4 ТЗ;
+- `docs/reports/arch_audit_v653/ARCHITECTURE_HISTORY_AUDIT.md` — аудит прошлых перестроек (`R1–R8`, `v649–v650`, `D3`, `Wave 0–4`), анализ обёрток `owners.json` и рекомендуемый план целевого хирургического рефакторинга (Вариант B, Фазы 0–6).

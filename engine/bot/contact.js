@@ -441,3 +441,4 @@ function teamBrains(){
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function contactSetContact(bot, value){ return bot._contact = value; }
+function contactRoundReset(b){ b._hurtDone = 0; contactSetContact(b, null); }

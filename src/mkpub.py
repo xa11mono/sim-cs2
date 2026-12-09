@@ -27,7 +27,7 @@ s = s.replace('/*@@WARM_AUTO@@*/', 'warmStart(1, Math.random); warmShow(true);')
 import re as _re, datetime as _dt
 _dec = open(os.path.join(HERE, '..', 'docs', 'DECISIONS.md'), encoding='utf-8').read()
 _h = _re.search(r'^## .*$', _dec, _re.M)   # (В4) в заголовке записи бывает несколько версий — берём наибольшую
-_vs = [int(v) for v in _re.findall(r'\(v(\d{3})', _h.group(0) if _h else _dec)]
+_vs = [int(v) for v in _re.findall(r'\(v(\d{3,4})', _h.group(0) if _h else _dec)]
 _m = bool(_vs)
 if _m:
     _lab = 'версия %s, %s' % (max(_vs), _dt.date.today().strftime('%d.%m'))
@@ -46,4 +46,5 @@ open(os.path.join(HERE, '..', MAPNAME + '-radar.html'), 'w', encoding='utf-8').w
 from gamesrc import bundle_modules; bundle_modules(os.path.join(HERE, '..', MAPNAME + '-radar.html'), compact=True)
 from gamesrc import embed_core; embed_core(os.path.join(HERE, '..', MAPNAME + '-radar.html'), MAPNAME, True)   # (Р8-решение владельца 27.11) Worker по умолчанию; ?worker=0 — главный поток   # (17.11) каналы-модули — после всех вставок
 from syntaxcheck import check; check(os.path.join(HERE, '..', MAPNAME + '-radar.html'))   # (v461)
+from build import check_ownership; check_ownership(required=True)
 print(len(s))

@@ -274,7 +274,7 @@ function coachPlan(side){
 var DEF_GROUP_R = 450;   // (v450) ед. карты: «район группы» для мест дефолта — проектное число (≈ зона и её соседи)
 var DEF_STAGE_SEC = 25;   // (v444) из демок Mirage — см. chooseTactic, need
 // (Т4-P3) приоритет данных карты (MAP.tactics.tempo / MAP.tactics.plantMed); общий фолбэк — Ancient (92 демки, tools/pro/eco_play.py)
-var DEFAULT_TAC_TEMPO = {pistol:{fast:0.24}, eco:{fast:0.06}, force:{fast:0.14}, half:{fast:0.14}, full:{fast:0.08}};
+var DEFAULT_TAC_TEMPO = {pistol:{fast:0.24, mid:0.36, late:0.40}, eco:{fast:0.06, mid:0.20, late:0.74}, force:{fast:0.14, mid:0.21, late:0.65}, half:{fast:0.14, mid:0.21, late:0.65}, full:{fast:0.08, mid:0.16, late:0.76}};
 var TAC_TEMPO = (MAP.tactics && MAP.tactics.tempo) || DEFAULT_TAC_TEMPO;
 var TAC_TEMPO_NAME = {fast:"быстро", mid:"обычно", late:"поздно"};
 var DEFAULT_PLANT_MED = {pistol:42, eco:48, force:59, half:59, full:70};

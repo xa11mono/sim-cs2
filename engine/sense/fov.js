@@ -95,3 +95,4 @@ function roamSetRoamIdx(bot, value){ return bot.roamIdx = value; }
 function roamSetRoamLookPt(bot, value){ return bot.roamLookPt = value; }
 function roamSetRoamPrevPt(bot, value){ return bot.roamPrevPt = value; }
 function roamSetRoamTarget(bot, value){ return bot.roamTarget = value; }
+function fovRoundReset(b){ roamSetRoamSoundLockUntil(b, 0); }

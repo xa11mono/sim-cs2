@@ -1,0 +1,30 @@
+[
+  {
+    "id": "M1_SHOW_Q_ref_and_wipe_before_pack",
+    "file": "src/snapshot.js",
+    "killed": true,
+    "status": 1,
+    "snippet": "✖ T0.1 + T0.2 + T0.4: Worker SHOW_Q, bomb.carrier/hot и DEFAULT_TAC_TEMPO (4538.4028ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4581.6099\n\n✖ failing tests:\n\ntest at tools\\tests\\v653_phase0_transport_reset_ci.test.js:24:1\n✖ T0.1 + T0.2 + T0.4: Worker SHOW_Q, bomb.carrier/hot и DEFAULT_TAC_TEMPO (4538.4028ms)\n  AssertionError [ERR_ASSERTION]: SHOW_Q вн"
+  },
+  {
+    "id": "M2_bomb_not_hot",
+    "file": "src/snapshot.js",
+    "killed": true,
+    "status": 1,
+    "snippet": "✖ T0.1 + T0.2 + T0.4: Worker SHOW_Q, bomb.carrier/hot и DEFAULT_TAC_TEMPO (4528.397ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4572.9951\n\n✖ failing tests:\n\ntest at tools\\tests\\v653_phase0_transport_reset_ci.test.js:24:1\n✖ T0.1 + T0.2 + T0.4: Worker SHOW_Q, bomb.carrier/hot и DEFAULT_TAC_TEMPO (4528.397ms)\n  AssertionError [ERR_ASSERTION]: hot в frame"
+  },
+  {
+    "id": "M3_soundPings_no_reset",
+    "file": "engine/match/round.js",
+    "killed": true,
+    "status": 1,
+    "snippet": "✖ T0.5 (DEF-E06): resetRound полностью сбрасывает транзиентные поля ботов и глобалы в R2 (Mirage и Ancient) (23832.2371ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 23879.0697\n\n✖ failing tests:\n\ntest at tools\\tests\\v653_phase0_transport_reset_ci.test.js:144:1\n✖ T0.5 (DEF-E06): resetRound полностью сбрасывает транзиентные поля ботов и глобалы в R2 (Mira"
+  },
+  {
+    "id": "M4_meta_know_exit0",
+    "file": "tools/rebuild/meta_know.js",
+    "killed": true,
+    "status": 1,
+    "snippet": "✖ T0.6 (DEF-E09 + DEF-E05): typecheck --js, frame_contract --check без мутаций, state_classes 0 неразмеченных, meta_know EXIT!=0 на утечке, simEvIn wallbangBullet (10723.5032ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10768.0977\n\n✖ failing tests:\n\ntest at tools\\tests\\v653_phase0_transport_reset_ci.test.js:211:1\n✖ T0.6 (DEF-E09 + DEF-E05): typecheck -"
+  }
+]

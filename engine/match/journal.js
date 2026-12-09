@@ -168,3 +168,4 @@ function bombBeepTick(){
   soundEv("sndBomb", "beep", bomb.x, bomb.y);
   showEv("bombPulse", gap);
 }
+function journalRoundReset(){ BEEP_NEXT = 0; BEEP_FINAL = null; }

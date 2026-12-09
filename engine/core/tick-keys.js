@@ -50,3 +50,4 @@ function strafeKeysTick(b, hasMoved){
   J.px = b.baseX; J.py = b.baseY;
   return moved;
 }
+function tickKeysRoundReset(b){ b._keys = null; }

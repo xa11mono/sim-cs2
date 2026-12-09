@@ -1,12 +1,94 @@
-# Прогресс пострелизного аудита `v653` (`v653-intelligence-audit`)
+# PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-**Текущая стадия:** Все этапы Wave 0–4 завершены и верифицированы; ветка `v653-intelligence-audit` готова к ручной приёмке пользователем.
-**Изолированная рабочая копия:** `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit` (сервер `http://127.0.0.1:8081`, стабильный `v652-x20` на порту `8080` не затронут).
+Последнее обновление: 2026-12-09 (Фаза 0 архитектурной перестройки завершена и верифицирована; переход к Фазе 1A).
 
-## Выполненные волны
+## 1. Состояние репозитория и окружения
 
-- [x] **Wave 0–1 (`1295dd3`)**: бейзлайн `v652_baseline_metrics.json`, запись `mirage_a_split_BEFORE.mp4`, физика crouch-jump CS2, исправление переходов `Hole`/`Vent`, калибровка `ROUTE_ETA`/`evalTravel`/`knowEnemySpots`, удаление звуковой синтетики (108 реальных звуков CS2), многоэтажный слух/LOS.
-- [x] **Wave 2 (`b10b7b3`)**: VPK 3D-прострелы (`wbTraceRay`, `m3TraceSolids`, `wbVpkMat`), 3D-дымы по Z, 3D-флешки и уворот, 3D-слух, CS2 killfeed.
-- [x] **Wave 3A (`a013505`)**: аудит приоритетов взгляда (`setupLook`, `SL_MORE`, `throwUntil`, `portalWatched`, `lookDbgDraw`), самоуязвимость `hurtReactTick` + голос `hit`, единый `dlogOf`.
-- [x] **Wave 3B (`9148cba`)**: экономика тира 5 и пистолеток, инъекция `nades.ai` (`naiTacticalTickT`/`naiTacticalTickCT`), `luPathUnsafe`, сброс задач `tSetSite`, `siteAssess` (`empty+allyTook`), анти-соло C4, подтверждённый `bombConf` CT, якорение анкоров `<= 340 px`, пост-плант `RMEM`.
-- [x] **Wave 4**: парные причинные тесты `tools/tests/v653_wave4_causal_chain.test.js` (`4/4 PASS` по всему набору `v653_wave*`), запись `mirage_a_split_AFTER.mp4` и сравнение `BEFORE` vs `AFTER`, `inv_run.js --strict` (`EXIT 0` на Mirage и Ancient), `meta_know.js` (0 утечек FoW), `verify_fast.py --no-cache` (`6/6 PASS`), live Playwright `8081`, итоговый отчёт `docs/reports/V653_FINAL_AUDIT_REPORT.md`.
+- Рабочее дерево: `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit`
+- Ветка: `v653-intelligence-audit`
+- Утверждённый план: Вариант B (целевой хирургический рефакторинг по Фазам 0–7)
+- Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до ручной приёмки
+- Экспериментальный сервер `v653`: `http://127.0.0.1:8081` (фоновая задача `task-2785` — `tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`)
+
+## 2. Итоги Фазы 0 (завершена)
+
+- **Что исправлено и подтверждено:**
+  - Worker-транспорт (`src/snapshot.js`): `SHOW_Q` клонируется (`v.slice()`) и упаковывается в `mkPack(o, bm)` до очистки; `hot` расширен до `{bots, tick, simTime, SHOW_Q, tracers, soundPings, nadesInAir, smokes, fires, nadeFx, bomb}` (убрана опечатка `nades`); в `frameApply` добавлен защитный ресинк `bomb.carrier` по `.id`.
+  - Звук и HUD (`view/app.js`, `engine/team/tactics.js`): в `sndBody` проверка `base` перенесена до `sndGain` (не тратится квота `SND_CAP.other` на неизвестные ключи); в `DEFAULT_TAC_TEMPO` восстановлены `mid` и `late` для всех 5 типов раунда.
+  - Телеметрия прострелов (`engine/nades/smoke-react.js`): `blindBullet` и `wallbangBullet` обёрнуты в `simEvIn`/`simEvOut`.
+  - Полный сброс раунда (`DEF-E06`, `engine/match/round.js` + 27 файлов-владельцев): добавлены и расширены `*RoundReset` во всех каналах с соблюдением `owners.json`, `cards.json` и `rebuild/field_writers.json` (`0` грязных полей в R2 на Mirage и Ancient).
+  - CI и реестры: классифицированы все 35 полей `"не размечено"` в `rebuild/state_classes.json` (осталось `0`), перегенерированы контракты `rebuild/gen/frame.json`, `rebuild/gen/ui.json`, `rebuild/gen/ui_registry.md`; исправлены `tools/rebuild/typecheck.js` (Windows `/`), `tools/rebuild/frame_contract.js` (`--check` без записи), `tools/rebuild/gen_maps.js` (`un > 0`), `tools/rebuild/meta_know.js` (`EXIT != 0` на утечке/провале), `src/mkpub.py` (`check_ownership(required=True)` и 4-значная версия), `tools/dev/verify_fast.py` (добавлены `build_pub` и `v653_tests`).
+- **Доказательства BEFORE/AFTER и верификация:**
+  - `rebuild/perf-audit/v653_phase0_baseline/before_test_fail.txt` (`4/4` fail BEFORE) -> `rebuild/perf-audit/v653_phase0_baseline/after_test_pass.txt` (`4/4` pass AFTER, EXIT 0).
+  - Мутационная проверка `rebuild/perf-audit/v653_phase0_baseline/mutation_check.json`: `4/4` мутации (`M1`–`M4`) перехвачены (`KILLED: true`).
+  - Live Playwright на `http://127.0.0.1:8081` (`rebuild/perf-audit/v653_phase0_baseline/playwright_before.json` -> `rebuild/perf-audit/v653_phase0_baseline/after_playwright.json`):
+    - `mirage-radar.html`: `errs: []`, `plays: 0 -> 57`, `decoded: 108`, `ctxState: "running"`, `c4Flips: 7 -> 0`, `newC4Seen: 3 -> 0`, `econNaN: true -> false` (тик 1421);
+    - `ancient-radar.html`: `errs: []`, `plays: 75`, `decoded: 108`, `ctxState: "running"`, `c4Flips: 0`, `newC4Seen: 0`, `econNaN: false` (тик 1421).
+  - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests`).
+  - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба EXIT 0.
+- **Следующий шаг:** Фаза 1A (закрытие 10 утечек FoW `DEF-A01..A10`, разделение физического слуха `AD-06`, исправление `DEF-C08..C12, C14`).
+
+## 2a. Что уже выполнено и подтверждено (Wave 0–4)
+
+- Wave 0–4 зафиксированы в ветке `v653-intelligence-audit` до коммита `11d1d9b` (`docs/reports/V653_FINAL_AUDIT_REPORT.md`, `docs/reports/V653_AUDIT_BASELINE_AND_GAPS.md`).
+- Пакет волновых тестов (`tools/tests/v653_wave2_combat_physics.test.js`, `tools/tests/v653_wave3a_gaze_self_dlog.test.js`, `tools/tests/v653_wave3b_eco_nades_coord.test.js`, `tools/tests/v653_wave4_causal_chain.test.js`): 4/4 PASS (fail 0).
+- Записан промежуточный ролик `rebuild/perf-audit/v653_baseline/mirage_a_split_AFTER.mp4` (`1691394` байт, `650` кадров) и `rebuild/perf-audit/v653_baseline/mirage_a_split_after.json` (пользователем не принят).
+- `inv_run.js --strict` (`15000` тиков) на Mirage и Ancient: EXIT 0.
+- `meta_know.js` (`--match=3 --ticks=640`): `hp`/`blind`/`slot` — EXIT 0, 0 утечек FoW; `c4move`/`c4show` — вернули `"пара не годится: изменение невозможно в этой точке"` (включая `--at=plant`), активная проверка `c4move`/`c4show` остаётся обязательной к закрытию.
+- `verify_fast.py --no-cache`: 6/6 PASS.
+- Live Playwright на `http://127.0.0.1:8081` (`/mirage-radar.html`, `/ancient-radar.html`): HTTP 200, 0 консольных ошибок.
+- Pre-commit L0: 8/8 PASS (`15.2s`).
+
+## 3. Инвентаризация пользовательских отметок (20 отметок)
+
+1. **12 сохранённых отметок от 2026-12-08** в `C:\Projects\sim-cs2-v647a\tools\marks\saved` (`t1416`, `t1672`, `t2886`, `t2954`, `t3290`, `t3980`, `t8570`, `t8673`, `t11194`, `t11520`, `t13331`, `t14562`, помимо 10 более старых отметок от 1–6 декабря).
+2. **2 звуковые отметки** из исходного ТЗ (№ 7, 8 — инвентаризация звуков, удаление искусственных звуков, странный звук прыжка/приземления на старте раунда).
+3. **4 отметки после контрольного видео и по слою прострелов** (№ 15–18):
+   - № 15: Mirage A Split — закуплен только один смок и не хватает гранат, `NaN %` в темпе тактики;
+   - № 16: игрок 1 (`T1`) на 30-й секунде не может зайти на `T Roof`, стоит рядом, но получает ложный `atPost`;
+   - № 17: работа `ambush` / якоря (`CT4` пропускает врагов спереди);
+   - № 18: слой «Прострелы» отображает неполный/случайный набор прострелов.
+4. **2 срочные live-отметки от 2026-12-09** (№ 19–20):
+   - № 19: пропали звуки CS2 на 8081;
+   - № 20: моргает иконка бомбы у игрока 3 (`T3`).
+
+## 4. Подтверждённые первопричины (read-only аудит, исправления ещё не вносились)
+
+- **Отметка 19 (звуки CS2):**
+  - В `data/sounds/sounds.json` (`1707318` байт, `108` ключей) и в `mirage-radar.html` / `ancient-radar.html` (`SND_DATA`) звуки встроены и декодируются (`decoded: 108`, `AudioContext: "running"`). Примечание: в `dist/sim-mirage.html` `SND_DATA = null` (`src/mkpub.py` подставляет `@@SOUNDS@@`, а `src/build.py` — нет).
+  - Живой прогон Playwright на `http://127.0.0.1:8081/mirage-radar.html` в режиме по умолчанию (`worker=1`): до `tick 1159` — **`plays: 0`**. В режиме `mirage-radar.html?worker=0` до `tick 1149` — **`plays: 19`**. Причина в передаче/обработке `SHOW_Q` (`snd`) между Worker и страницей (`src/snapshot.js`, `view/app.js`).
+- **Отметка 20 (моргает бомба у `T3`):**
+  - Воспроизведено в Playwright: `flips: 10`, `newC4Count: 9` за тики `97..577`.
+  - В `src/snapshot.js` (`frameTakePack`, строка `200`): `hot = {bots: 1, tick: 1, simTime: 1, SHOW_Q: 1, tracers: 1, soundPings: 1, nades: 1}` не включает `bomb`. На дельта-кадрах `bots` пересоздаётся через `frameApply`, а `bomb.carrier` продолжает ссылаться на старый объект бота из предыдущего кадра. Строгое сравнение `bomb.carrier === bot` в `view/hud/scoreboard.js` (строка `233`), `view/draw-bots.js` (строка `97`) и `view/hud/killfeed.js` (строка `181`) становится `false` до следующего обновления `bomb`, вызывая мигание и повтор `.k-c4.new`.
+- **Отметка 15 (Mirage A Split: один смок, `NaN %`):**
+  - `naiTacticalTickT` (`engine/nades/plan.js`, строка `519`) и `pro` `insta` (`engine/nades/lineups.js`, строка `183`) сжигают 2 смока на `Window` и `Top Mid` в первые 4 секунды во время `splitA_tetris` (хотя группы Mid нет). Затем `execPlanScoreCombo` выбирает `Insta A Exec`/`Full A Exec`, чьи точки броска `[1778, 692]` / `[1788, 1137]` не проходят `luBehind(b, sp.from)` (`engine/nades/plan.js`, строка `371`) после выхода ботов на `T Ramp`.
+  - В `engine/team/tactics.js` (строка `277`) в `DEFAULT_TAC_TEMPO` отсутствуют поля `mid` и `late`, из-за чего в `view/hud/killfeed.js` (строка `173`) выводится `обычно NaN % / поздно NaN %`.
+- **Отметка 16 (`T1` не заходит на `T Roof`, ложный `atPost`):**
+  - `pickSpots` (`engine/map/sites-spots.js`, строка `429`) не задаёт `z`; `zonePoint` (`engine/know/intel.js`, строка `160`) вызывает `walk`, теряя `z` (`onlyZ: null` в `T Roof`).
+  - `moveSpeedTick` (`engine/bot/move.js`, строки `199-202`) сбрасывает скорость `T1` (`stopWhy="тормозит у конца пути"`, `spd=12..19`) при подъёме на `T Roof` (`-261 -> -204 -> -148 -> -106`), приводя к соскальзыванию на `sec=5..9.52` при `wp[2]=-148` (`dz=102 > JUMP_UP`).
+  - `navStartJumpLink` (`engine/nav/levels.js`, строки `225-230`) ставит 10-секундный бан `_badClimbs` и обнуляет `path`, а fallback в `updatePost` (`engine/bot/task.js`, строка `545`) выставляет ложный `atPost = true`.
+- **Отметка 17 (`ambush` / якорь на 30с):**
+  - `hideSite = holdsSite && !knowMeRevealed` открывает ветку `lurkNow` (`engine/bot/assist.js`, строка `263`), переводя опорника плента в `ambush` (`ph="wait"`, `TASK_LEVEL=9`) по звуку шагов.
+  - `ambushHoldFire` (`engine/bot/assist.js`, строки `234-239`, `engine/core/tick-step.js`, строка `122`) запрещает стрельбу по врагу, пока тот не увидит бота (`knowSeenByAny`); состояния `ph="wait"` и `A.goal` в `backstab` могут зацикливаться, а `_waitPopUntil` (`engine/bot/move.js`, строки `131, 144`) блокирует движение даже в бою/засаде.
+- **Отметка 18 (слой «Прострелы»):**
+  - `wbDraw()` (`view/editors/map-cover.js`, строка `164`) рисует только устаревший список `wbList()` (`9` точек на Mirage, `5` B-точек на Ancient), а `wbLegend()` (`x0=20`) перекрывает левую панель игроков/экономики HUD. При этом сканирование проходимой сетки через `wbTraceRay` на `m3()` (`45ms` Mirage / `19ms` Ancient) уже находит `91` AK + `105` AWP-only VPK-лучей (`56` уникальных пар зон) на Mirage и `15` AK + `36` AWP-only лучей на Ancient.
+- **Независимый аудит (Агент 1..3):**
+  - Агент 1 (восприятие, память, слух, взгляд, угрозы, утечки) завершил read-only аудит; полный отчёт сохранён в `C:\Users\Mono\.gemini\antigravity\brain\ab38a44e-a034-40cf-8874-5c4e7e25c03f\.system_generated\logs\transcript_full.jsonl` (не прочитан лишь финальный хвост ~8 КБ таблицы раздела 4).
+  - Агенты 2 и 3 были остановлены при постановке на паузу — их нужно запустить при возобновлении.
+
+## 5. Что осталось сделать после снятия паузы
+
+1. Дочитать хвост отчёта Агента 1 и провести read-only аудиты Агента 2 (командный интеллект, гранаты, экономика, выход с бомбой, постплант, защита CT) и Агента 3 (8 непроходимых лестниц Mirage, физика, `wbShots=0`, дым, флеш, Killfeed, TS/Rust/WASM, активные `c4move`/`c4show`).
+2. Составить единую матрицу требований (все 4 ТЗ + все 20 отметок с атомарными ID и статусами `NOT_STARTED` / `PARTIAL` / `IMPLEMENTED` / `VERIFIED` / `FAILED` / `BLOCKED`).
+3. Исправить подтверждённые регрессии и недоделки в приоритетном порядке (сначала live-регрессии Worker — звуки CS2 и мигание C4, затем физика/навигация, взгляд/восприятие/угрозы, экономика/гранаты/командная координация, прострелы/дым/флеш/слух/Killfeed), проверяя на уровнях A–F.
+4. Провести независимую перепроверку, финальную техническую приёмку (полный `verify_fast.py`, строгие инварианты Mirage/Ancient, регрессия L2, соответствие TS/Rust/WASM, активный `meta_know.js` с `c4move`/`c4show`, сравнение производительности с `v652-x20`, видео/телеметрия выходов и A Split), выкатить на `8081` и запросить ручную приёмку.
+
+## 6. Независимый архитектурный аудит v653 (2026-12-09, 3 прохода)
+
+Проведён полный read-only архитектурный аудит в 3 прохода с перекрёстной проверкой тремя субагентами (сходимость достигнута, `0` неразрешённых противоречий, код не изменялся):
+- Покрытие: `76 / 76` модулей `engine/` (`71 / 76` в одном SCC), `src/`, `tools/r7/`, `tools/rebuild/`, стык `view/`, `39` тестов, `486` полей бота, `1 038` глобалов, `64–70` таймеров вне `owners.json._locks`.
+- Реестры аудита сохранены в:
+  - `docs/reports/arch_audit_v653/ARCHITECTURE_COVERAGE_MATRIX.md`
+  - `docs/reports/arch_audit_v653/ARCHITECTURE_DEFECT_REGISTRY.md`
+  - `docs/reports/arch_audit_v653/ARCHITECTURE_CAUSAL_MAP.md`
+  - `docs/reports/arch_audit_v653/ARCHITECTURE_HISTORY_AUDIT.md`

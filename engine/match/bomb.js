@@ -16,7 +16,7 @@ function bombActAbort(bot, why, text){
   bombActReset(bot);
 }
 // сброс планта / дефуза (смерть, новый раунд, разминка) — те же две записи, что были у вызывающих
-function bombActReset(b){ b.planting = false; b.defusing = false; }
+function bombActReset(b){ b.planting = false; b.defusing = false; b._defuseHeard = -9999; b._defuseCont = 0; }
 // (изоляция, 27.11) где бомба для решений бота: T — своя бомба (знают всей командой); CT — по знанию команды (ctBombPos: увидели / оценка
 // по сайту), не знают — null. Физика (урон взрыва, радиус дефуза) — от настоящей бомбы, без этого посредника
 function bombKnownFor(b){ return !bomb ? null : (b && b.team === "CT") ? ctBombPos() : bomb; }

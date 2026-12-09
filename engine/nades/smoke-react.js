@@ -73,30 +73,35 @@ function smokeHoleFlight(b, t, cl){
 var BLIND_SPREAD = 0.35;   // (v554) проектное число: рад — разброс очереди ослеплённого (не видит прицела), сквозь дым — 0.08
 function blindBullet(b, pt){
   var w = b.weapon; if(!w || b.ammo <= 0) return false;
-  shotSetAmmo(b, +b.ammo - 1); shotSetLastShotTick(b, tick); shotSetNextShotTick(b, tick + (w.fireIntervalTicks||6));
-  var a = DM.atan2(pt.y-b.y, pt.x-b.x) + (hashRand(tick*31 + b.id.charCodeAt(1))-0.5)*(pt.spread || 0.08);
-  var cl = bulletClip3(b, b.x + DM.cos(a)*(w.range||900), b.y + DM.sin(a)*(w.range||900), {x:pt.x, y:pt.y, z:pt.z});   // (v519) по 3D-геометрии
-  smokeHoleFlight(b, pt, cl);
-  var sv = bulletLineHit(b, cl.x, cl.y, null, tick*37 + b.id.charCodeAt(1)*11, b._spam && b._spam.blind ? "вслепую" : "сквозь дым");   // (Г1) пуля сквозь дым попадает в того, кто на линии
-  var shotZ = visFloorAt(b.x, b.y, b.z) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
-  var endZ = cl.z ?? shotZ;
-  if(sv){
-    var span = DM.hypot(cl.x-b.x, cl.y-b.y) || 1;
-    endZ = shotZ + (endZ-shotZ)*DM.hypot(sv.x-b.x, sv.y-b.y)/span;
-    cl = {x:sv.x, y:sv.y};
+  var _ev = simEvIn("blindBullet", arguments);
+  try{
+    shotSetAmmo(b, +b.ammo - 1); shotSetLastShotTick(b, tick); shotSetNextShotTick(b, tick + (w.fireIntervalTicks||6));
+    var a = DM.atan2(pt.y-b.y, pt.x-b.x) + (hashRand(tick*31 + b.id.charCodeAt(1))-0.5)*(pt.spread || 0.08);
+    var cl = bulletClip3(b, b.x + DM.cos(a)*(w.range||900), b.y + DM.sin(a)*(w.range||900), {x:pt.x, y:pt.y, z:pt.z});   // (v519) по 3D-геометрии
+    smokeHoleFlight(b, pt, cl);
+    var sv = bulletLineHit(b, cl.x, cl.y, null, tick*37 + b.id.charCodeAt(1)*11, b._spam && b._spam.blind ? "вслепую" : "сквозь дым");   // (Г1) пуля сквозь дым попадает в того, кто на линии
+    var shotZ = visFloorAt(b.x, b.y, b.z) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+    var endZ = cl.z ?? shotZ;
+    if(sv){
+      var span = DM.hypot(cl.x-b.x, cl.y-b.y) || 1;
+      endZ = shotZ + (endZ-shotZ)*DM.hypot(sv.x-b.x, sv.y-b.y)/span;
+      cl = {x:sv.x, y:sv.y};
+    }
+    tracers.push(showStamp({wc:tracerClass(b.weapon), wk:b.weapon && b.weapon.key, sil:!!(b.weapon && b.weapon.silenced), x1:b.x, y1:b.y, x2:cl.x, y2:cl.y, z1:shotZ, z2:endZ, sid:b.id, tk:tick, team:b.team, born:nowTs, hit:!!sv, miss:!sv}, tracers[tracers.length - 1])); if(tracers.length > 60) tracers.shift(); soundEv("sndShot", b.weapon, b.x, b.y);
+    // (изоляция, F-C, 27.11) в кого пуля попала — знает, что стреляют по нему (урон и индикатор стороны урона в CS2); откуда — так же
+    // приблизительно, как звук выстрела (hearPos: погрешность направления и дальности, за стеной больше), а не точное место стрелка. Свист пули
+    // рядом без попадания не моделируется: радиуса в источниках нет. Остальные в радиусе слышимости — выстрелы (тоже hearPos)
+    bots.forEach(function(o){ if(!o.alive || o.team === b.team) return;
+      var dG = DM.hypot(o.x-b.x, o.y-b.y), dz = (o.z != null && b.z != null) ? Math.abs(o.z - b.z) : 0;
+      var dO = dz > 40 ? DM.hypot(dG, dz * 0.85) : dG;
+      var los = dz <= 70 && hasLOS(o.x, o.y, b.x, b.y, o.z, b.z), hr = (los ? GUN_HEAR_OPEN : GUN_HEAR_WALL) * (w.silenced ? 0.55 : 1);
+      if(o !== sv && dO >= hr) return;
+      var hp = hearPos(o, b.x, b.y, tick*17 + o.id.charCodeAt(0)*7 + (b.nextShotTick|0), !los, b.z) || {x:b.x, y:b.y};
+      knowHear(o, {x:hp.x, y:hp.y, z:b.z, tick:tick, team:b.team, src:b.id, kind: o === sv ? "hit" : "shots", occl:!los}); });
+    return true;
+  } finally {
+    simEvOut(_ev);
   }
-  tracers.push(showStamp({wc:tracerClass(b.weapon), wk:b.weapon && b.weapon.key, sil:!!(b.weapon && b.weapon.silenced), x1:b.x, y1:b.y, x2:cl.x, y2:cl.y, z1:shotZ, z2:endZ, sid:b.id, tk:tick, team:b.team, born:nowTs, hit:!!sv, miss:!sv}, tracers[tracers.length - 1])); if(tracers.length > 60) tracers.shift(); soundEv("sndShot", b.weapon, b.x, b.y);
-  // (изоляция, F-C, 27.11) в кого пуля попала — знает, что стреляют по нему (урон и индикатор стороны урона в CS2); откуда — так же
-  // приблизительно, как звук выстрела (hearPos: погрешность направления и дальности, за стеной больше), а не точное место стрелка. Свист пули
-  // рядом без попадания не моделируется: радиуса в источниках нет. Остальные в радиусе слышимости — выстрелы (тоже hearPos)
-  bots.forEach(function(o){ if(!o.alive || o.team === b.team) return;
-    var dG = DM.hypot(o.x-b.x, o.y-b.y), dz = (o.z != null && b.z != null) ? Math.abs(o.z - b.z) : 0;
-    var dO = dz > 40 ? DM.hypot(dG, dz * 0.85) : dG;
-    var los = dz <= 70 && hasLOS(o.x, o.y, b.x, b.y, o.z, b.z), hr = (los ? GUN_HEAR_OPEN : GUN_HEAR_WALL) * (w.silenced ? 0.55 : 1);
-    if(o !== sv && dO >= hr) return;
-    var hp = hearPos(o, b.x, b.y, tick*17 + o.id.charCodeAt(0)*7 + (b.nextShotTick|0), !los, b.z) || {x:b.x, y:b.y};
-    knowHear(o, {x:hp.x, y:hp.y, z:b.z, tick:tick, team:b.team, src:b.id, kind: o === sv ? "hit" : "shots", occl:!los}); });
-  return true;
 }
 function smokeSpamTick(){
   if(!smokes.length && !bots.some(function(b){ return (b._spam && (b._spam.blind || b._spam.wb)) || (b._blind && b._blind.fire && tick < b.blindUntil); })){ bots.forEach(function(b){ b._spam = null; }); return; }
@@ -230,29 +235,34 @@ function smokeShiftOnDetonate(s){
 var WB_CD = {};
 function wallbangBullet(b, pt, trace){
   var w = b.weapon; if(!w || b.ammo <= 0 || !trace || !trace.ok) return false;
-  shotSetAmmo(b, +b.ammo - 1); shotSetLastShotTick(b, tick); shotSetNextShotTick(b, tick + (w.fireIntervalTicks || 6));
-  var a = DM.atan2(pt.y - b.y, pt.x - b.x) + (hashRand(tick * 41 + (b.nextShotTick | 0) + Math.round(b.x)) - 0.5) * 0.04;
-  var dist = Math.min(w.range || 1100, DM.hypot(pt.x - b.x, pt.y - b.y) + 220);
-  var ex = b.x + DM.cos(a) * dist, ey = b.y + DM.sin(a) * dist;
-  var sv = bulletLineHit(b, ex, ey, null, tick * 43 + (b.nextShotTick | 0) * 13, "прострел " + trace.mat, {wall: true, wallbang: true, dmgMul: trace.mult, wbExit: trace.exit});
-  var shotZ = visFloorAt(b.x, b.y, b.z) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
-  var endZ = pt.z != null ? visFloorAt(pt.x, pt.y, pt.z) + VIS_BODY.stand[0] : shotZ;
-  if(sv){ endZ = visFloorAt(sv.x, sv.y, sv.z) + 38; ex = sv.x; ey = sv.y; }
-  if(smokes && smokes.length) smokeHoleFlight(b, {x: ex, y: ey, z: endZ}, {x: ex, y: ey, z: endZ});
-  tracers.push(showStamp({wc: tracerClass(b.weapon), wk: w.key, sil: !!w.silenced, x1: b.x, y1: b.y, x2: ex, y2: ey, z1: shotZ, z2: endZ, sid: b.id, tk: tick, team: b.team, born: nowTs, hit: !!sv, miss: !sv, wb: true}, tracers[tracers.length - 1]));
-  if(tracers.length > 60) tracers.shift();
-  soundEv("sndShot", w, b.x, b.y);
-  bots.forEach(function(o){
-    if(!o.alive || o.team === b.team) return;
-    var dz = (o.z != null && b.z != null) ? Math.abs(o.z - b.z) : 0;
-    var los = dz <= 70 && hasLOS(o.x, o.y, b.x, b.y, o.z, b.z);
-    var hr = (los ? GUN_HEAR_OPEN : GUN_HEAR_WALL) * (w.silenced ? 0.55 : 1);
-    var dO = dz > 40 ? DM.hypot(DM.hypot(o.x - b.x, o.y - b.y), dz * 0.85) : DM.hypot(o.x - b.x, o.y - b.y);
-    if(o !== sv && dO >= hr) return;
-    var hp = hearPos(o, b.x, b.y, tick * 19 + Math.round(o.x) * 7 + (b.nextShotTick | 0), !los, b.z) || {x: b.x, y: b.y};
-    knowHear(o, {x: hp.x, y: hp.y, z: b.z, tick: tick, team: b.team, src: b.id, kind: o === sv ? "hit" : "shots", occl: !los});
-  });
-  return true;
+  var _ev = simEvIn("wallbangBullet", arguments);
+  try{
+    shotSetAmmo(b, +b.ammo - 1); shotSetLastShotTick(b, tick); shotSetNextShotTick(b, tick + (w.fireIntervalTicks || 6));
+    var a = DM.atan2(pt.y - b.y, pt.x - b.x) + (hashRand(tick * 41 + (b.nextShotTick | 0) + Math.round(b.x)) - 0.5) * 0.04;
+    var dist = Math.min(w.range || 1100, DM.hypot(pt.x - b.x, pt.y - b.y) + 220);
+    var ex = b.x + DM.cos(a) * dist, ey = b.y + DM.sin(a) * dist;
+    var sv = bulletLineHit(b, ex, ey, null, tick * 43 + (b.nextShotTick | 0) * 13, "прострел " + trace.mat, {wall: true, wallbang: true, dmgMul: trace.mult, wbExit: trace.exit});
+    var shotZ = visFloorAt(b.x, b.y, b.z) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+    var endZ = pt.z != null ? visFloorAt(pt.x, pt.y, pt.z) + VIS_BODY.stand[0] : shotZ;
+    if(sv){ endZ = visFloorAt(sv.x, sv.y, sv.z) + 38; ex = sv.x; ey = sv.y; }
+    if(smokes && smokes.length) smokeHoleFlight(b, {x: ex, y: ey, z: endZ}, {x: ex, y: ey, z: endZ});
+    tracers.push(showStamp({wc: tracerClass(b.weapon), wk: w.key, sil: !!w.silenced, x1: b.x, y1: b.y, x2: ex, y2: ey, z1: shotZ, z2: endZ, sid: b.id, tk: tick, team: b.team, born: nowTs, hit: !!sv, miss: !sv, wb: true}, tracers[tracers.length - 1]));
+    if(tracers.length > 60) tracers.shift();
+    soundEv("sndShot", w, b.x, b.y);
+    bots.forEach(function(o){
+      if(!o.alive || o.team === b.team) return;
+      var dz = (o.z != null && b.z != null) ? Math.abs(o.z - b.z) : 0;
+      var los = dz <= 70 && hasLOS(o.x, o.y, b.x, b.y, o.z, b.z);
+      var hr = (los ? GUN_HEAR_OPEN : GUN_HEAR_WALL) * (w.silenced ? 0.55 : 1);
+      var dO = dz > 40 ? DM.hypot(DM.hypot(o.x - b.x, o.y - b.y), dz * 0.85) : DM.hypot(o.x - b.x, o.y - b.y);
+      if(o !== sv && dO >= hr) return;
+      var hp = hearPos(o, b.x, b.y, tick * 19 + Math.round(o.x) * 7 + (b.nextShotTick | 0), !los, b.z) || {x: b.x, y: b.y};
+      knowHear(o, {x: hp.x, y: hp.y, z: b.z, tick: tick, team: b.team, src: b.id, kind: o === sv ? "hit" : "shots", occl: !los});
+    });
+    return true;
+  } finally {
+    simEvOut(_ev);
+  }
 }
 function wallbangTick(){
   if(roundState !== "live"){ WB_CD = {}; return; }
@@ -287,4 +297,5 @@ function wallbangTick(){
     logEvent(b.id + ": простреливает " + (res.item && res.item.name ? res.item.name : (res.vpkMat || res.mat)));
   });
 }
+function smokeReactRoundReset(b){ if(b) b._spam = null; WB_CD = {}; }
 

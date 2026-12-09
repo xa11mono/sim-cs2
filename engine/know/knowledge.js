@@ -409,3 +409,4 @@ function knowSources(K, test, sec){
   });
   return src;
 }
+function knowRoundReset(b){ b.know = null; b.ears = []; }

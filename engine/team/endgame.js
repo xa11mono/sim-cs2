@@ -321,3 +321,4 @@ function ctLandPunish(b){
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function huntSetEgC(bot, value){ return bot._egC = value; }
+function endgameRoundReset(b){ b._smokeWait = 0; }

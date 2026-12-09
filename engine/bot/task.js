@@ -513,7 +513,7 @@ function clearPost(b){
 // ослеплён — присесть), сброс раунда placeResetPost / placeResetTask (round). Причина стойки — b._stanceWhy.
 function placeStance(b, c, why){ b.crouching = c; b._stanceWhy = why; }
 function placeResetPost(b){ b.post = null; }
-function placeResetTask(b){ b._task = null; }
+function placeResetTask(b){ b._task = null; taskSetProbeLock(b, 0); taskSetFillLock(b, null); taskSetDetour(b, null); }
 function postArrivalFloorMatches(targetZ, botZ){
   return navSameFloorZ(targetZ, botZ, FLOOR_TIER_Z);
 }

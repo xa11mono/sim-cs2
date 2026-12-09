@@ -1,0 +1,27 @@
+{
+  "url": "http://127.0.0.1:8081/mirage-radar.html",
+  "errs": [],
+  "c4Flips": 7,
+  "newC4Seen": 3,
+  "c4VisSample": [
+    "T3",
+    "T3",
+    "",
+    "T3",
+    "T3",
+    "",
+    "",
+    "T3",
+    "",
+    "",
+    "",
+    ""
+  ],
+  "fin": {
+    "plays": 0,
+    "decoded": 108,
+    "ctxState": "running",
+    "econNaN": true,
+    "tk": ""
+  }
+}

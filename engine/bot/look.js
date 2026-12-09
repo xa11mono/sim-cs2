@@ -575,3 +575,4 @@ function lookSetLkC(bot, value){ return bot._lkC = value; }
 function lookSetLkPt(bot, value){ return bot._lkPt = value; }
 function lookSetLkTop(bot, value){ return bot._lkTop = value; }
 function lookSetLkZ(bot, value){ return bot._lkZ = value; }
+function lookRoundReset(b){ b._sl = null; b._chk = null; b._gl = null; b._lpfa = null; }

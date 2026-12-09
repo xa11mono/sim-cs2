@@ -8,7 +8,7 @@
 // и tick.js (фриз); порядок вызовов в тике тот же (lookTick — из resolveEngagements, freezeLookTick — из stepTick).
 function lookFace(b: Bot, a: Angle, why: string): void{ b.facing = DM.wrapPi(a); b._faceWhy = why; }
 function lookTurnBy(b: Bot, d: Angle, why: string): void{ b.facing = DM.wrapPi(b.facing! + d); b._faceWhy = why; }   // тип: доворот — после первой записи взгляда (lookTick, freezeLookTick), как в .js
-function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; }
+function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; b._hand = null; b._aimTrk = false; lookSetAimFix(b, false); }
 
 function lookPathAheadPoint(b: Bot): { x: number; y: number; z: number } | null{
   var bz = b.z ?? 0;

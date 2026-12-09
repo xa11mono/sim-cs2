@@ -259,9 +259,15 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
     knowIntel(b, null); moveWalk(b, false, "reset"); moveSetLastStepTick(b, -999); knowSound(b, null); soundSetHeardReload(b, null);
     shotSetBurstCount(b, 0); shotSetLastShotTick(b, -999); reloadSetAmmoFor(b, null); reloadSetReloading(b, false); soundSetOnPistol(b, null); equipmentSetSecAmmo(b, null); soundSetBlind(b, null); fightSetFc(b, null); botTrail(b, []); equipmentSetKnife(b, false); equipmentSetDrawUntil(b, 0); moveSetStuckTicks(b, 0);
     lookSetLookTarget(b, null); lookReasonSet(b, null);
+    lookArbiterRoundReset(b); lookRoundReset(b); lookPeekRoundReset(b);
+    contactRoundReset(b); ctBrainPlayersRoundReset(b); engagementsRoundReset(b); shootRoundReset(b);
+    moveRoundReset(b); assistRoundReset(b); tickStepRoundReset(b); tickKeysRoundReset(b);
+    levelsRoundReset(b); fovRoundReset(b); knowRoundReset(b); eventsRoundReset(b);
+    tradeEnd(b, true); voiceRoundReset(b); damageRoundReset(b); endgameRoundReset(b);
     initRoam(b);
   });
   tracers.length = 0;
+  soundPings.length = 0; soundRoundReset(); journalRoundReset();
   ["CT","T"].forEach(function(t){ ROAM_ROUTES[t].forEach(function(p){ p.cleared = -99999; }); });
   // freeze-тайм (план §8): закуп и расстановка, никто не двигается. Таймер
   // раунда (1:55) и тайминги тактик отсчитываются от его конца.

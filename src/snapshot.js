@@ -197,7 +197,7 @@ function frameBotMap(){
 }
 function frameTakePack(forceFull){
   var L = frameList(), bm = frameBotMap();
-  var hot = {bots: 1, tick: 1, simTime: 1, SHOW_Q: 1, tracers: 1, soundPings: 1, nades: 1};
+  var hot = {bots: 1, tick: 1, simTime: 1, SHOW_Q: 1, tracers: 1, soundPings: 1, nadesInAir: 1, smokes: 1, fires: 1, nadeFx: 1, bomb: 1};
   var needFull = !!forceFull || !_WF_PREV || (_WF_SEQ % _WF_EVERY === 0) ||
     _WF_MATCH !== matchNum || _WF_ROUND !== roundNum || tick < _WF_TICK;
   if(needFull && !_WF_PREV) _WF_PREV = {};
@@ -205,6 +205,7 @@ function frameTakePack(forceFull){
   for(var i = 0; i < L.length; i++){
     var k = L[i][0], v = L[i][1]();
     if(k === "bots" && bm) v = v.map(function(b){ return bm.get(b) || b; });
+    if(k === "SHOW_Q" && Array.isArray(v)) v = v.slice();
     if(hot[k]){
       o[k] = v;
       continue;
@@ -217,14 +218,19 @@ function frameTakePack(forceFull){
   }
   o.__refs = mkSnapRefs(o);
   _WF_MATCH = matchNum; _WF_ROUND = roundNum; _WF_TICK = tick;
+  var packed = mkPack(o, bm);
   SHOW_Q.length = 0;
   VOICE_DIRTY = KF_DIRTY = LOG_DIRTY = false;
   RC_HALF = null;
-  return mkPack(o, bm);
+  return packed;
 }
 function frameApply(F, owned){ var c = owned ? F : structuredClone(F), L = frameList(), Lp = NAV_UNLINKED.slice(); L.forEach(function(e){ if(e[0] in c) e[2](c[e[0]]); });
   if("NAV_UNLINKED" in c) mkGraphTo(Lp);
-  if(c.__refs) mkRefsApply(c.__refs, function(n, v){ L.forEach(function(e){ if(e[0] === n) e[2](v); }); }); }
+  if(c.__refs) mkRefsApply(c.__refs, function(n, v){ L.forEach(function(e){ if(e[0] === n) e[2](v); }); });
+  if(typeof bomb !== "undefined" && bomb && bomb.carrier && typeof bots !== "undefined" && Array.isArray(bots) && bots.indexOf(bomb.carrier) < 0 && bomb.carrier.id){
+    var cb = bots.find(function(x){ return x && x.id === bomb.carrier.id; });
+    if(cb) bomb.carrier = cb;
+  } }
 // (18.11) показ (трассеры, круги звука) помнит время рождения по часам страницы (nowTs), а часы в снимок не входят: после открытия снимка
 // «возраст» выходил отрицательным — вспышка выстрела на весь экран (оранжевый кадр), круг звука с отрицательным радиусом ронял кадр.
 // Сдвиг: самое свежее из снимка — «сейчас» по часам этой страницы, остальные — на тот же сдвиг

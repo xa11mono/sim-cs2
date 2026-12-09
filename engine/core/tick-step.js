@@ -513,3 +513,4 @@ function moveSetHeading(bot, value){ return bot.heading = value; }
 function moveSetLastStepTick(bot, value){ return bot.lastStepTick = value; }
 function moveSetOnStairs(bot, value){ return bot.onStairs = value; }
 function moveSetStuckTicks(bot, value){ return bot.stuckTicks = value; }
+function tickStepRoundReset(b){ b._stepDist = 0; b._stepP = null; b._progPath = null; b._np = null; botPrevFace(b, undefined); }

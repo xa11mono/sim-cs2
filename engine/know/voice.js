@@ -292,4 +292,5 @@ function teamTick(){
   teamChannel(teamOf("T"));
   teamChannel(teamOf("CT"));
 }
+function voiceRoundReset(b){ b.voice = null; }
 

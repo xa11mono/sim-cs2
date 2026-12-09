@@ -575,3 +575,4 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
   commitPhysicalMotion(bot,next,radar,area);
   return true;
 }
+function moveRoundReset(b){ moveWaitPop(b, 0, null, "reset"); }

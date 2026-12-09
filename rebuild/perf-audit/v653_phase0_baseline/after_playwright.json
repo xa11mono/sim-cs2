@@ -1,0 +1,64 @@
+[
+  {
+    "url": "http://127.0.0.1:8081/mirage-radar.html",
+    "errs": [],
+    "c4Flips": 0,
+    "newC4Seen": 0,
+    "c4NonEmptyFrames": 160,
+    "c4VisSample": [
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3"
+    ],
+    "fin": {
+      "plays": 57,
+      "decoded": 108,
+      "ctxState": "running",
+      "econNaN": false,
+      "tk": "матч 1 · тик 1421"
+    }
+  },
+  {
+    "url": "http://127.0.0.1:8081/ancient-radar.html",
+    "errs": [],
+    "c4Flips": 0,
+    "newC4Seen": 0,
+    "c4NonEmptyFrames": 160,
+    "c4VisSample": [
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3",
+      "T3"
+    ],
+    "fin": {
+      "plays": 75,
+      "decoded": 108,
+      "ctxState": "running",
+      "econNaN": false,
+      "tk": "матч 1 · тик 1421"
+    }
+  }
+]

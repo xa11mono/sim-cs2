@@ -294,3 +294,4 @@ function nadeReactReset(){ nadeReactCd = {CT:0, T:0}; }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function nadeSetHeDone(hurt, value){ return hurt._heDone = value; }
+function selfNadeRoundReset(b){ b._dumpCd = 0; b._selfFlashCd = 0; b._dumpVoice = 0; }

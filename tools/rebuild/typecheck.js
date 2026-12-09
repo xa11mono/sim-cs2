@@ -74,13 +74,13 @@ function gameTopNames() {
 
 function checkJs() {
   const { all, spans, main, src } = mainScript();
-  const F = path.join(ROOT, ".tmp", "typecheck_game.js"), opts = { allowJs: true, checkJs: true, noEmit: true, strict: false, target: ts.ScriptTarget.ES2022,
+  const F = path.join(ROOT, ".tmp", "typecheck_game.js"), FN = F.replace(/\\/g, "/"), opts = { allowJs: true, checkJs: true, noEmit: true, strict: false, target: ts.ScriptTarget.ES2022,
     lib: ["lib.es2023.d.ts", "lib.dom.d.ts"], types: [], skipLibCheck: true };
   const host = ts.createCompilerHost(opts), getSF = host.getSourceFile.bind(host);
-  host.getSourceFile = (fn, lang) => fn === F ? ts.createSourceFile(F, src, lang, true, ts.ScriptKind.JS) : getSF(fn, lang);
-  host.fileExists = (fe => fn => fn === F || fe(fn))(host.fileExists.bind(host));
-  const prog = ts.createProgram({ rootNames: [F], options: opts, host });
-  const diags = ts.getPreEmitDiagnostics(prog).filter(d => d.file && d.file.fileName === F);
+  host.getSourceFile = (fn, lang) => String(fn).replace(/\\/g, "/") === FN ? ts.createSourceFile(FN, src, lang, true, ts.ScriptKind.JS) : getSF(fn, lang);
+  host.fileExists = (fe => fn => String(fn).replace(/\\/g, "/") === FN || fe(fn))(host.fileExists.bind(host));
+  const prog = ts.createProgram({ rootNames: [FN], options: opts, host });
+  const diags = ts.getPreEmitDiagnostics(prog).filter(d => d.file && String(d.file.fileName).replace(/\\/g, "/") === FN);
   const byFile = {}, byCode = {}, rows = [];
   for (const d of diags) {
     const p = main.off + d.start, sp = spans.find(s => p >= s[0] && p < s[1]) || spans[spans.length - 1];

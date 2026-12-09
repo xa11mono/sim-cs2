@@ -196,7 +196,7 @@ function lookAngleCand(b, moving){
 function lookArbiter(b){ return lookApply(b, lookArbiterR(b)); }
 // (Р3.2, канал «взгляд», шаг 2) исполнение взгляда: причину пишут только lookApply (ответ арбитра) и lookReasonSet (фильтры 270 / этот файл
 // меняют выбранный взгляд — glance / open / null — через интерфейс арбитра, а не записью поля); сброс раунда — lookReasonSet(b, null)
-function lookReasonSet(b, kind){ b.lookReason = kind; }
+function lookReasonSet(b, kind){ b.lookReason = kind; if(kind === null) b._lookLvl = 0; }
 function lookApply(b, R){
   b._lookLvl = R.lvl; b.lookReason = R.kind;
   if(R.kind === "enemy" && R.pt && R.pt.id){
@@ -369,5 +369,6 @@ function threatEntrances(team, center, r){
   E.sort(function(a, b){ return b.w - a.w; });
   return E;
 }
+function lookArbiterRoundReset(b){ lookReasonSet(b, null); b._lvc = null; b._land = null; b._lastEnemyAim = null; }
 
 

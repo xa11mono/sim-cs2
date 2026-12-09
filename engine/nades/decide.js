@@ -310,8 +310,8 @@ function nadeTaskEnd(b, why, post, queue){
 function nadeCancel(b, why){ nadeTaskEnd(b, why, 0, true); b._nadeWhy = why; }
 function resetNades(){
   nadesInAir.length = 0; smokes.length = 0; fires.length = 0; nadeFx.length = 0; nadeFlagsReset(); groundWeapons.length = 0; groundItems.length = 0;
-  comboCdReset();
-  bots.forEach(function(b){ routeDrop(b); b.nadeTask = null; nadeSetNadeQueue(b, null); damageSetBlindUntil(b, 0); nadeSetThrowUntil(b, 0); b._fireAcc = 0; damageSetFireIn(b, null); b._nadeCd = 0; if(!b.nades) nadeSetNades(b, emptyNades()); });
+  comboCdReset(); planRoundReset();
+  bots.forEach(function(b){ routeDrop(b); b.nadeTask = null; nadeSetNadeQueue(b, null); damageSetBlindUntil(b, 0); nadeSetThrowUntil(b, 0); b._fireAcc = 0; damageSetFireIn(b, null); b._nadeCd = 0; b._nadeUseT = 0; b._retreatNade = 0; smokeReactRoundReset(b); selfNadeRoundReset(b); if(!b.nades) nadeSetNades(b, emptyNades()); });
 }
 
 

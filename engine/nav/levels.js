@@ -688,3 +688,4 @@ function navSetClimb(bot, value){ return bot._climb = value; }
 function navSetFall(bot, value){ return bot._fall = value; }
 function navSetLandAt(bot, value){ return bot._landAt = value; }
 function navSetZ(bot, value){ return bot.z = value; }
+function levelsRoundReset(b){ navSetBadClimbs(b, null); b._jumpPrep = null; }

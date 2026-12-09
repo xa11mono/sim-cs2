@@ -366,4 +366,5 @@ function openLook(b, look){
   }
   b._olV = null; return null;   // открытого направления рядом нет — не поворачиваемся в стену
 }
+function lookPeekRoundReset(b){ b._ppWaitUntil = 0; b._pie = null; b._coverDir = null; }
 

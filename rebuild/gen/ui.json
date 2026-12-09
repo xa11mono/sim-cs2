@@ -100,8 +100,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -136,8 +135,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -174,8 +172,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -231,7 +228,6 @@
     ".roamTarget",
     ".x",
     ".y",
-    "NAV_GRAPH_VER",
     "userZonesSaveTimer"
    ],
    "map_via_calls": [
@@ -268,7 +264,6 @@
     ".roamTarget",
     ".x",
     ".y",
-    "NAV_GRAPH_VER",
     "userZonesSaveTimer"
    ],
    "map_via_calls": [
@@ -303,7 +298,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -312,13 +306,13 @@
     ".x",
     ".y",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
     "beliefLast",
-    "beliefSeen"
+    "beliefSeen",
+    "zoneLayerRebuildTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -353,7 +347,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -362,13 +355,13 @@
     ".x",
     ".y",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
     "beliefLast",
-    "beliefSeen"
+    "beliefSeen",
+    "zoneLayerRebuildTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -773,7 +766,6 @@
     "._lkZ",
     "._nv",
     ".alive",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -782,11 +774,12 @@
     ".x",
     ".y",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief"
+    "belief",
+    "beliefLast",
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -850,7 +843,6 @@
     "._lkZ",
     "._nv",
     ".alive",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -859,11 +851,12 @@
     ".x",
     ".y",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief"
+    "belief",
+    "beliefLast",
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -928,7 +921,6 @@
     "._lkZ",
     "._nv",
     ".alive",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -937,11 +929,12 @@
     ".x",
     ".y",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief"
+    "belief",
+    "beliefLast",
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1104,7 +1097,6 @@
     "._lkZ",
     "._nv",
     ".alive",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1114,10 +1106,11 @@
     ".y",
     ".z",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
-    "REACH_SRC"
+    "REACH_SRC",
+    "belief",
+    "beliefLast"
    ],
    "map_via_calls": [
     "BUILTIN_OFF",
@@ -1162,7 +1155,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1172,12 +1164,13 @@
     ".y",
     ".z",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast"
+    "beliefLast",
+    "beliefSeen",
+    "userZonesSaveTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1215,7 +1208,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1225,12 +1217,13 @@
     ".y",
     ".z",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast"
+    "beliefLast",
+    "beliefSeen",
+    "zoneLayerRebuildTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1274,7 +1267,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1284,12 +1276,13 @@
     ".y",
     ".z",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast"
+    "beliefLast",
+    "beliefSeen",
+    "userZonesSaveTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1327,8 +1320,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1366,8 +1358,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -3046,26 +3037,26 @@
    "direct_fields": [],
    "direct_map": [],
    "game_via_calls": [
+    "._aimFix",
     "._aimPitch",
+    "._aimTrk",
+    "._amb",
     "._ammoFor",
     "._area",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._badClimbs",
     "._blind",
     "._blindBy",
     "._boost",
     "._bought",
+    "._chk",
     "._climb",
+    "._contact",
+    "._coverDir",
+    "._defuseCont",
     "._defuseHeard",
-    "._dmgBy",
-    "._drawUntil",
-    "._faceWhy",
-    "._fall",
-    "._fc",
-    "._fillLock",
-    "._fireAcc",
-    "._fireExit",
-    "._fireExitFire",
-    "._fireIn",
-    "._fullKit"
+    "._detour"
    ],
    "map_via_calls": [],
    "localStorage": false
@@ -3085,26 +3076,26 @@
    "direct_fields": [],
    "direct_map": [],
    "game_via_calls": [
+    "._aimFix",
     "._aimPitch",
+    "._aimTrk",
+    "._amb",
     "._ammoFor",
     "._area",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._badClimbs",
     "._blind",
     "._blindBy",
     "._boost",
     "._bought",
+    "._chk",
     "._climb",
+    "._contact",
+    "._coverDir",
+    "._defuseCont",
     "._defuseHeard",
-    "._dmgBy",
-    "._drawUntil",
-    "._faceWhy",
-    "._fall",
-    "._fc",
-    "._fillLock",
-    "._fireAcc",
-    "._fireExit",
-    "._fireExitFire",
-    "._fireIn",
-    "._fullKit"
+    "._detour"
    ],
    "map_via_calls": [],
    "localStorage": true
@@ -3697,26 +3688,26 @@
    "direct_fields": [],
    "direct_map": [],
    "game_via_calls": [
+    "._aimFix",
     "._aimPitch",
+    "._aimTrk",
+    "._amb",
     "._ammoFor",
     "._area",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._badClimbs",
     "._blind",
     "._blindBy",
     "._boost",
     "._bought",
+    "._chk",
     "._climb",
+    "._contact",
+    "._coverDir",
+    "._defuseCont",
     "._defuseHeard",
-    "._dmgBy",
-    "._drawUntil",
-    "._faceWhy",
-    "._fall",
-    "._fc",
-    "._fillLock",
-    "._fireAcc",
-    "._fireExit",
-    "._fireExitFire",
-    "._fireIn",
-    "._fullKit"
+    "._detour"
    ],
    "map_via_calls": [
     "_WB",
@@ -6053,7 +6044,7 @@
   },
   {
    "file": "app.js",
-   "line": 179,
+   "line": 180,
    "what": "событие",
    "el": "document",
    "ev": "ev",
@@ -6069,7 +6060,7 @@
   },
   {
    "file": "app.js",
-   "line": 185,
+   "line": 186,
    "what": "событие",
    "el": "#sndVol",
    "ev": "input",
@@ -6085,7 +6076,7 @@
   },
   {
    "file": "app.js",
-   "line": 194,
+   "line": 195,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -6101,7 +6092,7 @@
   },
   {
    "file": "app.js",
-   "line": 187,
+   "line": 188,
    "what": "событие",
    "el": "#btnSnd",
    "ev": "click",
@@ -6117,7 +6108,7 @@
   },
   {
    "file": "app.js",
-   "line": 214,
+   "line": 215,
    "what": "событие",
    "el": "window",
    "ev": "error",
@@ -6137,7 +6128,7 @@
   },
   {
    "file": "app.js",
-   "line": 294,
+   "line": 295,
    "what": "событие",
    "el": "WK.w",
    "ev": "message",
@@ -6153,7 +6144,7 @@
   },
   {
    "file": "app.js",
-   "line": 295,
+   "line": 296,
    "what": "событие",
    "el": "WK.w",
    "ev": "error",
@@ -6173,7 +6164,7 @@
   },
   {
    "file": "app.js",
-   "line": 306,
+   "line": 307,
    "what": "событие",
    "el": "L",
    "ev": "message",
@@ -6189,7 +6180,7 @@
   },
   {
    "file": "app.js",
-   "line": 496,
+   "line": 497,
    "what": "событие",
    "el": "e",
    "ev": "change",
@@ -6205,7 +6196,7 @@
   },
   {
    "file": "app.js",
-   "line": 505,
+   "line": 506,
    "what": "событие",
    "el": "#pipClose",
    "ev": "click",
@@ -6221,7 +6212,7 @@
   },
   {
    "file": "app.js",
-   "line": 506,
+   "line": 507,
    "what": "событие",
    "el": "#btnPerfReset",
    "ev": "click",
@@ -6237,7 +6228,7 @@
   },
   {
    "file": "app.js",
-   "line": 507,
+   "line": 508,
    "what": "событие",
    "el": "#btnBlastPause",
    "ev": "click",
@@ -6253,7 +6244,7 @@
   },
   {
    "file": "app.js",
-   "line": 512,
+   "line": 513,
    "what": "requestAnimationFrame",
    "el": "—",
    "ev": "requestAnimationFrame",
@@ -6299,7 +6290,7 @@
   },
   {
    "file": "app.js",
-   "line": 554,
+   "line": 555,
    "what": "событие",
    "el": "#hlP",
    "ev": "input",
@@ -6317,7 +6308,7 @@
   },
   {
    "file": "app.js",
-   "line": 556,
+   "line": 557,
    "what": "событие",
    "el": "#btnFreshMatch",
    "ev": "click",
@@ -6333,33 +6324,33 @@
    "direct_fields": [],
    "direct_map": [],
    "game_via_calls": [
+    "._aimFix",
     "._aimPitch",
+    "._aimTrk",
+    "._amb",
     "._ammoFor",
     "._area",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._badClimbs",
     "._blind",
     "._blindBy",
     "._boost",
     "._bought",
+    "._chk",
     "._climb",
+    "._contact",
+    "._coverDir",
+    "._defuseCont",
     "._defuseHeard",
-    "._dmgBy",
-    "._drawUntil",
-    "._faceWhy",
-    "._fall",
-    "._fc",
-    "._fillLock",
-    "._fireAcc",
-    "._fireExit",
-    "._fireExitFire",
-    "._fireIn",
-    "._fullKit"
+    "._detour"
    ],
    "map_via_calls": [],
    "localStorage": false
   },
   {
    "file": "app.js",
-   "line": 557,
+   "line": 558,
    "what": "setInterval",
    "el": "—",
    "ev": "setInterval",
@@ -6375,7 +6366,7 @@
   },
   {
    "file": "app.js",
-   "line": 569,
+   "line": 570,
    "what": "requestAnimationFrame",
    "el": "—",
    "ev": "requestAnimationFrame",
@@ -6421,7 +6412,7 @@
   },
   {
    "file": "app.js",
-   "line": 574,
+   "line": 575,
    "what": "событие",
    "el": "d",
    "ev": "toggle",
@@ -6437,7 +6428,7 @@
   },
   {
    "file": "app.js",
-   "line": 575,
+   "line": 576,
    "what": "событие",
    "el": "document",
    "ev": "mousedown",
@@ -6453,7 +6444,7 @@
   },
   {
    "file": "app.js",
-   "line": 576,
+   "line": 577,
    "what": "событие",
    "el": "document",
    "ev": "keydown",
@@ -6471,7 +6462,7 @@
   },
   {
    "file": "app.js",
-   "line": 578,
+   "line": 579,
    "what": "событие",
    "el": "#btnPause",
    "ev": "click",
@@ -6487,7 +6478,7 @@
   },
   {
    "file": "app.js",
-   "line": 586,
+   "line": 587,
    "what": "событие",
    "el": "#btnExportProject",
    "ev": "click",
@@ -6503,7 +6494,7 @@
   },
   {
    "file": "app.js",
-   "line": 609,
+   "line": 610,
    "what": "событие",
    "el": "#btnRestartRound",
    "ev": "click",
@@ -6518,26 +6509,26 @@
    "direct_fields": [],
    "direct_map": [],
    "game_via_calls": [
+    "._aimFix",
     "._aimPitch",
+    "._aimTrk",
+    "._amb",
     "._ammoFor",
     "._area",
+    "._avoidPeekAt",
+    "._avoidPeekUntil",
+    "._badClimbs",
     "._blind",
     "._blindBy",
     "._boost",
     "._bought",
+    "._chk",
     "._climb",
+    "._contact",
+    "._coverDir",
+    "._defuseCont",
     "._defuseHeard",
-    "._dmgBy",
-    "._drawUntil",
-    "._faceWhy",
-    "._fall",
-    "._fc",
-    "._fillLock",
-    "._fireAcc",
-    "._fireExit",
-    "._fireExitFire",
-    "._fireIn",
-    "._fullKit"
+    "._detour"
    ],
    "map_via_calls": [
     "_WB",
@@ -7275,6 +7266,40 @@
    ]
   },
   {
+   "var": "LABREC",
+   "class": "диагностика",
+   "read_by_core": [
+    "lab-rec.js:12",
+    "lab-rec.js:23",
+    "lab-rec.js:27",
+    "lab-rec.js:53",
+    "lab-rec.js:69",
+    "lab-rec.js:95",
+    "lab-rec.js:104",
+    "lab-rec.js:104",
+    "lab-rec.js:117"
+   ]
+  },
+  {
+   "var": "LABREC_HOOKED",
+   "class": "диагностика",
+   "read_by_core": [
+    "lab-rec.js:11"
+   ]
+  },
+  {
+   "var": "LAB_CH_NAME",
+   "class": "показ",
+   "read_by_core": [
+    "lab-chapters.js:54"
+   ]
+  },
+  {
+   "var": "LAB_SIT_NAME",
+   "class": "показ",
+   "read_by_core": []
+  },
+  {
    "var": "LOG_DIRTY",
    "class": "показ",
    "read_by_core": []
@@ -7361,7 +7386,7 @@
    "var": "RUN_MATCH_SUB",
    "class": "диагностика",
    "read_by_core": [
-    "round.js:307"
+    "round.js:313"
    ]
   },
   {
@@ -7394,7 +7419,7 @@
     "src/snapshot.js:161",
     "src/snapshot.js:161",
     "src/snapshot.js:175",
-    "src/snapshot.js:220"
+    "src/snapshot.js:222"
    ]
   },
   {
@@ -7435,8 +7460,8 @@
     "modes.js:159",
     "modes.js:217",
     "modes.js:217",
-    "src/snapshot.js:298",
-    "src/snapshot.js:298"
+    "src/snapshot.js:304",
+    "src/snapshot.js:304"
    ]
   },
   {
@@ -7472,8 +7497,8 @@
    "var": "nowTs",
    "class": "показ",
    "read_by_core": [
-    "smoke-react.js:88",
-    "smoke-react.js:242",
+    "smoke-react.js:90",
+    "smoke-react.js:249",
     "journal.js:107",
     "journal.js:121",
     "journal.js:126",
@@ -7482,8 +7507,8 @@
     "shoot.js:407",
     "tick-jump.js:10",
     "tick-step.js:152",
-    "src/snapshot.js:234",
-    "src/snapshot.js:234"
+    "src/snapshot.js:240",
+    "src/snapshot.js:240"
    ]
   },
   {
@@ -7491,7 +7516,7 @@
    "class": "показ",
    "read_by_core": [
     "problem-watch.js:128",
-    "src/snapshot.js:315"
+    "src/snapshot.js:321"
    ]
   },
   {
@@ -7499,39 +7524,40 @@
    "class": "показ",
    "read_by_core": [
     "round.js:107",
+    "round.js:270",
     "tick-jump.js:10",
     "tick-step.js:152",
     "tick-step.js:156",
     "tick-step.js:156",
     "modes.js:240",
-    "src/snapshot.js:232",
-    "src/snapshot.js:232"
+    "src/snapshot.js:238",
+    "src/snapshot.js:238"
    ]
   },
   {
    "var": "tracers",
    "class": "показ",
    "read_by_core": [
-    "smoke-react.js:88",
-    "smoke-react.js:88",
-    "smoke-react.js:88",
-    "smoke-react.js:88",
-    "smoke-react.js:88",
-    "smoke-react.js:242",
-    "smoke-react.js:242",
-    "smoke-react.js:242",
-    "smoke-react.js:243",
-    "smoke-react.js:243",
+    "smoke-react.js:90",
+    "smoke-react.js:90",
+    "smoke-react.js:90",
+    "smoke-react.js:90",
+    "smoke-react.js:90",
+    "smoke-react.js:249",
+    "smoke-react.js:249",
+    "smoke-react.js:249",
+    "smoke-react.js:250",
+    "smoke-react.js:250",
     "shoot.js:407",
     "shoot.js:409",
     "shoot.js:409",
     "shoot.js:434",
     "shoot.js:434",
     "round.js:107",
-    "round.js:264",
+    "round.js:269",
     "modes.js:240",
-    "src/snapshot.js:232",
-    "src/snapshot.js:232"
+    "src/snapshot.js:238",
+    "src/snapshot.js:238"
    ]
   }
  ],

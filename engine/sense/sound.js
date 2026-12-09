@@ -270,3 +270,4 @@ function soundSetBlind(bot, value){ return bot._blind = value; }
 function blindSetFire(blind, value){ blind.fire = value; }
 function soundSetOnPistol(bot, value){ return bot._onPistol = value; }
 function soundSetHeardReload(bot, value){ return bot._heardReload = value; }
+function soundRoundReset(){ awpSmokeCd.CT = 0; awpSmokeCd.T = 0; }

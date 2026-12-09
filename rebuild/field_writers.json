@@ -34,13 +34,15 @@
    "turn · pitchTurnStep"
   ],
   "_aimTrk": [
+   "turn · lookReset",
    "turn · lookTick",
    "turn · lookTrack"
   ],
   "_amb": [
    "assist · ambEnd",
    "assist · ambushStartBack",
-   "assist · ambushTick"
+   "assist · ambushTick",
+   "assist · assistRoundReset"
   ],
   "_ammoFor": [
    "assist · reloadSetAmmoFor"
@@ -106,7 +108,8 @@
    "move · moveSpeedTick"
   ],
   "_chk": [
-   "look · lookPlan"
+   "look · lookPlan",
+   "look · lookRoundReset"
   ],
   "_chkNext": [
    "look · lookPlan"
@@ -141,10 +144,15 @@
   "_covT": [
    "fight · fightSetCovT"
   ],
+  "_coverDir": [
+   "look-peek · lookPeekRoundReset"
+  ],
   "_defuseCont": [
+   "bomb · bombActReset",
    "bomb · defuseContTick"
   ],
   "_defuseHeard": [
+   "bomb · bombActReset",
    "bomb · defuseSound",
    "bomb · resetBomb"
   ],
@@ -176,10 +184,12 @@
    "engagements · duckDecide"
   ],
   "_dumpCd": [
-   "self · nadeReact"
+   "self · nadeReact",
+   "self · selfNadeRoundReset"
   ],
   "_dumpVoice": [
-   "self · nadeReact"
+   "self · nadeReact",
+   "self · selfNadeRoundReset"
   ],
   "_dvName": [
    "modes · dvStop"
@@ -290,7 +300,8 @@
    "fight · fcWhy"
   ],
   "_ffFrac": [
-   "damage · applyDamage"
+   "damage · applyDamage",
+   "damage · damageRoundReset"
   ],
   "_fillLock": [
    "task · taskSetFillLock"
@@ -303,6 +314,7 @@
   ],
   "_fire": [
    "shoot · fireReady",
+   "shoot · shootRoundReset",
    "shoot · tryShoot"
   ],
   "_fireAcc": [
@@ -360,6 +372,7 @@
    "turn · freezeLookTick"
   ],
   "_gl": [
+   "look · lookRoundReset",
    "look · smoothLookFilter"
   ],
   "_glNext": [
@@ -370,6 +383,7 @@
   ],
   "_hand": [
    "turn · handTurn",
+   "turn · lookReset",
    "turn · lookTick"
   ],
   "_heDodgeLog": [
@@ -386,6 +400,7 @@
    "sound · soundSetHeardReload"
   ],
   "_heat": [
+   "shoot · shootRoundReset",
    "shoot · tryShoot"
   ],
   "_heldAim": [
@@ -398,10 +413,12 @@
    "shoot · tryShoot"
   ],
   "_hitIn": [
-   "damage · applyDamage"
+   "damage · applyDamage",
+   "damage · damageRoundReset"
   ],
   "_hitOut": [
-   "damage · applyDamage"
+   "damage · applyDamage",
+   "damage · damageRoundReset"
   ],
   "_hold": [
    "tick-step · moveSetHold"
@@ -428,10 +445,12 @@
    "brain-t-postplant · tBrainPostplant"
   ],
   "_hurtDone": [
+   "contact · contactRoundReset",
    "contact · hurtReactTick"
   ],
   "_hurtFrom": [
-   "damage · applyDamage"
+   "damage · applyDamage",
+   "damage · damageRoundReset"
   ],
   "_hurtSndT": [
    "damage · applyDamage"
@@ -440,7 +459,8 @@
    "damage · applyDamage"
   ],
   "_hurtT": [
-   "damage · applyDamage"
+   "damage · applyDamage",
+   "damage · damageRoundReset"
   ],
   "_idle": [
    "draw-map · updateVisFacing"
@@ -468,13 +488,15 @@
   ],
   "_jumpPrep": [
    "levels · jumpFaceWait",
-   "levels · ladderTick"
+   "levels · ladderTick",
+   "levels · levelsRoundReset"
   ],
   "_keepWhy": [
    "task · taskKeep"
   ],
   "_keys": [
-   "tick-keys · strafeKeysTick"
+   "tick-keys · strafeKeysTick",
+   "tick-keys · tickKeysRoundReset"
   ],
   "_killHow": [
    "damage · applyDamage"
@@ -498,13 +520,15 @@
    "look · knownWayLook"
   ],
   "_land": [
-   "look-arbiter · landLook"
+   "look-arbiter · landLook",
+   "look-arbiter · lookArbiterRoundReset"
   ],
   "_landAt": [
    "levels · navSetLandAt"
   ],
   "_lastEnemyAim": [
-   "look-arbiter · lookApply"
+   "look-arbiter · lookApply",
+   "look-arbiter · lookArbiterRoundReset"
   ],
   "_lastNade": [
    "throw · throwNadeTry"
@@ -543,7 +567,8 @@
    "look · lookSetLkZ"
   ],
   "_lookLvl": [
-   "look-arbiter · lookApply"
+   "look-arbiter · lookApply",
+   "look-arbiter · lookReasonSet"
   ],
   "_lowHpNext": [
    "fight · lowHpBack"
@@ -555,7 +580,8 @@
    "endgame · ctLandPunish"
   ],
   "_lpfa": [
-   "look · lookPtFloorAim"
+   "look · lookPtFloorAim",
+   "look · lookRoundReset"
   ],
   "_lurkArr": [
    "lurker · lurkSetLurkArr"
@@ -576,6 +602,7 @@
    "lurker · lurkerBrain"
   ],
   "_lvc": [
+   "look-arbiter · lookArbiterRoundReset",
    "look-arbiter · lookVisible"
   ],
   "_mateReT": [
@@ -619,7 +646,8 @@
    "throw-checks · nadeSetNadeT"
   ],
   "_nadeUseT": [
-   "decide · nadeUseTick"
+   "decide · nadeUseTick",
+   "decide · resetNades"
   ],
   "_nadeWhy": [
    "decide · nadeCancel"
@@ -651,7 +679,8 @@
    "knowledge · noticeShooter"
   ],
   "_np": [
-   "tick-step · stepBot"
+   "tick-step · stepBot",
+   "tick-step · tickStepRoundReset"
   ],
   "_nplan": [
    "plan · npBought",
@@ -725,6 +754,7 @@
    "items · weaponPickupTick"
   ],
   "_pie": [
+   "look-peek · lookPeekRoundReset",
    "look-peek · prePeekTick"
   ],
   "_pitchVel": [
@@ -772,6 +802,7 @@
    "look-peek · prePeekDecide"
   ],
   "_ppWaitUntil": [
+   "look-peek · lookPeekRoundReset",
    "look-peek · prePeekDecide",
    "look-peek · prePeekTick"
   ],
@@ -809,7 +840,8 @@
    "tick-step · stepBot"
   ],
   "_progPath": [
-   "tick-step · stepBot"
+   "tick-step · stepBot",
+   "tick-step · tickStepRoundReset"
   ],
   "_progTick": [
    "tick-step · stepBot"
@@ -830,7 +862,8 @@
    "shoot · tryShoot"
   ],
   "_reangleNext": [
-   "brain-ct-players · ctBrainPlayers"
+   "brain-ct-players · ctBrainPlayers",
+   "brain-ct-players · ctBrainPlayersRoundReset"
   ],
   "_rearNext": [
    "look · smoothLookFilter"
@@ -845,7 +878,8 @@
    "task · taskKeep"
   ],
   "_retreatNade": [
-   "decide · nadeBrains"
+   "decide · nadeBrains",
+   "decide · resetNades"
   ],
   "_rlCoverT": [
    "fight · coverForReload"
@@ -917,18 +951,23 @@
    "self · selfExitFlash"
   ],
   "_selfFlashCd": [
-   "self · nadeReact"
+   "self · nadeReact",
+   "self · selfNadeRoundReset"
   ],
   "_shotAtBy": [
+   "shoot · shootRoundReset",
    "shoot · tryShoot"
   ],
   "_shotAtT": [
+   "shoot · shootRoundReset",
    "shoot · tryShoot"
   ],
   "_shoulderShot": [
+   "shoot · shootRoundReset",
    "shoot · tryShoot"
   ],
   "_sl": [
+   "look · lookRoundReset",
    "look · slNew",
    "look · smoothLookFilter"
   ],
@@ -951,9 +990,11 @@
    "endgame · smokeEdgeTick"
   ],
   "_smokeWait": [
+   "endgame · endgameRoundReset",
    "endgame · smokeEdgeTick"
   ],
   "_spam": [
+   "smoke-react · smokeReactRoundReset",
    "smoke-react · smokeSpamTick",
    "smoke-react · wallbangTick"
   ],
@@ -976,10 +1017,12 @@
    "fight-state · fightStateDo"
   ],
   "_stepDist": [
-   "tick-step · stepBot"
+   "tick-step · stepBot",
+   "tick-step · tickStepRoundReset"
   ],
   "_stepP": [
-   "tick-step · stepBot"
+   "tick-step · stepBot",
+   "tick-step · tickStepRoundReset"
   ],
   "_stopPlantLog": [
    "brain-ct-players · ctBrainPlayers"
@@ -1000,6 +1043,7 @@
    "brain-t-phases · tBrainExecute"
   ],
   "_tap": [
+   "shoot · shootRoundReset",
    "shoot · tryShoot"
   ],
   "_task": [
@@ -1012,7 +1056,8 @@
    "fight-state · decideActionR"
   ],
   "_tgt": [
-   "engagements · engTarget"
+   "engagements · engTarget",
+   "engagements · engagementsRoundReset"
   ],
   "_thrownT": [
    "throw · throwNadeTry"
@@ -1187,6 +1232,7 @@
   ],
   "ears": [
    "knowledge · knowHearing",
+   "knowledge · knowRoundReset",
    "knowledge · knowRoundStart"
   ],
   "exec": [
@@ -1259,6 +1305,7 @@
    "items · equipmentSetKit"
   ],
   "know": [
+   "knowledge · knowRoundReset",
    "knowledge · knowRoundStart"
   ],
   "lastIntel": [
@@ -1478,7 +1525,8 @@
    "fight · fightStrafe"
   ],
   "voice": [
-   "voice · teamTick"
+   "voice · teamTick",
+   "voice · voiceRoundReset"
   ],
   "walking": [
    "move · moveSpeedTick",

@@ -326,4 +326,5 @@ function ctBrainPlayers(K){
     else if(!b.post || !taskAlive(b) || b._task.lv <= 1) clearPost(b);
   });
 }
+function ctBrainPlayersRoundReset(b){ b._reangleNext = 0; }
 

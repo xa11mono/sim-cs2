@@ -82,7 +82,8 @@ const R = { _: 'генерируется tools/rebuild/frame_contract.js (Р5.1)
   readsVia: Object.fromEntries(Object.keys(via).filter(k => !reads[k]).sort().map(k => [k, { from: SIMV[k], via: [...via[k]].sort().slice(0, 12) }])),
   bot: Object.keys(botf).sort(), calls: out(calls), writes: out(writes),
   simNeedsShow: Object.fromEntries(Object.keys(need).sort().map(k => [k, { from: need[k].from, by: [...need[k].by].sort(), how: [...need[k].how] }])) };
-fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'frame.json'), JSON.stringify(R, null, 1) + '\n');
+const CHECK_ONLY = process.argv.includes('--check') && !process.argv.includes('--write');
+if (!CHECK_ONLY) fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'frame.json'), JSON.stringify(R, null, 1) + '\n');
 console.log('ядро берёт у показа: ' + Object.keys(need).length + ' (' + Object.keys(need).sort().join(', ') + ')');
 console.log('Frame: переменных ' + Object.keys(R.reads).length + ' (+ косвенно через вызовы ' + Object.keys(R.readsVia).length + '), полей бота ' + R.bot.length + '; команды: вызовов ' + Object.keys(R.calls).length + ', записей ' + Object.keys(R.writes).length + ' (rebuild/gen/frame.json)');
 
@@ -176,7 +177,7 @@ console.log('Frame: переменных ' + Object.keys(R.reads).length + ' (+ 
     return { var: v, class: REG['g:' + v].class, read_by_core: readers }; });
   const U = { _: 'генерируется tools/rebuild/frame_contract.js: реестр управления (handlers), граница показ → игра (boundary), поля показа (showFields), переменные показа / диагностики в ядре (showVars)', handlers: H, showVars,
     boundary: viol.sort((a, b) => (a.file + a.write).localeCompare(b.file + b.write)), showFields };
-  fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'ui.json'), JSON.stringify(U, null, 1) + '\n');
+  if (!CHECK_ONLY) fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'ui.json'), JSON.stringify(U, null, 1) + '\n');
   // таблица управления со статусами: «автотест» — элемент (#id) или клавиша есть в проверках состояния (tools/page/ui_state_check.js,
   // tools/page/worker_check.js — настоящие клики / клавиши, сравнение полного состояния); иначе — «нет автотеста»
   // покрытие — по факту успешных прогонов (rebuild/gen/ui_tested.json, ui_state_check.js --record): нажатые элементы и клавиши, кадр, размер окна
@@ -195,10 +196,10 @@ console.log('Frame: переменных ' + Object.keys(R.reads).length + ' (+ 
       ' | ' + esc(h.direct_game.concat(h.direct_fields.map(f => '.' + f)).slice(0, 6).join(', ')) + ' | ' + (tested(h) ? 'автотест' : 'нет автотеста') + ' |\n'; });
   const nt = H.filter(tested).length;
   md += '\nИтого: обработчиков ' + H.length + ', с автотестом ' + nt + '. Прямых записей показа в игру (функции и обработчики): ' + viol.length + '.\n';
-  fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'ui_registry.md'), md);
+  if (!CHECK_ONLY) fs.writeFileSync(path.join(ROOT, 'rebuild', 'gen', 'ui_registry.md'), md);
   const by = {}; H.forEach(h => { by[h.class] = (by[h.class] || 0) + 1; });
   console.log('интерфейс: обработчиков ' + H.length + ' (' + Object.entries(by).map(([k, v]) => k + ' ' + v).join(', ') + '); прямых записей показа в игру ' + viol.length + '; полей показа, которые читает ядро: ' + showFields.filter(x => x.read_by_core.length).map(x => x.field).join(', '));
-  if (process.argv.includes('--check')) {
+  if (CHECK_ONLY) {
     const KF = path.join(ROOT, 'rebuild', 'ui_boundary_known.json'), KJ = fs.existsSync(KF) ? JSON.parse(fs.readFileSync(KF, 'utf8')) : {}, known = KJ.known || [];
     // (Р5, 27.11) совпадение имени: поле с именем поля игрока пишется у объекта показа (элемент страницы, камера, строка табло…) — прощается
     // только запись с тем же выражением цели, числом не больше записанного; любая другая запись поля в той же функции — ошибка

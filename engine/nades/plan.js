@@ -554,3 +554,4 @@ function naiTacticalTickT(tt, carrier, since){
     nadeFlags.naiTExecFill = true;
   }
 }
+function planRoundReset(){ FLASH_ASK_N = {}; }

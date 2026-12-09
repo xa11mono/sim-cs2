@@ -313,3 +313,4 @@ function damageSetHp(bot, value){ return bot.hp = value; }
 function damageSetKills(bot, value){ return bot.kills = value; }
 function damageSetRoundDmg(bot, value){ return bot.roundDmg = value; }
 function damageSetRoundKills(bot, value){ return bot.roundKills = value; }
+function damageRoundReset(b){ b._hurtT = 0; b._hurtFrom = null; b._ffFrac = 0; b._hitIn = null; b._hitOut = null; }

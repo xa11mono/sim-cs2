@@ -29,6 +29,7 @@
 - `resolveEngagements` (engagements)
 - `ecoKnowSeeTick` (economy)
 - `smokeSpamTick` (smoke-react)
+- `wallbangTick` (smoke-react)
 - `infoFallbackTick` (roles)
 - `smokeHeTick` (smoke-react)
 - `teamInfoTick` (intel)

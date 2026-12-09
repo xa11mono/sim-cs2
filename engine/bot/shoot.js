@@ -471,3 +471,4 @@ function shotSetAmmo(bot, value){ return bot.ammo = value; }
 function shotSetBurstCount(bot, value){ return bot.burstCount = value; }
 function shotSetLastShotTick(bot, value){ return bot.lastShotTick = value; }
 function shotSetNextShotTick(bot, value){ return bot.nextShotTick = value; }
+function shootRoundReset(b){ b._shotAtT = 0; b._heat = 0; b._shotAtBy = null; b._shoulderShot = null; b._fire = null; b._tap = null; }

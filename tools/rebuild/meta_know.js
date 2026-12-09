@@ -167,7 +167,8 @@ if (A.probe) {
     res.probed = Object.keys(R0).map(id => id + ':' + Object.keys(R0[id]).join('+')).join(' ');
     res.diff = d; res.verdict = A.positive ? (d.length ? 'положительная пройдена: законное знание изменило ответ' : 'ПОЛОЖИТЕЛЬНАЯ не пройдена: законное знание не изменило ответ') :
       d.length ? 'УТЕЧКА: ответ функции решения изменился при тех же законных входах' : (!/:[a-zA-Z]/.test(res.probed) ? 'пробовать нечего в этой точке' : 'чисто: ответы те же'); }
-  console.log(JSON.stringify(res, null, 1)); process.exit(0);
+  console.log(JSON.stringify(res, null, 1));
+  process.exit(/^(?:УТЕЧКА|ПОЛОЖИТЕЛЬНАЯ НЕ ПРОЙДЕНА)/i.test(res.verdict || '') ? 1 : (A['strict-applicable'] && String(res.verdict || '').startsWith('пара не годится') ? 2 : 0));
 }
 const a = run(false), a2 = run(false), b = run(true);
 const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
@@ -175,7 +176,7 @@ const firstDiff = (X, Y, f) => { for (let i = 0; i < Math.min(X.length, Y.length
 const which = (x, y) => { const r = []; for (const k of Object.keys(Object.assign({}, x, y))) if (!eq(x[k], y[k])) r.push(k); return r; };
 const res = { family: FAM, match: M, at: t0, observer: OBS, ticks: Math.min(a.out.length, b.out.length), change: b.desc };
 res.aa = firstDiff(a.out, a2.out, s => s) < 0 ? 'A = A' : 'A ≠ A — тест недетерминирован';
-if (b.desc === null) { res.verdict = 'пара не годится: изменение невозможно в этой точке'; console.log(JSON.stringify(res, null, 1)); process.exit(0); }
+if (b.desc === null) { res.verdict = 'пара не годится: изменение невозможно в этой точке'; console.log(JSON.stringify(res, null, 1)); process.exit(A['strict-applicable'] ? 2 : 0); }
 const tp = firstDiff(a.out, b.out, s => s.P), tk = firstDiff(a.out, b.out, s => s.K), td = firstDiff(a.out, b.out, s => s.D);
 res.first = { P: tp, K: tk, D: td };
 const cut = tp < 0 ? Infinity : tp, leakK = tk >= 0 && tk < cut, leakD = td >= 0 && td < cut;
@@ -186,6 +187,7 @@ if (leakK) res.leak_K = det(tk, s => s.K);
 if (leakD) res.leak_D = det(td, s => s.D);
 if (tp >= 0) res.legal_from = det(tp, s => s.P);
 if (A.positive) { res.verdict = tp < 0 ? 'ПОЛОЖИТЕЛЬНАЯ не проверена: законный вход не изменился (изменение не на виду)' : (leakK || leakD) ? 'УТЕЧКА: знание / решение раньше законного входа' :
-  (tk >= tp ? 'положительная пройдена: законный вход на тике ' + tp + ' → знание отреагировало на тике ' + tk + (td >= 0 ? ', решение — ' + td : ', решение то же (другой перевес)') : 'ПОЛОЖИТЕЛЬНАЯ НЕ ПРОЙДЕНА: законный вход изменился, знание — нет'); console.log(JSON.stringify(res, null, 1)); process.exit(0); }
+  (tk >= tp ? 'положительная пройдена: законный вход на тике ' + tp + ' → знание отреагировало на тике ' + tk + (td >= 0 ? ', решение — ' + td : ', решение то же (другой перевес)') : 'ПОЛОЖИТЕЛЬНАЯ НЕ ПРОЙДЕНА: законный вход изменился, знание — нет'); console.log(JSON.stringify(res, null, 1)); process.exit(/^(?:УТЕЧКА|ПОЛОЖИТЕЛЬНАЯ НЕ ПРОЙДЕНА)/i.test(res.verdict || '') ? 1 : 0); }
 res.verdict = (leakK || leakD) ? 'УТЕЧКА: знание / решение изменились раньше законных входов' : (tp < 0 ? 'нет различий за окно (изменение не дошло до наблюдателя)' : 'чисто: различия только после законного входа');
 console.log(JSON.stringify(res, null, 1));
+process.exit(/^(?:УТЕЧКА|ПОЛОЖИТЕЛЬНАЯ НЕ ПРОЙДЕНА)/i.test(res.verdict || '') ? 1 : 0);

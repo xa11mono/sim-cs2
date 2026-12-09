@@ -96,9 +96,10 @@ function sndPickup(b, kind, buy){
 var BUY_GAIN = 0.35;
 // (v333, М55) звуки тела: приземление, попадание (в броню / в тело / в голову — с шлемом и без), горение. Только показ
 function sndBody(kind, x, y, o){
-  var g = sndGain(x, y, SND_R.step*1.6, kind === "land" ? "land" : "other"); if(!g) return;
   var base = {land:"b_land", burn:"b_burn", kevlar:"b_kevlar", body:"b_body", hshelm:"b_hshelm", hs:"b_hs"}[kind];
-  var key = base && sndRec(base, 0);
+  if(!base) return;
+  var g = sndGain(x, y, SND_R.step*1.6, kind === "land" ? "land" : "other"); if(!g) return;
+  var key = sndRec(base, 0);
   if(key) sndPlay(key, (kind === "land" ? 1.0 : 0.7)*g, SND.far);
 }
 // огонь горит — тихий треск, пока горит (одна петля на огонь)

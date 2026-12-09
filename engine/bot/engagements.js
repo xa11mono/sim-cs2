@@ -286,3 +286,4 @@ function engagementSetForcedRetreat(bot, value){ return bot.forcedRetreat = valu
 function engagementSetHoldSinceTick(bot, value){ return bot.holdSinceTick = value; }
 function engagementSetPickTick(bot, value){ return bot.pickTick = value; }
 function engagementSetStateSince(bot, value){ return bot.stateSince = value; }
+function engagementsRoundReset(b){ b._tgt = null; }

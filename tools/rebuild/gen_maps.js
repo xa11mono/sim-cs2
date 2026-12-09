@@ -415,6 +415,7 @@ if (CHECK) {
   if (E.length) { E.slice(0, 30).forEach(e => console.error("ОШИБКА реестра состояния: " + e)); if (E.length > 30) console.error("… и ещё " + (E.length - 30)); process.exit(1); }
   const un = Object.entries(SC).filter(([k, o]) => k[0] !== "_" && o.class === "не размечено").length;
   console.log("реестр состояния: строк " + want.size + ", не размечено " + un);
+  if (un > 0) { console.error("ОШИБКА реестра состояния: не размечено " + un); process.exit(1); }
 }
 // ---- (Р3.5) карточки механик (rebuild/cards.json) сверяются с кодом: файл без карточки, функция карточки не в своём файле, хозяин поля
 // (owners.json) не в карточке — ошибка сборки
