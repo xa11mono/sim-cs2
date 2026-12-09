@@ -195,7 +195,8 @@ var TASK_PROP = {
   shiftTask:        /^shift$/,       // шаг: перестановка — последние метры (move)
   lurkTask:         /^lurk/,         // шаг: лёркер (move)
   endhuntTask:      /^endhunt$/,     // шаг: охота на последнего — последние метры (move)
-  defuseTask:       /^defuse$/       // шаг: подход к дефузу (tick, defuseWalk)
+  defuseTask:       /^defuse$/,      // шаг: подход к дефузу (tick, defuseWalk)
+  epochBound:       /^(stage|sitehold|clear|probe|default|lurk|take|hold|shift$|utilWait|utilHold|bombWait|bombEscort|rushFollow|coverplant|plantspot$|lineup|smokeWait|smokeLine|route:)/
 };
 // (v560) снимок «Отметить момент» восстанавливает и TASK_PROP: в снимке старой версии нового свойства нет — тогда «нет»
 function taskProp(tag, prop){ var R = TASK_PROP[prop]; return !!R && R.test(String(tag == null ? "" : tag)); }
@@ -214,10 +215,10 @@ var TASK_LEVEL = [   // сверху — важнее; первая подход
   {lv:12, kind:"приказ песочницы",   re:/^sbGo$/},   // (v536) только в песочнице (sandbox): владелец сказал боту «иди сюда»
   {lv:11, kind:"бомба",              re:/^(flee|defuse|stopplant|antidefuse|plantspot)$/},
   {lv:10, kind:"выжить",             re:/^save/},
-  {lv:9,  kind:"бой",                re:/^(contact|tradeR$|repos:killmove|repos:finish|ambush$|backstab$)/},   // (К1/К2, 18.11) засада / заход в спину — ход боя: в тылу у врага ротация сквозь него хуже (assist)   // (v469, п.25) добить раненого — тоже бой, контакт его не перебивает
+  {lv:9,  kind:"бой",                re:/^(contact|tradeR$|repos:killmove|repos:finish)/},   // (v469, п.25) добить раненого — тоже бой, контакт его не перебивает
   {lv:8,  kind:"ретейк/сбор/ротация",re:/^(retake|gather|rotate$|rotate:|bombwatch|postplant|fetch$)/},
   {lv:7,  kind:"эндгейм/клатч",      re:/^(endhunt|hunt$|clutch)/},   // охота на последних — общий план команды, как и было (замок эндгейма)
-  {lv:6,  kind:"перестановка в бою", re:/^(repos|probeHide$)/},   // (К1/К2, 18.11) засел на пробе и слушает (ct-early)
+  {lv:6,  kind:"перестановка в бою", re:/^(repos|probeHide$|ambush$|backstab$)/},   // (К1/К2, 18.11; v653 Ф4A) засада / заход в спину ниже contact — бой перебивает засаду
   {lv:5,  kind:"команда",            re:/^(fill$|rotateHold|fetchCover|bombEscort|bombWait|coverplant|flank\d$|probeInfo$)/},   // (19.11) проба вглубь CT — её перебивала перестановка на сайте (rebal, 3) через 1,5 с (м3 р7)   // (п.20 владельца 29.10: фланг CT
   // «из-за частого перебивания путей… нет захода в спину» — был уровнем 1, его перебивало и ожидание у дыма) фланг — задача команды
   {lv:4,  kind:"гранаты/ожидания",   re:/^(lineup|smokeWait|smokeLine|utilWait|utilHold)$/},
@@ -241,7 +242,8 @@ function taskKeepUntil(b, tag){
     if(!FL || tick >= FL.until || (bomb && bomb.state === "planted") || (FL.team === "T" ? !(teamTac.T && teamTac.T.phase === FL.ph) : !!(teamTac.CT && teamTac.CT.playRetake))) return 0;
     return FL.until; }
   if(f[1] === "repos") return b._reposUntil || 0;
-  return b._rebal && b._rebal.round === roundNum ? Infinity : 0;   // ребаланс — до конца раунда
+  var RB = b._rebal;
+  return (RB && RB.round === roundNum) ? (RB.until || ((RB.t || tick) + 12*TICK_HZ)) : 0;   // конечный срок ребаланса (не Infinity)
 }
 function taskLocksTick(b){
   var L = b._tradeLock;
@@ -266,7 +268,12 @@ function setPostRenew(b, why, pt, look, hold, tag){ var kU = b._reposUntil; task
   var R = setPost(b, pt, look, hold, tag); if(!R.ok) taskKeep(b, kU, why + ": отказ — срок прежней задачи"); return R; }
 function taskTagB(tag){ tag = String(tag); var r = /^repos:\w+/.exec(tag); return r ? r[0] : tag.replace(/[:|].*$/, ""); }
 function taskLevel(tag){ tag = String(tag || ""); for(var i=0;i<TASK_LEVEL.length;i++) if(TASK_LEVEL[i].re.test(tag)) return TASK_LEVEL[i].lv; return 1; }
-function taskAlive(b){ var T = b._task; return !!T && T.round === roundNum && (tick - T.t <= TASK_STALE || tick < taskKeepUntil(b, T.tag)); }
+function taskAlive(b){
+  var T = b._task;
+  if(!T || T.round !== roundNum) return false;
+  if(b.team === "T" && T.epoch != null && typeof teamTac !== "undefined" && teamTac.T && teamTac.T.planEpoch != null && T.epoch !== teamTac.T.planEpoch && taskProp(T.tag, "epochBound")) return false;
+  return (tick - T.t <= TASK_STALE || tick < taskKeepUntil(b, T.tag));
+}
 // можно ли сейчас поставить задачу tag (то же решение, что примет setPost) — для механик, которые решают, затевать ли своё
 function taskCanSet(b, tag){
   var D = b._detour;
@@ -406,8 +413,9 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // если туда встал свой (ниже, v570). Проверено 17.11: «остаться, только если с места видна точка взгляда» — прыжков 37 вместо 19:
   // точка взгляда таких задач (сигнал команды) часто не видна ни с какого места, и каждое её обновление снова двигало бота
   var id = tag + "|" + Math.round(pt0.x) + "," + Math.round(pt0.y);
-  if(!b._task || b._task.tb !== tagB || b._task.round !== roundNum || !taskAlive(b)) b._task = {tag:String(tag), tb:tagB, lv:lv, t0:tick, t:tick, round:roundNum};
-  else { b._task.t = tick; b._task.tag = String(tag); }
+  var epT = (b.team === "T" && typeof teamTac !== "undefined" && teamTac.T && teamTac.T.planEpoch != null) ? teamTac.T.planEpoch : null;
+  if(!b._task || b._task.tb !== tagB || b._task.round !== roundNum || !taskAlive(b)) b._task = {tag:String(tag), tb:tagB, lv:lv, t0:tick, t:tick, round:roundNum, epoch:epT};
+  else { b._task.t = tick; b._task.tag = String(tag); b._task["epoch"] = epT; }
   // (v260, В3) та же точка и задача — путь не сбрасываем, но новое направление взгляда принимаем
   // (v570) та же точка — пост держится, но если после сдвига туда же встал свой (его пост поставлен позже — сдвиг считался без него), один
   // из двоих (у кого id больше) считает место заново: было — двое CT на охоте в одной точке (1026, 1493) до конца раунда

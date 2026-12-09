@@ -231,10 +231,19 @@ function ambPassing(b, o){
 }
 function ambOn(b){ var A = b._amb; return !!(A && A.round === roundNum && b.alive && b.post && /^(ambush|backstab)$/.test(b.post.tag || "")); }
 // не стрелять: засада ждёт / заход в спину ещё не подошёл, а цель меня не видит и не повернулась ко мне. t — цель (без цели — любая)
+function ambSoloDef(b){
+  var myS = typeof ctSideOf === "function" ? ctSideOf(b.x, b.y) : null;
+  if(b.team !== "CT" || (myS !== "A" && myS !== "B")) return false;
+  return !bots.some(function(o){
+    if(o.team !== b.team) return false;
+    return o !== b && o.alive && (DM.hypot(o.x-b.x, o.y-b.y) < 550 || ctSideOf(o.x, o.y) === myS);
+  });
+}
 function ambushHoldFire(b, t){
   if(!ambOn(b)) return false;
   var A = b._amb; if(ambSeenBy(b)) return false;
-  if(A.ph === "wait") return true;
+  if(ambSoloDef(b) && t && (DM.hypot(t.x-b.x, t.y-b.y) <= AMB_SHOOT * 1.35 || tick - (A.t0 || A.t || tick) > 3*TICK_HZ)) return false;
+  if(A.ph === "wait") return !t || ambPassing(b, t);
   if(!t) return false;
   return ambPassing(b, t) && DM.hypot(t.x-b.x, t.y-b.y) > AMB_SHOOT && !(A.n === 1 && DM.hypot(t.x-b.x, t.y-b.y) > 1.6*AMB_SHOOT);
 }
@@ -260,7 +269,7 @@ function ambushTick(b, side){
     // пробе / лёркает / заходит); остальные — только если видят врага, идущего мимо спиной
     // (22.11, Ж23-П4, владелец по м271222 р6: «он мог бы пойти за типом, которого слышали, — у него была топовая позиция в спину») по звуку —
     // и тот, кто держит сайт, если его не нашли (knowMeRevealed, 220: не стрелял, не кидал, не ранен, врага не видел): пропускает и заходит в спину
-    var hideSite = !!(b.post && taskProp(b.post.tag, "holdsSite") && !knowMeRevealed(b));
+    var hideSite = !!(b.post && taskProp(b.post.tag, "holdsSite") && !knowMeRevealed(b) && !ambSoloDef(b));
     var lurkNow = !!(b.post && taskProp(b.post.tag, "earAmbush")) || hideSite;
     if(!lurkNow && !F.some(function(o){ return b._visible && b._visible.indexOf(o) >= 0; })) return false;
     if(!F.length || ambSeenBy(b) || b.hp <= LOW_HP || b._fc || !F.every(function(o){ return !(b._visible && b._visible.indexOf(o) >= 0) || ambPassing(b, o); }) || !F.some(function(o){ return !(b._visible && b._visible.indexOf(o) >= 0) || o.curSpeed > 40*SPD_K; })) return false;   // идут мимо (видимые — не стоят; слышу — значит идут)

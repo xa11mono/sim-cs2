@@ -52,10 +52,10 @@ function tBrainSetup(K){
           var wt = pool.reduce(function(a, z){ return a + z[1]; }, 0), u = hashRand(seed)*wt, di = 0;
           while(di < pool.length - 1 && u > pool[di][1]){ u -= pool[di][1]; di++; }
           return pool[di][0]; };
-        if(!K.tt._defZ || K.tt._defZ.n !== dm.length || K.tt._defZ.site !== K.tt.site){
+        if(!K.tt._defZ || K.tt._defZ.n !== dm.length || K.tt._defZ.site !== K.tt.site || K.tt._defZ.epoch !== K.tt.planEpoch){
           K.used = {}; var ch = {};
           dm.forEach(function(b, dk){ ch[b.id] = defPick(b, K.used, roundNum*733 + matchNum*91 + dk*17 + 5); if(ch[b.id]) K.used[ch[b.id]] = 1; });
-          K.tt._defZ = {n: dm.length, z: ch, site: K.tt.site};
+          K.tt._defZ = {n: dm.length, z: ch, site: K.tt.site, epoch: K.tt.planEpoch};
         }
         // (Г3, 04.11, пп. 27/29 и ответ владельца: «в реальности нет таймера — место меняют по ситуации, по геймсенсу») смена места дефолта
         // через DEF_STAND (13 с стояния) убрана: место меняется по событиям — контакт (contact), перестановки (470/480), план IGL (igl)
@@ -190,7 +190,7 @@ function tBrainSetup(K){
     }
     tProbes(K.tt, K.ts);
     K.ts.forEach(function(b){
-      var MF = b._midFlank; if(!MF || MF.round !== roundNum || b === K.fetcher) return; // за бомбой — не на фланг (посты перебивали друг друга каждый тик)
+      var MF = b._midFlank; if(!MF || MF.round !== roundNum || (MF.site && MF.site !== K.tt.site) || (MF.epoch != null && MF.epoch !== K.tt.planEpoch) || b === K.fetcher) return; // за бомбой — не на фланг (посты перебивали друг друга каждый тик)
       var CS = MAP.tactics.plays.midTake.ctSide[K.tt.site === "A" ? "A" : "B"];   // куда выходят на стороне CT и куда смотрят
       var st = zonePoint(CS.stage, SITES[K.tt.site]);
       var lk = zonePoint(CS.look, st) || SITES[K.tt.site];
@@ -207,8 +207,17 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
     var flying = nadesInAir.some(function(n){ return n.team === "T" && n.type === "flash" && (n.why === "под пик" || (n.why && n.why.indexOf("комбо") >= 0)); });
     if(!popped && !(since > 3*TICK_HZ && !flying)) return false;
   }
-  if(rush) return true;
-  if(b.tRole === "igl" || (b === carrier && b.tRole !== "entry")) return !!K.tt.wave2;
+  var rushEntry = rush ? K.ts.filter(function(o){ return o.tRole === "entry" && o.alive; })[0] : null;
+  if(rush){
+    if(b === carrier && rushEntry && rushEntry !== b && K.site){
+      var dCar = DM.hypot(b.x - K.site.x, b.y - K.site.y);
+      var dEnt = DM.hypot(rushEntry.x - K.site.x, rushEntry.y - K.site.y);
+      var siteInf = siteAssess("T", K.tt.site);
+      if(siteInf.level !== "empty" && dCar < dEnt + 80) return false;
+    }
+    return true;
+  }
+  if(b.tRole === "igl" || (b === carrier && (b.tRole !== "entry" || K.ts.length > 1))) return !!K.tt.wave2;
   if(b.nadeTask && b.nadeTask.exec) return false;
   var gate = exuGate(K.tt);
   var secL = ROUND_TIME_SEC - (simTime - roundStartTime);
@@ -356,7 +365,7 @@ function tBrainExecute(K){
         if(nearP(esc.x, esc.y, esc.z, carrier.x, carrier.y, carrier.z, TRADE_R)) setPost(carrier, ppt, K.g.ctEntry, true, "plantspot");   // (v532) напарник рядом — по пути
         else if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
         else setPost(carrier, {x:carrier.x, y:carrier.y}, esc, true, "bombWait");
-      } else if(!siteEmptyE && !hasNearAlly && cm.length > 0 && cLeft > cWalk + 8){
+      } else if(!siteEmptyE && !hasNearAlly && cm.length > 0 && cLeft > cWalk + 2){
         var lead = cm.slice().sort(function(a, c){ return DM.hypot(a.x - carrier.x, a.y - carrier.y) - DM.hypot(c.x - carrier.x, c.y - carrier.y); })[0];
         if(lead && evalTravel(carrier, lead).sec <= 8){
           if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
@@ -371,7 +380,7 @@ function tBrainExecute(K){
     // (v350, владелец: «все останавливаются далеко») раш: кто без задачи (поддержка, IGL; AWP без лайнапа) — идёт за энтри и держится
     // позади него (60–110 ед., проектные числа), а не стоит на месте сбора; энтри ждёт гранаты — ждут за ним
     if(rush){ var eB = K.ts.filter(function(o){ return o.tRole === "entry" && o.alive; })[0];
-      if(eB) K.ts.forEach(function(o){ if(o === eB || !o.alive || (o === carrier && DM.hypot(o.x-K.site.x, o.y-K.site.y) < 450) || o.tRole === "lurker" || o.nadeTask || o._sawEnemy || (o.post && !taskProp(o.post.tag, "rushFollowable"))) return;   // (v368) носитель — тоже за энтри, в группе, пока не у сайта   // (v352) и пост маршрута — иначе вставал на старой точке маршрута
+      if(eB) K.ts.forEach(function(o){ if(o === eB || !o.alive || (o === carrier && DM.hypot(o.x-K.site.x, o.y-K.site.y) < 450 && !(o.post && o.post.tag !== "plantspot")) || o.tRole === "lurker" || o.nadeTask || o._sawEnemy || (o.post && !taskProp(o.post.tag, "rushFollowable"))) return;   // (v368) носитель — тоже за энтри, в группе, пока не у сайта   // (v352) и пост маршрута — иначе вставал на старой точке маршрута
         var dx = o.x-eB.x, dy = o.y-eB.y, dl = DM.hypot(dx, dy) || 1, k = Math.min(110, Math.max(60, dl));
         var fp = walk({x: eB.x + dx/dl*k, y: eB.y + dy/dl*k});
         // (v353, владелец: «тнир бежит и умирает, а донк ждёт») энтри ждёт — остальные стоят за ним (маршрут раша на паузе)
@@ -496,3 +505,4 @@ function tBrainExecute(K){
     }
     groupPost(rest.filter(function(b){ return b.tRole==="awp" && b.primary==="AWP"; }), K.g.tEntry, K.g.ctEntry, "awpline"+K.tt.site, {team: "T", rMax:130, minGap:50, see:[K.g.ctEntry, K.plantPt]});
 }
+function tResetSiteTasks(bot){ bot._clr = null; bot._takeAt = null; }

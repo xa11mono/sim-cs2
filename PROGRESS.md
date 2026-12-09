@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 3 завершена и верифицирована; переход к Фазе 4).
+Последнее обновление: 2026-12-09 (Фаза 4A завершена и верифицирована; переход к Фазе 4B).
 
 ## 1. Состояние репозитория и окружения
 
@@ -96,7 +96,22 @@
   - Мутационная проверка `rebuild/perf-audit/v653_phase3/mutation_check.json`: `4/4` мутации (`M3.1..M3.4`) перехвачены целевыми тестами (`KILLED: true`).
   - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests`).
   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0` (Mirage: `I-05: 1`, `I-31: 2`).
-- **Следующий шаг:** Фаза 4 (`AD-04`, `AD-07`, `DEF-C13`, `DEF-D01..D08`, `DEF-D13`, `RISK-09`, отметки 3, 6, 11, 12, 13, 17 — задачи, `planEpoch`, формация C4, `SiteCoverageGuard`, `ambush`, постпланты и ретейки).
+- **Следующий шаг:** Фаза 4B (`AD-07` остаток, `DEF-D03`, `DEF-D04` `defUntil`, `DEF-D07`, `DEF-D08`, `DEF-D13`, `RISK-09`, отметки 12, 13).
+
+## 2f. Итоги Фазы 4A (завершена)
+
+- **Что исправлено и подтверждено:**
+  - Версионирование плана (`AD-07`, `DEF-D04`, `DEF-D05`, отметка 3): добавлен `teamTac.T.planEpoch` (`engine/team/tactics.js`), `TASK_PROP.epochBound`, проверка `epoch` в `taskAlive`/`setPostDo` (`engine/bot/task.js`), полный сброс при `tSetSite` (`engine/team/igl.js`) через легальных владельцев (`lurkResetPlan` в `lurker.js`, `tResetMidFlank` в `brain-t.js`, `tResetSiteTasks` в `brain-t-phases.js`) и учёт `epoch` в `_defZ`/`_midFlank`/`_shift`/`_lurkPlan`.
+  - Формация C4 (`DEF-D05`, отметка 6): защищены `execRoleReady` и `tBrainExecute` (`engine/bot/brain-t-phases.js`) — носитель С4 не выходит сольно впереди `entry` в `rush` и до `wave2` при `!rush` (сокращён сольный `plantspot` по `cLeft > cWalk + 2`).
+  - Покрытие сайтов CT и `probeInfo` (`DEF-D01`, `DEF-D02`, отметка 11): реализованы `ctSiteCoverage()` и `ctSiteCanLeave()` в `engine/team/ct-setup.js` (интегрированы в `ctRoleShift` и `ctBrainRotate`); все чистые чтения ролей переведены на `ctRoleRead`; в `ctEarlyPeek` жребий `INFO_GO` перенесён до `setPost(..., "probeInfo")` (`engine/team/ct-early.js`, `engine/bot/brain-ct.js`, `engine/match/items.js`).
+  - Ребаланс, fallback и засада (`DEF-C13`, `DEF-D06`, `DEF-D08`, отметка 17): убран вечный `Infinity` в `taskKeepUntil("rebal*")` + добавлен срок `R.until` в `siteRebalanceTick`, переведены `tFallbackTick`, `infoFallbackTick` и `ctBrainPlayers` на `setPostRenew` с сохранением `_fbRound`/`taskSetProbeLock` только при `.ok` (`engine/team/roles.js`, `engine/bot/brain-ct-players.js`); `ambush|backstab` вынесены из `lv=9` на `lv=6`, `knifeTick` запрещён при активной засаде (`engine/match/items.js`), добавлена защита единственного опорника `ambSoloDef` в `ambushHoldFire`/`ambushTick` (`engine/bot/assist.js`).
+  - Реестры и контракты: обновлены `rebuild/field_writers.json`, `rebuild/task_kinds.json`, `rebuild/unread_results.json` (закрыты `roles` и уменьшен счётчик `brain-ct-players`); `node tools/sim.js check` -> EXIT 0 (`0` расхождений, `0` новых писателей, `0` новых FoW, `0` ошибок `tsc`); тест `v653_phase4a_tasks_team_coord.test.js` подключён в `tools/dev/verify_fast.py`.
+- **Доказательства BEFORE/AFTER и верификация:**
+  - `rebuild/perf-audit/v653_phase4a/before_test_fail.txt` (`6/6` fail BEFORE) -> `rebuild/perf-audit/v653_phase4a/after_test_pass.txt` (`6/6` pass AFTER, EXIT 0).
+  - Мутационная проверка `rebuild/perf-audit/v653_phase4a/mutation_check.json`: `5/5` мутаций (`M4A.1..M4A.5`) перехвачены целевыми тестами (`KILLED: true`).
+  - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`v653_tests` 120.67s).
+  - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` (`I-05: 1`, `I-31: 3`) и `dist/sim-ancient.html --strict --ticks=4000` (`I-05: 0`, `I-31: 0`): оба `EXIT 0`.
+- **Следующий шаг:** Фаза 4B (`DEF-D03`, `DEF-D04` `defUntil`, `DEF-D07`, `DEF-D08` `TASK_PROP`/`taskKeep(0)`, `DEF-D13`, `RISK-09`, отметки 12, 13).
 
 ## 2a. Что уже выполнено и подтверждено (Wave 0–4)
 

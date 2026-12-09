@@ -81,9 +81,11 @@ function ctBrainPlayers(K){
         });
         b._reangleNext = tick + 8*TICK_HZ;
         if(bestR){
-          logEvent(b.id+": слышит "+sn+" — выходит на «"+bestRN+"», откуда их видно");
-          taskKeep(b, 0, "ct"); setPost(b, bestR, sc0, true, "repos"); taskKeep(b, tick + 6*TICK_HZ, "ct");
-          return;
+          if(setPostRenew(b, "ct", bestR, sc0, true, "repos").ok){
+            logEvent(b.id+": слышит "+sn+" — выходит на «"+bestRN+"», откуда их видно");
+            taskKeep(b, tick + 6*TICK_HZ, "ct");
+            return;
+          }
         }
       }
     }

@@ -17,7 +17,7 @@ var LURK_JOIN_SEC = 10, LURK_CHECK = 0.6, TAKE_ADV = 2.5, TAKE_STEP = 120, TAKE_
 function lurkGoNow(tt){ return tt.phase === "setup" && tt.execTick && tick >= tt.execTick - LURK_JOIN_SEC*TICK_HZ; }
 function lurkerBrain(b, tt, other){
   var go = GEO[other];
-  if(!b._lurkPlan || b._lurkPlan.round !== roundNum || b._lurkPlan.site !== other){
+  if(!b._lurkPlan || b._lurkPlan.round !== roundNum || b._lurkPlan.site !== other || (b._lurkPlan.epoch != null && teamTac.T && teamTac.T.planEpoch != null && b._lurkPlan.epoch !== teamTac.T.planEpoch)){
     if(b._lurkPlan && b._lurkPlan.round === roundNum && b._lurkPlan.site !== other){
       b._lurkSolo = null; b._lurkGo = null;
       if(b.post && /^lurk/.test(b.post.tag)) clearPost(b);
@@ -29,7 +29,7 @@ function lurkerBrain(b, tt, other){
       var zp = zonePoint(n, go.tStage); return a + (zp ? tDeathsNear(zp.x, zp.y, LURK_DEATH_R) : 0); }, 0); });
     var pi = dng.length > 1 && dng[0] !== dng[1] ? (dng[0] < dng[1] ? 0 : 1) : (hashRand(roundNum*733 + matchNum*19) < 0.5 ? 0 : 1), P = opts[pi];
     var st = P.stage ? zonePoint(P.stage, go.tStage) : null, en = P.entry ? zonePoint(P.entry, st || go.tStage) : null;
-    b._lurkPlan = {round:roundNum, site:other, via:P.via, stage: st || go.tStage, entry: en || go.tEntry, name: P.stage || "стандарт"};
+    b._lurkPlan = {round:roundNum, site:other, epoch:(teamTac.T && teamTac.T.planEpoch) || 1, via:P.via, stage: st || go.tStage, entry: en || go.tEntry, name: P.stage || "стандарт"};
     startRoute(b, P.via, "lurk"+other+pi);
   }
   var LP = b._lurkPlan;
@@ -258,7 +258,7 @@ function tProbes(tt, ts){
           movers.forEach(function(o, oi){
             var zn = SH[oi % SH.length], pt = zonePoint(zn.pos, o), lk = zonePoint(zn.look, pt);
             if(!pt) return;
-            o._shift = {round:roundNum, site:key.charAt(0), pt:pt, look:lk || GEO[key.charAt(0)].anchor, name:zn.pos};
+            o._shift = {round:roundNum, site:key.charAt(0), epoch:(teamTac.T && teamTac.T.planEpoch) || 1, pt:pt, look:lk || GEO[key.charAt(0)].anchor, name:zn.pos};
             voiceLog("T", "sh"+o.id, o.id, "там пусто — иду на "+zn.pos);
           });
         }
@@ -431,3 +431,4 @@ function lurkSetLurkArr(bot, value){ return bot._lurkArr = value; }
 function lurkSetLurkIdx(bot, value){ return bot._lurkIdx = value; }
 function lurkSetLurkPh(bot, value){ return bot._lurkPh = value; }
 function lurkSetProbe(bot, value){ return bot._probe = value; }
+function lurkResetPlan(bot){ bot._shift = null; bot._lurkPlan = null; }

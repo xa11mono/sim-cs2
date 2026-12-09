@@ -126,7 +126,8 @@
    "levels · navStartJumpLink"
   ],
   "_clr": [
-   "brain-t-phases · tBrainExecute"
+   "brain-t-phases · tBrainExecute",
+   "brain-t-phases · tResetSiteTasks"
   ],
   "_clutch": [
    "ct-early · ctClutch"
@@ -620,6 +621,7 @@
    "lurker · lurkSetLurkPh"
   ],
   "_lurkPlan": [
+   "lurker · lurkResetPlan",
    "lurker · lurkerBrain"
   ],
   "_lurkSolo": [
@@ -642,7 +644,8 @@
    "ct-early · midCoverPost"
   ],
   "_midFlank": [
-   "brain-t · tBrainMidTake"
+   "brain-t · tBrainMidTake",
+   "brain-t · tResetMidFlank"
   ],
   "_mistakes": [
    "ct-setup · setupSetMistakes"
@@ -978,6 +981,9 @@
    "self · nadeReact",
    "self · selfNadeRoundReset"
   ],
+  "_shift": [
+   "lurker · lurkResetPlan"
+  ],
   "_shotAtBy": [
    "shoot · shootRoundReset",
    "shoot · tryShoot"
@@ -1067,7 +1073,8 @@
    "contact · contactTick"
   ],
   "_takeAt": [
-   "brain-t-phases · tBrainExecute"
+   "brain-t-phases · tBrainExecute",
+   "brain-t-phases · tResetSiteTasks"
   ],
   "_tap": [
    "shoot · shootRoundReset",

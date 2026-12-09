@@ -204,7 +204,8 @@ function knifeDefuseTick(b){
 function knifeTick(b){
   if(b.alive && roundState === "live" && knifeDefuseTick(b)) return;
   var ok = b.alive && roundState === "live" && (b.state === "patrol" || b.state === "hold") && !b._sawEnemy && !b.planting && !b.defusing &&
-           !b.nadeTask && !(bomb && bomb.state === "carried" && bomb.carrier === b) && !(b._fc) && !b._reloading;   // (v442) перезаряжается — в руках оружие (замер: 91–112 ножей при перезарядке на 8 матчей)
+           !b.nadeTask && !(bomb && bomb.state === "carried" && bomb.carrier === b) && !(b._fc) && !b._reloading &&
+           !(typeof ambOn === "function" && ambOn(b)) && !(b._amb && b._amb.round === roundNum);   // в засаде/заходе нож не достаём
   if(!ok){ b._knU = null; }
   else if(b._knU == null) b._knU = hashRand(roundNum*7919 + tick*13 + b.id.charCodeAt(0)*31 + b.id.length*101);   // жребий на отрезок
   var want = false;
@@ -347,7 +348,8 @@ function weaponPickupTick(){
     // есть почти всегда — «бой рядом» её не отменяет: решают опасность у самого оружия (danger ниже) и терпит ли задача крюк (pickDetour)
     var LKp = kvLast(b.team), phaseP = taskAlive(b) && b._task.lv >= 7;
     if(!phaseP) for(var eP in LKp){ if(tick - LKp[eP].tick < 3*TICK_HZ && DM.hypot(LKp[eP].x-b.x, LKp[eP].y-b.y) < 1200/MAP.pxUnits) return; }
-    if((b.tRole === "anchorA" || b.tRole === "anchorB") && b.primary && WEAPONS[b.primary].tier >= 5) return;
+    var rPick = typeof ctRoleRead === "function" ? ctRoleRead(b) : b.tRole;
+    if((rPick === "anchorA" || rPick === "anchorB") && b.primary && WEAPONS[b.primary].tier >= 5) return;
     if(b._pickBan > tick) return;
     var best = null, bd = 420;
     groundWeapons.forEach(function(G){

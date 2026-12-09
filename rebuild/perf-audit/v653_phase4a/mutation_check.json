@@ -1,0 +1,56 @@
+{
+  "total": 5,
+  "killed": 5,
+  "results": [
+    {
+      "id": "M4A.1",
+      "expect": "T4A.1",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4A.1 (AD-07, DEF-D05): версионирование planEpoch и полный сброс при переколе tSetSite (1113.0631ms)",
+        "✖ T4A.1 (AD-07, DEF-D05): версионирование planEpoch и полный сброс при переколе tSetSite (1113.0631ms)"
+      ]
+    },
+    {
+      "id": "M4A.2",
+      "expect": "T4A.2",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4A.2 (DEF-D04, отметки 3/6): носитель C4 не бежит первым впереди команды в execute/rush (1069.786ms)",
+        "✖ T4A.2 (DEF-D04, отметки 3/6): носитель C4 не бежит первым впереди команды в execute/rush (1069.786ms)"
+      ]
+    },
+    {
+      "id": "M4A.3",
+      "expect": "T4A.3",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4A.3 (DEF-D01, DEF-D02, отметка 11): probeInfo и SiteCoverageGuard / ctRoleNow (977.6828ms)",
+        "✖ T4A.3 (DEF-D01, DEF-D02, отметка 11): probeInfo и SiteCoverageGuard / ctRoleNow (977.6828ms)"
+      ]
+    },
+    {
+      "id": "M4A.4",
+      "expect": "T4A.4",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4A.4 (DEF-D06, DEF-D08): конечный срок rebal, декларативный TASK_PROP и откат при отказе setPost (1095.5044ms)",
+        "✖ T4A.4 (DEF-D06, DEF-D08): конечный срок rebal, декларативный TASK_PROP и откат при отказе setPost (1095.5044ms)"
+      ]
+    },
+    {
+      "id": "M4A.5",
+      "expect": "T4A.5",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4A.5 (DEF-C13): защита ambush от knifeTick и разблокировка ambushHoldFire при проходе без страховки (1018.5582ms)",
+        "✖ T4A.5 (DEF-C13): защита ambush от knifeTick и разблокировка ambushHoldFire при проходе без страховки (1018.5582ms)"
+      ]
+    }
+  ]
+}

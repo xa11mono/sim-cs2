@@ -29,7 +29,7 @@ function tFallbackTick(){
   var ED = enemySpawnDist("T");
   bots.forEach(function(b){
     if(!b.alive || b.team !== "T" || b._sawEnemy || b.planting || b._fbRound === roundNum) return;
-    if(bomb && bomb.state === "carried" && bomb.carrier === b && tt.phase !== "setup") return;
+    if(bomb && bomb.state === "carried" && bomb.carrier === b && (tt.phase !== "setup" || (b.post && taskProp(b.post.tag, "planStage")))) return;
     if(!taskCanSet(b, "repos:fallback")) return;   // (v378) идёт по задаче не ниже отката — арбитр места
     if(b.post && taskProp(b.post.tag, "planStage")) return;   // на стадии / выходе по плану — не откатывается (решение плана, не важность)
     var zb = bzOf(b.x, b.y); if(zb < 0) return;
@@ -49,8 +49,9 @@ function tFallbackTick(){
     var cand = center ? pickSpots("tfb"+tick+b.id, center, 4, {rMax:FB.rMax, minGap:40, hideFrom: th ? [th] : []}) : [];
     var sp = coverPick(cand.filter(function(q){ var zq = bzOf(q.x, q.y); return zq >= 0 && ED[zq] >= ED[zb] + FB.gainED; }), coverZ(b), coverThreats(b, th ? [th] : []));   // (18.11) общий выбор укрытия (fight)
     if(!sp) return;
-    b._fbRound = roundNum; taskKeep(b, 0, "fallback"); taskSetProbeLock(b, 0);
-    setPost(b, sp, th || null, true, "repos:fallback");
+    if(!setPostRenew(b, "fallback", sp, th || null, true, "repos:fallback").ok) return;
+    b._fbRound = roundNum;
+    taskSetProbeLock(b, 0);
     taskKeep(b, tick + FB.lock*TICK_HZ, "fallback");
     voiceLog("T", "tfb"+b.id+roundNum, b.id, why+" ("+calloutName(sp.x, sp.y).replace(/^на /,"")+")");
   });
@@ -99,6 +100,8 @@ function siteRebalanceTick(){
   var cts = bots.filter(function(o){ return o.alive && o.team === "CT"; });
   cts.forEach(function(o){ var R = o._rebal; if(!R) return;
     if(R.round !== roundNum || o._sawEnemy){ o._rebal = null; return; }
+    var rEnd = R.until || ((R.t || tick) + 12*TICK_HZ);
+    if(tick >= rEnd){ o._rebal = null; return; }
     if(R.pt) setPost(o, R.pt, R.look, true, R.tag);   // (v378) держит свой новый угол: вернулся к нему, если его уводила задача важнее
     if(tick - R.t < REBAL.minHold*TICK_HZ) return;
     var q = bots.filter(function(x){ return x.id === R.by; })[0];
@@ -129,7 +132,7 @@ function siteRebalanceTick(){
       else if(fwd){ sp = rebalSpot(o, k, [], [], {see:{x:by.x, y:by.y}}); if(sp){ sp.look = {x:by.x, y:by.y}; why = "стою под размен "+by.id; } }
       if(!sp) return;
       if(!setPost(o, sp.pt, sp.look, true, "rebal"+k).ok) return;
-      o._rebal = {round:roundNum, t:tick, by:by.id, fwd:fwd, fx:by.x, fy:by.y, pt:sp.pt, look:sp.look, tag:"rebal"+k};
+      o._rebal = {round:roundNum, t:tick, until:tick + 12*TICK_HZ, by:by.id, fwd:fwd, fx:by.x, fy:by.y, pt:sp.pt, look:sp.look, tag:"rebal"+k};
       voiceLog("CT", "rebal"+o.id+tick, o.id, why);
     });
   });
@@ -174,9 +177,9 @@ function infoFallbackTick(){
     if(!sp && mates.length){ var nm = mates.slice().sort(function(a, c){ return DM.hypot(a.x-b.x, a.y-b.y) - DM.hypot(c.x-b.x, c.y-b.y); })[0];
       var nz = bzOf(nm.x, nm.y); if(!(nz >= 0 && beliefCount("CT", [nz]) >= 0.5)) sp = walk({x: nm.x, y: nm.y}); }
     if(!sp) return;
+    if(!setPostRenew(b, "fallback", sp, th || null, true, "repos:fallback").ok) return;
     b._fbRound = roundNum;
-    taskKeep(b, 0, "fallback"); taskSetProbeLock(b, 0);
-    setPost(b, sp, th || null, true, "repos:fallback");
+    taskSetProbeLock(b, 0);
     taskKeep(b, tick + FB.lock*TICK_HZ, "fallback");
     voiceLog("CT", "fb"+b.id+roundNum, b.id, why+" ("+calloutName(sp.x, sp.y).replace(/^на /,"")+")");
   });

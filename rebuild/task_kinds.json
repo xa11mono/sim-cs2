@@ -12,8 +12,8 @@
    ]
   },
   "ambush": {
-   "lv": 9,
-   "level": "бой",
+   "lv": 6,
+   "level": "перестановка в бою",
    "props": [
     "exactSpot",
     "flankTask"
@@ -81,8 +81,8 @@
    ]
   },
   "backstab": {
-   "lv": 9,
-   "level": "бой",
+   "lv": 6,
+   "level": "перестановка в бою",
    "props": [
     "flankTask"
    ],
@@ -93,7 +93,9 @@
   "bombEscort": {
    "lv": 5,
    "level": "команда",
-   "props": [],
+   "props": [
+    "epochBound"
+   ],
    "files": [
     "brain-t-phases.js"
    ]
@@ -102,7 +104,8 @@
    "lv": 5,
    "level": "команда",
    "props": [
-    "rushFollowable"
+    "rushFollowable",
+    "epochBound"
    ],
    "files": [
     "brain-t-phases.js"
@@ -123,7 +126,8 @@
    "level": "пост роли",
    "props": [
     "pieCareful",
-    "nadeFight"
+    "nadeFight",
+    "epochBound"
    ],
    "files": [
     "brain-t-phases.js"
@@ -260,7 +264,8 @@
     "holdStrafeSkip",
     "briefStop",
     "exactSpot",
-    "lineupTask"
+    "lineupTask",
+    "epochBound"
    ],
    "files": [
     "move.js",
@@ -274,7 +279,8 @@
    "props": [
     "pieCareful",
     "earAmbush",
-    "lurkTask"
+    "lurkTask",
+    "epochBound"
    ],
    "files": [
     "lurker.js"
@@ -286,7 +292,8 @@
    "props": [
     "pieCareful",
     "earAmbush",
-    "lurkTask"
+    "lurkTask",
+    "epochBound"
    ],
    "files": [
     "lurker.js"
@@ -298,7 +305,8 @@
    "props": [
     "pieCareful",
     "earAmbush",
-    "lurkTask"
+    "lurkTask",
+    "epochBound"
    ],
    "files": [
     "lurker.js"
@@ -310,7 +318,8 @@
    "props": [
     "pieCareful",
     "earAmbush",
-    "lurkTask"
+    "lurkTask",
+    "epochBound"
    ],
    "files": [
     "lurker.js"
@@ -322,7 +331,8 @@
    "props": [
     "pieCareful",
     "earAmbush",
-    "lurkTask"
+    "lurkTask",
+    "epochBound"
    ],
    "files": [
     "lurker.js"
@@ -402,7 +412,8 @@
     "bombSpot",
     "exactSpot",
     "plantSpot",
-    "plantGo"
+    "plantGo",
+    "epochBound"
    ],
    "files": [
     "brain-t-phases.js"
@@ -425,7 +436,8 @@
     "pieCareful",
     "earAmbush",
     "exactSpot",
-    "probeTask"
+    "probeTask",
+    "epochBound"
    ],
    "files": [
     "ct-early.js"
@@ -437,7 +449,8 @@
    "props": [
     "pieCareful",
     "earAmbush",
-    "probeTask"
+    "probeTask",
+    "epochBound"
    ],
    "files": [
     "ct-early.js"
@@ -448,7 +461,8 @@
    "level": "личная перестановка",
    "props": [
     "pieCareful",
-    "probeTask"
+    "probeTask",
+    "epochBound"
    ],
    "files": [
     "lurker.js"
@@ -459,7 +473,8 @@
    "level": "личная перестановка",
    "props": [
     "pieCareful",
-    "probeTask"
+    "probeTask",
+    "epochBound"
    ],
    "files": [
     "lurker.js"
@@ -868,7 +883,8 @@
     "rushFollowable",
     "briefStop",
     "exactSpot",
-    "onRoute"
+    "onRoute",
+    "epochBound"
    ],
    "files": [
     "task.js"
@@ -878,7 +894,8 @@
    "lv": 1,
    "level": "пост роли",
    "props": [
-    "rushFollowable"
+    "rushFollowable",
+    "epochBound"
    ],
    "files": [
     "brain-t-phases.js"
@@ -917,7 +934,8 @@
    "level": "личная перестановка",
    "props": [
     "pieCareful",
-    "shiftTask"
+    "shiftTask",
+    "epochBound"
    ],
    "files": [
     "brain-t.js"
@@ -928,7 +946,8 @@
    "level": "пост роли",
    "props": [
     "siteDefender",
-    "ownLine"
+    "ownLine",
+    "epochBound"
    ],
    "files": [
     "brain-t-phases.js"
@@ -937,7 +956,9 @@
   "smokeLine": {
    "lv": 4,
    "level": "гранаты/ожидания",
-   "props": [],
+   "props": [
+    "epochBound"
+   ],
    "files": [
     "exec-sync.js"
    ]
@@ -947,7 +968,8 @@
    "level": "гранаты/ожидания",
    "props": [
     "dangerWalkSkip",
-    "exactSpot"
+    "exactSpot",
+    "epochBound"
    ],
    "files": [
     "endgame.js"
@@ -957,7 +979,8 @@
    "lv": 1,
    "level": "пост роли",
    "props": [
-    "planStage"
+    "planStage",
+    "epochBound"
    ],
    "files": [
     "brain-t-phases.js"
@@ -1006,7 +1029,8 @@
    "lv": 4,
    "level": "гранаты/ожидания",
    "props": [
-    "rushFollowable"
+    "rushFollowable",
+    "epochBound"
    ],
    "files": [
     "brain-t-phases.js"
@@ -1016,7 +1040,8 @@
    "lv": 4,
    "level": "гранаты/ожидания",
    "props": [
-    "rushFollowable"
+    "rushFollowable",
+    "epochBound"
    ],
    "files": [
     "brain-t-phases.js"
@@ -1024,26 +1049,26 @@
   }
  },
  "dynamic": [
-  "sites-spots.js:327",
+  "sites-spots.js:483",
   "task.js:67",
-  "task.js:258",
-  "task.js:316",
-  "task.js:373",
-  "ct-setup.js:330",
-  "save-retake.js:440",
-  "save-retake.js:447",
-  "save-retake.js:448",
-  "save-retake.js:475",
-  "save-retake.js:478",
-  "position.js:374",
-  "position.js:385",
-  "position.js:419",
-  "roles.js:102",
+  "task.js:268",
+  "task.js:331",
+  "task.js:388",
+  "ct-setup.js:337",
+  "save-retake.js:452",
+  "save-retake.js:459",
+  "save-retake.js:460",
+  "save-retake.js:487",
+  "save-retake.js:490",
+  "position.js:390",
+  "position.js:401",
+  "position.js:435",
+  "roles.js:104",
   "pro-positions.js:83",
   "ct-early.js:86",
   "ct-early.js:99",
   "endgame.js:259",
-  "contact.js:243",
-  "fight-state.js:335"
+  "contact.js:263",
+  "fight-state.js:346"
  ]
 }

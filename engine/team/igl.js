@@ -216,8 +216,12 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   // (v450, владелец 28.10: «в экономике после главной тактики писать перекол») — для показа (killfeed): откуда и куда перекол
   if(old && site && old !== site) (tt.recalls || (tt.recalls = [])).push({from: old, to: site, sec: Math.round((tick - roundStartTick)/TICK_HZ)});
   tt.site = site; tt.execStart = null; tt.plantPick = null;
-  if(old && old !== site){
+  if(old && site && old !== site){
+    tt.planEpoch = (tt.planEpoch || 1) + 1;
     tt._defZ = null; tt._execPlan = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
+    tt._clrReb = false; tt.rebound = false;
+  } else if(!tt.planEpoch){
+    tt.planEpoch = 1;
   }
   // (п.4 владельца 29.10, м1 р2 т11617: после перекола B→A T1 остался на «siteholdA: B Boost») места на сайте (takeAssign) — под
   // старый сайт; сбрасывались только в двух местах смены из пяти
@@ -231,16 +235,20 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
     if(old && old !== site){
       lurkSetLurkPh(b, undefined); lurkSetLurkIdx(b, 0); lurkSetLurkArr(b, 0);
       if(b._probe) lurkSetProbe(b, null);
+      lurkResetPlan(b); tResetMidFlank(b); tResetSiteTasks(b);
+      taskSetProbeLock(b, 0);
     }
     // (п.4 владельца 29.10, м1 р2: после перекола B→A носитель ещё 3 с шёл на «stageB» в B Apartments) пост под старый сайт (стадия,
     // зачистка, удержание, дефолт, лёрк, шифт, ожидание) — снят: новый даст тактика под новый сайт
     var tg = b.post && b.post.tag;
     // (v519, пак 09.11 п.12) и проба под старый сайт (у пробы свой тег probe…, раньше не снималась — после перекола бот ещё шёл «посмотреть» старый сайт)
     var oldPost = old && old !== site && tg && (
+      taskProp(tg, "epochBound") ||
       tg.indexOf("stage" + old) === 0 || tg.indexOf("sitehold" + old) === 0 || tg.indexOf("clear" + old) === 0 ||
       tg.indexOf("probe" + old) === 0 || tg.indexOf("default") === 0 || tg.indexOf("lurk") === 0 ||
+      tg.indexOf("take" + old) === 0 || tg.indexOf("hold" + old) === 0 ||
       tg === "shift" || tg === "utilWait" || tg === "bombWait" || tg === "bombEscort" ||
-      (tg === "plantspot" && !b.planting)
+      tg === "rushFollow" || tg === "coverplant" || (tg === "plantspot" && !b.planting)
     );
     if(oldPost) clearPost(b);
     var t = b.nadeTask;

@@ -438,35 +438,6 @@ function ctSideThreat(){
 // один, оставляю только при их ≥ 2 там. Пересчёт — по смене инфы: у бота пауза CT_SHIFT.cool с, у команды — одно смещение за CT_SHIFT.team с;
 // вернуться — тем же правилом (угроза снова у моей роли по расстановке). До колла (после колла — ротация, 340)
 CT_SHIFT.cool = 4; CT_SHIFT.team = 1.5; CT_SHIFT.fresh = 5;
-function ctRoleShift(b, S, RT){
-  var ct = teamTac.CT; if(ct.call || ct.saving || (bomb && bomb.state === "planted") || (tick + b.id.charCodeAt(b.id.length-1)) % CT_SHIFT.every) return null;
-  if(tick - roundStartTick < INFO_START*TICK_HZ) return null;   // начало раунда: ожидание — одни тайминги
-  var cur = RT.sh[b.id] ? RT.sh[b.id].role : b.tRole, q = ctRolePt(S, cur), my = q ? ctSideOf(q.x, q.y) : null; if(!my) return null;
-  if(RT.sh[b.id] && tick - RT.sh[b.id].t < CT_SHIFT.cool*TICK_HZ) return RT.sh[b.id].role;
-  if(RT.lastShift && tick - RT.lastShift < CT_SHIFT.team*TICK_HZ) return RT.sh[b.id] ? RT.sh[b.id].role : null;
-  var T = ctSideThreat(); if(!(T[my] <= CT_SHIFT.low)) return RT.sh[b.id] ? RT.sh[b.id].role : null;
-  var to = ["A", "M", "B"].filter(function(k){ return k !== my && T[k] >= CT_SHIFT.high; }).sort(function(p, r){ return T[r] - T[p]; })[0];
-  if(!to) return RT.sh[b.id] ? RT.sh[b.id].role : null;
-  var BL = kvLast("CT"), freshTo = bots.filter(function(t){ var p = BL[t.id]; if(!(t.team === "T" && t.alive && p && tick - p.tick < CT_SHIFT.fresh*TICK_HZ)) return false; var zj = bzOf(p.x, p.y), c = zj >= 0 ? BZ.cent[zj] : p; return ctSideOf(c.x, c.y) === to; }).length;
-  var clr = Object.keys(CLEARZ.CT || {}).some(function(zid){ var cz = CLEARZ.CT[zid], j = BZ.idx[zid], c = j != null ? BZ.cent[j] : null; return cz && tick - cz.tick < INFO_QUIET*TICK_HZ && c && ctSideOf(c.x, c.y) === my; });
-  if(!clr && freshTo < 2) return RT.sh[b.id] ? RT.sh[b.id].role : null;
-  var mates = bots.filter(function(o){ if(o === b || !o.alive || o.team !== "CT") return false; var r = RT.sh[o.id] ? RT.sh[o.id].role : (RT.by[o.id] || o.tRole), p = S.roles[r] ? ctRolePt(S, r) : null; return p && ctSideOf(p.x, p.y) === my; });
-  if(!mates.length && (my === "A" || my === "B")){
-    var HcS = ct.hyps || {};
-    var hypHoldS = (HcS["fakePivot" + to] || 0) >= 0.8 || (HcS["wave1PauseWave2" + to] || 0) >= 0.8;
-    if(hypHoldS || freshTo < Math.max(3, aliveCount("T") - 1) || !clr) return RT.sh[b.id] ? RT.sh[b.id].role : null;
-  }
-  if(!mates.length && T[to] < 2) return RT.sh[b.id] ? RT.sh[b.id].role : null;
-  // своя роль по расстановке — на той стороне: возвращаюсь в неё; иначе — роль той стороны
-  var q0 = ctRolePt(S, b.tRole), home = q0 && ctSideOf(q0.x, q0.y) === to;
-  var role = home ? b.tRole : (to === "M" ? "rotator" : "anchor" + to); if(!S.roles[role]) return RT.sh[b.id] ? RT.sh[b.id].role : null;
-  if(home) delete RT.sh[b.id]; else RT.sh[b.id] = {role: role, t: tick};
-  RT.by[b.id] = home ? null : role; if(home) delete RT.by[b.id]; RT.lastShift = tick;
-  var nm = {A: "A", B: "B", M: "мид"};
-  voiceLog("CT", "shift"+b.id+roundNum+tick, b.id, (clr ? "на "+nm[my]+" пусто" : "на "+nm[to]+" их "+freshTo)+" — "+(home ? "возвращаюсь на " : "смещаюсь на ")+nm[to]);
-  return role;
-}
-function ROLE_LABEL_CT(r){ return {anchorA:"опорник A", anchorB:"опорник B", mid:"мидер", rotator:"ротатор", roamer:"роумер"}[r] || r; }
 function ctRoleRead(b){
   if(!b) return null;
   if(b.team !== "CT") return b.tRole;
@@ -478,6 +449,80 @@ function ctRoleRead(b){
       ? RT.by[b.id]
       : b.tRole;
 }
+function ctSiteCoverage(){
+  var cov = {A: 0, M: 0, B: 0, list: {A: [], M: [], B: []}};
+  var ct = typeof teamTac !== "undefined" ? teamTac.CT : null;
+  var S = ct && ct.setup;
+  bots.forEach(function(o){
+    if(o.team !== "CT") return;
+    if(!o.alive) return;
+    var r = ctRoleRead(o);
+    var p = (o.post && o.post.x != null)
+      ? o.post
+      : ((roundState !== "live" || tick - roundStartTick < 5*TICK_HZ) && S && S.roles && S.roles[r] ? ctRolePt(S, r) : {x: o.x, y: o.y});
+    var sd = p ? ctSideOf(p.x, p.y) : ctSideOf(o.x, o.y);
+    if(sd === "A" || sd === "M" || sd === "B"){
+      cov[sd]++;
+      cov.list[sd].push(o.id);
+    }
+  });
+  return cov;
+}
+function ctSiteCanLeave(b, fromSite, toSite){
+  if(!b || !b.alive || b.team !== "CT") return false;
+  if(fromSite !== "A" && fromSite !== "B") return true;
+  var cov = ctSiteCoverage();
+  var myList = cov.list[fromSite] || [];
+  var mates = myList.filter(function(id){ return id !== b.id; });
+  if(mates.length >= 1) return true;
+  var ct = typeof teamTac !== "undefined" ? teamTac.CT : null;
+  if(!ct) return false;
+  if(ct.saving || (bomb && bomb.state === "planted")) return true;
+  var HcS = ct.hyps || {};
+  if(toSite && ((HcS["fakePivot" + toSite] || 0) >= 0.8 || (HcS["wave1PauseWave2" + toSite] || 0) >= 0.8)) return false;
+  if(ct.call && ct.call.site === toSite){
+    if(ct.call.bombSeen || ct.call.undefended) return true;
+    var thr = ctSideThreat();
+    if((thr[fromSite] || 0) <= CT_SHIFT.low && (ct.call.count >= 3 || (thr[toSite] || 0) >= 2.0)) return true;
+    return false;
+  }
+  var BL = kvLast("CT"), freshTo = !toSite ? 0 : bots.filter(function(t){
+    var p = BL[t.id];
+    if(!(t.team === "T" && t.alive && p && tick - p.tick < CT_SHIFT.fresh*TICK_HZ)) return false;
+    var zj = bzOf(p.x, p.y), c = zj >= 0 ? BZ.cent[zj] : p;
+    return ctSideOf(c.x, c.y) === toSite;
+  }).length;
+  var clr = Object.keys(CLEARZ.CT || {}).some(function(zid){
+    var cz = CLEARZ.CT[zid], j = BZ.idx[zid], c = j != null ? BZ.cent[j] : null;
+    return cz && tick - cz.tick < INFO_QUIET*TICK_HZ && c && ctSideOf(c.x, c.y) === fromSite;
+  });
+  if(!clr || freshTo < Math.max(3, aliveCount("T") - 1)) return false;
+  var T = ctSideThreat();
+  return !!toSite && T[toSite] >= 2;
+}
+function ctRoleShift(b, S, RT){
+  var ct = teamTac.CT; if(ct.call || ct.saving || (bomb && bomb.state === "planted") || (tick + b.id.charCodeAt(b.id.length-1)) % CT_SHIFT.every) return null;
+  if(tick - roundStartTick < INFO_START*TICK_HZ) return null;   // начало раунда: ожидание — одни тайминги
+  var cur = ctRoleRead(b), q = ctRolePt(S, cur), my = q ? ctSideOf(q.x, q.y) : null; if(!my) return null;
+  if(RT.sh[b.id] && tick - RT.sh[b.id].t < CT_SHIFT.cool*TICK_HZ) return RT.sh[b.id].role;
+  if(RT.lastShift && tick - RT.lastShift < CT_SHIFT.team*TICK_HZ) return RT.sh[b.id] ? RT.sh[b.id].role : null;
+  var T = ctSideThreat(); if(!(T[my] <= CT_SHIFT.low)) return RT.sh[b.id] ? RT.sh[b.id].role : null;
+  var to = ["A", "M", "B"].filter(function(k){ return k !== my && T[k] >= CT_SHIFT.high; }).sort(function(p, r){ return T[r] - T[p]; })[0];
+  if(!to) return RT.sh[b.id] ? RT.sh[b.id].role : null;
+  var BL = kvLast("CT"), freshTo = bots.filter(function(t){ var p = BL[t.id]; if(!(t.team === "T" && t.alive && p && tick - p.tick < CT_SHIFT.fresh*TICK_HZ)) return false; var zj = bzOf(p.x, p.y), c = zj >= 0 ? BZ.cent[zj] : p; return ctSideOf(c.x, c.y) === to; }).length;
+  var clr = Object.keys(CLEARZ.CT || {}).some(function(zid){ var cz = CLEARZ.CT[zid], j = BZ.idx[zid], c = j != null ? BZ.cent[j] : null; return cz && tick - cz.tick < INFO_QUIET*TICK_HZ && c && ctSideOf(c.x, c.y) === my; });
+  if(!clr && freshTo < 2) return RT.sh[b.id] ? RT.sh[b.id].role : null;
+  if(!ctSiteCanLeave(b, my, to)) return RT.sh[b.id] ? RT.sh[b.id].role : null;
+  // своя роль по расстановке — на той стороне: возвращаюсь в неё; иначе — роль той стороны
+  var q0 = ctRolePt(S, b.tRole), home = q0 && ctSideOf(q0.x, q0.y) === to;
+  var role = home ? b.tRole : (to === "M" ? "rotator" : "anchor" + to); if(!S.roles[role]) return RT.sh[b.id] ? RT.sh[b.id].role : null;
+  if(home) delete RT.sh[b.id]; else RT.sh[b.id] = {role: role, t: tick};
+  RT.by[b.id] = home ? null : role; if(home) delete RT.by[b.id]; RT.lastShift = tick;
+  var nm = {A: "A", B: "B", M: "мид"};
+  voiceLog("CT", "shift"+b.id+roundNum+tick, b.id, (clr ? "на "+nm[my]+" пусто" : "на "+nm[to]+" их "+freshTo)+" — "+(home ? "возвращаюсь на " : "смещаюсь на ")+nm[to]);
+  return role;
+}
+function ROLE_LABEL_CT(r){ return {anchorA:"опорник A", anchorB:"опорник B", mid:"мидер", rotator:"ротатор", roamer:"роумер"}[r] || r; }
 function isRoamer(b){
   return !!b && b.team === "CT" && ctRoleRead(b) === "roamer";
 }

@@ -249,7 +249,7 @@ function ctUpdateHypotheses(K){
     scores["fakePivot" + k] = (!R.plant && !R.carrier && seen <= 1 && R.nades >= 1 && (RO.ev >= 0.8 || midMass >= 0.75 || (fakePrior.conf > 0.2 && fakePrior.rate > 0.55)) && unkn >= 1.5)
       ? (1.05 + (RO.ev > 0 ? 0.5 : 0) + (fakePrior.conf * Math.max(0, fakePrior.rate - 0.4))) : 0;
     scores["splitAttack" + k] = (R.ev >= 1 && midMass >= 0.85) ? (0.95 + Math.min(0.9, midMass * 0.45) + Math.min(0.6, R.ev * 0.2)) : 0;
-    scores["anchorLoss" + k] = R.undefended ? 1.75 : (R.deaths > 0 && !K.cts.some(function(b){ return b.tRole === "anchor" + k; }) ? 1.45 : 0);
+    scores["anchorLoss" + k] = R.undefended ? 1.75 : (R.deaths > 0 && !K.cts.some(function(b){ return ctRoleRead(b) === "anchor" + k; }) ? 1.45 : 0);
   });
   var bestKey = null, bestSc = 0;
   Object.keys(scores).forEach(function(key){
@@ -398,38 +398,30 @@ function ctBrainRotate(K){
     var nearS = function(o){ return DM.hypot(o.x-SITES[ks].x, o.y-SITES[ks].y) < 700; }, nearM = function(o){ return DM.hypot(o.x-GEO.ctMid.x, o.y-GEO.ctMid.y) < 700; };
     var aLost = deadCT.some(nearS) && deadCT.filter(function(o){ return nearS(o) || nearM(o); }).length >= 2;
     var pri = function(b){
-      var r = b.tRole;
+      var r = ctRoleRead(b);
       if(r === "rotator") return 0;
       if(r === "roamer") return 1;
       if(r === "mid") return keepMid ? 99 : (allIn || K.ct.call.undefended || (K.ct.call.bombSeen && midMass < 0.9) || (need >= 2 && confirmed && midMass < 0.5)) ? 2 : 99;
-      // (v469, п.7 владельца 29.10, снимок м1 р4 т20487: мидер, ротатор и опорник A убиты, колл «T на A ~3», karrigan стоял на B до 1:24 —
-      // его держали «двое неучтённых») ответ про-аналитика 29.10: защита A потеряна (её опорник и ещё один с той стороны мертвы) и там 3+ T —
-      // опорник другого сайта стягивается сразу, не ждёт бомбу; держит свой сайт только свежая инфа о T у него (elseO), а не «двое неизвестно где»
       if(r === (ko === "A" ? "anchorA" : "anchorB") && aLost && Math.round(K.ct.call.count) >= 3 && elseO === 0 && !holdByHyp && !spread && (K.ct.call.bombSeen || unacc <= 1)) return 3;
-      if(r === (ko === "A" ? "anchorA" : "anchorB")) return keepOther ? ((allIn || K.ct.call.bombSeen) ? 3 : (K.ct.call.undefended && unacc === 0 && !holdByHyp && !spread && otherMass < 0.4 ? 3 : 99)) : (allIn || K.ct.call.undefended || (need >= 3 && confirmed && otherMass < 0.35)) ? 3 : 99;
+      if(r === (ko === "A" ? "anchorA" : "anchorB")){
+        if(typeof ctSiteCanLeave === "function" && !ctSiteCanLeave(b, ko, ks) && !allIn && !K.ct.call.bombSeen) return 99;
+        return keepOther ? ((allIn || K.ct.call.bombSeen) ? 3 : (K.ct.call.undefended && unacc === 0 && !holdByHyp && !spread && otherMass < 0.4 ? 3 : 99)) : (allIn || K.ct.call.undefended || (need >= 3 && confirmed && otherMass < 0.35)) ? 3 : 99;
+      }
       return 99;
     };
-    // (v262, К4) кого послали — тот идёт до конца: ротация не снимается, когда «счёт» на сайте подтаял, при
-    // «разошлись по одному» или терпении — только новый колл на другой сайт (новая инфа) или конец колла.
-    // Новых посылаем столько, сколько ещё не хватает с учётом уже идущих. Держащий выбитую бомбу — не ротирует.
     if(!K.ct.go || K.ct.go.site !== ks) K.ct.go = {site:ks, ids:{}, tick:tick};
     var goingFar = 0;
     K.cts.forEach(function(b){
       if(K.ct.go.ids[b.id]){
-        if(b.tRole === (ko === "A" ? "anchorA" : "anchorB") && !K.ct.call.bombSeen && !allIn && DM.hypot(b.x-sc0.x, b.y-sc0.y) > 520 && (elseO > 0 || otherMass >= 0.85 || holdByHyp || spread)){
+        if(ctRoleRead(b) === (ko === "A" ? "anchorA" : "anchorB") && !K.ct.call.bombSeen && !allIn && DM.hypot(b.x-sc0.x, b.y-sc0.y) > 520 && (elseO > 0 || otherMass >= 0.85 || holdByHyp || spread)){
           delete K.ct.go.ids[b.id];
           return;
         }
         K.ct.rot[b.id] = true; if(DM.hypot(b.x-sc0.x, b.y-sc0.y) >= 450) goingFar++;
       }
     });
-    // (отметка владельца 18.11 №7: «почему у тиммейта 3 раза путь пересобрался, пока седьмой стрелялся») опорник другого сайта уже у сайта колла
-    // (пришёл к выбитой бомбе, ≤ 450) — играет этот сайт, а не уходит по роли на свой через перестрелку: в раздачу ротации шли только те, кто
-    // дальше 450, и karrigan с A ушёл «опорником B» (473,flight), потом «выйти на врага», потом снова на B
-    // (18.11, «чинить механику целиком») не только опорник другого сайта — любая роль (мидер, ротатор, роумер), кто уже у сайта колла и не в
-    // ротации; кроме опорника этого сайта (его пост и так здесь)
     K.cts.forEach(function(b){
-      if(b.tRole !== "anchor"+ks && !K.ct.rot[b.id] && !(K.ct.bombWatch && K.ct.bombWatch.id === b.id) && DM.hypot(b.x-sc0.x, b.y-sc0.y) < 450){ K.ct.rot[b.id] = true; K.ct.go.ids[b.id] = true; } });
+      if(ctRoleRead(b) !== "anchor"+ks && !K.ct.rot[b.id] && !(K.ct.bombWatch && K.ct.bombWatch.id === b.id) && DM.hypot(b.x-sc0.x, b.y-sc0.y) < 450){ K.ct.rot[b.id] = true; K.ct.go.ids[b.id] = true; } });
     K.cts.filter(function(b){ return pri(b) < 99 && !K.ct.rot[b.id] && !(K.ct.bombWatch && K.ct.bombWatch.id === b.id) && DM.hypot(b.x-sc0.x, b.y-sc0.y) >= 450; })
        .sort(function(a,b){ return pri(a) - pri(b) || (DM.hypot(a.x-sc0.x,a.y-sc0.y) - DM.hypot(b.x-sc0.x,b.y-sc0.y)); })
        .slice(0, Math.max(0, send - goingFar)).forEach(function(b){ K.ct.rot[b.id] = true; K.ct.go.ids[b.id] = true;
@@ -442,9 +434,9 @@ function ctBrainRotate(K){
 function ctBrainFlank(K){
   if(!K.ct.flank && K.ct.call && !K.planted0 && K.ct.call.count >= 2 && tick - (K.ct.call.since||tick) > 2*TICK_HZ && K.secLeftCT > 25 && K.cts.length >= 2){
     var fs = K.ct.call.site;
-    var cand = K.cts.filter(function(b){ return (b.tRole === "mid" || b.tRole === "roamer") && !(K.ct.rot && K.ct.rot[b.id]) &&
+    var cand = K.cts.filter(function(b){ var r = ctRoleRead(b); return (r === "mid" || r === "roamer") && !(K.ct.rot && K.ct.rot[b.id]) &&
       DM.hypot(b.x-SITES[fs].x, b.y-SITES[fs].y) > 500; })
-      .sort(function(a, b2){ return (a.tRole === "mid" ? 0 : 1) - (b2.tRole === "mid" ? 0 : 1); })[0];
+      .sort(function(a, b2){ return (ctRoleRead(a) === "mid" ? 0 : 1) - (ctRoleRead(b2) === "mid" ? 0 : 1); })[0];
     // (ответ владельца 9) маршрут у врага — не идти: на зоне маршрута фланга (набор карты) команда недавно (SITE_SEEN_SEC) видела / слышала T
     var CFr = ((MAP.tactics.plays.ctFlank || {}).route || {})[fs === "A" ? "A" : "B"] || [], BLc = kvLast("CT");
     if(cand && CFr.some(function(n){ var zp = zonePoint(n, SITES[fs]), zz = zp && zoneIdAt(zp.x, zp.y); return zz && bots.some(function(o){ var e = BLc[o.id];

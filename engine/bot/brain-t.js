@@ -49,8 +49,8 @@ function tBrain(){
   // бомбу уже подобрали — старый пост "за бомбой" снять (иначе носитель
   // стоял на месте, где она лежала, до конца раунда)
   tBrainBomb(K);
-  K.isMF = function(b){ return (b._midFlank && b._midFlank.round === roundNum && (!b._midFlank.site || b._midFlank.site === K.tt.site)) || (K.tt.phase === "setup" && b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site)); };
-  if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && !b.planting && !(K.tt.fetchId === b.id)) setPost(b, b._shift.pt, b._shift.look, true, "shift"); });
+  K.isMF = function(b){ return (b._midFlank && b._midFlank.round === roundNum && (!b._midFlank.site || b._midFlank.site === K.tt.site) && (b._midFlank.epoch == null || b._midFlank.epoch === K.tt.planEpoch)) || (K.tt.phase === "setup" && b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && (b._shift.epoch == null || b._shift.epoch === K.tt.planEpoch)); };
+  if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && (b._shift.epoch == null || b._shift.epoch === K.tt.planEpoch) && !b.planting && !(K.tt.fetchId === b.id)) setPost(b, b._shift.pt, b._shift.look, true, "shift"); });
   // перегруппировка IGL: лёркер больше не лёркер — идёт с основной группой как поддержка
   // (Т5-P1, D6/X7) контекстное решение о лёрке на раунд вместо жребия 0.6:
   // быстрый раш / ранний заход (<26с) / бедный эко-закуп — все впятером на сайт; медленный дефолт/сплит/фейк или прошлые смерти на основном сайте — с лёркером
@@ -303,7 +303,7 @@ function tBrainMidTake(K){
       var mp = zonePoint(MT.mid) || GEO.ctMid;
       tsM.sort(function(a, b2){ return DM.hypot(a.x-mp.x, a.y-mp.y) - DM.hypot(b2.x-mp.x, b2.y-mp.y); });
       var fl2 = tsM.slice(0, 2);
-      fl2.forEach(function(b){ b._midFlank = {round:roundNum, site:K.tt.site}; routeDrop(b, true);
+      fl2.forEach(function(b){ b._midFlank = {round:roundNum, site:K.tt.site, epoch:K.tt.planEpoch}; routeDrop(b, true);
         startRoute(b, MT.route, "midct"+roundNum); });
       K.tt.execTick = Math.max(tick + 18*TICK_HZ, Math.min(K.tt.execTick, tick + 30*TICK_HZ));
       voiceLog("T", "midtake", midKill.by, "мид наш! "+fl2.map(function(b){ return b.id; }).join(" и ")+" — через "+MT.via+", "+K.tt.site+" с двух сторон");
@@ -449,3 +449,4 @@ function tBrainBomb(K){
     }
   }
 }
+function tResetMidFlank(bot){ bot._midFlank = null; }

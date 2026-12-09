@@ -134,51 +134,40 @@ function ctEarlyPeek(b, ct){
   if(!b.prof || pa < 0.7 || b._sawEnemy) return false;
   if(aliveCount("CT") < aliveCount("T")) return false; // нас меньше — не рискуем ранним пиком
   if(roundGoal("CT") === "keepGuns") return false; // (v559) цель «не отдать винтовки» (у T эко) — без раннего пика
-  if(b.tRole === "mid" && rmemRecent(RMEM.midDeath, 3).length >= 2) return false; // мидера рано снимают — без ранних пиков
+  var rCT = ctRoleRead(b);
+  if(rCT === "mid" && rmemRecent(RMEM.midDeath, 3).length >= 2) return false; // мидера рано снимают — без ранних пиков
   var since = (tick - roundStartTick)/TICK_HZ;
   var E = b._early;
   if(!E || E.round !== roundNum){
-    // (v272) чаще не выходят: с выходом сразу CT были в мейне A в первые 35 с в 39 % раундов против 13,5 % у про (88 демок;
-    // tools/measure/audit/ct_early.py) — шанс ×0,35 (= 13,5 / 39)
-    // (v583a, Д18) и спавн: зона, откуда пикает (мид — центр мида, иначе вход T на его сайт), — ранняя зона (MAP.spawnearly): шанс × множитель
-    // про для его места спавна среди своих (Mirage CT Window: с ближайшего 1,59, с 4-го 0,53 — AWP с дальнего спавна у про почти не выходит)
     var kE = npZoneOf(b), gE = GEO[kE === "A" || kE === "B" ? kE : (DM.hypot(b.x-SITES.A.x, b.y-SITES.A.y) < DM.hypot(b.x-SITES.B.x, b.y-SITES.B.y) ? "A" : "B")];
-    var fE = b.tRole === "mid" ? GEO.ctMid : gE && gE.tEntry, spK = fE ? spawnEarlyK(b, calloutName(fE.x, fE.y).replace(/^(на|у|в)\s+/, "").replace(/[«»]/g, "")) : 1;
+    var fE = rCT === "mid" ? GEO.ctMid : gE && gE.tEntry, spK = fE ? spawnEarlyK(b, calloutName(fE.x, fE.y).replace(/^(на|у|в)\s+/, "").replace(/[«»]/g, "")) : 1;
     E = b._early = {round:roundNum, go: hashRand(roundNum*733 + matchNum*41 + b.id.charCodeAt(2)*9) < (pa-0.5)*1.3*0.35*spK, st:0, spK: spK};
   }
   if(!E.go || E.st === 2) return false;
   if(ct.call || since > 24){ if(E.st === 1){ E.st = 2; } return false; }
-  // (v271) выходит сразу — у про CT впервые в мейне A на 10,8-й с (медиана, 88 демок); раньше бот ждал 6 с и приходил на 14,5-й
-  // (док 6, «2-1-2, а на B один»: р13 роумер с местами на B со спавна CT пошёл в ранний пик на A — к нему был ближе — и остался там в контакте)
-  // сторона раннего пика — сторона его мест в расстановке (npZoneOf); мид или расстановки нет — ближний сайт, как было
   var zs = npZoneOf(b), k = zs === "A" || zs === "B" ? zs : (DM.hypot(b.x-SITES.A.x, b.y-SITES.A.y) < DM.hypot(b.x-SITES.B.x, b.y-SITES.B.y) ? "A" : "B");
-  if(!/^(anchor|roamer|mid)/.test(b.tRole)) return false;
+  if(!/^(anchor|roamer|mid)/.test(rCT)) return false;
   // (v248) за инфой — не в одиночку: один выглядывает, тиммейт рядом на размене [11]
   if(E.st === 0 && !bots.some(function(o){ return o !== b && o.alive && o.team === b.team && nearP(o.x, o.y, o.z, b.x, b.y, b.z, TRADE_R); })) return false;
   // (v285, владелец 14.10) опорник выходит за инфой, только если на его сайте остаётся свой (≤450 px — как защитники в ротациях)
-  if(E.st === 0 && /^anchor/.test(b.tRole) && !bots.some(function(o){ return o !== b && o.alive && o.team === b.team && DM.hypot(o.x-SITES[k].x, o.y-SITES[k].y) < 450; })) return false;
-  // (v450, док владельца 28.10 №5: «в расстановке 3-0-2 kyousuke идёт пикать окно, хотя на миду 0») роль «мид» пикает с мида, только если
-  // по расстановке он стоит на миде (npZoneOf — сторона мест роли); стоит на сайте (3-0-2: B Plat) — выглядывает от своего места в сторону
-  // мида (на B — Short), а не идёт в окно. Владелец: «можно, чтобы шёл шорт пикать»
-  var midSide = b.tRole === "mid" && npZoneOf(b) === "mid";
-  var g = GEO[k], stg = b.tRole === "mid" ? (GEO.tMid || g.tStage) : g.tStage;
+  if(E.st === 0 && /^anchor/.test(rCT) && !bots.some(function(o){ return o !== b && o.alive && o.team === b.team && DM.hypot(o.x-SITES[k].x, o.y-SITES[k].y) < 450; })) return false;
+  var midSide = rCT === "mid" && npZoneOf(b) === "mid";
+  var g = GEO[k], stg = rCT === "mid" ? (GEO.tMid || g.tStage) : g.tStage;
   // уже слышим/видим T рядом с точкой выхода — поздно, не лезем
   if(intelEstimate("CT", g.tEntry.x, g.tEntry.y, 600, 4*TICK_HZ).n > 0){ E.st = 2; return false; }
   // (D5 §7.1/§7.4) оценка окна первого контакта: если окно раннего тайминга закрыто или бот не успевает к p50 подхода T — отмена
   if(E.st === 0){
-    var cwEarly = typeof routeContactWindow === "function" ? routeContactWindow(b, b.tRole === "mid" ? GEO.ctMid : g.tEntry, "T") : null;
+    var cwEarly = typeof routeContactWindow === "function" ? routeContactWindow(b, rCT === "mid" ? GEO.ctMid : g.tEntry, "T") : null;
     if(cwEarly && (cwEarly.windowClosed || cwEarly.arriveAt > cwEarly.foeP50 + 2.5)){
       E.st = 2;
       logEvent(b.id+": ранний пик отменён — окно тайминга закрыто ("+cwEarly.arriveAt+"с > T p50 "+cwEarly.foeP50+"с)");
       return false;
     }
   }
-  // (v560, В88, разбор владельца 11.11: «странная точка раннего пика на спавне») мид без мида в расстановке выглядывает от своего места —
-  // пока места ещё нет (первые тики раунда), точка не выбирается: раньше бралась от спавна CT, где он стоял
-  if(!E.pt && b.tRole === "mid" && !midSide && !b.post) return false;
+  if(!E.pt && rCT === "mid" && !midSide && !b.post) return false;
   if(!E.pt){
-    var from = b.tRole === "mid" ? (midSide ? GEO.ctMid : b.post) : g.tEntry;
-    E.pt = pickSpots("early"+k+b.tRole, from, 1, {team: "CT", rMax:220, minGap:40, see:[stg]})[0];
+    var from = rCT === "mid" ? (midSide ? GEO.ctMid : b.post) : g.tEntry;
+    E.pt = pickSpots("early"+k+rCT, from, 1, {team: "CT", rMax:220, minGap:40, see:[stg]})[0];
     if(!E.pt){ E.st = 2; return false; }
     // (этап B, М3) арбитр места не пустит ранний пик (задача важнее) — пик не начинается: ни колла, ни флешки под него; решится позже
     if(!taskCanSet(b, "earlyPeek")){ E.pt = null; return false; }
@@ -425,7 +414,7 @@ function ctInfoCheck(b, ct, cts){
   var BL = kvLast("CT"), fresh = bots.some(function(t){ var q = BL[t.id]; return t.team === "T" && t.alive && q && tick - q.tick < INFO_QUIET*TICK_HZ; });
   if(fresh) return false;
   // кто идёт: не опорник, оставшийся на своём сайте один
-  if(/^anchor/.test(b.tRole || "") && !cts.some(function(o){ return o !== b && nearP(o.x, o.y, o.z, b.x, b.y, b.z, 600); })) return false;
+  if(/^anchor/.test(ctRoleRead(b) || "") && !cts.some(function(o){ return o !== b && nearP(o.x, o.y, o.z, b.x, b.y, b.z, 600); })) return false;
   if(!taskCanSet(b, "probeInfo")) return false;
   // куда: ближайшая по пути зона, где T могут быть по таймингу, никто из своих её сейчас не видит и её не чекали за INFO_QUIET с
   var best = null;
@@ -446,10 +435,10 @@ function ctInfoCheck(b, ct, cts){
   // через полкарты в Stove, когда рядом стоит опорник B (тот проверит сам или видит со своего места). Было: шёл первый, кто посчитал
   var myL = pathLenTo(b, best.c.x, best.c.y);
   if(cts.some(function(o){ return o !== b && o.alive && pathLenTo(o, best.c.x, best.c.y) < myL; })) return false;
+  // идти ли — решение игрока, а не правило: жребий на раунд до setPost, чтобы при отказе не оставлять на боте ложный post="probeInfo"
+  if(hashRand(roundNum*7919 + matchNum*131 + b.id.charCodeAt(b.id.length-1)*37) > INFO_GO){ R.P[b.id] = {on: false}; return false; }
   var pt = infoPoint(best.c); if(!pt) return false;
   if(!setPost(b, pt, best.c, true, "probeInfo").ok || !(b.post && b.post.tag === "probeInfo")) return false;
-  // идти ли — решение игрока, а не правило: жребий на раунд (INFO_GO — проектное число), иначе каждый раунд одно и то же
-  if(hashRand(roundNum*7919 + matchNum*131 + b.id.charCodeAt(b.id.length-1)*37) > INFO_GO){ R.P[b.id] = {on: false}; return false; }
   I = R.P[b.id] = {on: true, n: ++R.n, t0: tick}; infoGo(I, b, {c:best.c, j:best.j, pt:pt});
   voiceLog("CT", "info"+b.id+roundNum+I.n, b.id, "гляну "+calloutName(best.c.x, best.c.y).replace(/^на /, ""));
   return true;
