@@ -95,6 +95,9 @@
   "_bomb": [
    "fx · hudBombEdge"
   ],
+  "_bombBeep": [
+   "knowledge · knowRoundReset"
+  ],
   "_boost": [
    "tick-jump · jumpSetBoost"
   ],
@@ -152,6 +155,11 @@
    "bomb · defuseContTick"
   ],
   "_defuseHeard": [
+   "bomb · bombActReset",
+   "bomb · defuseSound",
+   "bomb · resetBomb"
+  ],
+  "_defuseStart": [
    "bomb · bombActReset",
    "bomb · defuseSound",
    "bomb · resetBomb"
@@ -993,6 +1001,9 @@
    "endgame · endgameRoundReset",
    "endgame · smokeEdgeTick"
   ],
+  "_soundBuf": [
+   "knowledge · knowRoundReset"
+  ],
   "_spam": [
    "smoke-react · smokeReactRoundReset",
    "smoke-react · smokeSpamTick",
@@ -1097,6 +1108,10 @@
   ],
   "_visLag": [
    "shoot · tryShoot"
+  ],
+  "_visSince": [
+   "engagements · engSee",
+   "engagements · engagementsRoundReset"
   ],
   "_visible": [
    "engagements · engSee"

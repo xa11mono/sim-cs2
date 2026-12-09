@@ -178,7 +178,7 @@ function teamDeath(att, vic){
     var hs = vic.heardSound;
     if(!hs || hs.src !== att.id || tick - hs.tick > 4*TICK_HZ) return;
     var zS = knowZoneAt(hs.x, hs.y); if(!zS) return;
-    vic.voice.diedAt = tick; teamPropose(vic, {kind: "hear", zone: zS, sound: "shots", count: 1}); return;
+    vic.voice.diedAt = tick; teamPropose(vic, {kind: "hear", afterDeath: true, zone: zS, sound: "shots", count: 1}); return;
   }
   vic.voice.diedAt = tick;
   teamPropose(vic, {kind: "death", zone: B.last.zone, enemy: att.id, awp: B.last.weapon === "AWP"});
@@ -187,8 +187,8 @@ function teamDeath(att, vic){
 // ---------- канал команды ----------
 function teamHeardDied(team, n){
   var c = knowGraph().c[n.zone]; if(!c) return false;
-  var foe = team === "CT" ? "T" : "CT";
-  return teamIntel[foe].sig.some(function(g){ return g.type === "died" && g.tick >= n.made && DM.hypot(g.x-c.x, g.y-c.y) <= 300; });
+  var fd = teamIntel && teamIntel[team] && teamIntel[team].foeDied;
+  return !!(fd && fd.some(function(g){ return g.tick >= n.made && DM.hypot(g.x-c.x, g.y-c.y) <= 300; }));
 }
 function teamChannel(T){
   var mates = bots.filter(function(b){ return b.team === T.team; });
@@ -234,7 +234,7 @@ function teamChannel(T){
     // ≤ 300 px от места фрага, полученный до него, забывается) — и для колла, который ещё не прозвучал
     else if(n.kind === "hear" && n.zone && teamHeardDied(T.team, n)) why = "враг уже убит";
     else if(crowd && prioOf(n) === 0) why = "не до того — в канале толпа";
-    else if(!sp || (!sp.alive && !(n.kind === "death" && tick - sp.voice.diedAt <= teamSec(TEAM.deadTalk)))) why = "говорящий погиб";
+    else if(!sp || (!sp.alive && !((n.kind === "death" || (n.kind === "hear" && n.afterDeath)) && tick - sp.voice.diedAt <= teamSec(TEAM.deadTalk)))) why = "говорящий погиб";
     if(why) continue;   // не прозвучало (устарело / уже сказано / враг убит / толпа / говорящий погиб)
     var words = n.text.split(/\s+/).length;
     var dur = Math.min(TEAM.sayMax, Math.max(0.5, TEAM.sayBase + TEAM.sayWord*words));
@@ -248,17 +248,19 @@ function teamHeardToIntel(team, m){
   var g = knowGraph();
   if(m.kind === "plant" && SITES[m.site]){
     var st = SITES[m.site];
-    if(typeof REACH !== "undefined" && REACH[team] && typeof zoneIdAt === "function" && typeof BZ !== "undefined" && BZ.idx){
-      var zP = zoneIdAt(st.x, st.y); if(zP && BZ.idx[zP] !== undefined) REACH[team][BZ.idx[zP]] = Math.min(REACH[team][BZ.idx[zP]], tick);
+    if(typeof reachOpen === "function" && typeof REACH_E !== "undefined" && REACH_E[team] && typeof BZ !== "undefined" && BZ.idx){
+      var zP = typeof zoneIdAt === "function" ? zoneIdAt(st.x, st.y) : null, ziP = zP ? BZ.idx[zP] : undefined;
+      if(ziP !== undefined){
+        var bestP = null, bestEt = Infinity;
+        for(var pid in REACH_E[team]){ var pe = REACH_E[team][pid]; if(pe && pe[ziP] < bestEt){ bestEt = pe[ziP]; bestP = pid; } }
+        if(bestP) reachOpen(team, st.x, st.y, bestP);
+      }
     }
     intelPush(team, {type:"sound", x:st.x, y:st.y, id:"?", by:m.by, kind:"plant", conf:0.9});
     teamIntel[team].plantHeard = {site:m.site, tick:tick, x:st.x, y:st.y};
     return;
   }
   if(m.kind !== "hear" || !g.c[m.zone]) return;
-  if(typeof REACH !== "undefined" && REACH[team] && typeof BZ !== "undefined" && BZ.idx && BZ.idx[m.zone] !== undefined){
-    REACH[team][BZ.idx[m.zone]] = Math.min(REACH[team][BZ.idx[m.zone]], tick);
-  }
   var cf = m.sound === "hit" ? 0.7 : 0.4, cands = [], TA = typeof teamAgent === "function" ? teamAgent(team) : null;
   if(TA && TA.know && TA.know.enemies){
     for(var eid in TA.know.enemies){
@@ -275,9 +277,15 @@ function teamHeardToIntel(team, m){
     var lim = Math.min(cands.length, Math.max(1, m.count || 1));
     for(var ci = 0; ci < lim; ci++){
       var c = cands[ci];
+      if(typeof reachOpen === "function") reachOpen(team, c.x, c.y, c.id);
       intelPush(team, {type:"sound", x:c.x, y:c.y, id:c.id, by:m.by, kind:m.sound, conf:cf, count:m.count});
     }
     return;
+  }
+  if(typeof reachOpen === "function" && typeof REACH_E !== "undefined" && REACH_E[team] && typeof BZ !== "undefined" && BZ.idx && BZ.idx[m.zone] !== undefined){
+    var ziH = BZ.idx[m.zone], bestHId = null, bestHEt = Infinity;
+    for(var hid in REACH_E[team]){ var he = REACH_E[team][hid]; if(he && he[ziH] < bestHEt){ bestHEt = he[ziH]; bestHId = hid; } }
+    if(bestHId) reachOpen(team, g.c[m.zone].x, g.c[m.zone].y, bestHId);
   }
   intelPush(team, {type:"sound", x:g.c[m.zone].x, y:g.c[m.zone].y, id:"?", by:m.by, kind:m.sound, conf:cf, count:m.count});
 }

@@ -63,6 +63,11 @@ function engSee(){
       pairs.push({ct:ct, t:t, dist:dist, ctSees:ctSees, tSees:tSees});
     });
   });
+  bots.forEach(function(b){
+    var vs = b._visSince || (b._visSince = {}), seenMap = {};
+    (b._visible || []).forEach(function(e){ seenMap[e.id] = true; if(vs[e.id] == null) vs[e.id] = tick; });
+    for(var vid in vs) if(!seenMap[vid]) delete vs[vid];
+  });
   return pairs;
 }
 function engTarget(){
@@ -154,7 +159,7 @@ function engDecide(){
     if(next !== b.state) engagementSetStateSince(b, tick);
     if(next !== b.state){
       logEvent(b.id+": "+STATE_LABEL[next]+" (HP "+Math.max(0,b.hp)+"%, союзников рядом "+alliesNear+", врагов видит "+enemiesSeen+")");
-      if(next === "engage") aggrNote(b.id);   // как выглядывать — fightCycleTick (перестрелка по данным, v250)
+      if(next === "engage" && bots.some(function(o){ return o.alive && o.team !== b.team && (o._visible || []).indexOf(b) >= 0; })) aggrNote(b.id);   // как выглядывать — fightCycleTick (перестрелка по данным, v250)
     }
     if(next !== b.state){ var AS = b._actS || [0, 0, 0]; fightState(b, next, "оценка: держать " + AS[0].toFixed(2) + " · атаковать " + AS[1].toFixed(2) + " · отойти " + AS[2].toFixed(2)); }
     if(next !== "patrol") roamSetRoamChecking(b, false);
@@ -286,4 +291,4 @@ function engagementSetForcedRetreat(bot, value){ return bot.forcedRetreat = valu
 function engagementSetHoldSinceTick(bot, value){ return bot.holdSinceTick = value; }
 function engagementSetPickTick(bot, value){ return bot.pickTick = value; }
 function engagementSetStateSince(bot, value){ return bot.stateSince = value; }
-function engagementsRoundReset(b){ b._tgt = null; }
+function engagementsRoundReset(b){ b._tgt = null; b._visSince = null; }

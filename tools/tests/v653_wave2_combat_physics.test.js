@@ -149,14 +149,14 @@ test("Wave 2: VPK 3D-прострелы, 3D-дымы, флешки, 3D-слух 
 
         // Писк бомбы для CT (скрыта дымом — CT слышит C4 сквозь смок)
         var bz = (navAt(SITES.B.x, SITES.B.y) || {}).z || 0;
-        ct0.alive = true; ct0.ears = []; ct0.x = SITES.B.x + 80; ct0.y = SITES.B.y; ct0.z = bz;
+        ct0.alive = true; ct0.ears = []; ct0._bombBeep = null; ct0.x = SITES.B.x + 80; ct0.y = SITES.B.y; ct0.z = bz;
         bomb.state = "planted"; bomb.x = SITES.B.x; bomb.y = SITES.B.y; bomb.z = bz;
         bomb.plantTick = tick - 10; bomb.explodeTick = tick + 40*TICK_HZ;
         smokes.push({x: SITES.B.x + 40, y: SITES.B.y, z: bz, born: tick - 60, until: tick + 600, team: "T"});
         tick = Math.ceil(tick / 64) * 64;
         bombTick();
         smokes.pop();
-        var heardC4Beep = ct0.ears.some(function(e){ return e.kind === "plant" && e.z === bomb.z; });
+        var heardC4Beep = !!(ct0._bombBeep && ct0._bombBeep.z === bomb.z && !ct0.ears.some(function(e){ return e.kind === "plant"; }));
 
         // 5. Разделение suicide и tk в applyDamage
         var fSubj = bots.find(function(b){ return b.team === "T"; });

@@ -303,7 +303,7 @@ function sectorCoverageEval(site, team){
     posList = [{id: site+":def", name: "default", x: dc.x, y: dc.y, losEntries: [g.tEntry]}];
   }
   var covered = [], expiring = [], pending = [], open = [];
-  var airSmokes = (nadesInAir || []).filter(function(n){ return n.type === "smoke" && (!team || n.team === team || true); });
+  var airSmokes = (nadesInAir || []).filter(function(n){ return n.type === "smoke" && (!team || n.team === team); });
   posList.forEach(function(pos){
     var ents = (pos.losEntries && pos.losEntries.length) ? pos.losEntries : (g && g.tEntry ? [g.tEntry] : []);
     if(!ents.length) return;

@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 0 архитектурной перестройки завершена и верифицирована; переход к Фазе 1A).
+Последнее обновление: 2026-12-09 (Фаза 1A завершена и верифицирована; переход к Фазе 1B).
 
 ## 1. Состояние репозитория и окружения
 
@@ -26,7 +26,19 @@
     - `ancient-radar.html`: `errs: []`, `plays: 75`, `decoded: 108`, `ctxState: "running"`, `c4Flips: 0`, `newC4Seen: 0`, `econNaN: false` (тик 1421).
   - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests`).
   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба EXIT 0.
-- **Следующий шаг:** Фаза 1A (закрытие 10 утечек FoW `DEF-A01..A10`, разделение физического слуха `AD-06`, исправление `DEF-C08..C12, C14`).
+
+## 2b. Итоги Фазы 1A (завершена)
+
+- **Что исправлено и подтверждено:**
+  - Закрыты все 10 FoW-утечек (`DEF-A01..DEF-A10`): 3D `hasLOS` и фильтр `blindUntil`/`smokeCovered(b.team)` в контр-гранатах `decide.js` (без чтения `teamTac.T`); передача невидимого `_hurtFrom` через `hearPos` в `damage.js`/`contact.js`/`look-arbiter.js`; удаление живой ссылки `SS.by` из `_shoulderShot` (`shoot.js`/`fight.js`); изоляция `teamHeardDied` через легальный `teamIntel[tm].foeDied` (`events.js`/`voice.js`); легальная перцепция при срыве планта (`bomb.js`); 3D-видимость/конус/ослепление + трассировка `(n.p, n.v)` в `heDodgeTick` (`self.js`); удаление `|| true` в `smoke.js` и фильтрация по команде в `smokeCovered` (`throw-checks.js` + вызывающие); легальный подбор оружия без глобального сброса сквозь стены (`items.js`); фильтрация невидимых врагов вне 36 px в `physicalPlayerNeighbors(..., true)` (`move.js`); трекинг `b._visSince` и `aggrNote` только при наблюдении (`engagements.js`/`fight.js`).
+  - Разделение слуха и 3D-фильтры (`DEF-C08..DEF-C12`, `DEF-C14`, часть `AD-06`): кольцевой буфер физических звуков `b._soundBuf` (≤ 8) и расширение `HEAR_PRIO` (`hurt`, `he`, `bounce`, `drop`); отдельный канал `knowBombBeep` (`_bombBeep`); сохранённое время старта попытки дефуза `o._defuseStart` и запись `navSetZ(bomb, b.z)` / отложенный `bomb.fakeDone`; прохождение посмертного `kind: "hear", afterDeath: true` через `teamChannel` и `REACH_E`; 3D `hasVision` + `blindUntil` + `smokeBlocks` в `clearAll`, `knowLook` и `lkpTick`; снятие `ignoredShooter` свежей визуальной `kvLast`.
+  - Контракты и CI: `rebuild/state_classes.json` (классифицированы 4 новых поля `_soundBuf`, `_bombBeep`, `_defuseStart`, `_visSince`), `rebuild/field_writers.json`, `rebuild/build_rules_known.json` (уменьшение нарушений на 4), `tools/rebuild/meta_know.js` (добавлен физический `_soundBuf` в законные входы `P`), `tools/tests/v653_wave2_combat_physics.test.js` (обновлён под выделенный `_bombBeep`), включён `v653_phase1a_fow_sound_belief.test.js` в `tools/dev/verify_fast.py`.
+- **Доказательства BEFORE/AFTER и верификация:**
+  - `rebuild/perf-audit/v653_phase1a/before_test_fail.txt` (`6/6` fail BEFORE) -> `rebuild/perf-audit/v653_phase1a/after_test_pass.txt` (`6/6` pass AFTER, EXIT 0).
+  - Мутационная проверка `rebuild/perf-audit/v653_phase1a/mutation_check.json`: `3/3` мутации (`M1A.1..M1A.3`) перехвачены (`KILLED: true`).
+  - `meta_know.js` (`--observer=CT`, семейства `hp`, `blind`, `slot`): 3/3 чисто (`EXIT 0`).
+  - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS`; `node tools/measure/inv_run.js --strict --ticks=4000` (Mirage и Ancient): оба `EXIT 0`.
+- **Следующий шаг:** Фаза 1B (`AD-02` перестройка `stepTick`, мгновенный `hurtReactTick` `DEF-C06`, `exposedShiftTick` `DEF-C07`, симметричный `engShoot` `DEF-C16`, устранение 1-тикового лага `RISK-01`, базовый `ThreatModel` `AD-06`).
 
 ## 2a. Что уже выполнено и подтверждено (Wave 0–4)
 

@@ -80,21 +80,34 @@ function noticeShooter(b, src){
 }
 // (прогон 229: только звук — мало, 89 → 85 %: контакт и взгляд шли ещё из знания команды о том же стрелке) не обратил внимания на стрелка —
 // на всё окно события ни контакт, ни взгляд по нему (откуда бы ни пришло знание), пока не увидит сам
-function ignoredShooter(b, id){ var e = id && b._notice && b._notice[id]; return !!e && !e.ok && tick - e.t <= NOTICE_WIN; }
+function ignoredShooter(b, id){
+  var e = id && b._notice && b._notice[id];
+  if(!e || e.ok || tick - e.t > NOTICE_WIN) return false;
+  var kv = typeof kvLast === "function" ? kvLast(b.team) : null, q = kv && kv[id];
+  if(q && q.src === "spotted" && q.tick >= e.t) return false;
+  return true;
+}
 // звук дошёл до игрока o: v166 кладёт его в o.heardSound, знание — в o.ears (одно место на «услышал»)
 function hearReal(o, s){
-  // (v358) этаж слышно (сверху / снизу) — высота источника звука. (изоляция, аудит Codex P-D, 27.11) высота — из самого звука (s.z), а если её
-  // нет — источника в момент звука (тот же тик); пакет звука общий для всех слушателей — не меняется (копия). Было: живой teamBot(src).z
-  // всегда, даже когда у звука своя точка (граната — место разрыва), и запись в общий пакет
-  if(roundState === "live"){ if(s.z == null && s.src){ var sb = teamBot(s.src); if(sb) s = Object.assign({}, s, {z: sb.z}); }
-    (o.ears || (o.ears = [])).push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, kind:s.kind, occl:!!s.occl}); }
-  // (v359, отметка владельца: m0NESY услышал флешку sh1ro из Connector в паре метров, а через 1 с молотов zont1x в 230 ед. —
-  // «куда смотреть» перескочило на дальний звук, sh1ro вышел и убил) свежий (≤ 1,5 с) звук того же врага вдвое ближе — главнее
-  // нового дальнего: взгляд остаётся на нём (знание получает оба — через ears)
+  if(roundState === "live"){
+    if(s.z == null && s.src){ var sb = teamBot(s.src); if(sb) s = Object.assign({}, s, {z: sb.z}); }
+    (o.ears || (o.ears = [])).push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, kind:s.kind, occl:!!s.occl});
+    var buf = o._soundBuf || (o._soundBuf = []);
+    var dup = buf.some(function(q){ return q.src === s.src && q.kind === s.kind && tick - q.tick < 8; });
+    if(!dup){
+      buf.push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, src:s.src, kind:s.kind, occl:!!s.occl});
+      if(buf.length > 8) buf.shift();
+    }
+  }
   var cur = o.heardSound;
   if(cur && cur.team && cur.team === s.team && s.kind !== "hit" && tick - cur.tick < 96 &&
      DM.hypot(cur.x-o.x, cur.y-o.y) < 0.5*DM.hypot(s.x-o.x, s.y-o.y)) return cur;
   return s;
+}
+function knowBombBeep(o, s){
+  if(!o || !s) return;
+  o._bombBeep = {x: s.x, y: s.y, z: s.z != null ? s.z : null, tick: tick, occl: !!s.occl};
+  if(o.know && !o.know.planted) o.know.plantHeard = knowNearestSite(s.x, s.y);
 }
 // (Р3.2 знание ш.3, 26.11) знание бота «что слышал» (heardSound) и «где последний раз враг» (lastIntel) — одна точка записи (сборка:
 // owners.json, enforce); запись — в след решений (канал «знание», ключ _dlogK: общий журнал _dlog читает сторож PROB — его не трогать). knowHear — звук, дошедший сам (ears + приоритет ближнего, hearReal);
@@ -103,14 +116,17 @@ function knowHear(o, s, label){
   knowSound(o, hearReal(o, s), "hearing");
   if(o.heardSound && /^приземление/.test(label || "")) o.heardSound.land = true;   // (v343) метка звука для ctLandPunish
 }
-var HEAR_PRIO = {hit: 5, plant: 4, defuse: 4, shots: 3, reload: 3, nade: 3, steps: 2, water: 2, zoom: 2, call: 1, fade: 1};
+var HEAR_PRIO = {hit: 5, hurt: 4, plant: 4, defuse: 4, he: 4, shots: 3, reload: 3, nade: 3, bounce: 2, steps: 2, water: 2, zoom: 2, drop: 2, call: 1, fade: 1};
 function hearIsSynthetic(s){ return !!(s && (s.kind === "call" || s.kind === "fade")); }
 function knowSound(o, s, origin){ var _ev = simEvIn("knowSound", arguments), was = o.heardSound;
   if(!s){ o.heardSound = null; o._heardCall = null; simEvOut(_ev); return; }
   if(s.kind === "hit" && s.src){
     var N = o._notice || (o._notice = {}); N[s.src] = {t: tick, ok: true};
   }
-  if(hearIsSynthetic(s)) o._heardCall = s;
+  if(hearIsSynthetic(s)){
+    o._heardCall = s;
+    if(was && !hearIsSynthetic(was) && tick - was.tick < 96){ simEvOut(_ev); return; }
+  }
   if(was && was.team && s !== was){
     var pCur = HEAR_PRIO[was.kind] || 1, pNew = HEAR_PRIO[s.kind] || 1, age = tick - was.tick;
     if(hearIsSynthetic(s) && age < 96 && pCur > pNew){ simEvOut(_ev); return; }
@@ -409,4 +425,4 @@ function knowSources(K, test, sec){
   });
   return src;
 }
-function knowRoundReset(b){ b.know = null; b.ears = []; }
+function knowRoundReset(b){ b.know = null; b.ears = []; b._soundBuf = null; b._bombBeep = null; }

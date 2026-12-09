@@ -274,7 +274,12 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
   // (М149, владелец 20.10) видно только плечо (цель за углом или ящиком) — целится в него, а цель это замечает: по ней стреляют,
   // а сама она стрелка целиком не видит — у неё есть время уйти за укрытие или занять место получше (fightCycleTick)
   var aimSide = vParts.side || 0;
-  if(aimSide){ aimHead = false; target._shoulderShot = {t: tick, by: shooter, at: {x: shooter.x, y: shooter.y, z: shooter.z, weapon: shooter.weapon && shooter.weapon.key, crouching: false, tick: tick}}; }   // at — откуда выстрел (звук; поза не слышна)
+  if(aimSide){
+    aimHead = false;
+    var ssVis = (target._visible || []).indexOf(shooter) >= 0;
+    var ssAt = (ssVis || typeof hearPos !== "function") ? {x: shooter.x, y: shooter.y} : (hearPos(target, shooter.x, shooter.y, tick*23 + target.id.charCodeAt(1)*11, true, shooter.z) || {x: shooter.x, y: shooter.y});
+    target._shoulderShot = {t: tick, byId: shooter.id, at: {x: ssAt.x, y: ssAt.y, z: shooter.z, weapon: shooter.weapon && shooter.weapon.key, crouching: false, tick: tick}};
+  }
   var pHead, pAny, headshot, hit, hbZone = null;
   // (6) хитбоксы: пуля летит в точку прицела + ошибка по двум осям +
   // паттерн отдачи (вверх, потом влево-вправо), который бот гасит по навыку.

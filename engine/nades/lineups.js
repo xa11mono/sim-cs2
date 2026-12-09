@@ -114,7 +114,7 @@ function preExecNow(tt){
 var CROSS_BELIEF = 0.3, CROSS_MAX = 2, CROSS_NEAR = 650;
 function tCrossSmoke(L){
   if(L.team !== "T" || L.type !== "smoke" || roundState !== "live" || bomb.state === "planted") return false;
-  if((nadeFlags._xsN||0) >= CROSS_MAX || smokeCovered(L.to.x, L.to.y)) return false;
+  if((nadeFlags._xsN||0) >= CROSS_MAX || smokeCovered(L.to.x, L.to.y, L.team)) return false;
   if(tick % 16) return false;
   // CT там могут быть: по знанию команды (≥ CROSS_BELIEF) или это место, где CT держат (pos.ctHold набора карты — по демкам про) и
   // его не чекали пустым последние 10 с
@@ -204,7 +204,7 @@ function lineupTick(){
     // (v429) граната на тайминг «на всякий случай» — не туда, где врага точно нет (все живые враги недавно замечены далеко)
     if(go && L.pro && L.type !== "flash" && ((L.team === "CT" && L.trigger === "timed") || (L.team === "T" && L.trigger === "setup")) && !npFoeMaybe(L.team, L.to)) go = false;
     // (v438) цель уже закрыта смоком (свой смок рядом — облака перекрылись бы, smokeCovered) — второй туда не летит, лайнап закрыт
-    if(go && L.type === "smoke" && smokeCovered(L.to.x, L.to.y)){ nadeFlags[key] = true; return; }
+    if(go && L.type === "smoke" && smokeCovered(L.to.x, L.to.y, L.team)){ nadeFlags[key] = true; return; }
     var lt = nadeCanonType(L.type);
     // (v438, док владельца 27.10: m0NESY 5 с стоял с молотовом на точке — в 57 ед. от места падения стоял kyousuke) HE / молотов — не туда,
     // где стоит или куда идёт свой: ждёт, пока место освободится (момент лайнапа держит своё окно)

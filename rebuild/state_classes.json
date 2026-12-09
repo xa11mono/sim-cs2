@@ -14050,5 +14050,41 @@
   "src": "правило",
   "why": "свойство функции; пишут только файлы показа (team)",
   "cmp": "да"
+ },
+ "b:_soundBuf": {
+  "class": "раунд",
+  "owner": "knowledge",
+  "life": "раунд",
+  "snap": "с bots",
+  "src": "v653-phase1a",
+  "why": "кольцевой буфер физических звуков (AD-06)",
+  "cmp": "да"
+ },
+ "b:_bombBeep": {
+  "class": "раунд",
+  "owner": "knowledge",
+  "life": "раунд",
+  "snap": "с bots",
+  "src": "v653-phase1a",
+  "why": "канал писка поставленной бомбы отдельно от боевого слуха (DEF-C08)",
+  "cmp": "да"
+ },
+ "b:_defuseStart": {
+  "class": "раунд",
+  "owner": "bomb",
+  "life": "раунд",
+  "snap": "с bots",
+  "src": "v653-phase1a",
+  "why": "начало услышанной попытки дефуза без сдвига на повторных секундах (DEF-C09)",
+  "cmp": "да"
+ },
+ "b:_visSince": {
+  "class": "раунд",
+  "owner": "engagements",
+  "life": "раунд",
+  "snap": "с bots",
+  "src": "v653-phase1a",
+  "why": "тик начала непрерывной видимости врага (DEF-A10)",
+  "cmp": "да"
  }
 }

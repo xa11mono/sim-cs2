@@ -406,7 +406,7 @@ function siteConfirmed(team, k){
     return !!(c && c.round === roundNum && tick - c.tick <= CLR_POS_SEC*TICK_HZ); };
   if(!P.tClear.every(fresh)) return false;
   return (P.ctRetake || []).every(function(n){ var p = zonePoint(n, S); if(!p) return true; var z = zoneIdAt(p.x, p.y);
-    return fresh(n) || smokeCovered(p.x, p.y) || bots.some(function(o){ return o.alive && o.team === team && zoneIdAt(o.x, o.y) === z; }); });
+    return fresh(n) || smokeCovered(p.x, p.y, team) || bots.some(function(o){ return o.alive && o.team === team && zoneIdAt(o.x, o.y) === z; }); });
 }
 // IGL не идеален: примерно в четверти случаев повод для колла (соло, пустой
 // сайт, стак) он пропускает — решение принимается один раз на повод за раунд

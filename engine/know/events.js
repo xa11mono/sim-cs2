@@ -135,9 +135,12 @@ function knowWindowsTick(b){
 function knowLook(b){
   var K = b.know;
   if(tick < (b.blindUntil||0) || (tick + (b.id.charCodeAt(b.id.length-1)||0)) % KNOW.lookEvery) return;
+  if(tick < (b.blindUntil || 0)) return;
+  var bEz = visBotZ(b) + VIS_EYE.stand;
   (K.spots || []).forEach(function(p){
     if(!p.open || DM.hypot(p.x-b.x, p.y-b.y) > KNOW.lookRange || !inFov(b, p.x, p.y)) return;
-    if(!hasVision(b.x, b.y, p.x, p.y)) return;
+    var pz = p.z != null ? p.z : visFloorAt(p.x, p.y);
+    if(!hasVision(b.x, b.y, p.x, p.y, bEz, pz + 38)) return;
     if(!(b._visible || []).some(function(e){ return DM.hypot(e.x-p.x, e.y-p.y) < 120; })) p.open = false;
   });
   for(var id in K.enemies){
@@ -151,7 +154,8 @@ function knowLook(b){
         if(h.vz !== vz){ h.vz = vz; h.inView = false; }
       }
       if(hx === undefined) return;
-      var inView = (hx === b.x && hy === b.y) || DM.hypot(hx-b.x, hy-b.y) <= KNOW.lookRange && inFov(b, hx, hy) && hasVision(b.x, b.y, hx, hy);
+      var hz = h.z != null ? h.z : visFloorAt(hx, hy);
+      var inView = (hx === b.x && hy === b.y) || (DM.hypot(hx-b.x, hy-b.y) <= KNOW.lookRange && inFov(b, hx, hy) && hasVision(b.x, b.y, hx, hy, bEz, hz + 38));
       if(inView && !h.inView){
         h.weight *= KNOW.emptyLook; knowNorm(B.hyps);
         knowTrace(b, id, "посмотрел — пусто (" + knowZoneName(vz || h.zone) + ")");
@@ -243,6 +247,15 @@ function knowBombSeen(b){
 // ---------- киллфид (feedKill) ----------
 function knowKill(att, vic){
   if(roundState !== "live") return;
+  var killerTeam = att && att !== vic ? att.team : null;
+  ["CT", "T"].forEach(function(tm){
+    if(vic.team === tm || !teamIntel || !teamIntel[tm]) return;
+    var saw = (killerTeam === tm) || bots.some(function(o){ return o.alive && o.team === tm && (o._visible || []).indexOf(vic) >= 0; });
+    var ta = typeof teamAgent === "function" ? teamAgent(tm) : null;
+    var B0 = ta && ta.know && ta.know.enemies && ta.know.enemies[vic.id];
+    var pos = saw ? {x: vic.x, y: vic.y, z: vic.z} : (B0 && B0.last ? {x: B0.last.x, y: B0.last.y, z: B0.last.z} : null);
+    if(pos) (teamIntel[tm].foeDied || (teamIntel[tm].foeDied = [])).push({id: vic.id, tick: tick, x: pos.x, y: pos.y, z: pos.z});
+  });
   bots.concat(teamAgents()).forEach(function(b){
     if(!b.alive || !b.know || b === vic) return;
     var K = b.know;

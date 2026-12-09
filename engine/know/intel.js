@@ -20,7 +20,7 @@ var INTEL_KEEP = 12*64;
 // за секунду) эфир забит: задержка больше, часть звуковой инфы теряется.
 // (v242) радар: увиденный врага сразу точкой у всей команды (CS2). Всё, что надо СКАЗАТЬ, — войс (teamChannel)
 function commSend(team, sig, by){ intelPush(team, sig); }
-function resetTeamIntel(){ if(typeof lkpReset === "function") lkpReset(); teamIntel = { CT:{sig:[], carrier:null, lastCall:{}}, T:{sig:[], carrier:null, lastCall:{}} }; }
+function resetTeamIntel(){ if(typeof lkpReset === "function") lkpReset(); teamIntel = { CT:{sig:[], foeDied:[], carrier:null, lastCall:{}}, T:{sig:[], foeDied:[], carrier:null, lastCall:{}} }; }
 resetTeamIntel();
 function intelPush(team, sig){ sig.tick = tick; teamIntel[team].sig.push(sig); if(typeof beliefObserve === "function") beliefObserve(team, sig);
   if(sig.type === "spotted" && sig.id && sig.id !== "?") buyReadSee(team, sig.id, sig.by);
@@ -38,8 +38,8 @@ function intelPush(team, sig){ sig.tick = tick; teamIntel[team].sig.push(sig); i
 // (звук, войс «слышу», выстрел убийцы) — «слышали». Раньше на панели взгляда всё подписывалось «видели»: 31–34 % таких меток — звук
 function lkpWord(q){ return q && q.src === "spotted" ? "видели" : "слышали"; }
 function lkpReset(){ if(typeof CLEARZ !== "undefined") clearzReset(); }
-function lkpSet(team, id, x, y, src){ var e = beliefLast[team][id]; if(e && src === "sound" && e.src === "spotted" && tick - e.tick < 2*TICK_HZ) return;
-  beliefLast[team][id] = {x:x, y:y, tick:tick, src:src};
+function lkpSet(team, id, x, y, src, z){ var e = beliefLast[team][id]; if(e && src === "sound" && e.src === "spotted" && tick - e.tick < 2*TICK_HZ) return;
+  beliefLast[team][id] = {x:x, y:y, z:(z != null ? z : (e && e.z != null ? e.z : null)), tick:tick, src:src};
   var zi = zoneIdAt(x, y); if(zi && CLEARZ[team][zi]) delete CLEARZ[team][zi]; }
 function lkpTick(){
   if(roundState !== "live" || tick % 16) return;
@@ -53,8 +53,9 @@ function lkpTick(){
       // нет (ушёл/вычистили взглядом) — метка ЛИП тоже снимается, без своей логики
       if(BZ.ids.length && beliefMassNear(team, id, e.x, e.y, 260) < 0.12){ delete L[id]; return; }
       // кто-то из своих смотрит на это место (в поле зрения, есть линия) и его там нет
-      var checker = bots.filter(function(b){ return b.alive && b.team === team && DM.hypot(b.x-e.x, b.y-e.y) < 550 &&
-        hasVision(b.x, b.y, e.x, e.y) && inFov(b, e.x, e.y) && b._visible.indexOf(foe) < 0; })[0];
+      var checker = bots.filter(function(b){ if(!b.alive || b.team !== team || tick < (b.blindUntil||0)) return false;
+        var ez = e.z != null ? e.z : visFloorAt(e.x, e.y);
+        return DM.hypot(b.x-e.x, b.y-e.y) < 550 && hasVision(b.x, b.y, e.x, e.y, visBotZ(b) + VIS_EYE.stand, ez + 38) && inFov(b, e.x, e.y) && b._visible.indexOf(foe) < 0; })[0];
       if(checker){
         delete L[id]; var zc = zoneIdAt(e.x, e.y); if(zc) CLEARZ[team][zc] = {tick:tick, x:e.x, y:e.y};
         knowClearZone(team, e.x, e.y, id);

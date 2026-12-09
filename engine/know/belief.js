@@ -88,15 +88,18 @@ function beliefTick(){
     // что видят живые тиммейты — тайминги REACH (может ли там уже кто-то быть)
     var clearAll = [];
     bots.forEach(function(b){
-      if(!b.alive || b.team !== team || (b._visible||[]).length) return;
+      if(!b.alive || b.team !== team || (b._visible||[]).length || tick < (b.blindUntil||0)) return;
       var zb = bzOf(b.x, b.y); if(zb < 0) return;
-      clearAll.push([zb, 0.92]);
-      var W = ZONE_DANGER_W[BZ.ids[zb]] || {};
+      var inSmk = typeof smokes !== "undefined" && smokes.some(function(s){ return DM.hypot(s.x-b.x, s.y-b.y) < smokeRadiusNow(s); });
+      if(!inSmk) clearAll.push([zb, 0.92]);
+      var W = ZONE_DANGER_W[BZ.ids[zb]] || {}, bEz = visBotZ(b) + VIS_EYE.stand;
       (ZONE_DANGER[BZ.ids[zb]]||[]).forEach(function(zid){
         var j = BZ.idx[zid]; if(j === undefined) return;
         var c = BZ.cent[j], d = DM.hypot(c.x-b.x, c.y-b.y);
         if(d > CONE_R*1.4) return;
-        if(!inFov(b, c.x, c.y) && d > FOV_NEAR*2) return;
+        if(!inFov(b, c.x, c.y)) return;
+        var cz = c.z != null ? c.z : visFloorAt(c.x, c.y);
+        if(!hasVision(b.x, b.y, c.x, c.y, bEz, cz + 38)) return;
         clearAll.push([j, Math.min(0.9, 0.35 + 0.9*(W[zid]||0))]);
       });
     });

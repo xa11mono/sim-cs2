@@ -179,7 +179,7 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
     var HO = foe._hitOut || (foe._hitOut = []); HO.push([tick, b.id, dl0]); if(HO.length > 16) HO.shift(); }
   // (v518a, пак 09.11 п.6) «ранен» — одно место для пули, HE и огня (раньше ставили только пули, 490 / 450): откуда — то, что знает живой игрок:
   // пуля — откуда стреляли (звук выстрела + сторона попадания), HE / огонь — где разорвалось / горит. Реакция — hurtReactTick (contact)
-  if(foe){ b._hurtT = tick; b._hurtSrc = src; b._hurtFrom = o.from || {x:foe.x, y:foe.y, z:foe.z}; }
+  if(foe){ b._hurtT = tick; b._hurtSrc = src; if(o.from){ b._hurtFrom = Object.assign({seen: (b._visible || []).indexOf(foe) >= 0}, o.from); } else { var _visH = (b._visible || []).indexOf(foe) >= 0; var _hpH = (_visH || typeof hearPos !== "function") ? {x:foe.x, y:foe.y} : (hearPos(b, foe.x, foe.y, tick*29 + b.id.charCodeAt(1)*13, true, foe.z) || {x:foe.x, y:foe.y}); b._hurtFrom = {x:_hpH.x, y:_hpH.y, z:foe.z, seen:_visH, occl:!_visH}; } }
   damageSetHp(b, b.hp - (dmg));
   // (v546, владелец 10.11: «боты слышат, как кто-то подгорает в молотове или получил урон от пули, от гранаты» — это инфа) звук попадания
   // слышат враги раненого (moveSoundEmit — как шаги: за стеной ближе, место — пятно): пуля и HE — как бег (таблица владельца: 800–900 ед.,

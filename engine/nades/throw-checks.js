@@ -1,11 +1,11 @@
 // [хозяева: nadeSetNadeNo, nadeSetNadeT, nadeSetNades, nadeSetThrowUntil, runupTick]
-function smokeCovered(x, y){
+function smokeCovered(x, y, team){
   // план §7: "два бота не кидают смок в одну точку, пока один ещё не рассеялся"
   // (v438, док владельца 27.10: два смока Stove + B Apps в 128 ед.; у про такая пара — 3 раунда из 742) «то же место» — облака
   // перекрылись бы (центры ближе двух радиусов смока), а не ближе 60
   var R = 2*NADE.smoke.radius;
   if(smokes.some(function(s){ return DM.hypot(s.x-x, s.y-y) < R && s.until - tick > 64; })) return true;
-  return nadesInAir.some(function(n){ return n.type === "smoke" && DM.hypot((n.tx||n.x)-x, (n.ty||n.y)-y) < R; });
+  return nadesInAir.some(function(n){ return n.type === "smoke" && (!team || n.team === team) && DM.hypot((n.tx||n.x)-x, (n.ty||n.y)-y) < R; });
 }
 // (v489) бросок, отказавший «не долетит / стена / этаж», — запоминается: до конца раунда та же граната в ту же цель (≤ NADE_NO_TO) с того же места
 // (≤ NADE_NO_FROM) не назначается. Облако v487, Ancient м11 + м17: после такого отказа 25–30 % целей пробовались снова через 0,2–0,8 с (медиана),
@@ -75,7 +75,7 @@ function assignNadeDo(b, type, target, why, opts){
   // (Г3, 04.11, разбор отметок п.19: молотов «комбо» затёрт смоком «отрезать вход», ни один не брошен; сторож: 74 замены на 8 матчей Mirage)
   // задание гранаты не перебивается другим — бросок доводится или сгорает по сроку (раньше перебивался любой не-лайнап другого типа)
   if(b.nadeTask) return {ok: false, why: "занят гранатой: " + b.nadeTask.type};
-  if(type === "smoke" && smokeCovered(target.x, target.y)) return {ok: false, why: "точку уже закрывает дым"};
+  if(type === "smoke" && smokeCovered(target.x, target.y, b.team)) return {ok: false, why: "точку уже закрывает дым"};
   // одна граната одного типа в одну точку: другие механики (комбо, флешка
   // себе, дамп…) не дублируют уже летящую/назначенную туда же
   if(type !== "smoke" && (nadesInAir.some(function(n){ return n.team === b.team && n.type === type && DM.hypot((n.tx||n.x)-target.x, (n.ty||n.y)-target.y) < 120; }) ||
@@ -288,7 +288,7 @@ function updateNadeTask1(b){
       if((onSite(Sx, b.x, b.y) || dB < 450) && DM.hypot(t.from.x-Sx.x, t.from.y-Sx.y) > dB + 200){ nadeTaskEnd(b, "сайт взят, точка позади", 1, true); return; }
     }
     var d = DM.hypot(t.x-b.x, t.y-b.y);
-    if(t.type === "smoke" && smokeCovered(t.x, t.y)){ nadeTaskEnd(b, "дым уже стоит", 0); return; }
+    if(t.type === "smoke" && smokeCovered(t.x, t.y, b.team)){ nadeTaskEnd(b, "дым уже стоит", 0); return; }
     // (док 6, п.1: kyousuke шёл на Connector, контакт увёл его на B Short — и он пошёл назад на Connector) хозяин цели ушёл — точка броска
     // той же цели пересматривается раз в 0,5 с: ближе по пути — туда
     if(t.from && t.luL && tick % 32 === 0 && DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY) > 36){

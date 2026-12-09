@@ -370,7 +370,7 @@ function updateRetake(cts){
     // (после изоляции, разбор тактика 27.11) смок кладут на бомбу, которую видели (знание точное): оценка по местам планта — облако, смок
     // лёг бы в пустое место; подходящий дефузер бомбу увидит — знание станет точным (датчик knowTeamLook)
     var bpS = ctBombPos(), dDef = bpS ? DM.hypot(def.x-bpS.x, def.y-bpS.y) : Infinity;
-    if(bpS && bpS.exact && dDef < 420 && !smokeCovered(bpS.x, bpS.y)){
+    if(bpS && bpS.exact && dDef < 420 && !smokeCovered(bpS.x, bpS.y, "CT")){
       var smk = [def].concat(alive.filter(function(b){ return b !== def; })).filter(function(b){ return b.nades && b.nades.smoke > 0 && !b.nadeTask && DM.hypot(b.x-bpS.x, b.y-bpS.y) < NADE_THROW_RANGE; })[0];
       if(smk && assignNade(smk, "smoke", bpS, "смок на бомбу — дефуз под ним", {now:true}).ok){ nadeFlags.defSmoke = tick;
         voiceLog("CT", "defsmk", smk.id, smk === def ? "кидаю смок на бомбу, дефужу под ним" : "смок на бомбу — "+def.id+", дефузь под ним"); }

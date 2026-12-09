@@ -353,7 +353,7 @@ function execPlanBuild(tt, carrier, team){
   sortedSlots.forEach(function(sl, si){
     var lu = typeof naiLineupById === "function" ? naiLineupById(sl.lid) : null;
     if(lu && lu.pickupOnly && !ts.some(function(o){ return o.team === team && naiBotCanThrow(o, lu); })) return;
-    if(sl.type === "smoke" && smokeCovered(sl.to.x, sl.to.y)) return;
+    if(sl.type === "smoke" && smokeCovered(sl.to.x, sl.to.y, team)) return;
     curOffsetSec += (si === 0 ? 0 : Math.min(3.5, Math.max(0, sl.dt || 0)));
     var cands = ts.filter(function(b){
       if(b.team !== team || b.tRole === "lurker" || b.planting || b.defusing || b._sawEnemy) return false;
@@ -419,7 +419,7 @@ function execPlanBuild(tt, carrier, team){
 }
 function naiPickAndAssign(team, pool, lu, whyPrefix, execFlag){
   if(!lu || !lu.from || !lu.to) return null;
-  if(lu.type === "smoke" && smokeCovered(lu.to.x, lu.to.y)) return null;
+  if(lu.type === "smoke" && smokeCovered(lu.to.x, lu.to.y, team)) return null;
   if(typeof luPathUnsafe === "function" && pool.every(function(o){ return luPathUnsafe(o, lu.from); })) return null;
   var cand = pool.filter(function(o){
     if(o.nadeTask || o._sawEnemy || o.planting || o.defusing) return false;

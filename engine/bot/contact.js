@@ -75,7 +75,7 @@ function contactInfo(b){
   }
   if(!best && b._hurtT && tick - b._hurtT <= CONTACT_AGE*TICK_HZ && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
     var dh2 = DM.hypot(b._hurtFrom.x - b.x, b._hurtFrom.y - b.y);
-    if(dh2 < 1600){ bd = dh2; best = {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, seen: true, id: null, farHit: dh2 >= CONTACT_R}; }
+    if(dh2 < 1600){ bd = dh2; best = {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, seen: !!b._hurtFrom.seen, id: null, farHit: dh2 >= CONTACT_R}; }
   }
   var hc = b._heardCall; if(hc && hc !== hs && hc.team && hc.team !== b.team && tick - hc.tick <= CONTACT_AGE*TICK_HZ && !deadSrc(hc.src) && (trade || myZ[zoneIdAt3(hc.x, hc.y, hc.z)])) take(hc.x, hc.y, false, hc.src, hc.z);   // (v560, В101 / D3 A2+A8): сохранённый колл не затирает реальный звук и остаётся доступным для реакции
   // (v448, док владельца 28.10 №4: у игрока 1 «якорь контакт холд, когда он далеко, не стрелялся и никого не видел») своя флешка —

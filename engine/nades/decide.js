@@ -63,7 +63,7 @@ function nadeUseTick(b){
   // своих там нет, флешка никому не помогла) флешка под свой выход — пока сам рядом и выйдет следом: у про (2543 «flash_exit», демки Ancient,
   // data/pro/pro_nades.csv) от бросающего до места флешки 175 / 304 / 413 px (10 / 50 / 90 %); дальше — не кидает, подойдёт ближе
   if(plan.t === "flash" && entering && DM.hypot(pt.x-b.x, pt.y-b.y) > FLASH_EXIT_MAX){ b._nadeUseT = 0; return; }
-  if(plan.t === "smoke" && smokeCovered(pt.x, pt.y)) return;
+  if(plan.t === "smoke" && smokeCovered(pt.x, pt.y, b.team)) return;
   if(assignNade(b, plan.t, pt, why, {now:true}).ok) logEvent(b.id+": "+NADE[plan.t].name+" — "+why);
 }
 function nadeBrains(){
@@ -208,25 +208,28 @@ function nadeBrains(){
   }
   // CT: T закрыли сайт смоком на выходе — не дать спокойно занять позиции за
   // ним: HE/молотов в точки, куда T встают первыми (вход и первые углы сайта)
-  if(tt.phase === "execute" && !nadeFlags["ctTake"+tt.site]){
-    var gs2 = GEO[tt.site], sT = SITES[tt.site];
+  ["A", "B"].forEach(function(site2){
+    if(nadeFlags["ctTake"+site2]) return;
+    var gs2 = GEO[site2], sT = SITES[site2];
+    if(!gs2 || !sT) return;
     var smokeOn = smokes.some(function(sm){
       if(sm.team === "CT" || tick - sm.born >= 3*TICK_HZ) return false;
       if(DM.hypot(sm.x-gs2.ctEntry.x, sm.y-gs2.ctEntry.y) >= 260 && DM.hypot(sm.x-sT.x, sm.y-sT.y) >= 300) return false;
-      return cts.some(function(b){ return DM.hypot(b.x-sm.x, b.y-sm.y) < 420 || hasLOS(b.x, b.y, sm.x, sm.y, visFloorAt(b.x, b.y), sm.z); });
+      var smZ = (sm.z != null ? sm.z : visFloorAt(sm.x, sm.y)) + 24;
+      return cts.some(function(b){ return tick >= (b.blindUntil||0) && hasLOS(b.x, b.y, sm.x, sm.y, visBotZ(b) + VIS_EYE.stand, smZ); });
     });
     if(smokeOn){
-      nadeFlags["ctTake"+tt.site] = true;
+      nadeFlags["ctTake"+site2] = true;
       var near = cts.filter(function(b){ return !b.nadeTask && DM.hypot(b.x-sT.x, b.y-sT.y) < 700 && (b.nades.he > 0 || fireNadeCount(b.nades) > 0); });
       var takePt = {x: gs2.tEntry.x + (sT.x-gs2.tEntry.x)*0.35, y: gs2.tEntry.y + (sT.y-gs2.tEntry.y)*0.35};
       near.slice(0, 2).forEach(function(b, i){
         var tp = i === 0 ? takePt : gs2.tEntry;
-        if(b.nades.he > 0) assignNade(b, "he", tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+tt.site});
-        else assignNade(b, fireNadeOwned(b), tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+tt.site});
+        if(b.nades.he > 0) assignNade(b, "he", tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+site2});
+        else assignNade(b, fireNadeOwned(b), tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+site2});
       });
-      if(near.length) logEvent("CT: T закрыли смоком "+tt.site+" — гранаты туда, где они встают");
+      if(near.length) logEvent("CT: T закрыли смоком "+site2+" — гранаты туда, где они встают");
     }
-  }
+  });
   // CT: колл по сайту — ротатор перекрывает вход смоком. (v419) молотов / HE опорника «задержать выход» отсюда убраны — задержка
   // гранатой одна, ctDelayNade (contact): опорник кидает, когда сам знает, что группа идёт на него, и только с места
   var call = teamTac.CT && teamTac.CT.call;
@@ -272,7 +275,7 @@ function nadeBrains(){
     if(!b.alive || b.state !== "retreat" || b._retreatNade === roundNum) return;
     var foe = b._nearestEnemyBot; if(!foe || !b._sawEnemy) return;
     var mid = {x:b.x + (foe.x-b.x)*0.35, y:b.y + (foe.y-b.y)*0.35};
-    if(b.nades.smoke > 0 && !smokeCovered(mid.x, mid.y)){ b._retreatNade = roundNum; throwNade(b, "smoke", mid.x, mid.y, false, "на отходе"); }
+    if(b.nades.smoke > 0 && !smokeCovered(mid.x, mid.y, b.team)){ b._retreatNade = roundNum; throwNade(b, "smoke", mid.x, mid.y, false, "на отходе"); }
     else if(b.nades.flash > 0){ b._retreatNade = roundNum; throwNade(b, "flash", foe.x, foe.y, false, "на отходе"); }
   });
   // CT ретейк: перед заходом — флешка на сайт

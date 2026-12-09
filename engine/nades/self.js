@@ -187,16 +187,24 @@ var HE_DODGE_FULL = 0.8, HE_DODGE_MIN = 0.4;   // с — проектные чи
 function heDodgeTick(){
   nadesInAir.forEach(function(n){
     if(n.type !== "he") return; var DZ = n._dz || (n._dz = {});
-    var eta = ((n.etaDet || tick) - tick)/TICK_HZ; if(eta < HE_DODGE_MIN) return;
-    var R = NADE.he.radius, det = {x:n.tx, y:n.ty};
+    var fuseSec = (NADE.he.fuse || 96) / TICK_HZ;
+    var eta = Math.max(0.05, fuseSec - (n.t || 0)); if(eta < HE_DODGE_MIN) return;
+    var R = NADE.he.radius, M3 = typeof m3 === "function" ? m3() : null;
+    var v0 = Array.isArray(n.v) ? n.v : [0, 0, 0];
+    var p0 = Array.isArray(n.p) ? n.p : (M3 ? m3Game(M3, n.x, n.y).concat([n.z || 0]) : [n.x, n.y, n.z || 0]);
+    var lookAhead = Math.min(0.85, Math.max(0.15, eta));
+    var pr = M3 ? m3Radar(M3, p0[0] + v0[0]*lookAhead, p0[1] + v0[1]*lookAhead) : [n.x + v0[0]*lookAhead/PX_UNITS, n.y + v0[1]*lookAhead/PX_UNITS];
+    var det = rayClipWalls(n.x, n.y, pr[0], pr[1]);
+    var nZ = n.z != null ? n.z : visFloorAt(n.x, n.y);
     bots.forEach(function(b){
-      if(DZ[b.id] || !b.alive || b.planting || b.defusing || (b.primary === "AWP" && b.atPost) || b === n.thrower) return;
-      if(DM.hypot(b.x-det.x, b.y-det.y) > R || !hasLOS(b.x, b.y, det.x, det.y, b.z)) return;
-      var knows = (n.aware && n.aware[b.id]) || hasVision(b.x, b.y, n.x, n.y); if(!knows) return;
+      if(DZ[b.id] || !b.alive || tick < (b.blindUntil || 0) || b.planting || b.defusing || (b.primary === "AWP" && b.atPost) || b === n.thrower) return;
+      var bEz = visBotZ(b) + VIS_EYE.stand;
+      var knows = (n.aware && n.aware[b.id]) || (inFov(b, n.x, n.y) && hasVision(b.x, b.y, n.x, n.y, bEz, nZ)); if(!knows) return;
+      if(DM.hypot(b.x-det.x, b.y-det.y) > R || !hasLOS(b.x, b.y, det.x, det.y, bEz, nZ)) return;
       DZ[b.id] = 1;   // решение — один раз на гранату, в миг, когда узнал о ней
       var reach = SPEED*eta*(eta > HE_DODGE_FULL ? 1 : 0.5);
       var sp = pickSpots("hed"+Math.round(b.x/30)+","+Math.round(b.y/30), {x:b.x, y:b.y}, 4, {rMax:Math.max(40, reach), minGap:20, hideFrom:[det]})
-        .filter(function(q){ return DM.hypot(q.x-b.x, q.y-b.y) <= reach && (DM.hypot(q.x-det.x, q.y-det.y) > R || !hasLOS(q.x, q.y, det.x, det.y)); })
+        .filter(function(q){ return DM.hypot(q.x-b.x, q.y-b.y) <= reach && (DM.hypot(q.x-det.x, q.y-det.y) > R || !hasLOS(q.x, q.y, det.x, det.y, visBotZ({x:q.x,y:q.y,z:b.z}) + VIS_EYE.stand, nZ)); })
         .sort(function(p, q){ return DM.hypot(p.x-b.x, p.y-b.y) - DM.hypot(q.x-b.x, q.y-b.y); })[0];
       if(sp && setPost(b, sp, det, true, "repos:he").ok){ taskKeep(b, tick + Math.round((eta + 0.5)*TICK_HZ), "he");
         if(!b._heDodgeLog || tick - b._heDodgeLog > 3*TICK_HZ){ b._heDodgeLog = tick; logEvent(b.id+": HE рядом — ухожу ("+eta.toFixed(1)+" с до взрыва)"); } }

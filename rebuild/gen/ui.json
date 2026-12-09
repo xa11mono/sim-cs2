@@ -3048,6 +3048,7 @@
     "._badClimbs",
     "._blind",
     "._blindBy",
+    "._bombBeep",
     "._boost",
     "._bought",
     "._chk",
@@ -3055,8 +3056,7 @@
     "._contact",
     "._coverDir",
     "._defuseCont",
-    "._defuseHeard",
-    "._detour"
+    "._defuseHeard"
    ],
    "map_via_calls": [],
    "localStorage": false
@@ -3087,6 +3087,7 @@
     "._badClimbs",
     "._blind",
     "._blindBy",
+    "._bombBeep",
     "._boost",
     "._bought",
     "._chk",
@@ -3094,8 +3095,7 @@
     "._contact",
     "._coverDir",
     "._defuseCont",
-    "._defuseHeard",
-    "._detour"
+    "._defuseHeard"
    ],
    "map_via_calls": [],
    "localStorage": true
@@ -3699,6 +3699,7 @@
     "._badClimbs",
     "._blind",
     "._blindBy",
+    "._bombBeep",
     "._boost",
     "._bought",
     "._chk",
@@ -3706,8 +3707,7 @@
     "._contact",
     "._coverDir",
     "._defuseCont",
-    "._defuseHeard",
-    "._detour"
+    "._defuseHeard"
    ],
    "map_via_calls": [
     "_WB",
@@ -6335,6 +6335,7 @@
     "._badClimbs",
     "._blind",
     "._blindBy",
+    "._bombBeep",
     "._boost",
     "._bought",
     "._chk",
@@ -6342,8 +6343,7 @@
     "._contact",
     "._coverDir",
     "._defuseCont",
-    "._defuseHeard",
-    "._detour"
+    "._defuseHeard"
    ],
    "map_via_calls": [],
    "localStorage": false
@@ -6520,6 +6520,7 @@
     "._badClimbs",
     "._blind",
     "._blindBy",
+    "._bombBeep",
     "._boost",
     "._bought",
     "._chk",
@@ -6527,8 +6528,7 @@
     "._contact",
     "._coverDir",
     "._defuseCont",
-    "._defuseHeard",
-    "._detour"
+    "._defuseHeard"
    ],
    "map_via_calls": [
     "_WB",
@@ -7150,8 +7150,8 @@
    "var": "DEMOV",
    "class": "показ",
    "read_by_core": [
-    "bomb.js:297",
-    "bomb.js:400",
+    "bomb.js:301",
+    "bomb.js:404",
     "damage.js:168",
     "damage.js:168",
     "shoot.js:69",
@@ -7191,8 +7191,8 @@
    "class": "диагностика",
    "read_by_core": [
     "sites-spots.js:396",
-    "knowledge.js:120",
-    "knowledge.js:127",
+    "knowledge.js:136",
+    "knowledge.js:143",
     "look.js:39",
     "look.js:39",
     "look-arbiter.js:213",
@@ -7254,15 +7254,15 @@
    "var": "KNOW_LOG",
    "class": "диагностика",
    "read_by_core": [
-    "knowledge.js:308"
+    "knowledge.js:324"
    ]
   },
   {
    "var": "KNOW_TRACE",
    "class": "диагностика",
    "read_by_core": [
-    "knowledge.js:306",
-    "knowledge.js:306"
+    "knowledge.js:322",
+    "knowledge.js:322"
    ]
   },
   {
@@ -7488,7 +7488,7 @@
     "damage.js:297",
     "damage.js:297",
     "damage.js:297",
-    "decide.js:312",
+    "decide.js:315",
     "round.js:107",
     "modes.js:240"
    ]
@@ -7503,8 +7503,8 @@
     "journal.js:121",
     "journal.js:126",
     "items.js:61",
-    "shoot.js:329",
-    "shoot.js:407",
+    "shoot.js:334",
+    "shoot.js:412",
     "tick-jump.js:10",
     "tick-step.js:152",
     "src/snapshot.js:240",
@@ -7548,11 +7548,11 @@
     "smoke-react.js:249",
     "smoke-react.js:250",
     "smoke-react.js:250",
-    "shoot.js:407",
-    "shoot.js:409",
-    "shoot.js:409",
-    "shoot.js:434",
-    "shoot.js:434",
+    "shoot.js:412",
+    "shoot.js:414",
+    "shoot.js:414",
+    "shoot.js:439",
+    "shoot.js:439",
     "round.js:107",
     "round.js:269",
     "modes.js:240",

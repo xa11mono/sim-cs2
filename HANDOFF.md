@@ -1,7 +1,7 @@
 # HANDOFF — SIM-CS2 (`v653-intelligence-audit`)
 
 Дата обновления: 2026-12-09.
-Текущий этап: **Фаза 0 полностью завершена и проверена**, точка перехода в **Фазу 1A** (закрытие 10 утечек FoW `DEF-A01..A10`, разделение слуха `AD-06` и 3D-зачистка знаний `DEF-C08..C12, C14`).
+Текущий этап: **Фаза 1A полностью завершена и проверена**, точка перехода в **Фазу 1B** (`AD-02` конвейер тика, `DEF-C06`, `DEF-C07`, `DEF-C16`, `RISK-01`, базовый `ThreatModel` `AD-06`).
 
 ## 1. Рабочая точка и правила изоляции
 
@@ -21,11 +21,10 @@
    - `v653_phase0_transport_reset_ci.test.js`: `4/4 PASS` + `4/4 KILLED` в мутационной проверке (`rebuild/perf-audit/v653_phase0_baseline/mutation_check.json`).
    - `verify_fast.py --no-cache`: `8/8 PASS`; `inv_run.js --strict --ticks=4000` (Mirage и Ancient): EXIT 0.
 
-## 3. Точка продолжения — Фаза 1A (далее Фазы 1B → 7)
+## 3. Результаты Фазы 1A и точка продолжения — Фаза 1B (далее Фазы 2 → 7)
 
-1. Написать BEFORE-тест v653_phase1a_fow_sound_belief.test.js (`T1A.1..T1A.6`) в `tools/tests/` и зафиксировать провалы в `rebuild/perf-audit/` (папка v653_phase1a/before_test_fail.txt).
-2. Реализовать закрытие `DEF-A01..A10`, разделение физического слуха (`AD-06`) и 3D-фильтры `DEF-C08..C12, C14`.
-3. Прогнать AFTER-тест, 3/3 мутации, `meta_know.js` (`hp`, `blind`, `slot`), `verify_fast.py --no-cache`, `inv_run.js --strict`, закоммитить Фазу 1A и перейти к Фазе 1B (`AD-02`).
+1. Закрыты `DEF-A01..DEF-A10`, `DEF-C08..DEF-C12`, `DEF-C14`: `v653_phase1a_fow_sound_belief.test.js` (`6/6 PASS`), мутации `3/3 KILLED`, `meta_know.js` (`hp`, `blind`, `slot`) `3/3` чисто, `verify_fast.py --no-cache` `8/8 PASS`, `inv_run.js --strict --ticks=4000` (Mirage и Ancient) `EXIT 0`.
+2. Следующая задача (Фаза 1B): создать BEFORE-тест (`v653_phase1b_tick_combat_threat.test.js`), реализовать `ThreatModel` в `engine/know/knowledge.js` с переводом 4 потребителей, исправить `hurtReactTick` (`DEF-C06`), `exposedShiftTick` (`DEF-C07`), симметричный `engShoot` + `shootFlushDeferred` (`DEF-C16`), перестроить порядок фаз `stepTick` (`AD-02`, `RISK-01`), прогнать AFTER-тест, 4 мутации, `verify_fast.py --no-cache` и `inv_run.js --strict`.
 
 ## 4. Справочные документы аудита (2026-12-09)
 

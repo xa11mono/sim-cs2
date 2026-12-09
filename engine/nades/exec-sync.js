@@ -159,7 +159,7 @@ function exuTick(tt){
     var it = E.items[k];
     if(it.site !== tt.site){ if(it.state !== "void"){ it.state = "void"; exuEv("void", it, {why:"перекол"}); } return; }   // сайт сменили (tSetSite) — граната о другом
     if(it.state === "assigned" && !seen[it.id]){
-      if(smokeCovered(it.x, it.y)){ it.state = "ready"; exuEv("covered", it); return; }   // место уже закрыл другой дым (throw: задание снято поэтому)
+      if(smokeCovered(it.x, it.y, "T")){ it.state = "ready"; exuEv("covered", it); return; }   // место уже закрыл другой дым (throw: задание снято поэтому)
       var o = bots.filter(function(q){ return q.id === it.owner; })[0];
       exuFail(it, !o || !o.alive ? "исполнитель погиб" : !o.nades || o.nades.smoke <= 0 ? "нет гранаты" : it.goneWhy || "задание снято");
     }

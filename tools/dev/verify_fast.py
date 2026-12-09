@@ -133,7 +133,7 @@ def main():
         ("build_dist", [PY, "-c", "import subprocess, sys; [subprocess.check_call([sys.executable, 'src/build.py', '--map', m, f'dist/sim-{m}.html']) for m in ('mirage', 'ancient')]"], ("engine", "view", "src", "data/maps"), False),
         ("build_pub", [PY, "-c", "import subprocess, sys; [subprocess.check_call([sys.executable, 'src/mkpub.py', '--map', m]) for m in ('mirage', 'ancient')]"], ("engine", "view", "src", "data/maps"), False),
         ("aim_tests", ["node", "--test", "tools/tests/aim_invariants_edge.test.js", "tools/tests/aim_regression.test.js"], ("engine", "view", "src", "data/maps", "tools/tests"), False),
-        ("v653_tests", ["node", "--test", "tools/tests/v653_phase0_transport_reset_ci.test.js", "tools/tests/v653_wave2_combat_physics.test.js", "tools/tests/v653_wave3a_gaze_self_dlog.test.js", "tools/tests/v653_wave3b_eco_nades_coord.test.js", "tools/tests/v653_wave4_causal_chain.test.js"], ("engine", "view", "src", "rebuild", "data/maps", "tools/tests", "tools/rebuild"), False),
+        ("v653_tests", ["node", "--test", "tools/tests/v653_phase0_transport_reset_ci.test.js", "tools/tests/v653_phase1a_fow_sound_belief.test.js", "tools/tests/v653_wave2_combat_physics.test.js", "tools/tests/v653_wave3a_gaze_self_dlog.test.js", "tools/tests/v653_wave3b_eco_nades_coord.test.js", "tools/tests/v653_wave4_causal_chain.test.js"], ("engine", "view", "src", "rebuild", "data/maps", "tools/tests", "tools/rebuild"), False),
     ]
     if "--only-fast" in args:
         steps = steps[:4]

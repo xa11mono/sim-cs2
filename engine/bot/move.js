@@ -240,7 +240,7 @@ function recoverPhysicalRoute(bot){
   var prevTry=bot._detourTry, sameSpot=prevTry && tick - prevTry.t < 240 && DM.hypot(bot.baseX - prevTry.x, bot.baseY - prevTry.y) < 20 && navSameFloorZ(bot.z, prevTry.z);
   if(sameSpot && prevTry.n >= 2) return false;
   var x=bot.baseX,y=bot.baseY,z=bot.z, heading=DM.atan2(target[1]-y,target[0]-x);
-  var geom=m3(), trace=nadeTraceFn(), bodies=physicalPlayerNeighbors(geom,x,y,bot);
+  var geom=m3(), trace=nadeTraceFn(), bodies=physicalPlayerNeighbors(geom,x,y,bot,true);
   // Точка пути может остаться на верхней стороне уступа после того, как
   // корпус пришёл на соседнюю опору. Проверяем физический прыжок с этой опоры.
   var rise=target[2]-z;
@@ -287,10 +287,11 @@ function recoverPhysicalRoute(bot){
 }
 
 // Потенциальные контакты коллайдера. Позиции не передаются в тактические решения.
-function physicalPlayerNeighbors(geom,x,y,self){
+function physicalPlayerNeighbors(geom,x,y,self,forPlan){
   var bodies=[];
   for(var other of bots){
     if(other===self || !other.alive || !Number.isFinite(other.z) || DM.hypot(other.x-x,other.y-y)>80) continue;
+    if(forPlan && other.team !== self.team && (self._visible || []).indexOf(other) < 0 && DM.hypot(other.x-x,other.y-y) > 36) continue;
     var at=m3Game(geom,other.x,other.y);
     bodies.push([at[0],at[1],other.z,other.crouching ? 54 : 72]);
   }

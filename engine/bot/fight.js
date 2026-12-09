@@ -182,7 +182,7 @@ function knownEnemyHp(b, id){
 function knownLastShotTick(b, enemy){
   if(!enemy) return -1;
   var best = -1;
-  if((b._visible || []).indexOf(enemy) >= 0 && enemy.lastShotTick != null) best = Math.max(best, enemy.lastShotTick);
+  if((b._visible || []).indexOf(enemy) >= 0 && enemy.lastShotTick != null && (!b._visSince || b._visSince[enemy.id] == null || enemy.lastShotTick >= b._visSince[enemy.id])) best = Math.max(best, enemy.lastShotTick);
   if(b.heardSound && b.heardSound.src === enemy.id) best = Math.max(best, b.heardSound.tick || -1);
   if(b._shotAtBy === enemy && b._shotAtT != null) best = Math.max(best, b._shotAtT);
   return best;
@@ -270,10 +270,12 @@ function fightCycleTick(b, busy){
   if(busy || !b.alive){ fightSetFc(b, null); return; }
   // (М149, владелец 20.10) по боту стреляют в плечо, торчащее из-за укрытия, а он стрелка целиком не видит: через время реакции
   // (профиль игрока) — сразу за укрытие, где не видно ничего; выглянет снова (как у про — repeek) — с места, откуда видно врага целиком
-  var SS = b._shoulderShot, ssNew = SS && SS.by.alive && tick - SS.t < TICK_HZ && tick - SS.t >= (b.reactionTicks || 0) && (!F || F.ss !== SS.t);
+  var SS = b._shoulderShot;
+  var ssAlive = !!(SS && (!SS.byId || !(b.know && b.know.enemies && !b.know.enemies[SS.byId])));
+  var ssNew = !!(SS && ssAlive && tick - SS.t < TICK_HZ && tick - SS.t >= (b.reactionTicks || 0) && (!F || F.ss !== SS.t));
   // (v520) стрелка видно хоть краем (голова, тело, плечо) — отвечать есть по чему: обычная дуэль с оценкой размена; за укрытие — только когда его не видно
   // совсем (было: видно плечо — уходил; оба выглядывали краем — уходили оба)
-  if(ssNew){ var mp = visParts(b.x, b.y, b.crouching, SS.by.x, SS.by.y, SS.by.crouching, true, b.z, SS.by.z); if(mp.head || mp.body || mp.side) ssNew = false; }
+  if(ssNew && (b._visible || []).some(function(e){ return e.id === SS.byId; })) ssNew = false;
   if(!F){
     if((!b._sawEnemy && !ssNew) || (b.state !== "engage" && b.state !== "hold")) return;
     F = fightSetFc(b, {ph:"line", ax:b.baseX, ay:b.baseY, t:tick, t0:tick, until:0, seen:tick});
@@ -286,11 +288,12 @@ function fightCycleTick(b, busy){
   F.moving = false;
   if(ssNew && F.sh && !F.sh.done){ F.sh.done = true; ssNew = false; F.ss = SS.t; }   // показывал плечо — AWP выстрелил: выглядывает, пока он перезаряжается
   if(ssNew && F.ph !== "off"){
-    F.ss = SS.t; F.e = SS.by;
-    var SB = duelFoe(b, SS.by, SS.at); if(!SB) SB = SS.by;
+    F.ss = SS.t; F.e = null;
+    var ssFoe = {id: SS.byId || "?", x: SS.at.x, y: SS.at.y, z: SS.at.z, weapon: (SS.at.weapon && WEAPONS[SS.at.weapon]) || null, crouching: false};
+    var SB = duelFoe(b, ssFoe, SS.at) || ssFoe;
     var cs = fightCover(b, SB, peekQ(D.shift, fightRand(b, 5))) || fightCover(b, SB, D.shift[4]);
     // (v520) уйти успеваю — ухожу; до укрытия дольше, чем меня убьют, — остаюсь (в упор уйти нельзя)
-    var DVs = cs ? duelEval(b, {e: SS.by, at: SS.at}, cs) : null; if(DVs && DVs.trapped && b.ammo > 0 && !b._reloading) cs = null;
+    var DVs = cs ? duelEval(b, {e: ssFoe, at: SS.at}, cs) : null; if(DVs && DVs.trapped && b.ammo > 0 && !b._reloading) cs = null;
     if(cs){
       F.ph = "off"; F.mv = 0; F.retreat = true; F.own = false; F.cx = cs.x; F.cy = cs.y; F.ax = b.baseX; F.ay = b.baseY; F.seen = tick;
       F.until = tick + Math.round(peekQ(D.pause, fightRand(b, 6))*TICK_HZ);

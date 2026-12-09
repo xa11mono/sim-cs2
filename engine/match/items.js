@@ -256,12 +256,10 @@ function pickDetour(b, G){
 }
 function weaponPickupTick(){
   if((roundState !== "live" && roundState !== "ending")) return;   // (v564, В89) и после конца раунда, до рестарта
-  if(!groundWeapons.length){ bots.forEach(function(b){ if(b.alive && b.post && b.post.tag === "pickup"){ clearPost(b); } b._pickGo = null; }); return; }
   bots.forEach(function(b){
     if(!b.alive || b.planting || b.defusing) return;
-    // оружие уже подобрал кто-то другой — пост "за оружием" снять (иначе стоял на пустом месте)
-    // (изоляция, I-A) что его там нет — видно, только когда место на виду
-    if(b.post && b.post.tag === "pickup" && !groundWeapons.some(function(G){ return DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }) && hasLOS(b.x, b.y, b.post.x, b.post.y, b.z)){ clearPost(b); b._pickGo = null; }
+    // оружие уже подобрал кто-то другой — пост "за оружием" снять только при видимости места (без дыма и стены)
+    if(b.post && b.post.tag === "pickup" && !groundWeapons.some(function(G){ return DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }) && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, b.post.x, b.post.y, visBotZ(b) + VIS_EYE.stand, visFloorAt(b.post.x, b.post.y) + 8)){ clearPost(b); b._pickGo = null; }
     // идёт за оружием — держим блок каждый тик: раньше блок жил 1 тик, и через
     // тик пост роли и "за оружием" перебивали друг друга (путь пересчитывался)
     else if(b.post && b.post.tag === "pickup" && b.state === "patrol" && !b._sawEnemy){
@@ -313,11 +311,15 @@ function weaponPickupTick(){
       // (v518a) после планта — как везде; терпит ли это главная задача — pickDetour (цена по пути), а не «бомба стоит — только под ногами»
       // (v559, В76 ч.2) цель раунда «на следующий закуп» (эко) — винтовка убитого и есть цель: идёт за ней дальше (×PICK_ECO_K, проектное число)
       var gBest = null, gd = (foeNear ? 80 : 170)*(roundGoal(b.team) === "economy" || roundGoal(b.team) === "hero" ? PICK_ECO_K : 1);
+      var bEzG = visBotZ(b) + VIS_EYE.stand;
       groundWeapons.forEach(function(G){
         if(pickValue(b, G.key) < cur + 2) return;
         if(G.key === "AWP" && !awpAllowed(b) && cur >= 5) return;
         if(b._pickIgnore && b._pickIgnore.round === roundNum && DM.hypot(G.x-b._pickIgnore.x, G.y-b._pickIgnore.y) < 40) return;
-        var dG = DM.hypot(G.x-b.x, G.y-b.y); if(dG < gd && hasLOS(b.x, b.y, G.x, G.y, b.z)){ gd = dG; gBest = G; } });
+        if(tick < (b.blindUntil || 0)) return;
+        var gZ = G.z != null ? G.z : visFloorAt(G.x, G.y);
+        var dG = DM.hypot(G.x-b.x, G.y-b.y);
+        if(dG < gd && inFov(b, G.x, G.y) && hasVision(b.x, b.y, G.x, G.y, bEzG, gZ + 8)){ gd = dG; gBest = G; } });
       // (этап B, B-10) выйти из боя за оружием — только если арбитр места пустит подбор (было: бой переключался до ответа, при отказе бот
       // оставался «в патруле с ножом» без поста подбора)
       if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){

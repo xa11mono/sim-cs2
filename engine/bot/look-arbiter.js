@@ -132,7 +132,7 @@ function lookKnowCands(b){
     add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, occl: !!hs.occl, age: tick - hs.tick, directHit: hitHs}, hitHs ? 3 : (hs.kind === "nade" ? LOOK.freshK : 1));
   }
   if(!(hitHs && tick - hs.tick <= LOOK_FRESH) && b._hurtT && tick - b._hurtT <= LOOK_FRESH && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
-    add(LOOK_LEVEL.sound, "sound", {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, occl: false, age: tick - b._hurtT, directHit: true}, 3);
+    add(LOOK_LEVEL.sound, "sound", {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, occl: b._hurtFrom.occl !== undefined ? !!b._hurtFrom.occl : false, age: tick - b._hurtT, directHit: true}, 3);
   }
   // убили тиммейта рядом ≤ 3 с: туда, откуда убили (убийцу видел он — точка на радаре), иначе место смерти.
   var sg = teamIntel[b.team] && teamIntel[b.team].sig;
