@@ -275,8 +275,11 @@ function tBrainSiteSwitch(K){
       // команды (beliefCount: гипотезы врагов с направлением хода, уже со смертью своего), и другой сайт по знанию не полнее нашего: у него
       // меньше ждём врагов, или столько же, а носителю туда ближе. Было: «меньше одного врага» (0,69 < 0,9) и никого не видели и не слышали
       // за 6 с — знание о karrigan (0,69 на B против 0,57 на A) не учитывалось, и перекол уводил всех на сайт, где их ждали больше
-      if(bO < 0.9 && (bO < bH || (bO <= bH && dOc < dHc) || (CR.allyTook && (K.tt.phase === "setup" || bH >= 0.6))) && K.secLeft > evalTravel(crC, So, {padSec: PLANT_TICKS/TICK_HZ + 8}).sec && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст") && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
+      if((bO < 0.9 || CR.confirmed || (CR.allyTook && CR.near === 0)) && (bO < bH || (bO <= bH && dOc < dHc) || (CR.allyTook && (K.tt.phase === "setup" || bH >= 0.6 || CR.near === 0))) && K.secLeft > evalTravel(crC, So, {padSec: PLANT_TICKS/TICK_HZ + 8}).sec && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст") && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
         K.tt._clrReb = true; K.tt.rebound = true;
+        if(CR.allyTook && K.lurker && (onSite(So, K.lurker.x, K.lurker.y) || DM.hypot(K.lurker.x - So.x, K.lurker.y - So.y) < 420)){
+          K.tt._lurkR = {round: roundNum, on: false};
+        }
         // (ответ владельца 2) подтверждённо пуст (позиции и подходы проверены / закрыты) — выход и плант сразу; только вероятно пуст (все CT
         // замечены в другом месте) — переколл, но занимать осторожно: сетап (занять и прочекать сайт), выход — по таймингу
         var conf = CR.confirmed;

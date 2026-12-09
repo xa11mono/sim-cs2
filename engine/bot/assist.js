@@ -71,11 +71,10 @@ function flankAssist(b){
   var ep = {x:E.x, y:E.y};
   var sp = flankSpot(b, mate, ep);
   if(!sp) return false;
-  // (v518a) идёт по задаче важнее захода — заход как отклонение (detourOk, task): цена — время дойти до точки захода
-  if(!taskCanSet(b, "repos:flank")){ var fsec = evalTravel(b, sp).sec; if(!detourOk(b, "help", fsec)) return false; detourStart(b, "help", "repos:flank", fsec + 2); }
-  taskKeep(b, 0, "assist"); taskSetProbeLock(b, 0);
-  setPost(b, sp, ep, true, "repos:flank");
-  if(!b.post || b.post.tag !== "repos:flank") return false;
+  var didDet = false;
+  if(!taskCanSet(b, "repos:flank")){ var fsec = evalTravel(b, sp).sec; if(!detourOk(b, "help", fsec)) return false; detourStart(b, "help", "repos:flank", fsec + 2); didDet = true; }
+  if(!setPostRenew(b, "assist", sp, ep, true, "repos:flank").ok || !b.post || b.post.tag !== "repos:flank"){ if(didDet) taskSetDetour(b, null); return false; }
+  taskSetProbeLock(b, 0);
   if(b.state === "hold") leaveHold(b);
   taskKeep(b, tick + 6*TICK_HZ, "assist");
   knowIntel(b, {x:ep.x, y:ep.y, tick:tick, src:"call"});
@@ -128,10 +127,9 @@ function assistPeek(b){
   // точку на моём ярусе ближе к врагу — вперёд по линии на него и в стороны от неё, — откуда видна хоть часть врага; ближайшую
   if(!sp) sp = assistEdgeSpot(b, E);
   if(!sp) return false;
-  taskKeep(b, 0, "assist"); taskSetProbeLock(b, 0);
   if(detour) detourStart(b, "help", "repos:assist", 2);
-  setPost(b, sp, ep, true, "repos:assist");
-  if(!b.post || b.post.tag !== "repos:assist") return false;
+  if(!setPostRenew(b, "assist", sp, ep, true, "repos:assist").ok || !b.post || b.post.tag !== "repos:assist"){ if(detour) taskSetDetour(b, null); return false; }
+  taskSetProbeLock(b, 0);
   if(b.state === "hold") leaveHold(b);
   taskKeep(b, tick + 2*TICK_HZ, "assist");
   knowIntel(b, {x:ep.x, y:ep.y, tick:tick, src:"call"}); // знает, куда выходит — прицел на враге (префайр по коллу)

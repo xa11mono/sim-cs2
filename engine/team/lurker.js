@@ -16,6 +16,13 @@ var LURK_DEATH_R = 200;   // px: смерть T «на пути лёрка» —
 var LURK_JOIN_SEC = 10, LURK_CHECK = 0.6, TAKE_ADV = 2.5, TAKE_STEP = 120, TAKE_REACH = 500, KILL_MOVE = [50, 140];
 function lurkGoNow(tt){ return tt.phase === "setup" && tt.execTick && tick >= tt.execTick - LURK_JOIN_SEC*TICK_HZ; }
 function lurkerBrain(b, tt, other){
+  if(tt && tt.site && (tt.rebound || (tt.planEpoch && tt.planEpoch > 1)) && SITES[tt.site]){
+    var curS = SITES[tt.site], curG = GEO[tt.site];
+    if(onSite(curS, b.x, b.y) || DM.hypot(b.x - curS.x, b.y - curS.y) < 400){
+      if(!setPost(b, {x:b.x, y:b.y, z:b.z}, (curG && curG.ctEntry) || curS, true, "sitehold" + tt.site + ":lurk").ok) return;
+      return;
+    }
+  }
   var go = GEO[other];
   if(!b._lurkPlan || b._lurkPlan.round !== roundNum || b._lurkPlan.site !== other || (b._lurkPlan.epoch != null && teamTac.T && teamTac.T.planEpoch != null && b._lurkPlan.epoch !== teamTac.T.planEpoch)){
     if(b._lurkPlan && b._lurkPlan.round === roundNum && b._lurkPlan.site !== other){
@@ -236,7 +243,7 @@ function tProbes(tt, ts){
       if(bu && !bu._sawEnemy && !tradeGoing(bu)){
         var ln = DM.hypot(P.pt.x-from.x, P.pt.y-from.y) || 1, back = Math.min(150, ln*0.6);
         var bp = walk({x: P.pt.x + (from.x-P.pt.x)/ln*back, y: P.pt.y + (from.y-P.pt.y)/ln*back});
-        setPost(bu, bp, look, true, "probePair"+key); taskSetProbeLock(bu, tick);
+        if(setPost(bu, bp, look, true, "probePair"+key).ok) taskSetProbeLock(bu, tick);
       }
     }
     // выглянул — и назад: проба не стоит в открытую (джиггл, а не холд)
@@ -388,12 +395,16 @@ function siteAssess(team, k){
     var fresh = q && tick - q.tick <= SITE_SEEN_SEC*TICK_HZ;
     if(fresh && DM.hypot(q.x-S.x, q.y-S.y) <= SITE_AWAY) near++; else if(!fresh) unknown++; });
   var allyOn = bots.some(function(o){
-    return o.team === team && o.alive && !o._sawEnemy &&
-      (onSite(S, o.x, o.y) || (DM.hypot(o.x - S.x, o.y - S.y) < 280 && hasLOS(o.x, o.y, S.x, S.y, o.z)));
+    if(o.team !== team) return false;
+    if(!o.alive || o._sawEnemy) return false;
+    var nearS = onSite(S, o.x, o.y) || (DM.hypot(o.x - S.x, o.y - S.y) < 280 && hasLOS(o.x, o.y, S.x, S.y, o.z, S.z));
+    if(!nearS) return false;
+    if(DM.hypot(o.x - S.x, o.y - S.y) >= 100 && smokeBlocks(o.x, o.y, S.x, S.y, o.z, S.z)) return false;
+    return true;
   });
   var allyTook = !!(allyOn && near === 0);
   var level = near ? "held" : (allyTook || unknown === 0) ? "empty" : unknown === 1 ? "weak" : "held";
-  return {unknown: unknown, near: near, level: level, confirmed: level === "empty" && (allyTook || siteConfirmed(team, k)), allyTook: allyTook};
+  return {unknown: unknown, near: near, level: level, confirmed: level === "empty" && (siteConfirmed(team, k) || (allyTook && !smokeCovered(S.x, S.y, team))), allyTook: allyTook};
 }
 // (00_PLAN, пакет тактики, ответ владельца 2 от 04.11: «три уровня — не проверен / вероятно пуст / подтверждённо пуст; одна чистая точка — мало;
 // проверены основные позиции, подходы неизвестны — занимать осторожно; подходы проверены или закрыты дымом / своими — можно ставить; пусто = нет

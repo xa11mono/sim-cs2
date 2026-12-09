@@ -60,8 +60,19 @@ function tBrainPostplant(K){
     } else
     if((dfGo = tDefuseGo(K.tt, K.ts))){
       var bpA = {x:bomb.x, y:bomb.y};
-      // байт-пик: на первый звук выглядывает один (tDefuseBaiter), остальные держат свои места (bomb: tDefuseGo)
-      antiDef = dfGo === "bait" ? K.ts.filter(function(b){ return b.id === K.tt._baiter && !b.planting; }) : K.ts.filter(function(b){ return !b.planting && DM.hypot(b.x-bpA.x, b.y-bpA.y) < 1100; });
+      // байт-пик: на первый звук выглядывает один (tDefuseBaiter), остальные держат свои места (bomb: tDefuseGo); при dfGo==="all" и >=3 живых T не срываем всю команду — прикрытие остаётся на постпланте
+      if(dfGo === "all"){
+        var adCands = K.ts.filter(function(b){ return !b.planting && DM.hypot(b.x-bpA.x, b.y-bpA.y) < 1100; });
+        if(adCands.length >= 3){
+          adCands.sort(function(a, c){ return bombSightLen(a, bpA) - bombSightLen(c, bpA); });
+          var needAd = aliveCount("CT") <= 1 ? 1 : 2;
+          var remT0 = TK.on ? Math.max(0, DEFUSE_KIT_TICKS - (TK.start > 0 ? tick - TK.start : 0)) : Infinity;
+          var fitAd = adCands.filter(function(b){ return !TK.on || bombSightLen(b, bpA)/Math.max(1, evalTravel(b, null).speed)*TICK_HZ <= remT0 + 24; });
+          antiDef = (fitAd.length >= needAd ? fitAd : adCands).slice(0, needAd);
+        } else antiDef = adCands;
+      } else {
+        antiDef = K.ts.filter(function(b){ return b.id === K.tt._baiter && !b.planting; });
+      }
       if(dfGo === "bait" && antiDef.length && K.tt._baitV !== K.tt._baitH0){ K.tt._baitV = K.tt._baitH0; voiceLog("T", "bait"+K.tt._baitH0, antiDef[0].id, "звук дефуза — выгляну проверить, прикройте"); }
       // (S6) не успеть — не бежать на троих: сколько осталось дефузить (кит
       // не знаем — считаем, что есть, если у CT был фулл-бай), и сколько бежать

@@ -1,0 +1,56 @@
+{
+  "total": 5,
+  "killed": 5,
+  "results": [
+    {
+      "id": "M4B.1",
+      "expect": "T4B.1",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4B.1 (DEF-D03, отметка 12): честный siteAssess сквозь дым, перекол на пустой B и удержание lurker (1286.1185ms)",
+        "✖ T4B.1 (DEF-D03, отметка 12): честный siteAssess сквозь дым, перекол на пустой B и удержание lurker (1286.1185ms)"
+      ]
+    },
+    {
+      "id": "M4B.2",
+      "expect": "T4B.2",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4B.2 (DEF-D04, DEF-D08): сброс defUntil, свойства TASK_PROP и защита taskKeep/probeLock (1414.8693ms)",
+        "✖ T4B.2 (DEF-D04, DEF-D08): сброс defUntil, свойства TASK_PROP и защита taskKeep/probeLock (1414.8693ms)"
+      ]
+    },
+    {
+      "id": "M4B.3",
+      "expect": "T4B.3",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4B.3 (DEF-D07, RISK-09): tSaveWant со временем, endgame меньшинство, _egWait и RISK-09 guard (1202.7941ms)",
+        "✖ T4B.3 (DEF-D07, RISK-09): tSaveWant со временем, endgame меньшинство, _egWait и RISK-09 guard (1202.7941ms)"
+      ]
+    },
+    {
+      "id": "M4B.4",
+      "expect": "T4B.4",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4B.4 (DEF-D07): 3D holdSpot, отказ setPost в holdGroup и 3D этаж в retakePost (1013.3293ms)",
+        "✖ T4B.4 (DEF-D07): 3D holdSpot, отказ setPost в holdGroup и 3D этаж в retakePost (1013.3293ms)"
+      ]
+    },
+    {
+      "id": "M4B.5",
+      "expect": "T4B.5",
+      "rc": 1,
+      "killed": true,
+      "matched": [
+        "  ✖ T4B.5 (DEF-D13, отметка 13): адаптивный ppProGroup при огне и распределение antidefuse при dfGo==='all' (1073.4211ms)",
+        "✖ T4B.5 (DEF-D13, отметка 13): адаптивный ppProGroup при огне и распределение antidefuse при dfGo==='all' (1073.4211ms)"
+      ]
+    }
+  ]
+}

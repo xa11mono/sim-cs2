@@ -15,6 +15,10 @@
    "lv": 6,
    "level": "перестановка в бою",
    "props": [
+    "pieBusy",
+    "blindCoverBusy",
+    "shiftHoldBusy",
+    "holdStrafeSkip",
     "exactSpot",
     "flankTask"
    ],
@@ -70,6 +74,7 @@
    "props": [
     "pieBusy",
     "fireCommit",
+    "blindCoverBusy",
     "dangerWalkSkip",
     "tradeUrgent",
     "shiftHoldBusy",
@@ -84,6 +89,10 @@
    "lv": 6,
    "level": "перестановка в бою",
    "props": [
+    "pieBusy",
+    "blindCoverBusy",
+    "shiftHoldBusy",
+    "holdStrafeSkip",
     "flankTask"
    ],
    "files": [
@@ -115,6 +124,10 @@
    "lv": 8,
    "level": "ретейк/сбор/ротация",
    "props": [
+    "pieBusy",
+    "blindCoverBusy",
+    "shiftHoldBusy",
+    "holdStrafeSkip",
     "ownLine"
    ],
    "files": [
@@ -138,8 +151,11 @@
    "level": "эндгейм/клатч",
    "props": [
     "pieCareful",
+    "blindCoverBusy",
     "holdsGround",
     "holdsSite",
+    "shiftHoldBusy",
+    "holdStrafeSkip",
     "ownLine"
    ],
    "files": [
@@ -182,8 +198,10 @@
    "level": "эндгейм/клатч",
    "props": [
     "pieCareful",
+    "blindCoverBusy",
     "tradeUrgent",
     "shiftHoldBusy",
+    "holdStrafeSkip",
     "ownLine",
     "endhuntTask"
    ],
@@ -950,7 +968,8 @@
     "epochBound"
    ],
    "files": [
-    "brain-t-phases.js"
+    "brain-t-phases.js",
+    "lurker.js"
    ]
   },
   "smokeLine": {
@@ -992,6 +1011,7 @@
    "props": [
     "pieBusy",
     "fireCommit",
+    "blindCoverBusy",
     "dangerWalkSkip",
     "shiftHoldBusy",
     "holdStrafeSkip",
@@ -1055,20 +1075,20 @@
   "task.js:331",
   "task.js:388",
   "ct-setup.js:337",
-  "save-retake.js:452",
-  "save-retake.js:459",
-  "save-retake.js:460",
-  "save-retake.js:487",
-  "save-retake.js:490",
-  "position.js:390",
-  "position.js:401",
-  "position.js:435",
-  "roles.js:104",
+  "save-retake.js:457",
+  "save-retake.js:467",
+  "save-retake.js:468",
+  "save-retake.js:495",
+  "save-retake.js:498",
+  "position.js:407",
+  "position.js:418",
+  "position.js:453",
+  "roles.js:105",
   "pro-positions.js:83",
   "ct-early.js:86",
   "ct-early.js:99",
-  "endgame.js:259",
+  "endgame.js:262",
   "contact.js:263",
-  "fight-state.js:346"
+  "fight-state.js:339"
  ]
 }

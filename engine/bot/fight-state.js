@@ -209,9 +209,7 @@ function postKillDecide(sh, tg, vp, here){
     var np = pickSpots("pkb"+tick+sh.id, back, 4, {rMin:0, rMax:200, minGap:50, see: sh.post && sh.post.look ? [sh.post.look] : [], hideFrom:hide})
       .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 70; }); np = coverPick(np, coverZ(sh), akT);   // (18.11) общая проверка укрытия (fight)
     if(np){
-      taskKeep(sh, 0, "afterkill"); taskSetProbeLock(sh, 0);
-      setPost(sh, np, vp, true, "repos:back");
-      if(sh.post && sh.post.tag === "repos:back"){ leaveHold(sh); taskKeep(sh, tick + 4*TICK_HZ, "afterkill");
+      if(setPostRenew(sh, "afterkill", np, vp, true, "repos:back").ok && sh.post && sh.post.tag === "repos:back"){ taskSetProbeLock(sh, 0); leaveHold(sh); taskKeep(sh, tick + 4*TICK_HZ, "afterkill");
         logEvent(sh.id+": после фрага откат — "+(sh.hp <= 45 ? "мало HP" : "их ещё "+known.length+" рядом")); return true; }
     }
   }
@@ -225,9 +223,7 @@ function postKillDecide(sh, tg, vp, here){
       if(doPush){
         var sw = pickSpots("pkp"+tick+sh.id, vp, 4, {rMax:150, minGap:40, see:[tgt]})
           .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 60; })[0] || vp;
-        taskKeep(sh, 0, "afterkill");
-        setPost(sh, sw, tgt, true, "repos:push");
-        if(sh.post && sh.post.tag === "repos:push"){ leaveHold(sh); taskKeep(sh, tick + 3*TICK_HZ, "afterkill");
+        if(setPostRenew(sh, "afterkill", sw, tgt, true, "repos:push").ok && sh.post && sh.post.tag === "repos:push"){ leaveHold(sh); taskKeep(sh, tick + 3*TICK_HZ, "afterkill");
           logEvent(sh.id+": после фрага добирает — "+(known.length ? "второй рядом" : "дальше по месту фрага")); return true; }
       }
     }
@@ -252,9 +248,8 @@ function killMoveCover(sh, tg){
   var spK = pickSpots("kmv"+tick+sh.id, hereK, 3, {rMin:KILL_MOVE[0], rMax:KILL_MOVE[1], minGap:30, hideFrom:[vpK], see:seeK})
     .filter(function(q){ return DM.hypot(q.x-hereK.x, q.y-hereK.y) >= KILL_MOVE[0]; })[0];
   if(!spK) return false;
-  taskKeep(sh, 0, "afterkill"); taskSetProbeLock(sh, 0); fcEnd(sh, "конец: враг убит — иду дальше");   // перестрелка с убитым кончилась — цикл «линия/укрытие» не держит на месте
-  setPost(sh, spK, sh.post && sh.post.look ? sh.post.look : vpK, true, "repos:killmove");
-  if(!sh.post || sh.post.tag !== "repos:killmove") return false;
+  if(!setPostRenew(sh, "afterkill", spK, sh.post && sh.post.look ? sh.post.look : vpK, true, "repos:killmove").ok || !sh.post || sh.post.tag !== "repos:killmove") return false;
+  taskSetProbeLock(sh, 0); fcEnd(sh, "конец: враг убит — иду дальше");   // перестрелка с убитым кончилась — цикл «линия/укрытие» не держит на месте
   leaveHold(sh); taskKeep(sh, tick + 2*TICK_HZ, "afterkill");
   return true;
 }
@@ -340,10 +335,10 @@ function shiftHold(sh, vp, exceptId, why){
   var np = pickSpots("hs"+tick+sh.id, back, 4, {rMin:0, rMax:200, minGap:50, see:seeL, hideFrom:[vp].concat(knownE)})
     .filter(function(q){ return DM.hypot(q.x-here.x, q.y-here.y) > 80 && !hasLOS(q.x, q.y, vp.x, vp.y, q.z != null ? q.z : sh.z, vp.z != null ? vp.z : sh.z); })[0];
   if(!np) return false;
-  sh._hs = {round:roundNum, tag:sh.post.tag, pt:np, t:tick};
   var lk0 = sh.post.look, tg0 = sh.post.tag;
-  taskKeep(sh, 0, "afterkill"); taskSetProbeLock(sh, 0);
-  setPost(sh, np, lk0, true, tg0);
+  if(!setPostRenew(sh, "afterkill", np, lk0, true, tg0).ok) return false;
+  taskSetProbeLock(sh, 0);
+  sh._hs = {round:roundNum, tag:tg0, pt:np, t:tick};
   leaveHold(sh);
   knowAvoidPeek(sh, {x:vp.x, y:vp.y}, 6);
   logEvent(sh.id+": "+why+" — ухожу глубже ("+calloutName(np.x, np.y)+")");

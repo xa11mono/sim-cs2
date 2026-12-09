@@ -72,9 +72,9 @@ function tSaveEvaluate(ts, aT, aC, secLeft){
 // реальный плант на пустой сайт (tPlantChance) отменяет сейв; иначе учитываем экономику (saveWorth, запас денег) и контекст времени/изоляции
 function tSaveWant(ts, aT, aC, secLeft, site){
   if(!ts.length) return false;
-  // (00_PLAN п.10, ответ владельца 6А: «сейв отменяется, когда известна позиция противников и их можно изолировать») все живые CT замечены
-  // командой за SITE_SEEN_SEC (siteAssess: неизвестных 0) — не сейв
-  if(siteAssess("T", "A").unknown === 0) return false;
+  var bestPlantSec = tBestPlantSec(ts);
+  // (00_PLAN п.10) отменяем сейв при всех известных CT, только если команда реально успевает дойти и поставить
+  if(siteAssess("T", "A").unknown === 0 && Number.isFinite(bestPlantSec) && bestPlantSec <= secLeft) return false;
   var gunVal = ts.reduce(function(a, b){ return a + (b.primary ? WEAPONS[b.primary].price : 0); }, 0) / aT;
   var carOn = bomb.state === "carried" && bomb.carrier && bomb.carrier.alive && DM.hypot(bomb.carrier.x-site.x, bomb.carrier.y-site.y) < 380;
   // (v442, док владельца 27.10, р6: сейвили вдвоём при 10 тыс. и 9 тыс. у команды) сохранять оружие стоит, только если без него команда
@@ -319,7 +319,12 @@ function updateRetake(cts){
     // (док 6, п.9: р5 CT убили троих на сайте, стояли в 36–220 от бомбы — и ушли на точки сбора за 200–390, потом обратно; у про от смерти
     // последнего T у бомбы до конца дефуза — 6,6 с, медиана) точка сбора — чтобы зайти вместе, а не по одному; кто уже ближе к бомбе, чем его
     // точка сбора, — уже зашёл: он «на месте»
-    var atAp = function(b, a){ return a && (DM.hypot(a.x-b.baseX, a.y-b.baseY) < 70 || DM.hypot(b.baseX-kn.x, b.baseY-kn.y) < DM.hypot(a.x-kn.x, a.y-kn.y)); };
+    var atAp = function(b, a){
+      if(!a || !navSameFloorZ(b.z, a.z != null ? a.z : kn.z, FLOOR_TIER_Z)) return false;
+      if(DM.hypot(a.x-b.baseX, a.y-b.baseY) < 70) return true;
+      var lpB = pathLenTo(b, kn.x, kn.y, kn.z), ptsA = pathPts(a.x, a.y, kn.x, kn.y, a.z != null ? a.z : kn.z, kn.z);
+      return ptsA.length > 0 && lpB < polyLen(ptsA);
+    };
     var ready = alive.filter(function(b){ return atAp(b, R.approaches[R.assign[b.id]]); }).length;
     // (v583a, владелец 17.11: «сделай нормальный ретейк — посмотри, как ретейкают про»; 322 ретейка Mirage, CT ≥ 2: когда первый у бомбы, второй
     // от него — медиана 411 ед., заходят с одной стороны (разница 21°, зажим 15 %), а стоял ли первый перед заходом ≥ 2 с — 7 %: про не ждут
@@ -455,7 +460,10 @@ function retakePost(b, cts){
     // (v560, В102, м1794418230042 р11 93,7 с CT1: точка сбора менялась каждые 0,1–0,3 с — бот в 484 от бомбы, его точка в 480: «ближе / дальше»
     // переключалось на каждом шаге, а «где стою» ехало вместе с ним) решение «жду здесь» — одно на ретейк, в плане ретейка, с местом, где решил
     var WS = R.waitAt || (R.waitAt = {});
-    if(!WS[b.id] && DM.hypot(b.baseX-bp.x, b.baseY-bp.y) < DM.hypot(a.x-bp.x, a.y-bp.y)) WS[b.id] = {x:b.baseX, y:b.baseY};
+    if(!WS[b.id] && a && navSameFloorZ(b.z, a.z != null ? a.z : bp.z, FLOOR_TIER_Z)){
+      var ptsBp = pathPts(a.x, a.y, bp.x, bp.y, a.z != null ? a.z : bp.z, bp.z);
+      if(ptsBp.length && pathLenTo(b, bp.x, bp.y, bp.z) < polyLen(ptsBp)) WS[b.id] = {x:b.baseX, y:b.baseY, z:b.z};
+    }
     if(WS[b.id]){ setPost(b, WS[b.id], bp, true, gTag(b, R), 0); return; }
     setPost(b, a, bp, true, gTag(b, R), 0);
     return;

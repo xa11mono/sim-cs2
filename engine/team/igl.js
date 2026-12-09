@@ -218,7 +218,7 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   tt.site = site; tt.execStart = null; tt.plantPick = null;
   if(old && site && old !== site){
     tt.planEpoch = (tt.planEpoch || 1) + 1;
-    tt._defZ = null; tt._execPlan = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
+    tt._defZ = null; tt.defUntil = null; tt._execPlan = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
     tt._clrReb = false; tt.rebound = false;
   } else if(!tt.planEpoch){
     tt.planEpoch = 1;

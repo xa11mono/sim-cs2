@@ -335,7 +335,7 @@
 
 ## `_ammoFor`
 
-- **хозяин** `reloadSetAmmoFor · assist` — 1 (стр. 360)
+- **хозяин** `reloadSetAmmoFor · assist` — 1 (стр. 358)
 
 ## `_area`
 
@@ -343,7 +343,7 @@
 
 ## `_blind`
 
-- **хозяин** `soundSetBlind · sound` — 1 (стр. 269)
+- **хозяин** `soundSetBlind · sound` — 1 (стр. 268)
 
 ## `_blindBy`
 
@@ -363,11 +363,11 @@
 
 ## `_covLog`
 
-- **хозяин** `fightSetCovLog · fight` — 1 (стр. 692)
+- **хозяин** `fightSetCovLog · fight` — 1 (стр. 689)
 
 ## `_covT`
 
-- **хозяин** `fightSetCovT · fight` — 1 (стр. 693)
+- **хозяин** `fightSetCovT · fight` — 1 (стр. 690)
 
 ## `_detour`
 
@@ -383,7 +383,7 @@
 
 ## `_egC`
 
-- **хозяин** `huntSetEgC · endgame` — 1 (стр. 323)
+- **хозяин** `huntSetEgC · endgame` — 1 (стр. 326)
 
 ## `_fall`
 
@@ -391,7 +391,7 @@
 
 ## `_fc`
 
-- **хозяин** `fightSetFc · fight` — 1 (стр. 694)
+- **хозяин** `fightSetFc · fight` — 1 (стр. 691)
 
 ## `_fillLock`
 
@@ -428,11 +428,11 @@
 
 ## `_huntArrive`
 
-- **хозяин** `huntSetHuntArrive · brain-t-postplant` — 1 (стр. 200)
+- **хозяин** `huntSetHuntArrive · brain-t-postplant` — 1 (стр. 211)
 
 ## `_huntIdx`
 
-- **хозяин** `huntSetHuntIdx · brain-t-postplant` — 1 (стр. 201)
+- **хозяин** `huntSetHuntIdx · brain-t-postplant` — 1 (стр. 212)
 
 ## `_jc`
 
@@ -468,19 +468,19 @@
 
 ## `_lurkArr`
 
-- **хозяин** `lurkSetLurkArr · lurker` — 1 (стр. 430)
+- **хозяин** `lurkSetLurkArr · lurker` — 1 (стр. 441)
 
 ## `_lurkIdx`
 
-- **хозяин** `lurkSetLurkIdx · lurker` — 1 (стр. 431)
+- **хозяин** `lurkSetLurkIdx · lurker` — 1 (стр. 442)
 
 ## `_lurkPh`
 
-- **хозяин** `lurkSetLurkPh · lurker` — 1 (стр. 432)
+- **хозяин** `lurkSetLurkPh · lurker` — 1 (стр. 443)
 
 ## `_mistakes`
 
-- **хозяин** `setupSetMistakes · ct-setup` — 1 (стр. 606)
+- **хозяин** `setupSetMistakes · ct-setup` — 1 (стр. 608)
 
 ## `_nadeNo`
 
@@ -500,11 +500,11 @@
 
 ## `_onPistol`
 
-- **хозяин** `soundSetOnPistol · sound` — 1 (стр. 271)
+- **хозяин** `soundSetOnPistol · sound` — 1 (стр. 270)
 
 ## `_probe`
 
-- **хозяин** `lurkSetProbe · lurker` — 1 (стр. 433)
+- **хозяин** `lurkSetProbe · lurker` — 1 (стр. 444)
 
 ## `_probeLock`
 
@@ -512,7 +512,7 @@
 
 ## `_reloading`
 
-- **хозяин** `reloadSetReloading · assist` — 1 (стр. 361)
+- **хозяин** `reloadSetReloading · assist` — 1 (стр. 359)
 
 ## `_roamSoundHandled`
 
@@ -524,7 +524,7 @@
 
 ## `_saveSpot`
 
-- **хозяин** `retakeSetSaveSpot · save-retake` — 1 (стр. 540)
+- **хозяин** `retakeSetSaveSpot · save-retake` — 1 (стр. 548)
 
 ## `_sawEnemy`
 
@@ -536,7 +536,7 @@
 
 ## `_stabT`
 
-- **хозяин** `knifeSetStabT · assist` — 1 (стр. 363)
+- **хозяин** `knifeSetStabT · assist` — 1 (стр. 361)
 
 ## `_stageInfo`
 
@@ -675,11 +675,11 @@
 
 ## `reloadUntil`
 
-- **хозяин** `reloadSetReloadUntil · assist` — 1 (стр. 362)
+- **хозяин** `reloadSetReloadUntil · assist` — 1 (стр. 360)
 
 ## `retakeRole`
 
-- **хозяин** `retakeSetRetakeRole · save-retake` — 1 (стр. 541)
+- **хозяин** `retakeSetRetakeRole · save-retake` — 1 (стр. 549)
 
 ## `roamCheckStart`
 
@@ -745,13 +745,13 @@
 
 - **хозяин** `moveSetX · move` — 1 (стр. 242)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (259 bomb; 289 bomb), `saveOppProfile · tactics` (130 o), `habitAdd · ct-setup` (595 c), `knowSources · knowledge` (424 q), `knowApply · events` (71 h), `knowKill · events` (283 B.hyps[0]), `knowRetakeDrift · events` (424 h), `infoGo · ct-early` (358 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (147 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (297 t), `nadesTick · damage` (271 n), `bombPassTick · sound` (125 bomb), `dvTick · modes` (194 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (960 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (259 bomb; 289 bomb), `saveOppProfile · tactics` (130 o), `habitAdd · ct-setup` (597 c), `knowSources · knowledge` (424 q), `knowApply · events` (71 h), `knowKill · events` (283 B.hyps[0]), `knowRetakeDrift · events` (424 h), `infoGo · ct-early` (358 I), `endgameBrain · endgame` (88 ST), `contactTick · contact` (147 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (297 t), `nadesTick · damage` (271 n), `bombPassTick · sound` (125 bomb), `dvTick · modes` (194 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (960 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `y`
 
 - **хозяин** `moveSetY · move` — 1 (стр. 243)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (259 bomb; 289 bomb), `saveOppProfile · tactics` (130 o), `habitAdd · ct-setup` (595 c), `knowSources · knowledge` (424 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (424 h), `infoGo · ct-early` (358 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (147 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (297 t), `nadesTick · damage` (271 n), `bombPassTick · sound` (125 bomb), `dvTick · modes` (194 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (960 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (259 bomb; 289 bomb), `saveOppProfile · tactics` (130 o), `habitAdd · ct-setup` (597 c), `knowSources · knowledge` (424 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (424 h), `infoGo · ct-early` (358 I), `endgameBrain · endgame` (88 ST), `contactTick · contact` (147 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (297 t), `nadesTick · damage` (271 n), `bombPassTick · sound` (125 bomb), `dvTick · modes` (194 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (960 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `z`
 

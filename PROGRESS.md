@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 4A завершена и верифицирована; переход к Фазе 4B).
+Последнее обновление: 2026-12-09 (Фаза 4 (4A + 4B) завершена и верифицирована; переход к Фазе 5).
 
 ## 1. Состояние репозитория и окружения
 
@@ -112,6 +112,20 @@
   - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`v653_tests` 120.67s).
   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` (`I-05: 1`, `I-31: 3`) и `dist/sim-ancient.html --strict --ticks=4000` (`I-05: 0`, `I-31: 0`): оба `EXIT 0`.
 - **Следующий шаг:** Фаза 4B (`DEF-D03`, `DEF-D04` `defUntil`, `DEF-D07`, `DEF-D08` `TASK_PROP`/`taskKeep(0)`, `DEF-D13`, `RISK-09`, отметки 12, 13).
+
+## 2g. Итоги Фазы 4B (завершена)
+
+- **Что исправлено и подтверждено:**
+  - `MapControl` и перекол на пустой сайт (`DEF-D03`, отметка 12): в `siteAssess` (`engine/team/lurker.js`) учтены 3D `smokeBlocks` и запрет `confirmed: true` при `!smokeCovered`; в `tBrainSiteSwitch` (`engine/bot/brain-t.js`) перекол открыт при `CR.confirmed || (CR.allyTook && CR.near === 0)` (и сброс `_lurkR` при нахождении лёрка на занятом сайте); в `lurkerBrain` добавлено удержание занятого сайта после перекола вместо увода на противоположный сайт.
+  - Остаток `DEF-D04`, `DEF-D08` и сокращение `unread_results`: в `tSetSite` (`engine/team/igl.js`) добавлен сброс `tt.defUntil = null`; закрыты свойства `TASK_PROP` (`pieBusy`, `blindCoverBusy`, `shiftHoldBusy`, `holdStrafeSkip` в `engine/bot/task.js`); `11` мест с `taskKeep(0)` перед `setPost` в `sound.js`, `assist.js`, `fight-state.js`, `fight.js` переведены на `setPostRenew`; добавлена проверка `.ok` перед `taskSetProbeLock` в `lurker.js:tProbes` и в `lurkerBrain`; число непрочитанных ответов `Р-7` в `rebuild/unread_results.json` снижено с `93` до `80`.
+  - Сейв, эндгейм, 3D ретейк и постплант (`DEF-D07`, `DEF-D13`, `RISK-09`, отметка 13): в `tSaveWant` (`engine/team/save-retake.js`) отмена сейва по `unknown === 0` выполняется только если `bestPlantSec <= secLeft`, а в `retakeTick`/`retakePost` добавлены `navSameFloorZ` + сравнение реальной длины пути; в `endgame.js` добавлены сброс `b._egWait = null`, снятие `endhunt` у команды в меньшинстве и гард `b._egC.spot` (`RISK-09`); в `engine/bot/position.js` `holdCands`/`holdSpot` переведены в 3D (координата `z` и 3D `hasLOS`), `holdGroup` записывает `_hTask` и `chosen` только при `setPost(...).ok`, а `ppProGroup` переназначает при огне `ppSpotFire` и штрафует недавние смерти; в `engine/bot/brain-t-postplant.js` при `dfGo === "all"` и >=3 живых T отправляются `1–2` ближайших анти-дефузера, остальные остаются на прикрытии.
+  - Реестры и CI: `rebuild/task_kinds.json`, `rebuild/field_writers.json` (`_ppPro`), `rebuild/unread_results.json` (`80`), подключён `v653_phase4b_mapcontrol_postplant_retake.test.js` в `tools/dev/verify_fast.py`; `node tools/sim.js check` -> EXIT 0.
+- **Доказательства BEFORE/AFTER и верификация:**
+  - `rebuild/perf-audit/v653_phase4b/before_test_fail.txt` (`5/6` целевых провалов BEFORE) -> `rebuild/perf-audit/v653_phase4b/after_test_pass.txt` (`6/6` pass AFTER, EXIT 0).
+  - Мутационная проверка `rebuild/perf-audit/v653_phase4b/mutation_check.json` (+ повторная проверка `M4B.1` после согласования `Wave 3B`): `5/5` мутаций (`M4B.1..M4B.5`) перехвачены целевыми тестами (`KILLED: true`).
+  - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`v653_tests` 115.52s, включая все тесты 4A, 4B и Wave 3B).
+  - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` (`I-05: 1`, `I-31: 3`) и `dist/sim-ancient.html --strict --ticks=4000` (`I-05: 2`, `I-31: 61`): оба `EXIT 0`.
+- **Следующий шаг:** Фаза 5 (Единая гранатная система — `UtilityCoordinator`, `AD-08`, `DEF-D09..D11`, отметки `2, 9, 15`).
 
 ## 2a. Что уже выполнено и подтверждено (Wave 0–4)
 

@@ -13,7 +13,7 @@ function egWaitPartner(b, mine, kp){
   if(!part) return false;
   var dP = DM.hypot(kp.x-part.x, kp.y-part.y);
   if(dP - dMe < 180 || DM.hypot(part.x-b.x, part.y-b.y) < 160) { b._egWait = null; return false; } // напарник рядом или впереди — идём
-  if(b._egWait && tick - b._egWait.t > 6*TICK_HZ) return false;            // ждём не дольше 6с
+  if(b._egWait && tick - b._egWait.t > 6*TICK_HZ){ b._egWait = null; return false; }            // ждём не дольше 6с
   if(!b._egWait || b._egWait.round !== roundNum){
     var wp = pickSpots("egw"+tick+b.id, {x:b.x, y:b.y}, 3, {rMax:140, minGap:30, hideFrom:[kp]})
       .filter(function(q){ return !hasLOS(q.x, q.y, kp.x, kp.y); })[0];
@@ -45,7 +45,10 @@ function endgameBrain(){
   ["CT","T"].forEach(function(team){
     var foe = team === "CT" ? "T" : "CT";
     var nFoe = aliveCount(foe), mine = bots.filter(function(b){ return b.team === team && b.alive; });
-    if(nFoe === 0 || nFoe > 2 || mine.length < nFoe) return;
+    if(nFoe === 0 || nFoe > 2 || mine.length < nFoe){
+      mine.forEach(function(o){ if(o.post && o.post.tag === "endhunt"){ huntSetEgC(o, null); clearPost(o); } });
+      return;
+    }
     // (v561, этап 7 docs/tasks/PLAN_TACTICS_V2.md; В99 «в клатчах спешат»; PRO_PLAY §6з: «главное — кому выгодно время») до планта время на
     // стороне CT: без перевеса (1 на 1, 2 на 2) CT не ищут последних по карте, а держат подходы к сайтам — роль / клатч CT (ctClutch, ct-early);
     // охота — только большинством. T время против них — им идти, как было
@@ -193,7 +196,7 @@ function endgameBrain(){
         huntSetEgC(b, {gk:gk, round:roundNum, spot:spots[0], look:{x:kp.x, y:kp.y}});
       }
       if(BAL.egPair && egWaitPartner(b, mine, kp)) return;
-      setPost(b, b._egC.spot, b._egC.look, true, "endhunt");
+      if(b._egC && b._egC.spot) setPost(b, b._egC.spot, b._egC.look, true, "endhunt");
     });
   });
 }
@@ -256,7 +259,7 @@ function smokeEdgeTick(){
       if(!still || why || tick - W.start > 9*TICK_HZ || b.state !== "patrol" || b.planting || b.defusing){
         b._smokeWait = null;
         if(still && (why || tick - W.start > 9*TICK_HZ)){ b._smokePush = {until: tick + 4*TICK_HZ, reason: why || "долго ждать нельзя"}; logEvent(b.id+": пушит в смок — "+b._smokePush.reason); }
-        if(b.post && b.post.tag === "smokeWait"){ clearPost(b); if(W.want) setPost(b, W.want[0], W.want[1], W.want[2], W.want[3]); }   // ожидание кончилось — дальше к своей точке
+        if(b.post && b.post.tag === "smokeWait"){ clearPost(b); if(W.want && W.want[0]) setPost(b, W.want[0], W.want[1], W.want[2], W.want[3]); }   // ожидание кончилось — дальше к своей точке
         return;
       }
       // ждёт у дыма, за ним враг — HE в дым: и урон, и дыра, через которую видно

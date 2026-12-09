@@ -226,7 +226,8 @@ function holdCands(center, rMin, rMax, team){
       var d = DM.hypot(q[0]-center.x, q[1]-center.y);
       if(d < rMin || d > rMax || insideSolidWall(q[0], q[1])) return;
       if(out.some(function(c){ return DM.hypot(c.x-q[0], c.y-q[1]) < 12; })) return;
-      out.push({x:q[0], y:q[1], d:d, pro:true});
+      var zq = typeof navOnlyZ === "function" ? navOnlyZ(q[0], q[1]) : 0;
+      out.push({x:q[0], y:q[1], z:zq, d:d, pro:true});
     });
   });
   NAVAREAS.forEach(function(z){
@@ -234,7 +235,8 @@ function holdCands(center, rMin, rMax, team){
     var c = zoneCentroid(z), d = DM.hypot(c.x-center.x, c.y-center.y);
     if(d < rMin || d > rMax || insideSolidWall(c.x, c.y)) return;
     if(out.some(function(q){ return DM.hypot(q.x-c.x, q.y-c.y) < 24; })) return;   // прореживание
-    out.push({x:c.x, y:c.y, d:d});
+    var zc = typeof navFloorZ === "function" ? navFloorZ(z, c.x, c.y) : 0;
+    out.push({x:c.x, y:c.y, z:zc, d:d});
   });
   HOLD_CANDS[k] = out; return out;
 }
@@ -261,9 +263,9 @@ function holdSpot(b, T){
     // (v570, владелец 12.11: «на пост-планте до сих пор стоят кучно» — точки 81 ед. друг от друга, обе на бомбу) сначала — не ближе «своей
     // линии» OWN_LINE_GAP (task): одно место можно держать вдвоём, но с разных позиций, а не плечом к плечу; нет таких — личное место, как было
     if((T.mates||[]).some(function(m){ return DM.hypot(m.pt.x-c.x, m.pt.y-c.y) < (T.gap || SPOT_PERSONAL); })) return null;
-    if(useMust && !mustPts.every(function(m){ return hasLOS(c.x, c.y, m.x, m.y); })) return null;
+    if(useMust && !mustPts.every(function(m){ var mz = m.z != null ? m.z : navOnlyZ(m.x, m.y); return hasLOS(c.x, c.y, m.x, m.y, c.z, mz); })) return null;
     var main = 0, mainE = null, open = 0;
-    E.forEach(function(e){ if(!hasLOS(c.x, c.y, e.pt.x, e.pt.y)) return; var v = e.wn; open += v; if(v > main){ main = v; mainE = e; } });
+    E.forEach(function(e){ var ez = e.pt.z != null ? e.pt.z : navOnlyZ(e.pt.x, e.pt.y); if(!hasLOS(c.x, c.y, e.pt.x, e.pt.y, c.z, ez)) return; var v = e.wn; open += v; if(v > main){ main = v; mainE = e; } });
     var s = HOLD.seeMain*main*(mainE ? wpnRangeFit(b, DM.hypot(c.x-mainE.pt.x, c.y-mainE.pt.y)) : 1) - HOLD.extraOpen*(open - main), why = [];   // (док 6) вход дальше дальности оружия — виден, но держать его хуже
     var ex = spotExposure(team, c.x, c.y); if(ex > 1) s -= HOLD.staticOpen*(ex - 1);
     if(tick - (b.lastShotTick||-1e9) < HOLD.burnSec*TICK_HZ && DM.hypot(c.x-b.x, c.y-b.y) < HOLD.burnR){ s -= HOLD.burned; why.push("засвечен"); }
@@ -285,7 +287,7 @@ function holdSpot(b, T){
     s -= HOLD.travel * DM.hypot(c.x-b.x, c.y-b.y)*1.2/1000;
     s -= HOLD.objDist * c.d / (T.rMax || 340);
     if(b._hTask && b._hTask.key === T.key && DM.hypot(c.x-b._hTask.pt.x, c.y-b._hTask.pt.y) < 40) s += HOLD.keep;
-    return {pt:{x:c.x, y:c.y}, s:s, main:mainE, open:open, why:why};
+    return {pt:{x:c.x, y:c.y, z:c.z}, s:s, main:mainE, open:open, why:why};
   };
   var best = null;
   [true, false].some(function(useMust){
@@ -341,6 +343,12 @@ function ppCheckStep(members, bp){
       logEvent(best.id + ": после планта — шаг, посмотреть " + calloutName(z.c.x, z.c.y).replace(/^на /,"")); }
   });
 }
+function ppSpotFire(s, bp){
+  var sz = s.z != null ? s.z : (bp && bp.z != null ? bp.z : 0);
+  return typeof fires !== "undefined" && fires.some(function(f){
+    return DM.hypot(f.x - s.x, f.y - s.y) < 140 && navSameFloorZ(sz, f.z, FLOOR_TIER_Z);
+  });
+}
 function ppProGroup(members, bp, site, tag){
   var Z = ppProZone(bp, site); if(!Z) return null;
   if(!RMEM._ppM || RMEM._ppM !== matchNum){ RMEM._ppM = matchNum; RMEM._ppH = {}; }
@@ -348,7 +356,14 @@ function ppProGroup(members, bp, site, tag){
   var hist = RMEM._ppH[zKey] || (RMEM._ppH[zKey] = []);
   var key = roundNum + ":" + Math.round(Z.x) + "," + Math.round(Z.y);
   var taken = {}, chosen = [];
-  members.forEach(function(b){ var A = b._ppPro; if(A && A.key === key){ taken[A.i] = (taken[A.i] || 0) + 1; chosen.push(Z.spots[A.i]); } });
+  members.forEach(function(b){
+    var A = b._ppPro;
+    if(A && A.key === key){
+      var spCur = Z.spots[A.i];
+      if(!spCur || ppSpotFire(spCur, bp)){ b._ppPro = null; return; }
+      taken[A.i] = (taken[A.i] || 0) + 1; chosen.push(spCur);
+    }
+  });
   var free = members.filter(function(b){ return !(b._ppPro && b._ppPro.key === key); });
   var T = {};
   free.forEach(function(b){ T[b.id] = Z.spots.map(function(s){ return pathLenTo(b, s.x, s.y)/(SPEED*weaponSpeedMul(b)); }); });   // один раз на раздачу
@@ -358,7 +373,9 @@ function ppProGroup(members, bp, site, tag){
       var wKey = b.primary || b.secondary, wObj = wKey && WEAPONS[wKey], isSniper = wKey === "AWP" || wKey === "SSG", isClose = wObj && wObj.tier <= 3;
       var bidH = 0; for(var hi = 0; hi < b.id.length; hi++) bidH = (bidH * 31 + b.id.charCodeAt(hi)) % 100003;
       Z.spots.forEach(function(s, i){
+      if(ppSpotFire(s, bp)) return;
       var sc = s.share*DM.exp(-Math.max(0, T[b.id][i] - (s.tArr || 0))/PP_LATE);
+      if(intelDeathsNear("T", s.x, s.y, 140, 8*TICK_HZ) > 0) sc *= 0.15;
       if(taken[i]) sc *= DM.pow(s.two || 0, taken[i]);
       // Штраф за повтор позиции в последних 3 раундах + соответствие дистанции оружию + воспроизводимый разброс (Mark 13)
       var rep = hist.filter(function(h){ return h.i === i && h.r !== roundNum && roundNum - h.r <= 3; }).length;
@@ -398,7 +415,8 @@ function ppProGroup(members, bp, site, tag){
     };
     var lkA = (s.look && s.look[0] ? s.look[0][0] : DM.atan2(bp.y-s.y, bp.x-s.x));
     var ppLook = pickLookPt(lkA) || (s.look && s.look[1] ? pickLookPt(s.look[1][0]) : null) || pickLookPt(DM.atan2(bp.y-s.y, bp.x-s.x)) || {x: s.x + DM.cos(lkA)*PP_LOOK_D, y: s.y + DM.sin(lkA)*PP_LOOK_D};
-    if(setPost(b, {x: s.x, y: s.y, pro: 1}, ppLook, true, tag).ok && b.post && b.post.tag === tag) b.post.ppAlt = 1;   // (этап B, М3)   // место пост-планта: угол про не навязывается — взгляд по дележу команды (look, владелец 17.11: «живее»)
+    if(setPost(b, {x: s.x, y: s.y, z: s.z != null ? s.z : sz, pro: 1}, ppLook, true, tag).ok && b.post && b.post.tag === tag) b.post.ppAlt = 1;
+    else if(!(b.post && b.post.tag === tag)) b._ppPro = null;
   });
   return members.filter(function(b){ return !(b._ppPro && b._ppPro.key === key); });   // кому места не досталось
 }
@@ -413,26 +431,29 @@ function holdGroup(members, T, tag){
     if(far && tick - H.t >= HOLD.reeval){ var E0 = threatEntrances(b.team, T.center, T.rArea || 280)[0];
       if(E0 && H.see && DM.hypot(E0.pt.x-H.see.pt.x, E0.pt.y-H.see.pt.y) < 60) H.t = tick; }
     var fresh = same && tick - H.t < HOLD.reeval;
+    var newH = null, moved = false;
     if(!fresh){
-      // mustFirst: бомбу (цель) обязательно видит только первый; остальные держат
-      // подходы и слушают — как про после планта (не все с линией на бомбу)
       var mustNow = (T.mustFirst && chosen.length > 0) ? [] : T.must;
-      // (v568, отметка владельца м3 р1: «боты снова часто меняют точки пост-планта» — каждые 2 с T менялись точками по кругу: первый по порядку
-      // забирал точку соседа, считая её свободной) занятые — и уже выбранные в этом проходе, и текущие точки остальных из этой группы
       var held = chosen.concat(members.filter(function(o){ var Ho = o._hTask; return o !== b && Ho && Ho.key === T.key && Ho.round === roundNum &&
         !chosen.some(function(c){ return DM.hypot(c.pt.x-Ho.pt.x, c.pt.y-Ho.pt.y) < 1; }); }).map(function(o){ return {pt:o._hTask.pt, see:o._hTask.see}; }));
       var hT = {key:T.key, center:T.center, rArea:T.rArea, rMin:T.rMin, rMax:(T.mustFirst && chosen.length > 0 && T.rMax2) || T.rMax, must:mustNow, mates:held, anyFrom:T.anyFrom, gap:OWN_LINE_GAP};
       var r = holdSpot(b, hT); if(!r){ hT.gap = SPOT_PERSONAL; r = holdSpot(b, hT); }
-      // (v373, сторож: «метание» — двое на пост-планте каждые пару секунд менялись проходами, войс «держу бомбу, смотрю…»
-      // спамился) пересмотр точки — новая, только если она заметно лучше старой (на 15 % — проектное число) и старую не занял свой
       if(r && same && H.pt && r.s < (H.s || 0) + Math.abs(H.s || 0)*0.15 + 0.01 && !chosen.some(function(c){ return DM.hypot(c.pt.x-H.pt.x, c.pt.y-H.pt.y) < 60; })){ H.t = tick; r = null; }
       if(r){
-        var moved = !H || H.key !== T.key || DM.hypot(r.pt.x-H.pt.x, r.pt.y-H.pt.y) > 40;
-        b._hTask = {key:T.key, round:roundNum, t:tick, pt:r.pt, look:r.look, see:r.main, s:r.s};
-        if(moved && T.voice) T.voice(b, r);
+        moved = !H || H.key !== T.key || DM.hypot(r.pt.x-H.pt.x, r.pt.y-H.pt.y) > 40;
+        newH = {key:T.key, round:roundNum, t:tick, pt:r.pt, look:r.look, see:r.main, s:r.s};
       }
     }
-    if(b._hTask && b._hTask.key === T.key){ chosen.push({pt:b._hTask.pt, see:b._hTask.see}); setPost(b, b._hTask.pt, b._hTask.look, true, tag); }
+    var candH = newH || (same ? H : null);
+    if(candH && candH.key === T.key){
+      if(setPost(b, candH.pt, candH.look, true, tag).ok){
+        b._hTask = candH;
+        if(moved && T.voice) T.voice(b, {pt:candH.pt, main:candH.see});
+        chosen.push({pt:candH.pt, see:candH.see});
+      } else {
+        b._hTask = null;
+      }
+    }
   });
 }
 
