@@ -14131,5 +14131,14 @@
   "src": "ручная",
   "why": "кэш/состояние показа VPK-слоя прострелов (view/editors/map-cover.js)",
   "cmp": "не сравнивать"
+ },
+ "b:_flashDodge": {
+  "class": "раунд",
+  "owner": "damage",
+  "life": "сбрасывается в damageRoundReset и lookReset",
+  "snap": "с bots",
+  "src": "вручную",
+  "why": "заявка арбитру взгляда на отворот от флешки (DEF-C15)",
+  "cmp": "да"
  }
 }

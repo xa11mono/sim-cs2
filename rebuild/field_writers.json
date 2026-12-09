@@ -34,6 +34,7 @@
    "turn · pitchTurnStep"
   ],
   "_aimTrk": [
+   "turn · lookFace",
    "turn · lookReset",
    "turn · lookTick",
    "turn · lookTrack"
@@ -353,6 +354,10 @@
   "_flankT": [
    "assist · flankAssist"
   ],
+  "_flashDodge": [
+   "damage · damageRoundReset",
+   "damage · damageSetFlashDodge"
+  ],
   "_flee": [
    "bomb · bombSetFlee"
   ],
@@ -395,6 +400,7 @@
   ],
   "_hand": [
    "turn · handTurn",
+   "turn · lookFace",
    "turn · lookReset",
    "turn · lookTick"
   ],
@@ -536,8 +542,10 @@
    "look · knownWayLook"
   ],
   "_land": [
+   "look-arbiter · jumpLook",
    "look-arbiter · landLook",
-   "look-arbiter · lookArbiterRoundReset"
+   "look-arbiter · lookArbiterRoundReset",
+   "look-arbiter · lookClearLand"
   ],
   "_landAt": [
    "levels · navSetLandAt"

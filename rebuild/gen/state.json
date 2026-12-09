@@ -176,7 +176,7 @@
    "snap": true
   },
   "APPEAR": {
-   "decl": "look-threat.js:162",
+   "decl": "look-threat.js:174",
    "init": "ObjectExpression",
    "w": {
     "appearPoint · look-threat": 1
@@ -191,7 +191,7 @@
    "snap": true
   },
   "APPEAR_N": {
-   "decl": "look-threat.js:162",
+   "decl": "look-threat.js:174",
    "init": "Literal",
    "w": {
     "appearPoint · look-threat": 2
@@ -593,7 +593,7 @@
    "snap": true
   },
   "BZ_WALK": {
-   "decl": "look-threat.js:212",
+   "decl": "look-threat.js:224",
    "init": "Literal",
    "w": {
     "bzPortalReset · look-threat": 1,
@@ -1752,7 +1752,7 @@
     "knowledge": 2,
     "lineups": 2,
     "look": 2,
-    "look-arbiter": 2,
+    "look-arbiter": 4,
     "move": 2,
     "sites-spots": 1,
     "trace": 33
@@ -1797,7 +1797,7 @@
     "contact": 42,
     "ct-early": 21,
     "ct-setup": 14,
-    "damage": 28,
+    "damage": 29,
     "decide": 31,
     "economy": 1,
     "endgame": 28,
@@ -1818,9 +1818,9 @@
     "levels": 48,
     "lineups": 21,
     "look": 54,
-    "look-arbiter": 29,
+    "look-arbiter": 31,
     "look-peek": 57,
-    "look-threat": 16,
+    "look-threat": 17,
     "lurker": 20,
     "map-cover": 5,
     "modes": 14,
@@ -1952,7 +1952,7 @@
    "snap": true
   },
   "EWL": {
-   "decl": "look-threat.js:141",
+   "decl": "look-threat.js:153",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -2547,7 +2547,7 @@
    "snap": true
   },
   "FREEZE_HOLD": {
-   "decl": "turn.ts:270",
+   "decl": "turn.ts:256",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -2557,7 +2557,7 @@
    "snap": true
   },
   "FREEZE_TURN": {
-   "decl": "turn.ts:270",
+   "decl": "turn.ts:256",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -2567,7 +2567,7 @@
    "snap": true
   },
   "FREEZE_TURN_SPEED": {
-   "decl": "turn.ts:270",
+   "decl": "turn.ts:256",
    "init": "BinaryExpression",
    "w": {},
    "m": {},
@@ -2710,7 +2710,7 @@
    "snap": true
   },
   "HAND_ERR_MAX": {
-   "decl": "turn.ts:218",
+   "decl": "turn.ts:204",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2720,7 +2720,7 @@
    "snap": true
   },
   "HAND_ERR_MAX_F": {
-   "decl": "turn.ts:218",
+   "decl": "turn.ts:204",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2741,12 +2741,12 @@
    "snap": true
   },
   "HAND_START": {
-   "decl": "turn.ts:219",
+   "decl": "turn.ts:205",
    "init": "Literal",
    "w": {},
    "m": {},
    "r": {
-    "turn": 2
+    "turn": 3
    },
    "snap": true
   },
@@ -3352,7 +3352,7 @@
    "snap": true
   },
   "JUMP_TURN_R": {
-   "decl": "look-arbiter.js:279",
+   "decl": "look-arbiter.js:287",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3679,7 +3679,7 @@
    "snap": true
   },
   "KNOWN_SEC": {
-   "decl": "look.js:232",
+   "decl": "look.js:234",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3689,7 +3689,7 @@
    "snap": true
   },
   "KNOWN_W": {
-   "decl": "look.js:232",
+   "decl": "look.js:234",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3731,7 +3731,7 @@
    "snap": true
   },
   "KNOW_NEAR_SLACK": {
-   "decl": "look-arbiter.js:150",
+   "decl": "look-arbiter.js:152",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3799,7 +3799,7 @@
    "snap": "нет: EXTRA_STATIC"
   },
   "KWL_CELL": {
-   "decl": "look.js:233",
+   "decl": "look.js:235",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3809,7 +3809,7 @@
    "snap": true
   },
   "KWL_TTL": {
-   "decl": "look.js:233",
+   "decl": "look.js:235",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4111,7 +4111,7 @@
    "snap": true
   },
   "LAND_HOLD": {
-   "decl": "look-arbiter.js:280",
+   "decl": "look-arbiter.js:288",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -4173,7 +4173,7 @@
    "snap": true
   },
   "LAST_CLEAR": {
-   "decl": "look-threat.js:89",
+   "decl": "look-threat.js:101",
    "init": "ObjectExpression",
    "w": {
     "beliefReset · reach": 1,
@@ -4276,7 +4276,7 @@
    "snap": true
   },
   "LOOK": {
-   "decl": "look-threat.js:49",
+   "decl": "look-threat.js:61",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -4285,7 +4285,7 @@
     "look": 107,
     "look-arbiter": 8,
     "look-debug": 1,
-    "look-threat": 9,
+    "look-threat": 10,
     "turn": 1
    },
    "snap": "нет: STATIC"
@@ -4324,7 +4324,7 @@
    "m": {},
    "r": {
     "look": 4,
-    "look-arbiter": 7
+    "look-arbiter": 8
    },
    "snap": true
   },
@@ -4335,13 +4335,13 @@
    "m": {},
    "r": {
     "look": 3,
-    "look-arbiter": 17,
-    "turn": 1
+    "look-arbiter": 19,
+    "turn": 2
    },
    "snap": true
   },
   "LOOK_REPLAN": {
-   "decl": "look.js:376",
+   "decl": "look.js:378",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -4357,7 +4357,7 @@
    "snap": true
   },
   "LOOK_SMOKE_K": {
-   "decl": "look.js:299",
+   "decl": "look.js:301",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4367,7 +4367,7 @@
    "snap": true
   },
   "LOOK_WALL_CLOSE": {
-   "decl": "look-arbiter.js:315",
+   "decl": "look-arbiter.js:331",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4767,7 +4767,7 @@
    "snap": true
   },
   "MATE_AIM": {
-   "decl": "look-threat.js:113",
+   "decl": "look-threat.js:125",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6759,7 +6759,7 @@
    "snap": true
   },
   "PORTAL_W": {
-   "decl": "look-threat.js:207",
+   "decl": "look-threat.js:219",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -7443,7 +7443,7 @@
    "snap": true
   },
   "REAR_EVERY": {
-   "decl": "look.js:423",
+   "decl": "look.js:426",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -7453,7 +7453,7 @@
    "snap": true
   },
   "REAR_MATE_R": {
-   "decl": "look.js:423",
+   "decl": "look.js:426",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7463,7 +7463,7 @@
    "snap": true
   },
   "REAR_WHY": {
-   "decl": "look-threat.js:137",
+   "decl": "look-threat.js:149",
    "init": "Literal",
    "w": {
     "isRearZone · look-threat": 2
@@ -8282,7 +8282,7 @@
    "snap": true
   },
   "SL": {
-   "decl": "look.js:371",
+   "decl": "look.js:373",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -8303,7 +8303,7 @@
    "snap": true
   },
   "SL_MORE": {
-   "decl": "look.js:414",
+   "decl": "look.js:417",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8313,7 +8313,7 @@
    "snap": true
   },
   "SL_THREAT": {
-   "decl": "look.js:414",
+   "decl": "look.js:417",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9076,10 +9076,10 @@
     "levels": 9,
     "lineups": 19,
     "look": 10,
-    "look-arbiter": 3,
+    "look-arbiter": 4,
     "look-debug": 18,
     "look-peek": 12,
-    "look-threat": 5,
+    "look-threat": 8,
     "lurker": 23,
     "modes": 2,
     "move": 9,
@@ -9597,6 +9597,7 @@
    "m": {},
    "r": {
     "ct-setup": 2,
+    "look-arbiter": 2,
     "look-debug": 1,
     "sites-spots": 2,
     "vision": 2
@@ -10526,7 +10527,7 @@
    "snap": "нет: кэш"
   },
   "_ED": {
-   "decl": "look-threat.js:90",
+   "decl": "look-threat.js:102",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -10870,7 +10871,7 @@
     "look-arbiter": 2,
     "look-debug": 5,
     "look-peek": 3,
-    "look-threat": 3,
+    "look-threat": 6,
     "lurker": 8,
     "modes": 8,
     "move": 4,
@@ -11325,7 +11326,7 @@
     "obsOverlay · observer": 9,
     "visToolDraw · look-debug": 19,
     "wbDraw · map-cover": 24,
-    "wbLegend · map-cover": 15,
+    "wbLegend · map-cover": 16,
     "wbProbeDraw · map-cover": 16
    },
    "r": {
@@ -11337,7 +11338,7 @@
     "draw-map": 177,
     "lineup-editor": 59,
     "look-debug": 151,
-    "map-cover": 130,
+    "map-cover": 131,
     "map-heights": 182,
     "map-wallbang": 15,
     "map-walls": 37,
@@ -11372,7 +11373,7 @@
     "lab-schemes": 8,
     "lineup-editor": 5,
     "look-debug": 1,
-    "map-cover": 7,
+    "map-cover": 8,
     "map-heights": 10,
     "map-walls": 1,
     "nav-zones": 7,
@@ -13093,7 +13094,7 @@
     "contact": 57,
     "ct-early": 37,
     "ct-setup": 13,
-    "damage": 37,
+    "damage": 39,
     "decide": 20,
     "demo": 3,
     "draw": 3,
@@ -13121,10 +13122,10 @@
     "levels": 36,
     "lineups": 15,
     "look": 57,
-    "look-arbiter": 32,
+    "look-arbiter": 35,
     "look-debug": 23,
     "look-peek": 27,
-    "look-threat": 6,
+    "look-threat": 7,
     "lurker": 44,
     "modes": 18,
     "move": 23,
@@ -13159,7 +13160,7 @@
     "tick-keys": 10,
     "tick-step": 23,
     "trace": 9,
-    "turn": 25,
+    "turn": 26,
     "view3d": 23,
     "view3d-frame": 44,
     "voice": 27,
@@ -13227,7 +13228,7 @@
     "lab": 1,
     "lineup-editor": 42,
     "look-debug": 2,
-    "map-cover": 5,
+    "map-cover": 7,
     "map-heights": 4,
     "map-wallbang": 1,
     "map-walls": 6,
@@ -13272,7 +13273,7 @@
    "snap": "нет: SETTINGS"
   },
   "wbTip": {
-   "decl": "map-cover.js:352",
+   "decl": "map-cover.js:368",
    "init": "CallExpression",
    "w": {},
    "m": {
@@ -13744,7 +13745,7 @@
   },
   "_aimFix": {
    "w": [
-    "turn.ts:297 lookSetAimFix"
+    "turn.ts:283 lookSetAimFix"
    ],
    "lit": [],
    "r": 3
@@ -13756,7 +13757,7 @@
     "turn.ts:108 pitchTurnStep",
     "turn.ts:11 lookReset",
     "turn.ts:110 pitchTurnStep",
-    "turn.ts:281 freezeLookTick",
+    "turn.ts:267 freezeLookTick",
     "turn.ts:76 pitchTurnStep",
     "turn.ts:92 pitchTurnStep"
    ],
@@ -13766,13 +13767,15 @@
   "_aimTrk": {
    "w": [
     "turn.ts:11 lookReset",
-    "turn.ts:183 lookTick",
-    "turn.ts:194 lookTick",
-    "turn.ts:209 lookTrack",
-    "turn.ts:209 lookTrack"
+    "turn.ts:143 lookTick",
+    "turn.ts:177 lookTick",
+    "turn.ts:181 lookTick",
+    "turn.ts:195 lookTrack",
+    "turn.ts:195 lookTrack",
+    "turn.ts:9 lookFace"
    ],
    "lit": [],
-   "r": 6
+   "r": 8
   },
   "_amb": {
    "w": [
@@ -13944,16 +13947,16 @@
   },
   "_chk": {
    "w": [
-    "look.js:351 lookPlan",
-    "look.js:354 lookPlan",
-    "look.js:578 lookRoundReset"
+    "look.js:353 lookPlan",
+    "look.js:356 lookPlan",
+    "look.js:581 lookRoundReset"
    ],
    "lit": [],
    "r": 6
   },
   "_chkNext": {
    "w": [
-    "look.js:352 lookPlan"
+    "look.js:354 lookPlan"
    ],
    "lit": [],
    "r": 2
@@ -14419,7 +14422,7 @@
   "_ffFrac": {
    "w": [
     "damage.js:174 applyDamage",
-    "damage.js:316 damageRoundReset"
+    "damage.js:323 damageRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -14510,6 +14513,15 @@
    "lit": [],
    "r": 2
   },
+  "_flashDodge": {
+   "w": [
+    "damage.js:307 damageSetFlashDodge",
+    "damage.js:309 damageSetFlashDodge",
+    "damage.js:323 damageRoundReset"
+   ],
+   "lit": [],
+   "r": 8
+  },
   "_flee": {
    "w": [
     "bomb.js:418 bombSetFlee"
@@ -14577,23 +14589,23 @@
   },
   "_fz": {
    "w": [
-    "turn.ts:283 freezeLookTick"
+    "turn.ts:269 freezeLookTick"
    ],
    "lit": [],
    "r": 2
   },
   "_gl": {
    "w": [
-    "look.js:460 smoothLookFilter",
-    "look.js:462 smoothLookFilter",
-    "look.js:578 lookRoundReset"
+    "look.js:463 smoothLookFilter",
+    "look.js:465 smoothLookFilter",
+    "look.js:581 lookRoundReset"
    ],
    "lit": [],
    "r": 8
   },
   "_glNext": {
    "w": [
-    "look.js:443 smoothLookFilter"
+    "look.js:446 smoothLookFilter"
    ],
    "lit": [],
    "r": 2
@@ -14608,11 +14620,14 @@
   "_hand": {
    "w": [
     "turn.ts:11 lookReset",
-    "turn.ts:164 lookTick",
-    "turn.ts:263 handTurn"
+    "turn.ts:142 lookTick",
+    "turn.ts:165 lookTick",
+    "turn.ts:168 lookTick",
+    "turn.ts:249 handTurn",
+    "turn.ts:9 lookFace"
    ],
    "lit": [],
-   "r": 25
+   "r": 31
   },
   "_heDodgeLog": {
    "w": [
@@ -14681,7 +14696,7 @@
   "_hitIn": {
    "w": [
     "damage.js:178 applyDamage",
-    "damage.js:316 damageRoundReset"
+    "damage.js:323 damageRoundReset"
    ],
    "lit": [],
    "r": 8
@@ -14689,7 +14704,7 @@
   "_hitOut": {
    "w": [
     "damage.js:179 applyDamage",
-    "damage.js:316 damageRoundReset"
+    "damage.js:323 damageRoundReset"
    ],
    "lit": [],
    "r": 1
@@ -14765,7 +14780,7 @@
    "w": [
     "damage.js:182 applyDamage",
     "damage.js:182 applyDamage",
-    "damage.js:316 damageRoundReset"
+    "damage.js:323 damageRoundReset"
    ],
    "lit": [],
    "r": 19
@@ -14787,10 +14802,10 @@
   "_hurtT": {
    "w": [
     "damage.js:182 applyDamage",
-    "damage.js:316 damageRoundReset"
+    "damage.js:323 damageRoundReset"
    ],
    "lit": [],
-   "r": 18
+   "r": 20
   },
   "_hurtTry": {
    "w": [
@@ -14930,18 +14945,20 @@
   },
   "_kwl": {
    "w": [
-    "look.js:283 knownWayLook"
+    "look.js:285 knownWayLook"
    ],
    "lit": [],
    "r": 2
   },
   "_land": {
    "w": [
-    "look-arbiter.js:281 landLook",
-    "look-arbiter.js:372 lookArbiterRoundReset"
+    "look-arbiter.js:289 landLook",
+    "look-arbiter.js:304 jumpLook",
+    "look-arbiter.js:381 lookClearLand",
+    "look-arbiter.js:382 lookArbiterRoundReset"
    ],
    "lit": [],
-   "r": 3
+   "r": 5
   },
   "_landAt": {
    "w": [
@@ -14952,8 +14969,8 @@
   },
   "_lastEnemyAim": {
    "w": [
-    "look-arbiter.js:207 lookApply",
-    "look-arbiter.js:372 lookArbiterRoundReset"
+    "look-arbiter.js:209 lookApply",
+    "look-arbiter.js:382 lookArbiterRoundReset"
    ],
    "lit": [],
    "r": 7
@@ -14975,21 +14992,21 @@
   },
   "_ld": {
    "w": [
-    "turn.ts:143 lookTick"
+    "turn.ts:150 lookTick"
    ],
    "lit": [],
    "r": 1
   },
   "_ldArb": {
    "w": [
-    "look-arbiter.js:212 lookApply"
+    "look-arbiter.js:214 lookApply"
    ],
    "lit": [],
    "r": 1
   },
   "_ldPlan": {
    "w": [
-    "look.js:358 lookPlan"
+    "look.js:360 lookPlan"
    ],
    "lit": [],
    "r": 1
@@ -15003,55 +15020,56 @@
   },
   "_lkC": {
    "w": [
-    "look.js:574 lookSetLkC"
+    "look.js:577 lookSetLkC"
    ],
    "lit": [],
    "r": 18
   },
   "_lkPick": {
    "w": [
-    "look.js:312 lookPlan",
-    "look.js:319 lookPlan",
-    "look.js:355 lookPlan"
+    "look.js:314 lookPlan",
+    "look.js:321 lookPlan",
+    "look.js:357 lookPlan"
    ],
    "lit": [],
-   "r": 26
+   "r": 28
   },
   "_lkPt": {
    "w": [
-    "look.js:575 lookSetLkPt"
+    "look.js:578 lookSetLkPt"
    ],
    "lit": [],
    "r": 8
   },
   "_lkTop": {
    "w": [
-    "look.js:576 lookSetLkTop"
+    "look.js:579 lookSetLkTop"
    ],
    "lit": [],
    "r": 1
   },
   "_lkW": {
    "w": [
-    "turn.ts:158 lookTick"
+    "turn.ts:160 lookTick"
    ],
    "lit": [],
    "r": 2
   },
   "_lkZ": {
    "w": [
-    "look.js:577 lookSetLkZ"
+    "look.js:580 lookSetLkZ"
    ],
    "lit": [],
    "r": 4
   },
   "_lookLvl": {
    "w": [
-    "look-arbiter.js:199 lookReasonSet",
-    "look-arbiter.js:201 lookApply"
+    "look-arbiter.js:201 lookReasonSet",
+    "look-arbiter.js:201 lookReasonSet",
+    "look-arbiter.js:203 lookApply"
    ],
    "lit": [],
-   "r": 7
+   "r": 10
   },
   "_lowHpNext": {
    "w": [
@@ -15082,8 +15100,8 @@
   },
   "_lpfa": {
    "w": [
-    "look.js:244 lookPtFloorAim",
-    "look.js:578 lookRoundReset"
+    "look.js:246 lookPtFloorAim",
+    "look.js:581 lookRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -15135,8 +15153,8 @@
   },
   "_lvc": {
    "w": [
-    "look-arbiter.js:313 lookVisible",
-    "look-arbiter.js:372 lookArbiterRoundReset"
+    "look-arbiter.js:328 lookVisible",
+    "look-arbiter.js:382 lookArbiterRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -15660,8 +15678,8 @@
   "_prevAimPitch": {
    "w": [
     "turn.ts:11 lookReset",
-    "turn.ts:146 lookTick",
-    "turn.ts:280 freezeLookTick",
+    "turn.ts:153 lookTick",
+    "turn.ts:266 freezeLookTick",
     "turn.ts:75 pitchTurnStep"
    ],
    "lit": [],
@@ -15784,7 +15802,7 @@
   },
   "_rearNext": {
    "w": [
-    "look.js:453 smoothLookFilter"
+    "look.js:456 smoothLookFilter"
    ],
    "lit": [],
    "r": 2
@@ -15922,7 +15940,7 @@
     "engagements.js:296 engagementSetSawEnemy"
    ],
    "lit": [],
-   "r": 106
+   "r": 107
   },
   "_sbGo": {
    "w": [
@@ -16023,21 +16041,21 @@
   },
   "_sl": {
    "w": [
-    "look.js:420 slNew",
-    "look.js:468 smoothLookFilter",
-    "look.js:474 smoothLookFilter",
+    "look.js:423 slNew",
+    "look.js:471 smoothLookFilter",
     "look.js:477 smoothLookFilter",
     "look.js:480 smoothLookFilter",
-    "look.js:499 smoothLookFilter",
-    "look.js:504 smoothLookFilter",
-    "look.js:578 lookRoundReset"
+    "look.js:483 smoothLookFilter",
+    "look.js:502 smoothLookFilter",
+    "look.js:507 smoothLookFilter",
+    "look.js:581 lookRoundReset"
    ],
    "lit": [],
-   "r": 14
+   "r": 16
   },
   "_slAtPrev": {
    "w": [
-    "look.js:469 smoothLookFilter"
+    "look.js:472 smoothLookFilter"
    ],
    "lit": [],
    "r": 2
@@ -16427,7 +16445,7 @@
   },
   "alive": {
    "w": [
-    "damage.js:306 damageSetAlive",
+    "damage.js:313 damageSetAlive",
     "events.js:263 knowKill",
     "knowledge.js:357 knowRoundStart",
     "scoreboard.js:428 plCardUpdate"
@@ -16447,7 +16465,7 @@
   },
   "armor": {
    "w": [
-    "damage.js:307 damageSetArmor"
+    "damage.js:314 damageSetArmor"
    ],
    "lit": [
     "round.js:3",
@@ -16457,7 +16475,7 @@
   },
   "armorHp": {
    "w": [
-    "damage.js:308 damageSetArmorHp"
+    "damage.js:315 damageSetArmorHp"
    ],
    "lit": [],
    "r": 12
@@ -16529,7 +16547,7 @@
   },
   "blindUntil": {
    "w": [
-    "damage.js:309 damageSetBlindUntil"
+    "damage.js:316 damageSetBlindUntil"
    ],
    "lit": [],
    "r": 39
@@ -16624,7 +16642,7 @@
   },
   "deaths": {
    "w": [
-    "damage.js:310 damageSetDeaths"
+    "damage.js:317 damageSetDeaths"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16734,7 +16752,7 @@
   "f": {
    "w": [
     "scoreboard.js:425 plCardUpdate",
-    "turn.ts:176 lookTick"
+    "turn.ts:174 lookTick"
    ],
    "lit": [],
    "r": 0
@@ -16743,14 +16761,14 @@
    "w": [
     "turn.ts:10 lookTurnBy",
     "turn.ts:11 lookReset",
-    "turn.ts:149 lookTick",
-    "turn.ts:167 lookTick",
-    "turn.ts:210 lookTrack",
-    "turn.ts:233 handTurn",
-    "turn.ts:240 handTurn",
-    "turn.ts:243 handTurn",
-    "turn.ts:275 freezeLookTick",
-    "turn.ts:291 freezeLookTick",
+    "turn.ts:156 lookTick",
+    "turn.ts:171 lookTick",
+    "turn.ts:196 lookTrack",
+    "turn.ts:219 handTurn",
+    "turn.ts:226 handTurn",
+    "turn.ts:229 handTurn",
+    "turn.ts:261 freezeLookTick",
+    "turn.ts:277 freezeLookTick",
     "turn.ts:9 lookFace"
    ],
    "lit": [],
@@ -16809,11 +16827,11 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 47
+   "r": 49
   },
   "helmet": {
    "w": [
-    "damage.js:311 damageSetHelmet",
+    "damage.js:318 damageSetHelmet",
     "economy.js:291 buyFullKit"
    ],
    "lit": [
@@ -16846,7 +16864,7 @@
   },
   "hp": {
    "w": [
-    "damage.js:312 damageSetHp"
+    "damage.js:319 damageSetHp"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16869,7 +16887,7 @@
   },
   "kills": {
    "w": [
-    "damage.js:313 damageSetKills"
+    "damage.js:320 damageSetKills"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16956,15 +16974,15 @@
   },
   "lookReason": {
    "w": [
-    "look-arbiter.js:199 lookReasonSet",
-    "look-arbiter.js:201 lookApply"
+    "look-arbiter.js:201 lookReasonSet",
+    "look-arbiter.js:203 lookApply"
    ],
    "lit": [],
-   "r": 20
+   "r": 21
   },
   "lookTarget": {
    "w": [
-    "turn.ts:298 lookSetLookTarget"
+    "turn.ts:284 lookSetLookTarget"
    ],
    "lit": [],
    "r": 3
@@ -17312,14 +17330,14 @@
   },
   "roundDmg": {
    "w": [
-    "damage.js:314 damageSetRoundDmg"
+    "damage.js:321 damageSetRoundDmg"
    ],
    "lit": [],
    "r": 1
   },
   "roundKills": {
    "w": [
-    "damage.js:315 damageSetRoundKills"
+    "damage.js:322 damageSetRoundKills"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -17569,7 +17587,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 803
+   "r": 805
   },
   "y": {
    "w": [
@@ -17579,7 +17597,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 802
+   "r": 804
   },
   "z": {
    "w": [
@@ -17589,7 +17607,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 424
+   "r": 428
   }
  },
  "hidden": {

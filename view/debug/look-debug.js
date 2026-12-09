@@ -208,7 +208,13 @@ function lookDbgDraw(){
   // 3) варианты взгляда: лучи с баллами, выбранный — толстый (если перебит арбитром/фильтром — пунктиром)
   var L = b._ld, P = b._ldPlan;
   var rsCur = L && (L.reasonFinal || L.reason);
-  var planActive = !!(P && (!rsCur || rsCur === "look") && tick - P.tick <= LOOK.planTicks * 2);
+  var pickCand = P && P.cands ? P.cands.filter(function(c){ return c.j === P.pick; })[0] : null;
+  var samePlanAng = true;
+  if(L && L.final && pickCand && pickCand.pt){
+    var af = Math.atan2(L.final.y - b.y, L.final.x - b.x), ap = Math.atan2(pickCand.pt.y - b.y, pickCand.pt.x - b.x);
+    samePlanAng = Math.abs(Math.atan2(Math.sin(af - ap), Math.cos(af - ap))) <= 0.25;
+  }
+  var planActive = !!(P && (!rsCur || rsCur === "look") && !(L && L.heldOld) && samePlanAng && tick - P.tick <= LOOK.planTicks * 2);
   if(P){ var cs = P.cands.slice().sort(function(x, y){ return y.sc - x.sc; }).slice(0, 8), smx = Math.max(0.001, cs.length ? cs[0].sc : 1);
     cs.forEach(function(c, i){ var pick = c.j === P.pick, k = Math.max(0.15, c.sc/smx);
       ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(c.pt.x, c.pt.y);
@@ -217,7 +223,8 @@ function lookDbgDraw(){
       else { ctx.strokeStyle = "rgba(200,220,255," + (0.25 + 0.5*k).toFixed(3) + ")"; ctx.lineWidth = (1 + k)*s1; ctx.setLineDash([5*s1, 4*s1]); }
       ctx.stroke(); ctx.setLineDash([]);
       if(c.src){ ctx.beginPath(); ctx.moveTo(c.src.x, c.src.y); ctx.lineTo(c.pt.x, c.pt.y); ctx.strokeStyle = "rgba(127,208,192,.8)"; ctx.lineWidth = 1*s1; ctx.setLineDash([2*s1, 3*s1]); ctx.stroke(); ctx.setLineDash([]); }
-      var t = (i+1) + " " + ldCandName(c) + (pick && !planActive ? " (перебит)" : "") + " · " + ldN(c.sc, 3); ctx.font = (pick && planActive ? "700 " : "") + (8.5*s1) + "px 'IBM Plex Mono',monospace"; ctx.textAlign = "center";
+      var ovTag = (L && L.heldOld) ? " (удержан прежний)" : " (перебит)";
+      var t = (i+1) + " " + ldCandName(c) + (pick && !planActive ? ovTag : "") + " · " + ldN(c.sc, 3); ctx.font = (pick && planActive ? "700 " : "") + (8.5*s1) + "px 'IBM Plex Mono',monospace"; ctx.textAlign = "center";
       var tw = ctx.measureText(t).width; ctx.fillStyle = "rgba(10,12,9,.82)"; ctx.fillRect(c.pt.x - tw/2 - 2*s1, c.pt.y - 8*s1, tw + 4*s1, 11*s1);
       ctx.fillStyle = pick ? (planActive ? "#e8dc5a" : "rgba(232,220,90,0.75)") : "#cfe0f5"; ctx.fillText(t, c.pt.x, c.pt.y); }); }
   // 4) итог: куда смотрит (белая линия), текущий угол прицела руки и источники

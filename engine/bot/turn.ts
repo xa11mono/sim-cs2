@@ -6,9 +6,9 @@
 //   lookReset(b)                 — сброс к новому раунду (round)
 // Причина последней записи извне — b._faceWhy. Код ниже перенесён дословно из engagements.js (resolveEngagements, lookTrack, handTurn)
 // и tick.js (фриз); порядок вызовов в тике тот же (lookTick — из resolveEngagements, freezeLookTick — из stepTick).
-function lookFace(b: Bot, a: Angle, why: string): void{ b.facing = DM.wrapPi(a); b._faceWhy = why; }
+function lookFace(b: Bot, a: Angle, why: string): void{ b.facing = DM.wrapPi(a); b._faceWhy = why; b._hand = null; b._aimTrk = false; }
 function lookTurnBy(b: Bot, d: Angle, why: string): void{ b.facing = DM.wrapPi(b.facing! + d); b._faceWhy = why; }   // тип: доворот — после первой записи взгляда (lookTick, freezeLookTick), как в .js
-function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; b._hand = null; b._aimTrk = false; lookSetAimFix(b, false); }
+function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; b._hand = null; b._aimTrk = false; if(typeof lookClearLand === "function") lookClearLand(b); if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); lookSetAimFix(b, false); }
 
 function lookPathAheadPoint(b: Bot): { x: number; y: number; z: number } | null{
   var bz = b.z ?? 0;
@@ -129,18 +129,25 @@ function lookTick(): void{
   }
   bots.forEach(function(b){
     if(!b.alive) return;
-    // (v381, М126 шаг 4) куда смотреть — одно место: арбитр взгляда (look.js, LOOK_LEVEL); враг виден — верхний уровень
-    var look: LookPoint | null;
-    if(b._sawEnemy && b._nearestEnemyBot) look = lookApply(b, {pt: b._nearestEnemyBot, lvl: LOOK_LEVEL.enemy, kind: "enemy", C: null});   // враг виден — верхний уровень, запись — у исполнения арбитра (look)
-    else look = lookArbiter(b);
+    // (v381, М126 шаг 4) единый конвейер: арбитр → фильтры → единый коммит (reason/lvl/DLOG) → исполнитель руки
+    var rawR: LookAnswer = (b._sawEnemy && b._nearestEnemyBot)
+      ? {pt: b._nearestEnemyBot, lvl: LOOK_LEVEL.enemy, kind: "enemy", C: null}
+      : lookArbiterR(b);
+    var look: LookPoint | null = lookApply(b, rawR, true);
     var LD: LookDebug | null = LOOKDBG.on ? {tick: tick, reason: b.lookReason || null, raw: look ? {x: look.x, y: look.y} : null, steps: []} : null;
-    var LF = lookFilter(b, look, LD), slUrg = LF.urgent; look = LF.look;
+    var LF = lookFilter(b, look, LD), slUrg = LF.urgent, heldOld = !!LF.heldOld; look = LF.look;
     var throwHold = !!(b.throwUntil && tick < b.throwUntil && !b._sawEnemy && slUrg < 2);
     if(throwHold){
       look = null;
+      b._hand = null;
+      b._aimTrk = false;
+      lookSetAimFix(b, false);
       if(LD) LD.steps.push("добрасывает гранату — держит линию броска");
     }
-    if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = throwHold ? "throw" : (b.lookReason || null); b._ld = LD; }
+    var finalReason = throwHold ? "throw" : (b.lookReason || null);
+    var finalLvl = throwHold ? LOOK_LEVEL.fight : (b._lookLvl || 0);
+    if(typeof lookCommit === "function") lookCommit(b, rawR, look, finalReason, finalLvl, heldOld);
+    if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = finalReason; LD.heldOld = heldOld; b._ld = LD; }
     lookSetLookTarget(b, look ? (look.aimHeight != null ? {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight} : {x:look.x,y:look.y,z:look.z}) : null);
     if(!throwHold) pitchTurnStep(b, lookWantPitchDeg(b, look));
     else b._prevAimPitch = b._aimPitch;
@@ -149,55 +156,34 @@ function lookTick(): void{
       if(b.facing === undefined) b.facing = DM.wrapPi(want);
       var dd = want - b.facing;
       dd = DM.wrapPi(dd);
-      // (В147) точка та же, что тиком раньше (не враг на виду — он двигается сам), рука не занята (не рывок и не пауза после него) — тело сдвинулось
-      // (качание A/D на месте, шаг мимо угла) или точка ползёт: взгляд поворачивается ровно на этот сдвиг, рывок руки — только на остаток
-      // (новое намерение, доводка). Было: каждый сдвиг тела на 2° — рывок, пауза, доводка: стоя 30 мелких поворотов в минуту против 9 у про,
-      // шагом 61 против 39 (turn_rate.py); с ведением «как в бою» (запаздывание AIM_LAG) у близкой точки отставание 3–4° — рывок с перелётом
-      // «та же» — направление на неё сдвинулось меньше AIM_TRACK_BAND (точка «из-за угла» сдвигается сама, пока бот идёт)
       var W0 = b._lkW, same = !b._sawEnemy && W0 && W0.t === tick - 1 && _angOff(want, DM.atan2(W0.y - b.y, W0.x - b.x)) < AIM_TRACK_BAND;
       b._lkW = {x: look.x, y: look.y, w: want, t: tick};
-      // Новое намерение требует доворота от текущего угла. Перелёт и
-      // доводка прежней цели остаются частью одного начатого поворота.
-      if(b._hand && tick < b._hand.t0+b._hand.T && (b._sawEnemy || W0 && _angOff(W0.w,want)>HAND_FIGHT)){
+      // Новое намерение требует доворота от текущего угла. При slUrg>=2 срочные цели сбивают устаревший рывок и H.gap мгновенно.
+      if(b._hand && tick < b._hand.t0+b._hand.T && (slUrg >= 2 || W0 && _angOff(W0.w,want)>HAND_FIGHT)){
         var rem=0;
         b._hand.segs.forEach(function(g){ rem+=g.A*(1-(g.s||0)); });
-        if(_angOff(b.facing+rem,want)>HAND_FIGHT) b._hand=null;
+        if(_angOff(b.facing+rem,want)>(b._sawEnemy ? 0.25 : HAND_FIGHT)) b._hand=null;
+      }
+      if(slUrg >= 2 && b._hand && tick >= b._hand.t0 + b._hand.T && Math.abs(dd) >= HAND_START){
+        b._hand = null;
       }
       var hBusy = b._hand && tick < b._hand.t0 + b._hand.T + b._hand.gap;
       if(same && !hBusy){ var dr = want - W0!.w; dr = DM.atan2(DM.sin(dr), DM.cos(dr)); b.facing = DM.wrapPi(b.facing + dr); dd -= dr; }   // мышь едет вместе со сдвигом (тип: same истинно только при W0 (условие строкой выше))
       if(slUrg){
-        // (В147) поворот к врагу — рукой (handTurn, модель «перестрелка» из демок): рывок с колоколом скорости, промах, пауза, доводка.
-        // Прицел, ушедший меньше AIM_TRACK_BAND, стоит (в бою прицел про неподвижен ~50 % времени). Было: рывок FLICK (> 45°, проектные
-        // числа) и ведение цели с запаздыванием AIM_LAG (доворот 12 % остатка за тик) — длинный хвост поворота (мерка формы: время поворота
-        // в перестрелке — разница 45–81 %). AIM_LAG остаётся в расчёте попадания (shoot)
-        // большой поворот к врагу (≥ HAND_FIGHT, 45°) — рукой с промахом и паузой; меньше — ведение цели (ниже). Рука на каждый уход ≥ 1,7°
-        // давала прицел неподвижен 70 % против 50 % у про и первую пулю с места 75 % против 33 % (run.sh 14.11)
         var hA = b._hand && b._hand.f && tick < b._hand.t0 + b._hand.T + b._hand.gap;
-        if(Math.abs(dd) >= HAND_FIGHT || hA){ lookSetAimFix(b, true); handTurn(b, dd, "f"); if(b._hand) b._hand.f = true; }
+        if(Math.abs(dd) >= HAND_FIGHT || hA){ lookSetAimFix(b, true); handTurn(b, dd, "f", false, slUrg >= 2); if(b._hand) b._hand.f = true; }
         else {
-          // (В147) ведение цели — короткими рывками-колоколами подряд (прерывистое слежение человека: Miall, Weir, Stein 1993 — 2–3
-          // подвижки в секунду), длительность — по модели «перестрелка» из демок, без промаха и паузы. Было: непрерывное ведение с запаздыванием —
-          // у ботов в бою 72 поворота в мин против 140 у про, длительность — медиана 10 тиков против 6 (мерка формы)
           var hT = b._hand && tick < b._hand.t0 + b._hand.T;
-          // порог подвижки — как у руки вне боя (2°); меньше — медленное ведение между подвижками (у про в бою прицел движется половину времени)
-          if(hT || Math.abs(dd) >= HAND_START){ b._aimTrk = false; lookSetAimFix(b, true); handTurn(b, dd, "f", true); } else lookTrack(b, dd);
+          if(hT || Math.abs(dd) >= HAND_START){ b._aimTrk = false; lookSetAimFix(b, true); handTurn(b, dd, "f", true, slUrg >= 2); } else lookTrack(b, dd);
         }
       }
       else {
-        // (v153) вне боя: плавно, с торможением к цели, не быстрее ~260°/с;
-        // стоя мелкие поправки (<3°) не делаем — прицел стоит, а не дрожит
-        // (v575, В140) и на ходу: поправка — порцией, когда точка уехала больше чем на 3°, до конца (≤ 0,6°). Было: на ходу точка из-за угла
-        // (cornerLook) сдвигалась каждый тик и прицел доворачивался непрерывно — неподвижен 35 % на шаге и 36 % на бегу, у про 55 / 52 %
-        // (В147, владелец 14.11: «как поворачивается кружочек — точь-в-точь как у про») поворот — рукой (handTurn): рывок с колоколом скорости,
-        // длительность по углу, промах и пауза перед доводкой — из демок (MAP.turnmodel). Было: затухание SL.ease с потолком SL.calmRate —
-        // ровный медленный разворот (мерка формы tools/motion/motion_shape.py: угол / время / пик поворота вне боя — разница 81 / 63 / 67 %)
         b._aimTrk = false;
         if(Math.abs(dd) >= HAND_START) lookSetAimFix(b, true); else if(Math.abs(dd) <= 0.01) lookSetAimFix(b, false);
         handTurn(b, dd, "n");
       }
     } else if(b._hand && tick < b._hand.t0 + b._hand.T){
-      // Пока арбитр выбирает следующее направление, начатый поворот
-      // сохраняет свой профиль. Увиденный враг по-прежнему перебивает его.
+      // Пока арбитр выбирает следующее направление (и нет throwHold), начатый поворот сохраняет профиль.
       handTurn(b, 0, "n");
     }
   });
@@ -226,7 +212,7 @@ function handQ(q: Quartiles | undefined, u: number, lo: number, hi: number): num
 function handProgress(tau: number): number {
   return tau*tau*tau*(10 - 15*tau + 6*tau*tau);
 }
-function handTurn(b: Bot, dd: number, ctx: string, trk?: boolean): void{   // trk — подвижка ведения цели: без промаха и паузы
+function handTurn(b: Bot, dd: number, ctx: string, trk?: boolean, urgentBreak?: boolean): void{   // trk — подвижка ведения цели: без промаха и паузы
   var H = b._hand;
   if(H && tick < H.t0 + H.T){   // рывок идёт: сумма колоколов (составной поворот, возврат после перелёта)
     H.segs.forEach(function(g){ var a = tick - g.t0 + 1; if(a < 1 || a > g.T) return; var s = handProgress(a/g.T);
@@ -234,7 +220,7 @@ function handTurn(b: Bot, dd: number, ctx: string, trk?: boolean): void{   // tr
     return;
   }
   if(H && !H.end) H.end = tick;
-  if(H && tick < H.end + H.gap) return;   // пауза перед доводкой
+  if(H && !urgentBreak && tick < H.end + H.gap) return;   // пауза перед доводкой (прерывается при urgentBreak)
   if(!b._aimFix) return;                  // прицел стоит (порог — как был)
   var TM = MAP.turnmodel, deg = Math.abs(dd)*180/Math.PI;
   if(!TM){ var st0 = Math.min(Math.abs(dd), 4.5/TICK_HZ); b.facing = DM.wrapPi(b.facing! + (dd > 0 ? st0 : -st0)); return; }   // набора нет — как раньше (потолок 4,5 рад/с) (тип: handTurn — после записи взгляда (строка 43))

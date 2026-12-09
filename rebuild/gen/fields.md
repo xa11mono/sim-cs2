@@ -22,7 +22,7 @@
 | `path` | 11 | 7 | `fireRepath · levels`, `ladderTick · levels`, `navFollowFloor · levels`, `movePath · move`, `moveSpeedTick · move`, `navSnap · tick`, `stepBot · tick-step` |
 | `phase` | 1 | 1 | `tPhaseSet · igl` |
 | `lookReason` | 2 | 2 | `lookReasonSet · look-arbiter`, `lookApply · look-arbiter` |
-| `_lookLvl` | 2 | 2 | `lookReasonSet · look-arbiter`, `lookApply · look-arbiter` |
+| `_lookLvl` | 3 | 2 | `lookReasonSet · look-arbiter`, `lookApply · look-arbiter` |
 | `heardSound` | 3 | 2 | `knowHear · knowledge`, `knowSound · knowledge` |
 | `lastIntel` | 1 | 1 | `knowIntel · knowledge` |
 | `planting` | 6 | 3 | `bombActReset · bomb`, `resetBomb · bomb`, `bombTick · bomb` |
@@ -139,13 +139,13 @@
 
 ## `facing`
 
-- **хозяин** `handTurn · turn` — 3 (стр. 233, 240, 243)
-- **хозяин** `lookTick · turn` — 2 (стр. 149, 167)
-- **хозяин** `freezeLookTick · turn` — 2 (стр. 275, 291)
+- **хозяин** `handTurn · turn` — 3 (стр. 219, 226, 229)
+- **хозяин** `lookTick · turn` — 2 (стр. 156, 171)
+- **хозяин** `freezeLookTick · turn` — 2 (стр. 261, 277)
 - **хозяин** `lookFace · turn` — 1 (стр. 9)
 - **хозяин** `lookTurnBy · turn` — 1 (стр. 10)
 - **хозяин** `lookReset · turn` — 1 (стр. 11)
-- **хозяин** `lookTrack · turn` — 1 (стр. 210)
+- **хозяин** `lookTrack · turn` — 1 (стр. 196)
 
 ## `walking`
 
@@ -253,13 +253,13 @@
 
 ## `lookReason`
 
-- **хозяин** `lookReasonSet · look-arbiter` — 1 (стр. 199)
-- **хозяин** `lookApply · look-arbiter` — 1 (стр. 201)
+- **хозяин** `lookReasonSet · look-arbiter` — 1 (стр. 201)
+- **хозяин** `lookApply · look-arbiter` — 1 (стр. 203)
 
 ## `_lookLvl`
 
-- **хозяин** `lookReasonSet · look-arbiter` — 1 (стр. 199)
-- **хозяин** `lookApply · look-arbiter` — 1 (стр. 201)
+- **хозяин** `lookReasonSet · look-arbiter` — 2 (стр. 201, 201)
+- **хозяин** `lookApply · look-arbiter` — 1 (стр. 203)
 
 ## `heardSound`
 
@@ -331,7 +331,7 @@
 
 ## `_aimFix`
 
-- **хозяин** `lookSetAimFix · turn` — 1 (стр. 297)
+- **хозяин** `lookSetAimFix · turn` — 1 (стр. 283)
 
 ## `_ammoFor`
 
@@ -452,19 +452,19 @@
 
 ## `_lkC`
 
-- **хозяин** `lookSetLkC · look` — 1 (стр. 574)
+- **хозяин** `lookSetLkC · look` — 1 (стр. 577)
 
 ## `_lkPt`
 
-- **хозяин** `lookSetLkPt · look` — 1 (стр. 575)
+- **хозяин** `lookSetLkPt · look` — 1 (стр. 578)
 
 ## `_lkTop`
 
-- **хозяин** `lookSetLkTop · look` — 1 (стр. 576)
+- **хозяин** `lookSetLkTop · look` — 1 (стр. 579)
 
 ## `_lkZ`
 
-- **хозяин** `lookSetLkZ · look` — 1 (стр. 577)
+- **хозяин** `lookSetLkZ · look` — 1 (стр. 580)
 
 ## `_lurkArr`
 
@@ -562,7 +562,7 @@
 
 - `knowRoundStart · knowledge` — 1 (стр. 357)
 - `knowKill · events` — 1 (стр. 263)
-- **хозяин** `damageSetAlive · damage` — 1 (стр. 306)
+- **хозяин** `damageSetAlive · damage` — 1 (стр. 313)
 - `plCardUpdate · scoreboard` — 1 (стр. 428)
 
 ## `ammo`
@@ -571,11 +571,11 @@
 
 ## `armor`
 
-- **хозяин** `damageSetArmor · damage` — 1 (стр. 307)
+- **хозяин** `damageSetArmor · damage` — 1 (стр. 314)
 
 ## `armorHp`
 
-- **хозяин** `damageSetArmorHp · damage` — 1 (стр. 308)
+- **хозяин** `damageSetArmorHp · damage` — 1 (стр. 315)
 
 ## `atPost`
 
@@ -583,7 +583,7 @@
 
 ## `blindUntil`
 
-- **хозяин** `damageSetBlindUntil · damage` — 1 (стр. 309)
+- **хозяин** `damageSetBlindUntil · damage` — 1 (стр. 316)
 
 ## `burstCount`
 
@@ -595,7 +595,7 @@
 
 ## `deaths`
 
-- **хозяин** `damageSetDeaths · damage` — 1 (стр. 310)
+- **хозяин** `damageSetDeaths · damage` — 1 (стр. 317)
 
 ## `decisionTick`
 
@@ -611,7 +611,7 @@
 
 ## `helmet`
 
-- **хозяин** `damageSetHelmet · damage` — 1 (стр. 311)
+- **хозяин** `damageSetHelmet · damage` — 1 (стр. 318)
 - `buyFullKit · economy` — 1 (стр. 291)
 
 ## `holdSinceTick`
@@ -620,11 +620,11 @@
 
 ## `hp`
 
-- **хозяин** `damageSetHp · damage` — 1 (стр. 312)
+- **хозяин** `damageSetHp · damage` — 1 (стр. 319)
 
 ## `kills`
 
-- **хозяин** `damageSetKills · damage` — 1 (стр. 313)
+- **хозяин** `damageSetKills · damage` — 1 (стр. 320)
 
 не бот (то же имя у другого объекта — в проверку владения не идёт): `hlKill · highlights` (22 H), `rpRecord · replay` (150 OBS_ST)
 
@@ -643,7 +643,7 @@
 
 ## `lookTarget`
 
-- **хозяин** `lookSetLookTarget · turn` — 1 (стр. 298)
+- **хозяин** `lookSetLookTarget · turn` — 1 (стр. 284)
 
 ## `money`
 
@@ -711,11 +711,11 @@
 
 ## `roundDmg`
 
-- **хозяин** `damageSetRoundDmg · damage` — 1 (стр. 314)
+- **хозяин** `damageSetRoundDmg · damage` — 1 (стр. 321)
 
 ## `roundKills`
 
-- **хозяин** `damageSetRoundKills · damage` — 1 (стр. 315)
+- **хозяин** `damageSetRoundKills · damage` — 1 (стр. 322)
 
 ## `secondary`
 

@@ -1,0 +1,62 @@
+{
+  "total": 4,
+  "killed": 4,
+  "results": [
+    {
+      "id": "M3.1",
+      "desc": "DEF-C01: вернуть мёртвую проверку look.z==null в lookFilter",
+      "expectedFail": "T3.1",
+      "exitCode": 1,
+      "KILLED": true,
+      "failedLines": [
+        "✖ T3.1 (DEF-C01 + DEF-C02): 3D-кэш lookVisible и живой анти-стеновой фильтр lookFilter (1121.8984ms)",
+        "✖ Фаза 3: единая система взгляда, кэши 3D, H.gap/throwHold, flash-dodge, отметки 4/5/10 (12739.7314ms)",
+        "✖ failing tests:",
+        "✖ T3.1 (DEF-C01 + DEF-C02): 3D-кэш lookVisible и живой анти-стеновой фильтр lookFilter (1121.8984ms)",
+        "AssertionError [ERR_ASSERTION]: lookFilter не должен оставлять обычный взгляд в невидимой точке с заполненным z: {\"losHi\":false,\"losLo\":false,\"v1\":false,\"v2\":false,\"vAfterVg\":false,\"hasWallPt\":true,\"outPt\":{\"x\":1265,\"y\":1226,\"z\":-168,\"aimHeight\":62,\"_vis3d\":false},\"outDiffers\":false,\"outHasLos\":false,\"steps\":[\"плавность: держит прежний угол ещё 0.0 с\"]}"
+      ]
+    },
+    {
+      "id": "M3.2",
+      "desc": "DEF-C04: вернуть LOOK_FRESH в цикл смерти тиммейта",
+      "expectedFail": "T3.3",
+      "exitCode": 1,
+      "KILLED": true,
+      "failedLines": [
+        "✖ T3.3 (DEF-C04): реакция на смерть тиммейта действует 3 секунды (192 тика), а не 1 секунду (966.0937ms)",
+        "✖ Фаза 3: единая система взгляда, кэши 3D, H.gap/throwHold, flash-dodge, отметки 4/5/10 (12695.5643ms)",
+        "✖ failing tests:",
+        "✖ T3.3 (DEF-C04): реакция на смерть тиммейта действует 3 секунды (192 тика), а не 1 секунду (966.0937ms)",
+        "AssertionError [ERR_ASSERTION]: Через 110 тиков (<3с) кандидат death обязан присутствовать: {\"count\":0,\"hasDeath\":false,\"lvl\":null,\"sc\":0}"
+      ]
+    },
+    {
+      "id": "M3.3",
+      "desc": "DEF-C05: убрать сброс _hand при throwHold",
+      "expectedFail": "T3.4",
+      "exitCode": 1,
+      "KILLED": true,
+      "failedLines": [
+        "✖ T3.4 (DEF-C05): throwHold сбрасывает _hand, а slUrg=2 мгновенно прерывает паузу H.gap (957.1764ms)",
+        "✖ Фаза 3: единая система взгляда, кэши 3D, H.gap/throwHold, flash-dodge, отметки 4/5/10 (12696.1203ms)",
+        "✖ failing tests:",
+        "✖ T3.4 (DEF-C05): throwHold сбрасывает _hand, а slUrg=2 мгновенно прерывает паузу H.gap (957.1764ms)",
+        "AssertionError [ERR_ASSERTION]: Во время throwHold старый рывок _hand обязан сбрасываться"
+      ]
+    },
+    {
+      "id": "M3.4",
+      "desc": "DEF-C15: вернуть !moving && для b._blind в lookKnowCands",
+      "expectedFail": "T3.5",
+      "exitCode": 1,
+      "KILLED": true,
+      "failedLines": [
+        "✖ T3.5 (DEF-C15 + AD-05): flash-dodge через арбитр и сохранение b._blind.face в движении (961.9803ms)",
+        "✖ Фаза 3: единая система взгляда, кэши 3D, H.gap/throwHold, flash-dodge, отметки 4/5/10 (12756.1697ms)",
+        "✖ failing tests:",
+        "✖ T3.5 (DEF-C15 + AD-05): flash-dodge через арбитр и сохранение b._blind.face в движении (961.9803ms)",
+        "AssertionError [ERR_ASSERTION]: Ослеплённый бот в движении не должен терять кандидата blind"
+      ]
+    }
+  ]
+}

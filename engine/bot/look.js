@@ -39,7 +39,7 @@ function lookCands0(b, W){
   var explain=LOOKDBG.on || DLOG && DLOG.on;
   var D = LOOKDBG.on ? (b._ldZones = {}) : null, mateZ = {};   // mateZ — зоны, где стоит свой (v583a, Д5): туда не смотрим ни на зону, ни на вход из неё   // (v273) разбор взгляда: только запись для выбранного бота
   var calcZoneTh = function(j, skipVis, recDz){
-    var zid = BZ.ids[j], th = beliefZoneKnown(team, j), nBest = -1, nVal = 0;
+    var zid = BZ.ids[j], bel0 = beliefZoneKnown(team, j), th = bel0, nBest = -1, nVal = 0;
     var dz = recDz && D ? (D[j] = {bel: th, nbr: 0, hab: 0, unc: 0, tim: 0, wd: Wd[zid]||0}) : null;
     BZ.nbr[j].forEach(function(nn){ if(nn === zb) return;
       if(!reachPossible(team, nn)) return;
@@ -53,7 +53,7 @@ function lookCands0(b, W){
     if(R){ var rmin = R[j]; BZ.nbr[j].forEach(function(nn){ if(nn !== zb && R[nn] < rmin) rmin = R[nn]; });
       if(isFinite(rmin)){ var tw0 = LOOK.timingW * DM.exp(-Math.max(0, rmin - tick)/(LOOK.timingSec*TICK_HZ)); th += tw0; if(dz) dz.tim = tw0; } }
     if(dz) dz.th = th;
-    return {th: th, nBest: nBest, nVal: nVal, dz: dz};
+    return {th: th, bel: bel0, nBest: nBest, nVal: nVal, dz: dz};
   };
   var pickZonePt = function(j, zid, cz, nBest, nVal, dz){
     var ref = (nBest >= 0 && nVal > beliefZoneKnown(team, j)) ? (BZ.portal && BZ.portal[j][nBest]) || BZ.cent[nBest] : null;
@@ -123,8 +123,9 @@ function lookCands0(b, W){
     var sc = r1.th * (0.4 + (Wd[zid]||0)) / (1 + d/(moving ? LOOK.distMove : LOOK.distHold));
     var F = explain ? [["угроза зоны", r1.th], ["простреливает меня", 0.4 + (Wd[zid]||0)], ["дистанция " + Math.round(d), 1/(1 + d/(moving ? LOOK.distMove : LOOK.distHold))]] : null;
     var behind = moving ? _angOff(za, hdA) > 1.9 : (atHold && postA !== null && _angOff(za, postA) > 2.2);
-    if(d < LOOK.closeR && !behind){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
+    if(d < LOOK.closeR && !behind && (r1.bel >= 0.05 || fresh || r1.th >= 0.25)){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
     if(fresh){ sc *= LOOK.freshK; if(F) F.push(["свежая угроза", LOOK.freshK]); }
+    else if(typeof recentThreatNear === "function"){ var recK = recentThreatNear(team, c); if(recK > 1){ sc *= recK; if(F) F.push(["недавний контакт", recK]); } }
     if(postA !== null && _angOff(za, postA) < 0.9){ sc *= LOOK.postK; if(F) F.push(["угол поста", LOOK.postK]); }
     if(moving){ var hd = _angOff(za, hdA); if(hd < 0.9){ sc *= LOOK.headK; if(F) F.push(["по ходу", LOOK.headK]); } else if(hd > 1.9 && !(fresh && d <= 250)){ sc *= rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove; if(F) F.push([rearCov(c) ? "за спиной (прикрыт)" : "за спиной", rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
     else if(behind && !fresh){ sc *= LOOK.behindHold; if(F) F.push(["за спиной поста", LOOK.behindHold]); }
@@ -156,8 +157,9 @@ function lookCands0(b, W){
     var F = explain ? [["угроза за входом", th], ["вход в мою зону", LOOK.entryExp], ["дистанция " + Math.round(d), 1/(1 + Math.max(d,200)/(moving ? LOOK.distMove : LOOK.distHold))]] : null;
     if(D && !D[nn]) D[nn] = {th: th, bel: beliefZoneKnown(team, nn), entry: true};
     var behind = moving ? _angOff(za, hdA) > 1.9 : (atHold && postA !== null && _angOff(za, postA) > 2.2);
-    if(d < LOOK.closeR && !behind){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
+    if(d < LOOK.closeR && !behind && (beliefZoneKnown(team, nn) >= 0.05 || fresh || th >= 0.25)){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
     if(fresh){ sc *= LOOK.freshK; if(F) F.push(["свежая угроза", LOOK.freshK]); }
+    else if(typeof recentThreatNear === "function"){ var recK = recentThreatNear(team, c); if(recK > 1){ sc *= recK; if(F) F.push(["недавний контакт", recK]); } }
     if(postA !== null && _angOff(za, postA) < 0.9){ sc *= LOOK.postK; if(F) F.push(["угол поста", LOOK.postK]); }
     if(moving){ var hd = _angOff(za, hdA); if(hd < 0.9){ sc *= LOOK.headK; if(F) F.push(["по ходу", LOOK.headK]); } else if(hd > 1.9 && !(fresh && d <= 250)){ sc *= rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove; if(F) F.push([rearCov(c) ? "за спиной (прикрыт)" : "за спиной", rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
     else if(behind && !fresh){ sc *= LOOK.behindHold; if(F) F.push(["за спиной поста", LOOK.behindHold]); }
@@ -406,12 +408,13 @@ function slHold(b, S, moving, alert){   // alert — тревога (lookUrgent 
   if(!q) return (S.hold = moving ? 32 : 51);
   var u = hashRand(tick*37 + b.id.charCodeAt(b.id.length-1)*19 + b.id.charCodeAt(0)), P = [[0, q[0]*0.6], [0.1, q[0]], [0.25, q[1]], [0.5, q[2]], [0.75, q[3]], [0.9, q[4]], [1, q[4]*1.5]], h = q[4];
   for(var i = 1; i < P.length; i++) if(u <= P[i][0]){ h = P[i-1][1] + (P[i][1] - P[i-1][1])*(u - P[i-1][0])/(P[i][0] - P[i-1][0]); break; }
-  return (S.hold = Math.round(h));
+  var cap = alert ? 48 : (moving ? 96 : 180);
+  return (S.hold = Math.min(cap, Math.round(h)));
 }
 // (v583a, Д1 / Д4, владелец 17.11: «смотрит в старую сторону, хотя угроза важнее», «смотрит правее, пока идёт») что держит плавность:
 // зону плана (её ключ j в дележе) или замену без угрозы («open» — на линии свой / стена, «glance» — мельком на ходу). Живой игрок держит
 // проход, а не точку: пока идёт, прицел остаётся на той же зоне; и досматривает угол, только пока другой не стал важнее
-var SL_MORE = 2, SL_THREAT = 1;   // проектные числа: SL_MORE — новый угол «важнее» держимого, если его вес в дележе хотя бы вдвое больше (меньше — паузы про, slHold)
+var SL_MORE = 2, SL_THREAT = 0.25;   // проектные числа: SL_MORE — новый угол «важнее» держимого, если его вес в дележе хотя бы вдвое больше (меньше — паузы про, slHold)
 // SL_THREAT — «настоящая угроза» в дележе (вес ≈ один вероятный враг): мелочь (0,05–0,3) переставляется сама и на ходу удержание не снимает
 // (владелец 17.11, кадр +3,6 с: T3 на уходе от бомбы развернулся на 113° к B Site из-за мелькания плана на 0,08 с)
 function slKey(b){ return b.lookReason === "look" && b._lkPick ? b._lkPick.j : (b.lookReason || null); }

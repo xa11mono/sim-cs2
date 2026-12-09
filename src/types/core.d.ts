@@ -47,10 +47,12 @@ interface Bot {
   /** разбор взгляда (LOOKDBG, 270 / 610) */
   _ld?: LookDebug;
   _ldArb?: unknown[] | null;
+  _land?: unknown;
+  _flashDodge?: { pt: LookPoint; angle: number; until: number } | null;
 }
 interface HandSeg { t0: number; T: number; A: number; s?: number }
 interface Hand { t0: number; T: number; segs: HandSeg[]; end: number; gap: number; f?: boolean }
-interface LookDebug { tick: number; reason: string | null; raw: { x: number; y: number } | null; steps: unknown[]; final?: { x: number; y: number } | null; reasonFinal?: string | null }
+interface LookDebug { tick: number; reason: string | null; raw: { x: number; y: number } | null; steps: unknown[]; final?: { x: number; y: number } | null; reasonFinal?: string | null; heldOld?: boolean }
 
 /** квартили [q25, q50, q75] по корзине угла (MAP.turnmodel, tools/measure/motion/pro_turn_model.py) */
 type Quartiles = readonly number[];
@@ -113,10 +115,14 @@ declare function m3FloorAt(M: unknown, x: number, y: number, z?: number): number
 declare function navAt(x: number, y: number, z?: number | null): NavArea | null;
 declare function lookPlan(team: string): void;                                     // 270:252
 declare function lookArbiter(b: Bot): LookPoint | null;                            // 270 — прежний ответ «точка»
+declare function lookArbiterR(b: Bot): LookAnswer;
 /** ответ арбитра взгляда (270, Р3.2 взгляд ш.1): точка, уровень LOOK_LEVEL, причина, заявки (null — заявок не было: «враг виден») */
 interface LookAnswer { pt: LookPoint | null; lvl: number; kind: string | null; C: unknown[] | null }
-declare function lookApply(b: Bot, R: LookAnswer): LookPoint | null;                // 270 — запись причины и уровня (одно место)
-declare function lookFilter(b: Bot, look: LookPoint | null, LD: LookDebug | null): { look: LookPoint | null; urgent: number };   // 270:690; urgent — lookUrgent (270:316): 0 / 1 / 2
+declare function lookApply(b: Bot, R: LookAnswer, deferTrace?: boolean): LookPoint | null;                // 270 — запись причины и уровня (одно место)
+declare function lookCommit(b: Bot, rawR: LookAnswer | null, look: LookPoint | null, reason: string | null, lvl: number, heldOld?: boolean): void;
+declare function lookClearLand(b: Bot): void;
+declare function damageSetFlashDodge(b: Bot, awayAngle: number | null, untilTick: number): unknown;
+declare function lookFilter(b: Bot, look: LookPoint | null, LD: LookDebug | null): { look: LookPoint | null; urgent: number; heldOld?: boolean };   // 270:690; urgent — lookUrgent (270:316): 0 / 1 / 2
 declare function botPrevFace(b: Bot, a: number | undefined): number | undefined;                      // tick-step — хозяин pfacing (Р3.2, 27.11)
 declare function _angOff(a: number, ref: number): number;                          // 260:187 — |разность углов|, приведённая
 declare var NAV_STEP_Z: number;

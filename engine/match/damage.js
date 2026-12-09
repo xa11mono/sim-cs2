@@ -1,4 +1,4 @@
-// [хозяева: applyDamage, damageSetAlive, damageSetArmor, damageSetArmorHp, damageSetBlindBy, damageSetBlindUntil, damageSetDeaths, damageSetDmgBy, damageSetFireIn, damageSetHelmet, damageSetHp, damageSetKills, damageSetRoundDmg, damageSetRoundKills, detonate, nadesTick] ---------- физика полёта и срабатывание ----------
+// [хозяева: applyDamage, damageSetAlive, damageSetArmor, damageSetArmorHp, damageSetBlindBy, damageSetBlindUntil, damageSetDeaths, damageSetDmgBy, damageSetFireIn, damageSetFlashDodge, damageSetHelmet, damageSetHp, damageSetKills, damageSetRoundDmg, damageSetRoundKills, detonate, nadesTick] ---------- физика полёта и срабатывание ----------
 // (физика гранат, 30.10.2026; так было в В3, ветка nades-v398) смок / молотов лёг на крышу — по настоящему касанию (точка покоя
 // физики), высоко над полом, куда можно дойти (выше NADE_ROOF_DZ над самым высоким таким полом под ним): разрыв виден и слышен,
 // но дым / огонь не действуют на тех, кто под крышей (дым и огонь у нас без этажа). На ящике, карнизе пониже — действует. Флешка
@@ -82,8 +82,8 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
         var pD = ((n.aware && n.aware[b.id]) ? 0.5 + 0.3*prof(b, "disc") + 0.1*(b.skill-0.8)/0.4 : 0.3);
         var dodge = hashRand(tick*29 + b.id.charCodeAt(0)*13 + b.id.length*7) < pD;
         if(dodge){
-          if(typeof lookFace === "function" && b.facing !== undefined){
-            lookFace(b, DM.wrapPi(DM.atan2(n.y - b.y, n.x - b.x) + Math.PI), "flash-dodge");
+          if(b.facing !== undefined){
+            damageSetFlashDodge(b, DM.atan2(n.y - b.y, n.x - b.x) + Math.PI, tick + 24);
           }
           dirK *= 0.3; if(dirK > 0.1) logEvent(b.id+" отвернулся от флешки");
         }
@@ -91,8 +91,8 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
       var secs = BAL.flashMax * dirK * Math.max(0, 1 - d/1100);
       // свои, кто знает про флешку (бросил сам / колл «флешу!»), отворачиваются — слепит их редко и слабо
       if(warned){
-        if(b !== n.thrower && dirK > 0.35 && typeof lookFace === "function" && b.facing !== undefined){
-          lookFace(b, DM.wrapPi(DM.atan2(n.y - b.y, n.x - b.x) + Math.PI), "flash-dodge");
+        if(b !== n.thrower && dirK > 0.35 && b.facing !== undefined){
+          damageSetFlashDodge(b, DM.atan2(n.y - b.y, n.x - b.x) + Math.PI, tick + 24);
         }
         secs *= (b === n.thrower ? 0.05 : 0.18);
       }
@@ -302,6 +302,13 @@ function nadesTick(){
 function damageSetBlindBy(bot, value){ return bot._blindBy = value; }
 function damageSetDmgBy(bot, value){ return bot._dmgBy = value; }
 function damageSetFireIn(bot, value){ return bot._fireIn = value; }
+function damageSetFlashDodge(b, awayAngle, untilTick){
+  if(!b) return null;
+  if(awayAngle == null){ b._flashDodge = null; return null; }
+  var a = DM.wrapPi(awayAngle);
+  b._flashDodge = {pt: {x: b.x + DM.cos(a)*200, y: b.y + DM.sin(a)*200, z: b.z}, angle: a, until: untilTick};
+  return b._flashDodge;
+}
 function nadeCountFireHit(burn){ burn.hits++; }
 function damageSetAlive(bot, value){ return bot.alive = value; }
 function damageSetArmor(bot, value){ return bot.armor = value; }
@@ -313,4 +320,4 @@ function damageSetHp(bot, value){ return bot.hp = value; }
 function damageSetKills(bot, value){ return bot.kills = value; }
 function damageSetRoundDmg(bot, value){ return bot.roundDmg = value; }
 function damageSetRoundKills(bot, value){ return bot.roundKills = value; }
-function damageRoundReset(b){ b._hurtT = 0; b._hurtFrom = null; b._ffFrac = 0; b._hitIn = null; b._hitOut = null; }
+function damageRoundReset(b){ b._hurtT = 0; b._hurtFrom = null; b._ffFrac = 0; b._hitIn = null; b._hitOut = null; b._flashDodge = null; }

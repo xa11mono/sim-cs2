@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 2B завершена и верифицирована; переход к Фазе 3).
+Последнее обновление: 2026-12-09 (Фаза 3 завершена и верифицирована; переход к Фазе 4).
 
 ## 1. Состояние репозитория и окружения
 
@@ -81,6 +81,22 @@
   - `node tools/sim.js check` (`EXIT 0`), `python src/mkpub.py` (`EXIT 0`), `python tools/dev/verify_fast.py --no-cache` (`8/8 PASS`).
   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0`.
 - **Следующий шаг:** Фаза 3 (`AD-05` единый конвейер взгляда, `DEF-C01..C05`, `DEF-C15`, отметки 4, 5, 10).
+
+## 2f. Итоги Фазы 3 (завершена)
+
+- **Что исправлено и подтверждено:**
+  - Единый конвейер взгляда (`AD-05`, `engine/bot/turn.ts`, `engine/bot/look-arbiter.js`, `view/debug/look-debug.js`): `lookArbiterR` → `lookApply(..., deferTrace=true)` → `lookFilter` → `throwHold` → единый `lookCommit` (однократная запись `lookReason`, `_lookLvl` и финального `DLOG` после всех фильтров); `lookDbgDraw` честно помечает перебитые/удержанные планы `(удержан прежний)`/`(перебит)`.
+  - 3D-фильтры и кэши (`DEF-C01`, `DEF-C02`, `engine/bot/look-arbiter.js`): добавлен флаг `_vis3d` в `lookResolve3D`/`lookFilter` (убрана мёртвая проверка `look.z == null`); `lookVisible` кэширует `(bz, pz, VIS_GEN)` и вызывает 6-аргументный `hasLOS`.
+  - Приземление и смерть тиммейта (`DEF-C03`, `DEF-C04`, `engine/bot/look-arbiter.js`): `landLook` ограничен до `<= 36` тиков на уровне `corner` с `urgent = 0` и немедленным сбросом при появлении угрозы (и в `lookReset` через `lookClearLand`); окно реакции на смерть тиммейта расширено до `DEATH_LOOK_TICKS = 3 * TICK_HZ`.
+  - Исполнение руки и уклонение от флешки (`DEF-C05`, `DEF-C15`, `engine/bot/turn.ts`, `engine/match/damage.js`): `throwHold` и `lookFace` сбрасывают `b._hand`/`_aimTrk`; `slUrg >= 2` мгновенно прерывает устаревший рывок и паузу `H.gap`; прямой `lookFace(..., "flash-dodge")` заменён заявкой `damageSetFlashDodge` уровня `LOOK_LEVEL.fight` в арбитре; сохранено удержание `b._blind.face` в движении.
+  - Отметки 4, 5, 10 (`engine/bot/look.js`, `engine/bot/look-threat.js`): ограничен потолок `slHold` (`48/96/180` тиков), `SL_THREAT` снижен до `0.25`; в `nbrThreat` учтён контроль союзников на пути потока `k → nn`, добавлен `recentThreatNear` (3–10 с), снято ложное `closeK = 2.0` для пустой зоны с `bel < 0.05`.
+  - Типы и реестры: `src/types/core.d.ts`, `src/types/types.ts`, `rebuild/state_classes.json` (`b:_flashDodge`, `не размечено 0`), `rebuild/cards.json`, `rebuild/field_writers.json`, подключён `v653_phase3_gaze_system.test.js` в `tools/dev/verify_fast.py`.
+- **Доказательства BEFORE/AFTER и верификация:**
+  - `rebuild/perf-audit/v653_phase3/before_test_fail.txt` (`6/6` fail BEFORE) -> `rebuild/perf-audit/v653_phase3/after_test_pass.txt` (`6/6` pass AFTER, EXIT 0).
+  - Мутационная проверка `rebuild/perf-audit/v653_phase3/mutation_check.json`: `4/4` мутации (`M3.1..M3.4`) перехвачены целевыми тестами (`KILLED: true`).
+  - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests`).
+  - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0` (Mirage: `I-05: 1`, `I-31: 2`).
+- **Следующий шаг:** Фаза 4 (`AD-04`, `AD-07`, `DEF-C13`, `DEF-D01..D08`, `DEF-D13`, `RISK-09`, отметки 3, 6, 11, 12, 13, 17 — задачи, `planEpoch`, формация C4, `SiteCoverageGuard`, `ambush`, постпланты и ретейки).
 
 ## 2a. Что уже выполнено и подтверждено (Wave 0–4)
 

@@ -473,6 +473,7 @@
     "damageSetDeaths",
     "damageSetDmgBy",
     "damageSetFireIn",
+    "damageSetFlashDodge",
     "damageSetHelmet",
     "damageSetHp",
     "damageSetKills",
@@ -935,6 +936,8 @@
     "lookApply",
     "lookArbiter",
     "lookArbiterR",
+    "lookClearLand",
+    "lookCommit",
     "lookFilter",
     "lookReasonSet",
     "threatEntrances"

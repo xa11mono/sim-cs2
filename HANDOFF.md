@@ -1,7 +1,7 @@
 # HANDOFF — SIM-CS2 (`v653-intelligence-audit`)
 
 Дата обновления: 2026-12-09.
-Текущий этап: **Фаза 2B полностью завершена и проверена**, точка перехода в **Фазу 3** (`AD-05` единый конвейер взгляда и боевых реакций, `DEF-C01..C05`, `DEF-C15`, отметки 4, 5, 10).
+Текущий этап: **Фаза 3 полностью завершена и проверена**, точка перехода в **Фазу 4** (`AD-04`/`AD-07` — `planEpoch`, жизненный цикл задач и `{ok, why}`, формация C4, `SiteCoverageGuard`, `ambush`, постпланты и ретейки).
 
 ## 1. Рабочая точка и правила изоляции
 
@@ -26,7 +26,8 @@
 1. Закрыты `AD-02`, `DEF-C06`, `DEF-C07`, `DEF-C16`, `RISK-01`, базовый `ThreatModel` (`AD-06`, 4 потребителя): `v653_phase1b_tick_combat_threat.test.js` (`5/5 PASS`), мутации `4/4 KILLED`, `verify_fast.py --no-cache` `8/8 PASS`, `inv_run.js --strict --ticks=4000` (Mirage и Ancient) `EXIT 0`.
 2. **Фаза 2A (завершена):** устранены 2D/3D-расщепления (`spotCache`, `ROUTE_ETA`, `bzOf`, `updatePost`, `setPostDo`, `bomb.z`), починены физика прыжков/лестниц (`flight.js` `duckAir`/потолок/перекрытые тела, 41/42 подъёмов Mirage включая `T Roof`/`Van->B Plat`/`Mid Boxes`, отсеяна фантомная стена `2060>1911`, 4/4 Ancient, `moveSpeedTick` на пологом склоне) и кэш `PATHQ` (`pathFireSig`). `v653_phase2a_physics_nav_3d.test.js` (`6/6 PASS`), мутации (`4/4 KILLED`), `verify_fast.py --no-cache` (`8/8 PASS`), `inv_run.js --strict --ticks=4000` (`EXIT 0`).
 3. **Фаза 2B (завершена):** восстановлена полная 3D-цепочка прострелов (`bulletVictim` 3D `lz` + `visLine`, склейка `m3TraceSolids`, `b._spam.wb`/`urgent` вес `8`, смягчение `_fc` в `wallbangTick`), добавлен 3D-фильтр высоты в `fireSmoked`, полнокартный VPK-слой «Прострелы» в `view/editors/map-cover.js` (`752` Mirage / `362` Ancient, 2-колоночная легенда вне HUD, `Alt+клик` этажи) и точечные фиксы `DEF-E07` (`modes.js`, `lab-rec.js`, `dlogAfterTeamBrains`, `journal.js`, `self.js`). `v653_phase2b_wallbang_smoke3d_diag.test.js` (`5/5 PASS`), мутации (`4/4 KILLED`), `verify_fast.py --no-cache` (`8/8 PASS`), `inv_run.js --strict --ticks=4000` (`EXIT 0`).
-4. Следующая задача (Фаза 3): единый конвейер взгляда (`AD-05`, `DEF-C01..C05`, `DEF-C15`, отметки 4, 5, 10) в `engine/bot/look-arbiter.js`, `engine/bot/look.js`, `engine/bot/look-threat.js`, `engine/bot/turn.ts`, `engine/match/damage.js` и `view/debug/look-debug.js`.
+4. **Фаза 3 (завершена):** перестроен конвейер взгляда (`lookArbiterR` → `lookApply(..., true)` → `lookFilter` с `_vis3d` → `throwHold` со сбросом `_hand` → единый `lookCommit`), починены 3D-кэш `lookVisible`, короткое прерываемое `landLook`, 3-секундное окно смерти тиммейта, мгновенный срыв `H.gap` при `slUrg >= 2`, `damageSetFlashDodge` через арбитр, `blind` в движении, `slHold`/`SL_THREAT=0.25`, `nbrThreat`/`recentThreatNear` (отметки 4, 5, 10) и `lookDbgDraw`. `v653_phase3_gaze_system.test.js` (`6/6 PASS`), мутации (`4/4 KILLED`), `verify_fast.py --no-cache` (`8/8 PASS`), `inv_run.js --strict --ticks=4000` (`EXIT 0`).
+5. Следующая задача (Фаза 4): командный интеллект и задачи (`AD-04`, `AD-07`, `DEF-C13`, `DEF-D01..D08`, `DEF-D13`, `RISK-09`, отметки 3, 6, 11, 12, 13, 17).
 
 ## 4. Справочные документы аудита (2026-12-09)
 

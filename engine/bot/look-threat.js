@@ -29,6 +29,18 @@ function freshThreatNear(team, c){
   for(var eid in L){ var lo = L[eid]; if(tick - lo.tick <= 3*TICK_HZ && DM.hypot(lo.x-c.x, lo.y-c.y) < 400){ var e = bots.filter(function(o){ return o.id === eid; })[0]; if(e && e.alive) return true; } }
   return false;
 }
+function recentThreatNear(team, c){
+  var L = kvLast(team), best = 1;
+  for(var eid in L){
+    var lo = L[eid], age = tick - lo.tick;
+    if(age <= 3*TICK_HZ || age > 10*TICK_HZ) continue;
+    if(DM.hypot(lo.x - c.x, lo.y - c.y) > 450) continue;
+    var e = bots.filter(function(o){ return o.id === eid; })[0]; if(!e || !e.alive) continue;
+    var k = 1 + 0.6 * (1 - age / (10 * TICK_HZ));
+    if(k > best) best = k;
+  }
+  return best;
+}
 
 // =====================================================================
 // НОВЫЙ ВЗГЛЯД (v141): одна оценка вместо очереди из ~15 функций.
@@ -229,13 +241,19 @@ function bzWalk(){
 // доля × LOOK.watchedNbr. Было: «вход видит свой» проверялся только у самого входа в зону бота — угроза из A Site текла в Jungle через Cross,
 // хотя проход A Site → Cross держал CT1 с Triple Box
 function nbrThreat(team, j, nn, zb){
-  var W = bzWalk(), t = 0, PW = PORTAL_W[team] || {};
+  var W = bzWalk(), t = 0, PW = PORTAL_W[team] || {}, mateZ = {}, mateZs = [];
+  if(typeof bots !== "undefined") bots.forEach(function(o){
+    if(!o.alive || o.team !== team) return;
+    var mz = bzOf(o.x, o.y, o.z); if(mz >= 0 && !mateZ[mz]){ mateZ[mz] = 1; mateZs.push(mz); }
+  });
+  var nnMate = !!mateZ[nn];
   for(var k=0;k<W.length;k++){ if(k === j || k === zb) continue;
     var dn = W[k][nn]; if(!(dn < W[k][j])) continue;
     if(k !== nn && !reachPossible(team, k)) continue;
     var bk = beliefZoneKnown(team, k); if(bk > 0){
-      var seen = k !== nn && BZ.nbr[nn].some(function(p){ return PW[p+","+nn] && W[k][p] + W[p][nn] <= dn + 1; });
-      t += bk * DM.exp(-dn / LOOK.nearPx) * (seen ? LOOK.watchedNbr : 1); } }
+      var onWayMate = !nnMate && mateZs.some(function(u){ return u !== j && u !== zb && W[k][u] + W[u][nn] <= dn + 24; });
+      var seen = k !== nn && BZ.nbr[nn].some(function(p){ return (PW[p+","+nn] || mateZ[p]) && W[k][p] + W[p][nn] <= dn + 1; });
+      t += bk * DM.exp(-dn / LOOK.nearPx) * (nnMate ? LOOK.mateThere : ((seen || onWayMate) ? LOOK.watchedNbr : 1)); } }
   return t;
 }
 // (v261, В5) шум слышен, а видимого угла, откуда выйдет враг, нет (стоит в углу за ящиком) — игрок всё равно
