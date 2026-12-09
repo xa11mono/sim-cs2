@@ -256,7 +256,7 @@ function bombTick(){
   if(bomb.state === "carried"){
     var c = bomb.carrier;
     if(!c || !c.alive){ if(c && c.planting) soundEv("sndBomb", "stopPlant", c.baseX, c.baseY); dropBomb(c); return; }
-    bomb.x = c.x; bomb.y = c.y;
+    bomb.x = c.x; bomb.y = c.y; navSetZ(bomb, c.z);
     // плант: носитель на сайте цели во время execute, врага прямо сейчас не видит
     var tac = teamTac.T;
     var site = tac && SITES[tac.site];
@@ -331,6 +331,7 @@ function bombTick(){
     // энтри и AWP бомбу на бегу не подбирают (им лезть первыми) — только тот, кто
     // за ней послан, или если нас осталось двое
     var pick = bots.filter(function(b){ return b.team==="T" && b.alive && DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) < 36 &&
+      (b.z == null || bomb.z == null || Math.abs(b.z - bomb.z) <= FLOOR_TIER_Z) &&
       !((b.tRole === "entry" || b.tRole === "awp") && aliveTp > 2 && !(teamTac.T && teamTac.T.fetchId === b.id)); })[0];
     if(pick){ bomb.state = "carried"; bomb.carrier = pick; logEvent(pick.id+" подобрал бомбу"); }
   } else if(bomb.state === "planted"){
@@ -375,7 +376,7 @@ function bombTick(){
       // у бомбы; иначе — кто у бомбы (раньше — первый по списку ботов). Перед стартом — успеет ли, по своей оценке времени: игрок оценивает таймер по
       // писку и может ошибиться на доли секунды (владелец: «может не хватить 0,001 секунды»): ошибка — DEFUSE_JUDGE с × (1,5 − дисциплина), знак — жребий;
       // по оценке не успевает — не садится (сам таймер бомбы и дефуз — точные)
-      var atB = bots.filter(function(b){ return b.team==="CT" && b.alive && b.state==="patrol" && DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) < DEFUSE_R && defuseSees(b); });
+      var atB = bots.filter(function(b){ return b.team==="CT" && b.alive && b.state==="patrol" && DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) < DEFUSE_R && (b.z == null || bomb.z == null || Math.abs(b.z - bomb.z) <= FLOOR_TIER_Z) && defuseSees(b); });
       var cand = (bomb.retake && atB.filter(function(b){ return b.id === bomb.retake.defId; })[0]) || atB[0];
       var dTicks = cand ? (cand.kit ? DEFUSE_KIT_TICKS : DEFUSE_TICKS) : 0;
       if(cand && !cand.defusing && cand._djT !== bomb.plantTick){ cand._djT = bomb.plantTick;

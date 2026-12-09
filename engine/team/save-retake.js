@@ -148,7 +148,15 @@ function pickSaveSpotT(b){
 // (п.6/30 владельца 29.10, м1 р8: лайнап выбран по пути 1100, а шёл 2046 — с v469 движение платит за известных врагов, а длина «сколько
 // идти» считалась без этого) длина — того же пути, по которому бот пойдёт (цена команды за известных врагов, его полоса)
 function pathLenTo(b, x, y, tz){
-  var Q = PATHQ_Q, kz = tz != null ? ","+Math.round(tz/32) : "", p = pathQ("l"+b.team+"|"+b.id+"|"+Math.round(b.baseX/Q)+","+Math.round(b.baseY/Q)+","+Math.round((b.z||0)/32)+">"+Math.round(x/Q)+","+Math.round(y/Q)+kz, function(){ return buildWaypointPath(b.baseX, b.baseY, b.z, x, y, tz != null ? tz : 0, b.team, botLane(b)); });
+  var Q = PATHQ_Q, kz = tz != null ? ","+Math.round(tz/32) : "";
+  var gv = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
+  var av = typeof botAvoidClimbs === "function" ? botAvoidClimbs(b) : undefined;
+  var fSig = typeof pathFireSig === "function" ? pathFireSig() : "";
+  var avSig = av ? Array.from(av).sort().join(",") : "";
+  var kp = typeof knownPathSpots === "function" ? knownPathSpots(b.team) : [];
+  var kpSig = kp.length ? kp.map(function(q){ return Math.round(q.x/32)+","+Math.round(q.y/32); }).join(";") : "";
+  var key = "l"+gv+"|"+b.team+"|"+b.id+(b.walking?"|w":"")+"|"+Math.round(b.baseX/Q)+","+Math.round(b.baseY/Q)+","+Math.round((b.z||0)/32)+">"+Math.round(x/Q)+","+Math.round(y/Q)+kz+(fSig?"|f"+fSig:"")+(avSig?"|a"+avSig:"")+(kpSig?"|k"+kpSig:"");
+  var p = pathQ(key, function(){ return buildWaypointPath(b.baseX, b.baseY, b.z, x, y, tz != null ? tz : 0, b.team, botLane(b), b.walking, av); });
   if(!p || !p.length){
     var d0 = DM.hypot(x - b.baseX, y - b.baseY);
     return d0 < 64 && navSameFloorZ(b.z, tz, FLOOR_TIER_Z) ? d0 : Infinity;

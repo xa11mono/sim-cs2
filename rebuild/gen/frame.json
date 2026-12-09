@@ -1590,6 +1590,12 @@
     "buildWaypointPath"
    ]
   },
+  "LADDERS_PHYS": {
+   "from": "levels.js",
+   "via": [
+    "buildWaypointPath"
+   ]
+  },
   "LADDER_SPEED": {
    "from": "levels.js",
    "via": [
@@ -2093,6 +2099,12 @@
   },
   "WPM": {
    "from": "path-search.js",
+   "via": [
+    "buildWaypointPath"
+   ]
+  },
+  "WSPEED": {
+   "from": "items.js",
    "via": [
     "buildWaypointPath"
    ]

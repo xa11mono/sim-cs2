@@ -121,10 +121,11 @@ function jumpFaceWait(bot, a, to){
 // перекидывало между этажами и он «трясся»
 var CLIMB_FLOOR_TOL = NAV_FLOOR_TOL, CLIMB_MID_R = 50, CLIMB_MAX_STEP = 76;   // См. v541/v549: единый допуск высоты (NAV_FLOOR_TOL), радиус поиска опоры, максимальная высота одного шага.
 var GAP_NEAR = 8, JUMP_NEAR_WAIT = 16;   // JUMP_NEAR_WAIT — тиков (0,25 с), проектное число (v551)   // (v546) ед. карты: у точки отталкивания — прыгает (проектное число)
-var LADDERS = null, LADDER_SPEED = 150, LADDER_NEAR = 40, LADDER_SEEK = 260, LADDER_FAR = 150;
+var LADDERS = null, LADDERS_PHYS = false, LADDER_SPEED = 150, LADDER_NEAR = 40, LADDER_SEEK = 260, LADDER_FAR = 150;
 var CLIMB_BY_EDGE = {}, CLIMB_AT = {};   // (v551) подъём из демок по связи графа; по точке приземления в пути (navGapKey)
 function laddersBuild(){
   LADDERS = []; CLIMB_BY_EDGE = {}; CLIMB_AT = {};
+  LADDERS_PHYS = typeof planPhysicalJump === "function" && typeof nadeTraceFn === "function" && typeof m3Game === "function" && typeof WSPEED !== "undefined" && !!WSPEED && typeof NADE_P !== "undefined" && !!NADE_P && typeof WEAPONS !== "undefined";
   var byId = {}; NAVAREAS.forEach(function(a){ byId[a.id] = a; });
   var cen = function(a){ var x = 0, y = 0; a.points.forEach(function(p){ x += p.x; y += p.y; }); return {x: x/a.points.length, y: y/a.points.length}; };
   ((MAP.navmesh && MAP.navmesh.ladders) || []).forEach(function(l){
@@ -137,17 +138,12 @@ function laddersBuild(){
   });
   // (v372) подъёмы из демок: точки низа и верха — где лезли про, время — медиана из демок; только вверх (вниз — спрыгнуть)
   ((MAP.climbs && MAP.climbs.climbs) || []).forEach(function(c){
-    if(LADDERS.some(function(L){ return L.up && DM.hypot(L.lo.x-c.lo.x, L.lo.y-c.lo.y) < 15 && DM.hypot(L.hi.x-c.hi.x, L.hi.y-c.hi.y) < 15 && Math.abs(L.hi.z-c.hi.z) < 20; })) return;
-    // (v375, отметка владельца: CT0 «застряли, не следуют расстановке» — лез на ящик и падал по кругу) точка верха из демок бывает
-    // на краю участка, не внутри: бот «залезал» и тут же падал на пол под ним. Концы подъёма — внутрь своих участков
-    // (v541, отметка владельца 10.11 «он всё равно залазит вот так»: точка верха из демок — где игрок первый раз на высоте верха, это ещё
-    // прыжок рядом с ящиком (118 из 123 подъёмов Mirage — без пола под точкой); раньше её тянуло к центру участка верха — бот «плыл» 150 ед.
-    // по воздуху к середине ящика) конец подъёма — ближайшая к точке из демок точка своего участка, у самого края (navClampInto)
     var inside = function(e){ var a = byId[e.area]; if(!a || pointInPoly(e.x, e.y, a.points)) return {x:e.x, y:e.y, z:e.z, area:e.area};
       var q = navClampInto(a, e.x, e.y); return {x:q.x, y:q.y, z:e.z, area:e.area}; };
+    var lo = inside(c.lo), hi = inside(c.hi), M3 = m3();
+    if(LADDERS.some(function(L){ return L.up && L.lo.area === lo.area && L.hi.area === hi.area && DM.hypot(L.lo.x-lo.x, L.lo.y-lo.y) < 15 && DM.hypot(L.hi.x-hi.x, L.hi.y-hi.y) < 15 && Math.abs(L.hi.z-hi.z) < 20; })) return;
     // (v405, отметка владельца 22.10, Mirage у Palace Entry: «там забор так не перепрыгнуть») верх подъёма, где в 3D-геометрии нет пола
     // на его высоте (± CLIMB_FLOOR_TOL) — узкий верх стены, на котором стоит участок .nav, — не подъём: путь вёл через него на −42
-    var hi = inside(c.hi), M3 = m3();
     if(M3 && !m3Floors(M3, hi.x, hi.y).some(function(z){ return Math.abs(z - hi.z) <= CLIMB_FLOOR_TOL; })) return;
     // (v533, владелец 10.11: «залезают на уступ 122 ед. напрямую, а должны через соседний ящик») подъём выше одного прыжка — через стоянку
     // на промежуточном ящике (c.mid, из демок): бот лезет низ → стоянка → верх, а не по прямой сквозь стену
@@ -165,12 +161,27 @@ function laddersBuild(){
     // приседом). Сборщик подъёмов принимал шаг до прыжок + 25 (допуск высоты навмеша), а высота навмеша — центр участка, не пол у края.
     // Теперь каждый шаг подъёма — по 3D: пол внизу (у точки низа) → поверхность стоянки → поверхность верха; шаг выше CLIMB_MAX_STEP — подъёма
     // нет (так же, как в редакторе высот: «не пройти»). Подъём через промежуточный ящик, где оба шага — прыжки, остаётся
-    var lo = inside(c.lo);
     if(M3){ var fLo = m3FloorAt(M3, lo.x, lo.y, lo.z + 18), fHi = m3Floors(M3, hi.x, hi.y).filter(function(z){ return Math.abs(z - hi.z) <= CLIMB_FLOOR_TOL; })[0];
       if(fLo == null || fHi == null) return;
       var steps = mid ? [mid.z - fLo, fHi - mid.z] : [fHi - fLo];
       // Частота из демок ранжирует доступные переходы. Для каждого шага нужна физически достижимая опора.
-      if(steps.some(function(d){ return d > CLIMB_MAX_STEP; })) return; }
+      if(steps.some(function(d){ return d > CLIMB_MAX_STEP; })) return;
+      if(LADDERS_PHYS){
+        var pTr = nadeTraceFn(), gLoP = m3Game(M3, lo.x, lo.y);
+        var fLoNear = typeof m3FloorNearNav === "function" ? m3FloorNearNav(M3, lo.x, lo.y, lo.z) : fLo;
+        var stP = {x: gLoP[0], y: gLoP[1], z: fLoNear, vx: 0, vy: 0, vz: 0, onGround: true, crouch: false};
+        var prBot = {walking: false, crouching: false, weapon: WEAPONS.AK};
+        if(mid && typeof planTwoLegJump === "function"){
+          var pair = planTwoLegJump(prBot, stP, mid, hi, M3, pTr);
+          if(!pair) return;
+          mid = pair.mid;
+        } else {
+          var l1 = planPhysicalJump(prBot, stP, mid || hi, M3, pTr);
+          if(!l1) return;
+          if(mid && !planPhysicalJump(prBot, l1.land, hi, M3, pTr)) return;
+        }
+      }
+    }
     var Lc = {lo:lo, hi:hi, up:true, sec:c.sec, n:c.n || 0, mid:mid ? {x:mid.x, y:mid.y, z:mid.z} : null, Y: c.yaw0 != null ? {yaw0:c.yaw0, yaw1:c.yaw1, yawM:c.yawM != null ? c.yawM : null} : null};   // (v549) взгляд из демок — углы на карте
     LADDERS.push(Lc);
     // (v551, владелец 11.11, Van: «идёт к треугольнику и прыгает оттуда») подъём по связи графа «низ → верх» — тот, по которому путь построен
@@ -219,10 +230,15 @@ function botAvoidClimbs(bot){
 function navStartJumpLink(bot,climb,from){
   var status=startPhysicalClimb(bot,climb);
   if(status==="settling") return false;
+  if(status==="blocked-body"){
+    bot._climbWait = (bot._climbWait || 0) + 1;
+    if(bot._climbWait <= 24){ moveSpeed(bot, 0, "climb-wait"); return false; }
+  }
+  bot._climbWait = 0;
   if(m3() && !climb.physical){
     var ek=from.area+">"+climb.to.area;
     var bc=bot._badClimbs || navSetBadClimbs(bot,{});
-    bc[ek]=tick + 10*TICK_HZ;
+    bc[ek]=tick + (status === "blocked-body" ? 4*TICK_HZ : 10*TICK_HZ);
     var goal=bot.path[bot.path.length-1], avoid=botAvoidClimbs(bot);
     var path=goal ? buildWaypointPath(bot.baseX,bot.baseY,bot.z,goal[0],goal[1],goal[2],bot.team,botLane(bot),bot.walking,avoid) : [];
     if((!path || !path.length) && goal && avoid && avoid.size>1)
@@ -246,6 +262,7 @@ function ladderTick(bot){
       var z = C.from.z + (C.to.z-C.from.z)*progress;
       if(Math.max(Math.abs(bot.baseX-x), Math.abs(bot.baseY-y), Math.abs(bot.z-z)) > 1e-6){
         navSetClimb(bot, null);
+        moveSetPhysicalMotion(bot, null);
         return false;
       }
     }
@@ -268,7 +285,7 @@ function ladderTick(bot){
     if(C.G && C.G.bow){ var Lc = DM.hypot(B.x - A.x, B.y - A.y), th = DM.atan2(B.y - A.y, B.x - A.x), k = 4*C.G.bow*Lc*e*(1 - e);
       bot.baseX = moveSetX(bot, bot.x - DM.sin(th)*k); bot.baseY = moveSetY(bot, bot.y + DM.cos(th)*k); }
     bot.curSpeed = LADDER_SPEED/2.5;
-    if(p >= 1){ navSetZ(bot, C.to.z); navSetArea(bot, C.to.area); navSetClimb(bot, null); bot.path = []; bot.pathIdx = 0; if(C.jump) landLook(bot); if(C.jump) landSound(bot, false, C.gap && !(C.G && C.G.walkOk) ? "gap" : "up"); }   // (v549) щель, где про прыгают и с шага, — на шифте тихо
+    if(p >= 1){ navSetZ(bot, C.to.z); navSetArea(bot, C.to.area); navSetClimb(bot, null); moveSetPhysicalMotion(bot, null); bot.path = []; bot.pathIdx = 0; if(C.jump) landLook(bot); if(C.jump) landSound(bot, false, C.gap && !(C.G && C.G.walkOk) ? "gap" : "up"); }   // (v549) щель, где про прыгают и с шага, — на шифте тихо
     return true;
   }
   if(bot.z == null || !bot.path || bot.pathIdx >= bot.path.length) return false;
@@ -679,7 +696,7 @@ function inFire(x, y, z){
   return null;
 }
 // (17.11, перестройка — модули) запись извне — только через хозяина (импорт модуля только для чтения): лестницы сбрасывает пересборка навмеша (paths)
-function laddersReset(){ LADDERS = null; }
+function laddersReset(){ LADDERS = null; LADDERS_PHYS = false; }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function navSetArea(bot, value){ return bot._area = value; }
@@ -688,4 +705,4 @@ function navSetClimb(bot, value){ return bot._climb = value; }
 function navSetFall(bot, value){ return bot._fall = value; }
 function navSetLandAt(bot, value){ return bot._landAt = value; }
 function navSetZ(bot, value){ return bot.z = value; }
-function levelsRoundReset(b){ navSetBadClimbs(b, null); b._jumpPrep = null; }
+function levelsRoundReset(b){ navSetBadClimbs(b, null); b._jumpPrep = null; b._climbWait = 0; }

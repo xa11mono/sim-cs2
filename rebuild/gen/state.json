@@ -549,8 +549,9 @@
    "init": "ObjectExpression",
    "w": {},
    "m": {
-    "beliefBuild · reach": 16,
+    "beliefBuild · reach": 17,
     "bzOf · reach": 1,
+    "bzPortalReset · look-threat": 1,
     "bzPortals · look-threat": 3,
     "infoNext · ct-early": 1,
     "outwardLook · ct-setup": 1
@@ -575,10 +576,10 @@
     "look-arbiter": 6,
     "look-debug": 16,
     "look-peek": 17,
-    "look-threat": 29,
+    "look-threat": 30,
     "lurker": 4,
     "position": 1,
-    "reach": 56,
+    "reach": 59,
     "save-retake": 3,
     "self": 1,
     "sites-spots": 8,
@@ -595,6 +596,7 @@
    "decl": "look-threat.js:212",
    "init": "Literal",
    "w": {
+    "bzPortalReset · look-threat": 1,
     "bzWalk · look-threat": 1
    },
    "m": {},
@@ -1650,7 +1652,7 @@
    "snap": true
   },
   "DEF_POS_CATALOG": {
-   "decl": "sites-spots.js:95",
+   "decl": "sites-spots.js:106",
    "init": "Literal",
    "w": {
     "buildSites · sites-spots": 1,
@@ -1821,7 +1823,7 @@
     "look-threat": 16,
     "lurker": 20,
     "modes": 14,
-    "move": 49,
+    "move": 57,
     "navmesh": 4,
     "path-search": 21,
     "paths": 12,
@@ -1903,7 +1905,7 @@
    "snap": true
   },
   "ED_CACHE": {
-   "decl": "sites-spots.js:328",
+   "decl": "sites-spots.js:339",
    "init": "ObjectExpression",
    "w": {
     "buildSites · sites-spots": 1
@@ -2004,7 +2006,7 @@
    "snap": true
   },
   "EXP_CACHE": {
-   "decl": "sites-spots.js:328",
+   "decl": "sites-spots.js:339",
    "init": "ObjectExpression",
    "w": {
     "buildSites · sites-spots": 1
@@ -2018,7 +2020,7 @@
    "snap": true
   },
   "EXP_WARM": {
-   "decl": "sites-spots.js:328",
+   "decl": "sites-spots.js:339",
    "init": "Literal",
    "w": {
     "buildSites · sites-spots": 1,
@@ -2066,7 +2068,7 @@
    "snap": true
   },
   "FALL_G": {
-   "decl": "levels.js:462",
+   "decl": "levels.js:479",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2200,7 +2202,7 @@
    "snap": true
   },
   "FIRE_BODY": {
-   "decl": "levels.js:651",
+   "decl": "levels.js:668",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2221,7 +2223,7 @@
    "snap": true
   },
   "FIRE_DZ": {
-   "decl": "levels.js:655",
+   "decl": "levels.js:672",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2418,7 +2420,7 @@
    "snap": true
   },
   "FLOOR_HEAD": {
-   "decl": "levels.js:579",
+   "decl": "levels.js:596",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2433,6 +2435,7 @@
    "w": {},
    "m": {},
    "r": {
+    "bomb": 2,
     "save-retake": 1,
     "task": 1,
     "tick-step": 2
@@ -2866,7 +2869,7 @@
    "snap": "нет: UI"
   },
   "HGT_NEAR": {
-   "decl": "levels.js:572",
+   "decl": "levels.js:589",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2912,7 +2915,7 @@
    "snap": "нет: UI"
   },
   "HGT_TOP": {
-   "decl": "levels.js:567",
+   "decl": "levels.js:584",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4039,6 +4042,20 @@
    },
    "snap": "нет: STATIC"
   },
+  "LADDERS_PHYS": {
+   "decl": "levels.js:124",
+   "init": "Literal",
+   "w": {
+    "laddersBuild · levels": 1,
+    "laddersReset · levels": 1
+   },
+   "m": {},
+   "r": {
+    "levels": 1,
+    "round": 2
+   },
+   "snap": "нет: STATIC"
+  },
   "LADDER_FAR": {
    "decl": "levels.js:124",
    "init": "Literal",
@@ -4461,7 +4478,7 @@
    "w": {},
    "m": {},
    "r": {
-    "task": 1,
+    "task": 2,
     "throw-checks": 1
    },
    "snap": true
@@ -4561,7 +4578,7 @@
    "m": {},
    "r": {
     "geometry3d": 6,
-    "levels": 7,
+    "levels": 12,
     "self": 4
    },
    "snap": "нет: STATIC"
@@ -4659,7 +4676,7 @@
     "plan": 3,
     "position": 4,
     "pro-positions": 1,
-    "reach": 9,
+    "reach": 13,
     "roles": 2,
     "rosters": 3,
     "round": 2,
@@ -5726,7 +5743,7 @@
    "snap": true
   },
   "NAV_GAP_TOL": {
-   "decl": "levels.js:398",
+   "decl": "levels.js:415",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5749,7 +5766,9 @@
    "m": {},
    "r": {
     "bomb": 2,
-    "path-search": 4
+    "path-search": 4,
+    "save-retake": 2,
+    "sites-spots": 2
    },
    "snap": "нет: счётчик версий мутаций zoneGraph в памяти экземпляра"
   },
@@ -5845,7 +5864,7 @@
    "snap": true
   },
   "NAV_LINK_CHECK": {
-   "decl": "sites-spots.js:43",
+   "decl": "sites-spots.js:54",
    "init": "Literal",
    "w": {
     "navLinkCheck · sites-spots": 1
@@ -5877,7 +5896,7 @@
    "snap": true
   },
   "NAV_NEAR_DIRS": {
-   "decl": "levels.js:382",
+   "decl": "levels.js:399",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -5887,7 +5906,7 @@
    "snap": true
   },
   "NAV_OFF_R": {
-   "decl": "levels.js:515",
+   "decl": "levels.js:532",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5917,7 +5936,7 @@
    "snap": true
   },
   "NAV_STEP_TOL": {
-   "decl": "levels.js:398",
+   "decl": "levels.js:415",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5945,7 +5964,7 @@
    "snap": true
   },
   "NAV_UNLINKED": {
-   "decl": "levels.js:603",
+   "decl": "levels.js:620",
    "init": "ArrayExpression",
    "w": {},
    "m": {
@@ -5982,7 +6001,7 @@
    "snap": "нет: STATIC"
   },
   "NEAR_P_SAME": {
-   "decl": "sites-spots.js:24",
+   "decl": "sites-spots.js:35",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6324,13 +6343,13 @@
    "init": "ObjectExpression",
    "w": {
     "pathCacheReset · sites-spots": 1,
-    "pathQ · sites-spots": 1
+    "pathQ · sites-spots": 2
    },
    "m": {
     "pathQ · sites-spots": 1
    },
    "r": {
-    "sites-spots": 2
+    "sites-spots": 4
    },
    "snap": "нет: живые записи (не старше PATHQ_TTL) — __ext снимка (Т-1, marks.js mkSnapExt)"
   },
@@ -6339,7 +6358,7 @@
    "init": "Literal",
    "w": {
     "pathCacheReset · sites-spots": 1,
-    "pathQ · sites-spots": 2
+    "pathQ · sites-spots": 3
    },
    "m": {},
    "r": {
@@ -6365,7 +6384,7 @@
    "w": {},
    "m": {},
    "r": {
-    "sites-spots": 1
+    "sites-spots": 2
    },
    "snap": true
   },
@@ -6497,7 +6516,7 @@
    "snap": "нет"
   },
   "PLANT_CELL": {
-   "decl": "sites-spots.js:290",
+   "decl": "sites-spots.js:301",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7278,7 +7297,7 @@
     "fight": 10,
     "items": 1,
     "levels": 1,
-    "move": 14,
+    "move": 16,
     "path-search": 4,
     "position": 2,
     "problem-watch": 2,
@@ -7374,7 +7393,7 @@
    "snap": true
   },
   "REACH": {
-   "decl": "reach.js:186",
+   "decl": "reach.js:206",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -7392,7 +7411,7 @@
    "snap": true
   },
   "REACH_E": {
-   "decl": "reach.js:186",
+   "decl": "reach.js:206",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -7405,7 +7424,7 @@
    "snap": true
   },
   "REACH_SRC": {
-   "decl": "reach.js:186",
+   "decl": "reach.js:206",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -7849,7 +7868,7 @@
    "snap": "нет: UI"
   },
   "RT_GAP": {
-   "decl": "save-retake.js:247",
+   "decl": "save-retake.js:255",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7860,7 +7879,7 @@
    "snap": true
   },
   "RT_WAIT": {
-   "decl": "save-retake.js:247",
+   "decl": "save-retake.js:255",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7901,7 +7920,7 @@
    "snap": true
   },
   "RUN_MATCH": {
-   "decl": "round.js:309",
+   "decl": "round.js:314",
    "init": "Literal",
    "w": {
     "runMatch · round": 2
@@ -7915,7 +7934,7 @@
    "snap": "нет: STATIC"
   },
   "RUN_MATCH_SUB": {
-   "decl": "round.js:310",
+   "decl": "round.js:315",
    "init": "Literal",
    "w": {
     "runMatch · round": 1
@@ -8559,7 +8578,7 @@
     "lineups": 2,
     "lurker": 1,
     "modes": 1,
-    "move": 5,
+    "move": 6,
     "path-search": 1,
     "paths": 2,
     "plan": 5,
@@ -8671,7 +8690,7 @@
    "snap": true
   },
   "STEP_BODY_Z": {
-   "decl": "levels.js:622",
+   "decl": "levels.js:639",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8681,13 +8700,13 @@
    "snap": true
   },
   "STEP_UP_Z": {
-   "decl": "levels.js:622",
+   "decl": "levels.js:639",
    "init": "BinaryExpression",
    "w": {},
    "m": {},
    "r": {
     "levels": 5,
-    "move": 12,
+    "move": 14,
     "path-search": 7,
     "throw-checks": 2,
     "tick-jump": 2,
@@ -8859,7 +8878,7 @@
    "snap": true
   },
   "TASK_STUCK_SEC": {
-   "decl": "task.js:467",
+   "decl": "task.js:468",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9048,7 +9067,7 @@
     "lab": 12,
     "lab-chapters": 4,
     "lab-rec": 4,
-    "levels": 8,
+    "levels": 9,
     "lineups": 19,
     "look": 10,
     "look-arbiter": 3,
@@ -9057,7 +9076,7 @@
     "look-threat": 5,
     "lurker": 23,
     "modes": 2,
-    "move": 8,
+    "move": 9,
     "nav-zones": 4,
     "observer": 10,
     "path-search": 1,
@@ -9707,7 +9726,7 @@
    "r": {
     "fight": 1,
     "levels": 1,
-    "move": 3,
+    "move": 4,
     "path-search": 1,
     "paths": 1,
     "throw-checks": 1,
@@ -9939,6 +9958,7 @@
     "items": 17,
     "killfeed": 2,
     "knowledge": 2,
+    "levels": 2,
     "map-cover": 3,
     "modes": 8,
     "position": 1,
@@ -10085,7 +10105,8 @@
    "w": {},
    "m": {},
    "r": {
-    "items": 1
+    "items": 1,
+    "levels": 2
    },
    "snap": true
   },
@@ -10193,7 +10214,7 @@
     "look-threat": 2,
     "nav-zones": 3,
     "pro-positions": 1,
-    "reach": 5,
+    "reach": 6,
     "sites-spots": 4,
     "timeout": 1,
     "view3d": 1,
@@ -10454,7 +10475,7 @@
     "beliefBuild · reach": 1
    },
    "r": {
-    "reach": 5
+    "reach": 8
    },
    "snap": "нет"
   },
@@ -10534,7 +10555,7 @@
    "snap": "нет: STATIC"
   },
   "_rtw": {
-   "decl": "save-retake.js:248",
+   "decl": "save-retake.js:256",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -10641,7 +10662,7 @@
    "snap": true
   },
   "belief": {
-   "decl": "reach.js:152",
+   "decl": "reach.js:172",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -10657,7 +10678,7 @@
    "snap": true
   },
   "beliefLast": {
-   "decl": "reach.js:174",
+   "decl": "reach.js:194",
    "init": "ObjectExpression",
    "w": {
     "beliefReset · reach": 1
@@ -10676,7 +10697,7 @@
    "snap": true
   },
   "beliefSeen": {
-   "decl": "reach.js:168",
+   "decl": "reach.js:188",
    "init": "ObjectExpression",
    "w": {
     "beliefReset · reach": 1
@@ -10713,7 +10734,7 @@
    "r": {
     "assist": 5,
     "belief": 2,
-    "bomb": 94,
+    "bomb": 99,
     "brain-ct": 6,
     "brain-ct-players": 6,
     "brain-t": 78,
@@ -10758,7 +10779,7 @@
     "scoreboard": 11,
     "self": 7,
     "shoot": 2,
-    "smoke-react": 5,
+    "smoke-react": 4,
     "sound": 9,
     "task": 16,
     "team": 4,
@@ -11389,6 +11410,7 @@
     "replay": 2,
     "round": 1,
     "self": 1,
+    "sites-spots": 3,
     "throw": 1,
     "tick-step": 2,
     "view3d-frame": 2
@@ -12793,7 +12815,7 @@
    "snap": true
   },
   "spotCache": {
-   "decl": "sites-spots.js:324",
+   "decl": "sites-spots.js:335",
    "init": "ObjectExpression",
    "w": {
     "buildSites · sites-spots": 1,
@@ -13085,8 +13107,8 @@
     "save-retake": 24,
     "scoreboard": 6,
     "self": 24,
-    "shoot": 41,
-    "sites-spots": 3,
+    "shoot": 40,
+    "sites-spots": 5,
     "smoke": 11,
     "smoke-react": 51,
     "sound": 41,
@@ -13662,15 +13684,15 @@
   },
   "_aft": {
    "w": [
-    "task.js:496 afterTaskPick",
-    "task.js:501 afterTaskPick"
+    "task.js:497 afterTaskPick",
+    "task.js:502 afterTaskPick"
    ],
    "lit": [],
    "r": 3
   },
   "_aftSaid": {
    "w": [
-    "task.js:502 afterTaskPick"
+    "task.js:503 afterTaskPick"
    ],
    "lit": [],
    "r": 2
@@ -13733,23 +13755,23 @@
   },
   "_apBest": {
    "w": [
-    "task.js:541 updatePost",
-    "task.js:542 updatePost"
+    "task.js:539 updatePost",
+    "task.js:540 updatePost"
    ],
    "lit": [],
    "r": 3
   },
   "_apId": {
    "w": [
-    "task.js:541 updatePost"
+    "task.js:539 updatePost"
    ],
    "lit": [],
    "r": 2
   },
   "_apT": {
    "w": [
-    "task.js:541 updatePost",
-    "task.js:542 updatePost"
+    "task.js:539 updatePost",
+    "task.js:540 updatePost"
    ],
    "lit": [],
    "r": 3
@@ -13770,7 +13792,7 @@
   },
   "_area": {
    "w": [
-    "levels.js:685 navSetArea"
+    "levels.js:702 navSetArea"
    ],
    "lit": [],
    "r": 21
@@ -13812,7 +13834,7 @@
   },
   "_badClimbs": {
    "w": [
-    "levels.js:686 navSetBadClimbs"
+    "levels.js:703 navSetBadClimbs"
    ],
    "lit": [],
    "r": 3
@@ -13900,10 +13922,19 @@
   },
   "_climb": {
    "w": [
-    "levels.js:687 navSetClimb"
+    "levels.js:704 navSetClimb"
    ],
    "lit": [],
-   "r": 28
+   "r": 30
+  },
+  "_climbWait": {
+   "w": [
+    "levels.js:234 navStartJumpLink",
+    "levels.js:237 navStartJumpLink",
+    "levels.js:708 levelsRoundReset"
+   ],
+   "lit": [],
+   "r": 5
   },
   "_clr": {
    "w": [
@@ -14016,35 +14047,35 @@
   },
   "_detour": {
    "w": [
-    "task.js:563 taskSetDetour"
+    "task.js:561 taskSetDetour"
    ],
    "lit": [],
    "r": 7
   },
   "_detourTry": {
    "w": [
-    "move.js:227 moveSetDetourTry"
+    "move.js:229 moveSetDetourTry"
    ],
    "lit": [],
    "r": 2
   },
   "_djErr": {
    "w": [
-    "bomb.js:383 bombTick"
+    "bomb.js:384 bombTick"
    ],
    "lit": [],
    "r": 0
   },
   "_djLog": {
    "w": [
-    "bomb.js:384 bombTick"
+    "bomb.js:385 bombTick"
    ],
    "lit": [],
    "r": 0
   },
   "_djT": {
    "w": [
-    "bomb.js:381 bombTick"
+    "bomb.js:382 bombTick"
    ],
    "lit": [],
    "r": 0
@@ -14262,7 +14293,7 @@
   },
   "_fall": {
    "w": [
-    "levels.js:688 navSetFall"
+    "levels.js:705 navSetFall"
    ],
    "lit": [],
    "r": 8
@@ -14357,7 +14388,7 @@
   },
   "_fillLock": {
    "w": [
-    "task.js:564 taskSetFillLock"
+    "task.js:562 taskSetFillLock"
    ],
    "lit": [],
    "r": 3
@@ -14394,14 +14425,14 @@
   },
   "_fireExit": {
    "w": [
-    "move.js:225 moveSetFireExit"
+    "move.js:227 moveSetFireExit"
    ],
    "lit": [],
    "r": 10
   },
   "_fireExitFire": {
    "w": [
-    "move.js:226 moveSetFireExitFire"
+    "move.js:228 moveSetFireExitFire"
    ],
    "lit": [],
    "r": 2
@@ -14443,7 +14474,7 @@
   },
   "_flee": {
    "w": [
-    "bomb.js:417 bombSetFlee"
+    "bomb.js:418 bombSetFlee"
    ],
    "lit": [],
    "r": 3
@@ -14464,16 +14495,16 @@
   },
   "_flx": {
    "w": [
-    "levels.js:466 navFollowFloor",
-    "levels.js:473 navFollowFloor"
+    "levels.js:483 navFollowFloor",
+    "levels.js:490 navFollowFloor"
    ],
    "lit": [],
    "r": 3
   },
   "_fly": {
    "w": [
-    "levels.js:466 navFollowFloor",
-    "levels.js:473 navFollowFloor"
+    "levels.js:483 navFollowFloor",
+    "levels.js:490 navFollowFloor"
    ],
    "lit": [],
    "r": 3
@@ -14777,8 +14808,8 @@
   },
   "_jnw": {
    "w": [
-    "levels.js:282 ladderTick",
-    "levels.js:346 ladderTick"
+    "levels.js:299 ladderTick",
+    "levels.js:363 ladderTick"
    ],
    "lit": [],
    "r": 4
@@ -14793,8 +14824,8 @@
   "_jumpPrep": {
    "w": [
     "levels.js:107 jumpFaceWait",
-    "levels.js:352 ladderTick",
-    "levels.js:691 levelsRoundReset"
+    "levels.js:369 ladderTick",
+    "levels.js:708 levelsRoundReset"
    ],
    "lit": [],
    "r": 6
@@ -14876,7 +14907,7 @@
   },
   "_landAt": {
    "w": [
-    "levels.js:689 navSetLandAt"
+    "levels.js:706 navSetLandAt"
    ],
    "lit": [],
    "r": 3
@@ -15179,8 +15210,8 @@
   },
   "_nearBombT": {
    "w": [
-    "save-retake.js:510 retakeDefGo",
-    "save-retake.js:511 retakeDefGo"
+    "save-retake.js:518 retakeDefGo",
+    "save-retake.js:519 retakeDefGo"
    ],
    "lit": [],
    "r": 4
@@ -15338,8 +15369,8 @@
   },
   "_overV": {
    "w": [
-    "levels.js:590 floorViewReset",
-    "levels.js:597 floorViewTick"
+    "levels.js:607 floorViewReset",
+    "levels.js:614 floorViewTick"
    ],
    "lit": [],
    "r": 5
@@ -15614,7 +15645,7 @@
   },
   "_probeLock": {
    "w": [
-    "task.js:565 taskSetProbeLock"
+    "task.js:563 taskSetProbeLock"
    ],
    "lit": [],
    "r": 1
@@ -15843,7 +15874,7 @@
   },
   "_saveSpot": {
    "w": [
-    "save-retake.js:532 retakeSetSaveSpot"
+    "save-retake.js:540 retakeSetSaveSpot"
    ],
    "lit": [],
    "r": 18
@@ -16072,7 +16103,7 @@
   },
   "_stanceWhy": {
    "w": [
-    "task.js:514 placeStance"
+    "task.js:515 placeStance"
    ],
    "lit": [],
    "r": 1
@@ -16118,14 +16149,14 @@
   },
   "_stopPlantUntil": {
    "w": [
-    "bomb.js:418 bombSetStopPlantUntil"
+    "bomb.js:419 bombSetStopPlantUntil"
    ],
    "lit": [],
    "r": 5
   },
   "_stopWhy": {
    "w": [
-    "move.js:228 moveSetStopWhy"
+    "move.js:230 moveSetStopWhy"
    ],
    "lit": [],
    "r": 4
@@ -16165,8 +16196,8 @@
   "_task": {
    "w": [
     "task.js:409 setPostDo",
-    "task.js:506 clearPostDo",
-    "task.js:516 placeResetTask",
+    "task.js:507 clearPostDo",
+    "task.js:517 placeResetTask",
     "task.js:66 routeTick"
    ],
    "lit": [],
@@ -16232,8 +16263,8 @@
   },
   "_underV": {
    "w": [
-    "levels.js:590 floorViewReset",
-    "levels.js:596 floorViewTick"
+    "levels.js:607 floorViewReset",
+    "levels.js:613 floorViewTick"
    ],
    "lit": [],
    "r": 5
@@ -16351,7 +16382,7 @@
   },
   "_zoomTick": {
    "w": [
-    "task.js:551 updatePost"
+    "task.js:549 updatePost"
    ],
    "lit": [],
    "r": 2
@@ -16403,16 +16434,16 @@
   },
   "atPost": {
    "w": [
-    "task.js:566 taskSetAtPost"
+    "task.js:564 taskSetAtPost"
    ],
    "lit": [],
    "r": 61
   },
   "baseX": {
    "w": [
-    "levels.js:261 ladderTick",
-    "levels.js:265 ladderTick",
-    "levels.js:269 ladderTick",
+    "levels.js:278 ladderTick",
+    "levels.js:282 ladderTick",
+    "levels.js:286 ladderTick",
     "modes.js:104 warmTick",
     "modes.js:107 warmTick",
     "modes.js:137 sbPlace",
@@ -16431,13 +16462,13 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 255
+   "r": 256
   },
   "baseY": {
    "w": [
-    "levels.js:261 ladderTick",
-    "levels.js:265 ladderTick",
-    "levels.js:269 ladderTick",
+    "levels.js:278 ladderTick",
+    "levels.js:282 ladderTick",
+    "levels.js:286 ladderTick",
     "modes.js:104 warmTick",
     "modes.js:107 warmTick",
     "modes.js:137 sbPlace",
@@ -16456,7 +16487,7 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 254
+   "r": 255
   },
   "blindUntil": {
    "w": [
@@ -16514,23 +16545,23 @@
   },
   "crouching": {
    "w": [
-    "task.js:514 placeStance"
+    "task.js:515 placeStance"
    ],
    "lit": [
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 44
+   "r": 46
   },
   "curSpeed": {
    "w": [
     "levels.js:114 jumpFaceWait",
-    "levels.js:270 ladderTick",
-    "move.js:209 moveSpeedTick",
+    "levels.js:287 ladderTick",
     "move.js:211 moveSpeedTick",
-    "move.js:216 moveSpeedTick",
-    "move.js:217 moveSpeedTick",
+    "move.js:213 moveSpeedTick",
     "move.js:218 moveSpeedTick",
+    "move.js:219 moveSpeedTick",
+    "move.js:220 moveSpeedTick",
     "move.js:37 moveSpeed",
     "tick-step.js:104 stepBot",
     "tick-step.js:134 stepBot",
@@ -16574,14 +16605,14 @@
   "defuseCooldownUntil": {
    "w": [
     "bomb.js:14 bombActAbort",
-    "bomb.js:363 bombTick"
+    "bomb.js:364 bombTick"
    ],
    "lit": [],
    "r": 1
   },
   "defuseUntil": {
    "w": [
-    "bomb.js:405 bombTick"
+    "bomb.js:406 bombTick"
    ],
    "lit": [],
    "r": 2
@@ -16590,9 +16621,9 @@
    "w": [
     "bomb.js:104 resetBomb",
     "bomb.js:19 bombActReset",
-    "bomb.js:363 bombTick",
-    "bomb.js:365 bombTick",
-    "bomb.js:405 bombTick"
+    "bomb.js:364 bombTick",
+    "bomb.js:366 bombTick",
+    "bomb.js:406 bombTick"
    ],
    "lit": [],
    "r": 64
@@ -16690,7 +16721,7 @@
   "fakeHoldUntil": {
    "w": [
     "bomb.js:104 resetBomb",
-    "bomb.js:399 bombTick"
+    "bomb.js:400 bombTick"
    ],
    "lit": [],
    "r": 5
@@ -16698,7 +16729,7 @@
   "fakeUntil": {
    "w": [
     "bomb.js:104 resetBomb",
-    "bomb.js:399 bombTick"
+    "bomb.js:400 bombTick"
    ],
    "lit": [],
    "r": 1
@@ -16791,7 +16822,7 @@
     "round.js:3",
     "weapons-bots.js:87"
    ],
-   "r": 694
+   "r": 693
   },
   "idx": {
    "w": [],
@@ -16988,10 +17019,10 @@
   },
   "path": {
    "w": [
-    "levels.js:271 ladderTick",
+    "levels.js:288 ladderTick",
     "levels.js:30 fireRepath",
-    "levels.js:470 navFollowFloor",
-    "levels.js:509 navFollowFloor",
+    "levels.js:487 navFollowFloor",
+    "levels.js:526 navFollowFloor",
     "move.js:181 moveSpeedTick",
     "move.js:188 moveSpeedTick",
     "move.js:26 movePath",
@@ -17003,18 +17034,18 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 137
+   "r": 138
   },
   "pathIdx": {
    "w": [
-    "levels.js:271 ladderTick",
-    "levels.js:287 ladderTick",
-    "levels.js:296 ladderTick",
+    "levels.js:288 ladderTick",
     "levels.js:30 fireRepath",
-    "levels.js:323 ladderTick",
-    "levels.js:361 ladderTick",
-    "levels.js:470 navFollowFloor",
-    "levels.js:509 navFollowFloor",
+    "levels.js:304 ladderTick",
+    "levels.js:313 ladderTick",
+    "levels.js:340 ladderTick",
+    "levels.js:378 ladderTick",
+    "levels.js:487 navFollowFloor",
+    "levels.js:526 navFollowFloor",
     "move.js:181 moveSpeedTick",
     "move.js:188 moveSpeedTick",
     "move.js:26 movePath",
@@ -17031,7 +17062,7 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 95
+   "r": 96
   },
   "pending": {
    "w": [
@@ -17077,12 +17108,12 @@
   },
   "post": {
    "w": [
-    "task.js:454 setPostDo",
-    "task.js:506 clearPostDo",
-    "task.js:515 placeResetPost"
+    "task.js:455 setPostDo",
+    "task.js:507 clearPostDo",
+    "task.js:516 placeResetPost"
    ],
    "lit": [],
-   "r": 523
+   "r": 524
   },
   "pp": {
    "w": [
@@ -17125,7 +17156,7 @@
   },
   "pro": {
    "w": [
-    "task.js:455 setPostDo"
+    "task.js:456 setPostDo"
    ],
    "lit": [],
    "r": 0
@@ -17180,7 +17211,7 @@
   },
   "retakeRole": {
    "w": [
-    "save-retake.js:533 retakeSetRetakeRole"
+    "save-retake.js:541 retakeSetRetakeRole"
    ],
    "lit": [],
    "r": 2
@@ -17284,7 +17315,7 @@
   },
   "setupLook": {
    "w": [
-    "task.js:567 taskSetSetupLook"
+    "task.js:565 taskSetSetupLook"
    ],
    "lit": [],
    "r": 0
@@ -17384,7 +17415,7 @@
     "round.js:3",
     "weapons-bots.js:87"
    ],
-   "r": 650
+   "r": 651
   },
   "textContent": {
    "w": [
@@ -17464,7 +17495,7 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 28
+   "r": 31
   },
   "weapon": {
    "w": [
@@ -17494,17 +17525,7 @@
   },
   "x": {
    "w": [
-    "move.js:229 moveSetX"
-   ],
-   "lit": [
-    "fight.js:245",
-    "weapons-bots.js:87"
-   ],
-   "r": 803
-  },
-  "y": {
-   "w": [
-    "move.js:230 moveSetY"
+    "move.js:231 moveSetX"
    ],
    "lit": [
     "fight.js:245",
@@ -17512,15 +17533,25 @@
    ],
    "r": 802
   },
-  "z": {
+  "y": {
    "w": [
-    "levels.js:690 navSetZ"
+    "move.js:232 moveSetY"
    ],
    "lit": [
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 419
+   "r": 801
+  },
+  "z": {
+   "w": [
+    "levels.js:707 navSetZ"
+   ],
+   "lit": [
+    "fight.js:245",
+    "weapons-bots.js:87"
+   ],
+   "r": 421
   }
  },
  "hidden": {

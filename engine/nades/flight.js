@@ -408,6 +408,15 @@
         exit=Math.min(exit,Math.max(ta,tb));
       }
       if(enter>=0 && enter<exit && (!surface || normal[2]*surface>0.7) && (!hit || enter<hit.f)) hit={f:enter,n:normal};
+      else if(enter<0 && exit>0){
+        if(!surface && A[2]>min[2] && A[2]<max[2]){
+          var px=Math.min(A[0]-min[0],max[0]-A[0]), py=Math.min(A[1]-min[1],max[1]-A[1]);
+          var outN=px<=py ? [A[0]<body[0] ? -1 : 1, 0, 0] : [0, A[1]<body[1] ? -1 : 1, 0];
+          if((B[0]-A[0])*outN[0]+(B[1]-A[1])*outN[1] < 0 && (!hit || 0<hit.f)) hit={f:0,n:outN};
+        } else if(surface===1 && B[2]<A[2] && A[2]>=body[2]+body[3]-4 && (!hit || 0<hit.f)){
+          hit={f:0,n:[0,0,1]};
+        }
+      }
     }
     return hit;
   }
@@ -443,10 +452,17 @@
       var hcStand = trace([x, y, z + 38], [x, y, z + 56], 16, -1);
       if (hcStand && hcStand.n[2] < -0.7) crouch = true;
     }
-    // CS2 duck-in-air (crouch-jump): переход в присед в воздухе подтягивает ноги на DUCK_LIFT (18u), сохраняя верх капсулы 54u
-    if (!onGround && crouch && !duckAir && !state.crouch) {
-      z += DUCK_LIFT;
-      duckAir = true;
+    // CS2 duck-in-air (crouch-jump): переход в присед в воздухе или прыжок из приседа подтягивает ноги на DUCK_LIFT (18u)
+    if (!onGround && crouch && !duckAir && (!state.crouch || jumped)) {
+      var canLift = true;
+      if (state.crouch && trace) {
+        var hcLift = trace([x, y, z + 38], [x, y, z + 38 + DUCK_LIFT], 16, -1);
+        if (hcLift && hcLift.n[2] < -0.7) canLift = false;
+      }
+      if (canLift) {
+        z += DUCK_LIFT;
+        duckAir = true;
+      }
     } else if (!onGround && !crouch && duckAir) {
       var hdDuck = trace ? trace([x, y, z + 16], [x, y, z + 16 - DUCK_LIFT], 16, 1) : null;
       if (hdDuck && hdDuck.n[2] > 0.7) {
@@ -482,12 +498,17 @@
           if (hDown && hDown.n[2] > 0.7) {
             var zNew = (z + 18 + 16) - 20 * hDown.f - 16;
             if (zNew >= z - 2 && zNew <= z + 18.5) {
-              x = sx; y = sy; z = zNew; stepped = true;
-              if (!hStep) break;
-              rem *= (1 - hStep.f);
-              var dotS = vx * hStep.n[0] + vy * hStep.n[1];
-              if (dotS < 0) { vx -= dotS * hStep.n[0]; vy -= dotS * hStep.n[1]; }
-              continue;
+              var topOffStep = crouch ? 38 : 56, dzUp = zNew - z;
+              var hcUp1 = dzUp > 0.1 ? trace([x, y, z + topOffStep], [x, y, z + topOffStep + dzUp], 16, -1) : null;
+              var hcUp2 = dzUp > 0.1 && !hcUp1 ? trace([sx, sy, z + topOffStep], [sx, sy, z + topOffStep + dzUp], 16, -1) : null;
+              if (!(hcUp1 && hcUp1.n[2] < -0.7) && !(hcUp2 && hcUp2.n[2] < -0.7)) {
+                x = sx; y = sy; z = zNew; stepped = true;
+                if (!hStep) break;
+                rem *= (1 - hStep.f);
+                var dotS = vx * hStep.n[0] + vy * hStep.n[1];
+                if (dotS < 0) { vx -= dotS * hStep.n[0]; vy -= dotS * hStep.n[1]; }
+                continue;
+              }
             }
           }
         }

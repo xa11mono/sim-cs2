@@ -1,7 +1,7 @@
 # HANDOFF — SIM-CS2 (`v653-intelligence-audit`)
 
 Дата обновления: 2026-12-09.
-Текущий этап: **Фаза 1B полностью завершена и проверена**, точка перехода в **Фазу 2** (`AD-09`, 3D-навигация, физика прыжков/лестниц, 8 лестниц Mirage + `T Roof`, прострелы и слой «Прострелы»).
+Текущий этап: **Фаза 2A полностью завершена и проверена**, точка перехода в **Фазу 2B** (`AD-09` полная 3D-цепочка прострелов `DEF-E05`, 3D-дым `fireSmoked`, UI-слой «Прострелы» `DEF-B05` / `MARK-18`, точечные фиксы диагностики `DEF-E07`).
 
 ## 1. Рабочая точка и правила изоляции
 
@@ -24,7 +24,8 @@
 ## 3. Результаты Фазы 1B и точка продолжения — Фаза 2 (далее Фазы 3 → 7)
 
 1. Закрыты `AD-02`, `DEF-C06`, `DEF-C07`, `DEF-C16`, `RISK-01`, базовый `ThreatModel` (`AD-06`, 4 потребителя): `v653_phase1b_tick_combat_threat.test.js` (`5/5 PASS`), мутации `4/4 KILLED`, `verify_fast.py --no-cache` `8/8 PASS`, `inv_run.js --strict --ticks=4000` (Mirage и Ancient) `EXIT 0`.
-2. Следующая задача (Фаза 2): устранить 2D/3D расщепление (`spotCache`, `ROUTE_ETA`, `updatePost`, `bomb.z`), починить физику прыжков/лестниц (`flight.js` `duckAir`, 8 непроходимых лестниц Mirage + `T Roof`, линейные лестницы) и восстановить полную цепочку и UI-слой прострелов (`bulletVictim`, `m3TraceSolids`, `b._spam`, `view/editors/map-cover.js` для Mirage и Ancient).
+2. **Фаза 2A (завершена):** устранены 2D/3D-расщепления (`spotCache`, `ROUTE_ETA`, `bzOf`, `updatePost`, `setPostDo`, `bomb.z`), починены физика прыжков/лестниц (`flight.js` `duckAir`/потолок/перекрытые тела, 41/42 подъёмов Mirage включая `T Roof`/`Van->B Plat`/`Mid Boxes`, отсеяна фантомная стена `2060>1911`, 4/4 Ancient, `moveSpeedTick` на пологом склоне) и кэш `PATHQ` (`pathFireSig`). `v653_phase2a_physics_nav_3d.test.js` (`6/6 PASS`), мутации (`4/4 KILLED`), `verify_fast.py --no-cache` (`8/8 PASS`), `inv_run.js --strict --ticks=4000` (`EXIT 0`).
+3. Следующая задача (Фаза 2B): восстановить полную 3D-цепочку прострелов (`bulletVictim`, `m3TraceSolids`, `b._spam` vs `contact`, `wallbangTick`), 3D `fireSmoked`, UI-слой «Прострелы» в `view/editors/map-cover.js` (полный VPK-скан Mirage/Ancient, легенда вне HUD, выбор этажа пробы) и `DEF-E07`.
 
 ## 4. Справочные документы аудита (2026-12-09)
 

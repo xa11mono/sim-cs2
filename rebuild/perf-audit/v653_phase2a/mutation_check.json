@@ -1,0 +1,43 @@
+{
+  "phase": "2A",
+  "total": 4,
+  "killed": 4,
+  "results": [
+    {
+      "id": "M2A.1",
+      "req": "DEF-E01",
+      "file": "engine/nades/flight.js",
+      "pattern": "T2A\\.1",
+      "exitCode": 1,
+      "killed": true,
+      "tail": "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+    },
+    {
+      "id": "M2A.2",
+      "req": "DEF-E02",
+      "file": "engine/bot/move.js",
+      "pattern": "T2A\\.2",
+      "exitCode": 1,
+      "killed": true,
+      "tail": "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+    },
+    {
+      "id": "M2A.3",
+      "req": "DEF-D12",
+      "file": "engine/map/sites-spots.js",
+      "pattern": "T2A\\.4",
+      "exitCode": 1,
+      "killed": true,
+      "tail": "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+    },
+    {
+      "id": "M2A.4",
+      "req": "RISK-06",
+      "file": "engine/match/bomb.js",
+      "pattern": "T2A\\.6",
+      "exitCode": 1,
+      "killed": true,
+      "tail": "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }"
+    }
+  ]
+}

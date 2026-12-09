@@ -92,6 +92,7 @@
    "mech": "сайты, точки планта, pickSpots; «рядом» для решений — по пути nearP (v532)",
    "owns": [
     "nearP",
+    "pathFireSig",
     "pickSpots"
    ],
    "src": "таблица «Где что»"
@@ -268,7 +269,8 @@
   "look-threat.js": {
    "mech": "карта команды belief из гипотез: beliefTick; чтение beliefZoneKnown; взгляд (одно место, v381): арбитр lookArbiter / LOOK_LEVEL, общий фильтр lookFilter; делёж углов lookCands, lookPlan, smoothLookFilter; пики до контакта prePeekTick, углы cornerLook; взгляд в прыжке jumpLook (v548; доворот у края —",
    "owns": [
-    "beliefZoneKnown"
+    "beliefZoneKnown",
+    "bzPortalReset"
    ],
    "src": "таблица «Где что»"
   },

@@ -1,4 +1,4 @@
-// [хозяева: nearP, pickSpots] ---------- сайты и авто-геометрия (проходы, точки сбора, позиции) ----------
+// [хозяева: nearP, pathFireSig, pickSpots] ---------- сайты и авто-геометрия (проходы, точки сбора, позиции) ----------
 var SITES = {}, GEO = {};
 // (v359, отметка владельца р7 «упал FPS»: профиль снимка — 2/3 времени тика в поиске пути, buildWaypointPath из «длина пути
 // до …» в мозгах (флажок, эндгейм, пост-плант) — одни и те же пары точек каждый тик) запросы «путь / длина пути» для решений
@@ -6,16 +6,27 @@ var SITES = {}, GEO = {};
 var PATHQ = {}, PATHQ_N = 0, PATHQ_TTL = 32, PATHQ_Q = 6;
 // (17.11, перестройка — модули) запись извне — только через хозяина (импорт модуля только для чтения): сброс кэша путей — 050 (пересборка навмеша), 370 (лестницы)
 function pathCacheReset(){ PATHQ = {}; PATHQ_N = 0; }
+function pathFireSig(){
+  if(typeof fires === "undefined" || !fires.length) return "";
+  return fires.map(function(f){ return Math.round(f.x/16)+","+Math.round(f.y/16)+","+f.born; }).join(";");
+}
 function pathQ(key, fn){
   var c = PATHQ[key]; if(c && tick - c.t <= PATHQ_TTL && c.t <= tick) return c.v;
-  if(PATHQ_N > 6000){ PATHQ = {}; PATHQ_N = 0; }
+  if(PATHQ_N > 6000){
+    var alive = {}, cnt = 0;
+    for(var k in PATHQ){ var e = PATHQ[k]; if(tick - e.t <= PATHQ_TTL && e.t <= tick){ alive[k] = e; cnt++; } }
+    if(cnt > 4500){ PATHQ = {}; PATHQ_N = 0; }
+    else { PATHQ = alive; PATHQ_N = cnt; }
+  }
   var v = fn(); PATHQ[key] = {t: tick, v: v}; PATHQ_N++; return v;
 }
 // (00_PLAN п.3б, 05.11) az / bz — высота начала / конца (бот, бомба): без неё путь строился от высоты 0, и там, где этажи один над
 // другим, начало бралось то на одном этаже, то на другом (оценка «через сколько дойду» у стоящего бота прыгала на 7 с). Нет высоты — 0, как было
 function pathPts(ax, ay, bx, by, az, bz){
   var Q = PATHQ_Q, zk = (az == null ? "" : ","+Math.round(az/9)) + (bz == null ? "" : ">"+Math.round(bz/9));
-  var p = pathQ("p"+Math.round(ax/Q)+","+Math.round(ay/Q)+">"+Math.round(bx/Q)+","+Math.round(by/Q)+zk, function(){ return buildWaypointPath(ax, ay, az == null ? 0 : az, bx, by, bz == null ? 0 : bz); });
+  var gv = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
+  var fSig = pathFireSig();
+  var p = pathQ("p"+gv+"|"+Math.round(ax/Q)+","+Math.round(ay/Q)+">"+Math.round(bx/Q)+","+Math.round(by/Q)+zk+(fSig ? "|f"+fSig : ""), function(){ return buildWaypointPath(ax, ay, az == null ? 0 : az, bx, by, bz == null ? 0 : bz); });
   return [[ax,ay]].concat(p.map(function(q){ return [q[0], q[1]]; }));
 }
 // (v532, владелец 10.11: «переведи на длину пути») «рядом» для решений (свой разменяет, сколько своих и врагов рядом, враг рядом) — по длине
@@ -381,34 +392,50 @@ function spotExposureWarmTick(){
     W.T.set(key,[zc,spotExposureAt(c.x,c.y,zc,W.dist.T)]);
   }
 }
+function pickSpotsPtsSig(arr){
+  if(!arr || !arr.length) return "";
+  return arr.map(function(p){ return Math.round(p.x/4)+","+Math.round(p.y/4)+(p.z!=null?":"+Math.round(p.z/16):""); }).join(";");
+}
+function pickSpotsKey(key, center, count, o, expT, ppL){
+  var ptsS = function(arr){ return pickSpotsPtsSig(arr); };
+  var seeWs = o.seeW && o.seeW.length ? o.seeW.map(function(h){ return Math.round(h.pt.x/4)+","+Math.round(h.pt.y/4)+(h.pt.z!=null?":"+Math.round(h.pt.z/16):"")+"*"+(+h.w).toFixed(2); }).join(";") : "";
+  return key+"|"+count+"|"+Math.round(center.x)+","+Math.round(center.y)+(center.z!=null?","+Math.round(center.z/16):"") +
+    (expT ? "|e"+expT : "") + (ppL ? "|p"+ppL : "") + (o.zone ? "|z"+o.zone : "") +
+    "|r"+(o.rMin||0)+"-"+(o.rMax||170)+"g"+(o.minGap||55)+(o.reach?"R":"") +
+    (o.cross ? "|x"+Math.round(o.cross.from.x/4)+","+Math.round(o.cross.from.y/4)+">"+Math.round(o.cross.pt.x/4)+","+Math.round(o.cross.pt.y/4) : "") +
+    (o.hideFrom && o.hideFrom.length ? "|hf"+ptsS(o.hideFrom) : "") +
+    (o.see && o.see.length ? "|se"+ptsS(o.see) : "") +
+    (o.must && o.must.length ? "|mu"+ptsS(o.must) : "") +
+    (o.avoidNades && o.avoidNades.length ? "|an"+ptsS(o.avoidNades) : "") +
+    (seeWs ? "|sw"+seeWs : "");
+}
 function pickSpots(key, center, count, o){
   simEvIn("pickSpots", arguments);
-  // сторона — только явная (Р3.2, место ш.2б: SPOT_TEAM убран; вызовы мозгов T / CT передают team, остальные — без стороны)
-  var expT = (o && o.team) || null;
-  var ppTeam = expT, ppL = ppTeam ? ppLayer(ppTeam) : null;
-  var ck = key+"|"+count+"|"+Math.round(center.x)+","+Math.round(center.y) + (expT ? "|e"+expT : "") +
-    (o && o.cross ? "|x"+Math.round(o.cross.from.x/40)+","+Math.round(o.cross.from.y/40) : "") + (ppL ? "|p"+ppL : "") + (o && o.zone ? "|z"+o.zone : "");
-  if(spotCache[ck]) return spotCache[ck];
   o = o || {};
+  // сторона — только явная (Р3.2, место ш.2б: SPOT_TEAM убран; вызовы мозгов T / CT передают team, остальные — без стороны)
+  var expT = o.team || null;
+  var ppTeam = expT, ppL = ppTeam ? ppLayer(ppTeam) : null;
+  var ck = pickSpotsKey(key, center, count, o, expT, ppL);
+  if(spotCache[ck]) return spotCache[ck];
   var rMin = o.rMin||0, rMax = o.rMax||170, gap = o.minGap||55;
   var cands = [];
   // (Р3.3, 26.11) след хозяина места: варианты и отсев по причинам — только при включённом следе (вне состояния игры)
   var RJ = DLOG.on ? {} : null, rj = function(k){ if(RJ) RJ[k] = (RJ[k] || 0) + 1; };
   NAVAREAS.forEach(function(z){
     if(NAV_BLOCKED[z.id] || !(zoneGraph[z.id]||[]).length) return;
-    var c = zoneCentroid(z);
+    var c = zoneCentroid(z), cz = navFloorZ(z, c.x, c.y);
     var d = DM.hypot(c.x-center.x, c.y-center.y);
     if(d < rMin || d > rMax) return;
     if(insideSolidWall(c.x, c.y)){ rj("в стене"); return; }
     if(o.zone && zoneIdAt(c.x, c.y) !== o.zone){ rj("не та зона"); return; }   // (Г4, 04.11, п.13) место — внутри названной зоны
-    if(o.must && !o.must.every(function(m){ return hasLOS(c.x, c.y, m.x, m.y); })){ rj("не видно нужного"); return; }
+    if(o.must && !o.must.every(function(m){ return hasLOS(c.x, c.y, m.x, m.y, cz, m.z); })){ rj("не видно нужного"); return; }
     if(o.reach && segCrossesManualWalls(center.x, center.y, c.x, c.y) && d < 60){ rj("не дойти"); return; }
     var sc = 0;
-    (o.hideFrom||[]).forEach(function(h){ if(!hasLOS(c.x, c.y, h.x, h.y)) sc += 2; });
-    (o.see||[]).forEach(function(h){ if(hasLOS(c.x, c.y, h.x, h.y)) sc += 1; });
+    (o.hideFrom||[]).forEach(function(h){ if(!hasLOS(c.x, c.y, h.x, h.y, cz, h.z)) sc += 2; });
+    (o.see||[]).forEach(function(h){ if(hasLOS(c.x, c.y, h.x, h.y, cz, h.z)) sc += 1; });
     // раздел 11.1: двойное покрытие — точка ценна не только видимостью основного
     // подхода, но и тем, что попутно простреливает второе направление (коннектор)
-    (o.seeW||[]).forEach(function(h){ if(hasLOS(c.x, c.y, h.pt.x, h.pt.y)) sc += h.w; });
+    (o.seeW||[]).forEach(function(h){ if(hasLOS(c.x, c.y, h.pt.x, h.pt.y, cz, h.pt.z)) sc += h.w; });
     // раздел 11.1: "занимают под раскид" — держат точку с поправкой на то, куда
     // враг обычно кидает молотов/HE в этом матче, а не только от пуль
     (o.avoidNades||[]).forEach(function(h){ var hd = DM.hypot(c.x-h.x, c.y-h.y); if(hd < 220) sc -= 1.4*(1 - hd/220); });
@@ -417,7 +444,7 @@ function pickSpots(key, center, count, o){
     // и заходящий не может взять обоих одним пиком
     if(o.cross){
       var X = o.cross, pt = X.pt;
-      if(hasLOS(c.x, c.y, pt.x, pt.y) && DM.hypot(c.x-X.from.x, c.y-X.from.y) > 90){
+      if(hasLOS(c.x, c.y, pt.x, pt.y, cz, pt.z) && DM.hypot(c.x-X.from.x, c.y-X.from.y) > 90){
         var a1 = DM.atan2(c.y-pt.y, c.x-pt.x), a2 = DM.atan2(X.from.y-pt.y, X.from.x-pt.x);
         var da = Math.abs(DM.wrapPi(a1-a2));
         if(da > 0.87 && da < 2.1) sc += 1.5; else if(da > 0.5) sc += 0.6;
@@ -426,7 +453,7 @@ function pickSpots(key, center, count, o){
     sc -= d/(rMax*3); // при прочих равных — ближе к центру
     if(ppL) sc += BAL.proW * proAt(ppTeam, c.x, c.y, ppL);
     if(expT){ var ex = spotExposure(expT, c.x, c.y); if(ex > 1) sc -= 0.8*(ex - 1); }
-    cands.push({x:c.x, y:c.y, sc:sc});
+    cands.push({x:c.x, y:c.y, z:cz, sc:sc});
   });
   cands.sort(function(a,b){ return b.sc - a.sc; });
   var out = [];
@@ -435,7 +462,7 @@ function pickSpots(key, center, count, o){
     if(out.some(function(q){ return DM.hypot(q.x-c.x, q.y-c.y) < gap; })){ rj("рядом со взятым"); continue; }
     out.push(c);
   }
-  while(out.length < count) out.push({x:center.x, y:center.y}); // запас, если места не нашлось
+  while(out.length < count) out.push({x:center.x, y:center.y, z:center.z != null ? center.z : navOnlyZ(center.x, center.y)}); // запас, если места не нашлось
   if(RJ) dlogTeam(expT || "?", "места", "«" + key + "»: вариантов " + cands.length + ", отсев " + JSON.stringify(RJ) + ", выбрано " + out.length + " из " + count);
   spotCache[ck] = out;
   return out;

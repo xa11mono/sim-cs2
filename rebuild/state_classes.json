@@ -1417,6 +1417,15 @@
   "why": "смысловая оценка Codex (state_registry.csv)",
   "cmp": "да"
  },
+ "b:_climbWait": {
+  "class": "раунд",
+  "owner": "levels.js / navStartJumpLink",
+  "life": "тики ожидания освобождения подъёма; resetRound сбрасывает",
+  "snap": "с bots",
+  "src": "Фаза 2A",
+  "why": "счётчик паузы перед подъёмом, занятым союзником",
+  "cmp": "да"
+ },
  "b:_jumpPrep": {
   "class": "матч",
   "owner": "",
@@ -7642,6 +7651,15 @@
   "src": "ручная",
   "why": "сетки и структуры, пересобираемые rebuildNav / visBuild / laddersBuild; в матче — опыт: не меняются (NAV_GRID пишет и levelBlocked — проверить в Р3.4)",
   "cmp": "да"
+ },
+ "g:LADDERS_PHYS": {
+  "class": "кэш",
+  "owner": "levels.js / laddersBuild",
+  "life": "перестройка навмеша / laddersBuild",
+  "snap": "нет: STATIC",
+  "src": "Фаза 2A",
+  "why": "признак физической калибровки подъёмов через planPhysicalJump (после инициализации WSPEED/NADE_P)",
+  "cmp": "нет: служебный флаг инициализации"
  },
  "g:LADDER_FAR": {
   "class": "неизменяемое",

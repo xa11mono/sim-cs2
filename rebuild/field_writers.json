@@ -120,6 +120,10 @@
   "_climb": [
    "levels · navSetClimb"
   ],
+  "_climbWait": [
+   "levels · levelsRoundReset",
+   "levels · navStartJumpLink"
+  ],
   "_clr": [
    "brain-t-phases · tBrainExecute"
   ],

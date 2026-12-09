@@ -41,6 +41,7 @@ function beliefBuild(){
   BZ.midZ = [];
   if(GEO.ctMid) BZ.cent.forEach(function(c,i){ if(DM.hypot(c.x-GEO.ctMid.x, c.y-GEO.ctMid.y) < 260) BZ.midZ.push(i); });
   BZ.DT = null; if(typeof OUTWARD_CACHE !== "undefined") OUTWARD_CACHE = {};
+  if(typeof bzPortalReset === "function") bzPortalReset(); else BZ.portal = null;
 }
 function bzDist(src){
   var n = BZ.ids.length, D = new Float32Array(n).fill(1e9), done = new Uint8Array(n);
@@ -63,27 +64,38 @@ function routeEtaTable(){
   var key = (typeof MAP !== "undefined" && MAP && MAP.map ? MAP.map : "m") + ":" + BZ.ids.length;
   if(ROUTE_ETA.key === key) return ROUTE_ETA;
   ROUTE_ETA = {key: key, CT: {}, T: {}};
+  var normName = function(s){ return String(s || "").replace(/^(на|у|в)\s+/, "").replace(/[«»]/g, "").replace(/\([^)]*\)/g, "").toLowerCase().replace(/[^a-z0-9а-яё]+/g, ""); };
+  var byNorm = {};
+  BZ.ids.forEach(function(id, idx){
+    var zObj = ZONEMAP.zones[idx], cent = BZ.cent[idx];
+    if(zObj && zObj.name) byNorm[normName(zObj.name)] = idx;
+    byNorm[normName(id)] = idx;
+    if(cent && typeof calloutName === "function"){
+      var cn = normName(calloutName(cent.x, cent.y));
+      if(cn && byNorm[cn] === undefined) byNorm[cn] = idx;
+    }
+  });
+  var mapAliases = (typeof MAP !== "undefined" && MAP && MAP.spawnearlyAliases) ? MAP.spawnearlyAliases : null;
   ["CT", "T"].forEach(function(team){
     var sp = team === "CT" ? (typeof CT_SPAWN !== "undefined" ? CT_SPAWN : null) : (typeof T_SPAWN !== "undefined" ? T_SPAWN : null);
-    var zi = sp ? bzOf(sp.x, sp.y, true) : -1;
+    var zi = sp ? bzOf(sp.x, sp.y, true, sp.z) : -1;
     var D = zi >= 0 ? bzDist([zi]) : new Float32Array(BZ.ids.length).fill(9999);
     var spE = (typeof MAP !== "undefined" && MAP && MAP.spawnearly && MAP.spawnearly[team]) ? MAP.spawnearly[team] : {};
     var calByIdx = {};
-    var SP_ALIASES = {"Market":"Kitchen","Ladder Room":"Ladder","Underpass":"Underpath","Window B":"B Window","E Box":"E-Box","Palms":"Palm","CT Stairs":"CT","Trash A":"A Trash","Trash B":"B Trash"};
     Object.keys(spE).forEach(function(k){
       if(k === "_about" || !spE[k] || typeof spE[k].arr !== "number") return;
-      var kUse = SP_ALIASES[k] || k;
-      var zp = typeof zonePoint === "function" ? (zonePoint(kUse) || zonePoint(k)) : null;
-      if(zp){
-        var zi2 = bzOf(zp.x, zp.y, true);
-        if(zi2 >= 0 && !calByIdx[zi2]) calByIdx[zi2] = spE[k];
-      }
+      var kAlias = mapAliases && mapAliases[k];
+      var zp = typeof zonePoint === "function" ? ((kAlias && zonePoint(kAlias)) || zonePoint(k)) : null;
+      var zi2 = zp ? bzOf(zp.x, zp.y, true, zp.z) : byNorm[normName(k)];
+      if(zi2 != null && zi2 >= 0 && !calByIdx[zi2]) calByIdx[zi2] = spE[k];
     });
     BZ.ids.forEach(function(id, idx){
       var cent = BZ.cent[idx];
       var cName = (cent && typeof calloutName === "function") ? calloutName(cent.x, cent.y).replace(/^(на|у|в)\s+/, "").replace(/[«»]/g, "") : null;
       var cal = calByIdx[idx] || (cName && spE[cName]) || spE[id] || null;
-      var dist = D[idx] < 1e8 ? D[idx] : 1800;
+      var pNav = (sp && cent && typeof pathPts === "function") ? pathPts(sp.x, sp.y, cent.x, cent.y, sp.z, ZONE_Z[id]) : null;
+      var navD = pNav && pNav.length > 1 ? polyLen(pNav) : Infinity;
+      var dist = Number.isFinite(navD) && navD > 0 ? navD : (D[idx] < 1e8 ? D[idx] : 1800);
       var tBase = dist / Math.max(1, typeof SPEED === "number" ? SPEED : 100);
       if(cal && typeof cal.arr === "number" && cal.arr > 0 && cal.arr >= tBase * 0.55){
         ROUTE_ETA[team][id] = {
@@ -119,7 +131,7 @@ function routeContactWindow(bot, pt, foeTeam){
     ? Math.max(0, (tick - roundStartTick) / TICK_HZ) : 0;
   var tr = typeof evalTravel === "function" ? evalTravel(bot, pt, {mode: "auto"}) : {sec: 999};
   var ownSec = Number.isFinite(tr.sec) ? +tr.sec.toFixed(2) : 999;
-  var zi = bzOf(pt.x, pt.y, true);
+  var zi = bzOf(pt.x, pt.y, true, pt.z);
   var zid = zi >= 0 ? BZ.ids[zi] : null;
   var band = routeEtaBand(foeTeam, zid);
   var arriveAt = +(elapsed + ownSec).toFixed(2);
@@ -136,15 +148,23 @@ function routeContactWindow(bot, pt, foeTeam){
     source: band.source
   };
 }
-function bzOf(x, y, readOnly){
-  var k = (x>>4)+","+(y>>4);
+function bzOf(x, y, readOnly, z){
+  var k = (x>>4)+","+(y>>4)+(z != null ? ":"+Math.round(z/48) : "");
   if(k in BZ.grid) return BZ.grid[k];
-  var best = -1, bd = Infinity;
+  var best = -1, bestDz = Infinity, bd = Infinity, inAny = false;
   for(var i=0;i<ZONEMAP.zones.length;i++){
-    var z = ZONEMAP.zones[i];
-    if(pointInPoly(x, y, z.points)){ best = i; break; }
-    var c = BZ.cent[i]; if(!c) continue;
-    var d = DM.hypot(c.x-x, c.y-y); if(d < bd){ bd = d; best = i; }
+    var zo = ZONEMAP.zones[i];
+    if(pointInPoly(x, y, zo.points)){
+      if(z == null){ best = i; break; }
+      inAny = true;
+      var dzp = Math.abs((ZONE_Z[zo.id] || 0) - z);
+      if(dzp < bestDz){ bestDz = dzp; best = i; }
+    } else if(!inAny){
+      var c = BZ.cent[i]; if(!c) continue;
+      var d = DM.hypot(c.x-x, c.y-y);
+      if(z != null) d += Math.abs((ZONE_Z[zo.id] || 0) - z)*0.5;
+      if(d < bd){ bd = d; best = i; }
+    }
   }
   if(!readOnly) BZ.grid[k] = best;
   return best;

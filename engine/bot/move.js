@@ -196,10 +196,23 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
   // (v263, Б2) в огне — без торможения у конца пути: точка выхода всего в 28 px за краем, и бот, тормозя к ней, полз по
   // огню в 3–5 раз медленнее бега (на 3 матчах v262 почти все случаи «в огне > 1 с» — это он)
   // (физика гранат: разбег) бросок с разбега — без торможения: в точке броска скорость полная, как у про (throw: runupTick)
-  if(targetSpeed>0 && !bot.holding && bot.path.length && !burn && !(bot.nadeTask && bot.nadeTask.runPh === "go")){
+  if(targetSpeed>0 && !bot.holding && bot.path.length && !burn && !(bot.nadeTask && bot.nadeTask.runPh === "go") && !bot._climb){
     var finalWp = bot.path[bot.path.length-1];
     var dFinal = DM.hypot(finalWp[0]-bot.baseX, finalWp[1]-bot.baseY);
-    if(dFinal < BRAKE_RADIUS){ targetSpeed = runSpeed * Math.max(0.35, dFinal/BRAKE_RADIUS); why = "тормозит у конца пути"; }
+    if(dFinal < BRAKE_RADIUS && navSameFloorZ(bot.z, finalWp[2], FLOOR_TIER_Z)){
+      var remLen = 0, rx = bot.baseX, ry = bot.baseY, rz = bot.z, hasJumpStep = false;
+      for(var ri = bot.pathIdx; ri < bot.path.length && remLen < BRAKE_RADIUS; ri++){
+        var wp = bot.path[ri];
+        if(!navSameFloorZ(rz, wp[2], STEP_UP_Z)){ hasJumpStep = true; break; }
+        remLen += DM.hypot(wp[0] - rx, wp[1] - ry);
+        rx = wp[0]; ry = wp[1];
+        if(wp[2] != null) rz = wp[2];
+      }
+      if(!hasJumpStep && remLen < BRAKE_RADIUS){
+        targetSpeed = runSpeed * Math.max(0.35, remLen/BRAKE_RADIUS);
+        why = "тормозит у конца пути";
+      }
+    }
   }
   // ослеплён: либо шаг назад за угол (путь уже задан в onBlind), либо стоп
   if(bot._blind && tick < bot._blind.until && !burn){
@@ -358,63 +371,133 @@ function commitPhysicalMotion(bot, next, radar, area){
 }
 
 function physicalLinkLanding(state, landingPoint, geom){
-  var tgtZ = typeof m3FloorNearNav === "function" ? m3FloorNearNav(geom, landingPoint.x, landingPoint.y, landingPoint.z) : landingPoint.z;
+  var tgtZ = (landingPoint.area != null && typeof m3FloorNearNav === "function") ? m3FloorNearNav(geom, landingPoint.x, landingPoint.y, landingPoint.z) : landingPoint.z;
   var dz = state.z - tgtZ;
   if(!state.onGround || dz < -STEP_UP_Z || dz > 28) return false;
   var at=m3Radar(geom,state.x,state.y), distance=DM.hypot(at[0]-landingPoint.x,at[1]-landingPoint.y)*PX_UNITS;
   if(distance<=20) return true;
-  if(landingPoint.area==null) return false;
+  if(landingPoint.area==null){
+    return distance<=28 && Math.abs(dz)<=12 && !navPlayerWall(at[0],at[1],state.z,landingPoint.x,landingPoint.y,tgtZ);
+  }
   var la = navAt(at[0],at[1],state.z);
   if(distance<=40 && la?.id===landingPoint.area) return true;
   if(distance<=44 && Math.abs(dz)<=10 && la && (la.id===landingPoint.area || (typeof zoneGraph!=="undefined" && (zoneGraph[la.id]||[]).some(function(e){ return e.to===landingPoint.area; }))) && !navPlayerWall(at[0],at[1],state.z,landingPoint.x,landingPoint.y,tgtZ)) return true;
   return false;
 }
 
-function planPhysicalJump(bot, start, target, geom, trace){
+function planPhysicalJump(bot, start, landingPoint, geom, trace, bodies){
   if(!start?.onGround) return null;
-  var at=m3Game(geom,target.x,target.y);
+  var at=m3Game(geom,landingPoint.x,landingPoint.y);
+  var fTgt=(landingPoint.area != null && typeof m3FloorNearNav === "function") ? m3FloorNearNav(geom,landingPoint.x,landingPoint.y,landingPoint.z) : landingPoint.z;
   var heading=DM.atan2(at[1]-start.y,at[0]-start.x);
+  var bArg=bodies && bodies.length ? bodies : undefined;
   var speedModes = bot.walking ? [true, false] : [false];
   var crouchModes = bot.crouching ? [[true, true]] : [[false, false], [false, true], [true, true]];
   for(var wk of speedModes){
     var speed=SPEED*weaponSpeedMul(bot)*PX_UNITS*(wk ? WALK_SPEED_FRAC : 1);
     if(bot.crouching) speed=Math.min(speed,85);
     var jumpV=NADE_P.JUMP_V, gravity=NADE_P.GRAV_P;
-    var limit=4+Math.ceil((jumpV+Math.sqrt(jumpV*jumpV+2*gravity*Math.max(0,start.z-target.z+24)))/gravity*TICK_HZ);
-    for(var retreat of [0,8,16,24]){
+    var limit=4+Math.ceil((jumpV+Math.sqrt(jumpV*jumpV+2*gravity*Math.max(0,start.z-landingPoint.z+24)))/gravity*TICK_HZ)+24;
+    for(var retreat of [0,8,16,24,32]){
       var best=null, nearest=44;
       for(var cm of crouchModes){
         var crouchTakeoff = cm[0], crouchAir = cm[1];
         for(var angle of [heading,heading+Math.PI/12,heading-Math.PI/12,heading+Math.PI/6,heading-Math.PI/6]){
-          var command={x:DM.cos(angle),y:DM.sin(angle),speed:speed,crouch:false};
+          var command={x:DM.cos(angle),y:DM.sin(angle),speed:speed,crouch:false,bodies:bArg};
           var launch=start;
           var backwards={...command,x:-command.x,y:-command.y};
           for(var reversal=0;reversal<retreat && launch.onGround;reversal++) launch=globalThis.playerMotionTick(launch,backwards,trace,NADE_P);
-          var maxRunup=retreat ? retreat + 24 : 20;
+          var maxRunup=retreat ? retreat + 28 : 36;
           for(var runup=0;runup<=maxRunup && launch.onGround;runup+=2){
-            var state=launch, tookOff=false, landingDistance=Infinity;
+            var state=launch, tookOff=false, landingDistance=Infinity, postWalk=0;
             for(var t=0;t<limit;t++){
-              var wantCrouch = t===0 ? crouchTakeoff : crouchAir;
-              state=globalThis.playerMotionTick(state,{...command,crouch:wantCrouch,jump:t===0},trace,NADE_P);
+              var wantCrouch = t===0 ? crouchTakeoff : (tookOff && state.onGround ? false : crouchAir);
+              var steerCmd = command;
+              if(tookOff && state.onGround){
+                var dd=DM.hypot(at[0]-state.x,at[1]-state.y);
+                if(dd>1) steerCmd={x:(at[0]-state.x)/dd,y:(at[1]-state.y)/dd,speed:speed,crouch:false,bodies:bArg};
+              }
+              state=globalThis.playerMotionTick(state,{...steerCmd,crouch:wantCrouch,jump:t===0},trace,NADE_P);
               if(!state.onGround){ if(Number.isFinite(landingDistance)) break; tookOff=true; continue; }
               if(!tookOff) break;
               var d=DM.hypot(state.x-at[0],state.y-at[1]);
-              if(d<nearest && physicalLinkLanding(state,target,geom)){
+              if(d<nearest && physicalLinkLanding(state,landingPoint,geom)){
                 nearest=d;
-                best={command:command,crouchTakeoff:crouchTakeoff,crouchAir:crouchAir,ticks:t+1+runup+retreat,runup:runup+retreat,retreat:retreat,land:state};
-                break;
+                best={command:{x:command.x,y:command.y,speed:speed,crouch:false},crouchTakeoff:crouchTakeoff,crouchAir:crouchAir,ticks:t+1+runup+retreat,runup:runup+retreat,retreat:retreat,postWalk:postWalk>0,land:state};
+                if(landingPoint.area!=null || d<=14 || postWalk>=8) break;
               }
-              if(d>44 || d>=landingDistance || Math.abs(state.z-target.z)>28) break;
+              if(Math.abs(state.z-fTgt)<=STEP_UP_Z && d<=120 && (d<landingDistance-0.1 || postWalk<2)){
+                landingDistance=Math.min(landingDistance,d);
+                postWalk++;
+                continue;
+              }
+              if(d>44 || d>=landingDistance || Math.abs(state.z-fTgt)>28) break;
               landingDistance=d;
             }
             if(best) break;
-            for(var approach=0;approach<2 && launch.onGround;approach++) launch=globalThis.playerMotionTick(launch,{...command,crouch:crouchTakeoff},trace,NADE_P);
+            for(var approach=0;approach<2 && launch.onGround;approach++) launch=globalThis.playerMotionTick(launch,{...command,crouch:false},trace,NADE_P);
           }
           if(best) break;
         }
         if(best) break;
       }
       if(best) return best;
+    }
+  }
+  return null;
+}
+
+function planTwoLegJump(bot, start, mid, hi, geom, trace, bodies){
+  var l1 = planPhysicalJump(bot, start, mid, geom, trace, bodies);
+  var l2 = l1 && planPhysicalJump(bot, l1.land, hi, geom, trace, bodies);
+  if(l1 && l2) return {first:l1, second:l2, mid:mid};
+  if(!start?.onGround) return null;
+  var gMid=m3Game(geom, mid.x, mid.y);
+  var fMid=typeof m3FloorNearNav==="function" ? m3FloorNearNav(geom, mid.x, mid.y, mid.z) : mid.z;
+  var heading=DM.atan2(gMid[1]-start.y, gMid[0]-start.x);
+  var bArg=bodies && bodies.length ? bodies : undefined;
+  var speedModes = bot.walking ? [true, false] : [false];
+  var crouchModes = bot.crouching ? [[true, true]] : [[false, false], [false, true], [true, true]];
+  var seen = new Set();
+  for(var wk of speedModes){
+    var speed=SPEED*weaponSpeedMul(bot)*PX_UNITS*(wk ? WALK_SPEED_FRAC : 1);
+    if(bot.crouching) speed=Math.min(speed,85);
+    var jumpV=NADE_P.JUMP_V, gravity=NADE_P.GRAV_P;
+    var limit=4+Math.ceil((jumpV+Math.sqrt(jumpV*jumpV+2*gravity*Math.max(0,start.z-mid.z+24)))/gravity*TICK_HZ)+12;
+    for(var retreat of [0,8,16,24,32]){
+      for(var cm of crouchModes){
+        var crouchTakeoff=cm[0], crouchAir=cm[1];
+        for(var angle of [heading,heading+Math.PI/12,heading-Math.PI/12,heading+Math.PI/6,heading-Math.PI/6]){
+          var command={x:DM.cos(angle),y:DM.sin(angle),speed:speed,crouch:false,bodies:bArg};
+          var launch=start, backwards={...command,x:-command.x,y:-command.y};
+          for(var reversal=0;reversal<retreat && launch.onGround;reversal++) launch=globalThis.playerMotionTick(launch,backwards,trace,NADE_P);
+          var maxRunup=retreat ? retreat+28 : 36;
+          for(var runup=0;runup<=maxRunup && launch.onGround;runup+=2){
+            var state=launch, tookOff=false;
+            for(var t=0;t<limit;t++){
+              var wantCrouch=t===0 ? crouchTakeoff : crouchAir;
+              state=globalThis.playerMotionTick(state,{...command,crouch:wantCrouch,jump:t===0},trace,NADE_P);
+              if(!state.onGround){ tookOff=true; continue; }
+              if(!tookOff) break;
+              if(state.z>=start.z+STEP_UP_Z && state.z<=hi.z+STEP_UP_Z && DM.hypot(state.x-gMid[0],state.y-gMid[1])<=96){
+                var ck=Math.round(state.x/10)+","+Math.round(state.y/10)+","+Math.round(state.z/8);
+                if(!seen.has(ck)){
+                  seen.add(ck);
+                  var l2c=planPhysicalJump(bot, state, hi, geom, trace, bodies);
+                  if(l2c){
+                    var rad=m3Radar(geom, state.x, state.y);
+                    var calMid={x:rad[0], y:rad[1], z:state.z};
+                    var l1c={command:{x:command.x,y:command.y,speed:speed,crouch:false},crouchTakeoff:crouchTakeoff,crouchAir:crouchAir,ticks:t+1+runup+retreat,runup:runup+retreat,retreat:retreat,postWalk:false,land:state};
+                    return {first:l1c, second:l2c, mid:calMid};
+                  }
+                }
+              }
+              break;
+            }
+            for(var approach=0;approach<2 && launch.onGround;approach++) launch=globalThis.playerMotionTick(launch,{...command,crouch:false},trace,NADE_P);
+          }
+        }
+      }
     }
   }
   return null;
@@ -428,11 +511,32 @@ function startPhysicalClimb(bot, climb){
     if(bot._pmotion && !bot._pmotion.onGround) return "settling";
     start=physicalMotionStart(bot,geom,trace);
   }
-  var first=planPhysicalJump(bot,start,climb.mid || climb.to,geom,trace);
-  if(!first) return;
-  var second=climb.mid && planPhysicalJump(bot,first.land,climb.to,geom,trace);
-  if(climb.mid && !second) return;
-  climb.physical={legs:second ? [first,second] : [first],phase:0,age:0,start:start};
+  var first=null, second=null, mid=climb.mid || null;
+  if(mid){
+    var pair=planTwoLegJump(bot,start,mid,climb.to,geom,trace);
+    if(!pair) return;
+    first=pair.first; second=pair.second; mid=pair.mid;
+  } else {
+    first=planPhysicalJump(bot,start,climb.to,geom,trace);
+    if(!first) return;
+  }
+  var bodies=physicalPlayerNeighbors(geom,bot.baseX,bot.baseY,bot);
+  if(bodies.length){
+    var tgt=mid || climb.to, gT=m3Game(geom,tgt.x,tgt.y);
+    var fT=typeof m3FloorNearNav==="function" ? m3FloorNearNav(geom,tgt.x,tgt.y,tgt.z) : tgt.z;
+    var occupied=bodies.some(function(bd){ return DM.hypot(bd[0]-gT[0],bd[1]-gT[1])<34 && Math.abs(bd[2]-fT)<=48; });
+    if(occupied) return "blocked-body";
+    if(climb.mid){
+      var bodyPair=planTwoLegJump(bot,start,mid,climb.to,geom,trace,bodies);
+      if(!bodyPair) return "blocked-body";
+      first=bodyPair.first; second=bodyPair.second; mid=bodyPair.mid;
+    } else {
+      var bodyFirst=planPhysicalJump(bot,start,climb.to,geom,trace,bodies);
+      if(!bodyFirst) return "blocked-body";
+      first=bodyFirst;
+    }
+  }
+  climb.physical={legs:second ? [first,second] : [first],phase:0,age:0,start:start,mid:mid};
   climb.dur=first.ticks+(second ? second.ticks : 0);
   if(bot._jc) jumpSetJc(bot,null);
 }
@@ -440,9 +544,22 @@ function startPhysicalClimb(bot, climb){
 function stepPhysicalClimb(bot, climb){
   var geom=m3(), trace=nadeTraceFn(), run=climb.physical, leg=run.legs[run.phase];
   var old=run.age===0 && run.phase===0 ? run.start : bot._pmotion;
+  var landingPoint=run.phase===0 && (run.mid || climb.mid) ? (run.mid || climb.mid) : climb.to;
   var direction=run.age<leg.retreat ? -1 : 1;
-  var wantCrouch = (run.age >= leg.retreat && run.age <= leg.runup) ? !!leg.crouchTakeoff : (run.age > leg.runup ? !!leg.crouchAir : false);
-  var intent={...leg.command,x:leg.command.x*direction,y:leg.command.y*direction,
+  var cmdX=leg.command.x*direction, cmdY=leg.command.y*direction;
+  var wantCrouch=false;
+  if(run.age===leg.runup){
+    wantCrouch=!!leg.crouchTakeoff;
+  } else if(run.age>leg.runup){
+    if(old.onGround){
+      wantCrouch=false;
+      var atT=m3Game(geom,landingPoint.x,landingPoint.y), dd=DM.hypot(atT[0]-old.x,atT[1]-old.y);
+      if(dd>1){ cmdX=(atT[0]-old.x)/dd; cmdY=(atT[1]-old.y)/dd; }
+    } else {
+      wantCrouch=!!leg.crouchAir;
+    }
+  }
+  var intent={...leg.command,x:cmdX,y:cmdY,
     crouch:wantCrouch,jump:run.age===leg.runup,bodies:physicalPlayerNeighbors(geom,bot.baseX,bot.baseY,bot)};
   var next=globalThis.playerMotionTick(old,intent,trace,NADE_P);
   var leftLanding=run.age>leg.runup && old.onGround && !next.onGround;
@@ -452,9 +569,9 @@ function stepPhysicalClimb(bot, climb){
   run.age++;
   climb.air=next.onGround ? 0 : Math.max(0,Math.min(1,(run.age-leg.runup)/(leg.ticks-leg.runup)));
   if(!next.onGround || run.age<=leg.runup) return;
-  var target=run.phase===0 && climb.mid ? climb.mid : climb.to;
-  var reached=physicalLinkLanding(next,target,geom);
+  var reached=physicalLinkLanding(next,landingPoint,geom);
   if(!old.onGround && Math.abs(old.vz || 0)>=180) landSound(bot,false,climb.gap && !climb.G?.walkOk ? "gap" : "up");
+  if(reached && run.phase+1<run.legs.length && DM.hypot(at[0]-landingPoint.x,at[1]-landingPoint.y)*PX_UNITS>14 && run.age<leg.ticks) return;
   if(!reached && !leftLanding && run.age<leg.ticks) return;
   if(reached && run.phase+1<run.legs.length){
     var remaining=planPhysicalJump(bot,next,climb.to,geom,trace);

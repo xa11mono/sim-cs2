@@ -297,6 +297,11 @@ function freezeFxReset(){ FREEZE_FX = []; }
 // начальные поля ботов (BOT_INIT — для freshMatch) и состояние после загрузки (MK_LOAD — для чистого старта следующих матчей, Т-2)
 var BOT_INIT = null;
 function coreLoadEnd(){
+  if(typeof LADDERS_PHYS !== "undefined" && !LADDERS_PHYS && typeof laddersReset === "function"){
+    laddersReset();
+    navCutTall();
+    if(typeof pathCacheReset === "function") pathCacheReset();
+  }
   navLinkCheck();   // (Р8, 27.11) связность навмеша — в ядре (была в показе и меняла память путей только на странице)
   r7Start();   // (Р7, 27.11) ядра Rust — после расчётов загрузки (engine/map/geometry3d.js)
   if(R7.K && navTallDone) r7PathUp();   // Готовим данные графа. Поиск конкретного пути начинается по заданию бота.

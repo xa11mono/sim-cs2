@@ -338,15 +338,15 @@ var POST_ARRIVE = 8;
 var POST_VIEW_R = 120, POST_VIEW = {k: null, m: {}};   // px — насколько можно сдвинуть пост ради обзора (проектное число)
 function postViewPoint(pt, look){
   var kk = matchNum+":"+roundNum; if(POST_VIEW.k !== kk){ POST_VIEW.k = kk; POST_VIEW.m = {}; }
-  var key = Math.round(pt.x/4)+","+Math.round(pt.y/4)+">"+Math.round(look.x/8)+","+Math.round(look.y/8);
+  var key = Math.round(pt.x/4)+","+Math.round(pt.y/4)+(pt.z!=null?":"+Math.round(pt.z/16):"")+">"+Math.round(look.x/8)+","+Math.round(look.y/8)+(look.z!=null?":"+Math.round(look.z/16):"");
   if(key in POST_VIEW.m) return POST_VIEW.m[key];
-  var a0 = navAt(pt.x, pt.y), best = null, bd = 1e9;
+  var a0 = navAt(pt.x, pt.y, pt.z), best = null, bd = 1e9;
   NAVAREAS.forEach(function(z){
     if(NAV_BLOCKED[z.id] || !(zoneGraph[z.id]||[]).length) return;
-    var c = zoneCentroid(z), d = DM.hypot(c.x-pt.x, c.y-pt.y); if(d > POST_VIEW_R || d >= bd || insideSolidWall(c.x, c.y)) return;
-    var a = navAt(c.x, c.y); if(!a || (a0 && Math.abs(a.z - a0.z) > JUMP_UP)) return;
-    if(!hasLOS(c.x, c.y, look.x, look.y)) return;
-    best = {x: c.x, y: c.y}; bd = d; });
+    var c = zoneCentroid(z), cz = navFloorZ(z, c.x, c.y), d = DM.hypot(c.x-pt.x, c.y-pt.y); if(d > POST_VIEW_R || d >= bd || insideSolidWall(c.x, c.y)) return;
+    var a = navAt(c.x, c.y, cz); if(!a || (a0 && Math.abs(a.z - a0.z) > JUMP_UP)) return;
+    if(!hasLOS(c.x, c.y, look.x, look.y, cz, look.z)) return;
+    best = {x: c.x, y: c.y, z: cz}; bd = d; });
   return (POST_VIEW.m[key] = best);
 }
 var OWN_LINE_GAP = 150, OWN_LINE_RINGS = [90, 130, 170, 210, 260, 310];   // (v570) проектные числа: «своя линия» ≈ 150 px (375 ед.), искать — до ~310 (рядом с сайтом)
@@ -392,14 +392,14 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   var exact = taskProp(tag, "exactSpot") || !!(pt0 && pt0.pro) || !!psn;
   // (00_PLAN п.3а, 05.11, прогон 173: Mirage — «держать бомбу» / «мало HP» у Vent на (845, 807), за краем пола, — бот упирался или его
   // переносило по кругу) точка поста — на полу: вне навмеша — ближайшая точка ближайшего участка (в 40 ед., как перенос navSnap)
-  if(pt && !navAt(pt.x, pt.y)){ var naP = navFloorNear(pt.x, pt.y, 40, function(a){ return b.z == null || Math.abs(a.z - b.z) <= JUMP_UP; });
-    if(naP){ var cqP = navClampInto(naP, pt.x, pt.y); pt = Object.assign({}, pt, {x:cqP.x, y:cqP.y}); } }
+  if(pt && !navAt(pt.x, pt.y, pt.z)){ var naP = navFloorNear(pt.x, pt.y, 40, function(a){ return b.z == null || Math.abs(a.z - b.z) <= JUMP_UP; });
+    if(naP){ var cqP = navClampInto(naP, pt.x, pt.y); pt = Object.assign({}, pt, {x:cqP.x, y:cqP.y, z:navFloorZ(naP, cqP.x, cqP.y)}); } }
   // (v520, отметки владельца 09.11 м200 р1/р3 и вопрос владельца «справится ли правка на другой карте»: точку поста выбирают пять мест — раскладка
   // CT, ветка мида, «держать район», место про, раздвигание — и ни одно не обязано проверять главное: видно ли с точки то, ради чего пост.
   // Мидер вставал за стену Window, NiKo — в Hole, откуда Top Mid не виден) одно место для всех: пост с точкой взгляда, откуда её не видно, —
   // на ближайшую точку рядом (≤ POST_VIEW_R, тот же этаж), откуда видно; нет такой — как выбрано. Точные места (бомба, лайнап, подбор,
   // маршрут) — как есть
-  if(hold && look && pt && !exact && !hasLOS(pt.x, pt.y, look.x, look.y)){ var pv = postViewPoint(pt, look); if(pv) pt = Object.assign({}, pt, {x:pv.x, y:pv.y}); }
+  if(hold && look && pt && !exact && !hasLOS(pt.x, pt.y, look.x, look.y, pt.z, look.z)){ var pv = postViewPoint(pt, look); if(pv) pt = Object.assign({}, pt, {x:pv.x, y:pv.y, z:pv.z}); }
   // (v583a, шаг 2, «прыгающие посты»: 80 эпизодов на 4 матча, 61 — та же задача и та же точка задачи, место сдвигалось само) пост — это
   // задача и её точка (pt0), а не итоговое место: итоговое сдвигают взгляд (место про, «откуда видно точку взгляда»), и каждый новый взгляд
   // давал «новый пост» — бот перебегал. Живой игрок, получив тот же приказ, остаётся на месте и только поворачивает голову; переставляется,
@@ -451,7 +451,15 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // (v570) пересчёт того же поста (свой встал рядом) дал то же место — пост и путь не трогаем (иначе путь сбрасывался бы каждый тик)
   if(b.post && b.post.id === id && DM.hypot(b.post.x-x, b.post.y-y) < 2){ b.post.look = look || null; return {ok: true, why: "тот же пост: новый взгляд", lv: lv}; }
   (b._postSets || (b._postSets = [])).push(tick); if(b._postSets.length > 12) b._postSets.shift();   // (v570) диагностика для 545 (игра не читает)
-  b.post = {id:id, x:x, y:y, z:(pt.z != null ? pt.z : navOnlyZ(x, y)), look:look||null, hold:hold, tag:tag, src:{x:pt0.x, y:pt0.y}};   // (v546) z — высота точки, если задана, или пол точки, если он там один (ящик); иначе null
+  var pz;
+  if(pt.z != null && x === pt.x && y === pt.y){
+    pz = pt.z;
+  } else {
+    var zHint = pt.z != null ? pt.z : (pt0 && pt0.z != null ? pt0.z : null);
+    var naZ = zHint != null ? navAt(x, y, zHint) : null;
+    pz = naZ ? navFloorZ(naZ, x, y) : navOnlyZ(x, y);
+  }
+  b.post = {id:id, x:x, y:y, z:pz, look:look||null, hold:hold, tag:tag, src:{x:pt0.x, y:pt0.y}};   // (v546) z — высота точки, если задана, или пол точки, если он там один (ящик); иначе null
   if(psn) b.post.pro = psn.sp;
   taskSetAtPost(b, false);
   if(b.state === "patrol"){ movePath(b, [], "post", 0); }
@@ -523,27 +531,24 @@ function updatePost(b){
   var ep = fireSafe(b.post, b);
   if(ep !== b.post && b.atPost && DM.hypot(ep.x-b.baseX, ep.y-b.baseY) > 34){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
   var d = DM.hypot(ep.x-b.baseX, ep.y-b.baseY);
+  var epZ = ep.z != null ? ep.z : b.post.z;
+  var floorOk = postArrivalFloorMatches(epZ, b.z);
   if(b.post.hold){
-    // точка планта: "дошёл" — это именно внутри зоны сайта, а не в 34px от точки
-    // (иначе носитель останавливался у края зоны, снаружи, и не мог заложить)
-    // (v521, отметки владельца 10.11 м200: kyousuke «не дошёл до якоря» — «дошёл» в 34 px у окна, точка на ступеньке, оттуда Top Mid виден, с места
-    // бота — нет; donk 10,6 с не ставил — «дошёл» в 10 px от точки планта, но снаружи зоны сайта, а ставить можно только в ней; sh1ro в обходе встал
-    // в 34 px от точки, откуда врага не видно) «дошёл» — когда отсюда можно делать то, ради чего пост: плант — внутри зоны сайта; пост с точкой
-    // взгляда, которую видно с точки поста, — когда её видно и с места бота. Нет — идёт дальше, до самой точки
-    var canView = function(){ var lk = b.post.look; return !lk || !hasLOS(ep.x, ep.y, lk.x, lk.y) || hasLOS(b.baseX, b.baseY, lk.x, lk.y, b.z); };   // считается только у точки (≤ 34 px)
-    var arrived = b.post.tag === "plantspot" && teamTac.T && SITES[teamTac.T.site] ? (onSite(SITES[teamTac.T.site], b.baseX, b.baseY) && d < 60) :
-      b.post.tag === "defuse" ? d < DEFUSE_R - 8 :   // (v359, отметка: m0NESY «дошёл» до бомбы в 34 ед., а дефуз — с 30: стоял 12 с до взрыва)
-      b.post.tag === "lineup" ? d < LU_AT :   // (v492) лайнап — в саму точку броска: с 34 px подбор отсюда — «свеча» (прогон 143)
-      (d < POST_ARRIVE && (b.atPost || canView()) && postArrivalFloorMatches(b.post.z, b.z));   // (v546) пост на ящике — «дошёл» только наверху
-    // (опорник "не дошёл") точка поста чуть внутри угла/стены: бот доходил на
-    // 30–60px и крутился рядом, не "вставая" на пост. Не приближается ~1.5с — встал
-    if(!b.atPost && !arrived && b.post.tag !== "plantspot" && b.post.tag !== "defuse"){
+    var canView = function(){
+      var lk = b.post.look;
+      return !lk || !hasLOS(ep.x, ep.y, lk.x, lk.y, epZ, lk.z) || hasLOS(b.baseX, b.baseY, lk.x, lk.y, b.z, lk.z);
+    };
+    var arrived = b.post.tag === "plantspot" && teamTac.T && SITES[teamTac.T.site] ? (floorOk && onSite(SITES[teamTac.T.site], b.baseX, b.baseY) && d < 60) :
+      b.post.tag === "defuse" ? (floorOk && d < DEFUSE_R - 8) :
+      b.post.tag === "lineup" ? (floorOk && d < LU_AT) :
+      (floorOk && d < POST_ARRIVE && (b.atPost || canView()));
+    if(!b.atPost && !arrived && !b._climb && b.post.tag !== "plantspot" && b.post.tag !== "defuse"){
       if(b._apId !== b.post.id){ b._apId = b.post.id; b._apBest = d; b._apT = tick; }
       else if(d < b._apBest - 6){ b._apBest = d; b._apT = tick; }
-      // (v519, пак 09.11 п.3; Р-32: bomb-watch «стоял на ступеньках, на точку не пришёл») «не приближается — значит дошёл» — только на этаже точки
-      // (последняя точка пути — её пол): под точкой на возвышенности, на лестнице, он в 30–70 px по радару и ближе не подойдёт — это не «дошёл»
-      else if(d < (b.post.tag === "lineup" ? RUN_NEAR : 70) && tick - b._apT > 90){ var lp = b.path && b.path.length ? b.path[b.path.length-1] : null;
-        if((!lp || postArrivalFloorMatches(lp[2], b.z)) && postArrivalFloorMatches(b.post.z, b.z)) arrived = true; }   // (v546) и не под постом на ящике
+      else if(d < (b.post.tag === "lineup" ? Math.min(RUN_NEAR, 24) : 36) && tick - b._apT > 90 && floorOk && (b.post.tag === "lineup" || canView())){
+        var lp = b.path && b.path.length ? b.path[b.path.length-1] : null;
+        if(!lp || postArrivalFloorMatches(lp[2], b.z)) arrived = true;
+      }
     }
     if(!b.atPost && arrived){ taskSetAtPost(b, true); movePath(b, [], "post", 0);
       // встал с AWP на угол — щелчок зума слышно рядом (≤200 по прямой, ≤120 за стеной)
@@ -554,7 +559,7 @@ function updatePost(b){
         });
       }
     }
-    else if(b.atPost && (d > 80 || (b.post.tag === "defuse" && d >= DEFUSE_R - 4))){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
+    else if(b.atPost && (!floorOk || d > (b.post.tag === "lineup" ? LU_AT + 8 : 40) || (b.post.tag === "defuse" && d >= DEFUSE_R - 4))){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
   } else taskSetAtPost(b, false);
 }
 

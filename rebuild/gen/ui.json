@@ -3053,10 +3053,10 @@
     "._bought",
     "._chk",
     "._climb",
+    "._climbWait",
     "._contact",
     "._coverDir",
-    "._defuseCont",
-    "._defuseHeard"
+    "._defuseCont"
    ],
    "map_via_calls": [],
    "localStorage": false
@@ -3092,10 +3092,10 @@
     "._bought",
     "._chk",
     "._climb",
+    "._climbWait",
     "._contact",
     "._coverDir",
-    "._defuseCont",
-    "._defuseHeard"
+    "._defuseCont"
    ],
    "map_via_calls": [],
    "localStorage": true
@@ -3704,10 +3704,10 @@
     "._bought",
     "._chk",
     "._climb",
+    "._climbWait",
     "._contact",
     "._coverDir",
-    "._defuseCont",
-    "._defuseHeard"
+    "._defuseCont"
    ],
    "map_via_calls": [
     "_WB",
@@ -6340,10 +6340,10 @@
     "._bought",
     "._chk",
     "._climb",
+    "._climbWait",
     "._contact",
     "._coverDir",
-    "._defuseCont",
-    "._defuseHeard"
+    "._defuseCont"
    ],
    "map_via_calls": [],
    "localStorage": false
@@ -6525,10 +6525,10 @@
     "._bought",
     "._chk",
     "._climb",
+    "._climbWait",
     "._contact",
     "._coverDir",
-    "._defuseCont",
-    "._defuseHeard"
+    "._defuseCont"
    ],
    "map_via_calls": [
     "_WB",
@@ -7151,7 +7151,7 @@
    "class": "показ",
    "read_by_core": [
     "bomb.js:301",
-    "bomb.js:404",
+    "bomb.js:405",
     "damage.js:168",
     "damage.js:168",
     "shoot.js:69",
@@ -7190,7 +7190,7 @@
    "var": "DLOG",
    "class": "диагностика",
    "read_by_core": [
-    "sites-spots.js:396",
+    "sites-spots.js:423",
     "knowledge.js:136",
     "knowledge.js:143",
     "look.js:39",
@@ -7386,7 +7386,7 @@
    "var": "RUN_MATCH_SUB",
    "class": "диагностика",
    "read_by_core": [
-    "round.js:313"
+    "round.js:318"
    ]
   },
   {
@@ -7810,9 +7810,9 @@
    "field": "_overV",
    "class": "показ",
    "read_by_core": [
-    "levels.js:597",
-    "levels.js:597",
-    "levels.js:597"
+    "levels.js:614",
+    "levels.js:614",
+    "levels.js:614"
    ]
   },
   {
@@ -7846,9 +7846,9 @@
    "field": "_underV",
    "class": "показ",
    "read_by_core": [
-    "levels.js:596",
-    "levels.js:596",
-    "levels.js:596"
+    "levels.js:613",
+    "levels.js:613",
+    "levels.js:613"
    ]
   },
   {

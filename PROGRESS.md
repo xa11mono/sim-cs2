@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 1B завершена и верифицирована; переход к Фазе 2).
+Последнее обновление: 2026-12-09 (Фаза 2A завершена и верифицирована; переход к Фазе 2B).
 
 ## 1. Состояние репозитория и окружения
 
@@ -52,6 +52,20 @@
   - Мутационная проверка `rebuild/perf-audit/v653_phase1b/mutation_check.json`: `4/4` мутации (`M1B.1..M1B.4`) перехвачены (`KILLED: true`).
   - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (включая `v653_phase1b_tick_combat_threat.test.js`); `node tools/measure/inv_run.js --strict --ticks=4000` (Mirage и Ancient): оба `EXIT 0`.
 - **Следующий шаг:** Фаза 2 (`AD-09`, `DEF-B05`, `DEF-D12`, `DEF-E01..E05`, `DEF-E07`, `RISK-02`, `RISK-06` — 8 непроходимых лестниц Mirage + `T Roof`, 3D-навигация и полная цепочка прострелов + UI-слой «Прострелы»).
+
+## 2d. Итоги Фазы 2A (завершена)
+
+- **Что исправлено и подтверждено:**
+  - Физика тела и прыжков (`DEF-E01`, `engine/nades/flight.js`): разрешён `duckAir` при прыжке из приседа с проверкой потолка, добавлена проверка потолка на `step-up`, исправлено разрешение перекрытых тел в `playerBodyCollision`; баллистика `nadeStep` не изменялась (`58/58` проверок CS2).
+  - Лестницы, подъёмы и торможение (`DEF-E02`, `engine/nav/levels.js`, `engine/bot/move.js`, `engine/match/round.js`): дедупликация подъёмов по `(lo.area, hi.area)`, `planTwoLegJump` + калибровка `LADDERS_PHYS` (`coreLoadEnd` запускает `laddersReset(); navCutTall(); pathCacheReset();`, Mirage `41/42` с прохождением `306>283`, обоих `Van->B Plat` `2070>1940`/`2111>1960`, `2485>2484` и отсевом фантомной стены `2060>1911`; Ancient `4/4`), ожидание `_climbWait` на `blocked-body`, сброс `_pmotion` после линейных лестниц, торможение `moveSpeedTick` по оставшейся длине пути `remLen < BRAKE_RADIUS` без прыжковых ступенек и на одном этаже (`FLOOR_TIER_Z`).
+  - Посты, 3D-высоты и кэши (`DEF-E03`, `DEF-D12`, `DEF-E04`, `RISK-02`, `RISK-06`, `engine/bot/task.js`, `engine/map/sites-spots.js`, `engine/team/save-retake.js`, `engine/know/reach.js`, `engine/bot/look-threat.js`, `engine/match/bomb.js`): `pickSpotsKey` со всеми 10 параметрами `o`, 3D `hasLOS(..., cz, ...)` и `z: cz` на выходе; 3D `canView`, обязательный `postArrivalFloorMatches`, ограниченный fallback `atPost` и пересчёт `pz` при сдвиге `(x, y)` в `setPostDo`; `pathFireSig()` + `NAV_GRAPH_VER`/`avSig`/`kpSig` в `PATHQ`; 3D `bzOf(..., z)`, `routeEtaTable` по `pathPts` без хардкода `SP_ALIASES`, сброс `BZ.portal`/`BZ_WALK` через `bzPortalReset`; проверка `FLOOR_TIER_Z` при дефузе и подборе C4.
+- **Доказательства BEFORE/AFTER и верификация:**
+  - `rebuild/perf-audit/v653_phase2a/before_test_fail.txt` (`6/6` fail BEFORE) -> `rebuild/perf-audit/v653_phase2a/after_test_pass.txt` (`6/6` pass AFTER, EXIT 0).
+  - Мутационная проверка `rebuild/perf-audit/v653_phase2a/mutation_check.json`: `4/4` мутации (`M2A.1..M2A.4`) перехвачены (`KILLED: true`).
+  - `tools/tests/nade_physics_test.js` (`58/58 PASS`), `tools/tests/player_move_test.js` (`OK`).
+  - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests`).
+  - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0`.
+- **Следующий шаг:** Фаза 2B (`AD-09` полная 3D-цепочка прострелов `DEF-E05`, 3D-дым `fireSmoked`, UI-слой «Прострелы» `DEF-B05` / `MARK-18`, точечные фиксы диагностики `DEF-E07`).
 
 ## 2a. Что уже выполнено и подтверждено (Wave 0–4)
 
