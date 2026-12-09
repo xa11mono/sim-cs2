@@ -372,15 +372,17 @@ function weaponPickupTick(){
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function equipmentSetDrawUntil(bot, value){
+  if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0;
   if(roundState === "live" && value > tick && value !== bot._drawUntil) soundEv("sndBody", "draw", bot.x, bot.y);
   return bot._drawUntil = value;
 }
 function equipmentSetKnife(bot, value){ return bot._knife = value; }
-function equipmentSetSecAmmo(bot, value){ return bot._secAmmo = value; }
+function equipmentSetSecAmmo(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot._secAmmo; value = Math.max(0, Math.floor(value)); return bot._secAmmo = value; }
 function equipmentSetKit(bot, value){ return bot.kit = value; }
 function equipmentSetPrimary(bot, value){ return bot.primary = value; }
 function equipmentSetSecondary(bot, value){ return bot.secondary = value; }
 function equipmentSetWeapon(bot, value){
+  if(value != null && (typeof value !== "object" || !value.key)) return bot.weapon;
   if(roundState === "live" && bot.weapon && value && bot.weapon.key !== value.key) soundEv("sndBody", "draw", bot.x, bot.y);
   return bot.weapon = value;
 }

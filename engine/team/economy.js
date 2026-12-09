@@ -497,4 +497,4 @@ function teamAwp(team, type){
 var BUY_SHOW = {}, BUY_SHOW_FIRST = [1.05, 2, 4.27, 8.5, 12.92], BUY_SHOW_GAP = 0.35;   // (v323, М28) числа закупа по очереди — описание у buyShowStart
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
-function economySetMoney(bot, value){ return bot.money = value; }
+function economySetMoney(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.money; var cap = typeof MAX_MONEY === "number" ? MAX_MONEY : 16000; value = Math.max(0, Math.min(cap, Math.round(value))); return bot.money = value; }

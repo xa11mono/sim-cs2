@@ -591,6 +591,6 @@ function updatePost(b){
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function taskSetDetour(bot, value){ return bot._detour = value; }
 function taskSetFillLock(bot, value){ return bot._fillLock = value; }
-function taskSetProbeLock(bot, value){ return bot._probeLock = value; }
-function taskSetAtPost(bot, value){ return bot.atPost = value; }
+function taskSetProbeLock(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot._probeLock = value; }
+function taskSetAtPost(bot, value){ value = !!(value && bot.post); return bot.atPost = value; }
 function taskSetSetupLook(post, value){ return post.setupLook = value; }

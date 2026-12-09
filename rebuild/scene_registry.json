@@ -33,9 +33,10 @@
   {
    "id": "save_over_lineup",
    "file": "tools/measure/audit/scenarios.js",
-   "ok": false,
-   "status": "known",
-   "ok_without_height": false
+   "ok": true,
+   "status": "preserve",
+   "ok_without_height": false,
+   "note": "Исправлено в v653 Фаза 6B: updateNadeTask1 снимает отложенную гранату при терминальной задаче save"
   },
   {
    "id": "site_switch_clears_old",
@@ -69,9 +70,10 @@
   {
    "id": "belief_said_in_voice",
    "file": "tools/measure/audit/scenarios2.js",
-   "ok": false,
-   "status": "known",
-   "ok_without_height": false
+   "ok": true,
+   "status": "preserve",
+   "ok_without_height": false,
+   "note": "Проверено в v653 Фаза 6B: передача шагов голосом увеличивает массу belief команды"
   },
   {
    "id": "belief_stale_decays",
@@ -136,9 +138,10 @@
   {
    "id": "flash_mate_heard_late",
    "file": "tools/measure/audit/scenarios3.js",
-   "ok": false,
-   "status": "known",
-   "ok_without_height": false
+   "ok": true,
+   "status": "preserve",
+   "ok_without_height": false,
+   "note": "Проверено в v653 Фаза 6B: союзник вне зрения и без своевременного войса слепнет от флешки"
   },
   {
    "id": "flash_mate_unwarned",

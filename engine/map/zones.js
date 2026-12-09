@@ -4,6 +4,16 @@
 // v317: набор карты — всё, что относится к карте, приходит отсюда (data/maps/<карта>/, вшивает src/mapset.py при сборке).
 // Игра не знает ни одной карты: названия мест, координаты, тактики, гранаты, радар — только из MAP.
 var MAP = @@MAP@@;
+function engineStoreGet(key){
+  if(typeof globalThis !== "undefined" && globalThis.__SIM_NO_STORE) return null;
+  if(typeof localStorage === "undefined") return null;
+  try { return localStorage.getItem(key); } catch(e){ return null; }
+}
+function engineStoreSet(key, val){
+  if(typeof globalThis !== "undefined" && globalThis.__SIM_NO_STORE) return false;
+  if(typeof localStorage === "undefined") return false;
+  try { localStorage.setItem(key, val); return true; } catch(e){ return false; }
+}
 
 // ---------- карта: зоны + точки + порталы (данные из zone_editor.html) ----------
 // Карта ещё не достроена (9 точек, ~60 зон) — это первый прогон, чтобы
@@ -19,7 +29,7 @@ var ZONEMAP_RAW = JSON.parse(JSON.stringify(ZONEMAP));
 var ZONE_LAYER_KEY = MAP.store + "-zonelayer-v1";
 var ZONE_LAYER_BASELINE = MAP.zoneLayer; // выровнено вручную по картинке радара (набор карты, map.json)
 var zoneLayer = {dx:ZONE_LAYER_BASELINE.dx, dy:ZONE_LAYER_BASELINE.dy, scale:ZONE_LAYER_BASELINE.scale};
-try{ var _zl = JSON.parse(localStorage.getItem(ZONE_LAYER_KEY)||"null"); if(_zl && isFinite(_zl.dx) && isFinite(_zl.dy) && isFinite(_zl.scale)) zoneLayer = _zl; }catch(e){}
+try{ var _zl = JSON.parse(engineStoreGet(ZONE_LAYER_KEY)||"null"); if(_zl && isFinite(_zl.dx) && isFinite(_zl.dy) && isFinite(_zl.scale)) zoneLayer = _zl; }catch(e){}
 function zlPt(x, y){ return {x: 1024 + (x-1024)*zoneLayer.scale + zoneLayer.dx, y: 1024 + (y-1024)*zoneLayer.scale + zoneLayer.dy}; }
 // своя форма зон (перо в слое «зоны»): точки в "сырых" координатах слоя,
 // чтобы общее выравнивание слоя продолжало к ним применяться
@@ -27,7 +37,7 @@ function zlPt(x, y){ return {x: 1024 + (x-1024)*zoneLayer.scale + zoneLayer.dx, 
 var ZONES_GEN = MAP.zones.navZone ? "-z3d" : "";
 var ZONE_SHAPES_BAKED = MAP.zones.shapes, ZONE_SHAPES_KEY = MAP.store + "-zoneshapes-v1" + ZONES_GEN, ZONE_SHAPES = {};
 (function(){ for(var k in ZONE_SHAPES_BAKED) ZONE_SHAPES[k] = ZONE_SHAPES_BAKED[k];
-  try{ var o = JSON.parse(localStorage.getItem(ZONE_SHAPES_KEY)||"null"); if(o) for(var k2 in o){ if(Array.isArray(o[k2]) && o[k2].length >= 3) ZONE_SHAPES[k2] = o[k2]; } }catch(e){} })();
+  try{ var o = JSON.parse(engineStoreGet(ZONE_SHAPES_KEY)||"null"); if(o) for(var k2 in o){ if(Array.isArray(o[k2]) && o[k2].length >= 3) ZONE_SHAPES[k2] = o[k2]; } }catch(e){} })();
 function zlInv(x, y){ return {x: 1024 + (x - zoneLayer.dx - 1024)/zoneLayer.scale, y: 1024 + (y - zoneLayer.dy - 1024)/zoneLayer.scale}; }
 function applyZoneLayerToData(){
   ZONEMAP.zones.forEach(function(z, zi){
@@ -125,10 +135,10 @@ var NAV_BOUNDARY_SEGS_RAW = (function(){
 
 var navAnchors = []; // [{sx,sy: сырая (NAVAREAS_RAW) точка, tx,ty: куда её тащили}]
 var NAV_ANCHORS_KEY = MAP.store + "-navanchors-v1";
-function saveNavAnchors(){ try{ localStorage.setItem(NAV_ANCHORS_KEY, JSON.stringify(navAnchors)); }catch(e){} }
+function saveNavAnchors(){ engineStoreSet(NAV_ANCHORS_KEY, JSON.stringify(navAnchors)); }
 function loadNavAnchors(){
   try{
-    var raw = localStorage.getItem(NAV_ANCHORS_KEY);
+    var raw = engineStoreGet(NAV_ANCHORS_KEY);
     if(!raw) return;
     var arr = JSON.parse(raw);
     if(Array.isArray(arr)) navAnchors = arr;

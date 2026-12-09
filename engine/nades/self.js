@@ -8,7 +8,6 @@ function antiEco(team){
   var R = teamIntel[team] && teamIntel[team].buy;
   var enEco = R && R.n >= 1 ? R.read === "eco" : !!(me && me.enemyGuess && me.enemyGuess.eco);
   return !!(me && (me.roundType === "full" || me.roundType === "half" || me.roundType === "force") && enEco);   // (v559) и форс: винтовки есть — есть что отдать
-  return me && en && (me.roundType === "full" || me.roundType === "half") && en.roundType === "eco";
 }
 // (13) инфа о закупе врага по первым контактам: увидели — запомнили, с чем он.
 // Двое+ с пистолетами → эко; хоть одна винтовка/AWP → закуп (эко-оценка снимается)

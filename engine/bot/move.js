@@ -239,8 +239,8 @@ function moveSetFireExit(bot, value){ return bot._fireExit = value; }
 function moveSetFireExitFire(bot, value){ return bot._fireExitFire = value; }
 function moveSetDetourTry(bot, value){ return bot._detourTry = value; }
 function moveSetStopWhy(bot, value){ return bot._stopWhy = value; }
-function moveSetX(bot, value){ return bot.x = value; }
-function moveSetY(bot, value){ return bot.y = value; }
+function moveSetX(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.x; return bot.x = value; }
+function moveSetY(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.y; return bot.y = value; }
 
 // Если короткий отрезок перекрыт, выбираем новую точку для ввода. Положение
 // остаётся собственностью физического шага, точка не переносит бота.

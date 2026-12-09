@@ -90,7 +90,7 @@ mapBoot();
 var zoneLayerRebuildTimer = null;
 function applyZoneLayer(heavy){
   applyZoneLayerToData();
-  try{ localStorage.setItem(ZONE_LAYER_KEY, JSON.stringify(zoneLayer)); }catch(e){}
+  engineStoreSet(ZONE_LAYER_KEY, JSON.stringify(zoneLayer));
   // спавны: база — точки слоя (CT — сама точка ZONEMAP, T — исправленная)
   CT_SPAWN._baseX = CT_SPAWN.x; CT_SPAWN._baseY = CT_SPAWN.y;
   var tq = zlPt(T_SPAWN_FIX_RAW.x, T_SPAWN_FIX_RAW.y); T_SPAWN._baseX = tq.x; T_SPAWN._baseY = tq.y;
@@ -162,12 +162,12 @@ var userZonesSaveTimer = null;
 function saveUserZonesDebounced(){
   if(userZonesSaveTimer) clearTimeout(userZonesSaveTimer);
   userZonesSaveTimer = setTimeout(function(){
-    try{ localStorage.setItem(USER_ZONES_KEY, JSON.stringify(USER_ZONES)); }catch(e){}
+    engineStoreSet(USER_ZONES_KEY, JSON.stringify(USER_ZONES));
   }, 250);
 }
 function loadUserZones(){
   try{
-    var raw = localStorage.getItem(USER_ZONES_KEY);
+    var raw = engineStoreGet(USER_ZONES_KEY);
     if(!raw) return;
     var arr = JSON.parse(raw);
     if(Array.isArray(arr)) USER_ZONES = arr;
@@ -184,7 +184,7 @@ loadUserZones();
     var cx = 0; z.basePoints.forEach(function(p){ cx += p.x; }); cx /= z.basePoints.length;
     if(MAP.siteAFix && cx < MAP.siteAFix.maxX){ z.kind = "sitea"; fixed = true; }
   });
-  if(fixed){ try{ localStorage.setItem(USER_ZONES_KEY, JSON.stringify(USER_ZONES)); }catch(e){} }
+  if(fixed) engineStoreSet(USER_ZONES_KEY, JSON.stringify(USER_ZONES));
 })();
 
 // те же формулы, что objectAbsPoints/objectCentroid/objectHandlePos у стен,

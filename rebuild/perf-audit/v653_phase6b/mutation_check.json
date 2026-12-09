@@ -1,0 +1,43 @@
+{
+  "all_killed": true,
+  "results": [
+    {
+      "id": "M6B.1",
+      "target": "sim.js check + T6B.1",
+      "file": "engine/bot/highlights.js",
+      "returncodeCheck": 1,
+      "returncodeTest": 1,
+      "killed": true
+    },
+    {
+      "id": "M6B.2",
+      "target": "T6B.2",
+      "file": "engine/bot/move.js + task.js",
+      "returncode": 1,
+      "killed": true
+    },
+    {
+      "id": "M6B.3",
+      "target": "T6B.4 (save_over_lineup)",
+      "file": "engine/nades/throw-checks.js",
+      "returncode": 1,
+      "killed": true
+    },
+    {
+      "id": "M6B.4",
+      "target": "meta_know c4move (--at=c4hidden)",
+      "file": "engine/team/save-retake.js",
+      "returncode": 1,
+      "leak": true,
+      "killed": true
+    },
+    {
+      "id": "M6B.5",
+      "target": "meta_know histtac",
+      "file": "engine/bot/brain-ct.js",
+      "returncode": 1,
+      "leak": true,
+      "killed": true
+    }
+  ]
+}

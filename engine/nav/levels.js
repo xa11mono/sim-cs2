@@ -704,5 +704,5 @@ function navSetBadClimbs(bot, value){ return bot._badClimbs = value; }
 function navSetClimb(bot, value){ return bot._climb = value; }
 function navSetFall(bot, value){ return bot._fall = value; }
 function navSetLandAt(bot, value){ return bot._landAt = value; }
-function navSetZ(bot, value){ return bot.z = value; }
+function navSetZ(bot, value){ if(value != null && (typeof value !== "number" || !isFinite(value))) return bot.z; return bot.z = value; }
 function levelsRoundReset(b){ navSetBadClimbs(b, null); b._jumpPrep = null; b._climbWait = 0; }

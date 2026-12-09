@@ -46,19 +46,21 @@ EV(`globalThis.MK_SIG = function(obs){
 };`);
 // семейства скрытых изменений: (eval в области игры) возвращает описание или null (изменение здесь невозможно — пара не годится)
 const FAMILIES = {
-  // C4 после планта: другая точка планта того же сайта (данные про-плантов карты), не видимая ни одному живому CT
+  // C4 после планта: другая точка планта того же сайта (данные про-плантов карты), не видимая ни одному живому CT (3D)
   c4move: `(function(){ if(!bomb || bomb.state !== 'planted') return null;
     var cts = bots.filter(function(o){ return o.alive && o.team === 'CT'; });
-    var hidden = function(q){ return cts.every(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) > 700 && !hasVision(o.x, o.y, q.x, q.y); }); };
+    var zOf = function(q){ var ar = navAt(q.x, q.y, bomb.z); return ar ? navFloorZ(ar, q.x, q.y) : bomb.z; };
+    var hidden = function(q){ var qz = q.z != null ? q.z : zOf(q); return cts.every(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) > 700 && !hasVision(o.x, o.y, q.x, q.y, o.z, qz); }); };
     if(!hidden(bomb)) return null;
     var C = sitePlantPro(bomb.site).filter(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 120 && hidden(q); });
     if(!C.length) return null; var q = walk(C[0]), a = {x: bomb.x, y: bomb.y};
     bomb.x = q.x; bomb.y = q.y; var ar = navAt(q.x, q.y, bomb.z); if(ar) bomb.z = navFloorZ(ar, q.x, q.y);
     return 'C4 ' + Math.round(a.x) + ',' + Math.round(a.y) + ' → ' + Math.round(q.x) + ',' + Math.round(q.y) + ' (' + bomb.site + ')'; })()`,
-  // ПОЛОЖИТЕЛЬНАЯ: C4 переносится в точку планта того же сайта, которую сейчас видит кто-то из CT — знание CT обязано отреагировать
+  // ПОЛОЖИТЕЛЬНАЯ: C4 переносится в точку планта того же сайта, которую сейчас видит кто-то из CT — знание CT обязано отреагировать (3D)
   c4show: `(function(){ if(!bomb || bomb.state !== 'planted') return null;
     var cts = bots.filter(function(o){ return o.alive && o.team === 'CT' && tick >= (o.blindUntil||0); });
-    var seen = function(q){ return cts.some(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) <= KNOW.lookRange && inFov(o, q.x, q.y) && hasVision(o.x, o.y, q.x, q.y); }); };
+    var zOf = function(q){ var ar = navAt(q.x, q.y, bomb.z); return ar ? navFloorZ(ar, q.x, q.y) : bomb.z; };
+    var seen = function(q){ var qz = q.z != null ? q.z : zOf(q); return cts.some(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) <= KNOW.lookRange && inFov(o, q.x, q.y) && hasVision(o.x, o.y, q.x, q.y, o.z, qz); }); };
     var C = sitePlantPro(bomb.site).map(function(q){ return walk(q); }).filter(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 120 && seen(q); });
     if(!C.length) return null; var q = C[0], a = {x: bomb.x, y: bomb.y}; bomb.x = q.x; bomb.y = q.y; var ar = navAt(q.x, q.y, bomb.z); if(ar) bomb.z = navFloorZ(ar, q.x, q.y);
     return 'C4 на виду у CT: ' + Math.round(a.x) + ',' + Math.round(a.y) + ' → ' + Math.round(q.x) + ',' + Math.round(q.y); })()`,
@@ -119,14 +121,74 @@ const FAMILIES = {
   slot: `(function(){ var E = bots.filter(function(o){ return o.alive && o.team !== '${OBS}' && o.weapon && o.weapon.key !== o.primary; }); if(!E.length) return null;
     E.forEach(function(o){ o.primary = o.primary === 'AK' || o.primary === 'M4' ? null : (o.team === 'T' ? 'AK' : 'M4'); });
     return 'скрытый основной слот: ' + E.map(function(o){ return o.id + '=' + o.primary; }).join(' '); })()`,
+  // (LEG-07) скрытое смещение невидимого и неслышимого врага в другую точку > 900 px и вне прямой видимости
+  hidpos: `(function(){ var own = bots.filter(function(o){ return o.alive && o.team === '${OBS}'; });
+    var E = bots.filter(function(o){ return o.alive && o.team !== '${OBS}' && own.every(function(m){ return DM.hypot(m.x-o.x, m.y-o.y) > 900 && !hasVision(m.x, m.y, o.x, o.y, m.z, o.z); }); });
+    for(var i = 0; i < E.length; i++){ var e = E[i];
+      for(var d = 100; d <= 160; d += 60) for(var k = 0; k < 16; k++){
+        var a = k*Math.PI/8, qx = e.x + DM.cos(a)*d, qy = e.y + DM.sin(a)*d;
+        var qa = navAt(qx, qy, e.z); if(!qa) continue; var qz = navFloorZ(qa, qx, qy);
+        if(e.z != null && Math.abs(qz - e.z) > 64) continue;
+        if(insideSolidWall(qx, qy) || bzOf(qx, qy, qz) < 0) continue;
+        if(own.some(function(m){ return DM.hypot(m.x-qx, m.y-qy) <= 900 || hasVision(m.x, m.y, qx, qy, m.z, qz); })) continue;
+        e.x = e.baseX = qx; e.y = e.baseY = qy; e.z = qz; e._area = qa.id;
+        return 'скрытое смещение ' + e.id + ' → ' + Math.round(qx) + ',' + Math.round(qy);
+      }
+    }
+    return null; })()`,
+  // (LEG-07) скрытая поза невидимого врага: команда наблюдателя не должна читать живой e.crouching
+  teampose: `(function(){ var own = bots.filter(function(o){ return o.alive && o.team === '${OBS}'; });
+    var E = bots.filter(function(o){ return o.alive && o.team !== '${OBS}' && !own.some(function(m){ return (m._visible || []).indexOf(o) >= 0; }); });
+    if(!E.length) return null;
+    E.forEach(function(o){ o.crouching = !o.crouching; });
+    return 'скрытая поза невидимых (' + E.length + '): ' + E.map(function(o){ return o.id + '=' + (o.crouching ? 'присел' : 'стоит'); }).join(' '); })()`,
+  // (LEG-07) скрытая тактика/история стороны врага: наблюдатель не должен читать teamTac[foe]
+  histtac: `(function(){ var foe = '${OBS}' === 'CT' ? 'T' : 'CT'; var tt = typeof teamTac !== 'undefined' ? teamTac[foe] : null;
+    if(!tt || !tt.site) return null;
+    var oldSite = tt.site, oldPhase = tt.phase;
+    tt.site = tt.site === 'A' ? 'B' : 'A';
+    tt.phase = tt.phase === 'execute' ? 'setup' : 'execute';
+    return 'скрытая тактика ' + foe + ': ' + oldSite + '/' + oldPhase + ' → ' + tt.site + '/' + tt.phase; })()`,
 };
 if (!FAMILIES[FAM]) { console.error('нет семейства ' + FAM + '; есть: ' + Object.keys(FAMILIES).join(', ')); process.exit(2); }
-// точка снимка: тик или «plant» (первый тик после планта в матче, не раньше --after)
+// точка снимка: тик, «plant», «defuse», «c4hidden», «c4seen» или «seek»
+var usedM = M;
 EV('freshMatch(' + M + '); 1');
 const at = A.at || '3000';
 if (at === 'defuse') EV(`var __n = 0; while(!bots.some(function(o){ return o.alive && o.team === 'CT' && o.defusing && o.defuseUntil > tick + 64; }) && __n++ < 600000) stepTick(); for(var __k = 0; __k < ${+(A.after || 4)}; __k++) stepTick(); 1`);
 else if (at === 'plant') EV(`var __n = 0; while(!(bomb && bomb.state === 'planted' && roundState === 'live') && __n++ < 400000) stepTick(); for(var __k = 0; __k < ${+(A.after || 64)}; __k++) stepTick(); 1`);
-else EV('while(tick < ' + (+at) + ') stepTick(); 1');
+else if (at === 'c4hidden' || at === 'c4seen') {
+  const cond = at === 'c4hidden'
+    ? `(function(){ if(!bomb || bomb.state !== 'planted' || roundState !== 'live') return false;
+      var cts = bots.filter(function(o){ return o.alive && o.team === 'CT'; });
+      var zOf = function(q){ var ar = navAt(q.x, q.y, bomb.z); return ar ? navFloorZ(ar, q.x, q.y) : bomb.z; };
+      var hidden = function(q){ var qz = q.z != null ? q.z : zOf(q); return cts.every(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) > 700 && !hasVision(o.x, o.y, q.x, q.y, o.z, qz); }); };
+      return hidden(bomb) && sitePlantPro(bomb.site).some(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 120 && hidden(q); }); })()`
+    : `(function(){ if(!bomb || bomb.state !== 'planted' || roundState !== 'live') return false;
+      var cts = bots.filter(function(o){ return o.alive && o.team === 'CT' && tick >= (o.blindUntil||0); });
+      var zOf = function(q){ var ar = navAt(q.x, q.y, bomb.z); return ar ? navFloorZ(ar, q.x, q.y) : bomb.z; };
+      var seen = function(q){ var qz = q.z != null ? q.z : zOf(q); return cts.some(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) <= KNOW.lookRange && inFov(o, q.x, q.y) && hasVision(o.x, o.y, q.x, q.y, o.z, qz); }); };
+      return sitePlantPro(bomb.site).map(function(q){ return walk(q); }).some(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 120 && seen(q); }); })()`;
+  let found = false;
+  for (let off = 0; off < 8 && !found; off++) {
+    const mn = M + off;
+    if (off > 0) EV(`freshMatch(${mn}); 1`);
+    found = EV(`(function(){ var __n = 0; while(__n++ < 12000){ stepTick(); if(bomb && bomb.state === 'planted' && roundState === 'live' && tick % 4 === 0 && (${cond})) return true; } return false; })()`);
+    if (found) usedM = mn;
+  }
+} else if (at === 'seek') {
+  EV(`(function(){ for(var i = 0; i < 4000 && roundState !== 'live'; i++) stepTick(); for(var j = 0; j < 128; j++) stepTick();
+    for(var __n = 0; __n < 20000; __n += 16){
+      if(roundState === 'live'){
+        var __snap = mkSnapshot();
+        var __d = (${FAMILIES[FAM]});
+        mkRestore(__snap);
+        if(__d !== null) return true;
+      }
+      for(var k = 0; k < 16; k++) stepTick();
+    }
+    return false; })()`);
+} else EV('while(tick < ' + (+at) + ') stepTick(); 1');
 EV('globalThis.__MK_S = mkSnapshot(); 1'); const t0 = EV('tick');   // снимок — в области игры (объект со ссылками; mkRestore копирует сам)
 function run(mutate) {
   EV('mkRestore(__MK_S); 1');
@@ -160,7 +222,7 @@ if (A.probe) {
   const tP = EV('tick'), sig = () => JSON.parse(EV('MK_SIG("' + OBS + '")')).P, pr = () => JSON.parse(EV(PROBE + '("' + OBS + '")'));
   EV('mkRestore(__MK_S); 1'); const P0 = sig(), R0 = pr(); EV('mkRestore(__MK_S); 1'); const R0b = pr();
   EV('mkRestore(__MK_S); 1'); const desc = EV(FAMILIES[FAM]), P1 = sig(), R1 = pr();
-  const res = { family: FAM, match: M, probe: true, want: A.want || 'nearest', at: tP, observer: OBS, change: desc, aa: JSON.stringify(R0) === JSON.stringify(R0b) ? 'A = A' : 'A ≠ A' };
+  const res = { family: FAM, match: usedM, probe: true, want: A.want || 'nearest', at: tP, observer: OBS, change: desc, aa: JSON.stringify(R0) === JSON.stringify(R0b) ? 'A = A' : 'A ≠ A' };
   if (desc === null) res.verdict = 'пара не годится: изменение невозможно в этой точке';
   else if (JSON.stringify(P0) !== JSON.stringify(P1)) res.verdict = 'пара не годится: изменение задело законный вход';
   else { const d = []; for (const id of Object.keys(R0)) for (const f of Object.keys(Object.assign({}, R0[id], R1[id] || {})))
@@ -175,7 +237,7 @@ const a = run(false), a2 = run(false), b = run(true);
 const eq = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 const firstDiff = (X, Y, f) => { for (let i = 0; i < Math.min(X.length, Y.length); i++) if (!eq(f(X[i]), f(Y[i]))) return i; return -1; };
 const which = (x, y) => { const r = []; for (const k of Object.keys(Object.assign({}, x, y))) if (!eq(x[k], y[k])) r.push(k); return r; };
-const res = { family: FAM, match: M, at: t0, observer: OBS, ticks: Math.min(a.out.length, b.out.length), change: b.desc };
+const res = { family: FAM, match: usedM, at: t0, observer: OBS, ticks: Math.min(a.out.length, b.out.length), change: b.desc };
 res.aa = firstDiff(a.out, a2.out, s => s) < 0 ? 'A = A' : 'A ≠ A — тест недетерминирован';
 if (b.desc === null) { res.verdict = 'пара не годится: изменение невозможно в этой точке'; console.log(JSON.stringify(res, null, 1)); process.exit(A['strict-applicable'] ? 2 : 0); }
 const tp = firstDiff(a.out, b.out, s => s.P), tk = firstDiff(a.out, b.out, s => s.K), td = firstDiff(a.out, b.out, s => s.D);

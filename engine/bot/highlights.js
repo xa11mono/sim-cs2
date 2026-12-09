@@ -8,7 +8,7 @@
 // Шанс — ползунок «Хайлайты» в меню «Инструменты» (хранится в браузере); 0 — игра как без хайлайтов (бит в бит).
 var HL = {p: 0.06, sec: 4, react: 0.5, aim: 0.6, scope: 0.4};   // проектные числа; p подобрать по сериям про (см. выше)
 var HL_KEY = "sim-hl-v1";
-try{ var _hl = JSON.parse(localStorage.getItem(HL_KEY) || "null"); if(_hl && isFinite(_hl.p)) HL.p = Math.max(0, Math.min(1, +_hl.p)); }catch(e){}
+try{ var _hl = JSON.parse(engineStoreGet(HL_KEY) || "null"); if(_hl && isFinite(_hl.p)) HL.p = Math.max(0, Math.min(1, +_hl.p)); }catch(e){}
 function hlHot(b){ return !!(b && b._hot && b._hot.round === roundNum && tick < b._hot.until); }
 // первый тик контакта с целью (tryShoot, cs ≤ 1)
 function hlContact(b, target){

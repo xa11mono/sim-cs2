@@ -492,8 +492,8 @@ function shootFlushDeferred(deferQ){
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
-function shotSetAmmo(bot, value){ return bot.ammo = value; }
-function shotSetBurstCount(bot, value){ return bot.burstCount = value; }
-function shotSetLastShotTick(bot, value){ return bot.lastShotTick = value; }
-function shotSetNextShotTick(bot, value){ return bot.nextShotTick = value; }
+function shotSetAmmo(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.ammo; value = Math.max(0, Math.floor(value)); return bot.ammo = value; }
+function shotSetBurstCount(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.burstCount = value; }
+function shotSetLastShotTick(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.lastShotTick = value; }
+function shotSetNextShotTick(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.nextShotTick = value; }
 function shootRoundReset(b){ b._shotAtT = 0; b._heat = 0; b._shotAtBy = null; b._shoulderShot = null; b._fire = null; b._tap = null; }

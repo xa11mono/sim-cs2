@@ -281,4 +281,4 @@ function freezeLookTick(): void{
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function lookSetAimFix(bot: Bot, value: boolean){ return bot._aimFix = value; }
-function lookSetLookTarget(bot: Bot, value: LookPoint | null){ return bot.lookTarget = value; }
+function lookSetLookTarget(bot: Bot, value: LookPoint | null){ if(value != null && (typeof value !== "object" || typeof value.x !== "number" || !isFinite(value.x) || typeof value.y !== "number" || !isFinite(value.y))) value = null; return bot.lookTarget = value; }

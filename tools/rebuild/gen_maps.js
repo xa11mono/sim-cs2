@@ -393,8 +393,17 @@ if (CHECK) {
   const APPROX = /^(sin|cos|tan|atan|atan2|asin|acos|exp|log|pow|hypot|sinh|cosh|tanh|asinh|acosh|atanh|expm1|log1p|log2|log10|cbrt|fround|random)$/;
   for (const b of blocks) {
     const toks = []; try { for (const t of acorn.tokenizer(b.src.replace(/@@[A-Z_]+@@/g, m => "0".padEnd(m.length, " ")), { ecmaVersion: "latest", allowReturnOutsideFunction: true })) toks.push(t); } catch (e) { continue; }
-    for (let i = 0; i + 2 < toks.length; i++) {
-      if (toks[i].type.label !== "name" || toks[i].value !== "Math" || toks[i + 1].type.label !== "." || !APPROX.test(String(toks[i + 2].value))) continue;
+    for (let i = 0; i < toks.length; i++) {
+      if (toks[i].type.label === "name" && toks[i].value === "localStorage" && (i === 0 || toks[i - 1].type.label !== ".")) {
+        const pos = b.off + toks[i].start, f = fileAt(pos)[2], meta = GS.gameMeta()[f];
+        if (meta && String(meta.dir || "").startsWith("engine/")) {
+          const fn = fnAt(pos);
+          if (!(f === "zones.js" && (fn === "engineStoreGet" || fn === "engineStoreSet"))) {
+            G.push("прямой localStorage в engine (" + where(pos) + ") — только через engineStoreGet / engineStoreSet (zones.js, AD-01)");
+          }
+        }
+      }
+      if (i + 2 >= toks.length || toks[i].type.label !== "name" || toks[i].value !== "Math" || toks[i + 1].type.label !== "." || !APPROX.test(String(toks[i + 2].value))) continue;
       const pos = b.off + toks[i].start, f = fileAt(pos)[2];
       if (GS.isCalc(f) && GS.filePart(f) !== "math") G.push("Math." + toks[i + 2].value + " в коде расчёта (" + where(pos) + ") — только DM." + toks[i + 2].value + " (engine/core/dmath.ts, Р2)");
     }

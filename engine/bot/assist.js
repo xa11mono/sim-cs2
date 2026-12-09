@@ -358,7 +358,7 @@ function ambushTick(b, side){
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function reloadSetAmmoFor(bot, value){ return bot._ammoFor = value; }
-function reloadSetReloading(bot, value){ return bot._reloading = value; }
-function reloadSetReloadUntil(bot, value){ return bot.reloadUntil = value; }
+function reloadSetReloading(bot, value){ value = !!value; return bot._reloading = value; }
+function reloadSetReloadUntil(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.reloadUntil = value; }
 function knifeSetStabT(bot, value){ return bot._stabT = value; }
 function assistRoundReset(b){ reloadSetReloadUntil(b, 0); b._amb = null; }

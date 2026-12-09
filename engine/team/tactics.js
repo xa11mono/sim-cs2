@@ -113,7 +113,7 @@ function resetMatchMemory(){ MEM_BOX = {}; bots.forEach(function(b){ setupSetMis
 // уточняется уже по новому матчу). Хранится в браузере и в «Экспорт проекта».
 // (v270) По раскладам: OPP.by[кто был за T]. Старый профиль (без by) — расклад «Spirit за T».
 var OPP_KEY = MAP.store + "-opp-v1", OPP = null;
-try{ OPP = JSON.parse(localStorage.getItem(OPP_KEY)||"null"); }catch(e){}
+try{ OPP = JSON.parse(engineStoreGet(OPP_KEY)||"null"); }catch(e){}
 function oppNorm(){ if(OPP && !OPP.by) OPP = OPP.matches ? {by:{sp:OPP}} : null; return OPP; }
 function oppFor(key){ oppNorm(); return OPP && OPP.by[key] && OPP.by[key].matches ? OPP.by[key] : null; }
 function saveOppProfile(){
@@ -130,7 +130,7 @@ function saveOppProfile(){
       if(o){ o.x = (o.x*o.n*0.5 + h.x*h.n)/(o.n*0.5 + h.n); o.y = (o.y*o.n*0.5 + h.y*h.n)/(o.n*0.5 + h.n); o.n = o.n*0.5 + h.n; } else H[c] = {x:h.x, y:h.y, n:h.n}; } }
     P.matches++; saved.push(LINEUP[key].name+" за T — матчей "+P.matches);
   });
-  try{ localStorage.setItem(OPP_KEY, JSON.stringify(OPP)); }catch(e){}
+  engineStoreSet(OPP_KEY, JSON.stringify(OPP));
   logEvent("Профиль соперника обновлён ("+saved.join("; ")+")");
 }
 function loadOppProfile(){

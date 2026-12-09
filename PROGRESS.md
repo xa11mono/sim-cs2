@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 6A завершена и верифицирована; переход к Фазе 6B).
+Последнее обновление: 2026-12-09 (Фаза 6B завершена и верифицирована; переход к Фазе 7).
 
 ## 1. Состояние репозитория и окружения
 
@@ -8,7 +8,35 @@
 - Ветка: `v653-intelligence-audit`
 - Утверждённый план: Вариант B (целевой хирургический рефакторинг по Фазам 0–7)
 - Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до ручной приёмки
-- Экспериментальный сервер `v653`: `http://127.0.0.1:8081` (фоновая задача `task-2785` — `tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`)
+- Экспериментальный сервер `v653`: `http://127.0.0.1:8081` (фоновая задача `task-8840` — `tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`)
+
+## 2j. Итоги Фазы 6B (завершена)
+
+1. **Что исправлено и подтверждено:**
+   - **Изоляция браузерного хранения (`AD-01`):** в `engine/map/zones.js` реализованы `engineStoreGet`/`engineStoreSet` с поддержкой флага `__SIM_NO_STORE`; все `16` обращений к `localStorage` в 6 файлах `engine/` (`engine/map/zones.js`, `engine/map/zone-danger.js`, `engine/know/intel.js`, `engine/nades/lineups.js`, `engine/team/tactics.js`, `engine/bot/highlights.js`) переведены на единый адаптер; удалён недостижимый второй `return` в `antiEco` (`engine/nades/self.js`).
+   - **Инварианты `exclusive`-сеттеров (`AD-04` / `LEG-05`):** добавлена реальная проверка значений (`isFinite`, диапазоны CS2 `[0..MAX_MONEY]` и `[0..100]`, приведение булевых флагов, проверка `bot.post` в `taskSetAtPost`, `weapon.key` в `equipmentSetWeapon`, валидных `(x, y)` в `lookSetLookTarget`) в `25` критических `exclusive`-сеттеров по `10` файлам (`engine/match/damage.js`, `engine/team/economy.js`, `engine/bot/move.js`, `engine/nav/levels.js`, `engine/bot/shoot.js`, `engine/match/items.js`, `engine/bot/assist.js`, `engine/bot/task.js`, `engine/nades/throw-checks.js`, `engine/bot/turn.ts`).
+   - **Закрытие `known`-сцен (`LEG-06`):** в `updateNadeTask1` (`engine/nades/throw-checks.js`) добавлено снятие отложенного `nadeTask` при активной директиве `save`; в Chromium через `tools/rebuild/scene_run.js` подтверждены `ok: true` для `belief_said_in_voice`, `flash_mate_heard_late` и `save_over_lineup` — все 3 переведены в `rebuild/scene_registry.json` из `known` в `preserve` (число `known` снижено с `14` до `11`).
+   - **Активные метаморфные проверки FoW (`LEG-07`):** в `tools/rebuild/meta_know.js` добавлены 3D-условия `hasVision` в `c4move`/`c4show`, 3 новых FoW-семейства (`hidpos`, `teampose`, `histtac`) и режимы поиска точки снимка `c4hidden`/`c4seen`/`seek`; найдены быстрые ранние точки применимости на обеих картах (`c4move`: Mirage `m=2, t=6744`, Ancient `m=4, t=4000`; `c4show`: Mirage `m=1, t=4552`, Ancient `m=1, t=4528`); добавлены `10` активных пар в `rebuild/meta_suite.json`.
+   - **Прямое покрытие непокрытых модулей (`LEG-08`, `RISK-12`):** в `tools/tests/v653_phase6b_arch_coverage.test.js` (`T6B.3`, `T6B.4`) покрыты прямым исполнением в Node все `8` ранее нулевых модулей и `10` static-only модулей `engine/`, а также тест включён в `tools/dev/verify_fast.py`.
+2. **Какие старые механизмы удалены или изолированы:**
+   - Изолированы все прямые вызовы `localStorage` в `engine/` за адаптером `engineStoreGet`/`engineStoreSet` (`__SIM_NO_STORE = true` полностью отключает веб-хранилище в headless/Node-режиме).
+   - Удалён мёртвый недостижимый `return` в `antiEco` (`engine/nades/self.js`).
+   - Заменены `25` пустых однострочных пасс-тру присваиваний в ключевых `exclusive`-сеттерах на проверяющие контракты.
+3. **Какие новые архитектурные гарантии введены:**
+   - Автоматический L0-гейт в `tools/rebuild/gen_maps.js`: любая попытка прямого обращения к `localStorage` в `engine/` вне `engineStoreGet`/`engineStoreSet` срывает сборку (`EXIT 1`).
+   - На уровне точек записи `owners.json` гарантирована защита от `NaN`/`Infinity`, отрицательных таймеров/патронов, выхода денег/брони за пределы правил CS2 и выставления `atPost = true` при `post === null`.
+   - Активный метаморфный контроль FoW теперь охватывает перенос C4 (`c4move`/`c4show`), скрытое смещение врага (`hidpos`), скрытую позу (`teampose`) и скрытую тактику противника (`histtac`) на обеих картах.
+4. **Чем доказано соблюдение этих гарантий:**
+   - `rebuild/perf-audit/v653_phase6b/before_test_fail.txt` (`6` fail / `1` pass BEFORE) → `rebuild/perf-audit/v653_phase6b/after_test_pass.txt` (`7` pass / `0` fail AFTER в `tools/tests/v653_phase6b_arch_coverage.test.js`, `88.09 s`).
+   - Мутационная проверка `rebuild/perf-audit/v653_phase6b/mutation_check.json` (в изолированной временной копии): `5/5` мутаций (`M6B.1..M6B.5`) перехвачены тестами и `meta_know.js` (`all_killed: true`).
+   - `node tools/sim.js check` (`EXIT 0`), `node tools/rebuild/typecheck.js` (`EXIT 0`), `node tools/rebuild/doc_links.js` (`0` битых ссылок).
+   - `python -u tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests` включая Фазу 6B).
+   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0`.
+5. **Какие регрессии обнаружены и устранены:**
+   - При первичной настройке мутации `M6B.4` установлено, что перестановка `ctBombPos()` до тика `6744` сдвигает весь ранний ход матча и меняет применимость точки `6744`; честный прогон мутанта через `--at=c4hidden` стабильно перехватил реальную утечку на `match=1, at=5040` (`УТЕЧКА`, `EXIT 1`).
+6. **Какие требования остаются открытыми:**
+   - `AD-01` в части полного разрыва монолита `SCC-71` в класс `SimWorld` сознательно не выполняется в Варианте B (относится к Варианту C); `DEF-E08` в части пересборки `.wasm` ожидает установки `cargo`.
+   - **Фаза 7:** полноценное выполнение всех 4 исходных ТЗ на обеих картах (`pistol`/`eco`/`force`/`full`, переколы, контргранаты CT, размены, постпланты, 3D-прострелы, все флаги Killfeed, слух и взгляд), запись и проверка контрольного видео Mirage A Split, живая проверка на `http://127.0.0.1:8081`, независимый повторный аудит субагентами и финальная приёмка всех 20 отметок (`MARK-01..20`).
 
 ## 2. Итоги Фазы 0 (завершена)
 

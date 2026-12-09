@@ -69,11 +69,11 @@ function importNadeAiLineups(arr){
     });
   });
 }
-try{ var _lu = JSON.parse(localStorage.getItem(LINEUPS_KEY)||"null"); if(Array.isArray(_lu)) USER_LINEUPS = _lu.map(luNormalizeEntry); }catch(e){}
-function saveLineups(){ try{ localStorage.setItem(LINEUPS_KEY, JSON.stringify(USER_LINEUPS)); localStorage.setItem(BUILTIN_OFF_KEY, JSON.stringify(BUILTIN_OFF)); }catch(e){} }
+try{ var _lu = JSON.parse(engineStoreGet(LINEUPS_KEY)||"null"); if(Array.isArray(_lu)) USER_LINEUPS = _lu.map(luNormalizeEntry); }catch(e){}
+function saveLineups(){ engineStoreSet(LINEUPS_KEY, JSON.stringify(USER_LINEUPS)); engineStoreSet(BUILTIN_OFF_KEY, JSON.stringify(BUILTIN_OFF)); }
 // встроенные гранаты: выключенные и заменённые своими (replaces: ключ встроенной)
 var BUILTIN_OFF_BAKED = MAP.lineups.builtinOff, BUILTIN_OFF_KEY = MAP.store + "-builtin-off-v1", BUILTIN_OFF = {};
-(function(){ for(var k in BUILTIN_OFF_BAKED) BUILTIN_OFF[k] = BUILTIN_OFF_BAKED[k]; try{ var o = JSON.parse(localStorage.getItem(BUILTIN_OFF_KEY)||"null"); if(o) for(var k2 in o) BUILTIN_OFF[k2] = o[k2]; }catch(e){} })();
+(function(){ for(var k in BUILTIN_OFF_BAKED) BUILTIN_OFF[k] = BUILTIN_OFF_BAKED[k]; try{ var o = JSON.parse(engineStoreGet(BUILTIN_OFF_KEY)||"null"); if(o) for(var k2 in o) BUILTIN_OFF[k2] = o[k2]; }catch(e){} })();
 function builtinAllowed(key){
   if(BUILTIN_OFF[key]) return false;
   if(proCovers(key)) return false;

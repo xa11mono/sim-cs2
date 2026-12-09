@@ -138,9 +138,9 @@ var ZONE_NAMES_BAKED = MAP.zones.names; // из «Экспорт проекта�
 var ZONE_NAMES_KEY = MAP.store + "-zonenames-v1" + ZONES_GEN;
 var ZONE_NAMES = {};
 (function(){ for(var k in ZONE_NAMES_BAKED) ZONE_NAMES[k] = ZONE_NAMES_BAKED[k];
-  try{ var raw = JSON.parse(localStorage.getItem(ZONE_NAMES_KEY)||"null"); if(raw && typeof raw === "object") for(var k2 in raw){ if(raw[k2]) ZONE_NAMES[k2] = String(raw[k2]).slice(0,32); else delete ZONE_NAMES[k2]; } }catch(e){}
+  try{ var raw = JSON.parse(engineStoreGet(ZONE_NAMES_KEY)||"null"); if(raw && typeof raw === "object") for(var k2 in raw){ if(raw[k2]) ZONE_NAMES[k2] = String(raw[k2]).slice(0,32); else delete ZONE_NAMES[k2]; } }catch(e){}
 })();
-function saveZoneNames(){ try{ localStorage.setItem(ZONE_NAMES_KEY, JSON.stringify(ZONE_NAMES)); }catch(e){} }
+function saveZoneNames(){ engineStoreSet(ZONE_NAMES_KEY, JSON.stringify(ZONE_NAMES)); }
 var ZONE_DEFAULT_LABEL = {Asite:"сайт A", Bsite:"сайт B", CTspawn:"CT-спавн", Tspawn:"T-спавн"};
 function zoneById(id){ for(var i=0;i<ZONEMAP.zones.length;i++) if(ZONEMAP.zones[i].id === id) return ZONEMAP.zones[i]; return null; }
 // название для людей: своё → стандартное (сайт/спавн) → null

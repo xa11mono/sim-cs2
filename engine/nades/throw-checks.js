@@ -406,6 +406,7 @@ function updateNadeTask1(b){
       nadeTaskEnd(b, "срок / мёртв / нет гранаты", 1);
       return; }
     if(b.planting || b.defusing) return;
+    if(b.post && b.post.tag === "save"){ nadeTaskEnd(b, "сейв важнее гранаты", 0); return; }
     // (v583a, Д20, владелец 17.11: «почему кидают гранаты на труп») граната по конкретному врагу (комбо, добить HE, выкурить по инфе) — он
     // убит (киллфид знают все) — бросать незачем: задание снимается
     if(t.eid && !bots.some(function(o){ return o.id === t.eid && o.alive; })){ nadeTaskEnd(b, "цель убита", 0); return; }
@@ -529,7 +530,7 @@ function nadeThrowSpot(b, t){
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function nadeSetNadeNo(bot, value){ return bot._nadeNo = value; }
 function nadeSetNadeT(bot, value){ return bot._nadeT = value; }
-function nadeSetNades(bot, value){ return bot.nades = value; }
+function nadeSetNades(bot, value){ if(!value || typeof value !== "object") return bot.nades; return bot.nades = value; }
 function nadeAddToStock(stock, type){ stock[type]++; }
 function nadeChangeStock(stock, type, delta){ stock[type] = +stock[type] + delta; }
-function nadeSetThrowUntil(bot, value){ return bot.throwUntil = value; }
+function nadeSetThrowUntil(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.throwUntil = value; }

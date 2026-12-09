@@ -310,14 +310,14 @@ function damageSetFlashDodge(b, awayAngle, untilTick){
   return b._flashDodge;
 }
 function nadeCountFireHit(burn){ burn.hits++; }
-function damageSetAlive(bot, value){ return bot.alive = value; }
-function damageSetArmor(bot, value){ return bot.armor = value; }
-function damageSetArmorHp(bot, value){ return bot.armorHp = value; }
-function damageSetBlindUntil(bot, value){ return bot.blindUntil = value; }
-function damageSetDeaths(bot, value){ return bot.deaths = value; }
-function damageSetHelmet(bot, value){ return bot.helmet = value; }
-function damageSetHp(bot, value){ return bot.hp = value; }
-function damageSetKills(bot, value){ return bot.kills = value; }
-function damageSetRoundDmg(bot, value){ return bot.roundDmg = value; }
-function damageSetRoundKills(bot, value){ return bot.roundKills = value; }
+function damageSetAlive(bot, value){ value = !!value; return bot.alive = value; }
+function damageSetArmor(bot, value){ value = !!value; return bot.armor = value; }
+function damageSetArmorHp(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.armorHp; value = Math.max(0, Math.min(100, value)); return bot.armorHp = value; }
+function damageSetBlindUntil(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.blindUntil = value; }
+function damageSetDeaths(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.deaths = value; }
+function damageSetHelmet(bot, value){ value = !!value; return bot.helmet = value; }
+function damageSetHp(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.hp; if(value < 0) value = 0; return bot.hp = value; }
+function damageSetKills(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.kills = value; }
+function damageSetRoundDmg(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.roundDmg = value; }
+function damageSetRoundKills(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot.roundKills = value; }
 function damageRoundReset(b){ b._hurtT = 0; b._hurtFrom = null; b._ffFrac = 0; b._hitIn = null; b._hitOut = null; b._flashDodge = null; }
