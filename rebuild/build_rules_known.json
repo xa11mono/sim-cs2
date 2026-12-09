@@ -84,7 +84,7 @@
   "Р-5 · look.js · slHold": 1,
   "Р-5 · look.js · smoothLookFilter": 1,
   "Р-5 · lurker.js · tProbes": 3,
-  "Р-5 · shoot.js · tryShoot": 5,
+  "Р-5 · shoot.js · tryShoot": 3,
   "Р-5 · smoke-react.js · blindBullet": 1,
   "Р-5 · smoke-react.js · smokeShiftOnDetonate": 1,
   "Р-5 · smoke-react.js · smokeSpamTick": 2,

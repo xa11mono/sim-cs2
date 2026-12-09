@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 1A завершена и верифицирована; переход к Фазе 1B).
+Последнее обновление: 2026-12-09 (Фаза 1B завершена и верифицирована; переход к Фазе 2).
 
 ## 1. Состояние репозитория и окружения
 
@@ -39,6 +39,19 @@
   - `meta_know.js` (`--observer=CT`, семейства `hp`, `blind`, `slot`): 3/3 чисто (`EXIT 0`).
   - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS`; `node tools/measure/inv_run.js --strict --ticks=4000` (Mirage и Ancient): оба `EXIT 0`.
 - **Следующий шаг:** Фаза 1B (`AD-02` перестройка `stepTick`, мгновенный `hurtReactTick` `DEF-C06`, `exposedShiftTick` `DEF-C07`, симметричный `engShoot` `DEF-C16`, устранение 1-тикового лага `RISK-01`, базовый `ThreatModel` `AD-06`).
+
+## 2c. Итоги Фазы 1B (завершена)
+
+- **Что исправлено и подтверждено:**
+  - Конвейер тика (`AD-02`, `RISK-01`, `engine/core/tick-step.js`, `engine/know/belief.js`, `engine/bot/contact.js`): фазы перестроены в `nadesTick/bombBeepTick → engSee + WorldModel (ecoKnowSeeTick, teamInfoTick, posTick, knowTick, teamTick, beliefTick, lkpTick) → teamBrains/nadeBrains/updateNadeTasks → stepBot(..., stepSounds) → deferred moveSoundEmit → resolveEngagements + smokeSpamTick/wallbangTick/infoFallbackTick/smokeHeTick`; `beliefTick` обновляется и на 1-м тике раунда (`roundStartTick + 1`), дубль `lkpTick` в `teamBrains` удалён.
+  - Реакции на обстрел/ранение (`DEF-C06`, `DEF-C07`): в `hurtReactTick` (`engine/bot/contact.js`) удалена задержка `(tick - evT) % 8` (введён `b._hurtTry`, зарегистрированный в `rebuild/state_classes.json`), разрешено пробитие устаревшего/флангового `b._fc` с вызовом `fcEnd`; в `exposedShiftTick` (`engine/bot/look-peek.js`) восстановлена реакция при реальном ранении (`b._hurtDone !== b._hurtT`).
+  - Симметрия дуэлей (`DEF-C16`, `engine/bot/engagements.js`, `engine/bot/shoot.js`): в `engShoot` порядок пар и право первого выстрела (`CT` vs `T`) чередуются детерминированно по `(tick + roundNum + idx) & 1`; пост-килл и AWP `pistolSwap` вынесены в `shootApplyPostKill` / `shootFlushDeferred(deferQ)` после завершения всего цикла пар; карточка `shoot.js` в `rebuild/cards.json` и `rebuild/build_rules_known.json` обновлены.
+  - Базовый сервис `ThreatModel` (`AD-06`, `engine/know/knowledge.js`): реализованы `threatSounds`, `threatKnownEnemies`, `threatZoneCount`, сброс `o._soundBuf = null` в `knowSound(o, null)`; переведены 4 потребителя (`selfHyps` в `engine/nades/self.js`, `reangleHolder` в `engine/bot/brain-ct-players.js`, `smokeSpamTick` и `wallbangTick` в `engine/nades/smoke-react.js`, `contactInfo` в `engine/bot/contact.js`).
+- **Доказательства BEFORE/AFTER и верификация:**
+  - `rebuild/perf-audit/v653_phase1b/before_test_fail.txt` (`5/5` fail BEFORE) -> `rebuild/perf-audit/v653_phase1b/after_test_pass.txt` (`5/5` pass AFTER, EXIT 0).
+  - Мутационная проверка `rebuild/perf-audit/v653_phase1b/mutation_check.json`: `4/4` мутации (`M1B.1..M1B.4`) перехвачены (`KILLED: true`).
+  - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (включая `v653_phase1b_tick_combat_threat.test.js`); `node tools/measure/inv_run.js --strict --ticks=4000` (Mirage и Ancient): оба `EXIT 0`.
+- **Следующий шаг:** Фаза 2 (`AD-09`, `DEF-B05`, `DEF-D12`, `DEF-E01..E05`, `DEF-E07`, `RISK-02`, `RISK-06` — 8 непроходимых лестниц Mirage + `T Roof`, 3D-навигация и полная цепочка прострелов + UI-слой «Прострелы»).
 
 ## 2a. Что уже выполнено и подтверждено (Wave 0–4)
 

@@ -595,6 +595,8 @@
    "owns": [
     "aimSigma",
     "fireVAcc",
+    "shootApplyPostKill",
+    "shootFlushDeferred",
     "shotSetAmmo",
     "shotSetBurstCount",
     "shotSetLastShotTick",

@@ -231,9 +231,10 @@ function prePeekDecide(b, C, zB){
 function exposedShiftTick(b){
   if(!b.alive || b._sawEnemy || !b.atPost || !b.post || !b.post.hold) return;
   var li = b.lastIntel; if(!li || li.src || tick - li.tick < 24 || tick - li.tick > 90) return;
-  // (v518a) ранен — одна реакция на урон, hurtReactTick (contact); здесь — только «стреляли, но не попали» (позиция известна)
-  var hurt = false, shot = b._shotAtT && tick - b._shotAtT < 3*TICK_HZ && !(b._hurtT && tick - b._hurtT < 4*TICK_HZ);
-  if(!shot) return;
+  // (v518a -> v653 DEF-C07) ранен или обстрелян: если не сработал hurtReactTick (или игрок на hold-посту), позиция известна — отходит глубже
+  var hurt = !!(b._hurtT && tick - b._hurtT < 4*TICK_HZ && b._hurtDone !== b._hurtT);
+  var shot = !!(b._shotAtT && tick - b._shotAtT < 3*TICK_HZ && b._hurtDone !== b._shotAtT);
+  if(!hurt && !shot) return;
   if(b._esT && tick - b._esT < 6*TICK_HZ) return; b._esT = tick;
   var foe = b.team === "CT" ? "T" : "CT";
   if(aliveCount(foe) === 0) return;

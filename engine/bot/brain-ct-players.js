@@ -63,12 +63,13 @@ function ctBrainPlayers(K){
     if(!K.ct.call && K.cts.length >= 3 && midCoverPost(b, K.cts)) return;
     // ---- слышит нескольких, но со своей точки их не видно — выйти туда, откуда видно ----
     if(b.atPost && !b._sawEnemy && tick >= (b._reangleNext||0) && taskProp(b.post.tag, "reangleHolder")){
-      var sg2 = teamIntel.CT.sig, srcs = {}, sx = 0, sy = 0, sn = 0;
-      for(var q2=sg2.length-1; q2>=0; q2--){
-        var g2 = sg2[q2]; if(tick - g2.tick > 5*TICK_HZ) break;
-        if(g2.type !== "sound" || srcs[g2.id]) continue;
-        if(DM.hypot(g2.x-b.x, g2.y-b.y) > 650 || hasLOS(b.x, b.y, g2.x, g2.y, b.z)) continue;
-        srcs[g2.id] = true; sx += g2.x; sy += g2.y; sn++;
+      var sg2 = typeof threatKnownEnemies === "function" ? threatKnownEnemies(b, {maxAge: 5*TICK_HZ, maxDist: 650, onlySound: true, includeVisible: false, includeLkp: true, includeSounds: true}) : [];
+      var srcs = {}, sx = 0, sy = 0, sn = 0;
+      for(var q2=0; q2<sg2.length; q2++){
+        var g2 = sg2[q2], dk2 = g2.id || (Math.round(g2.x/40)+","+Math.round(g2.y/40));
+        if(srcs[dk2]) continue;
+        if(DM.hypot(g2.x-b.x, g2.y-b.y) > 650 || hasLOS(b.x, b.y, g2.x, g2.y, b.z, g2.z)) continue;
+        srcs[dk2] = true; sx += g2.x; sy += g2.y; sn++;
       }
       if(sn >= 2){
         var sc0 = {x:sx/sn, y:sy/sn}, kk = DM.hypot(b.x-SITES.A.x, b.y-SITES.A.y) < DM.hypot(b.x-SITES.B.x, b.y-SITES.B.y) ? "A" : "B";

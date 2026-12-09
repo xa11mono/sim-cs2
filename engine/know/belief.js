@@ -45,7 +45,7 @@ function beliefKnowQ(team, m, eid, e, n){
   return Q;
 }
 function beliefTick(){
-  if(roundState !== "live" || tick % BELIEF_STEP !== 0 || !BZ.ids.length) return;
+  if(roundState !== "live" || (tick % BELIEF_STEP !== 0 && tick !== roundStartTick + 1) || !BZ.ids.length) return;
   // (этап 2) карта команды = гипотезы знания команды (teamAgent; раньше, с v240, — среднее по живым тиммейтам): held — точка,
   // moved — где бегущий враг был бы сейчас на своём маршруте, moved_unknown — поровну по
   // типичным местам врага, куда он уже мог дойти (проверенные — ноль). Сама по себе (без события) карта не растекается

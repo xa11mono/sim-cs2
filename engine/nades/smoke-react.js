@@ -142,11 +142,12 @@ function smokeSpamTick(){
     if(b._sawEnemy || b.planting || b.defusing || b._reloading || tick < b.blindUntil || b.ammo <= 0 || !b.weapon) return;
     // (v272, просьба владельца 13.10) попали сквозь дым — откуда, бот знает (урон + звук выстрела, как живой игрок):
     // отвечает очередью в ту точку после своей реакции, даже на ходу. У про 8,9 % фрагов — сквозь смок (88 демок)
-    var hs = b.heardSound;
-    var hsS = hs && hs.kind === "hit" && hs.team !== b.team && tick - hs.tick < TICK_HZ && DM.hypot(hs.x-b.x, hs.y-b.y) < 900 && hasLOS(b.x, b.y, hs.x, hs.y, b.z) ?
+    var tSnds = typeof threatSounds === "function" ? threatSounds(b, CONTACT_AGE*TICK_HZ, ["hit", "plant", "defuse", "steps", "water", "shots"]) : (b.heardSound ? [b.heardSound] : []);
+    var hs = tSnds.filter(function(q){ return q.kind === "hit" && tick - q.tick < TICK_HZ; })[0] || null;
+    var hsS = hs && DM.hypot(hs.x-b.x, hs.y-b.y) < 900 && hasLOS(b.x, b.y, hs.x, hs.y, b.z, hs.z) ?
       smokes.filter(function(s){ return segHitsCircle(b.x, b.y, hs.x, hs.y, s.x, s.y, smokeRadiusNow(s)); })[0] : null;
     if(hsS){
-      b._spam = {pt:{x:hs.x, y:hs.y}, s:hsS, seen:true, bursts:SMK.burstsMin, shot:0, nextBurst:hs.tick + b.reactionTicks, until:tick + 4*TICK_HZ};
+      b._spam = {pt:{x:hs.x, y:hs.y, z:hs.z}, s:hsS, seen:true, bursts:SMK.burstsMin, shot:0, nextBurst:hs.tick + b.reactionTicks, until:tick + 4*TICK_HZ};
       logEvent(b.id+": по нему стреляют сквозь смок — отвечает");
       return;
     }
@@ -154,9 +155,10 @@ function smokeSpamTick(){
     // (T), а между ним и бомбой дым — очереди в точку звука, пока звук идёт, и на ходу. Раньше решение «стрелять в этот дым»
     // принималось один раз, когда дым встал, и звук планта/дефуза его уже не менял
     var bp = null;
-    if(hs && (hs.kind === "plant" || hs.kind === "defuse") && hs.team !== b.team && tick - hs.tick < TICK_HZ) bp = {x:hs.x, y:hs.y};
+    var bSnd = tSnds.filter(function(q){ return (q.kind === "plant" || q.kind === "defuse") && tick - q.tick < TICK_HZ; })[0];
+    if(bSnd) bp = {x:bSnd.x, y:bSnd.y, z:bSnd.z};
     else if(b.team === "T" && bomb && bomb.state === "planted" && tick - Math.max(b._defuseHeard||-9999, b._defuseCont||-9999) < TICK_HZ) bp = {x:bomb.x, y:bomb.y};
-    if(bp && DM.hypot(bp.x-b.x, bp.y-b.y) < 900 && hasLOS(b.x, b.y, bp.x, bp.y, b.z)){
+    if(bp && DM.hypot(bp.x-b.x, bp.y-b.y) < 900 && hasLOS(b.x, b.y, bp.x, bp.y, b.z, bp.z != null ? bp.z : visFloorAt(bp.x, bp.y))){
       var bS = smokes.filter(function(s){ return smkActive(s) && segHitsCircle(b.x, b.y, bp.x, bp.y, s.x, s.y, smokeRadiusNow(s)); })[0];
       // (v555, отметка владельца м300 р3: «дефузит в смоке, T выстрелил раз и всё — зажимает всю обойму») на плант / дефуз — до конца магазина
       if(bS){ b._spam = {pt:bp, s:bS, seen:true, urgent:true, bursts:Math.max(SMK.burstsMax, Math.ceil(b.ammo/SMK.bullets)), shot:0, nextBurst:tick + b.reactionTicks, until:tick + 4*TICK_HZ};
@@ -166,10 +168,15 @@ function smokeSpamTick(){
     // решение «стрелять в дым» было только у стоящего вне боя и разыгрывалось один раз на смок) слышит врага в дыму (шаги / выстрел,
     // ≤ CONTACT_AGE с), до этого места линия свободна (кроме дыма) — очередь на звук сразу и на ходу, в бою тоже (владелец: «про сразу
     // стреляет в смок и двигается»). И если сам в этом дыму
-    var hSm = hs && hs.team && hs.team !== b.team && (hs.kind === "steps" || hs.kind === "shots" || hs.kind === "hit") && tick - hs.tick < CONTACT_AGE*TICK_HZ ?
-      smokes.filter(function(sm){ return smkActive(sm) && DM.hypot(sm.x-hs.x, sm.y-hs.y) < smokeRadiusNow(sm) + 20; })[0] : null;
-    if(hSm && DM.hypot(hs.x-b.x, hs.y-b.y) < 900 && hasLOS(b.x, b.y, hs.x, hs.y, b.z, hs.z)){
-      b._spam = {pt:{x:hs.x, y:hs.y}, s:hSm, seen:true, bursts:SMK.burstsMax, shot:0, nextBurst:tick + b.reactionTicks, until:tick + 3*TICK_HZ};
+    var hInSmk = null, hSm = null;
+    for(var si = 0; si < tSnds.length; si++){
+      var hs2 = tSnds[si];
+      if(hs2.kind !== "steps" && hs2.kind !== "water" && hs2.kind !== "shots" && hs2.kind !== "hit") continue;
+      var smHit = smokes.filter(function(sm){ return smkActive(sm) && DM.hypot(sm.x-hs2.x, sm.y-hs2.y) < smokeRadiusNow(sm) + 20; })[0];
+      if(smHit){ hInSmk = hs2; hSm = smHit; break; }
+    }
+    if(hSm && hInSmk && DM.hypot(hInSmk.x-b.x, hInSmk.y-b.y) < 900 && hasLOS(b.x, b.y, hInSmk.x, hInSmk.y, b.z, hInSmk.z)){
+      b._spam = {pt:{x:hInSmk.x, y:hInSmk.y, z:hInSmk.z}, s:hSm, seen:true, bursts:SMK.burstsMax, shot:0, nextBurst:tick + b.reactionTicks, until:tick + 3*TICK_HZ};
       logEvent(b.id+": слышит врага в смоке "+calloutName(hSm.x, hSm.y)+" — стреляет на звук"); return;
     }
     if(b.curSpeed > 40*SPD_K) return;   // стоит (на посту или просто остановился)
@@ -275,19 +282,12 @@ function wallbangTick(){
     var wbd = typeof wbWeaponData === "function" ? wbWeaponData(b.weapon.key) : null;
     if(!wbd || wbd.pen < 1.5) return;
     var pt = null;
-    var hs = b.heardSound;
-    if(hs && hs.team && hs.team !== b.team && tick - hs.tick <= 3 * TICK_HZ && (hs.kind === "steps" || hs.kind === "shots" || hs.kind === "hit" || hs.kind === "plant" || hs.kind === "defuse")){
-      pt = {x: hs.x, y: hs.y, z: hs.z != null ? hs.z : b.z};
-    } else if(b.lastIntel && tick - b.lastIntel.tick <= 2.5 * TICK_HZ){
-      pt = {x: b.lastIntel.x, y: b.lastIntel.y, z: b.lastIntel.z != null ? b.lastIntel.z : b.z};
-    } else if(typeof teamIntel !== "undefined" && teamIntel[b.team] && Array.isArray(teamIntel[b.team].sig)){
-      var sig = teamIntel[b.team].sig;
-      for(var si = sig.length - 1; si >= 0; si--){
-        var g = sig[si];
-        if(tick - g.tick <= 2.5 * TICK_HZ && (g.type === "spotted" || g.type === "sound") && !sigFoeDead(g)){
-          pt = {x: g.x, y: g.y, z: g.z != null ? g.z : b.z}; break;
-        }
-      }
+    var wbSnd = typeof threatSounds === "function" ? threatSounds(b, 3*TICK_HZ, ["hit", "shots", "steps", "water", "plant", "defuse"])[0] : b.heardSound;
+    if(wbSnd && wbSnd.team && wbSnd.team !== b.team && tick - wbSnd.tick <= 3 * TICK_HZ){
+      pt = {x: wbSnd.x, y: wbSnd.y, z: wbSnd.z != null ? wbSnd.z : b.z};
+    } else if(typeof threatKnownEnemies === "function"){
+      var wbTh = threatKnownEnemies(b, {maxAge: 2.5*TICK_HZ, maxDist: 700, includeVisible: false})[0];
+      if(wbTh) pt = {x: wbTh.x, y: wbTh.y, z: wbTh.z != null ? wbTh.z : b.z};
     }
     if(!pt || DM.hypot(pt.x - b.x, pt.y - b.y) > 700) return;
     var res = wbCanShoot(b, pt);

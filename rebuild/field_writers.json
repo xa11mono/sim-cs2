@@ -257,7 +257,7 @@
    "look-peek · exposedShiftTick"
   ],
   "_exposedUntil": [
-   "shoot · tryShoot"
+   "shoot · shootApplyPostKill"
   ],
   "_faceWhy": [
    "turn · lookFace",
@@ -469,6 +469,10 @@
   "_hurtT": [
    "damage · applyDamage",
    "damage · damageRoundReset"
+  ],
+  "_hurtTry": [
+   "contact · contactRoundReset",
+   "contact · hurtReactTick"
   ],
   "_idle": [
    "draw-map · updateVisFacing"

@@ -1,7 +1,7 @@
 # HANDOFF — SIM-CS2 (`v653-intelligence-audit`)
 
 Дата обновления: 2026-12-09.
-Текущий этап: **Фаза 1A полностью завершена и проверена**, точка перехода в **Фазу 1B** (`AD-02` конвейер тика, `DEF-C06`, `DEF-C07`, `DEF-C16`, `RISK-01`, базовый `ThreatModel` `AD-06`).
+Текущий этап: **Фаза 1B полностью завершена и проверена**, точка перехода в **Фазу 2** (`AD-09`, 3D-навигация, физика прыжков/лестниц, 8 лестниц Mirage + `T Roof`, прострелы и слой «Прострелы»).
 
 ## 1. Рабочая точка и правила изоляции
 
@@ -21,10 +21,10 @@
    - `v653_phase0_transport_reset_ci.test.js`: `4/4 PASS` + `4/4 KILLED` в мутационной проверке (`rebuild/perf-audit/v653_phase0_baseline/mutation_check.json`).
    - `verify_fast.py --no-cache`: `8/8 PASS`; `inv_run.js --strict --ticks=4000` (Mirage и Ancient): EXIT 0.
 
-## 3. Результаты Фазы 1A и точка продолжения — Фаза 1B (далее Фазы 2 → 7)
+## 3. Результаты Фазы 1B и точка продолжения — Фаза 2 (далее Фазы 3 → 7)
 
-1. Закрыты `DEF-A01..DEF-A10`, `DEF-C08..DEF-C12`, `DEF-C14`: `v653_phase1a_fow_sound_belief.test.js` (`6/6 PASS`), мутации `3/3 KILLED`, `meta_know.js` (`hp`, `blind`, `slot`) `3/3` чисто, `verify_fast.py --no-cache` `8/8 PASS`, `inv_run.js --strict --ticks=4000` (Mirage и Ancient) `EXIT 0`.
-2. Следующая задача (Фаза 1B): создать BEFORE-тест (`v653_phase1b_tick_combat_threat.test.js`), реализовать `ThreatModel` в `engine/know/knowledge.js` с переводом 4 потребителей, исправить `hurtReactTick` (`DEF-C06`), `exposedShiftTick` (`DEF-C07`), симметричный `engShoot` + `shootFlushDeferred` (`DEF-C16`), перестроить порядок фаз `stepTick` (`AD-02`, `RISK-01`), прогнать AFTER-тест, 4 мутации, `verify_fast.py --no-cache` и `inv_run.js --strict`.
+1. Закрыты `AD-02`, `DEF-C06`, `DEF-C07`, `DEF-C16`, `RISK-01`, базовый `ThreatModel` (`AD-06`, 4 потребителя): `v653_phase1b_tick_combat_threat.test.js` (`5/5 PASS`), мутации `4/4 KILLED`, `verify_fast.py --no-cache` `8/8 PASS`, `inv_run.js --strict --ticks=4000` (Mirage и Ancient) `EXIT 0`.
+2. Следующая задача (Фаза 2): устранить 2D/3D расщепление (`spotCache`, `ROUTE_ETA`, `updatePost`, `bomb.z`), починить физику прыжков/лестниц (`flight.js` `duckAir`, 8 непроходимых лестниц Mirage + `T Roof`, линейные лестницы) и восстановить полную цепочку и UI-слой прострелов (`bulletVictim`, `m3TraceSolids`, `b._spam`, `view/editors/map-cover.js` для Mirage и Ancient).
 
 ## 4. Справочные документы аудита (2026-12-09)
 

@@ -19,23 +19,26 @@
   - `dvTick` (modes) — если DEMOV.on
   - `weaponPickupTick` (items) — если postRun
   - `itemPickupTick` (items) — если postRun
+  - `nadesTick` (damage) — если !postRun
+  - `bombBeepTick` (journal) — если !postRun
+  - `engSee` (engagements) — если !postRun
+  - `ecoKnowSeeTick` (economy) — если !postRun
+  - `teamInfoTick` (intel) — если !postRun
+  - `posTick` (position) — если !postRun
+  - `knowTick` (events) — если !postRun
+  - `teamTick` (voice) — если !postRun
+  - `beliefTick` (belief) — если !postRun
+  - `lkpTick` (intel) — если !postRun
   - `teamBrains` (contact) — если !postRun
   - `nadeBrains` (decide) — если !postRun
   - `updateNadeTasks` (throw-checks) — если !postRun
-  - `nadesTick` (damage) — если !postRun
     - `tClearCalls` (lurker) — если roundState === "live" && tick % 16 === 0
-  - `bombBeepTick` (journal) — если !postRun
   - `stepBot` (tick-step) — в обходе (forEach и т.п.)
+  - `moveSoundEmit` (tick) — цикл
 - `resolveEngagements` (engagements)
-- `ecoKnowSeeTick` (economy)
 - `smokeSpamTick` (smoke-react)
 - `wallbangTick` (smoke-react)
 - `infoFallbackTick` (roles)
 - `smokeHeTick` (smoke-react)
-- `teamInfoTick` (intel)
-- `posTick` (position)
-- `knowTick` (events)
-- `teamTick` (voice)
-- `beliefTick` (belief)
 - `checkRoundEnd` (round)
 - `probTick` (problem-watch)

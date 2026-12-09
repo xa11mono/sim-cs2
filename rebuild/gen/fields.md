@@ -152,12 +152,12 @@
 - **хозяин** `moveWalk · move` — 1 (стр. 38)
 - **хозяин** `moveWalkTick · move` — 1 (стр. 124)
 - **хозяин** `moveSpeedTick · move` — 1 (стр. 189)
-- **хозяин** `stepBot · tick-step` — 1 (стр. 301)
+- **хозяин** `stepBot · tick-step` — 1 (стр. 312)
 
 ## `curSpeed`
 
 - **хозяин** `moveSpeedTick · move` — 5 (стр. 209, 211, 216, 217, 218)
-- **хозяин** `stepBot · tick-step` — 5 (стр. 94, 124, 264, 279, 301)
+- **хозяин** `stepBot · tick-step` — 5 (стр. 104, 134, 275, 290, 312)
 - **хозяин** `jumpFaceWait · levels` — 1 (стр. 114)
 - **хозяин** `ladderTick · levels` — 1 (стр. 270)
 - **хозяин** `moveSpeed · move` — 1 (стр. 37)
@@ -237,7 +237,7 @@
 
 ## `path`
 
-- **хозяин** `stepBot · tick-step` — 3 (стр. 279, 456, 473)
+- **хозяин** `stepBot · tick-step` — 3 (стр. 290, 467, 484)
 - **хозяин** `navFollowFloor · levels` — 2 (стр. 470, 509)
 - **хозяин** `moveSpeedTick · move` — 2 (стр. 181, 188)
 - **хозяин** `fireRepath · levels` — 1 (стр. 30)
@@ -296,7 +296,7 @@
 
 ## `baseX`
 
-- **хозяин** `stepBot · tick-step` — 6 (стр. 303, 304, 322, 336, 371, 455)
+- **хозяин** `stepBot · tick-step` — 6 (стр. 314, 315, 333, 347, 382, 466)
 - **хозяин** `ladderTick · levels` — 3 (стр. 261, 265, 269)
 - **хозяин** `warmTick · modes` — 2 (стр. 104, 107)
 - **хозяин** `resetRound · round` — 1 (стр. 253)
@@ -308,7 +308,7 @@
 
 ## `baseY`
 
-- **хозяин** `stepBot · tick-step` — 6 (стр. 303, 304, 326, 336, 371, 455)
+- **хозяин** `stepBot · tick-step` — 6 (стр. 314, 315, 337, 347, 382, 466)
 - **хозяин** `ladderTick · levels` — 3 (стр. 261, 265, 269)
 - **хозяин** `warmTick · modes` — 2 (стр. 104, 107)
 - **хозяин** `resetRound · round` — 1 (стр. 253)
@@ -320,7 +320,7 @@
 
 ## `pathIdx`
 
-- **хозяин** `stepBot · tick-step` — 7 (стр. 204, 279, 297, 304, 372, 456, 473)
+- **хозяин** `stepBot · tick-step` — 7 (стр. 215, 290, 308, 315, 383, 467, 484)
 - **хозяин** `ladderTick · levels` — 5 (стр. 271, 287, 296, 323, 361)
 - **хозяин** `navFollowFloor · levels` — 2 (стр. 470, 509)
 - **хозяин** `moveSpeedTick · move` — 2 (стр. 181, 188)
@@ -359,7 +359,7 @@
 
 ## `_contact`
 
-- **хозяин** `contactSetContact · contact` — 1 (стр. 443)
+- **хозяин** `contactSetContact · contact` — 1 (стр. 458)
 
 ## `_covLog`
 
@@ -415,12 +415,12 @@
 
 ## `_heDone`
 
-- `smokeHeTick · smoke-react` — 1 (стр. 203)
-- **хозяин** `nadeSetHeDone · self` — 1 (стр. 304)
+- `smokeHeTick · smoke-react` — 1 (стр. 210)
+- **хозяин** `nadeSetHeDone · self` — 1 (стр. 303)
 
 ## `_hold`
 
-- **хозяин** `moveSetHold · tick-step` — 1 (стр. 509)
+- **хозяин** `moveSetHold · tick-step` — 1 (стр. 520)
 
 ## `_holdLog`
 
@@ -492,11 +492,11 @@
 
 ## `_nearestEnemyBot`
 
-- **хозяин** `engagementSetNearestEnemyBot · engagements` — 1 (стр. 284)
+- **хозяин** `engagementSetNearestEnemyBot · engagements` — 1 (стр. 295)
 
 ## `_offNav`
 
-- **хозяин** `moveSetOffNav · tick-step` — 1 (стр. 510)
+- **хозяин** `moveSetOffNav · tick-step` — 1 (стр. 521)
 
 ## `_onPistol`
 
@@ -528,7 +528,7 @@
 
 ## `_sawEnemy`
 
-- **хозяин** `engagementSetSawEnemy · engagements` — 1 (стр. 285)
+- **хозяин** `engagementSetSawEnemy · engagements` — 1 (стр. 296)
 
 ## `_secAmmo`
 
@@ -552,11 +552,11 @@
 
 ## `_ts`
 
-- **хозяин** `engagementSetTs · engagements` — 1 (стр. 286)
+- **хозяин** `engagementSetTs · engagements` — 1 (стр. 297)
 
 ## `_unstickT`
 
-- **хозяин** `moveSetUnstickT · tick-step` — 1 (стр. 511)
+- **хозяин** `moveSetUnstickT · tick-step` — 1 (стр. 522)
 
 ## `alive`
 
@@ -567,7 +567,7 @@
 
 ## `ammo`
 
-- **хозяин** `shotSetAmmo · shoot` — 1 (стр. 475)
+- **хозяин** `shotSetAmmo · shoot` — 1 (стр. 495)
 
 ## `armor`
 
@@ -587,11 +587,11 @@
 
 ## `burstCount`
 
-- **хозяин** `shotSetBurstCount · shoot` — 1 (стр. 476)
+- **хозяин** `shotSetBurstCount · shoot` — 1 (стр. 496)
 
 ## `contactStreak`
 
-- **хозяин** `engagementSetContactStreak · engagements` — 1 (стр. 288)
+- **хозяин** `engagementSetContactStreak · engagements` — 1 (стр. 299)
 
 ## `deaths`
 
@@ -599,15 +599,15 @@
 
 ## `decisionTick`
 
-- **хозяин** `engagementSetDecisionTick · engagements` — 1 (стр. 289)
+- **хозяин** `engagementSetDecisionTick · engagements` — 1 (стр. 300)
 
 ## `forcedRetreat`
 
-- **хозяин** `engagementSetForcedRetreat · engagements` — 1 (стр. 290)
+- **хозяин** `engagementSetForcedRetreat · engagements` — 1 (стр. 301)
 
 ## `heading`
 
-- **хозяин** `moveSetHeading · tick-step` — 1 (стр. 512)
+- **хозяин** `moveSetHeading · tick-step` — 1 (стр. 523)
 
 ## `helmet`
 
@@ -616,7 +616,7 @@
 
 ## `holdSinceTick`
 
-- **хозяин** `engagementSetHoldSinceTick · engagements` — 1 (стр. 291)
+- **хозяин** `engagementSetHoldSinceTick · engagements` — 1 (стр. 302)
 
 ## `hp`
 
@@ -635,11 +635,11 @@
 
 ## `lastShotTick`
 
-- **хозяин** `shotSetLastShotTick · shoot` — 1 (стр. 477)
+- **хозяин** `shotSetLastShotTick · shoot` — 1 (стр. 497)
 
 ## `lastStepTick`
 
-- **хозяин** `moveSetLastStepTick · tick-step` — 1 (стр. 513)
+- **хозяин** `moveSetLastStepTick · tick-step` — 1 (стр. 524)
 
 ## `lookTarget`
 
@@ -659,15 +659,15 @@
 
 ## `nextShotTick`
 
-- **хозяин** `shotSetNextShotTick · shoot` — 1 (стр. 478)
+- **хозяин** `shotSetNextShotTick · shoot` — 1 (стр. 498)
 
 ## `onStairs`
 
-- **хозяин** `moveSetOnStairs · tick-step` — 1 (стр. 514)
+- **хозяин** `moveSetOnStairs · tick-step` — 1 (стр. 525)
 
 ## `pickTick`
 
-- **хозяин** `engagementSetPickTick · engagements` — 1 (стр. 292)
+- **хозяин** `engagementSetPickTick · engagements` — 1 (стр. 303)
 
 ## `primary`
 
@@ -727,11 +727,11 @@
 
 ## `stateSince`
 
-- **хозяин** `engagementSetStateSince · engagements` — 1 (стр. 293)
+- **хозяин** `engagementSetStateSince · engagements` — 1 (стр. 304)
 
 ## `stuckTicks`
 
-- **хозяин** `moveSetStuckTicks · tick-step` — 1 (стр. 515)
+- **хозяин** `moveSetStuckTicks · tick-step` — 1 (стр. 526)
 
 ## `throwUntil`
 
@@ -745,16 +745,16 @@
 
 - **хозяин** `moveSetX · move` — 1 (стр. 229)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (259 bomb; 289 bomb), `saveOppProfile · tactics` (130 o), `habitAdd · ct-setup` (552 c), `knowSources · knowledge` (424 q), `knowApply · events` (71 h), `knowKill · events` (283 B.hyps[0]), `knowRetakeDrift · events` (424 h), `infoGo · ct-early` (369 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (143 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (297 t), `nadesTick · damage` (271 n), `bombPassTick · sound` (125 bomb), `dvTick · modes` (193 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (960 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (259 bomb; 289 bomb), `saveOppProfile · tactics` (130 o), `habitAdd · ct-setup` (552 c), `knowSources · knowledge` (424 q), `knowApply · events` (71 h), `knowKill · events` (283 B.hyps[0]), `knowRetakeDrift · events` (424 h), `infoGo · ct-early` (369 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (147 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (297 t), `nadesTick · damage` (271 n), `bombPassTick · sound` (125 bomb), `dvTick · modes` (193 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `d3Corpse · view3d` (529 C), `(верх файла) · view3d-frame` (960 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `y`
 
 - **хозяин** `moveSetY · move` — 1 (стр. 230)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (259 bomb; 289 bomb), `saveOppProfile · tactics` (130 o), `habitAdd · ct-setup` (552 c), `knowSources · knowledge` (424 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (424 h), `infoGo · ct-early` (369 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (143 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (297 t), `nadesTick · damage` (271 n), `bombPassTick · sound` (125 bomb), `dvTick · modes` (193 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (960 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyZoneLayerToData · zones` (37 p), `resnapSpawns · zone-danger` (255 sp), `dropBomb · bomb` (116 bomb), `bombTick · bomb` (259 bomb; 289 bomb), `saveOppProfile · tactics` (130 o), `habitAdd · ct-setup` (552 c), `knowSources · knowledge` (424 q), `knowApply · events` (71 h), `knowRetakeDrift · events` (424 h), `infoGo · ct-early` (369 I), `endgameBrain · endgame` (85 ST), `contactTick · contact` (147 K), `exuScan · exec-sync` (54 it), `nadeSolve · throw` (45 r), `updateNadeTask1 · throw-checks` (297 t), `nadesTick · damage` (271 n), `bombPassTick · sound` (125 bomb), `dvTick · modes` (193 bomb), `(верх файла) · lineup-editor` (195 z.points[zsDrag]), `(верх файла) · view3d-frame` (960 d), `rpDraw · replay-play` (31 P.cam), `tsCam · timeout` (230 P.cam)
 
 ## `z`
 
 - **хозяин** `navSetZ · levels` — 1 (стр. 690)
 
-не бот (то же имя у другого объекта — в проверку владения не идёт): `applyNavTransform · zones` (241 q), `bombTick · bomb` (289 bomb), `hurtReactTick · contact` (410 q), `teamNadePlan · plan` (90 w), `nadesTick · damage` (271 n)
+не бот (то же имя у другого объекта — в проверку владения не идёт): `applyNavTransform · zones` (241 q), `bombTick · bomb` (289 bomb), `hurtReactTick · contact` (424 q), `teamNadePlan · plan` (90 w), `nadesTick · damage` (271 n)

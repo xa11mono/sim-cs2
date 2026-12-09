@@ -119,7 +119,7 @@ function knowHear(o, s, label){
 var HEAR_PRIO = {hit: 5, hurt: 4, plant: 4, defuse: 4, he: 4, shots: 3, reload: 3, nade: 3, bounce: 2, steps: 2, water: 2, zoom: 2, drop: 2, call: 1, fade: 1};
 function hearIsSynthetic(s){ return !!(s && (s.kind === "call" || s.kind === "fade")); }
 function knowSound(o, s, origin){ var _ev = simEvIn("knowSound", arguments), was = o.heardSound;
-  if(!s){ o.heardSound = null; o._heardCall = null; simEvOut(_ev); return; }
+  if(!s){ o.heardSound = null; o._heardCall = null; o._soundBuf = null; simEvOut(_ev); return; }
   if(s.kind === "hit" && s.src){
     var N = o._notice || (o._notice = {}); N[s.src] = {t: tick, ok: true};
   }
@@ -426,3 +426,123 @@ function knowSources(K, test, sec){
   return src;
 }
 function knowRoundReset(b){ b.know = null; b.ears = []; b._soundBuf = null; b._bombBeep = null; }
+
+// ---------- Единый базовый сервис угроз (Фаза 1B, AD-06) ----------
+function threatSounds(b, maxAge, kinds){
+  if(!b || !b.alive) return [];
+  var ageLim = maxAge || 3*TICK_HZ, raw = [];
+  if(Array.isArray(b._soundBuf)) for(var i = 0; i < b._soundBuf.length; i++) raw.push(b._soundBuf[i]);
+  if(b.heardSound && raw.indexOf(b.heardSound) < 0) raw.push(b.heardSound);
+  var allowSynth = Array.isArray(kinds) && (kinds.indexOf("call") >= 0 || kinds.indexOf("fade") >= 0);
+  var bestBy = {};
+  for(var ri = 0; ri < raw.length; ri++){
+    var s = raw[ri];
+    if(!s || !s.team || s.team === b.team) continue;
+    if(tick - s.tick > ageLim) continue;
+    if(!allowSynth && hearIsSynthetic(s)) continue;
+    if(Array.isArray(kinds) && kinds.indexOf(s.kind) < 0) continue;
+    if(s.src && s.src !== "?" && typeof teamBot === "function"){
+      var o = teamBot(s.src); if(o && !o.alive) continue;
+    }
+    var key = (s.src && s.src !== "?" ? s.src : (Math.round(s.x/24)+","+Math.round(s.y/24))) + "|" + (s.kind || "");
+    var prev = bestBy[key];
+    if(!prev || s.tick > prev.tick) bestBy[key] = s;
+  }
+  var out = [];
+  for(var k in bestBy) out.push(bestBy[k]);
+  out.sort(function(a, c){
+    var pa = HEAR_PRIO[a.kind] || 1, pc = HEAR_PRIO[c.kind] || 1;
+    return (pc - pa) || (c.tick - a.tick);
+  });
+  return out;
+}
+function threatKnownEnemies(b, opts){
+  if(!b || !b.alive) return [];
+  opts = opts || {};
+  var maxAge = opts.maxAge != null ? opts.maxAge : 4*TICK_HZ;
+  var maxDist = opts.maxDist != null ? opts.maxDist : 1600;
+  var minW = opts.minW != null ? opts.minW : 0.25;
+  var onlySound = !!opts.onlySound;
+  var incVis = !onlySound && opts.includeVisible !== false;
+  var incLkp = opts.includeLkp !== false;
+  var incSnd = opts.includeSounds !== false;
+  var incHyps = !!opts.includeHyps;
+  var out = [];
+  var distOk = function(x, y, z){
+    if(maxDist >= 9000) return true;
+    var d2 = DM.hypot(x - b.x, y - b.y);
+    if(d2 > maxDist) return false;
+    if(b.z != null && z != null){
+      var pu = (typeof MAP !== "undefined" && MAP && MAP.pxUnits) ? MAP.pxUnits : 2.5;
+      if(DM.hypot(d2, (z - b.z)/pu) > maxDist) return false;
+    }
+    return true;
+  };
+  if(incVis && Array.isArray(b._visible)){
+    for(var vi = 0; vi < b._visible.length; vi++){
+      var e = b._visible[vi];
+      if(!e || !e.alive || e.team === b.team || !distOk(e.x, e.y, e.z)) continue;
+      out.push({id: e.id, x: e.x, y: e.y, z: e.z != null ? e.z : visFloorAt(e.x, e.y), tick: tick, w: 1, src: "visible", seen: true});
+    }
+  }
+  if(!onlySound && b.lastIntel && tick - b.lastIntel.tick <= maxAge){
+    var li = b.lastIntel, lio = li.id && typeof teamBot === "function" ? teamBot(li.id) : null;
+    if((!lio || lio.alive) && distOk(li.x, li.y, li.z)){
+      out.push({id: li.id || null, x: li.x, y: li.y, z: li.z != null ? li.z : visFloorAt(li.x, li.y), tick: li.tick, w: 0.9, src: li.src || "spotted", seen: !li.src || li.src === "spotted"});
+    }
+  }
+  if(incLkp && typeof kvLast === "function"){
+    var BL = kvLast(b.team) || {};
+    for(var id in BL){
+      var q = BL[id], ob = typeof teamBot === "function" ? teamBot(id) : null;
+      if(!ob || !ob.alive || tick - q.tick > maxAge || ignoredShooter(b, id)) continue;
+      if(onlySound && q.src !== "sound") continue;
+      if(!distOk(q.x, q.y, q.z)) continue;
+      out.push({id: id, x: q.x, y: q.y, z: q.z != null ? q.z : visFloorAt(q.x, q.y), tick: q.tick, w: q.src === "spotted" ? 0.85 : 0.65, src: q.src || "lkp", seen: q.src === "spotted"});
+    }
+  }
+  if(incSnd){
+    var snds = threatSounds(b, maxAge, opts.kinds);
+    for(var si = 0; si < snds.length; si++){
+      var s = snds[si];
+      if(s.src && ignoredShooter(b, s.src)) continue;
+      if(!distOk(s.x, s.y, s.z)) continue;
+      out.push({id: (s.src && s.src !== "?") ? s.src : null, x: s.x, y: s.y, z: s.z != null ? s.z : visFloorAt(s.x, s.y), tick: s.tick, w: 0.6, src: "sound", kind: s.kind, seen: false, occl: !!s.occl});
+    }
+  }
+  if(incHyps && b.know && b.know.enemies){
+    for(var hid in b.know.enemies){
+      var B = b.know.enemies[hid]; if(!B || B.visible) continue;
+      var ho = typeof teamBot === "function" ? teamBot(hid) : null;
+      if(!ho || !ho.alive) continue;
+      var hs = B.hyps || [];
+      for(var hi = 0; hi < hs.length; hi++){
+        var h = hs[hi];
+        if(h.x === undefined || (h.weight || 0) < minW) continue;
+        var hz = h.z != null ? h.z : visFloorAt(h.x, h.y);
+        if(!distOk(h.x, h.y, hz)) continue;
+        out.push({id: hid, x: h.x, y: h.y, z: hz, tick: h.htick || (B.last && B.last.tick) || tick, w: h.weight, weight: h.weight, type: h.type, src: "hyp", seen: false});
+      }
+    }
+  }
+  if(!onlySound && b._hurtT && tick - b._hurtT <= maxAge && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
+    var hf = b._hurtFrom;
+    if(distOk(hf.x, hf.y, hf.z)){
+      out.push({id: null, x: hf.x, y: hf.y, z: hf.z != null ? hf.z : visFloorAt(hf.x, hf.y), tick: b._hurtT, w: 0.95, src: "hurt", seen: !!hf.seen, occl: !!hf.occl});
+    }
+  }
+  out.sort(function(a, c){ return (c.w - a.w) || (c.tick - a.tick); });
+  return out;
+}
+function threatZoneCount(b, x, y, r, maxAge){
+  var list = threatKnownEnemies(b, {maxAge: maxAge || 5*TICK_HZ, maxDist: 9000, includeHyps: true, minW: 0.25});
+  var rad = r || 500, seenIds = {}, n = 0, weight = 0, nearest = null, nd = Infinity;
+  for(var i = 0; i < list.length; i++){
+    var q = list[i], d = DM.hypot(q.x - x, q.y - y);
+    if(d > rad) continue;
+    var dk = q.id || (Math.round(q.x/40)+","+Math.round(q.y/40));
+    if(!seenIds[dk]){ seenIds[dk] = true; n++; weight += q.w || 0.5; }
+    if(d < nd){ nd = d; nearest = q; }
+  }
+  return {n: n, weight: weight, nearest: nearest};
+}

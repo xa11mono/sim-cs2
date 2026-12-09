@@ -1,4 +1,4 @@
-// [хозяева: aimSigma, fireVAcc, shotSetAmmo, shotSetBurstCount, shotSetLastShotTick, shotSetNextShotTick, shotSpread, tryShoot] (Б4) стрелять на ходу или сначала остановиться: выстрел, если попасть в корпус на текущей скорости не меньше FIRE_K от
+// [хозяева: aimSigma, fireVAcc, shootApplyPostKill, shootFlushDeferred, shotSetAmmo, shotSetBurstCount, shotSetLastShotTick, shotSetNextShotTick, shotSpread, tryShoot] (Б4) стрелять на ходу или сначала остановиться: выстрел, если попасть в корпус на текущей скорости не меньше FIRE_K от
 // «стоя». Проектное число, подобрано по демкам (b4_shots.py: первый выстрел очереди у про — 60–65 % на точной скорости ≤ 34 %
 // максимальной, 20–25 % до 60 %, остальное быстрее; медиана скорости 52–62 ед./с)
 var FIRE_K = 0.7;
@@ -64,7 +64,7 @@ function saveShootOk(b, t){
 }
 var TAP_PAUSE = 0.5;   // с — пауза между очередями у про (медиана, все дистанции)
 var TAP_P1 = 0.20, TAP_P23 = 0.33, TAP_SPRAY = 10;   // (Д29) доли очередей в дуэли у про; зажим — до 10 пуль (проектное)
-function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", arguments);
+function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", arguments);
   if(shooter._sbOff) return simEvOut(_ev);   // (v536) песочница: ИИ выключен — не стреляет (sandbox)
   if(DEMOV.on) return simEvOut(_ev);   // (v571) раунд из демки: стреляют только игроки демки (demo)
   // (этап 2, P0-2) реакция и доводка — по ЭТОЙ цели (shooter._ts[id] — сколько тиков подряд её видно, гаснет как contactStreak),
@@ -353,32 +353,18 @@ function tryShoot(shooter, target, dist){ var _ev = simEvIn("tryShoot", argument
       if(hpK <= 40 && (!prevH || prevH.hp > 40)) voiceLog(shooter.team, "hurt"+target.id, shooter.id, "тапнул "+target.id+" на "+dmgK);
     }
     if(killed){
-      // раздел 12: "засвет" — после килла позиция стрелка известна врагу; если
-      // он держал точку, а рядом ещё живые враги, — на несколько секунд уходит
-      // на соседнюю позицию, а не ждёт трейда на том же месте
-      shooter._exposedUntil = tick + 4*TICK_HZ;
-      var postKill = afterKillMove(shooter, target, w);
-      // (изоляция, аудит Codex F-D, 27.11) «рядом ещё живые враги» — по знанию команды (последнее известное место ≤ 5 с, жив по киллфиду; то же
-      // правило, что afterKillReact, fight-state.js), а не по настоящим местам врагов
-      var LKs = kvLast(shooter.team), nearK = false;
-      for(var eS in LKs){ var qS = LKs[eS]; if(eS === target.id || tick - qS.tick > 5*TICK_HZ || !nearP(qS.x, qS.y, qS.z, shooter.x, shooter.y, shooter.z, 900)) continue;
-        if(bots.some(function(o){ return o.id === eS && o.alive; })){ nearK = true; break; } }
-      if(!postKill && shooter.atPost && shooter.post && shooter.post.hold && !shooter.planting && !shooter.defusing && nearK){
-        var alt = pickSpots("repos"+Math.round(shooter.post.x/30)+","+Math.round(shooter.post.y/30), shooter.post, 3,
-          {rMin:55, rMax:170, minGap:40, see: shooter.post.look ? [shooter.post.look] : [], hideFrom:[{x:target.x, y:target.y}]});
-        var ap = alt[hashRand(tick + shooter.id.charCodeAt(0)) < 0.5 ? 0 : Math.min(1, alt.length-1)];
-        if(ap && DM.hypot(ap.x-shooter.post.x, ap.y-shooter.post.y) > 40){
-          var lk = shooter.post.look;
-          // (этап B, М2 / М3) отказ арбитра — бот остаётся на удержании (было: leaveHold, срок 5 с и запись — без условия)
-          if(setPostRenew(shooter, "shoot", ap, lk, true, "repos").ok && shooter.post && shooter.post.tag === "repos"){ leaveHold(shooter);
-            taskKeep(shooter, tick + 5*TICK_HZ, "shoot");
-            logEvent(shooter.id+": после килла меняет позицию"); }
-        }
+      if(deferQ){
+        deferQ.push({type: "postKill", shooter: shooter, target: target, w: w});
+      } else {
+        shootApplyPostKill(shooter, target, w);
       }
     }
   } else {
     // AWP промахнулся, враг близко — не ждёт перезатвора, а достаёт пистолет
-    if(w.key === "AWP" && dist < 280 && target.alive && shooter.secondary && hashRand(seedS+41) < 0.6 && pistolSwap(shooter)) logEvent(shooter.id+" (AWP): промах вблизи — на пистолет");
+    if(w.key === "AWP" && dist < 280 && target.alive && shooter.secondary && hashRand(seedS+41) < 0.6){
+      if(deferQ) deferQ.push({type: "pistolSwap", shooter: shooter});
+      else if(pistolSwap(shooter)) logEvent(shooter.id+" (AWP): промах вблизи — на пистолет");
+    }
     // промах: пуля уходит мимо на величину реальной ошибки и летит дальше
     // цели до первой стены (раньше трассер обрывался в воздухе у цели)
     var dx = target.x-shooter.x, dy = target.y-shooter.y;
@@ -469,6 +455,40 @@ function duelContext(bot, enemiesSeen, alliesNear){
     var fe = FL && FL[e.id]; o.flashHyp = !!(fe && tick < fe.until);   // гипотеза «вероятно ослеплён», не факт
   }
   return o;
+}
+
+function shootApplyPostKill(shooter, target, w){
+  // раздел 12: "засвет" — после килла позиция стрелка известна врагу; если
+  // он держал точку, а рядом ещё живые враги, — на несколько секунд уходит
+  // на соседнюю позицию, а не ждёт трейда на том же месте
+  shooter._exposedUntil = tick + 4*TICK_HZ;
+  var postKill = afterKillMove(shooter, target, w);
+  // (изоляция, аудит Codex F-D, 27.11) «рядом ещё живые враги» — по знанию команды (последнее известное место ≤ 5 с, жив по киллфиду; то же
+  // правило, что afterKillReact, fight-state.js), а не по настоящим местам врагов
+  var LKs = kvLast(shooter.team), nearK = false;
+  for(var eS in LKs){ var qS = LKs[eS]; if(eS === target.id || tick - qS.tick > 5*TICK_HZ || !nearP(qS.x, qS.y, qS.z, shooter.x, shooter.y, shooter.z, 900)) continue;
+    if(bots.some(function(o){ return o.id === eS && o.alive; })){ nearK = true; break; } }
+  if(!postKill && shooter.atPost && shooter.post && shooter.post.hold && !shooter.planting && !shooter.defusing && nearK){
+    var alt = pickSpots("repos"+Math.round(shooter.post.x/30)+","+Math.round(shooter.post.y/30), shooter.post, 3,
+      {rMin:55, rMax:170, minGap:40, see: shooter.post.look ? [shooter.post.look] : [], hideFrom:[{x:target.x, y:target.y}]});
+    var ap = alt[keysRand(shooter, 19) < 0.5 ? 0 : Math.min(1, alt.length-1)];
+    if(ap && DM.hypot(ap.x-shooter.post.x, ap.y-shooter.post.y) > 40){
+      var lk = shooter.post.look;
+      // (этап B, М2 / М3) отказ арбитра — бот остаётся на удержании (было: leaveHold, срок 5 с и запись — без условия)
+      if(setPostRenew(shooter, "shoot", ap, lk, true, "repos").ok && shooter.post && shooter.post.tag === "repos"){ leaveHold(shooter);
+        taskKeep(shooter, tick + 5*TICK_HZ, "shoot");
+        logEvent(shooter.id+": после килла меняет позицию"); }
+    }
+  }
+}
+function shootFlushDeferred(deferQ){
+  if(!deferQ || !deferQ.length) return;
+  for(var i = 0; i < deferQ.length; i++){
+    var ev = deferQ[i];
+    if(!ev || !ev.shooter || !ev.shooter.alive) continue;
+    if(ev.type === "postKill") shootApplyPostKill(ev.shooter, ev.target, ev.w);
+    else if(ev.type === "pistolSwap" && pistolSwap(ev.shooter)) logEvent(ev.shooter.id+" (AWP): промах вблизи — на пистолет");
+  }
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.

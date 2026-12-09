@@ -1,0 +1,38 @@
+{
+  "phase": "1B",
+  "allKilled": true,
+  "mutations": [
+    {
+      "id": "M1B.1",
+      "defect": "DEF-C06",
+      "file": "engine/bot/contact.js",
+      "testPattern": "T1B.1",
+      "exitCode": 1,
+      "KILLED": true
+    },
+    {
+      "id": "M1B.2",
+      "defect": "DEF-C07",
+      "file": "engine/bot/look-peek.js",
+      "testPattern": "T1B.2",
+      "exitCode": 1,
+      "KILLED": true
+    },
+    {
+      "id": "M1B.3",
+      "defect": "DEF-C16",
+      "file": "engine/bot/engagements.js",
+      "testPattern": "T1B.3",
+      "exitCode": 1,
+      "KILLED": true
+    },
+    {
+      "id": "M1B.4",
+      "defect": "AD-02/RISK-01",
+      "file": "engine/core/tick-step.js",
+      "testPattern": "T1B.4",
+      "exitCode": 1,
+      "KILLED": true
+    }
+  ]
+}

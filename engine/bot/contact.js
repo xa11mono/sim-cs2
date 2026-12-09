@@ -65,19 +65,23 @@ function contactInfo(b){
     if(trade || retakeHunt || myZ[zoneIdAt3(e.x, e.y, e.z)] || (mateFights(id) && (phase || calm()))) take(e.x, e.y, e.src === "spotted", id, e.z); }
   // (v469) бросок гранаты (слышно чеку / бросок) — не контакт (ответ про-аналитика: на гранату вдали не реагировать); её место знание получает
   // прямой обстрел по себе (hit) и свежее ранение не глушатся noticeShooter и могут быть дальше 700 px (до 1600 px)
-  var hs = b.heardSound;
-  if(hs && !(hs.kind === "shots" && !noticeShooter(b, hs.src)) && hs.team && hs.team !== b.team && hs.kind !== "nade" && tick - hs.tick <= CONTACT_AGE*TICK_HZ && !deadSrc(hs.src) && (!hearIsSynthetic(hs) || trade || myZ[zoneIdAt3(hs.x, hs.y, hs.z)])){
+  var sndList = typeof threatSounds === "function" ? threatSounds(b, CONTACT_AGE*TICK_HZ, ["hit", "plant", "defuse", "shots", "steps", "water", "hurt", "he", "reload"]) : (b.heardSound ? [b.heardSound] : []);
+  for(var si = 0; si < sndList.length; si++){
+    var hs = sndList[si];
+    if(!hs || !hs.team || hs.team === b.team || hs.kind === "nade" || tick - hs.tick > CONTACT_AGE*TICK_HZ || deadSrc(hs.src)) continue;
+    if(hs.kind === "shots" && !noticeShooter(b, hs.src)) continue;
+    if(hearIsSynthetic(hs) && !trade && !myZ[zoneIdAt3(hs.x, hs.y, hs.z)]) continue;
     if(hs.kind === "hit"){
-      var dh = DM.hypot(hs.x - b.x, hs.y - b.y);
-      if(dh < bd){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: true, id: hs.src || null}; }
-      else if(!best && dh < 1600){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: true, id: hs.src || null, farHit: true}; }
+      var dh = DM.hypot(hs.x - b.x, hs.y - b.y), hitSeen = !hs.occl;
+      if(dh < bd){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: hitSeen, id: hs.src || null}; }
+      else if(!best && dh < 1600){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: hitSeen, id: hs.src || null, farHit: true}; }
     } else take(hs.x, hs.y, false, hs.src, hs.z);
   }
+  var hc = b._heardCall; if(hc && sndList.indexOf(hc) < 0 && hc.team && hc.team !== b.team && tick - hc.tick <= CONTACT_AGE*TICK_HZ && !deadSrc(hc.src) && (trade || myZ[zoneIdAt3(hc.x, hc.y, hc.z)])) take(hc.x, hc.y, false, hc.src, hc.z);   // (v560, В101 / D3 A2+A8): сохранённый колл не затирает реальный звук и остаётся доступным для реакции
   if(!best && b._hurtT && tick - b._hurtT <= CONTACT_AGE*TICK_HZ && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
     var dh2 = DM.hypot(b._hurtFrom.x - b.x, b._hurtFrom.y - b.y);
     if(dh2 < 1600){ bd = dh2; best = {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, seen: !!b._hurtFrom.seen, id: null, farHit: dh2 >= CONTACT_R}; }
   }
-  var hc = b._heardCall; if(hc && hc !== hs && hc.team && hc.team !== b.team && tick - hc.tick <= CONTACT_AGE*TICK_HZ && !deadSrc(hc.src) && (trade || myZ[zoneIdAt3(hc.x, hc.y, hc.z)])) take(hc.x, hc.y, false, hc.src, hc.z);   // (v560, В101 / D3 A2+A8): сохранённый колл не затирает реальный звук и остаётся доступным для реакции
   // (v448, док владельца 28.10 №4: у игрока 1 «якорь контакт холд, когда он далеко, не стрелялся и никого не видел») своя флешка —
   // контакт только если кинута себе под пик («флешу себе и выхожу»); раньше любая своя флешка (на сайт за 700 ед.) давала «держу свой контакт»
   var N = b._lastNade; if(!best && N && N.type === "flash" && N.self && tick - N.t >= NADE.flash.fuse - 8 && tick - N.t < NADE.flash.fuse + 40 && DM.hypot(N.x-b.x, N.y-b.y) < CONTACT_R) best = {x:N.x, y:N.y, own:true};
@@ -381,7 +385,8 @@ var HURT_R = 220, HURT_REACT = 32;   // px, тики (0,5 с — реакция)
 function hurtReactTick(b){
   // (v560, В101, разбор владельца 11.11: «по нему стреляли, не попали — никак не отреагировал») стреляли и промахнулись — он это знает (пули
   // рядом: heardSound «hit» от стрелка, 490) — та же реакция, что на попадание: уйти из-под линии за укрытие
-  var hs = b.heardSound, shotT = hs && hs.kind === "hit" && hs.team && hs.team !== b.team ? hs.tick : 0;
+  var hs = typeof threatSounds === "function" ? (threatSounds(b, HURT_REACT, ["hit"])[0] || b.heardSound) : b.heardSound;
+  var shotT = hs && hs.kind === "hit" && hs.team && hs.team !== b.team ? hs.tick : 0;
   // (v560, В78, разбор владельца 11.11: «реакция на смоки» — CT кинули смок по времени прямо на лёркера на T Ramp, он остался в нём и
   // перестреливался с края; v561 — перенесено сюда из 290, хозяин «опасно — уйти») смок соперника раскрылся на нём, а он не на посту (идёт по
   // маршруту, проба): тут его ждут или сейчас выйдут — назад по своему следу из дыма. На посту — смена позиции поста (smoke-react, smokeShiftOnDetonate)
@@ -391,7 +396,7 @@ function hurtReactTick(b){
   var evT = Math.max(b._hurtT || 0, shotT, smT); if(!b.alive || !evT || b._hurtDone === evT) return;
   var kind = evT === (b._hurtT || 0) ? "hurt" : (evT === shotT ? "miss" : "smoke"), miss = kind === "miss";
   if(tick - evT > HURT_REACT) return;
-  if(b._sawEnemy || b._fc || (kind === "hurt" && b._hurtSrc === "молотов") || (kind === "hurt" && b._hurtSrc === "зажигательная")) return;
+  if(b._sawEnemy || (kind === "hurt" && b._hurtSrc === "молотов") || (kind === "hurt" && b._hurtSrc === "зажигательная")) return;
   if(kind === "smoke"){
     b._hurtDone = evT;
     var tr = b._trail || [], back = null;
@@ -400,8 +405,17 @@ function hurtReactTick(b){
       logEvent(b.id+": смок соперника лёг на меня — назад из дыма"); }
     return;
   }
-  if(tick > evT && (tick - evT) % 8 !== 0) return;
+  if(b._hurtTry && b._hurtTry.ev === evT && tick - b._hurtTry.t < 8) return;
   var F = miss ? {x:hs.x, y:hs.y, z:hs.z} : b._hurtFrom; if(!F || contactCritical(b)) return;
+  if(b._fc){
+    var fcT = (b._fc.e && b._fc.e.x != null) ? b._fc.e : b._fc.lkp;
+    var aFc = fcT ? DM.atan2(fcT.y - b.y, fcT.x - b.x) : b.facing;
+    var aF = DM.atan2(F.y - b.y, F.x - b.x);
+    var flank = aFc == null || Math.abs(DM.wrapPi(aF - aFc)) > 0.7;
+    var blindWait = tick - (b._lastSawT || -1e9) > 12;
+    if(!flank && !blindWait) return;
+  }
+  b._hurtTry = {ev: evT, t: tick};
   // (v560, В101) задача бомбы (несёт ставить) больше не запрет сама по себе: терпит ли она шаг за укрытие — решает её правило отклонения
   // (detourOk ниже, 110: ставит / дефузит / убегает от взрыва — нет; несёт на точку и время есть — да)
   var fz = F.z != null ? F.z : null, hurtT = coverThreats(b, [{x:F.x, y:F.y, z:fz}]);
@@ -418,6 +432,7 @@ function hurtReactTick(b){
   detourStart(b, "hurt", "repos:hurt", sec + 1.5);
   if(!setPost(b, sp, {x:F.x, y:F.y}, true, "repos:hurt").ok){ taskSetDetour(b, null); return; }
   b._hurtDone = evT;
+  if(b._fc && typeof fcEnd === "function") fcEnd(b, "обстрел со стороны — уход за укрытие");
   if(b.state === "hold") leaveHold(b);
   taskKeep(b, 0, "contact"); taskSetProbeLock(b, 0);
   if(DLOG && DLOG.on) dlog(b, "укрытие", (miss ? "обстрел" : "ранен ("+b._hurtSrc+")")+" с "+calloutName(F.x, F.y)+" → уход за укрытие", "_dlogK");
@@ -430,7 +445,7 @@ function teamBrains(){
   routeTick();
   bots.forEach(function(b){ contactTick(b); hurtReactTick(b); });   // (v367) реакция на контакт — до мозгов, их посты её не перебивают; (v518a) и на урон
   bots.forEach(function(b){ ctDelayNade(b); });   // (v419) задержать гранатой — после реакции на контакт (знает, держит ли угол)
-  tBrain(); ctBrain(); endgameBrain(); lineupTick(); smokeEdgeTick(); smokeLineTick(); fireSmokeTick(); weaponPickupTick(); itemPickupTick(); lkpTick();
+  tBrain(); ctBrain(); endgameBrain(); lineupTick(); smokeEdgeTick(); smokeLineTick(); fireSmokeTick(); weaponPickupTick(); itemPickupTick();
   bots.forEach(function(b){ if(b.alive && b._heardReload) reloadPeek(b); });
   if(tick % 4 === 0) bots.forEach(function(b){ if(b.alive) assistPeek(b); });
   if(tick % 8 === 2) bots.forEach(function(b){ if(b.alive) lowHpBack(b); });
@@ -441,4 +456,4 @@ function teamBrains(){
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function contactSetContact(bot, value){ return bot._contact = value; }
-function contactRoundReset(b){ b._hurtDone = 0; contactSetContact(b, null); }
+function contactRoundReset(b){ b._hurtDone = 0; b._hurtTry = null; contactSetContact(b, null); }

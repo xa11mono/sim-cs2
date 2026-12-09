@@ -1309,6 +1309,15 @@
   "why": "пишет симуляция (damage), resetRound не сбрасывает, метки раунда / срока нет",
   "cmp": "да"
  },
+ "b:_hurtTry": {
+  "class": "раунд",
+  "owner": "contact",
+  "life": "внутри раунда; сброс contactRoundReset",
+  "snap": "с bots",
+  "src": "Фаза 1B",
+  "why": "время последней попытки ухода от обстрела в hurtReactTick",
+  "cmp": "нет"
+ },
  "b:_hurtSndT": {
   "class": "раунд",
   "owner": "",

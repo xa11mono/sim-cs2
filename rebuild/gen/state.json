@@ -786,7 +786,7 @@
    "w": {},
    "m": {},
    "r": {
-    "contact": 9,
+    "contact": 10,
     "smoke-react": 1
    },
    "snap": true
@@ -863,7 +863,7 @@
    "snap": true
   },
   "CORNER_FIGHT_OFF": {
-   "decl": "look-peek.js:298",
+   "decl": "look-peek.js:299",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1673,7 +1673,7 @@
    "snap": true
   },
   "DELAY_GAP": {
-   "decl": "contact.js:279",
+   "decl": "contact.js:283",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1683,7 +1683,7 @@
    "snap": true
   },
   "DELAY_GROUP_R": {
-   "decl": "contact.js:279",
+   "decl": "contact.js:283",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1693,7 +1693,7 @@
    "snap": true
   },
   "DELAY_SAFE": {
-   "decl": "contact.js:279",
+   "decl": "contact.js:283",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1792,7 +1792,7 @@
     "brain-t": 19,
     "brain-t-phases": 39,
     "brain-t-postplant": 10,
-    "contact": 39,
+    "contact": 42,
     "ct-early": 21,
     "ct-setup": 14,
     "damage": 28,
@@ -1810,7 +1810,7 @@
     "igl": 15,
     "intel": 26,
     "items": 21,
-    "knowledge": 14,
+    "knowledge": 17,
     "lab-chapters": 1,
     "lab-rec": 2,
     "levels": 48,
@@ -2440,7 +2440,7 @@
    "snap": true
   },
   "FOLLOW_GAP": {
-   "decl": "contact.js:98",
+   "decl": "contact.js:102",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2772,7 +2772,7 @@
    "w": {},
    "m": {},
    "r": {
-    "knowledge": 2
+    "knowledge": 4
    },
    "snap": true
   },
@@ -2810,7 +2810,7 @@
    "snap": true
   },
   "HE_DODGE_FULL": {
-   "decl": "self.js:186",
+   "decl": "self.js:185",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -2820,7 +2820,7 @@
    "snap": true
   },
   "HE_DODGE_MIN": {
-   "decl": "self.js:186",
+   "decl": "self.js:185",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3135,7 +3135,7 @@
    "snap": "нет: показ (звук / HUD — фильтр mkSnapList)"
   },
   "HURT_R": {
-   "decl": "contact.js:380",
+   "decl": "contact.js:384",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3145,12 +3145,12 @@
    "snap": true
   },
   "HURT_REACT": {
-   "decl": "contact.js:380",
+   "decl": "contact.js:384",
    "init": "Literal",
    "w": {},
    "m": {},
    "r": {
-    "contact": 2
+    "contact": 3
    },
    "snap": true
   },
@@ -4640,7 +4640,7 @@
     "igl": 2,
     "intel": 3,
     "items": 2,
-    "knowledge": 3,
+    "knowledge": 7,
     "lab": 21,
     "lab-chapters": 3,
     "lab-rec": 1,
@@ -5415,7 +5415,7 @@
    "snap": true
   },
   "NADE_USE_GAP": {
-   "decl": "self.js:297",
+   "decl": "self.js:296",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8589,7 +8589,7 @@
    "snap": true
   },
   "SPOT_PERSONAL": {
-   "decl": "contact.js:98",
+   "decl": "contact.js:102",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8661,7 +8661,7 @@
    "snap": true
   },
   "STATE_LABEL": {
-   "decl": "shoot.js:443",
+   "decl": "shoot.js:429",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -9022,7 +9022,7 @@
     "brain-t": 38,
     "brain-t-phases": 28,
     "brain-t-postplant": 11,
-    "contact": 31,
+    "contact": 32,
     "ct-early": 22,
     "ct-setup": 8,
     "damage": 4,
@@ -9044,7 +9044,7 @@
     "intel": 13,
     "items": 11,
     "journal": 2,
-    "knowledge": 8,
+    "knowledge": 11,
     "lab": 12,
     "lab-chapters": 4,
     "lab-rec": 4,
@@ -9218,7 +9218,7 @@
    "snap": true
   },
   "TRADE_R": {
-   "decl": "shoot.js:447",
+   "decl": "shoot.js:433",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9856,7 +9856,7 @@
    "snap": "нет: UI"
   },
   "WB_CD": {
-   "decl": "smoke-react.js:235",
+   "decl": "smoke-react.js:242",
    "init": "ObjectExpression",
    "w": {
     "smokeReactRoundReset · smoke-react": 1,
@@ -10758,7 +10758,7 @@
     "scoreboard": 11,
     "self": 7,
     "shoot": 2,
-    "smoke-react": 4,
+    "smoke-react": 5,
     "sound": 9,
     "task": 16,
     "team": 4,
@@ -11896,7 +11896,7 @@
    "snap": true
   },
   "nadeReactCd": {
-   "decl": "self.js:180",
+   "decl": "self.js:179",
    "init": "ObjectExpression",
    "w": {
     "nadeReactReset · self": 1
@@ -12319,6 +12319,7 @@
     "draw-layers": 2,
     "economy": 23,
     "endgame": 33,
+    "engagements": 2,
     "events": 3,
     "exec-sync": 6,
     "fight": 1,
@@ -12378,7 +12379,7 @@
    },
    "m": {},
    "r": {
-    "belief": 1,
+    "belief": 2,
     "brain-ct": 3,
     "brain-t": 6,
     "brain-t-phases": 2,
@@ -12493,7 +12494,7 @@
     "throw-checks": 1,
     "tick-jump": 5,
     "tick-keys": 2,
-    "tick-step": 7,
+    "tick-step": 8,
     "timeout": 2,
     "view3d": 3,
     "voice": 2
@@ -12916,7 +12917,7 @@
    "r": {
     "assist": 2,
     "brain-ct": 5,
-    "brain-ct-players": 4,
+    "brain-ct-players": 3,
     "brain-t": 4,
     "brain-t-phases": 2,
     "contact": 4,
@@ -12937,7 +12938,7 @@
     "round": 2,
     "self": 6,
     "shoot": 6,
-    "smoke-react": 5,
+    "smoke-react": 1,
     "sound": 2,
     "throw": 1,
     "throw-checks": 2,
@@ -13023,14 +13024,14 @@
    "r": {
     "app": 6,
     "assist": 44,
-    "belief": 7,
+    "belief": 8,
     "bomb": 56,
     "brain-ct": 35,
-    "brain-ct-players": 15,
+    "brain-ct-players": 14,
     "brain-t": 50,
     "brain-t-phases": 44,
     "brain-t-postplant": 22,
-    "contact": 56,
+    "contact": 57,
     "ct-early": 37,
     "ct-setup": 13,
     "damage": 37,
@@ -13043,7 +13044,7 @@
     "draw-map": 2,
     "economy": 7,
     "endgame": 30,
-    "engagements": 37,
+    "engagements": 39,
     "events": 43,
     "exec-sync": 24,
     "fight": 80,
@@ -13055,7 +13056,7 @@
     "items": 38,
     "journal": 6,
     "killfeed": 1,
-    "knowledge": 23,
+    "knowledge": 29,
     "lab": 36,
     "lab-rec": 24,
     "levels": 36,
@@ -13087,7 +13088,7 @@
     "shoot": 41,
     "sites-spots": 3,
     "smoke": 11,
-    "smoke-react": 54,
+    "smoke-react": 51,
     "sound": 41,
     "tactics": 10,
     "task": 30,
@@ -13654,7 +13655,7 @@
   },
   "_afPt": {
    "w": [
-    "brain-ct-players.js:185 ctBrainPlayers"
+    "brain-ct-players.js:186 ctBrainPlayers"
    ],
    "lit": [],
    "r": 5
@@ -13755,14 +13756,14 @@
   },
   "_apfC": {
    "w": [
-    "look-peek.js:249 appearFrom"
+    "look-peek.js:250 appearFrom"
    ],
    "lit": [],
    "r": 4
   },
   "_apfP": {
    "w": [
-    "look-peek.js:249 appearFrom"
+    "look-peek.js:250 appearFrom"
    ],
    "lit": [],
    "r": 2
@@ -13804,7 +13805,7 @@
   },
   "_awpLog": {
    "w": [
-    "brain-ct-players.js:223 ctBrainPlayers"
+    "brain-ct-players.js:224 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -13920,34 +13921,34 @@
   },
   "_contact": {
    "w": [
-    "contact.js:443 contactSetContact"
+    "contact.js:458 contactSetContact"
    ],
    "lit": [],
    "r": 23
   },
   "_contactT": {
    "w": [
-    "contact.js:145 contactTick",
-    "contact.js:153 contactTick",
-    "contact.js:163 contactTick",
-    "contact.js:223 contactTick",
-    "contact.js:259 contactTick",
-    "contact.js:260 contactTick"
+    "contact.js:149 contactTick",
+    "contact.js:157 contactTick",
+    "contact.js:167 contactTick",
+    "contact.js:227 contactTick",
+    "contact.js:263 contactTick",
+    "contact.js:264 contactTick"
    ],
    "lit": [],
    "r": 10
   },
   "_cornerPK": {
    "w": [
-    "look-peek.js:322 cornerLook0"
+    "look-peek.js:323 cornerLook0"
    ],
    "lit": [],
    "r": 2
   },
   "_cornerPt": {
    "w": [
-    "look-peek.js:338 cornerLook0",
-    "look-peek.js:350 cornerLook0"
+    "look-peek.js:339 cornerLook0",
+    "look-peek.js:351 cornerLook0"
    ],
    "lit": [],
    "r": 10
@@ -13975,7 +13976,7 @@
   },
   "_coverDir": {
    "w": [
-    "look-peek.js:369 lookPeekRoundReset"
+    "look-peek.js:370 lookPeekRoundReset"
    ],
    "lit": [],
    "r": 5
@@ -14008,7 +14009,7 @@
   },
   "_delayT": {
    "w": [
-    "contact.js:369 ctDelayNade"
+    "contact.js:373 ctDelayNade"
    ],
    "lit": [],
    "r": 3
@@ -14071,16 +14072,16 @@
   },
   "_dumpCd": {
    "w": [
-    "self.js:226 nadeReact",
-    "self.js:305 selfNadeRoundReset"
+    "self.js:225 nadeReact",
+    "self.js:304 selfNadeRoundReset"
    ],
    "lit": [],
    "r": 3
   },
   "_dumpVoice": {
    "w": [
-    "self.js:227 nadeReact",
-    "self.js:305 selfNadeRoundReset"
+    "self.js:226 nadeReact",
+    "self.js:304 selfNadeRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -14222,14 +14223,14 @@
   },
   "_esT": {
    "w": [
-    "look-peek.js:237 exposedShiftTick"
+    "look-peek.js:238 exposedShiftTick"
    ],
    "lit": [],
    "r": 3
   },
   "_exposedUntil": {
    "w": [
-    "shoot.js:359 tryShoot"
+    "shoot.js:464 shootApplyPostKill"
    ],
    "lit": [],
    "r": 1
@@ -14281,7 +14282,7 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 30
+   "r": 35
   },
   "_fcCv": {
    "w": [
@@ -14378,8 +14379,8 @@
   "_fire": {
    "w": [
     "shoot.js:245 tryShoot",
-    "shoot.js:479 shootRoundReset",
-    "shoot.js:49 fireReady"
+    "shoot.js:49 fireReady",
+    "shoot.js:499 shootRoundReset"
    ],
    "lit": [],
    "r": 4
@@ -14414,14 +14415,14 @@
   },
   "_fireRp": {
    "w": [
-    "tick-step.js:279 stepBot"
+    "tick-step.js:290 stepBot"
    ],
    "lit": [],
    "r": 2
   },
   "_fireWaitT": {
    "w": [
-    "tick-step.js:301 stepBot"
+    "tick-step.js:312 stepBot"
    ],
    "lit": [],
    "r": 4
@@ -14546,15 +14547,15 @@
   },
   "_heDodgeLog": {
    "w": [
-    "self.js:210 heDodgeTick"
+    "self.js:209 heDodgeTick"
    ],
    "lit": [],
    "r": 3
   },
   "_heDone": {
    "w": [
-    "self.js:304 nadeSetHeDone",
-    "smoke-react.js:203 smokeHeTick"
+    "self.js:303 nadeSetHeDone",
+    "smoke-react.js:210 smokeHeTick"
    ],
    "lit": [],
    "r": 0
@@ -14581,7 +14582,7 @@
   "_heat": {
    "w": [
     "shoot.js:251 tryShoot",
-    "shoot.js:479 shootRoundReset"
+    "shoot.js:499 shootRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -14626,7 +14627,7 @@
   },
   "_hold": {
    "w": [
-    "tick-step.js:509 moveSetHold"
+    "tick-step.js:520 moveSetHold"
    ],
    "lit": [],
    "r": 3
@@ -14684,12 +14685,12 @@
   },
   "_hurtDone": {
    "w": [
-    "contact.js:396 hurtReactTick",
-    "contact.js:420 hurtReactTick",
-    "contact.js:444 contactRoundReset"
+    "contact.js:401 hurtReactTick",
+    "contact.js:434 hurtReactTick",
+    "contact.js:459 contactRoundReset"
    ],
    "lit": [],
-   "r": 4
+   "r": 6
   },
   "_hurtFrom": {
    "w": [
@@ -14698,7 +14699,7 @@
     "damage.js:316 damageRoundReset"
    ],
    "lit": [],
-   "r": 17
+   "r": 19
   },
   "_hurtSndT": {
    "w": [
@@ -14712,7 +14713,7 @@
     "damage.js:182 applyDamage"
    ],
    "lit": [],
-   "r": 11
+   "r": 13
   },
   "_hurtT": {
    "w": [
@@ -14720,7 +14721,15 @@
     "damage.js:316 damageRoundReset"
    ],
    "lit": [],
-   "r": 14
+   "r": 18
+  },
+  "_hurtTry": {
+   "w": [
+    "contact.js:418 hurtReactTick",
+    "contact.js:459 contactRoundReset"
+   ],
+   "lit": [],
+   "r": 5
   },
   "_idle": {
    "w": [
@@ -14738,8 +14747,8 @@
   },
   "_idleT": {
    "w": [
-    "tick-step.js:351 stepBot",
-    "tick-step.js:483 stepBot"
+    "tick-step.js:362 stepBot",
+    "tick-step.js:494 stepBot"
    ],
    "lit": [],
    "r": 3
@@ -14893,7 +14902,7 @@
     "engagements.js:62 engSee"
    ],
    "lit": [],
-   "r": 8
+   "r": 9
   },
   "_ld": {
    "w": [
@@ -15065,21 +15074,21 @@
   },
   "_mateReT": {
    "w": [
-    "contact.js:148 contactTick"
+    "contact.js:152 contactTick"
    ],
    "lit": [],
    "r": 2
   },
   "_midBack": {
    "w": [
-    "brain-ct-players.js:241 ctBrainPlayers"
+    "brain-ct-players.js:242 ctBrainPlayers"
    ],
    "lit": [],
    "r": 8
   },
   "_midCareV": {
    "w": [
-    "brain-ct-players.js:257 ctBrainPlayers"
+    "brain-ct-players.js:258 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -15125,7 +15134,7 @@
   },
   "_mwV": {
    "w": [
-    "brain-ct-players.js:269 ctBrainPlayers"
+    "brain-ct-players.js:270 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -15178,7 +15187,7 @@
   },
   "_nearestEnemyBot": {
    "w": [
-    "engagements.js:284 engagementSetNearestEnemyBot"
+    "engagements.js:295 engagementSetNearestEnemyBot"
    ],
    "lit": [],
    "r": 24
@@ -15195,10 +15204,10 @@
   },
   "_netStuck": {
    "w": [
-    "tick-step.js:351 stepBot",
-    "tick-step.js:358 stepBot",
-    "tick-step.js:373 stepBot",
-    "tick-step.js:483 stepBot"
+    "tick-step.js:362 stepBot",
+    "tick-step.js:369 stepBot",
+    "tick-step.js:384 stepBot",
+    "tick-step.js:494 stepBot"
    ],
    "lit": [],
    "r": 6
@@ -15222,7 +15231,7 @@
   },
   "_noisyT": {
    "w": [
-    "tick-step.js:155 stepBot"
+    "tick-step.js:165 stepBot"
    ],
    "lit": [],
    "r": 3
@@ -15236,11 +15245,11 @@
   },
   "_np": {
    "w": [
-    "tick-step.js:351 stepBot",
-    "tick-step.js:356 stepBot",
-    "tick-step.js:379 stepBot",
-    "tick-step.js:483 stepBot",
-    "tick-step.js:516 tickStepRoundReset"
+    "tick-step.js:362 stepBot",
+    "tick-step.js:367 stepBot",
+    "tick-step.js:390 stepBot",
+    "tick-step.js:494 stepBot",
+    "tick-step.js:527 tickStepRoundReset"
    ],
    "lit": [],
    "r": 9
@@ -15277,15 +15286,15 @@
   },
   "_odK": {
    "w": [
-    "look-peek.js:288 openDirNear"
+    "look-peek.js:289 openDirNear"
    ],
    "lit": [],
    "r": 2
   },
   "_odV": {
    "w": [
-    "look-peek.js:288 openDirNear",
-    "look-peek.js:291 openDirNear"
+    "look-peek.js:289 openDirNear",
+    "look-peek.js:292 openDirNear"
    ],
    "lit": [],
    "r": 4
@@ -15299,23 +15308,23 @@
   },
   "_offNav": {
    "w": [
-    "tick-step.js:510 moveSetOffNav"
+    "tick-step.js:521 moveSetOffNav"
    ],
    "lit": [],
    "r": 2
   },
   "_olK": {
    "w": [
-    "look-peek.js:356 openLook"
+    "look-peek.js:357 openLook"
    ],
    "lit": [],
    "r": 2
   },
   "_olV": {
    "w": [
-    "look-peek.js:356 openLook",
-    "look-peek.js:364 openLook",
-    "look-peek.js:367 openLook"
+    "look-peek.js:357 openLook",
+    "look-peek.js:365 openLook",
+    "look-peek.js:368 openLook"
    ],
    "lit": [],
    "r": 5
@@ -15424,7 +15433,7 @@
     "look-peek.js:134 prePeekTick",
     "look-peek.js:145 prePeekTick",
     "look-peek.js:147 prePeekTick",
-    "look-peek.js:369 lookPeekRoundReset"
+    "look-peek.js:370 lookPeekRoundReset"
    ],
    "lit": [],
    "r": 16
@@ -15460,7 +15469,7 @@
   },
   "_pmotion": {
    "w": [
-    "tick-step.js:508 moveSetPhysicalMotion"
+    "tick-step.js:519 moveSetPhysicalMotion"
    ],
    "lit": [],
    "r": 42
@@ -15560,7 +15569,7 @@
     "look-peek.js:214 prePeekDecide",
     "look-peek.js:219 prePeekDecide",
     "look-peek.js:225 prePeekDecide",
-    "look-peek.js:369 lookPeekRoundReset"
+    "look-peek.js:370 lookPeekRoundReset"
    ],
    "lit": [],
    "r": 9
@@ -15612,50 +15621,50 @@
   },
   "_progAt": {
    "w": [
-    "tick-step.js:437 stepBot"
+    "tick-step.js:448 stepBot"
    ],
    "lit": [],
    "r": 5
   },
   "_progBest": {
    "w": [
-    "tick-step.js:351 stepBot",
-    "tick-step.js:435 stepBot",
-    "tick-step.js:442 stepBot",
-    "tick-step.js:469 stepBot",
-    "tick-step.js:483 stepBot"
+    "tick-step.js:362 stepBot",
+    "tick-step.js:446 stepBot",
+    "tick-step.js:453 stepBot",
+    "tick-step.js:480 stepBot",
+    "tick-step.js:494 stepBot"
    ],
    "lit": [],
    "r": 6
   },
   "_progGoal": {
    "w": [
-    "tick-step.js:436 stepBot"
+    "tick-step.js:447 stepBot"
    ],
    "lit": [],
    "r": 5
   },
   "_progIdx": {
    "w": [
-    "tick-step.js:433 stepBot"
+    "tick-step.js:444 stepBot"
    ],
    "lit": [],
    "r": 3
   },
   "_progPath": {
    "w": [
-    "tick-step.js:433 stepBot",
-    "tick-step.js:516 tickStepRoundReset"
+    "tick-step.js:444 stepBot",
+    "tick-step.js:527 tickStepRoundReset"
    ],
    "lit": [],
    "r": 4
   },
   "_progTick": {
    "w": [
-    "tick-step.js:351 stepBot",
-    "tick-step.js:435 stepBot",
-    "tick-step.js:469 stepBot",
-    "tick-step.js:483 stepBot"
+    "tick-step.js:362 stepBot",
+    "tick-step.js:446 stepBot",
+    "tick-step.js:480 stepBot",
+    "tick-step.js:494 stepBot"
    ],
    "lit": [],
    "r": 5
@@ -15698,8 +15707,8 @@
   },
   "_reangleNext": {
    "w": [
-    "brain-ct-players.js:329 ctBrainPlayersRoundReset",
-    "brain-ct-players.js:81 ctBrainPlayers"
+    "brain-ct-players.js:330 ctBrainPlayersRoundReset",
+    "brain-ct-players.js:82 ctBrainPlayers"
    ],
    "lit": [],
    "r": 3
@@ -15783,7 +15792,7 @@
   },
   "_rotMidLog": {
    "w": [
-    "brain-ct-players.js:294 ctBrainPlayers"
+    "brain-ct-players.js:295 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -15841,7 +15850,7 @@
   },
   "_sawEnemy": {
    "w": [
-    "engagements.js:285 engagementSetSawEnemy"
+    "engagements.js:296 engagementSetSawEnemy"
    ],
    "lit": [],
    "r": 106
@@ -15900,16 +15909,16 @@
   },
   "_selfDone": {
    "w": [
-    "self.js:132 selfExitFlash"
+    "self.js:131 selfExitFlash"
    ],
    "lit": [],
    "r": 6
   },
   "_selfFlashCd": {
    "w": [
-    "self.js:278 nadeReact",
-    "self.js:280 nadeReact",
-    "self.js:305 selfNadeRoundReset"
+    "self.js:277 nadeReact",
+    "self.js:279 nadeReact",
+    "self.js:304 selfNadeRoundReset"
    ],
    "lit": [],
    "r": 4
@@ -15922,7 +15931,7 @@
   "_shotAtBy": {
    "w": [
     "shoot.js:248 tryShoot",
-    "shoot.js:479 shootRoundReset"
+    "shoot.js:499 shootRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -15930,15 +15939,15 @@
   "_shotAtT": {
    "w": [
     "shoot.js:248 tryShoot",
-    "shoot.js:479 shootRoundReset"
+    "shoot.js:499 shootRoundReset"
    ],
    "lit": [],
-   "r": 11
+   "r": 12
   },
   "_shoulderShot": {
    "w": [
     "shoot.js:281 tryShoot",
-    "shoot.js:479 shootRoundReset"
+    "shoot.js:499 shootRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -16021,7 +16030,7 @@
     "knowledge.js:428 knowRoundReset"
    ],
    "lit": [],
-   "r": 1
+   "r": 4
   },
   "_spam": {
    "w": [
@@ -16030,10 +16039,10 @@
     "smoke-react.js:118 smokeSpamTick",
     "smoke-react.js:136 smokeSpamTick",
     "smoke-react.js:139 smokeSpamTick",
-    "smoke-react.js:149 smokeSpamTick",
-    "smoke-react.js:162 smokeSpamTick",
-    "smoke-react.js:172 smokeSpamTick",
-    "smoke-react.js:190 smokeSpamTick",
+    "smoke-react.js:150 smokeSpamTick",
+    "smoke-react.js:164 smokeSpamTick",
+    "smoke-react.js:179 smokeSpamTick",
+    "smoke-react.js:197 smokeSpamTick",
     "smoke-react.js:296 wallbangTick",
     "smoke-react.js:300 smokeReactRoundReset"
    ],
@@ -16042,7 +16051,7 @@
   },
   "_spamDone": {
    "w": [
-    "smoke-react.js:179 smokeSpamTick"
+    "smoke-react.js:186 smokeSpamTick"
    ],
    "lit": [],
    "r": 2
@@ -16084,18 +16093,18 @@
   },
   "_stepDist": {
    "w": [
-    "tick-step.js:147 stepBot",
-    "tick-step.js:149 stepBot",
-    "tick-step.js:149 stepBot",
-    "tick-step.js:516 tickStepRoundReset"
+    "tick-step.js:157 stepBot",
+    "tick-step.js:159 stepBot",
+    "tick-step.js:159 stepBot",
+    "tick-step.js:527 tickStepRoundReset"
    ],
    "lit": [],
    "r": 7
   },
   "_stepP": {
    "w": [
-    "tick-step.js:147 stepBot",
-    "tick-step.js:516 tickStepRoundReset"
+    "tick-step.js:157 stepBot",
+    "tick-step.js:527 tickStepRoundReset"
    ],
    "lit": [],
    "r": 8
@@ -16123,16 +16132,16 @@
   },
   "_stuckResets": {
    "w": [
-    "tick-step.js:401 stepBot",
-    "tick-step.js:409 stepBot",
-    "tick-step.js:413 stepBot"
+    "tick-step.js:412 stepBot",
+    "tick-step.js:420 stepBot",
+    "tick-step.js:424 stepBot"
    ],
    "lit": [],
    "r": 6
   },
   "_swSaid": {
    "w": [
-    "contact.js:266 contactTick"
+    "contact.js:270 contactTick"
    ],
    "lit": [],
    "r": 4
@@ -16148,7 +16157,7 @@
   "_tap": {
    "w": [
     "shoot.js:207 tryShoot",
-    "shoot.js:479 shootRoundReset"
+    "shoot.js:499 shootRoundReset"
    ],
    "lit": [],
    "r": 5
@@ -16172,7 +16181,7 @@
   },
   "_tgt": {
    "w": [
-    "engagements.js:294 engagementsRoundReset",
+    "engagements.js:305 engagementsRoundReset",
     "engagements.js:92 engTarget"
    ],
    "lit": [],
@@ -16209,14 +16218,14 @@
   },
   "_trail": {
    "w": [
-    "tick-step.js:87 botTrail"
+    "tick-step.js:97 botTrail"
    ],
    "lit": [],
    "r": 6
   },
   "_ts": {
    "w": [
-    "engagements.js:286 engagementSetTs"
+    "engagements.js:297 engagementSetTs"
    ],
    "lit": [],
    "r": 9
@@ -16231,7 +16240,7 @@
   },
   "_unstickT": {
    "w": [
-    "tick-step.js:511 moveSetUnstickT"
+    "tick-step.js:522 moveSetUnstickT"
    ],
    "lit": [],
    "r": 2
@@ -16273,7 +16282,7 @@
   },
   "_visSince": {
    "w": [
-    "engagements.js:294 engagementsRoundReset",
+    "engagements.js:305 engagementsRoundReset",
     "engagements.js:67 engSee"
    ],
    "lit": [],
@@ -16284,7 +16293,7 @@
     "engagements.js:26 engSee"
    ],
    "lit": [],
-   "r": 54
+   "r": 57
   },
   "_wIdx": {
    "w": [
@@ -16358,11 +16367,11 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 141
+   "r": 143
   },
   "ammo": {
    "w": [
-    "shoot.js:475 shotSetAmmo"
+    "shoot.js:495 shotSetAmmo"
    ],
    "lit": [],
    "r": 39
@@ -16411,12 +16420,12 @@
     "modes.js:34 warmSpawn",
     "move.js:23 movePlace",
     "round.js:253 resetRound",
-    "tick-step.js:303 stepBot",
-    "tick-step.js:304 stepBot",
-    "tick-step.js:322 stepBot",
-    "tick-step.js:336 stepBot",
-    "tick-step.js:371 stepBot",
-    "tick-step.js:455 stepBot",
+    "tick-step.js:314 stepBot",
+    "tick-step.js:315 stepBot",
+    "tick-step.js:333 stepBot",
+    "tick-step.js:347 stepBot",
+    "tick-step.js:382 stepBot",
+    "tick-step.js:466 stepBot",
     "tick.js:69 navSnap"
    ],
    "lit": [
@@ -16436,12 +16445,12 @@
     "modes.js:34 warmSpawn",
     "move.js:23 movePlace",
     "round.js:253 resetRound",
-    "tick-step.js:303 stepBot",
-    "tick-step.js:304 stepBot",
-    "tick-step.js:326 stepBot",
-    "tick-step.js:336 stepBot",
-    "tick-step.js:371 stepBot",
-    "tick-step.js:455 stepBot",
+    "tick-step.js:314 stepBot",
+    "tick-step.js:315 stepBot",
+    "tick-step.js:337 stepBot",
+    "tick-step.js:347 stepBot",
+    "tick-step.js:382 stepBot",
+    "tick-step.js:466 stepBot",
     "tick.js:69 navSnap"
    ],
    "lit": [
@@ -16458,7 +16467,7 @@
   },
   "burstCount": {
    "w": [
-    "shoot.js:476 shotSetBurstCount"
+    "shoot.js:496 shotSetBurstCount"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16489,7 +16498,7 @@
   },
   "contactStreak": {
    "w": [
-    "engagements.js:288 engagementSetContactStreak"
+    "engagements.js:299 engagementSetContactStreak"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16523,11 +16532,11 @@
     "move.js:217 moveSpeedTick",
     "move.js:218 moveSpeedTick",
     "move.js:37 moveSpeed",
-    "tick-step.js:124 stepBot",
-    "tick-step.js:264 stepBot",
-    "tick-step.js:279 stepBot",
-    "tick-step.js:301 stepBot",
-    "tick-step.js:94 stepBot"
+    "tick-step.js:104 stepBot",
+    "tick-step.js:134 stepBot",
+    "tick-step.js:275 stepBot",
+    "tick-step.js:290 stepBot",
+    "tick-step.js:312 stepBot"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16555,7 +16564,7 @@
   },
   "decisionTick": {
    "w": [
-    "engagements.js:289 engagementSetDecisionTick"
+    "engagements.js:300 engagementSetDecisionTick"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16676,7 +16685,7 @@
     "turn.ts:9 lookFace"
    ],
    "lit": [],
-   "r": 68
+   "r": 69
   },
   "fakeHoldUntil": {
    "w": [
@@ -16696,7 +16705,7 @@
   },
   "forcedRetreat": {
    "w": [
-    "engagements.js:290 engagementSetForcedRetreat"
+    "engagements.js:301 engagementSetForcedRetreat"
    ],
    "lit": [],
    "r": 3
@@ -16717,7 +16726,7 @@
   },
   "heading": {
    "w": [
-    "tick-step.js:512 moveSetHeading"
+    "tick-step.js:523 moveSetHeading"
    ],
    "lit": [],
    "r": 25
@@ -16731,7 +16740,7 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 41
+   "r": 47
   },
   "helmet": {
    "w": [
@@ -16746,7 +16755,7 @@
   },
   "holdSinceTick": {
    "w": [
-    "engagements.js:291 engagementSetHoldSinceTick"
+    "engagements.js:302 engagementSetHoldSinceTick"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16820,7 +16829,7 @@
     "knowledge.js:428 knowRoundReset"
    ],
    "lit": [],
-   "r": 47
+   "r": 50
   },
   "lastIntel": {
    "w": [
@@ -16829,11 +16838,11 @@
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 52
+   "r": 49
   },
   "lastShotTick": {
    "w": [
-    "shoot.js:477 shotSetLastShotTick"
+    "shoot.js:497 shotSetLastShotTick"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16842,7 +16851,7 @@
   },
   "lastStepTick": {
    "w": [
-    "tick-step.js:513 moveSetLastStepTick"
+    "tick-step.js:524 moveSetLastStepTick"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16949,7 +16958,7 @@
   },
   "nextShotTick": {
    "w": [
-    "shoot.js:478 shotSetNextShotTick"
+    "shoot.js:498 shotSetNextShotTick"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16970,7 +16979,7 @@
   },
   "onStairs": {
    "w": [
-    "tick-step.js:514 moveSetOnStairs"
+    "tick-step.js:525 moveSetOnStairs"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -16986,9 +16995,9 @@
     "move.js:181 moveSpeedTick",
     "move.js:188 moveSpeedTick",
     "move.js:26 movePath",
-    "tick-step.js:279 stepBot",
-    "tick-step.js:456 stepBot",
-    "tick-step.js:473 stepBot",
+    "tick-step.js:290 stepBot",
+    "tick-step.js:467 stepBot",
+    "tick-step.js:484 stepBot",
     "tick.js:69 navSnap"
    ],
    "lit": [
@@ -17010,13 +17019,13 @@
     "move.js:188 moveSpeedTick",
     "move.js:26 movePath",
     "move.js:36 movePathIdx",
-    "tick-step.js:204 stepBot",
-    "tick-step.js:279 stepBot",
-    "tick-step.js:297 stepBot",
-    "tick-step.js:304 stepBot",
-    "tick-step.js:372 stepBot",
-    "tick-step.js:456 stepBot",
-    "tick-step.js:473 stepBot",
+    "tick-step.js:215 stepBot",
+    "tick-step.js:290 stepBot",
+    "tick-step.js:308 stepBot",
+    "tick-step.js:315 stepBot",
+    "tick-step.js:383 stepBot",
+    "tick-step.js:467 stepBot",
+    "tick-step.js:484 stepBot",
     "tick.js:69 navSnap"
    ],
    "lit": [
@@ -17033,14 +17042,14 @@
   },
   "pfacing": {
    "w": [
-    "tick-step.js:86 botPrevFace"
+    "tick-step.js:96 botPrevFace"
    ],
    "lit": [],
    "r": 1
   },
   "pickTick": {
    "w": [
-    "engagements.js:292 engagementSetPickTick"
+    "engagements.js:303 engagementSetPickTick"
    ],
    "lit": [
     "weapons-bots.js:87"
@@ -17130,7 +17139,7 @@
   },
   "px": {
    "w": [
-    "tick-step.js:84 botPrevX"
+    "tick-step.js:94 botPrevX"
    ],
    "lit": [
     "fight.js:245",
@@ -17140,7 +17149,7 @@
   },
   "py": {
    "w": [
-    "tick-step.js:85 botPrevY"
+    "tick-step.js:95 botPrevY"
    ],
    "lit": [
     "fight.js:245",
@@ -17330,14 +17339,14 @@
   },
   "stateSince": {
    "w": [
-    "engagements.js:293 engagementSetStateSince"
+    "engagements.js:304 engagementSetStateSince"
    ],
    "lit": [],
    "r": 2
   },
   "stuckTicks": {
    "w": [
-    "tick-step.js:515 moveSetStuckTicks"
+    "tick-step.js:526 moveSetStuckTicks"
    ],
    "lit": [],
    "r": 3
@@ -17375,7 +17384,7 @@
     "round.js:3",
     "weapons-bots.js:87"
    ],
-   "r": 653
+   "r": 650
   },
   "textContent": {
    "w": [
@@ -17420,7 +17429,7 @@
   },
   "until": {
    "w": [
-    "brain-ct-players.js:244 ctBrainPlayers"
+    "brain-ct-players.js:245 ctBrainPlayers"
    ],
    "lit": [],
    "r": 0
@@ -17450,12 +17459,12 @@
     "move.js:124 moveWalkTick",
     "move.js:189 moveSpeedTick",
     "move.js:38 moveWalk",
-    "tick-step.js:301 stepBot"
+    "tick-step.js:312 stepBot"
    ],
    "lit": [
     "weapons-bots.js:87"
    ],
-   "r": 27
+   "r": 28
   },
   "weapon": {
    "w": [
@@ -17491,7 +17500,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 800
+   "r": 803
   },
   "y": {
    "w": [
@@ -17501,7 +17510,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 799
+   "r": 802
   },
   "z": {
    "w": [
@@ -17511,7 +17520,7 @@
     "fight.js:245",
     "weapons-bots.js:87"
    ],
-   "r": 418
+   "r": 419
   }
  },
  "hidden": {

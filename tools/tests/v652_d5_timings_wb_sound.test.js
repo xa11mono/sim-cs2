@@ -118,8 +118,10 @@ test("D5.1–D5.3: Калибровка ETA (p10/p50/p90), in-sim wallbangs и 3
         var hpAfter = t0.hp;
 
         // Проверка отсутствия стрельбы без легального сигнала в wallbangTick
-        bots.forEach(function(b){ b._spam = null; b.heardSound = null; b.lastIntel = null; });
+        bots.forEach(function(b){ b._spam = null; b.heardSound = null; b._soundBuf = null; b.lastIntel = null; b._hurtT = 0; b._hurtFrom = null; });
         if(teamIntel.CT && teamIntel.CT.sig) teamIntel.CT.sig = [];
+        if(teamIntel.T && teamIntel.T.sig) teamIntel.T.sig = [];
+        if(typeof beliefLast !== "undefined"){ beliefLast.CT = {}; beliefLast.T = {}; }
         tick = Math.ceil(tick / 8) * 8;
         wallbangTick();
         var spamWithoutInfo = bots.some(function(b){ return b._spam && b._spam.wb; });

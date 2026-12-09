@@ -103,9 +103,8 @@ function nadeWorth(team, pt){
   return e.seen + e.heard > 0;
 }
 function selfHyps(b, fn){
-  var K = b.know; if(!K) return;
-  for(var id in K.enemies){ var B = K.enemies[id]; if(B.visible) continue;
-    B.hyps.forEach(function(h){ if(h.x !== undefined && h.weight >= SELF.threatW) fn(h, id); }); }
+  var list = typeof threatKnownEnemies === "function" ? threatKnownEnemies(b, {includeVisible: false, includeLkp: false, includeSounds: false, includeHyps: true, minW: SELF.threatW, maxDist: 4000}) : [];
+  for(var i = 0; i < list.length; i++) fn(list[i], list[i].id);
 }
 // смок под плант: бомба у своего, выход на сайт плана идёт (execute) и носитель уже на дистанции броска от сайта —
 // кто из T может (сам носитель или свой рядом), кидает смок на точку планта, если по его знанию её кто-то видит.

@@ -221,12 +221,23 @@ function engRetreatCheck(){
     }
   });
 }
-// выстрелы по парам видимости — в порядке пар (CT × T), каждый стреляет в свою текущую цель
+// выстрелы по парам видимости — симметричное чередование CT/T + отложенные пост-эффекты после завершения всех выстрелов
 function engShoot(pairs){
-  pairs.forEach(function(p){
-    if(p.ctSees && p.ct._nearestEnemyBot === p.t) tryShoot(p.ct, p.t, p.dist);
-    if(p.tSees && p.t._nearestEnemyBot === p.ct) tryShoot(p.t, p.ct, p.dist);
-  });
+  if(!pairs || !pairs.length) return;
+  var deferQ = [];
+  var rev = ((tick + roundNum) & 1) === 1;
+  for(var idx = 0; idx < pairs.length; idx++){
+    var p = pairs[rev ? pairs.length - 1 - idx : idx];
+    var ctFirst = ((tick + roundNum + idx) & 1) === 0;
+    if(ctFirst){
+      if(p.ctSees && p.ct.alive && p.t.alive && p.ct._nearestEnemyBot === p.t) tryShoot(p.ct, p.t, p.dist, deferQ);
+      if(p.tSees && p.t.alive && p.ct.alive && p.t._nearestEnemyBot === p.ct) tryShoot(p.t, p.ct, p.dist, deferQ);
+    } else {
+      if(p.tSees && p.t.alive && p.ct.alive && p.t._nearestEnemyBot === p.ct) tryShoot(p.t, p.ct, p.dist, deferQ);
+      if(p.ctSees && p.ct.alive && p.t.alive && p.ct._nearestEnemyBot === p.t) tryShoot(p.ct, p.t, p.dist, deferQ);
+    }
+  }
+  shootFlushDeferred(deferQ);
 }
 
 function escapeWallLine(bot){

@@ -30,14 +30,28 @@ function stepTick(){
   if(DEMOV.on) dvTick();     // (v571) раунд из демки: события и места игроков — из демки (demo)
   // ── этап 3. после конца раунда — только подбор оружия и предметов (и шаги ниже)
   if(postRun){ weaponPickupTick(); itemPickupTick(); }   // (v564, В89) после раунда — подбирают оружие и предметы (как в CS2 до рестарта)
-  // ── этап 4. решения команд и гранат: тактика T / расстановка CT / бомба, мозги гранат, задачи гранат, полёт гранат
+  // ── этап 4. Физика мира (t), восприятие и модель мира (t), затем решения команд и гранат (t)
   if(!postRun){
-  teamBrains(); // шаг 4: тактика T / расстановка и ротации CT / бомба
-  if(roundState !== "live") return;
-  nadeBrains(); updateNadeTasks(); nadesTick(); // шаг 5: гранаты
-  if(roundState === "live" && tick % 16 === 0) tClearCalls();
-  bombBeepTick();   // (v323, М40; v437 — и кромка экрана) пиканье бомбы   // (v321, М24) «B чисто» — T увидел пустую зону у сайта
-  if(roundState !== "live") return;
+    // 4a. Физика снарядов/дымов/огней/бомбы начала тика (HE/огонь/флеш/дымы видны в Sensors(t) и hurtReactTick(t) без лага)
+    nadesTick();
+    bombBeepTick();
+    if(roundState !== "live") return;
+    // 4b. Восприятие и модель мира начала тика (устраняет 1-тиковый лаг _visible/_nearestEnemyBot, RISK-01, и обновляет know/team/belief ДО решений)
+    engSee();
+    ecoKnowSeeTick();
+    teamInfoTick();
+    posTick();
+    knowTick();
+    teamTick();
+    beliefTick();
+    lkpTick();
+    // 4c. Решения команд и гранат (на актуальном знании тика t)
+    teamBrains();
+    if(roundState !== "live") return;
+    nadeBrains();
+    updateNadeTasks();
+    if(roundState === "live" && tick % 16 === 0) tClearCalls();
+    if(roundState !== "live") return;
   }
   // ── этап 5. каждый бот: место (updatePost), перезарядка, ход (шаг / бег), пики взгляда, цикл перестрелки, лестницы, физика шага
   var dtSec = TICK_MS/1000, maxDelta = ACCEL*dtSec;
@@ -59,20 +73,16 @@ function stepTick(){
   // перепады этажей и ловит именно лестницы/рампы (плюс любой резкий обрыв,
   // что по факту тоже честная "точность падает, не задерживайся" ситуация)
   var STAIRS_SLOPE_THRESHOLD = 0.35;
-  bots.forEach(function(bot){ stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD); });
+  var stepSounds = [];
+  bots.forEach(function(bot){ stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD, stepSounds); });
+  for(var si = 0; si < stepSounds.length; si++){ var ss = stepSounds[si]; moveSoundEmit(ss.b, ss.r, ss.kind, ss.why); }
   if(postRun) return;   // (v564, В89) после конца раунда — только шаги
-  // ── этап 6. перестрелки целиком (resolveEngagements: видимость, взгляд, выстрел) → этап 7. восприятие этого тика в знание
-  //    (ecoKnowSeeTick, smokeSpamTick, infoFallbackTick, smokeHeTick, teamInfoTick, posTick, knowTick, teamTick, beliefTick)
-  resolveEngagements(); ecoKnowSeeTick();   // (Г1) с каким оружием видели врагов — для подсчёта их денег
+  // ── этап 6. перестрелки (resolveEngagements: видимость, взгляд, выстрел), прострелы/спам дыма и конец тика
+  resolveEngagements();
   smokeSpamTick();
   wallbangTick();
   infoFallbackTick();
   smokeHeTick();
-  teamInfoTick(); // раздел 11: коллы из восприятия этого тика → командная память
-  posTick();      // где бот стоит (память «не сработало — меняю место»)
-  knowTick();     // знание каждого бота о врагах (гипотезы) — из того, что он увидел/услышал/узнал
-  teamTick();     // войс: каждый говорит, что узнал; тиммейты узнают, когда фраза договорена
-  beliefTick();   // раздел 13: карта вероятностей врага
   // ── этап 8. конец раунда и наблюдение (счёт ошибок движения)
   checkRoundEnd();
   probTick();     // (v407) счёт ошибок движения — только наблюдает (problem-watch)
@@ -85,7 +95,7 @@ function botPrevX(b, x){ b.px = x; return x; }
 function botPrevY(b, y){ b.py = y; return y; }
 function botPrevFace(b, a){ b.pfacing = a; return a; }
 function botTrail(b, v){ b._trail = v; return v; }
-function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD){
+function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD, stepSounds){
     if(!bot.alive) return;
     var usedMotion = false, physicalRoute = false;
     if(bot._boost && bot._pmotion && !bot._pmotion.onGround) boostEnd(bot);
@@ -154,7 +164,8 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         if(roundState === "live"){ var zN = bzOf(bot.x, bot.y); if(zN >= 0){ var nearZ = [zN].concat(BZ.nbr[zN]||[]);
           if(nearZ.some(function(j){ var cj = BZ.cent[j]; return cj && DM.hypot(cj.x-bot.x, cj.y-bot.y) < soundRadius && reachPossible(bot.team, j) && beliefZoneKnownB(bot, j) >= 0.2; })) bot._noisyT = tick; } }
         if(soundPings.length > 40) soundPings.shift();
-        moveSoundEmit(bot, soundRadius, wet ? "water" : "steps", (wet ? "всплески в воде" : CL ? "лестница" : "шаги")+(bot.walking ? " (тихо)" : ""));
+        if(stepSounds) stepSounds.push({b: bot, r: soundRadius, kind: wet ? "water" : "steps", why: (wet ? "всплески в воде" : CL ? "лестница" : "шаги")+(bot.walking ? " (тихо)" : "")});
+        else moveSoundEmit(bot, soundRadius, wet ? "water" : "steps", (wet ? "всплески в воде" : CL ? "лестница" : "шаги")+(bot.walking ? " (тихо)" : ""));
       }
     }
 
