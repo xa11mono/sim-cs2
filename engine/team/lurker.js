@@ -216,7 +216,10 @@ function tProbes(tt, ts){
           voiceLog("T", "probe"+key+pb.id, pb.id, "подпушу "+(key === "M" ? "мид" : (zoneUserName(zoneIdAt(to.x, to.y)) || key.charAt(0)))+", посмотрю, сколько их там");
           // флешка под подпуш от ближайшего тиммейта (не вся раскидка — одна)
           var fl = ts.filter(function(o){ return o !== pb && !o.nadeTask && o.nades && o.nades.flash > 0 && DM.hypot(o.x-pb.x, o.y-pb.y) < 500; })[0];
-          if(fl && roundGoal("T") !== "keepGuns"){ var fp = {x: to.x + (look.x-to.x)*0.3, y: to.y + (look.y-to.y)*0.3}; assignNade(fl, "flash", fp, "под подпуш", {now:true, forC: nadeOwnerOf(pb)}); }
+          if(fl && roundGoal("T") !== "keepGuns"){
+            var fp = {x: to.x + (look.x-to.x)*0.3, y: to.y + (look.y-to.y)*0.3};
+            if(assignNade(fl, "flash", fp, "под подпуш", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "flash";
+          }
         }
       }
       return;

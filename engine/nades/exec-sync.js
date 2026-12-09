@@ -44,14 +44,17 @@ function exuScan(tt){
       if(!exuIsExec(t)) return;
       var it = t.exu != null ? E.items[t.exu] : null;
       if(!it){
-        it = {id:++E.n, type:t.type, x:t.x, y:t.y, from:t.from ? {x:t.from.x, y:t.from.y} : null, why:t.why, site:tt.site, owner:b.id,
+        var tz = t.z != null ? t.z : (typeof navOnlyZ === "function" ? navOnlyZ(t.x, t.y) : null);
+        it = {id:++E.n, type:t.type, x:t.x, y:t.y, ez:tz, from:t.from ? {x:t.from.x, y:t.from.y, z:t.from.z} : null, why:t.why, site:tt.site, owner:b.id,
               crit:exuCritical(tt.site, t.x, t.y), state:"assigned", at:tick, re:0};
         E.items[it.id] = it; t.exu = it.id;
         var bk = exuBackup(it, tt, b);
         it.backup = bk ? bk.id : null;
         exuEv("assign", it, {why:t.why, backup:it.backup});
       }
-      it.owner = b.id; it.x = t.x; it.y = t.y; if(t.from) it.from = {x:t.from.x, y:t.from.y};   // цель лайнапа могла смениться (throw: luSpotFor)
+      it.owner = b.id; it.x = t.x; it.y = t.y;
+      if(t.z != null) it.ez = t.z;
+      if(t.from) it.from = {x:t.from.x, y:t.from.y, z:t.from.z};   // цель лайнапа могла смениться (throw: luSpotFor)
       seen[it.id] = 1;
     });
   });
@@ -77,6 +80,11 @@ function exuLanded(n, roof){
   var err = DM.hypot(n.x - it.x, n.y - it.y);
   it.detAt = tick; it.err = Math.round(err);
   if(roof) return exuFail(it, "на крыше");
+  var tz = it.ez != null ? it.ez : (it.z != null ? it.z : (typeof navOnlyZ === "function" ? navOnlyZ(it.x, it.y) : null));
+  var nz = n.z != null ? n.z : visFloorAt(n.x, n.y);
+  var dz = (tz != null && nz != null) ? Math.abs(nz - tz) : 0;
+  var tolZ = typeof NADE_LEVEL_TOL !== "undefined" ? NADE_LEVEL_TOL : 64;
+  if(dz > tolZ) return exuFail(it, "другой этаж (dz="+Math.round(dz)+")");
   // дым закрывает цель, только если цель внутри облака (радиус дыма)
   if(err > NADE.smoke.radius) return exuFail(it, "легла не туда ("+Math.round(err)+" px от цели)");
   it.state = "forming"; it.useAt = tick + SMOKE_GROW;
@@ -91,16 +99,26 @@ function exuFail(it, why){
 function exuBackup(it, tt, excl){
   var secLeft = ROUND_TIME_SEC - (simTime - roundStartTime), F = it.from || {x:it.x, y:it.y};
   var busy = function(o){ var n = 0; [o.nadeTask].concat(o.nadeQueue || []).forEach(function(t){ if(t && t.type === "smoke") n++; }); return n; };
+  var safeAltFor = function(o){
+    return (tt && tt.site && typeof naiSafeAltLineup === "function") ? naiSafeAltLineup(o, "T", tt.site, "exec", "smoke", {x:it.x, y:it.y}) : null;
+  };
   var C = bots.filter(function(o){
-    if(o === excl || o.team !== "T" || !o.alive || o.planting || !o.nades || o.nades.smoke - busy(o) <= 0) return false;
+    if(o.team !== "T") return false;
+    if(o === excl || !o.alive || o.planting || !o.nades || o.nades.smoke - busy(o) <= 0) return false;
     if(o.tRole === "lurker" || (bomb.state === "carried" && bomb.carrier === o)) return false;
+    if(o.nadeTask && exuIsExec(o.nadeTask)) return false;
     if(o.nadeTask && !exuIsExec(o.nadeTask) && o.nadeTask.lineup) return false;   // свой лайнап не перебиваем
-    if(it.from && luBehind(o, it.from)) return false;   // точка броска позади по ходу — назад за гранатой не идут (throw)
+    if(it.from){
+      var unsafeOrig = (typeof luBehind === "function" && luBehind(o, it.from)) || (typeof luPathUnsafe === "function" && luPathUnsafe(o, it.from));
+      if(unsafeOrig && !safeAltFor(o)) return false;
+    }
     return true;
   }).map(function(o){
+    var alt = it.from && ((typeof luPathUnsafe === "function" && luPathUnsafe(o, it.from)) || (typeof luBehind === "function" && luBehind(o, it.from))) ? safeAltFor(o) : null;
+    var useF = alt ? alt.from : F;
     // путь до точки броска: лайнап — до его точки, своя граната — докуда долетит (NADE_THROW_RANGE)
-    var d = it.from ? pathLenTo(o, F.x, F.y) : Math.max(0, pathLenTo(o, it.x, it.y) - NADE_THROW_RANGE);
-    return {o:o, d:d, c:d + (o.tRole === "entry" ? 600 : o.tRole === "awp" ? 300 : 0)};   // энтри / AWP — только если больше некому (проектные надбавки, ед.)
+    var d = it.from ? pathLenTo(o, useF.x, useF.y) : Math.max(0, pathLenTo(o, it.x, it.y) - NADE_THROW_RANGE);
+    return {o:o, d:d, alt:alt, c:d + (o.tRole === "entry" ? 600 : o.tRole === "awp" ? 300 : 0)};   // энтри / AWP — только если больше некому (проектные надбавки, ед.)
   }).filter(function(c){
     // успевает: дойти + полёт (как у прошлого броска этой гранаты, иначе запал флешки — нижняя граница) + раскрытие — до «поздно»
     var fl = it.eta && it.thrownAt ? (it.eta - it.thrownAt)/TICK_HZ : NADE_P.FUSE.flash;
@@ -121,19 +139,24 @@ function exuReassign(it, tt){
   var b = exuBackup(it, tt, bots.filter(function(o){ return o.id === it.owner; })[0] || null);
   if(!b) return false;
   var why = it.why+" (вместо "+it.owner+")";
-  if(it.from){
-    var sec = Math.ceil(pathLenTo(b, it.from.x, it.from.y)/(SPEED*weaponSpeedMul(b)) + LU_REACH_PAD);
-    // своя граната резервного — в очередь (throw: nadeQueueNext вернёт её после смока выхода — и с точкой броска, и с места)
-    if(b.nadeTask) nadePrependQueued(nadeSetNadeQueue(b, b.nadeQueue || []), b.nadeTask);
-    b.nadeTask = {type:"smoke", x:it.x, y:it.y, from:{x:it.from.x, y:it.from.y}, until:tick + Math.max(7, sec)*TICK_HZ, why:why, start:tick,
-                  lob:true, range:4000, now:true, lineup:true, exec:true, npm:"exec", exu:it.id};
-    nadeTaskObserved(b);
-  } else {
-    var own = b.nadeTask; b.nadeTask = null;   // своя граната — в очередь, смок выхода вперёд; не вышло назначить — вернуть как было
-    if(!assignNade(b, "smoke", {x:it.x, y:it.y}, why, {now:true, range:1300, bkey:"T.exec.re."+it.id}).ok){ b.nadeTask = own; return false; }
-    if(own) nadePrependQueued(nadeSetNadeQueue(b, b.nadeQueue || []), own);
-    b.nadeTask.exec = true; b.nadeTask.exu = it.id;
+  var useFrom = it.from ? {x:it.from.x, y:it.from.y, z:it.from.z} : null, useRunup = null;
+  if(useFrom && ((typeof luPathUnsafe === "function" && luPathUnsafe(b, useFrom)) || (typeof luBehind === "function" && luBehind(b, useFrom)))){
+    var alt = (tt && tt.site && typeof naiSafeAltLineup === "function") ? naiSafeAltLineup(b, "T", tt.site, "exec", "smoke", {x:it.x, y:it.y}) : null;
+    if(!alt) return false;
+    useFrom = {x: alt.from.x, y: alt.from.y, z: alt.from.z};
+    useRunup = alt.runup || null;
   }
+  var sec = useFrom ? Math.ceil(pathLenTo(b, useFrom.x, useFrom.y)/(SPEED*weaponSpeedMul(b)) + LU_REACH_PAD) : 10;
+  var okRes = assignNade(b, "smoke", {x:it.x, y:it.y, z:(it.ez != null ? it.ez : it.z)}, why, {
+    lineup: !!useFrom, from: useFrom, until: tick + Math.max(7, sec)*TICK_HZ,
+    range: useFrom ? 4000 : 1300, now: true, exec: true, npm: "exec",
+    exu: it.id, site: tt ? tt.site : it.site, planEpoch: tt ? tt.planEpoch : null,
+    naiRunup: useRunup, preempt: true, skipSelfWhy: !!useFrom, skipDupCheck: true,
+    allowBehind: false, source: "reassign", goal: "exec_isolate",
+    bkey: useFrom ? null : ("T.exec.re." + it.id)
+  });
+  if(!okRes.ok) return false;
+  if(useFrom) it.from = {x: useFrom.x, y: useFrom.y, z: useFrom.z};
   var was = it.owner;
   it.re++; it.state = "assigned"; it.owner = b.id; it.at = tick; it.failWhy = null;
   exuEv("reassign", it, {from:was, to:b.id});
@@ -159,7 +182,7 @@ function exuTick(tt){
     var it = E.items[k];
     if(it.site !== tt.site){ if(it.state !== "void"){ it.state = "void"; exuEv("void", it, {why:"перекол"}); } return; }   // сайт сменили (tSetSite) — граната о другом
     if(it.state === "assigned" && !seen[it.id]){
-      if(smokeCovered(it.x, it.y, "T")){ it.state = "ready"; exuEv("covered", it); return; }   // место уже закрыл другой дым (throw: задание снято поэтому)
+      if(smokeCovered(it.x, it.y, "T", it.ez != null ? it.ez : it.z)){ it.state = "ready"; exuEv("covered", it); return; }   // место уже закрыл другой дым (throw: задание снято поэтому)
       var o = bots.filter(function(q){ return q.id === it.owner; })[0];
       exuFail(it, !o || !o.alive ? "исполнитель погиб" : !o.nades || o.nades.smoke <= 0 ? "нет гранаты" : it.goneWhy || "задание снято");
     }
@@ -168,7 +191,26 @@ function exuTick(tt){
       if(tt.phase === "setup" && bomb.state !== "planted" && secLeft > EXU_LATE && it.re < 1 && exuReassign(it, tt)) return;
       it.done = true;   // переназначить некому / не успеть — выход без этого смока (exuGate)
       exuEv("drop", it, {why: tt.phase !== "setup" ? "выход уже идёт" : it.re >= 1 ? "уже переназначали" : secLeft <= EXU_LATE ? "поздно" : "некому: "+exuNoBackupWhy(it)});
-      if(tt.phase === "setup" && it.crit) voiceLog("T", "exudrop"+it.id, "IGL", "смока «"+String(it.why).replace(/^лайнап /, "")+"» не будет — заходим под флешки");
+      if(it.crit && bomb.state !== "planted"){
+        if(tt.phase === "setup") voiceLog("T", "exudrop"+it.id, "IGL", "смока «"+String(it.why).replace(/^лайнап /, "")+"» не будет — заходим под флешки");
+        // Адаптация при срыве критичного смока: если резервного смока нет, свободный атакующий T выдаёт компенсирующую флешку выхода
+        var car = bomb && bomb.state === "carried" ? bomb.carrier : null;
+        var gS = GEO[tt.site], sPt = SITES[tt.site];
+        var flTgt = gS && sPt ? {x: gS.tEntry.x + (sPt.x - gS.tEntry.x)*0.4, y: gS.tEntry.y + (sPt.y - gS.tEntry.y)*0.4} : {x: it.x, y: it.y};
+        var compCands = bots.filter(function(ob){
+          if(ob.team !== "T") return false;
+          return ob.alive && !ob.nadeTask && !ob.planting && ob.tRole !== "lurker" && ob !== car && ob.nades && ob.nades.flash > 0;
+        }).sort(function(a, c){
+          var pa = a.tRole === "support" || a.tRole === "igl" ? 0 : 1;
+          var pc = c.tRole === "support" || c.tRole === "igl" ? 0 : 1;
+          return (pa - pc) || (DM.hypot(a.x - flTgt.x, a.y - flTgt.y) - DM.hypot(c.x - flTgt.x, c.y - flTgt.y));
+        });
+        for(var ci = 0; ci < compCands.length; ci++){
+          if(assignNade(compCands[ci], "flash", flTgt, "компенсация смока — флеш на выход", {
+            now: true, npm: "exec", site: tt.site, planEpoch: tt.planEpoch, skipSelfWhy: true, source: "reassign", goal: "flash_exit"
+          }).ok) break;
+        }
+      }
     }
   });
 }

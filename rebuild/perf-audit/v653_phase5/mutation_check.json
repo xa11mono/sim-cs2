@@ -1,0 +1,62 @@
+{
+  "phase": "v653_phase5",
+  "test": "tools/tests/v653_phase5_utility_economy.test.js",
+  "all_killed": true,
+  "mutations": [
+    {
+      "id": "M5.1",
+      "file": "engine/team/economy.js",
+      "expect": "✖ T5.1",
+      "returncode": 1,
+      "killed": true,
+      "fail_line": [
+        "✖ T5.1 (DEF-D11, отметки 2 и 15): enemyEcoGuess.force, awpSwap=isSniper, потолки утилиты, T exec-резерв и дроп на force (9564.8649ms)",
+        "✖ T5.1 (DEF-D11, отметки 2 и 15): enemyEcoGuess.force, awpSwap=isSniper, потолки утилиты, T exec-резерв и дроп на force (9564.8649ms)"
+      ]
+    },
+    {
+      "id": "M5.2",
+      "file": "engine/nades/plan.js",
+      "expect": "✖ T5.2",
+      "returncode": 1,
+      "killed": true,
+      "fail_line": [
+        "✖ T5.2 (AD-08, DEF-D09): UtilityCoordinator, npCanUse в naiPickAndAssign, дедупликация utilGoalDup, свободные исполнители tExec и planEpoch (10254.1479ms)",
+        "✖ T5.2 (AD-08, DEF-D09): UtilityCoordinator, npCanUse в naiPickAndAssign, дедупликация utilGoalDup, свободные исполнители tExec и planEpoch (10254.1479ms)"
+      ]
+    },
+    {
+      "id": "M5.3",
+      "file": "engine/nades/lineups.js",
+      "expect": "✖ T5.3",
+      "returncode": 1,
+      "killed": true,
+      "fail_line": [
+        "✖ T5.3 (DEF-D09, отметка 9): 3D luPathUnsafe (учёт этажа дыма и врага) и 3D luBehind (10234.4546ms)",
+        "✖ T5.3 (DEF-D09, отметка 9): 3D luPathUnsafe (учёт этажа дыма и врага) и 3D luBehind (10234.4546ms)"
+      ]
+    },
+    {
+      "id": "M5.4",
+      "file": "engine/nades/throw.js",
+      "expect": "✖ T5.4",
+      "returncode": 1,
+      "killed": true,
+      "fail_line": [
+        "✖ T5.4 (DEF-D10): кэш-хит NADE_TICK, безопасный runupTick, 3D exuLanded и адаптация exuReassign/exuTick (10234.6433ms)",
+        "✖ T5.4 (DEF-D10): кэш-хит NADE_TICK, безопасный runupTick, 3D exuLanded и адаптация exuReassign/exuTick (10234.6433ms)"
+      ]
+    },
+    {
+      "id": "M5.5",
+      "file": "engine/nades/exec-sync.js",
+      "expect": "✖ T5.4",
+      "returncode": 1,
+      "killed": true,
+      "fail_line": [
+        "✖ T5.4 (DEF-D10): кэш-хит NADE_TICK, безопасный runupTick, 3D exuLanded и адаптация exuReassign/exuTick (10268.7511ms)",
+        "✖ T5.4 (DEF-D10): кэш-хит NADE_TICK, безопасный runupTick, 3D exuLanded и адаптация exuReassign/exuTick (10268.7511ms)"
+      ]
+    }
+  ]
+}

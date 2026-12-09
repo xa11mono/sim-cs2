@@ -155,7 +155,10 @@ function contactTick(b){
   if(contactCritical(b, C)){
     // задача важнее: взгляд — на контакт (не перебивает задачу), а у CT, идущего на бомбу, — смок на врага, если есть
     contactSetContact(b, {x:C.x, y:C.y, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false}); b._contactT = tick;
-    if(b.team === "CT" && bomb && bomb.state === "planted" && b.nades && b.nades.smoke > 0 && !b.defusing && C.d > 150) assignNade(b, "smoke", look, "смок на врага рядом — иду к бомбе", {now:true, range:900});
+    if(b.team === "CT" && bomb && bomb.state === "planted" && b.nades && b.nades.smoke > 0 && !b.defusing && C.d > 150){
+      var smBomb = assignNade(b, "smoke", look, "смок на врага рядом — иду к бомбе", {now:true, range:900});
+      if(smBomb.ok) dlog(b, "граната", "смок на врага у бомбы принят");
+    }
     return;
   }
   var foe = b.team === "CT" ? "T" : "CT", BL = kvLast(b.team), nE = 0;
@@ -263,7 +266,11 @@ function contactTick(b){
   if(!setPost(b, sp, look, true, tag).ok){ contactSetContact(b, {x:C.x, y:C.y, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false}); b._contactT = tick; return; }
   contactSetContact(b, {x:C.x, y:C.y, id:C.id, until: taskDeadline(b, sp, CONTACT_HOLD, b.walking), lock:true, pt:sp, tag:tag}); b._contactT = tick;   // (18.11) срок — от прихода на точку выхода (task)
   taskKeep(b, 0, "contact"); taskSetProbeLock(b, 0); knowIntel(b, {x:look.x, y:look.y, tick:tick, src:"call"});
-  if(swing && !C.own && b.nades && b.nades.flash > 0 && C.d > 150 && !hasLOS(b.x, b.y, look.x, look.y, b.z)) assignNade(b, "flash", look, "флешка под выход на врага рядом", {now:true, range:900, forC: nadeOwnerOf(b, C.id || null)});
+  if(swing && !C.own && b.nades && b.nades.flash > 0 && C.d > 150 && !hasLOS(b.x, b.y, look.x, look.y, b.z)){
+    if(assignNade(b, "flash", look, "флешка под выход на врага рядом", {now:true, range:900, forC: nadeOwnerOf(b, C.id || null)}).ok){
+      dlog(b, "граната", "флешка под выход на врага рядом принята");
+    }
+  }
   // (v443, док владельца 27.10: «войс раунда спамится») «держу X» — 23 строки за раунд, один бот повторял её ~3 раза: это пересказ своих
   // действий, а в войсе про — враг, где и сколько, свои гранаты (PRO_PLAY, «Войс»). «Держу» не говорится; «выхожу на него» — один раз
   // на врага за раунд (у каждого нового выбора точки раньше — снова)

@@ -711,7 +711,8 @@
   ],
   "_nplan": [
    "plan · npBought",
-   "plan · npRoundStart"
+   "plan · npRoundStart",
+   "plan · teamNadeTopUp"
   ],
   "_npz": [
    "lineups · lineupTick"
@@ -1276,12 +1277,6 @@
    "knowledge · knowRoundReset",
    "knowledge · knowRoundStart"
   ],
-  "exec": [
-   "exec-sync · exuReassign"
-  ],
-  "exu": [
-   "exec-sync · exuReassign"
-  ],
   "exuThrown": [
    "throw · throwNadeTry"
   ],
@@ -1386,9 +1381,6 @@
   "nadeTask": [
    "decide · nadeTaskEnd",
    "decide · resetNades",
-   "exec-sync · exuReassign",
-   "lineups · lineupTick",
-   "plan · nadeAskFlash",
    "smoke · (верх файла)",
    "throw-checks · assignNadeDo",
    "throw-checks · nadeQueueNext"

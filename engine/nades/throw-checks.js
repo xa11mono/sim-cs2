@@ -1,11 +1,24 @@
 // [хозяева: nadeSetNadeNo, nadeSetNadeT, nadeSetNades, nadeSetThrowUntil, runupTick]
-function smokeCovered(x, y, team){
+function smokeCovered(x, y, team, z){
   // план §7: "два бота не кидают смок в одну точку, пока один ещё не рассеялся"
   // (v438, док владельца 27.10: два смока Stove + B Apps в 128 ед.; у про такая пара — 3 раунда из 742) «то же место» — облака
   // перекрылись бы (центры ближе двух радиусов смока), а не ближе 60
   var R = 2*NADE.smoke.radius;
-  if(smokes.some(function(s){ return DM.hypot(s.x-x, s.y-y) < R && s.until - tick > 64; })) return true;
-  return nadesInAir.some(function(n){ return n.type === "smoke" && (!team || n.team === team) && DM.hypot((n.tx||n.x)-x, (n.ty||n.y)-y) < R; });
+  if(smokes.some(function(s){
+    if(DM.hypot(s.x-x, s.y-y) >= R || s.until - tick <= 64) return false;
+    if(z != null && s.z != null && Math.abs(s.z - z) > 128) return false;
+    return true;
+  })) return true;
+  return nadesInAir.some(function(n){
+    if(n.type !== "smoke" || (team && n.team !== team)) return false;
+    var nx = n.tx != null ? n.tx : n.x, ny = n.ty != null ? n.ty : n.y;
+    if(DM.hypot(nx - x, ny - y) >= R) return false;
+    if(z != null && typeof navOnlyZ === "function"){
+      var nz = n.tz != null ? n.tz : navOnlyZ(nx, ny, z);
+      if(nz != null && Math.abs(nz - z) > 128) return false;
+    }
+    return true;
+  });
 }
 // (v489) бросок, отказавший «не долетит / стена / этаж», — запоминается: до конца раунда та же граната в ту же цель (≤ NADE_NO_TO) с того же места
 // (≤ NADE_NO_FROM) не назначается. Облако v487, Ancient м11 + м17: после такого отказа 25–30 % целей пробовались снова через 0,2–0,8 с (медиана),
@@ -38,15 +51,71 @@ function nadeSelfWhyNot(b, type, pt){
   if(BZ.ids.length){ var j = bzOf(pt.x, pt.y); if(j >= 0 && [j].concat(BZ.nbr[j] || []).some(function(k){ return reachPossible(b.team, k) && beliefZoneKnownB(b, k) >= NADE_FOE_P; })) return null; }
   return "там врага быть не может";
 }
+function inferNadeGoal(type, why, opts){
+  if(opts && opts.goal) return opts.goal;
+  var w = String(why || "").toLowerCase(), bk = String((opts && opts.bkey) || "");
+  if(bk.indexOf("T.fake.") === 0 || w.indexOf("фейк") >= 0) return "fake";
+  if(bk.indexOf("CT.retake.") === 0 || w.indexOf("ретейк") >= 0) return "retake";
+  if(/под пик|под заход|под пробу|под подпуш|пик/.test(w)) return "flash_peek";
+  if(/под выход|компенсац/.test(w)) return "flash_exit";
+  if(/под плант/.test(w)) return "plant_cover";
+  if(/дефуз|антидефуз/.test(w) || bk.indexOf("T.pp.molly.") === 0) return isFireNade(type) || type === "he" ? "anti_defuse" : "defuse_cover";
+  if(/на бомбу/.test(w) && type === "smoke") return "defuse_cover";
+  if(/на отходе/.test(w)) return "retreat";
+  if(/he в смок/.test(w)) return "he_smoke";
+  if(/добить/.test(w)) return "he_finish";
+  if(/выкурить|по инфе/.test(w)) return "flush_info";
+  if(/задержать/.test(w)) return "delay";
+  if(/выжечь|угол/.test(w)) return "clear_angle";
+  if(type === "smoke") return (opts && opts.exec) ? "exec_isolate" : "block_los";
+  return "tactical";
+}
+function utilGoalDup(team, type, target, opts){
+  if(!team || !target || target.x == null || target.y == null) return false;
+  var canon = isFireNade(type) ? "molly" : type;
+  var tz = target.z != null ? target.z : null;
+  if(canon === "smoke" && smokeCovered(target.x, target.y, team, tz)) return true;
+  var rDup = canon === "smoke" ? 180 : ((opts && opts.lineup) ? 180 : 120);
+  var sameT = function(tp){ return canon === "molly" ? isFireNade(tp) : tp === canon; };
+  var samePt = function(x, y, z){
+    if(DM.hypot(x - target.x, y - target.y) >= rDup) return false;
+    if(tz != null && z != null && Math.abs(z - tz) > 128) return false;
+    return true;
+  };
+  if(nadesInAir.some(function(n){
+    if(n.team !== team) return false;
+    if(!sameT(n.type)) return false;
+    return samePt(n.tx != null ? n.tx : n.x, n.ty != null ? n.ty : n.y, n.tz != null ? n.tz : null);
+  })) return true;
+  var excl = opts && opts.excludeBot;
+  return bots.some(function(o){
+    if(o.team !== team) return false;
+    if(!o.alive || o === excl) return false;
+    var tasks = [];
+    if(o.nadeTask) tasks.push(o.nadeTask);
+    if(o.nadeQueue && o.nadeQueue.length) tasks = tasks.concat(o.nadeQueue);
+    return tasks.some(function(tk){
+      if(!tk || !sameT(tk.type)) return false;
+      return samePt(tk.x, tk.y, tk.z != null ? tk.z : null);
+    });
+  });
+}
 function assignNadeDo(b, type, target, why, opts){
-  if(!b || !b.alive || !b.nades || b.nades[type] <= 0) return {ok: false, why: "нет гранаты"};
+  if(!b || !b.alive || !b.nades) return {ok: false, why: "нет гранаты"};
+  var realT = isFireNade(type) ? ((b.nades[type] > 0) ? type : (fireNadeOwned(b) || type)) : type;
+  if((b.nades[realT] || 0) <= 0) return {ok: false, why: "нет гранаты"};
+  type = realT;
+  opts = opts || {};
   // (v560, В98, разбор владельца 11.11: «зачем он кинул молотов» — молотов выхода «в любимый угол» кинул последний живой T, шедший за бомбой)
-  // граната плана команды (bkey) — тоже с проверкой пользы и времени, кроме смока (он закрывает обзор и без известного врага)
-  if(!(opts && opts.bkey) || type !== "smoke"){ var wn = nadeSelfWhyNot(b, type, target); if(wn){ nadeFail("self", wn); return {ok: false, why: wn}; } }
+  // граната плана команды (bkey) — тоже с проверкой пользы и времени, кроме смока (он закрывает обзор и без известного врага) и проверенных лайнапов (skipSelfWhy)
+  if(!opts.skipSelfWhy && (!opts.bkey || type !== "smoke")){
+    var wn = nadeSelfWhyNot(b, type, target);
+    if(wn){ nadeFail("self", wn); return {ok: false, why: wn}; }
+  }
   // (D4, E3) Проверка риска ослепления сражающегося/непредупреждённого союзника перед назначением флешки
-  if(type === "flash" && !(opts && opts.forC) && typeof flashTeammateRisk === "function"){
+  if(type === "flash" && !opts.forC && typeof flashTeammateRisk === "function"){
     var fr = flashTeammateRisk(b, target, 96);
-    if(fr.severe && !(opts && /под пик|под заход/.test(String(why||"")) && fr.victims.every(function(v){ return !v.inFight; }))){
+    if(fr.severe && !(/под пик|под заход|под выход|компенсац/.test(String(why||"")) && fr.victims.every(function(v){ return !v.inFight; }))){
       nadeFail("ownZone", "риск ослепить своего в бою");
       return {ok: false, why: "риск ослепить своего в бою"};
     }
@@ -67,22 +136,79 @@ function assignNadeDo(b, type, target, why, opts){
     }
   }
   if(nadeFailedHere(b, type, target.x, target.y)){ nadeFail("failedHere"); return {ok: false, why: NADE_FAIL}; }
-  if(opts && opts.bkey && !builtinAllowed(opts.bkey)) return {ok: false, why: "встроенная граната выключена"}; // встроенная выключена или заменена своим лайнапом
+  if(opts.bkey && !builtinAllowed(opts.bkey)) return {ok: false, why: "встроенная граната выключена"}; // встроенная выключена или заменена своим лайнапом
+  if(opts.from && !opts.skipRouteCheck){
+    if(!opts.allowBehind && typeof luBehind === "function" && luBehind(b, opts.from)) return {ok: false, why: "точка лайнапа позади маршрута"};
+    if(typeof luPathUnsafe === "function" && luPathUnsafe(b, opts.from)) return {ok: false, why: "опасный маршрут к лайнапу"};
+  }
   // (v428) план гранат команды (plan): граната, отложенная на более поздний момент (выход, после планта, ретейк), сейчас не тратится;
   // гранаты выхода T — момент «выход» и тогда, когда их кидают заранее, до пика (preExec)
-  var npm = (opts && opts.bkey && /^T\.exec\./.test(opts.bkey)) ? "exec" : (opts && opts.bkey && /^T\.fake\./.test(opts.bkey)) ? "fake" : npMomentNow(b);
-  if(!npCanUse(b, type, npm, null)){ nadeFail("plan", npWhyNot(b, type)); return {ok: false, why: NADE_FAIL}; }
-  // (Г3, 04.11, разбор отметок п.19: молотов «комбо» затёрт смоком «отрезать вход», ни один не брошен; сторож: 74 замены на 8 матчей Mirage)
-  // задание гранаты не перебивается другим — бросок доводится или сгорает по сроку (раньше перебивался любой не-лайнап другого типа)
-  if(b.nadeTask) return {ok: false, why: "занят гранатой: " + b.nadeTask.type};
-  if(type === "smoke" && smokeCovered(target.x, target.y, b.team)) return {ok: false, why: "точку уже закрывает дым"};
-  // одна граната одного типа в одну точку: другие механики (комбо, флешка
-  // себе, дамп…) не дублируют уже летящую/назначенную туда же
-  if(type !== "smoke" && (nadesInAir.some(function(n){ return n.team === b.team && n.type === type && DM.hypot((n.tx||n.x)-target.x, (n.ty||n.y)-target.y) < 120; }) ||
-     bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.nadeTask && o.nadeTask.type === type && DM.hypot(o.nadeTask.x-target.x, o.nadeTask.y-target.y) < 120; }))) return {ok: false, why: "туда уже летит / заказана своя"};
+  var npm = opts.npm || ((opts.bkey && /^T\.exec\./.test(opts.bkey)) ? "exec" : (opts.bkey && /^T\.fake\./.test(opts.bkey)) ? "fake" : npMomentNow(b));
+  var luZ = opts.luZ !== undefined ? opts.luZ : null;
+  var luOwnGrp = (opts.skipPlanOwner && opts.luL && opts.luL.grp) ? opts.luL.grp : null;
+  if(!npCanUse(b, type, npm, luZ, luOwnGrp)){ nadeFail("plan", npWhyNot(b, type)); return {ok: false, why: NADE_FAIL}; }
+  var queueMode = false, preemptMode = false;
+  if(b.nadeTask){
+    if(opts.preempt && !b.nadeTask.exec){
+      preemptMode = true;
+    } else if(opts.allowQueue && opts.lineup && b.nadeTask.lineup && (b.nadeQueue || []).length < (opts.maxQueue || EXEC_QUEUE_N)){
+      var canonQ = isFireNade(type) ? "molly" : type;
+      var sameQ = function(tp){ return canonQ === "molly" ? isFireNade(tp) : tp === type; };
+      var busyN = (sameQ(b.nadeTask.type) ? 1 : 0) + (b.nadeQueue || []).filter(function(q){ return sameQ(q.type); }).length;
+      var ownedN = isFireNade(type) ? fireNadeCount(b.nades) : (b.nades[type] || 0);
+      if(busyN + 1 > ownedN) return {ok: false, why: "не хватает гранат для очереди"};
+      queueMode = true;
+    } else {
+      return {ok: false, why: "занят гранатой: " + b.nadeTask.type};
+    }
+  }
+  if(!opts.skipDupCheck && utilGoalDup(b.team, type, target, {lineup: !!opts.lineup, excludeBot: b})){
+    return {ok: false, why: type === "smoke" ? "точку уже закрывает дым" : "своя туда уже летит / заказана"};
+  }
   // (v419) here — бросок только с места (задержать гранатой, 350): срок 2 с, на точку броска не идёт
-  var here = !!(opts && opts.here);
-  b.nadeTask = {type:type, x:target.x, y:target.y, until: tick + (here ? 2 : 10)*64, why:why||"", start:tick, lob:true, range:(opts && opts.range) || NADE_THROW_RANGE, now:!!(opts && opts.now), here:here, npm:npm, eid:(opts && opts.eid) || null, forC:(opts && opts.forC) || null};
+  var here = !!opts.here;
+  var defUntil = tick + (here ? 2 : 10) * 64;
+  var isTExec = b.team === "T" && (opts.exec || opts.comboId || npm === "exec" || npm === "fake");
+  var epVal = opts.planEpoch != null ? opts.planEpoch : (isTExec && teamTac.T ? (teamTac.T.planEpoch || 1) : null);
+  var taskObj = {
+    type: type,
+    x: target.x,
+    y: target.y,
+    z: target.z != null ? target.z : (typeof navOnlyZ === "function" ? navOnlyZ(target.x, target.y, b.z) : null),
+    from: opts.from ? {x: opts.from.x, y: opts.from.y, z: opts.from.z} : null,
+    until: opts.until != null ? opts.until : defUntil,
+    notBefore: opts.notBefore || 0,
+    why: why || "",
+    start: tick,
+    lob: opts.lob !== undefined ? !!opts.lob : true,
+    range: opts.range || (opts.lineup ? 4000 : NADE_THROW_RANGE),
+    now: !!(opts.now || opts.lineup),
+    here: here,
+    lineup: !!opts.lineup,
+    exec: !!(opts.exec && type === "smoke"),
+    npm: npm,
+    eid: opts.eid || null,
+    forC: opts.forC || null,
+    bkey: opts.bkey || null,
+    comboId: opts.comboId || null,
+    site: opts.site || null,
+    naiRunup: opts.naiRunup || null,
+    luL: opts.luL || null,
+    luId: opts.luId || null,
+    exu: opts.exu != null ? opts.exu : null,
+    peekFor: opts.peekFor || null,
+    planEpoch: epVal,
+    goal: inferNadeGoal(type, why, opts),
+    source: opts.source || (opts.comboId ? "combo" : (opts.bkey ? "team_tac" : (opts.lineup ? "lineup" : "tactical")))
+  };
+  if(queueMode){
+    nadeAppendQueued(nadeSetNadeQueue(b, b.nadeQueue || []), taskObj);
+    return {ok: true, why: "в очередь", queued: true};
+  }
+  if(preemptMode){
+    nadePrependQueued(nadeSetNadeQueue(b, b.nadeQueue || []), b.nadeTask);
+  }
+  b.nadeTask = taskObj;
   nadeTaskObserved(b);
   return {ok: true, why: "заказ"};
 }
@@ -238,18 +364,25 @@ function runupTick(b, t){
     var before=nadeBotVel(b);
     if(DM.hypot(t.runStart.x-b.baseX, t.runStart.y-b.baseY) > 6 || (before && DM.hypot(before[0],before[1])>NADE_STILL_V)){
       if(b.state === "hold" && !b._sawEnemy) leaveHold(b);
-      if(b.state === "patrol") setPost(b, t.runStart, t.from, false, "lineup"); else return true;   // без удержания: пост с hold притягивается к месту про (proSnap)
-      postKeep(b); return true; }
+      if(b.state === "patrol"){
+        if(!setPost(b, t.runStart, t.from, false, "lineup").ok) return true;
+        postKeep(b);
+      }
+      return true;
+    }
     t.runPh = "go"; t.runT0 = tick; t.runWalk = !!R.walk; t.runMin = Infinity;
   }
   // go: идёт от точки разгона через точку броска (пост — за ней на RUN_PAST по той же прямой, без удержания: у поста бот тормозит, а
   // в точке броска скорость должна быть полной) и кидает на подходе
   if(!t.runEnd){ var ex = t.from.x - t.runStart.x, ey = t.from.y - t.runStart.y, el = DM.hypot(ex, ey) || 1, e2 = {x: t.from.x + ex/el*RUN_PAST*2, y: t.from.y + ey/el*RUN_PAST*2};
     t.runEnd = navAt(e2.x, e2.y) ? e2 : {x: t.from.x, y: t.from.y}; }
-  setPost(b, t.runEnd, {x: t.x, y: t.y}, false, "lineup");
+  if(!setPost(b, t.runEnd, {x: t.x, y: t.y}, false, "lineup").ok){ t.runFail = true; t.runPh = null; return false; }
   var d = DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY), passed = d > t.runMin;
   // бросок — в ближайший к точке тик: уже у точки (≤ шаг) или прошёл ближайшее место, бывшее ≤ RUN_NEAR; прошёл дальше / не успел — стоя
-  if(tick - t.runT0 > RUN_SEC*TICK_HZ || d > t.runMin + RUN_PAST){ if(t.runOwn){ nadeTaskEnd(b, "разбег: не успел / проскочил", 2); return true; } t.runFail = true; t.runPh = null; clearPost(b); return true; }
+  if(tick - t.runT0 > RUN_SEC*TICK_HZ || d > t.runMin + RUN_PAST){
+    if(t.runOwn){ nadeTaskEnd(b, "разбег: не успел / проскочил", 1); return true; }
+    t.runFail = true; t.runPh = null; if(b.post && b.post.tag === "lineup") clearPost(b); return true;
+  }
   // скорость в тик броска — как у эталона (± 10 %, план п. 3): не разогнался — не кидает (проскочит — бросок стоя)
   // (В142, v579) направление — по своей линии разгона (точка разгона → точка броска; её выбирают до ± 20° от направления про, runupStart):
   // сверка с направлением про при том же допуске ± 20° не проходила у точек со сдвигом (облако v579 м13, молотов Stove: бежит под 58° при
@@ -261,8 +394,8 @@ function runupTick(b, t){
   if(!at || !nadeReady(b)) return true;
   if(!throwNade(b, t.type, t.x, t.y, true, t.why, !t.runOwn, t.from, t)){
     if(nadeFailIs("wait")) return true;
-    if(t.runOwn){ nadeTaskEnd(b, "разбег: не легла", 2); return true; }   // (v504) своя с разбега не легла — стоя отсюда не долетала: снимается
-    t.runFail = true; t.runPh = null; clearPost(b); return true; }   // с хода не ложится (подбор с фактической скоростью) — бросок стоя
+    if(t.runOwn){ nadeTaskEnd(b, "разбег: не легла", 1); return true; }   // (v504) своя с разбега не легла — стоя отсюда не долетала: снимается
+    t.runFail = true; t.runPh = null; if(b.post && b.post.tag === "lineup") clearPost(b); return true; }   // с хода не ложится (подбор с фактической скоростью) — бросок стоя
   nadeTaskEnd(b, "брошена с разбега", 1); return true;
 }
 function updateNadeTask1(b){
@@ -323,8 +456,7 @@ function updateNadeTask1(b){
         // (п.2/12 владельца 29.10: «бросать задачи и идти назад и кидать её»; м1 р2 NiKo — отход увёл от Connector, потом снова туда;
         // р4 donk — фланг к миду, потом назад в T Apps) ждёт — пока перебившая задача не увела его от точки броска: вернуться к броску —
         // только если точка не дальше по пути, чем была, когда перебили; ушёл дальше — бросок снят (идти назад за гранатой не надо)
-        if(b.state === "patrol") setPost(b, t.from, {x:t.x, y:t.y}, true, "lineup");
-        var lu = b.state === "patrol" && b.post && b.post.tag === "lineup";
+        var lu = b.state === "patrol" && setPost(b, t.from, {x:t.x, y:t.y}, true, "lineup").ok;
         // (v560, В106, разбор владельца 11.11: «куча гранат, но не кидают» — флешка ретейка 10 с ждала, пока боец встанет в точку броска, а он
         // в 18 ед. от неё шёл по ретейку — задача важнее, к точке не пускала) задача важнее не даёт дойти, а точка рядом (≤ LU_NEAR) — бросок
         // отсюда: подбор считает его из места бойца (лайнап — подсказкой), как свою гранату — тем же броском ниже (here), без ожидания остановки

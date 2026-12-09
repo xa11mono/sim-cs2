@@ -175,10 +175,14 @@ function ctEarlyPeek(b, ct){
     voiceLog("CT", "early"+b.id, b.id, "выгляну за инфой "+calloutName(E.pt.x, E.pt.y));
     // (00_PLAN п.14, владелец 05.11) под ранний пик — сначала «накиньте флешку» (plan: nadeAskFlash); некому — флешка себе (если есть и не эко у соперника)
     if(roundGoal("CT") !== "keepGuns" && nadeAskFlash(b, stg, "флешу под ранний пик "+b.id)){}
-    else if(b.nades && b.nades.flash > 0 && roundGoal("CT") !== "keepGuns" && hashRand(roundNum*97 + b.id.charCodeAt(2)*5) < 0.6){
+    else if(!b.nadeTask && b.nades && b.nades.flash > 0 && roundGoal("CT") !== "keepGuns" &&
+            npCanUse(b, "flash", "now", typeof npZoneAt === "function" ? npZoneAt(stg.x, stg.y) : null) &&
+            (typeof flashTeammateRisk !== "function" || !flashTeammateRisk(b, stg, 96).severe) &&
+            hashRand(roundNum*97 + b.id.charCodeAt(2)*5) < 0.6){
       var whyF = "себе под ранний пик "+b.id;
-      throwNade(b, "flash", stg.x, stg.y, true, whyF);
-      moveWaitPop(b, tick + Math.round(1.1*TICK_HZ), "pop:"+whyF, "ct-early");
+      if(throwNade(b, "flash", stg.x, stg.y, true, whyF)){
+        moveWaitPop(b, tick + Math.round(1.1*TICK_HZ), "pop:"+whyF, "ct-early");
+      }
     }
   }
   if(b.atPost && b.post && b.post.tag === "earlyPeek"){

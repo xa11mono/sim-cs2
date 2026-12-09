@@ -100,9 +100,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "LADDERS_PHYS",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -137,9 +135,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "LADDERS_PHYS",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -176,9 +172,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "LADDERS_PHYS",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -234,8 +228,6 @@
     ".roamTarget",
     ".x",
     ".y",
-    "LADDERS_PHYS",
-    "NAV_GRAPH_VER",
     "userZonesSaveTimer"
    ],
    "map_via_calls": [
@@ -272,8 +264,6 @@
     ".roamTarget",
     ".x",
     ".y",
-    "LADDERS_PHYS",
-    "NAV_GRAPH_VER",
     "userZonesSaveTimer"
    ],
    "map_via_calls": [
@@ -308,7 +298,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -316,14 +305,14 @@
     ".roamTarget",
     ".x",
     ".y",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast"
+    "beliefLast",
+    "beliefSeen",
+    "zoneLayerRebuildTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -358,7 +347,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -366,14 +354,14 @@
     ".roamTarget",
     ".x",
     ".y",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
     "belief",
-    "beliefLast"
+    "beliefLast",
+    "beliefSeen",
+    "zoneLayerRebuildTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -490,7 +478,8 @@
    "map_via_calls": [
     "BUILTIN_OFF",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -549,7 +538,8 @@
    "map_via_calls": [
     "BUILTIN_OFF",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -574,7 +564,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -599,7 +590,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -628,7 +620,8 @@
    "map_via_calls": [
     "BUILTIN_OFF",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -653,7 +646,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -680,7 +674,8 @@
    "map_via_calls": [
     "BUILTIN_OFF",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -709,7 +704,8 @@
    "map_via_calls": [
     "BUILTIN_OFF",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -736,7 +732,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -778,7 +775,6 @@
     "._lkZ",
     "._nv",
     ".alive",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -786,12 +782,13 @@
     ".roamTarget",
     ".x",
     ".y",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
-    "REACH_SRC"
+    "REACH_SRC",
+    "belief",
+    "beliefLast",
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -803,7 +800,8 @@
     "T_SPAWN",
     "ZONE_CENTROIDS",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -828,7 +826,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -855,7 +854,6 @@
     "._lkZ",
     "._nv",
     ".alive",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -863,12 +861,13 @@
     ".roamTarget",
     ".x",
     ".y",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
-    "REACH_SRC"
+    "REACH_SRC",
+    "belief",
+    "beliefLast",
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -880,7 +879,8 @@
     "T_SPAWN",
     "ZONE_CENTROIDS",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -908,7 +908,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -933,7 +934,6 @@
     "._lkZ",
     "._nv",
     ".alive",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -941,12 +941,13 @@
     ".roamTarget",
     ".x",
     ".y",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
-    "REACH_SRC"
+    "REACH_SRC",
+    "belief",
+    "beliefLast",
+    "beliefSeen"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -959,7 +960,8 @@
     "ZONE_CENTROIDS",
     "ZONE_SHAPES",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -1001,7 +1003,8 @@
    "map_via_calls": [
     "ZONE_NAMES",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -1026,7 +1029,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -1051,7 +1055,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -1079,7 +1084,8 @@
    "map_via_calls": [
     "ZONE_NAMES",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -1109,7 +1115,6 @@
     "._lkZ",
     "._nv",
     ".alive",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1118,11 +1123,12 @@
     ".x",
     ".y",
     ".z",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
-    "REACH_E"
+    "REACH_E",
+    "REACH_SRC",
+    "belief",
+    "beliefLast"
    ],
    "map_via_calls": [
     "BUILTIN_OFF",
@@ -1167,7 +1173,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1176,13 +1181,14 @@
     ".x",
     ".y",
     ".z",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief"
+    "belief",
+    "beliefLast",
+    "beliefSeen",
+    "userZonesSaveTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1220,7 +1226,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1229,13 +1234,14 @@
     ".x",
     ".y",
     ".z",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief"
+    "belief",
+    "beliefLast",
+    "beliefSeen",
+    "zoneLayerRebuildTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1279,7 +1285,6 @@
     "._lkPt",
     "._lkTop",
     "._lkZ",
-    ".idx",
     ".path",
     ".pathIdx",
     ".roamChecking",
@@ -1288,13 +1293,14 @@
     ".x",
     ".y",
     ".z",
-    "LADDERS_PHYS",
     "LAST_CLEAR",
-    "NAV_GRAPH_VER",
     "REACH",
     "REACH_E",
     "REACH_SRC",
-    "belief"
+    "belief",
+    "beliefLast",
+    "beliefSeen",
+    "userZonesSaveTimer"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1332,9 +1338,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "LADDERS_PHYS",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1372,9 +1376,7 @@
    "game_via_calls": [
     ".path",
     ".pathIdx",
-    ".z",
-    "LADDERS_PHYS",
-    "NAV_GRAPH_VER"
+    ".z"
    ],
    "map_via_calls": [
     "CLIMB_BY_EDGE",
@@ -1896,7 +1898,7 @@
   },
   {
    "file": "map-cover.js",
-   "line": 391,
+   "line": 407,
    "what": "событие",
    "el": "cv",
    "ev": "mousemove",
@@ -1915,13 +1917,14 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
   {
    "file": "map-cover.js",
-   "line": 405,
+   "line": 421,
    "what": "событие",
    "el": "cv",
    "ev": "mouseleave",
@@ -1937,7 +1940,7 @@
   },
   {
    "file": "map-cover.js",
-   "line": 406,
+   "line": 422,
    "what": "событие",
    "el": "cv",
    "ev": "mousedown",
@@ -1948,7 +1951,9 @@
    ],
    "direct_game": [],
    "direct_fields": [],
-   "direct_map": [],
+   "direct_map": [
+    "chkWallbang"
+   ],
    "game_via_calls": [
     "._nv",
     ".alive",
@@ -1956,13 +1961,14 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
   {
    "file": "map-cover.js",
-   "line": 430,
+   "line": 446,
    "what": "событие",
    "el": "#chkWallbang",
    "ev": "change",
@@ -1981,7 +1987,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -2128,7 +2135,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -2155,7 +2163,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -2180,7 +2189,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -3589,7 +3599,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -3635,7 +3646,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -3676,7 +3688,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -3734,7 +3747,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -3764,7 +3778,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -6307,7 +6322,8 @@
     "NAV_GAPS",
     "NAV_GAP_AT",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -6429,7 +6445,8 @@
     "NAV_GAPS",
     "NAV_GAP_AT",
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": true
   },
@@ -6555,7 +6572,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -6913,7 +6931,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -6973,7 +6992,8 @@
    ],
    "map_via_calls": [
     "_WB",
-    "_WBn"
+    "_WBn",
+    "chkWallbang"
    ],
    "localStorage": false
   },
@@ -7178,7 +7198,7 @@
     "damage.js:168",
     "damage.js:168",
     "shoot.js:69",
-    "round.js:185",
+    "round.js:186",
     "tick-step.js:30",
     "modes.js:152",
     "modes.js:159",
@@ -7218,12 +7238,14 @@
     "knowledge.js:143",
     "look.js:39",
     "look.js:39",
-    "look-arbiter.js:213",
-    "look-arbiter.js:213",
-    "contact.js:438",
-    "contact.js:438",
-    "lineups.js:340",
-    "lineups.js:348",
+    "look-arbiter.js:215",
+    "look-arbiter.js:215",
+    "look-arbiter.js:220",
+    "look-arbiter.js:220",
+    "contact.js:445",
+    "contact.js:445",
+    "lineups.js:357",
+    "lineups.js:379",
     "move.js:26",
     "move.js:26",
     "trace.js:9",
@@ -7289,6 +7311,40 @@
    ]
   },
   {
+   "var": "LABREC",
+   "class": "диагностика",
+   "read_by_core": [
+    "lab-rec.js:12",
+    "lab-rec.js:23",
+    "lab-rec.js:27",
+    "lab-rec.js:53",
+    "lab-rec.js:69",
+    "lab-rec.js:95",
+    "lab-rec.js:104",
+    "lab-rec.js:104",
+    "lab-rec.js:117"
+   ]
+  },
+  {
+   "var": "LABREC_HOOKED",
+   "class": "диагностика",
+   "read_by_core": [
+    "lab-rec.js:11"
+   ]
+  },
+  {
+   "var": "LAB_CH_NAME",
+   "class": "показ",
+   "read_by_core": [
+    "lab-chapters.js:54"
+   ]
+  },
+  {
+   "var": "LAB_SIT_NAME",
+   "class": "показ",
+   "read_by_core": []
+  },
+  {
    "var": "LOG_DIRTY",
    "class": "показ",
    "read_by_core": []
@@ -7299,19 +7355,19 @@
    "read_by_core": [
     "look.js:39",
     "look.js:40",
-    "look.js:358",
+    "look.js:360",
     "look-arbiter.js:5",
-    "look-arbiter.js:212",
-    "turn.ts:136"
+    "look-arbiter.js:214",
+    "turn.ts:137"
    ]
   },
   {
    "var": "NADE_SOLVE_MS",
    "class": "диагностика",
    "read_by_core": [
-    "throw.js:46",
-    "throw.js:46",
-    "throw.js:46"
+    "throw.js:56",
+    "throw.js:56",
+    "throw.js:56"
    ]
   },
   {
@@ -7375,14 +7431,14 @@
    "var": "RUN_MATCH_SUB",
    "class": "диагностика",
    "read_by_core": [
-    "round.js:318"
+    "round.js:319"
    ]
   },
   {
    "var": "SANDBOX",
    "class": "показ",
    "read_by_core": [
-    "round.js:184",
+    "round.js:185",
     "move.js:122",
     "move.js:123",
     "tick-step.js:29",
@@ -7437,8 +7493,8 @@
    "var": "WARM",
    "class": "показ",
    "read_by_core": [
-    "round.js:100",
-    "round.js:100",
+    "round.js:101",
+    "round.js:101",
     "modes.js:56",
     "modes.js:60",
     "modes.js:61",
@@ -7477,8 +7533,8 @@
     "damage.js:297",
     "damage.js:297",
     "damage.js:297",
-    "decide.js:315",
-    "round.js:107",
+    "decide.js:347",
+    "round.js:108",
     "modes.js:243"
    ]
   },
@@ -7512,8 +7568,8 @@
    "var": "soundPings",
    "class": "показ",
    "read_by_core": [
-    "round.js:107",
-    "round.js:270",
+    "round.js:108",
+    "round.js:271",
     "tick-jump.js:10",
     "tick-step.js:163",
     "tick-step.js:167",
@@ -7542,8 +7598,8 @@
     "shoot.js:400",
     "shoot.js:425",
     "shoot.js:425",
-    "round.js:107",
-    "round.js:269",
+    "round.js:108",
+    "round.js:270",
     "modes.js:243",
     "src/snapshot.js:238",
     "src/snapshot.js:238"

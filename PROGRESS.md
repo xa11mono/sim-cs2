@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 4 (4A + 4B) завершена и верифицирована; переход к Фазе 5).
+Последнее обновление: 2026-12-09 (Фаза 5 завершена и верифицирована; переход к Фазе 6).
 
 ## 1. Состояние репозитория и окружения
 
@@ -126,6 +126,32 @@
   - `python tools/dev/verify_fast.py --no-cache`: `8/8 PASS` (`v653_tests` 115.52s, включая все тесты 4A, 4B и Wave 3B).
   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` (`I-05: 1`, `I-31: 3`) и `dist/sim-ancient.html --strict --ticks=4000` (`I-05: 2`, `I-31: 61`): оба `EXIT 0`.
 - **Следующий шаг:** Фаза 5 (Единая гранатная система — `UtilityCoordinator`, `AD-08`, `DEF-D09..D11`, отметки `2, 9, 15`).
+
+## 2h. Итоги Фазы 5 (завершена)
+
+1. **Что исправлено и подтверждено:**
+   - **Экономика, закупка и резерв раскидки (`DEF-D11`, отметки 2 и 15):** в `engine/team/economy.js` добавлено поле `.force` в `enemyEcoGuess(team)`, `awpSwap(team)` и подбор `SSG` в `buyForPlayer` переведены на единую `isSniper(b)`, `teamDrops(team, type)` расширена на `force` и `half`, на `pistol` снят потолок `pCap = 4`; в `engine/nades/smoke.js` `NADE_WISH_PRO.awp` увеличен с 2 до 4 гранат, в `buyNades` сняты потолки `2`/`3` на `half`/`force` и лишний `+ 200` поверх `keepHF`; в `engine/match/round.js` `buyPhase()` вызывает `teamDrops` на `full`/`force`/`half` и `teamNadeTopUp` после закупки игроков; в `engine/nades/plan.js` `teamNadePlan` учитывает `maxFullSm`, ставит `m === "exec"` смоки первыми с исключением `lurker` и учётом реального бюджета `minGear`/`freeBud` и сохранённых `carry`, добавлены `npResolveExtra` и `teamNadeTopUp`.
+   - **Единый `UtilityCoordinator`, централизация `assignNade` и 3D-проверки (`AD-08`, `DEF-D09`, отметка 9):** в `engine/nades/throw-checks.js` реализованы 3D `smokeCovered(x, y, team, z)`, `inferNadeGoal`, `utilGoalDup` и единый вход `assignNadeDo` с полями `goal`, `source`, `planEpoch`, очередью/перебитием и проверками `luBehind`/`luPathUnsafe`/`npCanUse`/`utilGoalDup`; в `engine/nades/plan.js` реализованы `utilityEpochPrune(team, curEpoch)` и `utilityCoordTick(tt, ct, carrier)`, переведены `nadeAskFlash`/`execPlanBuild`/`naiPickAndAssign` строго на `assignNade`, в `naiPickAndAssign` добавлен обязательный вызов `npCanUse` и `utilGoalDup`, в `naiTacticalTickT` `insta` привязана к `npm = "now"`; в `engine/nades/lineups.js` `lineupTick` вызывает `utilityCoordTick`, добавлена 3D-проверка пути по навмешу с 6-аргументным `hasLOS` и высотой дыма `|midZ - s.z| <= 128` в `luPathUnsafe`, 3D `luBehind` и `navOnlyZ`; в `engine/nades/decide.js`, `engine/bot/contact.js`, `engine/team/lurker.js`, `engine/team/ct-early.js` перебираются свободные кандидаты и обрабатывается `.ok` (закрыты все 13 непрочитанных `assignNade` в `rebuild/unread_results.json`, `80 -> 67`).
+   - **Бюджет `nadeSolve`, `runupTick` и 3D `exec-sync` (`DEF-D10`):** в `engine/nades/throw.js` добавлены `NADE_SOLVE_PAID`, `nadeSolveRoundReset`, `NADE_BUDGET_EXEC = 3`, `nadeBudgetLeft`, при cache-хите `nadeSolve` не тратится `NADE_TICK.n` при сохранении детерминизма; в `engine/nades/throw-checks.js` `runupTick` и `updateNadeTask1` проверяют `.ok` у `setPost`, а сброс поста разрешён только при `b.post.tag === "lineup"`; в `engine/nades/exec-sync.js` добавлены координата `ez` и 3D проверка `dz > tolZ` в `exuLanded`, поиск запасного лайнапа `naiSafeAltLineup` в `exuBackup`/`exuReassign` и компенсирующая флешка выхода в `exuTick`.
+   - **Реестры и публикации:** обновлены `rebuild/cards.json`, `rebuild/state_classes.json` (удалены `b:exec`/`b:exu`, добавлены `g:NADE_BUDGET_EXEC`/`g:NADE_SOLVE_PAID`, `не размечено 0`), `rebuild/field_writers.json`, `rebuild/unread_results.json` (`80 -> 67`), `rebuild/build_rules_known.json`, `rebuild/gen/frame.json`, пересчитаны `data/maps/mirage/nadeguess.json` (`312` подборов) и `data/maps/ancient/nadeguess.json` (`160` подборов), пересобраны `mirage-radar.html` и `ancient-radar.html`, тест Фазы 5 включён в `tools/dev/verify_fast.py`.
+2. **Какие старые механизмы удалены или изолированы:**
+   - Удалены прямые записи `b.nadeTask = ...` / `b.nadeTask = null` вне `assignNadeDo`/`nadeTaskEnd` в `engine/nades/lineups.js` и `engine/nades/exec-sync.js` (писателей `nadeTask` сокращено до `5` законных мест).
+   - Удалён дублирующий вызов `execPlanBuild` из `engine/nades/decide.js` (остался единый вход через `utilityCoordTick`).
+   - Сняты жёсткие старые потолки гранат `2`/`3`/`4` на `half`/`force`/`pistol` в `smoke.js`/`economy.js` и потолок `2` гранат для `awp`; удалён безусловный `clearPost` из `runupTick` и устаревшая отметка закупленного докупа как `m: "now"`.
+3. **Какие новые архитектурные гарантии введены:**
+   - Единственный вход назначения гранат `assignNadeDo` с обязательными полями `goal` и `source`, дедупликацией `utilGoalDup`, проверкой резерва `npCanUse`, 3D-безопасностью маршрута и чтением результата `{ok, why}` во всех вызывающих (`0` непрочитанных `assignNade`).
+   - Единый координатор `utilityCoordTick` + `utilityEpochPrune` синхронизирует время жизни гранатных задач с `teamTac.T.planEpoch` при переколах.
+   - Согласованный цикл `economy.js` (`enemyEcoGuess.force`, единый `isSniper`, `teamDrops` и на `force`/`half`) → `buyNades` → `teamNadeTopUp` гарантирует наличие `exec`-смоков и утилиты при достаточном бюджете.
+4. **Чем доказано соблюдение этих гарантий:**
+   - `rebuild/perf-audit/v653_phase5/before_test_fail.txt` (`0/5` pass BEFORE) → `rebuild/perf-audit/v653_phase5/after_test_pass.txt` (`5/5` pass AFTER в `tools/tests/v653_phase5_utility_economy.test.js`, Mirage & Ancient).
+   - Мутационная проверка `rebuild/perf-audit/v653_phase5/mutation_check.json`: `5/5` мутаций (`M5.1..M5.5`) перехвачены целевыми тестами (`KILLED: true`).
+   - `node tools/sim.js check` (`EXIT 0`), `python -u tools/dev/verify_fast.py --no-cache` (`8/8 PASS`).
+   - `node tools/measure/inv_run.js dist/sim-mirage.html --strict --ticks=4000` и `dist/sim-ancient.html --strict --ticks=4000`: оба `EXIT 0`.
+5. **Какие регрессии обнаружены и устранены:**
+   - После изменения инвентаря CT экономикой Фазы 5 проявился скрытый дефект в `engine/nades/decide.js` (`ctTake`), приводивший к провалу `T1A.1`: при наличии у ближайшего CT и `he`, и `inc`, отказ `assignNade(..., "he")` по `heAreaEval` (`риск HE по союзнику`) не передавал попытку на `fireNadeOwned`, а `near.slice(0, 2)` отсекал остальных кандидатов. Исправлено на цикл по `near` до `takeCnt < 2` с переходом на `fireNadeOwned(nb)`; после правки пройдены `T1A.1..T1A.6` (`6/6 PASS`), `T5.1..T5.5` (`5/5 PASS`) и полный `verify_fast.py --no-cache` (`8/8 PASS`).
+6. **Какие требования остаются открытыми:**
+   - Фаза 6: `AD-01`, остаток `AD-03`/`AD-04`/`AD-06`, `DEF-E08`, `RISK-03, 04, 05, 07, 08, 10, 11, 12`, `LEG-02..08`.
+   - Фаза 7: полноценное выполнение 4 исходных ТЗ и независимая повторная приёмка всех 20 пользовательских отметок (`MARK-01..20`) на Mirage и Ancient, включая контрольный Mirage A Split, живую проверку на `8081` и активный `meta_know` (`c4move`/`c4show`).
 
 ## 2a. Что уже выполнено и подтверждено (Wave 0–4)
 

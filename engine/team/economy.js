@@ -119,7 +119,8 @@ function enemyEcoGuess(team){
   var guns = ms.filter(function(b){ var c = ecoKnowRow(team, b.id).carry; return c && WEAPONS[c].tier >= 5; }).length; // сохранили винтовки (видели)
   var full = guns >= 3 || avg >= 4200;
   var eco = !full && guns <= 1 && avg < 2300;
-  return {avg:avg, full:full, eco:eco, guns:guns};
+  var force = !full && !eco;
+  return {avg:avg, full:full, eco:eco, force:force, guns:guns};
 }
 // (v559, В76 ч.2, владелец 11.11: «у раунда своя цель — не всегда выиграть; цель меняется по событиям») цель раунда команды — из того, что
 // она знает: свой закуп, закуп соперника по увиденному оружию (antiEco, 410: читается по первым контактам — меняется по ходу раунда).
@@ -349,13 +350,13 @@ function buyForPlayer(b, type, idx){
     // Докупаем утилити на остаток денег после кевлара/плана пистолетки, чтобы не оставлять $500–$600 неиспользованными
     if(b.money >= 200){
       if(!b.nades) nadeSetNades(b, emptyNades());
-      var pCap = b.team === "CT" ? 2 : 3;
-      var pOrder = b.team === "T" ? ["smoke", "flash", "he", "flash", "molly"] : ["he", "flash", "smoke"];
+      var pCap = 4;
+      var pOrder = b.team === "T" ? ["smoke", "flash", "he", "flash", "molly"] : ["he", "flash", "smoke", "flash"];
       for(var pi = 0; pi < pOrder.length && b.money >= 200 && nadeTotalCount(b.nades) < pCap; pi++){
         var pRaw = pOrder[pi], pNt = isFireNade(pRaw) ? fireNadeForTeam(b.team) : pRaw, pPr = nadePrice(pNt, b.team);
         var pSlot = pNt === "flash" ? b.nades.flash < 2 : isFireNade(pNt) ? fireNadeCount(b.nades) < 1 : b.nades[pNt] < 1;
         if(!pSlot || b.money < pPr) continue;
-        if(isFireNade(pNt) && nadeTotalCount(b.nades) >= 2) continue;
+        if(isFireNade(pNt) && nadeTotalCount(b.nades) >= 2 && b.money < pPr + 200) continue;
         economySetMoney(b, b.money - pPr); nadeChangeStock(b.nades, pNt, 1); npBought(b, pNt);
       }
     }
@@ -374,7 +375,7 @@ function buyForPlayer(b, type, idx){
     buyArmor(b, false, ARMOR_REBUY.force);
     var cur0 = b.primary ? WEAPONS[b.primary].tier : -1, rf = rifleFor(b.team, b), smg = smgFor(b.team, b);
     // (7) снайпер на форсе — скаут (дёшево, ваншот в голову, точен на ходу)
-    var sniperRole = b.tRole === "awp" || (b.team === "CT" && b.tRole === "mid");
+    var sniperRole = typeof isSniper === "function" ? isSniper(b) : (b.tRole === "awp" || (b.team === "CT" && b.tRole === "mid"));
     if(cur0 < 5 && sniperRole && b.money < rf.price + 300 && b.money >= WEAPONS.SSG.price + ARMOR_PRICE) buyItem(b, "SSG");
     if(cur0 < 4 && !(b.primary === "SSG")){
       // (v271) дешёвая винтовка вместо ПП — доли у про на форсе (tools/pro/buy_pro.py): T Galil 22% против ПП 20%,
@@ -417,29 +418,59 @@ function buyForPlayer(b, type, idx){
 // снайперу). Снайпер — роль awp у T, мидер у CT (как awpAllowed, 450)
 function awpSwap(team){
   var mates = bots.filter(function(b){ return b.team === team; });
-  var sn = mates.filter(function(b){ return (b.tRole === "awp" || (team === "CT" && b.tRole === "mid")) && b.primary !== "AWP"; })[0];
-  var hold = mates.filter(function(b){ return b !== sn && b.primary === "AWP" && !(b.tRole === "awp" || (team === "CT" && b.tRole === "mid")); })[0];
+  var isSn = function(b){ return typeof isSniper === "function" ? isSniper(b) : (b.tRole === "awp" || (team === "CT" && b.tRole === "mid")); };
+  var sn = mates.filter(function(b){ return isSn(b) && b.primary !== "AWP"; })[0];
+  var hold = mates.filter(function(b){ return b !== sn && b.primary === "AWP" && !isSn(b); })[0];
   if(!sn || !hold) return;
   var give = sn.primary || null; equipmentSetPrimary(sn, "AWP"); equipmentSetPrimary(hold, give);
   logEvent(hold.id+" отдал AWP "+sn.id+(give ? ", взял "+WEAPONS[give].name : ""));
   FREEZE_FX.push({kind:"drop", from:hold.id, to:sn.id, key:"AWP", t:tick});
   if(give) FREEZE_FX.push({kind:"drop", from:sn.id, to:hold.id, key:give, t:tick});
 }
-function teamDrops(team){
+function teamDrops(team, type){
+  type = type || "full";
   var mates = bots.filter(function(b){ return b.team === team; });
-  mates.forEach(function(poor){
-    var rifle = rifleFor(team, poor);
-    var cur = poor.primary ? WEAPONS[poor.primary].tier : -1;
-    // (v442, док владельца 27.10, р7: у TN1R 3500 — «на AK хватает», купил броню и Galil, у magixx осталось 9650) хватает ли — на винтовку
-    // с бронёй (fullNeed), а не на одну винтовку
-    if(cur >= 6 || poor.money >= fullNeed(poor)) return;
-    var rich = mates.filter(function(m){ return m !== poor && m.money - rifle.price >= fullNeed(m); })
-                    .sort(function(a,b){ return b.money - a.money; })[0];
-    if(!rich) return;
-    economySetMoney(rich, rich.money - (rifle.price)); equipmentSetPrimary(poor, rifle.key);
-    logEvent(rich.id+" дропнул "+rifle.name+" → "+poor.id);
-    FREEZE_FX.push({kind:"drop", from:rich.id, to:poor.id, key:rifle.key, t:tick});   // (v321, М14) видно на радаре
-  });
+  if(type === "full"){
+    mates.forEach(function(poor){
+      var rifle = rifleFor(team, poor);
+      var cur = poor.primary ? WEAPONS[poor.primary].tier : -1;
+      // (v442, док владельца 27.10, р7: у TN1R 3500 — «на AK хватает», купил броню и Galil, у magixx осталось 9650) хватает ли — на винтовку
+      // с бронёй (fullNeed), а не на одну винтовку
+      if(cur >= 6 || poor.money >= fullNeed(poor)) return;
+      var rich = mates.filter(function(m){ return m !== poor && m.money - rifle.price >= fullNeed(m); })
+                      .sort(function(a,b){ return b.money - a.money; })[0];
+      if(!rich) return;
+      economySetMoney(rich, rich.money - (rifle.price)); equipmentSetPrimary(poor, rifle.key);
+      logEvent(rich.id+" дропнул "+rifle.name+" → "+poor.id);
+      FREEZE_FX.push({kind:"drop", from:rich.id, to:poor.id, key:rifle.key, t:tick});   // (v321, М14) видно на радаре
+    });
+    return;
+  }
+  if(type === "force" || type === "half"){
+    var nextInc = nextLossIncome(team), bonus = !!(teamEco[team] && teamEco[team].bonus);
+    mates.forEach(function(poor){
+      var cur = poor.primary ? WEAPONS[poor.primary].tier : -1;
+      var smg = smgFor(team, poor);
+      if(cur >= 4 || poor.money >= smg.price + ARMOR_PRICE) return;
+      var cheapW = WEAPONS[team === "CT" ? "FAMAS" : "GALIL"];
+      var reserveFor = function(m){
+        var baseKeep = (type === "half" && !bonus) ? Math.max(0, fullNeed(m) - nextInc) : 0;
+        var hasGun = m.primary && WEAPONS[m.primary] && WEAPONS[m.primary].tier >= 4;
+        var selfGun = hasGun ? 0 : smgFor(team, m).price;
+        var selfArm = armorHpOf(m) >= ARMOR_REBUY[type] ? 0 : ARMOR_PRICE;
+        return baseKeep + selfGun + selfArm + 400;
+      };
+      var richCheap = mates.filter(function(m){ return m !== poor && m.money - cheapW.price >= reserveFor(m) + 1200; })
+                           .sort(function(a,b){ return b.money - a.money; })[0];
+      var dropW = richCheap ? cheapW : smg;
+      var rich = richCheap || mates.filter(function(m){ return m !== poor && m.money - dropW.price >= reserveFor(m); })
+                                   .sort(function(a,b){ return b.money - a.money; })[0];
+      if(!rich) return;
+      economySetMoney(rich, rich.money - dropW.price); equipmentSetPrimary(poor, dropW.key);
+      logEvent(rich.id+" дропнул "+dropW.name+" → "+poor.id+" ("+type+")");
+      FREEZE_FX.push({kind:"drop", from:rich.id, to:poor.id, key:dropW.key, t:tick});
+    });
+  }
 }
 
 // AWP: у каждой команды свой снайпер (у T — роль AWP, у CT — мидер). Раньше

@@ -160,16 +160,23 @@ var SOLO_LU_PATH = 900;   // px пути (≈ 6 с бега) — проектн�
 function lineupTick(){
   if(roundState !== "live" || !teamTac.T) return;
   var tt = teamTac.T, ct = teamTac.CT, since = tick - roundStartTick, _luSpotC = {};
-  if((tt.phase === "execute" || preExecNow(tt) || preExecWalk(tt)) && typeof execPlanBuild === "function"){
-    execPlanBuild(tt, bomb && bomb.state === "carried" ? bomb.carrier : null, "T");
+  if(typeof utilityCoordTick === "function"){
+    utilityCoordTick(tt, ct, bomb && bomb.state === "carried" ? bomb.carrier : null);
+  } else {
+    if((tt.phase === "execute" || preExecNow(tt) || preExecWalk(tt)) && typeof execPlanBuild === "function"){
+      execPlanBuild(tt, bomb && bomb.state === "carried" ? bomb.carrier : null, "T");
+    }
+    if(typeof naiTacticalTickCT === "function") naiTacticalTickCT(ct, since);
+    if(typeof naiTacticalTickT === "function") naiTacticalTickT(tt, bomb && bomb.state === "carried" ? bomb.carrier : null, since);
   }
-  if(typeof naiTacticalTickCT === "function") naiTacticalTickCT(ct, since);
-  if(typeof naiTacticalTickT === "function") naiTacticalTickT(tt, bomb && bomb.state === "carried" ? bomb.carrier : null, since);
   allLineups().forEach(function(L){
     var key = "lu"+L.id; if(nadeFlags[key]) return;
     if(L.team === "T" && L.trigger === "exec" && tt._execPlan && tt._execPlan.site === tt.site && tt._execPlan.slotsAssigned > 0){
       if(L.type === "smoke" && tt._execPlan.critCount >= 2){ nadeFlags[key] = true; return; }
-      if(bots.some(function(o){ return o.alive && o.team === L.team && o.nadeTask && o.nadeTask.comboId && o.nadeTask.type === L.type && DM.hypot(o.nadeTask.x - L.to.x, o.nadeTask.y - L.to.y) < 180; })){
+      if(bots.some(function(o){
+        if(o.team !== L.team) return false;
+        return o.alive && o.nadeTask && o.nadeTask.comboId && o.nadeTask.type === L.type && DM.hypot(o.nadeTask.x - L.to.x, o.nadeTask.y - L.to.y) < 180;
+      })){
         nadeFlags[key] = true; return;
       }
     }
@@ -206,6 +213,7 @@ function lineupTick(){
     // (v438) цель уже закрыта смоком (свой смок рядом — облака перекрылись бы, smokeCovered) — второй туда не летит, лайнап закрыт
     if(go && L.type === "smoke" && smokeCovered(L.to.x, L.to.y, L.team)){ nadeFlags[key] = true; return; }
     var lt = nadeCanonType(L.type);
+    if(go && typeof utilGoalDup === "function" && utilGoalDup(L.team, lt, L.to, {lineup: true})) return;
     // (v438, док владельца 27.10: m0NESY 5 с стоял с молотовом на точке — в 57 ед. от места падения стоял kyousuke) HE / молотов — не туда,
     // где стоит или куда идёт свой: ждёт, пока место освободится (момент лайнапа держит своё окно)
     if(go && (isFireNade(lt) || lt === "he")){ var Rk = (isFireNade(lt) ? fireRangePx(lt === "molly" && L.team === "CT" ? "inc" : lt) : NADE[lt].radius) + 40;
@@ -281,18 +289,17 @@ function lineupTick(){
       // (v519, пак 09.11 п.14; Р-23: «игрока тащит с другого конца карты кинуть гранату») раскид одним — только из точек броска в пределах
       // SOLO_LU_PATH по пути от него; дальше — кидает тот, кому ближе (как обычно)
       if(luHasStock(solo, busyN + 1) && !solo.planting && (solo.nadeQueue||[]).length < 4 && !onTSite(solo) && !luPathUnsafe(solo, L.from) && pathLenTo(solo, L.from.x, L.from.y) <= SOLO_LU_PATH){
-        nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
-        if(!solo.nadeTask){
-          var sP = Math.max(7, Math.ceil(pathLenTo(solo, L.from.x, L.from.y)/SPEED + LU_REACH_PAD));
-          var sNB = tt.phase === "setup" && !preExecNow(tt) ? tt.execTick - 4*TICK_HZ : 0; if(sNB) sP = Math.max(sP, Math.ceil((sNB - tick)/TICK_HZ) + LU_REACH_PAD);   // (Д27)
-          solo.nadeTask = {notBefore: sNB,type:sTp, x:L.to.x, y:L.to.y, from:{x:L.from.x, y:L.from.y}, until: tick + sP*TICK_HZ, why:"лайнап «"+(L.name||LU_TYPE[sTp])+"»", start:tick, lob:true, range:4000, now:true, lineup:true, exec:lt === "smoke", npm:luM};
-          nadeTaskObserved(solo);
-          logEvent(solo.id+": раскид — идёт на «"+(L.name||LU_TYPE[sTp])+"»");
-        } else {
-          nadeAppendQueued(nadeSetNadeQueue(solo, solo.nadeQueue || []), {type:sTp, x:L.to.x, y:L.to.y, from:{x:L.from.x, y:L.from.y}, why:"лайнап «"+(L.name||LU_TYPE[sTp])+"»", lineup:true, exec:true, npm:luM});
-          logEvent(solo.id+": раскид — следом «"+(L.name||LU_TYPE[sTp])+"»");
+        var sP = Math.max(7, Math.ceil(pathLenTo(solo, L.from.x, L.from.y)/SPEED + LU_REACH_PAD));
+        var sNB = tt.phase === "setup" && !preExecNow(tt) ? tt.execTick - 4*TICK_HZ : 0; if(sNB) sP = Math.max(sP, Math.ceil((sNB - tick)/TICK_HZ) + LU_REACH_PAD);   // (Д27)
+        var sRes = assignNade(solo, sTp, L.to, "лайнап «"+(L.name||LU_TYPE[sTp])+"»", {
+          allowQueue: true, maxQueue: 4, lineup: true, from: L.from, until: tick + sP*TICK_HZ, notBefore: sNB,
+          exec: lt === "smoke", npm: luM, luZ: luZ, site: tt && tt.site, skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
+        });
+        if(sRes.ok){
+          nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
+          logEvent(solo.id + (sRes.queued ? ": раскид — следом «" : ": раскид — идёт на «") + (L.name||LU_TYPE[sTp]) + "»");
+          return;
         }
-        return;
       }
     }
     if(execT && cand && (cand.tRole === "entry" || cand.tRole === "awp") && bots.some(function(b){ return okBot(b) && utilRole(b) && b.nadeTask && b.nadeTask.lineup; })) cand = null;
@@ -303,10 +310,15 @@ function lineupTick(){
         .sort(function(a, b2){ return (utilRole(a) ? 0 : 400) + cost(a) - (utilRole(b2) ? 0 : 400) - cost(b2); })[0];
       if(qb){
         var qTp = luRealType(qb);
-        nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
-        nadeAppendQueued(nadeSetNadeQueue(qb, qb.nadeQueue || []), {type:qTp, x:L.to.x, y:L.to.y, from:{x:L.from.x, y:L.from.y}, why:"лайнап «"+(L.name||LU_TYPE[qTp])+"»", lineup:true, exec:true, npm:luM});
-        logEvent(qb.id+": следом кинет «"+(L.name||LU_TYPE[qTp])+"»");
-        return;
+        var qRes = assignNade(qb, qTp, L.to, "лайнап «"+(L.name||LU_TYPE[qTp])+"»", {
+          allowQueue: true, lineup: true, from: L.from, exec: lt === "smoke", npm: luM, luZ: luZ, site: tt && tt.site,
+          skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
+        });
+        if(qRes.ok){
+          nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
+          logEvent(qb.id+": следом кинет «"+(L.name||LU_TYPE[qTp])+"»");
+          return;
+        }
       }
     }
     // (В142, v579) CT: хозяин цели по плану занят своим лайнапом (идёт кидать другую гранату) — эта встаёт ему в очередь, если её точка броска
@@ -318,10 +330,15 @@ function lineupTick(){
         return luHasStock(b, need) && DM.hypot(t.from.x-F.x, t.from.y-F.y) < EXEC_QUEUE_R; })[0];
       if(ow){
         var OS = spotOf(ow), oTp = luRealType(ow);
-        nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
-        nadeAppendQueued(nadeSetNadeQueue(ow, ow.nadeQueue || []), {type:oTp, x:OS.to.x, y:OS.to.y, from:{x:OS.from.x, y:OS.from.y}, why:"лайнап «"+(OS.name||LU_TYPE[oTp])+"»", lineup:true, npm:luM, luL:L, luId:OS.id});
-        logEvent(ow.id+": следом кинет «"+(OS.name||LU_TYPE[oTp])+"»");
-        return;
+        var oRes = assignNade(ow, oTp, OS.to, "лайнап «"+(OS.name||LU_TYPE[oTp])+"»", {
+          allowQueue: true, lineup: true, from: OS.from, exec: false, npm: luM, luZ: luZ, luL: L, luId: OS.id,
+          skipSelfWhy: true, skipPlanOwner: true, skipRouteCheck: true, source: "pro_lineup"
+        });
+        if(oRes.ok){
+          nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
+          logEvent(ow.id+": следом кинет «"+(OS.name||LU_TYPE[oTp])+"»");
+          return;
+        }
       }
     }
     // раньше флаг "готово" ставился ДО проверки кандидата — если в момент
@@ -340,22 +357,26 @@ function lineupTick(){
       if(DLOG.on) dlogTeam(L.team, "гранаты", "лайнап «" + (L.name||LU_TYPE[L.type]) + "»: некому бросить (нет бойца с гранатой рядом с точкой, по пути) — снят");   // (Р3.3) отсев
       nadeFlags[key] = true; return; // так и не нашли, кто бросит — сдаёмся
     }
-    nadeFlags[key] = true;
-    nadeFlags["luok"+L.id] = true; proGroupDone(L);
     // (v340, отметка владельца: sh1ro шёл на смок Connector, задание сгорело у уступа — развернулся, «отталкивает») срок — не
     // меньше дороги до точки броска по пути + LU_REACH_PAD с (проектное число); раньше только 7 / 12 / 20 с
     var LS = spotOf(cand), cTp = luRealType(cand);
-    if(DLOG.on) dlogTeam(L.team, "гранаты", "лайнап «" + (L.name||LU_TYPE[cTp]) + "»: бросает " + cand.id + (L.pro && L.grp && npOwner(cand, L) ? " (хозяин по плану)" : L.pro && L.grp ? " (вместо хозяина по плану)" : ""));   // (Р3.3) выбор
-    var luBase = hot ? ((L.trigger === "timed") ? 12 : 7) : 20, luP = buildWaypointPath(cand.baseX, cand.baseY, cand.z, LS.from.x, LS.from.y, 0), luLen = 0, luX = cand.baseX, luY = cand.baseY;
+    var fzCand = typeof navOnlyZ === "function" ? navOnlyZ(LS.from.x, LS.from.y, cand.z) : 0;
+    var luBase = hot ? ((L.trigger === "timed") ? 12 : 7) : 20, luP = buildWaypointPath(cand.baseX, cand.baseY, cand.z, LS.from.x, LS.from.y, fzCand), luLen = 0, luX = cand.baseX, luY = cand.baseY;
     luP.forEach(function(q){ luLen += DM.hypot(q[0]-luX, q[1]-luY); luX = q[0]; luY = q[1]; });
     var luSec = Math.max(luBase, Math.ceil(luLen/(SPEED*weaponSpeedMul(cand)) + LU_REACH_PAD));
     var luNB = execT && tt.phase === "setup" && !preExecNow(tt) ? tt.execTick - 4*TICK_HZ : 0;   // (Д27) раздали заранее — ждёт на точке до preExecNow
     if(luNB) luSec = Math.max(luSec, Math.ceil((luNB - tick)/TICK_HZ) + LU_REACH_PAD);
-    cand.nadeTask = {notBefore: luNB,type:cTp, x:LS.to.x, y:LS.to.y, from:{x:LS.from.x, y:LS.from.y}, until: tick + luSec*TICK_HZ, why:"лайнап «"+(LS.name||LU_TYPE[cTp])+"»",
-                     start:tick, lob:true, range:4000, now:true, lineup:true, exec:execT && lt === "smoke", npm:luM, luL: L.pro && L.grp ? L : null, luId: LS.id};
-    nadeTaskObserved(cand);
-    // (п.14) флешка CT на тайминг — под конкретного выглядывающего (не бросающего): он выйдет на хлопок (throw)
-    if(L.pro && L.team === "CT" && L.trigger === "timed" && lt === "flash"){ var pkr = npPeekReady("CT", L.to, cand); if(pkr) cand.nadeTask.peekFor = pkr.id; }
+    var pkr = (L.pro && L.team === "CT" && L.trigger === "timed" && lt === "flash") ? npPeekReady("CT", L.to, cand) : null;
+    var cRes = assignNade(cand, cTp, LS.to, "лайнап «"+(LS.name||LU_TYPE[cTp])+"»", {
+      lineup: true, from: LS.from, until: tick + luSec*TICK_HZ, notBefore: luNB,
+      exec: execT && lt === "smoke", npm: luM, luZ: luZ, luL: L.pro && L.grp ? L : null, luId: LS.id,
+      site: tt && tt.site, peekFor: pkr ? pkr.id : null, skipSelfWhy: true, skipPlanOwner: true, skipRouteCheck: true,
+      source: L.pro ? "pro_lineup" : "lineup"
+    });
+    if(!cRes.ok) return;
+    nadeFlags[key] = true;
+    nadeFlags["luok"+L.id] = true; proGroupDone(L);
+    if(DLOG.on) dlogTeam(L.team, "гранаты", "лайнап «" + (L.name||LU_TYPE[cTp]) + "»: бросает " + cand.id + (L.pro && L.grp && npOwner(cand, L) ? " (хозяин по плану)" : L.pro && L.grp ? " (вместо хозяина по плану)" : ""));   // (Р3.3) выбор
     logEvent(cand.id+": идёт на лайнап «"+(LS.name||LU_TYPE[cTp])+"»");
   });
 }
@@ -367,21 +388,60 @@ function luOpenToFoe(L){
   if(L._los === undefined) L._los = hasLOS(L.from.x, L.from.y, L.to.x, L.to.y) ? 1 : 0;
   return !!L._los;
 }
-// Маршрут к точке броска проходит через известного врага (только kvLast) или вражеский дым/огонь — не идём туда ради гранаты (Mark 9)
+// Маршрут к точке броска проходит через известного врага (только kvLast) или вражеский дым/огонь — в 3D по реальным точкам пути (Mark 9)
 function luPathUnsafe(b, fromPt){
   if(!b || !fromPt) return false;
   if(DM.hypot(b.x - fromPt.x, b.y - fromPt.y) <= 70) return false;
-  var mx = (b.x + fromPt.x) * 0.5, my = (b.y + fromPt.y) * 0.5;
-  var fz = navOnlyZ(fromPt.x, fromPt.y);
+  var bz = b.z != null ? b.z : visFloorAt(b.x, b.y);
+  var fz = fromPt.z != null ? fromPt.z : (typeof navOnlyZ === "function" ? navOnlyZ(fromPt.x, fromPt.y, bz) : visFloorAt(fromPt.x, fromPt.y));
+  var Q = PATHQ_Q;
+  var wp = (typeof pathQ === "function" && typeof buildWaypointPath === "function")
+    ? pathQ("lpu"+b.team+"|"+Math.round(b.x/Q)+","+Math.round(b.y/Q)+","+Math.round(bz/32)+">"+Math.round(fromPt.x/Q)+","+Math.round(fromPt.y/Q)+","+Math.round(fz/32),
+        function(){ return buildWaypointPath(b.x, b.y, bz, fromPt.x, fromPt.y, fz, b.team); })
+    : [];
+  var samples = [], segs = [];
+  if(wp && wp.length){
+    var px = b.x, py = b.y, pz = bz;
+    for(var wi = 0; wi < wp.length; wi++){
+      var q = wp[wi], qz = q[2] != null ? q[2] : (typeof navOnlyZ === "function" ? navOnlyZ(q[0], q[1], pz) : pz);
+      segs.push({x1: px, y1: py, z1: pz, x2: q[0], y2: q[1], z2: qz});
+      px = q[0]; py = q[1]; pz = qz;
+    }
+    [0.25, 0.5, 0.75].forEach(function(fr){
+      var sIdx = Math.min(wp.length - 1, Math.floor(wp.length * fr));
+      var pt = wp[sIdx], ptz = pt[2] != null ? pt[2] : (typeof navOnlyZ === "function" ? navOnlyZ(pt[0], pt[1], bz) : bz);
+      samples.push({x: pt[0], y: pt[1], z: ptz});
+    });
+  } else {
+    var mx = (b.x + fromPt.x) * 0.5, my = (b.y + fromPt.y) * 0.5;
+    var mz = (bz + fz) * 0.5;
+    samples.push({x: mx, y: my, z: mz});
+    segs.push({x1: b.x, y1: b.y, z1: bz, x2: fromPt.x, y2: fromPt.y, z2: fz});
+  }
   var BL = kvLast(b.team);
   for(var eid in BL){
     var rec = BL[eid];
     if(!rec || tick - rec.tick > 5 * TICK_HZ) continue;
-    if(DM.hypot(rec.x - fromPt.x, rec.y - fromPt.y) < 950 && !smokeBlocks(rec.x, rec.y, fromPt.x, fromPt.y, rec.z, fz) && hasLOS(rec.x, rec.y, fromPt.x, fromPt.y, rec.z)) return true;
-    if(DM.hypot(rec.x - mx, rec.y - my) < 850 && !smokeBlocks(rec.x, rec.y, mx, my, rec.z, b.z) && hasLOS(rec.x, rec.y, mx, my, rec.z) && !hasLOS(rec.x, rec.y, b.x, b.y, rec.z)) return true;
+    var rz = rec.z != null ? rec.z : visFloorAt(rec.x, rec.y);
+    if(DM.hypot(rec.x - fromPt.x, rec.y - fromPt.y) < 950 && !smokeBlocks(rec.x, rec.y, fromPt.x, fromPt.y, rz, fz) && hasLOS(rec.x, rec.y, fromPt.x, fromPt.y, rz, fz)) return true;
+    for(var si = 0; si < samples.length; si++){
+      var mp = samples[si];
+      if(DM.hypot(rec.x - mp.x, rec.y - mp.y) < 850 && !smokeBlocks(rec.x, rec.y, mp.x, mp.y, rz, mp.z) && hasLOS(rec.x, rec.y, mp.x, mp.y, rz, mp.z) && !hasLOS(rec.x, rec.y, b.x, b.y, rz, bz)) return true;
+    }
   }
-  if(DM.hypot(b.x - fromPt.x, b.y - fromPt.y) > 140 && smokes.some(function(s){ var r = smokeRadiusNow(s); return r > 12 && s.team !== b.team && areaSegHits(s, r, b.x, b.y, fromPt.x, fromPt.y); })) return true;
-  if(fires.length && fireOnSeg(b.x, b.y, fromPt.x, fromPt.y, b.z)) return true;
+  if(DM.hypot(b.x - fromPt.x, b.y - fromPt.y) > 140){
+    var hitSmoke = segs.some(function(sg){
+      var midZ = (sg.z1 + sg.z2) * 0.5;
+      return smokes.some(function(s){
+        var r = smokeRadiusNow(s);
+        if(r <= 12 || s.team === b.team) return false;
+        if(s.z != null && Math.abs(midZ - s.z) > 128) return false;
+        return areaSegHits(s, r, sg.x1, sg.y1, sg.x2, sg.y2);
+      });
+    });
+    if(hitSmoke) return true;
+  }
+  if(fires.length && segs.some(function(sg){ return fireOnSeg(sg.x1, sg.y1, sg.x2, sg.y2, (sg.z1 + sg.z2) * 0.5); })) return true;
   return false;
 }
 function naiSafeAltLineup(b, team, site, trigger, type, destPt){
@@ -418,8 +478,11 @@ function luBehind(b, F){
   var dFP = DM.hypot(F.x - P.x, F.y - P.y);
   if(mF + dFP - mP > lim) return true;
   if(dFP === 0) return mF - mP > lim;
-  // обе длины — одной меркой: путь команды (цена за известных врагов), от бота — с его этажа (pathPts берёт z 0: у Doors уходил на другой пол)
-  var Q = PATHQ_Q, fp = pathQ("lb"+b.team+"|"+Math.round(F.x/Q)+","+Math.round(F.y/Q)+">"+Math.round(P.x/Q)+","+Math.round(P.y/Q), function(){ return buildWaypointPath(F.x, F.y, 0, P.x, P.y, 0, b.team); });
+  var bz = b.z != null ? b.z : visFloorAt(b.x, b.y);
+  var fz = F.z != null ? F.z : (typeof navOnlyZ === "function" ? navOnlyZ(F.x, F.y, bz) : 0);
+  var pz = P.z != null ? P.z : (typeof navOnlyZ === "function" ? navOnlyZ(P.x, P.y, bz) : 0);
+  // обе длины — одной меркой: путь команды (цена за известных врагов), от бота — с его реального 3D этажа (раньше 0 вводил на другой уровень)
+  var Q = PATHQ_Q, fp = pathQ("lb"+b.team+"|"+Math.round(F.x/Q)+","+Math.round(F.y/Q)+","+Math.round(fz/32)+">"+Math.round(P.x/Q)+","+Math.round(P.y/Q)+","+Math.round(pz/32), function(){ return buildWaypointPath(F.x, F.y, fz, P.x, P.y, pz, b.team); });
   var L = 0, px = F.x, py = F.y; fp.forEach(function(q){ L += DM.hypot(q[0]-px, q[1]-py); px = q[0]; py = q[1]; });
   // «не по пути»: крюк (до точки броска + от неё до своей точки − прямо) больше половины дороги до точки броска (½ — проектное число).
   // На снимке п.6: до Window 662, от Window до Short 861, от бота до Short 868 — крюк 655 из 662

@@ -126,7 +126,7 @@ var NADE_WISH_PRO = {
   // молотов 3,0, HE 1,1; CT 3,5 / 3,0 / зажигалка 3,5 / HE 3,0 — у CT HE втрое больше, чем в оценке JSON). Порядок — что держат
   // дольше всего (первое режут последним). Закуп фулла на команду: T 5 смоков, 7 флешек, 4 молотова, 2 HE; CT 5 / 6 / 4 / 4
   entry:["smoke","flash","flash","molly"], support:["smoke","flash","molly","flash"], igl:["smoke","flash","molly","he"],
-  lurker:["smoke","flash","molly","he"], awp:["smoke","flash"],
+  lurker:["smoke","flash","molly","he"], awp:["smoke","flash","molly","he"],
   anchorA:["molly","smoke","flash","he"], anchorB:["molly","smoke","flash","he"], rotator:["smoke","flash","he","flash"],
   mid:["smoke","flash","molly","he"], roamer:["smoke","flash","molly","he"]
 };
@@ -144,13 +144,14 @@ function buyNades(b, type){
       economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); });
     if(type === "eco") return;
     var keepHF = type === "half" && !(teamEco[b.team] && teamEco[b.team].bonus) ? Math.max(0, fullNeed(b) - nextLossIncome(b.team)) : 0;
-    var capHF = type === "force" ? 3 : 2;
+    var capHF = 4;
     var wishHF = NADE_WISH_PRO[b.tRole] || ["smoke", "flash", "he", "flash"];
     for(var wi = 0; wi < wishHF.length && nadeTotalCount(b.nades) < capHF; wi++){
       var ntH = isFireNade(wishHF[wi]) ? fireNadeForTeam(b.team) : wishHF[wi], prH = nadePrice(ntH, b.team);
       var slotOkH = ntH === "flash" ? b.nades.flash < 2 : isFireNade(ntH) ? fireNadeCount(b.nades) < 1 : b.nades[ntH] < 1;
       if(!slotOkH || b.money < prH) continue;
-      if(type === "half" && (isFireNade(ntH) || b.money - prH < keepHF + 200)) continue;
+      if(type === "half" && b.money - prH < keepHF) continue;
+      if(type === "half" && isFireNade(ntH) && nadeTotalCount(b.nades) === 0 && !(teamEco[b.team] && teamEco[b.team].bonus)) continue;
       economySetMoney(b, b.money - prH); nadeChangeStock(b.nades, ntH, 1); npBought(b, ntH);
     }
     return;

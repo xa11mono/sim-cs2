@@ -14,11 +14,12 @@ function buyPhase(){
     var type = teamEco[team].roundType;
     awpSwap(team);   // (v469, п.20) AWP — снайперу, до закупа (тогда он не купит вторую)
     if(type === "full" || type === "force" || type === "half") teamAwp(team, type);   // (В142, v578) и на форсе — по доле про
-    if(type === "full") teamDrops(team);
+    if(type === "full" || type === "force" || type === "half") teamDrops(team, type);
     if(teamEco[team]) teamEco[team]._tnp = null;
     var spent = 0;
     bots.filter(function(b){ return b.team === team; }).forEach(function(b){ npRoundStart(b); });
     bots.filter(function(b){ return b.team === team; }).forEach(function(b, i){ spent += buyForPlayer(b, type, i); });
+    if(typeof teamNadeTopUp === "function") spent += teamNadeTopUp(team, type);
     logEvent(team+": "+ROUND_TYPE_LABEL[type]+" (потрачено $"+spent+")");
   });
 }

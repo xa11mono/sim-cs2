@@ -19,15 +19,25 @@ function nadeTraceFn(){ var M = m3(); return function(A, B, r, surface){ return 
 // до 4 px и 8 ед. — решение из соседней точки уходило в бросок из другой. vel — (этап 4) скорость бойца в миг броска, ед/с игры
 // [vx, vy, vz] (nadeBotVel): та же в подборе и в вылете (×1,25 по горизонтали — 385), и в ключе кэша. guess — готовое решение из
 // соседней точки (уточняется рядом с ним, nadeAim o.guess)
+var NADE_SOLVE_PAID = {};
+function nadeSolveRoundReset(){ NADE_SOLVE_PAID = {}; }
 function nadeSolve(type, x, y, z, tx, ty, duck, wide, guess, vel){
   var M = m3(); if(!M) return null;
   var key = type+"|"+x+","+y+","+z+"|"+tx+","+ty+(duck ? "d" : "")+(wide ? "w" : "")+(guess ? "|g"+guess.yaw+","+guess.pitch+","+guess.strength+(guess.jump ? "j" : "") : "")+(vel ? "|v"+vel[0]+","+vel[1]+","+vel[2] : "");
-  // (v560, В86: «отмотал — раунд сложился по-другому») счёт тика — каждый подбор, и из кэша тоже: было — только не из кэша, а кэш вне снимка
-  // (после перемотки в нём уже лежат подборы «из будущего» — бросок выходил на тик раньше, раунд расходился с 9-й секунды). Не время: игра не
-  // должна зависеть от скорости компьютера
+  // (v560, В86: «отмотал — раунд сложился по-другому») кэш-хит в том же раунде после оплаты (NADE_SOLVE_PAID) не сжигает NADE_TICK.n;
+  // после перемотки в кэше может лежать решение без NADE_SOLVE_PAID[key] в снимке — оно списывает бюджет ровно 1 раз.
+  var c0 = nadeAimCache(key);
+  if(c0 !== undefined){
+    if(!NADE_SOLVE_PAID[key]){
+      if(NADE_TICK.t !== tick){ NADE_TICK.t = tick; NADE_TICK.n = 0; }
+      NADE_TICK.n++;
+      NADE_SOLVE_PAID[key] = 1;
+    }
+    return c0;
+  }
   if(NADE_TICK.t !== tick){ NADE_TICK.t = tick; NADE_TICK.n = 0; }
   NADE_TICK.n++;
-  var c0 = nadeAimCache(key); if(c0 !== undefined) return c0;
+  NADE_SOLVE_PAID[key] = 1;
   var t0 = (typeof performance !== "undefined") ? performance.now() : 0;
   var F = m3Game(M, x, y), T = m3Game(M, tx, ty), fl = nadeAimFloors(M, tx, ty), lv = nadeLandFloors(M, tx, ty), r = null;
   fl.forEach(function(fz){
@@ -146,8 +156,11 @@ function nadePrecalcTick(){
 // углами в одном тике — до 1,8 с) подборов не из кэша — не больше NADE_BUDGET_N за тик: исчерпано — бросок / разбег — в следующих тиках
 // (задание остаётся, «пауза»). Счёт подборов, а не мс: v515 считала время — игра зависела от скорости компьютера (прогон 199 отменён).
 // Проектное число. Сдвигает момент броска на тики — проверка прогоном, не бит в бит
-var NADE_BUDGET_N = 1, NADE_TICK = {t: -1, n: 0};
-function nadeBudgetLeft(){ return NADE_TICK.t !== tick || NADE_TICK.n < NADE_BUDGET_N; }
+var NADE_BUDGET_N = 1, NADE_BUDGET_EXEC = 3, NADE_TICK = {t: -1, n: 0};
+function nadeBudgetLeft(isExec){
+  var lim = isExec ? NADE_BUDGET_EXEC : NADE_BUDGET_N;
+  return NADE_TICK.t !== tick || NADE_TICK.n < lim;
+}
 var NADE_SOLVE_MS = [];      // время последних 500 подборов, мс — только для проверки (tools/tests), игра не читает
 // (30.10, этаж) где у цели может лечь смок / огонь: полы, куда можно дойти, в клетке цели; нет таких (цель лайнапа — только x, y,
 // среднее разрывов про — бывает над верхом ящика: Mirage prx280 / prx282, в клетке только верх ящика −83 вида «подсадка», про — −166)
@@ -253,14 +266,14 @@ function nadeFailIs(g){ return NADE_FC !== null && NADE_FAIL_G[g].indexOf(NADE_F
 // когда бот сместился на NADE_RETRY_D от места прошлой попытки (проектное число: на ходу это ≈ 6–8 тиков, а не каждый тик) — обстановка
 // для полёта поменялась; до того — тот же отказ
 var NADE_RETRY_D = 24;
-function throwNadeDo(b, type, tx, ty, lob, why, trusted, from){
+function throwNadeDo(b, type, tx, ty, lob, why, trusted, from, task){
   type = nadeCanonType(type);
   if(isFireNade(type) && b && b.nades && !(b.nades[type] > 0)){ var owned = fireNadeOwned(b); if(owned) type = owned; }
   var M0 = b._tnMiss;
   if(M0 && M0.r === roundNum && M0.type === type && M0.tx === tx && M0.ty === ty && M0.lob === !!lob && DM.hypot(b.baseX-M0.x, b.baseY-M0.y) < NADE_RETRY_D &&
      b.nades && b.nades[type] > 0 && nadeReady(b)){ nadeFail(NADE_FAIL_CODE[M0.why], M0.why); return false; }
   if(type !== "smoke" && type !== "decoy" && roundState === "live" && knowCorpseOnly(b.team, {x: tx, y: ty})){ nadeFail("corpse"); return false; }   // (22.11, Ж18) и прямые броски мимо задачи
-  var ok = throwNadeTry(b, type, tx, ty, lob, why, trusted, from);
+  var ok = throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task);
   b._tnMiss = (!ok && nadeFailIs("wallFar")) ? {r: roundNum, type: type, tx: tx, ty: ty, lob: !!lob, x: b.baseX, y: b.baseY, why: NADE_FAIL} : null;
   return ok;
 }
@@ -270,7 +283,7 @@ function throwNade(b, type, tx, ty, lob, why){ var _ev = simEvIn("throwNade", ar
   if(b) dlog(b, "граната", (r ? "кинул " : "не кинул ") + type + " — " + (why || "") + (r ? "" : ": " + (NADE_FAIL || "?")));
   return simEvOut(_ev, r);
 }
-function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
+function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   nadeFail(null);
   type = nadeCanonType(type);
   if(isFireNade(type) && b && b.nades && !(b.nades[type] > 0)){ var ownedF = fireNadeOwned(b); if(ownedF) type = ownedF; }
@@ -287,7 +300,8 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   if(lob && !trusted && nadeTallWall(b.x, b.y, tx, ty, type)){ nadeFail("wall"); nadeNoteFail(b, type, tx, ty); return false; }   // (v373) сквозь стену — только как кидают про (MAP.nadelanes)
   var M = m3();
   if(!M){ nadeFail("noGeo"); return false; }
-  if(!nadeBudgetLeft()){ nadeFail("budget"); return false; }
+  var isExecThrow = !!(trusted || (task && (task.exec || task.lineup || task.comboId)) || (b && b.nadeTask && (b.nadeTask.exec || b.nadeTask.lineup)));
+  if(!nadeBudgetLeft(isExecThrow)){ nadeFail("budget"); return false; }
   // (физика гранат) как кинуть — подбор физикой (nadeSolve) из ТОГО состояния, из которого граната полетит: место бойца (x, y),
   // его пол (z), присед. Лайнап: from — точка навигации и данных лайнапа, не место вылета (30.10, ошибка PR #2: бросок подбирался для
   // from, а летел из места бойца — до 36 px в стороне, лайнапы ложились в 183–185 px от цели); решение для from — только подсказка
@@ -302,7 +316,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from){
   // (разбег) бросок на ходу — подсказка подбора: эталон броска про (поворот, наклон, сила, прыжок на бинде), уточняется с фактической скоростью
   var RG = b.nadeTask && b.nadeTask.runPh === "go" ? runupFor(b.nadeTask) : null;
   if(RG) guess = {yaw: RG.yaw, pitch: RG.pitch, strength: RG.strength, jump: RG.jump, e3: RG.err, levelOk: true};
-  if(!nadeBudgetLeft()){ nadeFail("budget"); return false; }
+  if(!nadeBudgetLeft(isExecThrow)){ nadeFail("budget"); return false; }
   var V = nadeBotVel(b), S = nadeSolve(type, b.x, b.y, bz, tx, ty, b.crouching, !!trusted, guess, V);
   if(!S){ nadeFail("underFeet"); return false; }
   // своя — ближе NADE_AIM_OK (флешке — вдвое); лайнап — и мимо, но не так, что отсюда туда не кинуть вовсе (× 4)

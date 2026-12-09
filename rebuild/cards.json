@@ -385,13 +385,15 @@
    "src": "таблица «Где что»"
   },
   "plan.js": {
-   "mech": "план гранат команды (одно место, v428): закуп под план раунда по зонам, хозяин и момент гранаты — teamNadePlan, npBought, npCanUse, npUse, npZoneOf; данные — MAP.nadeplan (tools/map/nadeplan_bake.py)",
+   "mech": "план гранат команды и единый UtilityCoordinator (одно место, v428/v653): закуп под план раунда по зонам, хозяин и момент гранаты — teamNadePlan, teamNadeTopUp, npBought, npCanUse, npUse, npZoneOf, utilityCoordTick; данные — MAP.nadeplan (tools/map/nadeplan_bake.py)",
    "owns": [
     "npBought",
     "npCanUse",
     "npUse",
     "npZoneOf",
-    "teamNadePlan"
+    "teamNadePlan",
+    "teamNadeTopUp",
+    "utilityCoordTick"
    ],
    "src": "таблица «Где что»"
   },
