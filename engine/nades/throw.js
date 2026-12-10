@@ -302,6 +302,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   if(isFireNade(type) && b && b.nades && !(b.nades[type] > 0)){ var ownedF = fireNadeOwned(b); if(ownedF) type = ownedF; }
   if(!b.nades || b.nades[type] <= 0){ nadeFail("noNade"); return false; }
   if(!nadeReady(b)){ nadeFail("pause"); return false; }
+  if(b._sawEnemy || (!(typeof task !== "undefined" && task && task.here) && (b._hitIn || []).some(function(h){ return tick - h[0] < 32; }))){ nadeFail("pause", "враг / под огнём"); return false; }
   // (док 6, п.10: CT кидали флешку «ретейк» и смоки «иду в бой», когда живых T уже не было, — м1 р7, р10; у про 16 гранат из ~35 тыс.)
   // живых врагов нет (киллфид знают все) — гранату некуда и незачем: одно место для всех бросков
   if(roundState === "live" && aliveCount(b.team === "CT" ? "T" : "CT") === 0){ nadeFail("noEnemy"); return false; }

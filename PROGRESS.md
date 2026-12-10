@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-10 (Фаза A фундаментальной переработки по концепции v6 завершена).
+Последнее обновление: 2026-12-10 (Фаза B завершена; переход к Фазе C).
 
 ## 1. Состояние репозитория и окружения
 
@@ -8,6 +8,23 @@
 - Рабочая ветка: `v654-team-intel-v6` (от базового commit `a467437` ветки `v653-intelligence-audit`)
 - Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до отдельного разрешения
 - Сервер приёмки и визуальной проверки: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+
+## 3b. Итоги Фазы B (пространственная точность лайнапов, прерывание под угрозой, 3D-пригодность постов/путей и FoW `assist.js` — завершена)
+
+1. **Точность позиции `Lineup` и прерывание под угрозой (`DEF-V6-06`, `DEF-V6-07`):**
+   - `engine/nades/throw-checks.js`, `engine/nades/plan.js`, `engine/nades/lineups.js`: передаются `luId`, `posTolPx`, `aimYaw`, `aimPitch`, `aimDuck`; порог подхода уменьшен до индивидуального `posTolPx` (`1.6..12 px`) с проверкой этажа `zOk`, запрещён преждевременный `here=true` / `LU_NEAR` для `combo` и `nades_ai`, добавлено удержание `aimDuck` (`placeStance`), поворот на `-aimYaw * Math.PI / 180` и ожидание доворота до `0.14 rad` (`<= 24` тика), а также немедленное прерывание подготовки/броска при `b._sawEnemy` и свежем уроне (`< 32` тиков, сброс `lineupTask`-поста и `throwUntil`; то же в `engine/nades/throw.js`).
+   - `engine/bot/task.js`, `engine/bot/move.js`: в `setPostDo` стеновые точки `lineupTask` в `16 px` от навмеша с подтверждением `m3FloorAt(m3(), ...)` сохраняют точные `(x, y)` без сдвига `navClampInto`; в `moveSpeedTick` включена плавная доводка `fineApproach` (`<= 24 px`), в `botPathMotion` — 3D-опора до `16 px` у края и удержание `crouching` при `aimDuck`; в `updatePost` разделены `isLuPost` (`luTol`, потеря `luTol + 4`) и `isFuncPost` (`d <= 22 && postSpotValid3D`).
+2. **3D-пригодность постов, взгляда, маршрутов и `assist.js` FoW (`DEF-V6-08`, часть `DEF-V6-14`):**
+   - `engine/bot/task.js`, `engine/team/ct-setup.js`: внедрена `postSpotValid3D(pt, look, botZ)` (3D-лучи `visLine` из глаз), фильтрация слепых `ctspots` в `ctSetupRole` и смещение невалидных в `setPostDo` без мутации `.z` (паритет `levels.navSetZ`), а также 3D `routeAim` с проверкой `kvLast`.
+   - `engine/bot/look-peek.js`: `openLook` переведён на `visLine` и учитывает `z`/`crouching` в `_olK`.
+   - `engine/nav/paths.js`, `engine/nav/path-search.js`: добавлен 3D-фильтр этажей `navSameFloorZ(..., 128)` в `knownSegCost` и `zoneDijkstraTS`, обход `r7Path` при разноэтажных `knownPathSpots` (при сохранении `R7` parity `T6A.4` PASS).
+   - `engine/bot/assist.js`: закрыты 2 FoW-утечки (`assistPeek` читает `kvLast`, `ambushTick` использует `ambAt`).
+3. **Верификация Фазы B (после последней правки и полной пересборки):**
+   - Пересчитаны `data/maps/{mirage,ancient}/nadeguess.json` и пересобраны `dist/core-*.js`, `dist/sim*.html`, `mirage-radar.html`, `ancient-radar.html`.
+   - `node tools/sim.js check`: `EXIT 0`; `node tools/rebuild/doc_links.js`: `0` битых ссылок; `node tools/sim.js l0`: **`8/8 PASS`** (`16.5 с`).
+   - `tools/tests/v654_phaseB_spatial_precision.test.js`: **`5/5 PASS`** (`Phase B.1–B.5`); `tools/tests/v654_phaseA_nades_3d.test.js`: **`4/4 PASS`**; `tools/tests/v654_build_parity.test.js`: **`4/4 PASS`**; `tools/tests/v654_v653_regression_guard.test.js`: **`4/4 PASS`**.
+   - Регрессионные наборы (с `NODE_PATH` и `--test-concurrency=4`): `tools/tests/v653_phase2a_physics_nav_3d.test.js` (`6/6`), `tools/tests/v653_phase3_gaze_system.test.js` (`6/6`), `tools/tests/v653_phase5_utility_economy.test.js` (`5/5`), `tools/tests/v653_phase6a_contracts_risks.test.js` (`6/6`, вкл. `T6A.4`), `v650_unit_tests` (`14/14` файлов, `34/34` с `D1..D6` = `40/40 PASS` вместе с `phase3`); `tools/tests/v653_phase7_e2e_acceptance.test.js`: `Phase 7.2`, `7.3`, `7.4` PASS, `Phase 7.1` Mirage PASS, в `Phase 7.1` Ancient зафиксирован `1` случай опережения носителя C4 (`T3`, `post: "tradeR"`, тик `19319` `setup` в `seed=19 r=3`) — проявление `DEF-V6-10`, закрывается в Фазе C.
+4. **Следующий шаг:** Фаза C (`DEF-V6-09..13` — `DecisionGateway` и эпохи для T/CT, сквозной план до закупки, снятие искусственных лимитов гранат и защита C4 вкл. `repos:flank`/`tradeR`/`wave2`, 3D-альтернативы, достоверный EXU/баланс гранат и `round.js:322`), затем Промежуточная визуальная приёмка A–C.
 
 ## 3a. Итоги Фазы A (`nades.ai` целостность ID, кинематика, карантин и 3D-физика гранат — завершена)
 

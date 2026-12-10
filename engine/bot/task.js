@@ -19,25 +19,53 @@ function routeZones(name, near){
 }
 function routeIn(Z, b){ return Z.ids.indexOf(zoneIdAt3(b.x, b.y, b.z)) >= 0; }   // зона — с этажом (над Underpass — Mid, не Underpass)
 // место зоны Z, ближайшее к отрезку (x0,y0)→(x1,y1): пересекает зону — точка входа; нет — ближайшая точка края; чуть внутрь, на пол
-function routeAim(Z, x0, y0, x1, y1){
+function routeAim(Z, x0, y0, x1, y1, team, z0){
   var P = Z.poly, n = P.length, best = null, bd = Infinity, bt = Infinity;
+  var cands = [];
+  var zZone = typeof navFloorZ === "function" && Z.id != null && zonesById[Z.id] ? navFloorZ(zonesById[Z.id], Z.c.x, Z.c.y) : (z0 != null ? z0 : null);
   for(var i = 0; i < n; i++){ var A = P[i], B = P[(i+1)%n];
     if(segIntersect(x0, y0, x1, y1, A.x, A.y, B.x, B.y)){
       var den = (x1-x0)*(B.y-A.y) - (y1-y0)*(B.x-A.x), t = den ? ((A.x-x0)*(B.y-A.y) - (A.y-y0)*(B.x-A.x))/den : 0;
+      cands.push({x: x0 + (x1-x0)*t, y: y0 + (y1-y0)*t, sc: t});
       if(t < bt){ bt = t; best = {x: x0 + (x1-x0)*t, y: y0 + (y1-y0)*t}; bd = -1; } continue; }
-    if(bd < 0) continue;
     for(var k = 0; k <= 8; k++){ var qx = A.x + (B.x-A.x)*k/8, qy = A.y + (B.y-A.y)*k/8;
       var ex = x1-x0, ey = y1-y0, L2 = ex*ex + ey*ey, u = L2 ? Math.max(0, Math.min(1, ((qx-x0)*ex + (qy-y0)*ey)/L2)) : 0;
-      var d = DM.hypot(qx - (x0 + ex*u), qy - (y0 + ey*u)); if(d < bd){ bd = d; best = {x:qx, y:qy}; } } }
-  if(!best) return walk(Z.c);
-  var cx = Z.c.x - best.x, cy = Z.c.y - best.y, dc = DM.hypot(cx, cy), k2 = dc > 0 ? Math.min(1, 24/dc) : 0;   // 24 ед. внутрь — чтобы точка была в зоне
-  return walk({x: best.x + cx*k2, y: best.y + cy*k2});
+      var d = DM.hypot(qx - (x0 + ex*u), qy - (y0 + ey*u));
+      if(bd >= 0 && d < bd){ bd = d; best = {x:qx, y:qy}; }
+      if(k % 2 === 0) cands.push({x:qx, y:qy, sc: 1 + d / 200}); } }
+  if(!best){ var rw = walk(Z.c); return (rw && zZone != null && rw.z == null) ? Object.assign({}, rw, {z: zZone}) : rw; }
+  var foes = [];
+  if(team && typeof kvLast === "function"){
+    var BL = kvLast(team);
+    for(var eid in BL){ var q = BL[eid]; if(q && tick - q.tick <= 6*TICK_HZ) foes.push(q); }
+  }
+  var pickPt = function(raw){
+    var cx = Z.c.x - raw.x, cy = Z.c.y - raw.y, dc = DM.hypot(cx, cy), k2 = dc > 0 ? Math.min(1, 24/dc) : 0;
+    var rx = raw.x + cx*k2, ry = raw.y + cy*k2;
+    var w = walk({x: rx, y: ry});
+    if(w){
+      var zArea = typeof navAt === "function" ? navAt(w.x, w.y, zZone) : null;
+      var fz = zArea ? navFloorZ(zArea, w.x, w.y) : zZone;
+      if(fz != null) return Object.assign({}, w, {z: fz});
+    }
+    return w;
+  };
+  if(foes.length && cands.length > 1){
+    cands.sort(function(a, c){ return a.sc - c.sc; });
+    for(var ci = 0; ci < Math.min(cands.length, 6); ci++){
+      var wp = pickPt(cands[ci]); if(!wp) continue;
+      var wz = wp.z != null ? wp.z : zZone;
+      var exposed = foes.some(function(f){ var fz = f.z != null ? f.z : wz; return DM.hypot(f.x - wp.x, f.y - wp.y) < 1200 && hasLOS(f.x, f.y, wp.x, wp.y, fz, wz); });
+      if(!exposed) return wp;
+    }
+  }
+  return pickPt(best);
 }
 // цель текущего шага — от места бота к следующей зоне маршрута (её центр — только направление) или к цели после маршрута
 function routeSetAim(b, R){
   var Z = R.zones[R.idx]; if(!Z) return;
   var nx = R.zones[R.idx+1] ? R.zones[R.idx+1].c : (R.want ? R.want[0] : Z.c);
-  R.pts[R.idx] = routeAim(Z, b.x, b.y, nx.x, nx.y);
+  R.pts[R.idx] = routeAim(Z, b.x, b.y, nx.x, nx.y, b.team, b.z);
 }
 function startRoute(b, names, key){
   if(!names || !names.length) return;
@@ -347,6 +375,20 @@ var POST_DWELL = 96;   // (v375) 1,5 с — проектное число
 var POST_ARRIVE = 8;
 // (19.11) «точное место» — спрашивать таблицу свойств (taskProp): копия списка в переменной попадала в снимок и со старого снимка была старой
 var POST_VIEW_R = 120, POST_VIEW = {k: null, m: {}};   // px — насколько можно сдвинуть пост ради обзора (проектное число)
+function postSpotValid3D(pt, look, botZ){
+  if(!pt || !look) return true;
+  var u2px = typeof PX_UNITS === "number" && PX_UNITS > 0 ? (1 / PX_UNITS) : 0.4;
+  var pz = (pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, botZ)) + VIS_EYE.stand;
+  var ang0 = DM.atan2(look.y - pt.y, look.x - pt.x);
+  var dCenter = 48 * u2px, dFan = 64 * u2px;
+  if(!visLine(pt.x, pt.y, pz, pt.x + DM.cos(ang0)*dCenter, pt.y + DM.sin(ang0)*dCenter, pz, false)) return false;
+  var rays = [-32, -16, 0, 16, 32], openN = 0;
+  for(var i = 0; i < rays.length; i++){
+    var a = ang0 + rays[i] * Math.PI / 180;
+    if(visLine(pt.x, pt.y, pz, pt.x + DM.cos(a)*dFan, pt.y + DM.sin(a)*dFan, pz, false)) openN++;
+  }
+  return openN >= 2;
+}
 function postViewPoint(pt, look){
   var kk = matchNum+":"+roundNum; if(POST_VIEW.k !== kk){ POST_VIEW.k = kk; POST_VIEW.m = {}; }
   var key = Math.round(pt.x/4)+","+Math.round(pt.y/4)+(pt.z!=null?":"+Math.round(pt.z/16):"")+">"+Math.round(look.x/8)+","+Math.round(look.y/8)+(look.z!=null?":"+Math.round(look.z/16):"");
@@ -356,7 +398,7 @@ function postViewPoint(pt, look){
     if(NAV_BLOCKED[z.id] || !(zoneGraph[z.id]||[]).length) return;
     var c = zoneCentroid(z), cz = navFloorZ(z, c.x, c.y), d = DM.hypot(c.x-pt.x, c.y-pt.y); if(d > POST_VIEW_R || d >= bd || insideSolidWall(c.x, c.y)) return;
     var a = navAt(c.x, c.y, cz); if(!a || (a0 && Math.abs(a.z - a0.z) > JUMP_UP)) return;
-    if(!hasLOS(c.x, c.y, look.x, look.y, cz, look.z)) return;
+    if(!hasLOS(c.x, c.y, look.x, look.y, cz, look.z) || !postSpotValid3D({x: c.x, y: c.y, z: cz}, look, cz)) return;
     best = {x: c.x, y: c.y, z: cz}; bd = d; });
   return (POST_VIEW.m[key] = best);
 }
@@ -408,14 +450,29 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   var exact = taskProp(tag, "exactSpot") || !!(pt0 && pt0.pro) || !!psn;
   // (00_PLAN п.3а, 05.11, прогон 173: Mirage — «держать бомбу» / «мало HP» у Vent на (845, 807), за краем пола, — бот упирался или его
   // переносило по кругу) точка поста — на полу: вне навмеша — ближайшая точка ближайшего участка (в 40 ед., как перенос navSnap)
-  if(pt && !navAt(pt.x, pt.y, pt.z)){ var naP = navFloorNear(pt.x, pt.y, 40, function(a){ return b.z == null || Math.abs(a.z - b.z) <= JUMP_UP; });
-    if(naP){ var cqP = navClampInto(naP, pt.x, pt.y); pt = Object.assign({}, pt, {x:cqP.x, y:cqP.y, z:navFloorZ(naP, cqP.x, cqP.y)}); } }
+  if(pt && !navAt(pt.x, pt.y, pt.z)){
+    var zRefP = pt.z != null ? pt.z : b.z, keepWallLu = false;
+    if(taskProp(tag, "lineupTask")){
+      var naLu = navFloorNear(pt.x, pt.y, 16, function(a){ return zRefP == null || navSameFloorZ(a.z, zRefP, JUMP_UP); });
+      var m3Lu = typeof m3 === "function" ? m3() : null;
+      var fzG = (m3Lu && typeof m3FloorAt === "function") ? m3FloorAt(m3Lu, pt.x, pt.y, zRefP) : null;
+      if(naLu && fzG != null && navSameFloorZ(fzG, navFloorZ(naLu, pt.x, pt.y), STEP_UP_Z)){
+        keepWallLu = true;
+        pt = Object.assign({}, pt, {z: pt.z != null ? pt.z : fzG});
+      }
+    }
+    if(!keepWallLu){
+      var naP = navFloorNear(pt.x, pt.y, 40, function(a){ return b.z == null || Math.abs(a.z - b.z) <= JUMP_UP; });
+      if(naP){ var cqP = navClampInto(naP, pt.x, pt.y); pt = Object.assign({}, pt, {x:cqP.x, y:cqP.y, z:navFloorZ(naP, cqP.x, cqP.y)}); }
+    }
+  }
   // (v520, отметки владельца 09.11 м200 р1/р3 и вопрос владельца «справится ли правка на другой карте»: точку поста выбирают пять мест — раскладка
   // CT, ветка мида, «держать район», место про, раздвигание — и ни одно не обязано проверять главное: видно ли с точки то, ради чего пост.
   // Мидер вставал за стену Window, NiKo — в Hole, откуда Top Mid не виден) одно место для всех: пост с точкой взгляда, откуда её не видно, —
   // на ближайшую точку рядом (≤ POST_VIEW_R, тот же этаж), откуда видно; нет такой — как выбрано. Точные места (бомба, лайнап, подбор,
   // маршрут) — как есть
-  if(hold && look && pt && !exact && !hasLOS(pt.x, pt.y, look.x, look.y, pt.z, look.z)){ var pv = postViewPoint(pt, look); if(pv) pt = Object.assign({}, pt, {x:pv.x, y:pv.y, z:pv.z}); }
+  var checkView = hold && look && pt && !taskProp(tag, "lineupTask") && !/^(plantspot|defuse|route:)/.test(String(tag));
+  if(checkView && ((!exact && !hasLOS(pt.x, pt.y, look.x, look.y, pt.z, look.z)) || !postSpotValid3D(pt, look, b.z))){ var pv = postViewPoint(pt, look); if(pv) pt = Object.assign({}, pt, {x:pv.x, y:pv.y, z:pv.z}); }
   // (v583a, шаг 2, «прыгающие посты»: 80 эпизодов на 4 матча, 61 — та же задача и та же точка задачи, место сдвигалось само) пост — это
   // задача и её точка (pt0), а не итоговое место: итоговое сдвигают взгляд (место про, «откуда видно точку взгляда»), и каждый новый взгляд
   // давал «новый пост» — бот перебегал. Живой игрок, получив тот же приказ, остаётся на месте и только поворачивает голову; переставляется,
@@ -564,14 +621,17 @@ function updatePost(b){
       var lk = b.post.look;
       return !lk || !hasLOS(ep.x, ep.y, lk.x, lk.y, epZ, lk.z) || hasLOS(b.baseX, b.baseY, lk.x, lk.y, b.z, lk.z);
     };
+    var isLuPost = taskProp(b.post.tag, "lineupTask");
+    var luTol = (isLuPost && b.nadeTask && b.nadeTask.posTolPx > 0) ? Math.max(1.6, Math.min(12, b.nadeTask.posTolPx)) : LU_AT;
+    var isFuncPost = !isLuPost && !taskProp(b.post.tag, "exactSpot") && /^(anchor|mid$|set:|postplant|save|clutch|retake|after:)/.test(String(b.post.tag));
     var arrived = b.post.tag === "plantspot" && teamTac.T && SITES[teamTac.T.site] ? (floorOk && onSite(SITES[teamTac.T.site], b.baseX, b.baseY) && d < 60) :
       b.post.tag === "defuse" ? (floorOk && d < DEFUSE_R - 8) :
-      taskProp(b.post.tag, "lineupTask") ? (floorOk && d < LU_AT) :
-      (floorOk && d < POST_ARRIVE && (b.atPost || canView()));
+      isLuPost ? (floorOk && d <= luTol) :
+      (floorOk && (d < POST_ARRIVE || (isFuncPost && d <= 22 && postSpotValid3D({x:b.baseX, y:b.baseY, z:b.z}, b.post.look, b.z))) && (b.atPost || canView()));
     if(!b.atPost && !arrived && !b._climb && b.post.tag !== "plantspot" && b.post.tag !== "defuse"){
       if(b._apId !== b.post.id){ b._apId = b.post.id; b._apBest = d; b._apT = tick; }
       else if(d < b._apBest - 6){ b._apBest = d; b._apT = tick; }
-      else if(d < (taskProp(b.post.tag, "lineupTask") ? Math.min(RUN_NEAR, 24) : 36) && tick - b._apT > 90 && floorOk && (taskProp(b.post.tag, "lineupTask") || canView())){
+      else if(d < (isLuPost ? Math.max(luTol, 8) : 36) && tick - b._apT > 90 && floorOk && (isLuPost || canView())){
         var lp = b.path && b.path.length ? b.path[b.path.length-1] : null;
         if(!lp || postArrivalFloorMatches(lp[2], b.z)) arrived = true;
       }
@@ -585,7 +645,7 @@ function updatePost(b){
         });
       }
     }
-    else if(b.atPost && (!floorOk || d > (taskProp(b.post.tag, "lineupTask") ? LU_AT + 8 : 40) || (b.post.tag === "defuse" && d >= DEFUSE_R - 4))){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
+    else if(b.atPost && (!floorOk || d > (isLuPost ? luTol + 4 : 40) || (b.post.tag === "defuse" && d >= DEFUSE_R - 4))){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
   } else taskSetAtPost(b, false);
 }
 

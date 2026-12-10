@@ -299,12 +299,19 @@ function ctSetupRole(b, role, ct){
     var lkS = (P.lookPt && {x: P.lookPt[0], y: P.lookPt[1]}) || (P.look && zonePoint(P.look, cS)) || ref;
     var spS = pickSpots("cts:"+S.id+":"+role+":spot", cS, 6, {team: "CT", rMax: CT_SPOT_R, minGap: 30, see: [lkS]});
     var lkSZ = lkS.z != null ? lkS.z : visFloorAt(lkS.x, lkS.y, b.z);
-    var freeS = spS.filter(function(q){ return hasLOS(q.x, q.y, lkS.x, lkS.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), lkSZ) && !spotTaken(b, q, "post") && crossOk(q); });
+    var freeS = spS.filter(function(q){
+      var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z);
+      return hasLOS(q.x, q.y, lkS.x, lkS.y, qz, lkSZ) &&
+        (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkS, b.z)) &&
+        !spotTaken(b, q, "post") && crossOk(q);
+    });
     // Если точки роли временно закрыты, сохраняем профессиональное место.
     // Видимую область контроля на нём выбирает арбитр взгляда.
-    if(!freeS.length && CPk) freeS = spS.filter(function(q){ return !spotTaken(b, q, "post") && crossOk(q); })
-      .sort(function(p, q){ return DM.hypot(p.x-cS.x, p.y-cS.y) - DM.hypot(q.x-cS.x, q.y-cS.y); });
-    if(CPk) freeS.forEach(function(q){ q.pro = 1; });   // (18.11) место про (ctspots) — точное в setPost
+    if(!freeS.length && CPk) freeS = spS.filter(function(q){
+      var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z);
+      return !spotTaken(b, q, "post") && crossOk(q) && (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkS, b.z));
+    }).sort(function(p, q){ return DM.hypot(p.x-cS.x, p.y-cS.y) - DM.hypot(q.x-cS.x, q.y-cS.y); });
+    if(CPk) freeS = freeS.map(function(q){ return Object.assign({}, q, {pro: 1, z: q.z != null ? q.z : visFloorAt(q.x, q.y, b.z)}); });   // (18.11) место про (ctspots) — точное в setPost, только 3D-валидное
     if(freeS.length){ nm = zoneUserName(zoneIdAt(cS.x, cS.y)) || nm0; c = cS; lk = lkS; spots = freeS.slice(0, 3); spots._free = 1; spots._see = 1; spots._spot = 1; tryN = []; }
     else if(CPk){ CPk.i = -1; }
   }

@@ -309,7 +309,9 @@ function lineupTick(){
         var sNB = tt.phase === "setup" && !preExecNow(tt) ? tt.execTick - 4*TICK_HZ : 0; if(sNB) sP = Math.max(sP, Math.ceil((sNB - tick)/TICK_HZ) + LU_REACH_PAD);   // (Д27)
         var sRes = assignNade(solo, sTp, L.to, "лайнап «"+(L.name||LU_TYPE[sTp])+"»", {
           allowQueue: true, maxQueue: 4, lineup: true, from: L.from, until: tick + sP*TICK_HZ, notBefore: sNB,
-          exec: lt === "smoke", npm: luM, luZ: luZ, luL: L, luId: L.id, site: tt && tt.site, skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
+          exec: lt === "smoke", npm: luM, luZ: luZ, luL: L, luId: L.naiId || L.id, posTolPx: L.posTolPx || null,
+          aimYaw: L.aim && L.aim.yaw != null ? L.aim.yaw : null, aimPitch: L.aim && L.aim.pitch != null ? L.aim.pitch : null, aimDuck: !!(L.aim && L.aim.duck),
+          site: tt && tt.site, skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
         });
         if(sRes.ok){
           nadeFlags[key] = true; nadeFlags["luAss"+L.id] = true; proGroupDone(L);
@@ -327,8 +329,9 @@ function lineupTick(){
       if(qb){
         var qTp = luRealType(qb);
         var qRes = assignNade(qb, qTp, L.to, "лайнап «"+(L.name||LU_TYPE[qTp])+"»", {
-          allowQueue: true, lineup: true, from: L.from, exec: lt === "smoke", npm: luM, luZ: luZ, luL: L, luId: L.id, site: tt && tt.site,
-          skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
+          allowQueue: true, lineup: true, from: L.from, exec: lt === "smoke", npm: luM, luZ: luZ, luL: L, luId: L.naiId || L.id,
+          posTolPx: L.posTolPx || null, aimYaw: L.aim && L.aim.yaw != null ? L.aim.yaw : null, aimPitch: L.aim && L.aim.pitch != null ? L.aim.pitch : null, aimDuck: !!(L.aim && L.aim.duck),
+          site: tt && tt.site, skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
         });
         if(qRes.ok){
           nadeFlags[key] = true; nadeFlags["luAss"+L.id] = true; proGroupDone(L);
@@ -347,7 +350,8 @@ function lineupTick(){
       if(ow){
         var OS = spotOf(ow), oTp = luRealType(ow);
         var oRes = assignNade(ow, oTp, OS.to, "лайнап «"+(OS.name||LU_TYPE[oTp])+"»", {
-          allowQueue: true, lineup: true, from: OS.from, exec: false, npm: luM, luZ: luZ, luL: L, luId: OS.id,
+          allowQueue: true, lineup: true, from: OS.from, exec: false, npm: luM, luZ: luZ, luL: L, luId: OS.naiId || OS.id,
+          posTolPx: OS.posTolPx || null, aimYaw: OS.aim && OS.aim.yaw != null ? OS.aim.yaw : null, aimPitch: OS.aim && OS.aim.pitch != null ? OS.aim.pitch : null, aimDuck: !!(OS.aim && OS.aim.duck),
           skipSelfWhy: true, skipPlanOwner: true, skipRouteCheck: true, source: "pro_lineup"
         });
         if(oRes.ok){
@@ -385,7 +389,8 @@ function lineupTick(){
     var pkr = (L.pro && L.team === "CT" && L.trigger === "timed" && lt === "flash") ? npPeekReady("CT", L.to, cand) : null;
     var cRes = assignNade(cand, cTp, LS.to, "лайнап «"+(LS.name||LU_TYPE[cTp])+"»", {
       lineup: true, from: LS.from, until: tick + luSec*TICK_HZ, notBefore: luNB,
-      exec: execT && lt === "smoke", npm: luM, luZ: luZ, luL: L.pro && L.grp ? L : null, luId: LS.id,
+      exec: execT && lt === "smoke", npm: luM, luZ: luZ, luL: L.pro && L.grp ? L : null, luId: LS.naiId || LS.id,
+      posTolPx: LS.posTolPx || null, aimYaw: LS.aim && LS.aim.yaw != null ? LS.aim.yaw : null, aimPitch: LS.aim && LS.aim.pitch != null ? LS.aim.pitch : null, aimDuck: !!(LS.aim && LS.aim.duck),
       site: tt && tt.site, peekFor: pkr ? pkr.id : null, skipSelfWhy: true, skipPlanOwner: true, skipRouteCheck: true,
       source: L.pro ? "pro_lineup" : "lineup"
     });

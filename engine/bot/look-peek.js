@@ -352,17 +352,19 @@ function cornerLook0(b, p, from){
   return b._cornerPt;
 }
 function openLook(b, look){
-  var k = Math.round(look.x/24)+","+Math.round(look.y/24)+"|"+Math.round(b.x/12)+","+Math.round(b.y/12);
+  var zB = Math.round((b.z||0)/32), cB = b.crouching ? 1 : 0;
+  var k = Math.round(look.x/24)+","+Math.round(look.y/24)+"|"+Math.round(b.x/12)+","+Math.round(b.y/12)+"|"+zB+","+cB;
   if(b._olK === k) return b._olV;
   b._olK = k; b._olV = look;
   var a = DM.atan2(look.y-b.y, look.x-b.x), dl = DM.hypot(look.x-b.x, look.y-b.y);
   if(dl < 60) return look;
-  var free = function(an, r){ var c = rayClipWalls(b.x, b.y, b.x+DM.cos(an)*r, b.y+DM.sin(an)*r); return DM.hypot(c.x-b.x, c.y-b.y); };
-  if(free(a, 120) >= 45) return look;
+  var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var free3D = function(an, r){ return visLine(b.x, b.y, ez, b.x + DM.cos(an)*r, b.y + DM.sin(an)*r, ez, false); };
+  if(free3D(a, 45)) return look;
   for(var st = 1; st <= 7; st++){
     for(var sg = -1; sg <= 1; sg += 2){
       var an = a + sg*st*0.1745;
-      if(free(an, 220) >= 110){ b._olV = {x:b.x+DM.cos(an)*200, y:b.y+DM.sin(an)*200}; return b._olV; }
+      if(free3D(an, 110)){ b._olV = {x:b.x+DM.cos(an)*200, y:b.y+DM.sin(an)*200, z:b.z}; return b._olV; }
     }
   }
   b._olV = null; return null;   // открытого направления рядом нет — не поворачиваемся в стену

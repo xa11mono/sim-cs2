@@ -407,6 +407,7 @@ function knownPathSpots(team){
 function knownSegCost(a, b, q){
   // (Г6, скорость) отрезок целиком дальше R от места по оси — пересечения нет (тот же 0, что дал бы расчёт ниже)
   var R = KNOWN_PATH_R;
+  if(a && b && q && a.z != null && b.z != null && q.z != null && typeof navSameFloorZ === "function" && !navSameFloorZ(a.z, q.z, 128) && !navSameFloorZ(b.z, q.z, 128)) return 0;
   if((a.x < q.x - R && b.x < q.x - R) || (a.x > q.x + R && b.x > q.x + R) || (a.y < q.y - R && b.y < q.y - R) || (a.y > q.y + R && b.y > q.y + R)) return 0;
   var dx = b.x - a.x, dy = b.y - a.y, L2 = dx*dx + dy*dy; if(L2 < 1e-9) return 0;
   var fx = a.x - q.x, fy = a.y - q.y;

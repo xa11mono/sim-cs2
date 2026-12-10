@@ -118,15 +118,17 @@ function assistPeek(b){
   // (hasVision без высоты): T4 в 20–70 ед. от T3 на верхнем ярусе «видел» CT внизу, только поворачивался — а из-за уступа врага не видно,
   // и на помощь не выходил 6 с. Теперь — видно ли хоть часть врага с моей высоты (visParts, как в бою)
   // (изоляция, аудит Codex P-E, 27.11) враг союзника — точка радара (место, этаж); поза по радару не видна — считается стоящим (было: E.crouching)
-  var vpE = visParts(b.x, b.y, b.crouching, E.x, E.y, false, undefined, b.z, E.z);
-  var bEyeZ = visBotZ(b) + VIS_EYE.stand, eEyeZ = visBotZ(E) + VIS_EYE.stand;
-  if((vpE.head || vpE.body) && !smokeBlocks(b.x, b.y, E.x, E.y, bEyeZ, eEyeZ)){ knowIntel(b, {x:E.x, y:E.y, z:E.z, tick:tick, src:"call"}); return false; }
-  var ep = {x:E.x, y:E.y};
+  var qE = kvLast(b.team)[E.id];
+  var qEx = qE ? qE.x : E.x, qEy = qE ? qE.y : E.y, qEz = qE && qE.z != null ? qE.z : visFloorAt(qEx, qEy, mate.z);
+  var vpE = visParts(b.x, b.y, b.crouching, qEx, qEy, false, undefined, b.z, qEz);
+  var bEyeZ = visBotZ(b) + VIS_EYE.stand, eEyeZ = qEz + VIS_EYE.stand;
+  if((vpE.head || vpE.body) && !smokeBlocks(b.x, b.y, qEx, qEy, bEyeZ, eEyeZ)){ knowIntel(b, {x:qEx, y:qEy, z:qEz, tick:tick, src:"call"}); return false; }
+  var ep = {x:qEx, y:qEy, z:qEz};
   var sp = pickSpots("assist"+tick+b.id, {x:mate.x, y:mate.y}, 3, {rMax: 140, minGap:24, must:[ep]})
-    .filter(function(q){ return !spotTaken(b, q) && hasLOS(q.x, q.y, ep.x, ep.y, q.z, E.z); })[0];   // (v370) рядом, но не плечом к плечу; (v570) с высотой врага
+    .filter(function(q){ return !spotTaken(b, q) && hasLOS(q.x, q.y, ep.x, ep.y, q.z, qEz); })[0];   // (v370) рядом, но не плечом к плечу; (v570) с высотой врага
   // (v570, та же отметка) центры участков навмеша рядом — все за уступом (верхний ярус, враг внизу): линия открывается только у края. Ищем
   // точку на моём ярусе ближе к врагу — вперёд по линии на него и в стороны от неё, — откуда видна хоть часть врага; ближайшую
-  if(!sp) sp = assistEdgeSpot(b, E);
+  if(!sp) sp = assistEdgeSpot(b, ep);
   if(!sp) return false;
   if(detour) detourStart(b, "help", "repos:assist", 2);
   if(!setPostRenew(b, "assist", sp, ep, true, "repos:assist").ok || !b.post || b.post.tag !== "repos:assist"){ if(detour) taskSetDetour(b, null); return false; }
@@ -292,7 +294,7 @@ function ambushTick(b, side){
     var lurkNow = !!(b.post && taskProp(b.post.tag, "earAmbush")) || hideSite;
     if(!lurkNow && !F.some(function(o){ return b._visible && b._visible.indexOf(o) >= 0; })) return false;
     if(!F.length || ambSeenBy(b) || b.hp <= LOW_HP || b._fc || !F.every(function(o){ return !(b._visible && b._visible.indexOf(o) >= 0) || ambPassing(b, o); }) || !F.some(function(o){ return !(b._visible && b._visible.indexOf(o) >= 0) || o.curSpeed > 40*SPD_K; })) return false;   // идут мимо (видимые — не стоят; слышу — значит идут)
-    if(b.post && taskProp(b.post.tag, "holdsSite") && !hideSite && F.some(function(o){ return nearP(o.x, o.y, o.z, b.x, b.y, b.z, AMB_PASS); })) return false;   // идут на мой сайт рядом — держу (меня уже нашли; не нашли — пропускаю, 22.11)
+    if(b.post && taskProp(b.post.tag, "holdsSite") && !hideSite && F.some(function(o){ var aO = (b._visible && b._visible.indexOf(o) >= 0) ? o : ambAt(b, o); return nearP(aO.x, aO.y, aO.z, b.x, b.y, b.z, AMB_PASS); })) return false;   // идут на мой сайт рядом — держу (меня уже нашли; не нашли — пропускаю, 22.11)
     // один — «иду за ним», только если вижу его и других рядом не знаю (владелец: «он точно должен увидеть, что он один»); слышу / их больше — жду
     var solo = F.length === 1 && b._visible && b._visible.indexOf(F[0]) >= 0 && !bots.some(function(o){ var q = (kvLast(b.team))[o.id];
       return o !== F[0] && o.alive && o.team !== b.team && q && tick - q.tick < 3*TICK_HZ && DM.hypot(q.x-b.x, q.y-b.y) < AMB_R; });

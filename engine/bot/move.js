@@ -213,6 +213,10 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
         why = "тормозит у конца пути";
       }
     }
+    if(bot._task && taskProp(bot._task.tag, "lineupTask") && dFinal <= 24 && navSameFloorZ(bot.z, finalWp[2], FLOOR_TIER_Z)){
+      targetSpeed = Math.min(targetSpeed, Math.max(8, dFinal * TICK_HZ * 0.45));
+      why = "доводка на точку лайнапа";
+    }
   }
   // ослеплён: либо шаг назад за угол (путь уже задан в onBlind), либо стоп
   if(bot._blind && tick < bot._blind.until && !burn){
@@ -625,6 +629,13 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
       // в конце полёта уже произошло. Сохраняем опору и реальную высоту.
       if(!area && !old.onGround) return {radar:at,area:null};
       if(!area){
+        // Последние 16 px к стеновой точке лайнапа: опора по 3D-полу геометрии без телепортаций
+        if(bot._task && taskProp(bot._task.tag, "lineupTask") && bot.post && DM.hypot(ax - bot.post.x, ay - bot.post.y) <= 16){
+          var fzG = m3FloorAt(geom, ax, ay, state.z);
+          if(fzG != null && navSameFloorZ(fzG, old.z, STEP_UP_Z) && !stepWall(bot.baseX, bot.baseY, ax, ay, bot)){
+            return {radar:at, area:navArea(bot._area)};
+          }
+        }
         // После физического приземления на поверхность вне навмеша
         // даём идти по этой поверхности до ближайшего участка своего уровня.
         var bx=bot.baseX, by=bot.baseY;
@@ -689,7 +700,7 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
     if(bot._jc){ jumpSetJc(bot,null); landLook(bot); }
   }
   if(next.crouch && !bot.crouching) placeStance(bot, true, "crouch-pass");
-  else if(!next.crouch && bot.crouching && bot._task?.tag && !/^(fight|hold|post)/.test(bot._task.tag)) placeStance(bot, false, "crouch-pass");
+  else if(!next.crouch && bot.crouching && bot._task?.tag && !/^(fight|hold|post)/.test(bot._task.tag) && !(taskProp(bot._task.tag, "lineupTask") && bot.nadeTask && bot.nadeTask.aimDuck)) placeStance(bot, false, "crouch-pass");
   commitPhysicalMotion(bot,next,radar,area);
   return true;
 }

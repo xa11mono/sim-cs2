@@ -2,7 +2,8 @@
 // их задавал и сбрасывал buildWaypointPath0); без ctx — как в покое (всё выключено)
 // (Р7, 27.11) поиск считает ядро Rust (tools/r7/kernels, r7Path), бит в бит с эталоном zoneDijkstraTS (тело прежнее, остаётся). Режимы — r7Mode
 function zoneDijkstra(fromId, toId, team, ctx){
-  if(R7.mode !== "ts" && fromId !== toId && !ctx?.avoid){ var r = r7Path(fromId, toId, team, ctx); if(r !== undefined) return r; }
+  var hasMultiZ = !!(ctx && ctx.fire && team && zonesById[fromId]?.z != null && knownPathSpots(team).some(function(q){ return q.z != null && !navSameFloorZ(zonesById[fromId].z, q.z, 128); }));
+  if(R7.mode !== "ts" && fromId !== toId && !ctx?.avoid && !hasMultiZ){ var r = r7Path(fromId, toId, team, ctx); if(r !== undefined) return r; }
   return zoneDijkstraTS(fromId, toId, team, ctx);
 }
 function zoneDijkstraTS(fromId, toId, team, ctx){
@@ -45,8 +46,10 @@ function zoneDijkstraTS(fromId, toId, team, ctx){
       // (Д3, скорость; облако м7: 60 млн вызовов knownSegCost за 8000 тиков) отсев по оси — тот же, что первой строкой knownSegCost
       // (места дальше R от отрезка по оси — 0), но без вызова функции; порядок сложения и сами слагаемые те же — результат бит в бит
       if(nKP){ var sax = fromCentroid.x, say = fromCentroid.y, sbx = edge.mid.x, sby = edge.mid.y;
+        var saz = zonesById[u]?.z, sbz = edge.z;
         var mnx = sax < sbx ? sax : sbx, mxx = sax < sbx ? sbx : sax, mny = say < sby ? say : sby, mxy = say < sby ? sby : say, KR = KNOWN_PATH_R;
         for(var kq = 0; kq < nKP; kq++){ var kqp = KP[kq];
+          if(kqp.z != null && sbz != null && !navSameFloorZ(sbz, kqp.z, 128) && (saz == null || !navSameFloorZ(saz, kqp.z, 128))) continue;
           if(mxx < kqp.x - KR || mnx > kqp.x + KR || mxy < kqp.y - KR || mny > kqp.y + KR) continue;
           w += knownSegCost(fromCentroid, edge.mid, kqp); } }
       var alt = dist[u] + w;

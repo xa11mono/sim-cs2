@@ -694,7 +694,11 @@ function execPlanBuild(tt, carrier, team, opts){
           lineup: true, from: useFrom, until: untilTick, notBefore: nbTick,
           exec: (realType === "smoke" || cMode === "pop"), npm: "exec", bkey: "T.exec.combo." + sl.idx,
           comboId: cand.combo.id, site: tt.site, planEpoch: epNum,
-          luId: useLu && useLu.id ? useLu.id : (sl.lid || null),
+          luId: (useLu && (useLu.naiId || useLu.id)) || sl.naiId || sl.lid || null,
+          posTolPx: (useLu && useLu.posTolPx) ? useLu.posTolPx : null,
+          aimYaw: (useLu && useLu.aim && useLu.aim.yaw != null) ? useLu.aim.yaw : null,
+          aimPitch: (useLu && useLu.aim && useLu.aim.pitch != null) ? useLu.aim.pitch : null,
+          aimDuck: !!(useLu && useLu.aim && useLu.aim.duck),
           naiRunup: (useLu && useLu.runup) ? useLu.runup : null,
           allowQueue: true, skipSelfWhy: true, skipRouteCheck: true,
           source: "combo", goal: goalTag
@@ -769,7 +773,11 @@ function naiPickAndAssign(team, pool, lu, whyPrefix, execFlag, npmOpt, luZOpt){
       exec: !!execFlag, npm: npm, luZ: luZ,
       site: execFlag ? ((team === "T" && teamTac.T) ? teamTac.T.site : (lu.site || null)) : ((lu.site && lu.site !== "any") ? lu.site : null),
       planEpoch: (execFlag && team === "T" && teamTac.T) ? teamTac.T.planEpoch : null,
-      luId: lu.id || null,
+      luId: lu.naiId || lu.id || null,
+      posTolPx: lu.posTolPx || null,
+      aimYaw: lu.aim && lu.aim.yaw != null ? lu.aim.yaw : null,
+      aimPitch: lu.aim && lu.aim.pitch != null ? lu.aim.pitch : null,
+      aimDuck: !!(lu.aim && lu.aim.duck),
       naiRunup: lu.runup || null, skipSelfWhy: true, skipRouteCheck: true, source: "nades_ai",
       goal: execFlag ? "exec_isolate" : (npm === "retake" ? "retake" : "block_los")
     });
