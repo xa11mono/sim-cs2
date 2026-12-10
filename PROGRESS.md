@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-10 (Фаза C завершена; переход к Промежуточной визуальной приёмке A–C).
+Последнее обновление: 2026-12-10 (Промежуточная приёмка A–C и точечный патч C+ завершены; переход к Фазе D).
 
 ## 1. Состояние репозитория и окружения
 
@@ -31,7 +31,8 @@
    - `tools/tests/v654_phaseC_team_exec.test.js`: **`5/5 PASS`** (`Phase C.1–C.5`).
    - `tools/tests/v654_phaseA_nades_3d.test.js`: **`4/4 PASS`**; `tools/tests/v654_phaseB_spatial_precision.test.js`: **`5/5 PASS`**; `tools/tests/v654_build_parity.test.js`: **`4/4 PASS`**; `tools/tests/v654_v653_regression_guard.test.js`: **`4/4 PASS`**.
    - `tools/tests/v653_phase4a_tasks_team_coord.test.js`: **`6/6 PASS`**; `tools/tests/v653_phase5_utility_economy.test.js`: **`5/5 PASS`**; `tools/tests/v653_phase7_e2e_acceptance.test.js`: **`4/4 PASS`** (`Phase 7.1 Mirage + Ancient` PASS без опережения C4, `7.2–7.4` PASS); `tools/tests/v653_tactical_execution_lifecycle.test.js`: **`5/5 PASS`** (`T1–T5`); `tools/tests/v652_d6_visual_hud_perf.test.js`: **`5/5 PASS`**.
-6. **Следующий шаг:** Промежуточная визуальная приёмка A–C на пользовательской сборке (`http://127.0.0.1:8081/mirage-radar.html` и `http://127.0.0.1:8081/ancient-radar.html`, 2D/3D-запись, EXU-хронология и баланс гранат, просмотр PNG-кадров, отчёт в `rebuild/v654-audit/` и возврат в планирование).
+6. **Промежуточная визуальная приёмка A–C и точечный патч C+ (завершены):** оформлен отчёт `rebuild/v654-audit/MID_ACCEPTANCE_AC_REPORT.md` (разделы 1–8). Подтверждены: live `:8081` (`mirage-radar.html` `plays=52`, `c4Flips=0`, `errs=[]`; `ancient-radar.html` `plays=108`, `newC4Seen=0`, `errs=[]`, `decoded=108`, `econNaN=false`), визуальный просмотр 12 PNG-кадров 2D/3D Mirage/Ancient, замкнутый баланс гранат (`22==22`, `21==21`, `20==20`). В рамках C+ исправлены `boughtAt` из `_nplan` и 3D `z`/`notBefore` в `runupStart`/`runupTick` (`engine/nades/throw-checks.js`), `carrierBackThrowSafe` `520 px` (`engine/nades/plan.js`) и снятие `plantspot` при `ready(carrier) === false` (`engine/bot/brain-t-phases.js`); подтверждены `v654_build_parity` (`4/4 PASS`), `v654_phaseC_team_exec` (`6/6 PASS`), `v654_phaseA` (`4/4`), `v654_phaseB` (`5/5`), `v654_v653_regression_guard` (`4/4`), `v653_phase5` (`5/5`), `v653_phase7` (`4/4`, вкл. `Phase 7.1` Mirage & Ancient), `v653_tactical_execution_lifecycle` (`5/5`).
+7. **Следующий шаг:** Фаза D (`DEF-V6-14` оставшиеся 4 FoW-утечки в `events.js`/`intel.js`/`items.js`, `DEF-V6-15` частоты тиков/кэши/память, остаток `DEF-V6-13` таймеры и шлюз пересмотра).
 
 ## 3b. Итоги Фазы B (пространственная точность лайнапов, прерывание под угрозой, 3D-пригодность постов/путей и FoW `assist.js` — завершена)
 

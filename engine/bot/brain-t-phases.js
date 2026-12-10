@@ -458,9 +458,15 @@ function tBrainExecute(K){
     }
     // (п.4 владельца 29.10, м1 р2: «перекол на другой сайт, но туда идут не все») носитель ещё не готов ставить (ждёт вторую волну), а
     // поста нет — после перекола пост старого сайта снят (tSetSite): к точке подготовки нового сайта, как остальные (раньше 3,5 с стоял)
-    else if(carrier && carrier.alive && !carrier.planting && !(rush && K.ts.some(function(o){ return o !== carrier && o.tRole === "entry" && o.alive; }))){
-      var carEntry = K.ts.filter(function(o){ return o !== carrier && o.alive && o.tRole === "entry"; })[0];
-      if(carEntry && !K.tt.w1Contact && DM.hypot(carrier.x - K.site.x, carrier.y - K.site.y) < DM.hypot(carEntry.x - K.site.x, carEntry.y - K.site.y) + 60){
+    else if(carrier && carrier.alive && !carrier.planting){
+      var carLeads = K.ts.filter(function(o){ return o !== carrier && o.alive && (o.tRole === "entry" || o.tRole === "support"); })
+        .sort(function(a, c){ return DM.hypot(a.x - K.site.x, a.y - K.site.y) - DM.hypot(c.x - K.site.x, c.y - K.site.y); });
+      var carEntry = carLeads[0] || null;
+      var dCarSite = DM.hypot(carrier.x - K.site.x, carrier.y - K.site.y);
+      var dLeadSite = carEntry ? DM.hypot(carEntry.x - K.site.x, carEntry.y - K.site.y) : 1e9;
+      var hasPlantPost = !!(carrier.post && carrier.post.tag === "plantspot");
+      if(carEntry && (hasPlantPost || dCarSite < dLeadSite + 40)){
+        if(hasPlantPost) clearPost(carrier);
         var dxB = T_SPAWN.x - carEntry.x, dyB = T_SPAWN.y - carEntry.y, dlB = DM.hypot(dxB, dyB) || 1;
         var holdPt = walk({x: carEntry.x + dxB/dlB*110, y: carEntry.y + dyB/dlB*110});
         if(!setPost(carrier, holdPt, K.site, true, "bombWait").ok && !carrier.post) stagePost([carrier], K.tt.site);

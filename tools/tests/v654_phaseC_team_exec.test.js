@@ -221,3 +221,114 @@ test("Phase C.5 (DEF-V6-12): честный EXU impact, lost_on_death и точ�
   const roundSrc = fs.readFileSync(path.join(ROOT, "engine/match/round.js"), "utf8");
   assert.match(roundSrc, /simEvOn\("throwNade",\s*function\(ph,\s*A,\s*res\)\{\s*if\(ph === "out" && res/, "round.js:322 должен записывать бросок только на ph === 'out' && res");
 });
+
+test("Phase C.6 (C+): runupStart 3D z + notBefore ожидание, boughtAt из _nplan и синхронные смоки комбо", () => {
+  const EV = load(path.join(ROOT, "dist/core-mirage.js"));
+  const res = EV(`(function(){
+    labSet({ tTac: "splitA_tetris", strict: true });
+    freshMatch(19);
+    while ((roundNum < 5 || roundState !== "live") && tick < 50000) stepTick();
+
+    // 1. Тест assignNade подтягивает boughtAt из b._nplan даже если opts.boughtAt не задан
+    var tBot = bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
+    tBot.nades.flash = Math.max(tBot.nades.flash || 0, 1);
+    tBot._nplan = [{ t: "flash", m: "now", boughtAt: 12345 }];
+    tBot.nadeTask = null; tBot.nadeQueue = [];
+    var rAssign = assignNade(tBot, "flash", { x: SITES.A.x, y: SITES.A.y, z: SITES.A.z }, "тест под пик", {
+      now: true, npm: "now", skipSelfWhy: true, source: "tactical"
+    });
+    var pickedBoughtAt = tBot.nadeTask ? tBot.nadeTask.boughtAt : null;
+    if (tBot.nadeTask) nadeTaskEnd(tBot, "cleanup test", 0);
+
+    // 2. Тест runupStart возвращает 3D z, а runupTick ждёт до notBefore - leadTicks
+    var origWeapon = tBot.weapon;
+    if (WEAPONS.USP) tBot.weapon = WEAPONS.USP;
+    var luList = (naiIndex().lineups || []).filter(function(l){
+      return l && !l.q && l.runup && l.from && l.from.z != null;
+    });
+    var luWalk = null, st0 = null, tRun = null;
+    for (var li = 0; li < luList.length; li++) {
+      var candLu = luList[li];
+      tBot.baseX = moveSetX(tBot, candLu.from.x); tBot.baseY = moveSetY(tBot, candLu.from.y);
+      navSetZ(tBot, candLu.from.z);
+      var probeRun = {
+        type: nadeCanonType(candLu.type),
+        x: candLu.to.x, y: candLu.to.y, z: candLu.to.z,
+        from: { x: candLu.from.x, y: candLu.from.y, z: candLu.from.z },
+        luZ: candLu.from.z,
+        until: tick + 400,
+        notBefore: tick + 200,
+        naiRunup: candLu.runup,
+        tag: "lineup:exec",
+        exec: true,
+        comboId: "test_cplus"
+      };
+      var probeSt = runupStart(tBot, probeRun, candLu.runup);
+      if (probeSt) { luWalk = candLu; st0 = probeSt; tRun = probeRun; break; }
+    }
+    var runZOk = !!(st0 && st0.z != null && Math.abs(st0.z - luWalk.from.z) < 60);
+    var runWaits = false, runEndZOk = false;
+    if (st0 && tRun) {
+      tRun.runStart = st0; tRun.runPh = "to";
+      tBot.baseX = moveSetX(tBot, st0.x); tBot.baseY = moveSetY(tBot, st0.y);
+      navSetZ(tBot, st0.z);
+      tBot._nv = [0, 0]; tBot.curSpeed = 0;
+      tBot.post = null; tBot.state = "patrol";
+      runupTick(tBot, tRun);
+      runWaits = (tRun.runPh === "to");
+      tRun.notBefore = tick; // разрешаем старт разбега
+      runupTick(tBot, tRun);
+      runEndZOk = !!(tRun.runEnd && tRun.runEnd.z != null);
+    }
+    tBot.weapon = origWeapon;
+
+    // 3. Проверка Mirage splitA_tetris r=1..6: хотя бы в одном раунде комбо с >=1 крит-смоком и >=2 слотами, и без bought=null у комбо EXU
+    var maxSlots = 0, maxCrit = 0, usedCritSmokes = 0, comboNullBought = 0;
+    var checkedR = {};
+    while (roundNum <= 6 && roundState !== "matchover" && tick < 80000) {
+      stepTick();
+      if (roundState === "live" && teamTac.T && teamTac.T._execPlan) {
+        var ep = teamTac.T._execPlan;
+        if ((ep.slotsAssigned || 0) > maxSlots) maxSlots = ep.slotsAssigned;
+        if ((ep.critCount || 0) > maxCrit) maxCrit = ep.critCount;
+      }
+      if (EXU && EXU.items) {
+        Object.keys(EXU.items).forEach(function(k){
+          var x = EXU.items[k];
+          var uk = roundNum + ":" + x.id;
+          if (x.comboId && x.stages && x.stages.bought == null && !checkedR["nb:" + uk]) {
+            checkedR["nb:" + uk] = 1;
+            comboNullBought++;
+          }
+          if (x.type === "smoke" && x.crit && (x.stage === "effect_used" || x.stage === "effect_active") && !checkedR["sm:" + uk]) {
+            checkedR["sm:" + uk] = 1;
+            usedCritSmokes++;
+          }
+        });
+      }
+    }
+
+    return JSON.stringify({
+      rAssignOk: !!(rAssign && rAssign.ok),
+      pickedBoughtAt: pickedBoughtAt,
+      hasLuWalk: !!luWalk,
+      runZOk: runZOk,
+      runWaits: runWaits,
+      runEndZOk: runEndZOk,
+      maxSlots: maxSlots,
+      maxCrit: maxCrit,
+      usedCritSmokes: usedCritSmokes,
+      comboNullBought: comboNullBought
+    });
+  })()`);
+  const parsed = JSON.parse(res);
+  assert.equal(parsed.rAssignOk, true);
+  assert.equal(parsed.pickedBoughtAt, 12345, "assignNade обязан подтягивать boughtAt из b._nplan при отсутствии opts.boughtAt");
+  assert.equal(parsed.hasLuWalk, true);
+  assert.equal(parsed.runZOk, true, "runupStart обязан возвращать координату z");
+  assert.equal(parsed.runWaits, true, "runupTick в фазе 'to' обязан ждать notBefore - leadTicks");
+  assert.equal(parsed.runEndZOk, true, "runupTick обязан заполнять 3D z в runEnd");
+  assert.ok(parsed.maxCrit >= 1 && parsed.maxSlots >= 2, `на раундах 1..6 splitA_tetris должен быть комбо-выход с crit>=1 и slots>=2 (было crit=${parsed.maxCrit}, slots=${parsed.maxSlots})`);
+  assert.ok(parsed.usedCritSmokes >= 1, `критический смок комбо должен дойти до effect_used/effect_active (было ${parsed.usedCritSmokes})`);
+  assert.equal(parsed.comboNullBought, 0, "у комбо-гранат не должно быть bought=null");
+});

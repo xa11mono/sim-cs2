@@ -464,7 +464,7 @@ function carrierBackThrowSafe(bot, fromPt, sitePt){
     var dFromSite = DM.hypot(fromPt.x - sitePt.x, fromPt.y - sitePt.y);
     var lead = bots.filter(function(o){ return o !== bot && o.team === bot.team && o.alive && (o.tRole === "entry" || o.tRole === "support"); });
     var minLeadD = lead.length ? Math.min.apply(null, lead.map(function(o){ return DM.hypot(o.x - sitePt.x, o.y - sitePt.y); })) : 0;
-    if(dFromSite < 360 && (!lead.length || dFromSite < minLeadD - 40)) return false;
+    if(dFromSite < 520 && (!lead.length || dFromSite < minLeadD + 20)) return false;
   }
   if(typeof kvLast === "function"){
     var BL = kvLast(bot.team) || {};

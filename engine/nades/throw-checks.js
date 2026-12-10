@@ -176,6 +176,12 @@ function assignNadeDo(b, type, target, why, opts){
   var defUntil = tick + (here ? 2 : 10) * 64;
   var isTExec = b.team === "T" && (opts.exec || opts.comboId || npm === "exec" || npm === "fake");
   var epVal = opts.planEpoch != null ? opts.planEpoch : (isTExec && teamTac.T ? (teamTac.T.planEpoch || 1) : null);
+  var boughtAtVal = opts.boughtAt != null ? opts.boughtAt : null;
+  if(boughtAtVal == null && Array.isArray(b._nplan)){
+    var cKey = isFireNade(type) ? "molly" : type;
+    var npEntry = b._nplan.filter(function(x){ return x && (isFireNade(x.t) ? cKey === "molly" : x.t === type) && x.boughtAt != null; })[0];
+    if(npEntry) boughtAtVal = npEntry.boughtAt;
+  }
   var taskObj = {
     type: type,
     x: target.x,
@@ -210,7 +216,7 @@ function assignNadeDo(b, type, target, why, opts){
     peekFor: opts.peekFor || null,
     planEpoch: epVal,
     plannedAt: opts.plannedAt != null ? opts.plannedAt : tick,
-    boughtAt: opts.boughtAt != null ? opts.boughtAt : null,
+    boughtAt: boughtAtVal,
     goal: inferNadeGoal(type, why, opts),
     source: opts.source || (opts.comboId ? "combo" : (opts.bkey ? "team_tac" : (opts.lineup ? "lineup" : "tactical")))
   };
@@ -366,7 +372,7 @@ function runupStart(b, t, R){
       var previous=state;
       state=globalThis.playerMotionTick(state,command,trace,NADE_P);
       var distanceToRelease=DM.hypot(goal[0]-state.x,goal[1]-state.y);
-      if(state.onGround && distanceToRelease<=RUN_MARGIN*PX_UNITS && DM.hypot(state.vx,state.vy)>=R.speed*RUN_V) return p;
+      if(state.onGround && distanceToRelease<=RUN_MARGIN*PX_UNITS && DM.hypot(state.vx,state.vy)>=R.speed*RUN_V) return {x: p.x, y: p.y, z: z};
       if((goal[0]-state.x)*command.x+(goal[1]-state.y)*command.y<0 ||
         (state.contact && state.x===previous.x && state.y===previous.y)) break;
     }
@@ -387,14 +393,28 @@ function runupTick(b, t){
       }
       return true;
     }
+    if(t.notBefore && tick < t.notBefore){
+      var runSpd = Math.max(1, SPEED * (R.walk ? WALK_SPEED_FRAC : 1) * weaponSpeedMul(b));
+      var leadTicks = Math.min(96, Math.ceil((DM.hypot(t.from.x - t.runStart.x, t.from.y - t.runStart.y) / runSpd) * TICK_HZ) + 12);
+      if(tick < t.notBefore - leadTicks){
+        postKeep(b);
+        if(typeof exuMarkReady === "function") exuMarkReady(b, t);
+        lookFace(b, DM.atan2(t.from.y - b.y, t.from.x - b.x), "nade");
+        return true;
+      }
+    }
     t.runPh = "go"; t.runT0 = tick; t.runWalk = !!R.walk; t.runMin = Infinity;
     if(R.duck && !b.crouching) placeStance(b, true, "lineup-duck");
     else if(!R.duck && b.crouching && b._stanceWhy === "lineup-duck") placeStance(b, false, "lineup-stand");
   }
   // go: идёт от точки разгона через точку броска (пост — за ней на RUN_PAST по той же прямой, без удержания: у поста бот тормозит, а
   // в точке броска скорость должна быть полной) и кидает на подходе
-  if(!t.runEnd){ var ex = t.from.x - t.runStart.x, ey = t.from.y - t.runStart.y, el = DM.hypot(ex, ey) || 1, e2 = {x: t.from.x + ex/el*RUN_PAST*2, y: t.from.y + ey/el*RUN_PAST*2};
-    t.runEnd = navAt(e2.x, e2.y) ? e2 : {x: t.from.x, y: t.from.y}; }
+  if(!t.runEnd){
+    var ex = t.from.x - t.runStart.x, ey = t.from.y - t.runStart.y, el = DM.hypot(ex, ey) || 1, e2 = {x: t.from.x + ex/el*RUN_PAST*2, y: t.from.y + ey/el*RUN_PAST*2};
+    var endZ = t.from.z != null ? t.from.z : b.z;
+    var endNav = navAt(e2.x, e2.y, endZ);
+    t.runEnd = endNav ? {x: e2.x, y: e2.y, z: navFloorZ(endNav, e2.x, e2.y)} : {x: t.from.x, y: t.from.y, z: endZ};
+  }
   if(!setPost(b, t.runEnd, {x: t.x, y: t.y}, false, taskTag).ok){ t.runFail = true; t.runPh = null; return false; }
   var d = DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY), passed = d > t.runMin;
   // бросок — в ближайший к точке тик: уже у точки (≤ шаг) или прошёл ближайшее место, бывшее ≤ RUN_NEAR; прошёл дальше / не успел — стоя

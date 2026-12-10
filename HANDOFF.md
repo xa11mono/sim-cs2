@@ -1,7 +1,7 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
 Дата обновления: 2026-12-10.
-Текущий этап: **Фаза C завершена (`DEF-V6-09..12`, часть `DEF-V6-13`), переход к Промежуточной визуальной приёмке A–C (`http://127.0.0.1:8081/mirage-radar.html` и `ancient-radar.html`) до перехода к Фазам D–F** (ветка `v654-team-intel-v6` от `a467437`; `v652-x20`/`main` не тронуты).
+Текущий этап: **Промежуточная приёмка A–C и точечный патч C+ завершены (`rebuild/v654-audit/MID_ACCEPTANCE_AC_REPORT.md`), переход к Фазе D (`DEF-V6-14`, `DEF-V6-15`, остаток `DEF-V6-13`)** (ветка `v654-team-intel-v6` от `a467437`; `v652-x20`/`main` не тронуты).
 
 ## 1. Рабочая точка и правила изоляции
 
@@ -18,7 +18,8 @@
 - **Фаза A:** завершена (`v654_phaseA_nades_3d.test.js` `4/4 PASS`, `v654_build_parity` `4/4`, `v654_v653_regression_guard` `4/4`, `v650_unit_tests` `14/14` файлов `33/33`, `v653_tests` `16/16` файлов `75/75`, `sim.js check` `EXIT 0`). Пересчитаны индексы (`Mirage 503/503`, `Ancient 497/498` Level 1B), `data/maps/lineup_quarantine.json` (`989/20/74`), `nadeguess.json` и все сборки.
 - **Фаза B:** завершена (`tools/tests/v654_phaseB_spatial_precision.test.js` `5/5 PASS`, `l0` `8/8 PASS`, `v654_phaseA` `4/4`, `v654_build_parity` `4/4`, `v654_v653_regression_guard` `4/4`, `v653_phase2a/3/5/6a` PASS, `v650_unit_tests` PASS, `sim.js check` `EXIT 0`).
 - **Фаза C:** завершена (`tools/tests/v654_phaseC_team_exec.test.js` `5/5 PASS`, `l0` `8/8 PASS`, `v654_phaseA` `4/4`, `v654_phaseB` `5/5`, `v654_build_parity` `4/4`, `v654_v653_regression_guard` `4/4`, `v653_phase4a` `6/6`, `v653_phase5` `5/5`, `v653_phase7` `4/4` без опережения C4 на Mirage/Ancient, `v653_tactical_execution_lifecycle` `5/5`, `v652_d6_visual_hud_perf` `5/5`, `sim.js check` `EXIT 0`). Пересобраны `dist/*`, `mirage-radar.html`, `ancient-radar.html` и `nadeguess.json`.
-- **Следующая точка продолжения:** Промежуточная визуальная приёмка A–C (`tools/diag/v653_record_round.js` на Mirage `seed=19 round=5` 2D/3D, Mirage `seed=11 auto-full` 2D, Ancient `seed=7 auto-full` 2D/3D, проверка хронологии EXU/баланса, просмотр PNG-кадров, отчёт в `rebuild/v654-audit/`, затем `enter_plan_mode` до Фаз D–F).
+- **Промежуточная визуальная приёмка A–C и патч C+:** завершены (`rebuild/v654-audit/MID_ACCEPTANCE_AC_REPORT.md`): live `:8081` (`plays: 52/108`, `decoded: 108`, `errs: []`, `econNaN: false`, `newC4Seen: 0`), 2D/3D-видео и 12 PNG-кадров Mirage/Ancient проверены лично, замкнутый баланс гранат `3/3` (`22==22`, `21==21`, `20==20`). В C+ закрыты `boughtAt` из `_nplan`, 3D `z`/`notBefore` в `runupStart`/`runupTick` (`throw-checks.js`), `carrierBackThrowSafe` `520 px` (`plan.js`) и снятие `plantspot` при `ready(carrier)===false` (`brain-t-phases.js`); пройдены `v654_build_parity` (`4/4`), `v654_phaseC_team_exec` (`6/6`), `v654_phaseA` (`4/4`), `v654_phaseB` (`5/5`), `v654_v653_regression_guard` (`4/4`), `v653_phase5` (`5/5`), `v653_phase7` (`4/4`), `v653_tactical_execution_lifecycle` (`5/5`), `sim.js check` (`EXIT 0`).
+- **Следующая точка продолжения:** Фаза D (`DEF-V6-14` оставшиеся 4 FoW-утечки в `events.js`/`intel.js`/`items.js`, `DEF-V6-15` частоты/кэши/память, остаток `DEF-V6-13` таймеры и шлюз).
 
 ## 2. Результаты Фазы 0
 
