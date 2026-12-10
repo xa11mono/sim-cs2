@@ -83,6 +83,16 @@ function builtinAllowed(key){
   if(!rep.length) return true;
   return rep.every(function(L){ return nadeFlags["lu"+L.id] && !nadeFlags["luok"+L.id]; });
 }
+function luBadMark(id){ if(id) nadeFlags["_badLu"+id] = 1; }
+function luPhysicsValid(L){
+  if(!L || !L.from || !L.to) return false;
+  if(nadeFlags["_badLu"+L.id]) return false;
+  if(L.mv && L.mv !== "none" && !L.runup) return false;
+  var tp = typeof nadeCanonType === "function" ? nadeCanonType(L.type) : L.type;
+  var aim = typeof luAimFor === "function" ? luAimFor(tp, L.from.x, L.from.y, L.to.x, L.to.y) : null;
+  if(aim && aim.levelOk === false) return false;
+  return true;
+}
 function allLineups(){ var L = LINEUPS_BAKED.concat(USER_LINEUPS); return L.concat(proLineups()); }
 var LU_TRIG = {insta:"инста", setup:"сетап T", exec:"выход T", postplant:"пост-плант", call:"колл CT", retake:"ретейк"};
 var LU_TYPE = {smoke:"смок", flash:"флешка", molly:"молотов", inc:"зажигательная", he:"HE"};
@@ -220,6 +230,7 @@ function lineupTick(){
     if(go && (isFireNade(lt) || lt === "he")){ var Rk = (isFireNade(lt) ? fireRangePx(lt === "molly" && L.team === "CT" ? "inc" : lt) : NADE[lt].radius) + 40;
       if(bots.some(function(o){ return o.alive && o.team === L.team && (DM.hypot(o.x-L.to.x, o.y-L.to.y) < Rk || (o.post && DM.hypot(o.post.x-L.to.x, o.post.y-L.to.y) < Rk)); })) go = false; }
     if(!go) return;
+    if(!luPhysicsValid(L)){ nadeFlags[key] = true; return; }
     // кто кидает: ближайший к точке броска, но не энтри (он заходит первым) и не
     // носитель бомбы; в горячих фазах (выход, колл, ретейк, пост-плант) — только
     // тот, кому до точки броска недалеко, иначе он бросит свою задачу и уйдёт назад
@@ -265,13 +276,13 @@ function lineupTick(){
       var F = S.from; return DM.hypot(b.x-F.x, b.y-F.y) < maxD && pathLenTo(b, F.x, F.y) < maxD && !luBehind(b, F) && !luPathUnsafe(b, F); };
     // (v359, р7) кто уже стоит на сайте T (взял его) — с сайта за гранатой назад не уходит
     var onTSite = function(b){ var S = L.team === "T" && tt && SITES[tt.site]; return !!S && (onSite(S, b.x, b.y) || DM.hypot(b.x-S.x, b.y-S.y) < 450) && DM.hypot(L.from.x-S.x, L.from.y-S.y) > DM.hypot(b.x-S.x, b.y-S.y) + 200; };
-    var cand = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !onTSite(b); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
+    var cand = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !(b.nadeQueue && b.nadeQueue.length) && !onTSite(b); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
     // (v429) запланированную цель кидает её хозяин по плану гранат. (00_PLAN п.7, ответ владельца 5, 05.11: «кидает тот, у кого есть граната,
     // бросок и маршрут не ломается, успевает») хозяин сейчас не может (занят, далеко, не по пути) — кидает тот, кто может (есть граната,
     // точка броска рядом и по пути — okBot), если его граната этого типа не закреплена за другой целью на этот момент; раньше ждали хозяина
     // (разбор отметок п.7: на точке броска стоял не хозяин, хозяин был далеко — граната полетела поздно)
     if(L.pro && L.grp && bots.some(function(o){ return o.alive && o.team === L.team && npOwner(o, L); })){
-      var candO = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !onTSite(b) && npOwner(b, L); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
+      var candO = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !(b.nadeQueue && b.nadeQueue.length) && !onTSite(b) && npOwner(b, L); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
       cand = candO || (cand && npCanUse(cand, luRealType(cand), luM, luZ) ? cand : null);
     }
     // (v355) свободного нет — граната выхода встаёт в очередь тому, кто уже идёт на лайнап рядом (точки броска ≤ EXEC_QUEUE_R):
@@ -294,10 +305,10 @@ function lineupTick(){
         var sNB = tt.phase === "setup" && !preExecNow(tt) ? tt.execTick - 4*TICK_HZ : 0; if(sNB) sP = Math.max(sP, Math.ceil((sNB - tick)/TICK_HZ) + LU_REACH_PAD);   // (Д27)
         var sRes = assignNade(solo, sTp, L.to, "лайнап «"+(L.name||LU_TYPE[sTp])+"»", {
           allowQueue: true, maxQueue: 4, lineup: true, from: L.from, until: tick + sP*TICK_HZ, notBefore: sNB,
-          exec: lt === "smoke", npm: luM, luZ: luZ, site: tt && tt.site, skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
+          exec: lt === "smoke", npm: luM, luZ: luZ, luL: L, luId: L.id, site: tt && tt.site, skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
         });
         if(sRes.ok){
-          nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
+          nadeFlags[key] = true; nadeFlags["luAss"+L.id] = true; proGroupDone(L);
           logEvent(solo.id + (sRes.queued ? ": раскид — следом «" : ": раскид — идёт на «") + (L.name||LU_TYPE[sTp]) + "»");
           return;
         }
@@ -312,11 +323,11 @@ function lineupTick(){
       if(qb){
         var qTp = luRealType(qb);
         var qRes = assignNade(qb, qTp, L.to, "лайнап «"+(L.name||LU_TYPE[qTp])+"»", {
-          allowQueue: true, lineup: true, from: L.from, exec: lt === "smoke", npm: luM, luZ: luZ, site: tt && tt.site,
+          allowQueue: true, lineup: true, from: L.from, exec: lt === "smoke", npm: luM, luZ: luZ, luL: L, luId: L.id, site: tt && tt.site,
           skipSelfWhy: true, skipRouteCheck: true, source: L.pro ? "pro_lineup" : "lineup"
         });
         if(qRes.ok){
-          nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
+          nadeFlags[key] = true; nadeFlags["luAss"+L.id] = true; proGroupDone(L);
           logEvent(qb.id+": следом кинет «"+(L.name||LU_TYPE[qTp])+"»");
           return;
         }
@@ -336,7 +347,7 @@ function lineupTick(){
           skipSelfWhy: true, skipPlanOwner: true, skipRouteCheck: true, source: "pro_lineup"
         });
         if(oRes.ok){
-          nadeFlags[key] = true; nadeFlags["luok"+L.id] = true; proGroupDone(L);
+          nadeFlags[key] = true; nadeFlags["luAss"+L.id] = true; proGroupDone(L);
           logEvent(ow.id+": следом кинет «"+(OS.name||LU_TYPE[oTp])+"»");
           return;
         }
@@ -376,7 +387,7 @@ function lineupTick(){
     });
     if(!cRes.ok) return;
     nadeFlags[key] = true;
-    nadeFlags["luok"+L.id] = true; proGroupDone(L);
+    nadeFlags["luAss"+L.id] = true; proGroupDone(L);
     if(DLOG.on) dlogTeam(L.team, "гранаты", "лайнап «" + (L.name||LU_TYPE[cTp]) + "»: бросает " + cand.id + (L.pro && L.grp && npOwner(cand, L) ? " (хозяин по плану)" : L.pro && L.grp ? " (вместо хозяина по плану)" : ""));   // (Р3.3) выбор
     logEvent(cand.id+": идёт на лайнап «"+(LS.name||LU_TYPE[cTp])+"»");
   });
@@ -395,7 +406,7 @@ function luOpenToFoe(L){
       if(DM.hypot(q.x - L.from.x, q.y - L.from.y) <= 500 && hasLOS(L.from.x, L.from.y, q.x, q.y, fz, q.z != null ? q.z : fz)) return true;
     }
   }
-  var R = REACH.CT, zi = bzOf(L.to.x, L.to.y, tz); if(!R || zi < 0) return false;
+  var R = REACH.CT, zi = bzOf(L.to.x, L.to.y, false, tz); if(!R || zi < 0) return false;
   if(R[zi] > tick + LU_REACH_MARGIN*TICK_HZ) return false;
   if(L._los === undefined) L._los = hasLOS(L.from.x, L.from.y, L.to.x, L.to.y, fz, tz) ? 1 : 0;
   return !!L._los;
@@ -461,13 +472,14 @@ function naiSafeAltLineup(b, team, site, trigger, type, destPt){
   var best = null, bd = Infinity;
   for(var i = 0; i < cands.length; i++){
     var alt = cands[i];
-    if(!alt || !alt.from || !alt.to) continue;
+    if(!luPhysicsValid(alt)) continue;
     if(DM.hypot(alt.to.x - destPt.x, alt.to.y - destPt.y) > 170) continue;
     if(!naiBotCanThrow(b, alt)) continue;
     if(typeof luBehind === "function" && luBehind(b, alt.from)) continue;
     if(luPathUnsafe(b, alt.from)) continue;
     var d = pathLenTo(b, alt.from.x, alt.from.y);
-    if(d <= EXEC_REACH && d < bd){ bd = d; best = alt; }
+    var sc = d + (alt.mv && alt.mv !== "none" ? 350 : 0);
+    if(d <= EXEC_REACH && sc < bd){ bd = sc; best = alt; }
   }
   return best;
 }
@@ -484,7 +496,7 @@ var LU_DETOUR_K = 0.5;   // проектное число: доля дороги
 // запланированных гранат CT с лайнапом остались без точки броска
 var LU_DETOUR_MIN = 250;
 function luBehind(b, F){
-  var P = b.post; if(!P || b.atPost || P.tag === "lineup") return false;
+  var P = b.post; if(!P || b.atPost || taskProp(P.tag, "lineupTask")) return false;
   var mF = pathLenTo(b, F.x, F.y), mP = pathLenTo(b, P.x, P.y);
   var lim = Math.max(LU_DETOUR_MIN, LU_DETOUR_K*mF);
   var dFP = DM.hypot(F.x - P.x, F.y - P.y);

@@ -47,16 +47,21 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
     var fobj = {x:n.x, y:n.y, z:n.z != null ? visFloorAt(n.x, n.y, n.z) : null, type:ft, born:tick, until:tick+fn.life, team:n.team, thrower:n.thrower};
     fobj.flames = fireBuildFlames(n.x, n.y, fobj.z, ft, tick*31 + Math.round(n.x*7) + Math.round(n.y*13));
     if(!fireSmoked(fobj)){
+      exuLanded(n, false);
       fires.push(fobj); fireRepath(n.x, n.y, ft);   // (v555) z — пол, где горит (fireTouches, levels)
       // (v506, владелец 04.11: «инфа про молотов — просто знали, что кинули молотов, но чтобы это никуда не уводило») враг, который видит
       // огонь, говорит в войс «молотов на …» — только колл в панель войса: знание о врагах и решения не меняются (где разорвалась граната
       // врага, команда и так помнит — nadeSeen выше)
       if(roundState === "live"){ var mSaw = bots.filter(function(o){ return o.alive && o.team !== n.team && hasVision(o.x, o.y, n.x, n.y); })
           .sort(function(p, q){ return DM.hypot(p.x-n.x, p.y-n.y) - DM.hypot(q.x-n.x, q.y-n.y); })[0];
-        if(mSaw) voiceLog(mSaw.team, "molly"+Math.round(n.x/40)+","+Math.round(n.y/40)+"@"+roundNum, mSaw.id, (ft === "inc" ? "зажигательная " : "молотов ")+calloutName(n.x, n.y)); } }
+        if(mSaw) voiceLog(mSaw.team, "molly"+Math.round(n.x/40)+","+Math.round(n.y/40)+"@"+roundNum, mSaw.id, (ft === "inc" ? "зажигательная " : "молотов ")+calloutName(n.x, n.y)); }
+    } else {
+      exuLanded(n, "smokeOut");
+    }
   }
   else if(T === "flash"){
-    if(n.why === "под пик") nadeFlags.peekFlashPop = tick;
+    exuLanded(n, false);
+    if(n.why === "под пик" || n.exu != null || /комбо|выход|под пик/i.test(String(n.why || ""))) nadeFlags.peekFlashPop = tick;
     nadeFlags["pop:"+n.why] = tick; // общий "хлопнула" для ожидающих (ретейк, поп на убийцу)
     bots.forEach(function(b){
       if(!b.alive) return;
@@ -108,6 +113,7 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
     });
   }
   else if(T === "he"){
+    exuLanded(n, false);
     smokes.forEach(function(sm){
       if(DM.hypot(sm.x-n.x, sm.y-n.y) < NADE.smoke.radius + 40){ sm.holeLen = Math.round(1.3*TICK_HZ); sm.holeUntil = tick + sm.holeLen;
         logEvent("HE разогнал смок "+calloutName(sm.x, sm.y)); }
@@ -274,7 +280,7 @@ function nadesTick(){
     if(!how) continue;
     nadesInAir.splice(i,1);
     if(how === "lost"){ logEvent("граната "+NADE[n.type].name+" ушла за карту (физика) — без срабатывания"); continue; }   // не должно быть: под картой пол
-    if((n.type === "smoke" || isFireNade(n.type)) && nadeOnRoof(n.x, n.y, n.z)){ n.onRoof = true; nadeOrigin(n); nadeFx.push({x:n.x, y:n.y, type:n.type, z:n.z, born:tick, roof:true}); if(n.type === "smoke") exuLanded(n, true); continue; }
+    if((n.type === "smoke" || isFireNade(n.type)) && nadeOnRoof(n.x, n.y, n.z)){ n.onRoof = true; nadeOrigin(n); nadeFx.push({x:n.x, y:n.y, type:n.type, z:n.z, born:tick, roof:true}); exuLanded(n, true); continue; }
     detonate(n);
   }
   for(var s=smokes.length-1;s>=0;s--) if(tick >= smokes[s].until) smokes.splice(s,1);

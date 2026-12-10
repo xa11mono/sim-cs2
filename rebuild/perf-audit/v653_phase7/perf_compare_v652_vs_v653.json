@@ -1,0 +1,407 @@
+{
+  "generatedAt": "2026-12-10T02:38:54.114Z",
+  "tickProf": {
+    "mirage": {
+      "v652": {
+        "ticks": 4000,
+        "totalMs": 14752.5,
+        "avgMs": 3.6881,
+        "p50": 2.6,
+        "p95": 9.8,
+        "p99": 16.3,
+        "max": 115.9,
+        "roundsCovered": 1,
+        "killsDelta": 4,
+        "nadesThrown": 3,
+        "topSelf": [
+          [
+            "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+            18.3
+          ],
+          [
+            "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+            9.1
+          ],
+          [
+            "pointInPoly:27858",
+            5.2
+          ],
+          [
+            "buildWaypointPath0:30428",
+            5
+          ],
+          [
+            "m3NadeTrace:28879",
+            4.8
+          ],
+          [
+            "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+            4
+          ],
+          [
+            "relax:30148",
+            3.1
+          ],
+          [
+            "r7PathStale:30681",
+            2.9
+          ],
+          [
+            "hypot2:1744",
+            2.3
+          ],
+          [
+            "beliefZoneKnownB:38229",
+            1.2
+          ],
+          [
+            "zoneOf:27918",
+            1.1
+          ],
+          [
+            "(anon):38516",
+            1
+          ]
+        ]
+      },
+      "v653": {
+        "ticks": 4000,
+        "totalMs": 19927.9,
+        "avgMs": 4.982,
+        "p50": 3.2,
+        "p95": 13.6,
+        "p99": 27.1,
+        "max": 467.2,
+        "roundsCovered": 2,
+        "killsDelta": 6,
+        "nadesThrown": 10,
+        "topSelf": [
+          [
+            "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+            19.3
+          ],
+          [
+            "m3NadeTrace:31321",
+            14.2
+          ],
+          [
+            "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+            6.7
+          ],
+          [
+            "buildWaypointPath0:32889",
+            4.3
+          ],
+          [
+            "pointInPoly:30005",
+            3.8
+          ],
+          [
+            "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+            2.7
+          ],
+          [
+            "relax:32595",
+            2.5
+          ],
+          [
+            "hypot2:1805",
+            1.8
+          ],
+          [
+            "beliefZoneKnownB:42071",
+            1.5
+          ],
+          [
+            "anon:32017",
+            1.5
+          ],
+          [
+            "anon:42390",
+            1.1
+          ],
+          [
+            "buildWaypointPath:32868",
+            1.1
+          ]
+        ]
+      },
+      "avgDeltaPct": 35.1
+    },
+    "ancient": {
+      "v652": {
+        "ticks": 4000,
+        "totalMs": 10015.5,
+        "avgMs": 2.5039,
+        "p50": 1.9,
+        "p95": 7,
+        "p99": 10.9,
+        "max": 121.4,
+        "roundsCovered": 2,
+        "killsDelta": 6,
+        "nadesThrown": 5,
+        "topSelf": [
+          [
+            "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+            19.3
+          ],
+          [
+            "m3NadeTrace:18152",
+            8.2
+          ],
+          [
+            "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+            4.7
+          ],
+          [
+            "(anon):18843",
+            4.5
+          ],
+          [
+            "hypot2:1744",
+            4.1
+          ],
+          [
+            "pointInPoly:17131",
+            3.4
+          ],
+          [
+            "buildWaypointPath0:19701",
+            2.7
+          ],
+          [
+            "m3BoxPlanes:18256",
+            2.3
+          ],
+          [
+            "zoneCentroid:18841",
+            2.3
+          ],
+          [
+            "r7PathStale:19954",
+            2
+          ],
+          [
+            "(anon):18881",
+            1.9
+          ],
+          [
+            "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+            1.7
+          ]
+        ]
+      },
+      "v653": {
+        "ticks": 4000,
+        "totalMs": 13257.7,
+        "avgMs": 3.3144,
+        "p50": 2.1,
+        "p95": 9,
+        "p99": 17.3,
+        "max": 152.9,
+        "roundsCovered": 1,
+        "killsDelta": 8,
+        "nadesThrown": 11,
+        "topSelf": [
+          [
+            "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+            24.3
+          ],
+          [
+            "m3NadeTrace:20594",
+            13.3
+          ],
+          [
+            "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+            5.5
+          ],
+          [
+            "buildWaypointPath0:22162",
+            3.3
+          ],
+          [
+            "pointInPoly:19278",
+            3
+          ],
+          [
+            "m3BoxPlanes:20698",
+            2.5
+          ],
+          [
+            "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+            2.1
+          ],
+          [
+            "beliefZoneKnownB:31344",
+            1.6
+          ],
+          [
+            "hypot2:1805",
+            1.4
+          ],
+          [
+            "m3TriPl:20734",
+            1.1
+          ],
+          [
+            "navAt:19324",
+            1
+          ],
+          [
+            "buildWaypointPath:22141",
+            1
+          ]
+        ]
+      },
+      "avgDeltaPct": 32.4
+    }
+  },
+  "massRunV653": {
+    "mirage": {
+      "core": "core-mirage.js",
+      "matches": [
+        3,
+        7,
+        11,
+        13
+      ],
+      "threads": 2,
+      "wall_ms": 126699,
+      "rss_peak_mb": 1660,
+      "node": "v24.21.0",
+      "v8": "13.6.233.17-node.53",
+      "cpus": 16,
+      "per_match": [
+        {
+          "match": 3,
+          "ms": 49658,
+          "ticks": 15000,
+          "score": {
+            "T": 1,
+            "CT": 1
+          },
+          "heap": {
+            "load_mb": 140,
+            "peak_mb": 459,
+            "end_mb": 459
+          }
+        },
+        {
+          "match": 7,
+          "ms": 56145,
+          "ticks": 15000,
+          "score": {
+            "T": 1,
+            "CT": 1
+          },
+          "heap": {
+            "load_mb": 139,
+            "peak_mb": 628,
+            "end_mb": 316
+          }
+        },
+        {
+          "match": 11,
+          "ms": 66932,
+          "ticks": 15000,
+          "score": {
+            "T": 1,
+            "CT": 1
+          },
+          "heap": {
+            "load_mb": 139,
+            "peak_mb": 612,
+            "end_mb": 612
+          }
+        },
+        {
+          "match": 13,
+          "ms": 70511,
+          "ticks": 15000,
+          "score": {
+            "T": 2,
+            "CT": 0
+          },
+          "heap": {
+            "load_mb": 139,
+            "peak_mb": 706,
+            "end_mb": 285
+          }
+        }
+      ]
+    },
+    "ancient": {
+      "core": "core-ancient.js",
+      "matches": [
+        3,
+        7,
+        11,
+        13
+      ],
+      "threads": 2,
+      "wall_ms": 105384,
+      "rss_peak_mb": 2137,
+      "node": "v24.21.0",
+      "v8": "13.6.233.17-node.53",
+      "cpus": 16,
+      "per_match": [
+        {
+          "match": 3,
+          "ms": 42106,
+          "ticks": 15000,
+          "score": {
+            "T": 0,
+            "CT": 2
+          },
+          "heap": {
+            "load_mb": 144,
+            "peak_mb": 608,
+            "end_mb": 458
+          }
+        },
+        {
+          "match": 7,
+          "ms": 50050,
+          "ticks": 15000,
+          "score": {
+            "T": 0,
+            "CT": 2
+          },
+          "heap": {
+            "load_mb": 146,
+            "peak_mb": 602,
+            "end_mb": 310
+          }
+        },
+        {
+          "match": 11,
+          "ms": 55505,
+          "ticks": 15000,
+          "score": {
+            "T": 2,
+            "CT": 0
+          },
+          "heap": {
+            "load_mb": 144,
+            "peak_mb": 697,
+            "end_mb": 697
+          }
+        },
+        {
+          "match": 13,
+          "ms": 55291,
+          "ticks": 15000,
+          "score": {
+            "T": 0,
+            "CT": 2
+          },
+          "heap": {
+            "load_mb": 144,
+            "peak_mb": 778,
+            "end_mb": 603
+          }
+        }
+      ]
+    }
+  }
+}

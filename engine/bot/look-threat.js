@@ -126,7 +126,9 @@ function uncheckedW(team, j){
 // смотрит прямо туда (≤ MATE_AIM от его взгляда, проектное число ≈ 25°) и линия не закрыта стеной и дымом; было — точка в поле зрения 110°
 var MATE_AIM = 0.45;
 function mateWatches(o, pt){
-  return !!o && o.alive && o.facing !== undefined && _angOff(DM.atan2(pt.y-o.y, pt.x-o.x), o.facing) <= MATE_AIM && hasLOS(o.x, o.y, pt.x, pt.y, o.z) && !smokeBlocks(o.x, o.y, pt.x, pt.y);
+  if(!o || !o.alive || o.facing === undefined || _angOff(DM.atan2(pt.y-o.y, pt.x-o.x), o.facing) > MATE_AIM) return false;
+  var oz = o.z != null ? o.z : visFloorAt(o.x, o.y), pz = pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, oz);
+  return hasLOS(o.x, o.y, pt.x, pt.y, oz, pz) && !smokeBlocks(o.x, o.y, pt.x, pt.y, oz + VIS_EYE.stand, pz + VIS_EYE.stand);
 }
 function isRearZone(team, zb, j, b){
   // сам слышал/видел врага в этой зоне за последние 3 с — не тыл, даже если команда ещё не знает
@@ -246,7 +248,7 @@ function nbrThreat(team, j, nn, zb){
   var W = bzWalk(), t = 0, PW = PORTAL_W[team] || {}, mateZ = {}, mateZs = [];
   if(typeof bots !== "undefined") bots.forEach(function(o){
     if(!o.alive || o.team !== team) return;
-    var mz = bzOf(o.x, o.y, o.z); if(mz >= 0 && !mateZ[mz]){ mateZ[mz] = 1; mateZs.push(mz); }
+    var mz = bzOf(o.x, o.y, false, o.z); if(mz >= 0 && !mateZ[mz]){ mateZ[mz] = 1; mateZs.push(mz); }
   });
   var nnMate = !!mateZ[nn];
   for(var k=0;k<W.length;k++){ if(k === j || k === zb) continue;

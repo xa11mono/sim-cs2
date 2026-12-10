@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
 
-Последнее обновление: 2026-12-09 (Фаза 6B завершена и верифицирована; переход к Фазе 7).
+Последнее обновление: 2026-12-10 (Фаза 7, повторная визуальная приёмка и финальный аудит `CLEAN` завершены).
 
 ## 1. Состояние репозитория и окружения
 
@@ -8,7 +8,29 @@
 - Ветка: `v653-intelligence-audit`
 - Утверждённый план: Вариант B (целевой хирургический рефакторинг по Фазам 0–7)
 - Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до ручной приёмки
-- Экспериментальный сервер `v653`: `http://127.0.0.1:8081` (фоновая задача `task-8840` — `tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`)
+- Экспериментальный сервер `v653`: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+
+## 2k. Итоги Фазы 7 и повторной визуальной приёмки (завершена)
+
+1. **Устранённые системные дефекты финального цикла (7 правок):**
+   - `engine/bot/brain-t.js` (`tFastGo`, `tBrainExecGo`): синхронный вызов `exuScan` после `execPlanBuild` до `exuGate` (`BR('exuScan') === 'T'`, 0 нарушений `truth_reads`).
+   - `engine/nades/throw-checks.js`, `engine/nades/exec-sync.js`: добавлен `activeOnly = true` в `smokeCovered` для `exuTick`, исключающий ложное `ready` от летящего в воздухе смока.
+   - `engine/nades/plan.js`, `engine/nades/lineups.js`, `engine/nades/decide.js`: защита ботов с непустой `nadeQueue` от перехвата одиночными лайнапами и мгновенная выдача следующей гранаты в `nadeTaskEnd`.
+   - `engine/nades/throw-checks.js` (`nadeQueueNext`): выравнивание флага `exec` с `assignNadeDo`.
+   - `engine/nav/path-search.js` (`navPlayerWall`): перевод 3D-проверки со слоёв `[20, 38]` на `[35, 38]` (`19..54u`), устранивший ложную блокировку 560 перешагиваемых ступенек ≤ `STEP_UP_Z=19` (вкл. `T Ramp -> Tunnel` на Ancient) при сохранении `auto-crouch` в `Hole`/`Vent`.
+   - `engine/bot/brain-t-phases.js`, `engine/team/igl.js`: удержание носителя C4 в тыловой точке `K.g.tStage` (и без `see:[lk]`) в `setup`, когда передовая `stage` ближе `380 px` и `entry`/прикрытие ещё далеко.
+   - `engine/nades/exec-sync.js` (`exuLanded`): добавлен `var nType = n.type || it.type;` для веток `dz > tolZ` и `smoke`/`fire` при вызове без явного `n.type`; исправлены тестовые сценарии `T5.2` и `T5.5` в `tools/tests/v653_phase5_utility_economy.test.js`.
+   - Тесты и сценарии: усилены `T1`/`T2`/`T4` (`tools/tests/v653_tactical_execution_lifecycle.test.js`), добавлен `sameRouteBehind` в `Phase 7.1` (`tools/tests/v653_phase7_e2e_acceptance.test.js`), актуализированы тики `c4move`/`c4show` в `T6B.5` (`tools/tests/v653_phase6b_arch_coverage.test.js`), исправлено раннее завершение замера `back` в `smoke_hit_returns_fire` (`tools/measure/audit/scenarios5.js`).
+2. **Верификация финальной сборки:**
+   - `node tools/sim.js check`: `0` нарушений контрактов; `node tools/rebuild/doc_links.js`: `документов 140, битых ссылок / путей 0`.
+   - `python -u tools/dev/verify_fast.py --no-cache`: **`8 / 8 PASS`** (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests` 16/16 файлов).
+   - `v653_phase5_utility_economy.test.js`: `6/6 PASS`; `v653_tactical_execution_lifecycle.test.js`: `5/5 PASS`; `v653_phase7_e2e_acceptance.test.js`: `4/4 PASS` (`rebuild/perf-audit/v653_phase7/e2e_match_metrics.json`); `v653_phase6b_arch_coverage.test.js`: `7/7 PASS` (вкл. `12/12` `meta_know --strict-applicable`).
+   - `node tools/measure/inv_run.js --strict --ticks=6000` (Mirage и Ancient): **EXIT 0** на обеих картах.
+   - L2 `preserve`: `29/29 PASS`, `meta_know`: `12/12 PASS` (`rebuild/perf-audit/v653_phase7/l2_summary.txt`).
+   - Пересняты 6 контрольных видео (2D/3D) и 24 PNG-кадра (`rebuild/perf-audit/v653_visual_reaccept/`), обновлён `rebuild/perf-audit/v653_phase7/mirage_a_split_PHASE7_AFTER.mp4`.
+   - Живая проверка `http://127.0.0.1:8081` (`rebuild/perf-audit/v653_phase7/live_8081_verify.json`): `HTTP 200`, `decoded=108`, `bufSources=55/61`, `osc=0`, `wb=752/362`, `overlaps=[]`, `C4 40/40`, `0` ошибок.
+   - Профиль производительности (`rebuild/perf-audit/v653_phase7/perf_compare_v652_vs_v653.json`): Mirage `4.982 ms/tick`, Ancient `3.3144 ms/tick`.
+   - Повторный независимый аудит `research`-субагентом: **`CLEAN`**. Полный отчёт: `docs/reports/V653_VISUAL_REACCEPTANCE_REPORT.md`.
 
 ## 2j. Итоги Фазы 6B (завершена)
 

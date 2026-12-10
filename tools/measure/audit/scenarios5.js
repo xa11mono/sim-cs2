@@ -118,7 +118,7 @@
       stepTick(); put(V, pv); put(S, ps); if(!V.alive) break;
       smokes.forEach(function(q){ q.bholes = []; });
       if(V._sawEnemy) sawS = true;
-      if(hitT !== null && back === null && V.ammo < a0) back = tick - hitT;
+      if(hitT !== null && back === null && V.ammo < a0){ back = tick - hitT; break; }
       if(hitT !== null && tick - hitT > 2*TICK_HZ) break;
     }
     var blockedBySmoke = smokeBlocks(pv.x, pv.y, ps.x, ps.y);

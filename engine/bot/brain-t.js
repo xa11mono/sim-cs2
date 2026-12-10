@@ -2,10 +2,21 @@
 // (не дольше EXU_FAST_MAX), ещё не брошен — сразу. Ожидание — exuHoldEta (exec-sync)
 var EXU_FAST_MAX = 4;   // с (проектное число)
 function tFastGo(tt, go){
-  var eta = ROUND_TIME_SEC - (simTime - roundStartTime) >= EXU_LATE ? exuHoldEta(tt) : 0;
+  var secL = ROUND_TIME_SEC - (simTime - roundStartTime);
+  if(secL >= EXU_LATE && typeof execPlanBuild === "function" && (!tt._execPlan || tt._execPlan.slotsAssigned === 0)){
+    var car = bomb && bomb.state === "carried" ? bomb.carrier : null;
+    execPlanBuild(tt, car, "T", { fast: true });
+    if(typeof exuScan === "function") exuScan(tt);
+  }
+  var eta = secL >= EXU_LATE ? exuHoldEta(tt) : 0;
+  if(!eta){
+    var g = secL >= EXU_LATE ? exuGate(tt) : {go: true, eta: 0};
+    if(!g.go && g.eta && g.eta > tick) eta = g.eta;
+    else if(!g.go) eta = tick + 2*TICK_HZ;
+  }
   if(!eta){ go(); return; }
   tt._fastGo = {go:go, r:roundNum, until: Math.min(eta, tick + EXU_FAST_MAX*TICK_HZ)};
-  exuEv("wait", null, {why:"быстрый выход — ждём смок"}); logEvent("T: заходим, как раскроется смок");
+  exuEv("wait", null, {why:"быстрый выход — ждём гранату выхода"}); logEvent("T: заходим, как сработает граната выхода");
 }
 var BOMB_HERE_R = 700;   // (v560) ед. карты: бомба лежит «у нашего сайта» — проектное число (как «рядом с сайтом» в эндгейме)
 function tBrain(){
@@ -144,6 +155,10 @@ function tBrainExecGo(K){
     // (тактика 30.10) критичные смоки выхода ещё не закрыли вход (идут кидать / летят / раскрываются / ищем замену) — ждём их, а не
     // «пока летят, но не дольше 5 с»: одно решение — exuGate (exec-sync). Поздно (< EXU_LATE с) — выходим и без них
     if(goNow && K.secLeft >= EXU_LATE){
+      if(typeof execPlanBuild === "function" && (!K.tt._execPlan || K.tt._execPlan.slotsAssigned === 0)){
+        execPlanBuild(K.tt, bomb && bomb.state === "carried" ? bomb.carrier : null, "T");
+      }
+      exuScan(K.tt);
       var XG = exuGate(K.tt);
       if(!XG.go){ goNow = false; if(K.tt._smWaitLog !== XG.why){ K.tt._smWaitLog = XG.why; logEvent("T: ждём — "+XG.why); exuEv("wait", null, {why:XG.why}); } }
     }

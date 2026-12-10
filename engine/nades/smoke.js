@@ -361,8 +361,10 @@ function flashTeammateRisk(thrower, detPt, etaTicks){
     var d1 = DM.hypot(px - detPt.x, py - detPt.y);
     var d = Math.min(d0, d1);
     if(d > 950) return;
-    var visNow = hasVision(o.x, o.y, detPt.x, detPt.y);
-    var visPred = hasVision(px, py, detPt.x, detPt.y);
+    var ezO = visBotZ(o) + VIS_EYE.stand;
+    var detZ = (detPt.z != null ? detPt.z : visFloorAt(detPt.x, detPt.y, o.z)) + VIS_EYE.stand;
+    var visNow = hasVision(o.x, o.y, detPt.x, detPt.y, ezO, detZ);
+    var visPred = hasVision(px, py, detPt.x, detPt.y, ezO, detZ);
     if(!visNow && !visPred) return;
     var refX = visPred ? px : o.x, refY = visPred ? py : o.y;
     var ang = DM.atan2(detPt.y - refY, detPt.x - refX);

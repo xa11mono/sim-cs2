@@ -213,7 +213,7 @@ const PROBE = `(function(obs){ var R = {}; bots.forEach(function(b){ if(!b.alive
     R[b.id] = o; }); return JSON.stringify(R); })`;
 const WANT = { nearest: `bots.some(function(b){ return b.alive && b.team === '${OBS}' && b._nearestEnemyBot; })`,
   // бомба заложена, и её не видит ни один CT (дальше 700 и без линии) — пара c4move возможна
-  c4hidden: `bomb && bomb.state === 'planted' && bots.filter(function(o){ return o.alive && o.team === 'CT'; }).every(function(o){ return DM.hypot(o.x-bomb.x, o.y-bomb.y) > 700 && !hasVision(o.x, o.y, bomb.x, bomb.y); })`,
+  c4hidden: `bomb && bomb.state === 'planted' && bots.filter(function(o){ return o.alive && o.team === 'CT'; }).every(function(o){ return DM.hypot(o.x-bomb.x, o.y-bomb.y) > 700 && !hasVision(o.x, o.y, bomb.x, bomb.y, o.z, bomb.z); })`,
   // бомба заложена, есть CT, которого не видит ни один T (для defflag)
   planted: `bomb && bomb.state === 'planted' && bots.some(function(o){ return o.alive && o.team === 'CT' && !o.defusing && !bots.some(function(t){ return t.alive && t.team === 'T' && (t._visible || []).indexOf(o) >= 0; }); })`,
   fclost: `bots.some(function(b){ return b.alive && b.team === '${OBS}' && b._fc && b._fc.e && b._fc.e.alive && (b._visible || []).indexOf(b._fc.e) < 0; })`, any: 'true' };

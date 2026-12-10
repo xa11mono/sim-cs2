@@ -119,7 +119,8 @@ function assistPeek(b){
   // и на помощь не выходил 6 с. Теперь — видно ли хоть часть врага с моей высоты (visParts, как в бою)
   // (изоляция, аудит Codex P-E, 27.11) враг союзника — точка радара (место, этаж); поза по радару не видна — считается стоящим (было: E.crouching)
   var vpE = visParts(b.x, b.y, b.crouching, E.x, E.y, false, undefined, b.z, E.z);
-  if((vpE.head || vpE.body) && !smokeBlocks(b.x, b.y, E.x, E.y)){ knowSound(b, {x:E.x, y:E.y, tick:tick, team:E.team, src:E.id, kind:"call"}); knowIntel(b, {x:E.x, y:E.y, tick:tick, src:"call"}); return false; }
+  var bEyeZ = visBotZ(b) + VIS_EYE.stand, eEyeZ = visBotZ(E) + VIS_EYE.stand;
+  if((vpE.head || vpE.body) && !smokeBlocks(b.x, b.y, E.x, E.y, bEyeZ, eEyeZ)){ knowIntel(b, {x:E.x, y:E.y, z:E.z, tick:tick, src:"call"}); return false; }
   var ep = {x:E.x, y:E.y};
   var sp = pickSpots("assist"+tick+b.id, {x:mate.x, y:mate.y}, 3, {rMax: 140, minGap:24, must:[ep]})
     .filter(function(q){ return !spotTaken(b, q) && hasLOS(q.x, q.y, ep.x, ep.y, q.z, E.z); })[0];   // (v370) рядом, но не плечом к плечу; (v570) с высотой врага
@@ -249,9 +250,29 @@ function ambEnd(b, why){ if(b._amb){ dlog(b, "засада", "конец — " +
 // К2: проба / заход — враг впереди известен, а я у него в тылу: не бросаю, иду за ним в спину (вызов из пробы CT, 320)
 // via — точка, через которую идти (их спавн): в спину — их же дорогой, а не кратчайшим путём через свою половину (владелец 19.11, м7 р3: «дальше
 // по рампе до спавна, оттуда в спину», а бот пошёл назад через Stairs и мид к B Apartments — это ротация, не заход)
+function ambLeavesSoloSite(b, destPt){
+  if(!b || b.team !== "CT" || (bomb && bomb.state === "planted")) return false;
+  if(typeof ctSideOf !== "function") return false;
+  var r = typeof ctRoleRead === "function" ? ctRoleRead(b) : b.tRole;
+  var myS = (r === "anchorA" ? "A" : r === "anchorB" ? "B" : null) || ctSideOf(b.x, b.y);
+  if(myS !== "A" && myS !== "B") return false;
+  if(!destPt || !SITES[myS]) return false;
+  if(ctSideOf(destPt.x, destPt.y) !== myS && DM.hypot(destPt.x - SITES[myS].x, destPt.y - SITES[myS].y) > 620){
+    var ct = typeof teamTac !== "undefined" ? teamTac.CT : null;
+    if(ct && (ct.saving || (ct.call && (ct.call.bombSeen || ct.call.undefended || ct.call.count >= 3)))) return false;
+    var hasOther = bots.some(function(o){
+      if(o.team !== b.team || o === b || !o.alive) return false;
+      var p = (o.post && o.post.x != null) ? o.post : o;
+      return ctSideOf(p.x, p.y) === myS;
+    });
+    return !hasOther;
+  }
+  return false;
+}
 function ambushStartBack(b, ids, why, via, side){
   var F = ids.map(teamBot).filter(function(o){ return o && o.alive; }); if(!F.length || b.hp <= LOW_HP) return false;
   var BL = kvLast(b.team), q0 = BL[F[0].id] || F[0];
+  if(ambLeavesSoloSite(b, via || q0)) return false;
   b._amb = {round: roundNum, ph: "go", ids: F.map(function(o){ return o.id; }), n: F.length, t0: tick, seen: tick, last: {x: q0.x, y: q0.y, z: q0.z}, lastT: tick, via: via || null};
   voiceLog(b.team, "amb"+b.id+roundNum, b.id, why);
   return ambushTick(b, side);
@@ -340,6 +361,7 @@ function ambushTick(b, side){
     }
   }
   // в спину их дорогой: сначала через via (их спавн), потом за ними
+  if(ambLeavesSoloSite(b, A.via || A.last)) return ambEnd(b, "охраняю сайт");
   if(A.via){ if(DM.hypot(A.via.x-b.x, A.via.y-b.y) > 120 && !seenNow.some(function(o){ return b._visible && b._visible.indexOf(o) >= 0; })){ var rVia = setPost(b, A.via, A.last, true, "backstab"); if(!rVia.ok && rVia.why === "нет пути") A.via = null; else return ambOn(b) || ambEnd(b, "задача выше"); } else A.via = null; }
   // в спину: к последнему месту ближайшей цели, шагом; вплотную со спины — нож
   var tg = A.last.id ? teamBot(A.last.id) : null;

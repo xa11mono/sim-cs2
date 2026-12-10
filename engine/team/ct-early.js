@@ -268,32 +268,6 @@ function ctClutch(b, ct){
   holdGroup([b], {key:"clutch"+k, center:defCtr, rArea:280, rMax:340,
     voice:function(bb, r){ if(r.main) voiceLog("CT", "clutchpos"+k+Math.round(r.main.pt.x/60), bb.id, "встаю под "+calloutName(r.main.pt.x, r.main.pt.y).replace(/^на /,"")+(r.open - (r.main ? r.main.wn : 0) < 0.2 ? ", остальные входы закрыты" : "")); }}, "clutch:"+k);
   return true;
-  // (v142) позиция под реальные входы: откуда вероятно придут — туда смотреть
-  // (один вход, максимум два), от остальных входов закрыться стеной
-  if((!C.dynT || tick - C.dynT > 3*TICK_HZ || C.ptSite !== k)){
-    C.dynT = tick;
-    var E = threatEntrances("CT", defCtr, 280).filter(function(e){ return e.w > 0.03; });
-    if(E.length){
-      var see = [E[0].pt]; if(E[1] && E[1].w > 0.6*E[0].w) see.push(E[1].pt);
-      var hide = E.slice(see.length).filter(function(e){ return e.w > 0.15*E[0].w; }).map(function(e){ return e.pt; });
-      var sig = k + see.concat(hide).map(function(p){ return Math.round(p.x/60)+","+Math.round(p.y/60); }).join("|");
-      if(sig !== C.sig){
-        C.sig = sig;
-        // главный вход видеть обязательно (must), остальные — по возможности закрыть
-        var sp = pickSpots("clutchdyn"+sig, defCtr, 1, {team: "CT", rMax:340, minGap:60, must:[see[0]], see:see, hideFrom:hide})[0] ||
-                 pickSpots("clutchdyn2"+sig, defCtr, 1, {team: "CT", rMax:340, minGap:60, see:see, hideFrom:hide})[0];
-        if(sp){ C.pt = sp; C.ptSite = k; C.look = see[0];
-          voiceLog("CT", "clutchpos"+sig, b.id, "встаю под "+calloutName(see[0].x, see[0].y).replace(/^на /,"")+(hide.length ? ", закрываюсь от остальных входов" : "")); }
-      }
-    }
-  }
-  if(!C.pt || C.ptSite !== k){
-    var sps = pickSpots("clutch"+k, defCtr, 3, {team: "CT", rMax:260, minGap:60, see:[g.tEntry], hideFrom:[g.tStage]});
-    C.pt = sps[weightedPick(sps.length, roundNum*37 + matchNum*11)] || defCtr; C.ptSite = k;
-  }
-  var rCl = setPost(b, C.pt, C.look || g.tEntry, true, "clutch:"+k);
-  if(!rCl.ok){ if(rCl.why === "нет пути"){ C.pt = null; return false; } return true; }
-  return true;
 }
 // ---- минус мидер: мид держит ротатор (или роумер), но не в открытую ----
 function midCoverPick(cts){
@@ -301,21 +275,22 @@ function midCoverPick(cts){
   if(S && S.round === roundNum && (S.id ? cts.some(function(o){ return o.id === S.id; }) : tick < S.until)) return S.id;
   var best = null, bd = 1e9;
   cts.forEach(function(o){
-    if(o.tRole === "mid" || o.planting || o.defusing || o._sawEnemy) return;
+    var oRole = ctRoleRead(o);
+    if(oRole === "mid" || o.planting || o.defusing || o._sawEnemy) return;
     if(!taskCanSet(o, "midcover")) return;   // (этап B, М1) занятого задачей важнее арбитр не пустит — не он
     var k = DM.hypot(o.x-SITES.A.x, o.y-SITES.A.y) < DM.hypot(o.x-SITES.B.x, o.y-SITES.B.y) ? "A" : "B";
     // опорник уходит с сайта, только если на сайте остаётся ещё кто-то
-    if(/^anchor/.test(o.tRole) && cts.filter(function(q){ return q !== o && DM.hypot(q.x-SITES[k].x, q.y-SITES[k].y) < 600; }).length === 0) return;
+    if(/^anchor/.test(oRole) && cts.filter(function(q){ return q !== o && DM.hypot(q.x-SITES[k].x, q.y-SITES[k].y) < 600; }).length === 0) return;
     // на его сайте инфа (видели/слышали T за 4с рядом со входом) — нужен там
     if(intelEstimate("CT", GEO[k].tEntry.x, GEO[k].tEntry.y, 600, 4*TICK_HZ).n > 0 && DM.hypot(o.x-SITES[k].x, o.y-SITES[k].y) < 700) return;
-    var d = DM.hypot(o.x-GEO.ctMid.x, o.y-GEO.ctMid.y) + (o.tRole === "rotator" ? -150 : o.tRole === "roamer" ? -100 : 200);
+    var d = DM.hypot(o.x-GEO.ctMid.x, o.y-GEO.ctMid.y) + (oRole === "rotator" ? -150 : oRole === "roamer" ? -100 : 200);
     if(d < bd){ bd = d; best = o; }
   });
   ct._mcv = {round:roundNum, id: best ? best.id : null, until: tick + 3*TICK_HZ};
   return ct._mcv.id;
 }
 function midCoverPost(b, cts){
-  var midAlive = cts.some(function(o){ return o.tRole === "mid"; }); if(midAlive) return false;
+  var midAlive = cts.some(function(o){ return ctRoleRead(o) === "mid"; }); if(midAlive) return false;
   if(tick - roundStartTick < 5*TICK_HZ || (bomb && bomb.state === "planted")) return false;
   if(midCoverPick(cts) !== b.id) return false;
   var M2 = b._midCover;
@@ -328,19 +303,10 @@ function midCoverPost(b, cts){
   // (этап B, М1) отказал арбитр — мид берёт другой (выбор снимается), этот бот играет свою роль
   if(!setPost(b, M2.pt, GEO.ctMidLook, true, far ? "midcover:go" : "midcover").ok){ teamTac.CT._mcv = null; return false; }
   return true;
-  var rotAlive = cts.some(function(o){ return o.tRole === "rotator"; });
-  if(!(b.tRole === "rotator" || (b.tRole === "roamer" && !rotAlive))) return false;
-  if(tick - roundStartTick < 5*TICK_HZ) return false;
-  var M = b._midCover;
-  if(!M || M.round !== roundNum){
-    var sps = pickSpots("midcover", GEO.ctMid, 3, {team: "CT", rMin:60, rMax:300, minGap:60, see:[GEO.ctMidLook], hideFrom:[GEO.tMid]});
-    M = b._midCover = {round:roundNum, pt: sps[0] || GEO.ctMid};
-    voiceLog("CT", "midcover", b.id, "минус мид — держу мид сам, с укрытия");
-  }
-  return setPost(b, M.pt, GEO.ctMidLook, true, "midcover").ok;
 }
 function anchorPosOf(k){
-  var a = bots.filter(function(o){ return o.team === "CT" && o.alive && o.tRole === (k === "A" ? "anchorA" : "anchorB"); })[0];
+  var wantR = k === "A" ? "anchorA" : "anchorB";
+  var a = bots.filter(function(o){ return o.team === "CT" && o.alive && ctRoleRead(o) === wantR; })[0];
   if(!a) return null;
   return a.post ? {x:a.post.x, y:a.post.y} : {x:a.x, y:a.y};
 }

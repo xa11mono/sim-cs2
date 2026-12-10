@@ -166,6 +166,11 @@ function stagePost(mem, k){
   mem = mem.filter(function(b){
     if(!(dSt > 0)) return true;
     var dB = pathLenTo(b, SITES[k].x, SITES[k].y); if(!(dB > 0) || dB > dSt - AHEAD_GAP) return true;
+    var carNow = bomb && bomb.state === "carried" ? bomb.carrier : null;
+    if(b === carNow && typeof siteAssess === "function" && siteAssess("T", k).level !== "empty"){
+      var entA = bots.find(function(o){ return o.team === "T" && o.alive && o !== b && o.tRole === "entry"; });
+      if(entA && DM.hypot(entA.x - SITES[k].x, entA.y - SITES[k].y) > DM.hypot(b.x - SITES[k].x, b.y - SITES[k].y) + 150) return true;
+    }
     if(b.post && /^stage/.test(b.post.tag) && taskProp(b.post.tag, "waitsAhead")) return false;   // уже ждёт впереди
     groupPost([b], {x:b.x, y:b.y}, g.tEntry, "stage"+k+":ahead", {team: "T", rMax:160, minGap:40, hideFrom:[SITES[k], g.anchor], see:[g.tEntry]});
     return false; });

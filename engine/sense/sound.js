@@ -166,14 +166,14 @@ function smokeFadeTick(){
     bots.forEach(function(b){
       if(!b.alive || b._sawEnemy || sm._fadeReady[b.id]) return;
       var d = DM.hypot(b.x-sm.x, b.y-sm.y); if(d > 550 || d < NADE.smoke.radius) return;
-      if(!hasLOS(b.x, b.y, sm.x, sm.y, b.z)) return;
+      var smz = sm.z != null ? sm.z : visFloorAt(sm.x, sm.y, b.z);
+      if(!hasLOS(b.x, b.y, sm.x, sm.y, b.z, smz)) return;
       // враг вероятно за дымом: свежая инфа за ним (дальше центра от нас)
       var BL = kvLast(b.team), far = null;
       for(var eid in BL){ var lo = BL[eid]; if(tick - lo.tick > 10*TICK_HZ) continue; if(DM.hypot(lo.x-sm.x, lo.y-sm.y) < 450 && DM.hypot(lo.x-b.x, lo.y-b.y) > d){ far = lo; break; } }
       if(!far) return;
       sm._fadeReady[b.id] = 1;
       var a = DM.atan2(sm.y-b.y, sm.x-b.x), ex = {x: sm.x + DM.cos(a)*NADE.smoke.radius, y: sm.y + DM.sin(a)*NADE.smoke.radius};
-      var smz = sm.z != null ? sm.z : visFloorAt(sm.x, sm.y, b.z);
       knowIntel(b, {x:ex.x, y:ex.y, z:smz, tick:tick, src:"fade"}, "fade"); // прицел на выход из дыма — префайр, если выйдет
       sm._fadeVoice = sm._fadeVoice || {};
       if(!sm._fadeVoice[b.team]){ sm._fadeVoice[b.team] = 1; voiceLog(b.team, "fade"+Math.round(sm.x)+b.team, b.id, "смок спадает — готовьтесь"); }

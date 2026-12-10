@@ -107,18 +107,31 @@ function nadeBrains(){
   // поддержки (синхронизация двух ботов: энтри ждёт хлопка), молотов на опорника
   var preEx = preExecNow(tt);
   if((tt.phase === "execute" || preEx) && !nadeFlags.tExecSm){
-    nadeFlags.tExecSm = true;
-    var smokers = ts.filter(function(b){ return !b.nadeTask && b.nades.smoke > 0 && b.tRole !== "lurker"; });
-    var defCtr = siteDefCenter(tt.site);
-    var cross = {x:(defCtr.x+g.ctEntry.x)/2, y:(defCtr.y+g.ctEntry.y)/2};
-    var eo = {now:true, range:1300, exec:true, npm:"exec", site:tt.site};
-    // (v511) смоки выхода — из лайнапов про (lineups, план команды 365). «Вход CT» / «кросс» (точки геометрии v166, не из демок; прогон 157:
-    // из них — почти все провалы критичных смоков: «не долетит», «стена на пути», «не дошёл за срок») — только запасом, если у карты
-    // нет лайнапа про со смоком выхода на этот сайт
-    if(npHasExecSmoke(tt.site)) smokers = [];
-    if(smokers[0] && assignNade(smokers[0], "smoke", g.ctEntry, "вход CT", Object.assign({bkey:"T.exec.ctEntry."+tt.site}, eo)).ok){}
-    if(smokers[1] && assignNade(smokers[1], "smoke", cross, "кросс", Object.assign({bkey:"T.exec.cross."+tt.site}, eo)).ok){}
-    if(preEx) logEvent("T: гранаты выхода на "+tt.site+" — заранее, до пика");
+    var hasExecSm = ts.some(function(o){ return o.nadeTask && o.nadeTask.type === "smoke"; }) ||
+      nadesInAir.some(function(n){ return n.team === "T" && n.type === "smoke"; }) ||
+      smokes.some(function(s){ return s.team === "T" && DM.hypot(s.x - site.x, s.y - site.y) < 700; });
+    if(hasExecSm){
+      nadeFlags.tExecSm = true;
+    } else {
+      var exAge = (tt.phase === "execute" && tt.execStart != null) ? (tick - tt.execStart) : 0;
+      var allowImprov = !npHasExecSmoke(tt.site) || (tt.phase === "execute" && exAge >= Math.round(1.5 * TICK_HZ));
+      if(allowImprov){
+        var carB = bomb.state === "carried" ? bomb.carrier : null;
+        var smokers = ts.filter(function(b){ return !b.nadeTask && b.nades.smoke > 0 && b.tRole !== "lurker"; })
+          .sort(function(a, c){
+            var pA = (a === carB ? 2 : (a.tRole === "entry" ? 1 : 0));
+            var pC = (c === carB ? 2 : (c.tRole === "entry" ? 1 : 0));
+            return pA - pC;
+          });
+        var defCtr = siteDefCenter(tt.site);
+        var cross = {x:(defCtr.x+g.ctEntry.x)/2, y:(defCtr.y+g.ctEntry.y)/2};
+        var eo = {now:true, range:1300, exec:true, npm:"exec", site:tt.site, goal:"exec_isolate", source:"exec_improv"};
+        var ok0 = !!(smokers[0] && assignNade(smokers[0], "smoke", g.ctEntry, "вход CT", Object.assign({bkey:"T.exec.ctEntry."+tt.site}, eo)).ok);
+        var ok1 = !!(smokers[1] && assignNade(smokers[1], "smoke", cross, "кросс", Object.assign({bkey:"T.exec.cross."+tt.site}, eo)).ok);
+        if(ok0 || ok1 || !smokers.length || exAge >= 5 * TICK_HZ) nadeFlags.tExecSm = true;
+        if((ok0 || ok1) && preEx) logEvent("T: гранаты выхода на "+tt.site+" — заранее, до пика");
+      }
+    }
   }
   if(tt.phase === "execute" && !nadeFlags.tExec){
     var ent = byRole(ts, "entry");
@@ -340,7 +353,8 @@ function nadeTaskEnd(b, why, post, queue){
   var _ev = simEvIn("nadeTaskEnd", arguments);
   b.nadeTask = null; if(queue) nadeSetNadeQueue(b, null);
   dlog(b, "граната", "задание снято: " + why, "_dlogG");   // свой ключ следа: общий _dlog читает сторож PROB
-  if(post === 2 || (post === 1 && b.post && b.post.tag === "lineup")) clearPost(b);
+  if(post === 2 || (post === 1 && b.post && taskProp(b.post.tag, "lineupTask"))) clearPost(b);
+  if(!queue && b.alive && b.nadeQueue && b.nadeQueue.length && typeof nadeQueueNext === "function") nadeQueueNext(b);
   simEvOut(_ev);
 }
 function nadeCancel(b, why){ nadeTaskEnd(b, why, 0, true); b._nadeWhy = why; }

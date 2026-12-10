@@ -306,7 +306,7 @@ function wbLegend(){
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
   var cvRect = cv.getBoundingClientRect();
   var ec = document.getElementById("econ"), sb = document.getElementById("scoreboard"), vc = document.getElementById("voice");
-  var plT = document.getElementById("plT"), plCT = document.getElementById("plCT");
+  var plT = document.getElementById("plT"), plCT = document.getElementById("plCT"), pf = document.getElementById("plFocus"), ph = document.getElementById("pfPhoto");
   var leftMin = 20 + (hgtLayerOn() ? 332 : 0) + (covLayerOn() ? 332 : 0);
   if(plT){ var rL = plT.getBoundingClientRect(); if(rL.width > 0) leftMin = Math.max(leftMin, Math.ceil(rL.right - cvRect.left + 12)); }
   if(ec && ec.offsetHeight){ var rE = ec.getBoundingClientRect(); if(rE.width > 0 && rE.left - cvRect.left < cv.width * 0.4) leftMin = Math.max(leftMin, Math.ceil(rE.right - cvRect.left + 12)); }
@@ -327,6 +327,15 @@ function wbLegend(){
   var xOver = function(r){ return r && r.width > 0 && r.height > 0 && (x0 - 8) < (r.right - cvRect.left) && (x0 + w + 8) > (r.left - cvRect.left); };
   if(ec && ec.offsetHeight){ var rE2 = ec.getBoundingClientRect(); if(xOver(rE2)) by = Math.min(by, rE2.top - cvRect.top - 10); }
   if(vc && vc.offsetHeight){ var rV2 = vc.getBoundingClientRect(); if(xOver(rV2)) by = Math.min(by, rV2.top - cvRect.top - 10); }
+  [pf, ph].forEach(function(el){
+    if(!el || !el.offsetHeight) return;
+    var rF = el.getBoundingClientRect();
+    if(!xOver(rF)) return;
+    var rx = Math.ceil(rF.right - cvRect.left + 12);
+    var vLeft = (vc && vc.offsetHeight) ? (vc.getBoundingClientRect().left - cvRect.left - 10) : Infinity;
+    if(rx + w + 8 <= Math.min(rightMax, vLeft)) x0 = Math.max(x0, rx);
+    else by = Math.min(by, Math.floor(rF.top - cvRect.top - 10));
+  });
   var topMin = 12;
   if(sb && sb.offsetHeight){ var rS = sb.getBoundingClientRect(); if(rS.width > 0) topMin = Math.max(topMin, Math.ceil(rS.bottom - cvRect.top + 8)); }
   var y0 = Math.max(topMin + 26, by - h + 26);

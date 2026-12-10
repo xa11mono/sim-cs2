@@ -1,0 +1,114 @@
+{
+  "mirage": {
+    "url": "http://127.0.0.1:8081/mirage-radar.html",
+    "status": 200,
+    "versionText": "версия 652, 10.12",
+    "wbInfo": {
+      "checked": true,
+      "summary": {
+        "total": 752,
+        "ak": 362,
+        "awpOnly": 390,
+        "first": {
+          "mx": 1355.8387121190385,
+          "my": 743.4857316353232,
+          "mat": "plaster",
+          "vpkMat": "plaster",
+          "sp": {
+            "x": 444.3292868679614,
+            "y": 293.1534313604964
+          }
+        }
+      },
+      "legendRect": {
+        "x": 390,
+        "y": 376,
+        "w": 456,
+        "h": 160
+      },
+      "overlaps": []
+    },
+    "naiLab": {
+      "hasUnexpectedToken": false,
+      "hasNaNPct": false,
+      "hasCombosCount": false,
+      "hasLineupsCount": true
+    },
+    "soundAudioDiag": {
+      "decoded": 108,
+      "bufSources": 55,
+      "osc": 0
+    },
+    "c4Stability": {
+      "endTick": 1113,
+      "c4Samples": 40,
+      "c4BadgeStableCount": 40,
+      "hBombSet": [
+        "у T3"
+      ],
+      "c4CardSet": [
+        "10"
+      ]
+    },
+    "finalHasNaNPct": false,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": []
+  },
+  "ancient": {
+    "url": "http://127.0.0.1:8081/ancient-radar.html",
+    "status": 200,
+    "versionText": "версия 652, 10.12",
+    "wbInfo": {
+      "checked": true,
+      "summary": {
+        "total": 362,
+        "ak": 174,
+        "awpOnly": 188,
+        "first": {
+          "mx": 1021.180600748072,
+          "my": 901.0004621930049,
+          "mat": "concrete",
+          "vpkMat": "rock",
+          "sp": {
+            "x": 674.6682541043197,
+            "y": 702.2537174325284
+          }
+        }
+      },
+      "legendRect": {
+        "x": 390,
+        "y": 395,
+        "w": 456,
+        "h": 141
+      },
+      "overlaps": []
+    },
+    "naiLab": {
+      "hasUnexpectedToken": false,
+      "hasNaNPct": false,
+      "hasCombosCount": false,
+      "hasLineupsCount": true
+    },
+    "soundAudioDiag": {
+      "decoded": 108,
+      "bufSources": 61,
+      "osc": 0
+    },
+    "c4Stability": {
+      "endTick": 1113,
+      "c4Samples": 40,
+      "c4BadgeStableCount": 40,
+      "hBombSet": [
+        "у T3"
+      ],
+      "c4CardSet": [
+        "10"
+      ]
+    },
+    "finalHasNaNPct": false,
+    "consoleErrors": [],
+    "pageErrors": [],
+    "badResponses": []
+  }
+}

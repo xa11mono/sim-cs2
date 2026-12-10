@@ -34,10 +34,27 @@ function exuCritical(site, x, y){
 }
 // (v561, этап 4 docs/tasks/PLAN_TACTICS_V2.md; В91 «промазал смоком — замены не было»; PRO_PLAY §6з: «граната засчитана, если сделала задачу»)
 // следим за всеми смоками плана команды (bkey), а не только за смоками выхода: сорвался — один раз ищем замену; ждёт выход только критичных
-function exuIsExec(t){ return !!(t && t.type === "smoke" && (t.exec || t.bkey)); }
+function exuIsExec(t){ return !!(t && (t.exec || t.comboId || t.bkey)); }
+function exuSlotStage(it, st){
+  if(!it) return;
+  it.stage = st;
+  if(!it.stages) it.stages = {};
+  if(it.stages[st] == null) it.stages[st] = tick;
+}
+function exuMarkReady(ob, t){
+  if(!t || t.exu == null || !EXU) return;
+  var it = EXU.items[t.exu];
+  if(!it || it.state !== "assigned") return;
+  if(it.stage !== "ready_to_throw"){
+    exuSlotStage(it, "ready_to_throw");
+    it.readyAt = tick;
+    exuEv("ready_throw", it, {bot: ob && ob.id});
+  }
+}
 // задания гранат выхода у живых T (текущее и очередь) → записи; новые получают id и резервного исполнителя
 function exuScan(tt){
   var E = exuCur(), seen = {};
+  var mode = (tt._execPlan && tt._execPlan.mode) || (tt.tac && tt.tac.style) || "exec";
   bots.forEach(function(b){
     if(b.team !== "T" || !b.alive) return;
     [b.nadeTask].concat(b.nadeQueue || []).forEach(function(t){
@@ -45,10 +62,17 @@ function exuScan(tt){
       var it = t.exu != null ? E.items[t.exu] : null;
       if(!it){
         var tz = t.z != null ? t.z : (typeof navOnlyZ === "function" ? navOnlyZ(t.x, t.y) : null);
-        it = {id:++E.n, type:t.type, x:t.x, y:t.y, ez:tz, from:t.from ? {x:t.from.x, y:t.from.y, z:t.from.z} : null, why:t.why, site:tt.site, owner:b.id,
-              crit:exuCritical(tt.site, t.x, t.y), state:"assigned", at:tick, re:0};
+        var isCrit = t.type === "smoke" ? exuCritical(tt.site, t.x, t.y) : (t.type === "flash" && mode === "pop" && !!t.comboId);
+        it = {
+          id: ++E.n, type: t.type, x: t.x, y: t.y, ez: tz,
+          from: t.from ? {x: t.from.x, y: t.from.y, z: t.from.z} : null,
+          why: t.why, site: tt.site, owner: b.id, crit: isCrit, mode: mode,
+          state: "assigned", stage: "assigned",
+          stages: { planned: t.plannedAt != null ? t.plannedAt : (teamTac.T ? (roundStartTick - BAL.freeze*TICK_HZ) : tick), bought: t.boughtAt != null ? t.boughtAt : (roundStartTick - BAL.freeze*TICK_HZ), assigned: tick },
+          at: tick, re: 0
+        };
         E.items[it.id] = it; t.exu = it.id;
-        var bk = exuBackup(it, tt, b);
+        var bk = t.type === "smoke" ? exuBackup(it, tt, b) : null;
         it.backup = bk ? bk.id : null;
         exuEv("assign", it, {why:t.why, backup:it.backup});
       }
@@ -70,28 +94,42 @@ function exuTaskGone(t, b){
 function exuThrown(b, nd){
   var t = b.nadeTask; if(!exuIsExec(t) || t.exu == null || t.type !== nd.type) return;
   var it = exuCur().items[t.exu]; if(!it) return;
-  nd.exu = it.id; it.state = "flying"; it.thrownAt = tick; it.eta = nd.etaDet; it.owner = b.id;
+  nd.exu = it.id; it.state = "flying"; exuSlotStage(it, "thrown"); it.thrownAt = tick; it.eta = nd.etaDet; it.owner = b.id;
   exuEv("throw", it, {eta:nd.etaDet});
 }
-// граната сработала (damage: detonate) или легла на крышу (damage: nadesTick, дыма нет)
-function exuLanded(n, roof){
+// граната сработала (damage: detonate) или легла на крышу / погашена дымом (damage: nadesTick)
+function exuLanded(n, failTag){
   if(n.exu == null || !EXU) return;
   var it = EXU.items[n.exu]; if(!it || it.state !== "flying") return;
   var err = DM.hypot(n.x - it.x, n.y - it.y);
   it.detAt = tick; it.err = Math.round(err);
-  if(roof) return exuFail(it, "на крыше");
+  if(failTag === true) return exuFail(it, "на крыше");
+  if(typeof failTag === "string") return exuFail(it, failTag);
   var tz = it.ez != null ? it.ez : (it.z != null ? it.z : (typeof navOnlyZ === "function" ? navOnlyZ(it.x, it.y) : null));
   var nz = n.z != null ? n.z : visFloorAt(n.x, n.y);
   var dz = (tz != null && nz != null) ? Math.abs(nz - tz) : 0;
   var tolZ = typeof NADE_LEVEL_TOL !== "undefined" ? NADE_LEVEL_TOL : 64;
-  if(dz > tolZ) return exuFail(it, "другой этаж (dz="+Math.round(dz)+")");
-  // дым закрывает цель, только если цель внутри облака (радиус дыма)
-  if(err > NADE.smoke.radius) return exuFail(it, "легла не туда ("+Math.round(err)+" px от цели)");
-  it.state = "forming"; it.useAt = tick + SMOKE_GROW;
-  exuEv("det", it, {err:it.err, useAt:it.useAt});
+  var nType = n.type || it.type;
+  if(nType === "smoke" || isFireNade(nType)){
+    if(dz > tolZ) return exuFail(it, "другой этаж (dz="+Math.round(dz)+")");
+    var maxR = nType === "smoke" ? NADE.smoke.radius : (fireRangePx(nType) + 60);
+    if(err > maxR) return exuFail(it, "легла не туда ("+Math.round(err)+" px от цели)");
+  } else if(err > NADE_AIM_OK * 4){
+    return exuFail(it, "легла не туда ("+Math.round(err)+" px от цели)");
+  }
+  exuSlotStage(it, "detonated");
+  if(nType === "smoke"){
+    it.state = "forming"; it.useAt = tick + SMOKE_GROW;
+    exuEv("det", it, {err:it.err, useAt:it.useAt});
+  } else {
+    it.state = "ready"; it.useAt = tick; it.effectAt = tick;
+    it.effectUntil = tick + (isFireNade(nType) ? fireDef(nadeCanonType(nType)).life : Math.round(1.8 * TICK_HZ));
+    exuSlotStage(it, "effect_active");
+    exuEv("ready", it, {err:it.err});
+  }
 }
 function exuFail(it, why){
-  it.state = "failed"; it.failWhy = why; it.failAt = tick;
+  it.state = "failed"; exuSlotStage(it, "failed"); it.failWhy = why; it.failAt = tick;
   exuEv("fail", it, {why:why});
   logEvent("T: граната выхода не вышла — «"+it.why+"»: "+why);
 }
@@ -182,15 +220,29 @@ function exuTick(tt){
     var it = E.items[k];
     if(it.site !== tt.site){ if(it.state !== "void"){ it.state = "void"; exuEv("void", it, {why:"перекол"}); } return; }   // сайт сменили (tSetSite) — граната о другом
     if(it.state === "assigned" && !seen[it.id]){
-      if(smokeCovered(it.x, it.y, "T", it.ez != null ? it.ez : it.z)){ it.state = "ready"; exuEv("covered", it); return; }   // место уже закрыл другой дым (throw: задание снято поэтому)
+      if(it.type === "smoke" && smokeCovered(it.x, it.y, "T", it.ez != null ? it.ez : it.z, true)){ it.state = "ready"; exuSlotStage(it, "effect_active"); exuEv("covered", it); return; }   // место уже закрыл другой дым (throw: задание снято поэтому)
       var o = bots.filter(function(q){ return q.id === it.owner; })[0];
-      exuFail(it, !o || !o.alive ? "исполнитель погиб" : !o.nades || o.nades.smoke <= 0 ? "нет гранаты" : it.goneWhy || "задание снято");
+      exuFail(it, !o || !o.alive ? "исполнитель погиб" : !o.nades || o.nades[it.type] <= 0 ? "нет гранаты" : it.goneWhy || "задание снято");
     }
-    if(it.state === "forming" && tick >= it.useAt){ it.state = "ready"; exuEv("ready", it); }
+    if(it.state === "forming" && tick >= it.useAt){
+      it.state = "ready"; it.effectAt = tick; it.effectUntil = tick + NADE.smoke.life - SMOKE_GROW;
+      exuSlotStage(it, "effect_active"); exuEv("ready", it);
+    }
+    if(it.stage === "effect_active" && (it.effectUntil == null || tick <= it.effectUntil)){
+      var S0u = SITES[tt.site];
+      var usedNow = tt.phase === "execute" && S0u && bots.some(function(ob){
+        if(ob.team !== "T" || !ob.alive || ob.tRole === "lurker") return false;
+        if(ob.post && /^utilWait/.test(String(ob.post.tag))) return false;
+        return DM.hypot(ob.x - S0u.x, ob.y - S0u.y) < 620 || ob._sawEnemy;
+      });
+      if(usedNow){ exuSlotStage(it, "effect_used"); it.usedAt = tick; exuEv("used", it); }
+    }
     if(it.state === "failed" && !it.done){
-      if(tt.phase === "setup" && bomb.state !== "planted" && secLeft > EXU_LATE && it.re < 1 && exuReassign(it, tt)) return;
+      var allowRe = it.type === "smoke" && bomb.state !== "planted" && secLeft > EXU_LATE && it.re < 1 &&
+        (tt.phase === "setup" || (tt.phase === "execute" && tt.execStart != null && tick - tt.execStart <= 5 * TICK_HZ));
+      if(allowRe && exuReassign(it, tt)) return;
       it.done = true;   // переназначить некому / не успеть — выход без этого смока (exuGate)
-      exuEv("drop", it, {why: tt.phase !== "setup" ? "выход уже идёт" : it.re >= 1 ? "уже переназначали" : secLeft <= EXU_LATE ? "поздно" : "некому: "+exuNoBackupWhy(it)});
+      exuEv("drop", it, {why: !allowRe ? (it.re >= 1 ? "уже переназначали" : secLeft <= EXU_LATE ? "поздно" : "выход уже идёт") : "некому: "+exuNoBackupWhy(it)});
       if(it.crit && bomb.state !== "planted"){
         if(tt.phase === "setup") voiceLog("T", "exudrop"+it.id, "IGL", "смока «"+String(it.why).replace(/^лайнап /, "")+"» не будет — заходим под флешки");
         // Адаптация при срыве критичного смока: если резервного смока нет, свободный атакующий T выдаёт компенсирующую флешку выхода
@@ -218,9 +270,16 @@ function exuTick(tt){
 // (исполнитель идёт), летит или раскрывается. Ответ {go, why, eta: когда будет готов последний из летящих / раскрывающихся}
 function exuGate(tt){
   var E = exuCur(), wait = null, eta = 0;
+  var mode = (tt._execPlan && tt._execPlan.mode) || (tt.tac && tt.tac.style) || "exec";
   Object.keys(E.items).forEach(function(k){
     var it = E.items[k]; if(!it.crit || it.site !== tt.site) return;
-    if(it.state === "assigned"){ wait = wait || "смок «"+it.why+"» — "+it.owner+" идёт на точку"; }
+    if(it.type === "flash" && mode === "pop"){
+      if(it.state === "assigned"){ wait = wait || "поп-флешка «"+it.why+"» — "+it.owner+" готовит бросок"; eta = Math.max(eta, tick + Math.round((NADE_P.FUSE.flash || 1.6) * TICK_HZ)); }
+      else if(it.state === "flying" && it.eta != null && it.eta - tick > 18){ wait = wait || "поп-флешка «"+it.why+"» летит"; eta = Math.max(eta, Math.max(tick, it.eta - 18)); }
+      else if(it.state === "failed" && !it.done){ wait = wait || "поп-флешка «"+it.why+"» не вышла"; }
+      return;
+    }
+    if(it.state === "assigned"){ wait = wait || "смок «"+it.why+"» — "+it.owner+" идёт на точку"; eta = Math.max(eta, tick + 2*TICK_HZ); }
     else if(it.state === "flying"){ wait = wait || "смок «"+it.why+"» летит"; eta = Math.max(eta, (it.eta || tick) + SMOKE_GROW); }
     else if(it.state === "forming"){ wait = wait || "смок «"+it.why+"» раскрывается"; eta = Math.max(eta, it.useAt); }
     else if(it.state === "failed" && !it.done){ wait = wait || "смок «"+it.why+"» не вышел — ищем замену"; }

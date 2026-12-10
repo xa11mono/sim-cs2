@@ -104,3 +104,20 @@
 - В 3-раундовой выборке `v653_wave3b_metrics.json` счётчик случайных прострелов в живых раундах `wbShots` равен `0`; корректность 3D VPK-пробития подтверждена детерминированными тестами (`v653_wave2_combat_physics.test.js` и `v653_wave4_causal_chain.test.js`).
 - В `v653_wave3b_metrics.json` метрика `r2BEmptyTicks` (`687`) в конкретном сиде суммирует стартовый подход `CT3` к B и период после его ротации на плант C4 на точке A (по трассе Wave 3B `CT3` непрерывно удерживал точку B `5477` тиков от прихода до момента планта на A).
 - Поле `gitHead` внутри `v653_wave3b_metrics.json` содержит `a013505`, поскольку замер выполнялся на финальном коде Wave 3B непосредственно перед фиксацией коммита `9148cba`.
+
+---
+
+## 8. Финальная приёмка Фазы 7 и повторный аудит (2026-12-10)
+
+После рефакторинга Варианта B (Фазы 0–6B) и устранения замечаний повторного визуального аудита (синхронный `exuScan`, `activeOnly` в `smokeCovered`, защита `nadeQueue`, фикс 3D-слоёв `[35, 38]` в `navPlayerWall`, тыловое позиционирование носителя C4 в `setup` и fallback `nType = n.type || it.type` в `exuLanded`) выполнены финальные проверки на финальной пересборке:
+
+- `python -u tools/dev/verify_fast.py --no-cache`: **8 / 8 PASS** (`check`, `l0`, `diag_tests`, `v650_unit_tests`, `build_dist`, `build_pub`, `aim_tests`, `v653_tests` 16/16 файлов);
+- `tools/tests/v653_phase5_utility_economy.test.js`: **6 / 6 PASS**;
+- `tools/tests/v653_phase7_e2e_acceptance.test.js`: **4 / 4 PASS** (`rebuild/perf-audit/v653_phase7/e2e_match_metrics.json`);
+- `tools/tests/v653_tactical_execution_lifecycle.test.js`: **5 / 5 PASS**;
+- `tools/tests/v653_phase6b_arch_coverage.test.js`: **7 / 7 PASS** (вкл. `12/12` `meta_know --strict-applicable`);
+- `node tools/measure/inv_run.js --strict --ticks=6000` (Mirage & Ancient): **EXIT 0**;
+- `node tools/rebuild/doc_links.js`: `документов 140, битых ссылок / путей 0`;
+- `L2 preserve`: **29 / 29 PASS** (`rebuild/perf-audit/v653_phase7/l2_summary.txt`);
+- Живая проверка `8081` (`mirage-radar.html`, `ancient-radar.html`): **PASS** (`rebuild/perf-audit/v653_phase7/live_8081_verify.json`);
+- Полный визуальный отчёт и 11-пунктные хронологии (`AFTER_mirage_seed19_r4`, `NATURAL_mirage`, `NATURAL_ancient`): `docs/reports/V653_VISUAL_REACCEPTANCE_REPORT.md` (вердикт повторного аудита: **CLEAN**).

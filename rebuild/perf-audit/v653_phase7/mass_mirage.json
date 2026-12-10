@@ -1,0 +1,73 @@
+{
+ "core": "core-mirage.js",
+ "matches": [
+  3,
+  7,
+  11,
+  13
+ ],
+ "threads": 2,
+ "wall_ms": 126699,
+ "rss_peak_mb": 1660,
+ "node": "v24.21.0",
+ "v8": "13.6.233.17-node.53",
+ "cpus": 16,
+ "per_match": [
+  {
+   "match": 3,
+   "ms": 49658,
+   "ticks": 15000,
+   "score": {
+    "T": 1,
+    "CT": 1
+   },
+   "heap": {
+    "load_mb": 140,
+    "peak_mb": 459,
+    "end_mb": 459
+   }
+  },
+  {
+   "match": 7,
+   "ms": 56145,
+   "ticks": 15000,
+   "score": {
+    "T": 1,
+    "CT": 1
+   },
+   "heap": {
+    "load_mb": 139,
+    "peak_mb": 628,
+    "end_mb": 316
+   }
+  },
+  {
+   "match": 11,
+   "ms": 66932,
+   "ticks": 15000,
+   "score": {
+    "T": 1,
+    "CT": 1
+   },
+   "heap": {
+    "load_mb": 139,
+    "peak_mb": 612,
+    "end_mb": 612
+   }
+  },
+  {
+   "match": 13,
+   "ms": 70511,
+   "ticks": 15000,
+   "score": {
+    "T": 2,
+    "CT": 0
+   },
+   "heap": {
+    "load_mb": 139,
+    "peak_mb": 706,
+    "end_mb": 285
+   }
+  }
+ ]
+}

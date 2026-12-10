@@ -427,7 +427,29 @@ function ctBrainRotate(K){
        .slice(0, Math.max(0, send - goingFar)).forEach(function(b){ K.ct.rot[b.id] = true; K.ct.go.ids[b.id] = true;
          voiceLog("CT", "rot"+b.id+ks+roundNum, b.id, "ротейт "+ks);   // (v321, М23) кто ротирует
        });
-  } else if(!K.ct.call) K.ct.go = null;
+    K.ct.guardSite = null;
+    if(K.cts.length >= 3 && !K.ct.saving && !allIn && !K.ct.call.bombSeen && !K.ct.call.undefended && K.ct.call.count < 3){
+      var koPt = SITES[ko];
+      var hasKoCov = K.cts.some(function(o){
+        if(K.ct.rot[o.id]) return false;
+        return DM.hypot(o.x - koPt.x, o.y - koPt.y) < 750 || (o.post && DM.hypot(o.post.x - koPt.x, o.post.y - koPt.y) < 750);
+      });
+      if(!hasKoCov){
+        var keepCand = K.cts.filter(function(o){
+            return K.ct.rot[o.id] && ctRoleRead(o) !== "anchor"+ks && !o._sawEnemy && !(o.post && /^contact:/.test(o.post.tag));
+          })
+          .sort(function(a, c){
+            var aAnc = ctRoleRead(a) === "anchor"+ko ? 0 : 1, cAnc = ctRoleRead(c) === "anchor"+ko ? 0 : 1;
+            return (aAnc - cAnc) || (DM.hypot(a.x - koPt.x, a.y - koPt.y) - DM.hypot(c.x - koPt.x, c.y - koPt.y));
+          })[0];
+        if(keepCand){
+          delete K.ct.rot[keepCand.id];
+          if(K.ct.go && K.ct.go.ids) delete K.ct.go.ids[keepCand.id];
+          K.ct.guardSite = { id: keepCand.id, site: ko };
+        }
+      }
+    }
+  } else { K.ct.guardSite = null; if(!K.ct.call) K.ct.go = null; }
 }
 
 // часть ctBrain (Р3.2 команда, разрезание в прежнем порядке) — операторы строк 340–353 исходного ctBrain

@@ -72,8 +72,8 @@ function runFfmpeg(args) {
       prevLooks: {}
     };
     if(typeof simEvOn === "function"){
-      simEvOn("throwNade", function(ph, A){
-        if(ph !== "in" || !A[0]) return;
+      simEvOn("throwNade", function(ph, A, res){
+        if(ph !== "out" || res !== true || !A[0]) return;
         window.__A_REC.nades.push({
           tick: tick, secSinceLive: +((tick - roundStartTick)/64).toFixed(2),
           bot: A[0].id, team: A[0].team, role: A[0].tRole || A[0].role,
@@ -86,7 +86,8 @@ function runFfmpeg(args) {
         if(ph !== "in" || !A[0]) return;
         window.__A_REC.timeline.push({
           tick: tick, secSinceLive: +((tick - roundStartTick)/64).toFixed(2),
-          kind: "detonate", type: A[0].type, owner: A[0].owner, at: [Math.round(A[0].x), Math.round(A[0].y)]
+          kind: "detonate", type: A[0].type, thrower: A[0].thrower ? A[0].thrower.id : null,
+          team: A[0].team || null, why: A[0].why || null, at: [Math.round(A[0].x), Math.round(A[0].y)]
         });
       });
       simEvOn("feedKill", function(ph, A){
@@ -176,13 +177,13 @@ function runFfmpeg(args) {
     simTicks = step.tick;
   }
 
-  const fullRec = await page.evaluate(() => window.__ev("window.__A_REC"));
+  const fullRec = await page.evaluate(() => window.__ev("({ rec: window.__A_REC, exu: typeof EXU !== 'undefined' && EXU ? EXU.items : null, execPlan: teamTac.T ? teamTac.T._execPlan : null })"));
   await browser.close();
 
   runFfmpeg(["-y", "-loglevel", "error", "-framerate", "16", "-i", path.join(tmpDir, "f%05d.png"), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-vf", "scale=1200:-2", outMp4]);
   fs.rmSync(tmpDir, { recursive: true, force: true });
 
-  const finalOut = { tag, seed, init, rec: fullRec, endTick: simTicks, frames: frameIdx };
+  const finalOut = { tag, seed, init, rec: fullRec.rec, exu: fullRec.exu, execPlan: fullRec.execPlan, endTick: simTicks, frames: frameIdx };
   fs.writeFileSync(outJson, JSON.stringify(finalOut, null, 2));
-  console.log(`Recorded ${tag}: frames=${frameIdx}, nades=${fullRec.nades.length}, execTick=${fullRec.execTickActual}, firstContact=${fullRec.firstContactTick}, plantTick=${fullRec.plantTick} -> ${outMp4}`);
+  console.log(`Recorded ${tag}: frames=${frameIdx}, nades=${fullRec.rec.nades.length}, execTick=${fullRec.rec.execTickActual}, firstContact=${fullRec.rec.firstContactTick}, plantTick=${fullRec.rec.plantTick} -> ${outMp4}`);
 })();

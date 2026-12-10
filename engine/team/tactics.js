@@ -398,10 +398,13 @@ function chooseTactic(){
     // (Connector 0,09 → 0,52 игрока к 15–20 с), на сайт заходят за ~10 с до планта: 35 − 10 = 25 с до выхода. Было 14 (проектное) —
     // группа доходила к самому выходу. Ancient — то же число (у демок Ancient нет времени по раундам)
     var need = tac.style === "default" ? DEF_STAGE_SEC : Math.max(14, tac.setupEnd - 6);
-    if(setupSec - need >= 12) defUntil = roundStartTick + (setupSec - need)*64;
+    if(setupSec - need >= 12) defUntil = roundStartTick + Math.min(setupSec - 14, setupSec - need)*64;
   }
+  var initCombos = (typeof naiCombosBy === "function") ? naiCombosBy("T", tac.site, tac.id) : [];
+  var initIntent = (initCombos.length && typeof comboModeOf === "function") ? { mode: comboModeOf(initCombos[0], tac), comboId: initCombos[0].id, label: initCombos[0].label } : { mode: tac.style || "exec", comboId: null, label: tac.name };
   teamTac.T = {tac:tac, site:tac.site, planEpoch: 1, phase: tac.setupEnd > 0 ? "setup" : "execute", execTick: roundStartTick + setupSec*64, defUntil: defUntil, minExec: (tac.setupEnd > 0) ? Math.min(setupSec, 30) : 0, needT: (tac.setupEnd > 0) ? (tac.style === "default" ? DEF_STAGE_SEC : Math.max(14, tac.setupEnd - 6)) : 0,   // (v443) у дефолта — как need выше: иначе фаза дефолта (brain-t, inDef) не включалась вовсе
                execStart: tac.setupEnd > 0 ? null : roundStartTick, // раш: выход с конца фриза — чтобы execPlanBuild не пропускал комбо из-за фриз-тайма
+               comboIntent: initIntent,
                read: readTxt, seenCT:{A:0, B:0}, setupSec:setupSec};
   var M = tacMem[tac.id];
   var igl = bots.filter(function(b){ return b.team==="T" && b.tRole==="igl"; })[0];

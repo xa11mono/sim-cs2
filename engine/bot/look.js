@@ -308,7 +308,15 @@ function lookPlan(team){
     lookSetLkC(b, lookCands(b, W));
     // (v583a, владелец 17.11: «игрок 3 смотрит в смок, а Short никто не видит») угол, на который у меня линия закрыта дымом, — мне виден только
     // край дыма: вес ×LOOK_SMOKE_K (проектное число); свежий (только что видел / слышал) — как есть
-    if(smokes.length) b._lkC.forEach(function(c){ if(!c.fresh && c.pt && smokeBlocks(b.x, b.y, c.pt.x, c.pt.y)){ c.sc *= LOOK_SMOKE_K; if(c.f) c.f.push(["в дым", LOOK_SMOKE_K]); } });
+    if(smokes.length){
+      var bEz = visBotZ(b) + VIS_EYE.stand;
+      b._lkC.forEach(function(c){
+        if(!c.fresh && c.pt){
+          var cz = (c.pt.z != null ? c.pt.z : visFloorAt(c.pt.x, c.pt.y, b.z)) + VIS_EYE.stand;
+          if(smokeBlocks(b.x, b.y, c.pt.x, c.pt.y, bEz, cz)){ c.sc *= LOOK_SMOKE_K; if(c.f) c.f.push(["в дым", LOOK_SMOKE_K]); }
+        }
+      });
+    }
     // инерция: текущее направление получает бонус, только если взгляд реально направлен близко к этому кандидату
     b._lkC.forEach(function(c){ if(c.j === b._lkZ && (b.facing == null || _angOff(c.a, b.facing) < 0.9)){ c.sc *= LOOK.stick; if(c.f) c.f.push(["уже смотрит сюда", LOOK.stick]); } });
     b._lkPick = null;
@@ -480,7 +488,7 @@ function smoothLookFilter(b, look, urgent, LD){
   if(S && S.pt && moving && _angOff(DM.atan2(S.pt.y-b.y, S.pt.x-b.x), lookHeading(b)) > 1.9){ b._sl = S = null; }
   // (v583a, владелец 17.11, кадр CT1 у Connector: «забежал за несколько стен, а смотрит в старую точку — прилип прицел») на ходу держимая точка
   // скрылась за стеной — держать нечего: удержание снимается (проверка раз в 4 тика — путь бота «за угол» за это время короче шага)
-  if(S?.pt && (moving ? (tick & 3) === 0 : (tick & 7) === 0) && (S.pt.z!=null ? !lookControlPoint(b,S.pt) : moving && !lookVisible(b,S.pt))){ b._sl = S = null; if(moving || b.curSpeed > 10) LOOK_REPLAN[b.team] = true; }
+  if(S?.pt && S.key !== "enemy" && (S.pt.z != null ? !lookControlPoint(b, S.pt) : !lookVisible(b, S.pt))){ b._sl = S = null; if(moving || b.curSpeed > 10) LOOK_REPLAN[b.team] = true; }
   if(!look){
     if(S?.proposal) S.proposal=null;
     if(!moving){

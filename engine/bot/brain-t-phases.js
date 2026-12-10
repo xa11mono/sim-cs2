@@ -42,19 +42,34 @@ function tBrainSetup(K){
           // группы — по пути, а не по прямой
           // (Г4, 04.11, владелец: «дефолт играется сразу, на спавне так долго не стоят — возможно, в демках раунды-паузы») зона своего
           // спавна — не место дефолта (в defaultpos.json у сайта A — 0,27 игрока; проверить данные на ПК — 00_PLAN)
-          var spZ = zoneIdAt(T_SPAWN.x, T_SPAWN.y);
-          // (v519, пак 09.11 п.21; А-24: «многие якоря рядом с T-спавном — их не должно быть») доли про — где T БЫЛИ на 20–50 с, в том числе
-          // проходя мимо спавна; место дефолта — не ближе DEF_SPAWN_FRAC пути от спавна T до цели (Mirage: T Spawn 4 %, Side Alley 11–14 %,
-          // Apps Ramp 19–25 %, Palace Entry 21–26 %, T Roof 27–34 % — места прохода)
+          var spZ = zoneIdAt(T_SPAWN.x, T_SPAWN.y), S0def = SITES[K.tt.site];
           var spL = polyLen(pathPts(T_SPAWN.x, T_SPAWN.y, SITES[K.tt.site].x, SITES[K.tt.site].y));
           var pool = DPS.filter(function(z){ var q = zonePoint(z[0]); return q && !used[z[0]] && zoneIdAt(q.x, q.y) !== spZ && polyLen(pathPts(T_SPAWN.x, T_SPAWN.y, q.x, q.y)) >= DEF_SPAWN_FRAC*spL && (!P.length || P.some(function(p){ return DM.hypot(p.x-q.x, p.y-q.y) <= DEF_GROUP_R && polyLen(pathPts(p.x, p.y, q.x, q.y)) <= DEF_GROUP_R; })); });
+          var poolSafe = pool.filter(function(z){ var q = zonePoint(z[0]); return q && (!S0def || (!onSite(S0def, q.x, q.y) && DM.hypot(q.x - S0def.x, q.y - S0def.y) >= 380)); });
+          if(poolSafe.length) pool = poolSafe;
           if(!pool.length) return null;
           var wt = pool.reduce(function(a, z){ return a + z[1]; }, 0), u = hashRand(seed)*wt, di = 0;
           while(di < pool.length - 1 && u > pool[di][1]){ u -= pool[di][1]; di++; }
           return pool[di][0]; };
         if(!K.tt._defZ || K.tt._defZ.n !== dm.length || K.tt._defZ.site !== K.tt.site || K.tt._defZ.epoch !== K.tt.planEpoch){
           K.used = {}; var ch = {};
-          dm.forEach(function(b, dk){ ch[b.id] = defPick(b, K.used, roundNum*733 + matchNum*91 + dk*17 + 5); if(ch[b.id]) K.used[ch[b.id]] = 1; });
+          dm.forEach(function(o, dk){ ch[o.id] = defPick(o, K.used, roundNum*733 + matchNum*91 + dk*17 + 5); if(ch[o.id]) K.used[ch[o.id]] = 1; });
+          var carDef = bomb && bomb.state === "carried" ? bomb.carrier : null;
+          var dmAssigned = dm.filter(function(o){ return !!ch[o.id]; });
+          if(dmAssigned.length >= 2 && SITES[K.tt.site]){
+            var S0defSort = SITES[K.tt.site];
+            var zDist = function(zn){ var q = zonePoint(zn); return q ? DM.hypot(q.x - S0defSort.x, q.y - S0defSort.y) : 9999; };
+            var zonesOrdered = dmAssigned.map(function(o){ return ch[o.id]; }).sort(function(z1, z2){ return zDist(z1) - zDist(z2); });
+            var rolePrio = function(o){
+              if(carDef && o === carDef) return 99;
+              if(o.tRole === "entry") return 1;
+              if(o.tRole === "support") return 2;
+              if(o.tRole === "awp") return 3;
+              return 4;
+            };
+            var botsOrdered = dmAssigned.slice().sort(function(o1, o2){ return rolePrio(o1) - rolePrio(o2); });
+            botsOrdered.forEach(function(o, zi){ ch[o.id] = zonesOrdered[zi]; });
+          }
           K.tt._defZ = {n: dm.length, z: ch, site: K.tt.site, epoch: K.tt.planEpoch};
         }
         // (Г3, 04.11, пп. 27/29 и ответ владельца: «в реальности нет таймера — место меняют по ситуации, по геймсенсу») смена места дефолта
@@ -107,13 +122,39 @@ function tBrainSetup(K){
             return; }
         }
         // после дефолта маршрут "от спавна" уже не нужен — идут к своей точке кратчайшим путём
-        if(!K.tt.defUntil) mem.forEach(function(b){ startRoute(b, G.via, K.tac.id+":"+gi); });
+        var setupVia = (function(){
+          var V = G.via || [], si = G.stage ? V.indexOf(G.stage) : -1;
+          return si >= 0 ? V.slice(0, si + 1) : V;
+        })();
+        if(!K.tt.defUntil) mem.forEach(function(o){ startRoute(o, setupVia, K.tac.id+":"+gi); });
         if(G.stage === "TMID"){ mem.forEach(function(b){ stageSetStageInfo(b, null); }); groupPost(mem, K.tt.tMidPt || GEO.tMid, GEO.tMidLook, "tmid", K.midOpt); return; }
         var sp = G.stage ? (zonePoint(G.stage, K.g.tStage) || K.g.tStage) : K.g.tStage;
         var lk = G.look ? (zonePoint(G.look, sp) || K.g.tEntry) : K.g.tEntry;
         var tag = "stage"+K.tt.site+(G.stage ? ":"+G.stage : "");
-        mem.forEach(function(b){ stageSetStageInfo(b, {from:sp, to:lk, look: G.look ? SITES[K.tt.site] : siteDefCenter(K.tt.site), round:roundNum}); });
-        groupPost(mem, sp, lk, tag, {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lk], see:[lk]});
+        mem.forEach(function(o){ stageSetStageInfo(o, {from:sp, to:lk, look: G.look ? SITES[K.tt.site] : siteDefCenter(K.tt.site), round:roundNum}); });
+        var stCar = bomb && bomb.state === "carried" ? bomb.carrier : null;
+        var hasLeadInMem = mem.some(function(o){ return o !== stCar && (o.tRole === "entry" || o.tRole === "support"); });
+        if(stCar && hasLeadInMem && mem.indexOf(stCar) >= 0){
+          var restMem = mem.filter(function(o){ return o !== stCar; });
+          if(restMem.length) groupPost(restMem, sp, lk, tag, {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lk], see:[lk]});
+          var sTgt = SITES[K.tt.site], dSpS = sTgt ? DM.hypot(sp.x - sTgt.x, sp.y - sTgt.y) : 9999;
+          var entAll = K.ts.find(function(o){ return o !== stCar && o.tRole === "entry"; });
+          var dEntS = (entAll && sTgt) ? DM.hypot(entAll.x - sTgt.x, entAll.y - sTgt.y) : 0;
+          var leadFront = !!(sTgt && K.ts.some(function(o){
+            return o !== stCar && o.tRole !== "lurker" && !o.nadeTask && DM.hypot(o.x - sTgt.x, o.y - sTgt.y) <= Math.max(360, dSpS + 40);
+          }));
+          var siteEmpC = typeof siteAssess === "function" ? siteAssess("T", K.tt.site).level === "empty" : false;
+          var carHoldSafe = !!(sTgt && entAll && dSpS < 380 && !leadFront && dEntS > dSpS + 160 && K.secLeft > 22 && !siteEmpC && K.g.tStage);
+          if(carHoldSafe){
+            groupPost([stCar], K.g.tStage, lk, tag, {team: "T", rMax:130, minGap:50, hideFrom:[sTgt, lk, K.g.ctEntry].filter(Boolean)});
+          } else {
+            var dxCar = T_SPAWN.x - sp.x, dyCar = T_SPAWN.y - sp.y, dlCar = DM.hypot(dxCar, dyCar) || 1;
+            var carSp = walk({x: sp.x + dxCar/dlCar*85, y: sp.y + dyCar/dlCar*85});
+            groupPost([stCar], carSp, lk, tag, {team: "T", rMax:130, minGap:55, hideFrom:[SITES[K.tt.site], lk, K.g.ctEntry].filter(Boolean)});
+          }
+        } else {
+          groupPost(mem, sp, lk, tag, {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lk], see:[lk]});
+        }
       });
     } else if(K.tac.style === "exec"){
       stagePost(K.pick(["entry","awp","igl"]), K.tt.site);
@@ -211,26 +252,56 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
     var flying = nadesInAir.some(function(n){ return n.team === "T" && n.type === "flash" && (n.why === "под пик" || (n.why && n.why.indexOf("комбо") >= 0)); });
     if(!popped && !(since > 3*TICK_HZ && !flying)) return false;
   }
-  var rushEntry = rush ? K.ts.filter(function(o){ return o.tRole === "entry" && o.alive; })[0] : null;
+  var rushW1 = rush ? K.ts.filter(function(o){ return o !== b && (o.tRole === "entry" || o.tRole === "support") && (!o.post || o.post.tag !== "endhunt"); }) : null;
   if(rush){
-    if(b === carrier && rushEntry && rushEntry !== b && K.site){
-      var dCar = DM.hypot(b.x - K.site.x, b.y - K.site.y);
-      var dEnt = DM.hypot(rushEntry.x - K.site.x, rushEntry.y - K.site.y);
+    if(b === carrier && rushW1 && rushW1.length > 0 && K.site){
+      var secLr = ROUND_TIME_SEC - (simTime - roundStartTime);
       var siteInf = siteAssess("T", K.tt.site);
-      if(siteInf.level !== "empty" && dCar < dEnt + 80) return false;
+      if(secLr > 18 && siteInf.level !== "empty"){
+        var anyW1OnS = rushW1.some(function(o){ return onSite(K.site, o.x, o.y); });
+        if(!anyW1OnS){
+          var w1Busy = rushW1.every(function(o){ return !!(o.nadeTask || (o.post && taskProp(o.post.tag, "lineupTask"))); });
+          var dCar = DM.hypot(b.x - K.site.x, b.y - K.site.y);
+          var minW1 = Math.min.apply(null, rushW1.map(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y); }));
+          if(w1Busy || dCar < minW1 + 80 || (dCar > 450 && minW1 >= 450)) return false;
+        }
+      }
     }
     return true;
   }
-  if(b.tRole === "igl" || (b === carrier && (b.tRole !== "entry" || K.ts.length > 1))) return !!K.tt.wave2;
+  if(b.tRole === "igl" || (b === carrier && (b.tRole !== "entry" || K.ts.length > 1))){
+    if(!K.tt.wave2) return false;
+    if(b === carrier && K.site && !rush){
+      var secLc = ROUND_TIME_SEC - (simTime - roundStartTime);
+      var w1Lead = K.ts.filter(function(o){ return o !== b && (o.tRole === "entry" || o.tRole === "support") && (!o.post || o.post.tag !== "endhunt"); });
+      if(secLc > 18 && w1Lead.length > 0 && siteAssess("T", K.tt.site).level !== "empty"){
+        var anyOnS = w1Lead.some(function(o){ return onSite(K.site, o.x, o.y); });
+        if(!anyOnS){
+          var w1BusyNade = w1Lead.every(function(o){ return !!(o.nadeTask || (o.post && taskProp(o.post.tag, "lineupTask"))); });
+          var dCarS = DM.hypot(b.x - K.site.x, b.y - K.site.y);
+          var minW1D = Math.min.apply(null, w1Lead.map(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y); }));
+          if(w1BusyNade || dCarS <= minW1D + 40) return false;
+        }
+      }
+    }
+    return true;
+  }
   if(b.nadeTask && b.nadeTask.exec) return false;
   var gate = exuGate(K.tt);
+  var cMode = (K.tt._execPlan && K.tt._execPlan.mode) || (rush ? "pop" : "execute");
   var secL = ROUND_TIME_SEC - (simTime - roundStartTime);
   var waitCap = Math.round((typeof UTIL_WAIT !== "undefined" ? UTIL_WAIT : 6) * TICK_HZ);
   if(!gate.go && secL >= EXU_LATE && since < waitCap) return false;
   if(b.tRole === "entry") return true;
   var entryB = K.ts.filter(function(o){ return o.tRole === "entry" && o.alive; })[0];
   var entryMoved = !entryB || !entryB.post || !/^utilWait/.test(String(entryB.post.tag));
-  if(b.tRole === "support") return entryMoved || !!K.tt.w1Contact || since >= 32;
+  var leadAlive = K.ts.some(function(o){ return o !== b && o.alive && (o.tRole === "entry" || o.tRole === "support"); });
+  if(b === carrier && leadAlive && secL > 24 && !K.tt.w1Contact){
+    if(!gate.go && since < Math.max(waitCap, 8*TICK_HZ)) return false;
+    if(entryB && (!entryMoved || (entryB.nadeTask && entryB.nadeTask.exec))) return false;
+    if(cMode !== "pop" && K.tt.phase !== "execute") return false;
+  }
+  if(b.tRole === "support") return entryMoved || !!K.tt.w1Contact || (cMode === "split" && gate.go) || since >= 32;
   if(b.tRole === "awp"){
     var smActive = smokes.some(function(sm){ return sm.team === "T" && DM.hypot(sm.x - K.site.x, sm.y - K.site.y) < 450; });
     return smActive || !!K.tt.w1Contact || gate.go || since >= 24;
@@ -248,7 +319,7 @@ function tBrainExecute(K){
     if(rush && K.tac.rushVia && tick - roundStartTick < 4*TICK_HZ) K.ts.forEach(function(b){ if(b.tRole !== "lurker") startRoute(b, K.tac.rushVia, K.tac.id); });
     if(!rush && !K.tt.wave2){
       var w1 = K.ts.filter(function(b){ return b.tRole === "entry" || b.tRole === "support" || b.tRole === "awp"; });
-      var w1Near = w1.some(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y) < 520; });
+      var w1Near = w1.some(function(o){ return !o.nadeTask && !(o.post && taskProp(o.post.tag, "lineupTask")) && DM.hypot(o.x - K.site.x, o.y - K.site.y) < 520; });
       var contact = w1.some(function(b){ return b._sawEnemy; }) ||
         teamIntel.T.sig.some(function(sg){ return (sg.type === "kill" || sg.type === "died") && sg.tick >= (K.tt.execStart != null ? K.tt.execStart : 0); });
       if(contact && !K.tt.w1Contact) K.tt.w1Contact = tick;
@@ -363,7 +434,11 @@ function tBrainExecute(K){
         else postKeep(esc);
         if(!escOk){ K.tt.bombEsc = null; esc = null; }
       }
-      var hasNearAlly = cm.some(function(o){ return nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R * 1.35) || DM.hypot(o.x - ppt.x, o.y - ppt.y) < 420; });
+      var dCarPpt = DM.hypot(carrier.x - ppt.x, carrier.y - ppt.y);
+      var hasNearAlly = cm.some(function(o){
+        if(o.nadeTask && DM.hypot(o.x - ppt.x, o.y - ppt.y) > dCarPpt + 20) return false;
+        return nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R * 1.35) || DM.hypot(o.x - ppt.x, o.y - ppt.y) < 420;
+      });
       if(esc && cLeft >= cWalk){
         taskSetProbeLock(esc, tick);
         if(nearP(esc.x, esc.y, esc.z, carrier.x, carrier.y, carrier.z, TRADE_R)){ if(!setPost(carrier, ppt, K.g.ctEntry, true, "plantspot").ok) stagePost([carrier], K.tt.site); }   // (v532) напарник рядом — по пути
@@ -379,7 +454,16 @@ function tBrainExecute(K){
     }
     // (п.4 владельца 29.10, м1 р2: «перекол на другой сайт, но туда идут не все») носитель ещё не готов ставить (ждёт вторую волну), а
     // поста нет — после перекола пост старого сайта снят (tSetSite): к точке подготовки нового сайта, как остальные (раньше 3,5 с стоял)
-    else if(carrier && carrier.alive && !carrier.planting && !carrier.post) stagePost([carrier], K.tt.site);
+    else if(carrier && carrier.alive && !carrier.planting && !(rush && K.ts.some(function(o){ return o !== carrier && o.tRole === "entry" && o.alive; }))){
+      var carEntry = K.ts.filter(function(o){ return o !== carrier && o.alive && o.tRole === "entry"; })[0];
+      if(carEntry && !K.tt.w1Contact && DM.hypot(carrier.x - K.site.x, carrier.y - K.site.y) < DM.hypot(carEntry.x - K.site.x, carEntry.y - K.site.y) + 60){
+        var dxB = T_SPAWN.x - carEntry.x, dyB = T_SPAWN.y - carEntry.y, dlB = DM.hypot(dxB, dyB) || 1;
+        var holdPt = walk({x: carEntry.x + dxB/dlB*110, y: carEntry.y + dyB/dlB*110});
+        if(!setPost(carrier, holdPt, K.site, true, "bombWait").ok && !carrier.post) stagePost([carrier], K.tt.site);
+      } else if(!carrier.post){
+        stagePost([carrier], K.tt.site);
+      }
+    }
     var rest = K.pick(["entry","awp","support","igl"]).filter(function(b){ return b !== carrier && ready(b); });
     // (v350, владелец: «все останавливаются далеко») раш: кто без задачи (поддержка, IGL; AWP без лайнапа) — идёт за энтри и держится
     // позади него (60–110 ед., проектные числа), а не стоит на месте сбора; энтри ждёт гранаты — ждут за ним

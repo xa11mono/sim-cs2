@@ -199,8 +199,8 @@ function navPlayerWall(x0,y0,z0,x1,y1,z1){
   if(!geom || z0==null || z1==null || Math.abs(z1-z0)>STEP_UP_Z) return false;
   var start=m3Game(geom,x0,y0), end=m3Game(geom,x1,y1);
   var fz0=m3FloorNearNav(geom,x0,y0,z0), fz1=m3FloorNearNav(geom,x1,y1,z1);
-  // Проём 54..72u (Hole, Vent) проходим присев (слои 20, 38) через auto-crouch в botPathMotion; блокируем только если непроходим и в приседе.
-  for(var height of [20,38]){
+  // Нижний край куба r=16 выше перешагиваемой ступеньки STEP_UP_Z=19 (35-16=19..51), верхний 38+16=54 (высота приседа — Hole/Vent проходимы через auto-crouch).
+  for(var height of [35,38]){
     var hit=m3NadeTrace(geom,[start[0],start[1],fz0+height],[end[0],end[1],fz1+height],16);
     if(hit && Math.abs(hit.n[2])<0.7 && hit.f<1) return true;
   }

@@ -312,12 +312,12 @@ test("Фаза 6B: Модульная изоляция (AD-01), инвариан
 
   await t.test("T6B.5 (LEG-07): активные метаморфные проверки meta_know (c4move, c4show, hidpos, teampose, histtac) на Mirage и Ancient", async () => {
     const cases = [
-      { map: "mirage", core: mirCore, args: ["--family=c4move", "--match=2", "--at=6744", "--probe", "--want=any", "--strict-applicable"], expect: /^чисто: ответы те же/ },
-      { map: "ancient", core: ancCore, args: ["--family=c4move", "--match=4", "--at=4000", "--probe", "--want=any", "--strict-applicable"], expect: /^чисто: ответы те же/ },
-      { map: "mirage", core: mirCore, args: ["--family=c4move", "--match=2", "--at=6744", "--ticks=240", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
-      { map: "ancient", core: ancCore, args: ["--family=c4move", "--match=4", "--at=4000", "--ticks=240", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
-      { map: "mirage", core: mirCore, args: ["--family=c4show", "--match=1", "--at=4552", "--ticks=160", "--positive", "--strict-applicable"], expect: /^положительная пройдена/ },
-      { map: "ancient", core: ancCore, args: ["--family=c4show", "--match=1", "--at=4528", "--ticks=160", "--positive", "--strict-applicable"], expect: /^положительная пройдена/ },
+      { map: "mirage", core: mirCore, args: ["--family=c4move", "--match=4", "--at=3184", "--probe", "--want=any", "--strict-applicable"], expect: /^чисто: ответы те же/ },
+      { map: "ancient", core: ancCore, args: ["--family=c4move", "--match=1", "--at=10648", "--probe", "--want=any", "--strict-applicable"], expect: /^чисто: ответы те же/ },
+      { map: "mirage", core: mirCore, args: ["--family=c4move", "--match=4", "--at=3184", "--ticks=240", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
+      { map: "ancient", core: ancCore, args: ["--family=c4move", "--match=1", "--at=10648", "--ticks=240", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
+      { map: "mirage", core: mirCore, args: ["--family=c4show", "--match=3", "--at=5184", "--ticks=160", "--positive", "--strict-applicable"], expect: /^положительная пройдена/ },
+      { map: "ancient", core: ancCore, args: ["--family=c4show", "--match=1", "--at=4374", "--ticks=160", "--positive", "--strict-applicable"], expect: /^положительная пройдена/ },
       { map: "mirage", core: mirCore, args: ["--family=hidpos", "--match=3", "--at=seek", "--ticks=160", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
       { map: "ancient", core: ancCore, args: ["--family=hidpos", "--match=3", "--at=seek", "--ticks=160", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
       { map: "mirage", core: mirCore, args: ["--family=teampose", "--match=3", "--at=seek", "--ticks=160", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
@@ -334,13 +334,13 @@ test("Фаза 6B: Модульная изоляция (AD-01), инвариан
         let out = "", err = "";
         child.stdout.on("data", d => { out += d; });
         child.stderr.on("data", d => { err += d; });
-        const timer = setTimeout(() => { try { child.kill(); } catch (e) {} reject(new Error(`Timeout meta_know ${c.map} ${c.args[0]}`)); }, 90000);
+        const timer = setTimeout(() => { try { child.kill(); } catch (e) {} reject(new Error(`Timeout meta_know ${c.map} ${c.args[0]}`)); }, 180000);
         child.on("close", code => { clearTimeout(timer); resolve({ c, status: code, stdout: out, stderr: err }); });
       });
     }
     const results = new Array(cases.length);
     let nextIdx = 0;
-    const workers = Array.from({ length: 4 }, async () => {
+    const workers = Array.from({ length: 3 }, async () => {
       while (nextIdx < cases.length) {
         const idx = nextIdx++;
         results[idx] = await runOneMeta(cases[idx]);

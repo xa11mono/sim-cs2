@@ -1,0 +1,2477 @@
+{
+  "meta": {
+    "map": "ancient",
+    "seed": 19,
+    "round": 3,
+    "mode": "3d",
+    "rStart": 10501,
+    "roundTypeT": "full",
+    "roundTypeCT": "full",
+    "tTac": "defB",
+    "tTacName": "Дефолт → B",
+    "tTacStyle": "default",
+    "site": "B",
+    "ctSetup": "retakeB",
+    "execPlan": {
+      "key": "19:3:A:ctB:2",
+      "site": "A",
+      "mode": "split",
+      "comboId": "nai_combo:ancient:t:1556146fd5c557c4ad745d11c7a17fad0a2beab4a0216459d7c8e26a8c73722b",
+      "label": "A CT smoke + Donut smoke + A Main flash",
+      "variant": "full",
+      "slotsAssigned": 3,
+      "critCount": 2,
+      "slots": [
+        {
+          "type": "smoke",
+          "dest": "A CT",
+          "lid": "nai_6a9f3c6b5473",
+          "owner": "T1",
+          "flightTicks": 240,
+          "growTicks": 40,
+          "syncThrowTick": 12960,
+          "impactTick": 13240
+        },
+        {
+          "type": "smoke",
+          "dest": "Donut",
+          "lid": "nai_6aa02c854951",
+          "owner": "T2",
+          "flightTicks": 240,
+          "growTicks": 40,
+          "syncThrowTick": 12960,
+          "impactTick": 13240
+        },
+        {
+          "type": "flash",
+          "dest": "A Main",
+          "lid": "nai_6a9f3ca95473",
+          "owner": "T2",
+          "flightTicks": 104,
+          "growTicks": 0,
+          "syncThrowTick": 13164,
+          "impactTick": 13268
+        }
+      ],
+      "builtAt": 13068
+    },
+    "tLoadout": [
+      {
+        "id": "T0",
+        "role": "entry",
+        "c4": false,
+        "primary": "AK",
+        "secondary": "GLOCK",
+        "money": 100,
+        "nades": {
+          "smoke": 1,
+          "flash": 2,
+          "he": 1,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T1",
+        "role": "awp",
+        "c4": false,
+        "primary": "AK",
+        "secondary": "ELITE",
+        "money": 100,
+        "nades": {
+          "smoke": 1,
+          "flash": 2,
+          "he": 1,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T2",
+        "role": "support",
+        "c4": false,
+        "primary": "AK",
+        "secondary": "GLOCK",
+        "money": 100,
+        "nades": {
+          "smoke": 1,
+          "flash": 2,
+          "he": 1,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T3",
+        "role": "igl",
+        "c4": true,
+        "primary": "AK",
+        "secondary": "GLOCK",
+        "money": 50,
+        "nades": {
+          "smoke": 1,
+          "flash": 1,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T4",
+        "role": "lurker",
+        "c4": false,
+        "primary": "AK",
+        "secondary": "GLOCK",
+        "money": 500,
+        "nades": {
+          "smoke": 1,
+          "flash": 1,
+          "he": 1,
+          "molly": 1,
+          "inc": 0
+        }
+      }
+    ]
+  },
+  "rec": {
+    "rStart": 10501,
+    "nades": [
+      {
+        "tick": 10720,
+        "secSinceLive": 3.42,
+        "bot": "T4",
+        "team": "T",
+        "role": "lurker",
+        "type": "smoke",
+        "why": "лайнап «про: смок Chamber Lane (сетап, B)»"
+      },
+      {
+        "tick": 11115,
+        "secSinceLive": 9.59,
+        "bot": "CT1",
+        "team": "CT",
+        "role": "mid",
+        "type": "he",
+        "why": "лайнап «про: HE Lower Mid (по времени)»"
+      },
+      {
+        "tick": 11142,
+        "secSinceLive": 10.02,
+        "bot": "CT0",
+        "team": "CT",
+        "role": "rotator",
+        "type": "he",
+        "why": "лайнап «про: HE T Lower (по времени)»"
+      },
+      {
+        "tick": 11542,
+        "secSinceLive": 16.27,
+        "bot": "CT3",
+        "team": "CT",
+        "role": "roamer",
+        "type": "flash",
+        "why": "лайнап «про: флешка Mid (по времени)»"
+      },
+      {
+        "tick": 12173,
+        "secSinceLive": 26.13,
+        "bot": "CT2",
+        "team": "CT",
+        "role": "anchorB",
+        "type": "smoke",
+        "why": "лайнап «про: смок Ramp (по времени)»"
+      },
+      {
+        "tick": 12318,
+        "secSinceLive": 28.39,
+        "bot": "T1",
+        "team": "T",
+        "role": "awp",
+        "type": "flash",
+        "why": "лайнап «про: флешка Mid (сетап, B)»"
+      },
+      {
+        "tick": 12388,
+        "secSinceLive": 29.48,
+        "bot": "T1",
+        "team": "T",
+        "role": "awp",
+        "type": "flash",
+        "why": "лайнап «про: флешка ? (сетап)»"
+      },
+      {
+        "tick": 13369,
+        "secSinceLive": 44.81,
+        "bot": "CT4",
+        "team": "CT",
+        "role": "anchorA",
+        "type": "flash",
+        "why": "флешка под выход на врага рядом"
+      },
+      {
+        "tick": 13986,
+        "secSinceLive": 54.45,
+        "bot": "T2",
+        "team": "T",
+        "role": "support",
+        "type": "smoke",
+        "why": "комбо «A CT smoke + Donut smoke + A Main flash» → Donut"
+      },
+      {
+        "tick": 15305,
+        "secSinceLive": 75.06,
+        "bot": "T1",
+        "team": "T",
+        "role": "awp",
+        "type": "smoke",
+        "why": "иду в бой — «Triple Box»"
+      }
+    ],
+    "detonates": [
+      {
+        "tick": 11108,
+        "secSinceLive": 9.48,
+        "type": "smoke",
+        "team": "T",
+        "thrower": "T4",
+        "why": "лайнап «про: смок Chamber Lane (сетап, B)»",
+        "at": [
+          840,
+          954
+        ]
+      },
+      {
+        "tick": 11221,
+        "secSinceLive": 11.25,
+        "type": "he",
+        "team": "CT",
+        "thrower": "CT1",
+        "why": "лайнап «про: HE Lower Mid (по времени)»",
+        "at": [
+          780,
+          1183
+        ]
+      },
+      {
+        "tick": 11248,
+        "secSinceLive": 11.67,
+        "type": "he",
+        "team": "CT",
+        "thrower": "CT0",
+        "why": "лайнап «про: HE T Lower (по времени)»",
+        "at": [
+          1487,
+          1026
+        ]
+      },
+      {
+        "tick": 11648,
+        "secSinceLive": 17.92,
+        "type": "flash",
+        "team": "CT",
+        "thrower": "CT3",
+        "why": "лайнап «про: флешка Mid (по времени)»",
+        "at": [
+          1041,
+          1085
+        ]
+      },
+      {
+        "tick": 12366,
+        "secSinceLive": 29.14,
+        "type": "smoke",
+        "team": "CT",
+        "thrower": "CT2",
+        "why": "лайнап «про: смок Ramp (по времени)»",
+        "at": [
+          1642,
+          956
+        ]
+      },
+      {
+        "tick": 12424,
+        "secSinceLive": 30.05,
+        "type": "flash",
+        "team": "T",
+        "thrower": "T1",
+        "why": "лайнап «про: флешка Mid (сетап, B)»",
+        "at": [
+          929,
+          996
+        ]
+      },
+      {
+        "tick": 12494,
+        "secSinceLive": 31.14,
+        "type": "flash",
+        "team": "T",
+        "thrower": "T1",
+        "why": "лайнап «про: флешка ? (сетап)»",
+        "at": [
+          875,
+          1214
+        ]
+      },
+      {
+        "tick": 13475,
+        "secSinceLive": 46.47,
+        "type": "flash",
+        "team": "CT",
+        "thrower": "CT4",
+        "why": "флешка под выход на врага рядом",
+        "at": [
+          609,
+          618
+        ]
+      },
+      {
+        "tick": 14122,
+        "secSinceLive": 56.58,
+        "type": "smoke",
+        "team": "T",
+        "thrower": "T2",
+        "why": "комбо «A CT smoke + Donut smoke + A Main flash» → Donut",
+        "at": [
+          421,
+          891
+        ]
+      },
+      {
+        "tick": 15820,
+        "secSinceLive": 83.11,
+        "type": "smoke",
+        "team": "T",
+        "thrower": "T1",
+        "why": "иду в бой — «Triple Box»",
+        "at": [
+          623,
+          720
+        ]
+      }
+    ],
+    "kills": [
+      {
+        "tick": 12118,
+        "secSinceLive": 25.27,
+        "att": "T2",
+        "vic": "CT1",
+        "weapon": "AK",
+        "hs": true
+      },
+      {
+        "tick": 12421,
+        "secSinceLive": 30,
+        "att": "T0",
+        "vic": "CT0",
+        "weapon": "AK",
+        "hs": false
+      },
+      {
+        "tick": 13418,
+        "secSinceLive": 45.58,
+        "att": "CT3",
+        "vic": "T4",
+        "weapon": "M4S",
+        "hs": false
+      },
+      {
+        "tick": 14120,
+        "secSinceLive": 56.55,
+        "att": "T3",
+        "vic": "CT4",
+        "weapon": "AK",
+        "hs": true
+      }
+    ],
+    "ctReactions": [
+      {
+        "tick": 10502,
+        "secSinceLive": 0.02,
+        "call": null,
+        "hypo": null
+      },
+      {
+        "tick": 12216,
+        "secSinceLive": 26.8,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 1,
+          "tick": 12216,
+          "evTick": 12216,
+          "since": 12216,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "pressureB"
+      },
+      {
+        "tick": 12346,
+        "secSinceLive": 28.83,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 1.0203622413100675,
+          "tick": 12346,
+          "evTick": 12346,
+          "since": 12216,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "pressureB"
+      },
+      {
+        "tick": 12801,
+        "secSinceLive": 35.94,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 1,
+          "tick": 12801,
+          "evTick": 12801,
+          "since": 12216,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "pressureB"
+      },
+      {
+        "tick": 12934,
+        "secSinceLive": 38.02,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 1,
+          "tick": 12931,
+          "evTick": 12933,
+          "since": 12216,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "wave1PauseWave2A"
+      },
+      {
+        "tick": 13062,
+        "secSinceLive": 40.02,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 0.9605880809947849,
+          "tick": 12931,
+          "evTick": 12933,
+          "since": 12216,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 3
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 13216,
+        "secSinceLive": 42.42,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 0.4989886821247637,
+          "tick": 12931,
+          "evTick": 12933,
+          "since": 12216,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 13217,
+        "secSinceLive": 42.44,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 1,
+          "tick": 13217,
+          "evTick": 13217,
+          "since": 13217,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 13344,
+        "secSinceLive": 44.42,
+        "call": null,
+        "hypo": "wave1PauseWave2B"
+      },
+      {
+        "tick": 13376,
+        "secSinceLive": 44.92,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 1.0380304954014719,
+          "tick": 13376,
+          "evTick": 13376,
+          "since": 13376,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "wave1PauseWave2B"
+      },
+      {
+        "tick": 13419,
+        "secSinceLive": 45.59,
+        "call": null,
+        "hypo": "wave1PauseWave2B"
+      },
+      {
+        "tick": 13638,
+        "secSinceLive": 49.02,
+        "call": null,
+        "hypo": "wave1PauseWave2A"
+      },
+      {
+        "tick": 13757,
+        "secSinceLive": 50.88,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 1,
+          "tick": 13757,
+          "evTick": 13757,
+          "since": 13757,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 3
+        },
+        "hypo": "wave1PauseWave2A"
+      },
+      {
+        "tick": 13766,
+        "secSinceLive": 51.02,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 1,
+          "tick": 13757,
+          "evTick": 13766,
+          "since": 13757,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 3
+        },
+        "hypo": "pressureB"
+      },
+      {
+        "tick": 14048,
+        "secSinceLive": 55.42,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 0.38391932025551795,
+          "tick": 14017,
+          "evTick": 14047,
+          "since": 13757,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "wave1PauseWave2A"
+      },
+      {
+        "tick": 14176,
+        "secSinceLive": 57.42,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 0.3616232007741928,
+          "tick": 14017,
+          "evTick": 14047,
+          "since": 13757,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "fakePivotA"
+      },
+      {
+        "tick": 14507,
+        "secSinceLive": 62.59,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 0.34994563781656324,
+          "tick": 14017,
+          "evTick": 14047,
+          "since": 13757,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "splitAttackA"
+      },
+      {
+        "tick": 14635,
+        "secSinceLive": 64.59,
+        "call": {
+          "logged": 1,
+          "site": "B",
+          "count": 0.34994563781656324,
+          "tick": 14017,
+          "evTick": 14047,
+          "since": 13757,
+          "sinceSite": "B",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "wave1PauseWave2B"
+      },
+      {
+        "tick": 14688,
+        "secSinceLive": 65.42,
+        "call": null,
+        "hypo": "wave1PauseWave2B"
+      },
+      {
+        "tick": 14763,
+        "secSinceLive": 66.59,
+        "call": null,
+        "hypo": "wave1PauseWave2A"
+      },
+      {
+        "tick": 15298,
+        "secSinceLive": 74.95,
+        "call": {
+          "logged": 2,
+          "site": "A",
+          "count": 2,
+          "tick": 15298,
+          "evTick": 15298,
+          "since": 15298,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": true,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 2
+        },
+        "hypo": "wave1HitA"
+      },
+      {
+        "tick": 15618,
+        "secSinceLive": 79.95,
+        "call": {
+          "logged": 2,
+          "site": "A",
+          "count": 0.7819884206299321,
+          "tick": 15558,
+          "evTick": 15617,
+          "since": 15298,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": true,
+          "seen": 0,
+          "nades": 0
+        },
+        "hypo": "wave1HitA"
+      },
+      {
+        "tick": 15820,
+        "secSinceLive": 83.11,
+        "call": {
+          "logged": 2,
+          "site": "A",
+          "count": 0.4771322112192138,
+          "tick": 15820,
+          "evTick": 15820,
+          "since": 15298,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 1
+        },
+        "hypo": "pressureA"
+      }
+    ],
+    "timeline": [
+      {
+        "tick": 10502,
+        "sec": 0.02,
+        "kind": "phase",
+        "phase": "setup"
+      },
+      {
+        "tick": 13068,
+        "sec": 40.11,
+        "kind": "phase",
+        "phase": "execute"
+      },
+      {
+        "tick": 15423,
+        "sec": 76.91,
+        "kind": "phase",
+        "phase": "postplant"
+      }
+    ],
+    "readySnapshots": [
+      {
+        "sec": 3.38,
+        "bot": "T4",
+        "role": "lurker",
+        "msg": "на точке lineup"
+      },
+      {
+        "sec": 7.44,
+        "bot": "T1",
+        "role": "awp",
+        "msg": "на точке lineup"
+      },
+      {
+        "sec": 54.33,
+        "bot": "T2",
+        "role": "support",
+        "msg": "на точке lineup:exec"
+      },
+      {
+        "sec": 57.08,
+        "bot": "T0",
+        "role": "entry",
+        "msg": "на точке lineup"
+      },
+      {
+        "sec": 57.36,
+        "bot": "T1",
+        "role": "awp",
+        "msg": "на точке lineup:exec"
+      }
+    ],
+    "tMoveStarts": [
+      {
+        "sec": 40.11,
+        "bot": "T4",
+        "role": "lurker",
+        "c4": false,
+        "post": "backstab",
+        "dSite": 279
+      },
+      {
+        "sec": 47.11,
+        "bot": "T0",
+        "role": "entry",
+        "c4": false,
+        "post": "clearA:Triple Box",
+        "dSite": 1035
+      },
+      {
+        "sec": 52.67,
+        "bot": "T3",
+        "role": "igl",
+        "c4": true,
+        "post": "plantspot",
+        "dSite": 746
+      },
+      {
+        "sec": 57.38,
+        "bot": "T2",
+        "role": "support",
+        "c4": false,
+        "post": "siteholdA:Boost",
+        "dSite": 792
+      },
+      {
+        "sec": 60.36,
+        "bot": "T1",
+        "role": "awp",
+        "c4": false,
+        "post": "siteholdA:Def",
+        "dSite": 1316
+      }
+    ],
+    "c4Samples": [
+      {
+        "sec": 1.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1030,
+        "entry": "T0",
+        "dEntry": 997,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 3.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 992,
+        "entry": "T0",
+        "dEntry": 824,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 5.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1002,
+        "entry": "T0",
+        "dEntry": 754,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 7.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1011,
+        "entry": "T0",
+        "dEntry": 641,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 9.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1087,
+        "entry": "T0",
+        "dEntry": 526,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 11.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1112,
+        "entry": "T0",
+        "dEntry": 498,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 13.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1107,
+        "entry": "T0",
+        "dEntry": 501,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 15.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1110,
+        "entry": "T0",
+        "dEntry": 501,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 17.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1108,
+        "entry": "T0",
+        "dEntry": 498,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 19.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1109,
+        "entry": "T0",
+        "dEntry": 496,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 21.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1108,
+        "entry": "T0",
+        "dEntry": 450,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 23.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1111,
+        "entry": "T0",
+        "dEntry": 423,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 25.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1115,
+        "entry": "T0",
+        "dEntry": 374,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 27.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1108,
+        "entry": "T0",
+        "dEntry": 353,
+        "carPost": "default:A Stairs"
+      },
+      {
+        "sec": 29.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1115,
+        "entry": "T0",
+        "dEntry": 361,
+        "carPost": "stageB"
+      },
+      {
+        "sec": 31.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1084,
+        "entry": "T0",
+        "dEntry": 430,
+        "carPost": "stageB"
+      },
+      {
+        "sec": 33.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 986,
+        "entry": "T0",
+        "dEntry": 403,
+        "carPost": "stageB"
+      },
+      {
+        "sec": 35.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 997,
+        "entry": "T0",
+        "dEntry": 423,
+        "carPost": "stageB"
+      },
+      {
+        "sec": 37.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 934,
+        "entry": "T0",
+        "dEntry": 410,
+        "carPost": "stageB"
+      },
+      {
+        "sec": 39.92,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 923,
+        "entry": "T0",
+        "dEntry": 371,
+        "carPost": "stageB"
+      },
+      {
+        "sec": 41.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 1016,
+        "entry": "T0",
+        "dEntry": 1035,
+        "carPost": "bombWait"
+      },
+      {
+        "sec": 43.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 876,
+        "entry": "T0",
+        "dEntry": 1035,
+        "carPost": "bombWait"
+      },
+      {
+        "sec": 45.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 743,
+        "entry": "T0",
+        "dEntry": 1035,
+        "carPost": "bombWait"
+      },
+      {
+        "sec": 47.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 700,
+        "entry": "T0",
+        "dEntry": 1021,
+        "carPost": "bombWait"
+      },
+      {
+        "sec": 49.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 752,
+        "entry": "T0",
+        "dEntry": 908,
+        "carPost": "bombWait"
+      },
+      {
+        "sec": 51.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 757,
+        "entry": "T0",
+        "dEntry": 764,
+        "carPost": "bombWait"
+      },
+      {
+        "sec": 53.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 672,
+        "entry": "T0",
+        "dEntry": 667,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 55.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 537,
+        "entry": "T0",
+        "dEntry": 603,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 57.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 504,
+        "entry": "T0",
+        "dEntry": 546,
+        "carPost": "repos:hurt"
+      },
+      {
+        "sec": 59.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 450,
+        "entry": "T0",
+        "dEntry": 460,
+        "carPost": "repos:hurt"
+      },
+      {
+        "sec": 61.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 454,
+        "entry": "T0",
+        "dEntry": 424,
+        "carPost": "repos:hurt"
+      },
+      {
+        "sec": 63.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 459,
+        "entry": "T0",
+        "dEntry": 376,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 65.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 489,
+        "entry": "T0",
+        "dEntry": 360,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 67.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 411,
+        "entry": "T0",
+        "dEntry": 278,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 69.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 266,
+        "entry": "T0",
+        "dEntry": 179,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 71.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 143,
+        "entry": "T0",
+        "dEntry": 101,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 73.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 53,
+        "entry": "T0",
+        "dEntry": 114,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 75.92,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 53,
+        "entry": "T0",
+        "dEntry": 139,
+        "carPost": "plantspot"
+      }
+    ],
+    "taskSample": [
+      {
+        "sec": 2.31,
+        "bot": "T4",
+        "from": "route:Split",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 3.42,
+        "bot": "T4",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 3.44,
+        "bot": "T4",
+        "from": "",
+        "to": "route:Split",
+        "why": ""
+      },
+      {
+        "sec": 5.81,
+        "bot": "T1",
+        "from": "default:Lower Mid",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 6.7,
+        "bot": "CT1",
+        "from": "mid",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 7.48,
+        "bot": "T1",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 7.5,
+        "bot": "T1",
+        "from": "",
+        "to": "default:Lower Mid",
+        "why": ""
+      },
+      {
+        "sec": 7.88,
+        "bot": "T4",
+        "from": "route:Split",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 8.2,
+        "bot": "CT2",
+        "from": "anchor",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 9.2,
+        "bot": "CT0",
+        "from": "set:rotator",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 9.59,
+        "bot": "CT1",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 9.61,
+        "bot": "CT1",
+        "from": "",
+        "to": "mid",
+        "why": ""
+      },
+      {
+        "sec": 9.81,
+        "bot": "CT3",
+        "from": "",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 10.02,
+        "bot": "CT0",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 10.03,
+        "bot": "CT0",
+        "from": "",
+        "to": "set:rotator",
+        "why": ""
+      },
+      {
+        "sec": 10.19,
+        "bot": "CT2",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 10.2,
+        "bot": "CT2",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 10.2,
+        "bot": "T1",
+        "from": "default:Lower Mid",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 10.95,
+        "bot": "T4",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 10.97,
+        "bot": "T4",
+        "from": "",
+        "to": "route:A Stairs",
+        "why": ""
+      },
+      {
+        "sec": 11.25,
+        "bot": "T1",
+        "from": "lineup",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 11.25,
+        "bot": "T2",
+        "from": "default:Mid",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 13.56,
+        "bot": "T1",
+        "from": "repos:hurt",
+        "to": "default:Lower Mid",
+        "why": ""
+      },
+      {
+        "sec": 14.33,
+        "bot": "T4",
+        "from": "route:A Stairs",
+        "to": "lurkStageA",
+        "why": ""
+      },
+      {
+        "sec": 15.2,
+        "bot": "T2",
+        "from": "repos:hurt",
+        "to": "default:Mid",
+        "why": ""
+      },
+      {
+        "sec": 16.27,
+        "bot": "CT3",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 16.28,
+        "bot": "T4",
+        "from": "lurkStageA",
+        "to": "ambush",
+        "why": ""
+      },
+      {
+        "sec": 21.81,
+        "bot": "CT1",
+        "from": "mid",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 21.91,
+        "bot": "CT2",
+        "from": "anchor",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 24.48,
+        "bot": "CT0",
+        "from": "set:rotator",
+        "to": "contact:hold",
+        "why": ""
+      },
+      {
+        "sec": 24.69,
+        "bot": "T2",
+        "from": "default:Mid",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 24.78,
+        "bot": "T1",
+        "from": "default:Lower Mid",
+        "to": "contact:hold",
+        "why": ""
+      },
+      {
+        "sec": 24.92,
+        "bot": "CT4",
+        "from": "anchor",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 25.11,
+        "bot": "T0",
+        "from": "default:Ruins",
+        "to": "repos:flank",
+        "why": ""
+      },
+      {
+        "sec": 25.28,
+        "bot": "CT3",
+        "from": "",
+        "to": "midcover:go",
+        "why": ""
+      },
+      {
+        "sec": 25.28,
+        "bot": "T1",
+        "from": "contact:hold",
+        "to": "default:Lower Mid",
+        "why": ""
+      },
+      {
+        "sec": 25.33,
+        "bot": "CT4",
+        "from": "lineup",
+        "to": "repos:mateDown",
+        "why": ""
+      },
+      {
+        "sec": 26.13,
+        "bot": "CT2",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 26.14,
+        "bot": "CT2",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 28.3,
+        "bot": "CT3",
+        "from": "midcover:go",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 28.39,
+        "bot": "T0",
+        "from": "repos:flank",
+        "to": "backstab",
+        "why": ""
+      },
+      {
+        "sec": 28.41,
+        "bot": "T1",
+        "from": "default:Lower Mid",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 28.41,
+        "bot": "T4",
+        "from": "ambush",
+        "to": "backstab",
+        "why": ""
+      },
+      {
+        "sec": 28.58,
+        "bot": "CT0",
+        "from": "contact:hold",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 28.61,
+        "bot": "T0",
+        "from": "backstab",
+        "to": "default:Ruins",
+        "why": ""
+      },
+      {
+        "sec": 28.69,
+        "bot": "T1",
+        "from": "lineup",
+        "to": "backstab",
+        "why": ""
+      },
+      {
+        "sec": 29,
+        "bot": "T3",
+        "from": "default:A Stairs",
+        "to": "stageB",
+        "why": ""
+      },
+      {
+        "sec": 29.13,
+        "bot": "T2",
+        "from": "repos:hurt",
+        "to": "contact:hold",
+        "why": ""
+      },
+      {
+        "sec": 30,
+        "bot": "T0",
+        "from": "default:Ruins",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 30.02,
+        "bot": "CT3",
+        "from": "",
+        "to": "set:rotator",
+        "why": ""
+      },
+      {
+        "sec": 30.02,
+        "bot": "T0",
+        "from": "repos:killmove",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 30.02,
+        "bot": "T1",
+        "from": "backstab",
+        "to": "stageB:Back Halls",
+        "why": ""
+      },
+      {
+        "sec": 30.02,
+        "bot": "T2",
+        "from": "contact:hold",
+        "to": "stageB:Back Halls",
+        "why": ""
+      },
+      {
+        "sec": 30.03,
+        "bot": "CT3",
+        "from": "set:rotator",
+        "to": "ambush",
+        "why": ""
+      },
+      {
+        "sec": 31.33,
+        "bot": "CT4",
+        "from": "repos:mateDown",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 31.34,
+        "bot": "CT4",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 32.92,
+        "bot": "T0",
+        "from": "repos:hurt",
+        "to": "stageB",
+        "why": ""
+      },
+      {
+        "sec": 35.52,
+        "bot": "CT3",
+        "from": "ambush",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 38.42,
+        "bot": "T1",
+        "from": "stageB:Back Halls",
+        "to": "probePairB:Back Halls",
+        "why": ""
+      },
+      {
+        "sec": 38.42,
+        "bot": "T2",
+        "from": "stageB:Back Halls",
+        "to": "probeB:Back Halls",
+        "why": ""
+      },
+      {
+        "sec": 39.8,
+        "bot": "CT4",
+        "from": "anchor",
+        "to": "contact:swing",
+        "why": ""
+      },
+      {
+        "sec": 40.11,
+        "bot": "T0",
+        "from": "stageB",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 40.11,
+        "bot": "T1",
+        "from": "probePairB:Back Halls",
+        "to": "lineup:exec",
+        "why": ""
+      },
+      {
+        "sec": 40.11,
+        "bot": "T2",
+        "from": "probeB:Back Halls",
+        "to": "lineup:exec",
+        "why": ""
+      },
+      {
+        "sec": 40.11,
+        "bot": "T3",
+        "from": "stageB",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 40.13,
+        "bot": "T3",
+        "from": "",
+        "to": "bombWait",
+        "why": ""
+      },
+      {
+        "sec": 42.36,
+        "bot": "CT4",
+        "from": "contact:swing",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 44.42,
+        "bot": "CT3",
+        "from": "rotate",
+        "to": "set:rotator",
+        "why": ""
+      },
+      {
+        "sec": 44.8,
+        "bot": "CT4",
+        "from": "anchor",
+        "to": "contact:hold",
+        "why": ""
+      },
+      {
+        "sec": 44.81,
+        "bot": "CT4",
+        "from": "contact:hold",
+        "to": "contact:swing",
+        "why": ""
+      },
+      {
+        "sec": 44.83,
+        "bot": "T4",
+        "from": "backstab",
+        "to": "siteholdA:lurk",
+        "why": ""
+      },
+      {
+        "sec": 44.92,
+        "bot": "CT3",
+        "from": "set:rotator",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 44.98,
+        "bot": "T4",
+        "from": "siteholdA:lurk",
+        "to": "contact:swing",
+        "why": ""
+      },
+      {
+        "sec": 45.58,
+        "bot": "CT3",
+        "from": "rotate",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 45.59,
+        "bot": "CT3",
+        "from": "repos:killmove",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 45.59,
+        "bot": "CT4",
+        "from": "contact:swing",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 45.61,
+        "bot": "CT4",
+        "from": "anchor",
+        "to": "probeInfo",
+        "why": ""
+      },
+      {
+        "sec": 47.11,
+        "bot": "T0",
+        "from": "",
+        "to": "clearA:Triple Box",
+        "why": ""
+      },
+      {
+        "sec": 49.31,
+        "bot": "CT4",
+        "from": "probeInfo",
+        "to": "ambush",
+        "why": ""
+      },
+      {
+        "sec": 49.38,
+        "bot": "T0",
+        "from": "clearA:Triple Box",
+        "to": "bombEscort",
+        "why": ""
+      },
+      {
+        "sec": 49.39,
+        "bot": "CT3",
+        "from": "repos:hurt",
+        "to": "set:rotator",
+        "why": ""
+      },
+      {
+        "sec": 49.42,
+        "bot": "CT3",
+        "from": "set:rotator",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 50.84,
+        "bot": "CT4",
+        "from": "ambush",
+        "to": "probeHide",
+        "why": ""
+      },
+      {
+        "sec": 50.97,
+        "bot": "T0",
+        "from": "bombEscort",
+        "to": "clearA:Triple Box",
+        "why": ""
+      },
+      {
+        "sec": 52.67,
+        "bot": "T0",
+        "from": "clearA:Triple Box",
+        "to": "bombEscort",
+        "why": ""
+      },
+      {
+        "sec": 52.67,
+        "bot": "T3",
+        "from": "bombWait",
+        "to": "plantspot",
+        "why": ""
+      },
+      {
+        "sec": 54.45,
+        "bot": "T2",
+        "from": "lineup:exec",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 54.47,
+        "bot": "CT4",
+        "from": "probeHide",
+        "to": "ambush",
+        "why": ""
+      },
+      {
+        "sec": 54.47,
+        "bot": "T2",
+        "from": "",
+        "to": "lineup:exec",
+        "why": ""
+      },
+      {
+        "sec": 54.63,
+        "bot": "T0",
+        "from": "bombEscort",
+        "to": "clearA:Triple Box",
+        "why": ""
+      },
+      {
+        "sec": 56.06,
+        "bot": "T0",
+        "from": "clearA:Triple Box",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 56.08,
+        "bot": "T0",
+        "from": "lineup",
+        "to": "contact:hold",
+        "why": ""
+      },
+      {
+        "sec": 56.34,
+        "bot": "CT4",
+        "from": "ambush",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 56.55,
+        "bot": "T3",
+        "from": "plantspot",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 56.56,
+        "bot": "T0",
+        "from": "contact:hold",
+        "to": "clearA:Triple Box",
+        "why": ""
+      },
+      {
+        "sec": 56.56,
+        "bot": "T3",
+        "from": "repos:killmove",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 56.84,
+        "bot": "T0",
+        "from": "clearA:Triple Box",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 57.13,
+        "bot": "T0",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 57.14,
+        "bot": "T0",
+        "from": "",
+        "to": "clearA:Triple Box",
+        "why": ""
+      },
+      {
+        "sec": 57.36,
+        "bot": "T2",
+        "from": "lineup:exec",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 57.38,
+        "bot": "T2",
+        "from": "",
+        "to": "siteholdA:Boost",
+        "why": ""
+      },
+      {
+        "sec": 57.41,
+        "bot": "T1",
+        "from": "lineup:exec",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 57.42,
+        "bot": "T1",
+        "from": "",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 57.45,
+        "bot": "T0",
+        "from": "clearA:Triple Box",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 57.56,
+        "bot": "CT3",
+        "from": "pickup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 57.58,
+        "bot": "CT3",
+        "from": "",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 57.75,
+        "bot": "T0",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 57.77,
+        "bot": "T0",
+        "from": "",
+        "to": "clearA:Triple Box",
+        "why": ""
+      },
+      {
+        "sec": 59.84,
+        "bot": "T2",
+        "from": "siteholdA:Boost",
+        "to": "siteholdA:Temple",
+        "why": ""
+      },
+      {
+        "sec": 60.34,
+        "bot": "T1",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 60.36,
+        "bot": "T1",
+        "from": "",
+        "to": "siteholdA:Def",
+        "why": ""
+      },
+      {
+        "sec": 62.36,
+        "bot": "T3",
+        "from": "repos:hurt",
+        "to": "plantspot",
+        "why": ""
+      },
+      {
+        "sec": 62.81,
+        "bot": "T0",
+        "from": "clearA:Triple Box",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 63.02,
+        "bot": "T0",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 63.03,
+        "bot": "T0",
+        "from": "",
+        "to": "clearA:Triple Box",
+        "why": ""
+      },
+      {
+        "sec": 63.94,
+        "bot": "T0",
+        "from": "clearA:Triple Box",
+        "to": "utilWait",
+        "why": ""
+      },
+      {
+        "sec": 65.3,
+        "bot": "T0",
+        "from": "utilWait",
+        "to": "clearA:Triple Box",
+        "why": ""
+      },
+      {
+        "sec": 65.42,
+        "bot": "CT3",
+        "from": "rotate",
+        "to": "set:rotator",
+        "why": ""
+      },
+      {
+        "sec": 72.98,
+        "bot": "T0",
+        "from": "clearA:Triple Box",
+        "to": "coverplant",
+        "why": ""
+      },
+      {
+        "sec": 72.98,
+        "bot": "T2",
+        "from": "siteholdA:Temple",
+        "to": "coverplant",
+        "why": ""
+      },
+      {
+        "sec": 73.7,
+        "bot": "CT3",
+        "from": "set:rotator",
+        "to": "ambush",
+        "why": ""
+      },
+      {
+        "sec": 74.95,
+        "bot": "CT2",
+        "from": "anchor",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 74.95,
+        "bot": "CT3",
+        "from": "ambush",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 76.91,
+        "bot": "CT2",
+        "from": "rotate",
+        "to": "save",
+        "why": ""
+      },
+      {
+        "sec": 76.91,
+        "bot": "CT3",
+        "from": "rotate",
+        "to": "save",
+        "why": ""
+      },
+      {
+        "sec": 76.91,
+        "bot": "T0",
+        "from": "coverplant",
+        "to": "postplant:pro",
+        "why": ""
+      },
+      {
+        "sec": 76.91,
+        "bot": "T1",
+        "from": "siteholdA:Def",
+        "to": "postplant:pro",
+        "why": ""
+      },
+      {
+        "sec": 76.91,
+        "bot": "T2",
+        "from": "coverplant",
+        "to": "postplant:pro",
+        "why": ""
+      },
+      {
+        "sec": 76.91,
+        "bot": "T3",
+        "from": "plantspot",
+        "to": "postplant:pro",
+        "why": ""
+      },
+      {
+        "sec": 93.42,
+        "bot": "T0",
+        "from": "postplant:pro",
+        "to": "hunt",
+        "why": ""
+      },
+      {
+        "sec": 93.42,
+        "bot": "T2",
+        "from": "postplant:pro",
+        "to": "hunt",
+        "why": ""
+      },
+      {
+        "sec": 97.17,
+        "bot": "T2",
+        "from": "hunt",
+        "to": "flee",
+        "why": ""
+      },
+      {
+        "sec": 97.41,
+        "bot": "T0",
+        "from": "hunt",
+        "to": "postplant:pro",
+        "why": ""
+      },
+      {
+        "sec": 97.41,
+        "bot": "T3",
+        "from": "postplant:pro",
+        "to": "flee",
+        "why": ""
+      },
+      {
+        "sec": 98.02,
+        "bot": "T0",
+        "from": "postplant:pro",
+        "to": "flee",
+        "why": ""
+      },
+      {
+        "sec": 98.02,
+        "bot": "T1",
+        "from": "postplant:pro",
+        "to": "postplant:time",
+        "why": ""
+      },
+      {
+        "sec": 100.86,
+        "bot": "T1",
+        "from": "postplant:time",
+        "to": "flee",
+        "why": ""
+      }
+    ],
+    "routeChanges": {
+      "T4": 11,
+      "T1": 20,
+      "CT1": 4,
+      "CT2": 8,
+      "CT0": 5,
+      "CT3": 19,
+      "T2": 16,
+      "CT4": 14,
+      "T0": 31,
+      "T3": 9
+    },
+    "prevTags": {
+      "CT0": "repos:hurt",
+      "CT1": "lineup",
+      "CT2": "save",
+      "CT3": "save",
+      "CT4": "repos:hurt",
+      "T0": "flee",
+      "T1": "flee",
+      "T2": "flee",
+      "T3": "flee",
+      "T4": "contact:swing"
+    },
+    "seenMoveStart": {
+      "T4": 1,
+      "T0": 1,
+      "T3": 1,
+      "T2": 1,
+      "T1": 1
+    },
+    "seenReady": {
+      "T4:lineup": 1,
+      "T1:lineup": 1,
+      "T2:lineup:exec": 1,
+      "T0:lineup": 1,
+      "T1:lineup:exec": 1
+    },
+    "execTickActual": 13068,
+    "plantTick": 15423,
+    "firstContactTick": 11221,
+    "lastPhT": "postplant",
+    "lastCtCall": "A:false:false:0:1:0|pressureA",
+    "ctUncoveredTicks": 0,
+    "bestExecPlan": {
+      "key": "19:3:A:ctB:2",
+      "site": "A",
+      "mode": "split",
+      "comboId": "nai_combo:ancient:t:1556146fd5c557c4ad745d11c7a17fad0a2beab4a0216459d7c8e26a8c73722b",
+      "label": "A CT smoke + Donut smoke + A Main flash",
+      "variant": "full",
+      "slotsAssigned": 3,
+      "critCount": 2,
+      "slots": [
+        {
+          "type": "smoke",
+          "dest": "A CT",
+          "lid": "nai_6a9f3c6b5473",
+          "owner": "T1",
+          "flightTicks": 240,
+          "growTicks": 40,
+          "syncThrowTick": 12960,
+          "impactTick": 13240
+        },
+        {
+          "type": "smoke",
+          "dest": "Donut",
+          "lid": "nai_6aa02c854951",
+          "owner": "T2",
+          "flightTicks": 240,
+          "growTicks": 40,
+          "syncThrowTick": 12960,
+          "impactTick": 13240
+        },
+        {
+          "type": "flash",
+          "dest": "A Main",
+          "lid": "nai_6a9f3ca95473",
+          "owner": "T2",
+          "flightTicks": 104,
+          "growTicks": 0,
+          "syncThrowTick": 13164,
+          "impactTick": 13268
+        }
+      ],
+      "builtAt": 13068
+    }
+  },
+  "exu": {
+    "1": {
+      "id": 1,
+      "type": "smoke",
+      "x": 721.9,
+      "y": 422.9,
+      "ez": 55.4,
+      "from": {
+        "x": 1094.7,
+        "y": 1642.5,
+        "z": -167
+      },
+      "why": "комбо «A CT smoke + Donut smoke + A Main flash» → A CT",
+      "site": "A",
+      "owner": "T1",
+      "crit": false,
+      "mode": "split",
+      "state": "failed",
+      "stage": "failed",
+      "stages": {
+        "planned": 9541,
+        "bought": 9541,
+        "assigned": 13069,
+        "ready_to_throw": 14112,
+        "failed": 14176
+      },
+      "at": 13069,
+      "re": 0,
+      "backup": "T0",
+      "readyAt": 14112,
+      "goneWhy": "не кинуть: не долетит: стена / потолок",
+      "failWhy": "не кинуть: не долетит: стена / потолок",
+      "failAt": 14176,
+      "done": true
+    },
+    "2": {
+      "id": 2,
+      "type": "smoke",
+      "x": 661.1,
+      "y": 725.3,
+      "ez": 89.3,
+      "from": {
+        "x": 407.8,
+        "y": 1210.4,
+        "z": -16
+      },
+      "why": "комбо «A CT smoke + Donut smoke + A Main flash» → Donut",
+      "site": "A",
+      "owner": "T2",
+      "crit": true,
+      "mode": "split",
+      "state": "failed",
+      "stage": "failed",
+      "stages": {
+        "planned": 9541,
+        "bought": 9541,
+        "assigned": 13069,
+        "ready_to_throw": 13968,
+        "thrown": 13986,
+        "failed": 14122
+      },
+      "at": 13069,
+      "re": 0,
+      "backup": "T0",
+      "readyAt": 13968,
+      "thrownAt": 13986,
+      "eta": 14121,
+      "detAt": 14122,
+      "err": 292,
+      "failWhy": "другой этаж (dz=692)",
+      "failAt": 14122,
+      "done": true
+    },
+    "3": {
+      "id": 3,
+      "type": "flash",
+      "x": 461.1,
+      "y": 758.4,
+      "ez": 823.9,
+      "from": {
+        "x": 473.2,
+        "y": 1301.8,
+        "z": -23
+      },
+      "why": "комбо «A CT smoke + Donut smoke + A Main flash» → A Main",
+      "site": "A",
+      "owner": "T2",
+      "crit": false,
+      "mode": "split",
+      "state": "failed",
+      "stage": "failed",
+      "stages": {
+        "planned": 9541,
+        "bought": 9541,
+        "assigned": 13069,
+        "ready_to_throw": 14108,
+        "failed": 14173
+      },
+      "at": 13069,
+      "re": 0,
+      "backup": null,
+      "readyAt": 14108,
+      "goneWhy": "не кинуть: не долетит: стена / потолок",
+      "failWhy": "не кинуть: не долетит: стена / потолок",
+      "failAt": 14173,
+      "done": true
+    }
+  },
+  "endSnap": {
+    "winner": null,
+    "winReason": null,
+    "bots": [
+      {
+        "id": "CT0",
+        "team": "CT",
+        "role": "rotator",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "CT1",
+        "team": "CT",
+        "role": "mid",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "CT2",
+        "team": "CT",
+        "role": "anchorB",
+        "alive": true,
+        "nades": {
+          "smoke": 0,
+          "flash": 2,
+          "he": 0,
+          "molly": 0,
+          "inc": 1
+        }
+      },
+      {
+        "id": "CT3",
+        "team": "CT",
+        "role": "roamer",
+        "alive": true,
+        "nades": {
+          "smoke": 1,
+          "flash": 1,
+          "he": 0,
+          "molly": 1,
+          "inc": 0
+        }
+      },
+      {
+        "id": "CT4",
+        "team": "CT",
+        "role": "anchorA",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T0",
+        "team": "T",
+        "role": "entry",
+        "alive": true,
+        "nades": {
+          "smoke": 1,
+          "flash": 2,
+          "he": 1,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T1",
+        "team": "T",
+        "role": "awp",
+        "alive": true,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 1,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T2",
+        "team": "T",
+        "role": "support",
+        "alive": true,
+        "nades": {
+          "smoke": 0,
+          "flash": 2,
+          "he": 1,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T3",
+        "team": "T",
+        "role": "igl",
+        "alive": true,
+        "nades": {
+          "smoke": 1,
+          "flash": 1,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T4",
+        "team": "T",
+        "role": "lurker",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      }
+    ]
+  },
+  "frames": 900
+}

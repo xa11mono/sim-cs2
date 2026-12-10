@@ -1,0 +1,2666 @@
+{
+  "meta": {
+    "map": "mirage",
+    "seed": 19,
+    "round": 4,
+    "mode": "3d",
+    "rStart": 23025,
+    "roundTypeT": "eco",
+    "roundTypeCT": "full",
+    "tTac": "splitA_tetris",
+    "tTacName": "Сплит A: Ramp + Palace",
+    "tTacStyle": "split",
+    "site": "A",
+    "ctSetup": "ctRot_131",
+    "execPlan": {
+      "key": "19:4:A:splitA_tetris:1",
+      "site": "A",
+      "mode": "pop",
+      "comboId": "nai_combo:mirage:t:f415ac14bce419a73250a290e7f38c594f47af8f0f334bdfea425f6bb8e8a59e",
+      "label": "A Pop: Balcony + A Default flashes",
+      "variant": "full",
+      "slotsAssigned": 1,
+      "critCount": 0,
+      "slots": [
+        {
+          "type": "flash",
+          "dest": "Balcony",
+          "lid": "nai_6ac6de65fd62",
+          "owner": "T2",
+          "flightTicks": 104,
+          "growTicks": 0,
+          "syncThrowTick": 24797,
+          "impactTick": 24901
+        }
+      ],
+      "builtAt": 24305
+    },
+    "tLoadout": [
+      {
+        "id": "T0",
+        "role": "entry",
+        "c4": false,
+        "primary": null,
+        "secondary": "TEC9",
+        "money": 3350,
+        "nades": {
+          "smoke": 0,
+          "flash": 1,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T1",
+        "role": "awp",
+        "c4": false,
+        "primary": null,
+        "secondary": "GLOCK",
+        "money": 2500,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T2",
+        "role": "support",
+        "c4": false,
+        "primary": null,
+        "secondary": "GLOCK",
+        "money": 3050,
+        "nades": {
+          "smoke": 0,
+          "flash": 1,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T3",
+        "role": "igl",
+        "c4": true,
+        "primary": "GALIL",
+        "secondary": "GLOCK",
+        "money": 0,
+        "nades": {
+          "smoke": 0,
+          "flash": 1,
+          "he": 1,
+          "molly": 1,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T4",
+        "role": "lurker",
+        "c4": false,
+        "primary": null,
+        "secondary": "GLOCK",
+        "money": 3950,
+        "nades": {
+          "smoke": 1,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      }
+    ]
+  },
+  "rec": {
+    "rStart": 23025,
+    "nades": [
+      {
+        "tick": 23545,
+        "secSinceLive": 8.13,
+        "bot": "CT3",
+        "team": "CT",
+        "role": "anchorB",
+        "type": "smoke",
+        "why": "nades.ai старт «CT Spawn → Palace»"
+      },
+      {
+        "tick": 23572,
+        "secSinceLive": 8.55,
+        "bot": "CT0",
+        "team": "CT",
+        "role": "mid",
+        "type": "he",
+        "why": "задержать: вход A"
+      },
+      {
+        "tick": 23652,
+        "secSinceLive": 9.8,
+        "bot": "CT4",
+        "team": "CT",
+        "role": "anchorA",
+        "type": "smoke",
+        "why": "лайнап «про: смок Mid (по времени)»"
+      },
+      {
+        "tick": 24224,
+        "secSinceLive": 18.73,
+        "bot": "CT3",
+        "team": "CT",
+        "role": "anchorB",
+        "type": "he",
+        "why": "лайнап «про: HE Stove (по времени)»"
+      },
+      {
+        "tick": 24553,
+        "secSinceLive": 23.88,
+        "bot": "CT1",
+        "team": "CT",
+        "role": "roamer",
+        "type": "inc",
+        "why": "лайнап «про: молотов B Apartments (по времени)»"
+      },
+      {
+        "tick": 24661,
+        "secSinceLive": 25.56,
+        "bot": "T3",
+        "team": "T",
+        "role": "igl",
+        "type": "molly",
+        "why": "комбо по CT4"
+      },
+      {
+        "tick": 24797,
+        "secSinceLive": 27.69,
+        "bot": "T2",
+        "team": "T",
+        "role": "support",
+        "type": "flash",
+        "why": "комбо «A Pop: Balcony + A Default flashes» → Balcony"
+      },
+      {
+        "tick": 24999,
+        "secSinceLive": 30.84,
+        "bot": "T0",
+        "team": "T",
+        "role": "entry",
+        "type": "flash",
+        "why": "под заход"
+      },
+      {
+        "tick": 25253,
+        "secSinceLive": 34.81,
+        "bot": "CT0",
+        "team": "CT",
+        "role": "mid",
+        "type": "smoke",
+        "why": "задержать: на «Palace Exit»"
+      },
+      {
+        "tick": 25344,
+        "secSinceLive": 36.23,
+        "bot": "CT1",
+        "team": "CT",
+        "role": "roamer",
+        "type": "he",
+        "why": "nades.ai колл «Window → Window»"
+      },
+      {
+        "tick": 25412,
+        "secSinceLive": 37.3,
+        "bot": "CT2",
+        "team": "CT",
+        "role": "rotator",
+        "type": "inc",
+        "why": "задержать: вход A"
+      },
+      {
+        "tick": 25576,
+        "secSinceLive": 39.86,
+        "bot": "CT2",
+        "team": "CT",
+        "role": "rotator",
+        "type": "flash",
+        "why": "себе под пик CT2"
+      },
+      {
+        "tick": 27397,
+        "secSinceLive": 68.31,
+        "bot": "T3",
+        "team": "T",
+        "role": "igl",
+        "type": "flash",
+        "why": "флешка под выход — по знанию на «CT»"
+      },
+      {
+        "tick": 27640,
+        "secSinceLive": 72.11,
+        "bot": "CT3",
+        "team": "CT",
+        "role": "anchorB",
+        "type": "inc",
+        "why": "комбо по T3"
+      },
+      {
+        "tick": 27680,
+        "secSinceLive": 72.73,
+        "bot": "T3",
+        "team": "T",
+        "role": "igl",
+        "type": "flash",
+        "why": "себе под пик T3"
+      },
+      {
+        "tick": 27859,
+        "secSinceLive": 75.53,
+        "bot": "T3",
+        "team": "T",
+        "role": "igl",
+        "type": "he",
+        "why": "по инфе — выкурить"
+      }
+    ],
+    "detonates": [
+      {
+        "tick": 23678,
+        "secSinceLive": 10.2,
+        "type": "he",
+        "team": "CT",
+        "thrower": "CT0",
+        "why": "задержать: вход A",
+        "at": [
+          1242,
+          1390
+        ]
+      },
+      {
+        "tick": 23878,
+        "secSinceLive": 13.33,
+        "type": "smoke",
+        "team": "CT",
+        "thrower": "CT4",
+        "why": "лайнап «про: смок Mid (по времени)»",
+        "at": [
+          1030,
+          995
+        ]
+      },
+      {
+        "tick": 23946,
+        "secSinceLive": 14.39,
+        "type": "smoke",
+        "team": "CT",
+        "thrower": "CT3",
+        "why": "nades.ai старт «CT Spawn → Palace»",
+        "at": [
+          1310,
+          1601
+        ]
+      },
+      {
+        "tick": 24330,
+        "secSinceLive": 20.39,
+        "type": "he",
+        "team": "CT",
+        "thrower": "CT3",
+        "why": "лайнап «про: HE Stove (по времени)»",
+        "at": [
+          855,
+          412
+        ]
+      },
+      {
+        "tick": 24645,
+        "secSinceLive": 25.31,
+        "type": "inc",
+        "team": "CT",
+        "thrower": "CT1",
+        "why": "лайнап «про: молотов B Apartments (по времени)»",
+        "at": [
+          636,
+          381
+        ]
+      },
+      {
+        "tick": 24790,
+        "secSinceLive": 27.58,
+        "type": "molly",
+        "team": "T",
+        "thrower": "T3",
+        "why": "комбо по CT4",
+        "at": [
+          1273,
+          1400
+        ]
+      },
+      {
+        "tick": 24903,
+        "secSinceLive": 29.34,
+        "type": "flash",
+        "team": "T",
+        "thrower": "T2",
+        "why": "комбо «A Pop: Balcony + A Default flashes» → Balcony",
+        "at": [
+          1288,
+          1543
+        ]
+      },
+      {
+        "tick": 25105,
+        "secSinceLive": 32.5,
+        "type": "flash",
+        "team": "T",
+        "thrower": "T0",
+        "why": "под заход",
+        "at": [
+          1097,
+          1523
+        ]
+      },
+      {
+        "tick": 25450,
+        "secSinceLive": 37.89,
+        "type": "he",
+        "team": "CT",
+        "thrower": "CT1",
+        "why": "nades.ai колл «Window → Window»",
+        "at": [
+          809,
+          986
+        ]
+      },
+      {
+        "tick": 25521,
+        "secSinceLive": 39,
+        "type": "inc",
+        "team": "CT",
+        "thrower": "CT2",
+        "why": "задержать: вход A",
+        "at": [
+          1228,
+          1437
+        ]
+      },
+      {
+        "tick": 25682,
+        "secSinceLive": 41.52,
+        "type": "flash",
+        "team": "CT",
+        "thrower": "CT2",
+        "why": "себе под пик CT2",
+        "at": [
+          1283,
+          1374
+        ]
+      },
+      {
+        "tick": 25714,
+        "secSinceLive": 42.02,
+        "type": "smoke",
+        "team": "CT",
+        "thrower": "CT0",
+        "why": "задержать: на «Palace Exit»",
+        "at": [
+          1315,
+          1567
+        ]
+      },
+      {
+        "tick": 27503,
+        "secSinceLive": 69.97,
+        "type": "flash",
+        "team": "T",
+        "thrower": "T3",
+        "why": "флешка под выход — по знанию на «CT»",
+        "at": [
+          856,
+          1645
+        ]
+      },
+      {
+        "tick": 27700,
+        "secSinceLive": 73.05,
+        "type": "inc",
+        "team": "CT",
+        "thrower": "CT3",
+        "why": "комбо по T3",
+        "at": [
+          1005,
+          1618
+        ]
+      },
+      {
+        "tick": 27786,
+        "secSinceLive": 74.39,
+        "type": "flash",
+        "team": "T",
+        "thrower": "T3",
+        "why": "себе под пик T3",
+        "at": [
+          743,
+          1629
+        ]
+      },
+      {
+        "tick": 27965,
+        "secSinceLive": 77.19,
+        "type": "he",
+        "team": "T",
+        "thrower": "T3",
+        "why": "по инфе — выкурить",
+        "at": [
+          734,
+          1644
+        ]
+      }
+    ],
+    "kills": [
+      {
+        "tick": 24701,
+        "secSinceLive": 26.19,
+        "att": "CT4",
+        "vic": "T1",
+        "weapon": "FAMAS",
+        "hs": false
+      },
+      {
+        "tick": 24860,
+        "secSinceLive": 28.67,
+        "att": "T0",
+        "vic": "CT4",
+        "weapon": "TEC9",
+        "hs": true
+      },
+      {
+        "tick": 25409,
+        "secSinceLive": 37.25,
+        "att": "CT2",
+        "vic": "T4",
+        "weapon": "M4",
+        "hs": false
+      },
+      {
+        "tick": 25515,
+        "secSinceLive": 38.91,
+        "att": "CT0",
+        "vic": "T2",
+        "weapon": "M4S",
+        "hs": false
+      },
+      {
+        "tick": 25572,
+        "secSinceLive": 39.8,
+        "att": "T0",
+        "vic": "CT0",
+        "weapon": "TEC9",
+        "hs": false
+      },
+      {
+        "tick": 25973,
+        "secSinceLive": 46.06,
+        "att": "T0",
+        "vic": "CT2",
+        "weapon": "TEC9",
+        "hs": false
+      },
+      {
+        "tick": 27194,
+        "secSinceLive": 65.14,
+        "att": "CT1",
+        "vic": "T0",
+        "weapon": "M4",
+        "hs": false
+      },
+      {
+        "tick": 28137,
+        "secSinceLive": 79.88,
+        "att": "CT3",
+        "vic": "T3",
+        "weapon": "M4S",
+        "hs": true
+      }
+    ],
+    "ctReactions": [
+      {
+        "tick": 23026,
+        "secSinceLive": 0.02,
+        "call": null,
+        "hypo": null
+      },
+      {
+        "tick": 24401,
+        "secSinceLive": 21.5,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 1,
+          "tick": 24401,
+          "evTick": 24401,
+          "since": 24401,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 24722,
+        "secSinceLive": 26.52,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 0.3239398869452998,
+          "tick": 24661,
+          "evTick": 24721,
+          "since": 24401,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 4
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 24749,
+        "secSinceLive": 26.94,
+        "call": null,
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 24790,
+        "secSinceLive": 27.58,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 0.025143471750197932,
+          "tick": 24790,
+          "evTick": 24790,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 1,
+          "unacc": 4
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 24861,
+        "secSinceLive": 28.69,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 1,
+          "tick": 24861,
+          "evTick": 24861,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": true,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 1,
+          "unacc": 3
+        },
+        "hypo": "anchorLossA"
+      },
+      {
+        "tick": 24864,
+        "secSinceLive": 28.73,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 1,
+          "tick": 24861,
+          "evTick": 24864,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": true,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 1,
+          "unacc": 3
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 24926,
+        "secSinceLive": 29.7,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 1,
+          "tick": 24926,
+          "evTick": 24926,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": true,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 1,
+          "unacc": 3
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 25107,
+        "secSinceLive": 32.53,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 1,
+          "tick": 25056,
+          "evTick": 25107,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 1,
+          "unacc": 3
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 25186,
+        "secSinceLive": 33.77,
+        "call": {
+          "logged": 1,
+          "site": "A",
+          "count": 1,
+          "tick": 25186,
+          "evTick": 25186,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 3
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 25264,
+        "secSinceLive": 34.98,
+        "call": {
+          "logged": 2,
+          "site": "A",
+          "count": 1.6532742211129516,
+          "tick": 25264,
+          "evTick": 25264,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 2
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 25344,
+        "secSinceLive": 36.23,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 2.588447346468456,
+          "tick": 25344,
+          "evTick": 25344,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 2,
+          "nades": 0,
+          "unacc": 1
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 25373,
+        "secSinceLive": 36.69,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 2.588447346468456,
+          "tick": 25344,
+          "evTick": 25373,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 2,
+          "nades": 0,
+          "unacc": 1
+        },
+        "hypo": "wave1HitA"
+      },
+      {
+        "tick": 25474,
+        "secSinceLive": 38.27,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 1.503781393985264,
+          "tick": 25474,
+          "evTick": 25474,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 1
+        },
+        "hypo": "wave1HitA"
+      },
+      {
+        "tick": 25501,
+        "secSinceLive": 38.69,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 1.503781393985264,
+          "tick": 25474,
+          "evTick": 25501,
+          "since": 24790,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 1
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 25516,
+        "secSinceLive": 38.92,
+        "call": null,
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 25532,
+        "secSinceLive": 39.17,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 1,
+          "tick": 25532,
+          "evTick": 25532,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 1
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 25974,
+        "secSinceLive": 46.08,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 2,
+          "tick": 25974,
+          "evTick": 25974,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 0
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 26104,
+        "secSinceLive": 48.11,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 1.2883197631454095,
+          "tick": 26104,
+          "evTick": 26104,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0,
+          "unacc": 1
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 26299,
+        "secSinceLive": 51.16,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 1.046288097917568,
+          "tick": 26299,
+          "evTick": 26299,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 1
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 26613,
+        "secSinceLive": 56.06,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 0.4771142903380678,
+          "tick": 26429,
+          "evTick": 26485,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0,
+          "unacc": 2
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 27239,
+        "secSinceLive": 65.84,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 1,
+          "tick": 27239,
+          "evTick": 27239,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 27560,
+        "secSinceLive": 70.86,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 0.37331006437016184,
+          "tick": 27499,
+          "evTick": 27559,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 0
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 27648,
+        "secSinceLive": 72.23,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 1,
+          "tick": 27648,
+          "evTick": 27648,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 0
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 27973,
+        "secSinceLive": 77.31,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 1,
+          "tick": 27973,
+          "evTick": 27973,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 1,
+          "nades": 1
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 28168,
+        "secSinceLive": 80.36,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 0,
+          "tick": 28168,
+          "evTick": 28168,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": false,
+          "seen": 0,
+          "nades": 1
+        },
+        "hypo": "pressureA"
+      },
+      {
+        "tick": 28344,
+        "secSinceLive": 83.11,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 2,
+          "tick": 28344,
+          "evTick": 28344,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": true,
+          "seen": 0,
+          "nades": 1
+        },
+        "hypo": "wave1HitA"
+      },
+      {
+        "tick": 28409,
+        "secSinceLive": 84.13,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 2,
+          "tick": 28409,
+          "evTick": 28409,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": true,
+          "seen": 0,
+          "nades": 0
+        },
+        "hypo": "wave1HitA"
+      },
+      {
+        "tick": 28664,
+        "secSinceLive": 88.11,
+        "call": {
+          "logged": 3,
+          "site": "A",
+          "count": 0.3,
+          "tick": 28604,
+          "evTick": 28663,
+          "since": 25532,
+          "sinceSite": "A",
+          "undefended": false,
+          "bombSeen": true,
+          "seen": 0,
+          "nades": 0
+        },
+        "hypo": "wave1HitA"
+      }
+    ],
+    "timeline": [
+      {
+        "tick": 23026,
+        "sec": 0.02,
+        "kind": "phase",
+        "phase": "setup"
+      },
+      {
+        "tick": 24903,
+        "sec": 29.34,
+        "kind": "phase",
+        "phase": "execute"
+      },
+      {
+        "tick": 25516,
+        "sec": 38.92,
+        "kind": "phase",
+        "phase": "setup"
+      },
+      {
+        "tick": 26093,
+        "sec": 47.94,
+        "kind": "phase",
+        "phase": "execute"
+      },
+      {
+        "tick": 26838,
+        "sec": 59.58,
+        "kind": "phase",
+        "phase": "postplant"
+      }
+    ],
+    "readySnapshots": [
+      {
+        "sec": 21.13,
+        "bot": "T0",
+        "role": "entry",
+        "msg": "на точке lineup"
+      },
+      {
+        "sec": 23.33,
+        "bot": "T2",
+        "role": "support",
+        "msg": "на точке lineup:exec"
+      },
+      {
+        "sec": 27,
+        "bot": "T3",
+        "role": "igl",
+        "msg": "на точке lineup"
+      }
+    ],
+    "tMoveStarts": [
+      {
+        "sec": 29.34,
+        "bot": "T0",
+        "role": "entry",
+        "c4": false,
+        "post": "repos:killmove",
+        "dSite": 378
+      },
+      {
+        "sec": 29.34,
+        "bot": "T2",
+        "role": "support",
+        "c4": false,
+        "post": "stageA:Palace",
+        "dSite": 355
+      },
+      {
+        "sec": 29.34,
+        "bot": "T3",
+        "role": "igl",
+        "c4": true,
+        "post": "stageA:T Ramp",
+        "dSite": 686
+      },
+      {
+        "sec": 29.34,
+        "bot": "T4",
+        "role": "lurker",
+        "c4": false,
+        "post": "repos:reload",
+        "dSite": 357
+      }
+    ],
+    "c4Samples": [
+      {
+        "sec": 0.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 1079,
+        "entry": "T0",
+        "dEntry": 1047,
+        "carPost": "route:T Ramp"
+      },
+      {
+        "sec": 2.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 953,
+        "entry": "T0",
+        "dEntry": 911,
+        "carPost": "route:T Ramp"
+      },
+      {
+        "sec": 4.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 841,
+        "entry": "T0",
+        "dEntry": 785,
+        "carPost": "route:T Ramp"
+      },
+      {
+        "sec": 6.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 693,
+        "entry": "T0",
+        "dEntry": 604,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 8.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 547,
+        "entry": "T0",
+        "dEntry": 544,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 10.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 506,
+        "entry": "T0",
+        "dEntry": 510,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 12.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 509,
+        "entry": "T0",
+        "dEntry": 499,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 14.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 505,
+        "entry": "T0",
+        "dEntry": 521,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 16.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 506,
+        "entry": "T0",
+        "dEntry": 442,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 18.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 505,
+        "entry": "T0",
+        "dEntry": 375,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 20.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 523,
+        "entry": "T0",
+        "dEntry": 375,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 22.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 560,
+        "entry": "T0",
+        "dEntry": 397,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 24.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 615,
+        "entry": "T0",
+        "dEntry": 397,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 26.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 680,
+        "entry": "T0",
+        "dEntry": 393,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 28.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 688,
+        "entry": "T0",
+        "dEntry": 375,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 30.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 685,
+        "entry": "T0",
+        "dEntry": 351,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 32.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 684,
+        "entry": "T0",
+        "dEntry": 373,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 34.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 666,
+        "entry": "T0",
+        "dEntry": 372,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 36.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 534,
+        "entry": "T0",
+        "dEntry": 280,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 38.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 393,
+        "entry": "T0",
+        "dEntry": 250,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 40.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 329,
+        "entry": "T0",
+        "dEntry": 241,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 42.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 395,
+        "entry": "T0",
+        "dEntry": 258,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 44.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 448,
+        "entry": "T0",
+        "dEntry": 215,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 46.23,
+        "phase": "setup",
+        "carrier": "T3",
+        "dCar": 588,
+        "entry": "T0",
+        "dEntry": 240,
+        "carPost": "stageA:T Ramp"
+      },
+      {
+        "sec": 48.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 661,
+        "entry": "T0",
+        "dEntry": 324,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 50.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 528,
+        "entry": "T0",
+        "dEntry": 289,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 52.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 384,
+        "entry": "T0",
+        "dEntry": 314,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 54.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 245,
+        "entry": "T0",
+        "dEntry": 300,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 56.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 74,
+        "entry": "T0",
+        "dEntry": 290,
+        "carPost": "plantspot"
+      },
+      {
+        "sec": 58.23,
+        "phase": "execute",
+        "carrier": "T3",
+        "dCar": 60,
+        "entry": "T0",
+        "dEntry": 233,
+        "carPost": "plantspot"
+      }
+    ],
+    "taskSample": [
+      {
+        "sec": 2.72,
+        "bot": "T2",
+        "from": "route:Palace Entry",
+        "to": "route:Palace",
+        "why": ""
+      },
+      {
+        "sec": 2.84,
+        "bot": "T4",
+        "from": "route:Palace Entry",
+        "to": "route:Palace",
+        "why": ""
+      },
+      {
+        "sec": 3.23,
+        "bot": "CT3",
+        "from": "anchor",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 3.3,
+        "bot": "T1",
+        "from": "route:T Ramp",
+        "to": "stageA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 4.16,
+        "bot": "T0",
+        "from": "route:T Ramp",
+        "to": "stageA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 4.92,
+        "bot": "T3",
+        "from": "route:T Ramp",
+        "to": "stageA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 6,
+        "bot": "CT0",
+        "from": "mid",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 6.11,
+        "bot": "CT4",
+        "from": "anchor",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 6.42,
+        "bot": "CT0",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 6.44,
+        "bot": "CT0",
+        "from": "",
+        "to": "mid",
+        "why": ""
+      },
+      {
+        "sec": 7.56,
+        "bot": "T2",
+        "from": "route:Palace",
+        "to": "stageA:Palace",
+        "why": ""
+      },
+      {
+        "sec": 8.13,
+        "bot": "CT3",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 8.14,
+        "bot": "CT3",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 8.53,
+        "bot": "CT0",
+        "from": "mid",
+        "to": "contact:swing",
+        "why": ""
+      },
+      {
+        "sec": 8.53,
+        "bot": "T0",
+        "from": "stageA:T Ramp",
+        "to": "contact:swing",
+        "why": ""
+      },
+      {
+        "sec": 8.69,
+        "bot": "T4",
+        "from": "route:Palace",
+        "to": "stageA:Palace",
+        "why": ""
+      },
+      {
+        "sec": 9.8,
+        "bot": "CT4",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 9.81,
+        "bot": "CT4",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 11.23,
+        "bot": "CT0",
+        "from": "contact:swing",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 11.23,
+        "bot": "T0",
+        "from": "contact:swing",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 12.11,
+        "bot": "CT3",
+        "from": "anchor",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 12.92,
+        "bot": "T0",
+        "from": "repos:hurt",
+        "to": "stageA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 14.14,
+        "bot": "CT0",
+        "from": "repos:hurt",
+        "to": "mid",
+        "why": ""
+      },
+      {
+        "sec": 14.28,
+        "bot": "T0",
+        "from": "stageA:T Ramp",
+        "to": "probePairA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 14.28,
+        "bot": "T1",
+        "from": "stageA:T Ramp",
+        "to": "probeA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 17.16,
+        "bot": "T2",
+        "from": "stageA:Palace",
+        "to": "probeA:Palace",
+        "why": ""
+      },
+      {
+        "sec": 18.73,
+        "bot": "CT3",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 18.75,
+        "bot": "CT3",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 19.84,
+        "bot": "CT1",
+        "from": "set:roamer",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 20,
+        "bot": "T0",
+        "from": "probePairA:T Ramp",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 20,
+        "bot": "T2",
+        "from": "probeA:Palace",
+        "to": "lineup:exec",
+        "why": ""
+      },
+      {
+        "sec": 20.02,
+        "bot": "CT4",
+        "from": "anchor",
+        "to": "ambush",
+        "why": ""
+      },
+      {
+        "sec": 20.95,
+        "bot": "CT2",
+        "from": "set:rotator",
+        "to": "probeInfo",
+        "why": ""
+      },
+      {
+        "sec": 23.88,
+        "bot": "CT1",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 23.89,
+        "bot": "CT1",
+        "from": "",
+        "to": "set:roamer",
+        "why": ""
+      },
+      {
+        "sec": 24.09,
+        "bot": "CT4",
+        "from": "ambush",
+        "to": "backstab",
+        "why": ""
+      },
+      {
+        "sec": 25,
+        "bot": "T0",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 25.02,
+        "bot": "T0",
+        "from": "",
+        "to": "probePairA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 25.42,
+        "bot": "CT2",
+        "from": "probeInfo",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 25.42,
+        "bot": "CT4",
+        "from": "backstab",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 25.73,
+        "bot": "CT0",
+        "from": "mid",
+        "to": "repos:flank",
+        "why": ""
+      },
+      {
+        "sec": 26.19,
+        "bot": "CT4",
+        "from": "anchor",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 26.19,
+        "bot": "T0",
+        "from": "probePairA:T Ramp",
+        "to": "tradeR",
+        "why": ""
+      },
+      {
+        "sec": 26.67,
+        "bot": "T3",
+        "from": "stageA:T Ramp",
+        "to": "lineup",
+        "why": ""
+      },
+      {
+        "sec": 26.81,
+        "bot": "CT0",
+        "from": "repos:flank",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 26.94,
+        "bot": "CT0",
+        "from": "rotate",
+        "to": "mid",
+        "why": ""
+      },
+      {
+        "sec": 26.94,
+        "bot": "CT2",
+        "from": "rotate",
+        "to": "set:rotator",
+        "why": ""
+      },
+      {
+        "sec": 27.05,
+        "bot": "T3",
+        "from": "lineup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 27.06,
+        "bot": "T3",
+        "from": "",
+        "to": "stageA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 27.69,
+        "bot": "T2",
+        "from": "lineup:exec",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 27.7,
+        "bot": "T2",
+        "from": "",
+        "to": "stageA:Palace",
+        "why": ""
+      },
+      {
+        "sec": 28.05,
+        "bot": "T4",
+        "from": "stageA:Palace",
+        "to": "repos:reload",
+        "why": ""
+      },
+      {
+        "sec": 28.16,
+        "bot": "T2",
+        "from": "stageA:Palace",
+        "to": "contact:swing",
+        "why": ""
+      },
+      {
+        "sec": 28.19,
+        "bot": "CT4",
+        "from": "repos:killmove",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 28.42,
+        "bot": "CT4",
+        "from": "anchor",
+        "to": "contact:hold",
+        "why": ""
+      },
+      {
+        "sec": 28.56,
+        "bot": "CT2",
+        "from": "set:rotator",
+        "to": "ambush",
+        "why": ""
+      },
+      {
+        "sec": 28.56,
+        "bot": "CT4",
+        "from": "contact:hold",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 28.67,
+        "bot": "CT0",
+        "from": "mid",
+        "to": "fill",
+        "why": ""
+      },
+      {
+        "sec": 28.67,
+        "bot": "T0",
+        "from": "tradeR",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 28.69,
+        "bot": "CT1",
+        "from": "set:roamer",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 28.69,
+        "bot": "CT2",
+        "from": "ambush",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 28.69,
+        "bot": "T2",
+        "from": "contact:swing",
+        "to": "stageA:Palace",
+        "why": ""
+      },
+      {
+        "sec": 30.19,
+        "bot": "T2",
+        "from": "stageA:Palace",
+        "to": "siteholdA:Dark",
+        "why": ""
+      },
+      {
+        "sec": 30.67,
+        "bot": "T0",
+        "from": "repos:killmove",
+        "to": "utilWait",
+        "why": ""
+      },
+      {
+        "sec": 30.77,
+        "bot": "CT0",
+        "from": "fill",
+        "to": "repos:mateDown",
+        "why": ""
+      },
+      {
+        "sec": 31.05,
+        "bot": "T4",
+        "from": "repos:reload",
+        "to": "smokeWait",
+        "why": ""
+      },
+      {
+        "sec": 31.81,
+        "bot": "CT0",
+        "from": "repos:mateDown",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 32.34,
+        "bot": "T4",
+        "from": "smokeWait",
+        "to": "siteholdA:A Site",
+        "why": ""
+      },
+      {
+        "sec": 32.94,
+        "bot": "T4",
+        "from": "siteholdA:A Site",
+        "to": "siteholdA:A Trash",
+        "why": ""
+      },
+      {
+        "sec": 33.86,
+        "bot": "T3",
+        "from": "stageA:T Ramp",
+        "to": "plantspot",
+        "why": ""
+      },
+      {
+        "sec": 34.33,
+        "bot": "T4",
+        "from": "siteholdA:A Trash",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 34.39,
+        "bot": "T2",
+        "from": "siteholdA:Dark",
+        "to": "siteholdA:Firebox",
+        "why": ""
+      },
+      {
+        "sec": 34.94,
+        "bot": "T0",
+        "from": "utilWait",
+        "to": "contact:swing",
+        "why": ""
+      },
+      {
+        "sec": 35.06,
+        "bot": "T2",
+        "from": "siteholdA:Firebox",
+        "to": "contact:swing",
+        "why": ""
+      },
+      {
+        "sec": 35.23,
+        "bot": "T0",
+        "from": "contact:swing",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 35.23,
+        "bot": "T2",
+        "from": "contact:swing",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 36.23,
+        "bot": "CT3",
+        "from": "anchor",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 36.44,
+        "bot": "T4",
+        "from": "pickup",
+        "to": "siteholdA:A Trash",
+        "why": ""
+      },
+      {
+        "sec": 36.94,
+        "bot": "CT0",
+        "from": "rotate",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 36.97,
+        "bot": "CT0",
+        "from": "repos:hurt",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 37.25,
+        "bot": "CT2",
+        "from": "rotate",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 37.97,
+        "bot": "CT0",
+        "from": "rotate",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 38.06,
+        "bot": "CT0",
+        "from": "repos:hurt",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 38.91,
+        "bot": "CT0",
+        "from": "rotate",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 38.91,
+        "bot": "T0",
+        "from": "pickup",
+        "to": "tradeR",
+        "why": ""
+      },
+      {
+        "sec": 38.92,
+        "bot": "CT3",
+        "from": "rotate",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 38.92,
+        "bot": "T0",
+        "from": "tradeR",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 39.25,
+        "bot": "CT2",
+        "from": "repos:killmove",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 39.8,
+        "bot": "CT2",
+        "from": "rotate",
+        "to": "tradeR",
+        "why": ""
+      },
+      {
+        "sec": 40.39,
+        "bot": "CT1",
+        "from": "anchor",
+        "to": "endhunt",
+        "why": ""
+      },
+      {
+        "sec": 40.42,
+        "bot": "T3",
+        "from": "plantspot",
+        "to": "route:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 40.77,
+        "bot": "T3",
+        "from": "route:T Ramp",
+        "to": "stageA:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 41.25,
+        "bot": "CT1",
+        "from": "endhunt",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 41.27,
+        "bot": "CT1",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 41.27,
+        "bot": "T0",
+        "from": "pickup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 41.28,
+        "bot": "T0",
+        "from": "",
+        "to": "route:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 41.31,
+        "bot": "CT1",
+        "from": "anchor",
+        "to": "endhunt",
+        "why": ""
+      },
+      {
+        "sec": 42.75,
+        "bot": "T0",
+        "from": "route:T Ramp",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 42.81,
+        "bot": "CT1",
+        "from": "endhunt",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 42.83,
+        "bot": "CT1",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 43.3,
+        "bot": "CT2",
+        "from": "tradeR",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 43.83,
+        "bot": "CT2",
+        "from": "rotate",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 43.94,
+        "bot": "CT1",
+        "from": "anchor",
+        "to": "endhunt",
+        "why": ""
+      },
+      {
+        "sec": 45,
+        "bot": "CT1",
+        "from": "endhunt",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 45.02,
+        "bot": "CT1",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 45.06,
+        "bot": "T0",
+        "from": "pickup",
+        "to": "route:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 45.14,
+        "bot": "CT1",
+        "from": "anchor",
+        "to": "endhunt",
+        "why": ""
+      },
+      {
+        "sec": 45.52,
+        "bot": "CT2",
+        "from": "repos:hurt",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 46.06,
+        "bot": "T0",
+        "from": "route:T Ramp",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 46.08,
+        "bot": "CT1",
+        "from": "endhunt",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 46.08,
+        "bot": "CT3",
+        "from": "anchor",
+        "to": "rotate",
+        "why": ""
+      },
+      {
+        "sec": 46.09,
+        "bot": "CT1",
+        "from": "",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 47.94,
+        "bot": "T3",
+        "from": "stageA:T Ramp",
+        "to": "plantspot",
+        "why": ""
+      },
+      {
+        "sec": 48.06,
+        "bot": "T0",
+        "from": "repos:killmove",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 48.78,
+        "bot": "T0",
+        "from": "pickup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 48.8,
+        "bot": "T0",
+        "from": "",
+        "to": "route:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 49.2,
+        "bot": "T0",
+        "from": "route:T Ramp",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 56.22,
+        "bot": "CT1",
+        "from": "anchor",
+        "to": "probeInfo",
+        "why": ""
+      },
+      {
+        "sec": 56.23,
+        "bot": "T0",
+        "from": "pickup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 56.25,
+        "bot": "T0",
+        "from": "",
+        "to": "route:T Ramp",
+        "why": ""
+      },
+      {
+        "sec": 56.38,
+        "bot": "T0",
+        "from": "route:T Ramp",
+        "to": "coverplant",
+        "why": ""
+      },
+      {
+        "sec": 59.23,
+        "bot": "CT1",
+        "from": "probeInfo",
+        "to": "anchor",
+        "why": ""
+      },
+      {
+        "sec": 59.58,
+        "bot": "CT1",
+        "from": "anchor",
+        "to": "gatherSite0",
+        "why": ""
+      },
+      {
+        "sec": 59.58,
+        "bot": "CT3",
+        "from": "rotate",
+        "to": "gatherSite0",
+        "why": ""
+      },
+      {
+        "sec": 59.58,
+        "bot": "T0",
+        "from": "coverplant",
+        "to": "postplant:pro",
+        "why": ""
+      },
+      {
+        "sec": 59.58,
+        "bot": "T3",
+        "from": "plantspot",
+        "to": "pickup",
+        "why": ""
+      },
+      {
+        "sec": 62.38,
+        "bot": "T3",
+        "from": "pickup",
+        "to": "",
+        "why": ""
+      },
+      {
+        "sec": 62.39,
+        "bot": "T3",
+        "from": "",
+        "to": "postplant:pro",
+        "why": ""
+      },
+      {
+        "sec": 64.39,
+        "bot": "CT1",
+        "from": "gatherSite0",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 64.48,
+        "bot": "CT1",
+        "from": "repos:hurt",
+        "to": "gatherSite0",
+        "why": ""
+      },
+      {
+        "sec": 64.58,
+        "bot": "CT1",
+        "from": "gatherSite0",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 65.14,
+        "bot": "CT1",
+        "from": "repos:hurt",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 65.16,
+        "bot": "CT1",
+        "from": "repos:killmove",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 65.16,
+        "bot": "T3",
+        "from": "postplant:pro",
+        "to": "postplant:time:CT",
+        "why": ""
+      },
+      {
+        "sec": 67.34,
+        "bot": "CT1",
+        "from": "repos:hurt",
+        "to": "gatherSite0",
+        "why": ""
+      },
+      {
+        "sec": 72.05,
+        "bot": "T3",
+        "from": "postplant:time:CT",
+        "to": "contact:hold",
+        "why": ""
+      },
+      {
+        "sec": 72.69,
+        "bot": "T3",
+        "from": "contact:hold",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 72.97,
+        "bot": "CT3",
+        "from": "gatherSite0",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 75.05,
+        "bot": "T3",
+        "from": "repos:hurt",
+        "to": "postplant:time:CT",
+        "why": ""
+      },
+      {
+        "sec": 75.83,
+        "bot": "CT3",
+        "from": "repos:hurt",
+        "to": "gatherSite0",
+        "why": ""
+      },
+      {
+        "sec": 77.75,
+        "bot": "T3",
+        "from": "postplant:time:CT",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 77.8,
+        "bot": "T3",
+        "from": "repos:hurt",
+        "to": "postplant:time:CT",
+        "why": ""
+      },
+      {
+        "sec": 77.91,
+        "bot": "T3",
+        "from": "postplant:time:CT",
+        "to": "repos:hurt",
+        "why": ""
+      },
+      {
+        "sec": 78.72,
+        "bot": "T3",
+        "from": "repos:hurt",
+        "to": "postplant:time:CT",
+        "why": ""
+      },
+      {
+        "sec": 79.88,
+        "bot": "CT3",
+        "from": "gatherSite0",
+        "to": "repos:killmove",
+        "why": ""
+      },
+      {
+        "sec": 79.89,
+        "bot": "CT1",
+        "from": "gatherSite0",
+        "to": "retake",
+        "why": ""
+      },
+      {
+        "sec": 79.89,
+        "bot": "CT3",
+        "from": "repos:killmove",
+        "to": "defuse",
+        "why": ""
+      }
+    ],
+    "routeChanges": {
+      "T2": 12,
+      "T4": 8,
+      "CT3": 14,
+      "T1": 2,
+      "T0": 28,
+      "T3": 19,
+      "CT0": 17,
+      "CT4": 10,
+      "CT1": 26,
+      "CT2": 11
+    },
+    "prevTags": {
+      "CT0": "repos:killmove",
+      "CT1": "retake",
+      "CT2": "rotate",
+      "CT3": "defuse",
+      "CT4": "repos:hurt",
+      "T0": "postplant:pro",
+      "T1": "probeA:T Ramp",
+      "T2": "pickup",
+      "T3": "postplant:time:CT",
+      "T4": "siteholdA:A Trash"
+    },
+    "seenMoveStart": {
+      "T0": 1,
+      "T2": 1,
+      "T3": 1,
+      "T4": 1
+    },
+    "seenReady": {
+      "T0:lineup": 1,
+      "T2:lineup:exec": 1,
+      "T3:lineup": 1
+    },
+    "execTickActual": 24903,
+    "plantTick": 26838,
+    "firstContactTick": 23564,
+    "lastPhT": "postplant",
+    "lastCtCall": "A:false:true:0:0:0|wave1HitA",
+    "ctUncoveredTicks": 0,
+    "bestExecPlan": {
+      "key": "19:4:A:splitA_tetris:1",
+      "site": "A",
+      "mode": "pop",
+      "comboId": "nai_combo:mirage:t:f415ac14bce419a73250a290e7f38c594f47af8f0f334bdfea425f6bb8e8a59e",
+      "label": "A Pop: Balcony + A Default flashes",
+      "variant": "full",
+      "slotsAssigned": 1,
+      "critCount": 0,
+      "slots": [
+        {
+          "type": "flash",
+          "dest": "Balcony",
+          "lid": "nai_6ac6de65fd62",
+          "owner": "T2",
+          "flightTicks": 104,
+          "growTicks": 0,
+          "syncThrowTick": 24797,
+          "impactTick": 24901
+        }
+      ],
+      "builtAt": 24305
+    },
+    "winner": "CT",
+    "winReason": "defuse"
+  },
+  "exu": {
+    "1": {
+      "id": 1,
+      "type": "flash",
+      "x": 1287.6,
+      "y": 1541.6,
+      "ez": -20.5,
+      "from": {
+        "x": 1439.2,
+        "y": 1547.1,
+        "z": -40
+      },
+      "why": "комбо «A Pop: Balcony + A Default flashes» → Balcony",
+      "site": "A",
+      "owner": "T2",
+      "crit": true,
+      "mode": "pop",
+      "state": "ready",
+      "stage": "effect_used",
+      "stages": {
+        "planned": 22065,
+        "bought": 22065,
+        "assigned": 24306,
+        "ready_to_throw": 24456,
+        "thrown": 24797,
+        "detonated": 24903,
+        "effect_active": 24903,
+        "effect_used": 24904
+      },
+      "at": 24306,
+      "re": 0,
+      "backup": null,
+      "readyAt": 24456,
+      "thrownAt": 24797,
+      "eta": 24902,
+      "detAt": 24903,
+      "err": 1,
+      "useAt": 24903,
+      "effectAt": 24903,
+      "effectUntil": 25018,
+      "usedAt": 24904
+    }
+  },
+  "endSnap": {
+    "winner": "CT",
+    "winReason": "defuse",
+    "bots": [
+      {
+        "id": "CT0",
+        "team": "CT",
+        "role": "mid",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "CT1",
+        "team": "CT",
+        "role": "roamer",
+        "alive": true,
+        "nades": {
+          "smoke": 1,
+          "flash": 1,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "CT2",
+        "team": "CT",
+        "role": "rotator",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "CT3",
+        "team": "CT",
+        "role": "anchorB",
+        "alive": true,
+        "nades": {
+          "smoke": 0,
+          "flash": 1,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "CT4",
+        "team": "CT",
+        "role": "anchorA",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T0",
+        "team": "T",
+        "role": "entry",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T1",
+        "team": "T",
+        "role": "awp",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T2",
+        "team": "T",
+        "role": "support",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T3",
+        "team": "T",
+        "role": "igl",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      },
+      {
+        "id": "T4",
+        "team": "T",
+        "role": "lurker",
+        "alive": false,
+        "nades": {
+          "smoke": 0,
+          "flash": 0,
+          "he": 0,
+          "molly": 0,
+          "inc": 0
+        }
+      }
+    ]
+  },
+  "frames": 722
+}

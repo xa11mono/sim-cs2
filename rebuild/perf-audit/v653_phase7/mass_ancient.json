@@ -1,0 +1,73 @@
+{
+ "core": "core-ancient.js",
+ "matches": [
+  3,
+  7,
+  11,
+  13
+ ],
+ "threads": 2,
+ "wall_ms": 105384,
+ "rss_peak_mb": 2137,
+ "node": "v24.21.0",
+ "v8": "13.6.233.17-node.53",
+ "cpus": 16,
+ "per_match": [
+  {
+   "match": 3,
+   "ms": 42106,
+   "ticks": 15000,
+   "score": {
+    "T": 0,
+    "CT": 2
+   },
+   "heap": {
+    "load_mb": 144,
+    "peak_mb": 608,
+    "end_mb": 458
+   }
+  },
+  {
+   "match": 7,
+   "ms": 50050,
+   "ticks": 15000,
+   "score": {
+    "T": 0,
+    "CT": 2
+   },
+   "heap": {
+    "load_mb": 146,
+    "peak_mb": 602,
+    "end_mb": 310
+   }
+  },
+  {
+   "match": 11,
+   "ms": 55505,
+   "ticks": 15000,
+   "score": {
+    "T": 2,
+    "CT": 0
+   },
+   "heap": {
+    "load_mb": 144,
+    "peak_mb": 697,
+    "end_mb": 697
+   }
+  },
+  {
+   "match": 13,
+   "ms": 55291,
+   "ticks": 15000,
+   "score": {
+    "T": 0,
+    "CT": 2
+   },
+   "heap": {
+    "load_mb": 144,
+    "peak_mb": 778,
+    "end_mb": 603
+   }
+  }
+ ]
+}

@@ -96,6 +96,8 @@ function ctBrainPlayers(K){
     var strong = call && call.count >= 2;
     // любой колл — ротатор и роумер идут на помощь; подтверждённый выход (2+) — и мидер
     var oldRot = call && (role === "rotator" || role === "roamer" || (strong && role === "mid"));
+    if(K.ct.guardSite && K.ct.guardSite.id === b.id && !(K.ct.rot && K.ct.rot[b.id])) role = "anchor" + K.ct.guardSite.site;
+    if(b.post && (b.post.tag === "rotate" || b.post.tag === "rotateHold") && !(call && K.ct.rot && K.ct.rot[b.id])) clearPost(b);
     if(call && ((K.ct.rot && K.ct.rot[b.id]))){
       var gc = GEO[call.site];
       // раздел: ротация не в одну и ту же открытую точку вслепую по умолчанию —
@@ -298,7 +300,7 @@ function ctBrainPlayers(K){
         // 1-1-1: ротатор бегает по первой инфе (это делает блок ротаций выше);
         // погиб мидер — занимает мид; иначе стоит на связке с видом на проход,
         // а не лицом в стену
-        var midAlive = K.cts.some(function(o){ return o.tRole === "mid"; });
+        var midAlive = K.cts.some(function(o){ return ctRoleRead(o) === "mid"; });
         if(!midAlive){
           var mn = POS.M.ctHold[weightedPick(POS.M.ctHold.length, roundNum*17 + 3)];
           var mpp = namedSpot(mn, GEO.ctMid, {team: "CT", see:[GEO.ctMidLook, GEO.tMid], hideFrom:[GEO.tMid], key:"rotmid"}) || GEO.ctMid;

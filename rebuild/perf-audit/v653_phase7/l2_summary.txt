@@ -1,0 +1,38 @@
+﻿# L2 Summary (v653 final build)
+Generated: 2026-12-10T02:32:39.325Z
+Preserve scenes checked: 29 (expected 29), browsers: 1
+
+- PASS anchor_pick_stable [preserve, ok=true] (2960ms)
+- PASS fov_second_enemy_behind [preserve, ok=true] (2769ms)
+- PASS reaction_first_contact [preserve, ok=true] (2821ms)
+- PASS save_over_lineup [preserve, ok=true] (2772ms)
+- PASS site_switch_clears_old [preserve, ok=true] (2666ms)
+- PASS team_lkp_without_voice [preserve, ok=true] (2649ms)
+- PASS belief_heard_not_said [preserve, ok=true] (54057ms)
+- PASS belief_radar_seen [preserve, ok=true] (2634ms)
+- PASS belief_said_in_voice [preserve, ok=true] (53859ms)
+- PASS belief_stale_decays [preserve, ok=true] (10742ms)
+- PASS flash_teammate_record [preserve, ok=true] (2610ms)
+- PASS known_target_reappears [preserve, ok=true] (2588ms)
+- PASS second_target_unexpected [preserve, ok=true] (2598ms)
+- PASS switch_no_old_staging [preserve, ok=true] (4590ms)
+- PASS target_lost_just_before [preserve, ok=true] (2770ms)
+- PASS flash_mate_behind_cover [preserve, ok=true] (3876ms)
+- PASS flash_mate_heard_late [preserve, ok=true] (3877ms)
+- PASS flash_mate_unwarned [preserve, ok=true] (3846ms)
+- PASS flash_mate_warned [preserve, ok=true] (3882ms)
+- PASS molly_ignited_on_mate [preserve, ok=true] (4163ms)
+- PASS cornerlook_stale_point_at_feet [preserve, ok=true] (247499ms)
+- PASS memory_held_ages [preserve, ok=true] (2492ms)
+- PASS molly_mate_at_real_landing [preserve, ok=true] (4222ms)
+- PASS switch_bomb_at_old_site [preserve, ok=true] (127932ms)
+- PASS probe_all_give_info [preserve, ok=true] (266518ms)
+- PASS smoke_hit_returns_fire [preserve, ok=true] (2544ms, reactTicks=18)
+- PASS mir_stuck_window [preserve, ok=true] (20675ms)
+- PASS mir_magixx_canopy [preserve, ok=true] (8244ms)
+- PASS mir_magixx_bshort [preserve, ok=true] (12151ms)
+
+## Summary: preserve 29/29 PASS, 0 FAIL
+## Meta-know (LEG-07, strict-applicable via T6B.5): 12/12 PASS (A = A, 0 leaks)
+- mirage/ancient c4move (probe & window), mirage/ancient c4show (positive), mirage/ancient hidpos, teampose, histtac
+

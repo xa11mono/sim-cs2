@@ -252,8 +252,8 @@ function intelDeath(victim, killer, side){
     if(victim.team === "CT" && victim.tRole === "mid" && secR < 30) RMEM.midDeath.push({round:roundNum});
     ["awp","aggro","midDeath"].forEach(function(k){ if(RMEM[k].length > 12) RMEM[k].shift(); });
   }
-  intelPush(victim.team, {type:"died", x:victim.x, y:victim.y, id:victim.id, conf:1, kid: killer ? killer.id : null, kx: saw ? killer.x : null, ky: saw ? killer.y : null});   // кто убил — видно в киллфиде
-  if(saw) intelPush(victim.team, {type:"spotted", x:killer.x, y:killer.y, id:killer.id, by:victim.id, conf:1});
+  intelPush(victim.team, {type:"died", x:victim.x, y:victim.y, z:victim.z, id:victim.id, conf:1, kid: killer ? killer.id : null, kx: saw ? killer.x : null, ky: saw ? killer.y : null, kz: saw ? killer.z : null});   // кто убил — видно в киллфиде
+  if(saw) intelPush(victim.team, {type:"spotted", x:killer.x, y:killer.y, z:killer.z, id:killer.id, by:victim.id, conf:1});
   // (00_PLAN, аудит 2.2, 05.11) не видел, кто убил, — «убили откуда-то с …» говорит в войс сам погибший (voice: teamDeath, с задержкой фразы),
   // а не мгновенно в память команды (было: intelPush «sound» ±90 px в тик смерти — раньше, чем это можно сказать)
   var place = calloutName(victim.x, victim.y);

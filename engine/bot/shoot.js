@@ -277,8 +277,8 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
   if(aimSide){
     aimHead = false;
     var ssVis = (target._visible || []).indexOf(shooter) >= 0;
-    var ssAt = (ssVis || typeof hearPos !== "function") ? {x: shooter.x, y: shooter.y} : (hearPos(target, shooter.x, shooter.y, tick*23 + target.id.charCodeAt(1)*11, true, shooter.z) || {x: shooter.x, y: shooter.y});
-    target._shoulderShot = {t: tick, byId: shooter.id, at: {x: ssAt.x, y: ssAt.y, z: shooter.z, weapon: shooter.weapon && shooter.weapon.key, crouching: false, tick: tick}};
+    var ssAt = (ssVis || typeof hearPos !== "function") ? {x: shooter.x, y: shooter.y, z: shooter.z} : (hearPos(target, shooter.x, shooter.y, tick*23 + target.id.charCodeAt(1)*11, true, shooter.z) || {x: shooter.x, y: shooter.y});
+    target._shoulderShot = {t: tick, byId: shooter.id, at: {x: ssAt.x, y: ssAt.y, z: ssVis ? shooter.z : (ssAt.z != null ? ssAt.z : target.z), weapon: ssVis ? (shooter.weapon && shooter.weapon.key) : null, crouching: false, tick: tick}};
   }
   var pHead, pAny, headshot, hit, hbZone = null;
   // (6) хитбоксы: пуля летит в точку прицела + ошибка по двум осям +

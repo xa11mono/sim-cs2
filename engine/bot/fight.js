@@ -184,7 +184,8 @@ function knownLastShotTick(b, enemy){
   var best = -1;
   if((b._visible || []).indexOf(enemy) >= 0 && enemy.lastShotTick != null && (!b._visSince || b._visSince[enemy.id] == null || enemy.lastShotTick >= b._visSince[enemy.id])) best = Math.max(best, enemy.lastShotTick);
   if(b.heardSound && b.heardSound.src === enemy.id) best = Math.max(best, b.heardSound.tick || -1);
-  if(b._shotAtBy === enemy && b._shotAtT != null) best = Math.max(best, b._shotAtT);
+  var shotKnown = ((b._visible || []).indexOf(enemy) >= 0 || b._hurtT === b._shotAtT || (b.heardSound && b.heardSound.src === enemy.id && Math.abs((b.heardSound.tick || 0) - (b._shotAtT || -9999)) <= 8));
+  if(b._shotAtBy === enemy && b._shotAtT != null && shotKnown) best = Math.max(best, b._shotAtT);
   return best;
 }
 // (v518b, пак 09.11 п.5) задача требует давить, а не дуэль «по таблице»: числа перестрелки про (PEEK_PRO) — про одиночную дуэль; а когда сбивают

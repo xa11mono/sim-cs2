@@ -76,10 +76,16 @@ function endgameBrain(){
     var bSite = null, cId = team === "CT" && nFoe <= 2 && !(bomb && bomb.state === "planted") ? teamIntel.CT.carrierId : null;
     // носитель погиб — бомба выпала там, где его последний раз видели с ней (teamIntel.carrier): её поднимет кто-то из оставшихся
     var cAlive = cId && bots.some(function(o){ return o.id === cId && o.alive; });
+    var bDown = !!(teamTac.CT && teamTac.CT.bombDown);
     var cL = cId ? (cAlive ? kvLast("CT")[cId] : (teamIntel.CT.carrierLast || teamIntel.CT.carrier)) : null;
+    var cMaxAge = (cAlive ? 10 : 6) * TICK_HZ;
+    if(cL && !bDown && (cL.tick == null || tick - cL.tick > cMaxAge)) cL = null;
     if(cL) ["A","B"].forEach(function(k){ var dk = DM.hypot(cL.x-SITES[k].x, cL.y-SITES[k].y); if(dk <= EG_BOMB_SITE_R && (!bSite || dk < DM.hypot(cL.x-SITES[bSite].x, cL.y-SITES[bSite].y))) bSite = k; });
     if(!K && bSite){ var kId = cAlive ? cId : (bots.filter(function(o){ return o.team === foe && o.alive; })[0] || {}).id; if(kId) K = {id:kId, x:cL.x, y:cL.y, type:"spotted", tick:cL.tick}; }
-    if(!K) return;
+    if(!K){
+      mine.forEach(function(o){ if(o.post && o.post.tag === "endhunt"){ huntSetEgC(o, null); clearPost(o); } });
+      return;
+    }
     // цель держится хотя бы ~2с: раньше при двух врагах цель менялась каждый
     // тик (свежий сигнал то от одного, то от другого) — и все дёргались между
     // двумя точками, не доходя ни до одной
@@ -124,7 +130,7 @@ function endgameBrain(){
             voiceLog(team, "egfl"+b.id+roundNum, b.id, "захожу на него с другой стороны — "+hunter.id+" держит"); } return; }
         }
         var sitesO = ["A","B"].sort(function(p, q){ return DM.hypot(SITES[q].x-hunter.x, SITES[q].y-hunter.y) - DM.hypot(SITES[p].x-hunter.x, SITES[p].y-hunter.y); });
-        var kL = bSite || ERl[b.id] || (ERl[b.id] = sitesO[Math.max(0, oi - 1) % 2]);
+        var kL = (bDown || mine.length <= 2 ? bSite : null) || ERl[b.id] || (ERl[b.id] = sitesO[Math.max(0, oi - 1) % 2]);
         var lp = siteDefCenter(kL);
         if(setPost(b, lp, {x:kp.x, y:kp.y}, true, "endhunt").ok && !(b._egL && b._egL.round === roundNum && b._egL.k === kL)){ b._egL = {round:roundNum, k:kL};
           voiceLog(team, "egline"+b.id+roundNum, b.id, "держу "+kL+" — "+hunter.id+" на нём, не дадим поставить"); }
@@ -154,6 +160,20 @@ function endgameBrain(){
             voiceLog(team, "egbf"+b.id+roundNum, b.id, "захожу на них с другой стороны"); } return; } }
       }
       if(bSite && b !== hunter && !(BS && BS.ord.indexOf(b.id) === 0) && (kAge > (hunting ? 6 : 3)*TICK_HZ || d > 700)){
+        var koEg = bSite === "A" ? "B" : "A";
+        var ctCall = teamTac.CT && teamTac.CT.call;
+        var confSite = bDown || !!(ctCall && (ctCall.bombSeen || ctCall.count >= 3));
+        if(team === "CT" && mine.length >= 3 && !confSite){
+          var hasKo = mine.some(function(o){
+            if(o === b) return false;
+            return DM.hypot(o.x - SITES[koEg].x, o.y - SITES[koEg].y) < 750 ||
+              (o.post && o.post.tag !== "endhunt" && DM.hypot(o.post.x - SITES[koEg].x, o.post.y - SITES[koEg].y) < 750);
+          });
+          if(!hasKo){
+            if(hunting){ huntSetEgC(b, null); clearPost(b); }
+            return;
+          }
+        }
         var sp = siteDefCenter(bSite);
         if(setPost(b, sp, {x:kp.x, y:kp.y}, true, "endhunt").ok && !(b._egL && b._egL.round === roundNum && b._egL.k === bSite)){ b._egL = {round:roundNum, k:bSite};
           voiceLog(team, "egbs"+b.id+roundNum, b.id, "бомба "+bSite+", иду"); }

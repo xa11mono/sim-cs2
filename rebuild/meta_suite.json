@@ -787,8 +787,8 @@
    "map": "mirage",
    "family": "c4move",
    "observer": "CT",
-   "at": 6744,
-   "match": 2,
+   "at": 11676,
+   "match": 3,
    "probe": true,
    "want": "any"
   },
@@ -797,8 +797,8 @@
    "map": "ancient",
    "family": "c4move",
    "observer": "CT",
-   "at": 4000,
-   "match": 4,
+   "at": 5392,
+   "match": 2,
    "probe": true,
    "want": "any"
   },
@@ -807,8 +807,8 @@
    "map": "mirage",
    "family": "c4show",
    "observer": "CT",
-   "at": 4552,
-   "match": 1,
+   "at": 8688,
+   "match": 2,
    "ticks": 160,
    "positive": true
   },
@@ -817,8 +817,8 @@
    "map": "ancient",
    "family": "c4show",
    "observer": "CT",
-   "at": 4528,
-   "match": 1,
+   "at": 7460,
+   "match": 2,
    "ticks": 160,
    "positive": true
   },

@@ -214,9 +214,15 @@ test("Фаза 5: Единая гранатная система (UtilityCoordin
 
         // 4. Метаданные goal/source/planEpoch + сброс при смене planEpoch через utilityCoordTick
         var hasMeta = !!(tIgl.nadeTask && tIgl.nadeTask.goal && tIgl.nadeTask.source && tIgl.nadeTask.planEpoch === teamTac.T.planEpoch);
+        var oldEpoch = tIgl.nadeTask && tIgl.nadeTask.planEpoch;
+        var oldBkey = tIgl.nadeTask && tIgl.nadeTask.bkey;
         teamTac.T.planEpoch = (teamTac.T.planEpoch || 1) + 1;
         if(typeof utilityCoordTick === "function") utilityCoordTick(teamTac.T, teamTac.CT);
-        var epochCleared = !tIgl.nadeTask;
+        var oldReplacedOrCleared = !tIgl.nadeTask || (tIgl.nadeTask.planEpoch === teamTac.T.planEpoch && tIgl.nadeTask.bkey !== oldBkey);
+        tPhaseSet(teamTac.T, "setup", "test-epoch-clear");
+        teamTac.T.planEpoch = (teamTac.T.planEpoch || 1) + 1;
+        if(typeof utilityCoordTick === "function") utilityCoordTick(teamTac.T, teamTac.CT);
+        var epochCleared = oldReplacedOrCleared && !tIgl.nadeTask;
 
         return {
           reserveIntact: reserveIntact,
@@ -450,9 +456,10 @@ test("Фаза 5: Единая гранатная система (UtilityCoordin
   await t.test("T5.5 (Отметки 2 и 15, обе карты): Mirage A Split раскидка/резерв и прогон Ancient full-buy", async () => {
     const mirageRes = withBuiltCore("mirage", (EV) => {
       const out = EV(`(function(){
-        freshMatch(1);
-        var allTacs = (MAP.tactics && MAP.tactics.list) || [];
+        var allTacs = (typeof T_TACTICS !== "undefined" && T_TACTICS) || (MAP.tactics && MAP.tactics.tTactics) || [];
         var splitA = allTacs.filter(function(x){ return x.site === "A" && x.style === "split"; })[0];
+        if(splitA && typeof labSet === "function") labSet({ tTac: splitA.id });
+        freshMatch(5);
         var ts = bots.filter(function(b){ return b.team === "T"; });
         var cts = bots.filter(function(b){ return b.team === "CT"; });
         roundNum = 4;
@@ -466,7 +473,7 @@ test("Фаза 5: Единая гранатная система (UtilityCoordin
           nadeSetNades(b, emptyNades()); economySetMoney(b, 5000);
         });
         buyPhase();
-        if(splitA) chooseTactic(splitA);
+        chooseTactic();
         teamEco.T._tnp = null;
         ts.forEach(function(b, idx){
           equipmentSetPrimary(b, null); damageSetArmor(b, false); damageSetArmorHp(b, 0); damageSetHelmet(b, false);
@@ -487,7 +494,7 @@ test("Фаза 5: Единая гранатная система (UtilityCoordin
         });
         while(roundState === "freeze") stepTick();
         var setupEndSmokes = null;
-        for(var i = 0; i < 2200 && roundState === "live"; i++){
+        for(var i = 0; i < 3000 && roundState === "live"; i++){
           stepTick();
           if(i === 512){ // 8с live
             setupEndSmokes = ts.reduce(function(s, b){ return s + (b.alive ? (b.nades.smoke || 0) : 0); }, 0);

@@ -185,7 +185,7 @@ var TASK_PROP = {
   // (v529) проверки чужой задачи по ОДНОМУ имени (механика смотрит на задачу, которую ставит не она) — 19 мест в 10 файлах, без изменений:
   midTask:          /^tmid$/,        // пробы / «проверено — пусто»: задача мида T (lurker)
   waitsAhead:       /:ahead$/,       // IGL: стадия «жду впереди» (igl)
-  lineupTask:       /^lineup$/,      // IGL: смена плана снимает точку лайнапа (igl)
+  lineupTask:       /^lineup(:exec)?$/,      // IGL: смена плана снимает точку лайнапа (igl)
   onRoute:          /^route:/,       // раш: идёт по маршруту (brain-t)
   saveTask:         /^save$/,        // взгляд на посту; смена места после фрага: сейв (look, fight-state)
   plantSpot:        /^plantspot$/,   // эндгейм: носитель у точки планта (endgame)
@@ -219,6 +219,7 @@ var TASK_LEVEL = [   // сверху — важнее; первая подход
   {lv:11, kind:"бомба",              re:/^(flee|defuse|stopplant|antidefuse|plantspot)$/},
   {lv:10, kind:"выжить",             re:/^save/},
   {lv:9,  kind:"бой",                re:/^(contact|tradeR$|repos:killmove|repos:finish)/},   // (v469, п.25) добить раненого — тоже бой, контакт его не перебивает
+  {lv:8,  kind:"гранаты выхода",     re:/^lineup:exec$/},   // командные гранаты выхода выше fallback/endhunt, ниже боя
   {lv:8,  kind:"ретейк/сбор/ротация",re:/^(retake|gather|rotate$|rotate:|bombwatch|postplant|fetch$)/},
   {lv:7,  kind:"эндгейм/клатч",      re:/^(endhunt|hunt$|clutch)/},   // охота на последних — общий план команды, как и было (замок эндгейма)
   {lv:6,  kind:"перестановка в бою", re:/^(repos|probeHide$|ambush$|backstab$)/},   // (К1/К2, 18.11; v653 Ф4A) засада / заход в спину ниже contact — бой перебивает засаду
@@ -510,11 +511,12 @@ function setPost(b, pt, look, hold, tag){ var _ev = simEvIn("setPost", arguments
   var was = b && b.post ? b.post.tag : null, R = b ? setPostDo.apply(this, arguments) : {ok: setPostDo.apply(this, arguments), why: "нет бота"}, r = R.ok;
   if(!b){ simEvOut(_ev, r); return R; }
   var cur = b._task ? " (уровень " + b._task.lv + ")" : "";
-  if(r && tag !== was) dlog(b, "место", "задача «" + tag + "»" + cur + (was ? " вместо «" + was + "»" : "") + " — " + calloutName(pt.x, pt.y));
+  var actualTag = b.post ? b.post.tag : tag;
+  if(r && actualTag !== was) dlog(b, "место", "задача «" + actualTag + "»" + cur + (was ? " вместо «" + was + "»" : "") + " — " + calloutName(pt.x, pt.y));
   else if(!r){ var busy = String(b._task ? b._task.tag : (b.post && b.post.tag));
     dlog(b, "место", "отказ «" + tag + "»: занят «" + busy + "»" + cur, undefined, /^[^»]+$/.test(String(tag)) && /^[^»]+$/.test(busy) ? {ask: String(tag), busy: busy} : null); }
   // (Р3.3) ответ арбитра на заявку — отдельный ключ следа (_dlogA): тексты _dlog читает счёт ошибок движения (problem-watch), их не трогать
-  if(!r || tag !== was) dlog(b, "арбитр", "заявка «" + tag + "» ур. " + R.lv + ": " + (r ? "да" : "нет") + " — " + (R.why || "?"), "_dlogA");
+  if(!r || actualTag !== was) dlog(b, "арбитр", "заявка «" + tag + "» ур. " + R.lv + ": " + (r ? "да" : "нет") + " — " + (R.why || "?"), "_dlogA");
   simEvOut(_ev, r); simEvOut(simEvIn("setPostResult", [b,tag,R])); return R;
 }
 // (5) после временной задачи (ответ владельца 04.11, `docs/tasks/OWNER_ANSWERS_2026-11-04.md`): не «вернуться на пост», а оценить. Ушёл
@@ -564,12 +566,12 @@ function updatePost(b){
     };
     var arrived = b.post.tag === "plantspot" && teamTac.T && SITES[teamTac.T.site] ? (floorOk && onSite(SITES[teamTac.T.site], b.baseX, b.baseY) && d < 60) :
       b.post.tag === "defuse" ? (floorOk && d < DEFUSE_R - 8) :
-      b.post.tag === "lineup" ? (floorOk && d < LU_AT) :
+      taskProp(b.post.tag, "lineupTask") ? (floorOk && d < LU_AT) :
       (floorOk && d < POST_ARRIVE && (b.atPost || canView()));
     if(!b.atPost && !arrived && !b._climb && b.post.tag !== "plantspot" && b.post.tag !== "defuse"){
       if(b._apId !== b.post.id){ b._apId = b.post.id; b._apBest = d; b._apT = tick; }
       else if(d < b._apBest - 6){ b._apBest = d; b._apT = tick; }
-      else if(d < (b.post.tag === "lineup" ? Math.min(RUN_NEAR, 24) : 36) && tick - b._apT > 90 && floorOk && (b.post.tag === "lineup" || canView())){
+      else if(d < (taskProp(b.post.tag, "lineupTask") ? Math.min(RUN_NEAR, 24) : 36) && tick - b._apT > 90 && floorOk && (taskProp(b.post.tag, "lineupTask") || canView())){
         var lp = b.path && b.path.length ? b.path[b.path.length-1] : null;
         if(!lp || postArrivalFloorMatches(lp[2], b.z)) arrived = true;
       }
@@ -583,7 +585,7 @@ function updatePost(b){
         });
       }
     }
-    else if(b.atPost && (!floorOk || d > (b.post.tag === "lineup" ? LU_AT + 8 : 40) || (b.post.tag === "defuse" && d >= DEFUSE_R - 4))){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
+    else if(b.atPost && (!floorOk || d > (taskProp(b.post.tag, "lineupTask") ? LU_AT + 8 : 40) || (b.post.tag === "defuse" && d >= DEFUSE_R - 4))){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
   } else taskSetAtPost(b, false);
 }
 
