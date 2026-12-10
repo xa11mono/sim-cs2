@@ -70,7 +70,12 @@ function evalTacticalCoverage(W, simType, det, destW, err3d, err2d, dz) {
 const args = process.argv.slice(2);
 const arg = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 
-const DB = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'nades_ai', 'database.normalized.json'), 'utf8'));
+const DEFAULT_NADES_DIR = fs.existsSync(path.join(ROOT, 'data', 'nades_ai', 'database.normalized.json'))
+  ? path.join(ROOT, 'data', 'nades_ai')
+  : 'C:\\Projects\\sim-cs2-v647a\\data\\nades_ai';
+const NADES_DIR = arg('--nades-dir', DEFAULT_NADES_DIR);
+
+const DB = JSON.parse(fs.readFileSync(path.join(NADES_DIR, 'database.normalized.json'), 'utf8'));
 const LUS = DB.lineups;
 
 const worldCache = {};
@@ -125,7 +130,7 @@ function diagnose(lu, res, floorDiff, pre) {
 const INCOMPAT_SET = (() => {
   const s = new Set();
   try {
-    const c = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'nades_ai', 'audit_conflicts_exact.json'), 'utf8'));
+    const c = JSON.parse(fs.readFileSync(path.join(NADES_DIR, 'audit_conflicts_exact.json'), 'utf8'));
     (c.incompat_40_list || []).forEach(x => s.add(x.id));
     (c.far_7_instas || []).forEach(x => s.add(x.lineup_id || x.id));
   } catch (_) {}
@@ -218,6 +223,35 @@ function verifyOne(luId) {
   const detRadar = W.toRadar(r0.det[0], r0.det[1]);
   const tac = evalTacticalCoverage(W, simType, r0.det, destW, err3d, err2d, dz);
 
+  // Экспериментальный допуск позиционирования по чувствительности траектории (в юнитах CS2)
+  let posTolU = 4;
+  if (tac.verdict === 'effective') {
+    const tolSteps = [4, 8, 12, 16, 24, 32];
+    posTolU = 4;
+    for (const off of tolSteps) {
+      let okAll = true;
+      for (const [dx, dy] of [[off, 0], [-off, 0], [0, off], [0, -off]]) {
+        const rs = NP.nadeThrow({
+          type: simType,
+          pos: [pre.pos[0] + dx, pre.pos[1] + dy, pre.pos[2]],
+          yaw: lu.aim_angles.yaw,
+          pitch: lu.aim_angles.pitch,
+          strength,
+          duck: pre.duck,
+          vel: pre.vel,
+          jump: pre.jump,
+          spawn: pre.spawn != null ? pre.spawn : 0,
+        }, W.trace);
+        const e3 = Math.hypot(rs.det[0] - destW.x, rs.det[1] - destW.y, rs.det[2] - destW.z);
+        const e2 = Math.hypot(rs.det[0] - destW.x, rs.det[1] - destW.y);
+        const evs = evalTacticalCoverage(W, simType, rs.det, destW, e3, e2, rs.det[2] - destW.z);
+        if (evs.verdict !== 'effective') { okAll = false; break; }
+      }
+      if (okAll) posTolU = off;
+      else break;
+    }
+  }
+
   const refAir = (lu.video_timing && lu.video_timing.video_markers && lu.video_timing.video_markers.detonationMs != null && lu.video_timing.video_markers.releaseMs != null)
     ? +((lu.video_timing.video_markers.detonationMs - lu.video_timing.video_markers.releaseMs) / 1000).toFixed(3)
     : (lu.stats_canonical && lu.stats_canonical.avg_air_time_s != null ? +lu.stats_canonical.avg_air_time_s.toFixed(3) : null);
@@ -294,8 +328,13 @@ function verifyOne(luId) {
     aim_angles: lu.aim_angles,
     strength,
     jump: pre.jump,
+    jump_mech: !!(lu.mechanics && lu.mechanics.jump_throw),
+    spawn_used: pre.spawn != null ? pre.spawn : 0,
     duck: pre.duck,
+    pos_used: pre.pos.map(v => +v.toFixed(2)),
     vel_used: pre.vel.map(v => +v.toFixed(1)),
+    pos_tol_u: posTolU,
+    holds_used: (pre.holds_used || []).map(h => ({ k: h.key, s: h.startMs || 0, e: h.endMs })),
     expected_dest_world: [ +destW.x.toFixed(1), +destW.y.toFixed(1), +(destW.z || 0).toFixed(1) ],
     expected_dest_sim: [ lu.destination_sim_radar.x, lu.destination_sim_radar.y ],
     expected_trajectory_radar: expectedTrajRadar,
@@ -346,7 +385,7 @@ function main() {
   }
 
   const results = ids.map(verifyOne);
-  const outPath = arg('--out', path.join(ROOT, 'data', 'nades_ai', 'physics_bench_results.json'));
+  const outPath = arg('--out', path.join(NADES_DIR, 'physics_bench_results.json'));
 
   const causes = {};
   const tacCounts = {};

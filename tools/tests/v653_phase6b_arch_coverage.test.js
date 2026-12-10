@@ -312,12 +312,12 @@ test("Фаза 6B: Модульная изоляция (AD-01), инвариан
 
   await t.test("T6B.5 (LEG-07): активные метаморфные проверки meta_know (c4move, c4show, hidpos, teampose, histtac) на Mirage и Ancient", async () => {
     const cases = [
-      { map: "mirage", core: mirCore, args: ["--family=c4move", "--match=4", "--at=3184", "--probe", "--want=any", "--strict-applicable"], expect: /^чисто: ответы те же/ },
-      { map: "ancient", core: ancCore, args: ["--family=c4move", "--match=1", "--at=10648", "--probe", "--want=any", "--strict-applicable"], expect: /^чисто: ответы те же/ },
-      { map: "mirage", core: mirCore, args: ["--family=c4move", "--match=4", "--at=3184", "--ticks=240", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
-      { map: "ancient", core: ancCore, args: ["--family=c4move", "--match=1", "--at=10648", "--ticks=240", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
-      { map: "mirage", core: mirCore, args: ["--family=c4show", "--match=3", "--at=5184", "--ticks=160", "--positive", "--strict-applicable"], expect: /^положительная пройдена/ },
-      { map: "ancient", core: ancCore, args: ["--family=c4show", "--match=1", "--at=4374", "--ticks=160", "--positive", "--strict-applicable"], expect: /^положительная пройдена/ },
+      { map: "mirage", core: mirCore, args: ["--family=c4move", "--match=4", "--at=0", "--probe", "--want=c4hidden", "--strict-applicable"], expect: /^чисто: ответы те же/ },
+      { map: "ancient", core: ancCore, args: ["--family=c4move", "--match=3", "--at=0", "--probe", "--want=c4hidden", "--strict-applicable"], expect: /^чисто: ответы те же/ },
+      { map: "mirage", core: mirCore, args: ["--family=c4move", "--match=4", "--at=c4hidden", "--ticks=240", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
+      { map: "ancient", core: ancCore, args: ["--family=c4move", "--match=3", "--at=c4hidden", "--ticks=240", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
+      { map: "mirage", core: mirCore, args: ["--family=c4show", "--match=3", "--at=c4seen", "--ticks=160", "--positive", "--strict-applicable"], expect: /^положительная пройдена/ },
+      { map: "ancient", core: ancCore, args: ["--family=c4show", "--match=1", "--at=c4seen", "--ticks=160", "--positive", "--strict-applicable"], expect: /^положительная пройдена/ },
       { map: "mirage", core: mirCore, args: ["--family=hidpos", "--match=3", "--at=seek", "--ticks=160", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
       { map: "ancient", core: ancCore, args: ["--family=hidpos", "--match=3", "--at=seek", "--ticks=160", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },
       { map: "mirage", core: mirCore, args: ["--family=teampose", "--match=3", "--at=seek", "--ticks=160", "--strict-applicable"], expect: /^(чисто|нет различий за окно)/ },

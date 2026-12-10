@@ -35,9 +35,9 @@ test("D4.1: Индекс nades_ai_index.json на Mirage и Ancient (схема,
     const p = path.join(ROOT, "data/maps", map, "nades_ai_index.json");
     assert.ok(fs.existsSync(p), `Missing index: ${p}`);
     const sz = fs.statSync(p).size;
-    assert.ok(sz > 50000 && sz < 450000, `${map} index size out of expected bounds: ${sz}`);
+    assert.ok(sz > 50000 && sz < 700000, `${map} index size out of expected bounds: ${sz}`);
     const idx = JSON.parse(fs.readFileSync(p, "utf8"));
-    assert.equal(idx.schema, "nades-ai-runtime-v1");
+    assert.ok(idx.schema === "nades-ai-runtime-v2" || idx.schema === "nades-ai-runtime-v1", `${map} unexpected schema: ${idx.schema}`);
     assert.equal(idx.map, map);
     assert.ok(idx.sourceSha && idx.map3dSha);
     assert.ok(idx.lineups.length >= 450, `${map} lineups too few: ${idx.lineups.length}`);

@@ -242,7 +242,7 @@ function smokeHolePass(s, r, x1, y1, z1, x2, y2, z2){
 function smokeHoleParts(v, t){
   var ez = visFloorAt(v.x, v.y, v.z) + (v.crouching ? VIS_EYE.crouch : VIS_EYE.stand), tf = visFloorAt(t.x, t.y, t.z);
   var pass = function(zp){ for(var i=0;i<smokes.length;i++){ var s = smokes[i], r = smokeRadiusNow(s);
-      if(r > 8 && areaSegHits(s, r, v.x, v.y, t.x, t.y) && !smokeHolePass(s, r, v.x, v.y, ez, t.x, t.y, tf + zp)) return false; } return true; };
+      if(r > 8 && (s.z == null || (Math.max(ez, tf + zp) >= s.z - 24 && Math.min(ez, tf + zp) <= s.z + 128)) && areaSegHits(s, r, v.x, v.y, t.x, t.y) && !smokeHolePass(s, r, v.x, v.y, ez, t.x, t.y, tf + zp)) return false; } return true; };
   var B = t.crouching ? VIS_BODY.crouch : VIS_BODY.stand, body = false;
   for(var k = 0; k < B.length && !body; k++) body = pass(B[k]);
   return {head: pass(t.crouching ? VIS_HEAD.crouch : VIS_HEAD.stand), body: body};
@@ -315,7 +315,7 @@ function sectorCoverageEval(site, team){
     ents.forEach(function(ep){
       for(var i = 0; i < smokes.length; i++){
         var s = smokes[i], r = smokeRadiusNow(s);
-        if(r > 8 && segHitsCircle(pos.x, pos.y, ep.x, ep.y, s.x, s.y, r)){
+        if(r > 8 && (s.z == null || (pos.z == null && ep.z == null) || Math.max(pos.z != null ? pos.z : ep.z, ep.z != null ? ep.z : pos.z) >= s.z - 24 && Math.min(pos.z != null ? pos.z : ep.z, ep.z != null ? ep.z : pos.z) <= s.z + 128) && segHitsCircle(pos.x, pos.y, ep.x, ep.y, s.x, s.y, r)){
           activeHit = s;
           if(smokeRemainingSec(s) <= 2.2) expHit = true;
         }
@@ -362,7 +362,7 @@ function flashTeammateRisk(thrower, detPt, etaTicks){
     var d = Math.min(d0, d1);
     if(d > 950) return;
     var ezO = visBotZ(o) + VIS_EYE.stand;
-    var detZ = (detPt.z != null ? detPt.z : visFloorAt(detPt.x, detPt.y, o.z)) + VIS_EYE.stand;
+    var detZ = detPt.z != null ? detPt.z : visFloorAt(detPt.x, detPt.y, o.z) + VIS_EYE.stand;
     var visNow = hasVision(o.x, o.y, detPt.x, detPt.y, ezO, detZ);
     var visPred = hasVision(px, py, detPt.x, detPt.y, ezO, detZ);
     if(!visNow && !visPred) return;
@@ -383,7 +383,7 @@ function flashTeammateRisk(thrower, detPt, etaTicks){
 function mollyAreaEval(detPt, type){
   if(!detPt || detPt.x == null) return {radius: 0, allyDanger: false, smokedOut: false, escapeRoutes: 0};
   var r = fireRangePx(type || "molly");
-  var smokedOut = (smokes || []).some(function(sm){ return DM.hypot(sm.x - detPt.x, sm.y - detPt.y) < smokeRadiusNow(sm) + r * MOLLY_SMOKE_TOUCH; });
+  var smokedOut = (smokes || []).some(function(sm){ return DM.hypot(sm.x - detPt.x, sm.y - detPt.y) < smokeRadiusNow(sm) + r * MOLLY_SMOKE_TOUCH && (sm.z == null || detPt.z == null || (detPt.z >= sm.z - 32 && detPt.z <= sm.z + 128)); });
   var allyDanger = false;
   var esc = 0;
   for(var k = 0; k < 4; k++){

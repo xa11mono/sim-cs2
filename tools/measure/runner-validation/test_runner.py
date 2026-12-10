@@ -432,7 +432,8 @@ class Tests(Sandbox):
         # строгий движок (Firefox) — общий объект с лимитом; у обоих дерево назначено в объекты до запуска (вывод «released»)
         for engine, limited in (('node', False), ('firefox', True)):
             with self.subTest(engine=engine), patch.object(guard, 'STATE', str(self.folder / 'state.json')), \
-                 patch.object(guard, 'mem_mb', return_value=(16000, 14000)):
+                 patch.object(guard, 'mem_mb', return_value=(16000, 14000)), \
+                 patch.object(guard, '_windows_memory', return_value=SimpleNamespace(ullAvailPageFile=14000 * guard.MB)):
                 pool = self.pool(poll_s=0.1)
                 output = self.folder / ('gate_%s.txt' % engine)
                 pool.add({'name': 'sandbox', 'cmd': [sys.executable, '-c', 'print("released")'],

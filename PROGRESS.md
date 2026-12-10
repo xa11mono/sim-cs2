@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-10 (Фаза A0 фундаментальной переработки по концепции v6 завершена).
+Последнее обновление: 2026-12-10 (Фаза A фундаментальной переработки по концепции v6 завершена).
 
 ## 1. Состояние репозитория и окружения
 
@@ -8,6 +8,25 @@
 - Рабочая ветка: `v654-team-intel-v6` (от базового commit `a467437` ветки `v653-intelligence-audit`)
 - Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до отдельного разрешения
 - Сервер приёмки и визуальной проверки: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+
+## 3a. Итоги Фазы A (`nades.ai` целостность ID, кинематика, карантин и 3D-физика гранат — завершена)
+
+1. **Оффлайн-конвейер, ID и карантин (`DEF-V6-01`, `DEF-V6-02`, `DEF-V6-04`):**
+   - `tools/nades_ai/physics_bench.js`: добавлен расчёт экспериментальной чувствительности `pos_tol_u`, экспорт `jump_mech`, `spawn_used`, `pos_used`, `holds_used`; прогон `1083` лайнапов: `989 eff`, `20 partial`, `6 blocked_los`, `68 miss` (`Mirage p50=5.4u`, `Ancient p50=9.8u`). Подтверждено на 7 проблемных лайнапах, что промах воспроизводится и из эталонного `release_world_xyz` (без подгонки физики → честный карантин).
+   - `tools/nades_ai/export_for_mapset.py`: устранена обрезка `[:12]` (полный 24-hex ObjectId → `0` коллизий), добавлены `from.z/32` и `to.z/32` в `dkey`, сохранены `aim.{jump,mechJump,duck,spawn}`, `posTolPx`, `runup.{vz,mechJump,duck,spawn,relW,holds}`, `setup_z`, сформирован `data/maps/lineup_quarantine.json` (`1083`: `989 verified`, `20 uncertain`, `74 quarantined`), выполнена 3D-эквивалентная замена слотов комбо и отсев неполноценных (`Mirage 503 active / 27 quarantined / 153 combos`, `Ancient 498 active / 47 quarantined / 107 combos`, `0` ложных `conflict3d`).
+2. **Рантайм гранат и 3D-физика (`DEF-V6-03`, `DEF-V6-05`):**
+   - `engine/nades/lineups.js`: приоритет `byNaiId`, исключение `L.q` на входе индекса `naiIndex()`, в `naiLineupById()` и `luPhysicsValid()`, передача `L.to.z` и `L.naiId`.
+   - `engine/nades/plan.js`: `naiLineupById(sl.naiId || sl.lid)`, фильтр `lu.q`, `execSlotFlightTicks` читает `lu.tf`, передача `z` в `smokeCovered`.
+   - `engine/nades/flight.js`, `engine/nades/throw.js`: сохранение `spawn`/`duck` и `exact` 1-выстрельного `guess` в `nadeAim`; перенос `NAI_AIM._byId` внутрь `NAI_AIM` без новой глобальной переменной; сквозное `tz` в `nadeGuess`/`nadeSolve`/`throwNadeTry`/`nadesInAir`; 3D-проверки `smokeOut`, `ownFire`, `ownZone` через `navSameFloorZ` (Р-3б); коррекция `vz` для динамических `w_jump_throw` через `holds`.
+   - `engine/nades/smoke.js`, `engine/nades/throw-checks.js`, `engine/match/damage.js`: 3D-фильтры по Z для `smokeHoleParts`, `sectorCoverageEval`, `mollyAreaEval`, исправление двойного `+ VIS_EYE.stand` в `flashTeammateRisk`, 3D-разгон дыма от HE, сохранение `from.z` и `navAt(..., t.from.z)` в `runupStart`.
+   - Пересчитаны `data/maps/mirage/nadeguess.json` (`424` precomputed) и `data/maps/ancient/nadeguess.json` (`212` precomputed), пересобраны `dist/sim-*.html`, `dist/core-*.js`, `mirage-radar.html`, `ancient-radar.html`.
+3. **Верификация Фазы A:**
+   - `node tools/sim.js check`: `EXIT 0` (`0` нарушений `owners.json`, `0` новых Р-1..Р-17, `0` FoW, `0` ошибок TS).
+   - `tools/tests/v654_phaseA_nades_3d.test.js`: **`4/4 PASS`** (0 коллизий, 100% резолв `153`/`107` комбо, 0 карантинных в рандоме, `lu.tf`, Level 1B в `dist/core` Mirage `503/503` = `100.0%` и Ancient `497/498` = `99.8%`, 3D дым/молотов/HE).
+   - `tools/tests/v654_build_parity.test.js`: **`4/4 PASS`**; `tools/tests/v654_v653_regression_guard.test.js`: **`4/4 PASS`**.
+   - Обновлены тесты `tools/tests/v652_d4_nades_tactics.test.js` (`3/3 PASS`, схема `nades-ai-runtime-v2` и новый размер с `holds`/`quarantined`), `tools/tests/v653_phase6b_arch_coverage.test.js` (`T6B.5`: `--at=c4hidden`/`--at=c4seen` и `--want=c4hidden`) и mock `_windows_memory` в `tools/measure/runner-validation/test_runner.py` (`node tools/sim.js l0`: `8/8 PASS` за `16.6 с`).
+   - Все `14/14` файлов `v650_unit_tests` (`33/33 PASS`), `diag_tests`, `aim_tests`, и все `16/16` файлов `v653_tests` (`75/75 PASS` при `--test-concurrency=4`) подтверждены зелёными.
+4. **Следующий шаг:** Фаза B (`DEF-V6-06..08`, FoW `assist.js`: точность позиции `Lineup`, прерывание под угрозой `b._sawEnemy`, 3D-пригодность постов `postSpotValid3D`, 3D `openLook`, `routeAim` и 3D `knownSegCost`).
 
 ## 3. Итоги Фазы A0 (подготовка, baseline `a467437`, реестры и защитные тесты — завершена)
 

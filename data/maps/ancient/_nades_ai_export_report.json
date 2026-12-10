@@ -1,19 +1,18 @@
 {
   "map": "ancient",
-  "out_path": "C:\\Projects\\sim-cs2-v647a\\scratch\\v651-perf\\data\\maps\\ancient\\nades_ai_index.json",
-  "size_bytes": 351843,
+  "out_path": "C:\\Projects\\sim-cs2-v647a\\scratch\\v653-intelligence-audit\\data\\maps\\ancient\\nades_ai_index.json",
+  "size_bytes": 455322,
   "lineups_total": 546,
-  "lineups_kept": 501,
-  "lineups_moving": 196,
+  "lineups_kept": 498,
+  "lineups_quarantined": 47,
+  "lineups_moving": 185,
   "lineups_pickup_only": 0,
   "lineups_rejected": {
-    "tactical_miss": 41,
-    "tactical_blocked_los": 2,
-    "dedup_duplicate": 2
+    "tactical_blocked_los": 5,
+    "tactical_miss": 42,
+    "dedup_duplicate": 1
   },
   "combos_total": 107,
-  "combos_kept": 106,
-  "combos_rejected": {
-    "fully_effective": 1
-  }
+  "combos_kept": 107,
+  "combos_rejected": {}
 }

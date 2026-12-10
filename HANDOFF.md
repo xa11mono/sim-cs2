@@ -1,7 +1,7 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
 Дата обновления: 2026-12-10.
-Текущий этап: **Фаза A0 завершена, переход к Фазе A (`nades.ai` целостность ID/экспорт/карантин/3D гранаты)** (ветка `v654-team-intel-v6` от `a467437`; `v652-x20`/`main` не тронуты).
+Текущий этап: **Фаза A завершена (`nades.ai` целостность ID, кинематика, карантин `1083` записей, `lu.tf` и 3D-физика гранат), переход к Фазе B (точность пространственных целей, прерывание под угрозой, 3D-валидация постов, FoW `assist.js`)** (ветка `v654-team-intel-v6` от `a467437`; `v652-x20`/`main` не тронуты).
 
 ## 1. Рабочая точка и правила изоляции
 
@@ -15,7 +15,8 @@
 ## 1a. Состояние Фаз A0–F (`v654`)
 
 - **Фаза A0:** завершена (`v654_build_parity.test.js` `4/4 PASS`, `v654_v653_regression_guard.test.js` `4/4 PASS`, `doc_links.js` `0` ошибок).
-- **Следующая точка продолжения:** Фаза A (`tools/nades_ai/physics_bench.js`, `tools/nades_ai/export_for_mapset.py`, реестр карантина Фазы A, `engine/nades/lineups.js`, `engine/nades/plan.js`, `engine/nades/throw.js`, `engine/nades/smoke.js`, `engine/nades/throw-checks.js`, `engine/match/damage.js`).
+- **Фаза A:** завершена (`v654_phaseA_nades_3d.test.js` `4/4 PASS`, `v654_build_parity` `4/4`, `v654_v653_regression_guard` `4/4`, `v650_unit_tests` `14/14` файлов `33/33`, `v653_tests` `16/16` файлов `57/57`, `sim.js check` `EXIT 0`). Пересчитаны индексы (`Mirage 503/503`, `Ancient 497/498` Level 1B), `data/maps/lineup_quarantine.json` (`989/20/74`), `nadeguess.json` и все сборки.
+- **Следующая точка продолжения:** Фаза B (`engine/nades/throw-checks.js`, `engine/nades/plan.js`, `engine/nades/lineups.js`, `engine/nades/throw.js`, `engine/bot/task.js`, `engine/bot/move.js`, `engine/team/ct-setup.js`, `engine/bot/look-peek.js`, `engine/nav/path-search.js`, `engine/bot/assist.js` + новый тест точности целей Фазы B).
 
 ## 2. Результаты Фазы 0
 

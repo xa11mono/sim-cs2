@@ -235,7 +235,7 @@
       return { exy: exy, dz: dz, sc: sc, lvOk: lvOk };
     }
     function tryOne(pitch, s, jump) {
-      var r = nadeThrow({ type: type, pos: from, yaw: yaw, pitch: pitch, strength: s, duck: o.duck, vel: vel, jump: jump, spawn: 0 }, trace);
+      var r = nadeThrow({ type: type, pos: from, yaw: yaw, pitch: pitch, strength: s, duck: o.duck, vel: vel, jump: jump, spawn: o.spawn || 0 }, trace);
       var Q = score(r), exy = Q.exy, dz = Q.dz, sc = Q.sc, lvOk = Q.lvOk;
       if (pool && sc <= ROB_OK) pool.push({ yaw: yaw, pitch: pitch, s: s, jump: !!jump, t: r.t, sc: sc });
       var ceil = r.bounces.some(function (q) { return q[3] === 'wall' && q[6] < -0.5; });
@@ -273,7 +273,7 @@
     function steady(c) {
       var dY = o.robust[0], dP = o.robust[1];
       return [[dY, 0], [-dY, 0], [0, dP], [0, -dP]].every(function (d) {
-        var r = nadeThrow({ type: type, pos: from, yaw: c.yaw + d[0], pitch: c.pitch + d[1], strength: c.s, duck: o.duck, vel: vel, jump: c.jump, spawn: 0 }, trace);
+        var r = nadeThrow({ type: type, pos: from, yaw: c.yaw + d[0], pitch: c.pitch + d[1], strength: c.s, duck: o.duck, vel: vel, jump: c.jump, spawn: o.spawn || 0 }, trace);
         return score(r).sc <= ROB_OK; });
     }
     function forceBest(c) { var keep = AIM_SAME, pl = pool; AIM_SAME = -1; pool = null; yaw = c.yaw; best = null; tryOne(c.pitch, c.s, c.jump); AIM_SAME = keep; pool = pl; }
@@ -319,6 +319,12 @@
     // вышло не хуже o.guessOk — это и есть ответ, иначе — полный перебор (он может только улучшить найденное)
     if (o.guess) {
       var g = o.guess, locY = vel ? 2 : AIM_LOCAL_YAW, locP = vel ? 3 : AIM_LOCAL_PIT, locStep = vel ? 1 : 0.5;
+      if (g.exact) {
+        yaw = g.yaw;
+        tryOne(g.pitch, g.strength, g.jump);
+        yaw = yaw0;
+        if (best && best.sc <= (o.guessOk != null ? o.guessOk : AIM_JUMP_IF)) return finish();
+      }
       for (var gy = -locY; gy <= locY + 1e-9; gy += locStep) { yaw = g.yaw + gy;
         for (var gp = -locP; gp <= locP + 1e-9; gp += locStep) tryOne(g.pitch + gp, g.strength, g.jump); }
       yaw = yaw0;

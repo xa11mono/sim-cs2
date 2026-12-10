@@ -17,7 +17,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_WORK = os.path.abspath(os.path.join(HERE, '..', '..'))
-DEFAULT_NADES_DIR = r'C:\Projects\sim-cs2-v647a\data\nades_ai'
+_LOCAL_NADES_DIR = os.path.join(REPO_WORK, 'data', 'nades_ai')
+DEFAULT_NADES_DIR = _LOCAL_NADES_DIR if os.path.exists(os.path.join(_LOCAL_NADES_DIR, 'database.normalized.json')) else r'C:\Projects\sim-cs2-v647a\data\nades_ai'
+DEFAULT_PB_PATH = os.path.join(REPO_WORK, 'rebuild', 'v654-audit', 'physics_bench_v654.json')
+DEFAULT_QUARANTINE_PATH = os.path.join(REPO_WORK, 'data', 'maps', 'lineup_quarantine.json')
 MAPS_DIR = os.path.join(REPO_WORK, 'data', 'maps')
 
 TYPE_MAP = {
@@ -114,12 +117,18 @@ def r2(v):
     return round(float(v), 2)
 
 
-def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, src_sha):
+def r3(v):
+    return round(float(v), 3)
+
+
+def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, src_sha, quarantine_entries):
     map_dir = os.path.join(MAPS_DIR, map_name)
     if not os.path.isdir(map_dir):
         raise RuntimeError(f'Missing map dir: {map_dir}')
     m3d_path = os.path.join(map_dir, 'map3d.json')
     m3d_sha = sha1_file(m3d_path) if os.path.exists(m3d_path) else 'none'
+    flight_path = os.path.join(REPO_WORK, 'engine', 'nades', 'flight.js')
+    flight_sha = sha1_file(flight_path) if os.path.exists(flight_path) else 'none'
 
     raw_lineups = db.get('lineups', {})
     lu_iter = raw_lineups.values() if isinstance(raw_lineups, dict) else raw_lineups
@@ -129,6 +138,8 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
         rejected_reasons[reason] = rejected_reasons.get(reason, 0) + 1
 
     dedup = {}
+    quarantined_out = []
+    seen_ids = set()
     total_map_lineups = 0
     for lu in lu_iter:
         if lu.get('map') != map_name:
@@ -136,57 +147,136 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
         total_map_lineups += 1
         lid = lu.get('id')
         pb = pb_by_id.get(lid)
+        side = 'CT' if str(lu.get('side') or '').upper() == 'CT' else 'T'
+        ntype = canon_type(lu.get('sim_nade_type') or lu.get('grenade_type'), side)
+        sf = lu.get('setup_sim_radar') or {}
+        df = lu.get('destination_sim_radar') or {}
+        aim_src = (pb.get('aim_angles') if pb else None) or lu.get('aim_angles') or {}
+        mech = lu.get('mechanics') or {}
+        movement = str(mech.get('movement') or 'none')
+        full_prov_id = str(lu.get('provider_id') or lid.split(':')[-1])
+        uid = 'nai_' + full_prov_id
+
+        tc_raw = pb.get('tactical_coverage') if pb else None
+        tac_cov = tc_raw.get('verdict') if isinstance(tc_raw, dict) else tc_raw
+        coords_ok = (
+            all(isinstance(sf.get(k), (int, float)) and math.isfinite(sf.get(k)) for k in ('x', 'y')) and
+            all(isinstance(df.get(k), (int, float)) and math.isfinite(df.get(k)) for k in ('x', 'y')) and
+            isinstance(aim_src.get('yaw'), (int, float)) and isinstance(aim_src.get('pitch'), (int, float)) and
+            ntype in ('smoke', 'flash', 'he', 'molly', 'inc')
+        )
+
+        # Регистрация в едином реестре карантина
+        q_status = 'verified' if tac_cov == 'effective' else ('uncertain' if tac_cov == 'partial' else 'quarantined')
+        q_reason = None
+        if not pb:
+            q_reason = 'no_physics_bench'
+            q_status = 'quarantined'
+        elif not coords_ok:
+            q_reason = 'invalid_coords_or_aim'
+            q_status = 'quarantined'
+        elif q_status == 'quarantined':
+            q_reason = pb.get('cause') or f'tactical_{tac_cov}'
+
+        quarantine_entries[lid] = {
+            'naiId': lid,
+            'id': uid,
+            'map': map_name,
+            'team': side,
+            'type': ntype,
+            'title': lu.get('title') or f"{lu.get('origin_callout','')} -> {lu.get('destination_callout','')}",
+            'mv': movement,
+            'tech': lu.get('technique') or '',
+            'status': q_status,
+            'reason': q_reason,
+            'category': pb.get('category') if pb else 'unknown',
+            'err3d': r1(pb.get('det_err_3d_u') or 0.0) if pb else None,
+            'posTolU': int(pb.get('pos_tol_u') or 4) if pb else 4,
+            'map3dSha': m3d_sha,
+            'flightSha': flight_sha,
+            'affectedCombos': [],
+        }
+
         if not pb:
             reject('no_physics_bench')
             continue
-        tc_raw = pb.get('tactical_coverage')
-        tac_cov = tc_raw.get('verdict') if isinstance(tc_raw, dict) else tc_raw
         if tac_cov not in ('effective', 'partial'):
             reject(f'tactical_{tac_cov}')
+            if coords_ok:
+                setup_z_q = pb.get('nearest_m3_floor_z')
+                if setup_z_q is None:
+                    setup_z_q = sf.get('z', 0)
+                quarantined_out.append({
+                    'id': uid,
+                    'naiId': lid,
+                    'team': side,
+                    'type': ntype,
+                    'site': infer_site(lu),
+                    'trigger': infer_trigger(lu, lid in insta_ids or ('insta' in str(lu.get('canonical_path') or '').lower())),
+                    'origin': lu.get('origin_callout') or '',
+                    'dest': lu.get('destination_callout') or '',
+                    'from': {'x': r1(sf['x']), 'y': r1(sf['y']), 'z': r1(setup_z_q)},
+                    'to': {'x': r1(df['x']), 'y': r1(df['y']), 'z': r1(df.get('z', 0))},
+                    'mv': movement,
+                    'st': tac_cov or 'miss',
+                    'err': r1(pb.get('det_err_3d_u') or 0.0),
+                    'tf': r2(pb.get('air_time_sim_s') or 0.0),
+                    'aim': {
+                        'yaw': r2(aim_src['yaw']),
+                        'pitch': r2(aim_src['pitch']),
+                        'strength': float(pb.get('strength', 1.0)),
+                        'jump': bool(pb.get('jump', False)),
+                        'mechJump': bool(mech.get('jump_throw', False)),
+                        'duck': bool(pb.get('duck', mech.get('stance') == 'crouching')),
+                        'spawn': float(pb.get('spawn_used') or 0.0),
+                    },
+                    'q': 1,
+                    'qReason': q_reason,
+                })
             continue
-        sf = lu.get('setup_sim_radar') or {}
-        df = lu.get('destination_sim_radar') or {}
-        if not all(isinstance(sf.get(k), (int, float)) and math.isfinite(sf.get(k)) for k in ('x', 'y')) or \
-           not all(isinstance(df.get(k), (int, float)) and math.isfinite(df.get(k)) for k in ('x', 'y')):
+        if not coords_ok:
             reject('invalid_coords')
             continue
 
-        side = 'CT' if str(lu.get('side') or '').upper() == 'CT' else 'T'
-        ntype = canon_type(lu.get('sim_nade_type') or lu.get('grenade_type'), side)
-        if ntype not in ('smoke', 'flash', 'he', 'molly', 'inc'):
-            reject('unknown_type')
-            continue
-
-        aim_src = pb.get('aim_angles') or lu.get('aim_angles') or {}
-        if not isinstance(aim_src.get('yaw'), (int, float)) or not isinstance(aim_src.get('pitch'), (int, float)):
-            reject('missing_aim')
-            continue
-
-        mech = lu.get('mechanics') or {}
-        movement = str(mech.get('movement') or 'none')
         vel = pb.get('vel_used') or [0, 0, 0]
         hspd = math.hypot(float(vel[0] or 0), float(vel[1] or 0))
+        vz = float(vel[2] or 0)
+        holds_used = pb.get('holds_used') or []
+        pos_used = pb.get('pos_used') or pb.get('actual_release_pos_world')
         runup = None
-        if movement != 'none' and hspd > 8.0:
+        if movement != 'none' and (hspd > 8.0 or abs(vz) > 1.0 or holds_used):
             runup = {
-                'dir': [round(float(vel[0]) / hspd, 4), round(float(vel[1]) / hspd, 4)],
+                'dir': [round(float(vel[0]) / hspd, 4), round(float(vel[1]) / hspd, 4)] if hspd > 1e-3 else [1.0, 0.0],
                 'speed': round(hspd, 1),
+                'vz': round(vz, 1),
                 'walk': (movement == 'walk'),
-                'jump': bool(pb.get('jump', mech.get('jump_throw', False))),
-                'yaw': r2(aim_src['yaw']),
-                'pitch': r2(aim_src['pitch']),
+                'jump': bool(pb.get('jump', False)),
+                'mechJump': bool(mech.get('jump_throw', False)),
+                'duck': bool(pb.get('duck', mech.get('stance') == 'crouching')),
+                'spawn': float(pb.get('spawn_used') or 0.0),
+                'yaw': float(aim_src['yaw']),
+                'pitch': float(aim_src['pitch']),
                 'strength': float(pb.get('strength', 1.0)),
                 'err': r1(pb.get('det_err_3d_u') or 0.0),
             }
+            if pos_used and len(pos_used) >= 3:
+                runup['relW'] = [r3(pos_used[0]), r3(pos_used[1]), r3(pos_used[2])]
+            if holds_used:
+                runup['holds'] = holds_used
 
-        setup_z = pb.get('nearest_m3_floor_z')
-        if setup_z is None:
-            setup_z = sf.get('z', 0)
+        # Реальная высота стояния игрока (вкл. крышу T Roof / ящики), а не m3Floor под крышей
+        if movement == 'none' and pos_used and len(pos_used) >= 3:
+            setup_z = float(pos_used[2])
+        else:
+            setup_z = pb.get('setup_z')
+            if setup_z is None:
+                setup_z = sf.get('z', 0)
 
         det_radar = pb.get('sim_det_radar') or [df['x'], df['y']]
         is_insta = lid in insta_ids or ('insta' in str(lu.get('canonical_path') or '').lower())
+        pos_tol_px = round(max(4.0, float(pb.get('pos_tol_u') or 4.0)) / 2.5, 2)
         entry = {
-            'id': 'nai_' + str(lu.get('provider_id') or lid.split(':')[-1])[:12],
+            'id': uid,
             'naiId': lid,
             'team': side,
             'type': ntype,
@@ -194,22 +284,27 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
             'trigger': infer_trigger(lu, is_insta),
             'origin': lu.get('origin_callout') or '',
             'dest': lu.get('destination_callout') or '',
-            'from': {'x': r1(sf['x']), 'y': r1(sf['y']), 'z': r1(setup_z)},
-            'to': {'x': r1(df['x']), 'y': r1(df['y']), 'z': r1(df.get('z', 0))},
+            'from': {'x': r3(sf['x']), 'y': r3(sf['y']), 'z': r3(setup_z)},
+            'to': {'x': r2(df['x']), 'y': r2(df['y']), 'z': r2(df.get('z', 0))},
             'det': [r1(det_radar[0]), r1(det_radar[1])],
             'mv': movement,
             'pickupOnly': bool(lu.get('cross_side_pickup_flag', False)),
             'st': tac_cov,
             'err': r1(pb.get('det_err_3d_u') or 0.0),
             'tf': r2(pb.get('air_time_sim_s') or 0.0),
+            'posTolPx': pos_tol_px,
             'aim': {
-                'yaw': r2(aim_src['yaw']),
-                'pitch': r2(aim_src['pitch']),
+                'yaw': float(aim_src['yaw']),
+                'pitch': float(aim_src['pitch']),
                 'strength': float(pb.get('strength', 1.0)),
-                'jump': bool(pb.get('jump', mech.get('jump_throw', False))),
+                'jump': bool(pb.get('jump', False)),
+                'mechJump': bool(mech.get('jump_throw', False)),
                 'duck': bool(pb.get('duck', mech.get('stance') == 'crouching')),
+                'spawn': float(pb.get('spawn_used') or 0.0),
             },
         }
+        if movement == 'none' and pos_used and len(pos_used) >= 3:
+            entry['relW'] = [r3(pos_used[0]), r3(pos_used[1]), r3(pos_used[2])]
         if runup:
             entry['runup'] = runup
 
@@ -218,8 +313,10 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
             ntype,
             round(entry['from']['x'] / 6.0),
             round(entry['from']['y'] / 6.0),
+            round(entry['from']['z'] / 32.0),
             round(entry['to']['x'] / 6.0),
             round(entry['to']['y'] / 6.0),
+            round(entry['to']['z'] / 32.0),
         )
         prev = dedup.get(dkey)
         score_cur = (1 if tac_cov == 'effective' else 0, -entry['err'])
@@ -233,6 +330,9 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
 
     kept_lineups = list(dedup.values())
     kept_by_nai = {e['naiId']: e for e in kept_lineups}
+    for e in kept_lineups:
+        assert e['id'] not in seen_ids, f"Duplicate lineup id detected: {e['id']}"
+        seen_ids.add(e['id'])
 
     # Обработка combos
     raw_combos = db.get('combos', {})
@@ -260,21 +360,40 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
             seq_map[sq.get('slot_index')] = sq
 
         slots_out = []
+        used_nai_in_combo = set()
         missing_slot = False
         for sl in (co.get('slots') or []):
             orig_id = sl.get('lineup_id')
+            if orig_id in quarantine_entries:
+                quarantine_entries[orig_id]['affectedCombos'].append(cid)
             use_id = alt_map.get(orig_id, orig_id)
             lu_entry = kept_by_nai.get(use_id)
+            if lu_entry and lu_entry['st'] != 'effective':
+                # Не брать partial при наличии 3D-эквивалентного effective
+                lu_entry = None
             if not lu_entry:
-                # попробуем запасной поиск по (side, type, dest_callout)
+                # 3D-эквивалентная замена: совпадают team, type, |dz| <= 64u, d2d <= 120u (48px), effective, без дублей в комбо
                 st = canon_type(sl.get('sim_nade_type') or sl.get('grenade_type'), side)
                 dc = sl.get('destination_callout') or ''
-                cand = [e for e in kept_lineups if e['team'] == side and e['type'] == st and e['dest'] == dc]
-                cand.sort(key=lambda e: (0 if e['st'] == 'effective' else 1, e['err']))
-                lu_entry = cand[0] if cand else None
+                dest_r = sl.get('destination_sim_radar') or {}
+                tx, ty, tz = dest_r.get('x'), dest_r.get('y'), dest_r.get('z', 0)
+                cand = []
+                for e in kept_lineups:
+                    if e['team'] != side or e['type'] != st or e['st'] != 'effective' or e['naiId'] in used_nai_in_combo:
+                        continue
+                    if tx is not None and ty is not None:
+                        d2u = math.hypot((e['to']['x'] - tx) * 2.5, (e['to']['y'] - ty) * 2.5)
+                        dzu = abs((e['to'].get('z', 0) or 0) - (tz or 0))
+                        if d2u <= 120.0 and dzu <= 64.0:
+                            cand.append((0 if e['dest'] == dc else 1, d2u, e['err'], e))
+                    elif e['dest'] == dc:
+                        cand.append((0, 0.0, e['err'], e))
+                cand.sort(key=lambda x: (x[0], x[1], x[2]))
+                lu_entry = cand[0][3] if cand else kept_by_nai.get(use_id)
             if not lu_entry:
                 missing_slot = True
                 continue
+            used_nai_in_combo.add(lu_entry['naiId'])
             sq = seq_map.get(sl.get('slot_index')) or {}
             slots_out.append({
                 'idx': sl.get('slot_index', len(slots_out)),
@@ -288,12 +407,24 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
                 'dt': r1(sec_val(sq.get('interval_from_prev_sec')) or sec_val(sl.get('from_previous_seconds'))),
                 'clk': r1(sec_val(sq.get('clock_sec')) or sec_val(sl.get('usual_clock_seconds'))),
                 'crit': (lu_entry['type'] == 'smoke'),
-                'replaced': (use_id != orig_id),
+                'replaced': (lu_entry['naiId'] != orig_id),
             })
 
         if len(slots_out) < 2:
             combos_rejected[c_status or 'too_few_valid_slots'] = combos_rejected.get(c_status or 'too_few_valid_slots', 0) + 1
             continue
+
+        # Проверка реального 3D-конфликта smoke + molly в одном комбо (Z-цилиндр [sm.z - 24, sm.z + 128])
+        has_conflict_3d = False
+        smks = [s for s in slots_out if s['type'] == 'smoke']
+        fires = [s for s in slots_out if s['type'] in ('molly', 'inc')]
+        for sm in smks:
+            for fi in fires:
+                d2px = math.hypot(sm['to']['x'] - fi['to']['x'], sm['to']['y'] - fi['to']['y'])
+                dz_u = (fi['to'].get('z', 0) or 0) - (sm['to'].get('z', 0) or 0)
+                if d2px <= 112.0 and (-24.0 <= dz_u <= 128.0):
+                    has_conflict_3d = True
+                    fi['beforeSmoke'] = True
 
         tcl = tcl_by_id.get(cid) or {}
         tac_ids = [x['tactic_id'] for x in (tcl.get('tTactics_links') or []) if x.get('score', 0) >= 2][:6]
@@ -323,18 +454,30 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
             'setups': setup_ids,
             'slots': slots_out,
             'partial': partial_variants,
+            'conflict3d': has_conflict_3d,
         })
+
+    # Проверка 100% ссылочной целостности combos -> lineups
+    kept_by_id = {e['id']: e for e in kept_lineups}
+    assert len(kept_by_id) == len(kept_lineups), "ID collision in kept_lineups"
+    for co in combos_out:
+        for sl in co['slots']:
+            assert sl['naiId'] in kept_by_nai and sl['lid'] in kept_by_id, f"Broken combo slot link {sl['naiId']}"
+            assert kept_by_nai[sl['naiId']]['id'] == sl['lid'], f"Mismatched lid vs naiId {sl['lid']}"
 
     # Сортируем стабильно для воспроизводимости сборки
     kept_lineups.sort(key=lambda x: (x['team'], x['site'], x['type'], x['id']))
+    quarantined_out.sort(key=lambda x: (x['team'], x['site'], x['type'], x['id']))
     combos_out.sort(key=lambda x: (x['team'], x['site'], x['id']))
 
     payload = {
-        'schema': 'nades-ai-runtime-v1',
+        'schema': 'nades-ai-runtime-v2',
         'map': map_name,
         'sourceSha': src_sha,
         'map3dSha': m3d_sha,
+        'flightSha': flight_sha,
         'lineups': kept_lineups,
+        'quarantined': quarantined_out,
         'combos': combos_out,
     }
     out_path = os.path.join(map_dir, 'nades_ai_index.json')
@@ -347,6 +490,7 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
         'size_bytes': os.path.getsize(out_path),
         'lineups_total': total_map_lineups,
         'lineups_kept': len(kept_lineups),
+        'lineups_quarantined': len(quarantined_out),
         'lineups_moving': sum(1 for x in kept_lineups if 'runup' in x),
         'lineups_pickup_only': sum(1 for x in kept_lineups if x['pickupOnly']),
         'lineups_rejected': rejected_reasons,
@@ -363,12 +507,14 @@ def export_map(map_name, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, sr
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--nades-dir', default=DEFAULT_NADES_DIR)
+    ap.add_argument('--pb-path', default=DEFAULT_PB_PATH)
+    ap.add_argument('--quarantine-out', default=DEFAULT_QUARANTINE_PATH)
     ap.add_argument('--maps', nargs='+', default=['mirage', 'ancient'])
     args = ap.parse_args()
 
     nd = args.nades_dir
     db_path = os.path.join(nd, 'database.normalized.json')
-    pb_path = os.path.join(nd, 'physics_bench_full_final.json')
+    pb_path = args.pb_path if os.path.exists(args.pb_path) else os.path.join(nd, 'physics_bench_full_final.json')
     cia_path = os.path.join(nd, 'combo_insta_audit_after.json')
     tcl_path = os.path.join(nd, 'tactic_combo_links.json')
 
@@ -391,10 +537,27 @@ def main():
 
     tcl_by_id = {x['combo_id']: x for x in tcl if isinstance(x, dict) and 'combo_id' in x}
 
+    quarantine_entries = {}
     reports = []
     for m in args.maps:
-        reports.append(export_map(m, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, src_sha))
-    print(json.dumps(reports, ensure_ascii=False, indent=2))
+        reports.append(export_map(m, db, pb_by_id, cia_combo_by_id, insta_ids, tcl_by_id, src_sha, quarantine_entries))
+
+    q_payload = {
+        'schema': 'nades-ai-quarantine-v1',
+        'pbSource': os.path.relpath(pb_path, REPO_WORK).replace('\\', '/'),
+        'summary': {
+            'total': len(quarantine_entries),
+            'verified': sum(1 for v in quarantine_entries.values() if v['status'] == 'verified'),
+            'uncertain': sum(1 for v in quarantine_entries.values() if v['status'] == 'uncertain'),
+            'quarantined': sum(1 for v in quarantine_entries.values() if v['status'] == 'quarantined'),
+        },
+        'entries': quarantine_entries,
+    }
+    os.makedirs(os.path.dirname(args.quarantine_out), exist_ok=True)
+    with open(args.quarantine_out, 'w', encoding='utf-8') as f:
+        json.dump(q_payload, f, ensure_ascii=False, indent=2)
+
+    print(json.dumps({'reports': reports, 'quarantine': q_payload['summary']}, ensure_ascii=False, indent=2))
 
 
 if __name__ == '__main__':

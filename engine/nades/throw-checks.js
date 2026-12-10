@@ -181,7 +181,7 @@ function assignNadeDo(b, type, target, why, opts){
     x: target.x,
     y: target.y,
     z: target.z != null ? target.z : (typeof navOnlyZ === "function" ? navOnlyZ(target.x, target.y, b.z) : null),
-    from: opts.from ? {x: opts.from.x, y: opts.from.y, z: opts.from.z} : null,
+    from: opts.from ? {x: opts.from.x, y: opts.from.y, z: opts.from.z != null ? opts.from.z : null} : null,
     until: opts.until != null ? opts.until : defUntil,
     notBefore: opts.notBefore || 0,
     why: why || "",
@@ -331,7 +331,7 @@ function nadeRunPlan(b, t){ var _ev = simEvIn("nadeRunPlan", arguments);
 var RUN_STRAIGHT = 1.2;   // проектное число
 function runupStart(b, t, R){
   var geom=m3(), trace=nadeTraceFn();
-  var releaseNav=navAt(t.from.x,t.from.y,b.z);
+  var releaseNav=navAt(t.from.x,t.from.y,t.from.z != null ? t.from.z : b.z);
   var maximum=SPEED*weaponSpeedMul(b)*PX_UNITS*(R.walk ? WALK_SPEED_FRAC : 1);
   if(maximum<R.speed*RUN_V) return null;
   var speed=0, distance=0;
@@ -433,7 +433,7 @@ function updateNadeTask1(b){
       if((onSite(Sx, b.x, b.y) || dB < 450) && DM.hypot(t.from.x-Sx.x, t.from.y-Sx.y) > dB + 200){ nadeTaskEnd(b, "сайт взят, точка позади", 1, true); return; }
     }
     var d = DM.hypot(t.x-b.x, t.y-b.y);
-    if(t.type === "smoke" && smokeCovered(t.x, t.y, b.team)){ nadeTaskEnd(b, "дым уже стоит", 0); return; }
+    if(t.type === "smoke" && smokeCovered(t.x, t.y, b.team, t.z)){ nadeTaskEnd(b, "дым уже стоит", 0); return; }
     // (док 6, п.1: kyousuke шёл на Connector, контакт увёл его на B Short — и он пошёл назад на Connector) хозяин цели ушёл — точка броска
     // той же цели пересматривается раз в 0,5 с: ближе по пути — туда
     if(t.from && t.luL && tick % 128 === 0 && DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY) > 64){

@@ -21,9 +21,9 @@ function nadeTraceFn(){ var M = m3(); return function(A, B, r, surface){ return 
 // соседней точки (уточняется рядом с ним, nadeAim o.guess)
 var NADE_SOLVE_PAID = {};
 function nadeSolveRoundReset(){ NADE_SOLVE_PAID = {}; }
-function nadeSolve(type, x, y, z, tx, ty, duck, wide, guess, vel){
+function nadeSolve(type, x, y, z, tx, ty, duck, wide, guess, vel, tz){
   var M = m3(); if(!M) return null;
-  var key = type+"|"+x+","+y+","+z+"|"+tx+","+ty+(duck ? "d" : "")+(wide ? "w" : "")+(guess ? "|g"+guess.yaw+","+guess.pitch+","+guess.strength+(guess.jump ? "j" : "") : "")+(vel ? "|v"+vel[0]+","+vel[1]+","+vel[2] : "");
+  var key = type+"|"+x+","+y+","+z+"|"+tx+","+ty+(tz != null ? "|z"+Math.round(tz) : "")+(duck ? "d" : "")+(wide ? "w" : "")+(guess ? "|g"+guess.yaw+","+guess.pitch+","+guess.strength+(guess.jump ? "j" : "")+(guess.duck ? "gd" : "")+(guess.spawn ? "s"+guess.spawn : "")+(guess.exactZ ? "ez" : "") : "")+(vel ? "|v"+vel[0]+","+vel[1]+","+vel[2] : "");
   // (v560, В86: «отмотал — раунд сложился по-другому») кэш-хит в том же раунде после оплаты (NADE_SOLVE_PAID) не сжигает NADE_TICK.n;
   // после перемотки в кэше может лежать решение без NADE_SOLVE_PAID[key] в снимке — оно списывает бюджет ровно 1 раз.
   var c0 = nadeAimCache(key);
@@ -39,18 +39,19 @@ function nadeSolve(type, x, y, z, tx, ty, duck, wide, guess, vel){
   NADE_TICK.n++;
   NADE_SOLVE_PAID[key] = 1;
   var t0 = (typeof performance !== "undefined") ? performance.now() : 0;
-  var F = m3Game(M, x, y), T = m3Game(M, tx, ty), fl = nadeAimFloors(M, tx, ty), lv = nadeLandFloors(M, tx, ty), r = null;
+  var F = m3Game(M, x, y), T = m3Game(M, tx, ty), fl = tz != null ? [tz] : nadeAimFloors(M, tx, ty), lv = nadeLandFloors(M, tx, ty), r = null;
   fl.forEach(function(fz){
     // (v554, владелец 11.11: «флешка не слепит») своя флешка (не лайнап) — разрыв на высоте, как у про (FLASH_POP_DZ), и высота считается в подборе
     // полностью: было 80 ед. и ошибка по высоте вдвое мягче — разрыв выходил в среднем в 14 ед. над полом, за укрытием его не видно. Лайнап — как было
     var own = type === "flash" && !wide;
-    var o = {duck: !!duck, wz: type === "flash" && !own ? 0.5 : 1, wide: !!wide, vel: vel || null};
+    var o = {duck: !!(duck || (guess && guess.duck)), spawn: (guess && guess.spawn) || 0, wz: type === "flash" && !own ? 0.5 : 1, wide: !!wide, vel: vel || null};
     if(type === "smoke" || isFireNade(type)){ o.levels = lv; o.levelTol = NADE_LEVEL_TOL; }
     if(!wide) o.need = nadeAimLimit(type, false);   // (v502) своя граната — порог «долетит» (flight: шире поворот, если мимо)
     var scType = isFireNade(type) ? "molly" : type;
     if((type === "smoke" || isFireNade(type) || !wide) && NADE_AIM_SCATTER[scType]) o.robust = [nadeQuant(NADE_AIM_SCATTER[scType].yaw, NADE_ROBUST_Q), nadeQuant(NADE_AIM_SCATTER[scType].pitch, NADE_ROBUST_Q)];   // (v501) устойчивость (flight); (v505) и своя граната любого типа   // (этаж) смок и огонь — на полу у цели
     if(guess){ o.guess = guess; o.guessOk = guess.levelOk === false ? 0 : guess.e3 + NADE_GUESS_SLACK; o.wide = false; }   // уточнение не вышло — обычный (не широкий) перебор: дешевле
-    var q = nadeAim(type, [F[0], F[1], z], [T[0], T[1], fz + (own ? FLASH_POP_DZ : (NADE_AIM_DZ[type] || 0))], nadeTraceFn(), o);
+    var dzAim = (guess && guess.exactZ) ? 0 : (own ? FLASH_POP_DZ : (NADE_AIM_DZ[type] || 0));
+    var q = nadeAim(type, [F[0], F[1], z], [T[0], T[1], fz + dzAim], nadeTraceFn(), o);
     if(q && (!r || q.e3 < r.e3)) r = q; });
   if(r){ var R = m3Radar(M, r.det[0], r.det[1]); r.x = R[0]; r.y = R[1]; }
   if(t0){ NADE_SOLVE_MS.push(performance.now() - t0); if(NADE_SOLVE_MS.length > 500) NADE_SOLVE_MS.shift(); }
@@ -85,20 +86,32 @@ var nadeGuessStore = (function(){ var C = {}, G = MAP.nadeguess && MAP.nadeguess
 // от цели) — вторая подсказка: подбор ищет ± 12° от направления на цель и не видит бросков со стены (Mirage «Jungle (выход, A)»: про —
 // поворот на ~105°). Из двух решений — лучшее (nadeBetter): Mirage — 26 из 106 таких лайнапов обычный подбор кладёт дальше 32 ед.
 var LU_AIM = null, NAI_AIM = null;
-function luAimFor(type, x, y, tx, ty){
+function luAimFor(type, x, y, tx, ty, fz, tz, luId){
   if(!LU_AIM){ LU_AIM = {}; var A = MAP.luaim || {};
     ((MAP.lineups && MAP.lineups.pro) || []).concat((MAP.lineups && MAP.lineups.proExtra) || []).forEach(function(l){
       if(A[l.id]) LU_AIM[nadeCanonType(l.type)+"|"+l.from.x+","+l.from.y+"|"+l.to.x+","+l.to.y] = A[l.id]; }); }
-  if(!NAI_AIM){ NAI_AIM = {}; var NI = MAP.nades_ai_index && MAP.nades_ai_index.lineups || [];
+  if(!NAI_AIM){ NAI_AIM = { _byId: {} }; var NI = MAP.nades_ai_index && MAP.nades_ai_index.lineups || [];
     NI.forEach(function(l){
-      if(l && l.aim && l.mv === "none"){
-        var ct = nadeCanonType(l.type), key = ct+"|"+Math.round(l.from.x)+","+Math.round(l.from.y)+"|"+Math.round(l.to.x)+","+Math.round(l.to.y);
-        if(!NAI_AIM[key]) NAI_AIM[key] = {yaw:l.aim.yaw, pitch:l.aim.pitch, strength:l.aim.strength, jump:!!l.aim.jump, err:l.err||0};
+      if(l && !l.q && l.aim){
+        var rec = {yaw:l.aim.yaw, pitch:l.aim.pitch, strength:l.aim.strength, jump:!!l.aim.jump, mechJump:!!l.aim.mechJump, duck:!!l.aim.duck, spawn:l.aim.spawn||0, err:l.err||0, levelOk:true, tf:l.tf||0, mv:l.mv||"none", fromZ:l.from.z, toZ:l.to.z, posTolPx:l.posTolPx||0};
+        if(l.naiId) NAI_AIM._byId[l.naiId] = rec;
+        if(l.id) NAI_AIM._byId[l.id] = rec;
+        if(l.mv === "none"){
+          var ct = nadeCanonType(l.type);
+          var zf = Math.round((l.from.z||0)/32), zt = Math.round((l.to.z||0)/32);
+          var key3 = ct+"|"+Math.round(l.from.x)+","+Math.round(l.from.y)+","+zf+"|"+Math.round(l.to.x)+","+Math.round(l.to.y)+","+zt;
+          var key2 = ct+"|"+Math.round(l.from.x)+","+Math.round(l.from.y)+"|"+Math.round(l.to.x)+","+Math.round(l.to.y);
+          if(!NAI_AIM[key3]) NAI_AIM[key3] = rec;
+          if(!NAI_AIM[key2]) NAI_AIM[key2] = rec;
+        }
       }
     }); }
+  if(luId && NAI_AIM._byId[luId] && NAI_AIM._byId[luId].mv === "none") return NAI_AIM._byId[luId];
+  var ct = nadeCanonType(type);
   var kExact = type+"|"+x+","+y+"|"+tx+","+ty;
-  var kRound = type+"|"+Math.round(x)+","+Math.round(y)+"|"+Math.round(tx)+","+Math.round(ty);
-  return LU_AIM[kExact] || NAI_AIM[kRound] || (isFireNade(type) ? (LU_AIM["molly|"+x+","+y+"|"+tx+","+ty] || NAI_AIM["molly|"+Math.round(x)+","+Math.round(y)+"|"+Math.round(tx)+","+Math.round(ty)]) : null) || null;
+  var k3d = (fz != null && tz != null) ? (ct+"|"+Math.round(x)+","+Math.round(y)+","+Math.round(fz/32)+"|"+Math.round(tx)+","+Math.round(ty)+","+Math.round(tz/32)) : null;
+  var kRound = ct+"|"+Math.round(x)+","+Math.round(y)+"|"+Math.round(tx)+","+Math.round(ty);
+  return LU_AIM[kExact] || (k3d && NAI_AIM[k3d]) || NAI_AIM[kRound] || (isFireNade(type) ? (LU_AIM["molly|"+x+","+y+"|"+tx+","+ty] || (k3d && NAI_AIM["molly|"+Math.round(x)+","+Math.round(y)+","+Math.round(fz/32)+"|"+Math.round(tx)+","+Math.round(ty)+","+Math.round(tz/32)]) || NAI_AIM["molly|"+Math.round(x)+","+Math.round(y)+"|"+Math.round(tx)+","+Math.round(ty)]) : null) || null;
 }
 // лучше: оба в 32 ед. (подбор: AIM_SAME) — смок быстрее; иначе — ближе (с этажом: «не тот этаж» хуже всего)
 function nadeBetter(type, a, b){
@@ -107,10 +120,10 @@ function nadeBetter(type, a, b){
   if(type === "smoke" && a.e3 <= 32 && b.e3 <= 32) return b.t < a.t ? b : a;
   return b.e3 < a.e3 ? b : a;
 }
-function nadeGuessKey(type, x, y, z, tx, ty, duck, wide){ return type+"|"+x+","+y+","+z+"|"+tx+","+ty+(duck ? "d" : "")+(wide ? "w" : ""); }
+function nadeGuessKey(type, x, y, z, tx, ty, duck, wide, tz){ return type+"|"+x+","+y+","+z+"|"+tx+","+ty+(tz != null ? ","+Math.round(tz/32) : "")+(duck ? "d" : "")+(wide ? "w" : ""); }
 var NADE_GUESS_PAID = {};   // (v570) подсказки, цена которых уже списана в лимит тика (переменная — в снимке)
-function nadeGuess(type, x, y, z, tx, ty, duck, wide){
-  var k = nadeGuessKey(type, x, y, z, tx, ty, duck, wide), g = nadeGuessStore(k);
+function nadeGuess(type, x, y, z, tx, ty, duck, wide, tz, luId){
+  var k = nadeGuessKey(type, x, y, z, tx, ty, duck, wide, tz), g = nadeGuessStore(k);
   // (v560, В86) подсказка, посчитанная в игре (не из набора карты), стоит в счёте тика столько же подборов, сколько стоила в первый раз:
   // память подсказок вне снимка — после перемотки она уже есть, а счёт подборов тика должен выйти тем же
   // (v570, отметка владельца м1 р3 12,1 с, T1: «долго стоит на точке лайнапа и не кидает») — один раз, как будто её посчитали заново: было — при каждом
@@ -123,9 +136,9 @@ function nadeGuess(type, x, y, z, tx, ty, duck, wide){
       // прежнее списание бюджета первого запроса и после перемотки.
       g = baked[0]; nadeGuess.rt[k] = baked[1];
     } else {
-      g = nadeSolve(type, x, y, z, tx, ty, duck, wide);
-      var A = luAimFor(type, x, y, tx, ty);
-      if(A) g = nadeBetter(type, g, nadeSolve(type, x, y, z, tx, ty, duck, wide, {yaw: A.yaw, pitch: A.pitch, strength: A.strength, jump: A.jump, e3: A.err, levelOk: true}));
+      g = nadeSolve(type, x, y, z, tx, ty, duck, wide, null, null, tz);
+      var A = luAimFor(type, x, y, tx, ty, z, tz, luId);
+      if(A) g = nadeBetter(type, g, nadeSolve(type, x, y, z, tx, ty, duck, wide, {yaw: A.yaw, pitch: A.pitch, strength: A.strength, jump: A.jump, mechJump: !!A.mechJump, duck: !!A.duck, spawn: A.spawn||0, e3: A.err, levelOk: true, exactZ: A.toZ != null}, null, tz));
       nadeGuess.rt[k] = A ? 2 : 1; NADE_GUESS_PAID[k] = 1;
     }
     nadeGuessStore(k, g);
@@ -295,8 +308,10 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   // (v469, п.4/26 владельца 29.10, р3 м1: karrigan кинул лайнап-молотов в B Apps, где 5 с стоял смок — молотов сразу погас) дым и огонь
   // видно и слышно: молотов в дым — погаснет, не летит; смок на свой огонь — потушит свою задержку (ответ про-аналитика: тушить свой
   // молотов — ошибка; чужой на своём проходе — можно), не летит. Те же касания, что гасят огонь при срабатывании (damage)
-  if(isFireNade(type) && smokes.some(function(sm){ return DM.hypot(sm.x-tx, sm.y-ty) < smokeRadiusNow(sm) + fireRangePx(type)*MOLLY_SMOKE_TOUCH; })){ nadeFail("smokeOut"); return false; }
-  if(type === "smoke" && fires.some(function(f){ return f.team === b.team && DM.hypot(f.x-tx, f.y-ty) < NADE.smoke.radius + fireRangePx(f.type)*MOLLY_SMOKE_TOUCH; })){ nadeFail("ownFire"); return false; }
+  var _tk = (typeof task !== "undefined" && task) ? task : b.nadeTask;
+  var _tz0 = _tk && _tk.z != null ? _tk.z : null;
+  if(isFireNade(type) && smokes.some(function(sm){ return DM.hypot(sm.x-tx, sm.y-ty) < smokeRadiusNow(sm) + fireRangePx(type)*MOLLY_SMOKE_TOUCH && (_tz0 == null || sm.z == null || (_tz0 >= sm.z - 32 && _tz0 <= sm.z + 128)); })){ nadeFail("smokeOut"); return false; }
+  if(type === "smoke" && fires.some(function(f){ return f.team === b.team && DM.hypot(f.x-tx, f.y-ty) < NADE.smoke.radius + fireRangePx(f.type)*MOLLY_SMOKE_TOUCH && (_tz0 == null || f.z == null || (typeof navSameFloorZ === "function" ? navSameFloorZ(_tz0, f.z, 72) : true)); })){ nadeFail("ownFire"); return false; }
   if(lob && !trusted && nadeTallWall(b.x, b.y, tx, ty, type)){ nadeFail("wall"); nadeNoteFail(b, type, tx, ty); return false; }   // (v373) сквозь стену — только как кидают про (MAP.nadelanes)
   var M = m3();
   if(!M){ nadeFail("noGeo"); return false; }
@@ -307,17 +322,22 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   // from, а летел из места бойца — до 36 px в стороне, лайнапы ложились в 183–185 px от цели); решение для from — только подсказка
   // (guess), с которой начинается подбор из места бойца. Не нашлось броска отсюда — отказ с причиной (задание снимается, назад не идёт)
   var bz = b.z != null ? b.z : visFloorAt(b.x, b.y), guess = null;
-  if(from){   // (v493) и стоя ровно в точке: решение точки лайнапа — с прицелом про (luAimFor), подбор с нуля его не находит
+  var _exactA = (from && _tk && _tk.luId) ? luAimFor(type, from.x, from.y, tx, ty, bz, _tz0, _tk.luId) : null;
+  if(_exactA && from && DM.hypot(b.x - from.x, b.y - from.y) <= Math.max(6, _exactA.posTolPx || 6)){
+    guess = {yaw: _exactA.yaw, pitch: _exactA.pitch, strength: _exactA.strength, jump: !!_exactA.jump, duck: !!_exactA.duck, spawn: _exactA.spawn||0, e3: _exactA.err, levelOk: true, exactZ: _exactA.toZ != null, exact: true};
+  } else if(from){   // (v493) и стоя ровно в точке: решение точки лайнапа — с прицелом про (luAimFor), подбор с нуля его не находит
     // Подсказка относится к опоре в точке лайнапа. Высота бойца вдали
     // от неё выбирает этаж, но сама не задаёт высоту старта подсказки.
-    var na = navAtLevel(from.x, from.y, bz), fz = na ? na.z : m3FloorAt(M, from.x, from.y, bz);
-    if(fz != null && Math.abs(fz-bz) <= JUMP_UP) guess = nadeGuess(type, from.x, from.y, fz, tx, ty, b.crouching, !!trusted);
+    var na = navAtLevel(from.x, from.y, bz), fz = (from.z != null && Math.abs(from.z - bz) <= JUMP_UP) ? from.z : (na ? na.z : m3FloorAt(M, from.x, from.y, bz));
+    if(fz != null && Math.abs(fz-bz) <= JUMP_UP) guess = nadeGuess(type, from.x, from.y, fz, tx, ty, b.crouching, !!trusted, _tz0, _tk && _tk.luId);
   }
   // (разбег) бросок на ходу — подсказка подбора: эталон броска про (поворот, наклон, сила, прыжок на бинде), уточняется с фактической скоростью
   var RG = b.nadeTask && b.nadeTask.runPh === "go" ? runupFor(b.nadeTask) : null;
-  if(RG) guess = {yaw: RG.yaw, pitch: RG.pitch, strength: RG.strength, jump: RG.jump, e3: RG.err, levelOk: true};
+  if(RG) guess = {yaw: RG.yaw, pitch: RG.pitch, strength: RG.strength, jump: RG.jump, duck: !!RG.duck, spawn: RG.spawn||0, e3: RG.err, levelOk: true, exactZ: true, exact: true};
   if(!nadeBudgetLeft(isExecThrow)){ nadeFail("budget"); return false; }
-  var V = nadeBotVel(b), S = nadeSolve(type, b.x, b.y, bz, tx, ty, b.crouching, !!trusted, guess, V);
+  var V = nadeBotVel(b);
+  if(RG && RG.vz > 60 && !RG.jump) V = V ? [V[0], V[1], RG.vz] : [0, 0, RG.vz];
+  var S = nadeSolve(type, b.x, b.y, bz, tx, ty, b.crouching, !!trusted, guess, V, _tz0);
   if(!S){ nadeFail("underFeet"); return false; }
   // своя — ближе NADE_AIM_OK (флешке — вдвое); лайнап — и мимо, но не так, что отсюда туда не кинуть вовсе (× 4)
   // (30.10, этаж) смок / молотов, который отсюда ложится только на другой этаж или крышу, — не кидается (раньше проходил по 3D-ошибке ≤ 400 ед.)
@@ -345,17 +365,19 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   }
   // где сработает — полёт именно этого вылета (из того места, где стоит, с ошибкой исполнения) той же физикой, что полетит:
   // расчёт и полёт совпадают бит в бит
-  var L = nadeLaunch({pos: [F[0], F[1], bz], yaw: S.yaw + dYaw, pitch: S.pitch + dPit, strength: S.strength, duck: !!b.crouching, jump: S.jump, vel: V}, tr);
+  var L = nadeLaunch({pos: [F[0], F[1], bz], yaw: S.yaw + dYaw, pitch: S.pitch + dPit, strength: S.strength, duck: !!((S.duck != null ? S.duck : guess && guess.duck) || b.crouching), jump: S.jump, spawn: (S.spawn != null ? S.spawn : (guess && guess.spawn) || 0), vel: V}, tr);
   var Fl = nadeFly(type, L.p, L.v, tr), PR = m3Radar(M, Fl.det[0], Fl.det[1]);
   // (аудит 11.10) проверка прямо перед броском: HE / молотов не летит туда, где стоит свой (в радиусе поражения) —
   // бросок отменяется, граната остаётся. Раньше не проверялось: 37 % HE падали в 300 px от своего, урон по своим от
   // гранат — 88 случаев на 12 матчей (у про из 33 тимкиллов 30 — пули, docs/PRO_PLAY.md 6г)
   // (физика гранат) и там, где граната сработает на самом деле (точка полёта PR), и сам бросающий — тоже «свой»
-  if((type === "he" || isFireNade(type)) && bots.some(function(o){ var rr = isFireNade(type) ? fireRangePx(type) : NADE[type].radius; return o.alive && o.team === b.team &&
-      (DM.hypot(o.x-tx, o.y-ty) < rr || DM.hypot(o.x-PR[0], o.y-PR[1]) < rr); })){ nadeFail("ownZone"); return false; }
+  var _ez = (Fl && Fl.det && Fl.det[2] != null) ? Fl.det[2] : (_tz0 != null ? _tz0 : (typeof navOnlyZ === "function" ? navOnlyZ(PR[0], PR[1], bz) : null));
+  if((type === "he" || isFireNade(type)) && bots.some(function(o){ var rr = isFireNade(type) ? fireRangePx(type) : NADE[type].radius; if(!o.alive || o.team !== b.team) return false;
+      if(_ez != null && o.z != null && typeof navSameFloorZ === "function" && !navSameFloorZ(o.z, _ez, 80)) return false;
+      return DM.hypot(o.x-tx, o.y-ty) < rr || DM.hypot(o.x-PR[0], o.y-PR[1]) < rr; })){ nadeFail("ownZone"); return false; }
   nadeChangeStock(b.nades, type, -1); nadeSetNadeT(b, tick); b._lastNade = {type:type, x:tx, y:ty, t:tick, self: /себе/.test(String(why || (b.nadeTask && b.nadeTask.why) || ""))};   // (v448) self — флешка себе под пик (контакт — 350)
   npUse(b, type, (b.nadeTask && b.nadeTask.type === type && b.nadeTask.npm) || npMomentNow(b), b.nadeTask && b.nadeTask.type === type && b.nadeTask.luL ? b.nadeTask.luL.grp : null);   // (v428) запись плана гранат снята
-  var nd = Object.assign(nadeState(type, L.p, L.v), {type:type, x:b.x, y:b.y, z:L.p[2], tx:PR[0], ty:PR[1], born:tick, thrower:b, team:b.team,
+  var nd = Object.assign(nadeState(type, L.p, L.v), {type:type, x:b.x, y:b.y, z:L.p[2], tx:PR[0], ty:PR[1], tz:Fl.det[2], born:tick, thrower:b, team:b.team,
             trail:[], why:why||"", ox:b.x, oy:b.y, lob:!!lob, etaDet: tick + Math.ceil(Fl.t*TICK_HZ), aimX:tx, aimY:ty, exec:[+dYaw.toFixed(2), +dPit.toFixed(2)], plan:[S.x, S.y, S.det[2], S.e3], from0:[b.x, b.y, bz], vel0:V});   // exec — ошибка исполнения (поворот, наклон, °); plan — где сработает по подбору (радар x, y; z, ошибка e3); from0 — откуда кинул
   // кто может увернуться от этой флешки: видел бросающего или был рядом (слышит чеку)
   if(type === "flash"){

@@ -521,8 +521,9 @@ function execPlanScoreCombo(combo, openSet, ts, carrier, team, tacticId, memo, o
   };
   var reachableSmokes = 0;
   var reachableSlots = chosen.filter(function(s){
-    if(s.type === "smoke" && smokeCovered(s.to.x, s.to.y, team)) return false;
-    var lu = typeof naiLineupById === "function" ? naiLineupById(s.lid) : null;
+    if(s.type === "smoke" && smokeCovered(s.to.x, s.to.y, team, s.to.z)) return false;
+    var lu = typeof naiLineupById === "function" ? naiLineupById(s.naiId || s.lid) : null;
+    if(lu && lu.q) return false;
     if(lu && lu.pickupOnly && !pool.some(function(o){ return naiBotCanThrow(o, lu); })) return false;
     var okS = pool.some(function(b){
       var tp = isFireNade(s.type) ? fireNadeOwned(b) : s.type;
@@ -558,7 +559,8 @@ function execPlanScoreCombo(combo, openSet, ts, carrier, team, tacticId, memo, o
   return {combo: combo, slots: chosen, variant: variant, mode: cMode, score: cScore};
 }
 function execSlotFlightTicks(sl, lu){
-  if(lu && lu.aim && lu.aim.t) return Math.max(32, Math.round(lu.aim.t * TICK_HZ));
+  if(lu && lu.tf > 0) return Math.max(32, Math.round(lu.tf * TICK_HZ));
+  if(lu && lu.aim && lu.aim.t > 0) return Math.max(32, Math.round(lu.aim.t * TICK_HZ));
   if(sl.type === "smoke") return 240;
   if(sl.type === "molly" || sl.type === "inc") return 160;
   if(sl.type === "he") return 110;
@@ -640,12 +642,12 @@ function execPlanBuild(tt, carrier, team, opts){
     // Вычисление единого целевого времени раскрытия волны гранат (baseImpactTick)
     var baseImpactTick = (tt.phase === "setup" && tt.execTick) ? Math.max(tick + 120, tt.execTick) : (tick + (cMode === "pop" ? 120 : 180));
     sortedSlots.forEach(function(sl){
-      var lu = typeof naiLineupById === "function" ? naiLineupById(sl.lid) : null;
+      var lu = typeof naiLineupById === "function" ? naiLineupById(sl.naiId || sl.lid) : null;
       if(lu && lu.pickupOnly && !ts.some(function(o){
         if(o.team !== team) return false;
         return naiBotCanThrow(o, lu);
       })) return;
-      if(sl.type === "smoke" && smokeCovered(sl.to.x, sl.to.y, team)) return;
+      if(sl.type === "smoke" && smokeCovered(sl.to.x, sl.to.y, team, sl.to.z)) return;
       var safeMap = {};
       var cands = ts.filter(function(b){
         if(b.team !== team) return false;
@@ -728,7 +730,7 @@ function naiPickAndAssign(team, pool, lu, whyPrefix, execFlag, npmOpt, luZOpt){
   var luZ = luZOpt !== undefined ? luZOpt : ((npm === "now" || npm === "exec") ? (team === "CT" ? npZoneAt(lu.from.x, lu.from.y) : npZoneAt(lu.to.x, lu.to.y)) : null);
   var canonT = typeof nadeCanonType === "function" ? nadeCanonType(lu.type) : lu.type;
   if(typeof utilGoalDup === "function" && utilGoalDup(team, canonT, lu.to, {lineup: true})) return null;
-  if(lu.type === "smoke" && smokeCovered(lu.to.x, lu.to.y, team)) return null;
+  if(lu.type === "smoke" && smokeCovered(lu.to.x, lu.to.y, team, lu.to.z)) return null;
   var maxD = execFlag ? 720 : 360, distMap = {};
   if(typeof luPhysicsValid === "function" && !luPhysicsValid(lu)) return null;
   var reqTag = execFlag ? "lineup:exec" : "lineup";
@@ -809,7 +811,7 @@ function naiTacticalTickCT(ct, since){
       var cbList = setupId ? naiCombosBy(team, sk, setupId) : [];
       if(cbList.length && cbList[0].slots){
         var cbLu = [];
-        cbList[0].slots.forEach(function(sl){ var l0 = naiLineupById(sl.lid); if(l0) cbLu.push(l0); });
+        cbList[0].slots.forEach(function(sl){ var l0 = naiLineupById(sl.naiId || sl.lid); if(l0 && !l0.q) cbLu.push(l0); });
         cands = cbLu.concat(cands);
       }
       for(var i = 0; i < cands.length && assignedCt < 2; i++){

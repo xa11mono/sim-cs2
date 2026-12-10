@@ -20,6 +20,7 @@ function naiIndex(){
   var byTeamSite = {}, byId = {}, byNaiId = {}, combosBy = {};
   var lineups = (src && Array.isArray(src.lineups)) ? src.lineups : [];
   lineups.forEach(function(l){
+    if(!l || l.q) return;
     byId[l.id] = l;
     if(l.naiId) byNaiId[l.naiId] = l;
     var k = l.team + "|" + (l.site || "any");
@@ -48,8 +49,10 @@ function naiCombosBy(team, site, tacticId){
   return matched.concat(rest);
 }
 function naiLineupById(id){
+  if(!id) return null;
   var I = naiIndex();
-  return I.byId[id] || I.byNaiId[id] || null;
+  var L = I.byNaiId[id] || I.byId[id] || null;
+  return (L && !L.q) ? L : null;
 }
 function naiBotCanThrow(b, l){
   if(!b || !b.alive || !b.nades || !l) return false;
@@ -85,11 +88,12 @@ function builtinAllowed(key){
 }
 function luBadMark(id){ if(id) nadeFlags["_badLu"+id] = 1; }
 function luPhysicsValid(L){
-  if(!L || !L.from || !L.to) return false;
-  if(nadeFlags["_badLu"+L.id]) return false;
+  if(!L || !L.from || !L.to || L.q) return false;
+  var keyId = L.naiId || L.id;
+  if(nadeFlags["_badLu"+L.id] || (keyId && nadeFlags["_badLu"+keyId])) return false;
   if(L.mv && L.mv !== "none" && !L.runup) return false;
   var tp = typeof nadeCanonType === "function" ? nadeCanonType(L.type) : L.type;
-  var aim = typeof luAimFor === "function" ? luAimFor(tp, L.from.x, L.from.y, L.to.x, L.to.y) : null;
+  var aim = typeof luAimFor === "function" ? luAimFor(tp, L.from.x, L.from.y, L.to.x, L.to.y, L.from.z, L.to.z, keyId) : null;
   if(aim && aim.levelOk === false) return false;
   return true;
 }
@@ -124,7 +128,7 @@ function preExecNow(tt){
 var CROSS_BELIEF = 0.3, CROSS_MAX = 2, CROSS_NEAR = 650;
 function tCrossSmoke(L){
   if(L.team !== "T" || L.type !== "smoke" || roundState !== "live" || bomb.state === "planted") return false;
-  if((nadeFlags._xsN||0) >= CROSS_MAX || smokeCovered(L.to.x, L.to.y, L.team)) return false;
+  if((nadeFlags._xsN||0) >= CROSS_MAX || smokeCovered(L.to.x, L.to.y, L.team, L.to.z)) return false;
   if(tick % 16) return false;
   // CT там могут быть: по знанию команды (≥ CROSS_BELIEF) или это место, где CT держат (pos.ctHold набора карты — по демкам про) и
   // его не чекали пустым последние 10 с
@@ -222,7 +226,7 @@ function lineupTick(){
     // (v429) граната на тайминг «на всякий случай» — не туда, где врага точно нет (все живые враги недавно замечены далеко)
     if(go && L.pro && L.type !== "flash" && ((L.team === "CT" && L.trigger === "timed") || (L.team === "T" && L.trigger === "setup")) && !npFoeMaybe(L.team, L.to)) go = false;
     // (v438) цель уже закрыта смоком (свой смок рядом — облака перекрылись бы, smokeCovered) — второй туда не летит, лайнап закрыт
-    if(go && L.type === "smoke" && smokeCovered(L.to.x, L.to.y, L.team)){ nadeFlags[key] = true; return; }
+    if(go && L.type === "smoke" && smokeCovered(L.to.x, L.to.y, L.team, L.to.z)){ nadeFlags[key] = true; return; }
     var lt = nadeCanonType(L.type);
     if(go && typeof utilGoalDup === "function" && utilGoalDup(L.team, lt, L.to, {lineup: true})) return;
     // (v438, док владельца 27.10: m0NESY 5 с стоял с молотовом на точке — в 57 ед. от места падения стоял kyousuke) HE / молотов — не туда,

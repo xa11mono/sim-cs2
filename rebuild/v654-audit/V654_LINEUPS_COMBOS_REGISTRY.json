@@ -38545,5 +38545,29 @@
       ],
       "status": "BEFORE"
     }
-  ]
+  ],
+  "afterPhaseA": {
+    "quarantineSummary": {
+      "total": 1083,
+      "verified": 989,
+      "uncertain": 20,
+      "quarantined": 74
+    },
+    "mirage": {
+      "activeLineups": 503,
+      "quarantined": 27,
+      "combos": 153,
+      "jumpLineups": 273,
+      "false2dConflicts3d": 0,
+      "level1bParity": "503/503 (100.0%)"
+    },
+    "ancient": {
+      "activeLineups": 498,
+      "quarantined": 47,
+      "combos": 107,
+      "jumpLineups": 364,
+      "false2dConflicts3d": 0,
+      "level1bParity": "497/498 (99.8%)"
+    }
+  }
 }

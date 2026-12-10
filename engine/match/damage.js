@@ -114,8 +114,9 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
   }
   else if(T === "he"){
     exuLanded(n, false);
+    var nZ = n.z != null ? n.z : null;
     smokes.forEach(function(sm){
-      if(DM.hypot(sm.x-n.x, sm.y-n.y) < NADE.smoke.radius + 40){ sm.holeLen = Math.round(1.3*TICK_HZ); sm.holeUntil = tick + sm.holeLen;
+      if(DM.hypot(sm.x-n.x, sm.y-n.y) < NADE.smoke.radius + 40 && (nZ == null || sm.z == null || (nZ >= sm.z - 40 && nZ <= sm.z + 144))){ sm.holeLen = Math.round(1.3*TICK_HZ); sm.holeUntil = tick + sm.holeLen;
         logEvent("HE разогнал смок "+calloutName(sm.x, sm.y)); }
     });
     bots.forEach(function(b){
