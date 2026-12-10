@@ -59,6 +59,8 @@ function flankAssist(b){
   // только когда у команды есть колл сайта (ct.call: выход / бомба / несколько T). Было: любой контакт своего в 300–900
   if(b.team === "CT" && !(teamTac.CT && teamTac.CT.call)) return false;
   if(b.team === "T" && b.tRole === "lurker") return false;
+  if(b.team === "T" && bomb && bomb.state === "carried" && bomb.carrier === b &&
+     bots.some(function(o){ return o !== b && o.team === b.team && o.alive && o.tRole !== "lurker"; })) return false;
   var mate = null, E = null;
   bots.forEach(function(m){
     if(mate || m === b || !m.alive || m.team !== b.team || !m._sawEnemy || (m.contactStreak||0) < 20) return;
@@ -70,14 +72,6 @@ function flankAssist(b){
   var ep = {x:E.x, y:E.y};
   var sp = flankSpot(b, mate, ep);
   if(!sp) return false;
-  if(b.team === "T" && (bomb && bomb.state === "carried" && bomb.carrier === b) && teamTac.T && teamTac.T.phase === "setup" && SITES[teamTac.T.site]){
-    var sPtF = SITES[teamTac.T.site];
-    var leadT = bots.filter(function(o){ return o !== b && o.team === b.team && o.alive && (o.tRole === "entry" || o.tRole === "support"); });
-    if(leadT.length){
-      var minLeadF = Math.min.apply(null, leadT.map(function(o){ return DM.hypot(o.x - sPtF.x, o.y - sPtF.y); }));
-      if(DM.hypot(sp.x - sPtF.x, sp.y - sPtF.y) < minLeadF + 40) return false;
-    }
-  }
   b._fcFlank = tick + 3*TICK_HZ;
   var didDet = false;
   if(!taskCanSet(b, "repos:flank")){ var fsec = evalTravel(b, sp).sec; if(!detourOk(b, "help", fsec)) return false; detourStart(b, "help", "repos:flank", fsec + 2); didDet = true; }
@@ -222,7 +216,9 @@ function ambGoalSite(p){ if(!p || !BZ.ids.length) return null; var z = bzOf(p.x,
 function ambFoes(b){
   var out = [];
   bots.forEach(function(o){ if(!o.alive || o.team === b.team) return;
-    var seen = b._visible && b._visible.indexOf(o) >= 0, hs = b.heardSound, heard = hs && hs.src === o.id && tick - hs.tick < AMB_HEAR*TICK_HZ;
+    var seen = b._visible && b._visible.indexOf(o) >= 0, hs = b.heardSound;
+    var heard = hs && hs.src === o.id && /^(step|land|ladder|jump|reload|plant|defuse)$/.test(hs.kind) &&
+      tick - hs.tick < AMB_HEAR*TICK_HZ && (hs.z == null || b.z == null || navSameFloorZ(hs.z, b.z, 120));
     // (22.11, Ж23) услышанный — далеко ли, по месту звука, а не по его настоящему месту
     var px = seen ? o.x : heard ? hs.x : 0, py = seen ? o.y : heard ? hs.y : 0;
     if((seen || heard) && DM.hypot(px-b.x, py-b.y) < AMB_R) out.push(o); });
@@ -319,6 +315,7 @@ function ambushTick(b, side){
   var T = A.ids.map(teamBot).filter(function(o){ return o && o.alive; });
   if(!T.length) return ambEnd(b, "цели мертвы");
   var seenNow = T.filter(function(o){ return F.indexOf(o) >= 0; });
+  if(A.ph === "wait" && !seenNow.length && tick - (A.seen || A.t0) > 7*TICK_HZ) return ambEnd(b, "тихо — цель ушла");
   // куда идти: увиденного — сразу; услышанного — не чаще раза в секунду (иначе путь пересчитывался на каждый шаг и бот топтался на месте)
   var vis = seenNow.filter(function(o){ return b._visible && b._visible.indexOf(o) >= 0; });
   if(seenNow.length){ A.seen = tick; var P = vis.length ? vis : (tick - (A.lastT || 0) >= TICK_HZ ? seenNow : null);

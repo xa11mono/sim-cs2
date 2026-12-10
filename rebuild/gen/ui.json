@@ -1898,7 +1898,7 @@
   },
   {
    "file": "map-cover.js",
-   "line": 407,
+   "line": 416,
    "what": "событие",
    "el": "cv",
    "ev": "mousemove",
@@ -1924,7 +1924,7 @@
   },
   {
    "file": "map-cover.js",
-   "line": 421,
+   "line": 430,
    "what": "событие",
    "el": "cv",
    "ev": "mouseleave",
@@ -1940,7 +1940,7 @@
   },
   {
    "file": "map-cover.js",
-   "line": 422,
+   "line": 431,
    "what": "событие",
    "el": "cv",
    "ev": "mousedown",
@@ -1968,7 +1968,7 @@
   },
   {
    "file": "map-cover.js",
-   "line": 446,
+   "line": 455,
    "what": "событие",
    "el": "#chkWallbang",
    "ev": "change",
@@ -2624,7 +2624,7 @@
   },
   {
    "file": "killfeed.js",
-   "line": 152,
+   "line": 166,
    "what": "событие",
    "el": "#econ",
    "ev": "pointerdown",
@@ -2640,7 +2640,7 @@
   },
   {
    "file": "killfeed.js",
-   "line": 154,
+   "line": 174,
    "what": "событие",
    "el": "#econ",
    "ev": "keydown",
@@ -2731,7 +2731,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 329,
+   "line": 341,
    "what": "событие",
    "el": "an",
    "ev": "finish",
@@ -2747,7 +2747,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 330,
+   "line": 342,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -2763,7 +2763,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 361,
+   "line": 373,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -2779,7 +2779,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 447,
+   "line": 459,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -2795,7 +2795,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 518,
+   "line": 530,
    "what": "событие",
    "el": "#selHud",
    "ev": "change",
@@ -2816,7 +2816,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 520,
+   "line": 532,
    "what": "событие",
    "el": "#btnModeStd",
    "ev": "click",
@@ -2837,7 +2837,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 521,
+   "line": 533,
    "what": "событие",
    "el": "#btnModeBlast",
    "ev": "click",
@@ -2858,7 +2858,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 522,
+   "line": 534,
    "what": "событие",
    "el": "#btnBlastExit",
    "ev": "click",
@@ -2879,7 +2879,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 524,
+   "line": 536,
    "what": "событие",
    "el": "#btnBlastPause",
    "ev": "click",
@@ -2895,7 +2895,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 529,
+   "line": 541,
    "what": "событие",
    "el": "#chkBlastAds",
    "ev": "change",
@@ -2911,7 +2911,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 539,
+   "line": 551,
    "what": "setTimeout",
    "el": "—",
    "ev": "setTimeout",
@@ -2927,7 +2927,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 535,
+   "line": 547,
    "what": "событие",
    "el": "window",
    "ev": "mousemove",
@@ -2943,7 +2943,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 542,
+   "line": 554,
    "what": "событие",
    "el": "window",
    "ev": "keydown",
@@ -2969,7 +2969,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 555,
+   "line": 567,
    "what": "событие",
    "el": "#hbVeto",
    "ev": "pointerdown",
@@ -2985,7 +2985,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 556,
+   "line": 568,
    "what": "событие",
    "el": "#hbVeto",
    "ev": "keydown",
@@ -3004,7 +3004,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 561,
+   "line": 573,
    "what": "событие",
    "el": "cv",
    "ev": "mousedown",
@@ -3020,7 +3020,7 @@
   },
   {
    "file": "scoreboard.js",
-   "line": 562,
+   "line": 574,
    "what": "событие",
    "el": "cv",
    "ev": "mouseup",
@@ -3091,7 +3091,11 @@
     "._coverDir",
     "._defuseCont"
    ],
-   "map_via_calls": [],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
    "localStorage": false
   },
   {
@@ -3130,7 +3134,11 @@
     "._coverDir",
     "._defuseCont"
    ],
-   "map_via_calls": [],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
    "localStorage": true
   },
   {
@@ -3746,6 +3754,9 @@
     "._defuseCont"
    ],
    "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "NAV_GAPS",
+    "NAV_GAP_AT",
     "_WB",
     "_WBn",
     "chkWallbang"
@@ -6166,23 +6177,27 @@
   },
   {
    "file": "app.js",
-   "line": 295,
+   "line": 311,
    "what": "событие",
    "el": "WK.w",
    "ev": "message",
    "keys": [],
-   "class": "настройки / данные карты",
-   "commands": [],
+   "class": "меняет игру",
+   "commands": [
+    "wkMsg"
+   ],
    "direct_game": [],
    "direct_fields": [],
    "direct_map": [],
-   "game_via_calls": [],
+   "game_via_calls": [
+    ".id"
+   ],
    "map_via_calls": [],
    "localStorage": true
   },
   {
    "file": "app.js",
-   "line": 296,
+   "line": 312,
    "what": "событие",
    "el": "WK.w",
    "ev": "error",
@@ -6202,23 +6217,27 @@
   },
   {
    "file": "app.js",
-   "line": 307,
+   "line": 330,
    "what": "событие",
    "el": "L",
    "ev": "message",
    "keys": [],
-   "class": "настройки / данные карты",
-   "commands": [],
+   "class": "меняет игру",
+   "commands": [
+    "wkMsg"
+   ],
    "direct_game": [],
    "direct_fields": [],
    "direct_map": [],
-   "game_via_calls": [],
+   "game_via_calls": [
+    ".id"
+   ],
    "map_via_calls": [],
    "localStorage": true
   },
   {
    "file": "app.js",
-   "line": 497,
+   "line": 520,
    "what": "событие",
    "el": "e",
    "ev": "change",
@@ -6234,7 +6253,7 @@
   },
   {
    "file": "app.js",
-   "line": 506,
+   "line": 529,
    "what": "событие",
    "el": "#pipClose",
    "ev": "click",
@@ -6250,7 +6269,7 @@
   },
   {
    "file": "app.js",
-   "line": 507,
+   "line": 530,
    "what": "событие",
    "el": "#btnPerfReset",
    "ev": "click",
@@ -6266,7 +6285,7 @@
   },
   {
    "file": "app.js",
-   "line": 508,
+   "line": 531,
    "what": "событие",
    "el": "#btnBlastPause",
    "ev": "click",
@@ -6282,7 +6301,7 @@
   },
   {
    "file": "app.js",
-   "line": 513,
+   "line": 536,
    "what": "requestAnimationFrame",
    "el": "—",
    "ev": "requestAnimationFrame",
@@ -6329,7 +6348,7 @@
   },
   {
    "file": "app.js",
-   "line": 555,
+   "line": 578,
    "what": "событие",
    "el": "#hlP",
    "ev": "input",
@@ -6347,7 +6366,7 @@
   },
   {
    "file": "app.js",
-   "line": 557,
+   "line": 580,
    "what": "событие",
    "el": "#btnFreshMatch",
    "ev": "click",
@@ -6384,12 +6403,16 @@
     "._coverDir",
     "._defuseCont"
    ],
-   "map_via_calls": [],
+   "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "NAV_GAPS",
+    "NAV_GAP_AT"
+   ],
    "localStorage": false
   },
   {
    "file": "app.js",
-   "line": 558,
+   "line": 581,
    "what": "setInterval",
    "el": "—",
    "ev": "setInterval",
@@ -6405,7 +6428,7 @@
   },
   {
    "file": "app.js",
-   "line": 570,
+   "line": 593,
    "what": "requestAnimationFrame",
    "el": "—",
    "ev": "requestAnimationFrame",
@@ -6452,7 +6475,7 @@
   },
   {
    "file": "app.js",
-   "line": 575,
+   "line": 598,
    "what": "событие",
    "el": "d",
    "ev": "toggle",
@@ -6468,7 +6491,7 @@
   },
   {
    "file": "app.js",
-   "line": 576,
+   "line": 599,
    "what": "событие",
    "el": "document",
    "ev": "mousedown",
@@ -6484,7 +6507,7 @@
   },
   {
    "file": "app.js",
-   "line": 577,
+   "line": 600,
    "what": "событие",
    "el": "document",
    "ev": "keydown",
@@ -6502,7 +6525,7 @@
   },
   {
    "file": "app.js",
-   "line": 579,
+   "line": 602,
    "what": "событие",
    "el": "#btnPause",
    "ev": "click",
@@ -6518,7 +6541,7 @@
   },
   {
    "file": "app.js",
-   "line": 587,
+   "line": 610,
    "what": "событие",
    "el": "#btnExportProject",
    "ev": "click",
@@ -6534,7 +6557,7 @@
   },
   {
    "file": "app.js",
-   "line": 610,
+   "line": 633,
    "what": "событие",
    "el": "#btnRestartRound",
    "ev": "click",
@@ -6571,6 +6594,9 @@
     "._defuseCont"
    ],
    "map_via_calls": [
+    "CLIMB_BY_EDGE",
+    "NAV_GAPS",
+    "NAV_GAP_AT",
     "_WB",
     "_WBn",
     "chkWallbang"
@@ -7175,11 +7201,6 @@
    ]
   },
   {
-   "var": "BUY_SHOW",
-   "class": "показ",
-   "read_by_core": []
-  },
-  {
    "var": "CTSET_DBG",
    "class": "диагностика",
    "read_by_core": [
@@ -7194,58 +7215,58 @@
    "class": "показ",
    "read_by_core": [
     "bomb.js:301",
-    "bomb.js:405",
-    "damage.js:168",
-    "damage.js:168",
+    "bomb.js:413",
+    "damage.js:177",
+    "damage.js:177",
     "shoot.js:69",
-    "round.js:186",
+    "round.js:192",
     "tick-step.js:30",
-    "modes.js:153",
-    "modes.js:160",
-    "modes.js:163",
-    "modes.js:163",
-    "modes.js:163",
-    "modes.js:163",
-    "modes.js:163",
-    "modes.js:167",
+    "modes.js:161",
     "modes.js:168",
-    "modes.js:168",
-    "modes.js:168",
-    "modes.js:170",
-    "modes.js:170",
-    "modes.js:173",
+    "modes.js:171",
+    "modes.js:171",
+    "modes.js:171",
+    "modes.js:171",
+    "modes.js:171",
+    "modes.js:175",
     "modes.js:176",
-    "modes.js:179",
-    "modes.js:179",
-    "modes.js:179",
-    "modes.js:180",
+    "modes.js:176",
+    "modes.js:176",
+    "modes.js:178",
+    "modes.js:178",
     "modes.js:181",
-    "modes.js:181",
-    "modes.js:181",
-    "modes.js:192",
-    "modes.js:192",
+    "modes.js:184",
+    "modes.js:187",
+    "modes.js:187",
+    "modes.js:187",
+    "modes.js:188",
+    "modes.js:189",
+    "modes.js:189",
+    "modes.js:189",
     "modes.js:200",
-    "modes.js:201",
-    "modes.js:201"
+    "modes.js:200",
+    "modes.js:208",
+    "modes.js:209",
+    "modes.js:209"
    ]
   },
   {
    "var": "DLOG",
    "class": "диагностика",
    "read_by_core": [
-    "sites-spots.js:428",
+    "sites-spots.js:496",
     "knowledge.js:136",
     "knowledge.js:143",
     "look.js:39",
     "look.js:39",
-    "look-arbiter.js:215",
-    "look-arbiter.js:215",
-    "look-arbiter.js:220",
-    "look-arbiter.js:220",
+    "look-arbiter.js:258",
+    "look-arbiter.js:258",
+    "look-arbiter.js:263",
+    "look-arbiter.js:263",
     "contact.js:445",
     "contact.js:445",
-    "lineups.js:358",
-    "lineups.js:380",
+    "lineups.js:377",
+    "lineups.js:400",
     "move.js:26",
     "move.js:26",
     "trace.js:9",
@@ -7355,9 +7376,9 @@
    "read_by_core": [
     "look.js:39",
     "look.js:40",
-    "look.js:360",
+    "look.js:377",
     "look-arbiter.js:5",
-    "look-arbiter.js:214",
+    "look-arbiter.js:257",
     "turn.ts:137"
    ]
   },
@@ -7365,15 +7386,16 @@
    "var": "NADE_SOLVE_MS",
    "class": "диагностика",
    "read_by_core": [
-    "throw.js:56",
-    "throw.js:56",
-    "throw.js:56"
+    "throw.js:57",
+    "throw.js:57",
+    "throw.js:57"
    ]
   },
   {
    "var": "PROB",
    "class": "диагностика",
    "read_by_core": [
+    "problem-watch.js:6",
     "problem-watch.js:6",
     "problem-watch.js:6",
     "problem-watch.js:6",
@@ -7388,25 +7410,32 @@
     "problem-watch.js:16",
     "problem-watch.js:16",
     "problem-watch.js:19",
-    "problem-watch.js:21",
-    "problem-watch.js:22",
-    "problem-watch.js:22",
+    "problem-watch.js:20",
+    "problem-watch.js:20",
     "problem-watch.js:23",
     "problem-watch.js:23",
     "problem-watch.js:24",
+    "problem-watch.js:24",
     "problem-watch.js:25",
     "problem-watch.js:25",
-    "problem-watch.js:28",
-    "problem-watch.js:28",
-    "problem-watch.js:34",
-    "problem-watch.js:65",
-    "problem-watch.js:69",
-    "problem-watch.js:97",
-    "problem-watch.js:98",
-    "problem-watch.js:99",
-    "problem-watch.js:100",
+    "problem-watch.js:26",
+    "problem-watch.js:27",
+    "problem-watch.js:27",
+    "problem-watch.js:30",
+    "problem-watch.js:30",
+    "problem-watch.js:36",
+    "problem-watch.js:67",
+    "problem-watch.js:68",
+    "problem-watch.js:68",
+    "problem-watch.js:71",
+    "problem-watch.js:101",
     "problem-watch.js:102",
-    "problem-watch.js:107",
+    "problem-watch.js:103",
+    "problem-watch.js:104",
+    "problem-watch.js:106",
+    "problem-watch.js:111",
+    "problem-watch.js:150",
+    "problem-watch.js:150",
     "lab-rec.js:30",
     "lab-rec.js:30",
     "lab-rec.js:30",
@@ -7431,26 +7460,26 @@
    "var": "RUN_MATCH_SUB",
    "class": "диагностика",
    "read_by_core": [
-    "round.js:319"
+    "round.js:326"
    ]
   },
   {
    "var": "SANDBOX",
    "class": "показ",
    "read_by_core": [
-    "round.js:185",
+    "round.js:191",
     "move.js:122",
     "move.js:123",
     "tick-step.js:29",
-    "modes.js:150",
-    "modes.js:150",
-    "modes.js:220",
-    "modes.js:225",
-    "modes.js:225",
-    "modes.js:226",
-    "modes.js:226",
-    "modes.js:226",
-    "modes.js:227"
+    "modes.js:158",
+    "modes.js:158",
+    "modes.js:228",
+    "modes.js:233",
+    "modes.js:233",
+    "modes.js:234",
+    "modes.js:234",
+    "modes.js:234",
+    "modes.js:235"
    ]
   },
   {
@@ -7493,17 +7522,17 @@
    "var": "WARM",
    "class": "показ",
    "read_by_core": [
-    "round.js:101",
-    "round.js:101",
-    "modes.js:57",
-    "modes.js:61",
-    "modes.js:62",
-    "modes.js:68",
+    "round.js:104",
+    "round.js:104",
+    "modes.js:65",
     "modes.js:69",
-    "modes.js:69",
-    "modes.js:161",
-    "modes.js:221",
-    "modes.js:221",
+    "modes.js:70",
+    "modes.js:76",
+    "modes.js:77",
+    "modes.js:77",
+    "modes.js:169",
+    "modes.js:229",
+    "modes.js:229",
     "src/snapshot.js:306",
     "src/snapshot.js:306"
    ]
@@ -7512,7 +7541,7 @@
    "var": "accumulator",
    "class": "показ",
    "read_by_core": [
-    "modes.js:243"
+    "modes.js:251"
    ]
   },
   {
@@ -7527,14 +7556,14 @@
    "var": "nadeFx",
    "class": "показ",
    "read_by_core": [
-    "damage.js:138",
-    "damage.js:277",
-    "damage.js:297",
-    "damage.js:297",
-    "damage.js:297",
-    "decide.js:348",
-    "round.js:108",
-    "modes.js:244"
+    "damage.js:147",
+    "damage.js:287",
+    "damage.js:307",
+    "damage.js:307",
+    "damage.js:307",
+    "decide.js:362",
+    "round.js:113",
+    "modes.js:252"
    ]
   },
   {
@@ -7566,13 +7595,13 @@
    "var": "soundPings",
    "class": "показ",
    "read_by_core": [
-    "round.js:108",
-    "round.js:271",
+    "round.js:113",
+    "round.js:277",
     "tick-jump.js:10",
     "tick-step.js:163",
     "tick-step.js:167",
     "tick-step.js:167",
-    "modes.js:244",
+    "modes.js:252",
     "src/snapshot.js:238",
     "src/snapshot.js:238"
    ]
@@ -7596,9 +7625,9 @@
     "shoot.js:400",
     "shoot.js:425",
     "shoot.js:425",
-    "round.js:108",
-    "round.js:270",
-    "modes.js:244",
+    "round.js:113",
+    "round.js:276",
+    "modes.js:252",
     "src/snapshot.js:238",
     "src/snapshot.js:238"
    ]

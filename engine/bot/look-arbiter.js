@@ -179,17 +179,23 @@ function lookAngleCand(b, moving){
     var check=lookControlPoint(b,b.post.look);
     if(check) return {lvl:LOOK_LEVEL.angle,kind:"post",pt:check,sc:1};
   }
+  if(!moving && b.atPost && b.post && b.post.tag === "ambush" && b.post.look && (!b._lkPick || !b._lkPick.fresh)){
+    var aCheck = lookResolvePt(b, b.post.look);
+    if(aCheck && DM.hypot(aCheck.x - b.x, aCheck.y - b.y) >= 50) return {lvl: LOOK_LEVEL.angle, kind: "post", pt: aCheck, sc: 1};
+  }
   if(!moving && b.atPost && b.post?.setupLook && b.post.look && (!b._lkPick || (!b._lkPick.fresh && b._lkPick.sc < LOOK.claimMin))){
     var sCheck = lookControlPoint(b, b.post.look) || lookControlPoint(b, appearFrom(b, b.post.look)) || lookControlPoint(b, cornerLook(b, b.post.look));
-    if(sCheck) return {lvl: LOOK_LEVEL.angle, kind: "post", pt: sCheck, sc: 1};
+    if(sCheck && DM.hypot(sCheck.x - b.x, sCheck.y - b.y) >= 75) return {lvl: LOOK_LEVEL.angle, kind: "post", pt: sCheck, sc: 1};
   }
   if(!b._lkPt) return null;
   // (отметка владельца 18.11, м1 р2, видео игрока 6: «почему жёлтая линия левее») на ходу угол из дележа весом меньше LOOK.claimMin (угрозы почти
   // нет: 0,00–0,03) взгляд не ведёт — смотрит по ходу и на углы по пути (cornerLook). Было: такие углы менялись каждые 0,25–0,5 с (Jungle → Vent →
   // Window → CT Spawn за 0,8 с), рука догоняла их на 90–180° и не успевала
-  // (v259, В2) после планта на бегу не идёт спиной вперёд ради угла из дележа (догадка, не свежая угроза): смотрит, куда идёт.
-  // Отход (repos, flee, save) — исключение. После планта у ботов спиной было T 20 % / CT 15 %, у про 10 / 6,5 %
-  if(moving && bomb && bomb.state === "planted" && !(b.post && taskProp(b.post.tag, "lookAlongRetreat")) && !(b.lastIntel && tick - b.lastIntel.tick < CAUTION_TICKS) &&
+  // (v259, В2) на быстром бегу вдали от поста не идёт спиной вперёд ради несрочного угла из дележа: смотрит, куда идёт.
+  // Согласовано со сбросом в smoothLookFilter: отход (repos, flee, save), свежая угроза, подход к посту (< 100 px) и торможение — исключения.
+  var nearPostLa = !!(b.post && DM.hypot(b.post.x - b.x, b.post.y - b.y) < 100);
+  var slowTurnLa = (b.curSpeed || 0) < SPEED * 0.45;
+  if(moving && !(nearPostLa || slowTurnLa) && !(b.post && taskProp(b.post.tag, "lookAlongRetreat")) && !(b.lastIntel && tick - b.lastIntel.tick < CAUTION_TICKS) && !(b._lkPick && b._lkPick.fresh) &&
      _angOff(DM.atan2(b._lkPt.y-b.y, b._lkPt.x-b.x), lookHeading(b)) > 1.9) return null;
   // Пока бот контролирует ту же область, видимая точка удержания
   // остаётся кандидатом и при перестроении точки зоны из нового места.
@@ -210,9 +216,26 @@ function lookAngleCand(b, moving){
        _angOff(lookHeading(b),b._lkPick.a)>SL.glMin ||
        !reachPossible(b.team,j) || uncheckedW(b.team,j)<1) return null;
   }
-  if(!pt) pt=lookControlPoint(b,b._lkPt);
-  if(!pt) pt=lookControlPoint(b,appearFrom(b,b._lkPt)) || lookControlPoint(b,cornerLook(b,b._lkPt));
-  return pt ? {lvl:LOOK_LEVEL.angle,kind:"look",pt:pt,sc:1,plan:b._lkPick} : null;
+  if(!pt) pt=lookResolvePt(b,b._lkPt);
+  if(pt && !(!moving && b.atPost && b.post && b.post.tag === "ambush" && b.post.look && (!b._lkPick || !b._lkPick.fresh) &&
+     _angOff(DM.atan2(pt.y-b.y, pt.x-b.x), DM.atan2(b.post.look.y-b.y, b.post.look.x-b.x)) > 1.65)){
+    return {lvl:LOOK_LEVEL.angle,kind:"look",pt:pt,sc:1,plan:b._lkPick};
+  }
+  if(b._lkC && b._lkC.length){
+    var ambAng = (!moving && b.atPost && b.post && b.post.tag === "ambush" && b.post.look) ? DM.atan2(b.post.look.y-b.y, b.post.look.x-b.x) : null;
+    var fbCands = b._lkC.slice().sort(function(a, c){ return c.sc - a.sc; });
+    for(var fi = 0; fi < fbCands.length; fi++){
+      var fc = fbCands[fi];
+      if(!fc || !fc.pt || fc.sc < LOOK.minScore) continue;
+      if(b._lkPick && fc.j === b._lkPick.j) continue;
+      if(b._sl && b._sl.pt && fc.j === b._sl.key) continue;
+      if(moving && !(nearPostLa || slowTurnLa) && _angOff(DM.atan2(fc.pt.y-b.y, fc.pt.x-b.x), lookHeading(b)) > 1.9) continue;
+      if(ambAng != null && !fc.fresh && _angOff(DM.atan2(fc.pt.y-b.y, fc.pt.x-b.x), ambAng) > 1.65) continue;
+      var fpt = lookResolvePt(b, fc.pt);
+      if(fpt) return {lvl:LOOK_LEVEL.angle,kind:"look",pt:fpt,sc:1,plan:fc};
+    }
+  }
+  return null;
 }
 // (Р3.2, канал «взгляд», шаг 1) заявки и ответ арбитра — отдельно от исполнения: lookArbiterR собирает заявки (кандидаты с уровнем
 // LOOK_LEVEL) и отвечает {pt, lvl, kind, C} — ничего не пишет в бота; запись причины и уровня — lookApply (одно место, и для «враг виден», 275);

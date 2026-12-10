@@ -489,8 +489,8 @@ test("Фаза 5: Единая гранатная система (UtilityCoordin
 
         var throws = [];
         var execTasksSeen = 0, metaMissing = 0;
-        simEvOn("throwNade", function(ph, A){
-          if(ph === "out" && A && A[0] && A[0].team === "T") throws.push({t: tick, id: A[0].id, type: A[1], why: A[5]});
+        simEvOn("throwNade", function(ph, A, res){
+          if(ph === "out" && res && A && A[0] && A[0].team === "T") throws.push({t: tick, id: A[0].id, type: A[1], why: A[5]});
         });
         while(roundState === "freeze") stepTick();
         var setupEndSmokes = null;
@@ -537,7 +537,7 @@ test("Фаза 5: Единая гранатная система (UtilityCoordin
         });
         buyPhase();
         var throws = 0, metaMissing = 0;
-        simEvOn("throwNade", function(ph, A){ if(ph === "out" && A && A[0]) throws++; });
+        simEvOn("throwNade", function(ph, A, res){ if(ph === "out" && res && A && A[0]) throws++; });
         while(roundState === "freeze") stepTick();
         for(var i = 0; i < 1500 && roundState === "live"; i++){
           stepTick();

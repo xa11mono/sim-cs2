@@ -110,8 +110,8 @@ function runMirageMatch1Marks(EV) {
       };
     }
     if(typeof simEvOn === "function"){
-      simEvOn("throwNade", function(ph, A){
-        if(ph === "in" && roundNum === 1 && A[0]){
+      simEvOn("throwNade", function(ph, A, res){
+        if(ph === "out" && res && roundNum === 1 && A[0]){
           r1NadesThrown.push({ tick: tick, id: A[0].id, team: A[0].team, type: A[1], why: A[5] });
         }
       });
@@ -185,8 +185,8 @@ function measureSubsystemStats(EV, mapName, maxTicks) {
         if(ph !== "out") return;
         kills++;
       });
-      simEvOn("throwNade", function(ph, A){
-        if(ph === "in"){
+      simEvOn("throwNade", function(ph, A, res){
+        if(ph === "out" && res){
           lineupsTotal++;
           var w = String(A[5] || "");
           if(w.indexOf("комбо") >= 0 || w.indexOf("nades.ai") >= 0) naiUsed++;

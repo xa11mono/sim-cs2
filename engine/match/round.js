@@ -1,6 +1,9 @@
 // [хозяева: buyPhase, coreLoadEnd, endRound, freshMatch, resetRound, runMatch, sideSwapNow, swapSides]
+var BUY_PRE = null;
 function buyPhase(){
-  showEv("buyShow", tick, bots.map(function(b){ return {id: b.id, team: b.team, _knife: b._knife, weapon: b.weapon, helmet: b.helmet, armor: b.armor, kit: b.kit, nades: Object.assign({}, b.nades), primary: b.primary, secondary: b.secondary}; }));   // (17.11) снаряжение до закупа — для показа закупки по одной (scoreboard)
+  var preBuy = bots.map(function(b){ return {id: b.id, team: b.team, _knife: b._knife, weapon: b.weapon, helmet: b.helmet, armor: b.armor, kit: b.kit, nades: Object.assign({}, b.nades), primary: b.primary, secondary: b.secondary}; });
+  BUY_PRE = { k: matchNum + ":" + roundNum, t0: tick, pre: preBuy };
+  showEv("buyShow", tick, preBuy);   // (17.11) снаряжение до закупа — для показа закупки по одной (scoreboard)
   ["CT","T"].forEach(function(team){
     teamEco[team].antiEcoSmg = false;
     var type = decideRoundType(team);
@@ -114,6 +117,7 @@ function matchBegin(n, keepProfile, pause){
   if(typeof lkpReset === "function") lkpReset();
   clutchInfo = null;
   nadeReactReset(); awpSmokeCd = {CT:0, T:0};
+  BUY_PRE = null;
   teamEco = { CT: {lossLevel: 1, roundType: "pistol", lastIncome: 0}, T: {lossLevel: 1, roundType: "pistol", lastIncome: 0} };
   // бот — как при загрузке страницы: лишние поля (накопленные за прошлые матчи)
   // удаляем, простые значения возвращаем к исходным

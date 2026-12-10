@@ -5,11 +5,13 @@
 | файл:строка | элемент | событие / клавиши | класс | команды ядра | прямо пишет в игру | проверка |
 |---|---|---|---|---|---|---|
 | app.js:215 | window | error | меняет игру | showFatal |  | нет автотеста |
-| app.js:296 | WK.w | error | меняет игру | showFatal |  | нет автотеста |
-| app.js:513 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
-| app.js:557 | #btnFreshMatch | click | меняет игру | freshMatch, logEvent, seriesNew, warmStart |  | автотест |
-| app.js:570 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
-| app.js:610 | #btnRestartRound | click | меняет игру | draw, logEvent, resetRound |  | автотест |
+| app.js:311 | WK.w | message | меняет игру | wkMsg |  | нет автотеста |
+| app.js:312 | WK.w | error | меняет игру | showFatal |  | нет автотеста |
+| app.js:330 | L | message | меняет игру | wkMsg |  | нет автотеста |
+| app.js:536 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
+| app.js:580 | #btnFreshMatch | click | меняет игру | freshMatch, logEvent, seriesNew, warmStart |  | автотест |
+| app.js:593 | — | requestAnimationFrame | меняет игру | frame |  | автотест |
+| app.js:633 | #btnRestartRound | click | меняет игру | draw, logEvent, resetRound |  | автотест |
 | demo.js:37 | DV_PANEL_EL | click | меняет игру | dvRender, dvStart, dvStop |  | нет автотеста |
 | demo.js:57 | — | setInterval | меняет игру | dvRender |  | нет автотеста |
 | demo.js:58 | #btnDemoView | click | меняет игру | dvToggle |  | автотест |
@@ -90,9 +92,9 @@
 | map-cover.js:60 | #medCH | change | меняет игру | medCApply |  | нет автотеста |
 | map-cover.js:61 | #medCAuto | click | меняет игру | medCAuto |  | нет автотеста |
 | map-cover.js:62 | #medCDel | click | меняет игру | medCDelete |  | нет автотеста |
-| map-cover.js:407 | cv | mousemove | меняет игру | draw |  | нет автотеста |
-| map-cover.js:422 | cv | mousedown | меняет игру | draw |  | нет автотеста |
-| map-cover.js:446 | #chkWallbang | change | меняет игру | draw |  | автотест |
+| map-cover.js:416 | cv | mousemove | меняет игру | draw |  | нет автотеста |
+| map-cover.js:431 | cv | mousedown | меняет игру | draw |  | нет автотеста |
+| map-cover.js:455 | #chkWallbang | change | меняет игру | draw |  | автотест |
 | map-heights.js:151 | cv | mousemove | меняет игру | hgtTipText |  | нет автотеста |
 | map-heights.js:210 | b | click | меняет игру | medHApply |  | нет автотеста |
 | map-heights.js:211 | b | click | меняет игру | medHApply |  | нет автотеста |
@@ -124,12 +126,12 @@
 | sandbox.js:89 | window | mousemove | меняет игру | draw, sbPlace |  | нет автотеста |
 | sandbox.js:97 | #btnSandbox | click | меняет игру | sbToggle |  | автотест |
 | sandbox.js:98 | — | setInterval | меняет игру | sbRender |  | нет автотеста |
-| scoreboard.js:518 | #selHud | change | меняет игру | hudStyleSet |  | нет автотеста |
-| scoreboard.js:520 | #btnModeStd | click | меняет игру | hudStyleSet |  | нет автотеста |
-| scoreboard.js:521 | #btnModeBlast | click | меняет игру | hudStyleSet |  | нет автотеста |
-| scoreboard.js:522 | #btnBlastExit | click | меняет игру | hudStyleSet |  | нет автотеста |
-| scoreboard.js:542 | window | keydown b B и И | меняет игру | hudStyleSet |  | нет автотеста |
-| scoreboard.js:562 | cv | mouseup | меняет игру | playersUpdate |  | нет автотеста |
+| scoreboard.js:530 | #selHud | change | меняет игру | hudStyleSet |  | нет автотеста |
+| scoreboard.js:532 | #btnModeStd | click | меняет игру | hudStyleSet |  | нет автотеста |
+| scoreboard.js:533 | #btnModeBlast | click | меняет игру | hudStyleSet |  | нет автотеста |
+| scoreboard.js:534 | #btnBlastExit | click | меняет игру | hudStyleSet |  | нет автотеста |
+| scoreboard.js:554 | window | keydown b B и И | меняет игру | hudStyleSet |  | нет автотеста |
+| scoreboard.js:574 | cv | mouseup | меняет игру | playersUpdate |  | нет автотеста |
 | src/marks.js:412 | #btnBack10 | click | меняет игру | mkBack10 |  | автотест |
 | src/marks.js:416 | #mkGo | click | меняет игру | mkSubmit |  | нет автотеста |
 | src/marks.js:419 | mkEl(id) | keydown Enter | меняет игру | mkSubmit |  | нет автотеста |
@@ -146,14 +148,12 @@
 | view3d-frame.js:1187 | script | load | меняет игру | d3Toggle |  | нет автотеста |
 | app.js:186 | #sndVol | input | настройки / данные карты |  |  | автотест |
 | app.js:188 | #btnSnd | click | настройки / данные карты |  |  | автотест |
-| app.js:295 | WK.w | message | настройки / данные карты |  |  | нет автотеста |
-| app.js:307 | L | message | настройки / данные карты |  |  | нет автотеста |
-| app.js:506 | #pipClose | click | настройки / данные карты |  |  | нет автотеста |
-| app.js:507 | #btnPerfReset | click | настройки / данные карты |  |  | нет автотеста |
-| app.js:508 | #btnBlastPause | click | настройки / данные карты |  |  | нет автотеста |
-| app.js:555 | #hlP | input | настройки / данные карты |  |  | автотест |
-| killfeed.js:152 | #econ | pointerdown | настройки / данные карты |  |  | нет автотеста |
-| killfeed.js:154 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
+| app.js:529 | #pipClose | click | настройки / данные карты |  |  | нет автотеста |
+| app.js:530 | #btnPerfReset | click | настройки / данные карты |  |  | нет автотеста |
+| app.js:531 | #btnBlastPause | click | настройки / данные карты |  |  | нет автотеста |
+| app.js:578 | #hlP | input | настройки / данные карты |  |  | автотест |
+| killfeed.js:166 | #econ | pointerdown | настройки / данные карты |  |  | нет автотеста |
+| killfeed.js:174 | #econ | keydown Enter   | настройки / данные карты |  |  | нет автотеста |
 | lab.js:416 | g("labErr") | click | настройки / данные карты |  |  | нет автотеста |
 | lab.js:451 | #labOutOk | click | настройки / данные карты |  |  | нет автотеста |
 | lab.js:504 | #labErrOk | click | настройки / данные карты |  |  | нет автотеста |
@@ -161,17 +161,17 @@
 | observer.js:643 | #btnObsMap | click | настройки / данные карты |  |  | автотест |
 | replay-play.js:316 | #chkRp | change | настройки / данные карты |  |  | автотест |
 | replay-play.js:317 | #selRp | change | настройки / данные карты |  |  | автотест |
-| scoreboard.js:529 | #chkBlastAds | change | настройки / данные карты |  |  | нет автотеста |
+| scoreboard.js:541 | #chkBlastAds | change | настройки / данные карты |  |  | нет автотеста |
 | view3d-frame.js:998 | el | change | настройки / данные карты |  |  | нет автотеста |
 | app.js:180 | document | ev | только показ |  |  | нет автотеста |
 | app.js:195 | — | setTimeout | только показ |  |  | нет автотеста |
-| app.js:497 | e | change | только показ |  |  | нет автотеста |
-| app.js:558 | — | setInterval | только показ |  |  | нет автотеста |
-| app.js:575 | d | toggle | только показ |  |  | нет автотеста |
-| app.js:576 | document | mousedown | только показ |  |  | нет автотеста |
-| app.js:577 | document | keydown Escape | только показ |  |  | нет автотеста |
-| app.js:579 | #btnPause | click | только показ |  |  | автотест |
-| app.js:587 | #btnExportProject | click | только показ |  |  | нет автотеста |
+| app.js:520 | e | change | только показ |  |  | нет автотеста |
+| app.js:581 | — | setInterval | только показ |  |  | нет автотеста |
+| app.js:598 | d | toggle | только показ |  |  | нет автотеста |
+| app.js:599 | document | mousedown | только показ |  |  | нет автотеста |
+| app.js:600 | document | keydown Escape | только показ |  |  | нет автотеста |
+| app.js:602 | #btnPause | click | только показ |  |  | автотест |
+| app.js:610 | #btnExportProject | click | только показ |  |  | нет автотеста |
 | fx.js:20 | window | resize | только показ |  |  | автотест |
 | killfeed.js:122 | — | setTimeout | только показ |  |  | нет автотеста |
 | lab.js:188 | sc | error | только показ |  |  | нет автотеста |
@@ -196,7 +196,7 @@
 | lineup-editor.js:207 | — | setTimeout | только показ |  |  | нет автотеста |
 | look-debug.js:106 | #chkLookDbg | change | только показ |  |  | автотест |
 | map-cover.js:58 | b | click | только показ |  |  | нет автотеста |
-| map-cover.js:421 | cv | mouseleave | только показ |  |  | нет автотеста |
+| map-cover.js:430 | cv | mouseleave | только показ |  |  | нет автотеста |
 | map-heights.js:162 | cv | mouseleave | только показ |  |  | нет автотеста |
 | map-heights.js:163 | #chkHeights | change | только показ |  |  | автотест |
 | map-heights.js:209 | b | click | только показ |  |  | нет автотеста |
@@ -234,16 +234,16 @@
 | replay.js:247 | window | keydown Escape Space | только показ |  |  | нет автотеста |
 | sandbox.js:96 | window | mouseup | только показ |  |  | нет автотеста |
 | scoreboard.js:126 | — | setTimeout | только показ |  |  | нет автотеста |
-| scoreboard.js:329 | an | finish | только показ |  |  | нет автотеста |
-| scoreboard.js:330 | — | setTimeout | только показ |  |  | нет автотеста |
-| scoreboard.js:361 | — | setTimeout | только показ |  |  | нет автотеста |
-| scoreboard.js:447 | — | setTimeout | только показ |  |  | нет автотеста |
-| scoreboard.js:524 | #btnBlastPause | click | только показ |  |  | нет автотеста |
-| scoreboard.js:535 | window | mousemove | только показ |  |  | нет автотеста |
-| scoreboard.js:539 | — | setTimeout | только показ |  |  | нет автотеста |
-| scoreboard.js:555 | #hbVeto | pointerdown | только показ |  |  | нет автотеста |
-| scoreboard.js:556 | #hbVeto | keydown Enter   | только показ |  |  | нет автотеста |
-| scoreboard.js:561 | cv | mousedown | только показ |  |  | нет автотеста |
+| scoreboard.js:341 | an | finish | только показ |  |  | нет автотеста |
+| scoreboard.js:342 | — | setTimeout | только показ |  |  | нет автотеста |
+| scoreboard.js:373 | — | setTimeout | только показ |  |  | нет автотеста |
+| scoreboard.js:459 | — | setTimeout | только показ |  |  | нет автотеста |
+| scoreboard.js:536 | #btnBlastPause | click | только показ |  |  | нет автотеста |
+| scoreboard.js:547 | window | mousemove | только показ |  |  | нет автотеста |
+| scoreboard.js:551 | — | setTimeout | только показ |  |  | нет автотеста |
+| scoreboard.js:567 | #hbVeto | pointerdown | только показ |  |  | нет автотеста |
+| scoreboard.js:568 | #hbVeto | keydown Enter   | только показ |  |  | нет автотеста |
+| scoreboard.js:573 | cv | mousedown | только показ |  |  | нет автотеста |
 | src/marks.js:94 | s | load | только показ |  |  | нет автотеста |
 | src/marks.js:94 | s | error | только показ |  |  | нет автотеста |
 | src/marks.js:109 | — | setTimeout | только показ |  |  | нет автотеста |

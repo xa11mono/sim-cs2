@@ -155,6 +155,30 @@ function bStageFix(){
   }
 }
 var AHEAD_GAP = 120;   // (v450) ед. карты: «уже впереди точки подготовки» — проектное число
+/** Выбирает тыловую точку для носителя C4 вдоль пути к T Spawn не ближе minD к сайту. */
+function carrierBackSpot(sp, sitePt, minD){
+  if(!sp || !sitePt) return sp;
+  var curD = DM.hypot(sp.x - sitePt.x, sp.y - sitePt.y);
+  var need = Math.max(curD + 85, minD || 485);
+  var P = pathPts(sp.x, sp.y, T_SPAWN.x, T_SPAWN.y);
+  if(P && P.length >= 2){
+    for(var i = 0; i < P.length - 1; i++){
+      var ax = P[i][0], ay = P[i][1], bx = P[i + 1][0], by = P[i + 1][1];
+      var seg = DM.hypot(bx - ax, by - ay), steps = Math.max(1, Math.ceil(seg / 20));
+      for(var k = 1; k <= steps; k++){
+        var qx = ax + (bx - ax) * k / steps, qy = ay + (by - ay) * k / steps;
+        if(DM.hypot(qx - sitePt.x, qy - sitePt.y) >= need){
+          var w = walk({x: qx, y: qy});
+          if(w && DM.hypot(w.x - sitePt.x, w.y - sitePt.y) >= need - 30) return w;
+        }
+      }
+    }
+  }
+  var dx = sp.x - sitePt.x, dy = sp.y - sitePt.y, dl = DM.hypot(dx, dy) || 1;
+  var w2 = walk({x: sitePt.x + dx / dl * need, y: sitePt.y + dy / dl * need});
+  if(w2 && DM.hypot(w2.x - sitePt.x, w2.y - sitePt.y) >= curD) return w2;
+  return sp;
+}
 function stagePost(mem, k){
   var g = GEO[k], opt = {team: "T", rMax:200, minGap:50, hideFrom:[SITES[k], g.anchor], see:[g.tEntry], avoidNades: tDeathSpots()};
   // (v450, владелец 28.10: м1 р6 — «почти вышли на B, у игрока 0 появляется якорь stageB, который ведёт назад. Зачем?») точка подготовки —
@@ -175,6 +199,15 @@ function stagePost(mem, k){
     groupPost([b], {x:b.x, y:b.y}, g.tEntry, "stage"+k+":ahead", {team: "T", rMax:160, minGap:40, hideFrom:[SITES[k], g.anchor], see:[g.tEntry]});
     return false; });
   if(!mem.length) return;
+  var carSt = bomb && bomb.state === "carried" ? bomb.carrier : null;
+  var hasLeadSt = !!(carSt && bots.some(function(o){ return o.team === "T" && o.alive && o !== carSt && (o.tRole === "entry" || o.tRole === "support"); }));
+  var siteEmpSt = typeof siteAssess === "function" ? siteAssess("T", k).level === "empty" : false;
+  if(carSt && hasLeadSt && !siteEmpSt && mem.indexOf(carSt) >= 0){
+    mem = mem.filter(function(b){ return b !== carSt; });
+    var carSp = carrierBackSpot(g.tStage, SITES[k], 485);
+    groupPost([carSt], carSp, g.tEntry, "stage"+k, {team: "T", rMax:75, minGap:55, hideFrom:[SITES[k], g.anchor], avoidNades: tDeathSpots()});
+    if(!mem.length) return;
+  }
   var SSk = (MAP.tactics.plays.stageSplit || {})[k];
   if(SSk && g.tStageUp && mem.length >= 3){
     // двое-трое ниже, один-двое выше (Ancient B: T Lower → Ramp и T Upper → Rat/Dark): выход с двух сторон
@@ -234,6 +267,7 @@ function teamBumpEpoch(team, why){
     }
     if(b.post && taskProp(b.post.tag, "epochBound")) clearPost(b);
     if(b.post && taskProp(b.post.tag, "lineupTask") && (!b.nadeTask || (b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp))) clearPost(b);
+    if(b._fc && !b._sawEnemy && typeof fightSetFc === "function") fightSetFc(b, null);
     if(b._sl && typeof slNew === "function") slNew(b, null);
   });
   if(typeof LOOK_REPLAN !== "undefined") LOOK_REPLAN[team] = true;
@@ -299,6 +333,7 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
       tg === "rushFollow" || tg === "coverplant" || (tg === "plantspot" && !b.planting)
     );
     if(oldPost) clearPost(b);
+    if(old && old !== site && b._fc && !b._sawEnemy && typeof fightSetFc === "function") fightSetFc(b, null);
     var t = b.nadeTask;
     if(old && old !== site && t && (t.exec || (t.site && t.site !== site) || (SITES[old] && DM.hypot(t.x-SITES[old].x, t.y-SITES[old].y) < DM.hypot(t.x-SITES[site].x, t.y-SITES[site].y)))){
       nadeCancel(b, "igl-site"); if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);

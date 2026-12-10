@@ -257,6 +257,12 @@ function lookPtFloorAim(b, c){
   return (lp.m[ck] = res);
 }
 function lookPtFloor(b, c){ var r = lookPtFloorAim(b, c); return r ? r.z : null; }
+function lookResolvePt(b, pt){
+  if(!pt) return null;
+  return lookControlPoint(b, pt) ||
+    (typeof appearFrom === "function" ? lookControlPoint(b, appearFrom(b, pt)) : null) ||
+    (typeof cornerLook === "function" ? lookControlPoint(b, cornerLook(b, pt)) : null);
+}
 function lookControlPoint(b, pt){
   if(!pt) return null;
   if(!m3() || b.z==null) return lookVisible(b,pt) ? pt : null;
@@ -321,16 +327,19 @@ function lookPlan(team){
     b._lkC.forEach(function(c){ if(c.j === b._lkZ && (b.facing == null || _angOff(c.a, b.facing) < 0.9)){ c.sc *= LOOK.stick; if(c.f) c.f.push(["уже смотрит сюда", LOOK.stick]); } });
     b._lkPick = null;
   });
-  // жадный делёж: самый важный угол команды берёт тот, у кого он важнее всего
+  // жадный делёж: самый важный угол команды берёт тот, у кого он важнее всего (с ленивой проверкой 3D-контроля победителя)
   var left = list.slice();
   while(left.length){
     var bestB = null, bestC = null;
-    left.forEach(function(b){ b._lkC.forEach(function(c){ if(!bestC || c.sc > bestC.sc){ bestC = c; bestB = b; } }); });
+    left.forEach(function(b){ b._lkC.forEach(function(c){ if(!c._dead && (!bestC || c.sc > bestC.sc)){ bestC = c; bestB = b; } }); });
     if(!bestB){ left.forEach(function(b){ b._lkPick = null; }); break; }
+    if(!bestC.pt){ bestC._dead = 1; continue; }
+    if(bestC._cp === undefined) bestC._cp = lookResolvePt(bestB, bestC.pt);
+    if(!bestC._cp){ bestC._dead = 1; continue; }
     bestB._lkPick = bestC;
     left.splice(left.indexOf(bestB), 1);
     if(!(bestC.sc < LOOK.claimMin) && (bestB._lookLvl || 0) < LOOK_LEVEL.sound) left.forEach(function(o){ if(DM.hypot(o.x-bestB.x, o.y-bestB.y) > LOOK.claimR) return;
-      o._lkC.forEach(function(c){ if(c.fresh) return;
+      o._lkC.forEach(function(c){ if(c.fresh || c._dead) return;
         if(c.j === bestC.j || DM.hypot(c.pt.x-bestC.pt.x, c.pt.y-bestC.pt.y) < 220){ c.sc *= LOOK.claim; if(c.f) c.f.push(["угол держит " + bestB.id, LOOK.claim]); } }); });
   }
   // инерция по времени + итог
@@ -347,13 +356,13 @@ function lookPlan(team){
       var check=b._chk;
       if(check?.moving && S?.key===check.j && focused) check.done=true;
       var cc = (check && !check.done && tick < check.until && (!moving || check.moving)) ?
-        b._lkC.find(function(c){ return c.j === check.j; }) : null;
+        b._lkC.find(function(c){ return !c._dead && c.j === check.j; }) : null;
       if(cc && cc.sc >= LOOK.minScore) p = cc;
       else if(checked && tick >= (b._chkNext||0) && (moving || p.sc < SL_THREAT)){
         var alt = null, minAngle=moving ? SL.glMin : LOOK.checkAng;
         var minScore = LOOK.checkK*p.sc/(p.j === b._lkZ ? LOOK.stick : 1);
         b._lkC.forEach(function(c){
-          if(c.fresh || c.j === p.j || c.sc < minScore || _angOff(c.a,p.a)<minAngle || alt && c.sc<=alt.sc) return;
+          if(c._dead || c.fresh || c.j === p.j || c.sc < minScore || _angOff(c.a,p.a)<minAngle || alt && c.sc<=alt.sc) return;
           if(!moving && p.sc >= SL_THREAT && c.sc < p.sc * 0.75) return;
           if(moving && (_angOff(c.a,lookHeading(b))>1.9 || !lookControlPoint(b,c.pt))) return;
           alt=c;
@@ -366,7 +375,7 @@ function lookPlan(team){
     if((p ? p.j : null) !== b._lkZ){ lookSetLkZ(b, p ? p.j : null); }
     lookSetLkPt(b, p ? p.pt : null);
     if(LOOKDBG.on) b._ldPlan = {tick: tick, pick: p ? p.j : null, why: why, cands: b._lkC.map(function(c){ return {j: c.j, pt: c.pt, src: c.src, pos: c.pos, sc: c.sc, f: c.f, fresh: c.fresh, snd: c.snd}; })};
-    lookSetLkTop(b, b._lkC.slice().sort(function(x, y){ return y.sc - x.sc; }).slice(0, 3).map(function(c){ return [c.snd ? "звук/контакт" : typeof c.j === "string" ? "свой угол" : c.j >= 1000 ? "выход из " + (ZONE_NAMES[BZ.ids[c.j-1000]] || BZ.ids[c.j-1000]) : (ZONE_NAMES[BZ.ids[c.j]] || BZ.ids[c.j]), c.sc]; }));
+    lookSetLkTop(b, b._lkC.filter(function(c){ return !c._dead; }).sort(function(x, y){ return y.sc - x.sc; }).slice(0, 3).map(function(c){ return [c.snd ? "звук/контакт" : typeof c.j === "string" ? "свой угол" : c.j >= 1000 ? "выход из " + (ZONE_NAMES[BZ.ids[c.j-1000]] || BZ.ids[c.j-1000]) : (ZONE_NAMES[BZ.ids[c.j]] || BZ.ids[c.j]), c.sc]; }));
   });
 }
 // итоговая точка взгляда бота (кроме "вижу врага" — это выше)
@@ -484,8 +493,15 @@ function smoothLookFilter(b, look, urgent, LD){
   // запретом «не возвращаться к брошенному». Точку ближе 60 px (проектное число) не держим: такой угол уже пройден
   if(S && S.pt && DM.hypot(S.pt.x-b.x, S.pt.y-b.y) < 60){ b._sl = S = null; }
   // (v278, владелец 14.10: матч 1, тики 1452–1508, игрок 7 крутился в Cave) на бегу повернул — удерживаемая точка осталась
-  // за спиной (> 1,9 рад ≈ 110° от направления бега — тот же порог «за спиной на ходу», что во всём взгляде): не держим
-  if(S && S.pt && moving && _angOff(DM.atan2(S.pt.y-b.y, S.pt.x-b.x), lookHeading(b)) > 1.9){ b._sl = S = null; }
+  // за спиной (> 1,9 рад ≈ 110° от направления бега — тот же порог «за спиной на ходу», что во всём взгляде): не держим.
+  // При подходе к посту (< 100 px) или торможении (< 45% SPEED) угол уже допустим, чтобы не срывать доводку на позицию в 16-тиковый цикл.
+  var nearPostSl = !!(b.post && DM.hypot(b.post.x - b.x, b.post.y - b.y) < 100);
+  var slowTurnSl = (b.curSpeed || 0) < SPEED * 0.45;
+  if(S && S.pt && moving && !urgent && !(nearPostSl || slowTurnSl) && _angOff(DM.atan2(S.pt.y-b.y, S.pt.x-b.x), lookHeading(b)) > 1.9){ b._sl = S = null; }
+  if(S && S.pt && !moving && b.atPost && b.post && b.post.tag === "ambush" && b.post.look && !urgent && b._lookLvl <= LOOK_LEVEL.angle &&
+     _angOff(DM.atan2(S.pt.y - b.y, S.pt.x - b.x), DM.atan2(b.post.look.y - b.y, b.post.look.x - b.x)) > 1.65){
+    b._sl = S = null;
+  }
   // (v583a, владелец 17.11, кадр CT1 у Connector: «забежал за несколько стен, а смотрит в старую точку — прилип прицел») на ходу держимая точка
   // скрылась за стеной — держать нечего: удержание снимается (проверка раз в 4 тика — путь бота «за угол» за это время короче шага)
   if(S?.pt && S.key !== "enemy" && (S.pt.z != null ? !lookControlPoint(b, S.pt) : !lookVisible(b, S.pt))){ b._sl = S = null; if(moving || b.curSpeed > 10) LOOK_REPLAN[b.team] = true; }

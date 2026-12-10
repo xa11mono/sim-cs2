@@ -33,8 +33,8 @@
     "lineup-editor"
    ]
   },
-  "BUY_SHOW": {
-   "from": "economy.js",
+  "BUY_PRE": {
+   "from": "round.js",
    "by": [
     "scoreboard"
    ]
@@ -310,6 +310,7 @@
   "MAP": {
    "from": "zones.js",
    "by": [
+    "app",
     "draw",
     "draw-fx",
     "lab",
@@ -601,6 +602,7 @@
     "app",
     "draw-fx",
     "draw-map",
+    "replay",
     "replay-play",
     "view3d-frame"
    ]
@@ -1057,6 +1059,7 @@
     "draw",
     "draw-layers",
     "draw-map",
+    "killfeed",
     "observer",
     "replay",
     "replay-play",
@@ -2441,7 +2444,6 @@
   "n",
   "nadeTask",
   "nades",
-  "on",
   "onStairs",
   "path",
   "pathIdx",
@@ -2455,7 +2457,6 @@
   "primary",
   "pro",
   "prof",
-  "pt",
   "px",
   "py",
   "ready",
@@ -3441,12 +3442,6 @@
    "from": "lineups.js",
    "by": [
     "lineup-editor"
-   ]
-  },
-  "BUY_SHOW": {
-   "from": "economy.js",
-   "by": [
-    "scoreboard"
    ]
   },
   "COV_OWN": {

@@ -384,9 +384,11 @@ function postSpotValid3D(pt, look, botZ){
   var u2px = typeof PX_UNITS === "number" && PX_UNITS > 0 ? (1 / PX_UNITS) : 0.4;
   var pz = (pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, botZ)) + VIS_EYE.stand;
   var ang0 = DM.atan2(look.y - pt.y, look.x - pt.x);
-  var dCenter = 48 * u2px, dFan = 64 * u2px;
+  var distL = DM.hypot(look.x - pt.x, look.y - pt.y);
+  if(distL < 1) return true;
+  var dCenter = Math.min(distL * 0.7, 150 * u2px), dFan = Math.min(distL * 0.75, 160 * u2px);
   if(!visLine(pt.x, pt.y, pz, pt.x + DM.cos(ang0)*dCenter, pt.y + DM.sin(ang0)*dCenter, pz, false)) return false;
-  var rays = [-32, -16, 0, 16, 32], openN = 0;
+  var rays = [-24, -12, 0, 12, 24], openN = 0;
   for(var i = 0; i < rays.length; i++){
     var a = ang0 + rays[i] * Math.PI / 180;
     if(visLine(pt.x, pt.y, pz, pt.x + DM.cos(a)*dFan, pt.y + DM.sin(a)*dFan, pz, false)) openN++;
@@ -446,7 +448,10 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
     var ptxZ = pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, b.z);
     var psnZ = psn.pt.z != null ? psn.pt.z : visFloorAt(psn.pt.x, psn.pt.y, ptxZ);
     var lkZ0 = look.z != null ? look.z : visFloorAt(look.x, look.y, ptxZ);
-    if(hasLOS(pt.x, pt.y, look.x, look.y, ptxZ, lkZ0) && !hasLOS(psn.pt.x, psn.pt.y, look.x, look.y, psnZ, lkZ0)) psn = null;
+    if((hasLOS(pt.x, pt.y, look.x, look.y, ptxZ, lkZ0) && !hasLOS(psn.pt.x, psn.pt.y, look.x, look.y, psnZ, lkZ0)) ||
+       (postSpotValid3D({x: pt.x, y: pt.y, z: ptxZ}, look, b.z) && !postSpotValid3D({x: psn.pt.x, y: psn.pt.y, z: psnZ}, look, b.z))){
+      psn = null;
+    }
   }
   if(psn){ pt = psn.pt; spreadIdx = 0; }
   // (владелец 18.11: «чинить механику целиком») место про (из демок: пост-плант, места CT — pt0.pro; привязка к месту про — psn) — точное: сдвиги
@@ -496,6 +501,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
     return {ok: true, why: "тот же пост: новый взгляд", lv: lv};
   }
   var x = pt.x, y = pt.y;
+  var v3dOk = checkView && postSpotValid3D(pt, look, b.z);
   // (v370, владелец: «не стоят в толпе») точка, где уже стоит / куда идёт свой (≤ SPOT_PERSONAL), — встаём рядом поперёк взгляда,
   // а не в него. Одно место для всех постов (было: раздвиг на 22 ед. только по spreadIdx). Точные места (бомба, лайнап, подбор) — как есть
   // (v373, отметка владельца: donk стоял на спавне T весь раунд) точка маршрута — не место, где стоять: маршрут засчитывает её, когда
@@ -517,6 +523,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
       var nzA = visFloorAt(nx, ny, pzA);
       if(!hasLOS(xa, ya, nx, ny, pzA, nzA)) return false;
       if(losA && !hasLOS(nx, ny, look.x, look.y, nzA, lkZA)) return false;
+      if(v3dOk && !postSpotValid3D({x:nx, y:ny, z:nzA}, look, nzA)) return false;
       x = nx; y = ny; got = true; return true; }); });
   }
   // (v570) держит угол — точку не сдвигает свой, который сейчас проходит мимо (было: точку пост-планта, выбранную в 161 ед. от соседа, сдвигало
@@ -534,6 +541,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
       var nz0 = visFloorAt(nx, ny, pz0);
       if(r > SPOT_PERSONAL+10 && !hasLOS(x0, y0, nx, ny, pz0, nz0)) return false;   // дальше одного шага — та же комната, а не за углом
       if(losPost && !hasLOS(nx, ny, look.x, look.y, nz0, lkZ0p)) return false;   // (v520) раздвигание не отнимает обзор поста
+      if(v3dOk && !postSpotValid3D({x:nx, y:ny, z:nz0}, look, nz0)) return false;
       x = nx; y = ny; return true; }); });
   }
   // (v570) пересчёт того же поста (свой встал рядом) дал то же место — пост и путь не трогаем (иначе путь сбрасывался бы каждый тик)

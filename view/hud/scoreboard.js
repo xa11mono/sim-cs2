@@ -240,8 +240,19 @@ function plKeys(b){
 // (v381, М131, владелец 16.10: «панели по бокам не обновляют список оружия после конца раунда для нового») погибший в прошлом раунде
 // показывал до своего закупа то оружие, с которым умер (b.weapon после смерти не сбрасывается) — хотя у него уже стартовый пистолет.
 // «Что было до закупа» — то, чем игрок владеет (основное, иначе пистолет), а не что было в руках в момент смерти
+var BUY_SHOW = {};
+function buyShowEnsure(){
+  if(roundState !== "freeze") return false;
+  var k = matchNum + ":" + roundNum;
+  if(BUY_SHOW._k === k) return true;
+  if(typeof BUY_PRE !== "undefined" && BUY_PRE && BUY_PRE.k === k){
+    buyShowStart(BUY_PRE.t0, BUY_PRE.pre);
+    return true;
+  }
+  return false;
+}
 function buyShowStart(t0, pre){   // t0 — тик начала закупки, pre — снаряжение ботов до закупа (событие из очереди, 435 / 530)
-  BUY_SHOW = {};
+  BUY_SHOW = { _k: matchNum + ":" + roundNum };
   bots.forEach(function(b, i){
     var p = pre && pre[i] && pre[i].id === b.id ? pre[i] : b;
     var own = p.primary || p.secondary || (p.weapon && p.weapon.key) || null;
@@ -251,6 +262,7 @@ function buyShowStart(t0, pre){   // t0 — тик начала закупки, 
   });
 }
 function buyShowHidden(b){
+  if(!buyShowEnsure()) return {};
   var S = BUY_SHOW[b.id]; if(!S || roundState !== "freeze") return {};
   var hide = {}, n = 0, el = (tick - S.t0)/TICK_HZ;
   plKeys(b).forEach(function(it){
@@ -265,7 +277,7 @@ function buyShowHidden(b){
 // уменьшаются вместе с появлением вещей: к деньгам прибавлена цена ещё не показанного своего закупа и того, что игрок дропнул
 // тиммейту, пока у того вещь не показана. Дроп — у получившего бесплатно (платит дропнувший)
 function buyShowMoney(b){
-  if(roundState !== "freeze" || !BUY_SHOW[b.id]) return b.money || 0;
+  if(!buyShowEnsure() || !BUY_SHOW[b.id]) return b.money || 0;
   var add = 0, drops = (FREEZE_FX || []).filter(function(f){ return f.kind === "drop"; });
   var price = function(o, it){
     if(it.w){ var dropped = drops.some(function(f){ return f.to === o.id && f.key === it.wk; }); return dropped || !WEAPONS[it.wk] ? 0 : WEAPONS[it.wk].price; }

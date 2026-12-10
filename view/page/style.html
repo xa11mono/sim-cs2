@@ -292,10 +292,11 @@
   #roundCard .rc-h{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-family:var(--cond);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);}
 
   /* ---------- экономика ---------- */
-  #econ{position:absolute;left:12px;bottom:52px;width:460px;max-height:calc((100vh - 50px)/var(--k) - 400px);overflow-y:auto;zoom:var(--k);
+  #econ{position:absolute;left:12px;bottom:52px;width:460px;max-height:max(180px, calc((100vh - 96px)/var(--k) - 388px));overflow-y:auto;zoom:var(--k);z-index:6;
     background:rgba(16,20,15,.94);border:1px solid var(--line);border-radius:var(--r);padding:8px 11px 9px;box-shadow:0 8px 24px -10px rgba(0,0,0,.6);
     font-family:var(--num);font-size:10.5px;line-height:1.55;color:var(--text-dim);}
-  #econ .ec-tg{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;width:100%;font-family:var(--ui);font-size:12px;font-weight:600;color:var(--text);}
+  #econ .ec-head{display:flex;align-items:center;gap:8px;}
+  #econ .ec-tg{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;flex:1;min-width:0;font-family:var(--ui);font-size:12px;font-weight:600;color:var(--text);}
   #econ .ec-tg:hover{color:var(--accent);}
   #econ .ec-tg:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px;}
   #econ .ec-ar{width:6px;height:6px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);
@@ -303,6 +304,19 @@
   #econ.closed .ec-ar{transform:rotate(-45deg);}
   #econ .ec-rn{margin-left:auto;font-family:var(--num);font-size:10px;font-weight:400;color:var(--text-mute);}
   #econ.closed{width:auto;padding:6px 12px;border-radius:999px;} #econ.closed .ec-rn{margin-left:8px;}
+  #econ .ec-tabs{display:inline-flex;align-items:center;gap:2px;padding:2px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:5px;flex:none;}
+  #econ .ec-tab{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:3px;
+    font-family:var(--ui);font-size:10.5px;font-weight:500;color:var(--text-dim);transition:background-color .15s,color .15s;}
+  #econ .ec-tab:hover{color:var(--text);background:rgba(255,255,255,.05);}
+  #econ .ec-tab.on{background:#2a3324;color:var(--accent);font-weight:600;}
+  #econ .ec-tab b{font-family:var(--num);font-size:10px;font-weight:600;color:#b8cca0;}
+  #econ .ec-cprev{margin-top:6px;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:5px 8px;
+    background:#171c15;border:1px solid var(--line);border-radius:6px;cursor:pointer;text-align:left;font-family:var(--ui);font-size:11px;color:var(--text);
+    transition:border-color .15s,background-color .15s;}
+  #econ .ec-cprev:hover{border-color:#4b5740;background:#1e241b;}
+  #econ .ec-cprev-n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;}
+  #econ .ec-cprev-icos{display:inline-flex;align-items:center;gap:5px;flex:none;color:var(--text-dim);font-size:10.5px;font-family:var(--num);}
+  #econ .ec-cprev-go{flex:none;font-family:var(--num);font-size:10.5px;color:var(--accent);}
   #econ .tm{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid var(--line);
     font-family:var(--ui);font-size:11.5px;font-weight:500;color:var(--text);}
   #econ .tm-n{display:flex;align-items:center;gap:7px;}
@@ -323,6 +337,36 @@
   #econ td.m{color:var(--hud-money);text-align:right;} #econ tr.dead td{opacity:.35;}
   #econ tr:hover td{background:rgba(255,255,255,.035);}
   #econ .c4i{display:inline-block;width:13px;height:10px;vertical-align:-1px;margin-left:4px;fill:#ff6b5e;}
+  #econ .ec-card{margin-top:9px;background:#1b1b1b;border:1px solid #3d3d3d;border-radius:10px;padding:11px 13px 12px;color:#eaeaea;font-family:var(--ui);}
+  #econ .ec-ch{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;border-bottom:1px solid #3d3d3d;font-size:11px;line-height:1.2;}
+  #econ .ec-ch b{font-weight:600;letter-spacing:.03em;color:#d8d8d8;}
+  #econ .ec-ch span{color:#9a9a9a;font-size:10.5px;}
+  #econ .ec-csec{padding:8px 0 9px;border-bottom:1px solid #3d3d3d;}
+  #econ .ec-clab{font-size:10.5px;color:#8e8e8e;line-height:1.3;}
+  #econ .ec-cval{font-size:13px;font-weight:600;color:#f3f3f3;line-height:1.35;margin-top:2px;}
+  #econ .ec-csub{margin-top:7px;}
+  #econ .ec-csum{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:7px;font-size:11.5px;color:#d8d8d8;}
+  #econ .ec-csit{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+  #econ .ec-ico{width:13px;height:13px;flex:none;display:inline-block;vertical-align:-2px;}
+  #econ .ec-ctbl{width:100%;border-collapse:collapse;margin-top:6px;}
+  #econ .ec-ctbl th{font-family:var(--ui);font-size:11px;font-weight:600;color:#e0e0e0;text-align:left;padding:4px 4px 6px;border:none;}
+  #econ .ec-ctbl td{font-family:var(--ui);font-size:11.5px;line-height:1.4;padding:4px 4px;border-top:1px solid #272727;color:#dcdcdc;}
+  #econ .ec-ctbl th:first-child,#econ .ec-ctbl td:first-child{padding-left:0;width:27%;}
+  #econ .ec-ctbl th:nth-child(2),#econ .ec-ctbl td:nth-child(2){width:47%;}
+  #econ .ec-ctbl th:last-child,#econ .ec-ctbl td:last-child{padding-right:0;width:26%;}
+  #econ .ec-ctbl tr:hover td{background:rgba(255,255,255,.025);}
+  #econ .ec-cp{font-weight:600;color:#f2f2f2;}
+  #econ .ec-ctgt{display:inline-flex;align-items:center;gap:6px;color:#dcdcdc;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+  #econ .ec-cst{font-weight:500;}
+  #econ .ec-cst.ok{color:#16a34a;}
+  #econ .ec-cst.prep{color:#d97745;}
+  #econ .ec-cst.wait{color:#9a9a9a;}
+  #econ .ec-cst.fail{color:#e05c52;}
+  #econ .ec-cft{margin-top:6px;padding-top:9px;border-top:1px solid #3d3d3d;}
+  #econ .ec-cft-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#cfcfcf;}
+  #econ .ec-cft-row b{font-family:var(--num);font-weight:600;color:#f3f3f3;}
+  #econ .ec-cbar{height:3px;width:100%;background:#333;border-radius:2px;margin-top:8px;overflow:hidden;}
+  #econ .ec-cbar i{display:block;height:100%;background:#7ea644;border-radius:2px;transition:width .2s ease;}
 
   /* ---------- консоль и войс ---------- */
   #log,#voice{position:absolute;bottom:10px;right:12px;overflow-y:auto;zoom:var(--k);

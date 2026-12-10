@@ -421,11 +421,14 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
             // движение формально её пересекает). Сдвигаем на несколько px в
             // свободную сторону, иначе он так и будет стоять до конца раунда.
             bot._stuckResets = (bot._stuckResets||0) + 1;
+            if(bot._jump && tick - bot._jump.t > 2*TICK_HZ) jumpSetJump(bot, null);
             var recovered = physicalRoute && recoverPhysicalRoute(bot);
             if(!recovered) probRouteReset(bot, "route-blocked");
             if(!physicalRoute && bot._stuckResets >= 2) escapeWallLine(bot);
-            if(bot._stuckResets >= 2 || !navOnFloor(bot.baseX, bot.baseY, bot)){ bot._stuckResets = 0;
-              if(!physicalRoute) navSnap(bot);
+            if(bot._stuckResets >= 2 || !navOnFloor(bot.baseX, bot.baseY, bot)){
+              var needPhysSnap = physicalRoute && !recovered && bot._stuckResets >= 2 && !navAt(bot.baseX, bot.baseY, bot.z);
+              bot._stuckResets = 0;
+              if(!physicalRoute || needPhysSnap) navSnap(bot);
             } // was 90 (~1.4s) — with local navmesh/wall mismatches near doorways more likely right now (calibration mid-progress), a bot pinned there should give up and re-path faster (~0.6s) instead of visibly grinding against the corner
             // this straight-line path is bad (cuts through wall geometry a
             // hand-drawn zone shouldn't have allowed) — drop it and pick a

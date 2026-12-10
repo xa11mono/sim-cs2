@@ -345,7 +345,7 @@ function buyForPlayer(b, type, idx){
     else if(b.team === "T" && hP < 0.07) buyItem(b, "P250");
     // (v293, Э-пункт, владелец 14.10: «на пистолетке не покупают гранаты») кому команда отдала гранату — берёт её вместо кевлара
     var PN = teamNadePlan(b.team, "pistol")[b.id];
-    if(PN){ if(!b.nades) nadeSetNades(b, emptyNades()); PN.forEach(function(t){ var nt = isFireNade(t) ? fireNadeForTeam(b.team) : t, pr = nadePrice(nt, b.team), tot = nadeTotalCount(b.nades); var slotOk = nt === "flash" ? b.nades.flash < 2 : isFireNade(nt) ? fireNadeCount(b.nades) < 1 : b.nades[nt] < 1; if(tot < 4 && slotOk && b.money >= pr){ economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); } }); }
+    if(PN && PN.length){ if(!b.nades) nadeSetNades(b, emptyNades()); PN.forEach(function(t){ var nt = isFireNade(t) ? fireNadeForTeam(b.team) : t, pr = nadePrice(nt, b.team), tot = nadeTotalCount(b.nades); var slotOk = nt === "flash" ? b.nades.flash < 2 : isFireNade(nt) ? fireNadeCount(b.nades) < 1 : b.nades[nt] < 1; if(tot < 4 && slotOk && b.money >= pr){ economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); } }); }
     else if(!b.secondary || b.secondary === (b.team === "CT" ? "USP" : "GLOCK")) buyArmor(b, false, ARMOR_REBUY.pistol);
     // Докупаем утилити на остаток денег после кевлара/плана пистолетки, чтобы не оставлять $500–$600 неиспользованными
     if(b.money >= 200){
@@ -494,7 +494,7 @@ function teamAwp(team, type){
                   .sort(function(a,b){ return b.money - a.money; })[0];
   if(rich){ economySetMoney(rich, rich.money - (P)); equipmentSetPrimary(awper, "AWP"); logEvent(rich.id+" скинул AWP → "+awper.id); FREEZE_FX.push({kind:"drop", from:rich.id, to:awper.id, key:"AWP", t:tick}); }
 }
-var BUY_SHOW = {}, BUY_SHOW_FIRST = [1.05, 2, 4.27, 8.5, 12.92], BUY_SHOW_GAP = 0.35;   // (v323, М28) числа закупа по очереди — описание у buyShowStart
+var BUY_SHOW_FIRST = [1.05, 2, 4.27, 8.5, 12.92], BUY_SHOW_GAP = 0.35;   // (v323, М28) числа закупа по очереди — описание у buyShowStart
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function economySetMoney(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.money; var cap = typeof MAX_MONEY === "number" ? MAX_MONEY : 16000; value = Math.max(0, Math.min(cap, Math.round(value))); return bot.money = value; }

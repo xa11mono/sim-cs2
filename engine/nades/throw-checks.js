@@ -144,7 +144,7 @@ function assignNadeDo(b, type, target, why, opts){
   }
   // (v428) план гранат команды (plan): граната, отложенная на более поздний момент (выход, после планта, ретейк), сейчас не тратится;
   // гранаты выхода T — момент «выход» и тогда, когда их кидают заранее, до пика (preExec)
-  var npm = opts.npm || ((opts.bkey && /^T\.exec\./.test(opts.bkey)) ? "exec" : (opts.bkey && /^T\.fake\./.test(opts.bkey)) ? "fake" : npMomentNow(b));
+  var npm = opts.npm || (((opts.bkey && /^T\.exec\./.test(opts.bkey)) || opts.exec) ? "exec" : (opts.bkey && /^T\.fake\./.test(opts.bkey)) ? "fake" : npMomentNow(b));
   var luZ = opts.luZ !== undefined ? opts.luZ : null;
   var isExecTask = !!(opts.exec || opts.comboId || opts.bkey || ((npm === "exec" || npm === "fake") && (opts.source === "combo" || opts.source === "nades_ai" || opts.source === "exec_improv")));
   var luTag = opts.tag || (isExecTask ? "lineup:exec" : "lineup");

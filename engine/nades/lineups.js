@@ -263,7 +263,7 @@ function lineupTick(){
       var sk = b.id + "|" + L.team + "|" + L.type + "|" + L.grp + "|" + luM;
       return sk in _luSpotC ? _luSpotC[sk] : (_luSpotC[sk] = luSpotFor(b, L, luM));
     };
-    var cost = function(b){ var F = spotOf(b).from; return pathLenTo(b, F.x, F.y) + (b.tRole === "entry" ? 300 : 0) + nadeRoleCost(b); };
+    var cost = function(b){ var F = spotOf(b).from; return pathLenTo(b, F.x, F.y) + (b.tRole === "entry" ? (L.type === "flash" ? 40 : 140) : 0) + nadeRoleCost(b); };
     var luHasStock = function(b, need){ need = need || 1; if(!b.nades) return false; if(lt === "inc" && !L.pro) return b.nades.inc >= need; if(isFireNade(lt)) return (L.pro || L.team === "CT") ? fireNadeCount(b.nades) >= need : b.nades.molly >= need; return b.nades[lt] >= need; };
     var luRealType = function(b){ return isFireNade(lt) ? (fireNadeOwned(b) || lt) : lt; };
     // (v428, PRINCIPLES М160; заменяет «опорник — не дальше 300 от поста» v285 и «лайнап сетапа по пути, крюк 300» v424) кидает хозяин
@@ -320,7 +320,7 @@ function lineupTick(){
         }
       }
     }
-    if(execT && cand && (cand.tRole === "entry" || cand.tRole === "awp") && bots.some(function(b){ return okBot(b) && utilRole(b) && b.nadeTask && b.nadeTask.lineup; })) cand = null;
+    if(execT && cand && L.type !== "flash" && (cand.tRole === "entry" || cand.tRole === "awp") && bots.some(function(b){ return okBot(b) && utilRole(b) && b.nadeTask && b.nadeTask.lineup; })) cand = null;
     if(!cand && execT){
       var qb = bots.filter(function(b){ var t = b.nadeTask; if(!okBot(b) || !t || !t.lineup || !t.from || (b.nadeQueue||[]).length >= EXEC_QUEUE_N) return false;
         var qt = luRealType(b), need = ((t.type === qt || (isFireNade(lt) && isFireNade(t.type))) ? 1 : 0) + (b.nadeQueue||[]).filter(function(q){ return q.type === qt || (isFireNade(lt) && isFireNade(q.type)); }).length + 1;

@@ -273,14 +273,26 @@ function recoverPhysicalRoute(bot){
       return true;
     }
   }
-  var candidate=null, best=Infinity, reconnect=false;
+  var candidate=null, candidateOnward=null, best=Infinity, reconnect=false;
   var speed=SPEED*weaponSpeedMul(bot)*PX_UNITS*(bot.walking ? WALK_SPEED_FRAC : 1);
   if(bot.crouching) speed=Math.min(speed,85);
-  for(var i=1;i<=7;i++){
-    var angle=heading+(i%2 ? 1 : -1)*Math.ceil(i/2)*Math.PI/4;
+  var simSteps=bot.walking ? Math.min(36, Math.ceil(18 / WALK_SPEED_FRAC)) : 18;
+  var angles=[];
+  for(var i=1;i<=7;i++) angles.push(heading+(i%2 ? 1 : -1)*Math.ceil(i/2)*Math.PI/4);
+  if(!navAt(x,y,z)){
+    var nearNa=navFloorNear(x,y,28,function(cand){ return Math.abs(navFloorZ(cand,x,y)-z)<=STEP_UP_Z; });
+    if(nearNa){
+      var cpN=navClampInto(nearNa,x,y);
+      angles.unshift(DM.atan2(cpN.y-y,cpN.x-x));
+    }
+  }
+  var last=path[path.length-1];
+  var avoid=typeof botAvoidClimbs === "function" ? botAvoidClimbs(bot) : undefined;
+  for(var ai=0;ai<angles.length;ai++){
+    var angle=angles[ai];
     var command={x:DM.cos(angle),y:-DM.sin(angle),speed:speed,crouch:bot.crouching,bodies:bodies};
     var predicted=origin;
-    for(var t=0;t<18;t++) predicted=globalThis.playerMotionTick(predicted,command,trace,NADE_P);
+    for(var t=0;t<simSteps;t++) predicted=globalThis.playerMotionTick(predicted,command,trace,NADE_P);
     if(!predicted.onGround || Math.abs(predicted.z-z)>STEP_UP_Z) continue;
     var at=m3Radar(geom,predicted.x,predicted.y), px=at[0], py=at[1], pz=predicted.z;
     var area=navAt(px,py,pz);
@@ -290,16 +302,15 @@ function recoverPhysicalRoute(bot){
       !navSegOnLevel(px,py,pz,target[0],target[1],target[2]) ||
       !navSegNoDrop(px,py,pz,target[0],target[1],target[2]) ||
       navPlayerWall(px,py,pz,target[0],target[1],target[2]);
+    var recTry=!blocked && DM.hypot(target[0]-px,target[1]-py) < DM.hypot(target[0]-x,target[1]-y) + 8;
+    var onwTry=recTry ? path.slice(idx) : buildWaypointPath(px,py,pz,last[0],last[1],last[2],bot.team,botLane(bot),bot.walking,avoid);
+    if(!recTry && (!onwTry || !onwTry.length)) continue;
     var distance=DM.hypot(target[0]-px,target[1]-py)+(blocked ? 64/PX_UNITS : 0);
-    if(distance<best){ best=distance; candidate=[px,py,pz,"detour"]; reconnect=!blocked && distance < DM.hypot(target[0]-x,target[1]-y) + 8; }
+    if(distance<best){ best=distance; candidate=[px,py,pz,"detour"]; candidateOnward=onwTry; reconnect=recTry; }
   }
   if(!candidate) return false;
-  var last=path[path.length-1];
-  var avoid=typeof botAvoidClimbs === "function" ? botAvoidClimbs(bot) : undefined;
-  var onward=reconnect ? path.slice(idx) : buildWaypointPath(candidate[0],candidate[1],candidate[2],last[0],last[1],last[2],bot.team,botLane(bot),bot.walking,avoid);
-  if(!reconnect && (!onward || !onward.length)) return false;
   moveSetDetourTry(bot,{x:x,y:y,z:z,t:tick,n:sameSpot ? prevTry.n + 1 : 1});
-  movePath(bot,[candidate].concat(onward || []),"physical-detour",0);
+  movePath(bot,[candidate].concat(candidateOnward || []),"physical-detour",0);
   return true;
 }
 

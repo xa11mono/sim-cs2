@@ -146,23 +146,191 @@ function showRoundCard(winner, reason, t){   // t — тик конца раун
   if(cardTimer){ clearTimeout(cardTimer); cardTimer = null; }
 }
 
-// (v275) панель экономики сворачивается: клик по заголовку; выбор помнится в этом браузере
+// (v275) панель экономики сворачивается: клик по заголовку; вкладка «Экономика / Раскидка» встроена внутри #econ
 var econClosed = false; try { econClosed = localStorage.getItem("econClosed") === "1"; } catch(e){}
+function econTabGet(){
+  var el = document.getElementById("econ");
+  if(el && el._ecTab) return el._ecTab;
+  var t = "econ"; try { if(localStorage.getItem("econTab") === "tac") t = "tac"; } catch(e){}
+  if(el) el._ecTab = t;
+  return t;
+}
 (function(){ var el = document.getElementById("econ"); if(!el) return;
-  el.addEventListener("pointerdown", function(e){ if(e.button !== 0 || !(e.target.closest && e.target.closest(".ec-tg"))) return;
-    econClosed = !econClosed; try { localStorage.setItem("econClosed", econClosed ? "1" : "0"); } catch(e2){} renderEcon(); });
-  el.addEventListener("keydown", function(e){ if((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest(".ec-tg")){ e.preventDefault();
-    econClosed = !econClosed; try { localStorage.setItem("econClosed", econClosed ? "1" : "0"); } catch(e2){} renderEcon(); el.querySelector(".ec-tg").focus(); } });
+  var setTab = function(tb){
+    var nt = tb === "tac" ? "tac" : "econ";
+    el._ecTab = nt;
+    econClosed = false;
+    try { localStorage.setItem("econClosed", "0"); localStorage.setItem("econTab", nt); } catch(e2){}
+    renderEcon();
+  };
+  el.addEventListener("pointerdown", function(e){
+    if(e.button !== 0 || !e.target.closest) return;
+    var tb = e.target.closest("[data-ec-tab]");
+    if(tb){ setTab(tb.dataset.ecTab); return; }
+    if(e.target.closest(".ec-cprev")){ setTab("tac"); return; }
+    if(!e.target.closest(".ec-tg")) return;
+    econClosed = !econClosed; try { localStorage.setItem("econClosed", econClosed ? "1" : "0"); } catch(e2){} renderEcon();
+  });
+  el.addEventListener("keydown", function(e){
+    if((e.key !== "Enter" && e.key !== " ") || !e.target.closest) return;
+    var tb = e.target.closest("[data-ec-tab]");
+    if(tb){ e.preventDefault(); setTab(tb.dataset.ecTab); return; }
+    if(e.target.closest(".ec-cprev")){ e.preventDefault(); setTab("tac"); return; }
+    if(e.target.closest(".ec-tg")){ e.preventDefault();
+      econClosed = !econClosed; try { localStorage.setItem("econClosed", econClosed ? "1" : "0"); } catch(e2){} renderEcon(); el.querySelector(".ec-tg").focus(); }
+  });
 })();
+function ecCardIco(kind){
+  if(kind === "smoke") return '<svg class="ec-ico" viewBox="0 0 16 16" fill="none" stroke="#9ea49b" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 12.2h6.1a2.3 2.3 0 0 0 .3-4.57A3.2 3.2 0 0 0 5.4 6.5a2.6 2.6 0 0 0-.2 5.7Z"/></svg>';
+  if(kind === "flash") return '<svg class="ec-ico" viewBox="0 0 16 16" fill="none" stroke="#d8b658" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.4"/><path d="M8 2.2v1.6M8 12.2v1.6M2.2 8h1.6M12.2 8h1.6M3.9 3.9l1.1 1.1M11 11l1.1 1.1M12.1 3.9 11 5M5 11l-1.1 1.1"/></svg>';
+  if(kind === "molly" || kind === "inc") return '<svg class="ec-ico" viewBox="0 0 16 16" fill="none" stroke="#d97745" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 2.2c.3 2.1 2.9 3.2 2.9 6.1a3.5 3.5 0 1 1-7 0c0-1.6.9-3.1 2-4.2.2 1.2 1 1.9 1.6 1.9-.2-1.4.1-2.7.5-3.8Z"/></svg>';
+  if(kind === "he") return '<svg class="ec-ico" viewBox="0 0 16 16" fill="none" stroke="#e06c65" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="9.2" r="4.1"/><path d="M6.6 4.8h2.8M8 2.8v2M10.5 3.6l1.3-1"/></svg>';
+  if(kind === "entry") return '<svg class="ec-ico" viewBox="0 0 16 16" fill="none" stroke="#9a9a9a" stroke-width="1.35"><circle cx="8" cy="8" r="4.5"/><circle cx="8" cy="8" r="1.4"/><path d="M8 2v2M8 12v2M2 8h2M12 8h2"/></svg>';
+  return '<svg class="ec-ico" viewBox="0 0 16 16" fill="none" stroke="#9a9a9a" stroke-width="1.35" stroke-linejoin="round"><path d="M8 2.3 12.6 4v3.8c0 2.9-1.9 4.9-4.6 5.9-2.7-1-4.6-3-4.6-5.9V4L8 2.3Z"/></svg>';
+}
+function ecNadeName(tp){ return tp === "smoke" ? "Smoke" : tp === "flash" ? "Flash" : (tp === "molly" || tp === "inc") ? "Molotov" : "HE"; }
+function ecVisStock(mates){
+  var out = {};
+  (mates || []).forEach(function(m){
+    var h = typeof buyShowHidden === "function" ? buyShowHidden(m) : {};
+    var ns = m.nades || {};
+    var dec = function(k){
+      var c = ns[k] || 0, vis = 0;
+      for(var idx = 0; idx < c; idx++) if(!h[k + idx]) vis++;
+      return vis;
+    };
+    out[m.id] = { smoke: dec("smoke"), flash: dec("flash"), molly: dec("molly") + dec("inc"), he: dec("he") };
+  });
+  return out;
+}
+function ecBuildTacticState(tt, mates){
+  if(!tt || !tt.tac) return null;
+  var ep = tt._execPlan, ci = tt.comboIntent;
+  var hasExecSlots = !!(ep && Array.isArray(ep.slots) && ep.slots.length);
+  var hasIntentSlots = !!(ci && Array.isArray(ci.slots) && ci.slots.length);
+  var visBy = ecVisStock(mates);
+  var leftBy = {};
+  mates.forEach(function(m){ leftBy[m.id] = Object.assign({}, visBy[m.id] || {}); });
+  var slots = [];
+  if(hasExecSlots){
+    ep.slots.forEach(function(s){
+      var tp = (s.type === "molly" || s.type === "inc") ? "molly" : s.type;
+      var st = s.status || "assigned";
+      if(s.owner && leftBy[s.owner] && st !== "thrown" && st !== "effect" && st !== "flying" && st !== "cancelled" && st !== "failed"){
+        if((leftBy[s.owner][tp] || 0) > 0) leftBy[s.owner][tp]--;
+      }
+      slots.push({ slotType: tp, slotDest: s.dest || ecNadeName(s.type), slotOwner: s.owner, slotStatus: st });
+    });
+  } else if(hasIntentSlots){
+    ci.slots.forEach(function(s){
+      var tp = (s.type === "molly" || s.type === "inc") ? "molly" : s.type;
+      var planned = s.plannedOwner ? mates.filter(function(m){ return m.id === s.plannedOwner; })[0] : null;
+      var pick = planned;
+      if(!pick){
+        var cands = mates.filter(function(m){ return m.alive && m.tRole !== "lurker" && (leftBy[m.id][tp] || 0) > 0; })
+          .sort(function(a, c){
+            var pa = a.tRole === "support" ? 0 : a.tRole === "igl" ? 1 : a.tRole === "awp" ? 2 : 3;
+            var pc = c.tRole === "support" ? 0 : c.tRole === "igl" ? 1 : c.tRole === "awp" ? 2 : 3;
+            return pa - pc;
+          });
+        pick = cands[0] || mates.filter(function(m){ return m.alive && m.tRole === "support"; })[0] || mates.filter(function(m){ return m.alive && m.tRole !== "lurker"; })[0] || mates[0];
+      }
+      var hadVis = !!(pick && leftBy[pick.id] && (leftBy[pick.id][tp] || 0) > 0);
+      if(hadVis) leftBy[pick.id][tp]--;
+      slots.push({
+        slotType: tp, slotDest: s.dest || ecNadeName(tp), slotOwner: pick ? pick.id : null,
+        slotStatus: roundState === "freeze" ? (hadVis ? "assigned" : "planned") : (hadVis ? "assigned" : "planned")
+      });
+    });
+  }
+  var cnt = {smoke: 0, flash: 0, molly: 0, he: 0};
+  if(slots.length){
+    slots.forEach(function(s){ if(cnt[s.slotType] != null) cnt[s.slotType]++; });
+  } else if(ci && ci.needed){
+    cnt.smoke = ci.needed.smoke || 0; cnt.flash = ci.needed.flash || 0; cnt.molly = ci.needed.molly || 0; cnt.he = ci.needed.he || 0;
+  }
+  var totalN = slots.length;
+  var doneN = slots.filter(function(s){ return s.slotStatus === "effect" || s.slotStatus === "thrown" || s.slotStatus === "flying"; }).length;
+  return { slots: slots, leftBy: leftBy, cnt: cnt, totalN: totalN, doneN: doneN, comboTitle: (ep && ep.label) || (ci && ci.label) || "Без комбинации гранат" };
+}
+function renderEconTacticCard(tt, mates){
+  var info = ecBuildTacticState(tt, mates);
+  if(!info) return "";
+  var slots = info.slots, leftBy = info.leftBy, cnt = info.cnt, totalN = info.totalN, doneN = info.doneN;
+  var sumHtml = ["smoke", "flash", "molly", "he"].filter(function(k){ return cnt[k] > 0; })
+    .map(function(k){ return '<span class="ec-csit">' + ecCardIco(k) + '<span>' + cnt[k] + ' ' + ecNadeName(k) + '</span></span>'; }).join("");
+  if(!sumHtml) sumHtml = '<span class="ec-clab">Гранаты комбинации не требуются</span>';
+  var stMeta = function(st, b){
+    if(st === "effect" || st === "thrown" || st === "flying") return ["Брошена", "ok"];
+    if(st === "ready") return ["Готов", "ok"];
+    if(st === "prep") return ["Подготовка", "prep"];
+    if(st === "failed") return ["Срыв", "fail"];
+    if(st === "cancelled") return ["Отменена", "wait"];
+    if(!b.alive) return ["Выбыл", "wait"];
+    if(st === "planned") return [roundState === "freeze" ? "Закупка" : "План", "wait"];
+    return ["Назначена", "wait"];
+  };
+  var rowsHtml = "";
+  mates.forEach(function(b){
+    var mine = slots.filter(function(s){ return s.slotOwner === b.id; });
+    var resMap = leftBy[b.id] || {};
+    var resIcons = "";
+    ["smoke", "flash", "molly", "he"].forEach(function(rk){
+      for(var ri = 0; ri < (resMap[rk] || 0); ri++) resIcons += ecCardIco(rk);
+    });
+    if(mine.length){
+      mine.forEach(function(sl){
+        var sm = stMeta(sl.slotStatus, b);
+        rowsHtml += '<tr class="' + (b.alive ? "" : "dead") + '"><td class="ec-cp">' + esc(nick(b.id)) + '</td><td><span class="ec-ctgt">' + ecCardIco(sl.slotType) + '<span>' + esc(sl.slotDest) + '</span></span></td><td class="ec-cst ' + sm[1] + '">' + sm[0] + '</td></tr>';
+      });
+    } else if(resIcons){
+      var lbl = b.tRole === "entry" ? "Entry" : "Резерв";
+      rowsHtml += '<tr class="' + (b.alive ? "" : "dead") + '"><td class="ec-cp">' + esc(nick(b.id)) + '</td><td><span class="ec-ctgt">' + resIcons + '<span>резерв</span></span></td><td class="ec-cst wait">' + (b.alive ? lbl : "Выбыл") + '</td></tr>';
+    } else {
+      var rk2 = b.tRole === "entry" ? "entry" : "reserve";
+      var rt = !b.alive ? "Выбыл" : (b.tRole === "entry" ? "Entry" : "Без гранат");
+      rowsHtml += '<tr class="' + (b.alive ? "" : "dead") + '"><td class="ec-cp">' + esc(nick(b.id)) + '</td><td><span class="ec-ctgt">' + ecCardIco(rk2) + '<span>—</span></span></td><td class="ec-cst wait">' + rt + '</td></tr>';
+    }
+  });
+  var pct = totalN > 0 ? Math.round(100 * doneN / totalN) : 0;
+  var recStr = (tt.recalls && tt.recalls.length) ? (" → " + tt.recalls.map(function(r){ return esc(r.to); }).join(" → ")) : "";
+  return '<div class="ec-card">' +
+    '<div class="ec-ch"><b>' + esc(String(TEAM_NAME.T || "T").toUpperCase()) + ' · T</b><span>Раунд ' + roundNum + '</span></div>' +
+    '<div class="ec-csec">' +
+      '<div class="ec-clab">Выбранная тактика</div>' +
+      '<div class="ec-cval">' + esc(tt.tac.name) + recStr + '</div>' +
+      '<div class="ec-clab ec-csub">Выбранная комбинация гранат</div>' +
+      '<div class="ec-cval">' + esc(info.comboTitle) + '</div>' +
+      '<div class="ec-csum">' + sumHtml + '</div>' +
+    '</div>' +
+    '<table class="ec-ctbl"><thead><tr><th>Игрок</th><th>Граната / цель</th><th>Статус</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    '<div class="ec-cft"><div class="ec-cft-row"><span>Прогресс исполнения комбинации</span><b>' + doneN + '/' + totalN + '</b></div>' +
+    '<div class="ec-cbar"><i style="width:' + pct + '%"></i></div></div></div>';
+}
 function renderEcon(){
   var el = document.getElementById("econ"); if(!el) return;
-  var h = '<button type="button" class="ec-tg" aria-expanded="'+(!econClosed)+'" title="'+(econClosed ? 'Показать экономику' : 'Скрыть экономику')+'"><span class="ec-ar"></span>Экономика<span class="ec-rn">раунд '+roundNum+(roundNum>HALF_ROUNDS?' · 2-я половина':'')+'</span></button>';
   el.classList.toggle("closed", econClosed);
-  if(econClosed){ domHtml(el, h); return; }
+  if(econClosed){
+    domHtml(el, '<button type="button" class="ec-tg" aria-expanded="false" title="Показать экономику"><span class="ec-ar"></span>Экономика<span class="ec-rn">раунд '+roundNum+(roundNum>HALF_ROUNDS?' · 2-я половина':'')+'</span></button>');
+    return;
+  }
+  var tMates = bots.filter(function(b){ return b.team === "T"; });
+  var tacInfo = (typeof teamTac !== "undefined" && teamTac.T && teamTac.T.tac) ? ecBuildTacticState(teamTac.T, tMates) : null;
+  var activeTab = (econTabGet() === "tac" && tacInfo) ? "tac" : "econ";
+  var tabBadge = (tacInfo && tacInfo.totalN > 0) ? (' <b>' + tacInfo.doneN + '/' + tacInfo.totalN + '</b>') : "";
+  var h = '<div class="ec-head"><button type="button" class="ec-tg" aria-expanded="true" title="Скрыть экономику"><span class="ec-ar"></span>Экономика</button>' +
+    (tacInfo ? ('<div class="ec-tabs"><button type="button" class="ec-tab' + (activeTab === "econ" ? " on" : "") + '" data-ec-tab="econ">Экономика</button>' +
+      '<button type="button" class="ec-tab' + (activeTab === "tac" ? " on" : "") + '" data-ec-tab="tac">Раскидка' + tabBadge + '</button></div>') : '') +
+    '<span class="ec-rn">раунд ' + roundNum + (roundNum>HALF_ROUNDS?' · 2п':'') + '</span></div>';
+  if(activeTab === "tac"){
+    h += renderEconTacticCard(teamTac.T, tMates);
+    domHtml(el, h);
+    return;
+  }
   ["CT","T"].forEach(function(team){
     var te = teamEco[team];
-    var mates = bots.filter(function(b){ return b.team===team; });
-    var total = mates.reduce(function(a,b){ return a+b.money; }, 0);
+    var mates = team === "T" ? tMates : bots.filter(function(b){ return b.team===team; });
+    var total = mates.reduce(function(a,b){ return a + (typeof buyShowMoney === "function" ? buyShowMoney(b) : b.money); }, 0);
     var tl = team.toLowerCase();
     h += '<div class="tm '+tl+'"><span class="tm-n"><i>'+team+'</i>'+ROUND_TYPE_LABEL[te.roundType]+'</span><span class="tm-m">$'+total+'<small> · при поражении +'+LOSS_BONUS[Math.min(4,te.lossLevel)]+'</small></span></div>';
     h += '<div class="ec-i '+tl+' sub">цель: '+GOAL_NAME[roundGoal(team)]+'</div>';   // (v559, В76 ч.2) цель раунда команды
@@ -176,13 +344,29 @@ function renderEcon(){
     if(team === "CT"){ var cl = teamTac.CT && teamTac.CT.call; h += '<div class="ec-i ct">'+(bomb && bomb.state==="planted" ? (cl0save() ? "сейв" : (bomb.retake ? (bomb.retake.phase==="gather" ? (bomb.retake.need === 1 && aliveCount("CT") <= 1 ? "ретейк "+bomb.site+" в одиночку: подход" : "ретейк "+bomb.site+": сбор "+(bomb.retake.ready||0)+"/"+(bomb.retake.need||"?")) : bomb.retake.phase==="util" ? "ретейк "+bomb.site+": флешка — сейчас заход" : "ретейк "+bomb.site+": заход!") : "ретейк "+bomb.site)) : (cl ? "колл: T на "+cl.site+" (~"+Math.max(1,Math.round(cl.count))+") — ротируют "+Object.keys(teamTac.CT.rot||{}).length : "расстановка по ролям"))+'</div>'; }
     h += '<table>';
     mates.forEach(function(b){
-      var wpn = WEAPONS[b.primary || b.secondary].name;
-      var arm = (b.helmet ? "КШ" : (b.armor ? "К" : "—")) + (b.armor && b.armorHp != null && b.armorHp < 100 ? " "+b.armorHp : "") + (b.kit ? "+кит" : "");
+      var hideEc = typeof buyShowHidden === "function" ? buyShowHidden(b) : {};
+      var curWk = b.primary || b.secondary;
+      var shownWk = (hideEc["w:"+curWk] && hideEc["w:"+curWk] !== true && WEAPONS[hideEc["w:"+curWk]]) ? hideEc["w:"+curWk] : (hideEc["w:"+curWk] ? b.secondary : curWk);
+      var wpn = (WEAPONS[shownWk] && WEAPONS[shownWk].name) || "—";
+      var armShown = (b.helmet && !hideEc.helmet) ? "КШ" : ((b.armor && !hideEc.armor) ? "К" : "—");
+      var arm = armShown + ((b.armor && !hideEc.armor) && b.armorHp != null && b.armorHp < 100 ? " "+b.armorHp : "") + ((b.kit && !hideEc.kit) ? "+кит" : "");
       var c4 = bomb && bomb.carrier === b ? hudC4("c4i") : "";
-      var nd = b.nades ? ('<i class="nd s"></i>'.repeat(b.nades.smoke) + '<i class="nd f"></i>'.repeat(b.nades.flash) + '<i class="nd h"></i>'.repeat(b.nades.he) + '<i class="nd m"></i>'.repeat(b.nades.molly) + '<i class="nd i"></i>'.repeat(b.nades.inc||0)) : "";
-      h += '<tr class="'+(b.alive?'':'dead')+'"><td class="nm" title="'+esc(b.prof ? b.prof.style+" · aim "+b.prof.aim+", агрессия "+b.prof.aggr+", дисциплина "+b.prof.disc+(b._mistakes ? " · ошибок: "+b._mistakes : "") : "")+'"><span class="pn">'+pnum(b.id)+'</span>'+esc(nick(b.id))+c4+'</td><td class="rl">'+(ROLE_LABEL[b.tRole]||"")+(b.retakeRole && bomb && bomb.state==="planted" && !cl0save() ? ' · '+({defuser:"дефузер",cover:"прикрытие",flank:"фланг"}[b.retakeRole]) : "")+'</td><td class="wp">'+wpn+'</td><td class="ar">'+arm+'</td><td class="ndc" title="серый — дым · белый — флешка · красный — HE · оранжевый — молотов">'+nd+'</td><td class="kd">'+b.kills+'/'+b.deaths+'</td><td class="m">$'+b.money+'</td></tr>';
+      var nd = b.nades ? ["smoke","flash","he","molly","inc"].map(function(k){
+        var cnt = b.nades[k]||0, cls = k==="inc"?"i":k[0], out = "";
+        for(var ni = 0; ni < cnt; ni++) if(!hideEc[k + ni]) out += '<i class="nd '+cls+'"></i>';
+        return out;
+      }).join("") : "";
+      var mShow = typeof buyShowMoney === "function" ? buyShowMoney(b) : b.money;
+      h += '<tr class="'+(b.alive?'':'dead')+'"><td class="nm" title="'+esc(b.prof ? b.prof.style+" · aim "+b.prof.aim+", агрессия "+b.prof.aggr+", дисциплина "+b.prof.disc+(b._mistakes ? " · ошибок: "+b._mistakes : "") : "")+'"><span class="pn">'+pnum(b.id)+'</span>'+esc(nick(b.id))+c4+'</td><td class="rl">'+(ROLE_LABEL[b.tRole]||"")+(b.retakeRole && bomb && bomb.state==="planted" && !cl0save() ? ' · '+({defuser:"дефузер",cover:"прикрытие",flank:"фланг"}[b.retakeRole]) : "")+'</td><td class="wp">'+wpn+'</td><td class="ar">'+arm+'</td><td class="ndc" title="серый — дым · белый — флешка · красный — HE · оранжевый — молотов">'+nd+'</td><td class="kd">'+b.kills+'/'+b.deaths+'</td><td class="m">$'+mShow+'</td></tr>';
     });
     h += '</table>';
+    if(team === "T" && tacInfo){
+      var prevIcos = ["smoke", "flash", "molly", "he"].filter(function(k){ return tacInfo.cnt[k] > 0; })
+        .map(function(k){ return ecCardIco(k) + '<span>' + tacInfo.cnt[k] + '</span>'; }).join("");
+      h += '<button type="button" class="ec-cprev" title="Открыть распределение гранат комбо"><span class="ec-cprev-n">' + esc(tacInfo.comboTitle) + '</span>' +
+        (prevIcos ? '<span class="ec-cprev-icos">' + prevIcos + '</span>' : '') +
+        '<span class="ec-cprev-go">' + tacInfo.doneN + '/' + tacInfo.totalN + ' · Раскидка →</span></button>';
+    }
   });
   domHtml(el, h);
 }

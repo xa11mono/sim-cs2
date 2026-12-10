@@ -305,12 +305,19 @@ function ctSetupRole(b, role, ct){
         (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkS, b.z)) &&
         !spotTaken(b, q, "post") && crossOk(q);
     });
-    // Если точки роли временно закрыты, сохраняем профессиональное место.
-    // Видимую область контроля на нём выбирает арбитр взгляда.
-    if(!freeS.length && CPk) freeS = spS.filter(function(q){
-      var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z);
-      return !spotTaken(b, q, "post") && crossOk(q) && (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkS, b.z));
-    }).sort(function(p, q){ return DM.hypot(p.x-cS.x, p.y-cS.y) - DM.hypot(q.x-cS.x, q.y-cS.y); });
+    // Если заданный ориентир закрыт стеной, пробуем собственный угол про-позиции CPk.yaw
+    // с обязательным 3D-обзором и чистой глубиной >= 110 px; слепые точки без LOS не берём.
+    if(!freeS.length && CPk && CPk.yaw != null){
+      var lkYaw = {x: cS.x + DM.cos(CPk.yaw) * 320, y: cS.y + DM.sin(CPk.yaw) * 320};
+      var cosY = DM.cos(CPk.yaw), sinY = DM.sin(CPk.yaw);
+      freeS = spS.filter(function(q){
+        var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z);
+        return !spotTaken(b, q, "post") && crossOk(q) &&
+          hasLOS(q.x, q.y, q.x + cosY * 110, q.y + sinY * 110, qz, qz) &&
+          (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkYaw, b.z));
+      }).sort(function(p, q){ return DM.hypot(p.x-cS.x, p.y-cS.y) - DM.hypot(q.x-cS.x, q.y-cS.y); });
+      if(freeS.length) lkS = lkYaw;
+    }
     if(CPk) freeS = freeS.map(function(q){ return Object.assign({}, q, {pro: 1, z: q.z != null ? q.z : visFloorAt(q.x, q.y, b.z)}); });   // (18.11) место про (ctspots) — точное в setPost, только 3D-валидное
     if(freeS.length){ nm = zoneUserName(zoneIdAt(cS.x, cS.y)) || nm0; c = cS; lk = lkS; spots = freeS.slice(0, 3); spots._free = 1; spots._see = 1; spots._spot = 1; tryN = []; }
     else if(CPk){ CPk.i = -1; }

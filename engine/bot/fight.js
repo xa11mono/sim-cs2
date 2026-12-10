@@ -375,7 +375,11 @@ function fightCycleTick(b, busy){
     // перезарядка идёт — ждёт за укрытием всегда (патронов «хватает» по счёту, а стрелять ими нельзя, пока не перезарядился)
     if(b._reloading){ F.until = Math.max(F.until, b.reloadUntil); fcWhy(b, "за укрытием: перезаряжаюсь"); return; }
     if(!fin && !fightPush(b) && !(DO && DO.ok)){ fightSetFc(b, null); fcWhy(b, "конец: не выглядываю — " + (!DO ? "врага нет" : "проигрываю размен")); return; }   // не выглядывает снова — перестрелка закончена ((v518b) давить по задаче — выглядывает всегда)
-    F.ph = "back"; F.mv = 0; F.nPeek = (F.nPeek || 0) + 1; F.sh = null; fcWhy(b, "выглядываю: " + (fin ? "добить раненого" : (DO && DO.ok) ? "размен мой" : "задача"));
+    var isCarFc = b.team === "T" && typeof teamTac !== "undefined" && teamTac.T && teamTac.T._carId === b.id;
+    var postTagFc = b.post ? String(b.post.tag || "") : "";
+    var postFarFc = !b._sawEnemy && b.post && (DM.hypot(b.post.x - b.baseX, b.post.y - b.baseY) > 420 || (isCarFc && /^(stage|plantspot|default:)/.test(postTagFc) && DM.hypot(b.post.x - b.baseX, b.post.y - b.baseY) > 220));
+    if(postFarFc){ fightSetFc(b, null); fcWhy(b, "конец: новая командная задача"); return; }
+    F.ph = "back"; F.mv = 0; F.stall = 0; F.nPeek = (F.nPeek || 0) + 1; F.sh = null; fcWhy(b, "выглядываю: " + (fin ? "добить раненого" : (DO && DO.ok) ? "размен мой" : "задача"));
     if(F.better){ F.ax = F.better.x; F.ay = F.better.y; F.better = null; }   // (М149) выглядывает с места, откуда видно врага целиком
     // (ответ 4) второй и дальше пик в этой перестрелке — с другого места (не ближе медианы сдвига про D.shift[2] к прошлому): не однообразный джигл
     // (v521, владелец 10.11: «чередовать, чтобы врагу было тяжелее попасть: можно 2 раза пикнуть с одного места, на третий уйти, можно сразу на
@@ -399,18 +403,34 @@ function fightCycleTick(b, busy){
   // fcSwingGo), цикл свою точку укрытия не тянет: было — путь к укрытию и цикл к своему гасили друг друга, бот стоял на открытом
   // дошёл — его укрытие и есть место задачи (у цикла было своё — то, откуда ушёл, на открытом)
   if(b.post && taskProp(b.post.tag, "escape")){ if(F.ph === "off"){ F.cx = b.post.x; F.cy = b.post.y; } if(!b.atPost){ F.mv = 0; return; } }
+  if(F.ph === "back"){
+    var isCarBack = b.team === "T" && typeof teamTac !== "undefined" && teamTac.T && teamTac.T._carId === b.id;
+    var tagBack = b.post ? String(b.post.tag || "") : "";
+    if(!b._sawEnemy && b.post && (DM.hypot(b.post.x - b.baseX, b.post.y - b.baseY) > 420 || (isCarBack && /^(stage|plantspot|default:)/.test(tagBack) && DM.hypot(b.post.x - b.baseX, b.post.y - b.baseY) > 220))){
+      fightSetFc(b, null); fcWhy(b, "конец: новая командная задача"); return;
+    }
+    if(tick - (F.until || tick) > 3 * TICK_HZ && !b._sawEnemy){
+      fightSetFc(b, null); fcWhy(b, "конец: не может выйти в фазе боя"); return;
+    }
+  }
   var shOn = F.ph === "back" && F.sh && !F.sh.done;
   if(shOn && F.e && knownLastShotTick(b, F.e) > F.sh.shot){ F.sh.done = true; shOn = false; }   // AWP выстрелил (увидел или услышал) — выглядывает целиком
   var tx = F.ph === "off" ? F.cx : shOn ? F.sh.x : F.ax, ty = F.ph === "off" ? F.cy : shOn ? F.sh.y : F.ay;
   var d = DM.hypot(tx-b.baseX, ty-b.baseY);
   if(d < 2 && shOn){ if(!F.sh.t0) F.sh.t0 = tick; if(tick - F.sh.t0 >= peekQ(D.pause, fightRand(b, 7))*TICK_HZ) F.sh.done = true; return; }   // плечо показано — ждёт выстрела до паузы про
-  if(d < 2){ F.mv = 0; if(F.ph === "back"){ F.ph = "line"; F.t = tick; F.until = F.pk === "short" ? tick + PEEK_SHORT_DWELL : 0; F.sv = undefined; } return; }   // (Д30) короткий — оценка размена сразу: не мой — назад
+  if(d < 2){ F.mv = 0; F.stall = 0; if(F.ph === "back"){ F.ph = "line"; F.t = tick; F.until = F.pk === "short" ? tick + PEEK_SHORT_DWELL : 0; F.sv = undefined; } return; }   // (Д30) короткий — оценка размена сразу: не мой — назад
   if(b._climb) return;
   var vmax = SPEED*weaponSpeedMul(b);
   var remainsOnRoute = function(x,y){ return !stepBlocked(b.baseX,b.baseY,x,y,b); };
+  var px0 = b.baseX, py0 = b.baseY;
   if(!botPathMotion(b,tx-b.baseX,ty-b.baseY,vmax,true,false,remainsOnRoute)){
     fightSetFc(b, null); fcWhy(b, "конец: упёрся по пути к укрытию"); return;
   }
+  var movedFc = DM.hypot(b.baseX - px0, b.baseY - py0);
+  if(F.ph === "off" || F.ph === "back"){
+    F.stall = (b.curSpeed < 1 && movedFc < 0.5) ? (F.stall || 0) + 1 : 0;
+    if(F.stall >= 18){ fightSetFc(b, null); fcWhy(b, "конец: не может выйти в фазе боя"); return; }
+  } else F.stall = 0;
   F.mv = b.curSpeed; F.moving = b.curSpeed > 0;
   placeStance(b, false, "fight-move"); moveWalk(b, false, "strafe");
 }

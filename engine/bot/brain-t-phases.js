@@ -45,7 +45,8 @@ function tBrainSetup(K){
           var spZ = zoneIdAt(T_SPAWN.x, T_SPAWN.y), S0def = SITES[K.tt.site];
           var spL = polyLen(pathPts(T_SPAWN.x, T_SPAWN.y, SITES[K.tt.site].x, SITES[K.tt.site].y));
           var pool = DPS.filter(function(z){ var q = zonePoint(z[0]); return q && !used[z[0]] && zoneIdAt(q.x, q.y) !== spZ && polyLen(pathPts(T_SPAWN.x, T_SPAWN.y, q.x, q.y)) >= DEF_SPAWN_FRAC*spL && (!P.length || P.some(function(p){ return DM.hypot(p.x-q.x, p.y-q.y) <= DEF_GROUP_R && polyLen(pathPts(p.x, p.y, q.x, q.y)) <= DEF_GROUP_R; })); });
-          var poolSafe = pool.filter(function(z){ var q = zonePoint(z[0]); return q && (!S0def || (!onSite(S0def, q.x, q.y) && DM.hypot(q.x - S0def.x, q.y - S0def.y) >= 380)); });
+          var defMinD = (bomb && bomb.state === "carried" && bomb.carrier === b) ? 460 : 380;
+          var poolSafe = pool.filter(function(z){ var q = zonePoint(z[0]); return q && (!S0def || (!onSite(S0def, q.x, q.y) && DM.hypot(q.x - S0def.x, q.y - S0def.y) >= defMinD)); });
           if(poolSafe.length) pool = poolSafe;
           if(!pool.length) return null;
           var wt = pool.reduce(function(a, z){ return a + z[1]; }, 0), u = hashRand(seed)*wt, di = 0;
@@ -56,10 +57,23 @@ function tBrainSetup(K){
           dm.forEach(function(o, dk){ ch[o.id] = defPick(o, K.used, roundNum*733 + matchNum*91 + dk*17 + 5); if(ch[o.id]) K.used[ch[o.id]] = 1; });
           var carDef = bomb && bomb.state === "carried" ? bomb.carrier : null;
           var dmAssigned = dm.filter(function(o){ return !!ch[o.id]; });
-          if(dmAssigned.length >= 2 && SITES[K.tt.site]){
+          var siteSideOf = function(zn){ var s = posSideOf(zn); return s || npZoneAt(zonePoint(zn)?.x || 0, zonePoint(zn)?.y || 0); };
+          var siteDm = dmAssigned.filter(function(o){ return siteSideOf(ch[o.id]) !== "M" && siteSideOf(ch[o.id]) !== "mid"; });
+          if(carDef && ch[carDef.id] && siteDm.indexOf(carDef) < 0 && siteDm.length >= 1){
+            var swapMate = siteDm.slice().sort(function(o1, o2){
+              var p1 = (o1.tRole === "support" ? 0 : o1.tRole === "awp" ? 1 : o1.tRole === "igl" ? 2 : 3);
+              var p2 = (o2.tRole === "support" ? 0 : o2.tRole === "awp" ? 1 : o2.tRole === "igl" ? 2 : 3);
+              return p1 - p2;
+            })[0];
+            if(swapMate){
+              var tmpZ = ch[carDef.id]; ch[carDef.id] = ch[swapMate.id]; ch[swapMate.id] = tmpZ;
+              siteDm = dmAssigned.filter(function(o){ return siteSideOf(ch[o.id]) !== "M" && siteSideOf(ch[o.id]) !== "mid"; });
+            }
+          }
+          if(siteDm.length >= 2 && SITES[K.tt.site]){
             var S0defSort = SITES[K.tt.site];
             var zDist = function(zn){ var q = zonePoint(zn); return q ? DM.hypot(q.x - S0defSort.x, q.y - S0defSort.y) : 9999; };
-            var zonesOrdered = dmAssigned.map(function(o){ return ch[o.id]; }).sort(function(z1, z2){ return zDist(z1) - zDist(z2); });
+            var zonesOrdered = siteDm.map(function(o){ return ch[o.id]; }).sort(function(z1, z2){ return zDist(z1) - zDist(z2); });
             var rolePrio = function(o){
               if(carDef && o === carDef) return 99;
               if(o.tRole === "entry") return 1;
@@ -67,7 +81,7 @@ function tBrainSetup(K){
               if(o.tRole === "awp") return 3;
               return 4;
             };
-            var botsOrdered = dmAssigned.slice().sort(function(o1, o2){ return rolePrio(o1) - rolePrio(o2); });
+            var botsOrdered = siteDm.slice().sort(function(o1, o2){ return rolePrio(o1) - rolePrio(o2); });
             botsOrdered.forEach(function(o, zi){ ch[o.id] = zonesOrdered[zi]; });
           }
           K.tt._defZ = {n: dm.length, z: ch, site: K.tt.site, epoch: K.tt.planEpoch};
@@ -76,16 +90,52 @@ function tBrainSetup(K){
         // через DEF_STAND (13 с стояния) убрана: место меняется по событиям — контакт (contact), перестановки (470/480), план IGL (igl)
         dm.forEach(function(b){
           var zn0 = K.tt._defZ.z[b.id], G0 = gOf(b), P = gPts(G0), tgt = SITES[K.tt.site];
-          // (22.11, Ж15, владелец: «путь в якорь в Паласе — с T-спавна в Palace Entry, Palace, потом Palace Exit, а не через рампу, через врагов»)
-          // к месту дефолта — по дорожке своей группы до стадии (последовательность зон тактики, маршрут 110: пост роли — его конец). Было:
-          // маршрут группы на дефолте не запускался (`if(!tt.defUntil)` ниже), к месту — кратчайшим путём (якорь у Palace Exit — через T Ramp)
-          if(G0 && G0.stage !== "TMID") startRoute(b, laneOf(G0), K.tac.id + ":lane:" + K.tt.site);
           var Zp = zn0 ? zonePoint(zn0, P[P.length-1] || tgt) : (P[P.length-1] || null), tag = zn0 ? "default:"+zn0 : "default:group";
           if(!Zp) return;
+          // (22.11, Ж15) к месту дефолта — по префиксу дорожки своей группы только до самой зоны zn0 (или ближайшего узла дорожки,
+          // не глубже к сайту и без крюка через другую ветку после свопа зон носителя C4).
+          var laneKey = K.tac.id + ":lane:" + K.tt.site;
+          if(G0 && G0.stage !== "TMID"){
+            var ln = laneOf(G0), useLn = null;
+            if(!zn0){
+              useLn = ln;
+            } else {
+              var exactIdx = ln.indexOf(zn0);
+              if(exactIdx >= 0){
+                useLn = ln.slice(0, exactIdx + 1);
+              } else {
+                var dZpSite = tgt ? DM.hypot(Zp.x - tgt.x, Zp.y - tgt.y) : 9999;
+                var dDirect = polyLen(pathPts(T_SPAWN.x, T_SPAWN.y, Zp.x, Zp.y));
+                var bestIdx = -1, bestD = DEF_GROUP_R + 1;
+                for(var li = 0; li < ln.length; li++){
+                  var lp = zonePoint(ln[li], tgt);
+                  if(!lp) continue;
+                  if(tgt && DM.hypot(lp.x - tgt.x, lp.y - tgt.y) < Math.min(420, dZpSite - 40)) continue;
+                  if(DM.hypot(lp.x - Zp.x, lp.y - Zp.y) > DEF_GROUP_R) continue;
+                  var dP = polyLen(pathPts(lp.x, lp.y, Zp.x, Zp.y));
+                  if(dP > DEF_GROUP_R || dP >= bestD) continue;
+                  var dVia = polyLen(pathPts(T_SPAWN.x, T_SPAWN.y, lp.x, lp.y)) + dP;
+                  if(dDirect > 0 && dVia > dDirect * 1.35 + 120) continue;
+                  bestD = dP; bestIdx = li;
+                }
+                if(bestIdx >= 0) useLn = ln.slice(0, bestIdx + 1);
+              }
+            }
+            if(useLn && useLn.length) startRoute(b, useLn, laneKey);
+            else if(b._route && b._route.key === laneKey) routeDrop(b);
+          }
           var lk = [GEO.A.tEntry, GEO.B.tEntry, GEO.tMidLook].filter(Boolean).sort(function(a, c){ return DM.hypot(a.x-Zp.x, a.y-Zp.y) - DM.hypot(c.x-Zp.x, c.y-Zp.y); })[0];
           // (v519, А-27: «не должно быть якорей в полностью открытых местах» — стоял в центре мида под Short, Connector, Window) место — укрытое
           // от сторон CT (мид CT, сайты), видеть вход — как было
-          groupPost([b], Zp, lk, tag, {team: "T", rMax:160, minGap:50, see:[lk], zone: zn0 ? zoneIdAt(Zp.x, Zp.y) : null, hideFrom:[GEO.ctMid, siteDefCenter("A"), siteDefCenter("B")].filter(Boolean)});   // (Г4, п.13: «default:Side Alley» стоял на T Spawn)
+          var isCarDef = !!(bomb && bomb.state === "carried" && bomb.carrier === b);
+          var hasMateDef = isCarDef && K.ts.some(function(o){ return o !== b && o.tRole !== "lurker"; });
+          var siteEmpDef = typeof siteAssess === "function" && K.tt.site ? siteAssess("T", K.tt.site).level === "empty" : false;
+          if(isCarDef && hasMateDef && !siteEmpDef && tgt){
+            var carDefPt = DM.hypot(Zp.x - tgt.x, Zp.y - tgt.y) < 485 ? carrierBackSpot(Zp, tgt, 485) : Zp;
+            groupPost([b], carDefPt, lk, tag, {team: "T", rMax:75, minGap:50, hideFrom:[GEO.ctMid, siteDefCenter("A"), siteDefCenter("B")].filter(Boolean)});
+          } else {
+            groupPost([b], Zp, lk, tag, {team: "T", rMax:160, minGap:50, see:[lk], zone: zn0 ? zoneIdAt(Zp.x, Zp.y) : null, hideFrom:[GEO.ctMid, siteDefCenter("A"), siteDefCenter("B")].filter(Boolean)});   // (Г4, п.13: «default:Side Alley» стоял на T Spawn)
+          }
         });
       } else {
         groupPost(K.pick(["support"]), K.tt.tMidPt || GEO.tMid, GEO.tMidLook, "tmid", K.midOpt);
@@ -145,12 +195,12 @@ function tBrainSetup(K){
           }));
           var siteEmpC = typeof siteAssess === "function" ? siteAssess("T", K.tt.site).level === "empty" : false;
           var carHoldSafe = !!(sTgt && entAll && dSpS < 380 && !leadFront && dEntS > dSpS + 160 && K.secLeft > 22 && !siteEmpC && K.g.tStage);
-          if(carHoldSafe){
-            groupPost([stCar], K.g.tStage, lk, tag, {team: "T", rMax:130, minGap:50, hideFrom:[sTgt, lk, K.g.ctEntry].filter(Boolean)});
+          if(!siteEmpC && sTgt){
+            var carBase = (carHoldSafe && K.g.tStage && DM.hypot(K.g.tStage.x - sTgt.x, K.g.tStage.y - sTgt.y) > dSpS) ? K.g.tStage : sp;
+            var carSp = carrierBackSpot(carBase, sTgt, 485);
+            groupPost([stCar], carSp, lk, tag, {team: "T", rMax:75, minGap:55, hideFrom:[sTgt, lk, K.g.ctEntry].filter(Boolean)});
           } else {
-            var dxCar = T_SPAWN.x - sp.x, dyCar = T_SPAWN.y - sp.y, dlCar = DM.hypot(dxCar, dyCar) || 1;
-            var carSp = walk({x: sp.x + dxCar/dlCar*85, y: sp.y + dyCar/dlCar*85});
-            groupPost([stCar], carSp, lk, tag, {team: "T", rMax:130, minGap:55, hideFrom:[SITES[K.tt.site], lk, K.g.ctEntry].filter(Boolean)});
+            groupPost([stCar], sp, lk, tag, {team: "T", rMax:130, minGap:55, hideFrom:[sTgt, lk, K.g.ctEntry].filter(Boolean)});
           }
         } else {
           groupPost(mem, sp, lk, tag, {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lk], see:[lk]});

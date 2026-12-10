@@ -122,8 +122,80 @@ function exuTaskGone(t, b){
     tick > t.until ? "не дошёл до точки броска за срок" : "задание снято (точка позади / сайт взят / перебито)";
 }
 // граната вышла из рук (throw: throwNade) — запись знает, когда она сработает (полёт той же физикой, что летит)
+function exuSlotMatch(sl, q){
+  if(!sl || !q) return false;
+  if(sl.lid && q.luId && sl.lid === q.luId) return true;
+  if(sl.exuId != null && (q.id === sl.exuId || q.exu === sl.exuId)) return true;
+  return sl.owner === (q.owner || (q.bot && q.bot.id)) && sl.type === q.type && (!sl.dest || !q.why || String(q.why).indexOf(sl.dest) >= 0);
+}
+function exuSyncPlanSlots(tt, items){
+  var ep = tt && tt._execPlan;
+  if(!ep || !Array.isArray(ep.slots) || !ep.slots.length) return;
+  var E = items || (typeof EXU !== "undefined" && EXU && EXU.items) || {};
+  var itemList = Object.keys(E).map(function(k){ return E[k]; });
+  ep.slots.forEach(function(sl){
+    var matchIt = null;
+    for(var i = 0; i < itemList.length; i++){
+      var it = itemList[i];
+      if(!it || it.site !== tt.site) continue;
+      if((sl.exuId != null && it.id === sl.exuId) || (sl.lid && it.luId && sl.lid === it.luId && it.type === sl.type)){
+        matchIt = it; break;
+      }
+    }
+    if(matchIt){
+      sl.exuId = matchIt.id;
+      sl.owner = matchIt.owner || sl.owner;
+      if(matchIt.state === "ready" || matchIt.stage === "effect_active" || matchIt.stage === "effect_used"){
+        sl.status = "effect"; if(sl.effectTick == null) sl.effectTick = matchIt.effectAt || tick;
+        if(sl.thrownTick == null && matchIt.thrownAt != null) sl.thrownTick = matchIt.thrownAt;
+      } else if(matchIt.state === "forming"){
+        sl.status = "effect"; if(sl.effectTick == null) sl.effectTick = matchIt.detAt || tick;
+        if(sl.thrownTick == null && matchIt.thrownAt != null) sl.thrownTick = matchIt.thrownAt;
+      } else if(matchIt.state === "flying"){
+        sl.status = "thrown"; if(sl.thrownTick == null) sl.thrownTick = matchIt.thrownAt || tick;
+      } else if(matchIt.state === "failed"){
+        sl.status = "failed";
+      } else if(matchIt.state === "cancelled" || matchIt.state === "void"){
+        sl.status = "cancelled";
+      } else if(matchIt.stage === "ready_to_throw"){
+        sl.status = "ready";
+      } else {
+        var ob = bots.filter(function(o){ return o.id === sl.owner; })[0];
+        if(ob && ob.nadeTask && ((sl.lid && ob.nadeTask.luId === sl.lid) || ob.nadeTask.exu === matchIt.id)){
+          sl.status = ob.atPost ? "ready" : "prep";
+        } else {
+          sl.status = "assigned";
+        }
+      }
+      return;
+    }
+    if(sl.status === "thrown" || sl.status === "effect" || sl.status === "failed" || sl.status === "cancelled") return;
+    var ob0 = bots.filter(function(o){ return o.id === sl.owner; })[0];
+    if(!ob0 || !ob0.alive){ sl.status = "failed"; return; }
+    if(ob0.nadeTask && sl.lid && ob0.nadeTask.luId === sl.lid){
+      sl.status = ob0.atPost ? "ready" : "prep";
+    } else if((ob0.nadeQueue || []).some(function(q){ return sl.lid && q.luId === sl.lid; })){
+      sl.status = "assigned";
+    } else if(tt.phase === "execute" && !(ob0.nades && ob0.nades[sl.type] > 0) && sl.thrownTick == null){
+      sl.status = "failed";
+    } else {
+      sl.status = "assigned";
+    }
+  });
+}
 function exuThrown(b, nd){
-  var t = b.nadeTask; if(!exuIsExec(t) || t.exu == null || t.type !== nd.type) return;
+  var t = b.nadeTask;
+  var tt = typeof teamTac !== "undefined" ? teamTac.T : null;
+  if(tt && tt._execPlan && Array.isArray(tt._execPlan.slots)){
+    for(var si = 0; si < tt._execPlan.slots.length; si++){
+      var sl = tt._execPlan.slots[si];
+      if(sl.owner === b.id && sl.type === nd.type && sl.status !== "effect" && sl.status !== "failed" &&
+         ((t && sl.lid && t.luId === sl.lid) || (t && t.exu != null && sl.exuId === t.exu) || (!sl.thrownTick && (sl.status === "ready" || sl.status === "prep" || sl.status === "assigned")))){
+        sl.status = "thrown"; sl.thrownTick = tick; break;
+      }
+    }
+  }
+  if(!exuIsExec(t) || t.exu == null || t.type !== nd.type) return;
   var it = exuCur().items[t.exu]; if(!it) return;
   nd.exu = it.id; it.state = "flying"; exuSlotStage(it, "thrown"); it.thrownAt = tick; it.eta = nd.etaDet; it.owner = b.id;
   exuEv("throw", it, {eta:nd.etaDet});
@@ -208,7 +280,7 @@ function exuBackup(it, tt, excl){
     var useF = alt ? alt.from : F;
     var d = it.from ? pathLenTo(o, useF.x, useF.y) : Math.max(0, pathLenTo(o, it.x, it.y) - NADE_THROW_RANGE);
     var isCar = bomb.state === "carried" && bomb.carrier === o;
-    return {o:o, d:d, alt:alt, c:d + (o.tRole === "entry" ? 600 : isCar ? 450 : o.tRole === "awp" ? 300 : 0)};
+    return {o:o, d:d, alt:alt, c:d + (o.tRole === "entry" ? ((it.type === "flash" && d <= 320) ? 40 : 160) : isCar ? 450 : o.tRole === "awp" ? 300 : 0)};
   }).filter(function(c){
     var fl = it.eta && it.thrownAt ? (it.eta - it.thrownAt)/TICK_HZ : NADE_P.FUSE.flash;
     return c.d/SPEED + fl + (it.type === "smoke" ? SMOKE_GROW/TICK_HZ : 0) < secLeft - EXU_LATE;
@@ -366,6 +438,7 @@ function exuTick(tt){
       }
     }
   });
+  exuSyncPlanSlots(tt, E.items);
 }
 // можно ли выходить: критичные смоки этого сайта — готовы, или не будут (провал без замены). Ждём, пока критичная граната назначена
 // (исполнитель идёт), летит или раскрывается. Ответ {go, why, eta: когда будет готов последний из летящих / раскрывающихся}
