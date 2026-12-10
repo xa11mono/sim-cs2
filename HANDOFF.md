@@ -1,15 +1,21 @@
-# HANDOFF — SIM-CS2 (`v653-intelligence-audit`)
+# HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
 Дата обновления: 2026-12-10.
-Текущий этап: **Фаза 7, повторная визуальная приёмка и финальный аудит `CLEAN` завершены** (ветка `v653-intelligence-audit` готова к ручной приёмке пользователем; merge в `main` / `v652-x20` не выполнялся).
+Текущий этап: **Фаза A0 завершена, переход к Фазе A (`nades.ai` целостность ID/экспорт/карантин/3D гранаты)** (ветка `v654-team-intel-v6` от `a467437`; `v652-x20`/`main` не тронуты).
 
 ## 1. Рабочая точка и правила изоляции
 
-- **Ветка и каталог:** `v653-intelligence-audit` в `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit`.
-- **Сервер приёмки v653:** `http://127.0.0.1:8081` (`mirage-radar.html`, `ancient-radar.html`).
-- **Запрещено до ручной приёмки:** менять ветку `v652-x20` (`C:\Projects\sim-cs2-v647a`), порт `8080` или `main`, а также делать merge.
-- **Финальный отчёт приёмки:** `docs/reports/V653_VISUAL_REACCEPTANCE_REPORT.md` (`rebuild/perf-audit/v653_visual_reaccept/`, `rebuild/perf-audit/v653_phase7/`).
-- **Важно для pre-commit L0:** скрипт L0 (`tools/rebuild/doc_links.js`) проверяет каждый путь в обратных кавычках во всех `.md` файлах на существование на диске.
+- **Ветка и каталог:** `v654-team-intel-v6` в `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit`.
+- **Baseline:** `a467437` (`rebuild/v654-audit/V654_BASELINE_A467437.json`).
+- **Материалы аудита `v654`:** `rebuild/v654-audit/V654_FUNDAMENTAL_AUDIT.md`, `rebuild/v654-audit/V654_COVERAGE_MATRIX.md`, `rebuild/v654-audit/V654_DEFECT_REGISTRY.md`, `rebuild/v654-audit/V654_LINEUPS_COMBOS_REGISTRY.json`.
+- **Сервер приёмки:** `http://127.0.0.1:8081` (`mirage-radar.html`, `ancient-radar.html`).
+- **Запрещено:** менять ветку `v652-x20` (`C:\Projects\sim-cs2-v647a`), порт `8080` или `main`, делать merge без отдельного разрешения.
+- **Важно для pre-commit L0:** `tools/rebuild/doc_links.js` проверяет все пути в `.md` (использовать только относительные пути).
+
+## 1a. Состояние Фаз A0–F (`v654`)
+
+- **Фаза A0:** завершена (`v654_build_parity.test.js` `4/4 PASS`, `v654_v653_regression_guard.test.js` `4/4 PASS`, `doc_links.js` `0` ошибок).
+- **Следующая точка продолжения:** Фаза A (`tools/nades_ai/physics_bench.js`, `tools/nades_ai/export_for_mapset.py`, реестр карантина Фазы A, `engine/nades/lineups.js`, `engine/nades/plan.js`, `engine/nades/throw.js`, `engine/nades/smoke.js`, `engine/nades/throw-checks.js`, `engine/match/damage.js`).
 
 ## 2. Результаты Фазы 0
 

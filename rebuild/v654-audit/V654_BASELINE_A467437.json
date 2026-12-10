@@ -1,0 +1,663 @@
+{
+  "schema": "v654-baseline-v1",
+  "capturedAt": "2026-12-10T07:05:02.263Z",
+  "baseBranch": "v653-intelligence-audit",
+  "targetBranch": "v654-team-intel-v6",
+  "baseCommit": "a467437f4a078e80c29fc7927e5a068affb92e68",
+  "baseCommitShort": "a467437",
+  "wasm": {
+    "path": "tools/r7/kernels/wasm/sim_r7_kernels.wasm",
+    "sha256": "22f18eee91c862606b6fe0b80ed16526301ed51ee122e6e78ee2986f38f47f34"
+  },
+  "nadesAiIndex": {
+    "mirageSha256": "09446634fa2240368237fb4eb739cf08a6d72398ac51d2b3364d13a1e451ddc5",
+    "ancientSha256": "68a00326d8335d39a6beb41c27bfbf858512118ee71b5b780083749592ef396d"
+  },
+  "artifacts": {
+    "dist/core-mirage.js": {
+      "exists": true,
+      "sizeBytes": 8210191,
+      "mtimeIso": "2026-12-10T03:26:42.586Z",
+      "fileSha256": "5d0563b4f0300834e4d04cf9969261e3dcbf473739e32d9d647ce5992dc43af8",
+      "MK_BUILD_SHA": "9333966e7b6935c42ab8b4a7a76b231fadec09abdd1d68165ac5472e0ad830a5",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "b3a212d20c628cf40c3aad51c29539428196dc2b218b4d28bb96f61e2ef34ebf",
+      "simVersion": null,
+      "has__ev": true,
+      "hasSimCore": false
+    },
+    "dist/core-ancient.js": {
+      "exists": true,
+      "sizeBytes": 14138241,
+      "mtimeIso": "2026-12-10T03:26:45.814Z",
+      "fileSha256": "97d66ac77154fab5fb70002f8d580092fc9ef5cc82dd3985edbfe22a7ef941f5",
+      "MK_BUILD_SHA": "9333966e7b6935c42ab8b4a7a76b231fadec09abdd1d68165ac5472e0ad830a5",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "32d390dfe588962c7ed30030d6695f704c8e53f407aeb2f269dd4c8db5bcebe7",
+      "simVersion": null,
+      "has__ev": true,
+      "hasSimCore": false
+    },
+    "dist/sim-mirage.html": {
+      "exists": true,
+      "sizeBytes": 10494594,
+      "mtimeIso": "2026-12-10T03:26:29.779Z",
+      "fileSha256": "c743046917ea1258a94a91f412363fe3eae1e9590f5d302f6e12776732ff8a81",
+      "MK_BUILD_SHA": "9333966e7b6935c42ab8b4a7a76b231fadec09abdd1d68165ac5472e0ad830a5",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "b3a212d20c628cf40c3aad51c29539428196dc2b218b4d28bb96f61e2ef34ebf",
+      "simVersion": "версия 317, 15.10",
+      "has__ev": true,
+      "hasSimCore": false
+    },
+    "dist/sim-ancient.html": {
+      "exists": true,
+      "sizeBytes": 16433360,
+      "mtimeIso": "2026-12-10T03:26:36.100Z",
+      "fileSha256": "ec21c75ddd07130efcb43d4a8338baf4e6da3424f34c69d1e34e47b4e1fd41d8",
+      "MK_BUILD_SHA": "9333966e7b6935c42ab8b4a7a76b231fadec09abdd1d68165ac5472e0ad830a5",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "32d390dfe588962c7ed30030d6695f704c8e53f407aeb2f269dd4c8db5bcebe7",
+      "simVersion": "версия 317, 15.10",
+      "has__ev": true,
+      "hasSimCore": false
+    },
+    "dist/sim.html": {
+      "exists": true,
+      "sizeBytes": 16411887,
+      "mtimeIso": "2026-12-09T17:59:53.086Z",
+      "fileSha256": "66af9e107cffdd0ffdb8342f5e77c4604dd2679642e01a60d13da917cf337f51",
+      "MK_BUILD_SHA": "a24a7b9deb570129da2c457287e2c23aaa862a5bd1c24f44ecd78256d4141290",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "ab4f818bc84ebd87a717afa855c8819d5471a9d7b33cb01d69ce2cedc32b2673",
+      "simVersion": "версия 317, 15.10",
+      "has__ev": true,
+      "hasSimCore": false
+    },
+    "mirage-radar.html": {
+      "exists": true,
+      "sizeBytes": 19091605,
+      "mtimeIso": "2026-12-10T03:26:53.958Z",
+      "fileSha256": "92108310f9f6e6034c2452b1ed6908251af381e68e3eaacbb8ca6d26e3256068",
+      "MK_BUILD_SHA": "9333966e7b6935c42ab8b4a7a76b231fadec09abdd1d68165ac5472e0ad830a5",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "b3a212d20c628cf40c3aad51c29539428196dc2b218b4d28bb96f61e2ef34ebf",
+      "simVersion": "версия 652, 10.12",
+      "has__ev": true,
+      "hasSimCore": true
+    },
+    "ancient-radar.html": {
+      "exists": true,
+      "sizeBytes": 31256703,
+      "mtimeIso": "2026-12-10T03:27:05.556Z",
+      "fileSha256": "24aaad5d84c7dbe0b18dce95065b86a64d95c6857c29504e7a1c4f6119fd3a07",
+      "MK_BUILD_SHA": "9333966e7b6935c42ab8b4a7a76b231fadec09abdd1d68165ac5472e0ad830a5",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "32d390dfe588962c7ed30030d6695f704c8e53f407aeb2f269dd4c8db5bcebe7",
+      "simVersion": "версия 652, 10.12",
+      "has__ev": true,
+      "hasSimCore": true
+    }
+  },
+  "perfReferences": {
+    "perfCompare": {
+      "generatedAt": "2026-12-10T02:38:54.114Z",
+      "tickProf": {
+        "mirage": {
+          "v652": {
+            "ticks": 4000,
+            "totalMs": 14752.5,
+            "avgMs": 3.6881,
+            "p50": 2.6,
+            "p95": 9.8,
+            "p99": 16.3,
+            "max": 115.9,
+            "roundsCovered": 1,
+            "killsDelta": 4,
+            "nadesThrown": 3,
+            "topSelf": [
+              [
+                "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+                18.3
+              ],
+              [
+                "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+                9.1
+              ],
+              [
+                "pointInPoly:27858",
+                5.2
+              ],
+              [
+                "buildWaypointPath0:30428",
+                5
+              ],
+              [
+                "m3NadeTrace:28879",
+                4.8
+              ],
+              [
+                "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+                4
+              ],
+              [
+                "relax:30148",
+                3.1
+              ],
+              [
+                "r7PathStale:30681",
+                2.9
+              ],
+              [
+                "hypot2:1744",
+                2.3
+              ],
+              [
+                "beliefZoneKnownB:38229",
+                1.2
+              ],
+              [
+                "zoneOf:27918",
+                1.1
+              ],
+              [
+                "(anon):38516",
+                1
+              ]
+            ]
+          },
+          "v653": {
+            "ticks": 4000,
+            "totalMs": 19927.9,
+            "avgMs": 4.982,
+            "p50": 3.2,
+            "p95": 13.6,
+            "p99": 27.1,
+            "max": 467.2,
+            "roundsCovered": 2,
+            "killsDelta": 6,
+            "nadesThrown": 10,
+            "topSelf": [
+              [
+                "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+                19.3
+              ],
+              [
+                "m3NadeTrace:31321",
+                14.2
+              ],
+              [
+                "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+                6.7
+              ],
+              [
+                "buildWaypointPath0:32889",
+                4.3
+              ],
+              [
+                "pointInPoly:30005",
+                3.8
+              ],
+              [
+                "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+                2.7
+              ],
+              [
+                "relax:32595",
+                2.5
+              ],
+              [
+                "hypot2:1805",
+                1.8
+              ],
+              [
+                "beliefZoneKnownB:42071",
+                1.5
+              ],
+              [
+                "anon:32017",
+                1.5
+              ],
+              [
+                "anon:42390",
+                1.1
+              ],
+              [
+                "buildWaypointPath:32868",
+                1.1
+              ]
+            ]
+          },
+          "avgDeltaPct": 35.1
+        },
+        "ancient": {
+          "v652": {
+            "ticks": 4000,
+            "totalMs": 10015.5,
+            "avgMs": 2.5039,
+            "p50": 1.9,
+            "p95": 7,
+            "p99": 10.9,
+            "max": 121.4,
+            "roundsCovered": 2,
+            "killsDelta": 6,
+            "nadesThrown": 5,
+            "topSelf": [
+              [
+                "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+                19.3
+              ],
+              [
+                "m3NadeTrace:18152",
+                8.2
+              ],
+              [
+                "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+                4.7
+              ],
+              [
+                "(anon):18843",
+                4.5
+              ],
+              [
+                "hypot2:1744",
+                4.1
+              ],
+              [
+                "pointInPoly:17131",
+                3.4
+              ],
+              [
+                "buildWaypointPath0:19701",
+                2.7
+              ],
+              [
+                "m3BoxPlanes:18256",
+                2.3
+              ],
+              [
+                "zoneCentroid:18841",
+                2.3
+              ],
+              [
+                "r7PathStale:19954",
+                2
+              ],
+              [
+                "(anon):18881",
+                1.9
+              ],
+              [
+                "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+                1.7
+              ]
+            ]
+          },
+          "v653": {
+            "ticks": 4000,
+            "totalMs": 13257.7,
+            "avgMs": 3.3144,
+            "p50": 2.1,
+            "p95": 9,
+            "p99": 17.3,
+            "max": 152.9,
+            "roundsCovered": 1,
+            "killsDelta": 8,
+            "nadesThrown": 11,
+            "topSelf": [
+              [
+                "_RNvMNtCsjAA3iOpm4oi_14sim_r7_kernels4castNtB2_3Geo4cast:0",
+                24.3
+              ],
+              [
+                "m3NadeTrace:20594",
+                13.3
+              ],
+              [
+                "_RNCNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5querys0_0B5_:0",
+                5.5
+              ],
+              [
+                "buildWaypointPath0:22162",
+                3.3
+              ],
+              [
+                "pointInPoly:19278",
+                3
+              ],
+              [
+                "m3BoxPlanes:20698",
+                2.5
+              ],
+              [
+                "_RNvNtCsjAA3iOpm4oi_14sim_r7_kernels4path5query:0",
+                2.1
+              ],
+              [
+                "beliefZoneKnownB:31344",
+                1.6
+              ],
+              [
+                "hypot2:1805",
+                1.4
+              ],
+              [
+                "m3TriPl:20734",
+                1.1
+              ],
+              [
+                "navAt:19324",
+                1
+              ],
+              [
+                "buildWaypointPath:22141",
+                1
+              ]
+            ]
+          },
+          "avgDeltaPct": 32.4
+        }
+      },
+      "massRunV653": {
+        "mirage": {
+          "core": "core-mirage.js",
+          "matches": [
+            3,
+            7,
+            11,
+            13
+          ],
+          "threads": 2,
+          "wall_ms": 126699,
+          "rss_peak_mb": 1660,
+          "node": "v24.21.0",
+          "v8": "13.6.233.17-node.53",
+          "cpus": 16,
+          "per_match": [
+            {
+              "match": 3,
+              "ms": 49658,
+              "ticks": 15000,
+              "score": {
+                "T": 1,
+                "CT": 1
+              },
+              "heap": {
+                "load_mb": 140,
+                "peak_mb": 459,
+                "end_mb": 459
+              }
+            },
+            {
+              "match": 7,
+              "ms": 56145,
+              "ticks": 15000,
+              "score": {
+                "T": 1,
+                "CT": 1
+              },
+              "heap": {
+                "load_mb": 139,
+                "peak_mb": 628,
+                "end_mb": 316
+              }
+            },
+            {
+              "match": 11,
+              "ms": 66932,
+              "ticks": 15000,
+              "score": {
+                "T": 1,
+                "CT": 1
+              },
+              "heap": {
+                "load_mb": 139,
+                "peak_mb": 612,
+                "end_mb": 612
+              }
+            },
+            {
+              "match": 13,
+              "ms": 70511,
+              "ticks": 15000,
+              "score": {
+                "T": 2,
+                "CT": 0
+              },
+              "heap": {
+                "load_mb": 139,
+                "peak_mb": 706,
+                "end_mb": 285
+              }
+            }
+          ]
+        },
+        "ancient": {
+          "core": "core-ancient.js",
+          "matches": [
+            3,
+            7,
+            11,
+            13
+          ],
+          "threads": 2,
+          "wall_ms": 105384,
+          "rss_peak_mb": 2137,
+          "node": "v24.21.0",
+          "v8": "13.6.233.17-node.53",
+          "cpus": 16,
+          "per_match": [
+            {
+              "match": 3,
+              "ms": 42106,
+              "ticks": 15000,
+              "score": {
+                "T": 0,
+                "CT": 2
+              },
+              "heap": {
+                "load_mb": 144,
+                "peak_mb": 608,
+                "end_mb": 458
+              }
+            },
+            {
+              "match": 7,
+              "ms": 50050,
+              "ticks": 15000,
+              "score": {
+                "T": 0,
+                "CT": 2
+              },
+              "heap": {
+                "load_mb": 146,
+                "peak_mb": 602,
+                "end_mb": 310
+              }
+            },
+            {
+              "match": 11,
+              "ms": 55505,
+              "ticks": 15000,
+              "score": {
+                "T": 2,
+                "CT": 0
+              },
+              "heap": {
+                "load_mb": 144,
+                "peak_mb": 697,
+                "end_mb": 697
+              }
+            },
+            {
+              "match": 13,
+              "ms": 55291,
+              "ticks": 15000,
+              "score": {
+                "T": 0,
+                "CT": 2
+              },
+              "heap": {
+                "load_mb": 144,
+                "peak_mb": 778,
+                "end_mb": 603
+              }
+            }
+          ]
+        }
+      }
+    },
+    "massMirage": {
+      "core": "core-mirage.js",
+      "matches": [
+        3,
+        7,
+        11,
+        13
+      ],
+      "threads": 2,
+      "wall_ms": 126699,
+      "rss_peak_mb": 1660,
+      "node": "v24.21.0",
+      "v8": "13.6.233.17-node.53",
+      "cpus": 16,
+      "per_match": [
+        {
+          "match": 3,
+          "ms": 49658,
+          "ticks": 15000,
+          "score": {
+            "T": 1,
+            "CT": 1
+          },
+          "heap": {
+            "load_mb": 140,
+            "peak_mb": 459,
+            "end_mb": 459
+          }
+        },
+        {
+          "match": 7,
+          "ms": 56145,
+          "ticks": 15000,
+          "score": {
+            "T": 1,
+            "CT": 1
+          },
+          "heap": {
+            "load_mb": 139,
+            "peak_mb": 628,
+            "end_mb": 316
+          }
+        },
+        {
+          "match": 11,
+          "ms": 66932,
+          "ticks": 15000,
+          "score": {
+            "T": 1,
+            "CT": 1
+          },
+          "heap": {
+            "load_mb": 139,
+            "peak_mb": 612,
+            "end_mb": 612
+          }
+        },
+        {
+          "match": 13,
+          "ms": 70511,
+          "ticks": 15000,
+          "score": {
+            "T": 2,
+            "CT": 0
+          },
+          "heap": {
+            "load_mb": 139,
+            "peak_mb": 706,
+            "end_mb": 285
+          }
+        }
+      ]
+    },
+    "massAncient": {
+      "core": "core-ancient.js",
+      "matches": [
+        3,
+        7,
+        11,
+        13
+      ],
+      "threads": 2,
+      "wall_ms": 105384,
+      "rss_peak_mb": 2137,
+      "node": "v24.21.0",
+      "v8": "13.6.233.17-node.53",
+      "cpus": 16,
+      "per_match": [
+        {
+          "match": 3,
+          "ms": 42106,
+          "ticks": 15000,
+          "score": {
+            "T": 0,
+            "CT": 2
+          },
+          "heap": {
+            "load_mb": 144,
+            "peak_mb": 608,
+            "end_mb": 458
+          }
+        },
+        {
+          "match": 7,
+          "ms": 50050,
+          "ticks": 15000,
+          "score": {
+            "T": 0,
+            "CT": 2
+          },
+          "heap": {
+            "load_mb": 146,
+            "peak_mb": 602,
+            "end_mb": 310
+          }
+        },
+        {
+          "match": 11,
+          "ms": 55505,
+          "ticks": 15000,
+          "score": {
+            "T": 2,
+            "CT": 0
+          },
+          "heap": {
+            "load_mb": 144,
+            "peak_mb": 697,
+            "end_mb": 697
+          }
+        },
+        {
+          "match": 13,
+          "ms": 55291,
+          "ticks": 15000,
+          "score": {
+            "T": 0,
+            "CT": 2
+          },
+          "heap": {
+            "load_mb": 144,
+            "peak_mb": 778,
+            "end_mb": 603
+          }
+        }
+      ]
+    },
+    "execCheckAudit": "rebuild/perf-audit/v653_exec_check/MIRAGE_S19_R5_EXEC_AUDIT.md",
+    "execCheckDiag": "rebuild/perf-audit/v653_exec_check/mirage_s19_r5_full_diag.json",
+    "execCheckVideos": [
+      "rebuild/perf-audit/v653_exec_check/mirage_s19_r5_2d.mp4",
+      "rebuild/perf-audit/v653_exec_check/mirage_s19_r5_3d.mp4"
+    ]
+  }
+}

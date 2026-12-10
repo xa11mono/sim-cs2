@@ -1,14 +1,23 @@
-# PROGRESS — SIM-CS2 (`v653-intelligence-audit`)
+# PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-10 (Фаза 7, повторная визуальная приёмка и финальный аудит `CLEAN` завершены).
+Последнее обновление: 2026-12-10 (Фаза A0 фундаментальной переработки по концепции v6 завершена).
 
 ## 1. Состояние репозитория и окружения
 
 - Рабочее дерево: `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit`
-- Ветка: `v653-intelligence-audit`
-- Утверждённый план: Вариант B (целевой хирургический рефакторинг по Фазам 0–7)
-- Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до ручной приёмки
-- Экспериментальный сервер `v653`: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+- Рабочая ветка: `v654-team-intel-v6` (от базового commit `a467437` ветки `v653-intelligence-audit`)
+- Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до отдельного разрешения
+- Сервер приёмки и визуальной проверки: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+
+## 3. Итоги Фазы A0 (подготовка, baseline `a467437`, реестры и защитные тесты — завершена)
+
+1. **Ветка и baseline:** создана ветка `v654-team-intel-v6` от `a467437`; зафиксирован паспорт baseline `rebuild/v654-audit/V654_BASELINE_A467437.json` (SHA-256 всех 7 артефактов, `MK_BUILD_SHA`, `MK_DMATH_SHA`, `__MAP_SHA`, `wasm`, `nades_ai_index`, ссылки на `rebuild/perf-audit/v653_exec_check/*` и `v653_phase7/*`).
+2. **Аудит и реестры:** сохранены `rebuild/v654-audit/V654_FUNDAMENTAL_AUDIT.md`, `rebuild/v654-audit/V654_COVERAGE_MATRIX.md` (все 22 раздела концепции v6), `rebuild/v654-audit/V654_DEFECT_REGISTRY.md` (`DEF-V6-01..18`) и полный попозиционный реестр `rebuild/v654-audit/V654_LINEUPS_COMBOS_REGISTRY.json` (`1083` лайнапа и `260` комбо, вкл. экспериментальную чувствительность `posTol`).
+3. **Защитные тесты и контроль эквивалентности сборок:**
+   - `tools/tests/v654_build_parity.test.js`: **`4/4 PASS`** (`core-*.js == sim-*.html == *-radar.html` по SHA и потиковому состоянию на Mirage и Ancient).
+   - `tools/tests/v654_v653_regression_guard.test.js`: **`4/4 PASS`** (контракты `tools/sim.js check`, `SND_DATA`, `SiteCoverageGuard` + `coverPick` + `voice.js`, защита C4 в спокойном `setup`; выявлен и занесён в `DEF-V6-10` случай `Ancient seed=7 r=1` с `T3 repos:flank`).
+   - `node tools/rebuild/doc_links.js`: `0` битых ссылок / путей.
+4. **Следующий шаг:** Фаза A — исправление `export_for_mapset.py` (полные ID, `jump`/`rel`, `posTolPx`, `z` в `dkey`), перепрогон `1083` лайнапов `physics_bench.js`, единый карантин (новый файл данных), `lu.tf` в `execSlotFlightTicks`, сквозное `tz` и 3D-физика гранат (`throw.js`, `smoke.js`, `damage.js`, `throw-checks.js`).
 
 ## 2k. Итоги Фазы 7 и повторной визуальной приёмки (завершена)
 
