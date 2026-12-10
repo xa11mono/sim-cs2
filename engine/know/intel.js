@@ -302,6 +302,14 @@ function intelDeath(victim, killer, side){
       // как все; раненый уходит (lowHpBack) или отдаёт бомбу (bombPassTick, HP ≤ 30) — общие правила. Раньше при 3+ живых не менял
       // (v154) снайпер и лёркер T в дефолте на размен не срываются: у про их роль — держать свою линию
       if(!(bomb && bomb.state === "planted") && ((o.weapon && o.weapon.key === "AWP") || (o.team === "T" && o.tRole === "lurker" && teamTac.T && teamTac.T.phase === "setup"))) return;
+      if(o.team === "T" && bomb && bomb.state === "carried" && bomb.carrier === o && teamTac.T && teamTac.T.phase === "setup" && SITES[teamTac.T.site] && aliveCount("T") > 2){
+        var sPtT = SITES[teamTac.T.site];
+        var leadAlive = bots.filter(function(m){ return m !== o && m.team === o.team && m.alive && (m.tRole === "entry" || m.tRole === "support"); });
+        if(leadAlive.length){
+          var minLeadT = Math.min.apply(null, leadAlive.map(function(m){ return DM.hypot(m.x - sPtT.x, m.y - sPtT.y); }));
+          if(DM.hypot(victim.x - sPtT.x, victim.y - sPtT.y) < Math.max(450, minLeadT + 40)) return;
+        }
+      }
       if(!nearP(o.x, o.y, o.z, victim.x, victim.y, victim.z, TRADE_R)) return;   // (v248) разменивает тот, кто рядом (как у про)
       var L = polyLen(pathPts(o.x, o.y, victim.x, victim.y, o.z, victim.z));
       if(L <= 480) cands.push({b:o, L:L});

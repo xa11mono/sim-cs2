@@ -400,8 +400,9 @@ function chooseTactic(){
     var need = tac.style === "default" ? DEF_STAGE_SEC : Math.max(14, tac.setupEnd - 6);
     if(setupSec - need >= 12) defUntil = roundStartTick + Math.min(setupSec - 14, setupSec - need)*64;
   }
-  var initCombos = (typeof naiCombosBy === "function") ? naiCombosBy("T", tac.site, tac.id) : [];
-  var initIntent = (initCombos.length && typeof comboModeOf === "function") ? { mode: comboModeOf(initCombos[0], tac), comboId: initCombos[0].id, label: initCombos[0].label } : { mode: tac.style || "exec", comboId: null, label: tac.name };
+  var initIntent = (typeof execPickInitialCombo === "function")
+    ? execPickInitialCombo(tac, "T", type)
+    : { mode: tac.style || "exec", comboId: null, label: tac.name, needed: { smoke: 0, flash: 0, molly: 0, he: 0 }, slots: [] };
   teamTac.T = {tac:tac, site:tac.site, planEpoch: 1, phase: tac.setupEnd > 0 ? "setup" : "execute", execTick: roundStartTick + setupSec*64, defUntil: defUntil, minExec: (tac.setupEnd > 0) ? Math.min(setupSec, 30) : 0, needT: (tac.setupEnd > 0) ? (tac.style === "default" ? DEF_STAGE_SEC : Math.max(14, tac.setupEnd - 6)) : 0,   // (v443) у дефолта — как need выше: иначе фаза дефолта (brain-t, inDef) не включалась вовсе
                execStart: tac.setupEnd > 0 ? null : roundStartTick, // раш: выход с конца фриза — чтобы execPlanBuild не пропускал комбо из-за фриз-тайма
                comboIntent: initIntent,

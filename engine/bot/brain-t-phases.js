@@ -280,7 +280,7 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
           var w1BusyNade = w1Lead.every(function(o){ return !!(o.nadeTask || (o.post && taskProp(o.post.tag, "lineupTask"))); });
           var dCarS = DM.hypot(b.x - K.site.x, b.y - K.site.y);
           var minW1D = Math.min.apply(null, w1Lead.map(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y); }));
-          if(w1BusyNade || dCarS <= minW1D + 40) return false;
+          if(w1BusyNade || dCarS <= minW1D + 60) return false;
         }
       }
     }
@@ -319,12 +319,16 @@ function tBrainExecute(K){
     if(rush && K.tac.rushVia && tick - roundStartTick < 4*TICK_HZ) K.ts.forEach(function(b){ if(b.tRole !== "lurker") startRoute(b, K.tac.rushVia, K.tac.id); });
     if(!rush && !K.tt.wave2){
       var w1 = K.ts.filter(function(b){ return b.tRole === "entry" || b.tRole === "support" || b.tRole === "awp"; });
-      var w1Near = w1.some(function(o){ return !o.nadeTask && !(o.post && taskProp(o.post.tag, "lineupTask")) && DM.hypot(o.x - K.site.x, o.y - K.site.y) < 520; });
+      var w1Free = w1.filter(function(o){ return !o.nadeTask && !(o.post && taskProp(o.post.tag, "lineupTask")); });
+      var w1OnSite = w1Free.some(function(o){ return onSite(K.site, o.x, o.y); });
+      var w1Pushed = w1Free.some(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y) < 440; });
+      var gateGo = exuGate(K.tt).go;
       var contact = w1.some(function(b){ return b._sawEnemy; }) ||
         teamIntel.T.sig.some(function(sg){ return (sg.type === "kill" || sg.type === "died") && sg.tick >= (K.tt.execStart != null ? K.tt.execStart : 0); });
       if(contact && !K.tt.w1Contact) K.tt.w1Contact = tick;
-      if((K.tt.w1Contact && tick - K.tt.w1Contact > 48) || !w1.length || (w1Near && since > 4.5*TICK_HZ) || since > 10*TICK_HZ || K.secLeft < 28 || K.ts.length <= 2){
-        K.tt.wave2 = tick; logEvent("T: вторая волна заходит на "+K.tt.site+(K.tt.w1Contact ? " (после первого контакта)" : ""));
+      var contactPush = !!(K.tt.w1Contact && tick - K.tt.w1Contact >= 48 && (w1Pushed || w1OnSite));
+      if(w1OnSite || (gateGo && w1Pushed && since >= 2*TICK_HZ) || contactPush || !w1.length || K.secLeft < 26 || K.ts.length <= 2){
+        K.tt.wave2 = tick; logEvent("T: вторая волна заходит на "+K.tt.site+(K.tt.w1Contact ? " (после продвижения 1-й волны)" : ""));
       }
     }
     var carrier = bomb.state === "carried" ? bomb.carrier : null;

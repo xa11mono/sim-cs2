@@ -362,7 +362,9 @@ function ctBrainRotate(K){
       keepMid = true;
     }
     if((Hc["anchorLoss" + ks] || 0) >= 1.4 && K.cts.length <= 2 && !K.ct.call.bombSeen && !K.ct.playRetake){
-      K.ct.playRetake = {site: ks, tick: tick};
+      if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctPlayRetake", { commitmentTicks: 64, gain: Hc["anchorLoss" + ks] || 1.4, switchingCost: 0.8, epochBump: true, reason: "anchorLoss " + ks }).ok){
+        K.ct.playRetake = {site: ks, tick: tick};
+      }
     }
     // (v257, К1) все T здесь, другой сайт пуст — идут все (как и говорят в войс), а не «врагов + 1»
     if(allIn){ need = Math.max(need, K.cts.length); send = Math.max(0, Math.min(4, need - defenders)); }
@@ -371,9 +373,17 @@ function ctBrainRotate(K){
     // нас меньше, а на сайт идёт стак — не в одиночку на сайт, а ретейк
     var stackIn = here >= defenders + 2 && here >= 3;
     if(stackIn && K.cts.length < tAliveN && !K.ct.call.bombSeen){
-      if(!K.ct.playRetake || K.ct.playRetake.site !== ks){ K.ct.playRetake = {site:ks, tick:tick};
-        voiceLog("CT", "prt"+ks, "CT", "их больше ("+here+" на "+ks+", нас "+K.cts.length+") — не лезем по одному, играем ретейк"); }
-    } else if(K.ct.playRetake && (K.ct.playRetake.site !== ks || K.ct.call.bombSeen)) K.ct.playRetake = null;
+      if(!K.ct.playRetake || K.ct.playRetake.site !== ks){
+        if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctPlayRetake", { commitmentTicks: 64, gain: here - defenders, switchingCost: 1.0, epochBump: true, reason: "stackIn " + ks }).ok){
+          K.ct.playRetake = {site:ks, tick:tick};
+          voiceLog("CT", "prt"+ks, "CT", "их больше ("+here+" на "+ks+", нас "+K.cts.length+") — не лезем по одному, играем ретейк");
+        }
+      }
+    } else if(K.ct.playRetake && (K.ct.playRetake.site !== ks || K.ct.call.bombSeen)){
+      if(K.ct.call.bombSeen || typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctPlayRetake", { commitmentTicks: 64, emergency: !!K.ct.call.bombSeen, gain: 1, switchingCost: 0.5, epochBump: true, reason: "clear playRetake" }).ok){
+        K.ct.playRetake = null;
+      }
+    }
     // (7) расстановка 1-1-1 (T разошлись: у A, на миде и у B по одному):
     // один контакт — это не выход. Держим дефолт, на колл идёт максимум один
     // (ротатор), мид и второй опорник не снимаются, пока нет бомбы/стака

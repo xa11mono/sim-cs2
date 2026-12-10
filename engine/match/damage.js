@@ -44,7 +44,7 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
   else if(isFireNade(T)){
     var ft = nadeCanonType(T), fn = fireDef(ft);
     // молотов / зажигательная, упавшие в дым или рядом так, что огонь касается дыма, гаснут (как в CS2)
-    var fobj = {x:n.x, y:n.y, z:n.z != null ? visFloorAt(n.x, n.y, n.z) : null, type:ft, born:tick, until:tick+fn.life, team:n.team, thrower:n.thrower};
+    var fobj = {x:n.x, y:n.y, z:n.z != null ? visFloorAt(n.x, n.y, n.z) : null, type:ft, born:tick, until:tick+fn.life, team:n.team, thrower:n.thrower, exu:n.exu != null ? n.exu : null};
     fobj.flames = fireBuildFlames(n.x, n.y, fobj.z, ft, tick*31 + Math.round(n.x*7) + Math.round(n.y*13));
     if(!fireSmoked(fobj)){
       exuLanded(n, false);
@@ -105,6 +105,7 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
         var lkBefore = b.lastIntel || (b._nearestEnemyBot ? {x:b._nearestEnemyBot.x, y:b._nearestEnemyBot.y, tick:tick} : null);
         var blindEvent = simEvIn("flashExposure", [n,b,secs,dirK,warned]);
         damageSetBlindUntil(b, Math.max(b.blindUntil, tick + Math.round(secs*TICK_HZ))); if(n.thrower && n.thrower.team !== b.team) damageSetBlindBy(b, n.thrower.id);
+        if(n.exu != null && b.team !== n.team && typeof exuMarkImpact === "function") exuMarkImpact(n.exu, "flash", { bot: b.id, secs: secs });
         simEvOut(blindEvent);
         engagementSetContactStreak(b, 0); engagementSetTs(b, {}); knowIntel(b, null);
         if(secs > 1.2) logEvent(b.id+" ослеплён"+(b.team===n.team?" своей флешкой":"")+" ("+secs.toFixed(1)+"с)");
@@ -117,6 +118,7 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
     var nZ = n.z != null ? n.z : null;
     smokes.forEach(function(sm){
       if(DM.hypot(sm.x-n.x, sm.y-n.y) < NADE.smoke.radius + 40 && (nZ == null || sm.z == null || (nZ >= sm.z - 40 && nZ <= sm.z + 144))){ sm.holeLen = Math.round(1.3*TICK_HZ); sm.holeUntil = tick + sm.holeLen;
+        if(n.exu != null && typeof exuMarkImpact === "function") exuMarkImpact(n.exu, "he_smoke", { x: sm.x, y: sm.y });
         logEvent("HE разогнал смок "+calloutName(sm.x, sm.y)); }
     });
     bots.forEach(function(b){
@@ -181,6 +183,7 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
   if(mate){ var fx = dmg + (b._ffFrac||0); dmg = Math.floor(fx); b._ffFrac = fx - dmg; if(dmg <= 0) return simEvOut(_ev, false); }
   else { dmg = Math.round(dmg); if(dmg <= 0) return simEvOut(_ev, false); }
   if(foe){ var dl0 = Math.min(dmg, Math.max(0,b.hp)); damageSetRoundDmg(foe, (foe.roundDmg||0) + dl0); var D0 = b._dmgBy || (damageSetDmgBy(b, {})); D0[foe.id] = (D0[foe.id]||0) + dl0;
+    if(o.source && o.source.exu != null && typeof exuMarkImpact === "function"){ exuMarkImpact(o.source.exu, (src === "молотов" || src === "зажигательная") ? "fire_dmg" : "he_dmg", { bot: b.id, dmg: dl0 }); }
     // (дуэли 06.11) кто кому сколько в этой перестрелке — 470 duelEval / fin: последние попадания у обоих, [тик, кто, урон]
     var HL = b._hitIn || (b._hitIn = []); HL.push([tick, foe.id, dl0]); if(HL.length > 16) HL.shift();
     var HO = foe._hitOut || (foe._hitOut = []); HO.push([tick, b.id, dl0]); if(HO.length > 16) HO.shift(); }
@@ -197,7 +200,7 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
   damageSetAlive(b, false); damageSetDeaths(b, +b.deaths + 1); b._killer = att && att !== b ? att.id : null;   // (v330) кто убил — для обсервера (показ)
   dropWeaponOnDeath(b);
   equipmentSetPrimary(b, null); equipmentSetSecondary(b, b.team==="CT" ? "USP" : "GLOCK"); damageSetArmor(b, false); damageSetHelmet(b, false); damageSetArmorHp(b, 0); equipmentSetKit(b, false);
-  bombActReset(b); nadeSetNades(b, emptyNades()); nadeCancel(b, "death");
+  bombActReset(b); if(typeof exuOnDeath === "function") exuOnDeath(b, att); nadeSetNades(b, emptyNades()); nadeCancel(b, "death");
   dropBomb(b);
   intelDeath(b, foe, o.side);   // o.side — сторона мозга, из которого убили (засада из ctBrain), для выбора мест размена   // своего убил свой — в войсе «минус», без «убил X»: враг тут ни при чём
   if(foe){ LOOK_REPLAN[foe.team] = true; foe._killHowT = tick; }   // _killHowT — для обсервера (показ)

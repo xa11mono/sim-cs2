@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-10 (Фаза B завершена; переход к Фазе C).
+Последнее обновление: 2026-12-10 (Фаза C завершена; переход к Промежуточной визуальной приёмке A–C).
 
 ## 1. Состояние репозитория и окружения
 
@@ -8,6 +8,30 @@
 - Рабочая ветка: `v654-team-intel-v6` (от базового commit `a467437` ветки `v653-intelligence-audit`)
 - Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до отдельного разрешения
 - Сервер приёмки и визуальной проверки: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+
+## 3c. Итоги Фазы C (`DecisionGateway`/эпохи, `comboIntent` → закупка, физико-временной подбор без квот, C4-защита, 3D-альтернативы, достоверный `EXU` — завершена)
+
+1. **`DecisionGateway` и эпохи для T/CT (`DEF-V6-13`, `engine/team/igl.js`, `engine/team/ct-setup.js`, `engine/bot/brain-ct.js`):**
+   - В `engine/team/igl.js` реализованы `teamBumpEpoch(team, why)` (поддержка T и CT, очистка `nadeQueue` старой эпохи, отмена просроченного `nadeTask`, снятие `epochBound`-постов и `lineupTask`, сброс `b._sl` через `slNew(b, null)`, установка `LOOK_REPLAN[team] = true`, вызов из `tSetSite`) и `decisionGateTry(team, key, opts)` (внутри `teamTac[team]._dg`: `commitmentTicks`, `hysteresis`, `switchingCost`, `gain`, `emergency`, `depsOk`, `epochBump`).
+   - В `engine/team/ct-setup.js` добавлен `planEpoch: 1` в `teamTac.CT`; в `engine/bot/brain-ct.js` смена `K.ct.playRetake` пропущена через `decisionGateTry("CT", "ctPlayRetake", ...)` с `emergency: !!K.ct.call.bombSeen`.
+2. **Сквозной план `тактика → comboIntent → закупка с резервом → исполнение` (`DEF-V6-09`, `engine/team/tactics.js`, `engine/nades/plan.js`):**
+   - В `engine/team/tactics.js` реализован `execPickInitialCombo(tac, team, rt)` (оценка бюджета и стиля до закупки, адаптация к `eco`/`pistol`, формирование `comboIntent.needed`).
+   - В `engine/nades/plan.js` согласован `teamNadePlan` с `comboIntent.needed` и резервом на `postplant`; сохраняется фактический `boughtAt` внутри `b._nplan` (`npBought`); активное комбо защищено через `+14` к `comboIntent.comboId` и `decisionGateTry("T", "execCombo", ...)` при смене.
+3. **Снятие искусственных лимитов/бана C4 и защита выхода C4 (`DEF-V6-10`, `engine/nades/plan.js`, `engine/nades/throw-checks.js`, `engine/bot/assist.js`, `engine/know/intel.js`, `engine/bot/brain-t-phases.js`, `rebuild/truth_known.json`):**
+   - В `engine/nades/plan.js` и `engine/nades/exec-sync.js` снят жёсткий бан тыловых бросков носителя C4 (`carrier === b` -> проверка `carrierBackThrowSafe`), удалены потолок `EXEC_QUEUE_N`, штраф `qA = 1.5` и мёртвый код в `plan.js`; в `engine/nades/throw-checks.js` `EXEC_QUEUE_N` увеличен до `4`, проброшены `plannedAt`/`boughtAt`, в `nadeQueueNext` сохранён запас до `(q.notBefore || 0) + 6 * TICK_HZ`.
+   - Внедрён физико-временной оценщик `execEvalAssign` (учёт `botChains` + активных задач, последовательный `nbTick >= prevDoneTick + NADE_GAP`, защита роли `entry`).
+   - В `engine/bot/assist.js`, `engine/know/intel.js` (с записью `assist:flankAssist:bomb.carrier` в `rebuild/truth_known.json`) и `engine/bot/brain-t-phases.js` запрещён выход носителя C4 впереди передовой группы через `repos:flank` и передовой `tradeR` в `setup`, а `wave2` привязана к фактическому продвижению первой волны (`dCarS > minW1D + 60`).
+4. **3D-альтернативы, достоверный `EXU` и учёт гранат (`DEF-V6-11`, `DEF-V6-12`, `engine/nades/lineups.js`, `engine/nades/exec-sync.js`, `engine/match/damage.js`, `engine/match/round.js`):**
+   - В `engine/nades/lineups.js` функция `naiSafeAltLineup` получила 7-й аргумент `usedIds`, проверку этажа `navSameFloorZ(alt.to.z, dZ, 72)` и тактической зоны `knowZoneAt`.
+   - В `engine/nades/exec-sync.js` добавлены `grenade_instance_id`, честные `plannedAt`/`boughtAt`, `exuBackup`/`exuReassign` для всех типов комбо-гранат (`smoke`/`molly`/`inc`/`flash`/`he`) через `decisionGateTry` с `skipSelfWhy`, `cancelled_covered`, запрет `effect_active`/`effect_used` без `thrownAt`/`detAt`, честный `exuImpactUsed`/`exuMarkImpact` (вызовы в `engine/match/damage.js` для `flash`/`HE`/`fire`) и `exuOnDeath` (`lost_on_death`).
+   - В `engine/match/round.js` исправлен слушатель `simEvOn("throwNade", ...)` по `ph === "out"`.
+   - В `tools/tests/v653_tactical_execution_lifecycle.test.js` убрана утечка `labSet` между Частью А и Частью Б в тесте `T2`.
+5. **Верификация Фазы C (после последней правки и пересборки всех 7 артефактов + `nadeguess.json`):**
+   - `node tools/sim.js check`: `EXIT 0`; `node tools/sim.js l0`: **`8/8 PASS`** (`17.3 с`).
+   - `tools/tests/v654_phaseC_team_exec.test.js`: **`5/5 PASS`** (`Phase C.1–C.5`).
+   - `tools/tests/v654_phaseA_nades_3d.test.js`: **`4/4 PASS`**; `tools/tests/v654_phaseB_spatial_precision.test.js`: **`5/5 PASS`**; `tools/tests/v654_build_parity.test.js`: **`4/4 PASS`**; `tools/tests/v654_v653_regression_guard.test.js`: **`4/4 PASS`**.
+   - `tools/tests/v653_phase4a_tasks_team_coord.test.js`: **`6/6 PASS`**; `tools/tests/v653_phase5_utility_economy.test.js`: **`5/5 PASS`**; `tools/tests/v653_phase7_e2e_acceptance.test.js`: **`4/4 PASS`** (`Phase 7.1 Mirage + Ancient` PASS без опережения C4, `7.2–7.4` PASS); `tools/tests/v653_tactical_execution_lifecycle.test.js`: **`5/5 PASS`** (`T1–T5`); `tools/tests/v652_d6_visual_hud_perf.test.js`: **`5/5 PASS`**.
+6. **Следующий шаг:** Промежуточная визуальная приёмка A–C на пользовательской сборке (`http://127.0.0.1:8081/mirage-radar.html` и `http://127.0.0.1:8081/ancient-radar.html`, 2D/3D-запись, EXU-хронология и баланс гранат, просмотр PNG-кадров, отчёт в `rebuild/v654-audit/` и возврат в планирование).
 
 ## 3b. Итоги Фазы B (пространственная точность лайнапов, прерывание под угрозой, 3D-пригодность постов/путей и FoW `assist.js` — завершена)
 

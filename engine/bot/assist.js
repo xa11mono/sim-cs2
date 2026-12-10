@@ -67,10 +67,18 @@ function flankAssist(b){
     var e = m._nearestEnemyBot; if(!e || !e.alive || (m._visible || []).indexOf(e) < 0) return; mate = m; E = e; });
   if(!mate) return false;
   if(!flankClaim(b, E.id)) return false;
-  b._fcFlank = tick + 3*TICK_HZ;
   var ep = {x:E.x, y:E.y};
   var sp = flankSpot(b, mate, ep);
   if(!sp) return false;
+  if(b.team === "T" && (bomb && bomb.state === "carried" && bomb.carrier === b) && teamTac.T && teamTac.T.phase === "setup" && SITES[teamTac.T.site]){
+    var sPtF = SITES[teamTac.T.site];
+    var leadT = bots.filter(function(o){ return o !== b && o.team === b.team && o.alive && (o.tRole === "entry" || o.tRole === "support"); });
+    if(leadT.length){
+      var minLeadF = Math.min.apply(null, leadT.map(function(o){ return DM.hypot(o.x - sPtF.x, o.y - sPtF.y); }));
+      if(DM.hypot(sp.x - sPtF.x, sp.y - sPtF.y) < minLeadF + 40) return false;
+    }
+  }
+  b._fcFlank = tick + 3*TICK_HZ;
   var didDet = false;
   if(!taskCanSet(b, "repos:flank")){ var fsec = evalTravel(b, sp).sec; if(!detourOk(b, "help", fsec)) return false; detourStart(b, "help", "repos:flank", fsec + 2); didDet = true; }
   if(!setPostRenew(b, "assist", sp, ep, true, "repos:flank").ok || !b.post || b.post.tag !== "repos:flank"){ if(didDet) taskSetDetour(b, null); return false; }

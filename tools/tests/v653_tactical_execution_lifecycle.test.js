@@ -104,7 +104,8 @@ test("T2: 8-этапный жизненный цикл EXU + срыв крити
       if(fullCycleItems > 0) break;
     }
 
-    // Часть Б: принутельный срыв критичного смока у исполнителя и проверка адаптации EXU
+    // Часть Б: принудительный срыв критичного смока у исполнителя и проверка адаптации EXU
+    labSet({});
     freshMatch(3);
     while(roundState !== "live") stepTick();
     for(var k = 0; k < 200; k++) stepTick();
@@ -112,6 +113,8 @@ test("T2: 8-этапный жизненный цикл EXU + срыв крити
     var tt = teamTac.T;
     tt.site = "A";
     var tOwn = bots.filter(function(b){ return b.team === "T" && b.tRole === "support"; })[0] || bots.filter(function(b){ return b.team === "T"; })[0];
+    if (tOwn.nadeTask) nadeCancel(tOwn, "test-reset");
+    if (tOwn.nadeQueue) nadeSetNadeQueue(tOwn, []);
     var sA = SITES.A, gA = GEO.A;
     var tgt = { x: (gA.tEntry.x + sA.x)/2, y: (gA.tEntry.y + sA.y)/2 };
     var ar = assignNade(tOwn, "smoke", tgt, "тест критичного смока A", {

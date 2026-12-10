@@ -331,6 +331,11 @@
    "why": "носитель — сам бот",
    "n": 1
   },
+  "assist:flankAssist:bomb.carrier": {
+   "class": "свои",
+   "why": "носитель — сам бот",
+   "n": 1
+  },
   "assist:ambushTick:bomb.carrier": {
    "class": "свои",
    "why": "носитель — сам бот",

@@ -319,7 +319,7 @@ function runMatch(cfg){
   if(!RUN_MATCH_SUB){ RUN_MATCH_SUB = true;
     simEvOn("endRound", function(ph, A){ if(ph === "in" && RUN_MATCH) RUN_MATCH.rounds.push({round: roundNum, tick: tick, winner: A[0], reason: A[1], bomb: bomb && bomb.state}); });
     simEvOn("feedKill", function(ph, A){ if(ph === "in" && RUN_MATCH) RUN_MATCH.kills.push({tick: tick, round: roundNum, att: A[0] ? A[0].id : null, vic: A[1].id, weapon: String(A[2]), hs: !!A[3]}); });
-    simEvOn("throwNade", function(ph, A){ if(ph === "in" && RUN_MATCH) RUN_MATCH.nades.push({tick: tick, round: roundNum, bot: A[0].id, type: A[1]}); }); }
+    simEvOn("throwNade", function(ph, A, res){ if(ph === "out" && res && RUN_MATCH) RUN_MATCH.nades.push({tick: tick, round: roundNum, bot: A[0].id, type: A[1]}); }); }
   var max = cfg.maxTicks || 400000, R = RUN_MATCH = {rounds: [], kills: [], nades: []};
   try {
     freshMatch(cfg.match || 1);

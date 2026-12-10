@@ -157,7 +157,7 @@ function assignNadeDo(b, type, target, why, opts){
   if(b.nadeTask){
     if(opts.preempt && !b.nadeTask.exec){
       preemptMode = true;
-    } else if(opts.allowQueue && opts.lineup && b.nadeTask.lineup && (b.nadeQueue || []).length < (opts.maxQueue || EXEC_QUEUE_N)){
+    } else if(opts.allowQueue && opts.lineup && b.nadeTask.lineup && (b.nadeQueue || []).length < (opts.maxQueue || 4)){
       var canonQ = isFireNade(type) ? "molly" : type;
       var sameQ = function(tp){ return canonQ === "molly" ? isFireNade(tp) : tp === type; };
       var busyN = (sameQ(b.nadeTask.type) ? 1 : 0) + (b.nadeQueue || []).filter(function(q){ return sameQ(q.type); }).length;
@@ -209,6 +209,8 @@ function assignNadeDo(b, type, target, why, opts){
     exu: opts.exu != null ? opts.exu : null,
     peekFor: opts.peekFor || null,
     planEpoch: epVal,
+    plannedAt: opts.plannedAt != null ? opts.plannedAt : tick,
+    boughtAt: opts.boughtAt != null ? opts.boughtAt : null,
     goal: inferNadeGoal(type, why, opts),
     source: opts.source || (opts.comboId ? "combo" : (opts.bkey ? "team_tac" : (opts.lineup ? "lineup" : "tactical")))
   };
@@ -265,7 +267,7 @@ function nadeQueueNext(b){
   if(!q.from){ b.nadeTask = Object.assign({}, q, {until: tick + (q.here ? 2 : 10)*TICK_HZ, start: tick, int: null}); nadeTaskObserved(b); return; }
   var qSec = Math.max(6, Math.ceil(pathLenTo(b, q.from.x, q.from.y)/SPEED + LU_REACH_PAD));   // (v359) точка следующей — бывает дальше
   b.nadeTask = Object.assign({}, q, {
-    until: tick + qSec*TICK_HZ, start: tick, lob: true, range: 4000, now: true,
+    until: Math.max(tick + qSec*TICK_HZ, (q.notBefore || 0) + 6*TICK_HZ), start: tick, lob: true, range: 4000, now: true,
     lineup: true, exec: !!(q.exec && (q.type === "smoke" || q.comboId || q.exu != null || q.exuSlot != null)), luL: q.luL || null
   });   // (v579 / v653) сохраняем поля контракта (z, notBefore, site, naiRunup, planEpoch, goal, source, bkey, comboId, peekFor)
   nadeTaskObserved(b);

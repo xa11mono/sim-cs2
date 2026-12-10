@@ -216,13 +216,56 @@ function tRecallOk(tt, site, kind, why){
     dlogTeam("T", "строгий режим", "перекол " + tt.site + " → " + site + " не применён (" + kind + (why ? ": " + why : "") + ")"); }
   return false;
 }
+function teamBumpEpoch(team, why){
+  var tt = team === "CT" ? teamTac.CT : teamTac.T;
+  if(!tt) return 1;
+  tt.planEpoch = (tt.planEpoch || 1) + 1;
+  var curEp = tt.planEpoch;
+  if(team === "T"){
+    tt._fastGo = false; tt._waitLog = false; tt._smWaitLog = null; tt._execPlan = null;
+  }
+  bots.forEach(function(b){
+    if(b.team !== team) return;
+    if(b.nadeQueue && b.nadeQueue.length && typeof nadeSetNadeQueue === "function"){
+      nadeSetNadeQueue(b, b.nadeQueue.filter(function(q){ return !(q && q.planEpoch != null && q.planEpoch !== curEp); }));
+    }
+    if(b.nadeTask && b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp && typeof nadeCancel === "function"){
+      nadeCancel(b, "epoch-bump");
+    }
+    if(b.post && taskProp(b.post.tag, "epochBound")) clearPost(b);
+    if(b.post && taskProp(b.post.tag, "lineupTask") && (!b.nadeTask || (b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp))) clearPost(b);
+    if(b._sl && typeof slNew === "function") slNew(b, null);
+  });
+  if(typeof LOOK_REPLAN !== "undefined") LOOK_REPLAN[team] = true;
+  dlogTeam(team, "эпоха", "ep=" + curEp + (why ? " (" + why + ")" : ""));
+  return curEp;
+}
+function decisionGateTry(team, key, opts){
+  opts = opts || {};
+  var tt = team === "CT" ? teamTac.CT : teamTac.T;
+  if(!tt) return { ok: true, why: "no-tac", epoch: 1 };
+  var dg = tt._dg;
+  if(!dg || dg.r !== roundNum) dg = tt._dg = { r: roundNum, m: {} };
+  var prev = dg.m[key], em = !!opts.emergency;
+  if(!em && opts.depsOk === false) return { ok: false, why: "deps", epoch: tt.planEpoch || 1 };
+  if(!em && prev && opts.commitmentTicks > 0 && tick - prev.t < opts.commitmentTicks){
+    return { ok: false, why: "commitment", epoch: tt.planEpoch || 1 };
+  }
+  if(!em && opts.gain != null && opts.switchingCost != null && opts.gain < opts.switchingCost + (opts.hysteresis || 0)){
+    return { ok: false, why: "hysteresis", epoch: tt.planEpoch || 1 };
+  }
+  dg.m[key] = { t: tick, reason: opts.reason || "", epoch: tt.planEpoch || 1 };
+  if(opts.epochBump) teamBumpEpoch(team, opts.reason || key);
+  dlogTeam(team, "шлюз", key + (opts.reason ? " (" + opts.reason + ")" : ""));
+  return { ok: true, why: opts.reason || "ok", epoch: tt.planEpoch || 1 };
+}
 function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   var old = tt.site;
   // (v450, владелец 28.10: «в экономике после главной тактики писать перекол») — для показа (killfeed): откуда и куда перекол
   if(old && site && old !== site) (tt.recalls || (tt.recalls = [])).push({from: old, to: site, sec: Math.round((tick - roundStartTick)/TICK_HZ)});
   tt.site = site; tt.execStart = null; tt.plantPick = null;
   if(old && site && old !== site){
-    tt.planEpoch = (tt.planEpoch || 1) + 1;
+    teamBumpEpoch("T", "смена сайта " + old + "→" + site);
     tt._defZ = null; tt.defUntil = null; tt._execPlan = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
     tt._clrReb = false; tt.rebound = false;
   } else if(!tt.planEpoch){

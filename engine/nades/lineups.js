@@ -476,13 +476,21 @@ function luPathUnsafe(b, fromPt){
   if(fires.length && segs.some(function(sg){ return fireOnSeg(sg.x1, sg.y1, sg.x2, sg.y2, (sg.z1 + sg.z2) * 0.5); })) return true;
   return false;
 }
-function naiSafeAltLineup(b, team, site, trigger, type, destPt){
+function naiSafeAltLineup(b, team, site, trigger, type, destPt, usedIds){
   var cands = naiLineupsBy(team, site, trigger, type);
+  var dZ = destPt && destPt.z != null ? destPt.z : (destPt && typeof navOnlyZ === "function" ? navOnlyZ(destPt.x, destPt.y) : null);
+  var dZone = destPt && typeof knowZoneAt === "function" ? knowZoneAt(destPt.x, destPt.y) : null;
   var best = null, bd = Infinity;
   for(var i = 0; i < cands.length; i++){
     var alt = cands[i];
     if(!luPhysicsValid(alt)) continue;
+    if(usedIds && ((alt.naiId && usedIds[alt.naiId]) || (alt.id && usedIds[alt.id]))) continue;
     if(DM.hypot(alt.to.x - destPt.x, alt.to.y - destPt.y) > 170) continue;
+    if(dZ != null && alt.to && alt.to.z != null && !navSameFloorZ(alt.to.z, dZ, 72)) continue;
+    if(dZone && alt.to && typeof knowZoneAt === "function"){
+      var altZ = knowZoneAt(alt.to.x, alt.to.y);
+      if(altZ && altZ !== dZone && DM.hypot(alt.to.x - destPt.x, alt.to.y - destPt.y) > 110) continue;
+    }
     if(!naiBotCanThrow(b, alt)) continue;
     if(typeof luBehind === "function" && luBehind(b, alt.from)) continue;
     if(luPathUnsafe(b, alt.from)) continue;

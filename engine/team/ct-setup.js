@@ -167,7 +167,7 @@ function chooseCtSetup(){
   // (v566) для «Разбора команды» (team): из чего выбирали и почему — игру не меняет
   CTSET_DBG = {round: roundNum, buy: teamEco.CT && teamEco.CT.roundType, pick: S.id, list: CT_SETUPS.map(function(X, i){ return {id: X.id, name: X.name, w: weights[i], base: ctShareW(X), why: why[X.id] || ""}; })};
   ctSetupHist.push(S.id);
-  teamTac.CT = {call:null, saving:false, stack:S.stack||null, setup:S, setupWhy: why[S.id]||null};
+  teamTac.CT = {call:null, saving:false, stack:S.stack||null, setup:S, setupWhy: why[S.id]||null, planEpoch: 1};
   ctSeatRoles(S);   // (v334, М61) кто какую роль расстановки играет — по своим позициям из демок
   // против эко: без ранних пиков и доборов — не дарить оружие, держать вместе
   // (v559, В76 ч.5) «против эко» — не флаг расстановки, а цель раунда команды (roundGoal, 520: «выиграть, не отдав винтовок»), читается по знанию
