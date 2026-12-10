@@ -52,7 +52,8 @@ const FAMILIES = {
     var zOf = function(q){ var ar = navAt(q.x, q.y, bomb.z); return ar ? navFloorZ(ar, q.x, q.y) : bomb.z; };
     var hidden = function(q){ var qz = q.z != null ? q.z : zOf(q); return cts.every(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) > 700 && !hasVision(o.x, o.y, q.x, q.y, o.z, qz); }); };
     if(!hidden(bomb)) return null;
-    var C = sitePlantPro(bomb.site).filter(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 120 && hidden(q); });
+    var C = sitePlantPro(bomb.site).filter(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 80 && hidden(q); })
+      .sort(function(u, v){ return DM.hypot(v.x-bomb.x, v.y-bomb.y) - DM.hypot(u.x-bomb.x, u.y-bomb.y); });
     if(!C.length) return null; var q = walk(C[0]), a = {x: bomb.x, y: bomb.y};
     bomb.x = q.x; bomb.y = q.y; var ar = navAt(q.x, q.y, bomb.z); if(ar) bomb.z = navFloorZ(ar, q.x, q.y);
     return 'C4 ' + Math.round(a.x) + ',' + Math.round(a.y) + ' → ' + Math.round(q.x) + ',' + Math.round(q.y) + ' (' + bomb.site + ')'; })()`,
@@ -163,7 +164,7 @@ else if (at === 'c4hidden' || at === 'c4seen') {
       var cts = bots.filter(function(o){ return o.alive && o.team === 'CT'; });
       var zOf = function(q){ var ar = navAt(q.x, q.y, bomb.z); return ar ? navFloorZ(ar, q.x, q.y) : bomb.z; };
       var hidden = function(q){ var qz = q.z != null ? q.z : zOf(q); return cts.every(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) > 700 && !hasVision(o.x, o.y, q.x, q.y, o.z, qz); }); };
-      return hidden(bomb) && sitePlantPro(bomb.site).some(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 120 && hidden(q); }); })()`
+      return hidden(bomb) && sitePlantPro(bomb.site).some(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 80 && hidden(q); }); })()`
     : `(function(){ if(!bomb || bomb.state !== 'planted' || roundState !== 'live') return false;
       var cts = bots.filter(function(o){ return o.alive && o.team === 'CT' && tick >= (o.blindUntil||0); });
       var zOf = function(q){ var ar = navAt(q.x, q.y, bomb.z); return ar ? navFloorZ(ar, q.x, q.y) : bomb.z; };
@@ -212,13 +213,25 @@ const PROBE = `(function(obs){ var R = {}; bots.forEach(function(b){ if(!b.alive
         if(typeof tDefusePt === 'function') o.tDefusePt = tDefusePt(b); if(typeof taskSlackSec === 'function') o.taskSlackSec = taskSlackSec(b); } }
     R[b.id] = o; }); return JSON.stringify(R); })`;
 const WANT = { nearest: `bots.some(function(b){ return b.alive && b.team === '${OBS}' && b._nearestEnemyBot; })`,
-  // бомба заложена, и её не видит ни один CT (дальше 700 и без линии) — пара c4move возможна
-  c4hidden: `bomb && bomb.state === 'planted' && bots.filter(function(o){ return o.alive && o.team === 'CT'; }).every(function(o){ return DM.hypot(o.x-bomb.x, o.y-bomb.y) > 700 && !hasVision(o.x, o.y, bomb.x, bomb.y, o.z, bomb.z); })`,
+  // бомба заложена, её не видит ни один CT (дальше 700 и без линии) и в sitePlantPro есть вторая скрытая точка (> 80 px) — пара c4move возможна
+  c4hidden: `(function(){ if(!bomb || bomb.state !== 'planted') return false;
+    var cts = bots.filter(function(o){ return o.alive && o.team === 'CT'; });
+    var zOf = function(q){ var ar = navAt(q.x, q.y, bomb.z); return ar ? navFloorZ(ar, q.x, q.y) : bomb.z; };
+    var hidden = function(q){ var qz = q.z != null ? q.z : zOf(q); return cts.every(function(o){ return DM.hypot(o.x-q.x, o.y-q.y) > 700 && !hasVision(o.x, o.y, q.x, q.y, o.z, qz); }); };
+    return hidden(bomb) && sitePlantPro(bomb.site).some(function(q){ return DM.hypot(q.x-bomb.x, q.y-bomb.y) > 80 && hidden(q); }); })()`,
   // бомба заложена, есть CT, которого не видит ни один T (для defflag)
   planted: `bomb && bomb.state === 'planted' && bots.some(function(o){ return o.alive && o.team === 'CT' && !o.defusing && !bots.some(function(t){ return t.alive && t.team === 'T' && (t._visible || []).indexOf(o) >= 0; }); })`,
   fclost: `bots.some(function(b){ return b.alive && b.team === '${OBS}' && b._fc && b._fc.e && b._fc.e.alive && (b._visible || []).indexOf(b._fc.e) < 0; })`, any: 'true' };
 if (A.probe) {
-  const w = WANT[A.want || 'nearest']; EV(`var __n = 0; while(!(roundState === 'live' && (${w})) && __n++ < 200000) stepTick(); globalThis.__MK_S = mkSnapshot(); 1`);
+  const w = WANT[A.want || 'nearest'];
+  let foundP = false;
+  for (let off = 0; off < 8 && !foundP; off++) {
+    const mn = M + off;
+    if (off > 0) EV(`freshMatch(${mn}); 1`);
+    foundP = EV(`(function(){ var __n = 0; while(__n++ < 25000 && roundState !== 'matchover'){ if(roundState === 'live' && (${w})) return true; stepTick(); } return false; })()`);
+    if (foundP) usedM = mn;
+  }
+  EV('globalThis.__MK_S = mkSnapshot(); 1');
   const tP = EV('tick'), sig = () => JSON.parse(EV('MK_SIG("' + OBS + '")')).P, pr = () => JSON.parse(EV(PROBE + '("' + OBS + '")'));
   EV('mkRestore(__MK_S); 1'); const P0 = sig(), R0 = pr(); EV('mkRestore(__MK_S); 1'); const R0b = pr();
   EV('mkRestore(__MK_S); 1'); const desc = EV(FAMILIES[FAM]), P1 = sig(), R1 = pr();

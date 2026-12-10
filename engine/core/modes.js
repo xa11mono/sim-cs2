@@ -30,10 +30,18 @@ var SIM_SHOW = typeof document !== "undefined";
 function warmPick(b, rnd){ var P = KNOW_POSITIONS.points; return P[Math.floor(rnd()*P.length)]; }
 function warmSpawn(b, rnd){
   // (v311, владелец 14.10: «как в CS2 — возрождаются на спавне») на спавне своей стороны, с разбросом точек спавна
-  var sp = b.team === "T" ? T_SPAWN : CT_SPAWN, a0 = rnd()*Math.PI*2, r0 = 20 + rnd()*60;
-  var q = walk({x: sp.x + DM.cos(a0)*r0, y: sp.y + DM.sin(a0)*r0}) || sp;
+  var sp = b.team === "T" ? T_SPAWN : CT_SPAWN, q = sp, wa = null;
+  for(var tries = 0; tries < 8; tries++){
+    var a0 = rnd()*Math.PI*2, r0 = 20 + rnd()*60;
+    var cand = walk({x: sp.x + DM.cos(a0)*r0, y: sp.y + DM.sin(a0)*r0});
+    if(cand){
+      var ca = navAt(cand.x, cand.y, null);
+      if(ca){ q = cand; wa = ca; break; }
+    }
+  }
+  if(!wa){ q = sp; wa = navAt(q.x, q.y, null) || (typeof navFloorNear === "function" ? navFloorNear(q.x, q.y, 40) : null); }
   b.baseX = moveSetX(b, botPrevX(b, q.x)); b.baseY = moveSetY(b, botPrevY(b, q.y));
-  var wa = navAt(b.x, b.y, null); navSetArea(b, wa ? wa.id : null); if(wa) navSetZ(b, navFloorZ(wa, b.x, b.y));
+  navSetArea(b, wa ? wa.id : null); if(wa) navSetZ(b, navFloorZ(wa, b.x, b.y));
   damageSetAlive(b, true); damageSetHp(b, 100); b._wPath = null; engagementSetSawEnemy(b, false); b._wRespawn = 0;
   equipmentSetPrimary(b, b.team === "T" ? "AK" : "M4"); equipmentSetWeapon(b, WEAPONS[b.primary] || b.weapon); shotSetAmmo(b, b.weapon.mag); reloadSetReloading(b, false); reloadSetAmmoFor(b, b.weapon.key);
   damageSetArmor(b, true); damageSetHelmet(b, true); damageSetArmorHp(b, 100); engagementSetTs(b, {}); engagementSetContactStreak(b, 0); damageSetBlindUntil(b, 0); shotSetNextShotTick(b, 0); bombActReset(b);

@@ -10,12 +10,13 @@ import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from marks_build import inject
 from mapset import map_arg, inject_map
-from gamesrc import game_source   # v377: исходник игры — склейка src/game/*
+from gamesrc import game_source, inject_version   # v377: исходник игры — склейка src/game/*
 
 
 def build_page(template, name, out, worker=False, worker_def=False):
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    open(out, 'w', encoding='utf-8').write(inject_map(template, name))
+    html, _, _ = inject_version(inject_map(template, name))
+    open(out, 'w', encoding='utf-8').write(html)
     from gamesrc import bundle_modules; bundle_modules(out)   # (17.11, перестройка — модули) каналы-модули — esbuild
     from syntaxcheck import check; check(out)   # (v461) битая страница — сборка падает сразу
     if worker or worker_def:   # (Р5.2) ядро той же карты — текстом в странице; --worker: Worker по ?worker=1; --worker-default: Worker по умолчанию (Р8, 27.11)

@@ -1,13 +1,13 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
 Дата обновления: 2026-12-10.
-Текущий этап: **Фаза E (`DEF-V6-16`, `DEF-V6-17`) завершена; переход к Фазе F (`DEF-V6-18` — Разделы 15, 20) и Финальной приёмке `v654`** (ветка `v654-team-intel-v6` от `a467437`; `v652-x20`/`main` не тронуты).
+Текущий этап: **Фаза F (`DEF-V6-18`) и Финальная приёмка `v654` полностью завершены (`18/18` дефектов и `22/22` разделов `VERIFIED`)** — ветка `v654-team-intel-v6` готова к ручной приёмке пользователем на `http://127.0.0.1:8081`; `v652-x20` и `main` не тронуты.
 
 ## 1. Рабочая точка и правила изоляции
 
 - **Ветка и каталог:** `v654-team-intel-v6` в `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit`.
 - **Baseline:** `a467437` (`rebuild/v654-audit/V654_BASELINE_A467437.json`).
-- **Материалы аудита `v654`:** `rebuild/v654-audit/V654_FUNDAMENTAL_AUDIT.md`, `rebuild/v654-audit/V654_COVERAGE_MATRIX.md`, `rebuild/v654-audit/V654_DEFECT_REGISTRY.md`, `rebuild/v654-audit/V654_LINEUPS_COMBOS_REGISTRY.json`.
+- **Материалы аудита и приёмки `v654`:** `rebuild/v654-audit/V654_FINAL_ACCEPTANCE_REPORT.md`, `rebuild/v654-audit/V654_BUILD_MANIFEST.json`, `rebuild/v654-audit/V654_FINAL_BALANCE_METRICS.json`, `rebuild/v654-audit/V654_FUNDAMENTAL_AUDIT.md`, `rebuild/v654-audit/V654_COVERAGE_MATRIX.md`, `rebuild/v654-audit/V654_DEFECT_REGISTRY.md`, `rebuild/v654-audit/V654_LINEUPS_COMBOS_REGISTRY.json`.
 - **Сервер приёмки:** `http://127.0.0.1:8081` (`mirage-radar.html`, `ancient-radar.html`).
 - **Запрещено:** менять ветку `v652-x20` (`C:\Projects\sim-cs2-v647a`), порт `8080` или `main`, делать merge без отдельного разрешения.
 - **Важно для pre-commit L0:** `tools/rebuild/doc_links.js` проверяет все пути в `.md` (использовать только относительные пути).
@@ -21,7 +21,7 @@
 - **Промежуточная визуальная приёмка A–C и патч C+:** завершены (`rebuild/v654-audit/MID_ACCEPTANCE_AC_REPORT.md`): live `:8081` (`plays: 52/108`, `decoded: 108`, `errs: []`, `econNaN: false`, `newC4Seen: 0`), 2D/3D-видео и 12 PNG-кадров Mirage/Ancient проверены лично, замкнутый баланс гранат `3/3` (`22==22`, `21==21`, `20==20`).
 - **Фаза D:** завершена (`tools/tests/v654_phaseD_fow_perf_gateway.test.js` `3/3 PASS`, `engSee._c` `220/220` без расхождений, `--expose-gc` 15к тиков: Mirage `149.9 MB` / Ancient `189.6 MB` против `706–778 MB` baseline `a467437`, `meta_know.js` `hp/blind/slot/c4move` = `0` утечек, `v654_build_parity` `4/4 PASS`, `v654_phaseC` `6/6 PASS`, `T1–T5` `5/5 PASS`, `l0` `8/8 PASS`, `sim.js inv` `EXIT 0`, `sim.js check` `EXIT 0`). Пересобраны все 7 артефактов и `nadeguess.json`.
 - **Фаза E:** завершена (`tools/tests/v654_phaseE_ct_postplant_retake_save.test.js` `5/5 PASS`, вкл. все 8 сценариев §18 Mirage/Ancient; `v654_phaseD` `3/3` с `heapMb=111 MB`; `v654_phaseC` `6/6`; `v654_phaseB` `5/5`; `v654_phaseA` `4/4`; `v654_build_parity` `4/4`; `v654_v653_regression_guard` `4/4`; `v652_d4` `3/3`; `v653_tactical_execution_lifecycle` `5/5` (`T1–T4` `155.7 с`, `T5` `553.0 с`); `l0` `8/8 PASS`; `meta_know.js` `hp/blind/slot/c4move` `0` утечек; `sim.js inv` `EXIT 0`; `sim.js check` `EXIT 0`). Пересобраны все 7 артефактов и `nadeguess.json`.
-- **Следующая точка продолжения:** Фаза F (`DEF-V6-18` — единый `build-manifest.json`, пересборка всех точек входа, удаление дубля `MAP` и утечки `globalThis.__ev` из публичных сборок, runtime-сверка хешей Worker/Local, актуальная версия HUD, детерминированный тиковый `Replay`) и Финальная приёмка `v654`.
+- **Фаза F и Финальная приёмка `v654`:** завершены (`verify_fast.py --no-cache` `8/8 PASS`, все `8` наборов `v654_*` `36/36 PASS`, живая приёмка `:8081` `ok: true`, `meta_know.js` `8/8` `0` утечек, `sim.js inv` 4000т `EXIT 0`, `--expose-gc` 15к тиков: Mirage `151.58 МБ` / Ancient `211.06 МБ`, метрики §15 `nanErrors: 0`, единый `V654_BUILD_MANIFEST.json`, `18/18` дефектов и `22/22` разделов `VERIFIED`). Отчёт: `rebuild/v654-audit/V654_FINAL_ACCEPTANCE_REPORT.md`. Слияние не выполнялось — ожидается ручная приёмка.
 
 ## 2. Результаты Фазы 0
 

@@ -361,14 +361,14 @@ test("D6 visual, observer director, PiP, FPS caps, and Mirage/Ancient 3D/HUD aud
       assert.equal(simChecks.overlaps, 0, "labChapters не должен давать перекрывающиеся [from, to]");
       await ctx.close();
 
-      // Проверка mkpub артефактов (версия 652 + SND_DATA + pickup_weapon/pickup_grenade) и serve.py fallback
+      // Проверка mkpub артефактов (актуальная версия 652/654 + SND_DATA + pickup_weapon/pickup_grenade) и serve.py fallback
       const serveSrc = fs.readFileSync(path.join(ROOT, "tools", "marks", "serve.py"), "utf8");
       assert.match(serveSrc, /_serve_nades_ai/, "serve.py должен обслуживать /data/nades_ai/");
       for (const pubName of ["mirage-radar.html", "ancient-radar.html"]) {
         const pubPath = path.join(ROOT, pubName);
         if (fs.existsSync(pubPath)) {
           const s = fs.readFileSync(pubPath, "utf8");
-          assert.match(s, /версия 652,\s*\d{2}\.\d{2}/, `${pubName} должен содержать актуальную версию 652`);
+          assert.match(s, /версия (?:652|654),\s*\d{2}\.\d{2}/, `${pubName} должен содержать актуальную версию`);
           assert.ok(s.includes("SND_DATA") && s.includes("pickup_weapon_1") && s.includes("pickup_grenade"), `${pubName} должен содержать вшитый SND_DATA`);
         }
       }

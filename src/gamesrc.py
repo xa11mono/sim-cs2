@@ -131,15 +131,41 @@ if __name__ == '__main__':
     else: sys.stdout.write(s)
 
 
-def embed_core(out, name, default=False):
+def version_info():
+    """Возвращает (ver_num, label) из последней записи docs/DECISIONS.md."""
+    import datetime as _dt
+    dec = open(os.path.join(ROOT, 'docs', 'DECISIONS.md'), encoding='utf-8').read()
+    hdr = re.search(r'^## .*$', dec, re.M)
+    vs = [int(v) for v in re.findall(r'\(v(\d{3,4})', hdr.group(0) if hdr else dec)]
+    if not vs:
+        return None, None
+    ver = max(vs)
+    return ver, 'версия %s, %s' % (ver, _dt.date.today().strftime('%d.%m'))
+
+
+def inject_version(html):
+    """Заменяет строку версии в #simVersion на актуальную из docs/DECISIONS.md."""
+    _, lab = version_info()
+    if not lab:
+        return html, None, 0
+    out, n = re.subn(r'(id="simVersion"[^>]*>)[^<]*(</div>)', lambda mm: mm.group(1) + lab + mm.group(2), html, count=1)
+    return out, lab, n
+
+
+def embed_core(out, name, default=False, public=False):
     """(Р5.2; Р8-решение владельца 27.11) ядро той же карты (tools/node/core_build.py) — текстом в странице (<script id="simCore">);
-    default=True — страница запускает симуляцию в Worker по умолчанию (data-default="1"); без пометки — только по ?worker=1.
-    Резерв — главный поток: ?worker=0, нет Worker в браузере или нет встроенного ядра (view/app.js)."""
+    default=True — страница запускает симуляцию в Worker по умолчанию (data-default="1"); без пометки — только по ?worker=1;
+    public=True — сборка --pack --no-eval --worker-boot без дубля MAP и без утечки __ev (data-pack="1")."""
     import sys, tempfile, subprocess
     core = os.path.join(tempfile.mkdtemp(), 'core.js')
-    subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'node', 'core_build.py'), '--map', name, core], check=True, capture_output=True)
+    cmd = [sys.executable, os.path.join(ROOT, 'tools', 'node', 'core_build.py'), '--map', name]
+    if public:
+        cmd.extend(['--pack', '--no-eval', '--worker-boot'])
+    cmd.append(core)
+    subprocess.run(cmd, check=True, capture_output=True)
     txt = open(core, encoding='utf-8').read().replace('</script', '<\\/script')
     s = open(out, encoding='utf-8').read(); i = s.index('<script')
-    tag = '<script type="text/plain" id="simCore"%s>' % (' data-default="1"' if default else '')
+    attrs = (' data-default="1"' if default else '') + (' data-pack="1"' if public else '')
+    tag = '<script type="text/plain" id="simCore"%s>' % attrs
     open(out, 'w', encoding='utf-8').write(s[:i] + tag + txt + '</script>\n' + s[i:])
     return len(txt)

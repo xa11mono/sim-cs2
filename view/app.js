@@ -261,13 +261,29 @@ function showSync(){
 // разминка, песочница, демо, новый матч / раунд, отметка (M), перемотка, повтор, пауза-таймаут, серия, хайлайты. Ни один режим не идёт
 // (WK_IDLE_MS подряд) — снимок страницы обратно в Worker (restore, со снимками перемотки). Редакторы карты, правки карты из базы страницы —
 // меняют данные карты, которых нет в снимке: симуляция остаётся на странице до перезагрузки (WK.stay — причина)
-var WK = {on: false, w: null, F: null, busy: false, pend: 0, cb: null, hand: false, after: [], stay: "", idle: 0, local: false, fresh: true, epoch: -1, seq: 0, resync: false};
+var WK = {on: false, w: null, F: null, busy: false, pend: 0, cb: null, hand: false, after: [], stay: "", idle: 0, local: false, fresh: true, epoch: -1, seq: 0, resync: false, meta: null, metaOk: null, metaDiff: null, booted: false};
 var WK_IDLE_MS = 1000;   // проектное число: пауза без режимов до возврата в Worker (чтобы цепочка «кнопка → режим» не возвращалась на полпути)
 var WK_VIEW = /^(chk(Los|Tracers|Sound|Calls|Roam|Paths|Prob|Why|LookDbg|TeamDbg|Outline|Walls|Heights|Cover|Wallbang|Vis|Zones|Points|Danger|Navmesh|Portals|Rp|PerfHud|Pip)|btnPause|inpMatchNum|inpFpsCustom|selRp|selHud|selFpsCap|selQual|selDprCap|selPipSrc|pipSel|pipClose|btnModeStd|btnModeBlast|btnBlastExit|btnBlastPause|btnBlastPerf|chkBlastAds|btnSnd|sndVol|btnObs|btnObsMap|btn3d|v3[A-Za-z]+|btnExportProject|btnPerfReset|btnMarks|mkLX|mkX)$/;
 // хранилище браузера (настройки и правки, которые ядро читает при загрузке) — в Worker то же, что у страницы; запись ядра — странице (ls)
 function wkLs(){ var D = {}; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); D[k] = localStorage.getItem(k); } }catch(e){} return D; }
+function wkVerifyId(meta){
+  if(!meta) return { ok: false, diff: ["missing_id"] };
+  var diff = [];
+  if(typeof MK_BUILD_SHA !== "undefined" && meta.build !== MK_BUILD_SHA) diff.push("build");
+  if(typeof MK_DMATH_SHA !== "undefined" && meta.dmath !== MK_DMATH_SHA) diff.push("dmath");
+  var pageMapSha = typeof globalThis !== "undefined" ? globalThis.__MAP_SHA : null;
+  if(pageMapSha && meta.map !== pageMapSha) diff.push("map");
+  WK.meta = meta;
+  WK.metaOk = diff.length === 0;
+  WK.metaDiff = diff;
+  if(!WK.metaOk) showFatal(new Error("Рассинхрон сборок Worker/Local: " + diff.join(", ")));
+  return { ok: WK.metaOk, diff: diff };
+}
 function wkMsg(d){
+  if(d.id) wkVerifyId(d.id);
+  if(d.booted){ WK.booted = true; return; }
   if(d.ls){ (Array.isArray(d.ls[0]) ? d.ls : [d.ls]).forEach(function(p){ try{ if(p[1] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], p[1]); }catch(e){} }); if(!d.F && !d.S && !d.B) return; }
+  if(!d.F && !d.S && !d.B) return;
   if(d.S){ var f = WK.cb; WK.cb = null; if(f) f(d); return; }
   if(d.B){ var t0 = performance.now(); d.F = mkUnpack(new TextDecoder().decode(d.B)); wkStat(d.B.byteLength, d.enc, performance.now() - t0); }
   if(d.F && d.F.__frame && d.F.__seq != null){
@@ -293,7 +309,14 @@ function wkStart(pre){
   WK.w = new Worker(URL.createObjectURL(new Blob([(pre || "") + ls + el.textContent], {type: "text/javascript"})));
   WK.w.onmessage = function(e){ wkMsg(e.data); };
   WK.w.onerror = function(e){ showFatal(new Error("Worker: " + (e.message || e))); };
-  WK.on = true; return true;
+  WK.on = true;
+  WK.booted = false;
+  if(el.getAttribute("data-pack") === "1" && typeof MAP !== "undefined"){
+    WK.w.postMessage({ cmd: "boot", map: MAP, mapSha: (typeof globalThis !== "undefined" && globalThis.__MAP_SHA) || null });
+  } else {
+    WK.w.postMessage({ cmd: "identity" });
+  }
+  return true;
 }
 // (Р5.4, 26.11) локальный режим (?local=1, сервер tools/node/local_server.js): симуляция — процесс Node этого компьютера; тот же интерфейс,
 // что у Worker (postMessage / message), поверх HTTP: команда — POST /cmd, ответ — кадр / снимок текстом (mkPack); снимки перемотки не ходят
@@ -301,7 +324,7 @@ function wkLocal(){
   var L = {h: [], onmessage: null, addEventListener: function(n, f){ L.h.push(f); }, removeEventListener: function(n, f){ L.h = L.h.filter(function(x){ return x !== f; }); },
     postMessage: function(m){ if(m.S) m = Object.assign({}, m, {S: mkPack(m.S), cp: null, dlog: m.dlog && mkPack(m.dlog)}); else if(m.cp) m = Object.assign({}, m, {cp: null});
       fetch("/cmd", {method: "POST", body: JSON.stringify(m)}).then(function(r){ return r.json(); }).then(function(d){
-      var e = {data: {tick: d.tick, F: d.F && mkUnpack(d.F), S: d.S && mkUnpack(d.S), cp: null, dlog: d.dlog && mkUnpack(d.dlog), ls: d.ls}}; if(L.onmessage) L.onmessage(e); L.h.slice().forEach(function(f){ f(e); }); })
+      var e = {data: {tick: d.tick, id: d.id, F: d.F && mkUnpack(d.F), S: d.S && mkUnpack(d.S), cp: null, dlog: d.dlog && mkUnpack(d.dlog), ls: d.ls}}; if(L.onmessage) L.onmessage(e); L.h.slice().forEach(function(f){ f(e); }); })
       .catch(function(e){ showFatal(new Error("локальный режим: " + e)); }); }, terminate: function(){} };
   WK.w = L; WK.local = true; L.onmessage = function(e){ wkMsg(e.data); }; WK.on = true;
   WK.busy = true; L.postMessage({cmd: "init", ls: wkLs(), now: nowTs}); return true;
@@ -526,7 +549,7 @@ function frameBody(ts){
     clockAcc(accumulator + Math.min(dt, FRAME_CATCHUP_MS) * (LABV.on ? LABV.rate : 1));   // (Scenario Lab) скорость просмотра ×0,5…×4 — только в лаборатории
     // (v459) повтор клатча не успел до конца закупки — игра ждёт (те же тики потом, исход тот же)
     if(rpHold()) clockAcc(0);
-    while(accumulator >= TICK_MS){ stepTick(); if(LABV.on) labRecTick(); clockAcc(accumulator - TICK_MS); }   // (Scenario Lab) запись — только чтение
+    while(accumulator >= TICK_MS){ stepTick(); if(LABV.on) labRecTick(); rpRecord(); clockAcc(accumulator - TICK_MS); }   // (Scenario Lab + тиковый Replay) запись на каждом тике
     mkAfterTicks(); labFrame();
   }
   rpRecord();   // (v459) запись для повтора клатча — только читает

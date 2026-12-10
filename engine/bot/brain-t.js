@@ -23,6 +23,7 @@ function tBrain(){
   // (Р3.2 команда) контекст мозга: общие для частей переменные (aT, fetchOk, fetcher, g, isMF, lurker, midOpt, other, pick, plantGo, plantPt, roleT, secLeft, sitS, site, tac, ts, tsS, tt, used)
   var K = {}; K.pick = pick;
   K.tt = teamTac.T; if(!K.tt) return;
+  K.tt._carId = (bomb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive) ? bomb.carrier.id : null;
   exuTick(K.tt);   // (тактика 30.10) гранаты выхода: жизненный цикл, провал, резервный исполнитель (exec-sync)
   if(K.tt.phase === "setup" && K.tt.minExec && K.tt.execTick < roundStartTick + K.tt.minExec*TICK_HZ) K.tt.execTick = roundStartTick + K.tt.minExec*TICK_HZ;
   bStageFix();

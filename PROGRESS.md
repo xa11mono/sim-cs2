@@ -1,13 +1,33 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-10 (Фаза E завершена; переход к Фазе F — `DEF-V6-18` и Финальная приёмка `v654`).
+Последнее обновление: 2026-12-10 (Фаза F и Финальная приёмка `v654` полностью завершены — `18/18` дефектов и `22/22` разделов в статусе `VERIFIED`).
 
 ## 1. Состояние репозитория и окружения
 
 - Рабочее дерево: `C:\Projects\sim-cs2-v647a\scratch\v653-intelligence-audit`
 - Рабочая ветка: `v654-team-intel-v6` (от базового commit `a467437` ветки `v653-intelligence-audit`)
-- Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до отдельного разрешения
+- Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до отдельного разрешения пользователя
 - Сервер приёмки и визуальной проверки: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+
+## 3f. Итоги Фазы F и Финальной приёмки `v654` (единый пайплайн сборок, `Replay`, фиксы финала — завершена)
+
+1. **Единство сборок, безопасность публичных HTML и тиковый `Replay` (`DEF-V6-18`, Разделы 15 и 20):**
+   - `tools/dev/build_manifest.py`: генерирует `dist/build-manifest.json` и `rebuild/v654-audit/V654_BUILD_MANIFEST.json`, проверяет единый `MK_BUILD_SHA` (`2e068eca1cf78f0cbc22dbfff4b8505e0ccd2e74bb3714d9ef77adfc46d3fb46`) и `MK_DMATH_SHA` во всех 7 артефактах (`dist/core-*.js`, `dist/sim*.html`, `*-radar.html`).
+   - `src/gamesrc.py`, `src/build.py`, `src/mkpub.py`, `tools/node/core_build.py`, `tools/node/local_server.js`: внедрены `--pack --no-eval --worker-boot` для встроенного `simCore` в публичных HTML (`mirage-radar.html` `13 038 060` байт, `ancient-radar.html` `19 283 275` байт, 1 копия `MAP`, `0` `window.__ev`, актуальная подпись `версия 654, 10.12`).
+   - `view/app.js`, `view/replay.js`: добавлены `wkVerifyId(meta)` (`WK.meta`/`metaOk`/`metaDiff`), вызов `rpRecord()` внутри fixed-step цикла `while(accumulator >= TICK_MS)` и детерминированное воспроизведение `rpAdvance`/`rpStepTicks` независимо от FPS.
+2. **Финальные исправления по результатам полного регрессионного прогона:**
+   - `engine/bot/fight-state.js`, `engine/bot/brain-t.js`: добавлены `K.tt._carId`, `carrierForwardUnsafe` и `setPostRenewSafe`, блокирующие смещение носителя C4 вперёд 1-й волны к занятому сайту после фрага (вкл. сдвиг в `postViewPoint`/`setPostDo`, устранено `Phase 7.3 seed=11 carViol: 92 -> 0`).
+   - `engine/core/modes.js`: исправлен `warmSpawn` (выбор точки внутри валидного `navAt` до 8 попыток + fallback, устранены `area: null` и `warmStart spawn Z dz=16..22` → `maxDz=10.5`, `ge12=0`).
+   - `tools/rebuild/meta_know.js`: скорректированы выбор `c4move` (`> 80 px`), `WANT.c4hidden` и перебор матчей при `--probe`, исключающий ложные таймауты.
+3. **Итоговая верификация после всех правок:**
+   - `python tools/dev/verify_fast.py --no-cache`: **`8/8 PASS`** (`check 9.0s`, `l0 18.21s`, `diag_tests 0.16s`, `v650_unit_tests 148.06s`, `build_dist 20.98s`, `build_pub 22.6s`, `aim_tests 85.65s`, `v653_tests 585.01s`).
+   - Все 8 наборов `v654_*`: **`36/36 PASS`** (`347.41 с`, вкл. `v654_phaseF_builds_replay.test.js` `5/5`).
+   - Живая браузерная приёмка на `http://127.0.0.1:8081` (`tools/page/v654_live_accept.js` → `rebuild/perf-audit/v654_final/live_8081_report.json`): **`ok: true`**, `errs: []`, `decoded: 108`, `plays: 82/92`, `c4Flips: 0`, `econNaN: false`, `simVersion: "версия 654, 10.12"`.
+   - `tools/measure/v654_balance_metrics.js`: `rebuild/v654-audit/V654_FINAL_BALANCE_METRICS.json` (`7` групп метрик, `nanErrors: 0`).
+   - `tools/rebuild/meta_know.js` (`hp`, `blind`, `slot`, `c4move` на Mirage и Ancient): `8/8` чисто (`0` утечек).
+   - `node tools/sim.js inv` (`4000` тиков Mirage и Ancient): **`EXIT 0`**.
+   - Профиль памяти `--expose-gc` за 15 000 тиков: Mirage `heapUsed 151.58 МБ` (`54.01 с`, `277.7 тик/с`), Ancient `heapUsed 211.06 МБ` (`52.36 с`, `286.5 тик/с`) против `706–778 MB` в `a467437`.
+   - Сводный отчёт: `rebuild/v654-audit/V654_FINAL_ACCEPTANCE_REPORT.md`.
 
 ## 3e. Итоги Фазы E (модель знаний 7 состояний, защита CT FSM, постплант, ретейк/сейв/клатч, добор комбо — завершена)
 

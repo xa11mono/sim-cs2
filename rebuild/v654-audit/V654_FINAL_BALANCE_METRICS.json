@@ -1,0 +1,122 @@
+{
+  "schema": "v654-balance-metrics-v1",
+  "seeds": [
+    7,
+    19
+  ],
+  "ticksPerSeed": 6000,
+  "maps": {
+    "mirage": {
+      "map": "mirage",
+      "roundsFinished": 1,
+      "saveRetakeFreq": {
+        "plantedRounds": 1,
+        "ctSaveDecisions": 1,
+        "ctEconDamageDecisions": 14,
+        "ctRetakeAttempts": 1,
+        "ctDefStateCounts": {
+          "hold": 256,
+          "prep_support": 49,
+          "commit_rotate": 310
+        }
+      },
+      "saveSuccess": {
+        "ctSaveRounds": 1,
+        "ctAliveSavedOnBombEnd": 0,
+        "savedGearTotal": 0,
+        "diedSaving": 0
+      },
+      "retakeSuccess": {
+        "retakeRounds": 1,
+        "retakeWins": 0,
+        "defused": 0
+      },
+      "clutches": {
+        "episodes": 2,
+        "wins": 0,
+        "rolesAndModes": {
+          "play": 2
+        }
+      },
+      "weaponPickups": {
+        "primarySwitchesLive": 0,
+        "econSavedPickups": 0
+      },
+      "decisionStability": {
+        "gateRecords": 3,
+        "tRecalls": 0,
+        "ctCallChanges": 2,
+        "maxBotPostSwitchesPerRound": 50
+      },
+      "threatModel": {
+        "intentSamples": 616,
+        "topIntents": {
+          "hold": 199,
+          "flank": 342,
+          "hunt": 22,
+          "defendBomb": 53
+        },
+        "zoneLostSamples": 291,
+        "zoneEnemySamples": 238,
+        "zoneReachableChecks": 308,
+        "nanErrors": 0
+      }
+    },
+    "ancient": {
+      "map": "ancient",
+      "roundsFinished": 0,
+      "saveRetakeFreq": {
+        "plantedRounds": 1,
+        "ctSaveDecisions": 0,
+        "ctEconDamageDecisions": 0,
+        "ctRetakeAttempts": 1,
+        "ctDefStateCounts": {
+          "hold": 255,
+          "prep_support": 20,
+          "commit_rotate": 355
+        }
+      },
+      "saveSuccess": {
+        "ctSaveRounds": 0,
+        "ctAliveSavedOnBombEnd": 0,
+        "savedGearTotal": 0,
+        "diedSaving": 0
+      },
+      "retakeSuccess": {
+        "retakeRounds": 1,
+        "retakeWins": 0,
+        "defused": 0
+      },
+      "clutches": {
+        "episodes": 2,
+        "wins": 0,
+        "rolesAndModes": {
+          "play": 2
+        }
+      },
+      "weaponPickups": {
+        "primarySwitchesLive": 0,
+        "econSavedPickups": 0
+      },
+      "decisionStability": {
+        "gateRecords": 0,
+        "tRecalls": 0,
+        "ctCallChanges": 3,
+        "maxBotPostSwitchesPerRound": 264
+      },
+      "threatModel": {
+        "intentSamples": 632,
+        "topIntents": {
+          "hold": 300,
+          "flank": 284,
+          "hunt": 35,
+          "defendBomb": 13
+        },
+        "zoneLostSamples": 170,
+        "zoneEnemySamples": 189,
+        "zoneReachableChecks": 316,
+        "nanErrors": 0
+      }
+    }
+  }
+}

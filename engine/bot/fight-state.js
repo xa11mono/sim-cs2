@@ -223,7 +223,7 @@ function postKillDecide(sh, tg, vp, here){
       if(doPush){
         var sw = pickSpots("pkp"+sh.id, vp, 4, {noCache:true, rMax:150, minGap:40, see:[tgt]})
           .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 60; })[0] || vp;
-        if(setPostRenew(sh, "afterkill", sw, tgt, true, "repos:push").ok && sh.post && sh.post.tag === "repos:push"){ leaveHold(sh); taskKeep(sh, tick + 3*TICK_HZ, "afterkill");
+        if(setPostRenewSafe(sh, "afterkill", sw, tgt, true, "repos:push")){ leaveHold(sh); taskKeep(sh, tick + 3*TICK_HZ, "afterkill");
           logEvent(sh.id+": после фрага добирает — "+(known.length ? "второй рядом" : "дальше по месту фрага")); return true; }
       }
     }
@@ -241,14 +241,48 @@ function afterKillMove(sh, tg, w){
 // на медиану 67 (Mirage) / 73 (Ancient) ед. карты и стоит на месте только в 8 %; у ботов на снимках — 46 ед. и 23 %. Если особой
 // реакции (сейв, AWP, смена угла при известных врагах) нет — с места убийства в укрытие в KILL_MOVE ед., откуда не видно места,
 // где упал враг (оттуда разменивают), но видно то, что он держал; 2 с, потом обратно к задаче
+function carrierForwardUnsafe(sh, pt){
+  if(!sh || !pt || sh.team !== "T") return false;
+  var tt = teamTac && teamTac.T;
+  if(!tt || tt._carId !== sh.id || !tt.site || !SITES || !SITES[tt.site]) return false;
+  var S0 = SITES[tt.site];
+  if(typeof siteAssess === "function" && siteAssess("T", tt.site).level === "empty") return false;
+  var w1 = bots.filter(function(o){
+    return o.team === sh.team && o.alive && o !== sh && (o.tRole === "entry" || o.tRole === "support") && (!o.post || o.post.tag !== "endhunt");
+  });
+  if(!w1.length) return false;
+  var minW1 = Math.min.apply(null, w1.map(function(o){ return DM.hypot(o.x - S0.x, o.y - S0.y); }));
+  var dPt = DM.hypot(pt.x - S0.x, pt.y - S0.y);
+  var dHere = DM.hypot(sh.x - S0.x, sh.y - S0.y);
+  if(onSite(S0, pt.x, pt.y) && !w1.some(function(o){ return onSite(S0, o.x, o.y); })) return true;
+  return dPt < dHere - 20 && dPt < Math.max(540, minW1 + 80) && dPt < minW1 + 80;
+}
+function setPostRenewSafe(sh, why, pt, look, hold, tag){
+  if(carrierForwardUnsafe(sh, pt)) return false;
+  var prev = sh.post ? { x: sh.post.x, y: sh.post.y, z: sh.post.z, look: sh.post.look, hold: sh.post.hold, tag: sh.post.tag } : null;
+  var r = setPostRenew(sh, why, pt, look, hold, tag);
+  if(!r.ok || !sh.post || sh.post.tag !== tag) return false;
+  if(carrierForwardUnsafe(sh, sh.post)){
+    clearPost(sh);
+    if(prev && !carrierForwardUnsafe(sh, prev)){
+      var rp = setPost(sh, {x: prev.x, y: prev.y, z: prev.z}, prev.look, prev.hold, prev.tag);
+      if(!rp.ok) clearPost(sh);
+    }
+    return false;
+  }
+  return true;
+}
 function killMoveCover(sh, tg){
   if(!taskCanSet(sh, "repos:killmove")) return false;   // (v378) идёт по задаче важнее — арбитр места
   if(sh._contact) contactSetContact(sh, null);   // выход на контакт закончен — враг, на которого выходил, убит (иначе пост контакта держал его на месте)
-  var hereK = {x:sh.x, y:sh.y}, vpK = {x:tg.x, y:tg.y}, seeK = sh.post && sh.post.look ? [sh.post.look] : [];
-  var spK = pickSpots("kmv"+sh.id, hereK, 3, {noCache:true, rMin:KILL_MOVE[0], rMax:KILL_MOVE[1], minGap:30, hideFrom:[vpK], see:seeK})
-    .filter(function(q){ return DM.hypot(q.x-hereK.x, q.y-hereK.y) >= KILL_MOVE[0]; })[0];
-  if(!spK) return false;
-  if(!setPostRenew(sh, "afterkill", spK, sh.post && sh.post.look ? sh.post.look : vpK, true, "repos:killmove").ok || !sh.post || sh.post.tag !== "repos:killmove") return false;
+  var hereK = {x:sh.x, y:sh.y}, vpK = {x:tg.x, y:tg.y}, lkK = sh.post && sh.post.look ? sh.post.look : vpK, seeK = sh.post && sh.post.look ? [sh.post.look] : [];
+  var candsK = pickSpots("kmv"+sh.id, hereK, 6, {noCache:true, rMin:KILL_MOVE[0], rMax:KILL_MOVE[1], minGap:30, hideFrom:[vpK], see:seeK})
+    .filter(function(q){ return DM.hypot(q.x-hereK.x, q.y-hereK.y) >= KILL_MOVE[0] && !carrierForwardUnsafe(sh, q); });
+  var okK = false;
+  for(var ki = 0; ki < candsK.length; ki++){
+    if(setPostRenewSafe(sh, "afterkill", candsK[ki], lkK, true, "repos:killmove")){ okK = true; break; }
+  }
+  if(!okK) return false;
   taskSetProbeLock(sh, 0); fcEnd(sh, "конец: враг убит — иду дальше");   // перестрелка с убитым кончилась — цикл «линия/укрытие» не держит на месте
   leaveHold(sh); taskKeep(sh, tick + 2*TICK_HZ, "afterkill");
   return true;
@@ -288,10 +322,10 @@ function afterKillReact(sh, tg, w){
     // держал пост (опорник/линия) — новый угол должен видеть и то, что он держал
     var seeA = [vp]; if(sh.post && sh.post.look && sh.post.tag !== "repos") seeA.push(sh.post.look);
     var alt = pickSpots("awpr"+sh.id, here, 4, {noCache:true, rMin:100, rMax:260, minGap:60, see:seeA, hideFrom:others, cross:{from:here, pt:vp}});
-    var ap = alt.filter(function(q){ return DM.hypot(q.x-here.x, q.y-here.y) > 90; })[0];
+    var ap = alt.filter(function(q){ return DM.hypot(q.x-here.x, q.y-here.y) > 90 && !carrierForwardUnsafe(sh, q); })[0];
     if(!ap) return false;
     taskSetProbeLock(sh, 0);
-    if(!setPostRenew(sh, "afterkill", ap, vp, true, "repos").ok || !sh.post || sh.post.tag !== "repos") return false;   // (этап B, М2) отказ / перебит // пост перебит (размен/лайнап) — не уходит
+    if(!setPostRenewSafe(sh, "afterkill", ap, vp, true, "repos")) return false;   // (этап B, М2) отказ / перебит // пост перебит (размен/лайнап) — не уходит
     leaveHold(sh);
     taskKeep(sh, tick + Math.round((5 + 2*pd)*TICK_HZ), "afterkill");
     logEvent(sh.id+" (AWP): после фрага уходит с угла — новый угол, держит "+calloutName(vp.x, vp.y));
@@ -311,7 +345,7 @@ function afterKillReact(sh, tg, w){
      !smokeBlocks(sh.x, sh.y, vp.x, vp.y) && (myR >= theirR || swingHurt) && hashRand(tick*41 + sh.id.charCodeAt(1)*3) < pa*0.6){
     var sw = pickSpots("swing"+sh.id, vp, 3, {noCache:true, rMax:140, minGap:40})[0] || vp;
     var nf = foesNear.slice().sort(function(a, c){ return DM.hypot(a.x-vp.x, a.y-vp.y) - DM.hypot(c.x-vp.x, c.y-vp.y); })[0];
-    if(!setPostRenew(sh, "afterkill", sw, {x:nf.x, y:nf.y}, true, "repos:swing").ok || !sh.post || sh.post.tag !== "repos:swing") return false;   // (этап B, М2)
+    if(!setPostRenewSafe(sh, "afterkill", sw, {x:nf.x, y:nf.y}, true, "repos:swing")) return false;   // (этап B, М2)
     leaveHold(sh);
     taskKeep(sh, tick + 3*TICK_HZ, "afterkill");
     logEvent(sh.id+": агрессивно добирает после фрага — выходит за вторым");

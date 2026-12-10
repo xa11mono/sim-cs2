@@ -256,7 +256,7 @@ function rpPlay(R, mode){
   if(C.multi && !B.segs.length) return false;
   if(md === "emo") B.segs = [];
   RP.P = {R: R, mode: md, segs: B.segs, si: 0, rt: B.segs.length ? B.segs[0].a : R.end, phase: B.segs.length ? "clip" : "emo", ph0: performance.now(), last: performance.now(),
-          cam: null, feedShown: {}, ci: rpBotIdx(C.id)};
+          acc: 0, phMs: 0, cam: null, feedShown: {}, ci: rpBotIdx(C.id)};
   RP.on = true;
   var tm = C.side, nm = R.nick[C.id];
   E.root.className = "on " + tm.toLowerCase() + (typeof HUD_REDUCED !== "undefined" && HUD_REDUCED ? " rm" : "");
@@ -286,6 +286,31 @@ function rpHold(){
   var h = RP.on && ((roundState === "live" && simTime >= roundStartTime + RP_K.live - 0.6) || (roundState === "matchover" && simTime - roundEndTime >= 6.5));
   RP.holding = h; return h;
 }
+function rpAdvance(P, dtMs){
+  if(!P) return { stepped: 0, rt: 0, sp: 1 };
+  var dt = Math.min(100, Math.max(0, +dtMs || 0));
+  var tMs = typeof TICK_MS === "number" ? TICK_MS : (1000 / TICK_HZ);
+  P.phMs = (P.phMs || 0) + dt;
+  var stepped = 0, sp = 1;
+  if(P.phase === "clip" && P.segs && P.segs[P.si]){
+    sp = rpSpeed(P);
+    P.acc = (P.acc || 0) + dt * sp;
+    while(P.acc >= tMs){
+      P.rt += 1;
+      P.acc -= tMs;
+      stepped++;
+    }
+  }
+  return { stepped: stepped, rt: P.rt, sp: sp };
+}
+function rpStepTicks(P, nTicks){
+  if(!P) return 0;
+  var n = Math.max(0, Math.floor(+nTicks || 0));
+  var tMs = typeof TICK_MS === "number" ? TICK_MS : (1000 / TICK_HZ);
+  P.phMs = (P.phMs || 0) + n * tMs;
+  if(P.phase === "clip") P.rt += n;
+  return P.rt;
+}
 // кадр: true — повтор нарисовал экран сам (обычный draw не нужен)
 function rpFrame(ts){
   if(!RP.on && RP.pending && !paused){
@@ -300,23 +325,27 @@ function rpFrame(ts){
   }
   if(!RP.on) return false;
   var E = rpEls(), P = RP.P; if(!E || !P){ rpEnd(); return false; }
-  var now = performance.now(), dt = Math.min(0.1, (now - P.last)/1000); P.last = now;
+  var now = typeof ts === "number" && isFinite(ts) ? ts : performance.now();
+  var rawDtMs = Math.min(100, Math.max(0, now - P.last));
+  var dt = rawDtMs / 1000;
+  P.last = now;
   var W = E.cv.clientWidth, H = E.cv.clientHeight, dpr = window.devicePixelRatio || 1;
   dpr = 1;   // (v463) кадр повтора рисует draw игры — в пикселях CSS, как основной холст
   if(E.cv.width !== W || E.cv.height !== H){ E.cv.width = W; E.cv.height = H; }
-  var x = E.ctx, R = P.R, el = (now - P.ph0)/1000;
+  var x = E.ctx, R = P.R;
+  var adv = rpAdvance(P, rawDtMs);
+  var el = (P.phMs || 0) / 1000;
   // (v465, владелец: «между повторами моргание и цокает») переход между кусками — без затемнения и без свиста: последний кадр прошлого
   // куска растворяется в новом за RP_K.cut с (наложение, как монтаж трансляции)
-  var go = function(ph){ P.phase = ph; P.ph0 = now; el = 0; };
+  var go = function(ph){ P.phase = ph; P.ph0 = now; P.phMs = 0; P.acc = 0; el = 0; };
   if(P.phase === "intro"){ if(el >= RP_K.intro) go(P.segs.length ? "clip" : "emo"); }
   if(P.phase === "clip"){
-    var sg = P.segs[P.si], sp = rpSpeed(P);
-    P.rt += dt*TICK_HZ*sp;
+    var sg = P.segs[P.si], sp = adv.sp;
     E.slow.className = "rp-slow" + (sp < 0.9 ? " on" : "");
     if(P.rt >= sg.b){
       if(P.si + 1 < P.segs.length){
         var xc = P.xfc || (P.xfc = document.createElement("canvas")); xc.width = E.cv.width; xc.height = E.cv.height;
-        xc.getContext("2d").drawImage(E.cv, 0, 0); P.xfT = now; P.si++; P.rt = P.segs[P.si].a; P.cam = null;
+        xc.getContext("2d").drawImage(E.cv, 0, 0); P.xfT = now; P.si++; P.acc = 0; P.rt = P.segs[P.si].a; P.cam = null;
       } else go(P.mode === "clip" ? "out" : "emo");
     }
   }

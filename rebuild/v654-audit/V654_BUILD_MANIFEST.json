@@ -1,0 +1,161 @@
+{
+  "schema": "v654-build-manifest-v1",
+  "generatedAt": "2026-12-10T18:01:25+00:00",
+  "version": 654,
+  "expectedVersionPrefix": "версия 654",
+  "versionLabel": "версия 654, 10.12",
+  "git": {
+    "commit": "19369d0d1adf1185d21edf69bffef0452e42c332",
+    "commitShort": "19369d0",
+    "branch": "v654-team-intel-v6"
+  },
+  "inputs": {
+    "wasm": {
+      "path": "tools/r7/kernels/wasm/sim_r7_kernels.wasm",
+      "exists": true,
+      "sizeBytes": 77131,
+      "sha256": "22f18eee91c862606b6fe0b80ed16526301ed51ee122e6e78ee2986f38f47f34"
+    },
+    "mirage_nades_ai": {
+      "path": "data/maps/mirage/nades_ai_index.json",
+      "exists": true,
+      "sizeBytes": 521815,
+      "sha256": "fba7912bfe9ef20598b217cefb776506ffed41560650587977149923b7ec75b8"
+    },
+    "ancient_nades_ai": {
+      "path": "data/maps/ancient/nades_ai_index.json",
+      "exists": true,
+      "sizeBytes": 455322,
+      "sha256": "d4ce18c2aa28d8a98522317842b07be728d0667b3a7ff8833be5b78b2a49b0b6"
+    },
+    "quarantine": {
+      "path": "data/maps/lineup_quarantine.json",
+      "exists": true,
+      "sizeBytes": 725060,
+      "sha256": "3ea1403981b0360ecbba46f114f41297d26f5c0c5e41de5855d83e764ec0f19a"
+    }
+  },
+  "artifacts": {
+    "dist/core-mirage.js": {
+      "path": "dist/core-mirage.js",
+      "map": "mirage",
+      "kind": "core",
+      "exists": true,
+      "sizeBytes": 8419551,
+      "fileSha256": "64cebcc33453475f957ce2dbf113fd95362cbacf8a8f067530ea7544e56f076d",
+      "MK_BUILD_SHA": "2e068eca1cf78f0cbc22dbfff4b8505e0ccd2e74bb3714d9ef77adfc46d3fb46",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "e7eda415f4132740a5c7383980d6bb6655d213e29145e0dbf2972cfe535a680b",
+      "mapShaCount": 1,
+      "simVersion": null,
+      "hasEvalLeak": true,
+      "hasSimCore": false,
+      "hasDataDefault": false,
+      "hasDataPack": false
+    },
+    "dist/core-ancient.js": {
+      "path": "dist/core-ancient.js",
+      "map": "ancient",
+      "kind": "core",
+      "exists": true,
+      "sizeBytes": 14357948,
+      "fileSha256": "0f0921721dbff8cf8fec02871f64c42b691f9c590cf5eb3dfd991adbde0afff7",
+      "MK_BUILD_SHA": "2e068eca1cf78f0cbc22dbfff4b8505e0ccd2e74bb3714d9ef77adfc46d3fb46",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "ae325f16f5eedd444c764f4d6636f914a616934a6d20f879097f70b325f18090",
+      "mapShaCount": 1,
+      "simVersion": null,
+      "hasEvalLeak": true,
+      "hasSimCore": false,
+      "hasDataDefault": false,
+      "hasDataPack": false
+    },
+    "dist/sim-mirage.html": {
+      "path": "dist/sim-mirage.html",
+      "map": "mirage",
+      "kind": "debug_html",
+      "exists": true,
+      "sizeBytes": 10703209,
+      "fileSha256": "b61e9f745434125976bf0accfe9f7669615afda87ae529b67a9c3b5a095df224",
+      "MK_BUILD_SHA": "2e068eca1cf78f0cbc22dbfff4b8505e0ccd2e74bb3714d9ef77adfc46d3fb46",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "e7eda415f4132740a5c7383980d6bb6655d213e29145e0dbf2972cfe535a680b",
+      "mapShaCount": 1,
+      "simVersion": "версия 654, 10.12",
+      "hasEvalLeak": true,
+      "hasSimCore": false,
+      "hasDataDefault": false,
+      "hasDataPack": false
+    },
+    "dist/sim-ancient.html": {
+      "path": "dist/sim-ancient.html",
+      "map": "ancient",
+      "kind": "debug_html",
+      "exists": true,
+      "sizeBytes": 16652322,
+      "fileSha256": "2e749bdd024287328220da3afd87c496015ff729075588de3b5bf6234bd2cfc2",
+      "MK_BUILD_SHA": "2e068eca1cf78f0cbc22dbfff4b8505e0ccd2e74bb3714d9ef77adfc46d3fb46",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "ae325f16f5eedd444c764f4d6636f914a616934a6d20f879097f70b325f18090",
+      "mapShaCount": 1,
+      "simVersion": "версия 654, 10.12",
+      "hasEvalLeak": true,
+      "hasSimCore": false,
+      "hasDataDefault": false,
+      "hasDataPack": false
+    },
+    "dist/sim.html": {
+      "path": "dist/sim.html",
+      "map": "mirage",
+      "kind": "debug_default_html",
+      "exists": true,
+      "sizeBytes": 10703209,
+      "fileSha256": "b61e9f745434125976bf0accfe9f7669615afda87ae529b67a9c3b5a095df224",
+      "MK_BUILD_SHA": "2e068eca1cf78f0cbc22dbfff4b8505e0ccd2e74bb3714d9ef77adfc46d3fb46",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "e7eda415f4132740a5c7383980d6bb6655d213e29145e0dbf2972cfe535a680b",
+      "mapShaCount": 1,
+      "simVersion": "версия 654, 10.12",
+      "hasEvalLeak": true,
+      "hasSimCore": false,
+      "hasDataDefault": false,
+      "hasDataPack": false
+    },
+    "mirage-radar.html": {
+      "path": "mirage-radar.html",
+      "map": "mirage",
+      "kind": "public_html",
+      "exists": true,
+      "sizeBytes": 13038060,
+      "fileSha256": "6ebf02db02f01aa7e20c96e5b7279a2b76059d8365530aff46cdfeb707318605",
+      "MK_BUILD_SHA": "2e068eca1cf78f0cbc22dbfff4b8505e0ccd2e74bb3714d9ef77adfc46d3fb46",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "e7eda415f4132740a5c7383980d6bb6655d213e29145e0dbf2972cfe535a680b",
+      "mapShaCount": 1,
+      "simVersion": "версия 654, 10.12",
+      "hasEvalLeak": false,
+      "hasSimCore": true,
+      "hasDataDefault": true,
+      "hasDataPack": true
+    },
+    "ancient-radar.html": {
+      "path": "ancient-radar.html",
+      "map": "ancient",
+      "kind": "public_html",
+      "exists": true,
+      "sizeBytes": 19283275,
+      "fileSha256": "0fff3632fee2c4099a4b9f4b711d371a906667174120e8effada93b49ac2793d",
+      "MK_BUILD_SHA": "2e068eca1cf78f0cbc22dbfff4b8505e0ccd2e74bb3714d9ef77adfc46d3fb46",
+      "MK_DMATH_SHA": "4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4",
+      "MAP_SHA": "ae325f16f5eedd444c764f4d6636f914a616934a6d20f879097f70b325f18090",
+      "mapShaCount": 1,
+      "simVersion": "версия 654, 10.12",
+      "hasEvalLeak": false,
+      "hasSimCore": true,
+      "hasDataDefault": true,
+      "hasDataPack": true
+    }
+  },
+  "status": "ok",
+  "errors": []
+}

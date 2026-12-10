@@ -10,6 +10,8 @@ import gamesrc, marks_build
 from mapset import map_arg, inject_map
 
 PACK = '--pack' in sys.argv; sys.argv = [x for x in sys.argv if x != '--pack']   # (Р5.5) ядро без карты: MAP — из пакета при загрузке
+NO_EVAL = '--no-eval' in sys.argv; sys.argv = [x for x in sys.argv if x != '--no-eval']
+WORKER_BOOT = '--worker-boot' in sys.argv; sys.argv = [x for x in sys.argv if x != '--worker-boot']
 name, args = map_arg(sys.argv[1:])
 out = args[0] if args else os.path.join(ROOT, 'dist', 'core-%s.js' % name)
 meta, mods = gamesrc.game_meta(), set(gamesrc.module_files())
@@ -26,7 +28,14 @@ i = page_src.index(mark); head = snap_block[i:]   # всё, что inject вст
 cut = head.index(marks_build.snapshot_src()) + len(marks_build.snapshot_src())
 snap = head[:cut]   # без интерфейса отметок
 glue = ('\n// (Р5) конец загрузки ядра без показа: то же, что view/app.js на своём месте (coreLoadEnd), и вход для инструментов\n'
-        'coreLoadEnd();\nglobalThis.__ev = function(src){ return eval(src); };\n'
+        'coreLoadEnd();\n' + ('' if NO_EVAL else 'globalThis.__ev = function(src){ return eval(src); };\n') +
+        'function coreIdentity(){ return {\n'
+        '  build: typeof MK_BUILD_SHA !== "undefined" ? MK_BUILD_SHA : null,\n'
+        '  dmath: typeof MK_DMATH_SHA !== "undefined" ? MK_DMATH_SHA : null,\n'
+        '  map: typeof globalThis.__MAP_SHA !== "undefined" ? globalThis.__MAP_SHA : null,\n'
+        '  mapName: typeof MAP !== "undefined" && MAP ? MAP.name : null\n'
+        '}; }\n'
+        'globalThis.coreIdentity = coreIdentity;\n'
         # (Р5.2, 26.11) команды показа → симуляция (одно место: Worker страницы и локальный режим tools/node/local_server.js), ответ — кадр (frameMake)
         '// (Р5.2) команды показа: match — новый матч; adv — прошло ms (часы те же, что у страницы: clockAcc / stepTick, тики — без паузы, как в кадре\n'
         '// страницы; после тиков — снимок для\n'
@@ -36,6 +45,7 @@ glue = ('\n// (Р5) конец загрузки ядра без показа: т
         '// С переходом — и журнал решений DLOG.by (след вне снимка, Р3.3): его читает диагностика (problem-watch «залип») — без него счёт\n'
         '// ошибок движения рвался на переходе (ui_state_check: PROB Worker ≠ обычный режим)\n'
         'function coreCmd(m){ if(m.now != null) nowTs = m.now;\n'
+        '  if(m.cmd === "identity") return {tick: tick, id: coreIdentity()};\n'
         '  if(m.cmd === "match") freshMatch(m.n, m.keep);\n'
         '  else if(m.cmd === "adv"){ if(m.ms > 0) clockPause(false); clockAcc(accumulator + m.ms); while(accumulator >= TICK_MS){ stepTick(); clockAcc(accumulator - TICK_MS); } mkAfterTicks(); }\n'
         '  else if(m.cmd === "to"){ clockPause(false); while(tick < m.t){ stepTick(); mkAfterTicks(); } }\n'
@@ -44,12 +54,14 @@ glue = ('\n// (Р5) конец загрузки ядра без показа: т
         '  else if(m.cmd === "resync"){ frameResetDelta(); }\n'
         '  if(m.cmd === "init" || m.cmd === "set") frameResetDelta();\n'
         '  if(m.cmd === "snap") return {tick: tick, S: mkSnapshot(), cp: m.cp ? {cps: MK.cps, m: MK.cpMatch, t: MK.lastCpTick} : null, dlog: DLOG.by};\n'
-        '  if(SIM_SHOW && typeof document === "undefined" && typeof importScripts === "function") return {tick: tick, packed: frameTakePack(m.cmd === "resync")};\n'
-        '  return {tick: tick, F: SIM_SHOW ? frameTake() : frameMake()}; }\n'
+        '  var wantId = (m.cmd === "init" || m.cmd === "match" || m.cmd === "resync");\n'
+        '  var idObj = wantId ? coreIdentity() : undefined;\n'
+        '  if(SIM_SHOW && typeof document === "undefined" && typeof importScripts === "function") return idObj ? {tick: tick, packed: frameTakePack(m.cmd === "resync"), id: idObj} : {tick: tick, packed: frameTakePack(m.cmd === "resync")};\n'
+        '  var out = {tick: tick, F: SIM_SHOW ? frameTake() : frameMake()}; if(idObj) out.id = idObj; return out; }\n'
         # (Р5.2 / H-3 v652-x20) delta-кадр Worker'а — переносимым ArrayBuffer (UTF-8 без копии при передаче)
         'if(typeof document === "undefined" && typeof importScripts === "function"){ SIM_SHOW = true; self.onmessage = function(e){ var t0 = performance.now(), r = coreCmd(e.data);\n'
         '  if(r.packed == null && !r.F){ postMessage(r); return; } var s = r.packed != null ? r.packed : mkPack(r.F), u = new TextEncoder().encode(s);\n'
-        '  postMessage({tick: r.tick, B: u.buffer, enc: performance.now() - t0}, [u.buffer]); }; }\n'
+        '  var msg = {tick: r.tick, B: u.buffer, enc: performance.now() - t0}; if(r.id) msg.id = r.id; postMessage(msg, [u.buffer]); }; }\n'
         'globalThis.coreCmd = coreCmd;\n'
         '})();\n')
 core = src + snap + glue
@@ -61,6 +73,34 @@ tmp = os.path.join(tempfile.mkdtemp(), 'core.html'); open(tmp, 'w', encoding='ut
 gamesrc.bundle_modules(tmp)
 html = open(tmp, encoding='utf-8').read()
 js = re.match(r'^<script>([\s\S]*)</script>$', html).group(1)
+if WORKER_BOOT:
+    js = (
+        '(function(){\n'
+        '  var __booted = false, __q = [];\n'
+        '  function __boot(){\n'
+        '    if(__booted) return;\n'
+        '    __booted = true;\n'
+        + js + '\n'
+        '  }\n'
+        '  if(typeof globalThis.__SIM_MAP !== "undefined"){ __boot(); }\n'
+        '  else if(typeof document === "undefined" && typeof importScripts === "function"){\n'
+        '    self.onmessage = function(e){\n'
+        '      var d = e && e.data;\n'
+        '      if(d && d.cmd === "boot"){\n'
+        '        globalThis.__SIM_MAP = d.map;\n'
+        '        if(d.mapSha) globalThis.__MAP_SHA = d.mapSha;\n'
+        '        __boot();\n'
+        '        var id = typeof globalThis.coreIdentity === "function" ? globalThis.coreIdentity() : null;\n'
+        '        postMessage({ booted: true, id: id });\n'
+        '        var q = __q.splice(0);\n'
+        '        for(var i = 0; i < q.length; i++){ if(typeof self.onmessage === "function") self.onmessage(q[i]); }\n'
+        '      } else {\n'
+        '        __q.push(e);\n'
+        '      }\n'
+        '    };\n'
+        '  }\n'
+        '})();\n'
+    )
 os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
 open(out, 'w', encoding='utf-8').write(js)
 print('%s: %d КБ, файлов ядра %d (показ и разметка не входят)' % (out, len(js) // 1024, sum(1 for f in gamesrc.order() if meta[f]['part'] not in ('show', 'page'))))

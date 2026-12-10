@@ -55,7 +55,7 @@ def main():
     sys.path.insert(0, HERE)
     from marks_build import inject
     from mapset import map_arg, inject_map
-    from gamesrc import game_source, bundle_modules, embed_core   # v377: исходник игры — склейка src/game/*
+    from gamesrc import game_source, bundle_modules, embed_core, inject_version   # v377: исходник игры — склейка src/game/*
     from syntaxcheck import check   # (v461)
     from build import check_ownership
     MAPNAME, _ = map_arg(sys.argv[1:])
@@ -75,13 +75,8 @@ def main():
     s = s.replace('window.__ev=function(src){return eval(src);};', '')
     s = s.replace('/*@@WARM_AUTO@@*/', 'warmStart(1, Math.random); warmShow(true);')
     # (v349, владелец: «обновляй версию в радаре и дату») подпись версии — номер из последней записи docs/DECISIONS.md и дата сборки
-    _dec = open(os.path.join(HERE, '..', 'docs', 'DECISIONS.md'), encoding='utf-8').read()
-    _h = _re.search(r'^## .*$', _dec, _re.M)   # (В4) в заголовке записи бывает несколько версий — берём наибольшую
-    _vs = [int(v) for v in _re.findall(r'\(v(\d{3,4})', _h.group(0) if _h else _dec)]
-    _m = bool(_vs)
-    if _m:
-        _lab = 'версия %s, %s' % (max(_vs), _dt.date.today().strftime('%d.%m'))
-        s, _n = _re.subn(r'(id="simVersion"[^>]*>)[^<]*(</div>)', lambda mm: mm.group(1) + _lab + mm.group(2), s, count=1)
+    s, _lab, _n = inject_version(s)
+    if _lab:
         print('  подпись:', _lab if _n else 'не найдена')
     # (v329, М46) звуки — записи из data/sounds/sounds.json (tools/map/sounds_bake.py); в sim.html не нужны
     _SF = os.path.join(HERE, '..', 'data', 'sounds', 'sounds.json')
@@ -91,12 +86,17 @@ def main():
     # (14.11) строки, целиком состоящие из комментария «//», в публикуемой странице не нужны (~0,9 МБ на Ancient; лимит страницы — 16 МБ);
     # удаление безопасное: многострочные шаблонные литералы и <style> не затрагиваются (RISK-11)
     s = strip_line_comments(s)
-    open(os.path.join(HERE, '..', MAPNAME + '-radar.html'), 'w', encoding='utf-8').write(s)
-    bundle_modules(os.path.join(HERE, '..', MAPNAME + '-radar.html'), compact=True)
-    embed_core(os.path.join(HERE, '..', MAPNAME + '-radar.html'), MAPNAME, True)   # (Р8-решение владельца 27.11) Worker по умолчанию; ?worker=0 — главный поток   # (17.11) каналы-модули — после всех вставок
-    check(os.path.join(HERE, '..', MAPNAME + '-radar.html'))   # (v461)
+    out_path = os.path.join(HERE, '..', MAPNAME + '-radar.html')
+    open(out_path, 'w', encoding='utf-8').write(s)
+    bundle_modules(out_path, compact=True)
+    embed_core(out_path, MAPNAME, True, public=True)   # (v654 Фаза F) --pack --no-eval --worker-boot: без дубля MAP и без __ev
+    pub_txt = open(out_path, encoding='utf-8').read()
+    assert '__ev' not in pub_txt, 'утечка __ev в публичной сборке'
+    map_sha_cnt = len(_re.findall(r'__MAP_SHA\s*=\s*["\'][0-9a-f]+["\']', pub_txt))
+    assert map_sha_cnt == 1, 'ожидалась ровно 1 копия MAP (__MAP_SHA) в %s, найдено %d' % (out_path, map_sha_cnt)
+    check(out_path)   # (v461)
     check_ownership(required=True)
-    print(len(s))
+    print(len(pub_txt))
 
 
 if __name__ == '__main__':
