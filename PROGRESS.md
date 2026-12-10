@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-10 (Фаза D завершена; переход к Фазе E — `DEF-V6-16`, `DEF-V6-17`).
+Последнее обновление: 2026-12-10 (Фаза E завершена; переход к Фазе F — `DEF-V6-18` и Финальная приёмка `v654`).
 
 ## 1. Состояние репозитория и окружения
 
@@ -8,6 +8,29 @@
 - Рабочая ветка: `v654-team-intel-v6` (от базового commit `a467437` ветки `v653-intelligence-audit`)
 - Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до отдельного разрешения
 - Сервер приёмки и визуальной проверки: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+
+## 3e. Итоги Фазы E (модель знаний 7 состояний, защита CT FSM, постплант, ретейк/сейв/клатч, добор комбо — завершена)
+
+1. **Единая FoW-модель 7 состояний, «дым ≠ безопасность» и гипотезы угроз (`DEF-V6-16`):**
+   - `engine/know/belief.js`: добавлены `zoneState(team, zid)` и `zoneStates(team)` (7 сочетающихся состояний: `unknown`, `controlled`, `cleared`, `suspected`, `isolated`, `enemy`, `lost`) и динамические FoW-гипотезы намерений `threatIntentHypotheses(team)` (`defendBomb`, `hunt`, `flank`, `hold`, `save`) с тиковыми кэшами `zoneState._c` и `threatIntentHypotheses._c` на базе `beliefWorldSig(team)` (официально размечены в `rebuild/state_classes.json`).
+   - `engine/team/lurker.js`, `engine/nades/smoke.js`: убрано приравнивание дыма к безопасности в `siteConfirmed`, `siteAssess` (`smokedApproaches`, `siteCompromised`) и `sectorCoverageEval` (`residualRisk > 0` при задымлении).
+   - `engine/know/voice.js`, `engine/bot/task.js`, `engine/bot/brain-ct.js`: оживлены `claimedPositions` и `openRequests`, исправлены циклы `kvLast("CT")` с проверкой `ob && ob.alive`, внедрена 3-уровневая CT FSM (`hold` → `prep_support` → `commit_rotate`) с активацией `pressure`/`wave1Hit`.
+   - `engine/map/sites-spots.js`, `engine/team/igl.js`, `engine/bot/brain-t-postplant.js`: перестроен `choosePlant` для совместного выбора планта и `postPlan` с учётом `kvLast("T")`, огня, времени и антиповтора; 16-секундный таймер смены спота заменён на контекстный пересмотр через `decisionGateTry` и `threatIntentHypotheses`.
+2. **Контекстный ретейк, сейв, экономика CT, `PROFILES` и дефуз (`DEF-V6-17`):**
+   - `engine/team/save-retake.js`, `engine/bot/brain-ct.js`, `engine/bot/brain-ct-players.js`, `engine/match/items.js`, `engine/team/ct-early.js`: реализованы `ctRetakeDecisionEval` (через `DM.exp`), `teamNextRoundEcoSlack` (с полным закупом для мёртвых), `botGearValue`, `ctAwpShouldSave`, режим `econDamage` (охота за оружием), интеграция `beliefCount`/`reachPossible`/`zoneState` в `pickSaveSpot`/`pickSaveSpotT` и `PROFILES` в ретейке, сейве и клатче.
+   - `engine/team/save-retake.js`, `engine/match/bomb.js`, `engine/bot/look-arbiter.js`: в `computeApproaches` разрешены `sameZoneDual`, в `retakeUtil` добавлены независимые огонь и HE без обязательной флешки, дефузер ждёт раскрытия своего смока при запасе времени, `fakeDefuseLookPt` наводит прицел через `ctBombPos()`.
+3. **Устранение регрессий `D4.3` (Ancient) и `T1` (`seed=19 r=3`):**
+   - `engine/nades/lineups.js`, `engine/nades/throw-checks.js`: ложный отсев точек позади в фазе `setup` (`dB < 450`) исправлен на `onSite(Sx, b.x, b.y) || (teamTac.T.phase !== "setup" && dB < 240)` (закрыто падение `D4.3` на тесном Ancient).
+   - `engine/nades/throw-checks.js`, `engine/nades/plan.js`: допущен `opts.goal === "flash_peek"` при не сражающихся союзниках; в `execPlanBuild` внедрён инкрементальный `topUp` недостающих слотов комбо при `slotsAssigned === 1`; выходной смок из `naiTacticalTickT` регистрируется в `ep.slots`.
+   - `tools/tests/v654_phaseD_fow_perf_gateway.test.js`: добавлен честный Major GC через `v8`+`vm` в `Phase D.2` (`heapMb = 111 MB < 280 MB`).
+4. **Верификация Фазы E и пересборка всех 7 артефактов:**
+   - `node tools/sim.js check`: `EXIT 0` (`не размечено 0`, `записей в обход 0`, `новых писателей 0`, `новых чтений истины 0`, `Р-7 = 0`, `битых ссылок 0`, `ошибок tsc 0`).
+   - `tools/tests/v654_phaseE_ct_postplant_retake_save.test.js`: **`5/5 PASS`** (`81.8 с`, вкл. все 8 сценариев §18 на Mirage и Ancient).
+   - Полные регрессии после финальной правки: `v652_d4_nades_tactics` **`3/3`**, `v654_build_parity` **`4/4`**, `v654_phaseA` **`4/4`**, `v654_phaseB` **`5/5`**, `v654_phaseC` **`6/6`**, `v654_phaseD` **`3/3`** (`111 MB`, `220/220` паритет), `v654_v653_regression_guard` **`4/4`** (итого `29/29 PASS` за `346.7 с`), а также `v653_tactical_execution_lifecycle` **`5/5 PASS`** (`T1–T4` `155.7 с`, `T5` `553.0 с`).
+   - `node tools/sim.js l0`: **`8/8 PASS`** (`16.9 с`).
+   - `tools/rebuild/meta_know.js`: `hp`, `blind`, `slot`, `c4move` (`match=7 --probe --want=c4hidden`, `diff=[]`) = **`0` утечек**.
+   - `node tools/sim.js inv` (`4000` тиков Mirage & Ancient): **`EXIT 0`**.
+5. **Следующий шаг:** Фаза F (`DEF-V6-18` — Разделы 15, 20: единый `build-manifest.json`, удаление дубля `MAP` и `__ev` из публичных HTML, runtime-сверка хешей Worker/Local, актуальная версия HUD, тиковый `Replay`) и Финальная приёмка `v654`.
 
 ## 3d. Итоги Фазы D (FoW-изоляция, производительность/память, `DecisionGateway` и пересмотр сейва — завершена)
 

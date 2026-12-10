@@ -259,13 +259,16 @@ function ctClutch(b, ct){
     voiceLog("CT", "clutch", b.id, "я один против "+nT+" — "+(want ? "по инфе они на "+C.site+", играю "+C.site : "угадываю "+C.site+", тяну время"));
   } else if(want && want !== C.site){
     if(C.want !== want){ C.want = want; C.wantSince = tick; }
-    if(plantSite || carSite || (deathSite && want === deathSite) || (seenSite && want === seenSite) || tick - C.wantSince > 8*TICK_HZ){   // (v530) «где видели последним» — факт, не колеблется: без выдержки 8 с
+    var swHoldSec = Math.max(4, Math.min(11, 6 + 4 * prof(b, "disc") - 2 * prof(b, "aggr")));
+    if(plantSite || carSite || (deathSite && want === deathSite) || (seenSite && want === seenSite) || tick - C.wantSince > swHoldSec*TICK_HZ){
       C.site = want; C.since = tick;
       voiceLog("CT", "clutchsw"+C.site, b.id, (plantSite ? "плант на "+want : carSite ? "бомба у "+want : deathSite === want ? "наших убили на "+want : "инфа на "+want)+" — иду туда");
     }
   }
   var k = C.site, g = GEO[k], defCtr = siteDefCenter(k);
-  holdGroup([b], {key:"clutch"+k, center:defCtr, rArea:280, rMax:340,
+  var rAreaC = Math.round(240 + 90 * prof(b, "risk"));
+  var rMaxC = Math.round(300 + 110 * (1 - prof(b, "disc") * 0.4));
+  holdGroup([b], {key:"clutch"+k, center:defCtr, rArea:rAreaC, rMax:rMaxC,
     voice:function(bb, r){ if(r.main) voiceLog("CT", "clutchpos"+k+Math.round(r.main.pt.x/60), bb.id, "встаю под "+calloutName(r.main.pt.x, r.main.pt.y).replace(/^на /,"")+(r.open - (r.main ? r.main.wn : 0) < 0.2 ? ", остальные входы закрыты" : "")); }}, "clutch:"+k);
   return true;
 }

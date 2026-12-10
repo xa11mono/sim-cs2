@@ -1,7 +1,7 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
 Дата обновления: 2026-12-10.
-Текущий этап: **Фаза D (`DEF-V6-14`, `DEF-V6-15`, остаток `DEF-V6-13`) завершена; переход к Фазе E (`DEF-V6-16`, `DEF-V6-17`)** (ветка `v654-team-intel-v6` от `a467437`; `v652-x20`/`main` не тронуты).
+Текущий этап: **Фаза E (`DEF-V6-16`, `DEF-V6-17`) завершена; переход к Фазе F (`DEF-V6-18` — Разделы 15, 20) и Финальной приёмке `v654`** (ветка `v654-team-intel-v6` от `a467437`; `v652-x20`/`main` не тронуты).
 
 ## 1. Рабочая точка и правила изоляции
 
@@ -20,7 +20,8 @@
 - **Фаза C:** завершена (`tools/tests/v654_phaseC_team_exec.test.js` `5/5 PASS`, `l0` `8/8 PASS`, `v654_phaseA` `4/4`, `v654_phaseB` `5/5`, `v654_build_parity` `4/4`, `v654_v653_regression_guard` `4/4`, `v653_phase4a` `6/6`, `v653_phase5` `5/5`, `v653_phase7` `4/4` без опережения C4 на Mirage/Ancient, `v653_tactical_execution_lifecycle` `5/5`, `v652_d6_visual_hud_perf` `5/5`, `sim.js check` `EXIT 0`). Пересобраны `dist/*`, `mirage-radar.html`, `ancient-radar.html` и `nadeguess.json`.
 - **Промежуточная визуальная приёмка A–C и патч C+:** завершены (`rebuild/v654-audit/MID_ACCEPTANCE_AC_REPORT.md`): live `:8081` (`plays: 52/108`, `decoded: 108`, `errs: []`, `econNaN: false`, `newC4Seen: 0`), 2D/3D-видео и 12 PNG-кадров Mirage/Ancient проверены лично, замкнутый баланс гранат `3/3` (`22==22`, `21==21`, `20==20`).
 - **Фаза D:** завершена (`tools/tests/v654_phaseD_fow_perf_gateway.test.js` `3/3 PASS`, `engSee._c` `220/220` без расхождений, `--expose-gc` 15к тиков: Mirage `149.9 MB` / Ancient `189.6 MB` против `706–778 MB` baseline `a467437`, `meta_know.js` `hp/blind/slot/c4move` = `0` утечек, `v654_build_parity` `4/4 PASS`, `v654_phaseC` `6/6 PASS`, `T1–T5` `5/5 PASS`, `l0` `8/8 PASS`, `sim.js inv` `EXIT 0`, `sim.js check` `EXIT 0`). Пересобраны все 7 артефактов и `nadeguess.json`.
-- **Следующая точка продолжения:** Фаза E (`DEF-V6-16`: 7 состояний зон включая `lost`, дым ≠ безопасность, 3-уровневая CT FSM, совместный плант/постплант, гипотезы `hunt/flank/save`; `DEF-V6-17`: контекстный ретейк/сейв/клатч, экономика CT, `PROFILES`, 8 сценариев Раздела 18).
+- **Фаза E:** завершена (`tools/tests/v654_phaseE_ct_postplant_retake_save.test.js` `5/5 PASS`, вкл. все 8 сценариев §18 Mirage/Ancient; `v654_phaseD` `3/3` с `heapMb=111 MB`; `v654_phaseC` `6/6`; `v654_phaseB` `5/5`; `v654_phaseA` `4/4`; `v654_build_parity` `4/4`; `v654_v653_regression_guard` `4/4`; `v652_d4` `3/3`; `v653_tactical_execution_lifecycle` `5/5` (`T1–T4` `155.7 с`, `T5` `553.0 с`); `l0` `8/8 PASS`; `meta_know.js` `hp/blind/slot/c4move` `0` утечек; `sim.js inv` `EXIT 0`; `sim.js check` `EXIT 0`). Пересобраны все 7 артефактов и `nadeguess.json`.
+- **Следующая точка продолжения:** Фаза F (`DEF-V6-18` — единый `build-manifest.json`, пересборка всех точек входа, удаление дубля `MAP` и утечки `globalThis.__ev` из публичных сборок, runtime-сверка хешей Worker/Local, актуальная версия HUD, детерминированный тиковый `Replay`) и Финальная приёмка `v654`.
 
 ## 2. Результаты Фазы 0
 

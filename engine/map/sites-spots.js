@@ -270,34 +270,98 @@ function choosePlant(tt){
   if(tt.plantPick) return tt.plantPick;
   var O = sitePlantOptions(tt.site), site = SITES[tt.site], g = GEO[tt.site];
   var ctA = aliveCount("CT"), tA = aliveCount("T");
-  // CT не меньше, чем нас — прячем бомбу от их входа (дефуз под наш огонь);
-  // нас заметно больше — открытый плант, держим снаружи; иначе дефолт
-  var kind = (ctA >= tA && ctA >= 2) ? "safe" : (tA >= ctA + 2) ? "open" : "def";
-  // под молотов: у команды есть молотов на пост-плант, а живых хватает, чтобы
-  // держать снаружи — ставим туда, куда долетит молотов с позиции пост-планта
-  var hasMol = bots.some(function(b){ return b.team === "T" && b.alive && fireNadeCount(b.nades) > 0; });
-  if(hasMol && tA >= 2 && O.molly && hashRand(roundNum*61 + matchNum) < 0.5) kind = "molly";
+  var tsAlive = bots.filter(function(b){ return b.team === "T" && b.alive; });
+  var hasMol = tsAlive.some(function(b){ return fireNadeCount(b.nades) > 0; });
+  var secLeft = typeof ROUND_TIME_SEC === "number" ? (ROUND_TIME_SEC - (simTime - roundStartTime)) : 60;
+  var car = (typeof bomb !== "undefined" && bomb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive) ? bomb.carrier : null;
+
   if(!RMEM._plM || RMEM._plM !== matchNum){ RMEM._plM = matchNum; RMEM._plH = {}; }
   var plHist = RMEM._plH[tt.site] || (RMEM._plH[tt.site] = []);
-  var plantPts = sitePlantPro(tt.site).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); }).slice(0, 6);
-  var pickedPt = O[kind];
-  if(kind !== "molly" && plantPts.length > 1 && g){
-    var wts = plantPts.map(function(c){
-      var w = Math.max(0.08, c.share || 0.1), cz = navOnlyZ(c.x, c.y);
-      if(kind === "safe" && g.ctEntry && !hasLOS(c.x, c.y, g.ctEntry.x, g.ctEntry.y, cz)) w *= 1.6;
-      else if(kind === "open" && g.tEntry && hasLOS(c.x, c.y, g.tEntry.x, g.tEntry.y, cz)) w *= 1.6;
-      var rep = plHist.filter(function(h){ return h.r !== roundNum && roundNum - h.r <= 2 && DM.hypot(c.x - h.x, c.y - h.y) < 35; }).length;
-      if(rep > 0) w *= 0.35;
-      return w;
-    });
-    var wSum = wts.reduce(function(a, v){ return a + v; }, 0);
-    var hrP = hashRand(matchNum * 997 + roundNum * 131 + tt.site.charCodeAt(0) * 17) * wSum;
-    var pi = wts.length - 1;
-    for(var i = 0; i < wts.length; i++){ hrP -= wts[i]; if(hrP <= 0){ pi = i; break; } }
-    pickedPt = {x: plantPts[pi].x, y: plantPts[pi].y};
+
+  // Легальные знания о живых CT (<= 10с) и доступные позиции постпланта tPost
+  var freshCTs = [];
+  if(typeof kvLast === "function"){
+    var BLt = kvLast("T");
+    for(var eidP in BLt){
+      var loP = BLt[eidP], eoP = typeof teamBot === "function" ? teamBot(eidP) : null;
+      if(!eoP || !eoP.alive || eoP.team !== "CT" || tick - loP.tick > 10 * TICK_HZ) continue;
+      freshCTs.push(loP);
+    }
   }
+  var tPosts = [];
+  var rDefMax = (typeof DEFUSE_HEAR === "number" ? DEFUSE_HEAR : 700) - 60;
+  var Psite = POS && POS[tt.site];
+  if(Psite && Psite.tPost && typeof zonePoint === "function"){
+    Psite.tPost.forEach(function(n){
+      var zp = zonePoint(n, site);
+      if(!zp || DM.hypot(zp.x - site.x, zp.y - site.y) > rDefMax + 150) return;
+      var ctOnPost = freshCTs.some(function(c){ return DM.hypot(c.x - zp.x, c.y - zp.y) < 160; });
+      if(!ctOnPost) tPosts.push({ name: n, x: zp.x, y: zp.y, z: zp.z != null ? zp.z : visFloorAt(zp.x, zp.y, site.z) });
+    });
+  }
+
+  var rawPts = sitePlantPro(tt.site).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); }).slice(0, 6);
+  [
+    {pt: O.def, tag: "def"},
+    {pt: O.safe, tag: "safe"},
+    {pt: O.open, tag: "open"},
+    {pt: O.molly, tag: "molly"}
+  ].forEach(function(opt){
+    if(!opt.pt) return;
+    var ex = rawPts.filter(function(p){ return DM.hypot(p.x - opt.pt.x, p.y - opt.pt.y) < 20; })[0];
+    if(ex) ex._prefTag = ex._prefTag || opt.tag;
+    else rawPts.push({ x: opt.pt.x, y: opt.pt.y, share: 0.14, _prefTag: opt.tag });
+  });
+  var plantPts = rawPts.filter(function(c){
+    var cz = c.z != null ? c.z : navOnlyZ(c.x, c.y);
+    return !(typeof inFire === "function" && inFire(c.x, c.y, cz));
+  });
+  if(!plantPts.length) plantPts = [{ x: (O.safe || O.def).x, y: (O.safe || O.def).y, share: 0.2, _prefTag: "safe" }];
+
+  var defPt = O.def || site;
+  var scored = plantPts.map(function(c){
+    var cz = c.z != null ? c.z : visFloorAt(c.x, c.y, site.z);
+    var w = Math.max(0.08, c.share || 0.12);
+    var ctVis = freshCTs.some(function(ct){
+      var ctz = ct.z != null ? ct.z : visFloorAt(ct.x, ct.y, cz);
+      return hasLOS(c.x, c.y, ct.x, ct.y, cz, ctz) && !(typeof smokeBlocks === "function" && smokeBlocks(c.x, c.y, ct.x, ct.y, cz + 40, ctz + 40));
+    });
+    if(ctVis) w *= 0.25;
+    var safeCtEntry = !!(g && g.ctEntry && !hasLOS(c.x, c.y, g.ctEntry.x, g.ctEntry.y, cz));
+    var openTEntry = !!(g && g.tEntry && hasLOS(c.x, c.y, g.tEntry.x, g.tEntry.y, cz));
+    if(safeCtEntry && ctA >= tA) w *= 1.5;
+    else if(openTEntry && tA >= ctA + 1) w *= 1.45;
+
+    // Совместный счёт постпланта: сколько доступных tPost видят бомбу и могут играть на неё
+    var matchingPosts = tPosts.filter(function(p){ return DM.hypot(p.x - c.x, p.y - c.y) <= rDefMax && hasLOS(p.x, p.y, c.x, c.y, p.z, cz); });
+    if(matchingPosts.length >= 2) w *= 1.25;
+    else if(matchingPosts.length === 0 && tPosts.length > 0) w *= 0.6;
+    if(hasMol && tA >= 2 && matchingPosts.some(function(p){ return DM.hypot(p.x - c.x, p.y - c.y) <= NADE_THROW_RANGE * 0.8; })){
+      w *= (c._prefTag === "molly" || (O.molly && DM.hypot(c.x - O.molly.x, c.y - O.molly.y) < 35)) ? 1.75 : 1.2;
+    }
+    if(car){
+      var dCar = DM.hypot(c.x - car.x, c.y - car.y);
+      if(secLeft < 16) w *= (1 / (1 + dCar / 140));
+    }
+    var rep = plHist.filter(function(h){ return h.r !== roundNum && roundNum - h.r <= 2 && DM.hypot(c.x - h.x, c.y - h.y) < 35; }).length;
+    if(rep > 0 && secLeft >= 12) w *= 0.35;
+
+    var candKind = c._prefTag || ((O.molly && hasMol && DM.hypot(c.x - O.molly.x, c.y - O.molly.y) < 35) ? "molly" : safeCtEntry ? "safe" : openTEntry ? "open" : "def");
+    return { pt: { x: c.x, y: c.y }, w: w, kind: candKind, posts: matchingPosts.slice(0, 3).map(function(p){ return p.name; }), safeVis: !ctVis, dCar: car ? DM.hypot(c.x - car.x, c.y - car.y) : DM.hypot(c.x - defPt.x, c.y - defPt.y) };
+  });
+
+  var chosen;
+  if(secLeft < 11){
+    chosen = scored.slice().sort(function(p1, p2){ return (p1.safeVis === p2.safeVis ? 0 : (p1.safeVis ? -1 : 1)) || (p1.dCar - p2.dCar); })[0];
+  } else {
+    var wSum = scored.reduce(function(a, v){ return a + v.w; }, 0);
+    var hrP = hashRand(matchNum * 997 + roundNum * 131 + tt.site.charCodeAt(0) * 17) * wSum;
+    chosen = scored[scored.length - 1];
+    for(var i = 0; i < scored.length; i++){ hrP -= scored[i].w; if(hrP <= 0){ chosen = scored[i]; break; } }
+  }
+  var pickedPt = chosen.pt, kind = chosen.kind;
   plHist.push({r: roundNum, x: pickedPt.x, y: pickedPt.y}); if(plHist.length > 4) plHist.shift();
-  tt.plantPick = {pt: pickedPt, kind: kind};
+  tt.plantPick = {pt: pickedPt, kind: kind, postPlan: chosen.posts};
   logEvent("T: плант "+({safe:"в безопасную точку (не видно со входа CT)", open:"открытый — держим снаружи", def:"дефолтный", molly:"под молотов — сбить дефуз с пост-планта"})[kind]+" на "+tt.site);
   return tt.plantPick;
 }

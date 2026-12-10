@@ -150,9 +150,31 @@ function lookKnowCands(b){
   return out;
 }
 var KNOW_NEAR_SLACK = 60;
+function fakeDefuseLookPt(b){
+  var BL = typeof kvLast === "function" ? kvLast(b.team) : {};
+  var bp = typeof ctBombPos === "function" ? ctBombPos() : null;
+  var bestLo = null, bd = Infinity;
+  for(var eid in BL){
+    var lo = BL[eid], eb = typeof teamBot === "function" ? teamBot(eid) : null;
+    if(!eb || !eb.alive || eb.team === b.team || tick - lo.tick > 10*TICK_HZ) continue;
+    var db = bp ? DM.hypot(lo.x - bp.x, lo.y - bp.y) : 0;
+    if(db > 950) continue;
+    var dSelf = DM.hypot(lo.x - b.x, lo.y - b.y);
+    if(dSelf < bd){ bd = dSelf; bestLo = lo; }
+  }
+  if(bestLo) return (typeof appearFrom === "function" && appearFrom(b, bestLo)) || {x: bestLo.x, y: bestLo.y, z: bestLo.z};
+  if(bp && typeof threatEntrances === "function"){
+    var ent = threatEntrances(b.team, bp, 500)[0];
+    if(ent && ent.pt) return ent.pt;
+  }
+  return bp && bp.site && GEO[bp.site] ? GEO[bp.site].tEntry : null;
+}
 function lookAngleCand(b, moving){
   if(b.roamChecking && b.roamLookPt) return {lvl: LOOK_LEVEL.angle, kind: "roam", pt: b.roamLookPt, sc: 1};
-  if(b.fakeHoldUntil && tick < b.fakeHoldUntil && bomb && bomb.site) return {lvl: LOOK_LEVEL.angle, kind: "fake", pt: GEO[bomb.site].tEntry, sc: 1};
+  if(b.fakeHoldUntil && tick < b.fakeHoldUntil && bomb && bomb.site){
+    var fPt = fakeDefuseLookPt(b);
+    if(fPt) return {lvl: LOOK_LEVEL.angle, kind: "fake", pt: fPt, sc: 1};
+  }
   if(b.post?.lookMoving && b.post.look){
     var check=lookControlPoint(b,b.post.look);
     if(check) return {lvl:LOOK_LEVEL.angle,kind:"post",pt:check,sc:1};

@@ -6,31 +6,46 @@ function ctBrainPlayers(K){
     if(b.defusing) return;
     var role = ctRoleNow(b);   // (18.11) роль погибшего берёт живой ниже по важности (ct-setup)
     if((K.planted || K.ct.preSave) && K.ct.saving){
-      // сейв не на CT-спавне (там T как раз и будут искать), а в месте подальше от
-      // бомбы и от живых T, откуда их не видно; каждый — своё ближайшее такое место
       if(b._saveSpot && tick % 8 === 0 && saveRouteBlockedByEnemy(b)){
-        if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "saveRoute:" + b.id, { commitmentTicks: 64, gain: 3, switchingCost: 1, reason: "враг на пути сейва" }).ok){
+        if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "saveRoute:" + b.id, { commitmentTicks: 64, gain: 3.5, switchingCost: 1, emergency: true, reason: "враг на пути сейва" }).ok){
           retakeSetSaveSpot(b, null);
         }
       }
       if(!b._saveSpot){ retakeSetSaveSpot(b, pickSaveSpot(b)); }
-      if(b.post && taskProp(b.post.tag, "pickupTask") && taskAlive(b)) return;   // (v334, М63) по пути на сейв подбирает оружие — не перебивать
-      var rSvC = setPost(b, b._saveSpot, ctBombPos(), true, "save"); // взгляд — на угол, из-за которого придут от бомбы (изоляция: где бомба — по знанию CT; не знают — без взгляда)
+      if(b.post && taskProp(b.post.tag, "pickupTask") && taskAlive(b)) return;
+      var rSvC = setPost(b, b._saveSpot, ctBombPos(), true, "save");
       if(!rSvC.ok && rSvC.why === "нет пути") retakeSetSaveSpot(b, null);
       return;
     }
-    if(K.ct.bombDown && K.ct.bombWatch.id === b.id){ // (v262, К5) держит выбитую бомбу и при колле
-      if(setPost(b, K.ct.bombWatch.pt, K.ct.bombDown, true, "bombwatch").ok) return; }   // (изоляция) на точку, где бомбу видели
-    if(!K.ct.saving && ctLandPunish(b)) return;   // (v547) и на ретейке («CT выбивают всех, по кому есть инфа» — владелец 10.11); терпит ли ретейк — отклонение (setPost)   // (v343) услышал приземление одного рядом — выходит на него
+    if(K.planted && K.ct.econDamage && !K.ct.saving){
+      if(bombTimeLeftTicks() / TICK_HZ < 9.5){
+        if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpot(b));
+        var rEcSv = setPost(b, b._saveSpot, ctBombPos(), true, "save");
+        if(!rEcSv.ok && rEcSv.why === "нет пути") retakeSetSaveSpot(b, null);
+        return;
+      }
+      var BLe = kvLast("CT"), bestT = null, bestTd = Infinity, bpEc = ctBombPos();
+      for(var eidE in BLe){
+        var loE = BLe[eidE], eoE = teamBot(eidE);
+        if(!eoE || !eoE.alive || eoE.team !== "T" || tick - loE.tick > 10*TICK_HZ) continue;
+        if(bpEc && bombDamageAt(loE.x, loE.y, bpEc) > 0 && DM.hypot(loE.x - bpEc.x, loE.y - bpEc.y) < 380) continue;
+        var ddE = DM.hypot(loE.x - b.x, loE.y - b.y);
+        if(ddE < bestTd){ bestTd = ddE; bestT = loE; }
+      }
+      if(bestT && setPost(b, {x:bestT.x, y:bestT.y, z:bestT.z}, bestT, false, "hunt").ok) return;
+    }
+    if(K.ct.bombDown && K.ct.bombWatch.id === b.id){
+      if(setPost(b, K.ct.bombWatch.pt, K.ct.bombDown, true, "bombwatch").ok) return; }
+    if(!K.ct.saving && ctLandPunish(b)) return;
     if(K.ct.flank && !K.ct.flank.dead && K.ct.flank.id === b.id && !K.ct.saving && flankPost(b, K.ct.flank, K.planted)) return;
-    // (35) ретейк 2 на 3+ — AWP не несут в почти проигранный ретейк: снайпер сейвит
-    if(K.planted && b.primary === "AWP" && K.cts.length === 2 && aliveCount("T") >= 3 && saveWorth("CT")){
+    // Контекстный сейв AWP вместо жёсткого правила 2v3+
+    if(typeof ctAwpShouldSave === "function" ? ctAwpShouldSave(b, K) : (K.planted && b.primary === "AWP" && K.cts.length === 2 && aliveCount("T") >= 3 && saveWorth("CT"))){
       if(b._saveSpot && tick % 8 === 0 && saveRouteBlockedByEnemy(b)){
-        if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "saveRoute:" + b.id, { commitmentTicks: 64, gain: 3, switchingCost: 1, reason: "враг на пути сейва AWP" }).ok){
+        if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "saveRoute:" + b.id, { commitmentTicks: 64, gain: 3.5, switchingCost: 1, emergency: true, reason: "враг на пути сейва AWP" }).ok){
           retakeSetSaveSpot(b, null);
         }
       }
-      if(!b._saveSpot){ retakeSetSaveSpot(b, pickSaveSpot(b)); voiceLog("CT", "awpsave"+b.id, b.id, "2 на "+aliveCount("T")+" — сейвлю AWP"); }
+      if(!b._saveSpot){ retakeSetSaveSpot(b, pickSaveSpot(b)); voiceLog("CT", "awpsave"+b.id, b.id, K.cts.length+" на "+aliveCount("T")+" — сейвлю AWP"); }
       var rAwpS = setPost(b, b._saveSpot, ctBombPos(), true, "save"); if(!rAwpS.ok && rAwpS.why === "нет пути") retakeSetSaveSpot(b, null); return;
     }
     if(K.planted){ retakePost(b, K.cts); return; }
@@ -319,9 +334,10 @@ function ctBrainPlayers(K){
           if(!rRm.ok && rRm.why === "нет пути" && mpp !== GEO.ctMid){ var rRm2 = setPost(b, GEO.ctMid, GEO.ctMidLook, true, "mid"); if(!rRm2.ok && rRm2.why === "нет пути" && b.post && b.post.tag === "mid") clearPost(b); }
         } else {
           // Alley и так закрывают мид и опорники — ротатор ждёт ближе к сайту,
-          // куда T чаще ходят: место ротатора у этого сайта (набор карты: tactics.plays.rotatorHot; Ancient — у A CT Lane,
-          // у B Back Halls); оттуда он и помогает быстрее, и сам держит полезный угол на сайт
-          var hotR = siteHeat.A >= siteHeat.B ? "A" : "B";
+          // куда T чаще ходят или где обнаружено вероятное давление (prep_support):
+          // место ротатора у этого сайта (rotatorHot), оттуда он помогает быстрее и держит полезный угол
+          var prepSiteR = (K.ct.defState === "prep_support" && K.ct.prepSite) ? K.ct.prepSite : null;
+          var hotR = prepSiteR || (siteHeat.A >= siteHeat.B ? "A" : "B");
           var rpn = (MAP.tactics.plays.rotatorHot || {})[hotR];
           var rEnts = [GEO[hotR].tEntry].concat(entryPts(hotR)).concat([SITES[hotR]]);
           var rp = (namedSpot(rpn, SITES[hotR], {team: "CT", see:rEnts, key:"rot"+hotR})) || GEO.rotator;
@@ -345,6 +361,14 @@ function ctBrainPlayers(K){
       if(!(proRolePost(b, "roam", PRO_ROLE.roam212, dcR, GEO[ko2].tEntry, "anchor2"+ko2)))
       groupPost([b], dcR, GEO[ko2].tEntry, "anchor2"+ko2, {team: "CT", rMin:70, rMax:230, minGap:60, see:[GEO[ko2].tEntry], hideFrom:[GEO[ko2].tStage],
         cross: apR ? {from:apR, pt:GEO[ko2].tEntry} : null});
+    }
+    else if(role === "roamer" && K.ct.defState === "prep_support" && K.ct.prepSite && !b._sawEnemy && !K.cts.some(function(o){ return ctRoleRead(o) === "rotator"; })){
+      var psRoam = K.ct.prepSite, rpnRm = (MAP.tactics.plays.rotatorHot || {})[psRoam];
+      var rmEnts = [GEO[psRoam].tEntry].concat(entryPts(psRoam)).concat([SITES[psRoam]]);
+      var rmPt = (namedSpot(rpnRm, SITES[psRoam], {team: "CT", see:rmEnts, key:"rot"+psRoam})) || GEO.rotator;
+      var rmLk = lookFrom(rmPt, rmEnts, SITES[psRoam], b);
+      var rRmP = setPost(b, rmPt, rmLk, true, "rotator");
+      if(!rRmP.ok && rRmP.why === "нет пути" && b.post && b.post.tag === "rotator") clearPost(b);
     }
     // роумер — свой маршрут (пост роли). (v136) Раньше снимал ЛЮБОЙ пост каждый тик — временные затеи чередовались с ним.
     // (v378) снимает только то, что ниже его роли или кончилось — арбитр места

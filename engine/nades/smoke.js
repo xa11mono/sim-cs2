@@ -338,7 +338,8 @@ function sectorCoverageEval(site, team){
   });
   var total = posList.length;
   var riskDen = Math.max(1, total);
-  var residualRisk = Math.min(1, (open.length + 0.5 * expiring.length + 0.25 * pending.length) / riskDen);
+  // (v654 Фаза E, Раздел 7) Смок снижает дальний риск, но не обнуляет его (прошив/пуш сквозь дым оставляет >= 0.18 остаточного риска)
+  var residualRisk = Math.min(1, (open.length + 0.55 * expiring.length + 0.35 * pending.length + 0.18 * covered.length) / riskDen);
   return {
     site: site, total: total,
     covered: covered, expiring: expiring, pending: pending, open: open,

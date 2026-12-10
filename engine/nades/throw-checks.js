@@ -116,7 +116,7 @@ function assignNadeDo(b, type, target, why, opts){
   // (D4, E3) Проверка риска ослепления сражающегося/непредупреждённого союзника перед назначением флешки
   if(type === "flash" && !opts.forC && typeof flashTeammateRisk === "function"){
     var fr = flashTeammateRisk(b, target, 96);
-    if(fr.severe && !(/под пик|под заход|под выход|компенсац/.test(String(why||"")) && fr.victims.every(function(v){ return !v.inFight; }))){
+    if(fr.severe && !((opts.goal === "flash_peek" || /под пик|под заход|под выход|компенсац/.test(String(why||""))) && fr.victims.every(function(v){ return !v.inFight; }))){
       nadeFail("ownZone", "риск ослепить своего в бою");
       return {ok: false, why: "риск ослепить своего в бою"};
     }
@@ -466,7 +466,8 @@ function updateNadeTask1(b){
     // (v359, р7) T уже на сайте выхода, а точка броска позади — задание снимается: с взятого сайта назад за гранатой не уходят
     if(t.lineup && t.from && b.team === "T" && teamTac.T && SITES[teamTac.T.site] && bomb.state !== "planted"){
       var Sx = SITES[teamTac.T.site], dB = DM.hypot(b.x-Sx.x, b.y-Sx.y);
-      if((onSite(Sx, b.x, b.y) || dB < 450) && DM.hypot(t.from.x-Sx.x, t.from.y-Sx.y) > dB + 200){ nadeTaskEnd(b, "сайт взят, точка позади", 1, true); return; }
+      var inSitePush = onSite(Sx, b.x, b.y) || (teamTac.T.phase !== "setup" && dB < 240);
+      if(inSitePush && DM.hypot(t.from.x-Sx.x, t.from.y-Sx.y) > dB + 200){ nadeTaskEnd(b, "сайт взят, точка позади", 1, true); return; }
     }
     var d = DM.hypot(t.x-b.x, t.y-b.y);
     if(t.type === "smoke" && smokeCovered(t.x, t.y, b.team, t.z)){ nadeTaskEnd(b, "дым уже стоит", 0); return; }

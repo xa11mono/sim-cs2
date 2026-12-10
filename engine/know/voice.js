@@ -97,7 +97,7 @@ function teamPropose(b, m){
   var T = teamOf(b.team);
   if(teamCovered(T, m)) return;
   // своя ещё не сказанная фраза о той же зоне — дополняется (успел увидеть второго)
-  var V = b.voice;
+  var V = b.voice; if(!V) return;
   for(var i = 0; i < V.pending.length; i++){
     var p = V.pending[i];
     if(p.kind === m.kind && p.zone === m.zone && p.kind !== "hear" && p.kind !== "igl" && p.kind !== "script" && p.kind !== "flash"){
@@ -181,7 +181,55 @@ function teamDeath(att, vic){
     vic.voice.diedAt = tick; teamPropose(vic, {kind: "hear", afterDeath: true, zone: zS, sound: "shots", count: 1}); return;
   }
   vic.voice.diedAt = tick;
+  teamReleasePosition(vic);
   teamPropose(vic, {kind: "death", zone: B.last.zone, enemy: att.id, awp: B.last.weapon === "AWP"});
+}
+
+// (v654 Фаза E, Разделы 6/8) Учёт занятых позиций и открытых запросов помощи внутри команды
+function teamClaimPosition(b, pt, tag){
+  if(!b || !b.team || !pt) return null;
+  var T = teamOf(b.team);
+  if(!T.claimedPositions) T.claimedPositions = {};
+  var zn = typeof zoneIdAt === "function" ? zoneIdAt(pt.x, pt.y) : null;
+  T.claimedPositions[b.id] = { x: pt.x, y: pt.y, z: pt.z != null ? pt.z : b.z, zone: zn, tag: String(tag || ""), since: tick };
+  return T.claimedPositions[b.id];
+}
+function teamReleasePosition(b){
+  if(!b || !b.team) return;
+  var T = teamOf(b.team);
+  if(T && T.claimedPositions && T.claimedPositions[b.id]) delete T.claimedPositions[b.id];
+}
+function teamRequestHelp(b, kind, target, urgency){
+  if(!b || !b.alive || !b.team) return null;
+  var T = teamOf(b.team);
+  if(!T.openRequests) T.openRequests = {};
+  var kStr = String(kind || "support"), tStr = String(target || "site");
+  var reqId = b.id + ":" + kStr + ":" + tStr;
+  var ex = T.openRequests[reqId];
+  if(ex && tick - ex.tick < 8 * TICK_HZ){
+    ex.urgency = Math.max(ex.urgency || 0, Number(urgency) || 0);
+    return reqId;
+  }
+  T.openRequests[reqId] = { id: reqId, askerId: b.id, kind: kStr, target: tStr, urgency: +(Number(urgency) || 0.5).toFixed(2), tick: tick, ttl: 8 * TICK_HZ, responders: {} };
+  return reqId;
+}
+function teamRespondHelp(b, reqId, answer){
+  if(!b || !b.alive || !b.team || !reqId) return false;
+  var T = teamOf(b.team), req = T && T.openRequests && T.openRequests[reqId];
+  if(!req) return false;
+  if(!req.responders) req.responders = {};
+  req.responders[b.id] = answer === "yes" ? "yes" : "no";
+  return true;
+}
+function teamOpenRequests(team){
+  var T = teamOf(team), out = [];
+  if(!T || !T.openRequests) return out;
+  Object.keys(T.openRequests).forEach(function(id){
+    var r = T.openRequests[id], ab = teamBot(r.askerId);
+    if(!ab || !ab.alive || tick - r.tick > (r.ttl || 8 * TICK_HZ)){ delete T.openRequests[id]; return; }
+    out.push(r);
+  });
+  return out;
 }
 
 // ---------- канал команды ----------
@@ -192,6 +240,18 @@ function teamHeardDied(team, n){
 }
 function teamChannel(T){
   var mates = bots.filter(function(b){ return b.team === T.team; });
+  if(T.openRequests){
+    Object.keys(T.openRequests).forEach(function(rid){
+      var rq = T.openRequests[rid], ab = teamBot(rq.askerId);
+      if(!ab || !ab.alive || tick - rq.tick > (rq.ttl || 8 * TICK_HZ)) delete T.openRequests[rid];
+    });
+  }
+  if(T.claimedPositions){
+    Object.keys(T.claimedPositions).forEach(function(bid){
+      var cb = teamBot(bid);
+      if(!cb || !cb.alive) delete T.claimedPositions[bid];
+    });
+  }
   // готовые фразы — в очередь
   mates.forEach(function(b){
     var V = b.voice; if(!V) return;

@@ -197,6 +197,12 @@ test("Phase D.2 (DEF-V6-15): паритет engSee._c, инвалидация к
     });
   })()`);
   const elapsedMs = Date.now() - t0;
+  try {
+    const v8 = require("node:v8");
+    const vm = require("node:vm");
+    v8.setFlagsFromString("--expose_gc");
+    vm.runInNewContext("gc")();
+  } catch (_) {}
   const heapMb = Math.round(process.memoryUsage().heapUsed / (1024 * 1024));
   const p = JSON.parse(res);
 
@@ -209,7 +215,7 @@ test("Phase D.2 (DEF-V6-15): паритет engSee._c, инвалидация к
   assert.equal(p.wpmAfterBumpGv, true);
   assert.equal(p.hasRtBefore, true);
   assert.equal(p.hasRtAfterMatch, false);
-  assert.ok(heapMb < 420, "heap после 15k тиков не должен расти как в baseline 706-778 MB, получено: " + heapMb + " MB");
+  assert.ok(heapMb < 280, "живой heap после GC и 15k тиков не должен расти как в baseline 706-778 MB, получено: " + heapMb + " MB");
   console.log("Phase D.2 15k ticks:", { elapsedMs, heapMb, compared: p.compared, maxSpotN: p.maxSpotN, maxWpmN: p.maxWpmN });
 });
 

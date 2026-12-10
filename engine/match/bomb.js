@@ -387,26 +387,35 @@ function bombTick(){
       else if(cand && cand.fakeHoldUntil && tick < cand.fakeHoldUntil){ /* после фейка держит угол */ }
       else if(cand && tick >= (cand.defuseCooldownUntil||0) && (!cand._sawEnemy || bombTimeLeftTicks() < dTicks+64)){
         var tLeftAlive = bots.some(function(o){ return o.team==="T" && o.alive; });
-        // фейк-дефуз (план §8): если T живы и время с запасом — сначала "тапнуть"
-        // дефуз, чтобы T на звук выглянули, и встретить их, стоя с прицелом на угол
-        // (тактика 30.10, задание владельца: «фейк-дефуз — не обязательный и не случайный, только при подходящих условиях»; PRO_PLAY 6ж)
-        // было: монетка 55 %. Теперь по тому, что CT знает: фейк имеет смысл, только если T могут успеть сорвать дефуз — кто-то из живых T
-        // по знанию команды (≤ 8 с) ближе к бомбе, чем пробежит за время дефуза, или о ком-то из живых нет свежей инфы (угол не проверен —
-        // вслепую не дефузят, тапают и ждут пик). Все T известны далеко — фейк бесполезен, дефуз сразу
-        var doFake = tLeftAlive && !bomb.fakeDone && bombTimeLeftTicks() > dTicks + 5*TICK_HZ;
-        if(doFake){ doFake = ctDefuseThreat(dTicks); }
-        if(doFake){
-          bomb.fakeDone = true;
-          cand.fakeUntil = tick + 26; cand.fakeHoldUntil = tick + 26 + 110;
-          movePath(cand, [], "bomb", 0);
-          soundEv("sndBomb", "defuse", cand.baseX, cand.baseY);
-          defuseSound(cand);
-          logEvent(cand.id+" фейк-дефуз — ловит пик на звук");
-        } else if(!DEMOV.on){   // (v571) раунд из демки: дефуз — по демке (demo)
-          cand.defusing = true; cand.defuseUntil = tick + dTicks; soundEv("sndBomb", "defuse", cand.baseX, cand.baseY);
-          movePath(cand, [], "bomb", 0);
-          defuseSound(cand);
-          logEvent(cand.id+" дефузит"+(cand.kit?" с китом (5с)":" без кита (10с)")+"…");
+        var smokePending = tLeftAlive && !smokeCovered(bomb.x, bomb.y, "CT", bomb.z) && (
+          (typeof nadeFlags !== "undefined" && nadeFlags.defSmoke && tick - nadeFlags.defSmoke < 2.2*TICK_HZ) ||
+          (typeof nadesInAir !== "undefined" && (nadesInAir || []).some(function(n){
+            if(n.type !== "smoke" || n.team !== "CT") return false;
+            var nx = n.tx != null ? n.tx : n.aimX, ny = n.ty != null ? n.ty : n.aimY;
+            return nx != null && DM.hypot(nx - bomb.x, ny - bomb.y) < 150;
+          }))
+        );
+        if(smokePending && bombTimeLeftTicks() > dTicks + 2.5*TICK_HZ){
+          /* ждём раскрытия брошенного смока на бомбу */
+        } else {
+          var inSmokeNow = smokeCovered(bomb.x, bomb.y, "CT", bomb.z);
+          var hasCoverMate = bots.some(function(o){ return o !== cand && o.alive && o.team === "CT" && DM.hypot(o.x - bomb.x, o.y - bomb.y) < 550; });
+          var doFake = tLeftAlive && !bomb.fakeDone && bombTimeLeftTicks() > dTicks + 5*TICK_HZ;
+          if(doFake){ doFake = ctDefuseThreat(dTicks); }
+          if(doFake && inSmokeNow && hasCoverMate && prof(cand, "disc") < 0.75) doFake = false;
+          if(doFake){
+            bomb.fakeDone = true;
+            cand.fakeUntil = tick + 26; cand.fakeHoldUntil = tick + 26 + 110;
+            movePath(cand, [], "bomb", 0);
+            soundEv("sndBomb", "defuse", cand.baseX, cand.baseY);
+            defuseSound(cand);
+            logEvent(cand.id+" фейк-дефуз — ловит пик на звук");
+          } else if(!DEMOV.on){   // (v571) раунд из демки: дефуз — по демке (demo)
+            cand.defusing = true; cand.defuseUntil = tick + dTicks; soundEv("sndBomb", "defuse", cand.baseX, cand.baseY);
+            movePath(cand, [], "bomb", 0);
+            defuseSound(cand);
+            logEvent(cand.id+" дефузит"+(cand.kit?" с китом (5с)":" без кита (10с)")+(inSmokeNow?" в смоке":"")+"…");
+          }
         }
       }
     }

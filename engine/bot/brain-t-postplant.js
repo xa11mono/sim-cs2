@@ -115,7 +115,8 @@ function tBrainPostplant(K){
     // CT не идут на ретейк: после планта прошло 15с+, у бомбы и на подходах их
     // не видели и не слышали 10с, и их меньше нас — похоже на сейв
     var ctNearB = intelEstimate("T", bomb.x, bomb.y, 1200, 10*TICK_HZ);
-    var ctSaving = tick - bomb.plantTick > 15*TICK_HZ && (ctNearB.seen + ctNearB.heard) === 0 && aliveCount("CT") < K.ts.length;
+    var tHyp = typeof threatIntentHypotheses === "function" ? threatIntentHypotheses("T") : null;
+    var ctSaving = (tHyp ? tHyp.save >= 0.5 : (tick - bomb.plantTick > 12*TICK_HZ)) && (ctNearB.seen + ctNearB.heard) === 0 && aliveCount("CT") < K.ts.length;
     if(ctSaving && bombTimeLeftTicks() > 12*TICK_HZ){
       var hunters = group.filter(function(b){ return b.tRole==="entry" || b.tRole==="support"; });
       // где CT вероятнее всего прячутся: раньше было всего 2-3 фиксированные

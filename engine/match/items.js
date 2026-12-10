@@ -233,6 +233,9 @@ function pickValue(b, k){
   if(k === "AWP"){
     var teamAwp = bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.primary === "AWP"; });
     if(teamAwp) return weaponValue("AK") - 1;
+    var ecoSlack = typeof teamNextRoundEcoSlack === "function" ? teamNextRoundEcoSlack(b.team) : 2000;
+    var needAwpNext = ecoSlack < 2500 && !teamAwp && ((typeof teamSaving === "function" && teamSaving(b.team)) || (roundState === "ending"));
+    if(needAwpNext) return weaponValue("AK") + 1.0;
     if(b.team === "T" && b.money >= WEAPONS.AWP.price) return weaponValue("AK") - 0.5;
     if(b.team === "CT" && !isSniper(b)) return weaponValue("AK") - 0.5;
   }
@@ -362,7 +365,13 @@ function weaponPickupTick(){
       var d = DM.hypot(G.x-b.x, G.y-b.y); if(d < bd){ bd = d; best = G; }
     });
     if(!best) return;
-    var danger = intelEstimate(b.team, best.x, best.y, 450, (savingNow ? 5 : 3)*TICK_HZ).n > 0;
+    if(savingNow && bomb && bomb.state === "planted"){
+      var bpPick = typeof ctBombPos === "function" ? ctBombPos() : null;
+      if(bpPick && bombDamageAt(best.x, best.y, bpPick) > 0 && bombTimeLeftTicks()/TICK_HZ < 9) return;
+    }
+    var ziG = typeof bzOf === "function" ? bzOf(best.x, best.y, true, best.z) : -1;
+    var belRisk = (ziG >= 0 && typeof beliefCount === "function") ? beliefCount(b.team, [ziG]) : 0;
+    var danger = intelEstimate(b.team, best.x, best.y, 450, (savingNow ? 5 : 3)*TICK_HZ).n > 0 || (savingNow && belRisk >= 0.65);
     if(danger) return;
     b._pdT = tick + 16;
     if(!pickDetour(b, best)) return;

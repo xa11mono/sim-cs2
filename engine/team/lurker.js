@@ -412,20 +412,47 @@ function siteAssess(team, k){
   });
   var allyTook = !!(allyOn && near === 0);
   var level = near ? "held" : (allyTook || unknown === 0) ? "empty" : unknown === 1 ? "weak" : "held";
-  return {unknown: unknown, near: near, level: level, confirmed: level === "empty" && (siteConfirmed(team, k) || (allyTook && !smokeCovered(S.x, S.y, team))), allyTook: allyTook};
+  var P = POS[k], smokedApproaches = 0;
+  if(smokes.length > 0 && P && P.ctRetake){
+    var CZs = CLEARZ[team] || {}, Ss = SITES[k];
+    P.ctRetake.forEach(function(n){
+      var p = zonePoint(n, Ss); if(!p) return;
+      var z = zoneIdAt(p.x, p.y), c = z && CZs[z];
+      var fr = !!(c && c.round === roundNum && tick - c.tick <= CLR_POS_SEC*TICK_HZ);
+      var al = bots.some(function(o){ return o.alive && o.team === team && zoneIdAt(o.x, o.y) === z; });
+      if(!fr && !al && smokeCovered(p.x, p.y, team)) smokedApproaches++;
+    });
+  }
+  var confirmed = false;
+  if(level === "empty"){
+    var zSite = zoneIdAt(S.x, S.y);
+    var zStSite = zSite && typeof zoneState === "function" ? zoneState(team, zSite) : null;
+    var siteCompromised = !!(zStSite && (zStSite.flags.enemy || zStSite.flags.lost));
+    confirmed = !siteCompromised && (siteConfirmed(team, k) || (allyTook && !smokeCovered(S.x, S.y, team)));
+  }
+  return {
+    unknown: unknown, near: near, level: level,
+    confirmed: confirmed,
+    allyTook: allyTook, smokedApproaches: smokedApproaches
+  };
 }
-// (00_PLAN, пакет тактики, ответ владельца 2 от 04.11: «три уровня — не проверен / вероятно пуст / подтверждённо пуст; одна чистая точка — мало;
-// проверены основные позиции, подходы неизвестны — занимать осторожно; подходы проверены или закрыты дымом / своими — можно ставить; пусто = нет
-// неустранённых угроз») подтверждённо пуст — для T: все основные позиции сайта (набор карты pos.tClear) проверены командой в этом раунде за
-// CLR_POS_SEC («чекнул — пусто», markClear), и каждый подход CT (pos.ctRetake) проверен так же, закрыт дымом или там стоит свой.
-// Точки — данные набора карты, не код
+// (00_PLAN, пакет тактики, ответ владельца 2 от 04.11 + v654 Раздел 7): дым НЕ означает безопасность зоны или подхода — подход подтверждён только проверкой глазами или живым союзником
 function siteConfirmed(team, k){
   var P = POS[k], CZ = CLEARZ[team] || {}, S = SITES[k]; if(!P || !P.tClear || !P.tClear.length) return false;
   var fresh = function(n){ var p = zonePoint(n, S); if(!p) return true; var z = zoneIdAt(p.x, p.y), c = z && CZ[z];
     return !!(c && c.round === roundNum && tick - c.tick <= CLR_POS_SEC*TICK_HZ); };
   if(!P.tClear.every(fresh)) return false;
-  return (P.ctRetake || []).every(function(n){ var p = zonePoint(n, S); if(!p) return true; var z = zoneIdAt(p.x, p.y);
-    return fresh(n) || smokeCovered(p.x, p.y, team) || bots.some(function(o){ return o.alive && o.team === team && zoneIdAt(o.x, o.y) === z; }); });
+  return (P.ctRetake || []).every(function(n){
+    var p = zonePoint(n, S); if(!p) return true; var z = zoneIdAt(p.x, p.y);
+    var zSt = z && typeof zoneState === "function" ? zoneState(team, z) : null;
+    if(zSt && (zSt.flags.enemy || zSt.flags.lost)) return false;
+    var allyCovers = bots.some(function(o){
+      if(!o.alive || o.team !== team) return false;
+      if(zoneIdAt(o.x, o.y) === z) return true;
+      return (o.blindUntil || 0) <= tick && DM.hypot(o.x - p.x, o.y - p.y) < 380 && hasVision(o.x, o.y, p.x, p.y, o.z, p.z);
+    });
+    return fresh(n) || allyCovers;
+  });
 }
 // IGL не идеален: примерно в четверти случаев повод для колла (соло, пустой
 // сайт, стак) он пропускает — решение принимается один раз на повод за раунд

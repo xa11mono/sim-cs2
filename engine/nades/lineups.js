@@ -162,7 +162,7 @@ function tSoloThrower(){
           var n = nadeTotalCount(b.nades);
           // кто ближе к сайту выхода (точки броска гранат выхода — там же), тот и раскидчик: дальний не успеет
           return {b:b, n:n, s:n + (b.tRole === "support" ? 0.5 : b.tRole === "igl" ? 0.25 : 0) - dS/800}; })
-        .filter(function(c){ var S = teamTac.T && SITES[teamTac.T.site]; return c.n >= 3 && !(S && (onSite(S, c.b.x, c.b.y) || DM.hypot(c.b.x-S.x, c.b.y-S.y) < 450)); })   // уже на сайте — назад за гранатами не пойдёт
+        .filter(function(c){ var S = teamTac.T && SITES[teamTac.T.site]; return c.n >= 3 && !(S && (onSite(S, c.b.x, c.b.y) || (teamTac.T.phase !== "setup" && DM.hypot(c.b.x-S.x, c.b.y-S.y) < 240))); })   // уже на сайте — назад за гранатами не пойдёт
         .sort(function(a, c){ return c.s - a.s; })[0];
       if(C){ F = C.b.id; voiceLog("T", "solonade"+roundNum, C.b.id, "раскид на мне — пикайте под гранаты"); }
     }
@@ -279,7 +279,7 @@ function lineupTick(){
       var S = spotOf(b); if(!S || (!(L.pro && L.grp) && !npCanUse(b, luRealType(b), luM, luZ))) return false;
       var F = S.from; return DM.hypot(b.x-F.x, b.y-F.y) < maxD && pathLenTo(b, F.x, F.y) < maxD && !luBehind(b, F) && !luPathUnsafe(b, F); };
     // (v359, р7) кто уже стоит на сайте T (взял его) — с сайта за гранатой назад не уходит
-    var onTSite = function(b){ var S = L.team === "T" && tt && SITES[tt.site]; return !!S && (onSite(S, b.x, b.y) || DM.hypot(b.x-S.x, b.y-S.y) < 450) && DM.hypot(L.from.x-S.x, L.from.y-S.y) > DM.hypot(b.x-S.x, b.y-S.y) + 200; };
+    var onTSite = function(b){ var S = L.team === "T" && tt && SITES[tt.site]; return !!S && (onSite(S, b.x, b.y) || (tt.phase !== "setup" && DM.hypot(b.x-S.x, b.y-S.y) < 240)) && DM.hypot(L.from.x-S.x, L.from.y-S.y) > DM.hypot(b.x-S.x, b.y-S.y) + 200; };
     var cand = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !(b.nadeQueue && b.nadeQueue.length) && !onTSite(b); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
     // (v429) запланированную цель кидает её хозяин по плану гранат. (00_PLAN п.7, ответ владельца 5, 05.11: «кидает тот, у кого есть граната,
     // бросок и маршрут не ломается, успевает») хозяин сейчас не может (занят, далеко, не по пути) — кидает тот, кто может (есть граната,
@@ -515,7 +515,8 @@ var LU_DETOUR_MIN = 250;
 function luBehind(b, F){
   if(b && F && b.team === "T" && typeof teamTac !== "undefined" && teamTac.T && SITES[teamTac.T.site] && !(bomb && bomb.state === "planted")){
     var Sx = SITES[teamTac.T.site], dB = DM.hypot(b.x - Sx.x, b.y - Sx.y);
-    if((onSite(Sx, b.x, b.y) || dB < 450) && DM.hypot(F.x - Sx.x, F.y - Sx.y) > dB + 200) return true;
+    var inSitePush = onSite(Sx, b.x, b.y) || (teamTac.T.phase !== "setup" && dB < 240);
+    if(inSitePush && DM.hypot(F.x - Sx.x, F.y - Sx.y) > dB + 200) return true;
   }
   var P = b.post; if(!P || b.atPost || taskProp(P.tag, "lineupTask")) return false;
   var mF = pathLenTo(b, F.x, F.y), mP = pathLenTo(b, P.x, P.y);

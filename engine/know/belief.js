@@ -130,3 +130,209 @@ function beliefCount(team, zoneList){
 // каждого врага для команды team ({id: {x, y, z?, tick, src}}; пишут только хозяева: intelPush 190, сброс 200, beliefTick 240). Значение то же,
 // что прежнее чтение beliefLast[team] || {} (Э1); только чтение — решения не пишут в него (проверка сборки)
 function kvLast(team){ return beliefLast[team] || {}; }
+
+// (v654 Фаза E, Раздел 7) Единая модель 7 состояний зон команды:
+// unknown, controlled, cleared, suspected, isolated (дым/огонь), enemy, lost.
+// Состояния могут сочетаться; дым НИКОГДА не делает зону безопасной или проверенной.
+function beliefWorldSig(team){
+  var bSum = 0;
+  for(var bi = 0; bi < bots.length; bi++){
+    var bo = bots[bi];
+    if(bo && bo.alive) bSum += ((bi + 1) * 131 + Math.round(bo.x) * 7 + Math.round(bo.y) * 13 + ((bo.blindUntil || 0) > tick ? 3 : 0));
+  }
+  var kvSum = 0, BLs = typeof kvLast === "function" ? kvLast(team) : null;
+  if(BLs){
+    for(var eid in BLs){
+      var lo = BLs[eid];
+      if(lo) kvSum = (kvSum * 31 + Math.round(lo.x || 0) * 3 + Math.round(lo.y || 0) * 5 + (lo.tick || 0)) | 0;
+    }
+  }
+  var sigLen = (teamIntel && teamIntel[team] && teamIntel[team].sig) ? teamIntel[team].sig.length : 0;
+  var czLen = 0, czSum = 0, czMap = (typeof CLEARZ !== "undefined" && CLEARZ[team]) ? CLEARZ[team] : null;
+  if(czMap){
+    for(var zk in czMap){
+      czLen++;
+      if(czMap[zk] && czMap[zk].tick != null) czSum = (czSum + (czMap[zk].tick | 0)) | 0;
+    }
+  }
+  var bSt = (typeof bomb !== "undefined" && bomb) ? bomb.state : "";
+  return tick + "|" + matchNum + "|" + roundNum + "|" + smokes.length + "|" + fires.length + "|" + sigLen + "|" + czLen + "|" + czSum + "|" + kvSum + "|" + bSt + "|" + bSum;
+}
+function zoneState(team, zid){
+  if(!team || !zid || !BZ || !BZ.idx) return { zid: zid || null, zi: -1, primary: "unknown", flags: { unknown: true, controlled: false, cleared: false, suspected: false, isolated: false, enemy: false, lost: false }, mass: 0, allyCount: 0, smoked: false, reachable: false };
+  var zi = BZ.idx[zid];
+  if(zi === undefined) return { zid: zid, zi: -1, primary: "unknown", flags: { unknown: true, controlled: false, cleared: false, suspected: false, isolated: false, enemy: false, lost: false }, mass: 0, allyCount: 0, smoked: false, reachable: false };
+  var cSig = beliefWorldSig(team);
+  var zc = zoneState._c || (zoneState._c = { sig: "", by: {} });
+  if(zc.sig !== cSig){ zc.sig = cSig; zc.by = {}; }
+  var ck = team + "|" + zid;
+  if(zc.by[ck]) return zc.by[ck];
+  var c = BZ.cent[zi] || { x: 0, y: 0, z: ZONE_Z[zid] || 0 };
+  var cz = c.z != null ? c.z : (ZONE_Z[zid] || 0);
+  var BL = kvLast(team), CZ = (typeof CLEARZ !== "undefined" && CLEARZ[team]) ? CLEARZ[team] : {};
+  var clrRec = CZ[zid] && CZ[zid].round === roundNum ? CZ[zid] : null;
+  var lastClearTick = Math.max(
+    clrRec ? clrRec.tick : -1e9,
+    (typeof LAST_CLEAR !== "undefined" && LAST_CLEAR[team] && LAST_CLEAR[team][zi] != null) ? LAST_CLEAR[team][zi] : -1e9
+  );
+  var seeWin = (typeof SITE_SEEN_SEC === "number" ? SITE_SEEN_SEC : 8) * TICK_HZ;
+  var clrWin = (typeof CLR_POS_SEC === "number" ? CLR_POS_SEC : 6) * TICK_HZ;
+
+  var enemy = false, latestEnemyTick = -1e9;
+  for(var eid in BL){
+    var lo = BL[eid], eb = teamBot(eid);
+    if(!eb || !eb.alive || eb.team === team || !lo) continue;
+    if(tick - lo.tick > seeWin) continue;
+    var lz = typeof zoneIdAt === "function" ? zoneIdAt(lo.x, lo.y) : null;
+    if(lz === zid && (!clrRec || clrRec.tick <= lo.tick)){
+      enemy = true;
+      if(lo.tick > latestEnemyTick) latestEnemyTick = lo.tick;
+    }
+  }
+
+  var allyCount = 0, allyWatch = false;
+  for(var ai = 0; ai < bots.length; ai++){
+    var ao = bots[ai];
+    if(!ao || !ao.alive || ao.team !== team) continue;
+    if(typeof zoneIdAt === "function" && zoneIdAt(ao.x, ao.y) === zid) allyCount++;
+  }
+  if(!enemy && allyCount === 0 && typeof hasVision === "function"){
+    var eyeStd = typeof VIS_EYE !== "undefined" ? VIS_EYE.stand : 52;
+    for(var wi = 0; wi < bots.length; wi++){
+      var wo = bots[wi];
+      if(!wo || !wo.alive || wo.team !== team) continue;
+      if((wo.blindUntil || 0) <= tick && DM.hypot(wo.x - c.x, wo.y - c.y) < 420){
+        var oEz = (typeof visBotZ === "function" ? visBotZ(wo) : (wo.z || 0)) + eyeStd;
+        if(hasVision(wo.x, wo.y, c.x, c.y, oEz, cz + 38)){ allyWatch = true; break; }
+      }
+    }
+  }
+  var controlled = !enemy && (allyCount > 0 || allyWatch);
+  var cleared = !enemy && ((clrRec && tick - clrRec.tick <= clrWin) || (lastClearTick > roundStartTick && tick - lastClearTick <= 6 * TICK_HZ));
+
+  var lastAllyDeath = -1e9;
+  var sg = teamIntel && teamIntel[team] && teamIntel[team].sig;
+  if(sg){
+    for(var si = sg.length - 1; si >= 0; si--){
+      var s = sg[si];
+      if(tick - s.tick > 18 * TICK_HZ) break;
+      if(s.type === "died"){
+        var dz = typeof zoneIdAt === "function" ? zoneIdAt(s.x, s.y) : null;
+        if(dz === zid){ lastAllyDeath = s.tick; break; }
+      }
+    }
+  }
+  var mass = typeof beliefMass === "function" ? beliefMass(team, [zi]) : 0;
+  var reachable = typeof reachPossible === "function" ? reachPossible(team, zi) : true;
+  var lostByDeath = lastAllyDeath > roundStartTick && !controlled && lastClearTick <= lastAllyDeath;
+  var lostByRecap = lastClearTick > roundStartTick && !controlled && !cleared && (enemy || (reachable && mass >= 0.25));
+  var lost = lostByDeath || lostByRecap;
+
+  var smoked = typeof smokeCovered === "function" ? smokeCovered(c.x, c.y, team, cz) : false;
+  var fired = typeof inFire === "function" ? inFire(c.x, c.y, cz) : false;
+  var isolated = !!(smoked || fired);
+
+  var foeTeam = team === "CT" ? "T" : "CT";
+  var foeAlive = typeof aliveCount === "function" ? aliveCount(foeTeam) : 0;
+  var suspected = !enemy && foeAlive > 0 && (mass >= 0.18 || (reachable && !controlled && !cleared && (tick - lastClearTick > 8 * TICK_HZ)));
+  var unknown = !controlled && !cleared && !enemy && !lost && !suspected;
+
+  var primary = enemy ? "enemy" : lost ? "lost" : controlled ? "controlled" : cleared ? "cleared" : suspected ? "suspected" : isolated ? "isolated" : "unknown";
+  return (zc.by[ck] = {
+    zid: zid, zi: zi, primary: primary,
+    flags: { unknown: unknown, controlled: controlled, cleared: cleared, suspected: suspected, isolated: isolated, enemy: enemy, lost: lost },
+    mass: +mass.toFixed(3), allyCount: allyCount, smoked: smoked, reachable: reachable
+  });
+}
+function zoneStates(team){
+  var out = {};
+  if(!BZ || !BZ.ids) return out;
+  for(var i = 0; i < BZ.ids.length; i++) out[BZ.ids[i]] = zoneState(team, BZ.ids[i]);
+  return out;
+}
+
+// (v654 Фаза E, Раздел 12) Динамическая модель гипотез о намерениях противника (FoW-легально)
+function threatIntentHypotheses(team){
+  var res = { defendBomb: 0, hunt: 0, flank: 0, hold: 0.25, save: 0, topIntent: "hold" };
+  if(!team || !BZ || !BZ.ids || !BZ.ids.length) return res;
+  var savingSelf = typeof teamSaving === "function" ? teamSaving(team) : false;
+  var hSig = beliefWorldSig(team) + "|" + (savingSelf ? 1 : 0);
+  var hc = threatIntentHypotheses._c || (threatIntentHypotheses._c = { sig: "", by: {} });
+  if(hc.sig !== hSig){ hc.sig = hSig; hc.by = {}; }
+  if(hc.by[team]) return hc.by[team];
+  var foe = team === "CT" ? "T" : "CT";
+  var allyAlive = typeof aliveCount === "function" ? aliveCount(team) : 0;
+  var foeAlive = typeof aliveCount === "function" ? aliveCount(foe) : 0;
+  if(!foeAlive) return (hc.by[team] = res);
+  var BL = kvLast(team), seeWin = (typeof SITE_SEEN_SEC === "number" ? SITE_SEEN_SEC : 8) * TICK_HZ;
+  var freshList = [];
+  for(var eid in BL){
+    var lo = BL[eid], eb = teamBot(eid);
+    if(!eb || !eb.alive || eb.team !== foe || !lo || tick - lo.tick > seeWin) continue;
+    freshList.push({ id: eid, lo: lo });
+  }
+  var planted = typeof bomb !== "undefined" && bomb && bomb.state === "planted";
+  var allies = bots.filter(function(o){ return o && o.alive && o.team === team; });
+  var bp = planted ? (team === "CT" ? (typeof ctBombPos === "function" ? ctBombPos() : null) : (allies[0] && typeof bombKnownFor === "function" ? bombKnownFor(allies[0]) : null)) : null;
+
+  // 1. Защита бомбы (актуально для CT после планта)
+  if(planted && team === "CT" && bp){
+    var nearBombFoe = freshList.filter(function(f){ return DM.hypot(f.lo.x - bp.x, f.lo.y - bp.y) < 850; }).length;
+    var massSite = (bp.site && BZ.siteNear && BZ.siteNear[bp.site] && typeof beliefMass === "function") ? beliefMass("CT", BZ.siteNear[bp.site]) : 0;
+    res.defendBomb = Math.min(1, nearBombFoe * 0.35 + massSite * 0.25);
+  }
+
+  // 2. Охота противника (противник в большинстве или наши сейвят, а враги активны вдали от бомбы рядом с нашими)
+  var huntSig = 0;
+  if(allyAlive < foeAlive || savingSelf){
+    var farFromBombNearAlly = 0;
+    freshList.forEach(function(f){
+      var dBomb = bp ? DM.hypot(f.lo.x - bp.x, f.lo.y - bp.y) : 700;
+      var dAlly = allies.reduce(function(m, a){ return Math.min(m, DM.hypot(f.lo.x - a.x, f.lo.y - a.y)); }, Infinity);
+      if(dBomb > 650 && dAlly < 750) farFromBombNearAlly++;
+    });
+    huntSig += farFromBombNearAlly * 0.35;
+    if(savingSelf) huntSig += 0.2;
+    if(planted && team === "CT" && typeof bombTimeLeftTicks === "function" && bombTimeLeftTicks() > 14 * TICK_HZ && savingSelf) huntSig += 0.25;
+  }
+  res.hunt = Math.min(1, huntSig);
+
+  // 3. Обход / фланг (есть неучтённые враги, открытые по REACH и давно не проверявшиеся тыловые/мидовые зоны)
+  var unacc = Math.max(0, foeAlive - freshList.length);
+  var flankSig = 0;
+  if(unacc >= 1){
+    var midOpen = 0;
+    (BZ.midZ || []).forEach(function(zi){
+      if(typeof reachPossible === "function" && reachPossible(team, zi)){
+        var lc = (typeof LAST_CLEAR !== "undefined" && LAST_CLEAR[team] && LAST_CLEAR[team][zi] != null) ? LAST_CLEAR[team][zi] : -1e9;
+        var st = zoneState(team, BZ.ids[zi]);
+        if(st.flags.lost) flankSig += 0.3;
+        else if(!st.flags.controlled && tick - lc > 10 * TICK_HZ) midOpen++;
+      }
+    });
+    if(midOpen > 0) flankSig += Math.min(0.45, midOpen * 0.15) + Math.min(0.35, unacc * 0.15);
+  }
+  res.flank = Math.min(1, flankSig);
+
+  // 4. Сейв противника
+  var saveSig = 0;
+  if(planted && team === "T" && bp && typeof intelEstimate === "function"){
+    var ctNearB = intelEstimate("T", bp.x, bp.y, 1200, 10 * TICK_HZ);
+    if(tick - bomb.plantTick > 12 * TICK_HZ && (ctNearB.seen + ctNearB.heard) === 0 && foeAlive < allyAlive) saveSig = 0.75;
+    else if(tick - bomb.plantTick > 8 * TICK_HZ && (ctNearB.seen + ctNearB.heard) === 0 && foeAlive < allyAlive) saveSig = 0.4;
+  } else if(!planted && team === "CT" && typeof ROUND_TIME_SEC === "number"){
+    var secLeft = ROUND_TIME_SEC - (simTime - roundStartTime);
+    if(secLeft < 25 && foeAlive < allyAlive && freshList.length === 0) saveSig = 0.55;
+  }
+  res.save = Math.min(1, saveSig);
+
+  // 5. Удержание (баланс при отсутствии острых сигналов охоты/фланга/сейва)
+  res.hold = Math.max(0.1, Math.min(1, 0.55 - Math.max(res.hunt, res.flank, res.save) * 0.35 + (freshList.length > 0 ? 0.2 : 0)));
+
+  var bestK = "hold", bestV = res.hold;
+  ["defendBomb", "hunt", "flank", "save", "hold"].forEach(function(k){
+    if(res[k] > bestV){ bestV = res[k]; bestK = k; }
+  });
+  res.topIntent = bestK;
+  return (hc.by[team] = res);
+}

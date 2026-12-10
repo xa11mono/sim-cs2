@@ -490,7 +490,11 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // (v570) та же точка — пост держится, но если после сдвига туда же встал свой (его пост поставлен позже — сдвиг считался без него), один
   // из двоих (у кого id больше) считает место заново: было — двое CT на охоте в одной точке (1026, 1493) до конца раунда
   var ownL = hold && taskProp(String(tag), "ownLine") && !exact;
-  if(b.post && b.post.id === id && !(ownL && bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.id < b.id && o.post && DM.hypot(o.post.x-b.post.x, o.post.y-b.post.y) < SPOT_PERSONAL; }))){ b.post.look = look || null; return {ok: true, why: "тот же пост: новый взгляд", lv: lv}; }
+  if(b.post && b.post.id === id && !(ownL && bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.id < b.id && o.post && DM.hypot(o.post.x-b.post.x, o.post.y-b.post.y) < SPOT_PERSONAL; }))){
+    b.post.look = look || null;
+    if(ownL && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
+    return {ok: true, why: "тот же пост: новый взгляд", lv: lv};
+  }
   var x = pt.x, y = pt.y;
   // (v370, владелец: «не стоят в толпе») точка, где уже стоит / куда идёт свой (≤ SPOT_PERSONAL), — встаём рядом поперёк взгляда,
   // а не в него. Одно место для всех постов (было: раздвиг на 22 ед. только по spreadIdx). Точные места (бомба, лайнап, подбор) — как есть
@@ -545,6 +549,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   }
   b.post = {id:id, x:x, y:y, z:pz, look:look||null, hold:hold, tag:tag, src:{x:pt0.x, y:pt0.y}};   // (v546) z — высота точки, если задана, или пол точки, если он там один (ящик); иначе null
   if(psn) b.post.pro = psn.sp;
+  if(hold && taskProp(tag, "ownLine") && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
   taskSetAtPost(b, false);
   if(b.state === "patrol"){ movePath(b, [], "post", 0); }
   return {ok: true, why: "поставлен", lv: lv};
@@ -598,7 +603,7 @@ function afterTaskPick(b, pt){
   return {pt:{x:A.x, y:A.y}, look:{x:th.x, y:th.y}};
 }
 // механика сама сняла свою точку — её задача кончилась (следующая ставится без ожидания)
-function clearPostDo(b){ b._task = null; if(b._detour && b.post && taskTagB(b.post.tag) === b._detour.tb) taskSetDetour(b, null); if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ movePath(b, [], "post", 0); } } }
+function clearPostDo(b){ b._task = null; if(typeof teamReleasePosition === "function") teamReleasePosition(b); if(b._detour && b.post && taskTagB(b.post.tag) === b._detour.tb) taskSetDetour(b, null); if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ movePath(b, [], "post", 0); } } }
 // (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
 function clearPost(b){
   if(b && b.post) dlog(b, "место", "снята задача «" + b.post.tag + "»"); return clearPostDo.apply(this, arguments);

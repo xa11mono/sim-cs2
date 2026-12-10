@@ -316,22 +316,50 @@ function ppTimeNamed(group, bp0, site, rMax){
   var pts = []; P.forEach(function(n){ var zp = zonePoint(n, bp0); if(zp && DM.hypot(zp.x-bp0.x, zp.y-bp0.y) <= rMax && DM.hypot(zp.x-bp0.x, zp.y-bp0.y) >= 320 && !pts.some(function(q){ return DM.hypot(q.x-zp.x, q.y-zp.y) < 110; })) pts.push({n:n, x:zp.x, y:zp.y}); });
   if(!pts.length) return false;
   var used = {};
-  // (v555, отметка владельца м300 р3: «стоит и смотрит в одно место, не двигается — может стоять, но должен чуть чередовать: широко пикнул,
-  // никого — пошёл чекнул A Default / Stairs, постоял, вернулся») место «на время» держится PP_SHIFT с, потом — соседняя точка рядом с ним
-  // (до PP_SHIFT_R ед., откуда видно другой вход к бомбе, чем с прошлой), потом обратно; в контакте / при звуке дефуза — не меняет
+  // (v654 Фаза E, Раздел 8) Смена позиции/угла постпланта только по контексту (дым, недавний контакт/урон, скрытая угроза, риск обхода),
+  // через DecisionGateway без прыжков по слепому таймеру PP_SHIFT
   var ppAlt = function(b, P){
-    var A = b._ppAlt; if(!A || A.round !== roundNum || A.i !== b._ppTN.i){ A = b._ppAlt = {round: roundNum, i: b._ppTN.i, t: tick + Math.round(PP_SHIFT*TICK_HZ*(0.7 + 0.6*hashRand(tick + b.id.charCodeAt(1)))), alt: null, on: false}; }
-    if(tick >= A.t && !b._sawEnemy && !b._contact && tick - (b._defuseHeard || -9999) > 2*TICK_HZ){
-      A.on = !A.on; A.t = tick + Math.round(PP_SHIFT*TICK_HZ*(0.7 + 0.6*hashRand(tick*3 + b.id.charCodeAt(1))));
-      if(A.on){
-        var bpZ = bp0.z != null ? bp0.z : visFloorAt(bp0.x, bp0.y, b.z), pZ = P.z != null ? P.z : visFloorAt(P.x, P.y, bpZ);
-        var E = threatEntrances("T", bp0, 350).slice(0, 4), cur = E.filter(function(e){ return hasLOS(P.x, P.y, e.pt.x, e.pt.y, pZ, e.pt.z != null ? e.pt.z : visFloorAt(e.pt.x, e.pt.y, pZ)); });
-        var other = E.filter(function(e){ return cur.indexOf(e) < 0; }).map(function(e){ return e.pt; });
-        // (v560, В87, разбор владельца 11.11: «точки в открытых зонах под несколько выходов, а не в глубоких закрытых») соседняя точка — видит бомбу
-        // и один другой вход, а от остальных входов спрятана (а не «видит ещё вход» любой ценой)
-        var hideE = E.map(function(e){ return e.pt; }).filter(function(q){ return !other.length || q !== other[0]; });
-        A.alt = other.length ? (pickSpots("ppalt"+b.id+roundNum+A.i, {x:P.x, y:P.y}, 4, {team: "T", rMin:40, rMax:PP_SHIFT_R, minGap:30, see:[other[0], bp0], hideFrom:hideE})
-          .filter(function(q){ var qZ = q.z != null ? q.z : visFloorAt(q.x, q.y, pZ); return hasLOS(q.x, q.y, bp0.x, bp0.y, qZ, bpZ) && hideE.filter(function(h){ return hasLOS(q.x, q.y, h.x, h.y, qZ, h.z != null ? h.z : visFloorAt(h.x, h.y, qZ)); }).length <= 1; })[0] || null) : null; }
+    var A = b._ppAlt;
+    if(!A || A.round !== roundNum || A.i !== b._ppTN.i){
+      A = b._ppAlt = { round: roundNum, i: b._ppTN.i, t: tick + 4 * TICK_HZ, alt: null, on: false };
+    }
+    if(b._sawEnemy || b._contact || tick - (b._defuseHeard || -9999) <= 2 * TICK_HZ){
+      return A.on && A.alt ? A.alt : P;
+    }
+    if(tick % 16 !== 0) return A.on && A.alt ? A.alt : P;
+    var curPt = A.on && A.alt ? A.alt : P;
+    var bpZ = bp0.z != null ? bp0.z : visFloorAt(bp0.x, bp0.y, b.z);
+    var curZ = curPt.z != null ? curPt.z : visFloorAt(curPt.x, curPt.y, bpZ);
+    var bombSmoked = typeof smokeBlocks === "function" && smokeBlocks(curPt.x, curPt.y, bp0.x, bp0.y, curZ + VIS_EYE.stand, bpZ + 8);
+    var recentDuel = (b._hurtT && tick - b._hurtT < 6 * TICK_HZ) || (b._lastSawT && tick - b._lastSawT < 6 * TICK_HZ && tick - b._lastSawT > 1.5 * TICK_HZ);
+    var E = threatEntrances("T", bp0, 350).slice(0, 4);
+    var curVis = E.filter(function(e){ return hasLOS(curPt.x, curPt.y, e.pt.x, e.pt.y, curZ, e.pt.z != null ? e.pt.z : visFloorAt(e.pt.x, e.pt.y, curZ)); });
+    var other = E.filter(function(e){ return curVis.indexOf(e) < 0; }).map(function(e){ return e.pt; });
+    var flankRisk = typeof threatIntentHypotheses === "function" ? threatIntentHypotheses("T").flank : 0;
+    var needAlt = bombSmoked || recentDuel || (other.length > 0 && E[0] && curVis.indexOf(E[0]) < 0) || flankRisk >= 0.45;
+    if(needAlt && tick >= A.t){
+      var reasonScore = (bombSmoked ? 2.2 : 0) + (recentDuel ? 1.8 : 0) + (flankRisk >= 0.45 ? 1.5 : 1.1);
+      if(typeof decisionGateTry !== "function" || decisionGateTry("T", "ppShift:" + b.id, { commitmentTicks: 192, gain: reasonScore, switchingCost: 1.0, reason: bombSmoked ? "дым перекрыл бомбу" : recentDuel ? "смена угла после контакта" : "угроза обхода/входа" }).ok){
+        A.on = !A.on;
+        A.t = tick + 6 * TICK_HZ;
+        if(A.on){
+          var hideE = E.map(function(e){ return e.pt; }).filter(function(q){ return !other.length || q !== other[0]; });
+          var tgtSee = other.length ? [other[0], bp0] : [bp0];
+          var clearFilter = function(q){
+            var qZ = q.z != null ? q.z : visFloorAt(q.x, q.y, bpZ);
+            if(!hasLOS(q.x, q.y, bp0.x, bp0.y, qZ, bpZ)) return false;
+            if(typeof smokeBlocks === "function" && smokeBlocks(q.x, q.y, bp0.x, bp0.y, qZ + VIS_EYE.stand, bpZ + 8)) return false;
+            return true;
+          };
+          A.alt = pickSpots("ppalt"+b.id+roundNum+A.i, {x:P.x, y:P.y}, 4, {team: "T", rMin:40, rMax:PP_SHIFT_R, minGap:30, see:tgtSee, hideFrom:hideE})
+            .filter(function(q){ var qZ = q.z != null ? q.z : visFloorAt(q.x, q.y, bpZ); return clearFilter(q) && hideE.filter(function(h){ return hasLOS(q.x, q.y, h.x, h.y, qZ, h.z != null ? h.z : visFloorAt(h.x, h.y, qZ)); }).length <= 1; })[0] || null;
+          if(!A.alt && (bombSmoked || recentDuel)){
+            A.alt = pickSpots("ppaltSoft"+b.id+roundNum+A.i, {x:P.x, y:P.y}, 4, {team: "T", rMin:45, rMax:Math.max(PP_SHIFT_R, 220), minGap:30, see:[bp0]})
+              .filter(clearFilter)[0] || null;
+          }
+          if(!A.alt) A.on = false;
+        }
+      }
     }
     return A.on && A.alt ? A.alt : P;
   };
