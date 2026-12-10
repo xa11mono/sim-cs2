@@ -31,7 +31,7 @@ function lookCands0(b, W){
   // «прикрыт», а свой рядом смотрел в другую сторону) спину прикрывает свой рядом (500 px), только если он смотрит туда (mateWatches, look-threat)
   var rearCov = function(pt){ return moving && mates.some(function(o){ return DM.hypot(o.x-b.x, o.y-b.y) < 500 && mateWatches(o, pt); }); };
   var habZ = {};
-  bots.forEach(function(o){ if(!o.alive || o.team === team) return; var h = habitTop(o.id, 2); if(h){ var zh = bzOf(h.x, h.y); if(zh >= 0) habZ[zh] = 1; } });
+  bots.forEach(function(o){ if(!o.alive || o.team === team) return; var h = habitTop(o.id, 2, team); if(h){ var zh = bzOf(h.x, h.y); if(zh >= 0) habZ[zh] = 1; } });
   var Wd = ZONE_DANGER_W[BZ.ids[zb]] || {}, PW = PORTAL_W[team] || {};
   // (отметка владельца 18.11, м33 р1 т4055, magixx: «смотрел на Doors, потом отвернулся на вход из B Window») угроза из Kitchen шла к входу
   // в мою зону через Doors и Empty — обе я вижу: враг сначала покажется там. Угроза, которая течёт через видимую мне зону, считается у самой

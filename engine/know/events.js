@@ -248,23 +248,28 @@ function knowBombSeen(b){
 function knowKill(att, vic){
   if(roundState !== "live") return;
   var killerTeam = att && att !== vic ? att.team : null;
+  var knownPosByTeam = {};
   ["CT", "T"].forEach(function(tm){
     if(vic.team === tm || !teamIntel || !teamIntel[tm]) return;
     var saw = (killerTeam === tm) || bots.some(function(o){ return o.alive && o.team === tm && (o._visible || []).indexOf(vic) >= 0; });
     var ta = typeof teamAgent === "function" ? teamAgent(tm) : null;
     var B0 = ta && ta.know && ta.know.enemies && ta.know.enemies[vic.id];
     var pos = saw ? {x: vic.x, y: vic.y, z: vic.z} : (B0 && B0.last ? {x: B0.last.x, y: B0.last.y, z: B0.last.z} : null);
-    if(pos) (teamIntel[tm].foeDied || (teamIntel[tm].foeDied = [])).push({id: vic.id, tick: tick, x: pos.x, y: pos.y, z: pos.z});
+    if(pos){
+      knownPosByTeam[tm] = pos;
+      (teamIntel[tm].foeDied || (teamIntel[tm].foeDied = [])).push({id: vic.id, tick: tick, x: pos.x, y: pos.y, z: pos.z});
+    }
   });
   bots.concat(teamAgents()).forEach(function(b){
     if(!b.alive || !b.know || b === vic) return;
     var K = b.know;
     if(vic.team !== b.team){
       if(K.enemies[vic.id]){ delete K.enemies[vic.id]; K.alive--; }
-      // (v273, владелец 14.10) киллфид + колл убившего «убил … на <место>»: свой звук и инфа рядом с местом фрага (≤300 px),
-      // полученные до него, — это был он; забываем (иначе бот смотрел на трупы). В других местах помнит, как было. 300 px — проектное число
-      if(b.heardSound && b.heardSound.team === vic.team && b.heardSound.tick <= tick && DM.hypot(b.heardSound.x-vic.x, b.heardSound.y-vic.y) <= 300) knowSound(b, null);
-      if(b.lastIntel && b.lastIntel.tick <= tick && DM.hypot(b.lastIntel.x-vic.x, b.lastIntel.y-vic.y) <= 300) knowIntel(b, null);
+      // (v273, владелец 14.10) киллфид + колл убившего «убил … на <место>»: свой звук и инфа рядом с известным местом фрага (≤300 px),
+      // полученные до него, — это был он; забываем (иначе бот смотрел на трупы). Без знания места смерти — не стираем (FoW)
+      var kp = knownPosByTeam[b.team];
+      if(kp && b.heardSound && b.heardSound.team === vic.team && b.heardSound.tick <= tick && DM.hypot(b.heardSound.x-kp.x, b.heardSound.y-kp.y) <= 300) knowSound(b, null);
+      if(kp && b.lastIntel && b.lastIntel.tick <= tick && DM.hypot(b.lastIntel.x-kp.x, b.lastIntel.y-kp.y) <= 300) knowIntel(b, null);
       return;
     }
     // (v583a, Д2.2, владелец 17.11: «опорника B убили — понятно, где остальные враги, и плант будет там же») свой CT погиб на сайте до планта

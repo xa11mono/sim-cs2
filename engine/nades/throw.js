@@ -80,8 +80,19 @@ var NADE_GUESS_SLACK = 16;
 // (v512, владелец: «первые секунды закупки после начала матча очень лагает» — подбор после v500–v505 до 170 мс, лимит NADE_PRECALC_MS
 // проверялся только после него) решения посчитаны заранее при сборке (MAP.nadeguess, tools/nades/guess_bake.py; в MAP — только если
 // отпечаток кода подбора и данных карты тот же, src/mapset.py) — те же значения, что посчитал бы nadePrecalcTick; нет — считает он
-var nadeGuessStore = (function(){ var C = {}, G = MAP.nadeguess && MAP.nadeguess.g; if(G) for(var k in G) C[k] = G[k];
-  var f = function(k, v){ if(v === undefined) return C[k]; return (C[k] = v); }; f.all = function(){ return C; }; return f; })();
+var nadeGuessStore = (function(){
+  var C = {}, rtN = 0;
+  var loadBaked = function(){ C = {}; rtN = 0; var G = MAP.nadeguess && MAP.nadeguess.g; if(G) for(var k in G) C[k] = G[k]; };
+  loadBaked();
+  var f = function(k, v){
+    if(v === undefined) return C[k];
+    if(!(k in C)){ rtN++; if(rtN > 8000) loadBaked(); }
+    return (C[k] = v);
+  };
+  f.all = function(){ return C; };
+  f.reset = function(){ loadBaked(); if(typeof nadeGuess !== "undefined" && nadeGuess && nadeGuess.rt) nadeGuess.rt = {}; };
+  return f;
+})();
 // (v493) прицел про для точки лайнапа (MAP.luaim, tools/nades/luaim_bake.js: броски про стоя у точки, повторённые нашей физикой ≤ 32 ед.
 // от цели) — вторая подсказка: подбор ищет ± 12° от направления на цель и не видит бросков со стены (Mirage «Jungle (выход, A)»: про —
 // поворот на ~105°). Из двух решений — лучшее (nadeBetter): Mirage — 26 из 106 таких лайнапов обычный подбор кладёт дальше 32 ед.

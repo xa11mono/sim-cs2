@@ -513,6 +513,10 @@ var LU_DETOUR_K = 0.5;   // проектное число: доля дороги
 // запланированных гранат CT с лайнапом остались без точки броска
 var LU_DETOUR_MIN = 250;
 function luBehind(b, F){
+  if(b && F && b.team === "T" && typeof teamTac !== "undefined" && teamTac.T && SITES[teamTac.T.site] && !(bomb && bomb.state === "planted")){
+    var Sx = SITES[teamTac.T.site], dB = DM.hypot(b.x - Sx.x, b.y - Sx.y);
+    if((onSite(Sx, b.x, b.y) || dB < 450) && DM.hypot(F.x - Sx.x, F.y - Sx.y) > dB + 200) return true;
+  }
   var P = b.post; if(!P || b.atPost || taskProp(P.tag, "lineupTask")) return false;
   var mF = pathLenTo(b, F.x, F.y), mP = pathLenTo(b, P.x, P.y);
   var lim = Math.max(LU_DETOUR_MIN, LU_DETOUR_K*mF);

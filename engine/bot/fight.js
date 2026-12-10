@@ -511,7 +511,7 @@ function coverForReload(b, from){
   // (v555, отметка владельца м298 р1: «а не открыт ли он с другой позиции») прятаться и от входов, где команда ждёт врага, — общий выбор coverPick
   // (отметка владельца 18.11, м5 р2 т8227, TeSeS: «открыт под игрока 4 с Palace») проверка — 3D с шагом врага (spotSeen)
   var T = coverThreats(b, from), qz = coverZ(b);
-  var sp = coverPick(pickSpots("rlcov"+tick+b.id, {x:b.x, y:b.y}, COVER_CANDS, {rMin:30, rMax:150, minGap:30, hideFrom:T.concat(T.exp)})
+  var sp = coverPick(pickSpots("rlcov"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, rMin:30, rMax:150, minGap:30, hideFrom:T.concat(T.exp)})
     .filter(function(q){
       // и дорога туда не на виду (первые RL_PATH_FREE ед. — он и так стоит на виду): было — укрытие закрыто, а путь к нему шёл по открытому к A
       var P = pathPts(b.x, b.y, q.x, q.y, b.z), Lp = polyLen(P);
@@ -567,7 +567,7 @@ function lowHpBack(b){
       if(mates.some(function(o){ return o.lookTarget && DM.hypot(o.lookTarget.x-E.pt.x, o.lookTarget.y-E.pt.y) < 220; })) return false;
       var pe = pathPts(b.x, b.y, E.pt.x, E.pt.y, b.z); return pe.length && polyLen(pe) <= 1000; });   // 1000 px — проектное число (как у фланга)
     var E0 = ents[0];
-    var TE = coverThreats(b, threat.slice(0, 3)), spE = E0 ? coverPick(pickSpots("lowhpE"+tick+b.id, E0.pt, COVER_CANDS, {rMin:120, rMax:280, minGap:40, must:[E0.pt], hideFrom:TE.concat(TE.exp)}), coverZ(b), TE) : null;
+    var TE = coverThreats(b, threat.slice(0, 3)), spE = E0 ? coverPick(pickSpots("lowhpE"+b.id, E0.pt, COVER_CANDS, {noCache:true, rMin:120, rMax:280, minGap:40, must:[E0.pt], hideFrom:TE.concat(TE.exp)}), coverZ(b), TE) : null;
     if(spE){
       if(setPostRenew(b, "fight", spE, E0.pt, true, "repos:lowhp").ok && b.post && b.post.tag === "repos:lowhp"){
         taskSetProbeLock(b, 0);
@@ -585,7 +585,7 @@ function lowHpBack(b){
   // перестановки держится _reposUntil). Раньше — та же задача «мало HP» и «остался один — иду к своим» через пол-карты (сторож: 214 из 242
   // «мало HP» — при полном HP)
   if(!low){
-    var TC = coverThreats(b, threat.slice(0, 3)), spC = coverPick(pickSpots("matedown"+tick+b.id, {x:b.x, y:b.y}, COVER_CANDS, {rMin:30, rMax:200, minGap:30, hideFrom:TC.concat(TC.exp)}), coverZ(b), TC);
+    var TC = coverThreats(b, threat.slice(0, 3)), spC = coverPick(pickSpots("matedown"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, rMin:30, rMax:200, minGap:30, hideFrom:TC.concat(TC.exp)}), coverZ(b), TC);
     if(!spC) return;
     if(!setPostRenew(b, "fight", spC, threat[0], true, "repos:mateDown").ok || !b.post || b.post.tag !== "repos:mateDown") return;
     taskSetProbeLock(b, 0);
@@ -604,8 +604,8 @@ function lowHpBack(b){
     if(!bad){ m = o; mL = L; }
   });
   var TL = coverThreats(b, threat.slice(0, 3));
-  var sp = m ? (coverPick(pickSpots("lowhp"+tick+b.id, {x:m.x, y:m.y}, COVER_CANDS, {rMin:40, rMax:180, minGap:40, hideFrom:TL.concat(TL.exp)}), coverZ(b), TL) || {x:m.x, y:m.y})
-             : coverPick(pickSpots("lowhpc"+tick+b.id, {x:b.x, y:b.y}, COVER_CANDS, {rMin:30, rMax:200, minGap:30, hideFrom:TL.concat(TL.exp)}), coverZ(b), TL);
+  var sp = m ? (coverPick(pickSpots("lowhp"+b.id, {x:m.x, y:m.y}, COVER_CANDS, {noCache:true, rMin:40, rMax:180, minGap:40, hideFrom:TL.concat(TL.exp)}), coverZ(b), TL) || {x:m.x, y:m.y})
+             : coverPick(pickSpots("lowhpc"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, rMin:30, rMax:200, minGap:30, hideFrom:TL.concat(TL.exp)}), coverZ(b), TL);
   if(!sp) return;
   if(!setPostRenew(b, "fight", sp, threat[0], true, "repos:lowhp").ok || !b.post || b.post.tag !== "repos:lowhp") return;
   taskSetProbeLock(b, 0);

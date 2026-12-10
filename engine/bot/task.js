@@ -303,7 +303,8 @@ function taskLevel(tag){ tag = String(tag || ""); for(var i=0;i<TASK_LEVEL.lengt
 function taskAlive(b){
   var T = b._task;
   if(!T || T.round !== roundNum) return false;
-  if(b.team === "T" && T.epoch != null && typeof teamTac !== "undefined" && teamTac.T && teamTac.T.planEpoch != null && T.epoch !== teamTac.T.planEpoch && taskProp(T.tag, "epochBound")) return false;
+  var ttEp = typeof teamTac !== "undefined" && teamTac[b.team] && teamTac[b.team].planEpoch != null ? teamTac[b.team].planEpoch : null;
+  if(T.epoch != null && ttEp != null && T.epoch !== ttEp && taskProp(T.tag, "epochBound")) return false;
   return (tick - T.t <= TASK_STALE || tick < taskKeepUntil(b, T.tag));
 }
 // можно ли сейчас поставить задачу tag (то же решение, что примет setPost) — для механик, которые решают, затевать ли своё
@@ -317,6 +318,9 @@ function taskCanSet(b, tag){
   if(tb === T.tb) return true;                     // та же задача — уточняет точку
   if(lv > T.lv) return true;                       // важнее — сразу
   if(lv < T.lv) return false;                      // ниже — ждёт, пока текущая кончится
+  var emOv = (b._sawEnemy || (b._hurtT != null && tick - b._hurtT < 16)) &&
+    (/^repos:(hurt|lowhp|reload|matedown|cover)/.test(tag) || /^contact/.test(tag) || taskProp(tag, "saveTask"));
+  if(emOv) return true;
   return tick - T.t0 >= POST_DWELL;                // того же уровня — не раньше POST_DWELL (защита от дёрганья)
 }
 // ---- (v518a, пак владельца 09.11, docs/reports/ARCH_ROOT_CAUSES_2026-11-09.md п.1) ОТКЛОНЕНИЕ С ВОЗВРАТОМ — одно место ----
@@ -479,7 +483,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // если туда встал свой (ниже, v570). Проверено 17.11: «остаться, только если с места видна точка взгляда» — прыжков 37 вместо 19:
   // точка взгляда таких задач (сигнал команды) часто не видна ни с какого места, и каждое её обновление снова двигало бота
   var id = tag + "|" + Math.round(pt0.x) + "," + Math.round(pt0.y);
-  var epT = (b.team === "T" && typeof teamTac !== "undefined" && teamTac.T && teamTac.T.planEpoch != null) ? teamTac.T.planEpoch : null;
+  var epT = (typeof teamTac !== "undefined" && teamTac[b.team] && teamTac[b.team].planEpoch != null) ? teamTac[b.team].planEpoch : null;
   if(!b._task || b._task.tb !== tagB || b._task.round !== roundNum || !taskAlive(b)) b._task = {tag:String(tag), tb:tagB, lv:lv, t0:tick, t:tick, round:roundNum, epoch:epT};
   else { b._task.t = tick; b._task.tag = String(tag); b._task["epoch"] = epT; }
   // (v260, В3) та же точка и задача — путь не сбрасываем, но новое направление взгляда принимаем

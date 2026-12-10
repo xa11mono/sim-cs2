@@ -46,7 +46,7 @@ function tFallbackTick(){
     var th = ids ? {x:cx/ids, y:cy/ids} : (b.lastIntel ? {x:b.lastIntel.x, y:b.lastIntel.y} : null);
     var dx = th ? b.x-th.x : 0, dy = th ? b.y-th.y : 0, dl = DM.hypot(dx, dy);
     var center = dl > 1 ? walk({x:b.x+dx/dl*FB.back, y:b.y+dy/dl*FB.back}) : null;
-    var cand = center ? pickSpots("tfb"+tick+b.id, center, 4, {rMax:FB.rMax, minGap:40, hideFrom: th ? [th] : []}) : [];
+    var cand = center ? pickSpots("tfb"+b.id, center, 4, {noCache:true, rMax:FB.rMax, minGap:40, hideFrom: th ? [th] : []}) : [];
     var sp = coverPick(cand.filter(function(q){ var zq = bzOf(q.x, q.y); return zq >= 0 && ED[zq] >= ED[zb] + FB.gainED; }), coverZ(b), coverThreats(b, th ? [th] : []));   // (18.11) общий выбор укрытия (fight)
     if(!sp) return;
     if(!setPostRenew(b, "fallback", sp, th || null, true, "repos:fallback").ok) return;
@@ -166,7 +166,7 @@ function infoFallbackTick(){
     var dx = th ? b.x-th.x : 0, dy = th ? b.y-th.y : 0, dl = DM.hypot(dx, dy);
     var center = dl > 1 ? walk({x:b.x+dx/dl*FB.back, y:b.y+dy/dl*FB.back}) : null;
     var cand = [];
-    if(center) cand = pickSpots("fb"+tick+b.id, center, 4, {rMax:FB.rMax, minGap:40, hideFrom: th ? [th] : []});
+    if(center) cand = pickSpots("fb"+b.id, center, 4, {noCache:true, rMax:FB.rMax, minGap:40, hideFrom: th ? [th] : []});
     // (v291, И31) откат — к своим: точка ближе к живому тиммейту, чем я сейчас, и не в зоне, где команда ждёт врага (раньше «назад
     // от одного известного врага» увело игрока 6 в T Upper — к двум живым T, подальше от своих). Нет такой — к ближайшему своему
     var mates = bots.filter(function(o){ return o !== b && o.alive && o.team === "CT"; });

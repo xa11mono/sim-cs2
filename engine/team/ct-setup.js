@@ -546,7 +546,10 @@ if(typeof OPP !== "undefined" && OPP) loadOppProfile();
 // итог раунда — в память обеих сторон
 var RND_PART = {plant: 0.25, kill: 0.1, max: 0.6};   // проектные числа: доля успеха проигранного раунда (плант / не дали поставить, каждый убитый)
 function rememberRound(winner){
-  bots.forEach(function(b){ var A = aggrObs[b.id] || (aggrObs[b.id] = {e:0, r:0}); A.r++; });
+  bots.forEach(function(b){
+    var obs = b.team === "CT" ? "T" : "CT", ak = obs + ":" + b.id;
+    var A = aggrObs[ak] || (aggrObs[ak] = {e:0, r:0}); A.r++;
+  });
   var tt = teamTac.T; if(!tt) return;
   var TAC0 = tt.open || tt.tac;   // (v561) дефолт с продолжением — в памяти начало (его выбирает chooseTactic)
   var M = tacMem[TAC0.id] || (tacMem[TAC0.id] = {n:0, w:0, plants:0});
@@ -600,18 +603,21 @@ function noteMistake(b, what){
 // наблюдённая агрессия игрока: сколько раз за раунд он сам лезет в дуэль (по
 // сравнению со средним) — копится у соперника за матч и между матчами
 var aggrObs = {};
-function aggrNote(id){ var A = aggrObs[id] || (aggrObs[id] = {e:0, r:0}); A.e++; }
-function aggrRate(id){
-  var A = aggrObs[id]; if(!A || A.r < 3) return 1;
-  var tot = 0, n = 0; for(var k in aggrObs){ if(aggrObs[k].r >= 3){ tot += aggrObs[k].e/aggrObs[k].r; n++; } }
+function aggrNote(id, obsTeam){ var k = obsTeam ? (obsTeam + ":" + id) : id; var A = aggrObs[k] || (aggrObs[k] = {e:0, r:0}); A.e++; }
+function aggrRate(id, obsTeam){
+  var pref = obsTeam ? (obsTeam + ":") : "", key = pref + id;
+  var A = aggrObs[key]; if(!A || A.r < 3) return 1;
+  var tot = 0, n = 0; for(var k in aggrObs){ if(obsTeam ? k.indexOf(pref) === 0 : k.indexOf(":") < 0){ if(aggrObs[k].r >= 3){ tot += aggrObs[k].e/aggrObs[k].r; n++; } } }
   var avg = n ? tot/n : 1; return avg > 0 ? (A.e/A.r)/avg : 1;
 }
-function habitAdd(ctId, x, y, w){
-  var H = ctHabit[ctId] || (ctHabit[ctId] = {}), k = Math.round(x/48)+","+Math.round(y/48);
+function habitAdd(ctId, x, y, w, obsTeam){
+  var hk = obsTeam ? (obsTeam + ":" + ctId) : ctId;
+  var H = ctHabit[hk] || (ctHabit[hk] = {}), k = Math.round(x/48)+","+Math.round(y/48);
   var c = H[k] || (H[k] = {x:0, y:0, n:0}); c.x = (c.x*c.n + x*w)/(c.n + w); c.y = (c.y*c.n + y*w)/(c.n + w); c.n += w;
 }
-function habitTop(ctId, minN){
-  var H = ctHabit[ctId], best = null; if(!H) return null;
+function habitTop(ctId, minN, obsTeam){
+  var hk = obsTeam ? (obsTeam + ":" + ctId) : ctId;
+  var H = ctHabit[hk], best = null; if(!H) return null;
   for(var k in H){ if(H[k].n >= (minN||2) && (!best || H[k].n > best.n)) best = H[k]; }
   return best;
 }

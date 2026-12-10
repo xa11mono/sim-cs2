@@ -26,7 +26,8 @@ function zoneDijkstraTS(fromId, toId, team, ctx){
   var fx0 = ctx.from, fireOn = !!(ctx.fire && fires.length);
   var key = fromId + "|" + (team||"") + (ctx.quiet ? "|q" : "") + "|" + (fx0 ? fx0.x + "," + fx0.y : "") + "|" + (fireOn ? fires.map(function(f){ return f.x + "," + f.y + "," + f.born; }).join(";") : "") + "|" +
             KP.map(function(q){ return q.x + "," + q.y + "," + q.w; }).join(";") + "|" + (ctx.avoid ? Array.from(ctx.avoid).join(",") : "");
-  var DJ = ZDJ.tick === tick && ZDJ.m === matchNum && ZDJ.graph === zoneGraph ? ZDJ.s : (ZDJ.tick = tick, ZDJ.m = matchNum, ZDJ.graph = zoneGraph, ZDJ.s = {});
+  var gvZ = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
+  var DJ = ZDJ.tick === tick && ZDJ.m === matchNum && ZDJ.graph === zoneGraph && ZDJ.gv === gvZ ? ZDJ.s : (ZDJ.tick = tick, ZDJ.m = matchNum, ZDJ.graph = zoneGraph, ZDJ.gv = gvZ, ZDJ.s = {});
   var S = DJ[key];
   if(!S){ S = DJ[key] = {dist: {}, prev: {}, visited: {}, entry: {}, heap: makeHeap(), relax: null}; S.dist[fromId] = 0; if(fx0) S.entry[fromId] = fx0; S.heap.push(fromId, 0); }
   var dist = S.dist, prev = S.prev, visited = S.visited, entry = S.entry, heap = S.heap;
@@ -286,12 +287,13 @@ function laneShift(path, lane, x0, y0, z0, fixed){
 // (Г6, скорость, 04.11) путь без команды (team не задан) зависит только от карты (граф, закрытые участки, стены) и огня — не от
 // времени и знаний: тот же запрос с теми же точными аргументами при том же графе и том же огне даёт тот же путь. Такие пути
 // запоминаются (копией: вызывающие правят точки). Замер м1 р6: 59 % вызовов — без команды, повторы — точные. Игра бит в бит та же
-var WPM = {graph: null, m: -1, n: 0, s: {}};
+var WPM = {graph: null, m: -1, gv: -1, n: 0, s: {}};
 // quiet (v546) — путь для того, кто идёт шагом (bot.walking): громкие переходы дороже (navJumpCost)
 function buildWaypointPath(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quiet, avoid){
   if(quiet || avoid) return buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quiet, avoid);
   if(team) return buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane);
-  if(WPM.graph !== zoneGraph || WPM.m !== matchNum || WPM.n > 20000){ WPM.graph = zoneGraph; WPM.m = matchNum; WPM.n = 0; WPM.s = {}; }
+  var gvNow = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
+  if(WPM.graph !== zoneGraph || WPM.m !== matchNum || WPM.gv !== gvNow || WPM.n >= 8000){ WPM.graph = zoneGraph; WPM.m = matchNum; WPM.gv = gvNow; WPM.n = 0; WPM.s = {}; }
   var key = fromX+","+fromY+","+fromZ+">"+toX+","+toY+","+toZ+"|"+lane+"|"+(fires.length ? tick+":"+fires.map(function(f){ return f.x+","+f.y+","+f.born; }).join(";") : "");   // огонь растёт со временем — с огнём только в том же тике
   var v = WPM.s[key];
   if(!v){ v = WPM.s[key] = buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane); WPM.n++; }
@@ -472,7 +474,8 @@ function r7PathStale(){
 // ответ ядра или undefined (не его запрос: участка нет в графе ядра)
 function r7Path(fromId, toId, team, ctx){
   var c = ctx || {};
-  var DJ = ZDJ.tick === tick && ZDJ.m === matchNum && ZDJ.graph === zoneGraph ? ZDJ.s : (ZDJ.tick = tick, ZDJ.m = matchNum, ZDJ.graph = zoneGraph, ZDJ.s = {});
+  var gvZ = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
+  var DJ = ZDJ.tick === tick && ZDJ.m === matchNum && ZDJ.graph === zoneGraph && ZDJ.gv === gvZ ? ZDJ.s : (ZDJ.tick = tick, ZDJ.m = matchNum, ZDJ.graph = zoneGraph, ZDJ.gv = gvZ, ZDJ.s = {});
   if(DJ !== R7P.s){ R7P.s = DJ; R7P.gen++; }
   if(!R7P.g || r7PathStale()) r7PathUp();
   var fi = R7P.ix.get(String(fromId)), ti = R7P.ix.get(String(toId));

@@ -140,6 +140,10 @@ function tDeathSpots(){ return TDEATHS.m === matchNum ? TDEATHS.list.filter(func
 function tProbes(tt, ts){
   if(tick - roundStartTick < 10*TICK_HZ) return;
   if(tick > tt.execTick - 3*TICK_HZ) return;          // перед выходом — все на местах
+  var prSig = (tt.planEpoch || 1) + "|" + aliveCount("T") + "|" + aliveCount("CT");
+  var prSt = tProbes._st || (tProbes._st = { m: -1, r: -1, sig: "" });
+  if(prSt.m === matchNum && prSt.r === roundNum && prSt.sig === prSig && (tick % 4 !== 0)) return;
+  prSt.m = matchNum; prSt.r = roundNum; prSt.sig = prSig;
   var groups = {};
   ts.forEach(function(b){
     if(!b.post || b.planting || (bomb.state === "carried" && bomb.carrier === b)) return;

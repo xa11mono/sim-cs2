@@ -166,7 +166,7 @@ function decideActionR(bot, nearestDist, alliesNear, enemiesSeen){ var RS = [];
     retreatScore+= (0.5-pr)*0.12*(1-hpFrac+0.3);
     // враг, про которого известно, что он агрессивно пикает, — пусть сам выйдет под прицел
     var ne = bot._nearestEnemyBot;
-    if(ne && aggrRate(ne.id) > 1.3){ RS.push("ne && aggrRate(ne.id) > 1.3"); holdScore += 0.06; engageScore -= 0.03; }
+    if(ne && aggrRate(ne.id, bot.team) > 1.3){ RS.push("ne && aggrRate(ne.id) > 1.3"); holdScore += 0.06; engageScore -= 0.03; }
   }
   var best = "hold", bestScore = holdScore;
   if(engageScore > bestScore){ best = "engage"; bestScore = engageScore; }
@@ -206,7 +206,7 @@ function postKillDecide(sh, tg, vp, here){
     var dvx = here.x - vp.x, dvy = here.y - vp.y, dvl = Math.max(1, DM.hypot(dvx, dvy));
     var back = walk({x: here.x + dvx/dvl*170, y: here.y + dvy/dvl*170});
     var hide = [vp].concat(known.map(function(k){ return {x:k.x, y:k.y}; })), akT = coverThreats(sh, hide);
-    var np = pickSpots("pkb"+tick+sh.id, back, 4, {rMin:0, rMax:200, minGap:50, see: sh.post && sh.post.look ? [sh.post.look] : [], hideFrom:hide})
+    var np = pickSpots("pkb"+sh.id, back, 4, {noCache:true, rMin:0, rMax:200, minGap:50, see: sh.post && sh.post.look ? [sh.post.look] : [], hideFrom:hide})
       .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 70; }); np = coverPick(np, coverZ(sh), akT);   // (18.11) общая проверка укрытия (fight)
     if(np){
       if(setPostRenew(sh, "afterkill", np, vp, true, "repos:back").ok && sh.post && sh.post.tag === "repos:back"){ taskSetProbeLock(sh, 0); leaveHold(sh); taskKeep(sh, tick + 4*TICK_HZ, "afterkill");
@@ -221,7 +221,7 @@ function postKillDecide(sh, tg, vp, here){
       var pushScore = (ctMust ? 2.0 : 0) + (hurtK ? 1.8 : 0) + (mates >= 1 ? 1.4 : 0) + (my > their ? 0.9 : 0) + (sh.hp >= 75 ? 0.6 : 0) + (pa - 0.5) * 1.2;
       var doPush = pushScore >= 2.2 || (pushScore >= 1.3 && hashRand(seed) < (pushScore - 1.3) / 0.9);
       if(doPush){
-        var sw = pickSpots("pkp"+tick+sh.id, vp, 4, {rMax:150, minGap:40, see:[tgt]})
+        var sw = pickSpots("pkp"+sh.id, vp, 4, {noCache:true, rMax:150, minGap:40, see:[tgt]})
           .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 60; })[0] || vp;
         if(setPostRenew(sh, "afterkill", sw, tgt, true, "repos:push").ok && sh.post && sh.post.tag === "repos:push"){ leaveHold(sh); taskKeep(sh, tick + 3*TICK_HZ, "afterkill");
           logEvent(sh.id+": после фрага добирает — "+(known.length ? "второй рядом" : "дальше по месту фрага")); return true; }
@@ -245,7 +245,7 @@ function killMoveCover(sh, tg){
   if(!taskCanSet(sh, "repos:killmove")) return false;   // (v378) идёт по задаче важнее — арбитр места
   if(sh._contact) contactSetContact(sh, null);   // выход на контакт закончен — враг, на которого выходил, убит (иначе пост контакта держал его на месте)
   var hereK = {x:sh.x, y:sh.y}, vpK = {x:tg.x, y:tg.y}, seeK = sh.post && sh.post.look ? [sh.post.look] : [];
-  var spK = pickSpots("kmv"+tick+sh.id, hereK, 3, {rMin:KILL_MOVE[0], rMax:KILL_MOVE[1], minGap:30, hideFrom:[vpK], see:seeK})
+  var spK = pickSpots("kmv"+sh.id, hereK, 3, {noCache:true, rMin:KILL_MOVE[0], rMax:KILL_MOVE[1], minGap:30, hideFrom:[vpK], see:seeK})
     .filter(function(q){ return DM.hypot(q.x-hereK.x, q.y-hereK.y) >= KILL_MOVE[0]; })[0];
   if(!spK) return false;
   if(!setPostRenew(sh, "afterkill", spK, sh.post && sh.post.look ? sh.post.look : vpK, true, "repos:killmove").ok || !sh.post || sh.post.tag !== "repos:killmove") return false;
@@ -258,7 +258,7 @@ function afterKillReact(sh, tg, w){
   // другое укрытие, откуда не видно место убийства и старую точку
   if(sh.post && taskProp(sh.post.tag, "saveTask") && sh._saveSpot){
     var hereS = {x:sh.x, y:sh.y}, vpS = {x:tg.x, y:tg.y};
-    var altS = pickSpots("svmv"+tick+sh.id, hereS, 4, {rMin:170, rMax:480, minGap:60, hideFrom:[vpS, hereS]})
+    var altS = pickSpots("svmv"+sh.id, hereS, 4, {noCache:true, rMin:170, rMax:480, minGap:60, hideFrom:[vpS, hereS]})
       .filter(function(q){ return DM.hypot(q.x-hereS.x, q.y-hereS.y) > 150 && !hasLOS(q.x, q.y, vpS.x, vpS.y, q.z != null ? q.z : sh.z, tg.z != null ? tg.z : sh.z); })[0];
     if(altS){ retakeSetSaveSpot(sh, altS); logEvent(sh.id+": на сейве — меняю позицию после фрага ("+calloutName(altS.x, altS.y)+")"); return true; }
   }
@@ -287,7 +287,7 @@ function afterKillReact(sh, tg, w){
     for(var eidA in kvLast(sh.team)){ var eA = kvLast(sh.team)[eidA]; if(eidA !== tg.id && tick - eA.tick < 8*TICK_HZ && nearP(eA.x, eA.y, eA.z, sh.x, sh.y, sh.z, 1300)) others.push({x:eA.x, y:eA.y}); }
     // держал пост (опорник/линия) — новый угол должен видеть и то, что он держал
     var seeA = [vp]; if(sh.post && sh.post.look && sh.post.tag !== "repos") seeA.push(sh.post.look);
-    var alt = pickSpots("awpr"+tick+sh.id, here, 4, {rMin:100, rMax:260, minGap:60, see:seeA, hideFrom:others, cross:{from:here, pt:vp}});
+    var alt = pickSpots("awpr"+sh.id, here, 4, {noCache:true, rMin:100, rMax:260, minGap:60, see:seeA, hideFrom:others, cross:{from:here, pt:vp}});
     var ap = alt.filter(function(q){ return DM.hypot(q.x-here.x, q.y-here.y) > 90; })[0];
     if(!ap) return false;
     taskSetProbeLock(sh, 0);
@@ -309,7 +309,7 @@ function afterKillReact(sh, tg, w){
   if(mates >= 1 && roundGoal(sh.team) !== "keepGuns" && pa >= 0.75 && pr >= 0.7 && sh.hp > 60 && !sh._reloading &&
      (sh.ammo || 0) >= swingAmmo && tick >= (sh.blindUntil || 0) && foes700.length >= 1 && foes700.length <= 2 &&
      !smokeBlocks(sh.x, sh.y, vp.x, vp.y) && (myR >= theirR || swingHurt) && hashRand(tick*41 + sh.id.charCodeAt(1)*3) < pa*0.6){
-    var sw = pickSpots("swing"+tick+sh.id, vp, 3, {rMax:140, minGap:40})[0] || vp;
+    var sw = pickSpots("swing"+sh.id, vp, 3, {noCache:true, rMax:140, minGap:40})[0] || vp;
     var nf = foesNear.slice().sort(function(a, c){ return DM.hypot(a.x-vp.x, a.y-vp.y) - DM.hypot(c.x-vp.x, c.y-vp.y); })[0];
     if(!setPostRenew(sh, "afterkill", sw, {x:nf.x, y:nf.y}, true, "repos:swing").ok || !sh.post || sh.post.tag !== "repos:swing") return false;   // (этап B, М2)
     leaveHold(sh);
@@ -332,7 +332,7 @@ function shiftHold(sh, vp, exceptId, why){
   var dvx = here.x - vp.x, dvy = here.y - vp.y, dvl = Math.max(1, DM.hypot(dvx, dvy));
   var back = walk({x: here.x + dvx/dvl*170, y: here.y + dvy/dvl*170});
   var seeL = sh.post.look ? [sh.post.look] : [];
-  var np = pickSpots("hs"+tick+sh.id, back, 4, {rMin:0, rMax:200, minGap:50, see:seeL, hideFrom:[vp].concat(knownE)})
+  var np = pickSpots("hs"+sh.id, back, 4, {noCache:true, rMin:0, rMax:200, minGap:50, see:seeL, hideFrom:[vp].concat(knownE)})
     .filter(function(q){ return DM.hypot(q.x-here.x, q.y-here.y) > 80 && !hasLOS(q.x, q.y, vp.x, vp.y, q.z != null ? q.z : sh.z, vp.z != null ? vp.z : sh.z); })[0];
   if(!np) return false;
   var lk0 = sh.post.look, tg0 = sh.post.tag;

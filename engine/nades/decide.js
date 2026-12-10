@@ -195,7 +195,7 @@ function nadeBrains(){
       if(!seen) bots.forEach(function(o){
         if(o.team !== "CT") return;
         if(!o.alive) return;
-        var h = habitTop(o.id, 2); if(!h || DM.hypot(h.x-site.x, h.y-site.y) > 380) return;
+        var h = habitTop(o.id, 2, "T"); if(!h || DM.hypot(h.x-site.x, h.y-site.y) > 380) return;
         molT = {x:h.x, y:h.y}; molWhy = "в любимый угол "+o.id;
       });
       if(molWhy !== "выжечь опорника") logEvent("T: молотов выхода — "+molWhy+" ("+(zoneUserName(zoneIdAt(molT.x, molT.y))||"сайт "+tt.site)+")");

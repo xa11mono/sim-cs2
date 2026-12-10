@@ -282,7 +282,9 @@ test("Phase C.6 (C+): runupStart 3D z + notBefore ожидание, boughtAt и�
     }
     tBot.weapon = origWeapon;
 
-    // 3. Проверка Mirage splitA_tetris r=1..6: хотя бы в одном раунде комбо с >=1 крит-смоком и >=2 слотами, и без bought=null у комбо EXU
+    // 3. Проверка Mirage splitA_tetris r=1..6: чистый старт (без мутаций проверки 1-2 на tBot), хотя бы в одном раунде комбо с >=1 крит-смоком и >=2 слотами, и без bought=null у комбо EXU
+    labSet({ tTac: "splitA_tetris", strict: true });
+    freshMatch(19);
     var maxSlots = 0, maxCrit = 0, usedCritSmokes = 0, comboNullBought = 0;
     var checkedR = {};
     while (roundNum <= 6 && roundState !== "matchover" && tick < 80000) {

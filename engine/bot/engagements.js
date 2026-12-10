@@ -28,6 +28,25 @@ function engSee(){
   // расчёта, а не свойство глаз; своя дальность зрения в CS2 источниками не задана — открытый вопрос, ISOLATION.md). Было: по оружию обоих —
   // скрытая смена ствола у врага меняла, видит ли его бот
   var seeR = 0; for(var wk in WEAPONS) seeR = Math.max(seeR, WEAPONS[wk].range || 0);
+  var useC = !engSee._bypass, C = null, smSig = "";
+  if(useC){
+    C = engSee._c;
+    var vg = typeof VIS_GEN === "number" ? VIS_GEN : 0;
+    if(!C || C.m !== matchNum || C.r !== roundNum || C.vg !== vg){
+      C = engSee._c = { m: matchNum, r: roundNum, vg: vg, vp: {}, vpn: 0, smTick: -1, smSig: "", sm: {} };
+    }
+    if(smokes.length){
+      var sp = [];
+      for(var si = 0; si < smokes.length; si++){
+        var s0 = smokes[si];
+        sp.push(s0.x + "," + s0.y + "," + (s0.z || 0) + "," + s0.born + "," + (s0.r || 0) + "," + (s0.holes ? s0.holes.length : 0));
+      }
+      smSig = sp.join(";");
+    }
+    if(C.smTick !== tick || C.smSig !== smSig){
+      C.smTick = tick; C.smSig = smSig; C.sm = {};
+    }
+  }
   bots.forEach(function(ct){
     if(ct.team!=="CT"||!ct.alive) return;
     bots.forEach(function(t){
@@ -38,17 +57,48 @@ function engSee(){
       // взгляда (или вплотную, или контакт уже идёт), и кто не ослеплён
       // (v241) что каждый видит у другого — в 3D: стены, укрытия, пол/уступы, крыши (visParts: голова / тело)
       // (М140, В4) высокие стены проверяет visParts — и у плеч цели: центр за углом, а край тела виден
-      var ctP = visParts(ct.x, ct.y, ct.crouching, t.x, t.y, t.crouching, true, ct.z, t.z, boostLift(ct), boostLift(t)), tP = visParts(t.x, t.y, t.crouching, ct.x, ct.y, ct.crouching, true, t.z, ct.z, boostLift(t), boostLift(ct));   // (v575) на подсадке глаза выше
+      var ctP, tP, vKey = "";
+      if(useC){
+        var cBL = boostLift(ct), tBL = boostLift(t);
+        vKey = ct.id + ">" + t.id + "|" + ct.x + "," + ct.y + "," + ct.z + "," + (ct.crouching?1:0) + "," + cBL + "|" + t.x + "," + t.y + "," + t.z + "," + (t.crouching?1:0) + "," + tBL;
+        var vp = C.vp[vKey];
+        if(vp){ ctP = vp.ctP; tP = vp.tP; }
+        else {
+          ctP = visParts(ct.x, ct.y, ct.crouching, t.x, t.y, t.crouching, true, ct.z, t.z, cBL, tBL);
+          tP = visParts(t.x, t.y, t.crouching, ct.x, ct.y, ct.crouching, true, t.z, ct.z, tBL, cBL);
+          if(C.vpn > 512){ C.vp = {}; C.vpn = 0; }
+          C.vp[vKey] = {ctP: ctP, tP: tP}; C.vpn++;
+        }
+      } else {
+        ctP = visParts(ct.x, ct.y, ct.crouching, t.x, t.y, t.crouching, true, ct.z, t.z, boostLift(ct), boostLift(t));
+        tP = visParts(t.x, t.y, t.crouching, ct.x, ct.y, ct.crouching, true, t.z, ct.z, boostLift(t), boostLift(ct));
+      }
       if(!(ctP.head || ctP.body) && !(tP.head || tP.body)) return;
       // ван-вей / 3D дым по высоте глаз
-      var ctEyeZ = visFloorAt(ct.x, ct.y, ct.z) + (ct.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
-      var tEyeZ = visFloorAt(t.x, t.y, t.z) + (t.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
-      var smk = smokeBlocks(ct.x,ct.y,t.x,t.y,ctEyeZ,tEyeZ), ctOW = false, tOW = false;
-      // (v548) сквозь дым по дырам от пуль видна только часть тела, которая попала в окошко (smokeHoleParts, smoke) — и цель — только она
-      if(smk){ ctOW = oneWaySees(ct, t); tOW = oneWaySees(t, ct);   // кромка дыма (ван-вей) — как раньше, целиком
-        if(!ctOW){ var ctH = smokeHoleParts(ct, t); ctP = {head: ctP.head && ctH.head, body: ctP.body && ctH.body}; if(ctP.head || ctP.body){ ctOW = true; ct._smkParts = {id: t.id, t: tick, head: ctP.head, body: ctP.body}; } }
-        if(!tOW){ var tH = smokeHoleParts(t, ct); tP = {head: tP.head && tH.head, body: tP.body && tH.body}; if(tP.head || tP.body){ tOW = true; t._smkParts = {id: ct.id, t: tick, head: tP.head, body: tP.body}; } }
-        if(!ctOW && !tOW) return; }
+      var smk = false, ctOW = false, tOW = false;
+      if(smokes.length){
+        var smRec = useC ? C.sm[vKey] : null;
+        if(!smRec){
+          var ctEyeZ = visFloorAt(ct.x, ct.y, ct.z) + (ct.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+          var tEyeZ = visFloorAt(t.x, t.y, t.z) + (t.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+          var sBlk = smokeBlocks(ct.x,ct.y,t.x,t.y,ctEyeZ,tEyeZ);
+          if(sBlk){
+            var cOW0 = oneWaySees(ct, t), tOW0 = oneWaySees(t, ct);
+            smRec = { smk: true, ctOW0: cOW0, tOW0: tOW0, ctH: cOW0 ? null : smokeHoleParts(ct, t), tH: tOW0 ? null : smokeHoleParts(t, ct) };
+          } else {
+            smRec = { smk: false };
+          }
+          if(useC) C.sm[vKey] = smRec;
+        }
+        smk = smRec.smk;
+        // (v548) сквозь дым по дырам от пуль видна только часть тела, которая попала в окошко (smokeHoleParts, smoke) — и цель — только она
+        if(smk){
+          ctOW = smRec.ctOW0; tOW = smRec.tOW0;
+          if(!ctOW){ var ctH = smRec.ctH; ctP = {head: ctP.head && ctH.head, body: ctP.body && ctH.body}; if(ctP.head || ctP.body){ ctOW = true; ct._smkParts = {id: t.id, t: tick, head: ctP.head, body: ctP.body}; } }
+          if(!tOW){ var tH = smRec.tH; tP = {head: tP.head && tH.head, body: tP.body && tH.body}; if(tP.head || tP.body){ tOW = true; t._smkParts = {id: ct.id, t: tick, head: tP.head, body: tP.body}; } }
+          if(!ctOW && !tOW) return;
+        }
+      }
       // вне поля зрения видно только того, с кем контакт уже идёт (видел его ≤ 0,125 с назад). (аудит 11.10) Раньше хватало
       // контакта с ЛЮБЫМ врагом (contactStreak > 0): в перестрелке бот видел всех врагов на линии на 360°, и второго за спиной тоже
       var ctBlindOk = tick >= ct.blindUntil || (ct.blindUntil - tick <= 48 && dist < 500 && inFov(ct, t.x, t.y));
@@ -153,13 +203,15 @@ function engDecide(){
     var enemiesSeen = (b._visible || []).filter(function(o){ return o.alive && o.team !== b.team; }).length;
     var AR = decideActionR(b, b._nearestEnemyDist, alliesNear, enemiesSeen), next = AR.state;
     dlog(b, "оценка боя", next + ": " + (AR.why.length ? AR.why.join("; ") : "без поправок"), "_dlogF");   // (Р3.2 бой ш.2) причины — в след (вне состояния игры)
-    // гистерезис: в отход и из отхода — не чаще раза в ~1.3с, иначе бот с низким
-    // HP дёргался "отступаю / атакую / отступаю" каждые полсекунды
-    if(next !== b.state && (next === "retreat" || b.state === "retreat") && tick - (b.stateSince||0) < 160) next = b.state; // ~2.5с
+    // гистерезис: в отход и из отхода — не чаще раза в ~2.5с, но при угрозе в упор/установке/дефузе/<8с до взрыва снимается экстренно
+    var retEm = (b._nearestEnemyDist < 160) || b.planting || b.defusing ||
+      (bomb && bomb.state === "planted" && bombTimeLeftTicks() < 8 * TICK_HZ);
+    if(next !== b.state && (next === "retreat" || b.state === "retreat") && !retEm && tick - (b.stateSince||0) < 160) next = b.state; // ~2.5с
     if(next !== b.state) engagementSetStateSince(b, tick);
     if(next !== b.state){
       logEvent(b.id+": "+STATE_LABEL[next]+" (HP "+Math.max(0,b.hp)+"%, союзников рядом "+alliesNear+", врагов видит "+enemiesSeen+")");
-      if(next === "engage" && bots.some(function(o){ return o.alive && o.team !== b.team && (o._visible || []).indexOf(b) >= 0; })) aggrNote(b.id);   // как выглядывать — fightCycleTick (перестрелка по данным, v250)
+      var obsT = b.team === "CT" ? "T" : "CT";
+      if(next === "engage" && bots.some(function(o){ return o.alive && o.team === obsT && (o._visible || []).indexOf(b) >= 0; })) aggrNote(b.id, obsT);   // как выглядывать — fightCycleTick (перестрелка по данным, v250)
     }
     if(next !== b.state){ var AS = b._actS || [0, 0, 0]; fightState(b, next, "оценка: держать " + AS[0].toFixed(2) + " · атаковать " + AS[1].toFixed(2) + " · отойти " + AS[2].toFixed(2)); }
     if(next !== "patrol") roamSetRoamChecking(b, false);

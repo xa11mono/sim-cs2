@@ -93,7 +93,7 @@ function reloadPeek(b){
   b._rlPeekDone = R.until;
   var downN = aliveCount(b.team) < aliveCount(b.team === "CT" ? "T" : "CT");
   if(hashRand(tick*43 + (b.id.charCodeAt(b.id.length-1)||0)*3) > (0.35 + 0.5*prof(b, "aggr"))*(downN ? 0.5 : 1)) return false;
-  var sp = pickSpots("rlpeek"+tick+b.id, {x:b.x, y:b.y}, 2, {rMax:140, minGap:40, see:[{x:R.x, y:R.y}]})[0];
+  var sp = pickSpots("rlpeek"+b.id, {x:b.x, y:b.y}, 2, {noCache:true, rMax:140, minGap:40, see:[{x:R.x, y:R.y}]})[0];
   if(!sp) return false;
   taskSetProbeLock(b, 0);
   if(!setPostRenew(b, "sound", sp, {x:R.x, y:R.y}, true, "repos:reload").ok || !b.post || b.post.tag !== "repos:reload") return false;   // (этап B, М2)
@@ -150,7 +150,7 @@ function finishPush(b){
     if(bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.post && o.post.tag === "repos:finish" && o._finId === eid; })) continue; // уже идёт другой
     tgt = lo; tid = eid; break; }
   if(!tgt) return;
-  var sp = pickSpots("finish"+tick+b.id, {x:b.x, y:b.y}, 2, {rMax:200, minGap:40, see:[{x:tgt.x, y:tgt.y}]})[0];
+  var sp = pickSpots("finish"+b.id, {x:b.x, y:b.y}, 2, {noCache:true, rMax:200, minGap:40, see:[{x:tgt.x, y:tgt.y}]})[0];
   if(!sp) return;
   if(!setPostRenew(b, "sound", sp, {x:tgt.x, y:tgt.y}, true, "repos:finish").ok || !b.post || b.post.tag !== "repos:finish") return;
   taskSetProbeLock(b, 0);
@@ -236,7 +236,7 @@ function onBlind(b, threat){
     // отходит по тому же проходу: оба упирались друг в друга и дёргались.
     // Теперь: если угол и так видно — стоим и целимся; иначе шаг рядом с собой,
     // не ближе ~1м к слепому и к точке, куда он отходит
-    var cs = hasLOS(cov.x, cov.y, threat.x, threat.y, cov.z, thZ) ? null : pickSpots("covblind"+tick+cov.id, {x:cov.x, y:cov.y}, 3, {rMax:130, minGap:24, see:[{x:threat.x, y:threat.y, z:thZ}]})
+    var cs = hasLOS(cov.x, cov.y, threat.x, threat.y, cov.z, thZ) ? null : pickSpots("covblind"+cov.id, {x:cov.x, y:cov.y}, 3, {noCache:true, rMax:130, minGap:24, see:[{x:threat.x, y:threat.y, z:thZ}]})
           .filter(function(q){ return hasLOS(q.x, q.y, threat.x, threat.y, q.z != null ? q.z : cov.z, thZ) && DM.hypot(q.x-b.x, q.y-b.y) > 60 && !(back && DM.hypot(q.x-back.x, q.y-back.y) < 60); })[0];
     if(!cs){ cov._coverDir = {pt:{x:threat.x, y:threat.y}, until:b.blindUntil}; voiceLog(b.team, "cb"+b.id+tick, cov.id, "держу угол за "+b.id); }
     if(cs){ if(setPostRenew(cov, "sound", cs, threat, true, "repos:coverblind").ok && cov.post && cov.post.tag === "repos:coverblind"){ taskKeep(cov, tick + Math.max(2*TICK_HZ, b.blindUntil - tick), "sound"); voiceLog(b.team, "cb"+b.id, cov.id, b.id+" слепой — держу его угол"); } }

@@ -102,9 +102,42 @@ function tPlantChance(ts, secLeft){
     });
   })[0] || null;   // сайт, куда успевают (A раньше B — порядок проверки; оба пусты — редкость)
 }
+// Проверка: есть ли свежий известный враг (< 4с, FoW-легальный kvLast) в < 280 px и на том же этаже от текущего пути к точке сейва
+function saveRouteBlockedByEnemy(b){
+  if(!b || !b._saveSpot) return false;
+  var BL = kvLast(b.team), foes = [];
+  for(var eid in BL){
+    var q = BL[eid];
+    if(!q || tick - q.tick > 4*TICK_HZ) continue;
+    if(!bots.some(function(o){ return o.id === eid && o.alive; })) continue;
+    foes.push(q);
+  }
+  if(!foes.length) return false;
+  var pts = [], path = b.path || [], si = Math.max(0, b.pathIdx || 0);
+  for(var i = si; i < path.length; i++){
+    var w = path[i];
+    if(w) pts.push({x: w[0], y: w[1], z: w[2] != null ? w[2] : b.z});
+  }
+  pts.push({x: b._saveSpot.x, y: b._saveSpot.y, z: b._saveSpot.z != null ? b._saveSpot.z : visFloorAt(b._saveSpot.x, b._saveSpot.y, b.z)});
+  for(var pi = 0; pi < pts.length; pi++){
+    var p = pts[pi];
+    for(var fi = 0; fi < foes.length; fi++){
+      var f = foes[fi];
+      if(DM.hypot(p.x - f.x, p.y - f.y) >= 280) continue;
+      var fz = f.z != null ? f.z : visFloorAt(f.x, f.y, p.z);
+      if(navSameFloorZ(p.z != null ? p.z : b.z, fz, 128)) return true;
+    }
+  }
+  return false;
+}
 // сейв T: каждый живой — к своему месту сейва (один раз выбранному), бомбу не ставит
 function tSaveHold(){
   bots.forEach(function(b){ if(b.team !== "T" || !b.alive) return;
+    if(b._saveSpot && tick % 8 === 0 && saveRouteBlockedByEnemy(b)){
+      if(typeof decisionGateTry !== "function" || decisionGateTry("T", "saveRoute:" + b.id, { commitmentTicks: 64, gain: 3, switchingCost: 1, reason: "враг на пути сейва T" }).ok){
+        retakeSetSaveSpot(b, pickSaveSpotT(b));
+      }
+    }
     if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b));
     if(!b.planting){ var rSv = setPost(b, b._saveSpot, null, true, "save"); if(!rSv.ok && rSv.why === "нет пути") retakeSetSaveSpot(b, null); } });
 }

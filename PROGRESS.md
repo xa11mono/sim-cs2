@@ -1,6 +1,6 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-10 (Промежуточная приёмка A–C и точечный патч C+ завершены; переход к Фазе D).
+Последнее обновление: 2026-12-10 (Фаза D завершена; переход к Фазе E — `DEF-V6-16`, `DEF-V6-17`).
 
 ## 1. Состояние репозитория и окружения
 
@@ -8,6 +8,33 @@
 - Рабочая ветка: `v654-team-intel-v6` (от базового commit `a467437` ветки `v653-intelligence-audit`)
 - Стабильная ветка `v652-x20` (`C:\Projects\sim-cs2-v647a`, порт 8080) и `main`: не изменены, слияние запрещено до отдельного разрешения
 - Сервер приёмки и визуальной проверки: `http://127.0.0.1:8081` (`tools/marks/serve.py --port 8081 --marks-dir C:\Projects\sim-cs2-v647a\tools\marks\saved`, `task-10585`)
+
+## 3d. Итоги Фазы D (FoW-изоляция, производительность/память, `DecisionGateway` и пересмотр сейва — завершена)
+
+1. **Закрытие оставшихся 4 FoW-утечек и разделение наблюдателя (`DEF-V6-14`):**
+   - `engine/know/events.js` (`knowKill`): стирание `b.heardSound` и `b.lastIntel` после убийства врага выполняется только относительно `knownPosByTeam[b.team]`, а не истинных `vic.x, vic.y`.
+   - `engine/know/intel.js` (`commSend`, `resetTeamIntel`, `teamInfoTick`, `intelDeath`): добавлена очередь `pend` в `teamIntel[team]`; при `!liveSaw && saw` (только убитый видел убийцу) в `died` не передаётся мгновенная позиция `kx/ky/kz`, а `spotted` отправляется с задержкой `24` тика (`0.375 с`) и фильтром живого врага на приёме; перед `habitAdd` в `intelDeath` добавлена проверка `kSawVic` (убийца реально видел жертву без дыма и спины).
+   - `engine/team/ct-setup.js`, `engine/know/intel.js`, `engine/bot/look.js`, `engine/nades/decide.js`, `engine/bot/engagements.js`, `engine/bot/fight-state.js`: `ctHabit` и `aggrObs` разделены по стороне наблюдателя (`obsTeam`).
+   - `engine/match/items.js` (`weaponPickupTick`): очистка `b._pickGo` переведена с 2D `hasLOS` на `tick >= (b.blindUntil||0) && inFov(...) && hasVision(...)` с 3D-высотой.
+2. **Производительность, кэши, память и регистрация (`DEF-V6-15`):**
+   - `engine/map/sites-spots.js` и 25 динамических вызовов `pickSpots` (`engine/bot/assist.js`, `engine/bot/fight-state.js`, `engine/bot/fight.js`, `engine/know/intel.js`, `engine/sense/sound.js`, `engine/team/ct-early.js`, `engine/team/endgame.js`, `engine/team/roles.js`): убран `+tick`, передан `noCache: true`, добавлено ограничение `spotCache.__n <= 2048`.
+   - `engine/nav/path-search.js`, `engine/nav/paths.js`, `engine/nades/throw.js`, `engine/match/round.js`: добавлена инвалидация `WPM`/`ZDJ` по `NAV_GRAPH_VER`, снижен лимит `WPM.n < 8000`, добавлены `nadeGuessStore.reset()` и сброс `pathCacheReset()` в `resetRound()` / `matchBegin()`.
+   - `engine/debug/problem-watch.js`: `PROB.all` и `PROB.routeResets` ограничены `<= 2500` со ссылкой `stallRow` для безопасного `probClose`.
+   - `engine/bot/engagements.js`, `engine/team/endgame.js`, `engine/team/lurker.js`, `rebuild/state_classes.json`: добавлены пер-парный 3D-кэш `engSee._c` и событийно-чекпойнтные делители `endgameBrain._st`, `tProbes._st` (официально размечены в `rebuild/state_classes.json`).
+3. **Завершение `DecisionGateway`, экстренные снятия и пересмотр пути сейва (`DEF-V6-13`):**
+   - `engine/bot/task.js`: `epochBound` в `taskAlive` и `setPostDo` расширен на ОБЕ команды (T и CT), добавлен `emergencyOverride` для `POST_DWELL` при `b._sawEnemy` или свежем уроне (`< 16` тиков).
+   - `engine/bot/engagements.js`: 160-тиковый замок `retreat` экстренно снимается при контакте в упор (`< 160`), `planting`/`defusing` или `< 8с` до взрыва (без FoW-чтения `.hp`).
+   - `engine/bot/brain-ct.js`, `engine/team/save-retake.js`, `engine/bot/brain-ct-players.js`: вечный `_noResave` заменён на `decisionGateTry("CT", "ctSaveToggle", ...)`; добавлен `saveRouteBlockedByEnemy(b)` по `kvLast` для динамического пересмотра маршрута сейва в обеих командах через `decisionGateTry(..., { commitmentTicks: 64 })`.
+   - `engine/nades/lineups.js`: `luBehind` синхронизирован с проверкой `throw-checks.js` («сайт взят, точка позади»), устраняя расхождение между планировщиком комбо и исполнителем.
+4. **Верификация Фазы D и пересборка всех 7 артефактов:**
+   - `node tools/sim.js check`: `EXIT 0` (`не размечено 0`, `записей в обход 0`, `битых ссылок 0`, `ошибок tsc 0`).
+   - `node tools/sim.js l0`: **`8/8 PASS`** (`15.9 с`).
+   - `tools/tests/v654_phaseD_fow_perf_gateway.test.js`: **`3/3 PASS`** (`Phase D.1–D.3`, вкл. `220/220` совпадений `engSee._c` vs `engSee._bypass`).
+   - `tools/tests/v654_build_parity.test.js`: **`4/4 PASS`**; `tools/tests/v654_phaseC_team_exec.test.js`: **`6/6 PASS`**; `tools/tests/v654_v653_regression_guard.test.js`: **`4/4 PASS`**; `tools/tests/v653_tactical_execution_lifecycle.test.js`: **`5/5 PASS`** (`T1–T5`); остальные регрессии `v654_phaseA/B`, `diagnostics_regression`, `v653_phase0..6b` пройдены.
+   - `tools/rebuild/meta_know.js`: `hp`, `blind`, `slot`, `c4move` (`match=7 --probe --want=c4hidden diff=[]`) = `0` утечек.
+   - `node tools/sim.js inv` (`4000` тиков Mirage & Ancient): `EXIT 0`.
+   - Профиль памяти `--expose-gc` за 15 000 тиков: **Mirage `149.9 MB`** (`+59.8 MB`, `3.34 ms/tick`), **Ancient `189.6 MB`** (`+80.8 MB`, `3.39 ms/tick`) против **`706–778 MB`** в baseline `a467437`.
+5. **Следующий шаг:** Фаза E (`DEF-V6-16` — 7 состояний зон, дым ≠ безопасность, 3-уровневая CT FSM, совместный плант/постплант, гипотезы `hunt/flank/save`; `DEF-V6-17` — контекстный ретейк/сейв/клатч, экономика CT, `PROFILES`, 8 сценариев Раздела 18).
 
 ## 3c. Итоги Фазы C (`DecisionGateway`/эпохи, `comboIntent` → закупка, физико-временной подбор без квот, C4-защита, 3D-альтернативы, достоверный `EXU` — завершена)
 

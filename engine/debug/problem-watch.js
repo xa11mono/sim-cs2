@@ -3,7 +3,7 @@
 var PROB_STALL_SEC = 5, PROB_STALL_MOVE = 25, PROB_TUG_SEC = 2, PROB_SHOW_SEC = 4, PROB_BLOCK_SEC = 8;
 var PROB = {n: {stall: 0, nav: 0, tug: 0}, ev: [], s: {}, round: -1, match: -1};
 function probReset(){
-  PROB.n = {stall: 0, nav: 0, tug: 0}; PROB.sub = {}; PROB.ep = 0; PROB.all = []; PROB.ev = [];
+  PROB.n = {stall: 0, nav: 0, tug: 0}; PROB.sub = {}; PROB.ep = 0; PROB.seq = 0; PROB.all = []; PROB.ev = [];
   PROB.routeResets = [];
   PROB.s = {}; PROB.round = -1; PROB.match = -1; PROB.revision = 3;
 }
@@ -17,9 +17,11 @@ function probSync(){
 }
 function probEvent(kind, b, text, sub, facts){
   var ep = kind === "stall" ? ++PROB.ep : null;
+  var seq = PROB.seq || 0; PROB.seq = seq + 1;
   var row = {kind:kind, id:b.id, x:Math.round(b.baseX), y:Math.round(b.baseY), tick:tick, round:roundNum,
-    text:text, sub:kind + "." + sub, ep:ep, why:probTrace(b), seq:PROB.all.length, facts:facts};
+    text:text, sub:kind + "." + sub, ep:ep, why:probTrace(b), seq:seq, facts:facts};
   PROB.all.push(row); PROB.ev.push(row);
+  if(PROB.all.length > 2500) PROB.all.splice(0, 500);
   if(PROB.ev.length > 400) PROB.ev.shift();
   PROB.n[kind]++;
   PROB.sub[row.sub] = (PROB.sub[row.sub] || 0) + 1;
@@ -63,15 +65,17 @@ function probRouteReset(b, reason){
   if(probTick.on === false || roundState !== "live" || !b.path.length) return;
   probSync();
   PROB.routeResets.push({id:b.id, tick:tick, round:roundNum, reason:reason});
+  if(PROB.routeResets.length > 2500) PROB.routeResets.splice(0, 500);
 }
 function probClose(s, reason){
-  if(s.stallSeq != null){
-    var facts = PROB.all[s.stallSeq].facts, f = s.samples;
+  var row = s.stallRow || (s.stallSeq != null ? PROB.all[s.stallSeq] : null);
+  if(row && row.facts){
+    var facts = row.facts, f = s.samples;
     facts.bounds = [f.minX,f.minY,f.maxX,f.maxY];
     facts.activeTicks = f.activeTicks;
     facts.endTick = tick; facts.end = reason;
   }
-  s.stallSeq = null; s.samples = null;
+  s.stallSeq = null; s.stallRow = null; s.samples = null;
 }
 // Три смены поста — описательное наблюдение. Контакт, бой и реальный бросок объясняют временное переключение.
 function probReversal(b, s, busy){
@@ -143,6 +147,7 @@ function probTick(){
       s.stallSeq = probEvent("stall", b, block ? "нет продвижения: " + block.reason : "нет продвижения к посту; причина не подтверждена",
         block ? "blockedStep" : "unexplained", {fromTick:f.tick,endTick:null,from:[f.x,f.y,f.z], tasks:f.tasks,
           firstBlock:block, activeTicks:f.activeTicks, pathIdx:b.pathIdx, bounds:[f.minX,f.minY,f.maxX,f.maxY]});
+      s.stallRow = PROB.all[PROB.all.length - 1];
     }
   });
 }

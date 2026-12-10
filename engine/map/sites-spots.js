@@ -5,7 +5,11 @@ var SITES = {}, GEO = {};
 // помнятся PATHQ_TTL тиков с точностью PATHQ_Q ед. карты (проектные числа); движение ботов строит путь как раньше
 var PATHQ = {}, PATHQ_N = 0, PATHQ_TTL = 32, PATHQ_Q = 6;
 // (17.11, перестройка — модули) запись извне — только через хозяина (импорт модуля только для чтения): сброс кэша путей — 050 (пересборка навмеша), 370 (лестницы)
-function pathCacheReset(){ PATHQ = {}; PATHQ_N = 0; }
+function pathCacheReset(){
+  PATHQ = {}; PATHQ_N = 0;
+  if(typeof WPM !== "undefined" && WPM){ WPM.n = 0; WPM.s = {}; WPM.gv = -1; }
+  if(typeof ZDJ !== "undefined" && ZDJ){ ZDJ.tick = -1; ZDJ.s = {}; ZDJ.gv = -1; }
+}
 function pathFireSig(){
   if(typeof fires === "undefined" || !fires.length) return "";
   return fires.map(function(f){ return Math.round(f.x/16)+","+Math.round(f.y/16)+","+f.born; }).join(";");
@@ -421,7 +425,7 @@ function pickSpots(key, center, count, o){
   var expT = o.team || null;
   var ppTeam = expT, ppL = ppTeam ? ppLayer(ppTeam) : null;
   var ck = pickSpotsKey(key, center, count, o, expT, ppL);
-  if(spotCache[ck]) return spotCache[ck];
+  if(!o.noCache && spotCache[ck]) return spotCache[ck];
   var rMin = o.rMin||0, rMax = o.rMax||170, gap = o.minGap||55;
   var cands = [];
   // (Р3.3, 26.11) след хозяина места: варианты и отсев по причинам — только при включённом следе (вне состояния игры)
@@ -469,7 +473,12 @@ function pickSpots(key, center, count, o){
   }
   while(out.length < count) out.push({x:center.x, y:center.y, z:center.z != null ? center.z : navOnlyZ(center.x, center.y)}); // запас, если места не нашлось
   if(RJ) dlogTeam(expT || "?", "места", "«" + key + "»: вариантов " + cands.length + ", отсев " + JSON.stringify(RJ) + ", выбрано " + out.length + " из " + count);
-  spotCache[ck] = out;
+  if(!o.noCache){
+    var n = (spotCache.__n || 0) + 1;
+    if(n > 2048){ spotCache = { __n: 0 }; n = 1; }
+    spotCache[ck] = out;
+    spotCache.__n = n;
+  }
   return out;
 }
 // раздел 11.1: не строго лучший вариант, но лучший — чаще; сохраняет

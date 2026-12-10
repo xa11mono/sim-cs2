@@ -8,6 +8,11 @@ function ctBrainPlayers(K){
     if((K.planted || K.ct.preSave) && K.ct.saving){
       // сейв не на CT-спавне (там T как раз и будут искать), а в месте подальше от
       // бомбы и от живых T, откуда их не видно; каждый — своё ближайшее такое место
+      if(b._saveSpot && tick % 8 === 0 && saveRouteBlockedByEnemy(b)){
+        if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "saveRoute:" + b.id, { commitmentTicks: 64, gain: 3, switchingCost: 1, reason: "враг на пути сейва" }).ok){
+          retakeSetSaveSpot(b, null);
+        }
+      }
       if(!b._saveSpot){ retakeSetSaveSpot(b, pickSaveSpot(b)); }
       if(b.post && taskProp(b.post.tag, "pickupTask") && taskAlive(b)) return;   // (v334, М63) по пути на сейв подбирает оружие — не перебивать
       var rSvC = setPost(b, b._saveSpot, ctBombPos(), true, "save"); // взгляд — на угол, из-за которого придут от бомбы (изоляция: где бомба — по знанию CT; не знают — без взгляда)
@@ -20,6 +25,11 @@ function ctBrainPlayers(K){
     if(K.ct.flank && !K.ct.flank.dead && K.ct.flank.id === b.id && !K.ct.saving && flankPost(b, K.ct.flank, K.planted)) return;
     // (35) ретейк 2 на 3+ — AWP не несут в почти проигранный ретейк: снайпер сейвит
     if(K.planted && b.primary === "AWP" && K.cts.length === 2 && aliveCount("T") >= 3 && saveWorth("CT")){
+      if(b._saveSpot && tick % 8 === 0 && saveRouteBlockedByEnemy(b)){
+        if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "saveRoute:" + b.id, { commitmentTicks: 64, gain: 3, switchingCost: 1, reason: "враг на пути сейва AWP" }).ok){
+          retakeSetSaveSpot(b, null);
+        }
+      }
       if(!b._saveSpot){ retakeSetSaveSpot(b, pickSaveSpot(b)); voiceLog("CT", "awpsave"+b.id, b.id, "2 на "+aliveCount("T")+" — сейвлю AWP"); }
       var rAwpS = setPost(b, b._saveSpot, ctBombPos(), true, "save"); if(!rAwpS.ok && rAwpS.why === "нет пути") retakeSetSaveSpot(b, null); return;
     }

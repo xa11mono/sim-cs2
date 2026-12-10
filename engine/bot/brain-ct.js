@@ -504,13 +504,16 @@ function ctBrainSave(K){
     // (v158, D11) у про после взрыва живы 2,1 CT, у ботов было 1,2: 1v2 без времени с китом тоже сейв (правило 1vBAL.saveGap и N<=ts-2 — без дубля литерала 3)
     hopeless = hopeless || (K.cts.length >= 2 && K.cts.length <= tsAlive - 2) ||
       (K.cts.length === 1 && tsAlive === 2 && !(K.cts[0].kit && needSecs + 8 < secs));
-    if(K.ct._noResave && !(needSecs > secs)) hopeless = false;
     // (v530, отметка владельца 10.11 «не идёт дефузить»: все T мертвы, до взрыва 10,9 с, дефуз 6,4 с — а оба CT шли «на сейв», включённый раньше)
     // врагов не осталось (видно по табло) — сохранять не от кого: решает только «успеть ли дефузнуть» (снятие уже включённого сейва — ниже)
     if(tsAlive === 0) hopeless = needSecs > secs;   // после «сейв → ретейк» — снова сейв только если не успеть
     if(K.cts.length && hopeless && ((equip >= 1800 && saveWorth("CT")) || needSecs > secs)){   // (v434) сохранять — если оружие перейдёт в следующий раунд (saveWorth); не успеть — сейв всё равно
-      K.ct.saving = true; saveCancelTrades("CT");
-      logEvent("CT: сейв — ретейк "+K.cts.length+"v"+tsAlive+(needSecs > secs ? ", не успеть" : "")+", сохраняем оружие");
+      var mustSave = needSecs > secs;
+      var svGain = mustSave ? 10 : Math.max(1.5, (tsAlive - K.cts.length) * 1.2 + equip / 2500);
+      if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 224, gain: svGain, switchingCost: 1.5, emergency: mustSave, epochBump: true, reason: mustSave ? "не успеть на дефуз" : "сейв после планта" }).ok){
+        K.ct.saving = true; saveCancelTrades("CT");
+        logEvent("CT: сейв — ретейк "+K.cts.length+"v"+tsAlive+(mustSave ? ", не успеть" : "")+", сохраняем оружие");
+      }
     }
   }
   // (8) сейв → ретейк: на сейве сняли T и расклад выровнялся (1v1, 2v2, 1v2 при
@@ -524,23 +527,30 @@ function ctBrainSave(K){
       // (v530) врагов не осталось (tsS = 0, видно по табло) — сохранять не от кого: сейв снимается, если просто успеть дефузнуть (было: при tsS = 0
       // сейв не снимался вовсе — оба CT уходили от бомбы при мёртвых T)
       if(tsS > 0 ? (evenS && needS + 2 < secsS) : needS < secsS){
-        K.ct.saving = false; K.ct._noResave = true; K.cts.forEach(function(b){ retakeSetSaveSpot(b, null); });
-        logEvent("CT: сейв → ретейк — теперь "+K.cts.length+"v"+tsS+", успеваем ("+Math.round(secsS)+"с)");
-        voiceLog("CT", "sv2rt", K.cts[0].id, K.cts.length+" на "+tsS+" — успеваем, идём ретейкать!");
+        var emRetake = (tsS === 0);
+        if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 192, gain: (emRetake || K.cts.length >= tsS) ? 5 : 2.5, switchingCost: 1.5, emergency: emRetake, epochBump: true, reason: "сейв → ретейк" }).ok){
+          K.ct.saving = false; K.cts.forEach(function(b){ retakeSetSaveSpot(b, null); });
+          logEvent("CT: сейв → ретейк — теперь "+K.cts.length+"v"+tsS+", успеваем ("+Math.round(secsS)+"с)");
+          voiceLog("CT", "sv2rt", K.cts[0].id, K.cts.length+" на "+tsS+" — успеваем, идём ретейкать!");
+        }
       }
     } else if(K.ct.preSave && K.cts.length >= tsS){
-      K.ct.saving = false; K.ct.preSave = false; K.ct._noResave = true; K.cts.forEach(function(b){ retakeSetSaveSpot(b, null); });
-      logEvent("CT: сейв → ретейк — теперь "+K.cts.length+"v"+tsS+", играем раунд");
+      if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 192, gain: 5, switchingCost: 1.5, emergency: tsS === 0, epochBump: true, reason: "пресейв → ретейк" }).ok){
+        K.ct.saving = false; K.ct.preSave = false; K.cts.forEach(function(b){ retakeSetSaveSpot(b, null); });
+        logEvent("CT: сейв → ретейк — теперь "+K.cts.length+"v"+tsS+", играем раунд");
+      }
     }
   }
   // сейв CT до планта: 1v3+/2v5, T уже заходят на сайт, у нас есть что сохранять
-  if(!K.planted && !K.ct.saving && !K.ct._noResave && K.ct.call && K.ct.call.count >= 3 && K.cts.length){
+  if(!K.planted && !K.ct.saving && K.ct.call && K.ct.call.count >= 3 && K.cts.length){
     var tsA2 = aliveCount("T"), eq2 = K.cts.reduce(function(a,b){ return a + (b.primary ? WEAPONS[b.primary].price : 0); }, 0)/K.cts.length;
     var secL2 = ROUND_TIME_SEC - (simTime - roundStartTime);
     if(((K.cts.length === 1 && tsA2 >= 3) || (K.cts.length === 2 && tsA2 >= 5)) && eq2 >= 2700 && secL2 > 25 && saveWorth("CT")){
-      K.ct.saving = true; K.ct.preSave = true; saveCancelTrades("CT");
-      logEvent("CT: сейв до планта — "+K.cts.length+"v"+tsA2+", выход на "+K.ct.call.site+" — сохраняем оружие");
-      voiceLog("CT", "presave", K.cts[0].id, K.cts.length+" против "+tsA2+", они уже на "+K.ct.call.site+" — сейв");
+      if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 224, gain: Math.max(1.8, (tsA2 - K.cts.length) * 1.2 + eq2 / 2500), switchingCost: 1.8, epochBump: true, reason: "сейв до планта" }).ok){
+        K.ct.saving = true; K.ct.preSave = true; saveCancelTrades("CT");
+        logEvent("CT: сейв до планта — "+K.cts.length+"v"+tsA2+", выход на "+K.ct.call.site+" — сохраняем оружие");
+        voiceLog("CT", "presave", K.cts[0].id, K.cts.length+" против "+tsA2+", они уже на "+K.ct.call.site+" — сейв");
+      }
     }
   }
   if(K.planted && !K.ct.saving) updateRetake(K.cts);

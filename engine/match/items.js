@@ -284,7 +284,7 @@ function weaponPickupTick(){
     // (v378) за оружием шёл, но задача важнее его увела (арбитр места) — помнит, где лежит, и вернётся, когда та кончится
     else if(b._pickGo && b._pickGo.round === roundNum && !(b.post && b.post.tag === "pickup")){
       var PG = b._pickGo;
-      if(!groundWeapons.some(function(G){ return DM.hypot(G.x-PG.x, G.y-PG.y) < 40; }) && hasLOS(b.x, b.y, PG.x, PG.y, b.z)) b._pickGo = null;   // (изоляция, I-A) пусто — когда видно
+      if(!groundWeapons.some(function(G){ return DM.hypot(G.x-PG.x, G.y-PG.y) < 40; }) && tick >= (b.blindUntil||0) && inFov(b, PG.x, PG.y) && hasVision(b.x, b.y, PG.x, PG.y, visBotZ(b) + VIS_EYE.stand, visFloorAt(PG.x, PG.y) + 8)) b._pickGo = null;   // (изоляция, I-A) пусто — когда видно в FOV, без дыма и ослепления
       else if(b.state === "patrol" && !b._sawEnemy && !(bomb.state === "carried" && bomb.carrier === b) && pickDetour(b, PG) && setPost(b, {x:PG.x, y:PG.y}, null, true, "pickup").ok){
         logEvent(b.id+": возвращаюсь за оружием"); return; }
     }

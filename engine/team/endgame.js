@@ -15,7 +15,7 @@ function egWaitPartner(b, mine, kp){
   if(dP - dMe < 180 || DM.hypot(part.x-b.x, part.y-b.y) < 160) { b._egWait = null; return false; } // напарник рядом или впереди — идём
   if(b._egWait && tick - b._egWait.t > 6*TICK_HZ){ b._egWait = null; return false; }            // ждём не дольше 6с
   if(!b._egWait || b._egWait.round !== roundNum){
-    var wp = pickSpots("egw"+tick+b.id, {x:b.x, y:b.y}, 3, {rMax:140, minGap:30, hideFrom:[kp]})
+    var wp = pickSpots("egw"+b.id, {x:b.x, y:b.y}, 3, {noCache:true, rMax:140, minGap:30, hideFrom:[kp]})
       .filter(function(q){ var kpZ = kp.z != null ? kp.z : visFloorAt(kp.x, kp.y, b.z); return !hasLOS(q.x, q.y, kp.x, kp.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), kpZ); })[0];
     if(!wp) return false;
     b._egWait = {round:roundNum, t:tick, pt:wp};
@@ -42,6 +42,11 @@ function endgameBrain(){
   // (v146) после планта охоты нет: у T — пост-плант, у CT — ретейк/сейв
   if(bomb && bomb.state === "planted") bots.forEach(function(o){ if(o.alive && o.post && o.post.tag === "endhunt"){ huntSetEgC(o, null); clearPost(o); } });
   if(roundState !== "live" || (bomb && bomb.state === "planted")) return;
+  var egSig = aliveCount("CT") + "|" + aliveCount("T") + "|" + (teamIntel.CT && teamIntel.CT.sig ? teamIntel.CT.sig.length : 0) + "|" + (teamIntel.T && teamIntel.T.sig ? teamIntel.T.sig.length : 0);
+  var egSt = endgameBrain._st || (endgameBrain._st = { m: -1, r: -1, sig: "" });
+  var egChanged = egSt.m !== matchNum || egSt.r !== roundNum || egSt.sig !== egSig;
+  if(!egChanged && (tick % 4 !== 0)) return;
+  egSt.m = matchNum; egSt.r = roundNum; egSt.sig = egSig;
   ["CT","T"].forEach(function(team){
     var foe = team === "CT" ? "T" : "CT";
     var nFoe = aliveCount(foe), mine = bots.filter(function(b){ return b.team === team && b.alive; });

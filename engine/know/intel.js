@@ -12,15 +12,21 @@
 // бот рядом с погибшим идёт на трейд и смотрит туда, откуда стреляли, в
 // одиночку не лезут туда, где стак, T посреди раунда могут перепривязать
 // тактику на другой сайт.
-var teamIntel = { CT:{sig:[], carrier:null}, T:{sig:[], carrier:null} };
+var teamIntel = { CT:{sig:[], pend:[], carrier:null}, T:{sig:[], pend:[], carrier:null} };
 var INTEL_KEEP = 12*64;
 // ---- коллы с задержкой (раздел: инфа как у людей) ----
 // Увидел/услышал один — тиммейты узнают не в тот же тик, а когда он это
 // скажет: через 0.3–0.9с, с погрешностью в позиции. В замесе (много коллов
 // за секунду) эфир забит: задержка больше, часть звуковой инфы теряется.
-// (v242) радар: увиденный врага сразу точкой у всей команды (CS2). Всё, что надо СКАЗАТЬ, — войс (teamChannel)
-function commSend(team, sig, by){ intelPush(team, sig); }
-function resetTeamIntel(){ if(typeof lkpReset === "function") lkpReset(); teamIntel = { CT:{sig:[], foeDied:[], carrier:null, lastCall:{}}, T:{sig:[], foeDied:[], carrier:null, lastCall:{}} }; }
+// (v242) радар: увиденный врага сразу точкой у всей команды (CS2). Всё, что надо СКАЗАТЬ, — войс (teamChannel) или задержка delayTicks
+function commSend(team, sig, by, delayTicks){
+  if(delayTicks > 0 && teamIntel && teamIntel[team]){
+    (teamIntel[team].pend || (teamIntel[team].pend = [])).push({ at: tick + delayTicks, sig: sig });
+    return;
+  }
+  intelPush(team, sig);
+}
+function resetTeamIntel(){ if(typeof lkpReset === "function") lkpReset(); teamIntel = { CT:{sig:[], pend:[], foeDied:[], carrier:null, lastCall:{}}, T:{sig:[], pend:[], foeDied:[], carrier:null, lastCall:{}} }; }
 resetTeamIntel();
 function intelPush(team, sig){ sig.tick = tick; teamIntel[team].sig.push(sig); if(typeof beliefObserve === "function") beliefObserve(team, sig);
   if(sig.type === "spotted" && sig.id && sig.id !== "?") buyReadSee(team, sig.id, sig.by);
@@ -69,6 +75,19 @@ function lkpNear(team, x, y, r){
   var n = 0, L = beliefLast[team]; for(var id in L){ if(DM.hypot(L[id].x-x, L[id].y-y) < r) n++; } return n; }
 function teamInfoTick(){
   if(roundState !== "live") return;
+  ["CT","T"].forEach(function(tm){
+    var TI = teamIntel[tm]; if(!TI || !TI.pend || !TI.pend.length) return;
+    var keep = [];
+    for(var pi = 0; pi < TI.pend.length; pi++){
+      var pe = TI.pend[pi];
+      if(tick >= pe.at){
+        var s = pe.sig;
+        if(s && s.type === "spotted" && s.id && s.id !== "?" && !bots.some(function(o){ return o.id === s.id && o.alive; })) continue;
+        intelPush(tm, s);
+      } else keep.push(pe);
+    }
+    TI.pend = keep;
+  });
   bots.forEach(function(b){
     if(!b.alive) return;
     // вижу
@@ -79,7 +98,7 @@ function teamInfoTick(){
         // сам видит — знает сразу (lastIntel), команда — через колл
         commSend(b.team, {type:"spotted", x:e.x, y:e.y, z:e.z, id:e.id, by:b.id, conf:1}, b.id);   // (18.11) z — этаж, где его видели (взгляд «по ходу его движения», 270)
         var visSpd = (e.px != null && e.py != null) ? DM.hypot(e.x - e.px, e.y - e.py) * TICK_HZ : 0;
-        if(visSpd < 30 && bomb.state !== "planted") habitAdd(e.id, e.x, e.y, 0.125); }
+        if(visSpd < 30 && bomb.state !== "planted") habitAdd(e.id, e.x, e.y, 0.125, b.team); }
       // (изоляция, P-C) носитель — по C4 на спине, если она видна на модели (KNOW.seeC4Back, источники — ISOLATION.md) и спина на виду (backSeen)
       if(KNOW.seeC4Back && bomb && bomb.state === "carried" && bomb.carrier === e && backSeen(b, e)){
         var prevCar = teamIntel[b.team].carrier;
@@ -214,9 +233,9 @@ function tSideZone(x, y){
 }
 function rmemRecent(list, rounds){ return list.filter(function(e){ return roundNum - e.round <= rounds && e.round < roundNum; }); }
 // роль игрока соперника по памяти команды: район его привычного места (ctHabit) → опорник A / B, мид; CT-роли — только у CT
-function knownRole(o){
+function knownRole(o, obsTeam){
   if(!o || o.team !== "CT") return null;
-  var h = habitTop(o.id, 2); if(!h) return null;
+  var h = habitTop(o.id, 2, obsTeam || "T"); if(!h) return null;
   var r = setupRegionAt(h.x, h.y);
   return r === "A" ? "anchorA" : r === "B" ? "anchorB" : r === "mid" ? "mid" : null;
 }
@@ -238,12 +257,13 @@ function intelDeath(victim, killer, side){
   // (v519, пак 09.11 п.10; А-38: «убили мид, убили двоих опорников A, а опорник другого сайта до сих пор стоит» — «T у другого сайта» считался
   // по последней позиции уже убитого) смерть видна в киллфиде всем: убитый стирается из памяти команды сразу, одно место, а не в каждом читателе
   ["CT", "T"].forEach(function(t){ if(beliefLast[t]) delete beliefLast[t][victim.id]; });
-  // (изоляция, аудит Codex P-D, 27.11) убитый видел убийцу — только по единому кадру зрения (видит сейчас или видел ≤ 0,125 с назад, seenRecently),
-  // а не по линии до настоящего места без конуса и дыма. Было: hasVision(victim → killer)
+  // (изоляция, аудит Codex P-D, 27.11 + Фаза D FoW) убитый видел убийцу — только по единому кадру зрения (видит сейчас или видел ≤ 0,125 с назад, seenRecently).
+  // Команда знает мгновенно только если убийцу видел живой тиммейт (liveSaw, радар CS2); иначе посмертный колл убитого идёт через commSend с задержкой 24 тика
+  var liveSaw = !!killer && bots.some(function(o){ return o.alive && o !== victim && o.team === victim.team && (o._visible || []).indexOf(killer) >= 0; });
   var saw = !!killer && ((victim._visible || []).indexOf(killer) >= 0 || seenRecently(victim, killer));
   // (изоляция, M-B) RMEM.awp — общий список: свою AWP (CT) команда знает всегда, T — только если убийцу видел убитый или кто-то из T (seenT;
   // киллфид показывает оружие, а не место)
-  var kSeen = !!killer && (saw || bots.some(function(o){ return o.alive && o.team === victim.team && (o._visible || []).indexOf(killer) >= 0; }));
+  var kSeen = liveSaw || saw;
   if(killer){
     var secR = (tick - roundStartTick)/TICK_HZ;
     if(killer.team === "CT" && killer.weapon && killer.weapon.key === "AWP") RMEM.awp.push({x:killer.x, y:killer.y, round:roundNum, seenT:kSeen});
@@ -252,8 +272,9 @@ function intelDeath(victim, killer, side){
     if(victim.team === "CT" && victim.tRole === "mid" && secR < 30) RMEM.midDeath.push({round:roundNum});
     ["awp","aggro","midDeath"].forEach(function(k){ if(RMEM[k].length > 12) RMEM[k].shift(); });
   }
-  intelPush(victim.team, {type:"died", x:victim.x, y:victim.y, z:victim.z, id:victim.id, conf:1, kid: killer ? killer.id : null, kx: saw ? killer.x : null, ky: saw ? killer.y : null, kz: saw ? killer.z : null});   // кто убил — видно в киллфиде
-  if(saw) intelPush(victim.team, {type:"spotted", x:killer.x, y:killer.y, z:killer.z, id:killer.id, by:victim.id, conf:1});
+  intelPush(victim.team, {type:"died", x:victim.x, y:victim.y, z:victim.z, id:victim.id, conf:1, kid: killer ? killer.id : null, kx: liveSaw ? killer.x : null, ky: liveSaw ? killer.y : null, kz: liveSaw ? killer.z : null});   // кто убил — видно в киллфиде
+  if(liveSaw) intelPush(victim.team, {type:"spotted", x:killer.x, y:killer.y, z:killer.z, id:killer.id, by:victim.id, conf:1});
+  else if(saw) commSend(victim.team, {type:"spotted", x:killer.x, y:killer.y, z:killer.z, id:killer.id, by:victim.id, conf:1}, victim.id, 24);
   // (00_PLAN, аудит 2.2, 05.11) не видел, кто убил, — «убили откуда-то с …» говорит в войс сам погибший (voice: teamDeath, с задержкой фразы),
   // а не мгновенно в память команды (было: intelPush «sound» ±90 px в тик смерти — раньше, чем это можно сказать)
   var place = calloutName(victim.x, victim.y);
@@ -271,9 +292,9 @@ function intelDeath(victim, killer, side){
   // (аудит информации 30.10) роль убитого — то, что команда убийцы может знать: где этот игрок обычно стоит (ctHabit — увиденные и
   // убитые в прошлых раундах; район — как у расстановок, setupRegionAt). Было victim.tRole — настоящая роль в этом раунде (скрытая инфа:
   // T по ней решали «сняли опорника A — заходим», «минус на другом сайте — перекол»). Нет памяти о игроке — роль неизвестна (null)
-  if(killer) intelPush(killer.team, {type:"kill", x:victim.x, y:victim.y, id:victim.id, role:knownRole(victim), by:killer.id, conf:1});
+  if(killer) intelPush(killer.team, {type:"kill", x:victim.x, y:victim.y, id:victim.id, role:knownRole(victim, killer.team), by:killer.id, conf:1});
   if(victim.team === "T" && !(bomb && bomb.state === "planted")) tDeathAdd(victim);
-  var kpKnown = killer ? intelKnownKillerPos(victim.team, victim, killer, saw) : null;
+  var kpKnown = killer ? intelKnownKillerPos(victim.team, victim, killer, liveSaw) : null;
   // журнал смертей для IGL: кто, где, в какой фазе, откуда стреляли, разменяли ли
   if(teamTac.T && bomb && bomb.state !== "planted"){
     var TTd = teamTac.T; TTd._dl = TTd._dl || [];
@@ -286,9 +307,10 @@ function intelDeath(victim, killer, side){
       TTd._dl.forEach(function(e){ if(e.t === "T" && !e.traded && tick - e.tick < 3*TICK_HZ && (e.kid === victim.id || DM.hypot(e.x-victim.x, e.y-victim.y) < 600)) e.traded = true; });
     }
   }
-  // (изоляция, M-B) место погибшего знает команда убийцы (убийца его видел); смерть без убийцы-врага (бомба, падение) — места не знают
+  // (изоляция, M-B + Фаза D FoW) место погибшего знает команда убийцы только если убийца действительно видел жертву (без дыма/спины/стены)
   var vicVisSpd = (victim.px != null && victim.py != null) ? DM.hypot(victim.x - victim.px, victim.y - victim.py) * TICK_HZ : 0;
-  if(killer && killer.team !== victim.team && vicVisSpd < 40 && !(bomb && bomb.state === "planted")) habitAdd(victim.id, victim.x, victim.y, 1);
+  var kSawVic = !!killer && ((killer._visible || []).indexOf(victim) >= 0 || seenRecently(killer, victim));
+  if(kSawVic && killer.team !== victim.team && vicVisSpd < 40 && !(bomb && bomb.state === "planted")) habitAdd(victim.id, victim.x, victim.y, 1, killer.team);
   // ---- размен как рефлекс (про-уровень: тиммейт умер рядом — ближайший
   // сразу выходит на убийцу, пока тот перезаряжается/меняет позицию; это
   // срывает бота с тактики на ~3.5с). Разменивают 1–2 ближайших ПО ПУТИ.
@@ -329,7 +351,7 @@ function intelDeath(victim, killer, side){
       if(intelTradeMiss(o)){ noteMistake(o, "не разменял "+victim.id); return; }
       // выходит НЕ в ту же точку, где умер тиммейт (туда у убийцы уже стоит
       // прицел), а под другим углом — чтобы тому пришлось доводить прицел
-      var swAll = pickSpots("tradeR"+tick+o.id, {x:victim.x, y:victim.y}, 5, {team: side, rMax:170, minGap:30, see:[kp]}), swC = swAll.filter(function(q){ return !spotTaken(o, q); });   // (v370) не в одну точку с напарником
+      var swAll = pickSpots("tradeR"+o.id, {x:victim.x, y:victim.y}, 5, {noCache:true, team: side, rMax:170, minGap:30, see:[kp]}), swC = swAll.filter(function(q){ return !spotTaken(o, q); });   // (v370) не в одну точку с напарником
       if(!swC.length) swC = swAll;
       var aV = DM.atan2(victim.y-kp.y, victim.x-kp.x), sw = null, sBest = -1;
       swC.forEach(function(q){ var da = Math.abs(DM.wrapPi(DM.atan2(q.y-kp.y, q.x-kp.x)-aV));
@@ -375,10 +397,10 @@ function intelDeath(victim, killer, side){
       // (v561, этап 5 docs/tasks/PLAN_TACTICS_V2.md; PRO_PLAY §6з: «подмена — сохранить функцию, а не пройти маршрут») задача погибшего — держать
       // линию на fl; подменяющий берёт её с ближайшего к себе пригодного места (видит fl, в пределах FILL_FUNC_R от места погибшего), а не идёт
       // точно в его точку
-      var fpC = fl ? pickSpots("fill"+tick+fBest.id, {x:(fc.x+fBest.x)/2, y:(fc.y+fBest.y)/2}, 4, {team: side, rMax:FILL_FUNC_R, minGap:30, see:[fl]})
+      var fpC = fl ? pickSpots("fill"+fBest.id, {x:(fc.x+fBest.x)/2, y:(fc.y+fBest.y)/2}, 4, {noCache:true, team: side, rMax:FILL_FUNC_R, minGap:30, see:[fl]})
         .filter(function(q){ return DM.hypot(q.x-fc.x, q.y-fc.y) <= FILL_FUNC_R; })
         .sort(function(p, q){ return DM.hypot(p.x-fBest.x, p.y-fBest.y) - DM.hypot(q.x-fBest.x, q.y-fBest.y); }) : [];
-      var fp = fpC[0] || (fl && pickSpots("fill"+tick+fBest.id, fc, 1, {team: side, rMax:170, minGap:30, see:[fl]})[0]) || fc;
+      var fp = fpC[0] || (fl && pickSpots("fill"+fBest.id, fc, 1, {noCache:true, team: side, rMax:170, minGap:30, see:[fl]})[0]) || fc;
       if(setPost(fBest, fp, fl, true, "fill").ok){ taskSetFillLock(fBest, {until: tick + 15*TICK_HZ, team: victim.team, pt: fp, ph: victim.team === "T" ? teamTac.T.phase : null});
       voiceLog(victim.team, "fill"+victim.id, fBest.id, "закрываю "+calloutName(fc.x, fc.y).replace(/^на /, "")+" за "+victim.id); }
     }
