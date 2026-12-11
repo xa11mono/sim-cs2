@@ -1,7 +1,14 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
-Дата обновления: 2026-12-10.
-Текущий этап: **Фаза F (`DEF-V6-18`) и Финальная приёмка `v654` полностью завершены (`18/18` дефектов и `22/22` разделов `VERIFIED`)** — ветка `v654-team-intel-v6` готова к ручной приёмке пользователем на `http://127.0.0.1:8081`; `v652-x20` и `main` не тронуты.
+Дата обновления: 2026-12-11.
+Текущий этап: **Повторный фундаментальный аудит V654 (Волны 1–5, Этапы 0–12 + Дополнение) полностью завершён** на ветке `v654-team-intel-v6` (база `5abe10d`, `MK_BUILD_SHA: 12fb7ce05cc865dc947b671a85d72829234f7547980b4f037e63e6e0c28830a4`):
+- Этап 0 и read-only аудит полностью завершены → `rebuild/v654-audit/V654_REAUDIT_STAGE0_REGISTRY.md`.
+- **Волна 1 завершена** (Этапы 7, 4, 5): разделён звук гранат от шагов/выстрелов, исправлены постплант/антидефуз/Shift (`bombKnownFor`) и CT-ретейк/смок/колл «пусто»; проверка `node tools/sim.js l0` (`8/8 PASS`) и `doc_links.js` (`0` ошибок).
+- **Волна 2 завершена** (вкл. доводку Wave 2.7): устранены пинг-понг переколов IGL, броски под контактом (P5/P0), self-deadlock `T0 -> peekFor T0` (`0`), срывы `knowCorpseOnly` для комбо, кража комбо-слотов (`stoleCombo: 3%`), заниженная точность `Smoke Stairs` (`err2D = 17.45 px`), ложные `exuUsed` смоков (`2/12`); `node tools/sim.js l0` (`8/8 PASS`) и ядра `dist/core-mirage.js` / `dist/core-ancient.js` пересобраны.
+- **Волна 3 завершена** (Этап 6 + дополнение): переведены на 3D `visLine` на высоте глаз `flatWallAhead`/`openDirNear`/`openLook`, `LOOK_WALL_CLOSE = 72`, снижен `behindHold` (`0.18`), усилен `postSpotValid3D` + кольца `18–42 px` в `postViewPoint` + топ-N фильтр в `pickSpots`/`holdSpot`. Проверка: `node tools/sim.js l0` (`8/8 PASS`), ядра пересобраны, `avoidablePct = 3.48–6.73%`, `252.8 TPS`, `EP-09` закрыт.
+- **Волна 4 завершена** (Этапы 10, 11): синхронизированы пауза/`Space`/выбор игрока/3D-камеры (`app.js`, `marks.js`, `snapshot.js`, `lab.js`, `observer.js`, `scoreboard.js`), закрыты причины «рваной ткани» (`view3d.js`, `view3d-frame.js`, `style.html`), карточка `#econ` переведена на «1 игрок = 1 блок» (`killfeed.js`, `style.html`), исправлен `det` в `lab-rec.js` и разделён `dropped_on_death`/`lost_on_death` (`items.js`, `damage.js`, `exec-sync.js`); `node tools/sim.js l0` (`8/8 PASS`).
+- **Волна 5 завершена** (Этап 12): исправлены `npPickup`/`boughtAt`, `hearIsNadeObj`-изоляция в `intel.js`/`fight.js`, 6-арг `nadeLands` + `luZ`/`luOwnGrp` для `T.exec.*` (`throw-checks.js`), `hasComboFlash`/`comboIntent.site` (`decide.js`, `plan.js`), `tSaveEvaluate` для 3v5 (`save-retake.js`), `safeTakeEmpty`/`confirmed` (`lurker.js`), `meta_know.js` окно `25000`; пересобраны все 7 артефактов (`tools/dev/build_manifest.py --check --save-audit` → `status: ok`); пройдены `v650_unit_tests` (`33/33`), `v653_tests` (`76/76`), `v654_tests` (`41/41`), `aim_tests`, `diag_tests`, `sim.js l0` (`8/8`), `tools/rebuild/frame_contract.js --check`, `sim.js inv` (Mirage & Ancient), `tools/rebuild/meta_know.js`, `tools/rebuild/doc_links.js` (`0` ошибок) и живая браузерная приёмка на `http://127.0.0.1:8081` (0 консольных ошибок, чистые 3D-обзоры без крыш, 4 видео и скриншоты).
+- Ветка `v654-team-intel-v6` (Волны 1–5) готова к ручной приёмке; `v652-x20` и `main` не изменены.
 
 ## 1. Рабочая точка и правила изоляции
 

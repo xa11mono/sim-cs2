@@ -256,3 +256,50 @@ test("Phase B.5: стабильность матчей Mirage и Ancient без 
     assert.ok(parsed.offNavMax < 16, `${mapName}: offNavMax не должен указывать на массовое застревание (${parsed.offNavMax})`);
   }
 });
+
+test("Phase B.6 (Wave 3): LOOK_WALL_CLOSE=72, 3D lookWallClose и локальные кольца 18-42px в postViewPoint", () => {
+  const EV = load(path.join(ROOT, "dist/core-mirage.js"));
+  const res = EV(`(function(){
+    freshMatch(290928);
+    while (roundState !== "live" && tick < 2000) stepTick();
+    var ct = bots.filter(function(b){ return b.team === "CT" && b.alive; })[0];
+    var ez = visBotZ(ct) + VIS_EYE.stand;
+    var foundWall = false, wallCloseBlocked = false, dirOpened = false, ringRelocated = false;
+    var rPts = rayClipWalls(ct.x, ct.y, ct.x + 250, ct.y);
+    for (var ai = 0; ai < 16 && !foundWall; ai++) {
+      var ang = ai * Math.PI / 8;
+      var ray = rayClipWalls(ct.x, ct.y, ct.x + DM.cos(ang)*220, ct.y + DM.sin(ang)*220);
+      var dw = DM.hypot(ray.x - ct.x, ray.y - ct.y);
+      if (dw > 42 && dw < 190) {
+        var nx = ray.x - DM.cos(ang)*28, ny = ray.y - DM.sin(ang)*28;
+        var ar = navAt(nx, ny);
+        if (ar) {
+          ct.x = nx; ct.y = ny; ct.baseX = nx; ct.baseY = ny; navSetZ(ct, navFloorZ(ar, nx, ny));
+          ct._odK = null; ct.crouching = false;
+          var tgt = { x: ray.x + DM.cos(ang)*100, y: ray.y + DM.sin(ang)*100, z: ct.z };
+          if (!visLine(ct.x, ct.y, visBotZ(ct) + VIS_EYE.stand, ct.x + DM.cos(ang)*72, ct.y + DM.sin(ang)*72, visBotZ(ct) + VIS_EYE.stand, false)) {
+            foundWall = true;
+            wallCloseBlocked = lookWallClose(ct, tgt);
+            var od = openDirNear(ct, ang);
+            dirOpened = !!od;
+            var pv = postViewPoint({ x: nx, y: ny, z: ct.z }, tgt);
+            ringRelocated = !pv || DM.hypot(pv.x - nx, pv.y - ny) <= 125;
+          }
+        }
+      }
+    }
+    return JSON.stringify({
+      wallClosePx: LOOK_WALL_CLOSE,
+      foundWall: foundWall,
+      wallCloseBlocked: wallCloseBlocked,
+      dirOpened: dirOpened,
+      ringRelocated: ringRelocated
+    });
+  })()`);
+  const parsed = JSON.parse(res);
+  assert.equal(parsed.wallClosePx, 72, "LOOK_WALL_CLOSE должен быть равен 72");
+  assert.equal(parsed.foundWall, true, "должна находиться стена для проверки взгляда в упор");
+  assert.equal(parsed.wallCloseBlocked, true, "lookWallClose должен блокировать взгляд в стену/угол на < 72 px");
+  assert.equal(parsed.dirOpened, true, "openDirNear должен находить открытое 3D-направление рядом со стеной");
+  assert.equal(parsed.ringRelocated, true, "postViewPoint должен подбирать локальную позицию без далёкого увода");
+});

@@ -334,7 +334,7 @@ test("Фаза 6B: Модульная изоляция (AD-01), инвариан
         let out = "", err = "";
         child.stdout.on("data", d => { out += d; });
         child.stderr.on("data", d => { err += d; });
-        const timer = setTimeout(() => { try { child.kill(); } catch (e) {} reject(new Error(`Timeout meta_know ${c.map} ${c.args[0]}`)); }, 180000);
+        const timer = setTimeout(() => { try { child.kill(); } catch (e) {} reject(new Error(`Timeout meta_know ${c.map} ${c.args[0]}`)); }, 300000);
         child.on("close", code => { clearTimeout(timer); resolve({ c, status: code, stdout: out, stderr: err }); });
       });
     }

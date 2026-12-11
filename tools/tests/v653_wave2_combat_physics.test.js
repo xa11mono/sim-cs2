@@ -139,7 +139,7 @@ test("Wave 2: VPK 3D-прострелы, 3D-дымы, флешки, 3D-слух 
 
         // 4. 3D-слух: радиусы, KNOW.soundL, bounce/he/C4-бип
         var gunVsRun = GUN_HEAR_OPEN > SOUND_RADIUS_RUN;
-        var soundKeys = ["zoom", "bounce", "drop", "he", "hurt"].every(function(k){ return KNOW.soundL[k] > 0 && !!KNOW_SAY[k]; });
+        var soundKeys = ["zoom", "drop", "hurt"].every(function(k){ return KNOW.soundL[k] > 0 && !!KNOW_SAY[k]; }) && !("bounce" in KNOW.soundL) && !("he" in KNOW.soundL) && !!KNOW_SAY.bounce && !!KNOW_SAY.he;
         t1.ears = []; t1.heardSound = null; t1.x = SITES.A.x + 80; t1.y = SITES.A.y; t1.z = az;
         nadeBounceHear({x: SITES.A.x, y: SITES.A.y, z: az, team: "CT", thrower: ct0});
         var heardBounce = t1.ears.some(function(e){ return e.kind === "bounce" && e.z === az; });

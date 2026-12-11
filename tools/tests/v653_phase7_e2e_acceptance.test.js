@@ -694,3 +694,34 @@ test("Phase 7.4: Регрессии аудита (nadeQueueNext, knownLastShotTi
   assert.equal(res.ss.at.weapon, null, "_shoulderShot.at не должен содержать скрытое оружие при ssVis=false");
   assert.ok(Number.isFinite(res.ss.at.z), "_shoulderShot.at.z должен быть числом");
 });
+
+test("Phase 7.5 (V654 guard): анти-пинг-понг переколов (tRecallGate) и запрет самоубийственных бросков под прямым огнём", () => {
+  const { load } = require("../node/core_run.js");
+  const EV = load(path.join(ROOT, "dist/core-mirage.js"));
+  const res = EV(`(function(){
+    labSet(null);
+    freshMatch(290928);
+    while (roundState !== "live" && tick < 2000) stepTick();
+    var t0 = bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
+    var ct0 = bots.filter(function(b){ return b.team === "CT" && b.alive; })[0];
+    t0.nades.flash = 1;
+    t0._sawEnemy = true;
+    t0._nearestEnemyBot = ct0;
+    t0.baseX = SITES.A.x; t0.baseY = SITES.A.y; t0.x = SITES.A.x; t0.y = SITES.A.y;
+    ct0.x = SITES.A.x + 120; ct0.y = SITES.A.y; ct0.baseX = ct0.x; ct0.baseY = ct0.y;
+    var unsafeRes = nadeContactSafe(t0, "flash", { x: SITES.B.x, y: SITES.B.y, z: SITES.B.z }, { now: true });
+
+    var altSite = teamTac.T.site === "A" ? "B" : "A";
+    var g1 = tRecallGate(teamTac.T, altSite, "switch", "тест 1");
+    var g2 = tRecallGate(teamTac.T, teamTac.T.site, "switch", "тест 2 подряд");
+    return JSON.stringify({
+      unsafeOk: unsafeRes ? unsafeRes.ok : null,
+      g1Ok: !!g1,
+      g2Ok: !!g2
+    });
+  })()`);
+  const parsed = JSON.parse(res);
+  assert.equal(parsed.unsafeOk, false, "nadeContactSafe должен блокировать дальнюю гранату при прямом контакте с близким врагом");
+  assert.equal(parsed.g1Ok, true, "первый обоснованный перекол tRecallGate должен проходить");
+  assert.equal(parsed.g2Ok, false, "немедленный второй перекол должен блокироваться tRecallGate против пинг-понга");
+});

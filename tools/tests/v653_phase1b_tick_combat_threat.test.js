@@ -300,7 +300,8 @@ test("T1B.5 (AD-06): единый ThreatModel (threatSounds/threatKnownEnemies/t
     knowHear(ct, {x: t1.x, y: t1.y, z: t1.z, tick: tick, team: "T", src: t1.id, kind: "steps", occl: false});
     tick++;
     knowHear(ct, {x: t2.x, y: t2.y, z: t2.z, tick: tick, team: "T", src: t2.id, kind: "bounce", occl: false});
-    var sndsBoth = threatSounds(ct, 128);
+    var sndsNoBounce = threatSounds(ct, 128);
+    var sndsBoth = threatSounds(ct, 128, ["steps", "bounce"]);
     var ciFromBuf = contactInfo(ct);
 
     // Фильтр мёртвого t1
@@ -348,6 +349,7 @@ test("T1B.5 (AD-06): единый ThreatModel (threatSounds/threatKnownEnemies/t
     return JSON.stringify({
       hasFns: true,
       sndCountBoth: sndsBoth.length,
+      sndBounceIsolated: !sndsNoBounce.some(function(s){ return s.kind === "bounce"; }),
       ciId: ciFromBuf ? ciFromBuf.id : null,
       t1FilteredOut: !sndsAfterDeath.some(function(s){ return s.src === t1.id; }),
       hasWbPair: !!pair,
@@ -355,7 +357,8 @@ test("T1B.5 (AD-06): единый ThreatModel (threatSounds/threatKnownEnemies/t
     });
   })()`);
   assert.equal(out.hasFns, true, "функции threatSounds/threatKnownEnemies/threatZoneCount обязаны существовать");
-  assert.ok(out.sndCountBoth >= 2, "threatSounds должен сохранять оба физических звука (steps и bounce)");
+  assert.equal(out.sndBounceIsolated, true, "threatSounds без kinds обязан изолировать гранатный bounce");
+  assert.ok(out.sndCountBoth >= 2, "threatSounds(kinds) должен сохранять оба физических звука (steps и bounce)");
   assert.equal(out.ciId, out.ciId && out.ciId, "contactInfo должен найти живого t1 из _soundBuf даже если последним был bounce");
   assert.notEqual(out.ciId, null, "contactInfo обязан найти звук шагов из _soundBuf");
   assert.equal(out.t1FilteredOut, true, "threatSounds обязан автоматически отфильтровывать мёртвого t1");

@@ -174,7 +174,7 @@ else if (at === 'c4hidden' || at === 'c4seen') {
   for (let off = 0; off < 8 && !found; off++) {
     const mn = M + off;
     if (off > 0) EV(`freshMatch(${mn}); 1`);
-    found = EV(`(function(){ var __n = 0; while(__n++ < 12000){ stepTick(); if(bomb && bomb.state === 'planted' && roundState === 'live' && tick % 4 === 0 && (${cond})) return true; } return false; })()`);
+    found = EV(`(function(){ var __n = 0; while(__n++ < 25000){ stepTick(); if(bomb && bomb.state === 'planted' && roundState === 'live' && tick % 4 === 0 && (${cond})) return true; } return false; })()`);
     if (found) usedM = mn;
   }
 } else if (at === 'seek') {

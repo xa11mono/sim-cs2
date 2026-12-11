@@ -200,23 +200,48 @@ test("Phase C.5 (DEF-V6-12): честный EXU impact, lost_on_death и точ�
     teamTac.T.phase = "execute";
     var usedFakeFlash = exuImpactUsed(fakeFlash, teamTac.T);
 
-    // 2) Гибель бота с гранатами фиксируется как lost_on_death
+    // 2) Гибель бота с гранатами: 1 дропнутая фиксируется dropped_on_death (E.dropped), остальные — lost_on_death (E.loss) без двойного учёта
     t0.nades = { smoke: 1, flash: 2, molly: 1, inc: 0, he: 0, dec: 0 };
     var lossBefore = (E.loss && E.loss.T) || 0;
+    var dropBefore = (E.dropped && E.dropped.T) || 0;
     applyDamage(null, t0, 999, "world", {});
     var lossAfter = (E.loss && E.loss.T) || 0;
-    var hasLossEv = E.ev.some(function(e){ return e.kind === "lost_on_death" && e.bot === t0.id && e.total === 4; });
+    var dropAfter = (E.dropped && E.dropped.T) || 0;
+    var hasLossEv = E.ev.some(function(e){ return e.kind === "lost_on_death" && e.bot === t0.id && e.total === 3; });
+    var hasDropEv = E.ev.some(function(e){ return e.kind === "dropped_on_death" && e.bot === t0.id; });
+
+    // 3) Не-комбо бросок не перехватывает зарезервированную гранату активного комбо
+    var t1 = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker"; })[0];
+    var stoleBlocked = false;
+    if (t1) {
+      t1.nades = { smoke: 1, flash: 1, molly: 0, inc: 0, he: 0, dec: 0 };
+      t1.nadeTask = null; t1.nadeQueue = [];
+      teamTac.T.phase = "setup";
+      teamTac.T.comboIntent = {
+        mode: "exec", comboId: "test_c_reserve", label: "Test Reserve",
+        needed: { smoke: 1, flash: 1, molly: 0, he: 0 },
+        slots: [{ type: "smoke", dest: "CT", plannedOwner: t1.id, status: "planned" }]
+      };
+      var rSteal = assignNade(t1, "smoke", { x: SITES.A.x, y: SITES.A.y, z: SITES.A.z }, "тест кражи", { now: true, source: "tactical" });
+      stoleBlocked = !!(rSteal && !rSteal.ok);
+    }
 
     return JSON.stringify({
       usedFakeFlash: usedFakeFlash,
       lossDelta: lossAfter - lossBefore,
-      hasLossEv: hasLossEv
+      dropDelta: dropAfter - dropBefore,
+      hasLossEv: hasLossEv,
+      hasDropEv: hasDropEv,
+      stoleBlocked: stoleBlocked
     });
   })()`);
   const parsed = JSON.parse(res);
   assert.equal(parsed.usedFakeFlash, false, "флешка с flashAff=0 вдали/за стеной не может помечаться effect_used");
-  assert.equal(parsed.lossDelta, 4, "при смерти с 4 гранатами E.loss должен увеличиваться на 4");
-  assert.equal(parsed.hasLossEv, true, "должно эмититься событие lost_on_death");
+  assert.equal(parsed.lossDelta, 3, "при смерти с 4 гранатами 1 дропается, остальные 3 уходят в E.loss");
+  assert.equal(parsed.dropDelta, 1, "1 дропнутая граната должна учитываться в E.dropped");
+  assert.equal(parsed.hasLossEv, true, "должно эмититься событие lost_on_death на оставшиеся 3 гранаты");
+  assert.equal(parsed.hasDropEv, true, "должно эмититься событие dropped_on_death на 1 дропнутую гранату");
+  assert.equal(parsed.stoleBlocked, true, "не-комбо assignNade не должен забирать комбо-резерв");
 
   const roundSrc = fs.readFileSync(path.join(ROOT, "engine/match/round.js"), "utf8");
   assert.match(roundSrc, /simEvOn\("throwNade",\s*function\(ph,\s*A,\s*res\)\{\s*if\(ph === "out" && res/, "round.js:322 должен записывать бросок только на ph === 'out' && res");
@@ -233,7 +258,10 @@ test("Phase C.6 (C+): runupStart 3D z + notBefore ожидание, boughtAt и�
     var tBot = bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
     tBot.nades.flash = Math.max(tBot.nades.flash || 0, 1);
     tBot._nplan = [{ t: "flash", m: "now", boughtAt: 12345 }];
-    tBot.nadeTask = null; tBot.nadeQueue = [];
+    tBot.nadeTask = null; tBot.nadeQueue = []; tBot._sawEnemy = false;
+    var ePt = GEO.A && GEO.A.tEntry ? GEO.A.tEntry : SITES.A;
+    tBot.baseX = moveSetX(tBot, ePt.x); tBot.baseY = moveSetY(tBot, ePt.y);
+    navSetZ(tBot, ePt.z != null ? ePt.z : visFloorAt(ePt.x, ePt.y));
     var rAssign = assignNade(tBot, "flash", { x: SITES.A.x, y: SITES.A.y, z: SITES.A.z }, "тест под пик", {
       now: true, npm: "now", skipSelfWhy: true, source: "tactical"
     });

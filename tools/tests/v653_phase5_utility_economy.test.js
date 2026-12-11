@@ -494,7 +494,7 @@ test("Фаза 5: Единая гранатная система (UtilityCoordin
         });
         while(roundState === "freeze") stepTick();
         var setupEndSmokes = null;
-        for(var i = 0; i < 3000 && roundState === "live"; i++){
+        for(var i = 0; i < 5500 && roundState === "live"; i++){
           stepTick();
           if(i === 512){ // 8с live
             setupEndSmokes = ts.reduce(function(s, b){ return s + (b.alive ? (b.nades.smoke || 0) : 0); }, 0);
