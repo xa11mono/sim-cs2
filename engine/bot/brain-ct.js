@@ -286,7 +286,7 @@ function ctBrainRotate(K){
     // держался 33 с: под него ушла ротация, а тишина его не снимала) слабый колл (меньше CALL_WEAK врагов по знанию) — снимается тишиной и
     // когда под него уже идут: ротация по нему — догадка, а не инфа
     var weak = K.ct.call.count < CALL_WEAK && massNow < CALL_WEAK;
-    if((!K.goOn || (weak && quiet > CALL_WEAK_QUIET*64)) && lkpHere === 0 && ((quiet > 6*64 && massNow < 0.6) || quiet > 18*64)){
+    if(!K.planted0 && (!K.goOn || (weak && quiet > CALL_WEAK_QUIET*64)) && lkpHere === 0 && ((quiet > 6*64 && massNow < 0.6) || quiet > 18*64)){
       logEvent("CT: по "+K.ct.call.site+" давно тихо"+(massNow < 0.6 ? " и там вероятно пусто" : "")+" — по местам");
       intelCallLog("CT", "calloff"+K.ct.call.site+tick, "отбой колла на "+K.ct.call.site+": давно тихо"+(massNow < 0.6 ? ", там вероятно пусто" : "")+" — по местам", null, "plan");   // (v321, М23)
       K.ct.call = null;

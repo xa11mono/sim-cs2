@@ -365,7 +365,8 @@ function ctInfoCheck(b, ct, cts){
     // глянул (0,5 / 1,5 с — проектные): пусто — «чекнул — пусто» (markClear) и дальше вглубь — соседняя зона ближе к их спавну (infoNext)
     var BLi = kvLast("CT"), fresh = bots.some(function(t){ var q = BLi[t.id]; return t.team === "T" && t.alive && q && q.tick > I.t0; });
     if(b.atPost && !I.at) I.at = tick;
-    var looked = b.atPost && I.at && tick - I.at > 0.5*TICK_HZ && (markClear("CT", I.x, I.y, b.id, hasVision(b.x, b.y, I.x, I.y)) || tick - I.at > 1.5*TICK_HZ);
+    var seenFull = typeof zoneSeenAll === "function" && zoneSeenAll(b.id, I.j);
+    var looked = b.atPost && I.at && tick - I.at > 0.5*TICK_HZ && (markClear("CT", I.x, I.y, b.id, false) || seenFull || tick - I.at > 1.5*TICK_HZ);
     var stop = b._sawEnemy || fresh || (!b.atPost && !taskWalkOn(b, I.pt, I));
     // (К1/К2, владелец 18.11: «прошёл, никого не увидел и встал — подождать, может кто-то придёт; никто не пришёл — пошёл дальше») глянул, пусто —
     // встаёт рядом укрыто от того, откуда они придут (следующая зона вглубь), и слушает случайно INFO_WAIT с (проектный разброс); кто-то идёт мимо — засада

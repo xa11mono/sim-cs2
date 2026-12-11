@@ -38,7 +38,7 @@ function updateRoamer(bot){
   // (после смены цели по звуку ~3с не дёргается на каждый следующий шаг —
   // иначе при двух источниках звука метался бы между точками туда-сюда)
   var snd = null, sndKey = null;
-  if(bot.heardSound && !hearIsSynthetic(bot.heardSound) && tick - bot.heardSound.tick < 3*TICK_HZ){ snd = bot.heardSound; sndKey = "own"+snd.tick; }
+  if(bot.heardSound && !hearIsSynthetic(bot.heardSound) && !hearIsNadeObj(bot.heardSound) && tick - bot.heardSound.tick < 3*TICK_HZ){ snd = bot.heardSound; sndKey = "own"+snd.tick; }
   else if(typeof teamIntel !== "undefined"){
     var TIsig = teamIntel[bot.team].sig;
     for(var si2 = TIsig.length-1; si2 >= 0; si2--){

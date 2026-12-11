@@ -32,14 +32,40 @@ function tBrainPostplant(K){
       K.ts = K.ts.filter(function(b){ return fleeing.indexOf(b) < 0; });
       if(!K.ts.length) return true;
     }
-    // решили "не успеваем на дефуз — сейв": держим сейв, пока кто-то дефузит
-    // (если дефуз оборвался — фейк/убили — через 2с снова играем бомбу)
+    var remDefuseEst = function(){
+      if(!TK.on) return Infinity;
+      var el = TK.start > 0 ? Math.max(0, tick - TK.start) : 0;
+      var cEco = (typeof teamEco !== "undefined" && teamEco.CT) ? teamEco.CT.roundType : "full";
+      var noKitEco = (cEco === "pistol" || cEco === "eco");
+      var baseT = (noKitEco || el >= DEFUSE_KIT_TICKS - 32) ? DEFUSE_TICKS : Math.round((DEFUSE_KIT_TICKS + DEFUSE_TICKS) * 0.5);
+      return Math.max(0, baseT - el);
+    };
+    var canContestDefuse = function(b){
+      if(!b || b.planting) return false;
+      var remE = remDefuseEst(), sp = evalTravel(b, null).speed;
+      var sTicks = bombSightLen(b, {x:bomb.x, y:bomb.y}) / Math.max(1, sp) * TICK_HZ;
+      if(sTicks <= remE + 36) return true;
+      var hasUtil = (typeof fireNadeCount === "function" && fireNadeCount(b.nades) > 0) || (b.nades && b.nades.he > 0);
+      if(hasUtil && Math.max(0, sTicks - Math.round((NADE_THROW_RANGE * 0.75) / Math.max(1, sp) * TICK_HZ)) <= remE + 24) return true;
+      return false;
+    };
+    // решили "не успеваем на дефуз — сейв": держим сейв, пока кто-то дефузит, НО при каждом новом сигнале дефуза
+    // (повторный звук / продолжение / приближение / истечение 5с окна без кита) немедленно пересматриваем решение
     if(K.tt._defLate){
+      var prevSeenLate = K.tt._defLateSeen || K.tt._defLate;
       if(TK.on) K.tt._defLateSeen = tick;
-      if(tick - (K.tt._defLateSeen || K.tt._defLate) > 2*TICK_HZ) K.tt._defLate = null;
-      // (этап B, М5) решение «сейв» — того же хозяина, что «сбить дефуз»: свою прежнюю задачу (antidefuse, уровень выше) он снимает сам, как для
-      // flee выше, — иначе арбитр отклонял сейв, и бот до 1,5 с шёл к бомбе
-      else { K.ts.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(b.post && b.post.tag === "antidefuse") clearPost(b); if(!b.planting){ var rSvT = setPost(b, b._saveSpot, null, true, "save"); if(!rSvT.ok && rSvT.why === "нет пути") retakeSetSaveSpot(b, null); } }); return true; }
+      var newDefEv = TK.on && TK.last != null && TK.last > (K.tt._defLateEv || K.tt._defLate);
+      if(newDefEv) K.tt._defLateEv = TK.last;
+      var reevalNow = newDefEv || (TK.on && (tick - (K.tt._defLateReev || K.tt._defLate) >= 24));
+      if(reevalNow) K.tt._defLateReev = tick;
+      var nowContest = reevalNow && K.ts.some(canContestDefuse);
+      if(nowContest || tick - (K.tt._defLateSeen || K.tt._defLate) > 2*TICK_HZ){
+        K.tt._defLate = null; K.tt._defLateEv = null; K.tt._defLateReev = null;
+        K.ts.forEach(function(b){ if(b.post && b.post.tag === "save"){ clearPost(b); retakeSetSaveSpot(b, null); } });
+      } else {
+        K.ts.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(b.post && b.post.tag === "antidefuse") clearPost(b); if(!b.planting){ var rSvT = setPost(b, b._saveSpot, null, true, "save"); if(!rSvT.ok && rSvT.why === "нет пути") retakeSetSaveSpot(b, null); } });
+        return true;
+      }
     }
     var antiDef = [];
     /** @type {boolean|string} */
@@ -80,12 +106,12 @@ function tBrainPostplant(K){
       // не знаем — считаем, что есть, если у CT был фулл-бай), и сколько бежать
       // (изоляция, 27.11; аудит C4-D) сколько осталось дефузить — от первого услышанного звука начала, кит — худший случай (не истинный defuseUntil)
       var dfz = TK.on;
-      var remT = dfz ? Math.max(0, DEFUSE_KIT_TICKS - (TK.start > 0 ? tick - TK.start : 0)) : 0;
+      var remT = dfz ? remDefuseEst() : 0;
       // (п.17 владельца 29.10, м1 р4 т30711: «могли пикнуть через зону B Short, откуда отлично видно бомбу, и убить дефузера издалека») успеть —
       // дойти до первой точки по пути, откуда бомбу видно (оттуда и стреляют), а не до самой бомбы
-      var late = antiDef.filter(function(b){ var spd = evalTravel(b, null).speed; return bombSightLen(b, bpA)/Math.max(1, spd)*TICK_HZ > remT + 24; });
+      var late = antiDef.filter(function(b){ return !canContestDefuse(b); });
       if(dfz && late.length === antiDef.length && late.length && !K.tt._defLate){
-        K.tt._defLate = tick;
+        K.tt._defLate = tick; K.tt._defLateEv = TK.last || tick; K.tt._defLateReev = tick;
         voiceLog("T", "deflate", late[0].id, "не успеваем на дефуз — сейв");
         late.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(b.post && b.post.tag === "antidefuse") clearPost(b); var rLt = setPost(b, b._saveSpot, null, true, "save"); if(!rLt.ok && rLt.why === "нет пути") retakeSetSaveSpot(b, null); bombSetStopPlantUntil(b, 0); });   // (этап B, М5)
         antiDef = [];

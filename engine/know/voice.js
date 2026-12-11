@@ -176,7 +176,7 @@ function teamDeath(att, vic){
   // «стреляли с …» — фраза «слышу» (как шаги), доходит до команды, когда договорена
   if(!B || !B.visible){
     var hs = vic.heardSound;
-    if(!hs || hs.src !== att.id || tick - hs.tick > 4*TICK_HZ) return;
+    if(!hs || hs.src !== att.id || hearIsNadeObj(hs) || tick - hs.tick > 4*TICK_HZ) return;
     var zS = knowZoneAt(hs.x, hs.y); if(!zS) return;
     vic.voice.diedAt = tick; teamPropose(vic, {kind: "hear", afterDeath: true, zone: zS, sound: "shots", count: 1}); return;
   }

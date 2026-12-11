@@ -76,7 +76,9 @@ function tSaveEvaluate(ts, aT, aC, secLeft){
   if(aT === 1 && aC >= 2 || aC - aT >= 2){
     var aLvl = siteAssess("T", "A").level, bLvl = siteAssess("T", "B").level;
     var slack = secLeft - bestPlantSec;
-    if((aLvl === "held" && bLvl === "held") || slack < 15) return true;
+    if(slack < 15) return true;
+    if(aT === 1 && aC >= 2 && aLvl === "held" && bLvl === "held") return true;
+    if(aT === 2 && aC - aT >= 2 && secLeft < 55 && aLvl === "held" && bLvl === "held") return true;
   }
   return false;
 }
@@ -676,11 +678,11 @@ function retakeUtil(R, alive){
     }
   }
 
-  // 4. Смок отрезать вход T + смок на линию AWP
-  var gs = GEO[bp.site];
-  if(!nadeFlags.retakeSmoke && retakeCutUseful()){
-    var smr = sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && b.nades.smoke > 0; }))[0];
-    if(smr && assignNade(smr, "smoke", gs.tEntry, "отрезать вход T", {bkey:"CT.retake.smoke."+bp.site, now:true}).ok){
+  // 4. Смок отрезать актуальную угрозу T + смок на линию AWP
+  if(!nadeFlags.retakeSmoke && !(teamTac.CT && teamTac.CT.saving) && retakeCutUseful()){
+    var smTgt = retakeSmokeTarget(bp);
+    var smr = smTgt ? sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && b.nades.smoke > 0; }))[0] : null;
+    if(smr && assignNade(smr, "smoke", smTgt, "отрезать угрозу T", {bkey:"CT.retake.smoke."+bp.site, now:true}).ok){
       nadeFlags.retakeSmoke = true; waitPop = true;
       parts.push(smr.id+" — смок");
     }
@@ -782,13 +784,77 @@ function retakeKitFor(b, bp){
     if(t < bt && t + 1.5 < left){ bt = t; best = G; } });
   return best;
 }
+function retakeSmokeTarget(bp){
+  if(!bp || !bp.site || (teamTac.CT && teamTac.CT.saving)) return null;
+  var gs = GEO[bp.site]; if(!gs) return null;
+  var aliveTs = bots.filter(function(o){ return o.alive && o.team === "T"; });
+  if(!aliveTs.length) return null;
+  var L = kvLast("CT") || {}, foeSpots = [];
+  aliveTs.forEach(function(o){
+    var q = L[o.id];
+    if(q && tick - q.tick <= 14*TICK_HZ){
+      foeSpots.push({x: q.x, y: q.y, z: q.z, w: Math.max(0.4, 1.4 - (tick - q.tick)/(12*TICK_HZ)), fresh: true});
+    } else if(typeof knowEnemySpots === "function"){
+      (knowEnemySpots("CT", o.id) || []).forEach(function(sp){
+        if(sp && sp.w >= 0.14) foeSpots.push({x: sp.x, y: sp.y, z: sp.z, w: sp.w, fresh: false});
+      });
+    }
+  });
+  if(!foeSpots.length) return {x: gs.tEntry.x, y: gs.tEntry.y, z: gs.tEntry.z};
+  var entCands = typeof threatEntrances === "function" ? threatEntrances("CT", bp, 650).map(function(E){ return {pt: E.pt, w: E.w || 0}; }) : [];
+  if(!entCands.some(function(c){ return DM.hypot(c.pt.x - gs.tEntry.x, c.pt.y - gs.tEntry.y) < 160; })){
+    entCands.push({pt: {x: gs.tEntry.x, y: gs.tEntry.y, z: gs.tEntry.z}, w: 0.05});
+  }
+  var best = null, bestSc = -1;
+  entCands.forEach(function(c){
+    var p = c.pt; if(!p || insideSolidWall(p.x, p.y)) return;
+    var db = DM.hypot(p.x - bp.x, p.y - bp.y);
+    if(db < 130 || db > 900) return;
+    var dirW = c.w || 0;
+    foeSpots.forEach(function(f){
+      var df = DM.hypot(f.x - bp.x, f.y - bp.y);
+      if(df < 180){ dirW += f.w * 0.1; return; }
+      var segD = segPtDist(p.x, p.y, f.x, f.y, bp.x, bp.y);
+      if(segD <= NADE.smoke.radius * 1.45 && DM.hypot(p.x - f.x, p.y - f.y) < df + 120){
+        dirW += f.w * (f.fresh ? 2.2 : 1.0);
+      }
+    });
+    if(dirW > bestSc){ bestSc = dirW; best = {x: p.x, y: p.y, z: p.z, score: dirW}; }
+  });
+  return best && best.score >= 0.18 ? best : null;
+}
+function retakeSmokeLineRelevant(pt, site){
+  var bp = typeof ctBombPos === "function" ? ctBombPos() : null;
+  if(!bp || !pt || (teamTac.CT && teamTac.CT.saving)) return false;
+  var tgt = retakeSmokeTarget(bp);
+  if(!tgt) return false;
+  return DM.hypot(pt.x - tgt.x, pt.y - tgt.y) <= NADE.smoke.radius * 2.2;
+}
 function retakeClear(b, R, cts, a, bp){
-  // прикрытие/фланг — места с видом на бомбу, со своей стороны захода
+  // прикрытие/фланг — места с видом на бомбу или её подходы, с распределением секторов угрозы между прикрывающими CT
   var others = cts.filter(function(c){ return c.retakeRole !== "defuser" && !c.defusing && R.assign[c.id] === R.assign[b.id]; });
-  var spots = pickSpots("retake"+bp.site+"_"+(R.assign[b.id]||0), bp, others.length, {team: "CT", rMin:80, rMax:300, minGap:90, must:[bp], see:[a]});
+  var spots = pickSpots("retake"+bp.site+"_"+(R.assign[b.id]||0), bp, Math.max(1, others.length), {team: "CT", rMin:80, rMax:300, minGap:90, must:[bp], see:[a]});
   var oi = Math.max(0, others.indexOf(b));
-  var rCl = setPost(b, spots[oi] || bp, bp, true, (b.id === R.entryId) ? "retakeEntry" : "retake");
-  if(!rCl.ok && rCl.why === "нет пути" && spots[oi]){ var rCl2 = setPost(b, bp, bp, true, (b.id === R.entryId) ? "retakeEntry" : "retake"); if(!rCl2.ok && rCl2.why === "нет пути" && b.post && (b.post.tag === "retake" || b.post.tag === "retakeEntry")) clearPost(b); }
+  var sp = spots[oi] || bp;
+  var coverTargets = [], Lr = kvLast("CT") || {};
+  for(var eidC in Lr){
+    var eC = Lr[eidC], eoC = teamBot(eidC);
+    if(!eoC || !eoC.alive || tick - eC.tick > 10*TICK_HZ) continue;
+    if(DM.hypot(eC.x - bp.x, eC.y - bp.y) <= 1100) coverTargets.push({x: eC.x, y: eC.y, z: eC.z, w: 2.0});
+  }
+  if(typeof threatEntrances === "function"){
+    var spZ = (sp.z != null ? sp.z : visFloorAt(sp.x, sp.y)) + VIS_EYE.stand;
+    threatEntrances("CT", bp, 650).forEach(function(E){
+      if(!E || !E.pt) return;
+      var ez = (E.pt.z != null ? E.pt.z : visFloorAt(E.pt.x, E.pt.y)) + VIS_EYE.stand;
+      if(typeof smokeBlocks === "function" && smokeBlocks(sp.x, sp.y, E.pt.x, E.pt.y, spZ, ez)) return;
+      coverTargets.push({x: E.pt.x, y: E.pt.y, z: E.pt.z, w: E.w || 0.2});
+    });
+  }
+  coverTargets.sort(function(p, q){ return (q.w || 0) - (p.w || 0); });
+  var cLook = coverTargets.length ? coverTargets[oi % coverTargets.length] : bp;
+  var rCl = setPost(b, sp, cLook, true, (b.id === R.entryId) ? "retakeEntry" : "retake");
+  if(!rCl.ok && rCl.why === "нет пути" && spots[oi]){ var rCl2 = setPost(b, bp, cLook, true, (b.id === R.entryId) ? "retakeEntry" : "retake"); if(!rCl2.ok && rCl2.why === "нет пути" && b.post && (b.post.tag === "retake" || b.post.tag === "retakeEntry")) clearPost(b); }
 }
 function retakeDefGo(b, R, cts){
   var bp = ctBombPos();   // (изоляция, 27.11) где бомба — по знанию CT

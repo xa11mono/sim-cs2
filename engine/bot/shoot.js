@@ -75,7 +75,7 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
   // отступающий стреляет на отходе (раньше не стрелял вообще — его просто
   // расстреливали в спину); бег и так режет ему точность
   if(shooter.planting || shooter.defusing) return simEvOut(_ev); // руки заняты
-  if((shooter.blindUntil || 0) - tick > 48 || tick < (shooter.throwUntil||0)) return simEvOut(_ev); // полностью ослеплён / бросает гранату
+  if((shooter.blindUntil || 0) - tick > 48 || (tick < (shooter.throwUntil||0) && !(!shooter.nadeTask && shooter._sawEnemy && tick - (shooter._nadeT || -999) >= 3))) return simEvOut(_ev); // полностью ослеплён / бросает гранату
   if(!saveShootOk(shooter, target)) return simEvOut(_ev);   // (v547) сейв — проходит мимо
   if(ambushHoldFire(shooter, target)) return simEvOut(_ev);   // (К1, 18.11) засада: пропускаю / подхожу в спину, пока он меня не видит (assist)
   // план §3: "бот, держащий угол, может выстрелить до того как истечёт обычная

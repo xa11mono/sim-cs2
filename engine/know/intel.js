@@ -249,7 +249,7 @@ function intelKnownKillerPos(team, victim, killer, saw){
   var BL = beliefLast[team], q = BL && BL[killer.id];
   if(q && tick - q.tick <= 4*TICK_HZ) return {x: q.x, y: q.y};
   var hs = victim && victim.heardSound;
-  if(hs && hs.src === killer.id && tick - hs.tick <= 4*TICK_HZ) return {x: hs.x, y: hs.y};
+  if(hs && hs.src === killer.id && !(typeof hearIsNadeObj === "function" ? hearIsNadeObj(hs) : (hs.kind === "he" || hs.kind === "bounce")) && tick - hs.tick <= 4*TICK_HZ) return {x: hs.x, y: hs.y};
   return null;
 }
 function intelDeath(victim, killer, side){

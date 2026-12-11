@@ -25,7 +25,7 @@ var KNOW = {
   heldFloor:   0.03,  // проектное число: ниже held не опускается без факта
   lookEvery:   8,     // как часто бот «оглядывает» точки гипотез, тиков
   lookRange:   1100,  // проектное число: дальше точку не разглядеть, px
-  soundL: {steps:0.85, water:0.85, shots:0.9, hit:0.9, hurt:0.85, reload:0.8, zoom:0.75, nade:0.5, bounce:0.65, drop:0.6, he:0.75, plant:0.9, defuse:0.9},  // проектные числа: насколько звук говорит «враг там»
+  soundL: {steps:0.85, water:0.85, shots:0.9, hit:0.9, hurt:0.85, reload:0.8, zoom:0.75, nade:0.5, drop:0.6, plant:0.9, defuse:0.9},  // проектные числа: только звуки самого игрока (падение/отскок гранаты и взрыв HE не задают позицию игрока)
   voiceL: {see:0.9, hear:0.7, death:0.9},   // проектные числа: то же для войса
   unknownCompat: 0.3, // проектное число: moved_unknown объясняет звук хуже конкретной ветки
   sameSource:  1.5,   // с: тот же звук из того же места — тот же источник
@@ -100,6 +100,7 @@ function hearReal(o, s){
     }
   }
   var cur = o.heardSound;
+  if(hearIsNadeObj(s) && cur && cur.team && !hearIsNadeObj(cur) && tick - cur.tick < 96) return cur;
   if(cur && cur.team && cur.team === s.team && s.kind !== "hit" && tick - cur.tick < 96 &&
      DM.hypot(cur.x-o.x, cur.y-o.y) < 0.5*DM.hypot(s.x-o.x, s.y-o.y)) return cur;
   return s;
@@ -116,8 +117,9 @@ function knowHear(o, s, label){
   knowSound(o, hearReal(o, s), "hearing");
   if(o.heardSound && /^приземление/.test(label || "")) o.heardSound.land = true;   // (v343) метка звука для ctLandPunish
 }
-var HEAR_PRIO = {hit: 5, hurt: 4, plant: 4, defuse: 4, he: 4, shots: 3, reload: 3, nade: 3, bounce: 2, steps: 2, water: 2, zoom: 2, drop: 2, call: 1, fade: 1};
+var HEAR_PRIO = {hit: 5, hurt: 4, plant: 4, defuse: 4, shots: 3, reload: 3, nade: 3, steps: 2, water: 2, zoom: 2, drop: 2, he: 1, bounce: 1, call: 1, fade: 1};
 function hearIsSynthetic(s){ return !!(s && (s.kind === "call" || s.kind === "fade")); }
+function hearIsNadeObj(s){ return !!(s && (s.kind === "bounce" || s.kind === "he")); }
 function knowSound(o, s, origin){ var _ev = simEvIn("knowSound", arguments), was = o.heardSound;
   if(!s){ o.heardSound = null; o._heardCall = null; o._soundBuf = null; simEvOut(_ev); return; }
   if(s.kind === "hit" && s.src){
@@ -401,6 +403,10 @@ function knowHearing(b){
   for(var i = 0; i < E.length; i++){
     var s = E[i];
     if(s.kind === "defuse") K.defuseT = tick;
+    if(hearIsNadeObj(s)){
+      K.heard.push({x: s.x, y: s.y, zone: knowZoneAt(s.x, s.y, s.z), kind: s.kind, tick: tick, err: 120, nadeObj: true});
+      continue;
+    }
     if(!(s.kind in KNOW.soundL)) continue;
     var d = DM.hypot(s.x-b.x, s.y-b.y), err = d*(s.occl ? 0.3 : 0.15) + 40;
     var zone = knowZoneAt(s.x, s.y, s.z);
@@ -452,6 +458,7 @@ function threatSounds(b, maxAge, kinds){
     if(!s || !s.team || s.team === b.team) continue;
     if(tick - s.tick > ageLim) continue;
     if(!allowSynth && hearIsSynthetic(s)) continue;
+    if(!Array.isArray(kinds) && hearIsNadeObj(s)) continue;
     if(Array.isArray(kinds) && kinds.indexOf(s.kind) < 0) continue;
     if(s.src && s.src !== "?" && typeof teamBot === "function"){
       var o = teamBot(s.src); if(o && !o.alive) continue;

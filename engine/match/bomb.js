@@ -210,15 +210,20 @@ function tDefusePt(b){
 }
 function tDefuseGo(tt, ts){
   var heard = ts.filter(function(b){ return tick - (b._defuseHeard||-9999) < 110; });
-  if(!heard.length) return false;
-  var h0 = Math.max.apply(null, heard.map(function(b){ return (b._defuseStart != null && b._defuseStart > -9999) ? b._defuseStart : b._defuseHeard; }));
+  var voiceDef = !heard.length ? ts.filter(function(b){ return b.know && b.know.defuseT != null && tick - b.know.defuseT < 110; }) : [];
+  if(!heard.length && !voiceDef.length) return false;
+  var sigs = heard.length ? heard : voiceDef;
+  var h0 = heard.length
+    ? Math.max.apply(null, heard.map(function(b){ return (b._defuseStart != null && b._defuseStart > -9999) ? b._defuseStart : b._defuseHeard; }))
+    : Math.max.apply(null, voiceDef.map(function(b){ return b.know.defuseT; }));
   var cont = ts.some(function(b){ return (b._defuseCont||-9999) > h0 + 36; });
-  if(cont){ if(tt._dfRead !== h0){ tt._dfRead = h0; voiceLog("T", "dfreal"+h0, heard[0].id, "дефуз не прекращается — настоящий, все на бомбу!"); } return "all"; }
+  if(cont){ if(tt._dfRead !== h0){ tt._dfRead = h0; voiceLog("T", "dfreal"+h0, sigs[0].id, "дефуз не прекращается — настоящий, все на бомбу!"); } return "all"; }
   var kitGuess = DEFUSE_KIT_TICKS;   // (изоляция, 27.11; аудит C4-D) кита у врага игрок не видит — худший случай (было: истинный тип закупа CT)
-  var near = heard.slice().sort(function(a, c){ return pathLenTo(a, bomb.x, bomb.y) - pathLenTo(c, bomb.x, bomb.y); })[0];
+  var near = sigs.slice().sort(function(a, c){ return pathLenTo(a, bomb.x, bomb.y) - pathLenTo(c, bomb.x, bomb.y); })[0];
   var travel = evalTravel(near, bomb, {targetZ: bomb.z}).ticks;
   var canWait = travel + 60 < kitGuess && bombTimeLeftTicks() > kitGuess + 40;
   if(!canWait) return "all";                                                // если настоящий — иначе не успеть: идут все
+  if(voiceDef.length && !heard.length) return "all";
   if(tick - h0 < 52){                                                       // слушают ~0,8 с; один может выглянуть проверить
     if(tt._baitH0 === h0) return "bait";
     if((tt._baitN && tt._baitN.round === roundNum ? tt._baitN.n : 0) >= BAIT_MAX) return false;
@@ -289,6 +294,7 @@ function bombTick(){
         bomb.state = "planted"; bomb.site = tac.site; bomb.x = c.baseX; bomb.y = c.baseY; bomb.z = c.z;   // (v353) высота — для «видно ли бомбу» при дефузе
         soundEv("sndBomb", "planted", c.baseX, c.baseY);
         bomb.plantTick = tick; bomb.explodeTick = tick + BOMB_TICKS; bomb.carrier = null;
+        if(typeof teamTac !== "undefined" && teamTac.T) teamTac.T.saving = false;
         economySetMoney(c, Math.min(MAX_MONEY, c.money + 300));
         logEvent(c.id+" заложил бомбу на "+tac.site+" (+$300)", true);
         feedEvent("bomb", c.id+" заложил бомбу на "+tac.site);
@@ -359,7 +365,7 @@ function bombTick(){
       // доделать») и по нему попали / рядом шаги врага (≤ DEFUSE_NEAR ед., ≤ 1 с) — бросает, если до конца дефуза больше DEFUSE_KEEP с и бомба
       // ждёт (как при виде врага); впритык — дефузит дальше
       var hsD = def.heardSound, hitD = (def._hitIn || []).some(function(h){ return tick - h[0] < 32; });
-      var nearD = hsD && hsD.team === "T" && tick - hsD.tick < TICK_HZ && DM.hypot(hsD.x-def.x, hsD.y-def.y) < DEFUSE_NEAR;
+      var nearD = hsD && hsD.team === "T" && !hearIsNadeObj(hsD) && hsD.kind !== "nade" && tick - hsD.tick < TICK_HZ && DM.hypot(hsD.x-def.x, hsD.y-def.y) < DEFUSE_NEAR;
       if(((def._sawEnemy && def.contactStreak > 6) || hitD || nearD) && need > DEFUSE_KEEP*TICK_HZ && bombTimeLeftTicks() > need + 192){
         def.defusing = false; def.defuseCooldownUntil = tick + 96; logEvent(def.id+" прервал дефуз — враг рядом");
       } else if(tick >= def.defuseUntil){

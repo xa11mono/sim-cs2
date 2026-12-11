@@ -411,7 +411,6 @@ function siteAssess(team, k){
     return true;
   });
   var allyTook = !!(allyOn && near === 0);
-  var level = near ? "held" : (allyTook || unknown === 0) ? "empty" : unknown === 1 ? "weak" : "held";
   var P = POS[k], smokedApproaches = 0;
   if(smokes.length > 0 && P && P.ctRetake){
     var CZs = CLEARZ[team] || {}, Ss = SITES[k];
@@ -423,12 +422,15 @@ function siteAssess(team, k){
       if(!fr && !al && smokeCovered(p.x, p.y, team)) smokedApproaches++;
     });
   }
+  var confirmedFull = siteConfirmed(team, k);
+  var safeTakeEmpty = allyTook && smokedApproaches === 0;
+  var level = near ? "held" : (safeTakeEmpty || unknown === 0) ? "empty" : (unknown === 1 || allyTook) ? "weak" : "held";
   var confirmed = false;
   if(level === "empty"){
     var zSite = zoneIdAt(S.x, S.y);
     var zStSite = zSite && typeof zoneState === "function" ? zoneState(team, zSite) : null;
     var siteCompromised = !!(zStSite && (zStSite.flags.enemy || zStSite.flags.lost));
-    confirmed = !siteCompromised && (siteConfirmed(team, k) || (allyTook && !smokeCovered(S.x, S.y, team)));
+    confirmed = !siteCompromised && (confirmedFull || (allyTook && smokedApproaches === 0 && !smokeCovered(S.x, S.y, team)));
   }
   return {
     unknown: unknown, near: near, level: level,

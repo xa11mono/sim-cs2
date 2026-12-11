@@ -291,11 +291,6 @@
    "why": "носитель — сам бот",
    "n": 1
   },
-  "decide:nadeUseTick:bomb.x,y": {
-   "class": "свои",
-   "why": "ветка T: своя бомба (молотов на дефуз)",
-   "n": 1
-  },
   "decide:nadeBrains:bomb.carrier,site,x,y": {
    "class": "свои",
    "why": "T: свой носитель, свой сайт, своя бомба",

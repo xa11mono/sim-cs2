@@ -65,10 +65,10 @@ function contactInfo(b){
     if(trade || retakeHunt || myZ[zoneIdAt3(e.x, e.y, e.z)] || (mateFights(id) && (phase || calm()))) take(e.x, e.y, e.src === "spotted", id, e.z); }
   // (v469) бросок гранаты (слышно чеку / бросок) — не контакт (ответ про-аналитика: на гранату вдали не реагировать); её место знание получает
   // прямой обстрел по себе (hit) и свежее ранение не глушатся noticeShooter и могут быть дальше 700 px (до 1600 px)
-  var sndList = typeof threatSounds === "function" ? threatSounds(b, CONTACT_AGE*TICK_HZ, ["hit", "plant", "defuse", "shots", "steps", "water", "hurt", "he", "reload"]) : (b.heardSound ? [b.heardSound] : []);
+  var sndList = typeof threatSounds === "function" ? threatSounds(b, CONTACT_AGE*TICK_HZ, ["hit", "plant", "defuse", "shots", "steps", "water", "hurt", "reload"]) : (b.heardSound && !hearIsNadeObj(b.heardSound) ? [b.heardSound] : []);
   for(var si = 0; si < sndList.length; si++){
     var hs = sndList[si];
-    if(!hs || !hs.team || hs.team === b.team || hs.kind === "nade" || tick - hs.tick > CONTACT_AGE*TICK_HZ || deadSrc(hs.src)) continue;
+    if(!hs || !hs.team || hs.team === b.team || hs.kind === "nade" || hearIsNadeObj(hs) || tick - hs.tick > CONTACT_AGE*TICK_HZ || deadSrc(hs.src)) continue;
     if(hs.kind === "shots" && !noticeShooter(b, hs.src)) continue;
     if(hearIsSynthetic(hs) && !trade && !myZ[zoneIdAt3(hs.x, hs.y, hs.z)]) continue;
     if(hs.kind === "hit"){

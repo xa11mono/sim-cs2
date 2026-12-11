@@ -283,8 +283,9 @@ function smokeEdgeTick(){
     if(!b.alive) return;
     var W = b._smokeWait;
     if(W){
-      var still = smokes.indexOf(W.S) >= 0 && smokeRadiusNow(W.S) > 30;
-      var why = still ? smokePushReason(b, W.S) : null;
+      var holeOpen = !!(W.S.holeUntil && tick < W.S.holeUntil);
+      var still = smokes.indexOf(W.S) >= 0 && (smokeRadiusNow(W.S) > 30 || holeOpen);
+      var why = still && !holeOpen ? smokePushReason(b, W.S) : null;
       if(!still || why || tick - W.start > 9*TICK_HZ || b.state !== "patrol" || b.planting || b.defusing){
         b._smokeWait = null;
         if(still && (why || tick - W.start > 9*TICK_HZ)){ b._smokePush = {until: tick + 4*TICK_HZ, reason: why || "долго ждать нельзя"}; logEvent(b.id+": пушит в смок — "+b._smokePush.reason); }

@@ -54,7 +54,7 @@ function moveWalkWhy(bot){
   // только труп (220 knowCorpseOnly: убили, после — тихо, живых по знанию нет) — не повод идти тихо. Другие враги рядом — свои причины ниже
   var deadSrc = function(id, p){ if(id){ var o = teamBot(id); if(o && !o.alive) return true; } return !!(p && knowCorpseOnly(bot.team, p)); };
   if(bot.lastIntel && tick - bot.lastIntel.tick < CAUTION_TICKS && DM.hypot(bot.lastIntel.x-bot.baseX, bot.lastIntel.y-bot.baseY) <= 1.5*STEP_HEAR_R() && !deadSrc(bot.lastIntel.id, bot.lastIntel)) return "видел врага рядом";
-  if(bot.heardSound && tick - bot.heardSound.tick < SOUND_CAUTION_TICKS && DM.hypot(bot.heardSound.x-bot.baseX, bot.heardSound.y-bot.baseY) <= 1.5*STEP_HEAR_R() && !deadSrc(bot.heardSound.src, bot.heardSound)) return "слышал врага рядом";
+  if(bot.heardSound && !hearIsNadeObj(bot.heardSound) && tick - bot.heardSound.tick < SOUND_CAUTION_TICKS && DM.hypot(bot.heardSound.x-bot.baseX, bot.heardSound.y-bot.baseY) <= 1.5*STEP_HEAR_R() && !deadSrc(bot.heardSound.src, bot.heardSound)) return "слышал врага рядом";
   // роумер подходит к точке чека тихо (v560, В104: только пока он роумит — без задачи, как в stepTick → updateRoamer; было — и на чужой
   // задаче по старой точке чека: ротирующий шёл шагом «роумер у точки чека»)
   if(isRoamer(bot) && !bot.post && !bot.roamChecking && bot.roamTarget && bot.state === "patrol" &&
@@ -80,7 +80,7 @@ function moveWalkWhy(bot){
   // лёркер ходит тихо всегда, кроме самого начала (до своей точки на сетапе)
   // (v530, отметка владельца 10.11 «раш, а лёрк ходит на шифте») тишина лёркера — чтобы его не услышали, пока команда играет медленно; на раше
   // команда сама шумит и выходит сразу — шаг ничего не скрывает, он отстаёт
-  if(bot.tRole === "lurker" && !(teamTac.T && teamTac.T.tac && teamTac.T.tac.style === "rush") && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "lurkTask") && bot.post.tag !== "lurkStage"+(teamTac.T && teamTac.T.site==="A"?"B":"A")) return "лёркер";
+  if(bot.tRole === "lurker" && !(teamTac.T && teamTac.T.tac && teamTac.T.tac.style === "rush") && !(bomb && bomb.state === "planted") && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "lurkTask") && bot.post.tag !== "lurkStage"+(teamTac.T && teamTac.T.site==="A"?"B":"A")) return "лёркер";
   if(dangerWalk(bot)) return "опасное место";
   // (v323, М39) к дефузу близко — подходит шифтом, чтобы не выдать себя, если время есть (defuseWalk)
   if(defuseWalk(bot)) return "подход к дефузу";
@@ -102,6 +102,16 @@ function moveRunWhy(bot){
   if(bot.team === "CT" && bomb && bomb.state === "planted" && bot.post && taskProp(bot.post.tag, "retakeMove")){
     var BK = bombKnownFor(bot);   // (изоляция) по знанию CT
     if(!BK || bombTimeLeftTicks()/TICK_HZ <= evalTravel(bot, BK, {mode: "walk", path: true, targetZ: BK.z, padSec: (bot.kit ? 5 : 10) + 1.5}).sec) return "на шифте не успеть к дефузу";
+  }
+  // постплент T: срочный подход к бомбе без Shift, если звучит/передан дефуз или последний/дальний T ещё не вышел на дистанцию контроля (не принуждая идти бегом, когда уже на месте и тишина)
+  if(bot.team === "T" && bomb && bomb.state === "planted" && bot.post && !taskProp(bot.post.tag, "saveTask")){
+    var defKnown = typeof tDefuseKnow === "function" && tDefuseKnow([bot]).on;
+    if(defKnown || taskProp(bot.post.tag, "fireCommit")) return "сбить дефуз — бегом";
+    var BKt = bombKnownFor(bot);
+    if(BKt && aliveCount("T") === 1 && DM.hypot(bot.baseX - BKt.x, bot.baseY - BKt.y) > 420 && typeof bombSightLen === "function"){
+      var sLen = bombSightLen(bot, BKt), walkSp = Math.max(1, SPEED * WALK_SPEED_FRAC * weaponSpeedMul(bot));
+      if(sLen / walkSp > DEFUSE_KIT_TICKS / TICK_HZ - 0.5) return "контроль бомбы — шифтом не успеть к дефузу";
+    }
   }
   // (v438, док владельца 27.10: NiKo за 3,5 с до взрыва шёл шифтом и погиб от бомбы) в зоне смертельного взрыва (урон ≥ HP, BOMB_DMG) —
   // шагом, только если шагом успевает выйти из неё до взрыва (+1 с — проектное число); иначе бегом. Любая сторона, любая задача
@@ -134,14 +144,16 @@ var MOVE_STOP = [
   {why: "на посту",               when: function(bot){ return bot.atPost; }},
   {why: "ставит бомбу",           when: function(bot){ return bot.planting; }},
   {why: "дефузит",                when: function(bot){ return bot.defusing; }},
-  {why: "бросает гранату",        when: function(bot){ return tick < (bot.throwUntil||0); }},
+  {why: "бросает гранату",        when: function(bot){ return tick < (bot.throwUntil||0) && !(!bot.nadeTask && bot._sawEnemy && tick - (bot._nadeT || -999) >= 3); }},
   {why: "стреляет по врагу",      when: function(bot){ return bot.state === "engage" && bot._sawEnemy; }},
   {why: "ждёт подбора лайнапа",   when: function(bot){ return bot.nadeTask?.waitForAim===tick && taskCanSet(bot,"lineup"); }}
 ];
 function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
   var why = null;
   // ждёт хлопка флешки тиммейта (поп на убийцу / ретейк) — не выбегает раньше неё
-  var waitPop = (bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy) || (bot._ppWaitUntil > tick && !bot._sawEnemy);
+  var gWaitT = bot.team === "T" && teamTac.T && teamTac.T.phase === "execute" && GEO[teamTac.T.site] && GEO[teamTac.T.site].tEntry;
+  var waitPopFar = !!(gWaitT && bot._waitPopKey && /^pop:/.test(bot._waitPopKey) && DM.hypot(bot.baseX - gWaitT.x, bot.baseY - gWaitT.y) > UTIL_AT_ENTRY);
+  var waitPop = (!waitPopFar && bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy) || (bot._ppWaitUntil > tick && !bot._sawEnemy);
   if(bot._pie && bot._pie.slice && tick - bot._pie.t < 16 && !bot._sawEnemy) runSpeed *= 0.75; // режет угол
   var targetSpeed = runSpeed;
   // (v583a, Д26, прогон 274: раненый CT с задачей «уйти из-под линии» погиб, стоя «держу угол», в 68 из 149 случаев — снова увидел врага, режим

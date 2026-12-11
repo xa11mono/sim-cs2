@@ -183,8 +183,9 @@ function knownLastShotTick(b, enemy){
   if(!enemy) return -1;
   var best = -1;
   if((b._visible || []).indexOf(enemy) >= 0 && enemy.lastShotTick != null && (!b._visSince || b._visSince[enemy.id] == null || enemy.lastShotTick >= b._visSince[enemy.id])) best = Math.max(best, enemy.lastShotTick);
-  if(b.heardSound && b.heardSound.src === enemy.id) best = Math.max(best, b.heardSound.tick || -1);
-  var shotKnown = ((b._visible || []).indexOf(enemy) >= 0 || b._hurtT === b._shotAtT || (b.heardSound && b.heardSound.src === enemy.id && Math.abs((b.heardSound.tick || 0) - (b._shotAtT || -9999)) <= 8));
+  var hsFightOk = !!(b.heardSound && b.heardSound.src === enemy.id && !(typeof hearIsNadeObj === "function" ? hearIsNadeObj(b.heardSound) : (b.heardSound.kind === "he" || b.heardSound.kind === "bounce")) && b.heardSound.kind !== "nade");
+  if(hsFightOk) best = Math.max(best, b.heardSound.tick || -1);
+  var shotKnown = ((b._visible || []).indexOf(enemy) >= 0 || b._hurtT === b._shotAtT || (hsFightOk && Math.abs((b.heardSound.tick || 0) - (b._shotAtT || -9999)) <= 8));
   if(b._shotAtBy === enemy && b._shotAtT != null && shotKnown) best = Math.max(best, b._shotAtT);
   return best;
 }
@@ -649,6 +650,10 @@ function dangerWalk(b){
   if(taskProp(tag, "dangerWalkSkip")) return false;
   var secLeft = ROUND_TIME_SEC - (simTime - roundStartTime), tt = teamTac.T, ct = teamTac.CT;
   if(b.team === "T"){
+    if(bomb && bomb.state === "planted"){
+      var BKdw = bombKnownFor(b);
+      if((typeof tDefuseKnow === "function" && tDefuseKnow([b]).on) || (BKdw && aliveCount("T") === 1 && DM.hypot(b.baseX - BKdw.x, b.baseY - BKdw.y) > 420)) return false;
+    }
     if(secLeft < 30 && bomb.state !== "planted") return false;
     if(tt && tt.phase === "execute" && b.tRole !== "lurker" && tick - (tt.execStart != null ? tt.execStart : tick) < 15*TICK_HZ) return false; // выход — быстро
     if(tt && tt.phase === "setup" && b.post){ // шифтом не успеть к выходу — бегом
