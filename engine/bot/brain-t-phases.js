@@ -297,10 +297,13 @@ function tBrainSetup(K){
 // (D4 / F7) Событийная готовность ролей к заходу вместо статических счётчиков DELAY = {entry:0, awp:40, support:20, igl:90}
 function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
   if(b.tRole !== "lurker" && utilWaitFn(b)) return false;
-  if(b.tRole === "entry" && nadeFlags.peekFlashPlanned){
-    var popped = nadeFlags.peekFlashPop && tick - nadeFlags.peekFlashPop >= 0;
-    var flying = nadesInAir.some(function(n){ return n.team === "T" && n.type === "flash" && (n.why === "под пик" || (n.why && n.why.indexOf("комбо") >= 0)); });
-    if(!popped && !(since > 3*TICK_HZ && !flying)) return false;
+  if(b.tRole === "entry" && !rush && K.g && K.g.tEntry){
+    var atEntryNow = DM.hypot(b.x - K.g.tEntry.x, b.y - K.g.tEntry.y) <= UTIL_AT_ENTRY;
+    var flyingPeek = nadesInAir.some(function(n){
+      return n.team === "T" && n.type === "flash" && (n.etaDet == null || n.etaDet - tick <= Math.round(1.2 * TICK_HZ)) &&
+        (n.why === "под пик" || (n.why && (n.why.indexOf("комбо") >= 0 || n.why.indexOf("под пик") >= 0)));
+    });
+    if(atEntryNow && flyingPeek) return false;
   }
   var rushW1 = rush ? K.ts.filter(function(o){ return o !== b && (o.tRole === "entry" || o.tRole === "support") && (!o.post || o.post.tag !== "endhunt"); }) : null;
   if(rush){
@@ -319,7 +322,8 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
     }
     return true;
   }
-  if(b.tRole === "igl" || (b === carrier && (b.tRole !== "entry" || K.ts.length > 1))){
+  var needIglTrade = b.tRole === "igl" && b !== carrier && !K.ts.some(function(o){ return o !== b && o !== carrier && o.tRole === "support" && !(o.nadeTask && o.nadeTask.exec); });
+  if((b.tRole === "igl" && !needIglTrade) || (b === carrier && (b.tRole !== "entry" || K.ts.length > 1))){
     if(!K.tt.wave2) return false;
     if(b === carrier && K.site && !rush){
       var secLc = ROUND_TIME_SEC - (simTime - roundStartTime);

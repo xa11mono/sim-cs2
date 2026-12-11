@@ -711,6 +711,7 @@
   ],
   "_nplan": [
    "plan · npBought",
+   "plan · npPickup",
    "plan · npRoundStart",
    "plan · teamNadeTopUp"
   ],

@@ -39,7 +39,7 @@ function smkEvidence0(b, s){
   var R = smokeRadiusNow(s), mem = null;
   var cand = [];
   if(b.lastIntel && tick - b.lastIntel.tick < 3*TICK_HZ) cand.push(b.lastIntel);
-  if(b.heardSound && b.heardSound.team && b.heardSound.team !== b.team && tick - b.heardSound.tick < 3*TICK_HZ) cand.push(b.heardSound);
+  if(b.heardSound && b.heardSound.team && b.heardSound.team !== b.team && !hearIsNadeObj(b.heardSound) && b.heardSound.kind !== "nade" && tick - b.heardSound.tick < 3*TICK_HZ) cand.push(b.heardSound);
   cand.forEach(function(q){ if(!mem && DM.hypot(q.x-b.x, q.y-b.y) < 800 && segHitsCircle(b.x, b.y, q.x, q.y, s.x, s.y, R)) mem = q; });
   if(mem) return {kind:"mem", pt:{x:mem.x, y:mem.y}};
   var d = DM.hypot(s.x-b.x, s.y-b.y), ux = (s.x-b.x)/d, uy = (s.y-b.y)/d;
@@ -185,11 +185,12 @@ function smokeSpamTick(){
     if(b._fc || tick - (b._lastSawT || -1e9) < 3*TICK_HZ || tick - (b._shotAtT || -1e9) < 3*TICK_HZ) return;
     var D = b._spamDone || (b._spamDone = {});
     smokes.forEach(function(s){
-      if(b._spam || s.team === b.team || !s.team || !smkActive(s)) return;
-      var k = smkKey(s); if(D[k] !== undefined) return;
+      var holeOpen = !!(s.holeUntil && tick < s.holeUntil);
+      if(b._spam || ((s.team === b.team) && !holeOpen) || !s.team || (!smkActive(s) && !holeOpen)) return;
+      var k = smkKey(s) + (holeOpen ? "_h" : ""); if(D[k] !== undefined) return;
       var d = DM.hypot(s.x-b.x, s.y-b.y); if(d < 120 || d > 900 || !hasLOS(b.x, b.y, s.x, s.y, b.z)) return;
       var ev = smkEvidence(b, s); if(!ev){ return; }
-      var p = ev.kind === "mem" ? SMK.pMem : ev.kind === "belief" ? SMK.pBelief : SMK.pEntry;
+      var p = holeOpen ? 0.65 : (ev.kind === "mem" ? SMK.pMem : ev.kind === "belief" ? SMK.pBelief : SMK.pEntry);
       var go = hashRand(s.born*17 + b.id.charCodeAt(0)*131 + b.id.length*7 + Math.round(s.x)) < p;
       D[k] = go;
       if(!go) return;

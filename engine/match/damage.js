@@ -198,9 +198,9 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
     moveSoundEmit(b, SOUND_RADIUS_RUN*(fireH ? 600/800 : 1), "hurt", fireH ? "горит в огне" : "попадание"); }
   if(b.hp > 0) return simEvOut(_ev, false);
   damageSetAlive(b, false); damageSetDeaths(b, +b.deaths + 1); b._killer = att && att !== b ? att.id : null;   // (v330) кто убил — для обсервера (показ)
-  dropWeaponOnDeath(b);
+  var droppedNt = dropWeaponOnDeath(b);
   equipmentSetPrimary(b, null); equipmentSetSecondary(b, b.team==="CT" ? "USP" : "GLOCK"); damageSetArmor(b, false); damageSetHelmet(b, false); damageSetArmorHp(b, 0); equipmentSetKit(b, false);
-  bombActReset(b); if(typeof exuOnDeath === "function") exuOnDeath(b, att); nadeSetNades(b, emptyNades()); nadeCancel(b, "death");
+  bombActReset(b); if(typeof exuOnDeath === "function") exuOnDeath(b, att, droppedNt); nadeSetNades(b, emptyNades()); nadeCancel(b, "death");
   dropBomb(b);
   intelDeath(b, foe, o.side);   // o.side — сторона мозга, из которого убили (засада из ctBrain), для выбора мест размена   // своего убил свой — в войсе «минус», без «убил X»: враг тут ни при чём
   if(foe){ LOOK_REPLAN[foe.team] = true; foe._killHowT = tick; }   // _killHowT — для обсервера (показ)

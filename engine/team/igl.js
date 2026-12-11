@@ -98,7 +98,7 @@ function tIglReplan(tt, site, other, secLeft){
         if(dS0 - dS1 > 120 && dO1 - dO0 > 80 && dS1 < 1400) toward.push(rid); }
       if(toward.length >= (aliveCT <= 3 ? 1 : 2) && !tSiteTaking(tt) && iglTake(tt, tick)){   // (22.11, Ж16) сайт берётся — не уходим
         tt._rotDone = tick;
-        if(hashRand(roundNum*389 + matchNum*23 + 7) < 0.6 && tRecallOk(tt, other, "перекол IGL", "ротация CT на " + tt.site)){
+        if(hashRand(roundNum*389 + matchNum*23 + 7) < 0.6 && tRecallGate(tt, other, "перекол IGL", "ротация CT на " + tt.site, null, 2.0)){
           tt.rebound = true;
           var tsR = bots.filter(function(b){ return b.team === "T" && b.alive; });
           var trvR = tsR.length ? tsR.reduce(function(s, b){ return s + evalTravel(b, SITES[other]).sec; }, 0) / tsR.length : 0;
@@ -121,7 +121,7 @@ function tIglReplan(tt, site, other, secLeft){
       var otherB = beliefCount("T", BZ.siteNear[other]||[]);
       var tsA = bots.filter(function(b){ return b.team === "T" && b.alive; });
       var travel = tsA.length ? tsA.reduce(function(s, b){ return s + evalTravel(b, SITES[other]).sec; }, 0) / tsA.length : 0;
-      var goOther = otherB < 1.2 && secLeft > travel + 15 && !tSiteTaking(tt) && tRecallOk(tt, other, "перекол IGL", "выход не прошёл");   // (22.11, Ж16); строгий режим — отход и повторный заход на свой сайт
+      var goOther = otherB < 1.2 && secLeft > travel + 15 && !tSiteTaking(tt) && tRecallGate(tt, other, "перекол IGL", "выход не прошёл", null, 2.0);   // (22.11, Ж16); строгий режим — отход и повторный заход на свой сайт
       tsA.forEach(function(b){ routeDrop(b, true); stageSetStageInfo(b, null); });
       tt.takeAssign = null; tt.plantPick = null; tt.wave2 = null; tt.w1Contact = null; tt._popDone = false; tt._waitLog = false;
       nadeFlags.tExec = false; nadeFlags.tExecSm = false; nadeFlags.peekFlashPlanned = false;
@@ -274,6 +274,16 @@ function teamBumpEpoch(team, why){
   dlogTeam(team, "эпоха", "ep=" + curEp + (why ? " (" + why + ")" : ""));
   return curEp;
 }
+/** Проверяет лимит, строгий режим, шлюз commitmentTicks и уникальность события для смены сайта T. */
+function tRecallGate(tt, site, kind, why, evTick, gain){
+  if(!tt || (tt._recallCount || 0) >= 2) return false;
+  if(evTick != null && evTick <= (tt._evDone || -1)) return false;
+  if(!tRecallOk(tt, site, kind, why)) return false;
+  if(typeof decisionGateTry === "function" && !decisionGateTry("T", "siteRecall", {
+    commitmentTicks: 12 * TICK_HZ, gain: gain != null ? gain : 2, switchingCost: 1.0, reason: why || kind
+  }).ok) return false;
+  return evTick == null ? true : iglTake(tt, evTick);
+}
 function decisionGateTry(team, key, opts){
   opts = opts || {};
   var tt = team === "CT" ? teamTac.CT : teamTac.T;
@@ -299,9 +309,9 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   if(old && site && old !== site) (tt.recalls || (tt.recalls = [])).push({from: old, to: site, sec: Math.round((tick - roundStartTick)/TICK_HZ)});
   tt.site = site; tt.execStart = null; tt.plantPick = null;
   if(old && site && old !== site){
+    tt._recallCount = (tt._recallCount || 0) + 1;
     teamBumpEpoch("T", "смена сайта " + old + "→" + site);
     tt._defZ = null; tt.defUntil = null; tt._execPlan = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
-    tt._clrReb = false; tt.rebound = false;
   } else if(!tt.planEpoch){
     tt.planEpoch = 1;
   }

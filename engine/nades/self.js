@@ -66,6 +66,7 @@ function nadeCombos(){
         var t = order.filter(function(tp){ return (tp === "molly" ? fireNadeCount(b.nades) > 0 : b.nades[tp]>0) && !typesUsed[tp]; })[0];
         if(!t) continue;
         var rt = t === "molly" ? fireNadeOwned(b) : t;
+        if(team === "T" && (!bomb || bomb.state !== "planted") && typeof npCanUse === "function" && !npCanUse(b, rt, "now", null)) continue;
         if(!assignNade(b, rt, {x:s.x, y:s.y}, "комбо по "+eid, {now:true, eid:eid}).ok) continue;   // (этап B, М4) отказ — следующий кандидат
         typesUsed[t] = true; thrown++;
       }
@@ -110,6 +111,7 @@ function selfHyps(b, fn){
 // (v245) раньше — только когда носитель уже стоит на сайте: он сразу ставил бомбу, смок не успевал ни разу
 function selfPlantSmoke(b){
   if(b.team !== "T" || b.nades.smoke <= 0 || !bomb || bomb.state !== "carried" || !bomb.carrier || !bomb.carrier.alive) return false;
+  if(typeof npCanUse === "function" && !npCanUse(b, "smoke", "now", null)) return false;
   var tt = teamTac.T, k = tt && tt.site; if(!k || !SITES[k] || tt.phase !== "execute" || nadeFlags["plantSmoke"+k]) return false;
   var p = {x:SITES[k].x, y:SITES[k].y}, c = bomb.carrier;
   if(DM.hypot(c.x-p.x, c.y-p.y) > NADE_THROW_RANGE || DM.hypot(b.x-p.x, b.y-p.y) > NADE_THROW_RANGE) return false;
@@ -126,6 +128,7 @@ function selfPlantSmoke(b){
 }
 function selfExitFlash(b){
   if(b.nades.flash <= 0 || !(b.path && b.pathIdx < b.path.length) || b.heading === undefined || b.curSpeed < 30) return false;
+  if(b.team === "T" && (!bomb || bomb.state !== "planted") && typeof npCanUse === "function" && !npCanUse(b, "flash", "now", null)) return false;
   var cone = SELF.cone*Math.PI/180, cands = [];
   b._selfDone = (b._selfDone && b._selfDone.r === roundNum) ? b._selfDone : {r: roundNum};
   function ahead(x, y){ var d = DM.hypot(x-b.x, y-b.y); if(d > SELF.far || d < 60) return false;
@@ -212,13 +215,13 @@ function heDodgeTick(){
 function nadeReact(){
   heDodgeTick();
   if(tick % 8) return;
-  // (19) мало HP и враг рядом — выкинуть оставшиеся гранаты во врага, пока жив
+  // (19) мало HP и враг рядом — выкинуть оставшиеся гранаты во врага, пока жив (только если нет прямой линии огня)
   bots.forEach(function(b){
-    if(!b.alive || b.hp > 25 || b.nadeTask || b.planting || b.defusing || !b.nades || tick < (b._dumpCd||0)) return;
+    if(!b.alive || b.hp > 25 || b._sawEnemy || b.nadeTask || b.planting || b.defusing || !b.nades || tick < (b._dumpCd||0)) return;
     var tp = fireNadeOwned(b) || (b.nades.he > 0 ? "he" : b.nades.flash > 0 ? "flash" : null); if(!tp) return;
     var BLd = kvLast(b.team), tg = null, bd = Infinity;
     for(var eD in BLd){ var lo = BLd[eD]; if(tick - lo.tick > 3*TICK_HZ) continue; if(!bots.some(function(o){ return o.id === eD && o.alive; })) continue;
-      var dd = DM.hypot(lo.x-b.x, lo.y-b.y); if(dd > 140 && dd < NADE_THROW_RANGE && dd < bd){ bd = dd; tg = lo; } }
+      var dd = DM.hypot(lo.x-b.x, lo.y-b.y); if(dd > 140 && dd < NADE_THROW_RANGE && dd < bd && !hasLOS(b.x, b.y, lo.x, lo.y, b.z, lo.z)){ bd = dd; tg = lo; } }
     if(!tg) return;
     if(bots.some(function(o){ return o !== b && o.alive && o.team === b.team && DM.hypot(o.x-tg.x, o.y-tg.y) < 150; })) return;
     b._dumpCd = tick + 3*TICK_HZ;
@@ -275,9 +278,9 @@ function nadeReact(){
     if(teamSaving(b.team)) return;   // (v247) сейв — не выходим
     if(nadeAskFlash(b, tgt, "флешу под пик "+b.id+" ("+calloutName(tgt.x, tgt.y)+")")){ b._selfFlashCd = tick + 12*TICK_HZ; return; }
     if(!alone || !b.nades || b.nades.flash <= 0) return;
-    b._selfFlashCd = tick + 12*TICK_HZ;
     var why = "себе под пик "+b.id;
-    throwNade(b, "flash", tgt.x, tgt.y, true, why);
+    if(!assignNade(b, "flash", tgt, why, {now:true, here:true, range:NADE_THROW_RANGE, goal:"flash_peek"}).ok) return;
+    b._selfFlashCd = tick + 12*TICK_HZ;
     moveWaitPop(b, tick + Math.round(1.1*TICK_HZ), "pop:"+why, "self-flash");
     voiceLog(b.team, "sflash"+b.id, b.id, "флешу себе");
   });

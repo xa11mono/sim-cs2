@@ -30,10 +30,17 @@ function exuMarkImpact(exuId, kind, info){
   else if(kind === "he_dmg") it.heDmg = (it.heDmg || 0) + ((info && info.dmg) || 1);
   else if(kind === "fire_dmg") it.fireDmg = (it.fireDmg || 0) + ((info && info.dmg) || 1);
 }
-function exuOnDeath(b, att){
+function exuOnDeath(b, att, droppedNt){
   if(!b || !b.nades) return;
   var E = exuCur();
   var rem = { smoke: b.nades.smoke || 0, flash: b.nades.flash || 0, molly: b.nades.molly || 0, inc: b.nades.inc || 0, he: b.nades.he || 0 };
+  var dk = droppedNt ? nadeCanonType(droppedNt) : null;
+  if(dk && rem[dk] > 0){
+    rem[dk]--;
+    E.dropped = E.dropped || { T: 0, CT: 0 };
+    E.dropped[b.team] = (E.dropped[b.team] || 0) + 1;
+    exuEv("dropped_on_death", null, { bot: b.id, team: b.team, killer: att && att.id ? att.id : null, type: dk });
+  }
   var tot = rem.smoke + rem.flash + rem.molly + rem.inc + rem.he;
   if(tot <= 0) return;
   E.loss = E.loss || { T: 0, CT: 0 };
@@ -80,7 +87,7 @@ function exuScan(tt){
       var it = t.exu != null ? E.items[t.exu] : null;
       if(!it){
         var tz = t.z != null ? t.z : (typeof navOnlyZ === "function" ? navOnlyZ(t.x, t.y) : null);
-        var isCrit = t.type === "smoke" ? exuCritical(tt.site, t.x, t.y) : (t.type === "flash" && mode === "pop" && !!t.comboId);
+        var isCrit = t.type === "smoke" ? exuCritical(tt.site, t.x, t.y) : !!(t.comboId && t.type === "flash" && (mode === "pop" || !!t.peekFor));
         var nextId = ++E.n;
         it = {
           id: nextId,
@@ -93,6 +100,7 @@ function exuScan(tt){
           aimPitch: t.aimPitch != null ? t.aimPitch : null,
           aimDuck: !!t.aimDuck,
           comboId: t.comboId || null,
+          peekFor: t.peekFor || null,
           why: t.why, site: tt.site, owner: b.id, crit: isCrit, mode: mode,
           state: "assigned", stage: "assigned",
           stages: {
@@ -108,6 +116,7 @@ function exuScan(tt){
         exuEv("assign", it, {why:t.why, backup:it.backup, gid: it.grenade_instance_id});
       }
       it.owner = b.id; it.x = t.x; it.y = t.y;
+      if(t.peekFor) it.peekFor = t.peekFor;
       if(t.z != null) it.ez = t.z;
       if(t.from) it.from = {x:t.from.x, y:t.from.y, z:t.from.z};   // цель лайнапа могла смениться (throw: luSpotFor)
       seen[it.id] = 1;
@@ -116,9 +125,16 @@ function exuScan(tt){
   return seen;
 }
 // задание гранаты выхода снято без броска (throw: updateNadeTasks) — причина: последняя неудачная попытка броска или срок / смерть / нет гранаты
+function exuNoteEnd(t, why){
+  var it = t && t.exu != null && EXU ? exuCur().items[t.exu] : null;
+  if(it && it.state === "assigned" && why && why !== "попытка из точки") it.goneWhy = why;
+}
 function exuTaskGone(t, b){
   var it = exuCur().items[t.exu]; if(!it || it.state !== "assigned") return;
-  it.goneWhy = !b.alive ? "исполнитель погиб" : !b.nades || b.nades[t.type] <= 0 ? "нет гранаты" : NADE_FAIL ? "не кинуть: "+NADE_FAIL :
+  it.goneWhy = !b.alive ? "исполнитель погиб" : !b.nades || b.nades[t.type] <= 0 ? "нет гранаты" :
+    it.goneWhy ? it.goneWhy :
+    (b._nadeWhy && b._nadeWhy !== "попытка из точки") ? b._nadeWhy :
+    NADE_FAIL ? "не кинуть: "+NADE_FAIL :
     tick > t.until ? "не дошёл до точки броска за срок" : "задание снято (точка позади / сайт взят / перебито)";
 }
 // граната вышла из рук (throw: throwNade) — запись знает, когда она сработает (полёт той же физикой, что летит)
@@ -190,7 +206,7 @@ function exuThrown(b, nd){
     for(var si = 0; si < tt._execPlan.slots.length; si++){
       var sl = tt._execPlan.slots[si];
       if(sl.owner === b.id && sl.type === nd.type && sl.status !== "effect" && sl.status !== "failed" &&
-         ((t && sl.lid && t.luId === sl.lid) || (t && t.exu != null && sl.exuId === t.exu) || (!sl.thrownTick && (sl.status === "ready" || sl.status === "prep" || sl.status === "assigned")))){
+         ((t && sl.lid && t.luId === sl.lid) || (t && t.exu != null && sl.exuId === t.exu))){
         sl.status = "thrown"; sl.thrownTick = tick; break;
       }
     }
@@ -217,8 +233,9 @@ function exuLanded(n, failTag){
     if(dz > tolZ) return exuFail(it, "другой этаж (dz="+Math.round(dz)+")");
     var maxR = nType === "smoke" ? NADE.smoke.radius : (fireRangePx(nType) + 60);
     if(err > maxR) return exuFail(it, "легла не туда ("+Math.round(err)+" px от цели)");
-  } else if(err > NADE_AIM_OK * 4){
-    return exuFail(it, "легла не туда ("+Math.round(err)+" px от цели)");
+  } else {
+    if(dz > tolZ * 1.5) return exuFail(it, "другой этаж (dz="+Math.round(dz)+")");
+    if(err > NADE_AIM_OK * 4) return exuFail(it, "легла не туда ("+Math.round(err)+" px от цели)");
   }
   exuSlotStage(it, "detonated");
   if(nType === "smoke"){
@@ -347,26 +364,56 @@ function exuImpactUsed(it, tt){
     return DM.hypot(ob.x - S0.x, ob.y - S0.y) < 620 || ob._sawEnemy;
   });
   if(!attackersNear.length) return false;
+  var iz = it.ez != null ? it.ez : visFloorAt(it.x, it.y, S0.z);
   if(it.type === "flash"){
     if((it.flashAff || 0) > 0) return true;
-    return attackersNear.some(function(ob){
-      var d = DM.hypot(ob.x - it.x, ob.y - it.y);
-      return d < 520 && hasLOS(ob.x, ob.y, it.x, it.y, ob.z, it.ez != null ? it.ez : ob.z);
-    });
+    if(tick - it.detAt <= 96){
+      return attackersNear.some(function(ob){
+        if(!ob._sawEnemy && !(ob.lastIntel && tick - ob.lastIntel.tick <= 48 && ob.lastIntel.src == null)) return false;
+        var tgt = ob.lastIntel || (gS && gS.ctEntry) || S0;
+        var tz = tgt.z != null ? tgt.z : visFloorAt(tgt.x, tgt.y, iz);
+        return DM.hypot(tgt.x - it.x, tgt.y - it.y) < 950 && hasLOS(tgt.x, tgt.y, it.x, it.y, tz + VIS_EYE.stand, iz + VIS_EYE.stand);
+      });
+    }
+    return false;
   }
   if(it.type === "smoke"){
-    var ent = (gS && gS.tEntry) ? gS.tEntry : S0;
-    var foes = typeof enemyPositions === "function" ? enemyPositions("T") : [];
-    var blocksSight = foes.some(function(q){
-      return DM.hypot(q.x - it.x, q.y - it.y) < 1100 && segPtDist(it.x, it.y, q.x, q.y, ent.x, ent.y) <= NADE.smoke.radius + 20;
+    var activeNear = smokes.some(function(sm){
+      return DM.hypot(sm.x - it.x, sm.y - it.y) <= 72 && (sm.z == null || iz == null || navSameFloorZ(sm.z, iz, 72));
     });
-    return blocksSight || DM.hypot(it.x - S0.x, it.y - S0.y) < 420;
+    if(!activeNear && (it.effectAt == null || tick - it.effectAt > 8)) return false;
+    var entPts = (gS && gS.tEntry ? [gS.tEntry] : []).concat(entryPts(tt.site) || []).concat(attackersNear.slice(0, 3)).filter(Boolean);
+    var kvT = typeof kvLast === "function" ? kvLast("T") : {};
+    var defPts = typeof siteDefPositions === "function" ? siteDefPositions(tt.site, {withLos: true}) : [];
+    var checkPts = defPts.slice();
+    for(var eid in kvT){
+      var lq = kvT[eid];
+      if(lq && tick - lq.tick <= 10*TICK_HZ && (!S0 || DM.hypot(lq.x - S0.x, lq.y - S0.y) < 1100)) checkPts.push(lq);
+    }
+    return checkPts.some(function(q){
+      if(!q || DM.hypot(q.x - it.x, q.y - it.y) > 1200) return false;
+      var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, iz);
+      var qEnts = (q.losEntries && q.losEntries.length) ? q.losEntries : entPts;
+      return qEnts.some(function(ep){
+        var ez = ep.z != null ? ep.z : visFloorAt(ep.x, ep.y, iz);
+        if(segPtDist(it.x, it.y, q.x, q.y, ep.x, ep.y) > NADE.smoke.radius + 16) return false;
+        if(iz != null && !navSameFloorZ(iz, (qz + ez) * 0.5, 110)) return false;
+        if(typeof hasLOS === "function" && !hasLOS(q.x, q.y, ep.x, ep.y, qz, ez)) return false;
+        return typeof smokeBlocks === "function" ? smokeBlocks(q.x, q.y, ep.x, ep.y, qz + VIS_EYE.stand, ez + VIS_EYE.stand) : true;
+      });
+    });
   }
   if(isFireNade(it.type)){
     if((it.fireDmg || 0) > 0) return true;
     var rFire = fireRangePx(it.type) + 60;
-    var foePos = typeof enemyPositions === "function" ? enemyPositions("T") : [];
-    return foePos.some(function(q){ return DM.hypot(q.x - it.x, q.y - it.y) <= rFire; });
+    var kvF = typeof kvLast === "function" ? kvLast("T") : {};
+    for(var fid in kvF){
+      var fq = kvF[fid];
+      if(!fq || tick - fq.tick > 4 * TICK_HZ) continue;
+      var fz = fq.z != null ? fq.z : visFloorAt(fq.x, fq.y, iz);
+      if(DM.hypot(fq.x - it.x, fq.y - it.y) <= rFire && (iz == null || navSameFloorZ(iz, fz, 72))) return true;
+    }
+    return false;
   }
   if(it.type === "he"){
     return (it.heDmg || 0) > 0 || !!it.clearedSmoke;
@@ -377,13 +424,14 @@ function exuImpactUsed(it, tt){
 function exuTick(tt){
   if(!tt || !tt.site || roundState !== "live") return;
   // (D4 §6.3) При переколле / смене сайта очищаем устаревшие комбо-задания и отложенные ожидания
+  var gateNow = exuGate(tt);
   bots.forEach(function(b){
     if(b.team !== "T" || !b.alive) return;
     if(b.nadeTask && b.nadeTask.comboId && b.nadeTask.site && b.nadeTask.site !== tt.site){
       nadeTaskEnd(b, "переколл — отмена комбо", 1, true);
     }
-    if(tt.phase === "execute" && b.nadeTask && b.nadeTask.notBefore && b.nadeTask.notBefore > tick + 3*TICK_HZ){
-      b.nadeTask.notBefore = tick;
+    if(tt.phase === "execute" && gateNow.go && b.nadeTask && b.nadeTask.notBefore && b.nadeTask.notBefore > tick + 2*TICK_HZ){
+      b.nadeTask.notBefore = tick + 2*TICK_HZ;
     }
   });
   var E = exuCur(), seen = exuScan(tt), secLeft = ROUND_TIME_SEC - (simTime - roundStartTime);
@@ -417,13 +465,13 @@ function exuTick(tt){
       if(it.crit && bomb.state !== "planted"){
         var adaptOk = typeof decisionGateTry !== "function" || decisionGateTry("T", "execAdapt:" + it.id, { commitmentTicks: 48, gain: 3, switchingCost: 1, reason: "срыв критичной " + it.type }).ok;
         if(adaptOk){
-          if(tt.phase === "setup") voiceLog("T", "exudrop"+it.id, "IGL", "смока «"+String(it.why).replace(/^лайнап /, "")+"» не будет — заходим под флешки");
+          if(tt.phase === "setup") voiceLog("T", "exudrop"+it.id, "IGL", (it.type === "flash" ? "флешки" : "смока")+" «"+String(it.why).replace(/^лайнап /, "")+"» не будет — даём резервную флешку");
           var car = bomb && bomb.state === "carried" ? bomb.carrier : null;
           var gS = GEO[tt.site], sPt = SITES[tt.site];
           var flTgt = gS && sPt ? {x: gS.tEntry.x + (sPt.x - gS.tEntry.x)*0.4, y: gS.tEntry.y + (sPt.y - gS.tEntry.y)*0.4} : {x: it.x, y: it.y};
           var compCands = bots.filter(function(ob){
             if(ob.team !== "T") return false;
-            return ob.alive && !ob.nadeTask && !ob.planting && ob.tRole !== "lurker" && ob !== car && ob.nades && ob.nades.flash > 0;
+            return ob.alive && !ob.nadeTask && !ob.planting && !ob._sawEnemy && ob.tRole !== "lurker" && ob !== car && ob.nades && ob.nades.flash > 0;
           }).sort(function(a, c){
             var pa = a.tRole === "support" || a.tRole === "igl" ? 0 : 1;
             var pc = c.tRole === "support" || c.tRole === "igl" ? 0 : 1;
@@ -447,10 +495,19 @@ function exuGate(tt){
   var mode = (tt._execPlan && tt._execPlan.mode) || (tt.tac && tt.tac.style) || "exec";
   Object.keys(E.items).forEach(function(k){
     var it = E.items[k]; if(!it.crit || it.site !== tt.site) return;
-    if(it.type === "flash" && mode === "pop"){
-      if(it.state === "assigned"){ wait = wait || "поп-флешка «"+it.why+"» — "+it.owner+" готовит бросок"; eta = Math.max(eta, tick + Math.round((NADE_P.FUSE.flash || 1.6) * TICK_HZ)); }
-      else if(it.state === "flying" && it.eta != null && it.eta - tick > 18){ wait = wait || "поп-флешка «"+it.why+"» летит"; eta = Math.max(eta, Math.max(tick, it.eta - 18)); }
-      else if(it.state === "failed" && !it.done){ wait = wait || "поп-флешка «"+it.why+"» не вышла"; }
+    if(it.type === "flash"){
+      if(mode === "pop" || it.peekFor){
+        var exAgeG = tt.execStart != null ? (tick - tt.execStart) : 0;
+        if(it.state === "assigned" && (it.stage === "ready_to_throw" || exAgeG < 5*TICK_HZ)){
+          wait = wait || "поп-флешка «"+it.why+"» — "+it.owner+" готовит бросок";
+          eta = Math.max(eta, tick + Math.round((NADE_P.FUSE.flash || 1.6) * TICK_HZ));
+        }
+        else if(it.state === "flying" && it.eta != null && it.eta - tick > 18){
+          wait = wait || "поп-флешка «"+it.why+"» летит";
+          eta = Math.max(eta, Math.max(tick, it.eta - 18));
+        }
+        else if(it.state === "failed" && !it.done && mode === "pop"){ wait = wait || "поп-флешка «"+it.why+"» не вышла"; }
+      }
       return;
     }
     if(it.state === "assigned"){ wait = wait || "смок «"+it.why+"» — "+it.owner+" идёт на точку"; eta = Math.max(eta, tick + 2*TICK_HZ); }
@@ -465,6 +522,10 @@ function exuGate(tt){
 function exuHoldEta(tt){
   var E = exuCur(), eta = 0;
   Object.keys(E.items).forEach(function(k){ var it = E.items[k]; if(!it.crit || it.site !== tt.site) return;
+    if(it.type === "flash"){
+      if(it.state === "flying" && it.eta != null && it.eta - tick > 14) eta = Math.max(eta, it.eta - 14);
+      return;
+    }
     if(it.state === "flying") eta = Math.max(eta, (it.eta || tick) + SMOKE_GROW);
     else if(it.state === "forming") eta = Math.max(eta, it.useAt); });
   return eta > tick ? eta : 0;

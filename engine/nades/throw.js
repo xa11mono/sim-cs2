@@ -296,7 +296,7 @@ function throwNadeDo(b, type, tx, ty, lob, why, trusted, from, task){
   var M0 = b._tnMiss;
   if(M0 && M0.r === roundNum && M0.type === type && M0.tx === tx && M0.ty === ty && M0.lob === !!lob && DM.hypot(b.baseX-M0.x, b.baseY-M0.y) < NADE_RETRY_D &&
      b.nades && b.nades[type] > 0 && nadeReady(b)){ nadeFail(NADE_FAIL_CODE[M0.why], M0.why); return false; }
-  if(type !== "smoke" && type !== "decoy" && roundState === "live" && knowCorpseOnly(b.team, {x: tx, y: ty})){ nadeFail("corpse"); return false; }   // (22.11, Ж18) и прямые броски мимо задачи
+  if(type !== "smoke" && type !== "decoy" && !(task && (task.comboId || task.exec)) && roundState === "live" && knowCorpseOnly(b.team, {x: tx, y: ty})){ nadeFail("corpse"); return false; }   // (22.11, Ж18) и прямые броски мимо задачи
   var ok = throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task);
   b._tnMiss = (!ok && nadeFailIs("wallFar")) ? {r: roundNum, type: type, tx: tx, ty: ty, lob: !!lob, x: b.baseX, y: b.baseY, why: NADE_FAIL} : null;
   return ok;
@@ -313,7 +313,8 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   if(isFireNade(type) && b && b.nades && !(b.nades[type] > 0)){ var ownedF = fireNadeOwned(b); if(ownedF) type = ownedF; }
   if(!b.nades || b.nades[type] <= 0){ nadeFail("noNade"); return false; }
   if(!nadeReady(b)){ nadeFail("pause"); return false; }
-  if(b._sawEnemy || (!(typeof task !== "undefined" && task && task.here) && (b._hitIn || []).some(function(h){ return tick - h[0] < 32; }))){ nadeFail("pause", "враг / под огнём"); return false; }
+  var allowRetreatContact = (b.state === "retreat" || (b.post && taskProp(b.post.tag, "escape"))) && (type === "smoke" || type === "flash") && !(typeof task !== "undefined" && task && task.lineup) && DM.hypot(tx - b.x, ty - b.y) <= NADE_THROW_RANGE;
+  if(!allowRetreatContact && (b._sawEnemy || (!(typeof task !== "undefined" && task && task.here) && (b._hitIn || []).some(function(h){ return tick - h[0] < 32; })))){ nadeFail("pause", "враг / под огнём"); return false; }
   // (док 6, п.10: CT кидали флешку «ретейк» и смоки «иду в бой», когда живых T уже не было, — м1 р7, р10; у про 16 гранат из ~35 тыс.)
   // живых врагов нет (киллфид знают все) — гранату некуда и незачем: одно место для всех бросков
   if(roundState === "live" && aliveCount(b.team === "CT" ? "T" : "CT") === 0){ nadeFail("noEnemy"); return false; }
@@ -366,24 +367,30 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   // навык (util: 1,5 − util к среднему по профилям) × BAL.lobErr (1 — как у про). Было: BAL.lobErr = 90 px
   // точки падения (придумано) → ≈ 4° поворота в медиане, в 10–40 раз больше, чем у про. Бросок прямо (цель видна) — без ошибки
   var tr = nadeTraceFn(), dYaw = 0, dPit = 0;
+  var isStillExact = !!(_exactA && (!V || DM.hypot(V[0], V[1]) <= NADE_STILL_V) && ((_exactA.posTolPx || (_tk && _tk.posTolPx) || 8) <= 6));
   if(lob){
     var leMul = b.prof ? (1.5 - prof(b, "util")) / nadeUtilMul0() : 1;
-    // (05.11, владелец: «гранаты нравились, только иногда — слева стенка, справа пространство, и он промахивается»; облако, 4 матча: 3 из 4 таких
-    // промахов — дуга подобрана верно, сбила ошибка прицела ~4°) «промахнулся гранатой» (× 3 с вероятностью до 8 %, проектное) убран: ошибка
-    // исполнения — только разброс про × навык
-    var SC = NADE_AIM_SCATTER[type], k0 = BAL.lobErr * leMul, c0 = b.id.charCodeAt(0);
+    var SC = NADE_AIM_SCATTER[type], k0 = BAL.lobErr * leMul * (isStillExact ? 0.25 : 1), c0 = b.id.charCodeAt(0);
     dYaw = (hashRand(tick*13 + b.id.length*97) < 0.5 ? -1 : 1) * nadeQuant(SC.yaw, hashRand(tick*71 + c0*5)) * k0;
     dPit = (hashRand(tick*37 + c0*11) < 0.5 ? -1 : 1) * nadeQuant(SC.pitch, hashRand(tick*59 + c0*7)) * k0;
   }
-  // где сработает — полёт именно этого вылета (из того места, где стоит, с ошибкой исполнения) той же физикой, что полетит:
-  // расчёт и полёт совпадают бит в бит
-  var L = nadeLaunch({pos: [F[0], F[1], bz], yaw: S.yaw + dYaw, pitch: S.pitch + dPit, strength: S.strength, duck: !!((S.duck != null ? S.duck : guess && guess.duck) || b.crouching), jump: S.jump, spawn: (S.spawn != null ? S.spawn : (guess && guess.spawn) || 0), vel: V}, tr);
+  var launchDuck = !!((S.duck != null ? S.duck : guess && guess.duck) || b.crouching);
+  var launchSpawn = S.spawn != null ? S.spawn : (guess && guess.spawn) || 0;
+  var L = nadeLaunch({pos: [F[0], F[1], bz], yaw: S.yaw + dYaw, pitch: S.pitch + dPit, strength: S.strength, duck: launchDuck, jump: S.jump, spawn: launchSpawn, vel: V}, tr);
   var Fl = nadeFly(type, L.p, L.v, tr), PR = m3Radar(M, Fl.det[0], Fl.det[1]);
-  // (аудит 11.10) проверка прямо перед броском: HE / молотов не летит туда, где стоит свой (в радиусе поражения) —
-  // бросок отменяется, граната остаётся. Раньше не проверялось: 37 % HE падали в 300 px от своего, урон по своим от
-  // гранат — 88 случаев на 12 матчей (у про из 33 тимкиллов 30 — пули, docs/PRO_PLAY.md 6г)
-  // (физика гранат) и там, где граната сработает на самом деле (точка полёта PR), и сам бросающий — тоже «свой»
+  if(isStillExact && S.levelOk !== false && (dYaw || dPit) && _tz0 != null && typeof navSameFloorZ === "function" && !navSameFloorZ(Fl.det[2], _tz0, 64)){
+    dYaw = 0; dPit = 0;
+    L = nadeLaunch({pos: [F[0], F[1], bz], yaw: S.yaw, pitch: S.pitch, strength: S.strength, duck: launchDuck, jump: S.jump, spawn: launchSpawn, vel: V}, tr);
+    Fl = nadeFly(type, L.p, L.v, tr); PR = m3Radar(M, Fl.det[0], Fl.det[1]);
+  }
   var _ez = (Fl && Fl.det && Fl.det[2] != null) ? Fl.det[2] : (_tz0 != null ? _tz0 : (typeof navOnlyZ === "function" ? navOnlyZ(PR[0], PR[1], bz) : null));
+  if(type === "flash" && typeof flashTeammateRisk === "function"){
+    var pkIdT = (_tk && _tk.peekFor) || null;
+    var frFl = flashTeammateRisk(b, {x: PR[0], y: PR[1], z: _ez != null ? _ez : bz}, Math.max(12, Math.ceil(Fl.t * TICK_HZ)));
+    if(frFl.severe && frFl.victims.some(function(v){ return v.inFight || v.id !== pkIdT || v.dist < 220; })){
+      nadeFail("ownZone"); return false;
+    }
+  }
   if((type === "he" || isFireNade(type)) && bots.some(function(o){ var rr = isFireNade(type) ? fireRangePx(type) : NADE[type].radius; if(!o.alive || o.team !== b.team) return false;
       if(_ez != null && o.z != null && typeof navSameFloorZ === "function" && !navSameFloorZ(o.z, _ez, 80)) return false;
       return DM.hypot(o.x-tx, o.y-ty) < rr || DM.hypot(o.x-PR[0], o.y-PR[1]) < rr; })){ nadeFail("ownZone"); return false; }
@@ -411,7 +418,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   b._thrownT = tick;   // (22.11, Ж23-П4) бросок слышно — бот знает, что мог себя выдать (220 knowMeRevealed)
   // (00_PLAN п.14) флешка под чужой пик (nadeTask.peekFor, 390) — выглядывающий ждёт её хлопка (tick: _waitPopKey), до срабатывания по полёту
   var pkT = b.nadeTask && b.nadeTask.type === type && b.nadeTask.peekFor, pkB = pkT && bots.filter(function(o){ return o.id === pkT && o.alive; })[0];
-  if(pkB && type === "flash"){ moveWaitPop(pkB, nd.etaDet + 1, "pop:"+nd.why, "peek-flash"); voiceLog(b.team, "pkfl"+b.id+roundNum, b.id, "флешу под пик "+pkB.id+" — выходи на хлопок"); }
+  if(pkB && type === "flash" && nd.etaDet > tick + 12){ moveWaitPop(pkB, Math.min(nd.etaDet - 10, tick + Math.round(1.3 * TICK_HZ)), "pop:"+nd.why, "peek-flash"); voiceLog(b.team, "pkfl"+b.id+roundNum, b.id, "флешу под пик "+pkB.id+" — выходи на хлопок"); }
   if(b.nadeTask){
     b.nadeTask.exuThrown = true;
     if(b.nadeTask.luId) nadeFlags["luok"+b.nadeTask.luId] = true;

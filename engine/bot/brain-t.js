@@ -236,7 +236,7 @@ function tBrainSiteSwitch(K){
     // в тот же тик «на A стак — перекол на B») бомба лежит у нашего сайта — перекол на другой не идёт: без неё там нечего делать, а нести её
     // через полкарты из-под огня — это не перекол. Сначала бомба (за ней идут — fetch), потом решение
     var bombHere = bomb && bomb.state === "dropped" && DM.hypot(bomb.x-SITES[K.tt.site].x, bomb.y-SITES[K.tt.site].y) < BOMB_HERE_R;
-    if(!bombHere && pickOther && carOK && !tSiteTaking(K.tt) && aliveT >= (lateOK ? 2 : 3) && beliefCount("T", BZ.siteNear[K.other]||[]) < 0.9 && there < 1.5 && iglReads(K.tt, "po") && tRecallOk(K.tt, K.other, "перекол", "сняли опорника — сайт пустой") && iglTake(K.tt, poSig ? poSig.tick : tick)){
+    if(!bombHere && pickOther && carOK && !tSiteTaking(K.tt) && aliveT >= (lateOK ? 2 : 3) && beliefCount("T", BZ.siteNear[K.other]||[]) < 0.9 && there < 1.5 && iglReads(K.tt, "po") && tRecallGate(K.tt, K.other, "перекол", "сняли опорника — сайт пустой", poSig ? poSig.tick : tick, 2.2)){
       K.tt.rebound = true;
       voiceLog("T", "reb"+K.other, "IGL", lateOK ? "ПЕРЕКОЛЛ "+K.tt.site+" → "+K.other+": на "+K.tt.site+" их больше, на "+K.other+" сняли опорника — бомба на "+K.other+"!" : "минус на "+K.other+", там пусто — все на "+K.other+"!");
       logEvent("IGL: перекол → "+K.other+" (сняли CT, сайт пустой)");
@@ -248,7 +248,7 @@ function tBrainSiteSwitch(K){
                                          : (here - there >= 2 && (here >= 3.5 || deathsHere >= 2));
     // стак = минимум двое реально замечены/услышаны у сайта сейчас (или минус там)
     if(stackRead && (freshC[K.tt.site]||0) < 2 && deathsHere < 1) stackRead = false;
-    if(!bombHere && aliveT >= needAlive && stackRead && !tSiteTaking(K.tt) && iglReads(K.tt, "st") && tRecallOk(K.tt, K.other, "перекол", "стак на " + K.tt.site) && iglTake(K.tt, tick)){
+    if(!bombHere && aliveT >= needAlive && stackRead && !tSiteTaking(K.tt) && iglReads(K.tt, "st") && tRecallGate(K.tt, K.other, "перекол", "стак на " + K.tt.site, tick, 2.0)){
       K.tt.rebound = true;
       logEvent("IGL: на "+K.tt.site+" стак (~"+Math.round(here)+"), перепривязка → "+K.other);
       // (v324) перекол говорится в войс — раньше был только в консоли, и в войсе потом звучало «бомба на B», хотя все шли на A
@@ -271,7 +271,7 @@ function tBrainSiteSwitch(K){
     // (v519, пак 09.11 п.12; А-6: на раше в первые секунды «B пустой, бомба рядом — ставим B!») «там пусто» — по знанию команды (siteAssess, 150: каждый
     // живой CT где-то замечен, и не у того сайта), а не «по карте вероятностей меньше 0,9» — в начале раунда о CT ещё ничего не знают, и отсутствие
     // информации считалось пустым сайтом
-    if(dOe < dHe && bOe < 0.9 && bOe < bHe && eOe.n < 1.5 && siteAssess("T", K.other).level === "empty" && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол на выходе", "другой сайт пуст, носителю ближе") && iglTake(K.tt, tick)){
+    if(dOe < dHe && bOe < 0.9 && bOe < bHe && eOe.n < 1.5 && siteAssess("T", K.other).level === "empty" && !tSiteTaking(K.tt) && tRecallGate(K.tt, K.other, "перекол на выходе", "другой сайт пуст, носителю ближе", tick, 2.5)){
       K.tt._exReb = true;
       voiceLog("T", "exreb"+K.other, "IGL", K.other+" пустой, бомба рядом — ставим "+K.other+"!");
       logEvent("IGL: на выходе перекол → "+K.other+" (носителю ближе, там пусто)");
@@ -291,7 +291,7 @@ function tBrainSiteSwitch(K){
       // команды (beliefCount: гипотезы врагов с направлением хода, уже со смертью своего), и другой сайт по знанию не полнее нашего: у него
       // меньше ждём врагов, или столько же, а носителю туда ближе. Было: «меньше одного врага» (0,69 < 0,9) и никого не видели и не слышали
       // за 6 с — знание о karrigan (0,69 на B против 0,57 на A) не учитывалось, и перекол уводил всех на сайт, где их ждали больше
-      if((bO < 0.9 || CR.confirmed || (CR.allyTook && CR.near === 0)) && (bO < bH || (bO <= bH && dOc < dHc) || (CR.allyTook && (K.tt.phase === "setup" || bH >= 0.6 || CR.near === 0))) && K.secLeft > evalTravel(crC, So, {padSec: PLANT_TICKS/TICK_HZ + 8}).sec && !tSiteTaking(K.tt) && tRecallOk(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст") && iglTake(K.tt, tick)){   // (22.11, Ж16) сайт берётся — доигрываем
+      if((bO < 0.9 || CR.confirmed || (CR.allyTook && CR.near === 0)) && (bO < bH || (bO <= bH && dOc < dHc) || (CR.allyTook && (K.tt.phase === "setup" || bH >= 0.6 || CR.near === 0))) && K.secLeft > evalTravel(crC, So, {padSec: PLANT_TICKS/TICK_HZ + 8}).sec && !tSiteTaking(K.tt) && tRecallGate(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст", tick, CR.confirmed ? 2.5 : 1.8)){   // (22.11, Ж16) сайт берётся — доигрываем
         K.tt._clrReb = true; K.tt.rebound = true;
         if(CR.allyTook && K.lurker && (onSite(So, K.lurker.x, K.lurker.y) || DM.hypot(K.lurker.x - So.x, K.lurker.y - So.y) < 420)){
           K.tt._lurkR = {round: roundNum, on: false};

@@ -126,6 +126,7 @@ function dropWeaponOnDeath(b){
   var N = b.nades || {}, nt = NADE_DROP_ORDER.filter(function(k){ return (N[k]||0) > 0; })[0];
   if(nt){ var p1 = j(); groundItems.push({kind:"nade", key:nt, x:p1.x, y:p1.y, t:tick, from:b.id}); }
   if(b.team === "CT" && b.kit){ var p2 = j(); groundItems.push({kind:"kit", key:"kit", x:p2.x, y:p2.y, t:tick, from:b.id}); }
+  return nt || null;
 }
 // пройти по предмету — подобрать, если нужен (как в CS: пистолет — только лучше своего, гранаты — в пределах
 // лимита 4, флешек 2, огненных 1 с сохранением типа molly/inc, кит — CT без кита)
@@ -142,6 +143,7 @@ function itemPickupTick(){
         var k = nadeCanonType(G.key), tot = nadeTotalCount(N);
         if(tot >= 4 || (k === "flash" ? N.flash >= 2 : isFireNade(k) ? fireNadeCount(N) >= 1 : N[k] >= 1)) continue;
         nadeAddToStock(N, k);
+        if(typeof npPickup === "function") npPickup(b, k);
       }
       else if(G.kind === "pistol"){
         if(!b.secondary || WEAPONS[G.key].tier <= WEAPONS[b.secondary].tier) continue;

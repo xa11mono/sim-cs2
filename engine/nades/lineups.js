@@ -178,7 +178,7 @@ function lineupTick(){
   if(typeof utilityCoordTick === "function"){
     utilityCoordTick(tt, ct, bomb && bomb.state === "carried" ? bomb.carrier : null);
   } else {
-    if((tt.phase === "execute" || preExecNow(tt) || preExecWalk(tt)) && typeof execPlanBuild === "function"){
+    if((!tt.tac || tt.tac.style !== "rush") && (tt.phase === "execute" || preExecNow(tt) || preExecWalk(tt)) && typeof execPlanBuild === "function"){
       execPlanBuild(tt, bomb && bomb.state === "carried" ? bomb.carrier : null, "T");
     }
     if(typeof naiTacticalTickCT === "function") naiTacticalTickCT(ct, since);
@@ -188,6 +188,9 @@ function lineupTick(){
     var key = "lu"+L.id; if(nadeFlags[key]) return;
     if(L.team === "T" && L.trigger === "exec" && tt._execPlan && tt._execPlan.site === tt.site && tt._execPlan.slotsAssigned > 0){
       if(L.type === "smoke" && tt._execPlan.critCount >= 2){ nadeFlags[key] = true; return; }
+      if(L.type === "flash" && Array.isArray(tt._execPlan.slots) && tt._execPlan.slots.some(function(s){ return s && s.type === "flash" && s.status !== "failed" && s.status !== "cancelled"; })){
+        nadeFlags[key] = true; return;
+      }
       if(bots.some(function(o){
         if(o.team !== L.team) return false;
         return o.alive && o.nadeTask && o.nadeTask.comboId && o.nadeTask.type === L.type && DM.hypot(o.nadeTask.x - L.to.x, o.nadeTask.y - L.to.y) < 180;
@@ -206,10 +209,10 @@ function lineupTick(){
     else if(L.trigger === "timed") go = bomb.state !== "planted" && since >= (L.at||0)*TICK_HZ && since < ((L.at||0)+12)*TICK_HZ;
     else if(L.pro && L.team === "T" && L.trigger === "setup") go = tt.phase === "setup" && since >= Math.max(1, (L.at||12)-1)*TICK_HZ && siteOk(tt.site);
     else if(L.team === "T" && L.trigger === "setup") go = tt.phase === "setup" && since > 12*TICK_HZ && siteOk(tt.site);
-    else if(L.team === "T" && L.trigger === "exec") go = (tt.phase === "execute" || preExecNow(tt) || preExecWalk(tt)) && siteOk(tt.site);
+    else if(L.team === "T" && L.trigger === "exec") go = (!tt.tac || tt.tac.style !== "rush") && (tt.phase === "execute" || preExecNow(tt) || preExecWalk(tt)) && siteOk(tt.site);
     else if(L.team === "T" && L.trigger === "postplant") go = bomb.state === "planted" && siteOk(bomb.site);
     else if(L.team === "CT" && L.trigger === "call") go = ct && ct.call && ct.call.count >= 2 && siteOk(ct.call.site);
-    else if(L.team === "CT" && L.trigger === "retake") go = bomb.state === "planted" && siteOk(ctBombSite());   // (изоляция) сайт — по знанию CT
+    else if(L.team === "CT" && L.trigger === "retake") go = bomb.state === "planted" && siteOk(ctBombSite()) && (L.type !== "smoke" || typeof retakeSmokeLineRelevant !== "function" || retakeSmokeLineRelevant(L.to, ctBombSite()));   // (изоляция) сайт — по знанию CT; смок — по актуальной угрозе
     // (v294) флешки T на сетапе из лайнапов про — только если команда ждёт врага у точки: про кидают их под пик, а боты — по часам
     // (рвались рядом с врагом в 50 % против 88 % у про)
     if(go && L.pro && L.team === "T" && L.trigger === "setup" && L.type === "flash" && !nadeWorth("T", L.to)) go = false;
@@ -276,11 +279,16 @@ function lineupTick(){
     var luZ = luM === "now" || luM === "exec" ? (L._npz || (L._npz = L.team === "CT" ? npZoneAt(L.from.x, L.from.y) : npZoneAt(L.to.x, L.to.y))) : null;
     var okBot = function(b){ if(!(b.team === L.team && b.alive && luHasStock(b, 1) &&
       !b.planting && !b.defusing && !(bomb.state === "carried" && bomb.carrier === b))) return false;
+      if(execT && b.tRole === "entry" && L.type !== "flash" && bots.some(function(o){ return o.alive && o.team === b.team && o.tRole !== "lurker" && o.tRole !== "entry"; })) return false;
       var S = spotOf(b); if(!S || (!(L.pro && L.grp) && !npCanUse(b, luRealType(b), luM, luZ))) return false;
       var F = S.from; return DM.hypot(b.x-F.x, b.y-F.y) < maxD && pathLenTo(b, F.x, F.y) < maxD && !luBehind(b, F) && !luPathUnsafe(b, F); };
     // (v359, р7) кто уже стоит на сайте T (взял его) — с сайта за гранатой назад не уходит
     var onTSite = function(b){ var S = L.team === "T" && tt && SITES[tt.site]; return !!S && (onSite(S, b.x, b.y) || (tt.phase !== "setup" && DM.hypot(b.x-S.x, b.y-S.y) < 240)) && DM.hypot(L.from.x-S.x, L.from.y-S.y) > DM.hypot(b.x-S.x, b.y-S.y) + 200; };
-    var cand = bots.filter(function(b){ return okBot(b) && !b.nadeTask && !(b.nadeQueue && b.nadeQueue.length) && !onTSite(b); }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
+    var cand = bots.filter(function(b){
+      if(!okBot(b) || b.nadeTask || (b.nadeQueue && b.nadeQueue.length) || onTSite(b)) return false;
+      if(L.type === "flash" && typeof flashTeammateRisk === "function" && flashTeammateRisk(b, L.to, 96).severe) return false;
+      return true;
+    }).sort(function(a, b2){ return cost(a) - cost(b2); })[0];
     // (v429) запланированную цель кидает её хозяин по плану гранат. (00_PLAN п.7, ответ владельца 5, 05.11: «кидает тот, у кого есть граната,
     // бросок и маршрут не ломается, успевает») хозяин сейчас не может (занят, далеко, не по пути) — кидает тот, кто может (есть граната,
     // точка броска рядом и по пути — okBot), если его граната этого типа не закреплена за другой целью на этот момент; раньше ждали хозяина
