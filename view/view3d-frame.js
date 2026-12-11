@@ -402,7 +402,7 @@ function d3Frame(opt){
       D3.chunkLod[ck] = lod;
       lodCounts[lod]++;
 
-      var draws = lod === 0 ? ch.d0 : (lod === 1 ? ch.d1 : ch.d2);
+      var draws = (!showRoofs && ch.hasRoof) ? ch.d0 : (lod === 0 ? ch.d0 : (lod === 1 ? ch.d1 : ch.d2));
       if(!draws || !draws.length) draws = ch.d1.length ? ch.d1 : ch.d0;
       if(!draws.length) continue;
 
@@ -1020,7 +1020,7 @@ function d3Tag(b, x, y, z, col){
   var stB = document.getElementById("v3Style"), QLIST = ["performance", "balanced", "high"];
   var qSet = function(qName){
     if(!D3.QUALS[qName]) qName = "balanced";
-    D3.qual = qName;
+    D3.qual = qName; D3.dirty = true;
     var qi = D3.QUALS[qName];
     if(stB){ stB.dataset.q = qi.badge; stB.title = "Качество: " + qi.name + " (нажми — следующее)"; stB.classList.toggle("on", qName === "high"); }
     try{ localStorage.setItem("sim-3d-qual", qName); }catch(e){}
@@ -1034,13 +1034,14 @@ function d3Tag(b, x, y, z, col){
 
   var camB = document.getElementById("v3Cam"), CAMS = [["auto", "авто: закупка — облёт спавна, раунд — от первого лица, гранаты, иногда общий вид"], ["view", "обзор"], ["flythru", "пролёт по карте"], ["fly", "облёт"], ["chase", "за спиной"], ["nade", "за гранатой"], ["fp", "от первого лица (игрок закреплён, ПКМ — свободный взгляд)"]];
   var camSet = function(m){
-    if(m === "fp" && D3.cam !== "fp"){ D3.fpLock = D3.fpId || OBS.lock || OBS.id || plSelected; D3.fpYaw = 0; D3.fpPitch = 0; }
-    D3.cam = m;
+    if(m === "fp" && D3.cam !== "fp"){ D3.fpLock = D3.fpLock || D3.fpId || OBS.lock || OBS.id || plSelected; D3.fpYaw = 0; D3.fpPitch = 0; }
+    D3.cam = m; D3.cs = null; D3.dirty = true;
     var fpB = document.getElementById("v3Fp"); if(fpB) fpB.classList.toggle("on", m === "fp");
     var k = CAMS.map(function(q){ return q[0]; }).indexOf(m);
-    if(camB){ camB.title = "Камера: " + CAMS[k][1] + " (нажми — следующая)"; camB.classList.toggle("on", m !== "auto"); }
+    if(camB && k >= 0){ camB.title = "Камера: " + CAMS[k][1] + " (нажми — следующая)"; camB.classList.toggle("on", m !== "auto"); }
     try{ localStorage.setItem("sim-3d-cam", m); }catch(e){}
   };
+  D3.setCam = camSet;
   var cs0 = null; try{ cs0 = localStorage.getItem("sim-3d-cam"); }catch(e){}
   camSet(CAMS.some(function(q){ return q[0] === cs0; }) ? cs0 : "auto");
   tb("v3Cam", function(){ var k = CAMS.map(function(q){ return q[0]; }).indexOf(D3.cam); camSet(CAMS[(k + 1) % CAMS.length][0]); });

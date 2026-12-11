@@ -563,7 +563,9 @@ function hudStyleSet(mode, silent){
 ["plT","plCT"].forEach(function(id){
   var el = document.getElementById(id); if(!el) return;
   var pick = function(e){ var c = e.target.closest && e.target.closest(".pl-card"); if(!c) return;
-    var bb = teamBot(c.dataset.id); plSelected = (plSelected === c.dataset.id || !bb || !bb.alive) ? null : c.dataset.id; playersUpdate(); };
+    var bb = teamBot(c.dataset.id); plSelected = (plSelected === c.dataset.id || !bb || !bb.alive) ? null : c.dataset.id;
+    if(typeof D3 !== "undefined"){ if(D3.cam === "fp") D3.fpLock = plSelected; D3.autoFp = plSelected ? {id: plSelected, t0: tick} : null; D3.cs = null; D3.dirty = true; }
+    playersUpdate(); };
   el.addEventListener("pointerdown", function(e){ if(e.button === 0) pick(e); });   // не click: строки перерисовываются ~10 раз в секунду
   el.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); pick(e); } });
 });
@@ -575,8 +577,9 @@ function hudStyleSet(mode, silent){
     if(e.button !== 0 || !down || Math.hypot(e.clientX-down.x, e.clientY-down.y) > 4){ down = null; return; }
     down = null;
     var w = navScreenToWorld(e.clientX, e.clientY), best = null, bd = 16/view.scale;
-    bots.forEach(function(b){ if(!b.alive) return; var d = Math.hypot(b.x-w.x, b.y-w.y); if(d < bd){ bd = d; best = b; } });
+    bots.forEach(function(b){ if(!b.alive) return; var dd = Math.hypot(b.x-w.x, b.y-w.y); if(dd < bd){ bd = dd; best = b; } });
     plSelected = best ? best.id : null;
+    if(typeof D3 !== "undefined"){ if(D3.cam === "fp") D3.fpLock = plSelected; D3.autoFp = plSelected ? {id: plSelected, t0: tick} : null; D3.cs = null; D3.dirty = true; }
     playersUpdate();
   });
 })();

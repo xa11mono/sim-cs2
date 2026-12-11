@@ -3,6 +3,9 @@ function drawSmokes(K){
   smokes.forEach(function(sm){
     var rr = smokeRadiusNow(sm); if(rr < 2) return;
     var left = sm.until - sm.born > 0 ? (sm.until - tick)/(sm.until - sm.born) : 0, fade = Math.min(1, (sm.until - tick)/64), age = tick - sm.born;
+    var fcSm = (typeof floorCover === "function" && sm.z != null) ? floorCover(sm.x, sm.y, sm.z) : null;
+    var underFl = !!(fcSm && fcSm.under > 0.35);
+    if(underFl) fade *= 0.45;
     var seed = sm.born*0.37 + sm.x*0.013 + sm.y*0.029;
     // основа — ровно радиус дыма, плотнее к центру
     var g = ctx.createRadialGradient(sm.x, sm.y, rr*0.12, sm.x, sm.y, rr);
@@ -21,8 +24,12 @@ function drawSmokes(K){
     }
     // край — где дым кончается
     ctx.restore();
-    ctx.strokeStyle = "rgba(242,244,238,"+(0.5*fade)+")"; ctx.lineWidth = 1.1/K.S0;
+    ctx.save();
+    if(underFl){ ctx.setLineDash([4/K.S0, 3/K.S0]); ctx.strokeStyle = "rgba(165,196,228,"+(0.75*Math.min(1, fade*1.8))+")"; }
+    else ctx.strokeStyle = "rgba(242,244,238,"+(0.5*fade)+")";
+    ctx.lineWidth = 1.1/K.S0;
     areaPath(sm, rr); ctx.stroke();
+    ctx.restore();
     // (v271) дыры от пуль — тёмный коридор внутри облака, затягивается за SMOKE_HOLE.life
     (sm.bholes || []).forEach(function(h){
       if(h.until <= tick) return;

@@ -646,8 +646,16 @@ function obsManual(){ OBS.manualUntil = performance.now() + 6000; OBS.sc = 0; }
   // (v459) клик по игроку (панель или радар) — слежка за ним; повторный клик по нему или клик мимо — обсервер снова сам.
   // Карточку игрока обсервер и так держит выбранной, поэтому решает клик сам по себе, а не plSelected
   var obsLockTo = function(id){ var b = id ? teamBot(id) : null;
-    if(!b || !b.alive || OBS.lock === id){ OBS.lock = null; return; }
+    if(!b || !b.alive || OBS.lock === id){
+      OBS.lock = null;
+      if(typeof D3 !== "undefined"){ if(D3.cam === "fp") D3.fpLock = null; D3.dirty = true; }
+      return;
+    }
     OBS.lock = id; OBS.on = true; OBS.manualUntil = 0;
+    if(typeof D3 !== "undefined"){
+      if(D3.cam === "fp") D3.fpLock = id;
+      D3.autoFp = {id: id, t0: tick}; D3.cs = null; D3.dirty = true;
+    }
     if(plSelected !== id){ plSelected = id; playersUpdate(); } };
   ["plT","plCT"].forEach(function(id){ var el = document.getElementById(id); if(!el) return;
     el.addEventListener("pointerdown", function(e){ if(e.button !== 0) return; var c = e.target.closest && e.target.closest(".pl-card"); if(c) obsLockTo(c.dataset.id); }); });
@@ -657,7 +665,8 @@ function obsManual(){ OBS.manualUntil = performance.now() + 6000; OBS.sc = 0; }
     if(!d || e.button !== 0 || Math.hypot(e.clientX-d.x, e.clientY-d.y) > 4) return;   // перетаскивание камеры — ручной режим, как раньше
     var w = navScreenToWorld(e.clientX, e.clientY), best = null, bd = 16/view.scale;
     bots.forEach(function(b){ if(!b.alive) return; var dd = Math.hypot(b.x-w.x, b.y-w.y); if(dd < bd){ bd = dd; best = b; } });
-    if(best) obsLockTo(best.id); else OBS.lock = null; });
+    if(best) obsLockTo(best.id);
+    else { OBS.lock = null; if(typeof D3 !== "undefined"){ if(D3.cam === "fp") D3.fpLock = null; D3.dirty = true; } } });
   window.addEventListener("keydown", function(e){ if((e.key === "o" || e.key === "O" || e.key === "щ" || e.key === "Щ") && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")){ OBS.on = !OBS.on; OBS.sc = 0; OBS.manualUntil = 0; if(!OBS.on) fit(); } });
 })();
 

@@ -15,7 +15,7 @@ function labRecStart(meta){
     simEvOn("feedKill", function(ph, A){ if(ph === "in") put({t: tick, k: "kill", a: id(A[0]), v: id(A[1]), x: A[2] || null, hs: !!A[3], px: A[1] ? Math.round(A[1].x) : null, py: A[1] ? Math.round(A[1].y) : null}); });
     simEvOn("applyDamage", function(ph, A, r){ if(ph === "out" && A[1]) put({t: tick, k: "dmg", a: id(A[0]), v: id(A[1]), x: Math.round(A[2] || 0), src: A[3] || null}); });
     simEvOn("throwNade", function(ph, A, res){ if(ph === "out" && res && A[0]) put({t: tick, k: "throw", a: id(A[0]), x: A[1], why: A[5] || null, tx: Math.round(A[2] || 0), ty: Math.round(A[3] || 0), px: A[0] ? Math.round(A[0].x) : null, py: A[0] ? Math.round(A[0].y) : null}); });
-    simEvOn("detonate", function(ph, A){ var n = A[0]; if(ph === "in" && n) put({t: tick, k: "det", a: n.owner || null, x: n.type, px: Math.round(n.x || 0), py: Math.round(n.y || 0)}); });
+    simEvOn("detonate", function(ph, A){ var n = A[0]; if(ph === "in" && n) put({t: tick, k: "det", a: n.owner || (n.thrower && n.thrower.id) || n.by || null, x: n.type, px: Math.round(n.x || 0), py: Math.round(n.y || 0)}); });
     simEvOn("voiceFeed", function(ph, A){ if(ph === "in") put({t: tick, k: "voice", a: A[1] || null, v: A[0], x: String(A[2] || "").slice(0, 160), kind: A[3] || null}); });
     simEvOn("tSetSite", function(ph, A){ if(ph === "in" && A[0] && A[1] && A[0].site !== A[1]) put({t: tick, k: "recall", a: A[0].site || null, v: A[1]}); });
     simEvOn("endRound", function(ph, A){ if(ph === "in") put({t: tick, k: "roundEnd", a: A[0], x: A[1] || null, r: roundNum}); });

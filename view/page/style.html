@@ -348,16 +348,20 @@
   #econ .ec-csum{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:7px;font-size:11.5px;color:#d8d8d8;}
   #econ .ec-csit{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
   #econ .ec-ico{width:13px;height:13px;flex:none;display:inline-block;vertical-align:-2px;}
-  #econ .ec-ctbl{width:100%;border-collapse:collapse;margin-top:6px;}
+  #econ .ec-ctbl{width:100%;border-collapse:collapse;margin-top:6px;table-layout:fixed;}
   #econ .ec-ctbl th{font-family:var(--ui);font-size:11px;font-weight:600;color:#e0e0e0;text-align:left;padding:4px 4px 6px;border:none;}
-  #econ .ec-ctbl td{font-family:var(--ui);font-size:11.5px;line-height:1.4;padding:4px 4px;border-top:1px solid #272727;color:#dcdcdc;}
-  #econ .ec-ctbl th:first-child,#econ .ec-ctbl td:first-child{padding-left:0;width:27%;}
-  #econ .ec-ctbl th:nth-child(2),#econ .ec-ctbl td:nth-child(2){width:47%;}
-  #econ .ec-ctbl th:last-child,#econ .ec-ctbl td:last-child{padding-right:0;width:26%;}
+  #econ .ec-ctbl td{font-family:var(--ui);font-size:11.5px;line-height:1.4;padding:5px 4px;border-top:1px solid #272727;color:#dcdcdc;vertical-align:top;white-space:normal;}
+  #econ .ec-ctbl th:first-child,#econ .ec-ctbl td:first-child{padding-left:0;width:29%;}
+  #econ .ec-ctbl th:last-child,#econ .ec-ctbl td:last-child{padding-right:0;width:71%;}
   #econ .ec-ctbl tr:hover td{background:rgba(255,255,255,.025);}
   #econ .ec-cp{font-weight:600;color:#f2f2f2;}
-  #econ .ec-ctgt{display:inline-flex;align-items:center;gap:6px;color:#dcdcdc;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
-  #econ .ec-cst{font-weight:500;}
+  #econ .ec-pname{color:#f2f2f2;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  #econ .ec-prole{font-size:10px;font-weight:400;color:#8e8e8e;line-height:1.25;margin-top:1px;}
+  #econ .ec-citems{display:flex;flex-direction:column;gap:3px;}
+  #econ .ec-citem{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;}
+  #econ .ec-cres-row{padding-top:2px;border-top:1px dashed rgba(255,255,255,.06);}
+  #econ .ec-ctgt{display:inline-flex;align-items:center;gap:6px;color:#dcdcdc;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  #econ .ec-cst{font-weight:500;flex:none;white-space:nowrap;}
   #econ .ec-cst.ok{color:#16a34a;}
   #econ .ec-cst.prep{color:#d97745;}
   #econ .ec-cst.wait{color:#9a9a9a;}
@@ -731,6 +735,6 @@
   #pipBox .pip-foot{padding:4px 8px;font-size:10.5px;color:var(--text-dim);border-top:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
   #pipBox .pip-foot:empty{display:none;}
   #cv3.v3-cut{animation:v3Cut 140ms var(--ease);}
-  @keyframes v3Cut{from{opacity:.72;}to{opacity:1;}}
+  @keyframes v3Cut{from{filter:brightness(.86);}to{filter:brightness(1);}}
   @media (prefers-reduced-motion: reduce){#cv3.v3-cut{animation:none;} #pipBox{transition:none;}}
 </style>

@@ -553,6 +553,8 @@ function frameBody(ts){
     mkAfterTicks(); labFrame();
   }
   rpRecord();   // (v459) запись для повтора клатча — только читает
+  var _bpSync = typeof document !== "undefined" ? document.getElementById("btnPause") : null;
+  if(_bpSync && _bpSync.classList.contains("active") !== !!paused && typeof mkPauseLabel === "function") mkPauseLabel();
   if(perfShouldRender(ts)){
     if(!rpFrame(ts) && !tsFrame(ts)){   // идёт повтор клатча или сцена паузы — они рисуют экран сами
       obsFrame(ts);
@@ -600,10 +602,24 @@ requestAnimationFrame(frame);
 })();
 document.getElementById("btnPause").addEventListener("click", function(){
   clockPause(!paused);
-  this.textContent = paused ? "Продолжить" : "Пауза";
-  this.classList.toggle("active", paused);
-  var bp = document.getElementById("btnBlastPause");
-  if(bp){ bp.textContent = paused ? "Продолжить" : "Пауза"; bp.classList.toggle("active", paused); }
+  if(typeof mkPauseLabel === "function") mkPauseLabel();
+  else {
+    this.textContent = paused ? "Продолжить" : "Пауза";
+    this.classList.toggle("active", paused);
+    var bp = document.getElementById("btnBlastPause");
+    if(bp){ bp.textContent = paused ? "Продолжить" : "Пауза"; bp.classList.toggle("active", paused); }
+  }
+  if(typeof LABV !== "undefined" && LABV.on && typeof labBar === "function") labBar();
+  if(typeof D3 !== "undefined") D3.dirty = true;
+});
+window.addEventListener("keydown", function(e){
+  if(e.code !== "Space" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(typeof D3 !== "undefined" && D3.player) return;
+  var tag = (e.target && e.target.tagName) || "";
+  if(/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(tag)) return;
+  e.preventDefault();
+  var bp0 = document.getElementById("btnPause");
+  if(bp0) bp0.click();
 });
 
 document.getElementById("btnExportProject").addEventListener("click", function(){

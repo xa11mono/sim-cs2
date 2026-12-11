@@ -1,4 +1,12 @@
-function mkPauseLabel(){ var b = document.getElementById("btnPause"); if(b){ b.textContent = paused ? "Продолжить" : "Пауза"; b.classList.toggle("active", paused); } }
+function mkPauseLabel(){
+  var b = document.getElementById("btnPause");
+  if(b){ b.textContent = paused ? "Продолжить" : "Пауза"; b.classList.toggle("active", paused); }
+  var bp = document.getElementById("btnBlastPause");
+  if(bp){ bp.textContent = paused ? "Продолжить" : "Пауза"; bp.classList.toggle("active", paused); }
+  var lp = document.getElementById("labP");
+  if(lp){ lp.textContent = paused ? "▶" : "❚❚"; lp.setAttribute("aria-label", paused ? "играть" : "пауза"); }
+  if(typeof D3 !== "undefined") D3.dirty = true;
+}
 function mkBack10(){
   if(MK.busy) return;
   var to = Math.max(0, tick - 10*TICK_HZ);

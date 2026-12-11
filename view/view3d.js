@@ -296,6 +296,7 @@ D3.SHADERS = {
   "  float peripheral = smoothstep(-uEdgeFade.y, 0.0, boundary);\n" +
   "  alpha = min(alpha, 1.0-peripheral*smoothstep(uNavFade.x, uNavFade.y, navDist));\n" +
   "  if(uSkyView > 0.5) alpha = mix(1.0, alpha, smoothstep(140.0, 600.0, vD));\n" +
+  "  if(alpha < 0.04) discard;\n" +
   "  col = mix(col, uFogLin, f * uFogAmt);\n" +
   "  if(alpha < 1.0){\n" +
   "    vec2 ndc = 2.0 * gl_FragCoord.xy / uViewport - 1.0;\n" +
@@ -465,7 +466,7 @@ function d3FloorBelow(x, y, z){
 function d3ReplayFrame(P, W, H){
   var live = D3;
   if(!P.d3 || P.d3Segment !== P.si){
-    P.d3 = Object.assign({}, live, {corpse: {}, hist: {}, tagEls: {}, tz: null, timeline: null});
+    P.d3 = Object.assign({}, live, {corpse: {}, hist: {}, tagEls: {}, tz: null, timeline: null, chunkLod: live.chunkLod ? new Int8Array(live.chunkLod.length) : null});
     P.d3Segment = P.si;
   }
   try{
@@ -492,6 +493,9 @@ function d3FpBot(){
       .sort(function(a, c){ return Math.hypot(a.x - L0.x, a.y - L0.y) - Math.hypot(c.x - L0.x, c.y - L0.y); })[0];
     if(nx){ D3.fpLock = nx.id; return nx; }
   }
+  var lockId = OBS.lock || (typeof plSelected !== "undefined" ? plSelected : null);
+  var Lck = lockId && bots.filter(function(o){ return o.id === lockId && o.alive; })[0];
+  if(D3.cam === "auto" && OBS.on && Lck) return Lck;
   if(D3.cam === "auto" && D3.autoFp){
     var A0 = bots.filter(function(o){ return o.id === D3.autoFp.id && o.alive; })[0];
     if(A0) return A0;
@@ -605,12 +609,12 @@ function d3Fighting(b){ return b && b.alive && (b._visible || []).some(function(
 function d3AutoCam(){
   if(typeof TO_NOW !== "undefined" && TO_NOW && roundState === "freeze" && TO_NOW.round === roundNum) return "flythru";
   if(roundState === "freeze" || roundState === "ending"){ D3.autoFp = null; D3.overT = tick; return "spawn"; }
-  var oid = OBS.lock || OBS.id, ob = oid && bots.filter(function(o){ return o.id === oid; })[0];
+  var oid = OBS.lock || OBS.id || (typeof plSelected !== "undefined" ? plSelected : null), ob = oid && bots.filter(function(o){ return o.id === oid; })[0];
   if(nadesInAir.some(function(n){ return n.z != null && n.thrower && n.thrower.id === (D3.autoFp ? D3.autoFp.id : oid); }) || (D3.nadeLast && tick - D3.nadeLast.t < 1.2*TICK_HZ)) return "nade";
   if(D3.overT == null) D3.overT = tick;
   var anyFight = bots.some(d3Fighting);
   if(!anyFight && obsPickBest(null).s >= OBS_K.soon) anyFight = true;
-  if(!anyFight && tick - D3.overT > D3_OVER_EVERY*TICK_HZ){
+  if(!anyFight && !(OBS.on && OBS.lock) && tick - D3.overT > D3_OVER_EVERY*TICK_HZ){
     if(tick - D3.overT < (D3_OVER_EVERY + D3_OVER_SEC)*TICK_HZ) return "view";
     D3.overT = tick;
   }
@@ -799,7 +803,7 @@ function d3ParseChunkedMesh(buf, expectedMagic, errLabel){
     if(pSh.aP >= 0){ gl.enableVertexAttribArray(pSh.aP); gl.vertexAttribPointer(pSh.aP, 3, gl.SHORT, false, 12, bo); }
 
     gl.bindVertexArray(null);
-    return {aabb: cm.aabb, vao: vao, shVao: shVao, d0: d0, d1: d1, d2: d2, dS: dS, baseVertex: baseV};
+    return {aabb: cm.aabb, vao: vao, shVao: shVao, d0: d0, d1: d1, d2: d2, dS: dS, baseVertex: baseV, hasRoof: d0.some(function(x){ return (x.isRoof & 1) !== 0; })};
   });
 
   return {

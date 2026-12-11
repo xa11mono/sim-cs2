@@ -278,19 +278,24 @@ function renderEconTacticCard(tt, mates){
     ["smoke", "flash", "molly", "he"].forEach(function(rk){
       for(var ri = 0; ri < (resMap[rk] || 0); ri++) resIcons += ecCardIco(rk);
     });
+    var itemsHtml = "";
     if(mine.length){
       mine.forEach(function(sl){
         var sm = stMeta(sl.slotStatus, b);
-        rowsHtml += '<tr class="' + (b.alive ? "" : "dead") + '"><td class="ec-cp">' + esc(nick(b.id)) + '</td><td><span class="ec-ctgt">' + ecCardIco(sl.slotType) + '<span>' + esc(sl.slotDest) + '</span></span></td><td class="ec-cst ' + sm[1] + '">' + sm[0] + '</td></tr>';
+        itemsHtml += '<div class="ec-citem"><span class="ec-ctgt">' + ecCardIco(sl.slotType) + '<span>' + esc(sl.slotDest) + '</span></span><span class="ec-cst ' + sm[1] + '">' + sm[0] + '</span></div>';
       });
-    } else if(resIcons){
-      var lbl = b.tRole === "entry" ? "Entry" : "Резерв";
-      rowsHtml += '<tr class="' + (b.alive ? "" : "dead") + '"><td class="ec-cp">' + esc(nick(b.id)) + '</td><td><span class="ec-ctgt">' + resIcons + '<span>резерв</span></span></td><td class="ec-cst wait">' + (b.alive ? lbl : "Выбыл") + '</td></tr>';
-    } else {
+    }
+    if(resIcons){
+      var resLbl = !b.alive ? "Выбыл" : (mine.length ? "В запасе" : (b.tRole === "entry" ? "Entry" : "Резерв"));
+      itemsHtml += '<div class="ec-citem ec-cres-row"><span class="ec-ctgt">' + resIcons + '<span class="ec-clab">резерв</span></span><span class="ec-cst wait">' + resLbl + '</span></div>';
+    }
+    if(!itemsHtml){
       var rk2 = b.tRole === "entry" ? "entry" : "reserve";
       var rt = !b.alive ? "Выбыл" : (b.tRole === "entry" ? "Entry" : "Без гранат");
-      rowsHtml += '<tr class="' + (b.alive ? "" : "dead") + '"><td class="ec-cp">' + esc(nick(b.id)) + '</td><td><span class="ec-ctgt">' + ecCardIco(rk2) + '<span>—</span></span></td><td class="ec-cst wait">' + rt + '</td></tr>';
+      itemsHtml = '<div class="ec-citem"><span class="ec-ctgt">' + ecCardIco(rk2) + '<span>—</span></span><span class="ec-cst wait">' + rt + '</span></div>';
     }
+    var rSub = !b.alive ? "выбыл" : (typeof ROLE_LABEL !== "undefined" && ROLE_LABEL[b.tRole] ? ROLE_LABEL[b.tRole] : (b.tRole || ""));
+    rowsHtml += '<tr class="ec-prow' + (b.alive ? "" : " dead") + '"><td class="ec-cp"><div class="ec-pname">' + esc(nick(b.id)) + '</div>' + (rSub ? '<div class="ec-prole">' + esc(rSub) + '</div>' : '') + '</td><td class="ec-citems">' + itemsHtml + '</td></tr>';
   });
   var pct = totalN > 0 ? Math.round(100 * doneN / totalN) : 0;
   var recStr = (tt.recalls && tt.recalls.length) ? (" → " + tt.recalls.map(function(r){ return esc(r.to); }).join(" → ")) : "";
@@ -303,7 +308,7 @@ function renderEconTacticCard(tt, mates){
       '<div class="ec-cval">' + esc(info.comboTitle) + '</div>' +
       '<div class="ec-csum">' + sumHtml + '</div>' +
     '</div>' +
-    '<table class="ec-ctbl"><thead><tr><th>Игрок</th><th>Граната / цель</th><th>Статус</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+    '<table class="ec-ctbl"><thead><tr><th>Игрок</th><th>Гранаты · статус</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
     '<div class="ec-cft"><div class="ec-cft-row"><span>Прогресс исполнения комбинации</span><b>' + doneN + '/' + totalN + '</b></div>' +
     '<div class="ec-cbar"><i style="width:' + pct + '%"></i></div></div></div>';
 }

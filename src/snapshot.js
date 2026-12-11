@@ -289,7 +289,7 @@ function mkUnpack(text){
 // открыть момент из снимка отметки: вся игра ровно как в момент нажатия
 function mkOpenSnap(text){
   mkRestore(mkUnpack(text));
-  clockPause(true); MK.cps = []; MK.cpMatch = matchNum; MK.lastCpTick = -1;
+  clockPause(true); if(typeof mkPauseLabel === "function") mkPauseLabel(); MK.cps = []; MK.cpMatch = matchNum; MK.lastCpTick = -1;
 }
 // «отпечаток» настроек: если стены/зоны/лайнапы/переключатели поменялись — матч пойдёт иначе
 function mkFp(){
