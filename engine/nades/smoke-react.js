@@ -40,7 +40,11 @@ function smkEvidence0(b, s){
   var cand = [];
   if(b.lastIntel && tick - b.lastIntel.tick < 3*TICK_HZ) cand.push(b.lastIntel);
   if(b.heardSound && b.heardSound.team && b.heardSound.team !== b.team && !hearIsNadeObj(b.heardSound) && b.heardSound.kind !== "nade" && tick - b.heardSound.tick < 3*TICK_HZ) cand.push(b.heardSound);
-  cand.forEach(function(q){ if(!mem && DM.hypot(q.x-b.x, q.y-b.y) < 800 && segHitsCircle(b.x, b.y, q.x, q.y, s.x, s.y, R)) mem = q; });
+  var bEz0 = visBotZ(b) + VIS_EYE.stand;
+  cand.forEach(function(q){ if(!mem && DM.hypot(q.x-b.x, q.y-b.y) < 800){
+    var qEz = (q.z != null ? q.z : visFloorAt(q.x, q.y, b.z)) + VIS_EYE.stand;
+    if(typeof smokeSegHit3D === "function" ? smokeSegHit3D(s, R, b.x, b.y, bEz0, q.x, q.y, qEz, false) : segHitsCircle(b.x, b.y, q.x, q.y, s.x, s.y, R)) mem = q;
+  } });
   if(mem) return {kind:"mem", pt:{x:mem.x, y:mem.y}};
   var d = DM.hypot(s.x-b.x, s.y-b.y), ux = (s.x-b.x)/d, uy = (s.y-b.y)/d;
   var beyond = {x:s.x + ux*R*1.3, y:s.y + uy*R*1.3};
@@ -144,22 +148,24 @@ function smokeSpamTick(){
     // отвечает очередью в ту точку после своей реакции, даже на ходу. У про 8,9 % фрагов — сквозь смок (88 демок)
     var tSnds = typeof threatSounds === "function" ? threatSounds(b, CONTACT_AGE*TICK_HZ, ["hit", "plant", "defuse", "steps", "water", "shots"]) : (b.heardSound ? [b.heardSound] : []);
     var hs = tSnds.filter(function(q){ return q.kind === "hit" && tick - q.tick < TICK_HZ; })[0] || null;
+    var bEzSp = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
     var hsS = hs && DM.hypot(hs.x-b.x, hs.y-b.y) < 900 && hasLOS(b.x, b.y, hs.x, hs.y, b.z, hs.z) ?
-      smokes.filter(function(s){ return segHitsCircle(b.x, b.y, hs.x, hs.y, s.x, s.y, smokeRadiusNow(s)); })[0] : null;
+      smokes.filter(function(s){
+        var hz = (hs.z != null ? hs.z : visFloorAt(hs.x, hs.y, b.z)) + VIS_EYE.stand;
+        return typeof smokeSegHit3D === "function" ? !!smokeSegHit3D(s, smokeRadiusNow(s), b.x, b.y, bEzSp, hs.x, hs.y, hz, false) : segHitsCircle(b.x, b.y, hs.x, hs.y, s.x, s.y, smokeRadiusNow(s));
+      })[0] : null;
     if(hsS){
       b._spam = {pt:{x:hs.x, y:hs.y, z:hs.z}, s:hsS, seen:true, bursts:SMK.burstsMin, shot:0, nextBurst:hs.tick + b.reactionTicks, until:tick + 4*TICK_HZ};
       logEvent(b.id+": по нему стреляют сквозь смок — отвечает");
       return;
     }
-    // (v340, владелец: «во время планта в смоку они не пытаются прострелить, так же и при дефузе») слышит плант (CT) или дефуз
-    // (T), а между ним и бомбой дым — очереди в точку звука, пока звук идёт, и на ходу. Раньше решение «стрелять в этот дым»
-    // принималось один раз, когда дым встал, и звук планта/дефуза его уже не менял
     var bp = null;
     var bSnd = tSnds.filter(function(q){ return (q.kind === "plant" || q.kind === "defuse") && tick - q.tick < TICK_HZ; })[0];
     if(bSnd) bp = {x:bSnd.x, y:bSnd.y, z:bSnd.z};
     else if(b.team === "T" && bomb && bomb.state === "planted" && tick - Math.max(b._defuseHeard||-9999, b._defuseCont||-9999) < TICK_HZ) bp = {x:bomb.x, y:bomb.y};
     if(bp && DM.hypot(bp.x-b.x, bp.y-b.y) < 900 && hasLOS(b.x, b.y, bp.x, bp.y, b.z, bp.z != null ? bp.z : visFloorAt(bp.x, bp.y))){
-      var bS = smokes.filter(function(s){ return smkActive(s) && segHitsCircle(b.x, b.y, bp.x, bp.y, s.x, s.y, smokeRadiusNow(s)); })[0];
+      var bpZ = (bp.z != null ? bp.z : visFloorAt(bp.x, bp.y, b.z)) + VIS_EYE.stand;
+      var bS = smokes.filter(function(s){ return smkActive(s) && (typeof smokeSegHit3D === "function" ? !!smokeSegHit3D(s, smokeRadiusNow(s), b.x, b.y, bEzSp, bp.x, bp.y, bpZ, false) : segHitsCircle(b.x, b.y, bp.x, bp.y, s.x, s.y, smokeRadiusNow(s))); })[0];
       // (v555, отметка владельца м300 р3: «дефузит в смоке, T выстрелил раз и всё — зажимает всю обойму») на плант / дефуз — до конца магазина
       if(bS){ b._spam = {pt:bp, s:bS, seen:true, urgent:true, bursts:Math.max(SMK.burstsMax, Math.ceil(b.ammo/SMK.bullets)), shot:0, nextBurst:tick + b.reactionTicks, until:tick + 4*TICK_HZ};
         logEvent(b.id+": слышит "+(b.team === "CT" ? "плант" : "дефуз")+" за смоком — простреливает"); return; }
@@ -172,7 +178,7 @@ function smokeSpamTick(){
     for(var si = 0; si < tSnds.length; si++){
       var hs2 = tSnds[si];
       if(hs2.kind !== "steps" && hs2.kind !== "water" && hs2.kind !== "shots" && hs2.kind !== "hit") continue;
-      var smHit = smokes.filter(function(sm){ return smkActive(sm) && DM.hypot(sm.x-hs2.x, sm.y-hs2.y) < smokeRadiusNow(sm) + 20; })[0];
+      var smHit = smokes.filter(function(sm){ return smkActive(sm) && (sm.z == null || hs2.z == null || (hs2.z >= sm.z - 24 && hs2.z <= sm.z + 128)) && DM.hypot(sm.x-hs2.x, sm.y-hs2.y) < smokeRadiusNow(sm) + 20; })[0];
       if(smHit){ hInSmk = hs2; hSm = smHit; break; }
     }
     if(hSm && hInSmk && DM.hypot(hInSmk.x-b.x, hInSmk.y-b.y) < 900 && hasLOS(b.x, b.y, hInSmk.x, hInSmk.y, b.z, hInSmk.z)){
@@ -231,9 +237,10 @@ function smokeShiftOnDetonate(s){
     if(d > 700 || !hasLOS(b.x, b.y, s.x, s.y, b.z)) return;
     // (Г4, 04.11, разбор отметок п.21 и ответ владельца 7Б: «позиция полезна — держит край дыма; через дым задачу не выполнить — отходит на
     // запасную») смок лёг на сам пост (стоит в дыму — не видит ничего) — меняет позицию всегда; раньше смок ближе 150 не учитывался вовсе
-    var inside = d < NADE.smoke.radius;   // дым раскроется до полного радиуса
+    var inside = d < NADE.smoke.radius && (s.z == null || b.z == null || (typeof navSameFloorZ !== "function") || navSameFloorZ(b.z, s.z, 128));   // дым раскроется до полного радиуса
     var lk = b.lookTarget || b.post.look; if(!lk && !inside) return;
-    if(!inside && !segHitsCircle(b.x, b.y, lk.x, lk.y, s.x, s.y, NADE.smoke.radius)) return;   // смок не на его линии
+    var bEzD = visBotZ(b) + VIS_EYE.stand, lkZ = (lk && lk.z != null ? lk.z : visFloorAt(lk.x, lk.y, b.z)) + VIS_EYE.stand;
+    if(!inside && !(typeof smokeSegHit3D === "function" ? smokeSegHit3D(s, NADE.smoke.radius, b.x, b.y, bEzD, lk.x, lk.y, lkZ, false) : segHitsCircle(b.x, b.y, lk.x, lk.y, s.x, s.y, NADE.smoke.radius))) return;   // смок не на его линии
     if(!inside && hashRand(s.born*53 + b.id.charCodeAt(0)*29 + b.id.length) >= SMK.shiftP) return;
     shiftHold(b, {x:s.x, y:s.y}, null, "смок закрыл угол");
   });

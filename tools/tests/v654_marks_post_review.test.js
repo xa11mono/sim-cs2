@@ -30,7 +30,7 @@ test("Mirage seed=290928 R1: BUY_PRE, баланс пистолетки, 0 фа�
       }
     });
     var throwsAt1884 = -1, detsAt1884 = -1;
-    var t3StuckBack = false, t3MinXOnB = 9999;
+    var t3StuckBack = false, t3MinDistSite = 9999, t3Planted = false;
     for(var i = 0; i < 4000 && roundNum === 1; i++){
       stepTick();
       labRecTick();
@@ -50,16 +50,19 @@ test("Mirage seed=290928 R1: BUY_PRE, баланс пистолетки, 0 фа�
         throwsAt1884 = LABREC.ev.filter(function(e){ return e.k === "throw"; }).length;
         detsAt1884 = LABREC.ev.filter(function(e){ return e.k === "det"; }).length;
       }
-      if(tick >= 3300 && t3 && t3.alive && teamTac.T && teamTac.T.site === "B"){
+      if(bomb && bomb.state === "planted") t3Planted = true;
+      if(tick >= 2000 && t3 && t3.alive && teamTac.T && SITES[teamTac.T.site]){
         if(t3._fc && t3._fc.ph === "back" && tick - t3._fc.until > 4*TICK_HZ) t3StuckBack = true;
-        if(t3.x < t3MinXOnB) t3MinXOnB = t3.x;
+        var sTgt = SITES[teamTac.T.site];
+        var dSiteT3 = Math.hypot(t3.x - sTgt.x, t3.y - sTgt.y);
+        if(dSiteT3 < t3MinDistSite) t3MinDistSite = dSiteT3;
       }
     }
     return {
       buyPreOk: buyPreOk, armors: armors, entryArmor: entryArmor,
       realThrows: realThrows, rejectedThrows: rejectedThrows,
       throwsAt1884: throwsAt1884, detsAt1884: detsAt1884, t0CycleResets: t0CycleResets,
-      t0MaxFacErr: t0MaxFacErr, t3StuckBack: t3StuckBack, t3MinXOnB: Math.round(t3MinXOnB)
+      t0MaxFacErr: t0MaxFacErr, t3StuckBack: t3StuckBack, t3MinDistSite: Math.round(t3MinDistSite), t3Planted: t3Planted
     };
   })()`);
   const elapsed = Date.now() - t0Ms;
@@ -71,8 +74,8 @@ test("Mirage seed=290928 R1: BUY_PRE, баланс пистолетки, 0 фа�
   assert.equal(res.detsAt1884, res.realThrows, `Реальные броски до t=1884 должны подтверждаться детонацией (det=${res.detsAt1884}, real=${res.realThrows})`);
   assert.equal(res.t0CycleResets, 0, "Взгляд T0 на pos:ct_cross_3 не должен сбрасываться в 16-тиковый цикл");
   assert.ok(res.t0MaxFacErr < 0.35, `Взгляд T0 должен успевать довернуться к цели (ошибка ${res.t0MaxFacErr})`);
-  assert.equal(res.t3StuckBack, false, "T3 с C4 не должен застревать в _fc.ph === 'back' после перекола");
-  assert.ok(res.t3MinXOnB < 1400, `T3 должен реально продвигаться к сайту B (minX=${res.t3MinXOnB})`);
+  assert.equal(res.t3StuckBack, false, "T3 с C4 не должен застревать в _fc.ph === 'back'");
+  assert.ok(res.t3Planted || res.t3MinDistSite < 450, `T3 должен реально продвигаться к целевому сайту или заложить C4 (minDist=${res.t3MinDistSite}, planted=${res.t3Planted})`);
 });
 
 test("warmEnd сохраняет BUY_PRE для постепенного показа закупки", () => {

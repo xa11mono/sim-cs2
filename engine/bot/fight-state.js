@@ -254,7 +254,8 @@ function carrierForwardUnsafe(sh, pt){
   var minW1 = Math.min.apply(null, w1.map(function(o){ return DM.hypot(o.x - S0.x, o.y - S0.y); }));
   var dPt = DM.hypot(pt.x - S0.x, pt.y - S0.y);
   var dHere = DM.hypot(sh.x - S0.x, sh.y - S0.y);
-  if(onSite(S0, pt.x, pt.y) && !w1.some(function(o){ return onSite(S0, o.x, o.y); })) return true;
+  var onSiteFn = function(o){ return typeof inSiteControl === "function" ? inSiteControl(tt.site, o) : onSite(S0, o.x, o.y); };
+  if(onSite(S0, pt.x, pt.y) && !w1.some(onSiteFn)) return true;
   return dPt < dHere - 20 && dPt < Math.max(540, minW1 + 80) && dPt < minW1 + 80;
 }
 function setPostRenewSafe(sh, why, pt, look, hold, tag){

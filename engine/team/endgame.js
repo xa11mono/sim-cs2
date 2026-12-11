@@ -305,8 +305,11 @@ function smokeEdgeTick(){
     if(b._smokePush && tick < b._smokePush.until) return;
     if(!taskCanSet(b, "smokeWait")) return;   // (v378) идёт по задаче важнее ожидания — арбитр места
     var px = b.post.x, py = b.post.y;
+    var bEzE = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+    var pEzE = (b.post.z != null ? b.post.z : visFloorAt(px, py, b.z)) + VIS_EYE.stand;
     for(var i=0;i<smokes.length;i++){
       var S = smokes[i], r = smokeRadiusNow(S); if(r < 30) continue;
+      if(typeof smokeSegHit3D === "function" && !smokeSegHit3D(S, r*0.9, b.x, b.y, bEzE, px, py, pEzE, false)) continue;
       var dS = DM.hypot(S.x-b.x, S.y-b.y);
       if(dS < r + 5 || dS > r + 140) continue;                     // уже в дыму / ещё далеко
       if((S.x-b.x)*(px-b.x) + (S.y-b.y)*(py-b.y) <= 0) continue;    // дым не впереди

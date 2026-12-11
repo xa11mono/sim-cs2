@@ -172,6 +172,8 @@ function smokeFadeTick(){
       var BL = kvLast(b.team), far = null;
       for(var eid in BL){ var lo = BL[eid]; if(tick - lo.tick > 10*TICK_HZ) continue; if(DM.hypot(lo.x-sm.x, lo.y-sm.y) < 450 && DM.hypot(lo.x-b.x, lo.y-b.y) > d){ far = lo; break; } }
       if(!far) return;
+      var bEzF = visBotZ(b) + VIS_EYE.stand, farZ = (far.z != null ? far.z : visFloorAt(far.x, far.y, smz)) + VIS_EYE.stand;
+      if(sm.z != null && bEzF > sm.z + 128 && !smokeBlocks(b.x, b.y, far.x, far.y, bEzF, farZ)) return;
       sm._fadeReady[b.id] = 1;
       var a = DM.atan2(sm.y-b.y, sm.x-b.x), ex = {x: sm.x + DM.cos(a)*NADE.smoke.radius, y: sm.y + DM.sin(a)*NADE.smoke.radius};
       knowIntel(b, {x:ex.x, y:ex.y, z:smz, tick:tick, src:"fade"}, "fade"); // прицел на выход из дыма — префайр, если выйдет

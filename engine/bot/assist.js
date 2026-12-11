@@ -53,6 +53,8 @@ function flankAssist(b){
   var FL = b.post && b.post.tag === "repos:flank" && b._flankE ? kvLast(b.team)[b._flankE] : null;
   var flStale = FL && tick - (b._flankT || 0) >= 32 && !hasLOS(b.post.x, b.post.y, FL.x, FL.y, b.z, FL.z);
   if(b.hp <= LOW_HP || (b._fcFlank && tick < b._fcFlank && !flStale)) return false;
+  if(b.team === "CT" && bomb && bomb.state === "planted") return false;
+  if(typeof aliveCount === "function" && aliveCount(b.team === "CT" ? "T" : "CT") === 0) return false;
   if(b.team === "CT" && b.post && taskProp(b.post.tag, "holdsSite")) return false;   // держит сайт — не бросает
   // (отметка владельца 18.11, м1 р1 т1912: мидер ушёл с мида заходить на одного T, замеченного на A; владелец: «когда только выход начался либо
   // бомба обнаружена»; гайды: «не ротейтиться на один контакт — ждать гранат или нескольких T», docs/PRO_PLAY.md) CT бросает своё место ради захода,
@@ -97,6 +99,13 @@ function assistEdgeSpot(b, E){
   return best;
 }
 function assistPeek(b){
+  if(b.post && b.post.tag === "repos:flank"){
+    var foeF = b.team === "CT" ? "T" : "CT";
+    var flE = b._flankE && typeof teamBot === "function" ? teamBot(b._flankE) : null;
+    if((typeof aliveCount === "function" && aliveCount(foeF) === 0) || (flE && !flE.alive) || (b.team === "CT" && bomb && bomb.state === "planted")){
+      taskKeep(b, 0, "assist"); clearPost(b);
+    }
+  }
   if(b._sawEnemy || b.planting || b.defusing || b.hp <= LOW_HP) return false;
   if(tick < (b._assistNext||0)) return false;
   // (v378) идёт по задаче не ниже — арбитр места; (v518a) главная задача терпит отклонение — помогает и с неё (detourOk, task)

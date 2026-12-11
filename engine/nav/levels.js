@@ -203,7 +203,18 @@ function ladderFor(x, y, z, zTo, r){
 function navDropTo(a, b){
   var ok = function(x){ return (zoneGraph[x.id] || []).some(function(e){ return e.to === b.id && !NAV_LAD[x.id+">"+b.id]; }); };
   if(ok(a)) return true;
-  return (zoneGraph[a.id] || []).some(function(e){ var m = navArea(e.to); return m && Math.abs(m.z - a.z) <= 18 && ok(m); });
+  var vis = {}, q = [{a:a, d:0}]; vis[a.id] = 1;
+  for(var qi = 0; qi < q.length; qi++){
+    var cur = q[qi]; if(cur.d >= 3) continue;
+    var ed = zoneGraph[cur.a.id] || [];
+    for(var ei = 0; ei < ed.length; ei++){
+      var e = ed[ei]; if(NAV_LAD[cur.a.id+">"+e.to] || vis[e.to]) continue;
+      var m = navArea(e.to); if(!m || Math.abs(m.z - a.z) > 18) continue;
+      if(ok(m)) return true;
+      vis[m.id] = 1; q.push({a:m, d:cur.d + 1});
+    }
+  }
+  return false;
 }
 // true — бот в этот тик на лестнице (обычный шаг не делается)
 function navLinkEndMatchesHeight(waypointZ, endZ){
@@ -363,6 +374,9 @@ function ladderTick(bot){
   if(L.jump && d > GAP_NEAR && d <= LADDER_NEAR){ var JW = bot._jnw; if(!JW || tick - JW.last > 2) JW = bot._jnw = {t0: tick, last: tick}; JW.last = tick;
     if(tick - JW.t0 < JUMP_NEAR_WAIT){ if(!(DM.hypot(wp[0]-L.near.x, wp[1]-L.near.y) < 4)) bot.path.splice(bot.pathIdx, 0, [L.near.x, L.near.y, L.near.z]); return false; } }
   if(d > LADDER_NEAR){
+    if(!L.jump && ((typeof segCrossesManualWalls === "function" && segCrossesManualWalls(bot.baseX, bot.baseY, L.near.x, L.near.y)) ||
+        (typeof navPlayerWall === "function" && navPlayerWall(bot.baseX, bot.baseY, bot.z, L.near.x, L.near.y, L.near.z)) ||
+        (typeof navSegOnLevel === "function" && !navSegOnLevel(bot.baseX, bot.baseY, bot.z, L.near.x, L.near.y, L.near.z)))) return false;
     // до лестницы — по своему этажу: точка низа/верха лестницы вставляется в путь перед подъёмом (один раз)
     if(!(DM.hypot(wp[0]-L.near.x, wp[1]-L.near.y) < 4 && Math.abs(wp[2]-L.near.z) < 4)) bot.path.splice(bot.pathIdx, 0, [L.near.x, L.near.y, L.near.z]);
     if(L.jump && d <= LADDER_NEAR + JUMP_TURN_R){ var tp = L.mid || L.far, dj = DM.atan2(tp.y - bot.baseY, tp.x - bot.baseX), ay = L.Y ? L.Y.yaw0*Math.PI/180 : dj;

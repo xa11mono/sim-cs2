@@ -362,6 +362,7 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
     // (v551) подъём из демок по этой связи (CLIMB_BY_EDGE, levels) — то же: путь через его точку отталкивания и верх, прыгает ladderTick именно по нему
     var CLc = NAV_CLIMB_UP[cPair[ci][0]+">"+cPair[ci][1]] && CLIMB_BY_EDGE[cPair[ci][0]+">"+cPair[ci][1]];
     if(CLc){ cuts.push(ci); gapFix.push(CLc.lo, CLc.hi); CLIMB_AT[navGapKey(CLc.hi.x, CLc.hi.y)] = CLc; continue; }
+    if(ce.mid && ((typeof NAV_LAD !== "undefined" && NAV_LAD[cPair[ci][0]+">"+cPair[ci][1]]) || (cA && cB && (cA.z - cB.z) > JUMP_UP))){ cuts.push(ci); continue; }
     if(cA && cB && ce.mid && !navPlane(cA).flat && !navPlane(cB).flat && navStepDz(cA, cB, ce.mid.x, ce.mid.y) > NAV_STEP_Z) cuts.push(ci); }
   var path;
   if(!cuts.length) path = funnel(corridor, start0, end0);

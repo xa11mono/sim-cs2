@@ -205,7 +205,11 @@ function knifeDefuseTick(b){
 }
 function knifeTick(b){
   if(b.alive && roundState === "live" && knifeDefuseTick(b)) return;
-  var ok = b.alive && roundState === "live" && (b.state === "patrol" || b.state === "hold") && !b._sawEnemy && !b.planting && !b.defusing &&
+  var tExecKnifeBan = b.team === "T" && teamTac && teamTac.T && teamTac.T.phase === "execute" && (
+    (b.post && /^(clear|sitehold|bombEscort|trade|coverplant|plantspot)/.test(b.post.tag)) ||
+    (SITES[teamTac.T.site] && DM.hypot(b.x - SITES[teamTac.T.site].x, b.y - SITES[teamTac.T.site].y) < 950)
+  );
+  var ok = b.alive && roundState === "live" && !tExecKnifeBan && (b.state === "patrol" || b.state === "hold") && !b._sawEnemy && !b.planting && !b.defusing &&
            !b.nadeTask && !(bomb && bomb.state === "carried" && bomb.carrier === b) && !(b._fc) && !b._reloading &&
            !(typeof ambOn === "function" && ambOn(b)) && !(b._amb && b._amb.round === roundNum);   // в засаде/заходе нож не достаём
   if(!ok){ b._knU = null; }

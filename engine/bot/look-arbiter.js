@@ -69,7 +69,15 @@ function lookKnowPt(b, q, zb, mates, moving){
   // по пути» в Kitchen, себе за спину) место знания видно отсюда (3D, с его высотой) — смотреть на само место; не видно — как раньше
   var qFloor = q.z != null ? visFloorAt(q.x, q.y, q.z) : null;
   var srcVis = !q.occl && (q.z == null || (typeof navSameFloorZ === "function" ? navSameFloorZ(qFloor, q.z, 48) : true)) && hasLOS(b.x, b.y, q.x, q.y, b.z, q.z);
-  var apf = srcVis ? null : appearFrom(b, q); if(apf){ var apfZ = visFloorAt(apf.x, apf.y, apf.z); apf = {x: apf.x, y: apf.y, z: apfZ != null ? apfZ : apf.z, vis: true}; }
+  var apf = srcVis ? null : appearFrom(b, q);
+  if(apf){
+    var apfZ = visFloorAt(apf.x, apf.y, apf.z);
+    var apfRaw = {x: apf.x, y: apf.y, z: apfZ != null ? apfZ : apf.z};
+    var apfCtrl = typeof lookControlPoint === "function" ? lookControlPoint(b, apfRaw) : null;
+    if(apfCtrl) apf = {x: apfCtrl.x, y: apfCtrl.y, z: apfCtrl.z, aimHeight: apfCtrl.aimHeight, _vis3d: true, vis: true};
+    else if(hasLOS(b.x, b.y, apfRaw.x, apfRaw.y, b.z, apfRaw.z)) apf = {x: apfRaw.x, y: apfRaw.y, z: apfRaw.z, vis: true};
+    else apf = null;
+  }
   // (отметка владельца 18.11, м5 р2 т6916, CT1 на Catwalk: «смотреть, куда придёт враг», нарисовал — вниз-влево, куда T0 уходил под Catwalk)
   // свой контакт пропал из вида — сначала туда, где он покажется, если идёт дальше, куда шёл (два последних «видели» команды ≤ MOVE_SEEN с:
   // направление; первая видимая отсюда точка этой линии на его этаже). Его путь ко мне (appearFrom) — если такой точки нет
@@ -114,7 +122,8 @@ function lookKnowCands(b){
     // в 422 по пути) «близко» — по пути с высотами (сколько ему идти до меня), а не по прямой
     var dW = c.d; if(!q.commit && !q.directHit){ var wp = lookKnowPath(b, q); if(wp.length > 1) dW = Math.max(dW, polyLen(wp)); if(dW > kMin + KNOW_NEAR_SLACK) return; }
     var decay = q.maxAge ? Math.max(0.15, 1 - q.age / (q.maxAge * 1.2)) : Math.max(0.05, 1 - q.age / 192);
-    out.push({lvl: lvl, kind: kind, pt: c.pt, sc: LOOK.contactW * (dW < 300 ? 2 : 1) / (1 + dW/700) * decay * (k || 1)});
+    var nearMul = (!q.noNearBoost && dW < 300) ? 2 : 1;
+    out.push({lvl: lvl, kind: kind, pt: c.pt, sc: LOOK.contactW * nearMul / (1 + dW/700) * decay * (k || 1)});
   };
   // бой: удержание направления ослеплённого (в т.ч. при отходе), запрос прикрыть второй угол, уклонение от флешки, спам в смок, свой контакт (v367)
   if(b._blind && tick < b._blind.until && b._blind.face && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "blind", pt: b._blind.face, sc: 3});
@@ -136,12 +145,28 @@ function lookKnowCands(b){
   if(!(hitHs && tick - hs.tick <= LOOK_FRESH) && b._hurtT && tick - b._hurtT <= LOOK_FRESH && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
     add(LOOK_LEVEL.sound, "sound", {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, occl: b._hurtFrom.occl !== undefined ? !!b._hurtFrom.occl : false, age: tick - b._hurtT, directHit: true}, 3);
   }
-  // убили тиммейта рядом ≤ 3 с: туда, откуда убили (убийцу видел он — точка на радаре), иначе место смерти.
+  // убили тиммейта рядом ≤ 3 с: только если убийца жив; при отсутствии координат убийцы — проверяем kvLast, и не смотрим в пустой видимый труп.
   var sg = teamIntel[b.team] && teamIntel[b.team].sig, DEATH_LOOK_TICKS = 3 * TICK_HZ;
   if(sg) for(var i = sg.length-1; i >= 0; i--){ var s = sg[i]; if(tick - s.tick > DEATH_LOOK_TICKS) break;
     if(s.type !== "died" || s.id === b.id) continue;
+    var kbD = s.kid && typeof teamBot === "function" ? teamBot(s.kid) : null;
+    if(kbD && !kbD.alive) continue;
     if(DM.hypot(s.x-b.x, s.y-b.y) >= FB.deathR || polyLen(pathPts(b.x, b.y, s.x, s.y, b.z)) >= FB.deathR) continue;
-    add(LOOK_LEVEL.sound, "death", {x: s.kx != null ? s.kx : s.x, y: s.kx != null ? s.ky : s.y, z: s.kx != null ? s.kz : s.z, age: tick - s.tick, maxAge: DEATH_LOOK_TICKS}); break; }
+    var txD = s.kx, tyD = s.ky, tzD = s.kz, hasKillerPos = (txD != null && tyD != null);
+    if(!hasKillerPos && s.kid){
+      var klD = BLk[s.kid];
+      if(klD && tick - klD.tick <= 6 * TICK_HZ){ txD = klD.x; tyD = klD.y; tzD = klD.z; hasKillerPos = true; }
+    }
+    if(!hasKillerPos){
+      var bEzD = visBotZ(b) + VIS_EYE.stand, sFzD = s.z != null ? s.z : visFloorAt(s.x, s.y, b.z);
+      var visEmptyDeath = hasVision(b.x, b.y, s.x, s.y, bEzD, sFzD + VIS_EYE.stand) &&
+        !(b._visible && b._visible.some(function(e){ return e && e.alive && DM.hypot(e.x - s.x, e.y - s.y) < 220; }));
+      if(visEmptyDeath) continue;
+      add(LOOK_LEVEL.angle, "death", {x: s.x, y: s.y, z: s.z, age: tick - s.tick, maxAge: DEATH_LOOK_TICKS, noNearBoost: true}, 0.65);
+    } else {
+      add(LOOK_LEVEL.team, "death", {x: txD, y: tyD, z: tzD, age: tick - s.tick, maxAge: DEATH_LOOK_TICKS});
+    }
+    break; }
   // команда знает сейчас: видят (радар) / слышали / сказали ≤ 1 с; в упор (≤ 250 px) — та же «свежая угроза», что у зоны
   var BL = kvLast(b.team);
   for(var eid in BL){ var lo = BL[eid]; if(!lo || tick - lo.tick > LOOK_FRESH) continue;
@@ -387,9 +412,12 @@ function lookWallClose(b, p){
 function lookFilter(b, look, LD){
   // Точка за стеной (обычный взгляд) — переводится на видимый проход или открытое направление ДО окончательного 3D-коммита.
   var ordinary=b._lookLvl<=LOOK_LEVEL.angle && !b._sawEnemy;
-  if(ordinary && look && !look._vis3d && !lookVisible(b, look)){
-    var apL = lookControlPoint(b,appearFrom(b,look)) || lookControlPoint(b,cornerLook(b,look));
-    if(apL){ apL._vis3d = true; look = apL; if(LD) LD.steps.push("точка за стеной — смотрю, откуда выйдет"); } }
+  var teamOccl = b._lookLvl === LOOK_LEVEL.team && !b._sawEnemy && !b._fc && look && !look._vis3d && !lookVisible(b, look);
+  if((ordinary || teamOccl) && look && !look._vis3d && !lookVisible(b, look)){
+    var apL = lookControlPoint(b,appearFrom(b,look)) || lookControlPoint(b,cornerLook(b,look)) || (teamOccl && b.atPost && b.post && b.post.look ? lookControlPoint(b, b.post.look) : null);
+    if(apL){ apL._vis3d = true; look = apL; if(LD) LD.steps.push("точка за стеной — смотрю, откуда выйдет"); }
+    else if(teamOccl){ var pOp = lookControlPoint(b, openDirNear(b, DM.atan2(look.y-b.y, look.x-b.x))); if(pOp){ pOp._vis3d = true; look = pOp; } }
+  }
   if(look && ordinary && lookOnMate(b, look)){ var alt = lookControlPoint(b,openDirLook(b));
     if(alt){ alt._vis3d = true; look = alt; lookReasonSet(b, "open"); if(LD) LD.steps.push("на линии свой — взял другое открытое направление"); }
     // Направление движения и уже начатый поворот остаются у их хозяев.

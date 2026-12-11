@@ -191,20 +191,38 @@ function segHitsCircle(x1,y1,x2,y2,cx,cy,r){
 function areaHas(o, r, px, py){ return DM.hypot(px - o.x, py - o.y) < r; }
 function areaSegHits(o, r, x1, y1, x2, y2){ return segHitsCircle(x1,y1,x2,y2,o.x,o.y,r); }
 // (v548) дыра от пули — не «прозрачный» дым по всей высоте: сквозь дым видно только то, что попадает в окошко (smokeHoleParts, ниже)
-function smokeBlocks(x1,y1,x2,y2,z1,z2){
+function smokeSegHit3D(s,r,x1,y1,z1,x2,y2,z2,skipInside){
+  if(!s || r <= 8) return null;
   var hasZ = z1 != null && z2 != null;
-  var dx = x2 - x1, dy = y2 - y1, L2 = dx*dx + dy*dy;
-  for(var i=0;i<smokes.length;i++){
-    var s = smokes[i], r = smokeRadiusNow(s);
-    if(r <= 8 || !areaSegHits(s, r, x1,y1,x2,y2)) continue;
-    if(hasZ && s.z != null){
-      var t = L2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((s.x-x1)*dx + (s.y-y1)*dy)/L2));
-      var zr = z1 + (z2 - z1)*t;
-      if(zr < s.z - 16 || zr > s.z + 128) continue;
-    }
-    return true;
+  var dx = x2 - x1, dy = y2 - y1, a = dx*dx + dy*dy;
+  var t1 = 0, t2 = 0;
+  if(a < 1e-6){
+    if(DM.hypot(x1 - s.x, y1 - s.y) >= r) return null;
+  } else {
+    var fx = x1 - s.x, fy = y1 - s.y, bq = 2*(fx*dx + fy*dy), cq = fx*fx + fy*fy - r*r;
+    if(skipInside && cq <= 0 && (!hasZ || s.z == null || (z1 >= s.z - 16 && z1 <= s.z + 128))) return null;
+    var disc = bq*bq - 4*a*cq; if(disc < 0) return null;
+    var sq = Math.sqrt(disc);
+    t1 = (-bq - sq)/(2*a); t2 = (-bq + sq)/(2*a);
+    if(t2 < 0 || t1 > 1) return null;
+    if(t1 < 0) t1 = 0;
+    if(t2 > 1) t2 = 1;
   }
-  return false;
+  var zA = hasZ ? z1 + (z2 - z1)*t1 : null;
+  var zB = hasZ ? z1 + (z2 - z1)*t2 : null;
+  if(hasZ && s.z != null && (Math.max(zA, zB) < s.z - 16 || Math.min(zA, zB) > s.z + 128)) return null;
+  return {s: s, t: t1, x: x1 + dx*t1, y: y1 + dy*t1, z: hasZ ? zA : s.z};
+}
+function smokeRayHit(x1,y1,z1,x2,y2,z2,rMul,skipInside){
+  var mul = rMul || 1, best = null, bt = Infinity;
+  for(var i=0;i<smokes.length;i++){
+    var s = smokes[i], h = smokeSegHit3D(s, smokeRadiusNow(s)*mul, x1, y1, z1, x2, y2, z2, skipInside);
+    if(h && h.t < bt){ bt = h.t; best = h; }
+  }
+  return best;
+}
+function smokeBlocks(x1,y1,x2,y2,z1,z2){
+  return !!smokeRayHit(x1,y1,z1,x2,y2,z2,1,false);
 }
 // (v271) CS2: пуля пробивает в дыме временную дыру. (v548, владелец 10.11: «дыра — не коридор, а небольшое облачко вокруг места, где прошла
 // пуля: видно часть игрока — пуля прошла низко, видны ноги») дыра — линия пули в 3D (от глаз стрелка к точке, куда целился) с небольшим

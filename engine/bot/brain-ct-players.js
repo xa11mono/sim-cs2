@@ -37,7 +37,8 @@ function ctBrainPlayers(K){
     if(K.ct.bombDown && K.ct.bombWatch.id === b.id){
       if(setPost(b, K.ct.bombWatch.pt, K.ct.bombDown, true, "bombwatch").ok) return; }
     if(!K.ct.saving && ctLandPunish(b)) return;
-    if(K.ct.flank && !K.ct.flank.dead && K.ct.flank.id === b.id && !K.ct.saving && flankPost(b, K.ct.flank, K.planted)) return;
+    var flankKeep = !K.planted || ((typeof aliveCount !== "function" || aliveCount("T") > 0) && !K.cts.some(function(o){ return o.defusing; }) && !(bomb.retake && bomb.retake.defId === b.id));
+    if(flankKeep && K.ct.flank && !K.ct.flank.dead && K.ct.flank.id === b.id && !K.ct.saving && flankPost(b, K.ct.flank, K.planted)) return;
     // Контекстный сейв AWP вместо жёсткого правила 2v3+
     if(typeof ctAwpShouldSave === "function" ? ctAwpShouldSave(b, K) : (K.planted && b.primary === "AWP" && K.cts.length === 2 && aliveCount("T") >= 3 && saveWorth("CT"))){
       if(b._saveSpot && tick % 8 === 0 && saveRouteBlockedByEnemy(b)){

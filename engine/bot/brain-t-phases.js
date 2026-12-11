@@ -171,6 +171,31 @@ function tBrainSetup(K){
             groupPost(mem, spM, lkM, "stage"+K.tt.site+(GM.stage ? ":"+GM.stage : ""), {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lkM], see:[lkM]});
             return; }
         }
+        var sp = G.stage ? (zonePoint(G.stage, K.g.tStage) || K.g.tStage) : K.g.tStage;
+        var lk = G.look ? (zonePoint(G.look, sp) || K.g.tEntry) : K.g.tEntry;
+        var tag = "stage"+K.tt.site+(G.stage ? ":"+G.stage : "");
+        var stCar = bomb && bomb.state === "carried" ? bomb.carrier : null;
+        if(!K.tt.defUntil && K.tt.comboIntent && (!K.tt.comboIntent.site || K.tt.comboIntent.site === K.tt.site) && Array.isArray(K.tt.comboIntent.slots) && sp){
+          var ciSlots = K.tt.comboIntent.slots, stayMem = [];
+          mem.forEach(function(o){
+            if(o.tRole === "entry" || o.tRole === "lurker"){ stayMem.push(o); return; }
+            var ciSl = ciSlots.filter(function(sl){
+              if(!sl || sl.plannedOwner !== o.id || !sl.from) return false;
+              var tp = isFireNade(sl.type) ? fireNadeOwned(o) : sl.type;
+              return !!(tp && o.nades && o.nades[tp] > 0);
+            })[0] || null;
+            if(!ciSl || DM.hypot(ciSl.from.x - sp.x, ciSl.from.y - sp.y) <= 260 || (typeof luPathUnsafe === "function" && luPathUnsafe(o, ciSl.from))){
+              stayMem.push(o); return;
+            }
+            var sTgtLu = SITES[K.tt.site], luSafeCar = !(o === stCar && sTgtLu && DM.hypot(ciSl.from.x - sTgtLu.x, ciSl.from.y - sTgtLu.y) < 440 && (typeof siteAssess !== "function" || siteAssess("T", K.tt.site).level !== "empty"));
+            if(!luSafeCar){ stayMem.push(o); return; }
+            routeDrop(o); stageSetStageInfo(o, null);
+            var luSpot = pickSpots("stLu" + o.id + roundNum + K.tt.site, ciSl.from, 1, { team: "T", rMax: 150, minGap: 40, hideFrom: [sTgtLu, K.g.ctEntry].filter(Boolean) })[0] || walk(ciSl.from);
+            groupPost([o], luSpot, ciSl.to || lk, "stage" + K.tt.site + ":lu", { team: "T", rMax: 90, minGap: 40, hideFrom: [sTgtLu, K.g.ctEntry].filter(Boolean) });
+          });
+          mem = stayMem;
+          if(!mem.length) return;
+        }
         // после дефолта маршрут "от спавна" уже не нужен — идут к своей точке кратчайшим путём
         var setupVia = (function(){
           var V = G.via || [], si = G.stage ? V.indexOf(G.stage) : -1;
@@ -178,11 +203,7 @@ function tBrainSetup(K){
         })();
         if(!K.tt.defUntil) mem.forEach(function(o){ startRoute(o, setupVia, K.tac.id+":"+gi); });
         if(G.stage === "TMID"){ mem.forEach(function(b){ stageSetStageInfo(b, null); }); groupPost(mem, K.tt.tMidPt || GEO.tMid, GEO.tMidLook, "tmid", K.midOpt); return; }
-        var sp = G.stage ? (zonePoint(G.stage, K.g.tStage) || K.g.tStage) : K.g.tStage;
-        var lk = G.look ? (zonePoint(G.look, sp) || K.g.tEntry) : K.g.tEntry;
-        var tag = "stage"+K.tt.site+(G.stage ? ":"+G.stage : "");
         mem.forEach(function(o){ stageSetStageInfo(o, {from:sp, to:lk, look: G.look ? SITES[K.tt.site] : siteDefCenter(K.tt.site), round:roundNum}); });
-        var stCar = bomb && bomb.state === "carried" ? bomb.carrier : null;
         var hasLeadInMem = mem.some(function(o){ return o !== stCar && (o.tRole === "entry" || o.tRole === "support"); });
         if(stCar && hasLeadInMem && mem.indexOf(stCar) >= 0){
           var restMem = mem.filter(function(o){ return o !== stCar; });
@@ -295,6 +316,20 @@ function tBrainSetup(K){
 
 // часть tBrain (Р3.2 команда, разрезание в прежнем порядке) — ветка строк 588–850 исходного tBrain
 // (D4 / F7) Событийная готовность ролей к заходу вместо статических счётчиков DELAY = {entry:0, awp:40, support:20, igl:90}
+function inSiteControl(k, bot){
+  var S = SITES[k]; if(!S || !bot) return false;
+  if(onSite(S, bot.x, bot.y)) return true;
+  if(DM.hypot(bot.x - S.x, bot.y - S.y) > 240) return false;
+  if(typeof navSameFloorZ === "function" && bot.z != null && S.z != null && !navSameFloorZ(bot.z, S.z, 96)) return false;
+  return hasLOS(bot.x, bot.y, S.x, S.y, bot.z, S.z);
+}
+function carrierWaitState(K, carrier){
+  var bw = K && K.tt && K.tt._bw;
+  if(!bw || bw.r !== roundNum || bw.cid !== carrier.id){
+    bw = K.tt._bw = {r: roundNum, cid: carrier.id, waitSince: 0, plantAt: 0};
+  }
+  return bw;
+}
 function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
   if(b.tRole !== "lurker" && utilWaitFn(b)) return false;
   if(b.tRole === "entry" && !rush && K.g && K.g.tEntry){
@@ -311,12 +346,20 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
       var secLr = ROUND_TIME_SEC - (simTime - roundStartTime);
       var siteInf = siteAssess("T", K.tt.site);
       if(secLr > 18 && siteInf.level !== "empty"){
-        var anyW1OnS = rushW1.some(function(o){ return onSite(K.site, o.x, o.y); });
+        var anyW1OnS = rushW1.some(function(o){ return inSiteControl(K.tt.site, o); });
         if(!anyW1OnS){
-          var w1Busy = rushW1.every(function(o){ return !!(o.nadeTask || (o.post && taskProp(o.post.tag, "lineupTask"))); });
           var dCar = DM.hypot(b.x - K.site.x, b.y - K.site.y);
           var minW1 = Math.min.apply(null, rushW1.map(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y); }));
-          if(w1Busy || dCar < minW1 + 80 || (dCar > 450 && minW1 >= 450)) return false;
+          var bwR = carrierWaitState(K, b), waitOutR = !!(minW1 < 450 && bwR.waitSince && tick - bwR.waitSince >= Math.round(3.5 * TICK_HZ));
+          if(!waitOutR){
+            var w1Busy = rushW1.every(function(o){ return !!(o.nadeTask || (o.post && taskProp(o.post.tag, "lineupTask"))); });
+            var wasPlantR = !!(b.post && b.post.tag === "plantspot");
+            if(wasPlantR){
+              if((dCar > 260 && tick - (bwR.plantAt || 0) >= POST_DWELL && (w1Busy || dCar < minW1 - 25)) || (dCar <= 480 && minW1 >= 450)) return false;
+            } else if(w1Busy || dCar < minW1 + 40 || minW1 >= 450){
+              return false;
+            }
+          }
         }
       }
     }
@@ -328,13 +371,22 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
     if(b === carrier && K.site && !rush){
       var secLc = ROUND_TIME_SEC - (simTime - roundStartTime);
       var w1Lead = K.ts.filter(function(o){ return o !== b && (o.tRole === "entry" || o.tRole === "support") && (!o.post || o.post.tag !== "endhunt"); });
-      if(secLc > 18 && w1Lead.length > 0 && siteAssess("T", K.tt.site).level !== "empty"){
-        var anyOnS = w1Lead.some(function(o){ return onSite(K.site, o.x, o.y); });
+      var siteInfC = w1Lead.length > 0 ? siteAssess("T", K.tt.site) : null;
+      if(secLc > 18 && w1Lead.length > 0 && siteInfC.level !== "empty"){
+        var anyOnS = w1Lead.some(function(o){ return inSiteControl(K.tt.site, o); });
         if(!anyOnS){
-          var w1BusyNade = w1Lead.every(function(o){ return !!(o.nadeTask || (o.post && taskProp(o.post.tag, "lineupTask"))); });
           var dCarS = DM.hypot(b.x - K.site.x, b.y - K.site.y);
           var minW1D = Math.min.apply(null, w1Lead.map(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y); }));
-          if(w1BusyNade || dCarS <= minW1D + 60) return false;
+          var bwC = carrierWaitState(K, b), waitOutC = !!(minW1D < 450 && bwC.waitSince && tick - bwC.waitSince >= Math.round(3.5 * TICK_HZ));
+          if(!waitOutC){
+            var w1BusyNade = w1Lead.every(function(o){ return !!(o.nadeTask || (o.post && taskProp(o.post.tag, "lineupTask"))); });
+            var wasPlantC = !!(b.post && b.post.tag === "plantspot");
+            if(wasPlantC){
+              if((dCarS > 260 && tick - (bwC.plantAt || 0) >= POST_DWELL && (w1BusyNade || dCarS < minW1D - 25)) || (dCarS <= 480 && minW1D >= 450)) return false;
+            } else if(w1BusyNade || dCarS <= minW1D + 40 || minW1D >= 450){
+              return false;
+            }
+          }
         }
       }
     }
@@ -374,14 +426,14 @@ function tBrainExecute(K){
     if(!rush && !K.tt.wave2){
       var w1 = K.ts.filter(function(b){ return b.tRole === "entry" || b.tRole === "support" || b.tRole === "awp"; });
       var w1Free = w1.filter(function(o){ return !o.nadeTask && !(o.post && taskProp(o.post.tag, "lineupTask")); });
-      var w1OnSite = w1Free.some(function(o){ return onSite(K.site, o.x, o.y); });
+      var w1OnSite = w1Free.some(function(o){ return inSiteControl(K.tt.site, o); });
       var w1Pushed = w1Free.some(function(o){ return DM.hypot(o.x - K.site.x, o.y - K.site.y) < 440; });
       var gateGo = exuGate(K.tt).go;
       var contact = w1.some(function(b){ return b._sawEnemy; }) ||
         teamIntel.T.sig.some(function(sg){ return (sg.type === "kill" || sg.type === "died") && sg.tick >= (K.tt.execStart != null ? K.tt.execStart : 0); });
       if(contact && !K.tt.w1Contact) K.tt.w1Contact = tick;
       var contactPush = !!(K.tt.w1Contact && tick - K.tt.w1Contact >= 48 && (w1Pushed || w1OnSite));
-      if(w1OnSite || (gateGo && w1Pushed && since >= 2*TICK_HZ) || contactPush || !w1.length || K.secLeft < 26 || K.ts.length <= 2){
+      if(w1OnSite || (gateGo && w1Pushed && since >= 2*TICK_HZ) || contactPush || !w1.length || K.secLeft < 26 || K.ts.length <= 2 || (w1Pushed && since >= 5*TICK_HZ)){
         K.tt.wave2 = tick; logEvent("T: вторая волна заходит на "+K.tt.site+(K.tt.w1Contact ? " (после продвижения 1-й волны)" : ""));
       }
     }
@@ -442,84 +494,98 @@ function tBrainExecute(K){
     var ready = function(b){
       return execRoleReady(b, K, since, rush, carrier, utilWait);
     };
+    var clearBombEsc = function(){
+      if(K.tt.bombEsc && K.tt.bombEsc.id){
+        var obE = K.ts.find(function(o){ return o.id === K.tt.bombEsc.id; });
+        if(obE && obE.post && obE.post.tag === "bombEscort") clearPost(obE);
+      }
+      K.tt.bombEsc = null;
+    };
     if(carrier && carrier.alive && !carrier.planting && ready(carrier)){
-      // выбор точки — когда носитель уже на подходе к сайту (по ситуации в этот момент)
       if(!K.tt.plantPick && DM.hypot(carrier.x-K.site.x, carrier.y-K.site.y) < 500) choosePlant(K.tt);
-      // (v272, пункт 3, просьба владельца 13.10) с бомбой на плант — не в одиночку (как за бомбой — fetchCover): рядом нет
-      // своего, который тоже заходит (≤ TRADE_R), — ближайший свой не на сайте и не в бою идёт к носителю и заходит с ним
-      // (войс), носитель ждёт его. Идёт один, только если своих нет, все уже на сайте (идёт к ним) или время поджимает
-      // (дойти + поставить + 5 с запаса — проектное число). У про носитель за 10 с до планта один (нет своего ≤350 px)
-      // 5 % времени, у ботов v269 — 13–16 % (88 демок; tools/measure/audit/carrier_plant.py)
+      var bwNow = carrierWaitState(K, carrier);
       var ppt = K.tt.plantPick ? K.tt.plantPick.pt : K.plantPt;
       var cm = K.ts.filter(function(o){ return o !== carrier && o.alive && o.tRole !== "lurker"; });
       var cLeft = ROUND_TIME_SEC - (tick - roundStartTick)/TICK_HZ, cWalk = evalTravel(carrier, ppt, {padSec: PLANT_TICKS/TICK_HZ + 5}).sec;
       var BE = K.tt.bombEsc && K.tt.bombEsc.round === roundNum && K.tt.bombEsc.cid === carrier.id ? K.tt.bombEsc : null;
-      // (п.21 владельца 29.10, м1 р5 т37570: «почему бы не отложить выход… пока игрок 2 не сможет выйти с паласа, чтобы сыграть вдвоём» —
-      // TN1R у огня в Palace увидел врага, и magixx в тот же тик пошёл ставить один) назначенный сопровождающий в бою — всё ещё сопровождающий:
-      // носитель ждёт его в пределах того же времени ожидания / ESC_MAX_SEC (раньше бой снимал сопровождение сразу)
+      var siteInfoE = siteAssess("T", K.tt.site), siteEmptyE = siteInfoE.level === "empty" || !!siteInfoE.siteSafeToPlant;
+      var anyMateOnS = cm.some(function(o){ return inSiteControl(K.tt.site, o); });
+      var dCarSiteNow = DM.hypot(carrier.x - K.site.x, carrier.y - K.site.y);
       var esc = BE ? cm.filter(function(o){ return o.id === BE.id && !o.planting; })[0] : null;
-      if(!esc && !cm.some(function(o){ return ready(o) && nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R); }) && cLeft >= cWalk){
-        // (этап B, М1) сопровождающий — тот, кого арбитр места пустит (taskCanSet)
-        esc = cm.filter(function(o){ return !o._sawEnemy && !o.planting && !o.nadeTask && !tradeGoing(o) && !(tick < taskKeepUntil(o, "repos")) && DM.hypot(o.x-ppt.x, o.y-ppt.y) > 350 && taskCanSet(o, "bombEscort"); })
-          .sort(function(a, c){ return DM.hypot(a.x-carrier.x, a.y-carrier.y) - DM.hypot(c.x-carrier.x, c.y-carrier.y); })[0] || null;
-        // (v342, отметка владельца: magixx с бомбой ждал у B «сопровождение» с A — через всю карту) сопровождающий — не дальше
-        // ESC_MAX_SEC бега до носителя; иначе носитель идёт ставить сам
-        if(esc && evalTravel(esc, carrier).sec > ESC_MAX_SEC) esc = null;
+      if(siteEmptyE || anyMateOnS){
+        if(esc || BE) clearBombEsc();
+        esc = null;
+      } else if(!esc && !cm.some(function(o){ return ready(o) && nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R); }) && cLeft >= cWalk){
+        var nonEntryCm = cm.filter(function(o){ return o.tRole !== "entry"; });
+        var escPool = nonEntryCm.length ? nonEntryCm : cm;
+        esc = escPool.filter(function(o){
+          return !o._sawEnemy && !o.planting && !o.nadeTask && !tradeGoing(o) && !(tick < taskKeepUntil(o, "repos")) &&
+            DM.hypot(o.x - ppt.x, o.y - ppt.y) > 350 &&
+            DM.hypot(o.x - K.site.x, o.y - K.site.y) >= dCarSiteNow - 80 &&
+            taskCanSet(o, "bombEscort");
+        }).sort(function(a, c){ return DM.hypot(a.x-carrier.x, a.y-carrier.y) - DM.hypot(c.x-carrier.x, c.y-carrier.y); })[0] || null;
+        if(esc && evalTravel(esc, carrier).sec > Math.min(ESC_MAX_SEC, 4.5)) esc = null;
         if(esc){ BE = K.tt.bombEsc = {round: roundNum, cid: carrier.id, id: esc.id, since: tick}; voiceLog("T", "besc"+carrier.id, esc.id, "иду к бомбе — "+carrier.id+", заходим вместе"); }
       }
-      // (v342) ждать сопровождение — не дольше времени по ситуации (ниже) и только если он не дальше ESC_MAX_SEC бега (проверка каждые 0,5 с;
-      // проектные числа: в демках про — только доля «носитель один», 5 %)
-      // (v359, отметка владельца: magixx с бомбой ждал на T Ramp ~10 с, сопровождающий кидал лайнап, а на A уже никого) сайт по
-      // знанию пуст (на сайте и у него < 0,5 CT по карте команды) или сопровождающий занят гранатой — не ждём, идём ставить
-      var siteInfoE = siteAssess("T", K.tt.site), siteEmptyE = siteInfoE.level === "empty";
-      if(esc && siteEmptyE) esc = null;
       if(esc && esc.nadeTask && tick - (BE ? BE.since : tick) > 3*TICK_HZ){
-        var altEsc = cm.filter(function(o){ return o !== esc && !o._sawEnemy && !o.planting && !o.nadeTask && !tradeGoing(o) && !(tick < taskKeepUntil(o, "repos")) && evalTravel(o, carrier).sec <= ESC_MAX_SEC && taskCanSet(o, "bombEscort"); })
+        var nonEntAlt = cm.filter(function(o){ return o.tRole !== "entry"; });
+        var altPool = nonEntAlt.length ? nonEntAlt : cm;
+        var altEsc = altPool.filter(function(o){ return o !== esc && !o._sawEnemy && !o.planting && !o.nadeTask && !tradeGoing(o) && !(tick < taskKeepUntil(o, "repos")) && DM.hypot(o.x - K.site.x, o.y - K.site.y) >= dCarSiteNow - 80 && evalTravel(o, carrier).sec <= Math.min(ESC_MAX_SEC, 4.5) && taskCanSet(o, "bombEscort"); })
           .sort(function(a, c){ return DM.hypot(a.x-carrier.x, a.y-carrier.y) - DM.hypot(c.x-carrier.x, c.y-carrier.y); })[0] || null;
-        if(altEsc){ esc = altEsc; BE = K.tt.bombEsc = {round: roundNum, cid: carrier.id, id: esc.id, since: tick}; }
+        if(altEsc){ clearBombEsc(); esc = altEsc; BE = K.tt.bombEsc = {round: roundNum, cid: carrier.id, id: esc.id, since: tick}; }
       }
       if(esc && BE){ if(BE.since == null) BE.since = tick;
-        if(tick - (BE.lenT || -1e9) >= 32){ BE.lenT = tick; BE.far = evalTravel(esc, carrier).sec > ESC_MAX_SEC; }
-        // (00_PLAN, пакет тактики, ответ владельца 10 от 04.11: «не 8 с для всех: рядом 1,5–2,5; сопровождающий в бою 2–3; опасный проход
-        // 2–3,5; ждём гранаты 3–4,5; 8 с — только при явном «держим»») сколько ждать — по ситуации, середины диапазонов (проектные числа ответа)
-        var escW = !exuGate(K.tt).go ? 3.75 : siteAssess("T", K.tt.site).near >= 1 ? 2.75 : esc._sawEnemy ? 2.5 : 2.0;
-        if(BE.far || tick - BE.since > escW*TICK_HZ) esc = null; }
+        if(tick - (BE.lenT || -1e9) >= 32){ BE.lenT = tick; BE.far = evalTravel(esc, carrier).sec > Math.min(ESC_MAX_SEC, 4.5); }
+        var escW = !exuGate(K.tt).go ? 3.75 : siteInfoE.near >= 1 ? 2.75 : esc._sawEnemy ? 2.5 : 2.0;
+        if(BE.far || tick - BE.since > escW*TICK_HZ){ clearBombEsc(); esc = null; } }
       if(esc && cLeft >= cWalk){
         var lnE = DM.hypot(ppt.x-carrier.x, ppt.y-carrier.y) || 1, ePt = walk({x: carrier.x + (ppt.x-carrier.x)/lnE*Math.min(90, lnE), y: carrier.y + (ppt.y-carrier.y)/lnE*Math.min(90, lnE)});
-        // (этап B, М1) сопровождающему отказал арбитр — он не придёт: назначение снимается, носитель идёт ставить (как без сопровождающего)
         var escOk = true;
         if(!(esc.post && esc.post.tag === "bombEscort" && DM.hypot(postSrc(esc).x-ePt.x, postSrc(esc).y-ePt.y) < 80)) escOk = setPost(esc, ePt, K.g.ctEntry, true, "bombEscort").ok;
         else postKeep(esc);
-        if(!escOk){ K.tt.bombEsc = null; esc = null; }
+        if(!escOk){ clearBombEsc(); esc = null; }
       }
       var dCarPpt = DM.hypot(carrier.x - ppt.x, carrier.y - ppt.y);
       var hasNearAlly = cm.some(function(o){
         if(o.nadeTask && DM.hypot(o.x - ppt.x, o.y - ppt.y) > dCarPpt + 20) return false;
-        return nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R * 1.35) || DM.hypot(o.x - ppt.x, o.y - ppt.y) < 420;
+        return nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R * 1.35) || DM.hypot(o.x - ppt.x, o.y - ppt.y) < 420 || inSiteControl(K.tt.site, o);
       });
+      var setPlantGoal = function(){
+        var rPl = setPost(carrier, ppt, K.g.ctEntry, true, "plantspot");
+        if(!rPl.ok && ppt !== K.plantPt) rPl = setPost(carrier, K.plantPt, K.g.ctEntry, true, "plantspot");
+        if(rPl.ok){ bwNow.plantAt = tick; bwNow.waitSince = 0; return true; }
+        stagePost([carrier], K.tt.site);
+        return false;
+      };
       if(esc && cLeft >= cWalk){
         taskSetProbeLock(esc, tick);
-        if(nearP(esc.x, esc.y, esc.z, carrier.x, carrier.y, carrier.z, TRADE_R)){ if(!setPost(carrier, ppt, K.g.ctEntry, true, "plantspot").ok) stagePost([carrier], K.tt.site); }   // (v532) напарник рядом — по пути
-        else if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
-        else if(!setPost(carrier, {x:carrier.x, y:carrier.y}, esc, true, "bombWait").ok){ if(!setPost(carrier, ppt, K.g.ctEntry, true, "plantspot").ok) stagePost([carrier], K.tt.site); }
-      } else if(!siteEmptyE && !hasNearAlly && cm.length > 0 && cLeft > cWalk + 2){
+        if(nearP(esc.x, esc.y, esc.z, carrier.x, carrier.y, carrier.z, TRADE_R)){ setPlantGoal(); }
+        else if(carrier.post && carrier.post.tag === "bombWait"){ bwNow.waitSince = bwNow.waitSince || tick; postKeep(carrier); }
+        else if(!setPost(carrier, {x:carrier.x, y:carrier.y}, esc, true, "bombWait").ok){ setPlantGoal(); }
+        else { bwNow.waitSince = bwNow.waitSince || tick; }
+      } else if(!siteEmptyE && !hasNearAlly && cm.length > 0 && cLeft > cWalk + 2 && !(bwNow.waitSince && tick - bwNow.waitSince >= 4 * TICK_HZ)){
         var lead = cm.slice().sort(function(a, c){ return DM.hypot(a.x - carrier.x, a.y - carrier.y) - DM.hypot(c.x - carrier.x, c.y - carrier.y); })[0];
         if(lead && evalTravel(carrier, lead).sec <= 8){
+          bwNow.waitSince = bwNow.waitSince || tick;
           if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
           else if(!setPost(carrier, {x:carrier.x, y:carrier.y}, lead, true, "bombWait").ok) stagePost([carrier], K.tt.site);
-        } else stagePost([carrier], K.tt.site);
-      } else { if(!setPost(carrier, ppt, K.g.ctEntry, true, "plantspot").ok && ppt !== K.plantPt){ if(!setPost(carrier, K.plantPt, K.g.ctEntry, true, "plantspot").ok) stagePost([carrier], K.tt.site); } }
+        } else setPlantGoal();
+      } else { setPlantGoal(); }
     }
-    // (п.4 владельца 29.10, м1 р2: «перекол на другой сайт, но туда идут не все») носитель ещё не готов ставить (ждёт вторую волну), а
-    // поста нет — после перекола пост старого сайта снят (tSetSite): к точке подготовки нового сайта, как остальные (раньше 3,5 с стоял)
     else if(carrier && carrier.alive && !carrier.planting){
+      clearBombEsc();
+      var bwW = carrierWaitState(K, carrier);
+      bwW.waitSince = bwW.waitSince || tick;
       var carLeads = K.ts.filter(function(o){ return o !== carrier && o.alive && (o.tRole === "entry" || o.tRole === "support"); })
         .sort(function(a, c){ return DM.hypot(a.x - K.site.x, a.y - K.site.y) - DM.hypot(c.x - K.site.x, c.y - K.site.y); });
       var carEntry = carLeads[0] || null;
       var dCarSite = DM.hypot(carrier.x - K.site.x, carrier.y - K.site.y);
       var dLeadSite = carEntry ? DM.hypot(carEntry.x - K.site.x, carEntry.y - K.site.y) : 1e9;
       var hasPlantPost = !!(carrier.post && carrier.post.tag === "plantspot");
-      if(carEntry && (hasPlantPost || dCarSite < dLeadSite + 40)){
+      var keepPlant = hasPlantPost && !(dLeadSite >= 450 && dCarSite <= 480) && (tick - (bwW.plantAt || 0) < POST_DWELL || dCarSite < 260 || K.ts.some(function(o){ return o !== carrier && inSiteControl(K.tt.site, o); }));
+      if(keepPlant){
+        postKeep(carrier);
+      } else if(carEntry && (hasPlantPost || dCarSite < dLeadSite + 40)){
         if(hasPlantPost) clearPost(carrier);
         var dxB = T_SPAWN.x - carEntry.x, dyB = T_SPAWN.y - carEntry.y, dlB = DM.hypot(dxB, dyB) || 1;
         var holdPt = walk({x: carEntry.x + dxB/dlB*110, y: carEntry.y + dyB/dlB*110});
@@ -619,7 +685,7 @@ function tBrainExecute(K){
             }
             C = b._clr = {round:roundNum, site:K.tt.site, list:list, i:0, arr:0};
           }
-          if(C.list.length){
+          if(C.list.length && C.i < C.list.length){
             var cur = C.list[Math.min(C.i, C.list.length-1)];
             var cp = namedSpot(cur, K.site, {team: "T", see:[K.g.ctEntry], key:"clr"+K.tt.site});
             var nxt = C.list[C.i+1] ? zonePoint(C.list[C.i+1], K.site) : null;

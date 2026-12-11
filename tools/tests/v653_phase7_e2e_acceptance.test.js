@@ -430,7 +430,8 @@ function runASplitSeed(seed) {
 
 if (process.argv.includes("--worker-map")) {
   const map = process.argv[process.argv.indexOf("--worker-map") + 1];
-  const res = runNaturalMatches(map, [1, 3, 7, 19], 20000);
+  const seeds = map === "ancient" ? [1, 3, 7, 11, 19] : [1, 3, 7, 19];
+  const res = runNaturalMatches(map, seeds, 20000);
   process.stdout.write(JSON.stringify(res));
   process.exit(0);
 }

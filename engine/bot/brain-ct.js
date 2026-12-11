@@ -58,9 +58,15 @@ function ctBrain(){
   // (v583a, Д2, владелец 17.11: р2 м302 — kyousuke получил фланг при колле «A», колл сменился на B, опорник B погиб — фланг не пересмотрен, «играю B»
   // только через 20 с) фланг — по колу и раскладу: колл сменил сайт, бомба стоит на другом сайте или флангер остался один — фланг отменяется
   // (дальше — обычные решения: ротация на колл, клатч)
-  if(K.ct.flank && !K.ct.flank.dead){ var fWhy = K.cts.length <= 1 ? "остался один" : (K.ct.call && K.ct.call.site !== K.ct.flank.site) ? "колл сменился на " + K.ct.call.site :
-      (K.planted0 && ctBombSite() && ctBombSite() !== K.ct.flank.site) ? "бомба на " + ctBombSite() : null;   // (изоляция) сайт — по знанию CT
-    if(fWhy){ K.ct.flank.dead = true; voiceLog("CT", "flankoff", K.ct.flank.id, "фланг отменяю — " + fWhy); } }
+  var flDeadT = typeof aliveCount === "function" && aliveCount("T") === 0;
+  var flDef = K.cts.some(function(o){ return o.defusing; });
+  if(K.ct.flank && !K.ct.flank.dead){ var fWhy = K.cts.length <= 1 ? "остался один" : flDeadT ? "все T мертвы" : (K.ct.call && K.ct.call.site !== K.ct.flank.site) ? "колл сменился на " + K.ct.call.site :
+      (K.planted0 && (!ctBombSite() || ctBombSite() !== K.ct.flank.site || K.ct.flank.stage === 0 || flDef)) ? "бомба поставлена" : null;   // (изоляция) сайт — по знанию CT
+    if(fWhy){
+      var fb = bots.find(function(o){ return o.id === K.ct.flank.id; });
+      if(fb && fb.post && /^flank\d$/.test(fb.post.tag)) clearPost(fb);
+      K.ct.flank.dead = true; voiceLog("CT", "flankoff", K.ct.flank.id, "фланг отменяю — " + fWhy);
+    } }
   ctBrainFlank(K);
   K.planted = bomb.state === "planted";
   // сейв: ретейк безнадёжен (сильно меньше людей или не успеть дойти+дефузнуть) —

@@ -539,6 +539,11 @@ function updateNadeTask1(b){
       var Sx = SITES[teamTac.T.site], dB = DM.hypot(b.x-Sx.x, b.y-Sx.y);
       var inSitePush = onSite(Sx, b.x, b.y) || (teamTac.T.phase !== "setup" && dB < 240);
       if(inSitePush && DM.hypot(t.from.x-Sx.x, t.from.y-Sx.y) > dB + 200){ nadeTaskEnd(b, "сайт взят, точка позади", 1, true); return; }
+      if(t.comboId && isFireNade(t.type) && teamTac.T.phase === "execute" && teamTac.T.execStart != null && tick - teamTac.T.execStart > 5 * TICK_HZ &&
+         DM.hypot(t.from.x - Sx.x, t.from.y - Sx.y) > 400 &&
+         bots.some(function(o){ return o !== b && o.alive && o.team === b.team && (typeof inSiteControl === "function" ? inSiteControl(teamTac.T.site, o) : onSite(Sx, o.x, o.y)); })){
+        nadeTaskEnd(b, "сайт взят, точка позади", 1, true); return;
+      }
     }
     var d = DM.hypot(t.x-b.x, t.y-b.y);
     if(t.type === "smoke" && smokeCovered(t.x, t.y, b.team, t.z)){ nadeTaskEnd(b, "дым уже стоит", 0); return; }

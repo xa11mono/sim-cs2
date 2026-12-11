@@ -22,6 +22,7 @@ function lookCands0(b, W){
   var team = b.team, out = [], moving = lookMoving(b);
   var atHold = !moving && b.post && b.post.look && DM.hypot(b.post.x-b.x, b.post.y-b.y) < 160;
   var postA = (b.post && b.post.look && !(taskProp(b.post.tag, "saveTask"))) ? DM.atan2(b.post.look.y-(b.post.y||b.y), b.post.look.x-(b.post.x||b.x)) : null;
+  var isPairPost = !!(b.post && /^(probePair|tradeR)/.test(String(b.post.tag)) && postA !== null);
   var mates = bots.filter(function(o){ return o !== b && o.alive && o.team === team; });
   // (отметка владельца 18.11, м5 р2 т8883, CT3: «зачем стал отворачиваться от врагов» — отходил от известных врагов за укрытие, и «по ходу» /
   // «близко» дали первое место выходу у себя за спиной) отходит от известных врагов (знание команды ≤ BACK_KNOW с, ход от них дальше 115°) —
@@ -129,7 +130,7 @@ function lookCands0(b, W){
     if(postA !== null && _angOff(za, postA) < 0.9){ sc *= LOOK.postK; if(F) F.push(["угол поста", LOOK.postK]); }
     if(moving){ var hd = _angOff(za, hdA); if(hd < 0.9){ sc *= LOOK.headK; if(F) F.push(["по ходу", LOOK.headK]); } else if(hd > 1.9 && !(fresh && d <= 250)){ sc *= rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove; if(F) F.push([rearCov(c) ? "за спиной (прикрыт)" : "за спиной", rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
     else if(behind && !fresh){ sc *= LOOK.behindHold; if(F) F.push(["за спиной поста", LOOK.behindHold]); }
-    if(!fresh){ var mk = lookMateAhead(b, mates, j, c, d, za, F); if(!mk){ mateZ[j] = 1; if(r1.dz) r1.dz.skip = "там стоит свой"; return; } sc *= mk; }
+    if(!fresh){ var mk = lookMateAhead(b, mates, j, c, d, za, F); if(!mk){ if(isPairPost && _angOff(za, postA) < 0.9){ mk = LOOK.mateInLine; } else { mateZ[j] = 1; if(r1.dz) r1.dz.skip = "там стоит свой"; return; } } sc *= mk; }
     out.push({j:j, pt:c, sc:sc, fresh:fresh, a:za, f:F});
   });
   // входы в СВОЮ зону: враг из соседней зоны сначала войдёт туда, где стоит бот
@@ -163,7 +164,7 @@ function lookCands0(b, W){
     if(postA !== null && _angOff(za, postA) < 0.9){ sc *= LOOK.postK; if(F) F.push(["угол поста", LOOK.postK]); }
     if(moving){ var hd = _angOff(za, hdA); if(hd < 0.9){ sc *= LOOK.headK; if(F) F.push(["по ходу", LOOK.headK]); } else if(hd > 1.9 && !(fresh && d <= 250)){ sc *= rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove; if(F) F.push([rearCov(c) ? "за спиной (прикрыт)" : "за спиной", rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
     else if(behind && !fresh){ sc *= LOOK.behindHold; if(F) F.push(["за спиной поста", LOOK.behindHold]); }
-    if(!fresh){ var mk = mateZ[nn] ? 0 : lookMateAhead(b, mates, nn, c, d, za, F, p); if(!mk) return; sc *= mk; }   // зона за входом выкинута из-за своего — и вход   // (v583a, Д5) вход — то же правило, что зона за ним
+    if(!fresh){ var mk = mateZ[nn] ? 0 : lookMateAhead(b, mates, nn, c, d, za, F, p); if(!mk){ if(isPairPost && _angOff(za, postA) < 0.9) mk = LOOK.mateInLine; else return; } sc *= mk; }   // зона за входом выкинута из-за своего — и вход   // (v583a, Д5) вход — то же правило, что зона за ним
     out.push({j:1000+nn, pt:c, sc:sc, fresh:fresh, a:za, f:F});
   });
   // (v281) известные позиции врага (из демок), которые отсюда видно и которые команда ещё не видела пустыми — в т. ч. в своей
@@ -171,6 +172,7 @@ function lookCands0(b, W){
   // по частоте позиции у про (сумма по позициям зоны = опасность зоны, не прибавка), дальше — те же множители, что у зон
   enemyPositions(team).forEach(function(q){
     var d = DM.hypot(q.x-b.x, q.y-b.y); if(d < 60 || d > LOOK.maxDist) return;
+    if(zb >= 0 && q.z !== zb && isRearZone(team, zb, q.z, b)) return;
     if(posClearValid(team, q.id) || (!reachPossible(team, q.z))) return;
     if(!hasLOS(b.x, b.y, q.x, q.y, b.z, visFloorAt(q.x, q.y, b.z))) return;
     var th = beliefZoneKnown(team, q.z);
@@ -232,9 +234,13 @@ function lookCands0(b, W){
   // (v441, док владельца 27.10, р1: m0NESY и karrigan шли к Van и смотрели назад на Kitchen — «путь» к sh1ro на T Spawn; замер: 36 % этого
   // взгляда на ходу — за спиной) на ходу — те же множители, что у остальных вариантов («по ходу» / «за спиной»); раньше их не было
   if(kw){ var kwa = DM.atan2(kw.pt.y-b.y, kw.pt.x-b.x), kws = kw.sc, kwF = explain ? [["путь к известному врагу ("+kw.id+", "+kw.age.toFixed(1)+" с)", kw.cov ? kw.sc/LOOK.mateThere : kw.sc]].concat(kw.cov ? [["путь закрывает свой", LOOK.mateThere]] : []) : null;
-    if(moving){ var kwh = _angOff(kwa, hdA); if(kwh < 0.9){ kws *= LOOK.headK; if(kwF) kwF.push(["по ходу", LOOK.headK]); }
-      else if(kwh > 1.9){ kws *= rearCov(kw.pt) ? LOOK.behindMoveCov : LOOK.behindMove; if(kwF) kwF.push([rearCov(kw.pt) ? "за спиной (прикрыт)" : "за спиной", rearCov(kw.pt) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
-    out.push({j:"known", pt:kw.pt, sc:kws, fresh:false, a:kwa, f:kwF}); }
+    var kwRefA = moving ? hdA : postA;
+    if(!(kw.cov && kwRefA !== null && _angOff(kwa, kwRefA) > 1.8)){
+      if(moving){ var kwh = _angOff(kwa, hdA); if(kwh < 0.9){ kws *= LOOK.headK; if(kwF) kwF.push(["по ходу", LOOK.headK]); }
+        else if(kwh > 1.9){ kws *= rearCov(kw.pt) ? LOOK.behindMoveCov : LOOK.behindMove; if(kwF) kwF.push([rearCov(kw.pt) ? "за спиной (прикрыт)" : "за спиной", rearCov(kw.pt) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
+      else if(atHold && postA !== null && _angOff(kwa, postA) > 2.2){ kws *= LOOK.behindHold; if(kwF) kwF.push(["за спиной поста", LOOK.behindHold]); }
+      out.push({j:"known", pt:kw.pt, sc:kws, fresh:false, a:kwa, f:kwF});
+    } }
   return out;
 }
 var KNOWN_SEC = 10, KNOWN_W = 0.2;
@@ -290,7 +296,8 @@ function knownWayLook(b){
   var BL = kvLast(b.team), best = null;
   for(var id in BL){ var l = BL[id]; if(!l) continue; var age = (tick - l.tick)/TICK_HZ; if(age > KNOWN_SEC) continue;
     var e = bots.filter(function(o){ return o.id === id; })[0]; if(!e || !e.alive) continue;   // жив — видно по табло
-    if(!best || age < best.age) best = {id:id, x:l.x, y:l.y, z:l.z, age:age}; }
+    var rank = age + DM.hypot(l.x - b.x, l.y - b.y) / 900;
+    if(!best || rank < best.rank) best = {id:id, x:l.x, y:l.y, z:l.z, age:age, rank:rank}; }
   if(!best || DM.hypot(best.x-b.x, best.y-b.y) < 120) return null;
   var KC = b._kwl, kk = best.id+"|"+Math.round(best.x/KWL_CELL)+","+Math.round(best.y/KWL_CELL)+"|"+Math.round(b.x/KWL_CELL)+","+Math.round(b.y/KWL_CELL);
   var P = KC && KC.k === kk && tick - KC.t <= KWL_TTL && KC.t <= tick ? KC.P : null;
@@ -304,6 +311,8 @@ function knownWayLook(b){
     px = qx; py = qy; pz = qz;
   }
   if(!far || DM.hypot(far.x-b.x, far.y-b.y) < 60) return null;
+  var zbK = bzOf(b.x, b.y), zFar = bzOf(far.x, far.y);
+  if(zbK >= 0 && zFar >= 0 && zFar !== zbK && isRearZone(b.team, zbK, zFar, b)) return null;
   // (Г2, 04.11, разбор отметок п.28: T1 смотрел в андер, где стоит T0) на этом пути стоит свой — враг сначала выйдет на него: путь закрыт
   // своим — то же правило, что у взгляда на звук (lookKnowPt: «путь закрывает свой» → LOOK.mateThere)
   var cov = bots.some(function(o){ return o !== b && o.alive && o.team === b.team && P.some(function(w){ return DM.hypot(w[0]-b.x, w[1]-b.y) > 60 && DM.hypot(w[0]-o.x, w[1]-o.y) <= 120; }); });
@@ -326,8 +335,9 @@ function lookPlan(team){
         if(!c.fresh && c.pt){
           var cz = (c.pt.z != null ? c.pt.z : visFloorAt(c.pt.x, c.pt.y, b.z)) + VIS_EYE.stand;
           if(smokeBlocks(b.x, b.y, c.pt.x, c.pt.y, bEz, cz)){
-            var holeOn = smokes.some(function(sm){ return sm.holeUntil && tick < sm.holeUntil && DM.hypot(sm.x - b.x, sm.y - b.y) < 1100 && segPtDist(sm.x, sm.y, b.x, b.y, c.pt.x, c.pt.y) <= NADE.smoke.radius + 12; });
-            var ownBlindSm = !holeOn && !c.snd && smokes.some(function(sm){ return sm.team === team && DM.hypot(sm.x - b.x, sm.y - b.y) < 1200 && segPtDist(sm.x, sm.y, b.x, b.y, c.pt.x, c.pt.y) <= smokeRadiusNow(sm) + 12; });
+            var smZOk = function(sm){ return sm.z == null || (Math.max(bEz, cz) >= sm.z - 16 && Math.min(bEz, cz) <= sm.z + 128); };
+            var holeOn = smokes.some(function(sm){ return smZOk(sm) && sm.holeUntil && tick < sm.holeUntil && DM.hypot(sm.x - b.x, sm.y - b.y) < 1100 && segPtDist(sm.x, sm.y, b.x, b.y, c.pt.x, c.pt.y) <= NADE.smoke.radius + 12; });
+            var ownBlindSm = !holeOn && !c.snd && smokes.some(function(sm){ return smZOk(sm) && sm.team === team && DM.hypot(sm.x - b.x, sm.y - b.y) < 1200 && segPtDist(sm.x, sm.y, b.x, b.y, c.pt.x, c.pt.y) <= smokeRadiusNow(sm) + 12; });
             var smMul = holeOn ? Math.max(LOOK_SMOKE_K, 0.72) : (ownBlindSm ? LOOK_SMOKE_K * 0.25 : LOOK_SMOKE_K);
             c.sc *= smMul; if(c.f) c.f.push([holeOn ? "дыра в смоке" : "в дым", smMul]);
           }
@@ -350,7 +360,10 @@ function lookPlan(team){
     bestB._lkPick = bestC;
     left.splice(left.indexOf(bestB), 1);
     if(!(bestC.sc < LOOK.claimMin) && (bestB._lookLvl || 0) < LOOK_LEVEL.sound) left.forEach(function(o){ if(DM.hypot(o.x-bestB.x, o.y-bestB.y) > LOOK.claimR) return;
+      var oPair = o.post && /^(probePair|tradeR)/.test(String(o.post.tag)) && o.post.look;
+      var oPairA = oPair ? DM.atan2(o.post.look.y - o.y, o.post.look.x - o.x) : 0;
       o._lkC.forEach(function(c){ if(c.fresh || c._dead) return;
+        if(oPair && _angOff(c.a, oPairA) < 1.0) return;
         if(c.j === bestC.j || DM.hypot(c.pt.x-bestC.pt.x, c.pt.y-bestC.pt.y) < 220){ c.sc *= LOOK.claim; if(c.f) c.f.push(["угол держит " + bestB.id, LOOK.claim]); } }); });
   }
   // инерция по времени + итог

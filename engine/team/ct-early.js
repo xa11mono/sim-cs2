@@ -71,6 +71,8 @@ function proCovers(key){
 // маршрут фланга: мид со стороны T → подход T к сайту → вход на сайт (в спину).
 // Возвращает false, когда фланг закончен и бот играет по обычной логике.
 function flankPost(b, F, planted){
+  if(typeof aliveCount === "function" && aliveCount("T") === 0) return false;
+  if(planted && (F.stage === 0 || bots.some(function(o){ return o.alive && o.team === "CT" && o.defusing; }))) return false;
   var g = GEO[F.site];
   // маршрут фланга по названиям зон: вниз через мид на сторону T (набор карты: tactics.plays.ctFlank)
   var CF = MAP.tactics.plays.ctFlank || {route:{}, stage:{}}, fk = F.site === "A" ? "A" : "B";

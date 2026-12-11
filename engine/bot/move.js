@@ -300,27 +300,35 @@ function recoverPhysicalRoute(bot){
   }
   var last=path[path.length-1];
   var avoid=typeof botAvoidClimbs === "function" ? botAvoidClimbs(bot) : undefined;
-  for(var ai=0;ai<angles.length;ai++){
-    var angle=angles[ai];
-    var command={x:DM.cos(angle),y:-DM.sin(angle),speed:speed,crouch:bot.crouching,bodies:bodies};
-    var predicted=origin;
-    for(var t=0;t<simSteps;t++) predicted=globalThis.playerMotionTick(predicted,command,trace,NADE_P);
-    if(!predicted.onGround || Math.abs(predicted.z-z)>STEP_UP_Z) continue;
-    var at=m3Radar(geom,predicted.x,predicted.y), px=at[0], py=at[1], pz=predicted.z;
-    var area=navAt(px,py,pz);
-    if(!area || DM.hypot(px-x,py-y)<NAV_STEP_TOL || stepWall(x,y,px,py,bot) ||
-      Math.abs(navFloorZ(area,px,py)-pz)>STEP_UP_Z || (inFire(px,py,pz) && !fireCommit(bot))) continue;
-    var blocked=target[2]!=null && Math.abs(target[2]-pz)>STEP_UP_Z ||
-      !navSegOnLevel(px,py,pz,target[0],target[1],target[2]) ||
-      !navSegNoDrop(px,py,pz,target[0],target[1],target[2]) ||
-      navPlayerWall(px,py,pz,target[0],target[1],target[2]);
-    var recTry=!blocked && DM.hypot(target[0]-px,target[1]-py) < DM.hypot(target[0]-x,target[1]-y) + 8;
-    var onwTry=recTry ? path.slice(idx) : buildWaypointPath(px,py,pz,last[0],last[1],last[2],bot.team,botLane(bot),bot.walking,avoid);
-    if(!recTry && (!onwTry || !onwTry.length)) continue;
-    var distance=DM.hypot(target[0]-px,target[1]-py)+(blocked ? 64/PX_UNITS : 0);
-    if(distance<best){ best=distance; candidate=[px,py,pz,"detour"]; candidateOnward=onwTry; reconnect=recTry; }
+  var crouchPass = false;
+  var runAngles = function(crouchOn, spdOn){
+    for(var ai=0;ai<angles.length;ai++){
+      var angle=angles[ai];
+      var command={x:DM.cos(angle),y:-DM.sin(angle),speed:spdOn,crouch:crouchOn,bodies:bodies};
+      var predicted=origin;
+      for(var t=0;t<simSteps;t++) predicted=globalThis.playerMotionTick(predicted,command,trace,NADE_P);
+      if(!predicted.onGround || Math.abs(predicted.z-z)>STEP_UP_Z) continue;
+      var at=m3Radar(geom,predicted.x,predicted.y), px=at[0], py=at[1], pz=predicted.z;
+      var area=navAt(px,py,pz);
+      if(!area || DM.hypot(px-x,py-y)<NAV_STEP_TOL || stepWall(x,y,px,py,bot) ||
+        Math.abs(navFloorZ(area,px,py)-pz)>STEP_UP_Z || (inFire(px,py,pz) && !fireCommit(bot))) continue;
+      var blocked=target[2]!=null && Math.abs(target[2]-pz)>STEP_UP_Z ||
+        !navSegOnLevel(px,py,pz,target[0],target[1],target[2]) ||
+        !navSegNoDrop(px,py,pz,target[0],target[1],target[2]) ||
+        navPlayerWall(px,py,pz,target[0],target[1],target[2]);
+      var recTry=!blocked && DM.hypot(target[0]-px,target[1]-py) < DM.hypot(target[0]-x,target[1]-y) + 8;
+      var onwTry=recTry ? path.slice(idx) : buildWaypointPath(px,py,pz,last[0],last[1],last[2],bot.team,botLane(bot),bot.walking,avoid);
+      if(!recTry && (!onwTry || !onwTry.length)) continue;
+      var distance=DM.hypot(target[0]-px,target[1]-py)+(blocked ? 64/PX_UNITS : 0);
+      if(distance<best){ best=distance; candidate=[px,py,pz,"detour"]; candidateOnward=onwTry; reconnect=recTry; crouchPass=crouchOn; }
+    }
+  };
+  runAngles(bot.crouching, speed);
+  if(!bot.crouching && (!candidate || DM.hypot(target[0]-candidate[0],target[1]-candidate[1]) >= DM.hypot(target[0]-x,target[1]-y))){
+    runAngles(true, Math.min(speed, 85));
   }
   if(!candidate) return false;
+  if(crouchPass && !bot.crouching) placeStance(bot, true, "crouch-pass");
   moveSetDetourTry(bot,{x:x,y:y,z:z,t:tick,n:sameSpot ? prevTry.n + 1 : 1});
   movePath(bot,[candidate].concat(candidateOnward || []),"physical-detour",0);
   return true;

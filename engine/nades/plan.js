@@ -278,6 +278,10 @@ function teamNadePlan(team, rt){
     if(team === "T" && it.m === "exec"){
       var nonLurk = ok.filter(function(o){ return o.tRole !== "lurker"; });
       if(nonLurk.length) ok = nonLurk;
+      if(it.t !== "flash"){
+        var nonEntry = ok.filter(function(o){ return o.tRole !== "entry"; });
+        if(nonEntry.length) ok = nonEntry;
+      }
     }
     var stageD = {}, minSd = Infinity;
     if(it.from && team === "T" && teamTac.T){
@@ -729,10 +733,10 @@ function execPickInitialCombo(tac, team, rt){
         (tac.style === "fake" && cMode === "fake") ? 6 :
         (rt === "pistol" || rt === "half") && cMode === "pop" ? 4 : 0;
       var sc = vr.bonus + (tacMatch ? 8 : 0) + styleBonus + scInfo.need.smoke * 6 + scInfo.need.molly * 2.5 + scInfo.need.flash * 1.5;
-      if(sc > bestScore){ bestScore = sc; best = { mode: cMode, comboId: combo.id, label: combo.label || tac.name, needed: scInfo.need, slots: vr.slots.map(function(s){ return Object.assign({}, s); }), variant: vr.variant, plannedAt: tick }; }
+      if(sc > bestScore){ bestScore = sc; best = { mode: cMode, site: tac.site, comboId: combo.id, label: combo.label || tac.name, needed: scInfo.need, slots: vr.slots.map(function(s){ return Object.assign({}, s); }), variant: vr.variant, plannedAt: tick }; }
     });
   });
-  return best || { mode: tac.style || "exec", comboId: null, label: tac.name, needed: emptyNeed, slots: [], variant: "fallback", plannedAt: tick };
+  return best || { mode: tac.style || "exec", site: tac.site, comboId: null, label: tac.name, needed: emptyNeed, slots: [], variant: "fallback", plannedAt: tick };
 }
 function execEvalAssign(bot, sl, useFrom, useLu, botChain, baseImpactTick, targetImpact, carrier, sitePt, mPath, mUnsafe){
   if(!bot || !useFrom) return null;
@@ -765,7 +769,7 @@ function execEvalAssign(bot, sl, useFrom, useLu, botChain, baseImpactTick, targe
   var secLeft = ROUND_TIME_SEC - (simTime - roundStartTime);
   var secUntilImpact = (arrivalImpact - tick) / TICK_HZ;
   if(secUntilImpact > Math.max(4, secLeft - 12)) return null;
-  if(arrivalImpact > baseImpactTick + 5 * TICK_HZ && (botChain && botChain.length > 0)) return null;
+  if(arrivalImpact > baseImpactTick + ((botChain && botChain.length > 0) ? 5 : 11) * TICK_HZ) return null;
   var nonLurkN = bots.filter(function(o){ return o.team === bot.team && o.alive && o.tRole !== "lurker"; }).length;
   var ttEp = typeof teamTac !== "undefined" && bot.team === "T" ? teamTac.T : null;
   var tEntPt = (ttEp && ttEp.site && GEO[ttEp.site] && GEO[ttEp.site].tEntry) ? GEO[ttEp.site].tEntry : sitePt;
@@ -780,7 +784,7 @@ function execEvalAssign(bot, sl, useFrom, useLu, botChain, baseImpactTick, targe
   var roleBias = bot.tRole === "entry"
     ? entryRearPenalty
     : (bot.tRole === "support" ? -48 + tradePenalty : (carrier === bot ? 96 : tradePenalty));
-  var plannedBonus = (sl && sl.plannedOwner === bot.id) ? -35 : 0;
+  var plannedBonus = (sl && sl.plannedOwner === bot.id) ? -65 : 0;
   var chainCost = (botChain && botChain.length) ? (Math.max(0, readyTick - tick - Math.ceil((firstLegPx / spd) * TICK_HZ)) * 0.25 + botChain.length * 14) : 0;
   var score = (nbTick - tick) + roleBias + plannedBonus + chainCost;
   return {
@@ -923,7 +927,8 @@ function execSlotTargetImpact(slType, baseImpact, smokeReadyEta, entryTravelT){
     var openT = Math.max(smokeReadyEta || baseImpact, tick + (entryTravelT || Math.round(2.5 * TICK_HZ)));
     return openT - Math.round(0.22 * TICK_HZ);
   }
-  return Math.max(baseImpact, smokeReadyEta || baseImpact);
+  var capSmoke = smokeReadyEta ? Math.min(smokeReadyEta, baseImpact + 3 * TICK_HZ) : baseImpact;
+  return Math.max(baseImpact, capSmoke);
 }
 function execPlanBuild(tt, carrier, team, opts){
   team = team || "T";
@@ -954,7 +959,7 @@ function execPlanBuild(tt, carrier, team, opts){
           var memoTu = { p: {}, u: {} };
           var memoPathTu = function(b, pt){ var mk = b.id + "|" + Math.round(pt.x) + "|" + Math.round(pt.y); return memoTu.p[mk] !== undefined ? memoTu.p[mk] : (memoTu.p[mk] = pathLenTo(b, pt.x, pt.y)); };
           var memoUnsafeTu = function(b, pt){ if(typeof luPathUnsafe !== "function") return false; var mk = b.id + "|" + Math.round(pt.x) + "|" + Math.round(pt.y); return memoTu.u[mk] !== undefined ? memoTu.u[mk] : (memoTu.u[mk] = !!luPathUnsafe(b, pt)); };
-          var fastLimTu = opts.fast ? 520 : EXEC_REACH * 1.25;
+          var fastLimTu = opts.fast ? 520 : 1180;
           var sitePtTu = SITES[tt.site];
           var spotOkTu = function(candBot, pt0, lu0){
             if(!pt0) return false;
@@ -964,6 +969,10 @@ function execPlanBuild(tt, carrier, team, opts){
             if(typeof luBehind === "function" && luBehind(candBot, pt0)) return false;
             if(DM.hypot(candBot.x - pt0.x, candBot.y - pt0.y) > fastLimTu) return false;
             if(memoPathTu(candBot, pt0) > fastLimTu) return false;
+            if(sitePtTu && !opts.fast){
+              var dBsTu = DM.hypot(candBot.x - sitePtTu.x, candBot.y - sitePtTu.y), dPsTu = DM.hypot(pt0.x - sitePtTu.x, pt0.y - sitePtTu.y);
+              if(dBsTu < 750 && dPsTu > dBsTu + 450 && memoPathTu(candBot, pt0) > 880) return false;
+            }
             return !memoUnsafeTu(candBot, pt0);
           };
           var safeSpotForTu = function(candBot, sl0, lu0, usedIds){
@@ -1004,11 +1013,22 @@ function execPlanBuild(tt, carrier, team, opts){
           (ep.slots || []).forEach(function(es){
             if(es && es.type === "smoke" && es.impactTick != null) smokeEtaTu = Math.max(smokeEtaTu, es.impactTick);
           });
+          var intentMapTu = {};
+          if(tt.comboIntent && tt.comboIntent.comboId === curCombo.id && Array.isArray(tt.comboIntent.slots)){
+            tt.comboIntent.slots.forEach(function(cs){
+              if(!cs || !cs.plannedOwner) return;
+              if(cs.idx != null) intentMapTu["i:" + cs.idx] = cs.plannedOwner;
+              var clid = cs.naiId || cs.lid; if(clid) intentMapTu["l:" + clid] = cs.plannedOwner;
+              intentMapTu["k:" + (isFireNade(cs.type) ? "molly" : cs.type) + "|" + (cs.dest || "")] = cs.plannedOwner;
+            });
+          }
           missingSlots.forEach(function(sl){
             var lu = typeof naiLineupById === "function" ? naiLineupById(sl.naiId || sl.lid) : null;
             if(lu && lu.pickupOnly && !tsTu.some(function(o){ return o.team === team && naiBotCanThrow(o, lu); })) return;
             if(sl.type === "smoke" && smokeCovered(sl.to.x, sl.to.y, team, sl.to.z)) return;
             var targetImpact = execSlotTargetImpact(sl.type, baseImpactTu, smokeEtaTu, entryTravelT);
+            var slOwnTu = sl.plannedOwner || intentMapTu["i:" + sl.idx] || intentMapTu["l:" + (sl.naiId || sl.lid)] || intentMapTu["k:" + (isFireNade(sl.type) ? "molly" : sl.type) + "|" + (sl.dest || "")] || null;
+            var slEvalTu = slOwnTu ? Object.assign({}, sl, { plannedOwner: slOwnTu }) : sl;
             var evals = [];
             var nonLurkTuN = tsTu.filter(function(o){ return o.tRole !== "lurker"; }).length;
             var tEntTu = (tt.site && GEO[tt.site] && GEO[tt.site].tEntry) ? GEO[tt.site].tEntry : sitePtTu;
@@ -1029,7 +1049,7 @@ function execPlanBuild(tt, carrier, team, opts){
               if(ob.nadeTask && !ob.nadeTask.lineup) return;
               var sp = safeSpotForTu(ob, sl, lu, usedNaiIdsTu);
               if(!sp) return;
-              var ev = execEvalAssign(ob, sl, sp.from, sp.lu, botChainsTu[ob.id] || [], baseImpactTu, targetImpact, carrier, sitePtTu, memoPathTu, memoUnsafeTu);
+              var ev = execEvalAssign(ob, slEvalTu, sp.from, sp.lu, botChainsTu[ob.id] || [], baseImpactTu, targetImpact, carrier, sitePtTu, memoPathTu, memoUnsafeTu);
               if(ev) evals.push(ev);
             });
             evals.sort(function(p1, p2){ return p1.score - p2.score; });
@@ -1113,7 +1133,7 @@ function execPlanBuild(tt, carrier, team, opts){
     }
   }
   var best = scoredCombos[0], assigned = 0, critCount = 0, assignedSlots = [], flashAssigned = false;
-  var fastLim = opts.fast ? 520 : EXEC_REACH * 1.25;
+  var fastLim = opts.fast ? 520 : 1180;
   var sitePt = SITES[tt.site];
   var spotOk = function(candBot, pt0, lu0){
     if(!pt0) return false;
@@ -1123,6 +1143,10 @@ function execPlanBuild(tt, carrier, team, opts){
     if(typeof luBehind === "function" && luBehind(candBot, pt0)) return false;
     if(DM.hypot(candBot.x - pt0.x, candBot.y - pt0.y) > fastLim) return false;
     if(memoPath(candBot, pt0) > fastLim) return false;
+    if(sitePt && !opts.fast){
+      var dBs = DM.hypot(candBot.x - sitePt.x, candBot.y - sitePt.y), dPs = DM.hypot(pt0.x - sitePt.x, pt0.y - sitePt.y);
+      if(dBs < 750 && dPs > dBs + 450 && memoPath(candBot, pt0) > 880) return false;
+    }
     return !memoUnsafe(candBot, pt0);
   };
   var safeSpotFor = function(candBot, sl0, lu0, usedIds){
@@ -1151,12 +1175,23 @@ function execPlanBuild(tt, carrier, team, opts){
     var sortedSlots = cand.slots.slice().sort(function(a, b){
       return (slotPri(a["type"]) - slotPri(b["type"])) || (a.clk - b.clk) || (a.idx - b.idx);
     });
+    var intentMap = {};
+    if(tt.comboIntent && tt.comboIntent.comboId === cand.combo.id && Array.isArray(tt.comboIntent.slots)){
+      tt.comboIntent.slots.forEach(function(cs){
+        if(!cs || !cs.plannedOwner) return;
+        if(cs.idx != null) intentMap["i:" + cs.idx] = cs.plannedOwner;
+        var clid = cs.naiId || cs.lid; if(clid) intentMap["l:" + clid] = cs.plannedOwner;
+        intentMap["k:" + (isFireNade(cs.type) ? "molly" : cs.type) + "|" + (cs.dest || "")] = cs.plannedOwner;
+      });
+    }
     var baseImpactTick = (tt.phase === "setup" && tt.execTick) ? Math.max(tick + 120, tt.execTick) : (tick + (cModeL === "pop" ? 120 : 180));
     sortedSlots.forEach(function(sl){
       var lu = typeof naiLineupById === "function" ? naiLineupById(sl.naiId || sl.lid) : null;
       if(lu && lu.pickupOnly && !ts.some(function(o){ return o.team === team && naiBotCanThrow(o, lu); })) return;
       if(sl.type === "smoke" && smokeCovered(sl.to.x, sl.to.y, team, sl.to.z)) return;
       var targetImpact = execSlotTargetImpact(sl.type, baseImpactTick, lSmokeEta, entryTravelT);
+      var slOwn = sl.plannedOwner || intentMap["i:" + sl.idx] || intentMap["l:" + (sl.naiId || sl.lid)] || intentMap["k:" + (isFireNade(sl.type) ? "molly" : sl.type) + "|" + (sl.dest || "")] || null;
+      var slEval = slOwn ? Object.assign({}, sl, { plannedOwner: slOwn }) : sl;
       var evals = [];
       var nonLurkInitN = ts.filter(function(o){ return o.tRole !== "lurker"; }).length;
       var tEntInit = (tt.site && GEO[tt.site] && GEO[tt.site].tEntry) ? GEO[tt.site].tEntry : sitePt;
@@ -1176,7 +1211,7 @@ function execPlanBuild(tt, carrier, team, opts){
         if(b.nadeTask && !b.nadeTask.lineup) return;
         var sp = safeSpotFor(b, sl, lu, usedNaiIds);
         if(!sp) return;
-        var ev = execEvalAssign(b, sl, sp.from, sp.lu, botChains[b.id] || [], baseImpactTick, targetImpact, carrier, sitePt, memoPath, memoUnsafe);
+        var ev = execEvalAssign(b, slEval, sp.from, sp.lu, botChains[b.id] || [], baseImpactTick, targetImpact, carrier, sitePt, memoPath, memoUnsafe);
         if(ev) evals.push(ev);
       });
       evals.sort(function(a, c){ return a.score - c.score; });

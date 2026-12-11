@@ -6,24 +6,25 @@
 // ближайшую к самой точке
 // линия взгляда упирается в смок — смотреть на его ближний край (оттуда из дыма
 // выйдут), а не на угол за дымом
-function smokeEdge(o, p){
-  var best = null, bt = Infinity;
-  for(var i=0;i<smokes.length;i++){
-    var S = smokes[i], r = smokeRadiusNow(S)*0.95; if(r < 25) continue;
-    var dx = p.x-o.x, dy = p.y-o.y, fx = o.x-S.x, fy = o.y-S.y;
-    var a = dx*dx+dy*dy, bq = 2*(fx*dx+fy*dy), c = fx*fx+fy*fy-r*r;
-    if(c <= 0) continue;                      // стоим в дыму — край не ищем
-    var disc = bq*bq-4*a*c; if(disc < 0) continue;
-    var t = (-bq - Math.sqrt(disc))/(2*a); if(t < 0 || t > 1) continue;
-    if(t < bt){ bt = t; best = {x:o.x+dx*t, y:o.y+dy*t}; }
-  }
-  return best;
+function smokeEdge(o, p, oz, pz){
+  if(!smokes || !smokes.length || !o || !p) return null;
+  var oFloor = oz != null ? oz : visBotZ(o);
+  var ez1 = oFloor + (o.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var pfz = pz != null ? pz : visFloorAt(p.x, p.y, oFloor);
+  var ez2 = pfz + (p.aimHeight != null ? p.aimHeight : VIS_EYE.stand);
+  var hit = typeof smokeRayHit === "function" ? smokeRayHit(o.x, o.y, ez1, p.x, p.y, ez2, 0.95, true) : null;
+  if(!hit) return null;
+  var hz = hit.s && hit.s.z != null ? hit.s.z : pfz;
+  if(typeof hasLOS === "function" && !hasLOS(o.x, o.y, hit.x, hit.y, oFloor, hz)) return null;
+  return {x: hit.x, y: hit.y, z: hz};
 }
 // свой на линии взгляда (ближе точки) или стоит у самой точки взгляда
 // (v413, Б5д-3 / М153, владелец 25.10) на бегу свой впереди, бегущий туда же, — не помеха взгляду: смотрим мимо него по ходу (выход T Mirage:
 // колонна к T Ramp — у каждого свой «на линии», взгляд уводился в сторону в ~половине тиков). «Бежит» — как в lookArbiter (> 60·SPD_K),
 // «туда же» — ходы в пределах 60° (cos > 0,5 — проектное число)
 function lookOnMate(b, p){
+  if(b && b.post && /^(probePair|tradeR)/.test(String(b.post.tag)) && b.post.look &&
+     _angOff(DM.atan2(p.y-b.y, p.x-b.x), DM.atan2(b.post.look.y-b.y, b.post.look.x-b.x)) < 0.9) return false;
   var dp = DM.hypot(p.x-b.x, p.y-b.y), ap = DM.atan2(p.y-b.y, p.x-b.x);
   var run = b.curSpeed > 60*SPD_K && b.heading !== undefined, zf;
   return bots.some(function(o){ if(o === b || !o.alive || o.team !== b.team) return false;
@@ -327,7 +328,7 @@ function cornerLook0(b, p, from){
   var H = b && b._hold;
   var o = from || ((H && H.post === b.post && b.atPost && DM.hypot(b.x-H.ax, b.y-H.ay) <= 26) ? {x: H.ax, y: H.ay, z: b.z} : b);
   var oz = o.z != null ? o.z : (b ? b.z : null), pz = p.z != null ? p.z : null;
-  if(smokes.length){ var se = smokeEdge(o, p); if(se) return se; }
+  if(smokes.length){ var se = smokeEdge(o, p, oz, pz); if(se) return se; }
   if(hasLOS(o.x, o.y, p.x, p.y, oz, pz)) return p;
   var pk = Math.round(o.x/24)+","+Math.round(o.y/24)+","+(oz!=null?Math.round(oz/32):"n")+"|"+Math.round(p.x/80)+","+Math.round(p.y/80)+","+(pz!=null?Math.round(pz/32):"n");
   // та же позиция наблюдателя и та же цель на том же этаже, прежний угол всё ещё виден — не пересчитываем

@@ -146,6 +146,10 @@ function isRearZone(team, zb, j, b){
   // B Site, Drop, Arches считались его и выпадали из взгляда T3
   var c = BZ.cent[j], m = c ? bots.filter(function(o){ if(o === b || !o.alive || o.team !== team) return false;
     if(bzOf(o.x, o.y) === j) return true;
+    if(b && mateOnLevel(o, c.z) && (bzOf(o.x, o.y) === zb || (BZ.nbr[j] && BZ.nbr[j].indexOf(bzOf(o.x, o.y)) >= 0))){
+      var dOM = DM.hypot(o.x - c.x, o.y - c.y), dBM = DM.hypot(b.x - c.x, b.y - c.y);
+      if(dOM + 50 < dBM && DM.hypot(o.x - b.x, o.y - b.y) < 420) return true;
+    }
     return DM.hypot(o.x-c.x, o.y-c.y) <= 400 && mateWatches(o, c); })[0] : null;
   if(m){ REAR_WHY = "тыл: держит " + m.id; return true; }
   return false;
@@ -215,8 +219,9 @@ function portalWatched(team){
   BZ.portal.forEach(function(row, i){ for(var js in row){ var j = +js; if(j < i) continue; var p = row[j], pz = p.floor != null ? p.floor : null, ok = false;
     for(var m=0;m<mates.length && !ok;m++){ var o = mates[m], d = DM.hypot(p.x-o.x, p.y-o.y);
       var sameZ = o.z == null || pz == null || (typeof navSameFloorZ === "function" ? navSameFloorZ(o.z, pz, 80) : true);
-      if(d < 90){ if(sameZ && hasVision(o.x, o.y, p.x, p.y, o.z, pz)) ok = true; }
-      else if(d < CONE_R*1.4 && inFov(o, p.x, p.y) && hasVision(o.x, o.y, p.x, p.y, o.z, pz)) ok = true; }
+      var oEz = (o.z != null ? o.z : visBotZ(o)) + VIS_EYE.stand, pEz = (pz != null ? pz : visFloorAt(p.x, p.y, o.z)) + VIS_EYE.stand;
+      if(d < 90){ if(sameZ && hasLOS(o.x, o.y, p.x, p.y, o.z, pz) && !smokeBlocks(o.x, o.y, p.x, p.y, oEz, pEz)) ok = true; }
+      else if(d < CONE_R*1.4 && inFov(o, p.x, p.y) && hasLOS(o.x, o.y, p.x, p.y, o.z, pz) && !smokeBlocks(o.x, o.y, p.x, p.y, oEz, pEz)) ok = true; }
     if(ok){ W[i+","+j] = 1; W[j+","+i] = 1; } } });
   return W;
 }

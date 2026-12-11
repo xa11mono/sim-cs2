@@ -209,9 +209,10 @@ function tProbes(tt, ts){
         // со второго раза — глубже, за фрагом, но только парой (есть кому
         // разменять) и если по инфе там не стак
         var mate = ts.some(function(o){ return o !== pb && DM.hypot(o.x-pb.x, o.y-pb.y) < 380; });
+        var closeMate = ts.some(function(o){ return o !== pb && DM.hypot(o.x-pb.x, o.y-pb.y) < 240; });
         var eP = intelEstimate("T", to.x, to.y, 450, 6*TICK_HZ);
-        P.deep = P.n >= 2 && mate && eP.n <= 1;
-        var f = P.deep ? 0.95 : 0.6;
+        P.deep = P.n >= 2 && mate && eP.n <= 1 && (!!P.util || closeMate);
+        var f = P.deep ? 0.82 : 0.6;
         P.pt = walk({x: from.x + (to.x-from.x)*f, y: from.y + (to.y-from.y)*f});
         // не "60% пути", а до первого места, откуда ВИДНО, что там дальше
         // (опорника/вход) — иначе подпуш кончался за углом и колл был "пусто"
@@ -251,13 +252,13 @@ function tProbes(tt, ts){
       if(bu && !bu._sawEnemy && !tradeGoing(bu)){
         var ln = DM.hypot(P.pt.x-from.x, P.pt.y-from.y) || 1, back = Math.min(150, ln*0.6);
         var bp = walk({x: P.pt.x + (from.x-P.pt.x)/ln*back, y: P.pt.y + (from.y-P.pt.y)/ln*back});
-        if(setPost(bu, bp, look, true, "probePair"+key).ok) taskSetProbeLock(bu, tick);
+        if(setPost(bu, bp, look, true, "probePair"+key).ok){ taskSetProbeLock(bu, tick); if(bu.post) taskSetSetupLook(bu.post, 1); }
       }
     }
     // выглянул — и назад: проба не стоит в открытую (джиггл, а не холд)
-    var stay = P.deep ? 1.5*TICK_HZ : 0.8*TICK_HZ;
+    var stay = P.deep ? 1.2*TICK_HZ : 0.35*TICK_HZ;
     if(pb._sawEnemy && !P.saw){ P.saw = tick; }
-    if(P.saw && tick - P.saw > 0.6*TICK_HZ && !pb._sawEnemy) stay = 0; // увидел, дал инфу — уходит
+    if(P.saw && tick - P.saw > 0.25*TICK_HZ && !pb._sawEnemy) stay = 0; // увидел, дал инфу — уходит
     if(pb.atPost && !P.saw && !P.cleared && tick - (P.at || tick) > stay){
       P.cleared = true;
       var enN = intelEstimate("T", to.x, to.y, 450, 6*TICK_HZ).n;
@@ -288,24 +289,28 @@ function tProbes(tt, ts){
   });
 }
 function probeViewPoint(from, to, look){
-  // точки пути from→to; выглядываем не раньше ~55% пути и только там, откуда
-  // видно и вход, и дальнюю точку (опорника/сайт) — "дошёл до угла, где видно"
-  var wp = buildWaypointPath(from.x, from.y, 0, to.x, to.y, 0), pts = [{x:from.x, y:from.y}];
-  wp.forEach(function(w){ pts.push({x:w[0], y:w[1]}); });
+  var fz = from.z != null ? from.z : visFloorAt(from.x, from.y);
+  var tz = to.z != null ? to.z : visFloorAt(to.x, to.y, fz);
+  var wp = buildWaypointPath(from.x, from.y, fz, to.x, to.y, tz), pts = [{x:from.x, y:from.y, z:fz}];
+  wp.forEach(function(w){ pts.push({x:w[0], y:w[1], z:w[2] != null ? w[2] : fz}); });
   var tot = 0; for(var i=1;i<pts.length;i++) tot += DM.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
   if(tot < 60) return null;
-  var cum = 0;
+  var cum = 0, firstVis = null, toEz = tz + VIS_EYE.stand;
   for(var j=1;j<pts.length;j++){
-    var A = pts[j-1], B = pts[j], L = DM.hypot(B.x-A.x, B.y-A.y), n = Math.max(1, Math.ceil(L/35));
+    var A = pts[j-1], B = pts[j], L = DM.hypot(B.x-A.x, B.y-A.y), n = Math.max(1, Math.ceil(L/12));
     for(var k=1;k<=n;k++){
-      var p = {x: A.x + (B.x-A.x)*k/n, y: A.y + (B.y-A.y)*k/n}, c = cum + L*k/n;
-      if(c < 0.55*tot) continue;
-      if(hasVision(p.x, p.y, look.x, look.y) && hasVision(p.x, p.y, to.x, to.y))
-        return walk({x: p.x + (B.x-A.x)/Math.max(1,L)*30, y: p.y + (B.y-A.y)/Math.max(1,L)*30});
+      var pz = A.z + (B.z - A.z)*k/n;
+      var p = {x: A.x + (B.x-A.x)*k/n, y: A.y + (B.y-A.y)*k/n, z: pz}, c = cum + L*k/n;
+      if(c < 0.15*tot || c > 0.72*tot) continue;
+      if(hasVision(p.x, p.y, to.x, to.y, pz + VIS_EYE.stand, toEz)){
+        if(!firstVis) firstVis = p;
+        if(typeof spotExposure !== "function" || spotExposure("T", p.x, p.y) <= 2) return walk(p);
+      }
     }
     cum += L;
   }
-  return walk({x: from.x + (to.x-from.x)*0.9, y: from.y + (to.y-from.y)*0.9});
+  if(firstVis) return walk(firstVis);
+  return walk({x: from.x + (to.x-from.x)*0.6, y: from.y + (to.y-from.y)*0.6, z: fz});
 }
 // ---- отмеченные "проверено — пусто" зоны (для слоя «коллы» и решений) ----
 var CLEARZ = {CT:{}, T:{}};
@@ -411,7 +416,7 @@ function siteAssess(team, k){
     return true;
   });
   var allyTook = !!(allyOn && near === 0);
-  var P = POS[k], smokedApproaches = 0;
+  var P = POS[k], smokedApproaches = 0, enemySmokedApproaches = 0;
   if(smokes.length > 0 && P && P.ctRetake){
     var CZs = CLEARZ[team] || {}, Ss = SITES[k];
     P.ctRetake.forEach(function(n){
@@ -419,11 +424,21 @@ function siteAssess(team, k){
       var z = zoneIdAt(p.x, p.y), c = z && CZs[z];
       var fr = !!(c && c.round === roundNum && tick - c.tick <= CLR_POS_SEC*TICK_HZ);
       var al = bots.some(function(o){ return o.alive && o.team === team && zoneIdAt(o.x, o.y) === z; });
-      if(!fr && !al && smokeCovered(p.x, p.y, team)) smokedApproaches++;
+      if(!fr && !al && smokeCovered(p.x, p.y, team)){
+        smokedApproaches++;
+        var hasEnemySm = smokes.some(function(sm){
+          if(sm.team === team) return false;
+          var sr = smokeRadiusNow(sm); if(sr <= 15) return false;
+          if(!areaHas(sm, sr + 40, p.x, p.y)) return false;
+          return sm.z == null || p.z == null || (typeof navSameFloorZ !== "function") || navSameFloorZ(sm.z, p.z, 128);
+        });
+        if(hasEnemySm) enemySmokedApproaches++;
+      }
     });
   }
   var confirmedFull = siteConfirmed(team, k);
   var safeTakeEmpty = allyTook && smokedApproaches === 0;
+  var siteSafeToPlant = !!(allyTook && enemySmokedApproaches === 0);
   var level = near ? "held" : (safeTakeEmpty || unknown === 0) ? "empty" : (unknown === 1 || allyTook) ? "weak" : "held";
   var confirmed = false;
   if(level === "empty"){
@@ -435,7 +450,9 @@ function siteAssess(team, k){
   return {
     unknown: unknown, near: near, level: level,
     confirmed: confirmed,
-    allyTook: allyTook, smokedApproaches: smokedApproaches
+    allyTook: allyTook, smokedApproaches: smokedApproaches,
+    enemySmokedApproaches: enemySmokedApproaches,
+    siteSafeToPlant: siteSafeToPlant
   };
 }
 // (00_PLAN, пакет тактики, ответ владельца 2 от 04.11 + v654 Раздел 7): дым НЕ означает безопасность зоны или подхода — подход подтверждён только проверкой глазами или живым союзником

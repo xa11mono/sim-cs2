@@ -526,7 +526,12 @@ function luBehind(b, F){
     var inSitePush = onSite(Sx, b.x, b.y) || (teamTac.T.phase !== "setup" && dB < 240);
     if(inSitePush && DM.hypot(F.x - Sx.x, F.y - Sx.y) > dB + 200) return true;
   }
-  var P = b.post; if(!P || b.atPost || taskProp(P.tag, "lineupTask")) return false;
+  var P = b.post;
+  if(P && /^stage/.test(P.tag) && P.tag.indexOf(":lu") < 0 && b.team === "T" && typeof teamTac !== "undefined" && teamTac.T && SITES[teamTac.T.site] && !(bomb && bomb.state === "planted")){
+    var SxS = SITES[teamTac.T.site], dBS = DM.hypot(b.x - SxS.x, b.y - SxS.y);
+    if(pathLenTo(b, F.x, F.y) > 650 && DM.hypot(F.x - SxS.x, F.y - SxS.y) > dBS + 260) return true;
+  }
+  if(!P || b.atPost || taskProp(P.tag, "lineupTask")) return false;
   var mF = pathLenTo(b, F.x, F.y), mP = pathLenTo(b, P.x, P.y);
   var lim = Math.max(LU_DETOUR_MIN, LU_DETOUR_K*mF);
   var dFP = DM.hypot(F.x - P.x, F.y - P.y);
