@@ -181,7 +181,13 @@ function lookCands0(b, W){
     var F = explain ? [["опасность зоны " + (zoneUserName(BZ.ids[q.z]) || BZ.ids[q.z]), th], ["доля позиции у про", q.frac], ["дистанция " + Math.round(d), 1/(1 + d/(moving ? LOOK.distMove : LOOK.distHold))]] : null;
     if(fresh){ sc *= LOOK.freshK; if(F) F.push(["свежая угроза", LOOK.freshK]); }
     if(moving){ var hd = _angOff(za, hdA); if(hd < 0.9){ sc *= LOOK.headK; if(F) F.push(["по ходу", LOOK.headK]); } else if(hd > 1.9 && !(fresh && d <= 250)){ sc *= rearCov(q) ? LOOK.behindMoveCov : LOOK.behindMove; if(F) F.push(["за спиной", rearCov(q) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
-    else if(atHold && postA !== null && _angOff(za, postA) > 2.2 && !fresh){ sc *= LOOK.behindHold; if(F) F.push(["за спиной поста", LOOK.behindHold]); }
+    else {
+      var refA = postA !== null ? postA : b.facing;
+      if(!fresh && refA != null && _angOff(za, refA) > 2.2){
+        if(th * q.frac < 0.08 && beliefZoneKnown(team, q.z) < 0.12) return;
+        sc *= LOOK.behindHold; if(F) F.push([atHold ? "за спиной поста" : "за спиной (история)", LOOK.behindHold]);
+      }
+    }
     if(!fresh){ var mk = lookMateAhead(b, mates, q.z, q, d, za, F); if(!mk) return; sc *= mk; }   // (v583a, Д5) то же правило «свой впереди»
     out.push({j: "pos:" + q.id, pt: {x: q.x, y: q.y}, sc: sc, fresh: fresh, a: za, pos: q.id, f: F});
   });
@@ -189,7 +195,7 @@ function lookCands0(b, W){
   // не дублируется. Здесь — то, что знали 1–1,5 с назад, и контакт старше 1 с: обычные кандидаты дележа, чтобы взгляд чередовал
   // их с открытыми углами (v375, отметка владельца: T0 смотрел только в смок и открыл спину Jungle и Connector)
   var cts = [];
-  var hs = b.heardSound; if(hs && tick - hs.tick > LOOK_FRESH && tick - hs.tick <= 96) cts.push({x:hs.x, y:hs.y, age:tick-hs.tick, kind:hs.kind});
+  var hs = b.heardSound; if(hs && !hearIsNadeObj(hs) && tick - hs.tick > LOOK_FRESH && tick - hs.tick <= 96) cts.push({x:hs.x, y:hs.y, age:tick-hs.tick, kind:hs.kind});
   if(b._contact && tick < b._contact.until && !lookContactFresh(b)) cts.push({x:b._contact.x, y:b._contact.y, age:32});
   var BLc = kvLast(team);
   for(var eid in BLc){ var lo = BLc[eid]; if(tick - lo.tick > 96 || tick - lo.tick <= LOOK_FRESH) continue;
@@ -319,7 +325,12 @@ function lookPlan(team){
       b._lkC.forEach(function(c){
         if(!c.fresh && c.pt){
           var cz = (c.pt.z != null ? c.pt.z : visFloorAt(c.pt.x, c.pt.y, b.z)) + VIS_EYE.stand;
-          if(smokeBlocks(b.x, b.y, c.pt.x, c.pt.y, bEz, cz)){ c.sc *= LOOK_SMOKE_K; if(c.f) c.f.push(["в дым", LOOK_SMOKE_K]); }
+          if(smokeBlocks(b.x, b.y, c.pt.x, c.pt.y, bEz, cz)){
+            var holeOn = smokes.some(function(sm){ return sm.holeUntil && tick < sm.holeUntil && DM.hypot(sm.x - b.x, sm.y - b.y) < 1100 && segPtDist(sm.x, sm.y, b.x, b.y, c.pt.x, c.pt.y) <= NADE.smoke.radius + 12; });
+            var ownBlindSm = !holeOn && !c.snd && smokes.some(function(sm){ return sm.team === team && DM.hypot(sm.x - b.x, sm.y - b.y) < 1200 && segPtDist(sm.x, sm.y, b.x, b.y, c.pt.x, c.pt.y) <= smokeRadiusNow(sm) + 12; });
+            var smMul = holeOn ? Math.max(LOOK_SMOKE_K, 0.72) : (ownBlindSm ? LOOK_SMOKE_K * 0.25 : LOOK_SMOKE_K);
+            c.sc *= smMul; if(c.f) c.f.push([holeOn ? "дыра в смоке" : "в дым", smMul]);
+          }
         }
       });
     }
@@ -364,6 +375,7 @@ function lookPlan(team){
         b._lkC.forEach(function(c){
           if(c._dead || c.fresh || c.j === p.j || c.sc < minScore || _angOff(c.a,p.a)<minAngle || alt && c.sc<=alt.sc) return;
           if(!moving && p.sc >= SL_THREAT && c.sc < p.sc * 0.75) return;
+          if(!moving && _angOff(c.a, p.a) > 2.2 && p.sc >= SL_THREAT * 0.5) return;
           if(moving && (_angOff(c.a,lookHeading(b))>1.9 || !lookControlPoint(b,c.pt))) return;
           alt=c;
         });
@@ -408,11 +420,11 @@ function lookUrgent(b){
   if(b.planting || b.defusing) return 2;
   if(tick < (b.blindUntil||0) + 32) return 2;
   if(b.lastIntel && tick - b.lastIntel.tick < 48) return 1;
-  if(hs && hs.team && hs.team !== b.team && tick - hs.tick < 24 && DM.hypot(hs.x-b.x, hs.y-b.y) < 700) return 1;
+  if(hs && hs.team && hs.team !== b.team && !hearIsNadeObj(hs) && tick - hs.tick < 24 && DM.hypot(hs.x-b.x, hs.y-b.y) < 700) return 1;
   // (v261, В6) рядом убили тиммейта (окно размена) или враг шумел совсем близко (≤300 px, ≤1,5 с — те же числа,
   // что у кандидата «звук/контакт») — игрок настороже: поворачивается быстро, не досматривая старый угол
   if(tradeGoing(b)) return 1;
-  if(hs && hs.team && hs.team !== b.team && tick - hs.tick <= 96 && DM.hypot(hs.x-b.x, hs.y-b.y) < 300) return 1;
+  if(hs && hs.team && hs.team !== b.team && !hearIsNadeObj(hs) && tick - hs.tick <= 96 && DM.hypot(hs.x-b.x, hs.y-b.y) < 300) return 1;
   return 0;
 }
 // (В147) сколько держать взгляд на точке — жребием по распределению про для ситуации (стоит / шагом / бегом), MAP.turnmodel.dwell (квантили

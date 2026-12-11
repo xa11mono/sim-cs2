@@ -114,6 +114,10 @@ function pieSlowAllowed(b){
   // пробы, лёрк, ранние пики CT, CT без колла. Ротации, выход T, ретейк —
   // бегом и с командой, как у про (там решает скорость и гранаты)
   var tag = (b.post && b.post.tag) || "", tt = teamTac.T, ct = teamTac.CT;
+  if(bomb && bomb.state === "planted"){
+    var BKp = bombKnownFor(b);
+    if(b.team === "T" && ((typeof tDefuseKnow === "function" && tDefuseKnow([b]).on) || (BKp && aliveCount("T") === 1 && DM.hypot(b.baseX - BKp.x, b.baseY - BKp.y) > 420))) return false;
+  }
   if(taskProp(tag, "pieCareful")) return true;
   if(bomb && bomb.state === "planted") return false;
   if(b.team === "T") return !!(tt && tt.phase === "setup");
@@ -281,15 +285,23 @@ function flatWallAhead(b, a, R){
     var qx = w[0]-b.x, qy = w[1]-b.y, t = (qx*sy - qy*sx)/den, u = (qx*dy - qy*dx)/den;
     if(t > 0 && t < R && u >= 0 && u <= 1 && (!best || t < best.t)) best = {t:t, e:Math.min(u, 1-u)*DM.hypot(sx, sy)};
   }
-  return !!(best && best.e > 18);
+  if(best && best.e > 10) return true;
+  var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var r3 = Math.min(R, 72);
+  return !visLine(b.x, b.y, ez, b.x + dx*r3, b.y + dy*r3, ez, false);
 }
 function openDirNear(b, a){
-  var k = Math.round(a*20)+"|"+Math.round(b.x/10)+","+Math.round(b.y/10);
+  var zB = Math.round((b.z||0)/32), cB = b.crouching ? 1 : 0;
+  var k = Math.round(a*20)+"|"+Math.round(b.x/10)+","+Math.round(b.y/10)+"|"+zB+","+cB;
   if(b._odK === k) return b._odV;
   b._odK = k; b._odV = null;
-  for(var st=1; st<=9; st++) for(var sg=-1; sg<=1; sg+=2){
-    var an = a + sg*st*0.1745, c = rayClipWalls(b.x, b.y, b.x+DM.cos(an)*160, b.y+DM.sin(an)*160);
-    if(DM.hypot(c.x-b.x, c.y-b.y) >= 140){ b._odV = {x:b.x+DM.cos(an)*220, y:b.y+DM.sin(an)*220}; return b._odV; }
+  var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  for(var st=1; st<=11; st++) for(var sg=-1; sg<=1; sg+=2){
+    var an = a + sg*st*0.1745;
+    if(visLine(b.x, b.y, ez, b.x+DM.cos(an)*120, b.y+DM.sin(an)*120, ez, false)){
+      b._odV = {x:b.x+DM.cos(an)*220, y:b.y+DM.sin(an)*220, z:b.z};
+      return b._odV;
+    }
   }
   return null;
 }
@@ -360,11 +372,14 @@ function openLook(b, look){
   if(dl < 60) return look;
   var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
   var free3D = function(an, r){ return visLine(b.x, b.y, ez, b.x + DM.cos(an)*r, b.y + DM.sin(an)*r, ez, false); };
-  if(free3D(a, 45)) return look;
-  for(var st = 1; st <= 7; st++){
+  if(free3D(a, 72) && (free3D(a - 0.14, 52) || free3D(a + 0.14, 52))) return look;
+  for(var st = 1; st <= 11; st++){
     for(var sg = -1; sg <= 1; sg += 2){
       var an = a + sg*st*0.1745;
-      if(free3D(an, 110)){ b._olV = {x:b.x+DM.cos(an)*200, y:b.y+DM.sin(an)*200, z:b.z}; return b._olV; }
+      if(free3D(an, 110) && (free3D(an - 0.12, 72) || free3D(an + 0.12, 72))){
+        b._olV = {x:b.x+DM.cos(an)*200, y:b.y+DM.sin(an)*200, z:b.z};
+        return b._olV;
+      }
     }
   }
   b._olV = null; return null;   // открытого направления рядом нет — не поворачиваемся в стену

@@ -77,7 +77,7 @@ var LOOK = {
   headK: 1.3,        // на ходу: по направлению движения
   behindMove: 0.35,  // на ходу: за спиной (>110°)
   behindMoveCov: 0.15, // …и спину рядом прикрывает тиммейт
-  behindHold: 0.5,   // стоя: за спиной относительно поста (>125°)
+  behindHold: 0.18,  // стоя: за спиной относительно поста (>125°)
   mateThere: 0.15,   // в этой зоне/у точки стоит свой
   mateInLine: 0.15,  // на линии взгляда стоит свой (смотрел бы ему в спину)
   claim: 0.2,        // это направление уже взял тиммейт рядом
@@ -133,7 +133,7 @@ function mateWatches(o, pt){
 function isRearZone(team, zb, j, b){
   // сам слышал/видел врага в этой зоне за последние 3 с — не тыл, даже если команда ещё не знает
   var c0 = BZ.cent[j];
-  if(b && c0 && [b.heardSound, b.lastIntel].some(function(q){ return q && (!q.team || q.team !== team) && tick - q.tick <= 3*TICK_HZ && (bzOf(q.x, q.y) === j || DM.hypot(q.x-c0.x, q.y-c0.y) <= 400); })) return false;
+  if(b && c0 && [(b.heardSound && !hearIsNadeObj(b.heardSound)) ? b.heardSound : null, b.lastIntel].some(function(q){ return q && (!q.team || q.team !== team) && tick - q.tick <= 3*TICK_HZ && (bzOf(q.x, q.y) === j || DM.hypot(q.x-c0.x, q.y-c0.y) <= 400); })) return false;
   var ED = enemySpawnDist(team);
   if(!(ED[j] > ED[zb] + LOOK.rearMargin)) return false;
   if(beliefZoneKnown(team, j) >= LOOK.rearInfo) return false;

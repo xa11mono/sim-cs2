@@ -130,7 +130,7 @@ function lookKnowCands(b){
   var hsShotOk = !hs || hs.kind !== "shots" || !moving || DM.hypot(hs.x - b.x, hs.y - b.y) <= (hs.occl ? 360 : 520);
   // прямой обстрел/попадание по боту (hit) и свежее ранение никогда не подавляются noticeShooter
   var hitHs = !!(hs && hs.kind === "hit");
-  if(hs && hs.kind !== "he" && hsShotOk && tick - hs.tick <= LOOK_FRESH && !(hs.kind === "shots" && !noticeShooter(b, hs.src))){
+  if(hs && !hearIsNadeObj(hs) && hsShotOk && tick - hs.tick <= LOOK_FRESH && !(hs.kind === "shots" && !noticeShooter(b, hs.src))){
     add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, occl: !!hs.occl, age: tick - hs.tick, directHit: hitHs}, hitHs ? 3 : (hs.kind === "nade" ? LOOK.freshK : 1));
   }
   if(!(hitHs && tick - hs.tick <= LOOK_FRESH) && b._hurtT && tick - b._hurtT <= LOOK_FRESH && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
@@ -346,7 +346,7 @@ function jumpLook(b){
   // После приземления держим угол кратко (до 36 тиков) и с уровнем ниже угроз; при любой угрозе сразу сбрасываем
   var Ld = b._land;
   if(Ld){
-    var threatNow = b._sawEnemy || (b._lkPick && b._lkPick.fresh) || (b.heardSound && tick - b.heardSound.tick <= LOOK_FRESH) || (b._hurtT && tick - b._hurtT <= LOOK_FRESH);
+    var threatNow = b._sawEnemy || (b._lkPick && b._lkPick.fresh) || (b.heardSound && !hearIsNadeObj(b.heardSound) && tick - b.heardSound.tick <= LOOK_FRESH) || (b._hurtT && tick - b._hurtT <= LOOK_FRESH);
     if(threatNow || tick - Ld.t > Ld.h) b._land = null;
     else return {lvl: LOOK_LEVEL.corner, kind: "land", pt: {x: b.x + DM.cos(Ld.a)*200, y: b.y + DM.sin(Ld.a)*200, z: b.z}, sc: 1.2};
   }
@@ -374,8 +374,16 @@ function lookVisible(b, p){
   b._lvc = {x: b.x, y: b.y, bz: bz, lx: p.x, ly: p.y, pz: pz, vg: vg, r: r};
   return r;
 }
-var LOOK_WALL_CLOSE = 40;
-function lookWallClose(b, p){ var a = DM.atan2(p.y-b.y, p.x-b.x); return !hasLOS(b.x, b.y, b.x + DM.cos(a)*LOOK_WALL_CLOSE, b.y + DM.sin(a)*LOOK_WALL_CLOSE, b.z, p.z); }
+var LOOK_WALL_CLOSE = 72;
+function lookWallClose(b, p){
+  if(!b || !p) return false;
+  var dl = DM.hypot(p.x - b.x, p.y - b.y);
+  if(dl < 12) return true;
+  var a = DM.atan2(p.y - b.y, p.x - b.x);
+  var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+  var rCheck = Math.min(LOOK_WALL_CLOSE, dl > 20 ? dl * 0.9 : dl);
+  return !visLine(b.x, b.y, ez, b.x + DM.cos(a)*rCheck, b.y + DM.sin(a)*rCheck, ez, false);
+}
 function lookFilter(b, look, LD){
   // Точка за стеной (обычный взгляд) — переводится на видимый проход или открытое направление ДО окончательного 3D-коммита.
   var ordinary=b._lookLvl<=LOOK_LEVEL.angle && !b._sawEnemy;
@@ -386,15 +394,23 @@ function lookFilter(b, look, LD){
     if(alt){ alt._vis3d = true; look = alt; lookReasonSet(b, "open"); if(LD) LD.steps.push("на линии свой — взял другое открытое направление"); }
     // Направление движения и уже начатый поворот остаются у их хозяев.
     else { look = null; lookReasonSet(b, null); if(LD) LD.steps.push("на линии свой, рядом нет открытого направления"); } }
+  var olConfirmed = false;
   if(ordinary && look && !look._vis3d){
     var lw0 = look, open = openLook(b,look);
     look = lookControlPoint(b,open);
-    if(look) look._vis3d = true;
+    if(look){ look._vis3d = true; olConfirmed = (open !== lw0 || DM.hypot(look.x - b.x, look.y - b.y) >= 60); }
     if(LD && open !== lw0) LD.steps.push(look ? "стена по взгляду — взял открытое направление рядом" : "открытая точка не видна с текущего этажа");
   }
-  if(ordinary && (!look || !look._vis3d || lookWallClose(b, look))){
+  var wallClose = (!olConfirmed && ordinary && look) ? lookWallClose(b, look) : false;
+  if(ordinary && (!look || !look._vis3d || wallClose)){
     var wla = look ? DM.atan2(look.y-b.y, look.x-b.x) : (!(b.curSpeed > 15*SPD_K) && b.facing !== undefined ? b.facing : null);
-    if(wla !== null && flatWallAhead(b, wla, 80)){ var wal = lookControlPoint(b,openDirNear(b,wla)); if(wal) wal._vis3d = true; look = wal || null; if(wal) lookReasonSet(b, (b.lookReason||"") + "+open"); if(LD) LD.steps.push(wal ? "стена в 80 px — повернул на открытое" : "стена в 80 px — открытого нет"); }
+    if(wla !== null && (wallClose || (!look && lookWallClose(b, {x:b.x+DM.cos(wla)*120, y:b.y+DM.sin(wla)*120})) || flatWallAhead(b, wla, 72))){
+      var wal = lookControlPoint(b,openDirNear(b,wla));
+      if(wal) wal._vis3d = true;
+      look = wal || null;
+      if(wal) lookReasonSet(b, (b.lookReason||"") + "+open");
+      if(LD) LD.steps.push(wal ? "стена в 72 px — повернул на открытое" : "стена в 72 px — открытого нет");
+    }
   }
   var urg = lookUrgent(b), lk0 = look, traceLength=LD?.steps.length;
   look = smoothLookFilter(b, look, urg, LD);

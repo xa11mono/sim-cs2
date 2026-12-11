@@ -316,7 +316,14 @@ function taskCanSet(b, tag){
   var T = b._task; if(!taskAlive(b)) return true;
   var lv = taskLevel(tag), tb = taskTagB(tag);
   if(tb === T.tb) return true;                     // та же задача — уточняет точку
-  if(lv > T.lv) return true;                       // важнее — сразу
+  if(lv > T.lv){
+    if(/^contact:(swing|hold)$/.test(String(tag)) && !b._sawEnemy && !((b._hitIn || []).some(function(h){ return tick - h[0] < 24; })) &&
+       !(b._hurtT != null && tick - b._hurtT < 24) && b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)){
+      var dExFrom = b.nadeTask.from ? DM.hypot(b.nadeTask.from.x - b.baseX, b.nadeTask.from.y - b.baseY) : 0;
+      if(dExFrom <= 220 || T.tag === "lineup:exec") return false;
+    }
+    return true;
+  }
   if(lv < T.lv) return false;                      // ниже — ждёт, пока текущая кончится
   var emOv = (b._sawEnemy || (b._hurtT != null && tick - b._hurtT < 16)) &&
     (/^repos:(hurt|lowhp|reload|matedown|cover)/.test(tag) || /^contact/.test(tag) || taskProp(tag, "saveTask"));
@@ -381,29 +388,50 @@ var POST_ARRIVE = 8;
 var POST_VIEW_R = 120, POST_VIEW = {k: null, m: {}};   // px — насколько можно сдвинуть пост ради обзора (проектное число)
 function postSpotValid3D(pt, look, botZ){
   if(!pt || !look) return true;
+  if(insideSolidWall(pt.x, pt.y)) return false;
   var u2px = typeof PX_UNITS === "number" && PX_UNITS > 0 ? (1 / PX_UNITS) : 0.4;
   var pz = (pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, botZ)) + VIS_EYE.stand;
   var ang0 = DM.atan2(look.y - pt.y, look.x - pt.x);
   var distL = DM.hypot(look.x - pt.x, look.y - pt.y);
   if(distL < 1) return true;
-  var dCenter = Math.min(distL * 0.7, 150 * u2px), dFan = Math.min(distL * 0.75, 160 * u2px);
+  var dCenter = Math.min(distL * 0.75, 72), dSide = Math.min(distL * 0.65, 60), dFan = Math.min(distL * 0.75, 160 * u2px);
   if(!visLine(pt.x, pt.y, pz, pt.x + DM.cos(ang0)*dCenter, pt.y + DM.sin(ang0)*dCenter, pz, false)) return false;
+  var sideOk = visLine(pt.x, pt.y, pz, pt.x + DM.cos(ang0 - 0.21)*dSide, pt.y + DM.sin(ang0 - 0.21)*dSide, pz, false) ||
+               visLine(pt.x, pt.y, pz, pt.x + DM.cos(ang0 + 0.21)*dSide, pt.y + DM.sin(ang0 + 0.21)*dSide, pz, false);
+  if(!sideOk) return false;
   var rays = [-24, -12, 0, 12, 24], openN = 0;
   for(var i = 0; i < rays.length; i++){
     var a = ang0 + rays[i] * Math.PI / 180;
     if(visLine(pt.x, pt.y, pz, pt.x + DM.cos(a)*dFan, pt.y + DM.sin(a)*dFan, pz, false)) openN++;
   }
-  return openN >= 2;
+  return openN >= 3;
 }
 function postViewPoint(pt, look){
   var kk = matchNum+":"+roundNum; if(POST_VIEW.k !== kk){ POST_VIEW.k = kk; POST_VIEW.m = {}; }
   var key = Math.round(pt.x/4)+","+Math.round(pt.y/4)+(pt.z!=null?":"+Math.round(pt.z/16):"")+">"+Math.round(look.x/8)+","+Math.round(look.y/8)+(look.z!=null?":"+Math.round(look.z/16):"");
   if(key in POST_VIEW.m) return POST_VIEW.m[key];
   var a0 = navAt(pt.x, pt.y, pt.z), best = null, bd = 1e9;
+  var baseZ = pt.z != null ? pt.z : (a0 ? a0.z : visFloorAt(pt.x, pt.y, 0));
+  var rings = [18, 30, 42];
+  for(var ri = 0; ri < rings.length && !best; ri++){
+    var rRing = rings[ri];
+    for(var ai = 0; ai < 8; ai++){
+      var an = ai * Math.PI / 4, rx = pt.x + DM.cos(an)*rRing, ry = pt.y + DM.sin(an)*rRing;
+      if(insideSolidWall(rx, ry)) continue;
+      var rz = visFloorAt(rx, ry, baseZ), ar = navAt(rx, ry, rz);
+      if(!ar || !navSameFloorZ(ar.z, baseZ, JUMP_UP)) continue;
+      var rzUse = navFloorZ(ar, rx, ry);
+      if(!hasLOS(rx, ry, look.x, look.y, rzUse, look.z)) continue;
+      if(!postSpotValid3D({x: rx, y: ry, z: rzUse}, look, rzUse)) continue;
+      var dR = DM.hypot(rx - pt.x, ry - pt.y);
+      if(dR < bd){ best = {x: rx, y: ry, z: rzUse}; bd = dR; }
+    }
+  }
+  if(best) return (POST_VIEW.m[key] = best);
   NAVAREAS.forEach(function(z){
     if(NAV_BLOCKED[z.id] || !(zoneGraph[z.id]||[]).length) return;
     var c = zoneCentroid(z), cz = navFloorZ(z, c.x, c.y), d = DM.hypot(c.x-pt.x, c.y-pt.y); if(d > POST_VIEW_R || d >= bd || insideSolidWall(c.x, c.y)) return;
-    var a = navAt(c.x, c.y, cz); if(!a || (a0 && Math.abs(a.z - a0.z) > JUMP_UP)) return;
+    var a = navAt(c.x, c.y, cz); if(!a || (a0 && !navSameFloorZ(a.z, a0.z, JUMP_UP))) return;
     if(!hasLOS(c.x, c.y, look.x, look.y, cz, look.z) || !postSpotValid3D({x: c.x, y: c.y, z: cz}, look, cz)) return;
     best = {x: c.x, y: c.y, z: cz}; bd = d; });
   return (POST_VIEW.m[key] = best);
@@ -441,7 +469,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
     if(!dk || !pt || !detourOk(b, dk, evalTravel(b, pt).sec)) return {ok: false, why: dk ? "отклонение не успевает" : "занято задачей уровня не ниже", lv: lv};
     detourStart(b, dk, tag, DETOUR_MAX[dk]); }
   var tagB = taskTagB(tag);
-  var psn = (hold && pt) ? proSnap(b, pt, look, tag) : null;
+  var psn = (hold && pt && !taskProp(tag, "lineupTask")) ? proSnap(b, pt, look, tag) : null;
   // (v520, отметки владельца 09.11 м200 р1/р3: мидер у Window и NiKo у Hole — точку уводило к месту про, откуда не видно того, что держит пост:
   // (824,857) → (838,867), Mid виден → не виден) место про — только если оттуда точка взгляда поста видна не хуже, чем с выбранной
   if(psn && look){
@@ -648,7 +676,7 @@ function updatePost(b){
     if(!b.atPost && !arrived && !b._climb && b.post.tag !== "plantspot" && b.post.tag !== "defuse"){
       if(b._apId !== b.post.id){ b._apId = b.post.id; b._apBest = d; b._apT = tick; }
       else if(d < b._apBest - 6){ b._apBest = d; b._apT = tick; }
-      else if(d < (isLuPost ? Math.max(luTol, 8) : 36) && tick - b._apT > 90 && floorOk && (isLuPost || canView())){
+      else if(d < (isLuPost ? (navAt(ep.x, ep.y, epZ) ? luTol + 2.5 : 12) : 36) && tick - b._apT > 90 && floorOk && (isLuPost || canView())){
         var lp = b.path && b.path.length ? b.path[b.path.length-1] : null;
         if(!lp || postArrivalFloorMatches(lp[2], b.z)) arrived = true;
       }

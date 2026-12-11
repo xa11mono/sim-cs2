@@ -289,13 +289,27 @@ function holdSpot(b, T){
     if(b._hTask && b._hTask.key === T.key && DM.hypot(c.x-b._hTask.pt.x, c.y-b._hTask.pt.y) < 40) s += HOLD.keep;
     return {pt:{x:c.x, y:c.y, z:c.z}, s:s, main:mainE, open:open, why:why};
   };
-  var best = null;
+  var best = null, best2 = null;
   [true, false].some(function(useMust){
-    cands.forEach(function(c){ var r = eval1(c, useMust); if(r && (!best || r.s > best.s)) best = r; });
+    cands.forEach(function(c){
+      var r = eval1(c, useMust);
+      if(!r) return;
+      if(!best || r.s > best.s){ best2 = best; best = r; }
+      else if(!best2 || r.s > best2.s){ best2 = r; }
+    });
     return !!best;
   });
   if(!best) return null;
   best.look = best.main ? best.main.pt : (E[0] ? E[0].pt : center);
+  if(best.look && typeof postSpotValid3D === "function" && typeof postViewPoint === "function" && !postSpotValid3D(best.pt, best.look, best.pt.z)){
+    var pvH = postViewPoint(best.pt, best.look);
+    if(pvH) best.pt = pvH;
+    else if(best2){
+      best2.look = best2.main ? best2.main.pt : (E[0] ? E[0].pt : center);
+      var pvH2 = best2.look ? (postSpotValid3D(best2.pt, best2.look, best2.pt.z) ? best2.pt : postViewPoint(best2.pt, best2.look)) : null;
+      if(pvH2){ best = best2; best.pt = pvH2; }
+    }
+  }
   best.E = E;
   return best;
 }

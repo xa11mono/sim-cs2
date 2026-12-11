@@ -529,6 +529,16 @@ function pickSpots(key, center, count, o){
     cands.push({x:c.x, y:c.y, z:cz, sc:sc});
   });
   cands.sort(function(a,b){ return b.sc - a.sc; });
+  var lkTgt3 = (o.must && o.must[0]) || (o.see && o.see[0]) || null;
+  if(lkTgt3 && typeof postSpotValid3D === "function" && cands.length){
+    var lim3 = Math.min(cands.length, Math.max(count * 4, 16));
+    for(var j3 = 0; j3 < lim3; j3++){
+      var c3 = cands[j3];
+      if(!postSpotValid3D({x:c3.x, y:c3.y, z:c3.z}, lkTgt3, c3.z)) c3.sc -= 2.5;
+    }
+    var head3 = cands.slice(0, lim3).sort(function(a,b){ return b.sc - a.sc; });
+    for(var h3 = 0; h3 < lim3; h3++) cands[h3] = head3[h3];
+  }
   var out = [];
   for(var i=0;i<cands.length && out.length<count;i++){
     var c = cands[i];
