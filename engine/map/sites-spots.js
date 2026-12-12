@@ -1,4 +1,4 @@
-// [хозяева: nearP, pathFireSig, pickSpots] ---------- сайты и авто-геометрия (проходы, точки сбора, позиции) ----------
+// [хозяева: nearP, pathFireSig, pickSpots, plantSpotState] ---------- сайты и авто-геометрия (проходы, точки сбора, позиции) ----------
 var SITES = {}, GEO = {};
 // (v359, отметка владельца р7 «упал FPS»: профиль снимка — 2/3 времени тика в поиске пути, buildWaypointPath из «длина пути
 // до …» в мозгах (флажок, эндгейм, пост-плант) — одни и те же пары точек каждый тик) запросы «путь / длина пути» для решений
@@ -252,7 +252,7 @@ function sitePlantOptions(k){
   // (или со своего лайнапа на пост-плант) в пределах броска
   var molly = null;
   var ul = allLineups().filter(function(L){ return L.team === "T" && L.trigger === "postplant" && L.type === "molly" && (L.site === k || L.site === "any"); })[0];
-  if(ul && pointInPoly(ul.to.x, ul.to.y, site.poly || [])) molly = {x:ul.to.x, y:ul.to.y};
+  if(ul && canPlantAt(k, ul.to.x, ul.to.y) && (typeof navAt !== "function" || navAt(ul.to.x, ul.to.y))) molly = {x:ul.to.x, y:ul.to.y};
   if(!molly && site.poly && POS[k]){
     var bm = -Infinity, cteZ = visFloorAt(g.ctEntry.x, g.ctEntry.y, siteZ);
     POS[k].tPost.forEach(function(n){ var zp = zonePoint(n, def); if(!zp) return;
@@ -266,15 +266,28 @@ function sitePlantOptions(k){
   site._plantOpts = {def:def, safe:safe||def, open:open||def, molly:molly};
   return site._plantOpts;
 }
+function plantSpotState(tac, c){
+  var site = tac && SITES[tac.site], pick = tac && tac.plantPick, pt = pick && pick.pt;
+  var secLeft = typeof ROUND_TIME_SEC === "number" ? (ROUND_TIME_SEC - (simTime - roundStartTime)) : 60;
+  var emergency = secLeft < 5.5;
+  if(!site || !pt) return { ok: false, why: "нет точки планта", pt: null, dist: Infinity, emergency: emergency, secLeft: secLeft };
+  var ptZ = pt.z != null ? pt.z : (typeof navOnlyZ === "function" ? navOnlyZ(pt.x, pt.y) : site.z);
+  if(!canPlantAt(tac.site, pt.x, pt.y)) return { ok: false, why: "точка не на сайте планта", pt: pt, dist: c ? DM.hypot(c.baseX - pt.x, c.baseY - pt.y) : Infinity, emergency: emergency, secLeft: secLeft };
+  if(typeof navAt === "function" && !navAt(pt.x, pt.y, ptZ)) return { ok: false, why: "точка планта вне навмеша", pt: pt, dist: c ? DM.hypot(c.baseX - pt.x, c.baseY - pt.y) : Infinity, emergency: emergency, secLeft: secLeft };
+  if(typeof inFire === "function" && inFire(pt.x, pt.y, ptZ)) return { ok: false, why: "точка планта в огне", pt: pt, dist: c ? DM.hypot(c.baseX - pt.x, c.baseY - pt.y) : Infinity, emergency: emergency, secLeft: secLeft };
+  var dist = c ? DM.hypot(c.baseX - pt.x, c.baseY - pt.y) : 0;
+  if(c && dist > 24 && typeof pathPts === "function" && !pathPts(c.baseX, c.baseY, pt.x, pt.y, c.z).length){
+    return { ok: false, why: "точка планта недостижима", pt: pt, dist: dist, emergency: emergency, secLeft: secLeft };
+  }
+  return { ok: true, why: null, pt: pt, dist: dist, emergency: emergency, secLeft: secLeft };
+}
 function choosePlant(tt){
   var O = sitePlantOptions(tt.site), site = SITES[tt.site], g = GEO[tt.site];
   var car = (typeof bomb !== "undefined" && bomb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive) ? bomb.carrier : null;
   var curP = tt.plantPick;
-  if(curP && curP.pt){
-    var curPt = curP.pt, curZ = curPt.z != null ? curPt.z : navOnlyZ(curPt.x, curPt.y);
-    var inF = typeof inFire === "function" && inFire(curPt.x, curPt.y, curZ);
-    if(!inF && ((car && car.planting) || (tick - (curP.t || 0) < 16 && curP.t <= tick))) return curP;
-  }
+  if(car && car.planting && curP && curP.pt) return curP;
+  var curState = plantSpotState(tt, null);
+  if(curP && curP.pt && curState.ok && tick - (curP.t || 0) < 16 && curP.t <= tick) return curP;
   var ctA = aliveCount("CT"), tA = aliveCount("T");
   var tsAlive = bots.filter(function(b){ return b.team === "T" && b.alive; });
   var hasMol = tsAlive.some(function(b){ return fireNadeCount(b.nades) > 0; });
@@ -293,15 +306,13 @@ function choosePlant(tt){
       freshCTs.push(loP);
     }
   }
-  if(curP && curP.pt){
+  if(curP && curP.pt && curState.ok){
     var curZ2 = curP.pt.z != null ? curP.pt.z : visFloorAt(curP.pt.x, curP.pt.y, site.z);
-    var curFire = typeof inFire === "function" && inFire(curP.pt.x, curP.pt.y, navOnlyZ(curP.pt.x, curP.pt.y));
     var curVis = freshCTs.some(function(ct){
       var ctz = ct.z != null ? ct.z : visFloorAt(ct.x, ct.y, curZ2);
       return hasLOS(curP.pt.x, curP.pt.y, ct.x, ct.y, curZ2, ctz) && !(typeof smokeBlocks === "function" && smokeBlocks(curP.pt.x, curP.pt.y, ct.x, ct.y, curZ2 + 40, ctz + 40));
     });
-    var carFarFromPick = !!(car && DM.hypot(car.x - site.x, car.y - site.y) < 420 && DM.hypot(curP.pt.x - car.x, curP.pt.y - car.y) > 220);
-    if(!curFire && !curVis && !carFarFromPick){ curP.t = tick; return curP; }
+    if(!curVis){ curP.t = tick; return curP; }
   }
   var tPosts = [];
   var rDefMax = (typeof DEFUSE_HEAR === "number" ? DEFUSE_HEAR : 700) - 60;
@@ -315,22 +326,27 @@ function choosePlant(tt){
     });
   }
 
-  var rawPts = sitePlantPro(tt.site).filter(function(c){ return (!site.poly || pointInPoly(c.x, c.y, site.poly)) && !covAt(c.x, c.y); }).slice(0, 6);
+  var rawPts = sitePlantPro(tt.site).filter(function(c){ return canPlantAt(tt.site, c.x, c.y); }).slice(0, 6);
   [
     {pt: O.def, tag: "def"},
     {pt: O.safe, tag: "safe"},
     {pt: O.open, tag: "open"},
     {pt: O.molly, tag: "molly"}
   ].forEach(function(opt){
-    if(!opt.pt) return;
+    if(!opt.pt || !canPlantAt(tt.site, opt.pt.x, opt.pt.y)) return;
     var ex = rawPts.filter(function(p){ return DM.hypot(p.x - opt.pt.x, p.y - opt.pt.y) < 20; })[0];
     if(ex) ex._prefTag = ex._prefTag || opt.tag;
     else rawPts.push({ x: opt.pt.x, y: opt.pt.y, share: 0.14, _prefTag: opt.tag });
   });
   var plantPts = rawPts.filter(function(c){
     var cz = c.z != null ? c.z : navOnlyZ(c.x, c.y);
+    if(typeof navAt === "function" && !navAt(c.x, c.y, cz)) return false;
     return !(typeof inFire === "function" && inFire(c.x, c.y, cz));
   });
+  if(car && plantPts.length > 1 && typeof pathPts === "function"){
+    var reachPts = plantPts.filter(function(c){ return DM.hypot(car.baseX - c.x, car.baseY - c.y) <= 24 || pathPts(car.baseX, car.baseY, c.x, c.y, car.z).length > 0; });
+    if(reachPts.length) plantPts = reachPts;
+  }
   if(!plantPts.length) plantPts = [{ x: (O.safe || O.def).x, y: (O.safe || O.def).y, share: 0.2, _prefTag: "safe" }];
 
   var defPt = O.def || site;

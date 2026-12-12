@@ -93,7 +93,8 @@
    "owns": [
     "nearP",
     "pathFireSig",
-    "pickSpots"
+    "pickSpots",
+    "plantSpotState"
    ],
    "src": "таблица «Где что»"
   },

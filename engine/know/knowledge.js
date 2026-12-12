@@ -99,11 +99,11 @@ function ignoredShooter(b, id){
 function hearReal(o, s){
   if(roundState === "live"){
     if(s.z == null && s.src){ var sb = teamBot(s.src); if(sb) s = Object.assign({}, s, {z: sb.z}); }
-    (o.ears || (o.ears = [])).push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, src:s.src, kind:s.kind, occl:!!s.occl});
+    (o.ears || (o.ears = [])).push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, src:s.src, kind:s.kind, occl:!!s.occl, viaSmoke:!!s.viaSmoke});
     var buf = o._soundBuf || (o._soundBuf = []);
     var dup = buf.some(function(q){ return q.src === s.src && q.kind === s.kind && tick - q.tick < 8; });
     if(!dup){
-      buf.push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, src:s.src, kind:s.kind, occl:!!s.occl});
+      buf.push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, src:s.src, kind:s.kind, occl:!!s.occl, viaSmoke:!!s.viaSmoke});
       if(buf.length > 8) buf.shift();
     }
   }

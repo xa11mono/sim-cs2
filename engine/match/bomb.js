@@ -303,6 +303,14 @@ function plantBlock(c, tac, site){
   if(!canPlantAt(tac.site, c.baseX, c.baseY)) return "не на сайте / не на месте про";
   if(c._noPlantUntil > tick) return "запрет после срыва ещё " + ((c._noPlantUntil - tick)/TICK_HZ).toFixed(1) + " с";
   if(inFire(c.baseX, c.baseY, c.z)) return "в огне";
+  if(typeof plantSpotState === "function"){
+    var ps = plantSpotState(tac, c);
+    if(!ps.ok && !ps.emergency) return ps.why || "точка планта невалидна";
+    if(ps.ok && !ps.emergency){
+      var atGoal = ps.dist <= 22 || (c.atPost && c.post && c.post.tag === "plantspot" && ps.dist <= 32);
+      if(!atGoal) return "идёт к точке планта (" + Math.round(ps.dist) + " px)";
+    }
+  }
   return null;
 }
 function bombTick(){

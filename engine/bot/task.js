@@ -316,7 +316,7 @@ function taskCanSet(b, tag){
     if(taskLevel(tag) <= D.lv) return false; }      // главная задача ждёт конца отклонения (не перебивает его каждый тик)
   var lv = taskLevel(tag), tb = taskTagB(tag);
   var isLuReq = /^(?:lineup\b|stage[AB]:lu$)/.test(String(tag || ""));
-  var isProbeReq = /^probe(?!Hide$)/.test(String(tag || ""));
+  var isProbeReq = /^probe/.test(String(tag || ""));
   if(b.nadeTask && !b.nadeTask.here && ((lv <= 4 && !isLuReq) || isProbeReq)) return false;
   var T = b._task; if(!taskAlive(b)) return true;
   if(tb === T.tb) return true;                     // та же задача — уточняет точку
@@ -712,7 +712,7 @@ function updatePost(b){
     var isLuPost = taskProp(b.post.tag, "lineupTask");
     var luTol = (isLuPost && b.nadeTask && b.nadeTask.posTolPx > 0) ? Math.max(1.6, Math.min(12, b.nadeTask.posTolPx)) : LU_AT;
     var isFuncPost = !isLuPost && !taskProp(b.post.tag, "exactSpot") && /^(anchor|mid$|set:|postplant|save|clutch|retake|after:)/.test(String(b.post.tag));
-    var arrived = b.post.tag === "plantspot" && teamTac.T && SITES[teamTac.T.site] ? (floorOk && onSite(SITES[teamTac.T.site], b.baseX, b.baseY) && d < 60) :
+    var arrived = b.post.tag === "plantspot" && teamTac.T && SITES[teamTac.T.site] ? (floorOk && onSite(SITES[teamTac.T.site], b.baseX, b.baseY) && d <= 20) :
       b.post.tag === "defuse" ? (floorOk && d < DEFUSE_R - 8) :
       isLuPost ? (floorOk && d <= luTol) :
       (floorOk && (d < POST_ARRIVE || (isFuncPost && d <= 22 && postSpotValid3D({x:b.baseX, y:b.baseY, z:b.z}, b.post.look, b.z))) && (b.atPost || canView()));

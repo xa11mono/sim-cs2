@@ -596,6 +596,11 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
   const natByMap = { mirage: mkBuckets(), ancient: mkBuckets() };
   const anomalyTotals = [];
   const diagCtRotate36k = [];
+  const failSamples = {};
+  const pushFailSample = (id, rec) => {
+    const arr = failSamples[id] || (failSamples[id] = []);
+    if (arr.length < 5) arr.push(rec);
+  };
 
   for (const k of Object.keys(_VM_POOL)) delete _VM_POOL[k];
 
@@ -613,8 +618,10 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
         reg10: {el:0,p:0,f:0}, reg11: {el:0,p:0,f:0}, reg12: {el:0,p:0,f:0}, reg13a: {el:0,p:0,f:0}, reg13b: {el:0,p:0,f:0},
         violLook: 0, violMultiFaceConf: 0, violMultiFaceBenign: 0, violTask: 0, violTicksChecked: 0,
         rotEvents: [],
+        samples: {},
         anom: { map: ${JSON.stringify(mapName)}, seed: ${seed}, ticks: ${mTicks}, taskOscABA: 0, gazeRapidFlips: 0, routeStall64: 0, contactHoldFreeze192: 0, staleEpochTasks: 0 }
       };
+      function addSample(k, rec){ var a = R.samples[k] || (R.samples[k] = []); if(a.length < 5) a.push(rec); }
       var roundSt = null, prevPhase = "setup", prevRound = 0, vLenPrev = 0;
       var dropWatch = {}, holdWatch = {}, botZPrev = {}, abaHist = {}, lookHist = {}, prevTagAll = {}, stallAnc = {}, prevEpochT = 1, epochSwitchTick = -999, epochFlagged = {};
 
@@ -622,7 +629,7 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
         if(st && st.hadInstaSlot && !st.instaClosed){
           st.instaClosed = true;
           R.reg3.el++;
-          if(st.instaThrown > 0) R.reg3.p++; else R.reg3.f++;
+          if(st.instaThrown > 0) R.reg3.p++; else { R.reg3.f++; addSample("REG-003", { map: ${JSON.stringify(mapName)}, seed: ${seed}, round: st.round, tick: tick, combo: teamTac.T && teamTac.T.comboIntent ? teamTac.T.comboIntent.label : null }); }
         }
       }
       function closeReg12Round(st){
@@ -728,7 +735,7 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
           if(pp && pp.pt && secLeftP > 6){
             R.reg11.el++;
             var dp = DM.hypot(bomb.x - pp.pt.x, bomb.y - pp.pt.y);
-            if(dp <= 36) R.reg11.p++; else R.reg11.f++;
+            if(dp <= 36) R.reg11.p++; else { R.reg11.f++; addSample("REG-011", { map: ${JSON.stringify(mapName)}, seed: ${seed}, round: roundNum, tick: tick, dist: Math.round(dp), bx: Math.round(bomb.x), by: Math.round(bomb.y), px: Math.round(pp.pt.x), py: Math.round(pp.pt.y), kind: pp.kind || null, site: teamTac.T ? teamTac.T.site : null }); }
           }
         }
 
@@ -766,7 +773,7 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
             holdWatch[b.id] = (holdWatch[b.id] || 0) + 1;
             if(holdWatch[b.id] === 192){
               R.anom.contactHoldFreeze192++;
-              if(smokes.length){ R.reg10.el++; R.reg10.f++; }
+              if(smokes.length){ R.reg10.el++; R.reg10.f++; addSample("REG-010", { map: ${JSON.stringify(mapName)}, seed: ${seed}, round: roundNum, tick: tick, id: b.id, x: Math.round(b.x), y: Math.round(b.y), cViaSmk: !!(b._contact && b._contact.viaSmoke) }); }
             }
           } else {
             if(holdWatch[b.id] >= 32 && holdWatch[b.id] < 192 && smokes.length){ R.reg10.el++; R.reg10.p++; }
@@ -826,20 +833,20 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
               var off1 = Math.abs(DM.wrapPi(b.facing - angTh1));
               var turningToThreat = !!(tick - nearestTh.tick < 40 && b._hand && b.lookTarget &&
                 Math.abs(DM.wrapPi(DM.atan2(b.lookTarget.y - b.y, b.lookTarget.x - b.x) - angTh1)) < 1.2);
-              if(off1 > 2.2 && !turningToThreat) R.reg1.f++; else R.reg1.p++;
+              if(off1 > 2.2 && !turningToThreat){ R.reg1.f++; addSample("REG-001", { map: ${JSON.stringify(mapName)}, seed: ${seed}, round: roundNum, tick: tick, id: b.id, off: +off1.toFixed(2), lookReason: b.lookReason }); } else R.reg1.p++;
             }
           }
 
           // REG-007: probe перебила активную nadeTask
           if(b.nadeTask && !b.nadeTask.here){
             R.reg7.el++;
-            if(b.post && /^probe/.test(b.post.tag)) R.reg7.f++; else R.reg7.p++;
+            if(b.post && /^probe/.test(b.post.tag)){ R.reg7.f++; addSample("REG-007", { map: ${JSON.stringify(mapName)}, seed: ${seed}, round: roundNum, tick: tick, id: b.id, post: b.post.tag, nWhy: b.nadeTask.why, nSrc: b.nadeTask.source }); } else R.reg7.p++;
           }
 
           // REG-008: repos:fallback попал в T_SPAWN
           if(b.team === "T" && b.post && b.post.tag === "repos:fallback"){
             R.reg8.el++;
-            if(zoneIdAt(b.x, b.y) === zoneIdAt(T_SPAWN.x, T_SPAWN.y)) R.reg8.f++; else R.reg8.p++;
+            if(zoneIdAt(b.x, b.y) === zoneIdAt(T_SPAWN.x, T_SPAWN.y)){ R.reg8.f++; addSample("REG-008", { map: ${JSON.stringify(mapName)}, seed: ${seed}, round: roundNum, tick: tick, id: b.id, bx: Math.round(b.x), by: Math.round(b.y) }); } else R.reg8.p++;
           }
 
           // REG-009: lineup с ранним углом при звуке или до notBefore - 48
@@ -915,9 +922,14 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
     addMapBucket("REG-013A", mRes.reg13a.el, mRes.reg13a.p, mRes.reg13a.f);
     addMapBucket("REG-013B", mRes.reg13b.el, mRes.reg13b.p, mRes.reg13b.f);
     if (collectRot && mRes.rotEvents && mRes.rotEvents.length) diagCtRotate36k.push(...mRes.rotEvents);
+    if (mRes.samples) {
+      for (const sk of Object.keys(mRes.samples)) {
+        for (const rec of mRes.samples[sk]) pushFailSample(sk, rec);
+      }
+    }
     anomalyTotals.push(mRes.anom);
   }
-  return { nat, natByMap, anomalyTotals, diagCtRotate36k };
+  return { nat, natByMap, anomalyTotals, diagCtRotate36k, failSamples };
 }
 
 function runAll(opts) {
@@ -938,7 +950,7 @@ function runAll(opts) {
   ];
   const { controlled, reachProofs } = runControlledScenarios();
   const reachAncient = runReachProofs("ancient");
-  const { nat, natByMap, anomalyTotals, diagCtRotate36k } = scanNaturalMatches(matches, ticks, coreDir);
+  const { nat, natByMap, anomalyTotals, diagCtRotate36k, failSamples } = scanNaturalMatches(matches, ticks, coreDir);
   const t3579 = captureTick3579Trace();
   _ACTIVE_CORE_DIR = null;
 
@@ -1014,6 +1026,7 @@ function runAll(opts) {
     reachProofs: { mirage: reachProofs, ancient: reachAncient },
     registry,
     anomalies: anomalyTotals,
+    failSamples,
     diagT3579: t3579,
     diagCtRotate36k
   };

@@ -26,9 +26,10 @@ function contactInfo(b){
   // выше, оттуда не видно; zont1x в Palace держал контакт на шаги m0NESY под собой) contact hold — держать линию, по которой враг выйдет
   // (ответ про-аналитика 29.10: на далёкие шаги, пока враг не вошёл в сектор обстрела, и на гранату вдали — не реагировать). Враг, которого
   // сейчас не видно, — контакт, только если его место (с его этажом) видно отсюда или с поста: иначе держать нечего
+  var lineViaSmoke = function(x, y, z){ return typeof smokeBlocks === "function" && smokes && smokes.length > 0 && smokeBlocks(b.x, b.y, x, y, visBotZ(b) + VIS_EYE.stand, (z != null ? z : visFloorAt(x, y, b.z)) + VIS_EYE.stand); };
   var inSector = function(x, y, z){ if(z != null && typeof navSameFloorZ === "function" && !navSameFloorZ(visFloorAt(x, y, z), z, 48)) return false; return hasLOS(b.x, b.y, x, y, b.z, z) || (b.post && DM.hypot(b.post.x-b.x, b.post.y-b.y) < 160 && hasLOS(b.post.x, b.post.y, x, y, b.post.z != null ? b.post.z : b.z, z)); };
-  var take = function(x, y, seen, id, z){ var d = DM.hypot(x-b.x, y-b.y); if(d >= bd) return; if(!seen){ d = pathLenTo(b, x, y, z); if(d >= bd || !inSector(x, y, z)) return; }
-    bd = d; best = {x:x, y:y, z:z, seen:seen, id:id || null}; };
+  var take = function(x, y, seen, id, z, viaSmk){ var d = DM.hypot(x-b.x, y-b.y); if(d >= bd) return; if(!seen){ d = pathLenTo(b, x, y, z); if(d >= bd || !inSector(x, y, z)) return; }
+    bd = d; best = {x:x, y:y, z:z, seen:seen, id:id || null, viaSmoke: !!(viaSmk || lineViaSmoke(x, y, z))}; };
   // (v435, М168, скрин владельца 26.10: после фрага «держит свой контакт» на месте убитого) источник — живой враг: убитый (киллфид)
   // контактом не бывает — ни то, где его видел, ни его звук (раньше их брали ещё 2,5 с после смерти и держали взгляд на трупе)
   var deadSrc = function(id){ var o = id ? teamBot(id) : null; return !!o && !o.alive; };
@@ -72,20 +73,20 @@ function contactInfo(b){
     if(hs.kind === "shots" && !noticeShooter(b, hs.src)) continue;
     if(hearIsSynthetic(hs) && !trade && !myZ[zoneIdAt3(hs.x, hs.y, hs.z)]) continue;
     if(hs.kind === "hit"){
-      var dh = DM.hypot(hs.x - b.x, hs.y - b.y), hitSeen = !hs.occl;
-      if(dh < bd){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: hitSeen, id: hs.src || null}; }
-      else if(!best && dh < 1600){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: hitSeen, id: hs.src || null, farHit: true}; }
-    } else take(hs.x, hs.y, false, hs.src, hs.z);
+      var dh = DM.hypot(hs.x - b.x, hs.y - b.y), hitSeen = !hs.occl && !hs.viaSmoke;
+      if(dh < bd){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: hitSeen, id: hs.src || null, viaSmoke: !!(hs.viaSmoke || lineViaSmoke(hs.x, hs.y, hs.z))}; }
+      else if(!best && dh < 1600){ bd = dh; best = {x: hs.x, y: hs.y, z: hs.z, seen: hitSeen, id: hs.src || null, farHit: true, viaSmoke: !!(hs.viaSmoke || lineViaSmoke(hs.x, hs.y, hs.z))}; }
+    } else take(hs.x, hs.y, false, hs.src, hs.z, !!hs.viaSmoke);
   }
   var hc = b._heardCall; if(hc && sndList.indexOf(hc) < 0 && hc.team && hc.team !== b.team && tick - hc.tick <= CONTACT_AGE*TICK_HZ && !deadSrc(hc.src) && (trade || myZ[zoneIdAt3(hc.x, hc.y, hc.z)])) take(hc.x, hc.y, false, hc.src, hc.z);   // (v560, В101 / D3 A2+A8): сохранённый колл не затирает реальный звук и остаётся доступным для реакции
   if(!best && b._hurtT && tick - b._hurtT <= CONTACT_AGE*TICK_HZ && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
     var dh2 = DM.hypot(b._hurtFrom.x - b.x, b._hurtFrom.y - b.y);
-    if(dh2 < 1600){ bd = dh2; best = {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, seen: !!b._hurtFrom.seen, id: null, farHit: dh2 >= CONTACT_R}; }
+    if(dh2 < 1600){ bd = dh2; best = {x: b._hurtFrom.x, y: b._hurtFrom.y, z: b._hurtFrom.z, seen: !!b._hurtFrom.seen, id: null, farHit: dh2 >= CONTACT_R, viaSmoke: lineViaSmoke(b._hurtFrom.x, b._hurtFrom.y, b._hurtFrom.z)}; }
   }
   // (v448, док владельца 28.10 №4: у игрока 1 «якорь контакт холд, когда он далеко, не стрелялся и никого не видел») своя флешка —
   // контакт только если кинута себе под пик («флешу себе и выхожу»); раньше любая своя флешка (на сайт за 700 ед.) давала «держу свой контакт»
   var N = b._lastNade; if(!best && N && N.type === "flash" && N.self && tick - N.t >= NADE.flash.fuse - 8 && tick - N.t < NADE.flash.fuse + 40 && DM.hypot(N.x-b.x, N.y-b.y) < CONTACT_R) best = {x:N.x, y:N.y, own:true};
-  return best ? {x:best.x, y:best.y, z:best.z, d:bd, seen:!!best.seen, own:!!best.own, farHit:!!best.farHit, id:best.id || null} : null;
+  return best ? {x:best.x, y:best.y, z:best.z, d:bd, seen:!!best.seen, own:!!best.own, farHit:!!best.farHit, viaSmoke:!!best.viaSmoke, id:best.id || null} : null;
 }
 function contactCritical(b, C){
   if(b.planting || b.defusing) return true;
@@ -130,11 +131,31 @@ function contactTick(b){
   else if(!K && b.post && /^contact/.test(b.post.tag)) clearPost(b);   // точка контакта без самого контакта — тоже снять
   if(ambushTick(b)) return;   // (К1/К2, 18.11) враг меня не видит и проходит мимо — засада / заход в спину (assist)
   if(b._sawEnemy) return;   // видит врага — это уже бой
+  var holdMax = CONTACT_HOLD * TICK_HZ;
+  if(K && K.tag === "contact:hold"){
+    var holdAge0 = tick - (K.born != null ? K.born : (K.until - CONTACT_HOLD * TICK_HZ));
+    if(holdAge0 >= holdMax){
+      if(b.post && b.post.tag === "contact:hold") clearPost(b);
+      K = contactSetContact(b, {x:K.x, y:K.y, z:K.z, id:K.id, until:Math.min(K.until, tick + 48), lock:false, born:K.born || tick, viaSmoke:!!K.viaSmoke});
+      b._contactT = tick;
+    }
+  }
   var C = contactInfo(b); if(!C) return;
+  var cSmk = !!(C.viaSmoke || (typeof smokeBlocks === "function" && smokes && smokes.length && smokeBlocks(b.x, b.y, C.x, C.y, visBotZ(b) + VIS_EYE.stand, (C.z != null ? C.z : visFloorAt(C.x, C.y, b.z)) + VIS_EYE.stand)));
   // (00_PLAN, аудит 3.4, 05.11: «контакт (ур. 9) держится, когда команде уже критически мало времени на ретейк») начатый контакт пересматривается
   // по событию: стало критично (contactCritical — CT впритык на дефуз, ставит / дефузит, в зоне взрыва) — ноги к своей задаче, взгляд — на контакте.
   // Раньше эта проверка была только для нового контакта, а начатый при той же инфе продлевался
-  if(K && K.lock && contactCritical(b, C)){ contactSetContact(b, {x:K.x, y:K.y, id:K.id, until:K.until, lock:false}); if(b.post && /^contact/.test(b.post.tag)) clearPost(b); return; }
+  if(K && K.lock && contactCritical(b, C)){ contactSetContact(b, {x:K.x, y:K.y, z:K.z, id:K.id, until:K.until, lock:false, born:K.born || tick, viaSmoke:cSmk}); if(b.post && /^contact/.test(b.post.tag)) clearPost(b); return; }
+  if(K && K.tag === "contact:hold"){
+    var holdAge = tick - (K.born != null ? K.born : (K.until - CONTACT_HOLD * TICK_HZ));
+    var smkShotNow = cSmk && b.heardSound && (b.heardSound.kind === "hit" || b.heardSound.viaSmoke) && tick - b.heardSound.tick < TICK_HZ;
+    if((cSmk && holdAge >= 48) || holdAge >= holdMax || smkShotNow){
+      if(b.post && b.post.tag === "contact:hold") clearPost(b);
+      contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id || K.id, until:Math.min(K.until, tick + 48), lock:false, born:K.born || tick, viaSmoke:cSmk});
+      b._contactT = tick;
+      return;
+    }
+  }
   if(K && !(C.seen || C.d < 0.7*DM.hypot(K.x-b.x, K.y-b.y) || DM.hypot(C.x-K.x, C.y-K.y) < 120)) return;   // держит прежний контакт
   // тот же — уточнить место и продлить: реакция держится, пока знание о нём свежее (≤ CONTACT_AGE) + CONTACT_HOLD после
   // (Б1, ENGINE_AUDIT Х3: раньше кончалась по таймеру при живом знании — пост снят, бот шёл назад на пост роли, через CONTACT_GAP
@@ -144,7 +165,14 @@ function contactTick(b){
   // (v438) уточнилось место врага, а с точки выхода его теперь не видно — точка выбирается заново (ниже), а не держится старая
   // не чаще раза в секунду (проектное число): враг на ходу, и точка, выбранная сейчас, через тик снова «не видит» — бот метался бы
   var swLost = K && K.tag === "contact:swing" && K.pt && tick - (b._contactT||0) >= TICK_HZ && !hasLOS(K.pt.x, K.pt.y, C.x, C.y, b.z);
-  if(K && DM.hypot(C.x-K.x, C.y-K.y) < 120 && !reMate && !swLost){ if(C.z != null && K.z !== C.z){ contactSetContact(b, Object.assign({}, K, {x: C.x, y: C.y, z: C.z, id: C.id || K.id, until: tick + CONTACT_HOLD*TICK_HZ})); return; } K.x = C.x; K.y = C.y; if(C.id) K.id = C.id; K.until = tick + CONTACT_HOLD*TICK_HZ; return; }
+  if(K && DM.hypot(C.x-K.x, C.y-K.y) < 120 && !reMate && !swLost){
+    if(K.tag === "contact:hold"){
+      var holdAge2 = tick - (K.born != null ? K.born : (K.until - CONTACT_HOLD * TICK_HZ));
+      if(cSmk || holdAge2 >= holdMax) return;
+    }
+    if(C.z != null && K.z !== C.z){ contactSetContact(b, Object.assign({}, K, {x: C.x, y: C.y, z: C.z, id: C.id || K.id, until: tick + CONTACT_HOLD*TICK_HZ, born: K.born || tick, viaSmoke: cSmk})); return; }
+    K.x = C.x; K.y = C.y; if(C.id) K.id = C.id; K.until = tick + CONTACT_HOLD*TICK_HZ; return;
+  }
   if(C.farHit){
     contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false}); b._contactT = tick;
     return;
@@ -236,7 +264,10 @@ function contactTick(b){
   // Нет такой — не выходит, держит (точку держать ищем так же, но вид не обязателен: держит угол, откуда враг придёт)
   // (v469) и держать — только оттуда, откуда видно место врага (с его этажом): точка «держу» без вида — п.13
   var spotOk = function(q){ var a = b.z == null ? null : navAtLevel(q.x, q.y, b.z); if(b.z != null && !a) return false;
-    return hasLOS(q.x, q.y, look.x, look.y, a ? a.z : b.z, C.z); };
+    var qZ = a ? a.z : visFloorAt(q.x, q.y, b.z), lZ = C.z != null ? C.z : visFloorAt(look.x, look.y, b.z);
+    if(!hasLOS(q.x, q.y, look.x, look.y, qZ, C.z)) return false;
+    if(!swing && typeof smokeBlocks === "function" && smokes && smokes.length && smokeBlocks(q.x, q.y, look.x, look.y, qZ + VIS_EYE.stand, lZ + VIS_EYE.stand)) return false;
+    return true; };
   var contactSpots = function(sw, rS){ var c0 = rS ? {x:b.x + (look.x-b.x)*0.5, y:b.y + (look.y-b.y)*0.5} : {x:b.x, y:b.y};   // заход — вокруг полпути к врагу (0,5, 12 точек — проектные)
     return pickSpots("ct"+b.id+Math.round(look.x/40)+","+Math.round(look.y/40)+(sw ? "s"+(rS||"") : "h"), c0, rS ? 12 : 6, {rMax: sw ? (rS || CONTACT_SWING) : 160, minGap:30, see:[look]})
     .filter(function(q){ return DM.hypot(q.x-look.x, q.y-look.y) >= 120 && !spotTaken(b, q) && spotOk(q) && !inFire(q.x, q.y, b.z); }); };   // (v583a, Д30, прогон 284: «стоит в огне» 36 → 58 — точка контакта в огне; выбор «ближняя / дальняя» стал её находить)
@@ -248,7 +279,10 @@ function contactTick(b){
   // яруса, откуда враг виден (то же место, что у помощи своему — assistEdgeSpot, 480)
   if(swing && !cand.length){ var eg = assistEdgeSpot(b, {x:C.x, y:C.y, z:C.z, crouching:false}); if(eg) cand = [eg]; }
   if(swing && !cand.length){ swing = false; cand = contactSpots(false); }
-  if(hasLOS(b.x, b.y, look.x, look.y, b.z, C.z) && !swing) cand.unshift({x:b.x, y:b.y});
+  if(!swing && cSmk){
+    contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false, born: tick, viaSmoke: true}); b._contactT = tick; return;
+  }
+  if(hasLOS(b.x, b.y, look.x, look.y, b.z, C.z) && !swing && !cSmk) cand.unshift({x:b.x, y:b.y});
   // (v558, В76 ч.3) выход — на дистанцию своего оружия (медиана убийств им у про, wpnKillDist 280): с Five-SeveN / ПП — ближе, с Deagle /
   // AWP — не лезть вплотную; было — всегда ближайшая к врагу точка
   var wD = wpnKillDist(b)[0];
@@ -263,8 +297,8 @@ function contactTick(b){
   var sp = cand[0]; if(!sp) return;
   var tag = swing ? "contact:swing" : "contact:hold";
   // (v378) задача важнее контакта (бомба, сейв — арбитр места, setPost) — ноги остаются на ней, взгляд — на контакт
-  if(!setPost(b, sp, look, true, tag).ok){ contactSetContact(b, {x:C.x, y:C.y, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false}); b._contactT = tick; return; }
-  contactSetContact(b, {x:C.x, y:C.y, id:C.id, until: taskDeadline(b, sp, CONTACT_HOLD, b.walking), lock:true, pt:sp, tag:tag}); b._contactT = tick;   // (18.11) срок — от прихода на точку выхода (task)
+  if(!setPost(b, sp, look, true, tag).ok){ contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false, born: tick, viaSmoke: cSmk}); b._contactT = tick; return; }
+  contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: taskDeadline(b, sp, CONTACT_HOLD, b.walking), lock:true, pt:sp, tag:tag, born: tick, viaSmoke: cSmk}); b._contactT = tick;   // (18.11) срок — от прихода на точку выхода (task)
   taskKeep(b, 0, "contact"); taskSetProbeLock(b, 0); knowIntel(b, {x:look.x, y:look.y, tick:tick, src:"call"});
   if(swing && !C.own && b.nades && b.nades.flash > 0 && C.d > 150 && !hasLOS(b.x, b.y, look.x, look.y, b.z)){
     if(assignNade(b, "flash", look, "флешка под выход на врага рядом", {now:true, range:900, forC: nadeOwnerOf(b, C.id || null)}).ok){

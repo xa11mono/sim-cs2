@@ -130,7 +130,7 @@ function lookKnowCands(b){
   if(b._blind && tick < b._blind.until && b._blind.face && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "blind", pt: b._blind.face, sc: 3});
   if(b._flashDodge && tick < b._flashDodge.until && b._flashDodge.pt && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "flash-dodge", pt: b._flashDodge.pt, sc: 6});
   if(b._coverDir && tick < b._coverDir.until && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "cover", pt: cornerLook(b, b._coverDir.pt) || b._coverDir.pt, sc: 1});
-  if(b._spam && tick < b._spam.until) out.push({lvl: LOOK_LEVEL.fight, kind: "spam", pt: b._spam.pt, sc: (b._spam.wb || b._spam.urgent) ? 8 : 2});
+  if(b._spam && tick < b._spam.until) out.push({lvl: LOOK_LEVEL.fight, kind: "spam", pt: b._spam.pt, sc: (b._spam.wb || b._spam.urgent) ? 10 : 8});
   if(lookContactFresh(b) && !(b._contact && b._contact.id && typeof teamBot === "function" && teamBot(b._contact.id) && !teamBot(b._contact.id).alive) && !ignoredShooter(b, b._contact.id)){
     var cAim = (b._lastEnemyAim && b._lastEnemyAim.id === b._contact.id && tick - b._lastEnemyAim.at <= LOOK_FRESH) ? b._lastEnemyAim.aimH : undefined;
     add(LOOK_LEVEL.fight, "contact", {x: b._contact.x, y: b._contact.y, z: b._contact.z, aimHeight: cAim, id: b._contact.id, age: 0, commit: true}, 3);

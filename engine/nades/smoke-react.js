@@ -100,8 +100,11 @@ function blindBullet(b, pt){
       var dO = dz > 40 ? DM.hypot(dG, dz * 0.85) : dG;
       var los = dz <= 70 && hasLOS(o.x, o.y, b.x, b.y, o.z, b.z), hr = (los ? GUN_HEAR_OPEN : GUN_HEAR_WALL) * (w.silenced ? 0.55 : 1);
       if(o !== sv && dO >= hr) return;
+      var oEz = visBotZ(o) + (o.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+      var bEzS = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+      var viaSmoke = !!(los && typeof smokeBlocks === "function" && smokes.length && smokeBlocks(o.x, o.y, b.x, b.y, oEz, bEzS));
       var hp = hearPos(o, b.x, b.y, tick*17 + o.id.charCodeAt(0)*7 + (b.nextShotTick|0), !los, b.z) || {x:b.x, y:b.y};
-      knowHear(o, {x:hp.x, y:hp.y, z:b.z, tick:tick, team:b.team, src:b.id, kind: o === sv ? "hit" : "shots", occl:!los}); });
+      knowHear(o, {x:hp.x, y:hp.y, z:b.z, tick:tick, team:b.team, src:b.id, kind: o === sv ? "hit" : "shots", occl:!los, viaSmoke:viaSmoke}); });
     return true;
   } finally {
     simEvOut(_ev);
@@ -152,7 +155,7 @@ function smokeSpamTick(){
     // (v272, просьба владельца 13.10) попали сквозь дым — откуда, бот знает (урон + звук выстрела, как живой игрок):
     // отвечает очередью в ту точку после своей реакции, даже на ходу. У про 8,9 % фрагов — сквозь смок (88 демок)
     var tSnds = typeof threatSounds === "function" ? threatSounds(b, CONTACT_AGE*TICK_HZ, ["hit", "plant", "defuse", "steps", "water", "shots"]) : (b.heardSound ? [b.heardSound] : []);
-    var hs = tSnds.filter(function(q){ return q.kind === "hit" && tick - q.tick < TICK_HZ; })[0] || null;
+    var hs = tSnds.filter(function(q){ return (q.kind === "hit" || (q.kind === "shots" && q.viaSmoke)) && tick - q.tick < TICK_HZ; })[0] || null;
     var bEzSp = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
     var hsS = hs && DM.hypot(hs.x-b.x, hs.y-b.y) < 900 && hasLOS(b.x, b.y, hs.x, hs.y, b.z, hs.z) ?
       smokes.filter(function(s){
@@ -279,8 +282,11 @@ function wallbangBullet(b, pt, trace){
       var hr = (los ? GUN_HEAR_OPEN : GUN_HEAR_WALL) * (w.silenced ? 0.55 : 1);
       var dO = dz > 40 ? DM.hypot(DM.hypot(o.x - b.x, o.y - b.y), dz * 0.85) : DM.hypot(o.x - b.x, o.y - b.y);
       if(o !== sv && dO >= hr) return;
+      var oEz = visBotZ(o) + (o.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+      var bEzW = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+      var viaSmoke = !!(los && typeof smokeBlocks === "function" && smokes.length && smokeBlocks(o.x, o.y, b.x, b.y, oEz, bEzW));
       var hp = hearPos(o, b.x, b.y, tick * 19 + Math.round(o.x) * 7 + (b.nextShotTick | 0), !los, b.z) || {x: b.x, y: b.y};
-      knowHear(o, {x: hp.x, y: hp.y, z: b.z, tick: tick, team: b.team, src: b.id, kind: o === sv ? "hit" : "shots", occl: !los});
+      knowHear(o, {x: hp.x, y: hp.y, z: b.z, tick: tick, team: b.team, src: b.id, kind: o === sv ? "hit" : "shots", occl: !los, viaSmoke: viaSmoke});
     });
     return true;
   } finally {

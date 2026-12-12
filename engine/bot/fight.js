@@ -340,7 +340,15 @@ function fightCycleTick(b, busy){
       if(DV && DV.sees && !DV.win){ c0 = fightCover(b, e, peekQ(D.shift, fightRand(b, 2)), tw) || fightCover(b, e, D.shift[4], tw); DV = duelEval(b, F, c0); }
       // размен выигрываю (или до укрытия дольше, чем меня убьют — уйти не успею) — стреляю дальше; следующая оценка — через время реакции
       if(DV && !DV.sees && F.pk === "short" && F.cx != null){ F.pk = null; F.ph = "off"; F.mv = 0; F.until = tick + Math.round(peekQ(D.pause, fightRand(b, 14))*TICK_HZ); fcWhy(b, "короткий пик: врага не видно — назад"); return; }   // (Д30)
-      if(DV && !DV.sees){ F.until = tick + 4; return; }   // врага не видно — стрелять не в кого: держит угол на линии (где появится), не отходит; бой кончится по «враг пропал» выше
+      if(DV && !DV.sees){
+        var smkSep = smokes && smokes.length && typeof smokeBlocks === "function" && smokeBlocks(b.x, b.y, e.x, e.y, visBotZ(b) + VIS_EYE.stand, visBotZ(e) + VIS_EYE.stand);
+        if(smkSep){
+          var cSmkF = fightCover(b, e, peekQ(D.shift, fightRand(b, 2)), tw) || fightCover(b, e, D.shift[4], tw);
+          if(cSmkF){ F.ph = "off"; F.mv = 0; F.cx = cSmkF.x; F.cy = cSmkF.y; F.ax = b.baseX; F.ay = b.baseY; F.own = false; F.until = tick + Math.round(peekQ(D.pause, fightRand(b, 3))*TICK_HZ); fcWhy(b, "враг за смоком — ушёл за укрытие"); return; }
+          fcEnd(b, "враг за смоком"); return;
+        }
+        F.until = tick + 4; return;
+      }   // врага не видно — стрелять не в кого: держит угол на линии (где появится), не отходит; бой кончится по «враг пропал» выше
       if(DV && DV.sees && (DV.win || (DV.trapped && !b._reloading && b.ammo > 0))){ F.until = tick + Math.max(b.reactionTicks || 1, 8); fcWhy(b, DV.win ? "остался: размен мой" : "остался: уйти не успею");
         if(!b._fcD || tick - b._fcD > 4*TICK_HZ){ b._fcD = tick; logEvent(b.id+": "+(DV.win ? "размен мой" : "уйти не успею")+" (мне до фрага "+DV.mine.toFixed(2)+" с, им "+DV.theirs.toFixed(2)+" с, до укрытия "+(DV.ret < 99 ? DV.ret.toFixed(2) : "—")+" с) — стреляю дальше"); }
         return; }

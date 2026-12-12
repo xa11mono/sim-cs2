@@ -551,7 +551,7 @@ function tBrainExecute(K){
       K.tt.bombEsc = null;
     };
     if(carrier && carrier.alive && !carrier.planting && ready(carrier)){
-      if(DM.hypot(carrier.x-K.site.x, carrier.y-K.site.y) < 500) choosePlant(K.tt);
+      if(!plantSpotState(K.tt, carrier).ok || DM.hypot(carrier.x-K.site.x, carrier.y-K.site.y) < 500) choosePlant(K.tt);
       var bwNow = carrierWaitState(K, carrier);
       var ppt = K.tt.plantPick ? K.tt.plantPick.pt : K.plantPt;
       var cm = K.ts.filter(function(o){ return o !== carrier && o.alive && o.tRole !== "lurker"; });
@@ -601,7 +601,12 @@ function tBrainExecute(K){
       });
       var setPlantGoal = function(){
         var rPl = setPost(carrier, ppt, K.g.ctEntry, true, "plantspot");
-        if(!rPl.ok && ppt !== K.plantPt) rPl = setPost(carrier, K.plantPt, K.g.ctEntry, true, "plantspot");
+        if(!rPl.ok && ppt !== K.plantPt){
+          rPl = setPost(carrier, K.plantPt, K.g.ctEntry, true, "plantspot");
+          if(rPl.ok && canPlantAt(K.tt.site, K.plantPt.x, K.plantPt.y)){
+            K.tt.plantPick = { pt: { x: K.plantPt.x, y: K.plantPt.y }, kind: "def", postPlan: [], t: tick };
+          }
+        }
         if(rPl.ok){ bwNow.plantAt = tick; bwNow.waitSince = 0; return true; }
         stagePost([carrier], K.tt.site);
         return false;
