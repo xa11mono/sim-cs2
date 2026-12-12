@@ -19,6 +19,7 @@ function buyPhase(){
     if(type === "full" || type === "force" || type === "half") teamAwp(team, type);   // (В142, v578) и на форсе — по доле про
     if(type === "full" || type === "force" || type === "half") teamDrops(team, type);
     if(teamEco[team]) teamEco[team]._tnp = null;
+    if(typeof teamNadePlan === "function") teamNadePlan(team, type);
     var spent = 0;
     bots.filter(function(b){ return b.team === team; }).forEach(function(b){ npRoundStart(b); });
     bots.filter(function(b){ return b.team === team; }).forEach(function(b, i){ spent += buyForPlayer(b, type, i); });

@@ -101,7 +101,7 @@ var PRO_SPOTS = MAP.pro.spots;
 var PSN = {R:120, occ:45, maxOff:1.05, open:60};   // open — (v530) px открытого вида по направлению угла, проектное число (половина R)
 var PSN_TAGS = /^(rebal|anchor|rotator|mid$|set:|clutch|stage|lurkStage|lurk$|awpline|postplant|repos:fallback|repos:back|sitehold|rotateHold|midcover|cts:|stack)/;
 function proSnap(b, pt, look, tag){
-  if(!PSN_TAGS.test(tag || "")) return null;
+  if(!PSN_TAGS.test(tag || "") || /:lu$/.test(String(tag || ""))) return null;
   var layer = b.team + "|" + (bomb && bomb.state === "planted" ? "post" : "pre");
   var key = layer+"|"+tag+"|"+Math.round(pt.x/8)+","+Math.round(pt.y/8)+"|"+(look ? Math.round(look.x/40)+","+Math.round(look.y/40) : "");
   if(b._psK === key && b._psR === roundNum && b._psM === matchNum) return b._psV;
@@ -209,7 +209,7 @@ var TASK_PROP = {
   // (17.11, владелец к видео CT4: «бежит, не добегая разворачивается — туда-сюда»; дубль №5) короткая остановка своего — бросок с лайнапа,
   // подбор, точка маршрута — не занимает чужое место (spotTaken «post» и личное место по посту, 350); сам свой, стоящий там, — занимает
   briefStop:        /^(lineup|pickup|fetch|route)/,
-  exactSpot:        /^(plantspot|defuse|lineup|pickup|fetch|stopplant|antidefuse|ladder|smokeWait|route|sbGo|ambush$|probeHide$|probe[ABM]$)/,   // (19.11, К1) засада / засел — точка укрытия как есть (сдвиг уводил на балкон к врагу, м3 р4)   // (v552) приказ песочницы — точно   // точное место: точку не сдвигают от своего (task)
+  exactSpot:        /^(plantspot|defuse|lineup|pickup|fetch|stopplant|antidefuse|ladder|smokeWait|route|sbGo|ambush$|probeHide$|probe[ABM]$|stage[AB]:lu$)/,   // (19.11, К1) засада / засел — точка укрытия как есть (сдвиг уводил на балкон к врагу, м3 р4)   // (v552) приказ песочницы — точно   // точное место: точку не сдвигают от своего (task)
   // (v529) проверки чужой задачи по ОДНОМУ имени (механика смотрит на задачу, которую ставит не она) — 19 мест в 10 файлах, без изменений:
   midTask:          /^tmid$/,        // пробы / «проверено — пусто»: задача мида T (lurker)
   waitsAhead:       /:ahead$/,       // IGL: стадия «жду впереди» (igl)
@@ -253,7 +253,7 @@ var TASK_LEVEL = [   // сверху — важнее; первая подход
   {lv:6,  kind:"перестановка в бою", re:/^(repos|probeHide$|ambush$|backstab$)/},   // (К1/К2, 18.11; v653 Ф4A) засада / заход в спину ниже contact — бой перебивает засаду
   {lv:5,  kind:"команда",            re:/^(fill$|rotateHold|fetchCover|bombEscort|bombWait|coverplant|flank\d$|probeInfo$)/},   // (19.11) проба вглубь CT — её перебивала перестановка на сайте (rebal, 3) через 1,5 с (м3 р7)   // (п.20 владельца 29.10: фланг CT
   // «из-за частого перебивания путей… нет захода в спину» — был уровнем 1, его перебивало и ожидание у дыма) фланг — задача команды
-  {lv:4,  kind:"гранаты/ожидания",   re:/^(lineup|smokeWait|smokeLine|utilWait|utilHold)$/},
+  {lv:4,  kind:"гранаты/ожидания",   re:/^(lineup|smokeWait|smokeLine|utilWait|utilHold|stage[AB]:lu)/},
   {lv:3,  kind:"личная перестановка",re:/^(pickup$|probe|rebal|shift$|earlyPeek|midcover)/},
   {lv:2,  kind:"маршрут",            re:/^route:/},
   {lv:1,  kind:"пост роли",          re:/(?:)/}
@@ -323,6 +323,10 @@ function taskCanSet(b, tag){
       if(dExFrom <= 220 || T.tag === "lineup:exec") return false;
     }
     return true;
+  }
+  if((b.nadeTask && !b.nadeTask.here) || /^lineup\b|^(?:stage[AB]):lu$/.test(String(T.tag || ""))){
+    var sameGroup = tb === T.tb || (b.nadeTask && /^lineup\b|^(?:stage[AB]):lu$/.test(String(tag || "")));
+    if(lv <= 4 && !sameGroup) return false;
   }
   if(lv < T.lv) return false;                      // ниже — ждёт, пока текущая кончится
   var emOv = (b._sawEnemy || (b._hurtT != null && tick - b._hurtT < 16)) &&
@@ -469,7 +473,8 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
     if(!dk || !pt || !detourOk(b, dk, evalTravel(b, pt).sec)) return {ok: false, why: dk ? "отклонение не успевает" : "занято задачей уровня не ниже", lv: lv};
     detourStart(b, dk, tag, DETOUR_MAX[dk]); }
   var tagB = taskTagB(tag);
-  var psn = (hold && pt && !taskProp(tag, "lineupTask")) ? proSnap(b, pt, look, tag) : null;
+  var isLuStage = /:lu$/.test(String(tag || ""));
+  var psn = (hold && pt && !taskProp(tag, "lineupTask") && !isLuStage) ? proSnap(b, pt, look, tag) : null;
   // (v520, отметки владельца 09.11 м200 р1/р3: мидер у Window и NiKo у Hole — точку уводило к месту про, откуда не видно того, что держит пост:
   // (824,857) → (838,867), Mid виден → не виден) место про — только если оттуда точка взгляда поста видна не хуже, чем с выбранной
   if(psn && look){
@@ -484,7 +489,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   if(psn){ pt = psn.pt; spreadIdx = 0; }
   // (владелец 18.11: «чинить механику целиком») место про (из демок: пост-плант, места CT — pt0.pro; привязка к месту про — psn) — точное: сдвиги
   // «ради обзора» и «от своего» его не трогают (кто где стоит — решает раздача мест про). Было: только пост-плант (тег postplant:pro)
-  var exact = taskProp(tag, "exactSpot") || !!(pt0 && pt0.pro) || !!psn;
+  var exact = taskProp(tag, "exactSpot") || isLuStage || !!(pt0 && pt0.pro) || !!psn;
   // (00_PLAN п.3а, 05.11, прогон 173: Mirage — «держать бомбу» / «мало HP» у Vent на (845, 807), за краем пола, — бот упирался или его
   // переносило по кругу) точка поста — на полу: вне навмеша — ближайшая точка ближайшего участка (в 40 ед., как перенос navSnap)
   if(pt && !navAt(pt.x, pt.y, pt.z)){
@@ -508,7 +513,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // Мидер вставал за стену Window, NiKo — в Hole, откуда Top Mid не виден) одно место для всех: пост с точкой взгляда, откуда её не видно, —
   // на ближайшую точку рядом (≤ POST_VIEW_R, тот же этаж), откуда видно; нет такой — как выбрано. Точные места (бомба, лайнап, подбор,
   // маршрут) — как есть
-  var checkView = hold && look && pt && !taskProp(tag, "lineupTask") && !/^(plantspot|defuse|route:)/.test(String(tag));
+  var checkView = hold && look && pt && !taskProp(tag, "lineupTask") && !isLuStage && !/^(plantspot|defuse|route:)/.test(String(tag));
   if(checkView && ((!exact && !hasLOS(pt.x, pt.y, look.x, look.y, pt.z, look.z)) || !postSpotValid3D(pt, look, b.z))){ var pv = postViewPoint(pt, look); if(pv) pt = Object.assign({}, pt, {x:pv.x, y:pv.y, z:pv.z}); }
   // (v583a, шаг 2, «прыгающие посты»: 80 эпизодов на 4 матча, 61 — та же задача и та же точка задачи, место сдвигалось само) пост — это
   // задача и её точка (pt0), а не итоговое место: итоговое сдвигают взгляд (место про, «откуда видно точку взгляда»), и каждый новый взгляд
@@ -522,7 +527,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // (v260, В3) та же точка и задача — путь не сбрасываем, но новое направление взгляда принимаем
   // (v570) та же точка — пост держится, но если после сдвига туда же встал свой (его пост поставлен позже — сдвиг считался без него), один
   // из двоих (у кого id больше) считает место заново: было — двое CT на охоте в одной точке (1026, 1493) до конца раунда
-  var strictPin = !!(taskProp(tag, "lineupTask") || /^(plantspot|defuse|route:|boost)/.test(String(tag)) || b._boost);
+  var strictPin = !!(taskProp(tag, "lineupTask") || isLuStage || /^(plantspot|defuse|route:|boost)/.test(String(tag)) || b._boost);
   var exactStack = function(px, py, pz, checkIdOrder){
     return bots.some(function(o){
       if(o === b || !o.alive || o.team !== b.team || !o.post) return false;

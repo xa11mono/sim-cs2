@@ -1,0 +1,686 @@
+{
+  "schema": "v654-browser-perf-v1",
+  "generatedAt": "2026-12-12T14:23:14.257Z",
+  "preliminary": true,
+  "args": {
+    "url": "http://127.0.0.1:8081",
+    "maps": [
+      "mirage",
+      "ancient"
+    ],
+    "durationSec": 30,
+    "modes": [
+      "worker-2d",
+      "main-2d"
+    ],
+    "out": "C:\\Projects\\sim-cs2-v647a\\scratch\\v653-intelligence-audit\\rebuild\\v654-audit\\PERF_BROWSER_BLOCK1.json"
+  },
+  "results": [
+    {
+      "map": "mirage",
+      "mode": "worker-2d",
+      "url": "http://127.0.0.1:8081/mirage-radar.html?worker=1",
+      "durationSec": 30,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2081,
+      "liveFrames": 2062,
+      "avgFps": 69.3,
+      "low1Fps": 45.9,
+      "low01Fps": 15,
+      "frameTimeMs": {
+        "avg": 14.44,
+        "p1Avg": 21.78,
+        "p01Avg": 66.55,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 16.8,
+        "max": 66.6
+      },
+      "rafWorkMs": {
+        "avg": 0.64,
+        "p95": 1.1,
+        "p99": 2.2,
+        "max": 65.4
+      },
+      "thresholds": {
+        "over16": 1111,
+        "over25": 2,
+        "over33": 2,
+        "over50": 2,
+        "over100": 0,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 337,
+        "staleTickPct": 16.34,
+        "maxStaleTickRun": 10,
+        "maxTickJump": 7,
+        "motionJitter": {
+          "jump1": 1582,
+          "jump2": 130,
+          "jump3plus": 12
+        },
+        "stateAgeMs": {
+          "avg": 14.42,
+          "p95": 14.6,
+          "p99": 114.7,
+          "max": 403.8
+        },
+        "freezeSpans": {
+          "maxMs": 407,
+          "over33": 15,
+          "over50": 7,
+          "over100": 4,
+          "over200": 2
+        },
+        "simRealDriftMs": 431.6
+      },
+      "wkStat": {
+        "msgs": 1728,
+        "avgEncMs": 5.333,
+        "maxEncMs": 170.3,
+        "over16": 25,
+        "over33": 9,
+        "over50": 7,
+        "avgBytes": 122419,
+        "maxBytes": 7213242
+      },
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 169.88
+          },
+          {
+            "t": 5,
+            "usedMB": 125.52
+          },
+          {
+            "t": 10,
+            "usedMB": 143.79
+          },
+          {
+            "t": 15,
+            "usedMB": 160.08
+          },
+          {
+            "t": 20,
+            "usedMB": 163.77
+          },
+          {
+            "t": 25,
+            "usedMB": 226.87
+          },
+          {
+            "t": 30,
+            "usedMB": 278.12
+          }
+        ],
+        "growthMB": 108.24
+      },
+      "fatal": false,
+      "endTick": 1953,
+      "top20HeavyFrames": [
+        {
+          "dtMs": 66.6,
+          "workMs": 0.6,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 66.5,
+          "workMs": 0.9,
+          "tick": 1622,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.7,
+          "workMs": 65.4,
+          "tick": -1,
+          "mod640": false
+        }
+      ]
+    },
+    {
+      "map": "mirage",
+      "mode": "main-2d",
+      "url": "http://127.0.0.1:8081/mirage-radar.html?worker=0",
+      "durationSec": 30,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2069,
+      "liveFrames": 0,
+      "avgFps": 68.8,
+      "low1Fps": 26.6,
+      "low01Fps": 9.2,
+      "frameTimeMs": {
+        "avg": 14.53,
+        "p1Avg": 37.57,
+        "p01Avg": 108.35,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 66.7,
+        "max": 116.7
+      },
+      "rafWorkMs": {
+        "avg": 3.04,
+        "p95": 8.5,
+        "p99": 13.8,
+        "max": 109.7
+      },
+      "thresholds": {
+        "over16": 1108,
+        "over25": 10,
+        "over33": 6,
+        "over50": 5,
+        "over100": 1,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 0,
+        "staleTickPct": 0,
+        "maxStaleTickRun": 0,
+        "maxTickJump": 0,
+        "motionJitter": {
+          "jump1": 0,
+          "jump2": 0,
+          "jump3plus": 0
+        },
+        "stateAgeMs": {
+          "avg": 13507.26,
+          "p95": 28246.6,
+          "p99": 29712.4,
+          "max": 30069.6
+        },
+        "freezeSpans": {
+          "maxMs": 0,
+          "over33": 0,
+          "over50": 0,
+          "over100": 0,
+          "over200": 0
+        },
+        "simRealDriftMs": null
+      },
+      "wkStat": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 174.97
+          },
+          {
+            "t": 5,
+            "usedMB": 117.98
+          },
+          {
+            "t": 10,
+            "usedMB": 122.62
+          },
+          {
+            "t": 15,
+            "usedMB": 166.2
+          },
+          {
+            "t": 20,
+            "usedMB": 185.36
+          },
+          {
+            "t": 25,
+            "usedMB": 256.29
+          },
+          {
+            "t": 30,
+            "usedMB": 222.58
+          }
+        ],
+        "growthMB": 47.61
+      },
+      "fatal": false,
+      "endTick": 1957,
+      "top20HeavyFrames": [
+        {
+          "dtMs": 116.7,
+          "workMs": 21.4,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 100,
+          "workMs": 26.2,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 66.7,
+          "workMs": 16,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 66.7,
+          "workMs": 21,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 66.6,
+          "workMs": 0.7,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 33.4,
+          "workMs": 13.8,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 33.3,
+          "workMs": 0.1,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 33.3,
+          "workMs": 10.6,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 33.3,
+          "workMs": 12.5,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 33.3,
+          "workMs": 11.3,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.8,
+          "workMs": 20.4,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.8,
+          "workMs": 29.2,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.7,
+          "workMs": 70.8,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.7,
+          "workMs": 21.3,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.7,
+          "workMs": 74.5,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 109.7,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 21.7,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 17.3,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 0,
+          "workMs": 32,
+          "tick": -1,
+          "mod640": false
+        }
+      ]
+    },
+    {
+      "map": "ancient",
+      "mode": "worker-2d",
+      "url": "http://127.0.0.1:8081/ancient-radar.html?worker=1",
+      "durationSec": 30,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2051,
+      "liveFrames": 2029,
+      "avgFps": 68.2,
+      "low1Fps": 51.9,
+      "low01Fps": 24,
+      "frameTimeMs": {
+        "avg": 14.67,
+        "p1Avg": 19.29,
+        "p01Avg": 41.65,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 16.8,
+        "max": 50
+      },
+      "rafWorkMs": {
+        "avg": 0.62,
+        "p95": 1.2,
+        "p99": 2.3,
+        "max": 54.5
+      },
+      "thresholds": {
+        "over16": 1108,
+        "over25": 2,
+        "over33": 1,
+        "over50": 0,
+        "over100": 0,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 296,
+        "staleTickPct": 14.59,
+        "maxStaleTickRun": 7,
+        "maxTickJump": 6,
+        "motionJitter": {
+          "jump1": 1586,
+          "jump2": 137,
+          "jump3plus": 9
+        },
+        "stateAgeMs": {
+          "avg": 14.94,
+          "p95": 15.1,
+          "p99": 99,
+          "max": 405.3
+        },
+        "freezeSpans": {
+          "maxMs": 408.2,
+          "over33": 15,
+          "over50": 6,
+          "over100": 3,
+          "over200": 1
+        },
+        "simRealDriftMs": 392.5
+      },
+      "wkStat": {
+        "msgs": 1736,
+        "avgEncMs": 4.547,
+        "maxEncMs": 128.3,
+        "over16": 26,
+        "over33": 8,
+        "over50": 6,
+        "avgBytes": 119052,
+        "maxBytes": 5714178
+      },
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 219.73
+          },
+          {
+            "t": 5,
+            "usedMB": 190.68
+          },
+          {
+            "t": 10,
+            "usedMB": 208.69
+          },
+          {
+            "t": 15,
+            "usedMB": 218.8
+          },
+          {
+            "t": 20,
+            "usedMB": 241.05
+          },
+          {
+            "t": 25,
+            "usedMB": 325.42
+          },
+          {
+            "t": 30,
+            "usedMB": 358
+          }
+        ],
+        "growthMB": 138.27
+      },
+      "fatal": false,
+      "endTick": 1964,
+      "top20HeavyFrames": [
+        {
+          "dtMs": 50,
+          "workMs": 0.6,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 33.3,
+          "workMs": 0.8,
+          "tick": 1637,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 54.5,
+          "tick": -1,
+          "mod640": false
+        }
+      ]
+    },
+    {
+      "map": "ancient",
+      "mode": "main-2d",
+      "url": "http://127.0.0.1:8081/ancient-radar.html?worker=0",
+      "durationSec": 30,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2038,
+      "liveFrames": 0,
+      "avgFps": 67.7,
+      "low1Fps": 28.5,
+      "low01Fps": 10,
+      "frameTimeMs": {
+        "avg": 14.77,
+        "p1Avg": 35.09,
+        "p01Avg": 99.95,
+        "p95": 16.8,
+        "p99": 16.8,
+        "p999": 50.1,
+        "max": 100
+      },
+      "rafWorkMs": {
+        "avg": 2.66,
+        "p95": 7.2,
+        "p99": 12.1,
+        "max": 109.4
+      },
+      "thresholds": {
+        "over16": 1094,
+        "over25": 8,
+        "over33": 7,
+        "over50": 4,
+        "over100": 0,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 0,
+        "staleTickPct": 0,
+        "maxStaleTickRun": 0,
+        "maxTickJump": 0,
+        "motionJitter": {
+          "jump1": 0,
+          "jump2": 0,
+          "jump3plus": 0
+        },
+        "stateAgeMs": {
+          "avg": 13662.58,
+          "p95": 28378.1,
+          "p99": 29761.8,
+          "max": 30115.9
+        },
+        "freezeSpans": {
+          "maxMs": 0,
+          "over33": 0,
+          "over50": 0,
+          "over100": 0,
+          "over200": 0
+        },
+        "simRealDriftMs": null
+      },
+      "wkStat": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 200.05
+          },
+          {
+            "t": 5,
+            "usedMB": 228.27
+          },
+          {
+            "t": 10,
+            "usedMB": 194.2
+          },
+          {
+            "t": 15,
+            "usedMB": 200.58
+          },
+          {
+            "t": 20,
+            "usedMB": 240.09
+          },
+          {
+            "t": 25,
+            "usedMB": 278.05
+          },
+          {
+            "t": 30,
+            "usedMB": 250.03
+          }
+        ],
+        "growthMB": 49.98
+      },
+      "fatal": false,
+      "endTick": 1958,
+      "top20HeavyFrames": [
+        {
+          "dtMs": 100,
+          "workMs": 23.5,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 99.9,
+          "workMs": 26.4,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 83.4,
+          "workMs": 18.6,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 50.1,
+          "workMs": 11.3,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 50,
+          "workMs": 0.5,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 50,
+          "workMs": 12.9,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 33.4,
+          "workMs": 9.2,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 33.3,
+          "workMs": 8.9,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.7,
+          "workMs": 19.7,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.7,
+          "workMs": 53.8,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 24,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 25.4,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 109.4,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 22.8,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 34.1,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 17.5,
+          "tick": -1,
+          "mod640": false
+        },
+        {
+          "dtMs": 16.6,
+          "workMs": 57.2,
+          "tick": -1,
+          "mod640": false
+        }
+      ]
+    }
+  ]
+}

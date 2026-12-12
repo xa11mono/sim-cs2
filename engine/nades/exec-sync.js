@@ -87,7 +87,7 @@ function exuScan(tt){
       var it = t.exu != null ? E.items[t.exu] : null;
       if(!it){
         var tz = t.z != null ? t.z : (typeof navOnlyZ === "function" ? navOnlyZ(t.x, t.y) : null);
-        var isCrit = t.type === "smoke" ? exuCritical(tt.site, t.x, t.y) : !!(t.comboId && t.type === "flash" && (mode === "pop" || !!t.peekFor));
+        var isCrit = t.type === "smoke" ? (((!!(t.comboId || t.exec)) && t.source !== "insta") || exuCritical(tt.site, t.x, t.y)) : !!(t.comboId && t.type === "flash" && (mode === "pop" || !!t.peekFor));
         var nextId = ++E.n;
         it = {
           id: nextId,
@@ -224,7 +224,7 @@ function exuThrown(b, nd){
       var nextId0 = ++E0.n, tz0 = t.z != null ? t.z : (typeof navOnlyZ === "function" ? navOnlyZ(t.x, t.y) : null);
       var mode0 = (tt && tt._execPlan && tt._execPlan.mode) || (tt && tt.tac && tt.tac.style) || "exec";
       var site0 = t.site || (tt && tt.site) || null;
-      var isCrit0 = t.type === "smoke" ? (site0 ? exuCritical(site0, t.x, t.y) : true) : !!(t.comboId && t.type === "flash" && (mode0 === "pop" || !!t.peekFor));
+      var isCrit0 = t.type === "smoke" ? (((!!(t.comboId || t.exec)) && t.source !== "insta") || (site0 ? exuCritical(site0, t.x, t.y) : true)) : !!(t.comboId && t.type === "flash" && (mode0 === "pop" || !!t.peekFor));
       foundIt = {
         id: nextId0, grenade_instance_id: "G-" + matchNum + "-" + roundNum + "-" + nextId0,
         type: t.type, x: t.x, y: t.y, ez: tz0,
@@ -524,10 +524,24 @@ function exuGate(tt){
   var E = exuCur(), wait = null, eta = 0;
   var mode = (tt._execPlan && tt._execPlan.mode) || (tt.tac && tt.tac.style) || "exec";
   var hasIntentNades = !!(tt && tt.comboIntent && tt.comboIntent.comboId && Array.isArray(tt.comboIntent.slots) && tt.comboIntent.slots.some(function(cs){ return cs && cs.trigger !== "insta"; }));
+  var hasComboSmokeIntent = !!(tt && tt.comboIntent && tt.comboIntent.comboId && Array.isArray(tt.comboIntent.slots) && tt.comboIntent.slots.some(function(cs){ return cs && cs.type === "smoke" && cs.trigger !== "insta"; }));
+  var liveTeamSmoke = bots.some(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && b.nades && b.nades.smoke > 0; });
+  var notRush = !tt || !tt.tac || tt.tac.style !== "rush";
+  var inSetupWait = !!(tt && tt.phase === "setup" && (tt.execTick == null || tick - tt.execTick < 4 * TICK_HZ));
+  var hasAnyExuSmoke = Object.keys(E.items).some(function(k){
+    var itS = E.items[k];
+    return itS && itS.site === tt.site && itS.type === "smoke" && itS.state !== "failed";
+  });
   if(hasIntentNades && (!tt._execPlan || !tt._execPlan.slots || !tt._execPlan.slots.length)){
     var exAgeWait = tt.execStart != null ? (tick - tt.execStart) : 0;
-    if((tt.phase === "execute" || (typeof preExecNow === "function" && preExecNow(tt))) && exAgeWait < Math.round(2.5 * TICK_HZ)){
+    if(notRush && (inSetupWait || ((tt.phase === "execute" || (typeof preExecNow === "function" && preExecNow(tt))) && exAgeWait < Math.round(2.5 * TICK_HZ)))){
       return {go: false, why: "готовим раскидку перед выходом", eta: tick + TICK_HZ};
+    }
+  }
+  if(hasComboSmokeIntent && liveTeamSmoke && !hasAnyExuSmoke){
+    var exAgeSm = tt.execStart != null ? (tick - tt.execStart) : 0;
+    if(notRush && (inSetupWait || ((tt.phase === "execute" || (typeof preExecNow === "function" && preExecNow(tt))) && exAgeSm < Math.round(2.5 * TICK_HZ)))){
+      return {go: false, why: "готовим смоки комбо", eta: tick + 2 * TICK_HZ};
     }
   }
   var minSmokeRem = Infinity, activeSmokeCount = 0;

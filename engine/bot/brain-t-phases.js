@@ -192,11 +192,7 @@ function tBrainSetup(K){
           var sinceSetup = tick - roundStartTick;
           mem.forEach(function(o){
             if(sinceSetup <= 9 * TICK_HZ){
-              if(o.nadeTask && o.nadeTask.source === "insta" && o.nadeTask.from){
-                routeDrop(o); stageSetStageInfo(o, null);
-                groupPost([o], walk(o.nadeTask.from), o.nadeTask.to ? walk(o.nadeTask.to) : lk, "lineup", { team: "T", rMax: 32, minGap: 20 });
-                return;
-              }
+              if(o.nadeTask && (o.nadeTask.source === "insta" || o.nadeTask.exec)) return;
               var myInsta = ciSlots.filter(function(sl){
                 if(!sl || !sl.from) return false;
                 var lidI = sl.naiId || sl.lid;
@@ -208,7 +204,8 @@ function tBrainSetup(K){
               })[0] || null;
               if(myInsta && DM.hypot(o.x - myInsta.from.x, o.y - myInsta.from.y) <= 420){
                 routeDrop(o); stageSetStageInfo(o, null);
-                groupPost([o], walk(myInsta.from), myInsta.to ? walk(myInsta.to) : lk, "stage" + K.tt.site + ":lu", { team: "T", rMax: 36, minGap: 24 });
+                var rInLu = setPost(o, walk(myInsta.from), myInsta.to ? walk(myInsta.to) : lk, true, "stage" + K.tt.site + ":lu");
+                if(!rInLu || !rInLu.ok) stayMem.push(o);
                 return;
               }
             }
@@ -226,7 +223,8 @@ function tBrainSetup(K){
             if(!luSafeCar){ stayMem.push(o); return; }
             routeDrop(o); stageSetStageInfo(o, null);
             var luSpot = pickSpots("stLu" + o.id + roundNum + K.tt.site, ciSl.from, 1, { team: "T", rMax: 150, minGap: 40, hideFrom: [sTgtLu, K.g.ctEntry].filter(Boolean) })[0] || walk(ciSl.from);
-            groupPost([o], luSpot, ciSl.to || lk, "stage" + K.tt.site + ":lu", { team: "T", rMax: 90, minGap: 40, hideFrom: [sTgtLu, K.g.ctEntry].filter(Boolean) });
+            var rStLu = setPost(o, luSpot, ciSl.to || lk, true, "stage" + K.tt.site + ":lu");
+            if(!rStLu || !rStLu.ok) stayMem.push(o);
           });
           mem = stayMem;
           if(!mem.length) return;

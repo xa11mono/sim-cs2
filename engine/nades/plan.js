@@ -354,7 +354,7 @@ function teamNadePlan(team, rt){
     });
     var o = pool[0], ep = effectivePrice(o);
     if(ep === 0) carry[o.id][slotKey]--;
-    (plan[o.id] = plan[o.id] || []).push(it.t); (items[o.id] = items[o.id] || []).push({t:it.t, m:it.m, z:it.z || zone[o.id]});
+    (plan[o.id] = plan[o.id] || []).push(it.t); (items[o.id] = items[o.id] || []).push({t:it.t, m:it.m, z:it.z || zone[o.id], isInsta:!!it.isInsta});
     cost[o.id] = (cost[o.id]||0) + ep;
     if(it.from){ (botFroms[o.id] = botFroms[o.id] || []).push(it.from); }
     if(it.comboSlotIdx != null && intent && intent.slots && intent.slots[it.comboSlotIdx]){
@@ -453,7 +453,7 @@ function npBought(b, t, fromCarry){
   var bt = fromCarry ? roundStartTick : tick;
   var E = teamEco[b.team] || {}, cur = E._tnp && E._tnp.k.indexOf(matchNum+":"+roundNum+":") === 0;
   var L = (cur && E._tnp.items && E._tnp.items[b.id]) || [], i, fire = isFireNade(t);   // (v429) только план этого раунда (после смены сторон висел прошлый)
-  for(i = 0; i < L.length; i++) if((L[i].t === t || (fire && isFireNade(L[i].t))) && !L[i].got){ L[i].got = true; (b._nplan = b._nplan || []).push({t:t, m:L[i].m, z:L[i].z, lu:L[i].lu, boughtAt: bt}); return; }
+  for(i = 0; i < L.length; i++) if((L[i].t === t || (fire && isFireNade(L[i].t))) && !L[i].got){ L[i].got = true; (b._nplan = b._nplan || []).push({t:t, m:L[i].m, z:L[i].z, lu:L[i].lu, isInsta:!!L[i].isInsta, boughtAt: bt}); return; }
   var ex = npResolveExtra(b, t); ex.boughtAt = bt;
   (b._nplan = b._nplan || []).push(ex);
 }
@@ -486,7 +486,7 @@ function teamNadeTopUp(team, type){
       if(smHave >= needSm) return;
       var npArr = o._nplan || [];
       for(var ni = 0; ni < npArr.length && smHave < needSm; ni++){
-        if(npArr[ni].t === "smoke" && npArr[ni].m === "now"){ npArr[ni] = {t: npArr[ni].t, m: "exec", z: site, lu: null}; smHave++; }
+        if(npArr[ni].t === "smoke" && npArr[ni].m === "now" && !npArr[ni].isInsta){ npArr[ni] = {t: npArr[ni].t, m: "exec", z: site, lu: null}; smHave++; }
       }
     });
   }
@@ -574,7 +574,7 @@ function npCanUse(b, t, m, z, luGrp){
   var O = NP_ORDER[b.team];
   // (Г3, 04.11, разбор отметок п.9: T3 бросил запланированный смок Connector «себе» в бою — цель осталась без хозяина, её отдали лёркеру
   // за 1300 ед.) граната, закреплённая за целью лайнапа (lu), до конца своего момента — только для этой цели (её кидает лайнап, 390)
-  return L.some(function(it){ return (O[it.m] <= O[m] || (luGrp === "insta" && !it.lu)) && (!z || !it.z || it.z === z || luGrp === "*") && !(it.lu && luGrp !== "*" && (!luGrp || it.lu !== luGrp) && O[it.m] === O[m] && npLuOpen(it.lu)); });
+  return L.some(function(it){ return (O[it.m] <= O[m] || luGrp === "insta") && (!z || !it.z || it.z === z || luGrp === "*" || luGrp === "insta") && !(it.lu && luGrp !== "*" && luGrp !== "insta" && (!luGrp || it.lu !== luGrp) && O[it.m] === O[m] && npLuOpen(it.lu)); });
 }
 // (В142, v580) закреплённая за целью лайнапа граната держится за ней, пока окно этой цели открыто: CT по времени — до at + 12 с (lineups:
 // окно броска), T «сейчас» (инста / сетап) — пока идёт сетап. Окно прошло, лайнап не полетел — граната свободна (задержать, своя).
@@ -1416,7 +1416,7 @@ function naiPickAndAssign(team, pool, lu, whyPrefix, execFlag, npmOpt, luZOpt, i
   if(lu.type === "smoke" && smokeCovered(lu.to.x, lu.to.y, team, lu.to.z)) return null;
   var maxD = execFlag ? 720 : (isInsta ? 540 : 360), distMap = {};
   if(typeof luPhysicsValid === "function" && !luPhysicsValid(lu)) return null;
-  var reqTag = execFlag ? "lineup:exec" : "lineup";
+  var reqTag = (execFlag || isInsta) ? "lineup:exec" : "lineup";
   var cands = pool.filter(function(o){
     if(o.nadeTask || (o.nadeQueue && o.nadeQueue.length) || o._sawEnemy || o.planting || o.defusing) return false;
     if(execFlag && o.post && /^(plantspot|fetch|save|contact|tradeR)/.test(o.post.tag)) return false;
@@ -1424,7 +1424,7 @@ function naiPickAndAssign(team, pool, lu, whyPrefix, execFlag, npmOpt, luZOpt, i
     if(!taskCanSet(o, reqTag)) return false;
     if(!naiBotCanThrow(o, lu)) return false;
     var nt = isFireNade(lu.type) ? (fireNadeOwned(o) || lu.type) : lu.type;
-    if(!npCanUse(o, nt, npm, luZ, execFlag ? "*" : (isInsta ? "insta" : null))) return false;
+    if(!npCanUse(o, nt, npm, isInsta ? null : luZ, execFlag ? "*" : (isInsta ? "insta" : null))) return false;
     if(!isInsta && typeof luBehind === "function" && luBehind(o, lu.from)) return false;
     if(lu.type === "flash" && typeof flashTeammateRisk === "function" && flashTeammateRisk(o, lu.to, 96).severe) return false;
     if(isFireNade(nt) || nt === "he"){
@@ -1449,9 +1449,9 @@ function naiPickAndAssign(team, pool, lu, whyPrefix, execFlag, npmOpt, luZOpt, i
     var whyTxt = whyPrefix + " «" + (lu.origin ? lu.origin + " → " : "") + (lu.dest || LU_TYPE[realT] || realT) + "»";
     var res = assignNade(cand, realT, lu.to, whyTxt, {
       lineup: true, from: lu.from, until: tick + Math.max(8, Math.ceil(tSec + 5)) * TICK_HZ, notBefore: 0,
-      exec: !!execFlag, npm: npm, luZ: luZ,
-      site: execFlag ? ((team === "T" && teamTac.T) ? teamTac.T.site : (lu.site || null)) : ((lu.site && lu.site !== "any") ? lu.site : null),
-      planEpoch: (execFlag && team === "T" && teamTac.T) ? teamTac.T.planEpoch : null,
+      exec: !!execFlag, tag: reqTag, npm: npm, luZ: isInsta ? null : luZ,
+      site: (execFlag || isInsta) ? ((team === "T" && teamTac.T) ? teamTac.T.site : (lu.site || null)) : ((lu.site && lu.site !== "any") ? lu.site : null),
+      planEpoch: ((execFlag || isInsta) && team === "T" && teamTac.T) ? teamTac.T.planEpoch : null,
       luId: lu.naiId || lu.id || null,
       posTolPx: lu.posTolPx || null,
       aimYaw: lu.aim && lu.aim.yaw != null ? lu.aim.yaw : null,
@@ -1541,7 +1541,8 @@ function naiTacticalTickCT(ct, since){
 }
 function naiTacticalTickT(tt, carrier, since){
   var team = "T";
-  if(roundState !== "live" || tick % 16 !== 0 || !tt) return;
+  var fastInstaWin = !nadeFlags.naiTInsta && since >= 0 && since <= 2 * TICK_HZ && (since <= 4 || tick % 4 === 0);
+  if(roundState !== "live" || !tt || (tick % 16 !== 0 && !fastInstaWin)) return;
   if(typeof naiIndex !== "function" || !naiIndex().lineups.length) return;
   var ts = bots.filter(function(o){
     if(o.team !== team) return false;
@@ -1560,24 +1561,26 @@ function naiTacticalTickT(tt, carrier, since){
         var luS = naiLineupById(sl.naiId || sl.lid);
         if(!luS) return;
         var lidKey = luS.naiId || luS.id;
-        if(nadeFlags["naiInsta_" + lidKey]) return;
-        // Кандидаты по спавну: кто стоит прямо на этой точке спавна (<= 64u, даже entry/carrier), иначе плановый владелец и свободные не-люрки
+        if(nadeFlags["naiInsta_" + lidKey]){ comboInstaCount++; return; }
+        // Кандидаты по спавну: #1 кто стоит прямо на этой точке спавна (<= 80u, даже entry/carrier), #2 plannedOwner, #3 ближайший T (<= 520u)
         var poolI = ts.filter(function(o){
           var dSp = DM.hypot(o.x - luS.from.x, o.y - luS.from.y);
-          if(dSp <= 64) return true;
+          if(dSp <= 80) return true;
           if(o.tRole === "lurker" || (carrier && carrier === o)) return false;
-          return dSp <= 480;
+          return dSp <= 520;
         }).sort(function(a, c){
           var da = DM.hypot(a.x - luS.from.x, a.y - luS.from.y), dc = DM.hypot(c.x - luS.from.x, c.y - luS.from.y);
-          var sa = da <= 64 ? 0 : (sl.plannedOwner === a.id ? 1 : 2);
-          var sc = dc <= 64 ? 0 : (sl.plannedOwner === c.id ? 1 : 2);
+          var sa = da <= 80 ? 0 : (sl.plannedOwner === a.id ? 1 : 2);
+          var sc = dc <= 80 ? 0 : (sl.plannedOwner === c.id ? 1 : 2);
           return (sa - sc) || (da - dc);
         });
         for(var pi = 0; pi < poolI.length; pi++){
-          var pickC = naiPickAndAssign(team, [poolI[pi]], luS, "nades.ai инста", false, "now", tt.site || npZoneAt(luS.to.x, luS.to.y), true);
+          var pickC = naiPickAndAssign(team, [poolI[pi]], luS, "nades.ai инста", false, "now", null, true);
           if(pickC){
             nadeFlags["naiInsta_" + lidKey] = 1;
             sl.plannedOwner = pickC.id;
+            sl.owner = pickC.id;
+            sl.status = "assigned";
             comboInstaCount++;
             break;
           }
@@ -1591,7 +1594,7 @@ function naiTacticalTickT(tt, carrier, since){
       var iCands = naiLineupsBy(team, "mid", "insta", "smoke").concat(naiLineupsBy(team, tt.site, "insta", "smoke")).concat(naiLineupsBy(team, "mid", "insta", null));
       var gotI = 0;
       for(var ii = 0; ii < iCands.length && gotI < 2; ii++){
-        var pickI = naiPickAndAssign(team, instaPool, iCands[ii], "nades.ai инста", false, "now", npZoneAt(iCands[ii].to.x, iCands[ii].to.y), true);
+        var pickI = naiPickAndAssign(team, instaPool, iCands[ii], "nades.ai инста", false, "now", null, true);
         if(pickI){
           nadeFlags["naiInsta_" + (iCands[ii].naiId || iCands[ii].id)] = 1;
           gotI++;
@@ -1600,6 +1603,7 @@ function naiTacticalTickT(tt, carrier, since){
       if(gotI >= 2 || since >= 7*TICK_HZ) nadeFlags.naiTInsta = true;
     }
   }
+  if(tick % 16 !== 0) return;
   // 4. T добор открытых секторов на выходе, если комбо не закрыло минимум 2 критичных смока
   var preExNow = typeof preExecNow === "function" && preExecNow(tt);
   if(!nadeFlags.naiTExecFill && (!tt.tac || tt.tac.style !== "rush") && (tt.phase === "execute" || preExNow) && bomb.state !== "planted" && ts.length >= 2){

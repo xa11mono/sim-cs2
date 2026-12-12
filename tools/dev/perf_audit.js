@@ -20,7 +20,8 @@ function parseArgs(argv) {
     ticks: 18000,
     diag: "both", // normal | diag | both
     out: path.join(ROOT, "rebuild", "v654-audit", "PERF_BASELINE_DONE009.json"),
-    includeCheckpoint: true
+    includeCheckpoint: true,
+    withPeriodicSnapshot: false
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -32,6 +33,7 @@ function parseArgs(argv) {
     else if (a === "--diag" && argv[i + 1]) out.diag = argv[++i];
     else if (a === "--out" && argv[i + 1]) out.out = path.resolve(ROOT, argv[++i]);
     else if (a === "--no-cp") out.includeCheckpoint = false;
+    else if (a === "--with-periodic-snapshot") out.withPeriodicSnapshot = true;
   }
   return out;
 }
@@ -46,7 +48,7 @@ function round3(v) {
   return +Number(v || 0).toFixed(3);
 }
 
-function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint) {
+function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPeriodicSnapshot) {
   const corePath = path.join(ROOT, "dist", `core-${mapName}.js`);
   // Чистый VM-контекст через isolate или свежую загрузку: сбрасываем возможные прошлые хвосты
   globalThis.__perfNow = () => performance.now();
@@ -141,6 +143,7 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint) {
         var t0 = nowFn();
         stepTick();
         if(${includeCheckpoint ? "true" : "false"} && typeof mkAfterTicks === "function") mkAfterTicks();
+        if(${withPeriodicSnapshot ? "true" : "false"} && tkBefore % 640 === 0 && typeof mkSnapshot === "function") mkSnapshot();
         var dt = nowFn() - t0;
         arr.push(dt);
         for(var bi = 0; bi < bots.length; bi++){
@@ -202,34 +205,42 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint) {
     }
   }
 
-  // Также замеряем frameMake x200 на живом состоянии как эталон упаковки кадра
+  // Также замеряем frameMake x64 и mkSnapshot x8 на живом состоянии как эталон упаковки кадра (отдельно от цикла тиков)
   const extraStats = ev(`(function(){
     var nowFn = globalThis.__perfNow;
-    var fMs = 0, sMs = 0;
+    var P = globalThis.__PERF_NODE;
+    var inLoopCalls = Object.assign({}, P.calls);
+    var inLoopSubMs = Object.assign({}, P.sub);
+    var fMs = 0, sMs = 0, benchFrame = 0, benchSnap = 0;
     if(typeof frameMake === "function"){
       var t0 = nowFn();
-      for(var i = 0; i < 64; i++) frameMake();
+      for(var i = 0; i < 64; i++){ frameMake(); benchFrame++; }
       fMs = (nowFn() - t0) / 64;
     }
     if(typeof mkSnapshot === "function"){
       var t1 = nowFn();
-      for(var j = 0; j < 8; j++) mkSnapshot();
+      for(var j = 0; j < 8; j++){ mkSnapshot(); benchSnap++; }
       sMs = (nowFn() - t1) / 8;
     }
-    var P = globalThis.__PERF_NODE;
     return {
       frameMakeAvgMs: +fMs.toFixed(3),
       mkSnapshotAvgMs: +sMs.toFixed(3),
+      inLoopFrameMake: inLoopCalls.frameMake || 0,
+      inLoopMkSnapshot: inLoopCalls.mkSnapshot || 0,
+      benchFrameMake: benchFrame,
+      benchMkSnapshot: benchSnap,
       subTotalsMs: {
-        beliefMs: +P.sub.beliefMs.toFixed(2),
-        lookMs: +P.sub.lookMs.toFixed(2),
-        tBrainMs: +P.sub.tBrainMs.toFixed(2),
-        ctBrainMs: +P.sub.ctBrainMs.toFixed(2),
-        stepBotMs: +P.sub.stepBotMs.toFixed(2),
-        cpMs: +P.sub.cpMs.toFixed(2),
-        snapMs: +P.sub.snapMs.toFixed(2)
+        beliefMs: +inLoopSubMs.beliefMs.toFixed(2),
+        lookMs: +inLoopSubMs.lookMs.toFixed(2),
+        tBrainMs: +inLoopSubMs.tBrainMs.toFixed(2),
+        ctBrainMs: +inLoopSubMs.ctBrainMs.toFixed(2),
+        stepBotMs: +inLoopSubMs.stepBotMs.toFixed(2),
+        cpMs: +inLoopSubMs.cpMs.toFixed(2),
+        snapInLoopMs: +inLoopSubMs.snapMs.toFixed(2),
+        snapBenchTotalMs: +((P.sub.snapMs || 0) - (inLoopSubMs.snapMs || 0)).toFixed(2)
       },
-      calls: P.calls,
+      calls: inLoopCalls,
+      benchCalls: { frameMake: benchFrame, mkSnapshot: benchSnap },
       errs: (typeof simEvIn !== "undefined" && simEvIn.errs) ? simEvIn.errs.slice() : []
     };
   })()`);
@@ -262,9 +273,14 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint) {
     modBuckets: modSummary,
     subTotalsMs: extraStats.subTotalsMs,
     calls: extraStats.calls,
+    benchCalls: extraStats.benchCalls,
     serializationBench: {
       frameMakeAvgMs: extraStats.frameMakeAvgMs,
-      mkSnapshotAvgMs: extraStats.mkSnapshotAvgMs
+      mkSnapshotAvgMs: extraStats.mkSnapshotAvgMs,
+      inLoopFrameMake: extraStats.inLoopFrameMake,
+      inLoopMkSnapshot: extraStats.inLoopMkSnapshot,
+      benchFrameMake: extraStats.benchFrameMake,
+      benchMkSnapshot: extraStats.benchMkSnapshot
     },
     memoryMB: {
       heapStart: +(memStart.heapUsed / (1024 * 1024)).toFixed(2),
@@ -284,7 +300,7 @@ function main() {
   const results = [];
   for (const mapName of args.maps) {
     for (const diagOn of modes) {
-      results.push(runCoreProfile(mapName, args.seed, args.ticks, diagOn, args.includeCheckpoint));
+      results.push(runCoreProfile(mapName, args.seed, args.ticks, diagOn, args.includeCheckpoint, args.withPeriodicSnapshot));
     }
   }
   const report = {

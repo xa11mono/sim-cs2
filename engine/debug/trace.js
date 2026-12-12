@@ -5,10 +5,10 @@
 // и доступны наблюдателю через dlogOf(b[, ключ]). При перемотке назад записи «из будущего» отбрасываются.
 // Запись: место (setPost / clearPost — 110), гранаты (assignNade / throwNade — 380), бой (fightState — 500) — у хозяев (17.11, модули: без
 // подмены функций); взгляд и ход — обёртка над teamBrains (contact, не канал). Числа — проектные
-var DLOG_SEC = 15, DLOG_MAX = 60, DLOG = {on: true, by: {}, observed: {}, dec: {on: false, max: 4000, buf: [], violations: [], tickId: -1, tickState: {}, lastTask: {}, lastLook: {}}};
+var DLOG_SEC = 15, DLOG_MAX = 60, DLOG = {on: true, by: {}, observed: {}, dec: {on: false, max: 4000, buf: [], violations: [], tickId: -1, tickState: {}, lastTask: {}, lastLook: {}, prevLookSel: {}}};
 DLOG.decReset = function(){
   var d = DLOG.dec;
-  d.buf.length = 0; d.violations.length = 0; d.tickId = -1; d.tickState = {}; d.lastTask = {}; d.lastLook = {};
+  d.buf.length = 0; d.violations.length = 0; d.tickId = -1; d.tickState = {}; d.lastTask = {}; d.lastLook = {}; d.prevLookSel = {};
 };
 DLOG._decTickSync = function(){
   var d = DLOG.dec;
@@ -54,7 +54,8 @@ DLOG.decLook = function(b, phase, data){
   DLOG._decTickSync();
   var st = d.tickState[b.id] || (d.tickState[b.id] = {taskWrites: [], lookSel: null, lookWriters: [], lookWrites: 0});
   if(phase === "select"){
-    st.lookSel = {kind: data.kind || null, lvl: data.lvl || 0, rawKind: data.rawKind || null, throwHold: !!data.throwHold};
+    st.lookSel = {kind: data.kind || null, lvl: data.lvl || 0, rawKind: data.rawKind || null, throwHold: !!data.throwHold, tick: tick};
+    d.prevLookSel[b.id] = st.lookSel;
     var lkKey = (data.kind || "") + "|" + (data.lvl || 0) + "|" + (data.throwHold ? 1 : 0);
     if(d.lastLook[b.id] !== lkKey){
       d.lastLook[b.id] = lkKey;
@@ -71,19 +72,23 @@ DLOG.decLook = function(b, phase, data){
     var wr = data && data.writer ? data.writer : "unknown";
     st.lookWrites++;
     if(st.lookWriters.indexOf(wr) < 0) st.lookWriters.push(wr);
-    if(wr === "stepBot:move" && st.lookSel && st.lookSel.kind != null && !st.lookSel.throwHold){
+    var activeSel = st.lookSel || (d.prevLookSel[b.id] && (tick - d.prevLookSel[b.id].tick <= 2) ? d.prevLookSel[b.id] : null);
+    var ownerConflict = (wr === "stepBot:move" && activeSel && activeSel.kind != null && activeSel.kind !== "move" && !activeSel.throwHold) ||
+      (st.lookWriters.length > 1 && st.lookWriters.indexOf("stepBot:move") >= 0 && st.lookWriters.some(function(w){ return w !== "stepBot:move" && !(w === "turn:lookFace" && data && data.why === "init"); }));
+    if(ownerConflict){
       DLOG._decViol({
         tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, bot: b.id, team: b.team,
-        type: "LOOK_OWNER_CONFLICT", selectedKind: st.lookSel.kind, selectedLvl: st.lookSel.lvl,
-        decisionOwner: "lookArbiter", writer: wr, why: data && data.why ? data.why : null,
+        type: "LOOK_OWNER_CONFLICT", selectedKind: activeSel ? activeSel.kind : null, selectedLvl: activeSel ? activeSel.lvl : 0,
+        decisionOwner: "lookArbiter", writer: wr, writers: st.lookWriters.slice(), why: data && data.why ? data.why : null,
         task: b.post && b.post.tag ? b.post.tag : null
       });
     }
     if(st.lookWriters.length > 1 && !(st.lookWriters.length === 2 && st.lookWriters.indexOf("turn:lookFace") >= 0 && (data && data.why === "init"))){
+      var isConflicting = st.lookWriters.indexOf("stepBot:move") >= 0 || st.lookWriters.some(function(w){ return w === "turn:lookFace"; });
       DLOG._decViol({
         tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, bot: b.id, team: b.team,
-        type: "MULTI_FACING_WRITE_IN_TICK", writers: st.lookWriters.slice(),
-        selectedKind: st.lookSel ? st.lookSel.kind : null, why: data && data.why ? data.why : null
+        type: "MULTI_FACING_WRITE_IN_TICK", writers: st.lookWriters.slice(), conflicting: isConflicting,
+        selectedKind: activeSel ? activeSel.kind : null, why: data && data.why ? data.why : null
       });
     }
   }

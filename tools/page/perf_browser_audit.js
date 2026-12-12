@@ -46,9 +46,15 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
       active: false,
       rafDts: [],
       workDts: [],
+      stateAges: [],
+      freezeSpansMs: [],
       lastTs: 0,
       prevWorkerTick: -1,
       workerTick: -1,
+      startWorkerTick: -1,
+      measureStartPerf: 0,
+      lastTickAdvancePerf: 0,
+      curFreezeStartPerf: 0,
       workerBytes: 0,
       workerMaxBytes: 0,
       workerEncSum: 0,
@@ -62,6 +68,9 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
       curStaleTickRun: 0,
       liveFrames: 0,
       maxTickJump: 0,
+      jump1: 0,
+      jump2: 0,
+      jump3plus: 0,
       heavyFrames: [],
       heapSamples: []
     };
@@ -73,8 +82,17 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
         w.addEventListener("message", (ev) => {
           const d = ev && ev.data;
           const P = window.__perfProbe;
-          if (!P || !P.active || !d) return;
-          if (typeof d.tick === "number") P.workerTick = d.tick;
+          if (!P || !d) return;
+          if (typeof d.tick === "number") {
+            const nowP = performance.now();
+            if (P.active && P.workerTick >= 0 && d.tick > P.workerTick) {
+              if (P.lastTickAdvancePerf > 0) P.freezeSpansMs.push(nowP - P.lastTickAdvancePerf);
+              P.lastTickAdvancePerf = nowP;
+            }
+            if (P.active && P.startWorkerTick < 0) P.startWorkerTick = d.tick;
+            P.workerTick = d.tick;
+          }
+          if (!P.active) return;
           if (d.B && typeof d.B.byteLength === "number") {
             const bl = d.B.byteLength;
             P.workerBytes += bl;
@@ -102,8 +120,10 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
         let ret;
         try { ret = cb(ts); }
         finally {
-          const workMs = performance.now() - w0;
+          const nowP = performance.now();
+          const workMs = nowP - w0;
           if (P.active) {
+            if (P.lastTickAdvancePerf > 0) P.stateAges.push(Math.max(0, nowP - P.lastTickAdvancePerf));
             if (P.lastTs > 0) {
               const dt = ts - P.lastTs;
               P.rafDts.push(dt);
@@ -119,6 +139,9 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
                     if (P.curStaleTickRun > P.maxStaleTickRun) P.maxStaleTickRun = P.curStaleTickRun;
                   } else {
                     P.curStaleTickRun = 0;
+                    if (dTick === 1) P.jump1++;
+                    else if (dTick === 2) P.jump2++;
+                    else if (dTick >= 3) P.jump3plus++;
                     if (dTick > P.maxTickJump) P.maxTickJump = dTick;
                   }
                 }
@@ -173,6 +196,8 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
     const P = window.__perfProbe;
     P.rafDts = [];
     P.workDts = [];
+    P.stateAges = [];
+    P.freezeSpansMs = [];
     P.heavyFrames = [];
     P.lastTs = 0;
     P.staleTickFrames = 0;
@@ -180,7 +205,11 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
     P.curStaleTickRun = 0;
     P.liveFrames = 0;
     P.maxTickJump = 0;
+    P.jump1 = 0; P.jump2 = 0; P.jump3plus = 0;
     P.prevWorkerTick = P.workerTick;
+    P.startWorkerTick = P.workerTick;
+    P.measureStartPerf = performance.now();
+    P.lastTickAdvancePerf = P.measureStartPerf;
     P.workerBytes = 0; P.workerMaxBytes = 0;
     P.workerEncSum = 0; P.workerEncMax = 0; P.workerMsgs = 0;
     P.workerMsgsOver16 = 0; P.workerMsgsOver33 = 0; P.workerMsgsOver50 = 0;
@@ -210,6 +239,11 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
     P.active = false;
     const dts = P.rafDts.slice().sort((a, b) => a - b);
     const works = P.workDts.slice().sort((a, b) => a - b);
+    const ages = P.stateAges.slice().sort((a, b) => a - b);
+    const fSpans = P.freezeSpansMs.slice().sort((a, b) => a - b);
+    const elapsedWallMs = Math.max(1, performance.now() - P.measureStartPerf);
+    const simElapsedMs = (P.workerTick >= 0 && P.startWorkerTick >= 0) ? ((P.workerTick - P.startWorkerTick) * 1000 / 64) : null;
+    const simRealDriftMs = simElapsedMs != null ? +(elapsedWallMs - simElapsedMs).toFixed(1) : null;
     const pct = (arr, q) => arr.length ? +arr[Math.min(arr.length - 1, Math.floor((arr.length - 1) * q))].toFixed(2) : 0;
     const avg = arr => arr.length ? +(arr.reduce((s, v) => s + v, 0) / arr.length).toFixed(2) : 0;
     const tailAvg = (arr, frac) => {
@@ -274,7 +308,22 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
         staleTickFrames: P.staleTickFrames,
         staleTickPct: P.liveFrames ? +((P.staleTickFrames / P.liveFrames) * 100).toFixed(2) : 0,
         maxStaleTickRun: P.maxStaleTickRun,
-        maxTickJump: P.maxTickJump
+        maxTickJump: P.maxTickJump,
+        motionJitter: { jump1: P.jump1, jump2: P.jump2, jump3plus: P.jump3plus },
+        stateAgeMs: {
+          avg: avg(ages),
+          p95: pct(ages, 0.95),
+          p99: pct(ages, 0.99),
+          max: ages.length ? +ages[ages.length - 1].toFixed(2) : 0
+        },
+        freezeSpans: {
+          maxMs: fSpans.length ? +fSpans[fSpans.length - 1].toFixed(2) : 0,
+          over33: fSpans.filter(x => x > 33.33).length,
+          over50: fSpans.filter(x => x > 50).length,
+          over100: fSpans.filter(x => x > 100).length,
+          over200: fSpans.filter(x => x > 200).length
+        },
+        simRealDriftMs
       },
       wkStat,
       heapMB: { samples: heaps, growthMB: heapGrowthMB },
@@ -285,7 +334,7 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
   });
 
   await page.close();
-  return { map: mapName, mode, url, durationSec, errs, ...res };
+  return { map: mapName, mode, url, durationSec, preliminary: durationSec < 600, errs, ...res };
 }
 
 (async () => {
@@ -304,6 +353,7 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
     const report = {
       schema: "v654-browser-perf-v1",
       generatedAt: new Date().toISOString(),
+      preliminary: args.durationSec < 600,
       args,
       results
     };

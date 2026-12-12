@@ -1,4 +1,4 @@
-// [хозяева: stagePost, stageSetStageInfo, tIglReplan, tPhaseSet, tSetSite] ---- IGL: перестройка плана по ходу раунда ----
+// [хозяева: stagePost, stageSetStageInfo, tIglReplan, tPendingExecTick, tPhaseSet, tRequestExecute, tSetSite] ---- IGL: перестройка плана по ходу раунда ----
 // Раньше IGL менял план в двух случаях (стак на сайте / минус опорника), а в
 // остальном играл "по бумажке": потеряли человека на миде — всё равно ждём
 // тайминга; энтри и поддержку сняли на входе — оставшиеся двое по одному
@@ -25,6 +25,63 @@ var CONT_SEC = 6, CONT_REGROUP = 6;   // с: решение о продолже�
 // (Р3.2, канал «команда», шаг 2) хозяин фазы плана T: фаза (setup / execute / postplant) пишется только здесь; причина — в след команды
 // (dlogTeam, вне состояния игры). Запись tt.phase в обход — ошибка сборки (rebuild/owners.json «phase»)
 function tPhaseSet(tt, ph, why){ var was = tt.phase; tt.phase = ph; if(was !== ph) dlogTeam("T", "фаза", (was || "-") + " → " + ph + (why ? " — " + why : "")); }
+/** Единый запрос перехода команды T в фазу execute с проверкой exuGate, planEpoch и отложенным ожиданием _pendingExec. */
+function tRequestExecute(tt, why, opts){
+  opts = opts || {};
+  if(!tt || tt.phase !== "setup") return { ok: false, why: "not-setup", deferred: false };
+  var ep = tt.planEpoch || 1;
+  if(opts.epoch != null && opts.epoch !== ep) return { ok: false, why: "stale-epoch", deferred: false };
+  var secL = ROUND_TIME_SEC - (simTime - roundStartTime);
+  var site0 = tt.site;
+  if(!opts.force && secL >= EXU_LATE){
+    if(typeof execPlanBuild === "function" && (!tt._execPlan || !tt._execPlan.slotsAssigned || !tt._execPlan.critCount || tt._execPlan.slotsAssigned < (tt._execPlan.targetSlots || 4))){
+      var car = bomb && bomb.state === "carried" ? bomb.carrier : null;
+      execPlanBuild(tt, car, "T", { fast: !!opts.fast });
+      if(typeof exuScan === "function") exuScan(tt);
+    }
+    var holdEta = (typeof exuHoldEta === "function") ? exuHoldEta(tt) : 0;
+    var g = (typeof exuGate === "function") ? exuGate(tt) : { go: true, eta: 0 };
+    if(!g.go || (holdEta && holdEta > tick)){
+      var maxW = opts.fast ? (EXU_FAST_MAX * TICK_HZ) : (8 * TICK_HZ);
+      var until = (holdEta && holdEta > tick) ? Math.min(holdEta, tick + maxW) : (tick + maxW);
+      tt._pendingExec = { r: roundNum, epoch: ep, site: site0, why: why || "tRequestExecute", until: until, fast: !!opts.fast, onExecute: typeof opts.onExecute === "function" ? opts.onExecute : null };
+      if(opts.fast){
+        tt._fastGo = { go: function(){ if(typeof opts.onExecute === "function") opts.onExecute(); }, r: roundNum, until: until };
+        if(typeof exuEv === "function") exuEv("wait", null, { why: g.why || "быстрый выход — ждём гранату выхода" });
+        if(typeof logEvent === "function") logEvent("T: заходим, как сработает граната выхода");
+      }
+      return { ok: false, why: g.why || "wait-exec-nades", deferred: true, until: until };
+    }
+  }
+  tt._pendingExec = null;
+  tt._fastGo = null;
+  tPhaseSet(tt, "execute", why || "tRequestExecute");
+  tt.execStart = tick;
+  if(typeof opts.onExecute === "function") opts.onExecute();
+  return { ok: true, why: why || "execute", deferred: false };
+}
+/** Тиковое обновление отложенного запроса execute (_pendingExec): сбрасывает устаревшее ожидание и открывает выход при готовности exuGate. */
+function tPendingExecTick(tt){
+  if(!tt || !tt._pendingExec) return false;
+  var p = tt._pendingExec;
+  if(p.r !== roundNum || tt.phase !== "setup" || (tt.planEpoch || 1) !== p.epoch || tt.site !== p.site){
+    tt._pendingExec = null;
+    tt._fastGo = null;
+    return false;
+  }
+  var secL = ROUND_TIME_SEC - (simTime - roundStartTime);
+  if(tick % 16 === 0 && typeof execPlanBuild === "function" && (!tt._execPlan || !tt._execPlan.critCount || tt._execPlan.slotsAssigned < (tt._execPlan.targetSlots || 4))){
+    var carP = bomb && bomb.state === "carried" ? bomb.carrier : null;
+    execPlanBuild(tt, carP, "T", { fast: !!p.fast });
+    if(typeof exuScan === "function") exuScan(tt);
+  }
+  var eta = (typeof exuHoldEta === "function") ? exuHoldEta(tt) : 0;
+  var g = (typeof exuGate === "function") ? exuGate(tt) : { go: true, eta: 0 };
+  if((!g.go || (eta && eta > tick)) && tick < p.until && secL >= EXU_LATE) return false;
+  tt._pendingExec = null;
+  tt._fastGo = null;
+  return tRequestExecute(tt, p.why, { force: true, epoch: p.epoch, onExecute: p.onExecute }).ok;
+}
 function tIglReplan(tt, site, other, secLeft){
   var DL = tt._dl || [], aliveT = aliveCount("T"), aliveCT = aliveCount("CT");
   if(bomb.state === "planted" || aliveT <= 1) return false;
@@ -262,7 +319,7 @@ function teamBumpEpoch(team, why){
   tt.planEpoch = (tt.planEpoch || 1) + 1;
   var curEp = tt.planEpoch;
   if(team === "T"){
-    tt._fastGo = false; tt._waitLog = false; tt._smWaitLog = null; tt._execPlan = null;
+    tt._pendingExec = null; tt._fastGo = false; tt._waitLog = false; tt._smWaitLog = null; tt._execPlan = null;
   }
   bots.forEach(function(b){
     if(b.team !== team) return;
@@ -337,7 +394,7 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   if(old && site && old !== site){
     tt._recallCount = (tt._recallCount || 0) + 1;
     teamBumpEpoch("T", "смена сайта " + old + "→" + site);
-    tt._defZ = null; tt.defUntil = null; tt._execPlan = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
+    tt._defZ = null; tt.defUntil = null; tt._execPlan = null; tt._pendingExec = null; tt._fastGo = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
     tt._bw = null;
     if(typeof execPickInitialCombo === "function" && tt.tac){
       var rtNow = (teamEco.T && teamEco.T.roundType) || "full";

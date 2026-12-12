@@ -1,0 +1,86 @@
+{
+  "schema": "v654-perf-defects-v1",
+  "createdAt": "2026-12-12T15:18:00+04:00",
+  "baselineCommit": "72a63ff",
+  "checkpointCommit": "576724d",
+  "priority": "P0",
+  "defects": [
+    {
+      "id": "PERF-P0-01",
+      "title": "Синхронная стоимость mkSnapshot() и огромные кадры Worker (до 4.18 MB)",
+      "severity": "P0",
+      "status": "OPEN",
+      "targetBlock": "Block 7",
+      "evidence": {
+        "nodeMirageMkSnapshotAvgMs": 96.23,
+        "nodeAncientMkSnapshotAvgMs": 120.09,
+        "nodeDecCheckMkSnapshotAvgMs": 249.686,
+        "browserMirageMaxBytes": 4185377,
+        "browserAncientMaxBytes": 2913353
+      },
+      "rootCause": "Синхронное копирование/сериализация полного состояния движка и жирных полей при чекпоинтах и тяжёлых кадрах обмена Worker <-> Main",
+      "acceptance": "mkSnapshotAvgMs < 15 мс, пиковый размер кадра Worker снижен кратно без потери детерминизма mkSnapshot/mkRestore"
+    },
+    {
+      "id": "PERF-P0-02",
+      "title": "Пики в tBrain/ctBrain до 137–161 мс за тик и избыточные пересчёты path/LOS",
+      "severity": "P0",
+      "status": "OPEN",
+      "targetBlock": "Block 7",
+      "evidence": {
+        "mirageMaxTickMs": 161.456,
+        "mirageP99Ms": 17.245,
+        "mirageP999Ms": 31.783,
+        "miragePeakTickCalls": { "tick": 10942, "tBrainMs": 117.033, "buildWaypointPath": 302, "hasLOS": 1929 },
+        "mirage18kTotals": { "hasLOS": 4794336, "pathPts": 167679, "buildWaypointPath": 89356 },
+        "ancientMaxTickMs": 137.584,
+        "ancientP99Ms": 26.732,
+        "ancientP999Ms": 69.342,
+        "ancient18kTotals": { "hasLOS": 4943146, "pathPts": 245601, "buildWaypointPath": 112652 }
+      },
+      "rootCause": "Повторные запросы buildWaypointPath/pathPts/hasLOS в одном тике и пересчёты неизменившегося состояния при смене фаз/переколах/совпадении таймеров",
+      "acceptance": "P99 < 10 мс, maxTick < 25 мс, кратное снижение buildWaypointPath и hasLOS за 18000 тиков при 100% детерминизме"
+    },
+    {
+      "id": "PERF-P0-03",
+      "title": "Всплески Worker enc до 128.8–191.3 мс и пропуски обновлений до 7–11 кадров подряд",
+      "severity": "P0",
+      "status": "OPEN",
+      "targetBlock": "Block 7",
+      "evidence": {
+        "mirageWorker2d": { "maxEncMs": 128.8, "over50": 4, "maxStaleTickRun": 7, "low01Fps": 15.0 },
+        "ancientWorker2d": { "maxEncMs": 191.3, "over50": 8, "maxStaleTickRun": 11, "low01Fps": 20.0 }
+      },
+      "rootCause": "Пики stepTick/кодирования в Worker блокируют отправку нового кадра на 95–191 мс, вызывая визуальные паузы при живом rAF",
+      "acceptance": "freezeSpans > 50 мс = 0, maxEncMs < 20 мс, 0 провалов в 10–15-минутных браузерных прогонах"
+    },
+    {
+      "id": "PERF-P0-04",
+      "title": "Критичные просадки FPS в режиме main-2d (без Worker): Ancient 1% Low = 10.5 FPS, Max = 333.3 мс",
+      "severity": "P0",
+      "status": "OPEN",
+      "targetBlock": "Block 7",
+      "evidence": {
+        "mirageMain2d": { "low1Fps": 31.0, "low01Fps": 10.0, "maxMs": 100.0, "over50": 1 },
+        "ancientMain2d": { "low1Fps": 10.5, "low01Fps": 3.0, "p99Ms": 50.0, "p999Ms": 100.1, "maxMs": 333.3, "over33": 45, "over50": 14, "over200": 1 }
+      },
+      "rootCause": "Совпадение тяжёлых тиков симуляции (tBrain/ctBrain/buildWaypointPath) и рендера на главном потоке UI",
+      "acceptance": "main-2d 1% Low >= 55 FPS (при целевой развёртке >= 60 Hz), over50 = 0, стабильный 10–15 мин прогон"
+    },
+    {
+      "id": "PERF-P0-05",
+      "title": "Рост JS Heap в длительных прогонах Node и diag-режиме браузера",
+      "severity": "P0",
+      "status": "OPEN",
+      "targetBlock": "Block 7",
+      "evidence": {
+        "nodeMirageHeapGrowthMB": 206.19,
+        "nodeMiragePeakHeapMB": 583.25,
+        "browserMirageDiagHeapGrowthMB": 36.93,
+        "browserAncientDiagHeapGrowthMB": 39.55
+      },
+      "rootCause": "Временные аллокации в планировщиках/кэшах и накопление диагностических буферов/кэшей за раунды",
+      "acceptance": "Отсутствие монотонного роста памяти на 10–15 мин браузерном прогоне и 18000+ тиках Node"
+    }
+  ]
+}

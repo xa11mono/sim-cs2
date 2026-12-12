@@ -1,8 +1,8 @@
 {
   "schema": "v654-reg-status-v1",
-  "generatedAt": "2026-12-12T10:56:24.043Z",
+  "generatedAt": "2026-12-12T14:16:56.202Z",
   "matches": [
-    "mirage#120@12000",
+    "mirage#120@36000",
     "mirage#77@12000",
     "mirage#19@12000",
     "ancient#120@12000",
@@ -93,18 +93,18 @@
       "id": "REG-001",
       "title": "Ротация с известной угрозой сбоку (взгляд спиной к врагу)",
       "controlled": {
-        "result": "KNOWN_FAIL",
+        "result": "PASS",
         "details": {
-          "ok": false,
+          "ok": true,
           "viol": 0,
-          "lookBack": 60
+          "lookBack": 0
         }
       },
       "natural": {
-        "eligible": 1572,
-        "checked": 1572,
-        "passed": 1564,
-        "failed": 8,
+        "eligible": 2321,
+        "checked": 2321,
+        "passed": 2319,
+        "failed": 2,
         "skipped": 0,
         "result": "KNOWN_FAIL",
         "note": null
@@ -135,33 +135,33 @@
         }
       },
       "natural": {
-        "eligible": 2,
-        "checked": 2,
-        "passed": 1,
-        "failed": 1,
-        "skipped": 0,
-        "result": "KNOWN_FAIL",
-        "note": null
-      }
-    },
-    "REG-003": {
-      "id": "REG-003",
-      "title": "Инста-смоки со спавна (в т.ч. перенесённый инвентарь)",
-      "controlled": {
-        "result": "KNOWN_FAIL",
-        "details": {
-          "ok": false,
-          "thrownInsta": 0,
-          "combo": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7"
-        }
-      },
-      "natural": {
         "eligible": 0,
         "checked": 0,
         "passed": 0,
         "failed": 0,
         "skipped": 0,
         "result": "NOT_COVERED",
+        "note": "Дефект фланговых подходов ретейка B; проверяется отдельно от исторического эпизода маршрута CT4 через Kitchen на t=3579 (см. DIAG_CT_ROTATE_36K.json)."
+      }
+    },
+    "REG-003": {
+      "id": "REG-003",
+      "title": "Инста-смоки со спавна (в т.ч. перенесённый инвентарь)",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "thrownInsta": 1,
+          "combo": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7"
+        }
+      },
+      "natural": {
+        "eligible": 6,
+        "checked": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "result": "PASS",
         "note": null
       }
     },
@@ -169,20 +169,20 @@
       "id": "REG-004",
       "title": "Преждевременный выход exec без смоков комбо",
       "controlled": {
-        "result": "KNOWN_FAIL",
+        "result": "PASS",
         "details": {
-          "ok": false,
-          "critSmokes": 0,
-          "firedDelta": 0
+          "ok": true,
+          "critSmokes": 2,
+          "firedDelta": -1
         }
       },
       "natural": {
-        "eligible": 9,
-        "checked": 9,
-        "passed": 5,
-        "failed": 4,
+        "eligible": 10,
+        "checked": 10,
+        "passed": 10,
+        "failed": 0,
         "skipped": 0,
-        "result": "KNOWN_FAIL",
+        "result": "PASS",
         "note": null
       }
     },
@@ -193,27 +193,30 @@
         "result": "KNOWN_FAIL",
         "details": {
           "ok": false,
-          "violCount": 228,
+          "violCount": 522,
           "sample": {
             "tick": 963,
             "round": 1,
             "bot": "T3",
             "team": "T",
-            "type": "MULTI_FACING_WRITE_IN_TICK",
-            "writers": [
-              "stepBot:move",
-              "turn:hand"
-            ],
+            "type": "LOOK_OWNER_CONFLICT",
             "selectedKind": "look",
-            "why": "n"
+            "selectedLvl": 7,
+            "decisionOwner": "lookArbiter",
+            "writer": "stepBot:move",
+            "writers": [
+              "stepBot:move"
+            ],
+            "why": "move",
+            "task": "route:Palace Entry"
           }
         }
       },
       "natural": {
-        "eligible": 53248,
-        "checked": 53248,
-        "passed": 49399,
-        "failed": 3849,
+        "eligible": 75798,
+        "checked": 75798,
+        "passed": 72598,
+        "failed": 3200,
         "skipped": 0,
         "result": "KNOWN_FAIL",
         "note": null
@@ -230,10 +233,10 @@
         }
       },
       "natural": {
-        "eligible": 53248,
-        "checked": 53248,
-        "passed": 52861,
-        "failed": 387,
+        "eligible": 75798,
+        "checked": 75798,
+        "passed": 75294,
+        "failed": 504,
         "skipped": 0,
         "result": "KNOWN_FAIL",
         "note": null
@@ -251,12 +254,12 @@
         }
       },
       "natural": {
-        "eligible": 6208,
-        "checked": 6208,
-        "passed": 6208,
-        "failed": 0,
+        "eligible": 9452,
+        "checked": 9452,
+        "passed": 9432,
+        "failed": 20,
         "skipped": 0,
-        "result": "PASS",
+        "result": "KNOWN_FAIL",
         "note": null
       }
     },
@@ -278,12 +281,12 @@
         }
       },
       "natural": {
-        "eligible": 471,
-        "checked": 471,
-        "passed": 361,
-        "failed": 110,
+        "eligible": 704,
+        "checked": 704,
+        "passed": 704,
+        "failed": 0,
         "skipped": 0,
-        "result": "KNOWN_FAIL",
+        "result": "PASS",
         "note": null
       }
     },
@@ -294,7 +297,7 @@
         "result": "PASS",
         "details": {
           "ok": true,
-          "arbKind": "sound",
+          "arbKind": null,
           "forcedFace": false,
           "faceWhy": "reset",
           "lookLevelLineup": 10.5,
@@ -302,10 +305,10 @@
         }
       },
       "natural": {
-        "eligible": 729,
-        "checked": 729,
-        "passed": 535,
-        "failed": 194,
+        "eligible": 944,
+        "checked": 944,
+        "passed": 695,
+        "failed": 249,
         "skipped": 0,
         "result": "KNOWN_FAIL",
         "note": null
@@ -322,12 +325,12 @@
         }
       },
       "natural": {
-        "eligible": 6,
-        "checked": 6,
-        "passed": 5,
-        "failed": 1,
+        "eligible": 7,
+        "checked": 7,
+        "passed": 7,
+        "failed": 0,
         "skipped": 0,
-        "result": "KNOWN_FAIL",
+        "result": "PASS",
         "note": null
       }
     },
@@ -343,10 +346,10 @@
         }
       },
       "natural": {
-        "eligible": 5,
-        "checked": 5,
-        "passed": 4,
-        "failed": 1,
+        "eligible": 4,
+        "checked": 4,
+        "passed": 2,
+        "failed": 2,
         "skipped": 0,
         "result": "KNOWN_FAIL",
         "note": null
@@ -356,20 +359,20 @@
       "id": "REG-012",
       "title": "Мигание stage*:lu (сдвиг proSnap/checkView и A->B->A)",
       "controlled": {
-        "result": "KNOWN_FAIL",
+        "result": "PASS",
         "details": {
-          "ok": false,
-          "snapped": true,
+          "ok": true,
+          "snapped": false,
           "testedNearPro": true
         }
       },
       "natural": {
-        "eligible": 0,
-        "checked": 0,
-        "passed": 0,
+        "eligible": 2,
+        "checked": 2,
+        "passed": 2,
         "failed": 0,
         "skipped": 0,
-        "result": "NOT_COVERED",
+        "result": "PASS",
         "note": null
       }
     },
@@ -422,10 +425,10 @@
         }
       },
       "natural": {
-        "eligible": 19239,
-        "checked": 19239,
-        "passed": 19233,
-        "failed": 6,
+        "eligible": 26736,
+        "checked": 26736,
+        "passed": 26729,
+        "failed": 7,
         "skipped": 0,
         "result": "KNOWN_FAIL",
         "note": null
@@ -435,11 +438,11 @@
       "id": "REG-013B",
       "title": "Возврат к пройденному вейпоинту после падения со спуска",
       "controlled": {
-        "result": "KNOWN_FAIL",
+        "result": "PASS",
         "details": {
-          "ok": false,
-          "pathIdx": 0,
-          "botZ": -164,
+          "ok": true,
+          "pathIdx": 1,
+          "botZ": -168,
           "wpAZ": -36,
           "wpBZ": -164
         }
@@ -459,76 +462,81 @@
     {
       "map": "mirage",
       "seed": 120,
-      "ticks": 12000,
-      "taskOscABA": 13,
-      "gazeRapidFlips": 70,
-      "routeStall64": 23,
+      "ticks": 36000,
+      "taskOscABA": 27,
+      "gazeRapidFlips": 216,
+      "routeStall64": 59,
       "contactHoldFreeze192": 0,
-      "staleEpochTasks": 3,
+      "staleEpochTasks": 0,
       "violations": {
-        "LOOK_OWNER_CONFLICT": 0,
-        "MULTI_FACING_WRITE_IN_TICK": 758,
-        "MULTI_TASK_WRITE_IN_TICK": 52
+        "LOOK_OWNER_CONFLICT": 655,
+        "MULTI_FACING_WRITE_CONFLICTING": 325,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 20
       }
     },
     {
       "map": "mirage",
       "seed": 77,
       "ticks": 12000,
-      "taskOscABA": 14,
-      "gazeRapidFlips": 74,
-      "routeStall64": 23,
+      "taskOscABA": 240,
+      "gazeRapidFlips": 58,
+      "routeStall64": 12,
       "contactHoldFreeze192": 0,
-      "staleEpochTasks": 1,
+      "staleEpochTasks": 0,
       "violations": {
-        "LOOK_OWNER_CONFLICT": 0,
-        "MULTI_FACING_WRITE_IN_TICK": 620,
-        "MULTI_TASK_WRITE_IN_TICK": 72
+        "LOOK_OWNER_CONFLICT": 626,
+        "MULTI_FACING_WRITE_CONFLICTING": 343,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 31
       }
     },
     {
       "map": "mirage",
       "seed": 19,
       "ticks": 12000,
-      "taskOscABA": 4,
-      "gazeRapidFlips": 93,
-      "routeStall64": 32,
+      "taskOscABA": 3,
+      "gazeRapidFlips": 87,
+      "routeStall64": 22,
       "contactHoldFreeze192": 0,
-      "staleEpochTasks": 1,
+      "staleEpochTasks": 2,
       "violations": {
-        "LOOK_OWNER_CONFLICT": 0,
-        "MULTI_FACING_WRITE_IN_TICK": 955,
-        "MULTI_TASK_WRITE_IN_TICK": 45
+        "LOOK_OWNER_CONFLICT": 651,
+        "MULTI_FACING_WRITE_CONFLICTING": 319,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 30
       }
     },
     {
       "map": "ancient",
       "seed": 120,
       "ticks": 12000,
-      "taskOscABA": 12,
-      "gazeRapidFlips": 88,
-      "routeStall64": 27,
-      "contactHoldFreeze192": 1,
+      "taskOscABA": 248,
+      "gazeRapidFlips": 78,
+      "routeStall64": 35,
+      "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
-        "LOOK_OWNER_CONFLICT": 0,
-        "MULTI_FACING_WRITE_IN_TICK": 687,
-        "MULTI_TASK_WRITE_IN_TICK": 63
+        "LOOK_OWNER_CONFLICT": 636,
+        "MULTI_FACING_WRITE_CONFLICTING": 341,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 23
       }
     },
     {
       "map": "ancient",
       "seed": 77,
       "ticks": 12000,
-      "taskOscABA": 10,
-      "gazeRapidFlips": 62,
-      "routeStall64": 12,
-      "contactHoldFreeze192": 1,
+      "taskOscABA": 2,
+      "gazeRapidFlips": 65,
+      "routeStall64": 22,
+      "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
-        "LOOK_OWNER_CONFLICT": 0,
-        "MULTI_FACING_WRITE_IN_TICK": 829,
-        "MULTI_TASK_WRITE_IN_TICK": 63
+        "LOOK_OWNER_CONFLICT": 632,
+        "MULTI_FACING_WRITE_CONFLICTING": 338,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 30
       }
     }
   ]

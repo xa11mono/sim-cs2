@@ -3,338 +3,546 @@
     "tick": 3520,
     "round": 1,
     "pos": {
-      "x": 984,
-      "y": 791,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 857,
+      "y": 761,
+      "z": -63,
+      "zone": "на «Ladder»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
+      "site": "A",
       "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2209,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 657,
+    "distViaSpawn": 1996,
+    "pathNext3": [
+      [
+        825,
+        777,
+        -52
+      ],
+      [
+        824,
+        847,
+        -52
+      ],
+      [
+        824,
+        849,
+        -52
+      ]
+    ]
   },
   {
     "tick": 3528,
     "round": 1,
     "pos": {
-      "x": 980,
-      "y": 792,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 846,
+      "y": 764,
+      "z": -56,
+      "zone": "на «Ladder»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
+      "site": "A",
       "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2206,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 668,
+    "distViaSpawn": 1986,
+    "pathNext3": [
+      [
+        825,
+        777,
+        -52
+      ],
+      [
+        824,
+        847,
+        -52
+      ],
+      [
+        824,
+        849,
+        -52
+      ]
+    ]
   },
   {
     "tick": 3536,
     "round": 1,
     "pos": {
-      "x": 977,
-      "y": 792,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 836,
+      "y": 769,
+      "z": -56,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
+      "site": "A",
       "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2204,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 680,
+    "distViaSpawn": 1971,
+    "pathNext3": [
+      [
+        824,
+        847,
+        -52
+      ],
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3544,
     "round": 1,
     "pos": {
-      "x": 978,
-      "y": 792,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 828,
+      "y": 777,
+      "z": -55,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
+      "site": "A",
       "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2204,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 689,
+    "distViaSpawn": 1958,
+    "pathNext3": [
+      [
+        824,
+        847,
+        -52
+      ],
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3552,
     "round": 1,
     "pos": {
-      "x": 978,
-      "y": 792,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 824,
+      "y": 786,
+      "z": -55,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
+      "site": "A",
       "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2204,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 698,
+    "distViaSpawn": 1949,
+    "pathNext3": [
+      [
+        824,
+        847,
+        -52
+      ],
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3560,
     "round": 1,
     "pos": {
-      "x": 980,
+      "x": 822,
       "y": 792,
-      "z": -160,
-      "zone": "на «Short»"
+      "z": -56,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
+      "site": "A",
       "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2206,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 704,
+    "distViaSpawn": 1943,
+    "pathNext3": [
+      [
+        824,
+        847,
+        -52
+      ],
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3568,
     "round": 1,
     "pos": {
-      "x": 983,
-      "y": 791,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 821,
+      "y": 801,
+      "z": -56,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
+      "site": "A",
       "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2208,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 712,
+    "distViaSpawn": 1934,
+    "pathNext3": [
+      [
+        824,
+        847,
+        -52
+      ],
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3576,
     "round": 1,
     "pos": {
-      "x": 983,
-      "y": 791,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 821,
+      "y": 812,
+      "z": -56,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
-      "count": 1.04
+      "site": "A",
+      "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2208,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 721,
+    "distViaSpawn": 1923,
+    "pathNext3": [
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ],
+      [
+        831,
+        889,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3584,
     "round": 1,
     "pos": {
-      "x": 983,
-      "y": 791,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 822,
+      "y": 824,
+      "z": -56,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
-      "count": 1.04
+      "site": "A",
+      "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2208,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 732,
+    "distViaSpawn": 1911,
+    "pathNext3": [
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ],
+      [
+        831,
+        889,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3592,
     "round": 1,
     "pos": {
-      "x": 983,
-      "y": 791,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 822,
+      "y": 836,
+      "z": -56,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
-      "count": 1.04
+      "site": "A",
+      "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2208,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 744,
+    "distViaSpawn": 1899,
+    "pathNext3": [
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ],
+      [
+        831,
+        889,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3600,
     "round": 1,
     "pos": {
-      "x": 980,
-      "y": 792,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 823,
+      "y": 848,
+      "z": -56,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
-      "count": 1.04
+      "site": "A",
+      "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2205,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 756,
+    "distViaSpawn": 1887,
+    "pathNext3": [
+      [
+        824,
+        849,
+        -52
+      ],
+      [
+        824,
+        861,
+        -164
+      ],
+      [
+        831,
+        889,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3608,
     "round": 1,
     "pos": {
-      "x": 979,
-      "y": 792,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 824,
+      "y": 852,
+      "z": -56,
+      "zone": "на «Vent»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
-      "count": 1.04
+      "site": "A",
+      "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2205,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 759,
+    "distViaSpawn": 1885,
+    "pathNext3": [
+      [
+        824,
+        861,
+        -164
+      ],
+      [
+        831,
+        889,
+        -164
+      ],
+      [
+        830,
+        891,
+        -164
+      ]
+    ]
   },
   {
     "tick": 3616,
     "round": 1,
     "pos": {
-      "x": 984,
-      "y": 791,
-      "z": -160,
-      "zone": "на «Short»"
+      "x": 825,
+      "y": 860,
+      "z": -56,
+      "zone": "на «Window»"
     },
     "role": "mid",
-    "postTag": "repos:finish",
+    "postTag": "rotate",
     "postPt": {
-      "x": 980,
-      "y": 788,
-      "zone": "на «Short»"
+      "x": 876,
+      "y": 1648,
+      "zone": "на «CT»"
     },
     "route": null,
     "call": {
-      "site": "B",
-      "count": 1.04
+      "site": "A",
+      "count": 1
     },
-    "safeRotKey": null,
-    "distViaDirect": 633,
-    "distViaSpawn": 2208,
-    "pathNext3": []
+    "safeRotKey": "saferotA1",
+    "distViaDirect": 767,
+    "distViaSpawn": 1875,
+    "pathNext3": [
+      [
+        831,
+        889,
+        -164
+      ],
+      [
+        830,
+        891,
+        -164
+      ],
+      [
+        824,
+        914,
+        -164
+      ]
+    ]
   }
 ]

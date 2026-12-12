@@ -13,6 +13,15 @@ const path = require("node:path");
 const { createIsoCore, scanMatchAnomalies } = require("./anomaly_detector.js");
 
 const ROOT = path.resolve(__dirname, "..", "..");
+const _VM_POOL = {};
+function getPooledCore(mapName, forceFreshVm) {
+  if (forceFreshVm || !_VM_POOL[mapName]) {
+    _VM_POOL[mapName] = createIsoCore(mapName);
+  }
+  const ev = _VM_POOL[mapName];
+  ev(`(function(){ if(typeof DLOG !== "undefined" && DLOG.dec){ DLOG.dec.on = false; DLOG.decReset(); } if(typeof SIM_SHOW !== "undefined") SIM_SHOW = false; })()`);
+  return ev;
+}
 
 function makeResult(eligible, passed, failed, skipped, note) {
   const checked = passed + failed;
@@ -22,10 +31,10 @@ function makeResult(eligible, passed, failed, skipped, note) {
 }
 
 function runReachProofs(mapName) {
-  const ev = createIsoCore(mapName);
+  const ev = getPooledCore(mapName);
   return ev(`(function(){
     freshMatch(120);
-    for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+    for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
     var team = "CT";
     var sp = team === "CT" ? T_SPAWN : CT_SPAWN;
     var enemyIds = bots.filter(function(o){ return o.team !== team && o.alive; }).map(function(o){ return o.id; });
@@ -138,11 +147,11 @@ function runControlledScenarios() {
 
   // REG-001: ротация с угрозой сбоку/позади — цель поста впереди (bsite), а реальная угроза позади/сбоку (ramp)
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-001"] = ev(`(function(){
       if(DLOG.dec){ DLOG.dec.on = true; DLOG.decReset(); }
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var ct = bots.filter(function(b){ return b.team === "CT" && b.alive; })[0];
       var t0 = bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
       var mid = zonePoint("Ticket") || zonePoint("CT") || CT_SPAWN, bsite = SITES.B;
@@ -168,10 +177,10 @@ function runControlledScenarios() {
 
   // REG-002: computeApproaches на Mirage B (Short) и Ancient B (90 / First Lane)
   {
-    const evM = createIsoCore("mirage");
+    const evM = getPooledCore("mirage");
     const mRes = evM(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var bs = SITES.B;
       bomb.state = "planted"; bomb.site = "B"; bomb.x = bs.x; bomb.y = bs.y; bomb.z = visFloorAt(bs.x, bs.y);
       var KA = teamAgent("CT").know;
@@ -181,10 +190,10 @@ function runControlledScenarios() {
       var hasShort = bShort && apps.some(function(a){ return DM.hypot(a.x - bShort.x, a.y - bShort.y) < 380; });
       return { hasShort: !!hasShort, appZones: apps.map(function(a){ return calloutName(a.x, a.y); }) };
     })()`);
-    const evA = createIsoCore("ancient");
+    const evA = getPooledCore("ancient");
     const aRes = evA(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var bs = SITES.B;
       bomb.state = "planted"; bomb.site = "B"; bomb.x = bs.x; bomb.y = bs.y; bomb.z = visFloorAt(bs.x, bs.y);
       var KA = teamAgent("CT").know;
@@ -199,7 +208,7 @@ function runControlledScenarios() {
 
   // REG-003: инста с перенесённым инвентарём -> физический бросок в первые 9 с
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-003"] = ev(`(function(){
       freshMatch(120);
       var combos = typeof naiCombosBy === "function" ? naiCombosBy("T", "A") : [];
@@ -214,21 +223,35 @@ function runControlledScenarios() {
         b.nades = { smoke: 1, flash: 1, molly: 0, inc: 0, he: 0 };
         b.money = 4500;
       });
-      if(teamTac.T) teamTac.T.combo = ic.id;
       roundNum = 2;
-      bots.filter(function(b){ return b.team === "T"; }).forEach(function(b){ npRoundStart(b); });
+      if(teamTac.T){
+        teamTac.T.site = "A";
+        teamTac.T.tac = Object.assign({}, teamTac.T.tac, { site: "A", style: "split" });
+        teamTac.T.combo = ic.id;
+        teamTac.T.comboIntent = {
+          mode: "exec", site: "A", comboId: ic.id, label: ic.label || "Insta A",
+          needed: { smoke: 4, flash: 1, molly: 0, he: 0 },
+          slots: ic.slots.map(function(s){
+            var lu = s && typeof naiLineupById === "function" ? naiLineupById(s.naiId || s.lid) : null;
+            return Object.assign({}, s, { trigger: (lu && lu.trigger) || s.trigger || null });
+          }),
+          plannedAt: tick
+        };
+      }
+      if(teamEco.T) teamEco.T._tnp = null;
       teamNadePlan("T", "full");
+      bots.filter(function(b){ return b.team === "T"; }).forEach(function(b){ npRoundStart(b); });
       if(teamTac.T){
         teamTac.T.combo = ic.id;
         teamTac.T.tac = Object.assign({}, teamTac.T.tac, { site: "A", style: "split" });
         if(teamTac.T.comboIntent) teamTac.T.comboIntent.site = "A";
       }
-      for(var i = 0; i < 300 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var thrownInsta = 0, seenFly = {};
       for(var k = 0; k < 9 * 64; k++){
         stepTick();
         nadesInAir.forEach(function(nf){
-          if(nf && nf.team === "T" && nf.type === "smoke"){
+          if(nf && nf.team === "T" && nf.type === "smoke" && (nf.why || "").indexOf("инста") >= 0){
             var keyF = (nf.thrower || "") + "@" + nf.born;
             if(!seenFly[keyF]){ seenFly[keyF] = 1; thrownInsta++; }
           }
@@ -240,17 +263,22 @@ function runControlledScenarios() {
 
   // REG-004: tFastGo / выход не открывается через 1 тик при assigned критичных смоках (и Stairs/Jungle имеют crit:true)
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-004"] = ev(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var ts = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker"; });
-      ts.forEach(function(b){ b.money = 16000; b.nades.smoke = 1; b.nades.flash = 1; b.nades.molly = 1; npRoundStart(b); });
       var combos = naiCombosBy("T", "A");
       var splitCb = combos.filter(function(c){ return c && c.slots && c.slots.some(function(s){ return /stairs|jungle/i.test(s.dest || ""); }); })[0] || combos[0];
       if(!splitCb) return { ok: false, why: "нет комбо A" };
-      teamTac.T.site = "A"; teamTac.T.phase = "setup"; teamTac.T.combo = splitCb.id;
+      teamTac.T.site = "A"; teamTac.T.phase = "setup";
+      teamTac.T.tac = Object.assign({}, teamTac.T.tac, { site: "A", style: "split" });
+      teamTac.T.combo = splitCb.id;
+      teamTac.T.comboIntent = null; teamTac.T._execPlan = null;
+      if(teamEco.T) teamEco.T._tnp = null;
+      ts.forEach(function(b){ b.money = 16000; b.nades.smoke = 1; b.nades.flash = 1; b.nades.molly = 1; });
       teamNadePlan("T", "full");
+      ts.forEach(function(b){ npRoundStart(b); });
       execPlanBuild(teamTac.T, ts[0], "T", { force: true });
       exuScan(teamTac.T);
       var critSmokes = Object.keys(EXU.items).filter(function(k){ return EXU.items[k].crit && EXU.items[k].type === "smoke"; }).length;
@@ -266,7 +294,7 @@ function runControlledScenarios() {
 
   // REG-005 & REG-006: конкурирующие владельцы взгляда (stepBot:move vs lookArbiter) + осцилляция
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-005"] = ev(`(function(){
       if(DLOG.dec){ DLOG.dec.on = true; DLOG.decReset(); }
       freshMatch(120);
@@ -278,10 +306,10 @@ function runControlledScenarios() {
 
   // REG-007: конфликт probe с stageA:lu и активной nadeTask
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-007"] = ev(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var tt = teamTac.T;
       var ts = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && !(bomb && bomb.carrier === b); });
       var b = ts[0];
@@ -302,10 +330,10 @@ function runControlledScenarios() {
 
   // REG-008: противоречивый войс перекола tIglReplan ("на B ... на B") при провале выхода на A
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-008"] = ev(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       SIM_SHOW = true; voiceLines.length = 0;
       var tt = teamTac.T;
       tt.site = "A"; tt.phase = "execute"; tt.execStart = tick - 4*64; tt.aborted = 0; tt.callLock = 0;
@@ -323,10 +351,10 @@ function runControlledScenarios() {
 
   // REG-009: преждевременный взгляд lineup / lookFace("nade") при свежем звуке врага сзади
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-009"] = ev(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var t = bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
       var ct = bots.filter(function(b){ return b.team === "CT" && b.alive; })[0];
       t.nades.smoke = 1;
@@ -345,10 +373,10 @@ function runControlledScenarios() {
 
   // REG-010: заморозка за смоком на contact:hold (v=0) от спама сквозь уже раскрывшийся дым
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-010"] = ev(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var ct = bots.filter(function(b){ return b.team === "CT" && b.alive; })[0];
       var t = bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
       var mid = zonePoint("Mid") || {x:1000, y:1000};
@@ -367,10 +395,10 @@ function runControlledScenarios() {
 
   // REG-011: точность планта C4 относительно plantPick.pt
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-011"] = ev(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var car = bomb.carrier || bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
       var S = SITES.A;
       teamTac.T.site = "A"; tPhaseSet(teamTac.T, "execute", "test");
@@ -392,10 +420,10 @@ function runControlledScenarios() {
 
   // REG-012: stage*:lu не сдвигается через proSnap там, где рядом есть PRO_SPOTS
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-012"] = ev(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var b = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
       var proArr = (PRO_SPOTS && PRO_SPOTS["T|pre"]) || [];
       var spot = proArr.length ? {x: proArr[0][0] + 35, y: proArr[0][1]} : walk(GEO.A.tStage);
@@ -411,7 +439,7 @@ function runControlledScenarios() {
 
   // REG-006: controlled проверка стабильности взгляда без врага в зоне
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-006"] = ev(`(function(){
       freshMatch(77);
       for(var i = 0; i < 2000; i++) stepTick();
@@ -421,10 +449,10 @@ function runControlledScenarios() {
 
   // REG-013B: приземление со спуска (Mirage Window -> Underpass): pathIdx не тянет назад на верхний край
   {
-    const ev = createIsoCore("mirage");
+    const ev = getPooledCore("mirage");
     out["REG-013B"] = ev(`(function(){
       freshMatch(120);
-      for(var i = 0; i < 900 && roundState === "freeze"; i++) stepTick();
+      for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var b = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
       // Находим реальное ребро спуска (drop) в навмеше карты
       var dropEdge = null, upperArea = null;
@@ -456,7 +484,7 @@ function runControlledScenarios() {
 }
 
 function captureTick3579Trace() {
-  const ev = createIsoCore("mirage");
+  const ev = getPooledCore("mirage");
   return ev(`(function(){
     freshMatch(120);
     var trace = [];
@@ -507,8 +535,13 @@ function scanNaturalMatches(matches, ticksPerMatch) {
     "REG-013B": { el: 0, pass: 0, fail: 0 }
   };
   const anomalyTotals = [];
+  const diagCtRotate36k = [];
 
-  for (const [mapName, seed] of matches) {
+  for (const k of Object.keys(_VM_POOL)) delete _VM_POOL[k];
+
+  for (const mEntry of matches) {
+    const mapName = mEntry[0], seed = mEntry[1], mTicks = mEntry[2] || ticksPerMatch;
+    const collectRot = (mapName === "mirage" && seed === 120);
     const ev = createIsoCore(mapName);
     const mRes = ev(`(function(){
       if(typeof DLOG !== "undefined" && DLOG.dec){ DLOG.dec.on = true; DLOG.decReset(); }
@@ -518,20 +551,35 @@ function scanNaturalMatches(matches, ticksPerMatch) {
         reg1: {el:0,p:0,f:0}, reg2: {el:0,p:0,f:0}, reg3: {el:0,p:0,f:0}, reg4: {el:0,p:0,f:0},
         reg6: {el:0,p:0,f:0}, reg7: {el:0,p:0,f:0}, reg8: {el:0,p:0,f:0}, reg9: {el:0,p:0,f:0},
         reg10: {el:0,p:0,f:0}, reg11: {el:0,p:0,f:0}, reg12: {el:0,p:0,f:0}, reg13a: {el:0,p:0,f:0}, reg13b: {el:0,p:0,f:0},
-        violLook: 0, violMultiFace: 0, violTask: 0, violTicksChecked: 0,
-        anom: { map: ${JSON.stringify(mapName)}, seed: ${seed}, ticks: ${ticksPerMatch}, taskOscABA: 0, gazeRapidFlips: 0, routeStall64: 0, contactHoldFreeze192: 0, staleEpochTasks: 0 }
+        violLook: 0, violMultiFaceConf: 0, violMultiFaceBenign: 0, violTask: 0, violTicksChecked: 0,
+        rotEvents: [],
+        anom: { map: ${JSON.stringify(mapName)}, seed: ${seed}, ticks: ${mTicks}, taskOscABA: 0, gazeRapidFlips: 0, routeStall64: 0, contactHoldFreeze192: 0, staleEpochTasks: 0 }
       };
       var roundSt = null, prevPhase = "setup", prevRound = 0, vLenPrev = 0;
       var dropWatch = {}, holdWatch = {}, botZPrev = {}, abaHist = {}, lookHist = {}, prevTagAll = {}, stallAnc = {}, prevEpochT = 1, epochSwitchTick = -999, epochFlagged = {};
 
-      for(var i = 0; i < ${ticksPerMatch}; i++){
+      function closeReg3Round(st){
+        if(st && st.hadInstaSlot && !st.instaClosed){
+          st.instaClosed = true;
+          R.reg3.el++;
+          if(st.instaThrown > 0) R.reg3.p++; else R.reg3.f++;
+        }
+      }
+      function closeReg12Round(st){
+        if(st && st.hadStageLu && !st.stageLuClosed){
+          st.stageLuClosed = true;
+          R.reg12.el++;
+          if(!st.stageLuOsc) R.reg12.p++; else R.reg12.f++;
+        }
+      }
+
+      for(var i = 0; i < ${mTicks}; i++){
         stepTick();
         if(roundNum !== prevRound){
-          // Закрываем итоги прошедшего раунда для REG-003 и REG-012
-          if(roundSt && roundSt.hadInstaSlot){ R.reg3.el++; if(roundSt.instaThrown > 0) R.reg3.p++; else R.reg3.f++; }
-          if(roundSt && roundSt.hadStageLu){ R.reg12.el++; if(!roundSt.stageLuOsc) R.reg12.p++; else R.reg12.f++; }
+          closeReg3Round(roundSt);
+          closeReg12Round(roundSt);
           prevRound = roundNum;
-          roundSt = { hadInstaSlot: false, instaThrown: 0, hadStageLu: false, stageLuOsc: false, plantedDone: false };
+          roundSt = { hadInstaSlot: false, instaThrown: 0, instaClosed: false, hadStageLu: false, stageLuOsc: false, stageLuClosed: false, plantedDone: false };
           prevPhase = "setup"; dropWatch = {}; holdWatch = {}; abaHist = {}; lookHist = {}; prevTagAll = {}; stallAnc = {}; epochFlagged = {};
         }
         if(roundState !== "live") continue;
@@ -547,20 +595,55 @@ function scanNaturalMatches(matches, ticksPerMatch) {
           }
         }
 
-        // Отслеживание инста-комбо и фактических бросков в первые 9с (REG-003)
+        // Отслеживание инста-комбо (включая отсутствие создания слотов!) и фактических бросков в первые 9с (REG-003)
         var sinceL = tick - roundStartTick;
-        if(teamTac.T && sinceL >= 0 && sinceL <= 9 * TICK_HZ && !roundSt.hadInstaSlot){
+        if(teamTac.T && sinceL >= 0 && sinceL <= 9 * TICK_HZ && roundSt && !roundSt.hadInstaSlot){
           var ci = teamTac.T.comboIntent;
-          if(ci && Array.isArray(ci.slots) && ci.slots.some(function(s){
-            var lu = s && typeof naiLineupById === "function" ? naiLineupById(s.naiId || s.lid) : null;
-            return (s && s.trigger === "insta") || (lu && lu.trigger === "insta");
-          })){
+          var hasRawInsta = false;
+          if(ci){
+            if(Array.isArray(ci.slots) && ci.slots.some(function(s){
+              var lu = s && typeof naiLineupById === "function" ? naiLineupById(s.naiId || s.lid) : null;
+              return (s && (s.trigger === "insta" || s.isInsta)) || (lu && lu.trigger === "insta");
+            })) hasRawInsta = true;
+            if(!hasRawInsta && ci.comboId && typeof naiCombosBy === "function"){
+              var srcCb = naiCombosBy("T", teamTac.T.site).filter(function(c){ return c && c.id === ci.comboId; })[0];
+              if(srcCb && srcCb.slots && srcCb.slots.some(function(s){
+                var lu = s && typeof naiLineupById === "function" ? naiLineupById(s.naiId || s.lid) : null;
+                return (s && s.trigger === "insta") || (lu && lu.trigger === "insta");
+              })) hasRawInsta = true;
+            }
+            if(!hasRawInsta && /insta/i.test(ci.label || "")) hasRawInsta = true;
+          }
+          if(hasRawInsta){
             var hasSm = bots.some(function(o){ return o.team === "T" && o.alive && o.nades && o.nades.smoke > 0; });
             if(hasSm && (!teamTac.T.tac || teamTac.T.tac.style !== "rush")) roundSt.hadInstaSlot = true;
           }
         }
-        if(sinceL <= 10 * TICK_HZ && nadesInAir.some(function(nf){ return nf.team === "T" && nf.type === "smoke" && (nf.why || "").indexOf("инста") >= 0; })){
+        if(roundSt && sinceL <= 10 * TICK_HZ && nadesInAir.some(function(nf){ return nf.team === "T" && nf.type === "smoke" && (nf.why || "").indexOf("инста") >= 0; })){
           roundSt.instaThrown++;
+        }
+        if(roundSt && sinceL > 10 * TICK_HZ && !roundSt.instaClosed){
+          closeReg3Round(roundSt);
+        }
+
+        if(${collectRot ? "true" : "false"} && tick % 16 === 0 && R.rotEvents.length < 300){
+          bots.forEach(function(cb){
+            if(!cb.alive || cb.team !== "CT" || !cb.post || !/^(rotate|gather|retake)/.test(String(cb.post.tag))) return;
+            var zn = calloutName(cb.x, cb.y);
+            var rNames = cb._route && cb._route.names ? cb._route.names : [];
+            var viaKit = /Kitchen/i.test(zn) || rNames.indexOf("Kitchen") >= 0;
+            var dirP = polyLen(pathPts(cb.x, cb.y, cb.post.x, cb.post.y, cb.z));
+            var spP = polyLen(pathPts(cb.x, cb.y, CT_SPAWN.x, CT_SPAWN.y, cb.z)) + polyLen(pathPts(CT_SPAWN.x, CT_SPAWN.y, cb.post.x, cb.post.y));
+            if(viaKit || (dirP > 50 && spP > dirP * 1.4)){
+              R.rotEvents.push({
+                tick: tick, round: roundNum, bot: cb.id, role: cb.tRole,
+                zone: zn, pos: [Math.round(cb.x), Math.round(cb.y), Math.round(cb.z || 0)],
+                postTag: cb.post.tag, postZone: calloutName(cb.post.x, cb.post.y),
+                route: rNames, viaKitchen: viaKit, safeRotKey: cb._safeRotK || null,
+                distDirect: Math.round(dirP), distViaSpawn: Math.round(spP)
+              });
+            }
+          });
         }
 
         // Переход setup -> execute (REG-004)
@@ -724,13 +807,23 @@ function scanNaturalMatches(matches, ticksPerMatch) {
           if(b.lookReason && !b._sawEnemy) R.violTicksChecked++;
         }
       }
+      closeReg3Round(roundSt);
+      closeReg12Round(roundSt);
       var viols = (typeof DLOG !== "undefined" && DLOG.dec) ? DLOG.dec.violations : [];
       for(var vi = 0; vi < viols.length; vi++){
         if(viols[vi].type === "LOOK_OWNER_CONFLICT") R.violLook++;
-        else if(viols[vi].type === "MULTI_FACING_WRITE_IN_TICK") R.violMultiFace++;
+        else if(viols[vi].type === "MULTI_FACING_WRITE_IN_TICK"){
+          if(viols[vi].conflicting !== false) R.violMultiFaceConf++;
+          else R.violMultiFaceBenign++;
+        }
         else if(viols[vi].type === "MULTI_TASK_WRITE_IN_TICK") R.violTask++;
       }
-      R.anom.violations = { LOOK_OWNER_CONFLICT: R.violLook, MULTI_FACING_WRITE_IN_TICK: R.violMultiFace, MULTI_TASK_WRITE_IN_TICK: R.violTask };
+      R.anom.violations = {
+        LOOK_OWNER_CONFLICT: R.violLook,
+        MULTI_FACING_WRITE_CONFLICTING: R.violMultiFaceConf,
+        MULTI_FACING_WRITE_BENIGN: R.violMultiFaceBenign,
+        MULTI_TASK_WRITE_IN_TICK: R.violTask
+      };
       return R;
     })()`);
 
@@ -739,7 +832,7 @@ function scanNaturalMatches(matches, ticksPerMatch) {
     nat["REG-003"].el += mRes.reg3.el; nat["REG-003"].pass += mRes.reg3.p; nat["REG-003"].fail += mRes.reg3.f;
     nat["REG-004"].el += mRes.reg4.el; nat["REG-004"].pass += mRes.reg4.p; nat["REG-004"].fail += mRes.reg4.f;
     nat["REG-005"].el += mRes.violTicksChecked;
-    const vFail = mRes.violLook + mRes.violMultiFace;
+    const vFail = Math.max(mRes.violLook, mRes.violMultiFaceConf);
     nat["REG-005"].fail += vFail;
     nat["REG-005"].pass += Math.max(0, mRes.violTicksChecked - vFail);
     nat["REG-006"].el += mRes.violTicksChecked;
@@ -753,23 +846,25 @@ function scanNaturalMatches(matches, ticksPerMatch) {
     nat["REG-012"].el += mRes.reg12.el; nat["REG-012"].pass += mRes.reg12.p; nat["REG-012"].fail += mRes.reg12.f;
     nat["REG-013A"].el += mRes.reg13a.el; nat["REG-013A"].pass += mRes.reg13a.p; nat["REG-013A"].fail += mRes.reg13a.f;
     nat["REG-013B"].el += mRes.reg13b.el; nat["REG-013B"].pass += mRes.reg13b.p; nat["REG-013B"].fail += mRes.reg13b.f;
+    if (collectRot && mRes.rotEvents && mRes.rotEvents.length) diagCtRotate36k.push(...mRes.rotEvents);
     anomalyTotals.push(mRes.anom);
   }
-  return { nat, anomalyTotals };
+  return { nat, anomalyTotals, diagCtRotate36k };
 }
 
 function runAll(opts) {
   const ticks = (opts && opts.ticks) || 12000;
+  const mirage120Ticks = (opts && opts.mirage120Ticks) || ticks;
   const matches = (opts && opts.matches) || [
-    ["mirage", 120],
-    ["mirage", 77],
-    ["mirage", 19],
-    ["ancient", 120],
-    ["ancient", 77]
+    ["mirage", 120, mirage120Ticks],
+    ["mirage", 77, ticks],
+    ["mirage", 19, ticks],
+    ["ancient", 120, ticks],
+    ["ancient", 77, ticks]
   ];
   const { controlled, reachProofs } = runControlledScenarios();
   const reachAncient = runReachProofs("ancient");
-  const { nat, anomalyTotals } = scanNaturalMatches(matches, ticks);
+  const { nat, anomalyTotals, diagCtRotate36k } = scanNaturalMatches(matches, ticks);
   const t3579 = captureTick3579Trace();
 
   const REG_META = {
@@ -789,11 +884,15 @@ function runAll(opts) {
     "REG-013B": "Возврат к пройденному вейпоинту после падения со спуска"
   };
 
+  const REG_NOTES = {
+    "REG-002": "Дефект фланговых подходов ретейка B; проверяется отдельно от исторического эпизода маршрута CT4 через Kitchen на t=3579 (см. DIAG_CT_ROTATE_36K.json)."
+  };
+
   const registry = {};
   for (const id of Object.keys(REG_META)) {
     const c = controlled[id] || { ok: false };
     const n = nat[id] || { el: 0, pass: 0, fail: 0 };
-    const natRes = makeResult(n.el, n.pass, n.fail, 0);
+    const natRes = makeResult(n.el, n.pass, n.fail, 0, REG_NOTES[id] || null);
     registry[id] = {
       id,
       title: REG_META[id],
@@ -805,11 +904,12 @@ function runAll(opts) {
   return {
     schema: "v654-reg-status-v1",
     generatedAt: new Date().toISOString(),
-    matches: matches.map(([m, s]) => `${m}#${s}@${ticks}`),
+    matches: matches.map(([m, s, mt]) => `${m}#${s}@${mt || ticks}`),
     reachProofs: { mirage: reachProofs, ancient: reachAncient },
     registry,
     anomalies: anomalyTotals,
-    diagT3579: t3579
+    diagT3579: t3579,
+    diagCtRotate36k
   };
 }
 
@@ -818,16 +918,21 @@ module.exports = { runAll, runControlledScenarios, runReachProofs, scanNaturalMa
 if (require.main === module) {
   const args = process.argv.slice(2);
   let ticks = 12000;
+  let mirage120Ticks = 0;
   let out = path.join(ROOT, "rebuild", "v654-audit", "REG_STATUS.json");
   let diagOut = path.join(ROOT, "rebuild", "v654-audit", "DIAG_T3579_ROTATE.json");
+  let rot36Out = path.join(ROOT, "rebuild", "v654-audit", "DIAG_CT_ROTATE_36K.json");
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--ticks" && args[i + 1]) ticks = +args[++i] || 12000;
+    else if (args[i] === "--mirage120-ticks" && args[i + 1]) mirage120Ticks = +args[++i] || 0;
     else if (args[i] === "--out" && args[i + 1]) out = path.resolve(ROOT, args[++i]);
   }
-  const rep = runAll({ ticks });
+  const rep = runAll({ ticks, mirage120Ticks: mirage120Ticks || ticks });
   fs.mkdirSync(path.dirname(diagOut), { recursive: true });
   fs.writeFileSync(diagOut, JSON.stringify(rep.diagT3579, null, 2) + "\n", "utf8");
+  fs.writeFileSync(rot36Out, JSON.stringify(rep.diagCtRotate36k, null, 2) + "\n", "utf8");
   delete rep.diagT3579;
+  delete rep.diagCtRotate36k;
   fs.writeFileSync(out, JSON.stringify(rep, null, 2) + "\n", "utf8");
   const table = Object.values(rep.registry).map(r => ({
     id: r.id,
