@@ -46,16 +46,11 @@
   "facing": {
     "channel": "взгляд",
     "allow": [
-      "lookFace",
-      "lookTurnBy",
-      "lookReset",
-      "lookTick",
-      "lookTrack",
-      "handTurn",
-      "freezeLookTick"
+      "faceWrite",
+      "lookReset"
     ],
     "enforce": true,
-    "since": "фаза 3, 15.11: канал перенесён в 275_look_turn.js (с Р1.3, 25.11 — .ts); остальные — через lookFace / lookTurnBy / lookReset"
+    "since": "фаза 3, 15.11: канал перенесён в 275_look_turn.js (с Р1.3, 25.11 — .ts); Блок 2 v654 (REG-005): единственный физический писатель faceWrite / lookReset"
   },
   "crouching": {
     "channel": "место",

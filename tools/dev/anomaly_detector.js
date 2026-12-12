@@ -13,10 +13,12 @@ const vm = require("node:vm");
 const ROOT = path.resolve(__dirname, "..", "..");
 
 const SCRIPT_CACHE = {};
-function createIsoCore(mapName) {
-  if (!SCRIPT_CACHE[mapName]) {
-    const src = fs.readFileSync(path.join(ROOT, "dist", `core-${mapName}.js`), "utf8");
-    SCRIPT_CACHE[mapName] = new vm.Script(src, { filename: `core-${mapName}.js` });
+function createIsoCore(mapName, coreDir) {
+  const baseDir = coreDir ? path.resolve(coreDir) : path.join(ROOT, "dist");
+  const cacheKey = baseDir + "::" + mapName;
+  if (!SCRIPT_CACHE[cacheKey]) {
+    const src = fs.readFileSync(path.join(baseDir, `core-${mapName}.js`), "utf8");
+    SCRIPT_CACHE[cacheKey] = new vm.Script(src, { filename: `core-${mapName}.js` });
   }
   const ctx = {
     console, Math, Date, JSON, Array, Object, Number, String, Boolean, RegExp, Map, Set,
@@ -31,7 +33,7 @@ function createIsoCore(mapName) {
   };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx; ctx.document = undefined;
   vm.createContext(ctx);
-  SCRIPT_CACHE[mapName].runInContext(ctx);
+  SCRIPT_CACHE[cacheKey].runInContext(ctx);
   return ctx.__ev;
 }
 

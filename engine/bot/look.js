@@ -542,7 +542,7 @@ var SL_MORE = 2, SL_THREAT = 0.25;   // проектные числа: SL_MORE �
 function slKey(b){ return b.lookReason === "look" && b._lkPick ? b._lkPick.j : (b.lookReason || null); }
 function slSub(k){ return typeof k === "string" && /(open|^glance)$/.test(k); }   // замена без угрозы — не досматривается ради угрозы
 function slVal(b, k){ var c = (b._lkC || []).filter(function(x){ return x.j === k; })[0]; return c ? c.sc : 0; }   // вес зоны k в текущем дележе
-function slNew(b, pt){ return (b._sl = {pt: pt ? {x:pt.x,y:pt.y,z:pt.z,aimHeight:pt.aimHeight} : null, since: tick, key: pt ? slKey(b) : null, plan: !!pt && b.lookReason === "look" && !!b._lkPick, val: pt && b._lkPick ? (b._lkPick.sc || 0) : 0, lvl: pt ? b._lookLvl : 0, post:b.post?.id}); }
+function slNew(b, pt){ return (b._sl = {pt: pt ? {x:pt.x,y:pt.y,z:pt.z,aimHeight:pt.aimHeight} : null, since: tick, key: pt ? slKey(b) : null, reason: pt ? (b.lookReason || null) : null, plan: !!pt && b.lookReason === "look" && !!b._lkPick, val: pt && b._lkPick ? (b._lkPick.sc || 0) : 0, lvl: pt ? b._lookLvl : 0, post:b.post?.id}); }
 // (К3) вход за спиной, откуда команда допускает врага, — для того, кто идёт последним: своих позади (в REAR_MATE_R, за линией плеч) нет.
 // REAR_MATE_R, радиус входов 400 — проектные числа
 var REAR_MATE_R = 500, REAR_EVERY = [3, 6];
@@ -602,8 +602,9 @@ function smoothLookFilter(b, look, urgent, LD){
   // При подходе к посту (< 100 px) или торможении (< 45% SPEED) угол уже допустим, чтобы не срывать доводку на позицию в 16-тиковый цикл.
   var nearPostSl = !!(b.post && DM.hypot(b.post.x - b.x, b.post.y - b.y) < 100);
   var slowTurnSl = (b.curSpeed || 0) < SPEED * 0.45;
-  var activeThreatSl = !!(b._contact && tick < b._contact.until) || !!(b.heardSound && !hearIsNadeObj(b.heardSound) && tick - b.heardSound.tick < CAUTION_TICKS) || !!(b.post && taskProp(b.post.tag, "lookAlongRetreat"));
+  var activeThreatSl = !!(b._contact && tick < b._contact.until) || !!(b.heardSound && !hearIsNadeObj(b.heardSound) && tick - b.heardSound.tick < CAUTION_TICKS) || !!(b.post && taskProp(b.post.tag, "lookAlongRetreat")) || !!(b.post && b.post.tag === "rotate" && (b.lookReason === "rotate_threat" || b.lookReason === "team"));
   if(S && S.pt && moving && !urgent && !(nearPostSl || slowTurnSl || activeThreatSl) && _angOff(DM.atan2(S.pt.y-b.y, S.pt.x-b.x), lookHeading(b)) > 1.9){ b._sl = S = null; }
+  if(S && S.key === "lineup" && b.lookReason !== "lineup"){ b._sl = S = null; }
   if(S && S.pt && !moving && b.atPost && b.post && (b.post.tag === "ambush" || b.post.tag === "probeHide") && b.post.look && !urgent && b._lookLvl <= LOOK_LEVEL.angle &&
      _angOff(DM.atan2(S.pt.y - b.y, S.pt.x - b.x), DM.atan2(b.post.look.y - b.y, b.post.look.x - b.x)) > 1.65){
     b._sl = S = null;
@@ -612,7 +613,7 @@ function smoothLookFilter(b, look, urgent, LD){
   // скрылась за стеной — держать нечего: удержание снимается (проверка раз в 4 тика — путь бота «за угол» за это время короче шага)
   if(S?.pt && S.key !== "enemy"){
     var geomBlocked = !hasLOS(b.x, b.y, S.pt.x, S.pt.y, b.z, S.pt.z) || smokeBlocks(b.x, b.y, S.pt.x, S.pt.y, b.z, S.pt.z);
-    if(geomBlocked || (moving && !lookControlPoint(b, S.pt))){ b._sl = S = null; if(moving || b.curSpeed > 10) LOOK_REPLAN[b.team] = true; }
+    if(geomBlocked || (moving && !lookControlPoint(b, S.pt))){ b._sl = S = null; if((moving || b.curSpeed > 10) && tick - (b._lastReplanT || -1e9) >= 8){ b._lastReplanT = tick; LOOK_REPLAN[b.team] = true; } }
   }
   if(!look){
     if(S?.proposal) S.proposal=null;
@@ -632,7 +633,7 @@ function smoothLookFilter(b, look, urgent, LD){
             if(cp){ sAlt = cp; break; }
           }
         }
-        b._sl = S = null; LOOK_REPLAN[b.team] = true;
+        b._sl = S = null; if(tick - (b._lastReplanT || -1e9) >= 8){ b._lastReplanT = tick; LOOK_REPLAN[b.team] = true; }
         if(sAlt){ lookReasonSet(b, "look"); return sAlt; }
       }
       return look;
@@ -658,6 +659,11 @@ function smoothLookFilter(b, look, urgent, LD){
     }
     S.proposal=null;
   } else if(S?.proposal) S.proposal=null;
+  if(urgent === 2 && S && S.pt && !b._sawEnemy && S.key === kN && tick - S.since < 12 &&
+     _angOff(aN, DM.atan2(S.pt.y - b.y, S.pt.x - b.x)) < 0.14 && DM.hypot(S.pt.x - b.x, S.pt.y - b.y) >= 80 &&
+     hasLOS(b.x, b.y, S.pt.x, S.pt.y, b.z, S.pt.z) && !smokeBlocks(b.x, b.y, S.pt.x, S.pt.y, b.z, S.pt.z)){
+    return S.pt;
+  }
   if(urgent === 2 || !S){ slNew(b, look); return look; }
   if(!S.pt){                                                                     // сейчас смотрит по ходу
     var strongAngle = b.lookReason === "look" || b.lookReason === "corner";
@@ -676,8 +682,14 @@ function smoothLookFilter(b, look, urgent, LD){
   var dA = Math.abs(DM.wrapPi(aN-aS));
   // (В147) стоя, без срочности, держимая точка не уточняется до конца срока удержания: точка плана осмотра «гуляет» на 1–5° при пересчёте, и
   // рука доворачивала на каждый сдвиг — у ботов стоя 34 мелких поворота в минуту против 9 у про (tools/measure/motion/turn_rate.py)
-  if(dA < SL.refine && !moving && !urgent){ if(tick - S.since < slHold(b, S, false)) return S.pt; S.pt = {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight}; S.since = tick; S.hold = null; return look; }   // уточнил — новый срок
-  if(dA < SL.refine){ S.pt = {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight}; return look; }          // то же направление — просто уточняем точку (В147: до 5°, было до 20° — SL.same; сдвиги 5–20° шли без удержания: крупных поворотов в 1,7 раза больше про)
+  if(dA < SL.refine && !moving && !urgent){ if(tick - S.since < slHold(b, S, false)) return S.pt; S.pt = {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight}; S.reason = b.lookReason || S.reason; S.lvl = b._lookLvl || S.lvl; S.since = tick; S.hold = null; return look; }   // уточнил — новый срок
+  if(dA < SL.refine){
+    if(S.pt && tick - S.since < 16 && DM.hypot(S.pt.x - b.x, S.pt.y - b.y) >= 80 &&
+       hasLOS(b.x, b.y, S.pt.x, S.pt.y, b.z, S.pt.z) && !smokeBlocks(b.x, b.y, S.pt.x, S.pt.y, b.z, S.pt.z)){
+      return S.pt;
+    }
+    S.pt = {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight}; S.reason = b.lookReason || S.reason; S.lvl = b._lookLvl || S.lvl; return look;
+  }          // то же направление — просто уточняем точку (В147: до 5°, было до 20° — SL.same; сдвиги 5–20° шли без удержания: крупных поворотов в 1,7 раза больше про)
   // (v583a, Д4) на ходу та же зона плана — держим её: точка зоны с нового места (угол меняется сам), срок удержания не сбрасывается
   // (отметка владельца 18.11, видео игрока 6 у B: «хочет смотреть на край зоны, а смотрит в стену и ящик») точка той же зоны на ходу пересчитывалась
   // каждый тик («откуда выйдет на мою линию» — appearFrom / cornerLook) и прыгала между краями (Kitchen ↔ B Window, 50–70°): рука рывком к одной,
@@ -685,6 +697,13 @@ function smoothLookFilter(b, look, urgent, LD){
   if(moving && S.plan && b.lookReason === "look" && kN === S.key){
     if(S.pt && lookVisible(b,S.pt)) return S.pt;
     S.pt = {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight}; return look;
+  }
+  // (REG-006) минимальное анти-треш удержание (18 тиков) между двумя видимыми целями уровня <= angle, если новая не сильнее в SL_MORE раз
+  if(!urgent && S.pt && (b._lookLvl || 0) <= LOOK_LEVEL.angle && (S.lvl || 0) <= LOOK_LEVEL.angle && tick - S.since < 18 &&
+     DM.hypot(S.pt.x - b.x, S.pt.y - b.y) >= 60 && !lookWallClose(b, S.pt) &&
+     hasLOS(b.x, b.y, S.pt.x, S.pt.y, b.z, S.pt.z) && !smokeBlocks(b.x, b.y, S.pt.x, S.pt.y, b.z, S.pt.z)){
+    var strongerPlan = b.lookReason === "look" && kN != null && S.plan && slVal(b, kN) >= Math.max(SL_MORE*(S.val || 0), SL_THREAT) && slVal(b, kN) > 0;
+    if(!strongerPlan) return S.pt;
   }
   // (v583a, Д1) важнее держимого — сразу, без досматривания: уровень арбитра выше (звук, команда, бой) или вес в дележе вдвое больше;
   // вес держимого — на момент, когда угол взяли (проверенный угол теряет вес сам — это не «стал важнее другой»); у замены («open», «glance») —
@@ -704,4 +723,4 @@ function lookSetLkC(bot, value){ return bot._lkC = value; }
 function lookSetLkPt(bot, value){ return bot._lkPt = value; }
 function lookSetLkTop(bot, value){ return bot._lkTop = value; }
 function lookSetLkZ(bot, value){ return bot._lkZ = value; }
-function lookRoundReset(b){ b._sl = null; b._chk = null; b._gl = null; b._lpfa = null; if(typeof _POSL !== "undefined" && _POSL.__zvis) delete _POSL.__zvis[b.id]; }
+function lookRoundReset(b){ b._sl = null; b._chk = null; b._gl = null; b._lpfa = null; b._lastReplanT = -1e9; if(typeof _POSL !== "undefined" && _POSL.__zvis) delete _POSL.__zvis[b.id]; }

@@ -61,7 +61,7 @@ glue = ('\n// (Р5) конец загрузки ядра без показа: т
         '  var out = {tick: tick, F: SIM_SHOW ? frameTake() : frameMake()}; if(idObj) out.id = idObj; return out; }\n'
         # (Р5.2 / H-3 v652-x20) delta-кадр Worker'а — переносимым ArrayBuffer (UTF-8 без копии при передаче)
         'if(typeof document === "undefined" && typeof importScripts === "function"){ SIM_SHOW = true; self.onmessage = function(e){ var t0 = performance.now(), r = coreCmd(e.data);\n'
-        '  if(r.packed == null && !r.F){ postMessage(r); return; } var s = r.packed != null ? r.packed : mkPack(r.F), u = new TextEncoder().encode(s);\n'
+        '  if(r.autosave || (r.packed == null && !r.F)){ postMessage(r); return; } var s = r.packed != null ? r.packed : mkPack(r.F), u = new TextEncoder().encode(s);\n'
         '  var msg = {tick: r.tick, B: u.buffer, enc: performance.now() - t0}; if(r.id) msg.id = r.id; postMessage(msg, [u.buffer]); }; }\n'
         'globalThis.coreCmd = coreCmd;\n'
         '})();\n')

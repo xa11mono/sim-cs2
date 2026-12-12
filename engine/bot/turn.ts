@@ -1,14 +1,26 @@
-// [хозяева: freezeLookTick, handTurn, lookFace, lookReset, lookSetAimFix, lookSetLookTarget, lookTick, lookTrack, lookTurnBy] (15.11, перестройка, фаза 3 — канал взгляда, шаг 1: перенос без смены поведения) ПОВОРОТ БОТА — одно место.
-// Поле b.facing пишет только этот файл: куда смотреть (арбитр lookArbiter, 270) → как повернуться (рука handTurn, ведение цели lookTrack),
-// взгляд во фризе (freezeLookTick). Остальные системы не пишут b.facing, а зовут интерфейс канала (rebuild/DEVICE.md §3а):
-//   lookFace(b, угол, причина)   — повернуть сразу к углу (бросок гранаты, первый тик, разминка, демо-вид)
-//   lookTurnBy(b, угол, причина) — довернуть на угол (взгляд по ходу на бегу, 540)
-//   lookReset(b)                 — сброс к новому раунду (round)
-// Причина последней записи извне — b._faceWhy. Код ниже перенесён дословно из engagements.js (resolveEngagements, lookTrack, handTurn)
-// и tick.js (фриз); порядок вызовов в тике тот же (lookTick — из resolveEngagements, freezeLookTick — из stepTick).
-function lookFace(b: Bot, a: Angle, why: string): void{ b.facing = DM.wrapPi(a); b._faceWhy = why; b._hand = null; b._aimTrk = false; if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:lookFace", why: why, facing: b.facing}); }
-function lookTurnBy(b: Bot, d: Angle, why: string): void{ b.facing = DM.wrapPi(b.facing! + d); b._faceWhy = why; if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: why === "move" ? "stepBot:move" : "turn:lookTurnBy", why: why, facing: b.facing}); }   // тип: доворот — после первой записи взгляда (lookTick, freezeLookTick), как в .js
-function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; b._hand = null; b._aimTrk = false; if(typeof lookClearLand === "function") lookClearLand(b); if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); lookSetAimFix(b, false); }
+// [хозяева: faceWrite, freezeLookTick, handTurn, lookFace, lookPostRunTick, lookRequestThrowFace, lookReset, lookSetAimFix, lookSetLookTarget, lookTick, lookTrack, lookTurnBy] (15.11, перестройка, фаза 3 — канал взгляда, Блок 2 v654 REG-005) ПОВОРОТ БОТА — одно место.
+// Единственный физический писатель b.facing — faceWrite (+ lookReset на сбросе раунда).
+// Остальные модули подают заявки (lookRequestThrowFace, b._moveLookHint); lookFace / lookTurnBy сохранены только для engine/core/modes.js (разминка/демо).
+function faceWrite(b: Bot, a: number, why: string, writer: string): void{
+  b.facing = DM.wrapPi(a);
+  b._faceWhy = why;
+  if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook){
+    DLOG.decLook(b, "write", {writer: writer, why: why, facing: b.facing});
+  }
+}
+function lookFace(b: Bot, a: Angle, why: string): void{ b._hand = null; b._aimTrk = false; faceWrite(b, a, why, "turn:lookFace"); }
+function lookTurnBy(b: Bot, d: Angle, why: string): void{ if(b.facing === undefined) return; faceWrite(b, b.facing + d, why, "turn:lookTurnBy"); }
+function lookRequestThrowFace(b: Bot, a: Angle, why?: string): void{ b._throwFace = {a: DM.wrapPi(a), t: tick, why: why || "nade"}; }
+function lookPostRunTick(dtSec: number): void{
+  var maxA = AIM_TURN_RATE * dtSec;
+  bots.forEach(function(bot){
+    if(!bot.alive || !(bot.curSpeed && bot.curSpeed > 15) || bot.heading == null) return;
+    if(bot.facing === undefined){ faceWrite(bot, bot.heading, "move", "turn:postRun"); return; }
+    var dh = DM.wrapPi(bot.heading - bot.facing);
+    if(Math.abs(dh) > 0.01) faceWrite(bot, bot.facing + Math.max(-maxA, Math.min(maxA, dh)), "move", "turn:postRun");
+  });
+}
+function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; b._hand = null; b._aimTrk = false; b._throwFace = null; b._moveLookHint = null; if(typeof lookClearLand === "function") lookClearLand(b); if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); lookSetAimFix(b, false); }
 
 function lookPathAheadPoint(b: Bot): { x: number; y: number; z: number } | null{
   var bz = b.z ?? 0;
@@ -141,14 +153,16 @@ function lookTick(): void{
   }
   bots.forEach(function(b){
     if(!b.alive) return;
-    // (v381, М126 шаг 4) единый конвейер: арбитр → фильтры → единый коммит (reason/lvl/DLOG) → исполнитель руки
+    // (v381, М126 шаг 4) единый конвейер: арбитр → фильтры → единый коммит (reason/lvl/DLOG) → единый физический писатель faceWrite
     var rawR: LookAnswer = (b._sawEnemy && b._nearestEnemyBot)
       ? {pt: b._nearestEnemyBot, lvl: LOOK_LEVEL.enemy, kind: "enemy", C: null}
       : lookArbiterR(b);
     var look: LookPoint | null = lookApply(b, rawR, true);
     var LD: LookDebug | null = LOOKDBG.on ? {tick: tick, reason: b.lookReason || null, raw: look ? {x: look.x, y: look.y} : null, steps: []} : null;
     var LF = lookFilter(b, look, LD), slUrg = LF.urgent, heldOld = !!LF.heldOld; look = LF.look;
-    var throwHold = !!(b.throwUntil && tick < b.throwUntil && !b._sawEnemy && slUrg < 2);
+    var throwReq = (b._throwFace && b._throwFace.t === tick) ? b._throwFace : null;
+    b._throwFace = null;
+    var throwHold = !!((throwReq || (b.throwUntil && tick < b.throwUntil)) && !b._sawEnemy && slUrg < 2);
     if(throwHold){
       look = null;
       b._hand = null;
@@ -156,18 +170,32 @@ function lookTick(): void{
       lookSetAimFix(b, false);
       if(LD) LD.steps.push("добрасывает гранату — держит линию броска");
     }
-    var finalReason = throwHold ? "throw" : (b.lookReason || null);
-    var finalLvl = throwHold ? LOOK_LEVEL.fight : (b._lookLvl || 0);
+    var slReason = (heldOld && b._sl && b._sl.reason) ? b._sl.reason : null;
+    var slLvl = (heldOld && b._sl && b._sl.lvl != null) ? b._sl.lvl : null;
+    var finalReason = throwHold ? (throwReq ? throwReq.why : "throw") : (slReason || b.lookReason || null);
+    var finalLvl = throwHold ? LOOK_LEVEL.fight : (slLvl != null ? slLvl : (b._lookLvl || 0));
     if(typeof lookCommit === "function") lookCommit(b, rawR, look, finalReason, finalLvl, heldOld);
     if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "select", {kind: finalReason, lvl: finalLvl, rawKind: rawR.kind, throwHold: throwHold});
     if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = finalReason; LD.heldOld = heldOld; b._ld = LD; }
     lookSetLookTarget(b, look ? (look.aimHeight != null ? {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight} : {x:look.x,y:look.y,z:look.z}) : null);
     if(!throwHold) pitchTurnStep(b, lookWantPitchDeg(b, look));
     else b._prevAimPitch = b._aimPitch;
+
+    if(throwReq && throwHold){
+      b._moveLookHint = null;
+      faceWrite(b, throwReq.a, throwReq.why, "turn:throw");
+      return;
+    }
+
+    var curFace = b.facing;
+    var faceDirty = false;
+    var faceWhy = finalReason || "look";
+    var faceWriter = "turn:lookTick";
+
     if(look){
       var want = DM.atan2(look.y-b.y, look.x-b.x);
-      if(b.facing === undefined) b.facing = DM.wrapPi(want);
-      var dd = want - b.facing;
+      if(curFace === undefined){ curFace = DM.wrapPi(want); faceDirty = true; faceWhy = "start"; faceWriter = "turn:start"; }
+      var dd = want - curFace;
       dd = DM.wrapPi(dd);
       var W0 = b._lkW, same = !b._sawEnemy && W0 && W0.t === tick - 1 && _angOff(want, DM.atan2(W0.y - b.y, W0.x - b.x)) < AIM_TRACK_BAND;
       b._lkW = {x: look.x, y: look.y, w: want, t: tick};
@@ -175,39 +203,72 @@ function lookTick(): void{
       if(b._hand && tick < b._hand.t0+b._hand.T && (slUrg >= 2 || W0 && _angOff(W0.w,want)>HAND_FIGHT)){
         var rem=0;
         b._hand.segs.forEach(function(g){ rem+=g.A*(1-(g.s||0)); });
-        if(_angOff(b.facing+rem,want)>(b._sawEnemy ? 0.25 : HAND_FIGHT)) b._hand=null;
+        if(_angOff(curFace+rem,want)>(b._sawEnemy ? 0.25 : HAND_FIGHT)) b._hand=null;
       }
       if(slUrg >= 2 && b._hand && tick >= b._hand.t0 + b._hand.T && Math.abs(dd) >= HAND_START){
         b._hand = null;
       }
       var hBusy = b._hand && tick < b._hand.t0 + b._hand.T + b._hand.gap;
-      if(same && !hBusy){ var dr = want - W0!.w; dr = DM.atan2(DM.sin(dr), DM.cos(dr)); b.facing = DM.wrapPi(b.facing + dr); dd -= dr; }   // мышь едет вместе со сдвигом (тип: same истинно только при W0 (условие строкой выше))
+      if(same && !hBusy && W0){ var dr = want - W0.w; dr = DM.atan2(DM.sin(dr), DM.cos(dr)); curFace = DM.wrapPi(curFace + dr); dd -= dr; faceDirty = true; }
       if(slUrg){
         var hA = b._hand && b._hand.f && tick < b._hand.t0 + b._hand.T + b._hand.gap;
-        if(Math.abs(dd) >= HAND_FIGHT || hA){ lookSetAimFix(b, true); handTurn(b, dd, "f", false, slUrg >= 2); if(b._hand) b._hand.f = true; }
-        else {
+        var urgentBreak = slUrg >= 2 || (b.lookReason === "rotate_threat" && Math.abs(dd) > 1.5);
+        if(Math.abs(dd) >= HAND_FIGHT || hA){
+          lookSetAimFix(b, true);
+          var hf = handTurn(b, curFace, dd, "f", false, urgentBreak);
+          if(hf != null){ curFace = hf; faceDirty = true; faceWriter = "turn:hand"; }
+          if(b._hand) b._hand.f = true;
+        } else {
           var hT = b._hand && tick < b._hand.t0 + b._hand.T;
-          if(hT || Math.abs(dd) >= HAND_START){ b._aimTrk = false; lookSetAimFix(b, true); handTurn(b, dd, "f", true, slUrg >= 2); } else lookTrack(b, dd);
+          if(hT || Math.abs(dd) >= HAND_START){
+            b._aimTrk = false; lookSetAimFix(b, true);
+            var hft = handTurn(b, curFace, dd, "f", true, urgentBreak);
+            if(hft != null){ curFace = hft; faceDirty = true; faceWriter = "turn:hand"; }
+          } else {
+            var lt = lookTrack(b, curFace, dd);
+            if(lt != null){ curFace = lt; faceDirty = true; faceWhy = "track"; faceWriter = "turn:track"; }
+          }
         }
       }
       else {
         b._aimTrk = false;
         if(Math.abs(dd) >= HAND_START) lookSetAimFix(b, true); else if(Math.abs(dd) <= 0.01) lookSetAimFix(b, false);
-        handTurn(b, dd, "n");
+        var hn = handTurn(b, curFace, dd, "n");
+        if(hn != null){ curFace = hn; faceDirty = true; faceWriter = "turn:hand"; }
       }
-    } else if(b._hand && tick < b._hand.t0 + b._hand.T){
+    } else if(!throwHold && curFace !== undefined && b._hand && tick < b._hand.t0 + b._hand.T){
       // Пока арбитр выбирает следующее направление (и нет throwHold), начатый поворот сохраняет профиль.
-      handTurn(b, 0, "n");
+      var hi = handTurn(b, curFace, 0, "n");
+      if(hi != null){ curFace = hi; faceDirty = true; faceWriter = "turn:hand"; }
+    } else if(!throwHold && b._moveLookHint && b._moveLookHint.t === tick){
+      if(curFace === undefined){ curFace = DM.wrapPi(b._moveLookHint.a); faceDirty = true; faceWhy = "start"; faceWriter = "turn:start"; }
+      else {
+        var mvD = DM.wrapPi(b._moveLookHint.a - curFace);
+        if(Math.abs(mvD) >= 0.05) lookSetAimFix(b, true); else if(Math.abs(mvD) <= 0.01) lookSetAimFix(b, false);
+        if(b._aimFix){
+          var mvStep = b._moveLookHint.step;
+          curFace = DM.wrapPi(curFace + Math.max(-mvStep, Math.min(mvStep, mvD)));
+          faceDirty = true; faceWhy = "move"; faceWriter = "turn:moveHint";
+        }
+      }
+    } else if(curFace === undefined && b.heading != null){
+      curFace = DM.wrapPi(b.heading); faceDirty = true; faceWhy = "start"; faceWriter = "turn:start";
+    }
+    b._moveLookHint = null;
+    if(faceDirty && curFace !== undefined){
+      faceWrite(b, curFace, faceWhy, faceWriter);
     }
   });
 }
 
 // (В147) медленное ведение цели в бою между подвижками (уход < HAND_START): порог AIM_TRACK_BAND, запаздывание AIM_LAG — у про в бою прицел
 // движется половину времени
-function lookTrack(b: Bot, dd: number): void{
+function lookTrack(b: Bot, curFace: number, dd: number): number | null{
   if(Math.abs(dd) >= AIM_TRACK_BAND) b._aimTrk = true; else if(Math.abs(dd) <= AIM_TRACK_BAND/5) b._aimTrk = false;
-  if(b._aimTrk){ var tr = Math.max(AIM_TRACK_MIN, Math.abs(dd)*(1 - DM.exp(-1/(AIM_LAG*TICK_HZ)))); b.facing = DM.wrapPi(b.facing! + Math.max(-tr, Math.min(tr, dd))); if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:track", why: "track", facing: b.facing}); }   // тип: lookTrack зовётся из lookTick после записи взгляда (строка 43)
+  var out: number | null = null;
+  if(b._aimTrk){ var tr = Math.max(AIM_TRACK_MIN, Math.abs(dd)*(1 - DM.exp(-1/(AIM_LAG*TICK_HZ)))); out = DM.wrapPi(curFace + Math.max(-tr, Math.min(tr, dd))); }
   lookSetAimFix(b, false);
+  return out;
 }
 // (В147) «рука» — как человек ведёт мышь к цели: рывок (мин. рывок: s = 10τ³ − 15τ⁴ + 6τ⁵ — колокол скорости) за T тиков на угол
 // цели с промахом (перелёт / недолёт — доля угла), потом пауза, и только потом — доводка следующим рывком, если осталось больше порога.
@@ -225,22 +286,22 @@ function handQ(q: Quartiles | undefined, u: number, lo: number, hi: number): num
 function handProgress(tau: number): number {
   return tau*tau*tau*(10 - 15*tau + 6*tau*tau);
 }
-function handTurn(b: Bot, dd: number, ctx: string, trk?: boolean, urgentBreak?: boolean): void{   // trk — подвижка ведения цели: без промаха и паузы
+function handTurn(b: Bot, curFace: number, dd: number, ctx: string, trk?: boolean, urgentBreak?: boolean): number | null{   // trk — подвижка ведения цели: без промаха и паузы
   var H = b._hand;
   if(H && tick < H.t0 + H.T){   // рывок идёт: сумма колоколов (составной поворот, возврат после перелёта)
+    var nextF = curFace;
     H.segs.forEach(function(g){ var a = tick - g.t0 + 1; if(a < 1 || a > g.T) return; var s = handProgress(a/g.T);
-      b.facing = DM.wrapPi(b.facing! + g.A*(s - (g.s || 0))); g.s = s; });   // тип: handTurn зовётся из lookTick после записи взгляда (строка 43)
-    if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:hand", why: ctx, facing: b.facing});
-    return;
+      nextF = DM.wrapPi(nextF + g.A*(s - (g.s || 0))); g.s = s; });
+    return nextF;
   }
   if(H && !H.end) H.end = tick;
-  if(H && !urgentBreak && tick < H.end + H.gap) return;   // пауза перед доводкой (прерывается при urgentBreak)
-  if(!b._aimFix) return;                  // прицел стоит (порог — как был)
+  if(H && !urgentBreak && tick < H.end + H.gap) return null;   // пауза перед доводкой (прерывается при urgentBreak)
+  if(!b._aimFix) return null;                  // прицел стоит (порог — как был)
   var TM = MAP.turnmodel, deg = Math.abs(dd)*180/Math.PI;
-  if(!TM){ var st0 = Math.min(Math.abs(dd), 4.5/TICK_HZ); b.facing = DM.wrapPi(b.facing! + (dd > 0 ? st0 : -st0)); if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:hand", why: ctx, facing: b.facing}); return; }   // набора нет — как раньше (потолок 4,5 рад/с) (тип: handTurn — после записи взгляда (строка 43))
+  if(!TM){ var st0 = Math.min(Math.abs(dd), 4.5/TICK_HZ); return DM.wrapPi(curFace + (dd > 0 ? st0 : -st0)); }   // набора нет — как раньше (потолок 4,5 рад/с)
   var Bn = TM.bins, bi = 0; while(bi < Bn.length - 2 && deg >= Bn[bi+1]) bi++;
   var bk = Bn[bi] + "-" + Bn[bi+1], M = TM.model[ctx + "|" + bk] || TM.model["n|" + bk], SB: TurnModelSub = (TM.sub || {} as NonNullable<TurnModel["sub"]>)[ctx + "|" + bk] || {};   // тип: пустая таблица подкорзин, если в наборе карты нет sub
-  if(!M){ b.facing = DM.wrapPi(b.facing! + dd); if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:hand", why: ctx, facing: b.facing}); return; }   // тип: handTurn — после записи взгляда (строка 43)
+  if(!M) return DM.wrapPi(curFace + dd);
   var k = b.id.charCodeAt(b.id.length-1)*7 + b.id.charCodeAt(0)*3, U = function(n: number): number{ return hashRand(tick*(17 + 12*n) + k + 6*n); };
   // длительность — из угла и пика: у колокола пик = 1,875·угол / T; пик — жребием по квартилям про для этого угла, T — в пределах квартилей
   // длительности про (у мелких доводок про пик ~0,4°/тик — медленный сдвиг, а не рывок)
@@ -261,7 +322,7 @@ function handTurn(b: Bot, dd: number, ctx: string, trk?: boolean, urgentBreak?: 
   if(back){ var bg = Math.max(1, Math.round(handQ(SB.bgap, U(7), 0.7, 1.3))), bT = Math.max(2, Math.round(T*0.4));
     segs.push({t0: tick + T + bg - 1, T: bT, A: dd - A}); Tend = T + bg - 1 + bT; }
   b._hand = {t0: tick, T: Tend, segs: segs, end: 0, gap: trk ? 0 : Math.max(1, Math.round(handQ(M.gap, U(8), 0.5, 1.3)))};
-  handTurn(b, dd, ctx, trk);
+  return handTurn(b, curFace, dd, ctx, trk);
 }
 
 // (v322, М14) свободный обзор в закупку: каждый смотрит сам по себе — держит взгляд, потом поворачивает мышь.
@@ -272,23 +333,20 @@ function freezePick(q: readonly number[], u: number): number{ var k = Math.min(3
 function freezeLookTick(): void{
   bots.forEach(function(b, i){
     if(!b.alive) return;
-    if(!isFinite(b.facing as number)) b.facing = DM.wrapPi(DM.atan2(1024-b.y, 1024-b.x));   // ещё не смотрел никуда — к середине карты (тип: isFinite(undefined) = false — это и есть проверка «взгляда ещё нет»)
-    // (v430, М167, владелец: «на закупке крутятся, троятся; на мини-карте нормально») взгляд на начало тика — для сглаживания
-    // рисования (draw), как в живом раунде (строка «bot.pfacing» ниже): на закупке не запоминался, и большой радар каждый
-    // тик заново проводил взгляд от угла прошлого раунда до нынешнего
-    botPrevFace(b, b.facing);
+    var curF = typeof b.facing === "number" && isFinite(b.facing) ? b.facing : DM.wrapPi(DM.atan2(1024-b.y, 1024-b.x));
+    botPrevFace(b, curF);
     b._prevAimPitch = b._aimPitch != null ? b._aimPitch : 0;
     if(b._aimPitch == null) b._aimPitch = 0;
     var F = b._fz;
-    if(!F || F.round !== roundNum){ F = b._fz = {round: roundNum, until: tick, target: DM.wrapPi(b.facing!)}; }   // тип: взгляд задан строкой 160
+    if(!F || F.round !== roundNum){ F = b._fz = {round: roundNum, until: tick, target: DM.wrapPi(curF)}; }
     if(tick >= F.until){
       var seed = roundNum*7919 + i*104729 + tick;
       var turn = freezePick(FREEZE_TURN, hashRand(seed)) * Math.PI/180 * (hashRand(seed+1) < 0.5 ? -1 : 1);
-      F.target = DM.wrapPi(b.facing! + turn);   // тип: взгляд задан строкой 160
+      F.target = DM.wrapPi(curF + turn);
       F.until = tick + Math.round(freezePick(FREEZE_HOLD, hashRand(seed+2)) * TICK_HZ) + Math.ceil(Math.abs(turn)/FREEZE_TURN_SPEED);
     }
-    var d = DM.wrapPi(F.target - b.facing!);   // тип: взгляд задан строкой 160
-    b.facing = DM.wrapPi(b.facing! + Math.max(-FREEZE_TURN_SPEED, Math.min(FREEZE_TURN_SPEED, d)));   // тип: взгляд задан строкой 160
+    var d = DM.wrapPi(F.target - curF);
+    faceWrite(b, curF + Math.max(-FREEZE_TURN_SPEED, Math.min(FREEZE_TURN_SPEED, d)), "freeze", "turn:freeze");
   });
 }
 

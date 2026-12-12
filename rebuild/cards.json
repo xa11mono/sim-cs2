@@ -294,9 +294,12 @@
   "turn.ts": {
    "mech": "взгляд (одно место, v381): арбитр lookArbiter / LOOK_LEVEL, общий фильтр lookFilter; делёж углов lookCands, lookPlan, smoothLookFilter; пики до контакта prePeekTick, углы cornerLook; взгляд в прыжке jumpLook (v548; доворот у края — jumpFaceWait, 370); числа LOOK, threatEntrances; поворот (одно место",
    "owns": [
+    "faceWrite",
     "freezeLookTick",
     "handTurn",
     "lookFace",
+    "lookPostRunTick",
+    "lookRequestThrowFace",
     "lookReset",
     "lookSetAimFix",
     "lookSetLookTarget",

@@ -266,9 +266,8 @@
    "shoot · shootApplyPostKill"
   ],
   "_faceWhy": [
-   "turn · lookFace",
-   "turn · lookReset",
-   "turn · lookTurnBy"
+   "turn · faceWrite",
+   "turn · lookReset"
   ],
   "_fakePlantAt": [
    "bomb · bombTick"
@@ -558,6 +557,10 @@
   "_lastNade": [
    "throw · throwNadeTry"
   ],
+  "_lastReplanT": [
+   "look · lookRoundReset",
+   "look · smoothLookFilter"
+  ],
   "_lastSawT": [
    "engagements · engSee"
   ],
@@ -652,6 +655,11 @@
   ],
   "_moV": [
    "fight-state · decideActionR"
+  ],
+  "_moveLookHint": [
+   "tick-step · stepBot",
+   "turn · lookReset",
+   "turn · lookTick"
   ],
   "_moveWhy": [
    "move · movePath",
@@ -932,7 +940,6 @@
    "brain-ct-players · ctBrainPlayers"
   ],
   "_route": [
-   "endgame · smokeEdgeTick",
    "task · routeDrop",
    "task · routeTick",
    "task · setPostDo",
@@ -1100,6 +1107,11 @@
    "engagements · engTarget",
    "engagements · engagementsRoundReset"
   ],
+  "_throwFace": [
+   "turn · lookRequestThrowFace",
+   "turn · lookReset",
+   "turn · lookTick"
+  ],
   "_thrownT": [
    "throw · throwNadeTry"
   ],
@@ -1240,7 +1252,6 @@
    "task · placeStance"
   ],
   "curSpeed": [
-   "levels · jumpFaceWait",
    "levels · ladderTick",
    "move · moveSpeed",
    "move · moveSpeedTick",
@@ -1288,13 +1299,8 @@
    "turn · lookTick"
   ],
   "facing": [
-   "turn · freezeLookTick",
-   "turn · handTurn",
-   "turn · lookFace",
-   "turn · lookReset",
-   "turn · lookTick",
-   "turn · lookTrack",
-   "turn · lookTurnBy"
+   "turn · faceWrite",
+   "turn · lookReset"
   ],
   "fakeHoldUntil": [
    "bomb · bombTick",

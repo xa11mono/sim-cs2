@@ -29,6 +29,7 @@ function tPhaseSet(tt, ph, why){ var was = tt.phase; tt.phase = ph; if(was !== p
 function tRequestExecute(tt, why, opts){
   opts = opts || {};
   if(!tt || tt.phase !== "setup") return { ok: false, why: "not-setup", deferred: false };
+  var _cbs = tRequestExecute._cbs || (tRequestExecute._cbs = { seq: 0, m: {} });
   var ep = tt.planEpoch || 1;
   if(opts.epoch != null && opts.epoch !== ep) return { ok: false, why: "stale-epoch", deferred: false };
   var secL = ROUND_TIME_SEC - (simTime - roundStartTime);
@@ -44,9 +45,11 @@ function tRequestExecute(tt, why, opts){
     if(!g.go || (holdEta && holdEta > tick)){
       var maxW = opts.fast ? (EXU_FAST_MAX * TICK_HZ) : (8 * TICK_HZ);
       var until = (holdEta && holdEta > tick) ? Math.min(holdEta, tick + maxW) : (tick + maxW);
-      tt._pendingExec = { r: roundNum, epoch: ep, site: site0, why: why || "tRequestExecute", until: until, fast: !!opts.fast, onExecute: typeof opts.onExecute === "function" ? opts.onExecute : null };
+      var cbId = opts.cbId != null ? opts.cbId : null;
+      if(cbId == null && typeof opts.onExecute === "function"){ cbId = ++_cbs.seq; _cbs.m[cbId] = opts.onExecute; }
+      tt._pendingExec = { r: roundNum, epoch: ep, site: site0, why: why || "tRequestExecute", until: until, untilMax: until + 6 * TICK_HZ, fast: !!opts.fast, cbId: cbId };
       if(opts.fast){
-        tt._fastGo = { go: function(){ if(typeof opts.onExecute === "function") opts.onExecute(); }, r: roundNum, until: until };
+        tt._fastGo = { r: roundNum, until: until };
         if(typeof exuEv === "function") exuEv("wait", null, { why: g.why || "быстрый выход — ждём гранату выхода" });
         if(typeof logEvent === "function") logEvent("T: заходим, как сработает граната выхода");
       }
@@ -57,14 +60,18 @@ function tRequestExecute(tt, why, opts){
   tt._fastGo = null;
   tPhaseSet(tt, "execute", why || "tRequestExecute");
   tt.execStart = tick;
-  if(typeof opts.onExecute === "function") opts.onExecute();
+  var onEx = typeof opts.onExecute === "function" ? opts.onExecute : (opts.cbId != null && _cbs.m[opts.cbId] ? _cbs.m[opts.cbId] : null);
+  if(opts.cbId != null) delete _cbs.m[opts.cbId];
+  if(onEx) onEx();
   return { ok: true, why: why || "execute", deferred: false };
 }
 /** Тиковое обновление отложенного запроса execute (_pendingExec): сбрасывает устаревшее ожидание и открывает выход при готовности exuGate. */
 function tPendingExecTick(tt){
   if(!tt || !tt._pendingExec) return false;
   var p = tt._pendingExec;
+  var _cbs = tRequestExecute._cbs || (tRequestExecute._cbs = { seq: 0, m: {} });
   if(p.r !== roundNum || tt.phase !== "setup" || (tt.planEpoch || 1) !== p.epoch || tt.site !== p.site){
+    if(p.cbId != null) delete _cbs.m[p.cbId];
     tt._pendingExec = null;
     tt._fastGo = null;
     return false;
@@ -77,10 +84,25 @@ function tPendingExecTick(tt){
   }
   var eta = (typeof exuHoldEta === "function") ? exuHoldEta(tt) : 0;
   var g = (typeof exuGate === "function") ? exuGate(tt) : { go: true, eta: 0 };
-  if((!g.go || (eta && eta > tick)) && tick < p.until && secL >= EXU_LATE) return false;
+  if((!g.go || (eta && eta > tick)) && secL >= EXU_LATE){
+    if(tick < p.until) return false;
+    if(tick < (p.untilMax || p.until) && secL >= EXU_LATE + 12 && typeof EXU !== "undefined" && EXU && EXU.items){
+      var critPending = false;
+      for(var ek in EXU.items){
+        var it = EXU.items[ek];
+        if(it && it.type === "smoke" && it.crit && (it.state === "assigned" || it.state === "ready") &&
+           bots.some(function(o){ return o.team === "T" && o.alive && o.id === it.owner; })){
+          critPending = true;
+          break;
+        }
+      }
+      if(critPending) return false;
+    }
+  }
+  var cbId = p.cbId != null ? p.cbId : null;
   tt._pendingExec = null;
   tt._fastGo = null;
-  return tRequestExecute(tt, p.why, { force: true, epoch: p.epoch, onExecute: p.onExecute }).ok;
+  return tRequestExecute(tt, p.why, { force: true, epoch: p.epoch, cbId: cbId }).ok;
 }
 function tIglReplan(tt, site, other, secLeft){
   var DL = tt._dl || [], aliveT = aliveCount("T"), aliveCT = aliveCount("CT");
@@ -319,7 +341,8 @@ function teamBumpEpoch(team, why){
   tt.planEpoch = (tt.planEpoch || 1) + 1;
   var curEp = tt.planEpoch;
   if(team === "T"){
-    tt._pendingExec = null; tt._fastGo = false; tt._waitLog = false; tt._smWaitLog = null; tt._execPlan = null;
+    tt._pendingExec = null; tt._fastGo = null; tt._waitLog = false; tt._smWaitLog = null; tt._execPlan = null;
+    tRequestExecute._cbs = { seq: 0, m: {} };
   }
   bots.forEach(function(b){
     if(b.team !== team) return;
@@ -395,6 +418,7 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
     tt._recallCount = (tt._recallCount || 0) + 1;
     teamBumpEpoch("T", "смена сайта " + old + "→" + site);
     tt._defZ = null; tt.defUntil = null; tt._execPlan = null; tt._pendingExec = null; tt._fastGo = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
+    tRequestExecute._cbs = { seq: 0, m: {} };
     tt._bw = null;
     if(typeof execPickInitialCombo === "function" && tt.tac){
       var rtNow = (teamEco.T && teamEco.T.roundType) || "full";

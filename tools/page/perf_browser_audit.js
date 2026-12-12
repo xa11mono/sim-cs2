@@ -48,6 +48,7 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
       workDts: [],
       stateAges: [],
       freezeSpansMs: [],
+      freezeDetails: [],
       lastTs: 0,
       prevWorkerTick: -1,
       workerTick: -1,
@@ -55,6 +56,14 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
       measureStartPerf: 0,
       lastTickAdvancePerf: 0,
       curFreezeStartPerf: 0,
+      prevRoundNum: null,
+      roundChangeUntil: 0,
+      modeSwitchMs: 0,
+      modeSwitchWindowUntil: 0,
+      lastCmdSent: null,
+      lastCmdAtPerf: 0,
+      workerLastBytes: 0,
+      workerLastEncMs: 0,
       workerBytes: 0,
       workerMaxBytes: 0,
       workerEncSum: 0,
@@ -72,29 +81,77 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
       jump2: 0,
       jump3plus: 0,
       heavyFrames: [],
+      phaseStats: {},
       heapSamples: []
     };
+
+    const getPhaseTag = (P, tNow, nowP) => {
+      if (nowP < P.modeSwitchWindowUntil) return "mode_switch";
+      if (tNow < 0) return "loading";
+      const rN = typeof window.roundNum === "number" ? window.roundNum : null;
+      if (rN != null && P.prevRoundNum != null && rN !== P.prevRoundNum) {
+        P.roundChangeUntil = nowP + 400;
+      }
+      if (rN != null) P.prevRoundNum = rN;
+      if (nowP < P.roundChangeUntil) return "round_change";
+      const rS = typeof window.roundState === "string" ? window.roundState : null;
+      if (rS === "freeze") return "freeze";
+      return "live";
+    };
+    window.__perfGetPhase = getPhaseTag;
 
     const OrigWorker = window.Worker;
     if (typeof OrigWorker === "function") {
       window.Worker = function (...args) {
         const w = new OrigWorker(...args);
+        const origPost = w.postMessage.bind(w);
+        w.postMessage = function (msg, ...rest) {
+          const P = window.__perfProbe;
+          if (P && msg && typeof msg === "object" && msg.cmd) {
+            P.lastCmdSent = msg.cmd;
+            P.lastCmdAtPerf = performance.now();
+          }
+          return origPost(msg, ...rest);
+        };
         w.addEventListener("message", (ev) => {
           const d = ev && ev.data;
           const P = window.__perfProbe;
           if (!P || !d) return;
+          const nowP = performance.now();
+          const bl = d.B && typeof d.B.byteLength === "number" ? d.B.byteLength : 0;
+          const enc = typeof d.enc === "number" ? d.enc : 0;
+          if (bl > 0) P.workerLastBytes = bl;
+          if (enc > 0) P.workerLastEncMs = enc;
           if (typeof d.tick === "number") {
-            const nowP = performance.now();
-            if (P.active && P.workerTick >= 0 && d.tick > P.workerTick) {
-              if (P.lastTickAdvancePerf > 0) P.freezeSpansMs.push(nowP - P.lastTickAdvancePerf);
+            const tBefore = P.workerTick;
+            if (P.active && tBefore >= 0 && d.tick > tBefore) {
+              const span = nowP - P.lastTickAdvancePerf;
+              if (P.lastTickAdvancePerf > 0) {
+                P.freezeSpansMs.push(span);
+                if (span > 33.33) {
+                  P.freezeDetails.push({
+                    tSec: +((nowP - P.measureStartPerf) / 1000).toFixed(3),
+                    freezeSpanMs: +span.toFixed(2),
+                    tickBefore: tBefore,
+                    tickAfter: d.tick,
+                    roundNum: typeof window.roundNum === "number" ? window.roundNum : null,
+                    roundState: typeof window.roundState === "string" ? window.roundState : null,
+                    phaseTag: getPhaseTag(P, d.tick, nowP),
+                    wkLastEncMs: +enc.toFixed(2),
+                    wkLastBytes: bl,
+                    wkMaxBytes: Math.max(P.workerMaxBytes, bl),
+                    wkMsgs: P.workerMsgs + 1,
+                    lastCmdSent: d.autosave ? "autosave" : P.lastCmdSent
+                  });
+                }
+              }
               P.lastTickAdvancePerf = nowP;
             }
             if (P.active && P.startWorkerTick < 0) P.startWorkerTick = d.tick;
             P.workerTick = d.tick;
           }
           if (!P.active) return;
-          if (d.B && typeof d.B.byteLength === "number") {
-            const bl = d.B.byteLength;
+          if (bl > 0) {
             P.workerBytes += bl;
             if (bl > P.workerMaxBytes) P.workerMaxBytes = bl;
           }
@@ -123,16 +180,25 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
           const nowP = performance.now();
           const workMs = nowP - w0;
           if (P.active) {
-            if (P.lastTickAdvancePerf > 0) P.stateAges.push(Math.max(0, nowP - P.lastTickAdvancePerf));
+            const ageMs = P.lastTickAdvancePerf > 0 ? Math.max(0, nowP - P.lastTickAdvancePerf) : 0;
+            if (P.lastTickAdvancePerf > 0) P.stateAges.push(ageMs);
             if (P.lastTs > 0) {
               const dt = ts - P.lastTs;
               P.rafDts.push(dt);
               P.workDts.push(workMs);
-              const tNow = P.workerTick;
-              if (tNow >= 0) {
+              const tBefore = P.prevWorkerTick;
+              const tNow = P.workerTick >= 0 ? P.workerTick : (typeof window.tick === "number" ? window.tick : -1);
+              const ph = getPhaseTag(P, tNow, nowP);
+              const ps = P.phaseStats[ph] || (P.phaseStats[ph] = { frames: 0, over33: 0, over50: 0, maxDtMs: 0, maxWorkMs: 0 });
+              ps.frames++;
+              if (dt > 33.33) ps.over33++;
+              if (dt > 50) ps.over50++;
+              if (dt > ps.maxDtMs) ps.maxDtMs = +dt.toFixed(2);
+              if (workMs > ps.maxWorkMs) ps.maxWorkMs = +workMs.toFixed(2);
+              if (P.workerTick >= 0) {
                 P.liveFrames++;
                 if (P.prevWorkerTick >= 0) {
-                  const dTick = tNow - P.prevWorkerTick;
+                  const dTick = P.workerTick - P.prevWorkerTick;
                   if (dTick === 0) {
                     P.staleTickFrames++;
                     P.curStaleTickRun++;
@@ -145,13 +211,24 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
                     if (dTick > P.maxTickJump) P.maxTickJump = dTick;
                   }
                 }
-                P.prevWorkerTick = tNow;
+                P.prevWorkerTick = P.workerTick;
               }
               if (dt >= 25 || workMs >= 16.67) {
                 P.heavyFrames.push({
+                  tSec: +((nowP - P.measureStartPerf) / 1000).toFixed(3),
                   dtMs: +dt.toFixed(2),
                   workMs: +workMs.toFixed(2),
-                  tick: tNow,
+                  stateAgeMs: +ageMs.toFixed(2),
+                  tickBefore: tBefore,
+                  tickAfter: tNow,
+                  roundNum: typeof window.roundNum === "number" ? window.roundNum : null,
+                  roundState: typeof window.roundState === "string" ? window.roundState : null,
+                  phaseTag: ph,
+                  wkLastEncMs: +P.workerLastEncMs.toFixed(2),
+                  wkLastBytes: P.workerLastBytes,
+                  wkMaxBytes: P.workerMaxBytes,
+                  wkMsgs: P.workerMsgs,
+                  lastCmdSent: P.lastCmdSent,
                   mod640: tNow >= 0 ? tNow % 640 === 0 : false
                 });
               }
@@ -198,6 +275,8 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
     P.workDts = [];
     P.stateAges = [];
     P.freezeSpansMs = [];
+    P.freezeDetails = [];
+    P.phaseStats = {};
     P.heavyFrames = [];
     P.lastTs = 0;
     P.staleTickFrames = 0;
@@ -279,8 +358,36 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
     } : null;
 
     P.heavyFrames.sort((a, b) => b.dtMs - a.dtMs);
+    P.freezeDetails.sort((a, b) => b.freezeSpanMs - a.freezeSpanMs);
     const heaps = P.heapSamples;
     const heapGrowthMB = heaps.length >= 2 ? +(heaps[heaps.length - 1].usedMB - heaps[0].usedMB).toFixed(2) : 0;
+
+    let frameBreakdown = null;
+    if (typeof frameList === "function" && typeof mkPack === "function") {
+      try {
+        const bm = typeof frameBotMap === "function" ? frameBotMap() : null;
+        const fItems = frameList().map((e) => {
+          const k = e[0];
+          let v = e[1]();
+          if (k === "bots" && bm) v = v.map((b) => bm.get(b) || b);
+          const bytes = (v === null || typeof v !== "object") ? String(v).length : mkPack(v, bm).length;
+          return { k, bytes };
+        }).sort((a, b) => b.bytes - a.bytes);
+        const snapItems = typeof mkSnapList === "function" ? mkSnapList().map((e) => {
+          const k = e[0];
+          const v = e[1]();
+          const bytes = (v === null || typeof v !== "object") ? String(v).length : mkPack(v).length;
+          return { k, bytes };
+        }).sort((a, b) => b.bytes - a.bytes) : [];
+        frameBreakdown = {
+          dlogOn: typeof DLOG !== "undefined" ? !!DLOG.on : null,
+          dlogDecOn: typeof DLOG !== "undefined" && DLOG.dec ? !!DLOG.dec.on : null,
+          framePackedBytes: typeof frameTakePack === "function" ? frameTakePack(true).length : null,
+          top10FrameFields: fItems.slice(0, 10),
+          top10SnapFields: snapItems.slice(0, 10)
+        };
+      } catch (e) { frameBreakdown = { err: String(e && e.message || e) }; }
+    }
 
     return {
       frames: dts.length,
@@ -323,18 +430,89 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
           over100: fSpans.filter(x => x > 100).length,
           over200: fSpans.filter(x => x > 200).length
         },
+        phaseStats: P.phaseStats,
         simRealDriftMs
       },
       wkStat,
+      frameBreakdown,
       heapMB: { samples: heaps, growthMB: heapGrowthMB },
       fatal: !!document.getElementById("fatalBox"),
       endTick: P.workerTick >= 0 ? P.workerTick : domTick,
-      top20HeavyFrames: P.heavyFrames.slice(0, 20)
+      top20HeavyFrames: P.heavyFrames.slice(0, 20),
+      heavyFrameTrace: P.freezeDetails.slice(0, 20)
     };
   });
 
   await page.close();
   return { map: mapName, mode, url, durationSec, preliminary: durationSec < 600, errs, ...res };
+}
+
+async function checkBrowserReg014(browser, baseUrl, maps) {
+  const out = {};
+  for (const mapName of maps) {
+    const p1 = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await p1.goto(`${baseUrl}/dist/sim-${mapName}.html?worker=0`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await p1.waitForSelector("#simVersion", { timeout: 20000 });
+    await p1.waitForFunction(() => typeof window.__ev === "function", { timeout: 20000 });
+    const cleanEval = await p1.evaluate(() => window.__ev(`(function(){
+      clockPause(true);
+      freshMatch(120);
+      for (var i = 0; i < 1500; i++) stepTick();
+      var bm = typeof frameBotMap === "function" ? frameBotMap() : null;
+      var fItems = typeof frameList === "function" ? frameList().map(function(e){
+        var k = e[0], v = e[1]();
+        if (k === "bots" && bm) v = v.map(function(b){ return bm.get(b) || b; });
+        return { k: k, bytes: (v === null || typeof v !== "object") ? String(v).length : mkPack(v, bm).length };
+      }).sort(function(a,b){ return b.bytes - a.bytes; }) : [];
+      var snapItems = typeof mkSnapList === "function" ? mkSnapList().map(function(e){
+        var k = e[0], v = e[1]();
+        return { k: k, bytes: (v === null || typeof v !== "object") ? String(v).length : mkPack(v).length };
+      }).sort(function(a,b){ return b.bytes - a.bytes; }) : [];
+      return JSON.stringify({
+        sig: {
+          tick: tick, roundNum: roundNum, score: score,
+          bots: bots.map(function(b){ return [b.id, Math.round(b.x * 10), Math.round(b.y * 10), Math.round((b.facing || 0) * 1000), b.post ? b.post.tag : null]; })
+        },
+        frameBreakdown: {
+          dlogOn: typeof DLOG !== "undefined" ? !!DLOG.on : null,
+          dlogDecOn: typeof DLOG !== "undefined" && DLOG.dec ? !!DLOG.dec.on : null,
+          framePackedBytes: typeof frameTakePack === "function" ? frameTakePack(true).length : null,
+          top10FrameFields: fItems.slice(0, 10),
+          top10SnapFields: snapItems.slice(0, 10)
+        }
+      });
+    })()`));
+    await p1.close();
+
+    const p2 = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    await p2.goto(`${baseUrl}/dist/sim-${mapName}.html?worker=0`, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await p2.waitForSelector("#simVersion", { timeout: 20000 });
+    await p2.waitForFunction(() => typeof window.__ev === "function", { timeout: 20000 });
+    const dirtyEval = await p2.evaluate(() => window.__ev(`(function(){
+      clockPause(true);
+      freshMatch(77);
+      for (var i = 0; i < 1800; i++) stepTick();
+      freshMatch(120);
+      for (var i = 0; i < 1500; i++) stepTick();
+      return JSON.stringify({
+        tick: tick, roundNum: roundNum, score: score,
+        bots: bots.map(function(b){ return [b.id, Math.round(b.x * 10), Math.round(b.y * 10), Math.round((b.facing || 0) * 1000), b.post ? b.post.tag : null]; })
+      });
+    })()`));
+    await p2.close();
+
+    const parsedClean = JSON.parse(cleanEval);
+    const aObj = parsedClean.sig, bObj = JSON.parse(dirtyEval);
+    const sigA = JSON.stringify(aObj), sigB = JSON.stringify(bObj);
+    const diffBots = [];
+    for (let i = 0; i < (aObj.bots || []).length; i++) {
+      if (JSON.stringify(aObj.bots[i]) !== JSON.stringify(bObj.bots[i])) {
+        diffBots.push({ clean: aObj.bots[i], afterPrevMatch: bObj.bots[i] });
+      }
+    }
+    out[mapName] = { same: sigA === sigB, diffCount: diffBots.length, firstDiffBots: diffBots.slice(0, 4), frameBreakdown: parsedClean.frameBreakdown };
+  }
+  return out;
 }
 
 (async () => {
@@ -350,11 +528,13 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
         results.push(await runBrowserScenario(browser, args.url, m, mode, args.durationSec));
       }
     }
+    const browserReg014 = await checkBrowserReg014(browser, args.url, args.maps);
     const report = {
       schema: "v654-browser-perf-v1",
       generatedAt: new Date().toISOString(),
       preliminary: args.durationSec < 600,
       args,
+      browserReg014,
       results
     };
     fs.mkdirSync(path.dirname(args.out), { recursive: true });

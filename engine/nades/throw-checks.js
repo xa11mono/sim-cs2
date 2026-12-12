@@ -466,7 +466,6 @@ function runupTick(b, t){
       if(tick < t.notBefore - leadTicks){
         postKeep(b);
         if(typeof exuMarkReady === "function") exuMarkReady(b, t);
-        lookFace(b, DM.atan2(t.from.y - b.y, t.from.x - b.x), "nade");
         return true;
       }
     }
@@ -634,8 +633,6 @@ function updateNadeTask1(b){
         if(t.aimDuck && !b.crouching) placeStance(b, true, "lineup-duck");
         else if(!t.aimDuck && b.crouching && b._stanceWhy === "lineup-duck") placeStance(b, false, "lineup-stand");
         if(typeof exuMarkReady === "function") exuMarkReady(b, t);
-        var aimFaceRad = t.aimYaw != null ? (-t.aimYaw * Math.PI / 180) : DM.atan2(t.y - b.y, t.x - b.x);
-        lookFace(b, aimFaceRad, "nade");
       }
       var pkWait = false;
       if(!here && t.comboId && t.type === "flash" && t.peekFor && t.peekFor !== b.id && b.team === "T"){

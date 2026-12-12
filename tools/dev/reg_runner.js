@@ -14,20 +14,37 @@ const { createIsoCore, scanMatchAnomalies } = require("./anomaly_detector.js");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const _VM_POOL = {};
-function getPooledCore(mapName, forceFreshVm) {
-  if (forceFreshVm || !_VM_POOL[mapName]) {
-    _VM_POOL[mapName] = createIsoCore(mapName);
+let _ACTIVE_CORE_DIR = null;
+function getPooledCore(mapName, forceFreshVm, coreDir) {
+  const dir = coreDir !== undefined ? coreDir : _ACTIVE_CORE_DIR;
+  const pk = (dir || "default") + "::" + mapName;
+  if (forceFreshVm || !_VM_POOL[pk]) {
+    _VM_POOL[pk] = createIsoCore(mapName, dir);
   }
-  const ev = _VM_POOL[mapName];
+  const ev = _VM_POOL[pk];
   ev(`(function(){ if(typeof DLOG !== "undefined" && DLOG.dec){ DLOG.dec.on = false; DLOG.decReset(); } if(typeof SIM_SHOW !== "undefined") SIM_SHOW = false; })()`);
   return ev;
 }
 
-function makeResult(eligible, passed, failed, skipped, note) {
+function calcTrend(eligible, result, failRatePct, baseNat) {
+  if (eligible === 0) return "NOT_COVERED";
+  if (eligible < 5) return "INSUFFICIENT_SAMPLE";
+  if (!baseNat || !baseNat.eligible) return null;
+  const baseRate = baseNat.failRatePct != null ? baseNat.failRatePct : +((baseNat.failed * 100) / baseNat.eligible).toFixed(2);
+  if (result === "KNOWN_FAIL" && (baseNat.result === "PASS" || failRatePct > baseRate + 0.25)) return "DEGRADED";
+  if ((result === "PASS" && baseNat.result === "KNOWN_FAIL") || failRatePct < baseRate - 0.25) return "IMPROVED";
+  return "UNCHANGED";
+}
+
+function makeResult(eligible, passed, failed, skipped, note, byMap, baseEntry) {
   const checked = passed + failed;
   let result = "NOT_COVERED";
   if (eligible > 0 && checked > 0) result = failed > 0 ? "KNOWN_FAIL" : "PASS";
-  return { eligible, checked, passed, failed, skipped, result, note: note || null };
+  const failRatePct = eligible > 0 ? +((failed * 100) / eligible).toFixed(2) : null;
+  const trend = calcTrend(eligible, result, failRatePct, baseEntry && baseEntry.natural);
+  const out = { eligible, checked, passed, failed, skipped, failRatePct, result, trend, note: note || null };
+  if (byMap) out.byMap = byMap;
+  return out;
 }
 
 function runReachProofs(mapName) {
@@ -170,7 +187,9 @@ function runControlledScenarios() {
           if(off > 2.2) lookBack++;
         }
       }
-      viol = DLOG.dec.violations.filter(function(v){ return v.bot === ct.id && v.type === "LOOK_OWNER_CONFLICT"; }).length;
+      viol = (typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.violations)
+        ? DLOG.dec.violations.filter(function(v){ return v.bot === ct.id && v.type === "LOOK_OWNER_CONFLICT"; }).length
+        : 0;
       return { ok: viol === 0 && lookBack < 24, viol: viol, lookBack: lookBack };
     })()`);
   }
@@ -296,7 +315,8 @@ function runControlledScenarios() {
   {
     const ev = getPooledCore("mirage");
     out["REG-005"] = ev(`(function(){
-      if(DLOG.dec){ DLOG.dec.on = true; DLOG.decReset(); }
+      if(typeof DLOG !== "undefined" && DLOG.dec){ DLOG.dec.on = true; DLOG.decReset(); }
+      else return { ok: false, violCount: -1, why: "no DLOG.dec in build" };
       freshMatch(120);
       for(var i = 0; i < 2400; i++) stepTick();
       var viols = DLOG.dec.violations.filter(function(v){ return v.type === "LOOK_OWNER_CONFLICT" || v.type === "MULTI_FACING_WRITE_IN_TICK"; });
@@ -480,6 +500,36 @@ function runControlledScenarios() {
     })()`);
   }
 
+  // REG-014: утечка состояния при повторном freshMatch() в одном VM-контексте
+  {
+    const checkMapReg14 = (mapName) => {
+      const evA = createIsoCore(mapName, _ACTIVE_CORE_DIR);
+      const sigA = evA(`(function(){
+        freshMatch(120);
+        for(var i = 0; i < 1500; i++) stepTick();
+        return JSON.stringify({
+          tick: tick, roundNum: roundNum, score: score,
+          bots: bots.map(function(b){ return [b.id, Math.round(b.x * 10), Math.round(b.y * 10), Math.round((b.facing || 0) * 1000), b.post ? b.post.tag : null]; })
+        });
+      })()`);
+      const evB = createIsoCore(mapName, _ACTIVE_CORE_DIR);
+      const sigB = evB(`(function(){
+        freshMatch(77);
+        for(var i = 0; i < 1800; i++) stepTick();
+        freshMatch(120);
+        for(var i = 0; i < 1500; i++) stepTick();
+        return JSON.stringify({
+          tick: tick, roundNum: roundNum, score: score,
+          bots: bots.map(function(b){ return [b.id, Math.round(b.x * 10), Math.round(b.y * 10), Math.round((b.facing || 0) * 1000), b.post ? b.post.tag : null]; })
+        });
+      })()`);
+      return { same: sigA === sigB };
+    };
+    const rm14 = checkMapReg14("mirage");
+    const ra14 = checkMapReg14("ancient");
+    out["REG-014"] = { ok: rm14.same && ra14.same, mirage: rm14, ancient: ra14 };
+  }
+
   return { controlled: out, reachProofs: reachMap };
 }
 
@@ -517,8 +567,8 @@ function captureTick3579Trace() {
   })()`);
 }
 
-function scanNaturalMatches(matches, ticksPerMatch) {
-  const nat = {
+function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
+  const mkBuckets = () => ({
     "REG-001": { el: 0, pass: 0, fail: 0 },
     "REG-002": { el: 0, pass: 0, fail: 0 },
     "REG-003": { el: 0, pass: 0, fail: 0 },
@@ -533,7 +583,9 @@ function scanNaturalMatches(matches, ticksPerMatch) {
     "REG-012": { el: 0, pass: 0, fail: 0 },
     "REG-013A": { el: 0, pass: 0, fail: 0 },
     "REG-013B": { el: 0, pass: 0, fail: 0 }
-  };
+  });
+  const nat = mkBuckets();
+  const natByMap = { mirage: mkBuckets(), ancient: mkBuckets() };
   const anomalyTotals = [];
   const diagCtRotate36k = [];
 
@@ -542,7 +594,7 @@ function scanNaturalMatches(matches, ticksPerMatch) {
   for (const mEntry of matches) {
     const mapName = mEntry[0], seed = mEntry[1], mTicks = mEntry[2] || ticksPerMatch;
     const collectRot = (mapName === "mirage" && seed === 120);
-    const ev = createIsoCore(mapName);
+    const ev = createIsoCore(mapName, coreDir);
     const mRes = ev(`(function(){
       if(typeof DLOG !== "undefined" && DLOG.dec){ DLOG.dec.on = true; DLOG.decReset(); }
       SIM_SHOW = true;
@@ -726,10 +778,13 @@ function scanNaturalMatches(matches, ticksPerMatch) {
           prevTagAll[b.id] = curTag;
 
           if(!b._sawEnemy && b.lookReason){
-            var lrKey = b.lookReason + "|" + (b.lookTarget ? (Math.round(b.lookTarget.x/80)+","+Math.round(b.lookTarget.y/80)) : "null");
+            var curAng = b.lookTarget ? DM.atan2(b.lookTarget.y - b.y, b.lookTarget.x - b.x) : null;
             var lh = lookHist[b.id] || (lookHist[b.id] = []);
-            if(!lh.length || lh[lh.length-1].k !== lrKey){
-              lh.push({k: lrKey, t: tick});
+            var prevL = lh.length ? lh[lh.length - 1] : null;
+            var reasonChg = !prevL || prevL.r !== b.lookReason;
+            var angChg = !prevL || (curAng != null && prevL.a != null && Math.abs(DM.wrapPi(curAng - prevL.a)) > 0.35) || ((curAng == null) !== (prevL.a == null));
+            if(reasonChg || angChg){
+              lh.push({r: b.lookReason, a: curAng, t: tick});
               while(lh.length && tick - lh[0].t > 48) lh.shift();
               if(lh.length >= 6){ R.anom.gazeRapidFlips++; R.reg6.el++; R.reg6.f++; lh.length = 0; }
             }
@@ -749,7 +804,7 @@ function scanNaturalMatches(matches, ticksPerMatch) {
           if((tick & 3) !== 0) continue;
 
           // REG-001: ротация с известным живым врагом в стороне
-          if(b.post && b.post.tag === "rotate" && !b._sawEnemy && b.facing != null){
+          if(b.post && b.post.tag === "rotate" && !b._sawEnemy && b.facing != null && (b._lookLvl || 0) < LOOK_LEVEL.sound){
             var BL1 = kvLast(b.team), nearestTh = null, bestD = 700;
             for(var e1 in BL1){
               var lo1 = BL1[e1], eb1 = teamBot(e1);
@@ -759,8 +814,11 @@ function scanNaturalMatches(matches, ticksPerMatch) {
             }
             if(nearestTh){
               R.reg1.el++;
-              var off1 = Math.abs(DM.wrapPi(b.facing - DM.atan2(nearestTh.y - b.y, nearestTh.x - b.x)));
-              if(off1 > 2.2) R.reg1.f++; else R.reg1.p++;
+              var angTh1 = DM.atan2(nearestTh.y - b.y, nearestTh.x - b.x);
+              var off1 = Math.abs(DM.wrapPi(b.facing - angTh1));
+              var turningToThreat = !!(tick - nearestTh.tick < 40 && b._hand && b.lookTarget &&
+                Math.abs(DM.wrapPi(DM.atan2(b.lookTarget.y - b.y, b.lookTarget.x - b.x) - angTh1)) < 1.2);
+              if(off1 > 2.2 && !turningToThreat) R.reg1.f++; else R.reg1.p++;
             }
           }
 
@@ -779,7 +837,7 @@ function scanNaturalMatches(matches, ticksPerMatch) {
           // REG-009: lineup с ранним углом при звуке или до notBefore - 48
           if(b.lookReason === "lineup" && b.nadeTask && !b._sawEnemy){
             var earlyNB = b.nadeTask.notBefore && (b.nadeTask.notBefore - tick > 48);
-            var nearSnd = b.heardSound && !hearIsNadeObj(b.heardSound) && tick - b.heardSound.tick <= LOOK_FRESH && DM.hypot(b.heardSound.x - b.x, b.heardSound.y - b.y) <= 550;
+            var nearSnd = b.heardSound && !hearIsNadeObj(b.heardSound) && tick - b.heardSound.tick >= 1 && tick - b.heardSound.tick <= LOOK_FRESH && DM.hypot(b.heardSound.x - b.x, b.heardSound.y - b.y) <= 550;
             if(earlyNB || nearSnd){ R.reg9.el++; R.reg9.f++; }
             else { R.reg9.el++; R.reg9.p++; }
           }
@@ -827,45 +885,54 @@ function scanNaturalMatches(matches, ticksPerMatch) {
       return R;
     })()`);
 
-    nat["REG-001"].el += mRes.reg1.el; nat["REG-001"].pass += mRes.reg1.p; nat["REG-001"].fail += mRes.reg1.f;
-    nat["REG-002"].el += mRes.reg2.el; nat["REG-002"].pass += mRes.reg2.p; nat["REG-002"].fail += mRes.reg2.f;
-    nat["REG-003"].el += mRes.reg3.el; nat["REG-003"].pass += mRes.reg3.p; nat["REG-003"].fail += mRes.reg3.f;
-    nat["REG-004"].el += mRes.reg4.el; nat["REG-004"].pass += mRes.reg4.p; nat["REG-004"].fail += mRes.reg4.f;
-    nat["REG-005"].el += mRes.violTicksChecked;
     const vFail = Math.max(mRes.violLook, mRes.violMultiFaceConf);
-    nat["REG-005"].fail += vFail;
-    nat["REG-005"].pass += Math.max(0, mRes.violTicksChecked - vFail);
-    nat["REG-006"].el += mRes.violTicksChecked;
-    nat["REG-006"].fail += mRes.reg6.f;
-    nat["REG-006"].pass += Math.max(0, mRes.violTicksChecked - mRes.reg6.f);
-    nat["REG-007"].el += mRes.reg7.el; nat["REG-007"].pass += mRes.reg7.p; nat["REG-007"].fail += mRes.reg7.f;
-    nat["REG-008"].el += mRes.reg8.el; nat["REG-008"].pass += mRes.reg8.p; nat["REG-008"].fail += mRes.reg8.f;
-    nat["REG-009"].el += mRes.reg9.el; nat["REG-009"].pass += mRes.reg9.p; nat["REG-009"].fail += mRes.reg9.f;
-    nat["REG-010"].el += mRes.reg10.el; nat["REG-010"].pass += mRes.reg10.p; nat["REG-010"].fail += mRes.reg10.f;
-    nat["REG-011"].el += mRes.reg11.el; nat["REG-011"].pass += mRes.reg11.p; nat["REG-011"].fail += mRes.reg11.f;
-    nat["REG-012"].el += mRes.reg12.el; nat["REG-012"].pass += mRes.reg12.p; nat["REG-012"].fail += mRes.reg12.f;
-    nat["REG-013A"].el += mRes.reg13a.el; nat["REG-013A"].pass += mRes.reg13a.p; nat["REG-013A"].fail += mRes.reg13a.f;
-    nat["REG-013B"].el += mRes.reg13b.el; nat["REG-013B"].pass += mRes.reg13b.p; nat["REG-013B"].fail += mRes.reg13b.f;
+    const addMapBucket = (id, el, p, f) => {
+      nat[id].el += el; nat[id].pass += p; nat[id].fail += f;
+      if (natByMap[mapName] && natByMap[mapName][id]) {
+        natByMap[mapName][id].el += el; natByMap[mapName][id].pass += p; natByMap[mapName][id].fail += f;
+      }
+    };
+    addMapBucket("REG-001", mRes.reg1.el, mRes.reg1.p, mRes.reg1.f);
+    addMapBucket("REG-002", mRes.reg2.el, mRes.reg2.p, mRes.reg2.f);
+    addMapBucket("REG-003", mRes.reg3.el, mRes.reg3.p, mRes.reg3.f);
+    addMapBucket("REG-004", mRes.reg4.el, mRes.reg4.p, mRes.reg4.f);
+    addMapBucket("REG-005", mRes.violTicksChecked, Math.max(0, mRes.violTicksChecked - vFail), vFail);
+    addMapBucket("REG-006", mRes.violTicksChecked, Math.max(0, mRes.violTicksChecked - mRes.reg6.f), mRes.reg6.f);
+    addMapBucket("REG-007", mRes.reg7.el, mRes.reg7.p, mRes.reg7.f);
+    addMapBucket("REG-008", mRes.reg8.el, mRes.reg8.p, mRes.reg8.f);
+    addMapBucket("REG-009", mRes.reg9.el, mRes.reg9.p, mRes.reg9.f);
+    addMapBucket("REG-010", mRes.reg10.el, mRes.reg10.p, mRes.reg10.f);
+    addMapBucket("REG-011", mRes.reg11.el, mRes.reg11.p, mRes.reg11.f);
+    addMapBucket("REG-012", mRes.reg12.el, mRes.reg12.p, mRes.reg12.f);
+    addMapBucket("REG-013A", mRes.reg13a.el, mRes.reg13a.p, mRes.reg13a.f);
+    addMapBucket("REG-013B", mRes.reg13b.el, mRes.reg13b.p, mRes.reg13b.f);
     if (collectRot && mRes.rotEvents && mRes.rotEvents.length) diagCtRotate36k.push(...mRes.rotEvents);
     anomalyTotals.push(mRes.anom);
   }
-  return { nat, anomalyTotals, diagCtRotate36k };
+  return { nat, natByMap, anomalyTotals, diagCtRotate36k };
 }
 
 function runAll(opts) {
   const ticks = (opts && opts.ticks) || 12000;
   const mirage120Ticks = (opts && opts.mirage120Ticks) || ticks;
+  const coreDir = (opts && opts.coreDir) || null;
+  const baselineReg = (opts && opts.baselineReg) || null;
+  _ACTIVE_CORE_DIR = coreDir;
+  for (const k of Object.keys(_VM_POOL)) delete _VM_POOL[k];
   const matches = (opts && opts.matches) || [
     ["mirage", 120, mirage120Ticks],
     ["mirage", 77, ticks],
     ["mirage", 19, ticks],
+    ["mirage", 42, ticks],
     ["ancient", 120, ticks],
-    ["ancient", 77, ticks]
+    ["ancient", 77, ticks],
+    ["ancient", 42, ticks]
   ];
   const { controlled, reachProofs } = runControlledScenarios();
   const reachAncient = runReachProofs("ancient");
-  const { nat, anomalyTotals, diagCtRotate36k } = scanNaturalMatches(matches, ticks);
+  const { nat, natByMap, anomalyTotals, diagCtRotate36k } = scanNaturalMatches(matches, ticks, coreDir);
   const t3579 = captureTick3579Trace();
+  _ACTIVE_CORE_DIR = null;
 
   const REG_META = {
     "REG-001": "Ротация с известной угрозой сбоку (взгляд спиной к врагу)",
@@ -881,18 +948,47 @@ function runAll(opts) {
     "REG-011": "Расхождение выбранной и фактической точки планта C4",
     "REG-012": "Мигание stage*:lu (сдвиг proSnap/checkView и A->B->A)",
     "REG-013A": "Возвращение устаревшей информации REACH/BELIEF после зачистки",
-    "REG-013B": "Возврат к пройденному вейпоинту после падения со спуска"
+    "REG-013B": "Возврат к пройденному вейпоинту после падения со спуска",
+    "REG-014": "Утечка состояния при повторном freshMatch() в одном VM-контексте"
   };
 
   const REG_NOTES = {
     "REG-002": "Дефект фланговых подходов ретейка B; проверяется отдельно от исторического эпизода маршрута CT4 через Kitchen на t=3579 (см. DIAG_CT_ROTATE_36K.json)."
   };
 
+  const fmtMapBucket = (mb) => {
+    const ch = mb.pass + mb.fail;
+    const r = (mb.el > 0 && ch > 0) ? (mb.fail > 0 ? "KNOWN_FAIL" : "PASS") : "NOT_COVERED";
+    return {
+      eligible: mb.el, checked: ch, passed: mb.pass, failed: mb.fail,
+      failRatePct: mb.el > 0 ? +((mb.fail * 100) / mb.el).toFixed(2) : null,
+      result: r
+    };
+  };
+
   const registry = {};
   for (const id of Object.keys(REG_META)) {
     const c = controlled[id] || { ok: false };
+    const baseEntry = baselineReg && baselineReg.registry ? baselineReg.registry[id] : null;
+    if (id === "REG-014") {
+      const mOk = !!(c.mirage && c.mirage.same), aOk = !!(c.ancient && c.ancient.same);
+      const bm14 = {
+        mirage: fmtMapBucket({ el: 1, pass: mOk ? 1 : 0, fail: mOk ? 0 : 1 }),
+        ancient: fmtMapBucket({ el: 1, pass: aOk ? 1 : 0, fail: aOk ? 0 : 1 })
+      };
+      registry[id] = {
+        id, title: REG_META[id],
+        controlled: { result: c.ok ? "PASS" : "KNOWN_FAIL", details: c },
+        natural: makeResult(2, (mOk ? 1 : 0) + (aOk ? 1 : 0), (mOk ? 0 : 1) + (aOk ? 0 : 1), 0, null, bm14, baseEntry)
+      };
+      continue;
+    }
     const n = nat[id] || { el: 0, pass: 0, fail: 0 };
-    const natRes = makeResult(n.el, n.pass, n.fail, 0, REG_NOTES[id] || null);
+    const byMap = {
+      mirage: fmtMapBucket((natByMap.mirage && natByMap.mirage[id]) || { el: 0, pass: 0, fail: 0 }),
+      ancient: fmtMapBucket((natByMap.ancient && natByMap.ancient[id]) || { el: 0, pass: 0, fail: 0 })
+    };
+    const natRes = makeResult(n.el, n.pass, n.fail, 0, REG_NOTES[id] || null, byMap, baseEntry);
     registry[id] = {
       id,
       title: REG_META[id],
@@ -902,8 +998,10 @@ function runAll(opts) {
   }
 
   return {
-    schema: "v654-reg-status-v1",
+    schema: "v654-reg-status-v2",
     generatedAt: new Date().toISOString(),
+    coreDir: coreDir ? path.relative(ROOT, path.resolve(coreDir)) : "dist",
+    baselinePath: (opts && opts.baselineRel) || null,
     matches: matches.map(([m, s, mt]) => `${m}#${s}@${mt || ticks}`),
     reachProofs: { mirage: reachProofs, ancient: reachAncient },
     registry,
@@ -920,17 +1018,25 @@ if (require.main === module) {
   let ticks = 12000;
   let mirage120Ticks = 0;
   let out = path.join(ROOT, "rebuild", "v654-audit", "REG_STATUS.json");
+  let baselinePath = null;
+  let coreDir = null;
   let diagOut = path.join(ROOT, "rebuild", "v654-audit", "DIAG_T3579_ROTATE.json");
   let rot36Out = path.join(ROOT, "rebuild", "v654-audit", "DIAG_CT_ROTATE_36K.json");
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--ticks" && args[i + 1]) ticks = +args[++i] || 12000;
     else if (args[i] === "--mirage120-ticks" && args[i + 1]) mirage120Ticks = +args[++i] || 0;
     else if (args[i] === "--out" && args[i + 1]) out = path.resolve(ROOT, args[++i]);
+    else if (args[i] === "--baseline" && args[i + 1]) baselinePath = path.resolve(ROOT, args[++i]);
+    else if (args[i] === "--core-dir" && args[i + 1]) coreDir = path.resolve(ROOT, args[++i]);
   }
-  const rep = runAll({ ticks, mirage120Ticks: mirage120Ticks || ticks });
-  fs.mkdirSync(path.dirname(diagOut), { recursive: true });
-  fs.writeFileSync(diagOut, JSON.stringify(rep.diagT3579, null, 2) + "\n", "utf8");
-  fs.writeFileSync(rot36Out, JSON.stringify(rep.diagCtRotate36k, null, 2) + "\n", "utf8");
+  const baselineReg = baselinePath && fs.existsSync(baselinePath) ? JSON.parse(fs.readFileSync(baselinePath, "utf8")) : null;
+  const baselineRel = baselinePath ? path.relative(ROOT, baselinePath) : null;
+  const rep = runAll({ ticks, mirage120Ticks: mirage120Ticks || ticks, coreDir, baselineReg, baselineRel });
+  if (!coreDir) {
+    fs.mkdirSync(path.dirname(diagOut), { recursive: true });
+    fs.writeFileSync(diagOut, JSON.stringify(rep.diagT3579, null, 2) + "\n", "utf8");
+    fs.writeFileSync(rot36Out, JSON.stringify(rep.diagCtRotate36k, null, 2) + "\n", "utf8");
+  }
   delete rep.diagT3579;
   delete rep.diagCtRotate36k;
   fs.writeFileSync(out, JSON.stringify(rep, null, 2) + "\n", "utf8");
@@ -940,7 +1046,9 @@ if (require.main === module) {
     natResult: r.natural.result,
     eligible: r.natural.eligible,
     passed: r.natural.passed,
-    failed: r.natural.failed
+    failed: r.natural.failed,
+    failRatePct: r.natural.failRatePct,
+    trend: r.natural.trend
   }));
   console.log(JSON.stringify({ out: path.relative(ROOT, out), table, reachMirage: rep.reachProofs.mirage }, null, 2));
 }

@@ -49,6 +49,11 @@ interface Bot {
   _ldArb?: unknown[] | null;
   _land?: unknown;
   _flashDodge?: { pt: LookPoint; angle: number; until: number } | null;
+  heading?: number;
+  _moveLookHint?: { a: number; t: number; step: number } | null;
+  _throwFace?: { a: number; t: number; why: string } | null;
+  _sl?: { pt?: LookPoint | null; reason?: string | null; lvl?: number | null } | null;
+  _lastReplanT?: number;
 }
 interface HandSeg { t0: number; T: number; A: number; s?: number }
 interface Hand { t0: number; T: number; segs: HandSeg[]; end: number; gap: number; f?: boolean }
@@ -95,6 +100,7 @@ declare var DLOG: { dec?: { on: boolean }; decLook?: (b: Bot, phase: string, dat
 declare function segCrossesManualWalls(x1: number, y1: number, x2: number, y2: number): boolean;
 
 declare var MAP: MapPack;                          // 010:5
+declare var AIM_TURN_RATE: number;                 // 070:71
 declare var bots: Bot[];                           // 070:74
 declare var tick: Ticks;                           // 540:4
 declare var TICK_HZ: number;                       // 540:2 — тиков в секунду

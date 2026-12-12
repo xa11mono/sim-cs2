@@ -483,6 +483,16 @@ if (CHECK) {
     process.exit(1);
   }
 }
+// ---- (REG-005) единый физический писатель facing: lookFace / lookTurnBy разрешены только в engine/core/modes.js и engine/bot/turn.ts
+if (CHECK) {
+  const FACE_BYPASS = [...all.matchAll(/\b(lookFace|lookTurnBy)\s*\(/g)]
+    .map(m => ({ fn: fnAt(m.index), f: fileAt(m.index)[2], l: lineAt(m.index), name: m[1] }))
+    .filter(x => x.f !== "modes.js" && x.f !== "turn.ts");
+  if (FACE_BYPASS.length) {
+    console.error("ОШИБКА (REG-005): прямой вызов lookFace/lookTurnBy мимо turn.ts — " + FACE_BYPASS.map(x => x.f + ":" + x.l + " (" + x.fn + " -> " + x.name + ")").join(", "));
+    process.exit(1);
+  }
+}
 // ---- проверка владения: запись поля из функции не из канала (owners.json → allow) — предупреждение, при enforce — ошибка
 if (CHECK) {
   let bad = 0, warn = [];

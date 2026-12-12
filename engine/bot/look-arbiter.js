@@ -14,7 +14,7 @@ var LOOK_LEVEL = {
   fight:  11,  // бой: свой закреплённый контакт ≤ 1 с, спам в смок, тиммейт попросил держать второй угол
   sound:  10,  // свои уши ≤ 1 с (шаги, выстрел, граната рядом), убили тиммейта рядом ≤ 3 с (киллфид + радар)
   team:    9,  // команда знает сейчас (видят / слышат / сказали ≤ 1 с)
-  lineup: 10.5, // прицеливание на установленной точке лайнапа про (выше звуков/команды, ниже прямого боя)
+  lineup: 9.5, // прицеливание на установленной точке лайнапа (ниже прямого звука/боя — REG-009, выше инфы команды)
   jump:    6.5, // прыжок через щель/ящик ниже angle, не перебивает рабочий угол и не обходит lookWallClose
   angle:   7,  // мой угол: поручен задачей (роум-чек, фейк-дефуз, проверяемый проход) или выдан делёжом команды (lookPlan);
                // последняя позиция врага (1–8 с) и контакт старше 1 с — веса внутри дележа, чтобы чередовались с открытыми углами
@@ -103,7 +103,7 @@ function lookKnowPt(b, q, zb, mates, moving){
   if(!pt) return null;
   // (v277) враг от шума к боту сначала выйдет на тиммейта, стоящего на его пути, — угол закрыт им
   var cov = null;
-  if(d >= 300){ var wq = lookKnowPath(b, q);
+  if(d >= 300 && !q.ignoreCov){ var wq = lookKnowPath(b, q);
     cov = mates.filter(function(o){ return wq.some(function(w){ return DM.hypot(w[0]-b.x, w[1]-b.y) > 150 && DM.hypot(w[0]-o.x, w[1]-o.y) <= 120; }); })[0] || null; }
   return {pt: pt, d: d, a: za, cov: cov};
 }
@@ -180,6 +180,19 @@ function lookKnowCands(b){
   for(var eid in BL){ var lo = BL[eid]; if(!lo || tick - lo.tick > LOOK_FRESH) continue;
     var eb = bots.filter(function(o){ return o.id === eid; })[0]; if(!eb || !eb.alive) continue;
     add(LOOK_LEVEL.team, "team", {x: lo.x, y: lo.y, z: lo.z, age: tick - lo.tick}, lo.src === "spotted" && DM.hypot(lo.x-b.x, lo.y-b.y) <= 250 ? LOOK.freshK : 1); }
+  // (REG-001) ротация с известным живым врагом в 3-4с окне: контроль направления угрозы независимо от тиммейтов и угла движения
+  if(b.post && b.post.tag === "rotate"){
+    for(var eidR in BL){
+      var loR = BL[eidR]; if(!loR || tick - loR.tick > 4 * TICK_HZ) continue;
+      var ebR = bots.filter(function(o){ return o.id === eidR; })[0]; if(!ebR || !ebR.alive) continue;
+      var dR = DM.hypot(loR.x - b.x, loR.y - b.y);
+      if(dR >= 1400) continue;
+      add(LOOK_LEVEL.team, "rotate_threat", {
+        x: loR.x, y: loR.y, z: loR.z, age: tick - loR.tick, maxAge: 4 * TICK_HZ,
+        directHit: true, ignoreCov: true
+      }, dR < 700 ? 2.2 : 1.0);
+    }
+  }
   return out;
 }
 var KNOW_NEAR_SLACK = 60;
@@ -358,10 +371,14 @@ function lookArbiterR(b){
   var jl = jumpLook(b); if(jl) C.push(jl);
   if(!b._sawEnemy && b.nadeTask && b.nadeTask.from){
     var ntL = b.nadeTask;
+    var hsL = b.heardSound;
+    var nearEnemySound = !!(hsL && hsL.team && hsL.team !== b.team && !hearIsNadeObj(hsL) &&
+      tick - hsL.tick <= 96 && DM.hypot(hsL.x - b.x, hsL.y - b.y) <= 550);
+    var earlyNB = !!(ntL.notBefore && ntL.notBefore - tick > 44);
     var dLu = DM.hypot(ntL.from.x - b.baseX, ntL.from.y - b.baseY);
     var tolLu = (ntL.posTolPx > 0) ? Math.max(12, ntL.posTolPx) : LU_AT;
     var zLuOk = ntL.from.z == null || b.z == null || navSameFloorZ(b.z, ntL.from.z, 36);
-    var atLu = zLuOk && (dLu <= tolLu || (b.atPost && b.post && taskProp(b.post.tag, "lineupTask") && dLu <= 24));
+    var atLu = !earlyNB && !nearEnemySound && zLuOk && (dLu <= tolLu || (b.atPost && b.post && taskProp(b.post.tag, "lineupTask") && dLu <= 24));
     if(atLu){
       var aimRad = ntL.aimYaw != null ? (-ntL.aimYaw * Math.PI / 180) : DM.atan2(ntL.y - b.y, ntL.x - b.x);
       var pitLu = ntL.aimPitch != null ? ntL.aimPitch : null;
@@ -444,10 +461,20 @@ function lookFilter(b, look, LD){
     if(apL){ apL._vis3d = true; look = apL; if(LD) LD.steps.push("точка за стеной — смотрю, откуда выйдет"); }
     else if(teamOccl){ var pOp = lookControlPoint(b, openDirNear(b, DM.atan2(look.y-b.y, look.x-b.x))); if(pOp){ pOp._vis3d = true; look = pOp; } }
   }
-  if(look && ordinary && lookOnMate(b, look)){ var alt = lookControlPoint(b,openDirLook(b));
-    if(alt){ alt._vis3d = true; look = alt; lookReasonSet(b, "open"); if(LD) LD.steps.push("на линии свой — взял другое открытое направление"); }
-    // Направление движения и уже начатый поворот остаются у их хозяев.
-    else { look = null; lookReasonSet(b, null); if(LD) LD.steps.push("на линии свой, рядом нет открытого направления"); } }
+  if(look && ordinary && lookOnMate(b, look)){
+    var keepSlMate = !!(b._sl && b._sl.pt && (b._sl.lvl || 0) <= LOOK_LEVEL.angle && tick - b._sl.since < 18 &&
+      DM.hypot(b._sl.pt.x - b.x, b._sl.pt.y - b.y) >= 60 && !lookOnMate(b, b._sl.pt) &&
+      !lookWallClose(b, b._sl.pt) && hasLOS(b.x, b.y, b._sl.pt.x, b._sl.pt.y, b.z, b._sl.pt.z));
+    if(keepSlMate){
+      look = b._sl.pt;
+      if(b._sl.reason) lookReasonSet(b, b._sl.reason, b._sl.lvl);
+    } else {
+      var alt = lookControlPoint(b,openDirLook(b));
+      if(alt){ alt._vis3d = true; look = alt; lookReasonSet(b, "open"); if(LD) LD.steps.push("на линии свой — взял другое открытое направление"); }
+      // Направление движения и уже начатый поворот остаются у их хозяев.
+      else { look = null; lookReasonSet(b, null); if(LD) LD.steps.push("на линии свой, рядом нет открытого направления"); }
+    }
+  }
   var olConfirmed = false;
   if(ordinary && look && !look._vis3d){
     var lw0 = look, open = openLook(b,look);
@@ -457,13 +484,23 @@ function lookFilter(b, look, LD){
   }
   var wallClose = (!olConfirmed && ordinary && look) ? lookWallClose(b, look) : false;
   if(ordinary && (!look || !look._vis3d || wallClose)){
-    var wla = look ? DM.atan2(look.y-b.y, look.x-b.x) : (!(b.curSpeed > 15*SPD_K) && b.facing !== undefined ? b.facing : null);
-    if(wla !== null && (wallClose || (!look && lookWallClose(b, {x:b.x+DM.cos(wla)*120, y:b.y+DM.sin(wla)*120})) || flatWallAhead(b, wla, 72))){
-      var wal = lookControlPoint(b,openDirNear(b,wla)) || (look ? lookControlPoint(b, cornerLook(b, look)) : null);
-      if(wal) wal._vis3d = true;
-      look = wal || null;
-      if(wal) lookReasonSet(b, b.lookReason && String(b.lookReason).indexOf("open") >= 0 ? b.lookReason : "open");
-      if(LD) LD.steps.push(wal ? "стена в 72 px — повернул на открытое" : "стена в 72 px — открытого нет");
+    var keepSlWall = !!(b._sl && b._sl.pt && (b._sl.lvl || 0) <= LOOK_LEVEL.angle && tick - b._sl.since < 20 &&
+      DM.hypot(b._sl.pt.x - b.x, b._sl.pt.y - b.y) >= 60 && !lookWallClose(b, b._sl.pt) &&
+      hasLOS(b.x, b.y, b._sl.pt.x, b._sl.pt.y, b.z, b._sl.pt.z));
+    if(keepSlWall){
+      look = b._sl.pt;
+      if(b._sl.reason) lookReasonSet(b, b._sl.reason, b._sl.lvl);
+    } else {
+      var wla = look ? DM.atan2(look.y-b.y, look.x-b.x) : (!(b.curSpeed > 15*SPD_K) && b.facing !== undefined ? b.facing : null);
+      if(wla !== null && (wallClose || (!look && lookWallClose(b, {x:b.x+DM.cos(wla)*120, y:b.y+DM.sin(wla)*120})) || flatWallAhead(b, wla, 72))){
+        var wal = lookControlPoint(b,openDirNear(b,wla)) || (look ? lookControlPoint(b, cornerLook(b, look)) : null);
+        if(wal) wal._vis3d = true;
+        look = wal || null;
+        var keepSlReason = !!(wal && b._sl && b._sl.pt && b._sl.reason && b._sl.lvl === b._lookLvl &&
+          _angOff(DM.atan2(wal.y - b.y, wal.x - b.x), DM.atan2(b._sl.pt.y - b.y, b._sl.pt.x - b.x)) < 0.35);
+        if(wal && !keepSlReason) lookReasonSet(b, b.lookReason && String(b.lookReason).indexOf("open") >= 0 ? b.lookReason : "open");
+        if(LD) LD.steps.push(wal ? "стена в 72 px — повернул на открытое" : "стена в 72 px — открытого нет");
+      }
     }
   }
   var urg = lookUrgent(b), lk0 = look, traceLength=LD?.steps.length;

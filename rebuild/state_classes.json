@@ -14203,5 +14203,41 @@
   "src": "ручная",
   "why": "тиковый кэш гипотез намерений threatIntentHypotheses (Фаза E)",
   "cmp": "нет: кэш одного тика/позиций"
+ },
+ "b:_lastReplanT": {
+  "class": "раунд",
+  "owner": "взгляд (look)",
+  "life": "раунд (lookRoundReset)",
+  "snap": "с bots",
+  "src": "ручная",
+  "why": "тик последнего выставления LOOK_REPLAN в smoothLookFilter для троттлинга REG-006",
+  "cmp": "да"
+ },
+ "b:_throwFace": {
+  "class": "раунд",
+  "owner": "взгляд (turn)",
+  "life": "раунд (lookReset / 1 тик)",
+  "snap": "с bots",
+  "src": "ручная",
+  "why": "заявка throw.js на поворот к углу броска гранаты, применяется через faceWrite в lookTick (REG-005)",
+  "cmp": "да"
+ },
+ "b:_moveLookHint": {
+  "class": "раунд",
+  "owner": "взгляд (turn)",
+  "life": "раунд (lookReset / 1 тик)",
+  "snap": "с bots",
+  "src": "ручная",
+  "why": "заявка stepBot на доворот взгляда по пути при отсутствии lookTarget, применяется через faceWrite в lookTick (REG-005)",
+  "cmp": "да"
+ },
+ "h:tRequestExecute._cbs": {
+  "class": "кэш",
+  "owner": "команда (igl)",
+  "life": "раунд / эпоха (сбрасывается в teamBumpEpoch / tSetSite / tPendingExecTick)",
+  "snap": "нет: реестр JS-коллбэков onExecute вне снимка",
+  "src": "ручная",
+  "why": "реестр отложенных коллбэков _pendingExec вне teamTac для mkSnapshot()",
+  "cmp": "нет: замыкания обработчиков"
  }
 }

@@ -8,10 +8,12 @@
 - `simTimeSet` (round)
     - `resetRound` (round) — если simTime - roundEndTime >= ROUND_RESTART_DELAY_SEC
     - `matchBegin` (round) — если simTime - roundEndTime >= 7
+    - `freezeDropTick` (economy) — если typeof freezeDropTick === "function"
   - `freezeLookTick` (turn) — если roundState === "freeze"
   - `nadePrecalcTick` (throw) — если roundState === "freeze"
   - `spotExposureWarmTick` (sites-spots) — если roundState === "freeze"
   - `planWarmTick` (tactics) — если roundState === "freeze"
+      - `freezeDropFinalizeAll` (economy) — если typeof freezeDropFinalizeAll === "function"
     - `roundSetState` (round) — если simTime >= roundStartTime
     - `freezeFxReset` (round) — если simTime >= roundStartTime
     - `logEvent` (journal) — если simTime >= roundStartTime
@@ -19,6 +21,15 @@
   - `dvTick` (modes) — если DEMOV.on
   - `weaponPickupTick` (items) — если postRun
   - `itemPickupTick` (items) — если postRun
+      - `weaponValue` (items) — если groundWeapons.length // groundItems.length
+        - `weaponValue` (items) — в обходе (forEach и т.п.)
+        - `weaponValue` (items) — цикл
+      - `hashRand` (zone-danger) — если !tgt && typeof ROAM_ROUTES !== "undefined" && ROAM_ROUTES[b.team] && R
+      - `hashRand` (zone-danger) — если !tgt && typeof BZ !== "undefined" && BZ.cent && BZ.cent.length
+      - `buildWaypointPath` (path-search) — если tgt
+      - `botLane` (path-search) — если tgt
+      - `botAvoidClimbs` (levels) — если tgt
+        - `movePath` (move) — если ptsP && ptsP.length
   - `nadesTick` (damage) — если !postRun
   - `bombBeepTick` (journal) — если !postRun
   - `engSee` (engagements) — если !postRun
@@ -36,6 +47,7 @@
     - `tClearCalls` (lurker) — если roundState === "live" && tick % 16 === 0
   - `stepBot` (tick-step) — в обходе (forEach и т.п.)
   - `moveSoundEmit` (tick) — цикл
+  - `lookPostRunTick` (turn) — если postRun
 - `resolveEngagements` (engagements)
 - `smokeSpamTick` (smoke-react)
 - `wallbangTick` (smoke-react)

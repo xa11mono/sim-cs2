@@ -122,13 +122,7 @@ function stepTick(){
   bots.forEach(function(bot){ stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD, stepSounds); });
   for(var si = 0; si < stepSounds.length; si++){ var ss = stepSounds[si]; moveSoundEmit(ss.b, ss.r, ss.kind, ss.why); }
   if(postRun){
-    var maxA = AIM_TURN_RATE * dtSec;
-    bots.forEach(function(bot){
-      if(!bot.alive || !(bot.curSpeed > 15) || bot.heading == null) return;
-      if(bot.facing === undefined){ lookFace(bot, bot.heading, "move"); return; }
-      var dh = DM.wrapPi(bot.heading - bot.facing);
-      if(Math.abs(dh) > 0.01) lookTurnBy(bot, Math.max(-maxA, Math.min(maxA, dh)), "move");
-    });
+    lookPostRunTick(dtSec);
     return;   // (v564, В89) после конца раунда — только шаги
   }
   // ── этап 6. перестрелки (resolveEngagements: видимость, взгляд, выстрел), прострелы/спам дыма и конец тика
@@ -367,7 +361,6 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // инерции ещё несколько шагов бежал туда же, куда бежал — то есть на врага
         var maxTurn = TURN_RATE * dtSec * (bot.state === "retreat" ? 5 : 1);
         moveSetHeading(bot, bot.heading + (Math.max(-maxTurn, Math.min(maxTurn, da))));
-        if(bot.facing === undefined) lookFace(bot, bot.heading, "start"); // first tick / just respawned — nothing to derive an actual-movement facing from yet
         // NOTE: bot.facing (the rendered/visual direction) is otherwise set
         // further down from the ACTUAL movement this tick, not from
         // bot.heading — see the comment there for why.
@@ -509,14 +502,10 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         if(actuallyMoved > 0.15 && !bot.lookTarget && !(bot._jc && bot._jc.run) &&
            !(bot.post && taskProp(bot.post.tag, "lookAlongRetreat")) &&
            !(bot._contact && tick < bot._contact.until && tick - (bot._contactT || -1e9) < CAUTION_TICKS)){
-          // плавно, а не рывком — иначе после того как бот перестал смотреть
-          // на звук/врага, взгляд мгновенно щёлкал бы обратно по ходу движения
-          // (v575, В140) поправка — порцией: ход ушёл от взгляда больше чем на 3° — доворот до конца (≤ 0,6°); мелкие сдвиги хода (шаги по навмешу)
-          // прицел не тянут. Было: доворот каждый тик — на бегу прицел неподвижен 36 % (у про 52 %)
           var mvA = pathAheadDir(bot, MOVE_LOOK_AHEAD); if(mvA === null) mvA = DM.atan2(bot.baseY-startY, bot.baseX-startX);   // (v583a, Д8) по пути, не за качанием
-          var mvD = DM.wrapPi(mvA - bot.facing);
-          if(Math.abs(mvD) >= 0.05) lookSetAimFix(bot, true); else if(Math.abs(mvD) <= 0.01) lookSetAimFix(bot, false);
-          if(bot._aimFix){ var mvStep = TURN_RATE * dtSec; lookTurnBy(bot, Math.max(-mvStep, Math.min(mvStep, mvD)), "move"); }   // (В147) не рукой: у про на бегу взгляд идёт по ходу ровно (мерка формы run_lookoff; рукой — разница 10 → 65 %)
+          bot._moveLookHint = { a: mvA, t: tick, step: TURN_RATE * dtSec };
+        } else {
+          bot._moveLookHint = null;
         }
         // (Б1, Х1, сторож 21.10) «не сдвинулся» — меньше 15 % своего шага, без порога 0,3 ед.: при скорости < 19 ед./с (тормозит у
         // точки, шифт с тяжёлым оружием) целый шаг меньше 0,3, и бот, честно идущий медленно, через 40 тиков «застревал» → перенос
