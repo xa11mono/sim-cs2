@@ -6,8 +6,8 @@
 //   lookReset(b)                 — сброс к новому раунду (round)
 // Причина последней записи извне — b._faceWhy. Код ниже перенесён дословно из engagements.js (resolveEngagements, lookTrack, handTurn)
 // и tick.js (фриз); порядок вызовов в тике тот же (lookTick — из resolveEngagements, freezeLookTick — из stepTick).
-function lookFace(b: Bot, a: Angle, why: string): void{ b.facing = DM.wrapPi(a); b._faceWhy = why; b._hand = null; b._aimTrk = false; }
-function lookTurnBy(b: Bot, d: Angle, why: string): void{ b.facing = DM.wrapPi(b.facing! + d); b._faceWhy = why; }   // тип: доворот — после первой записи взгляда (lookTick, freezeLookTick), как в .js
+function lookFace(b: Bot, a: Angle, why: string): void{ b.facing = DM.wrapPi(a); b._faceWhy = why; b._hand = null; b._aimTrk = false; if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:lookFace", why: why, facing: b.facing}); }
+function lookTurnBy(b: Bot, d: Angle, why: string): void{ b.facing = DM.wrapPi(b.facing! + d); b._faceWhy = why; if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: why === "move" ? "stepBot:move" : "turn:lookTurnBy", why: why, facing: b.facing}); }   // тип: доворот — после первой записи взгляда (lookTick, freezeLookTick), как в .js
 function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; b._hand = null; b._aimTrk = false; if(typeof lookClearLand === "function") lookClearLand(b); if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); lookSetAimFix(b, false); }
 
 function lookPathAheadPoint(b: Bot): { x: number; y: number; z: number } | null{
@@ -159,6 +159,7 @@ function lookTick(): void{
     var finalReason = throwHold ? "throw" : (b.lookReason || null);
     var finalLvl = throwHold ? LOOK_LEVEL.fight : (b._lookLvl || 0);
     if(typeof lookCommit === "function") lookCommit(b, rawR, look, finalReason, finalLvl, heldOld);
+    if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "select", {kind: finalReason, lvl: finalLvl, rawKind: rawR.kind, throwHold: throwHold});
     if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = finalReason; LD.heldOld = heldOld; b._ld = LD; }
     lookSetLookTarget(b, look ? (look.aimHeight != null ? {x:look.x,y:look.y,z:look.z,aimHeight:look.aimHeight} : {x:look.x,y:look.y,z:look.z}) : null);
     if(!throwHold) pitchTurnStep(b, lookWantPitchDeg(b, look));
@@ -205,7 +206,7 @@ function lookTick(): void{
 // движется половину времени
 function lookTrack(b: Bot, dd: number): void{
   if(Math.abs(dd) >= AIM_TRACK_BAND) b._aimTrk = true; else if(Math.abs(dd) <= AIM_TRACK_BAND/5) b._aimTrk = false;
-  if(b._aimTrk){ var tr = Math.max(AIM_TRACK_MIN, Math.abs(dd)*(1 - DM.exp(-1/(AIM_LAG*TICK_HZ)))); b.facing = DM.wrapPi(b.facing! + Math.max(-tr, Math.min(tr, dd))); }   // тип: lookTrack зовётся из lookTick после записи взгляда (строка 43)
+  if(b._aimTrk){ var tr = Math.max(AIM_TRACK_MIN, Math.abs(dd)*(1 - DM.exp(-1/(AIM_LAG*TICK_HZ)))); b.facing = DM.wrapPi(b.facing! + Math.max(-tr, Math.min(tr, dd))); if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:track", why: "track", facing: b.facing}); }   // тип: lookTrack зовётся из lookTick после записи взгляда (строка 43)
   lookSetAimFix(b, false);
 }
 // (В147) «рука» — как человек ведёт мышь к цели: рывок (мин. рывок: s = 10τ³ − 15τ⁴ + 6τ⁵ — колокол скорости) за T тиков на угол
@@ -229,16 +230,17 @@ function handTurn(b: Bot, dd: number, ctx: string, trk?: boolean, urgentBreak?: 
   if(H && tick < H.t0 + H.T){   // рывок идёт: сумма колоколов (составной поворот, возврат после перелёта)
     H.segs.forEach(function(g){ var a = tick - g.t0 + 1; if(a < 1 || a > g.T) return; var s = handProgress(a/g.T);
       b.facing = DM.wrapPi(b.facing! + g.A*(s - (g.s || 0))); g.s = s; });   // тип: handTurn зовётся из lookTick после записи взгляда (строка 43)
+    if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:hand", why: ctx, facing: b.facing});
     return;
   }
   if(H && !H.end) H.end = tick;
   if(H && !urgentBreak && tick < H.end + H.gap) return;   // пауза перед доводкой (прерывается при urgentBreak)
   if(!b._aimFix) return;                  // прицел стоит (порог — как был)
   var TM = MAP.turnmodel, deg = Math.abs(dd)*180/Math.PI;
-  if(!TM){ var st0 = Math.min(Math.abs(dd), 4.5/TICK_HZ); b.facing = DM.wrapPi(b.facing! + (dd > 0 ? st0 : -st0)); return; }   // набора нет — как раньше (потолок 4,5 рад/с) (тип: handTurn — после записи взгляда (строка 43))
+  if(!TM){ var st0 = Math.min(Math.abs(dd), 4.5/TICK_HZ); b.facing = DM.wrapPi(b.facing! + (dd > 0 ? st0 : -st0)); if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:hand", why: ctx, facing: b.facing}); return; }   // набора нет — как раньше (потолок 4,5 рад/с) (тип: handTurn — после записи взгляда (строка 43))
   var Bn = TM.bins, bi = 0; while(bi < Bn.length - 2 && deg >= Bn[bi+1]) bi++;
   var bk = Bn[bi] + "-" + Bn[bi+1], M = TM.model[ctx + "|" + bk] || TM.model["n|" + bk], SB: TurnModelSub = (TM.sub || {} as NonNullable<TurnModel["sub"]>)[ctx + "|" + bk] || {};   // тип: пустая таблица подкорзин, если в наборе карты нет sub
-  if(!M){ b.facing = DM.wrapPi(b.facing! + dd); return; }   // тип: handTurn — после записи взгляда (строка 43)
+  if(!M){ b.facing = DM.wrapPi(b.facing! + dd); if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "write", {writer: "turn:hand", why: ctx, facing: b.facing}); return; }   // тип: handTurn — после записи взгляда (строка 43)
   var k = b.id.charCodeAt(b.id.length-1)*7 + b.id.charCodeAt(0)*3, U = function(n: number): number{ return hashRand(tick*(17 + 12*n) + k + 6*n); };
   // длительность — из угла и пика: у колокола пик = 1,875·угол / T; пик — жребием по квартилям про для этого угла, T — в пределах квартилей
   // длительности про (у мелких доводок про пик ~0,4°/тик — медленный сдвиг, а не рывок)

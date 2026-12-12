@@ -647,6 +647,7 @@ function setPost(b, pt, look, hold, tag){ var _ev = simEvIn("setPost", arguments
     dlog(b, "место", "отказ «" + tag + "»: занят «" + busy + "»" + cur, undefined, /^[^»]+$/.test(String(tag)) && /^[^»]+$/.test(busy) ? {ask: String(tag), busy: busy} : null); }
   // (Р3.3) ответ арбитра на заявку — отдельный ключ следа (_dlogA): тексты _dlog читает счёт ошибок движения (problem-watch), их не трогать
   if(!r || actualTag !== was) dlog(b, "арбитр", "заявка «" + tag + "» ур. " + R.lv + ": " + (r ? "да" : "нет") + " — " + (R.why || "?"), "_dlogA");
+  if(DLOG.dec && DLOG.dec.on && DLOG.decTask) DLOG.decTask(b, was, tag, R, "setPost");
   simEvOut(_ev, r); simEvOut(simEvIn("setPostResult", [b,tag,R])); return R;
 }
 // (5) после временной задачи (ответ владельца 04.11, `docs/tasks/OWNER_ANSWERS_2026-11-04.md`): не «вернуться на пост», а оценить. Ушёл
@@ -670,7 +671,11 @@ function afterTaskPick(b, pt){
 function clearPostDo(b){ b._task = null; if(typeof teamReleasePosition === "function") teamReleasePosition(b); if(b._detour && b.post && taskTagB(b.post.tag) === b._detour.tb) taskSetDetour(b, null); if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ movePath(b, [], "post", 0); } } }
 // (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
 function clearPost(b){
-  if(b && b.post) dlog(b, "место", "снята задача «" + b.post.tag + "»"); return clearPostDo.apply(this, arguments);
+  var wasTag = b && b.post ? b.post.tag : null;
+  if(wasTag) dlog(b, "место", "снята задача «" + wasTag + "»");
+  var out = clearPostDo.apply(this, arguments);
+  if(b && DLOG.dec && DLOG.dec.on && DLOG.decTask) DLOG.decTask(b, wasTag, null, {ok: !!wasTag, why: "clearPost"}, "clearPost");
+  return out;
 }
 // (15.11, перестройка, фаза 3 — канал места, шаг 1) поля места — post, _task и стойка crouching (владелец 15.11: присед — место) — пишет
 // только этот файл; остальные — через интерфейс: стойка placeStance(b, сидеть?, причина) (бой — присед в очереди, ход — встать из огня,

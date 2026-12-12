@@ -5,7 +5,89 @@
 // и доступны наблюдателю через dlogOf(b[, ключ]). При перемотке назад записи «из будущего» отбрасываются.
 // Запись: место (setPost / clearPost — 110), гранаты (assignNade / throwNade — 380), бой (fightState — 500) — у хозяев (17.11, модули: без
 // подмены функций); взгляд и ход — обёртка над teamBrains (contact, не канал). Числа — проектные
-var DLOG_SEC = 15, DLOG_MAX = 60, DLOG = {on: true, by: {}, observed: {}};
+var DLOG_SEC = 15, DLOG_MAX = 60, DLOG = {on: true, by: {}, observed: {}, dec: {on: false, max: 4000, buf: [], violations: [], tickId: -1, tickState: {}, lastTask: {}, lastLook: {}}};
+DLOG.decReset = function(){
+  var d = DLOG.dec;
+  d.buf.length = 0; d.violations.length = 0; d.tickId = -1; d.tickState = {}; d.lastTask = {}; d.lastLook = {};
+};
+DLOG._decTickSync = function(){
+  var d = DLOG.dec;
+  if(d.tickId !== tick){ d.tickId = tick; d.tickState = {}; }
+};
+DLOG._decPush = function(entry){
+  var d = DLOG.dec;
+  d.buf.push(entry);
+  if(d.buf.length > d.max) d.buf.shift();
+};
+DLOG._decViol = function(v){
+  var d = DLOG.dec;
+  d.violations.push(v);
+  if(d.violations.length > 1000) d.violations.shift();
+};
+DLOG.decTask = function(b, prevTag, reqTag, res, source){
+  var d = DLOG.dec;
+  if(!d || !d.on || !b) return;
+  DLOG._decTickSync();
+  var st = d.tickState[b.id] || (d.tickState[b.id] = {taskWrites: [], lookSel: null, lookWriters: [], lookWrites: 0});
+  var ok = !!(res && res.ok);
+  var newTag = (b.post && b.post.tag) || (ok ? reqTag : prevTag) || null;
+  if(ok && newTag !== prevTag){
+    st.taskWrites.push({prev: prevTag || null, next: newTag, source: source || null});
+    if(st.taskWrites.length > 1){
+      DLOG._decViol({tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, bot: b.id, team: b.team, type: "MULTI_TASK_WRITE_IN_TICK", writes: st.taskWrites.slice()});
+    }
+  }
+  var lkKey = (prevTag || "") + "->" + (reqTag || "") + "|" + (ok ? 1 : 0) + "|" + (res && res.why ? res.why : "");
+  if(ok && newTag !== prevTag || d.lastTask[b.id] !== lkKey){
+    d.lastTask[b.id] = lkKey;
+    DLOG._decPush({
+      tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, kind: "task",
+      bot: b.id, team: b.team, source: source || null,
+      prevTag: prevTag || null, reqTag: reqTag || null, ok: ok, lv: res && res.lv != null ? res.lv : null,
+      why: res && res.why ? res.why : null, appliedTag: newTag
+    });
+  }
+};
+DLOG.decLook = function(b, phase, data){
+  var d = DLOG.dec;
+  if(!d || !d.on || !b) return;
+  DLOG._decTickSync();
+  var st = d.tickState[b.id] || (d.tickState[b.id] = {taskWrites: [], lookSel: null, lookWriters: [], lookWrites: 0});
+  if(phase === "select"){
+    st.lookSel = {kind: data.kind || null, lvl: data.lvl || 0, rawKind: data.rawKind || null, throwHold: !!data.throwHold};
+    var lkKey = (data.kind || "") + "|" + (data.lvl || 0) + "|" + (data.throwHold ? 1 : 0);
+    if(d.lastLook[b.id] !== lkKey){
+      d.lastLook[b.id] = lkKey;
+      DLOG._decPush({
+        tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, kind: "look_select",
+        bot: b.id, team: b.team, task: b.post && b.post.tag ? b.post.tag : null,
+        selectedKind: data.kind || null, selectedLvl: data.lvl || 0, rawKind: data.rawKind || null,
+        decisionOwner: "lookArbiter"
+      });
+    }
+    return;
+  }
+  if(phase === "write"){
+    var wr = data && data.writer ? data.writer : "unknown";
+    st.lookWrites++;
+    if(st.lookWriters.indexOf(wr) < 0) st.lookWriters.push(wr);
+    if(wr === "stepBot:move" && st.lookSel && st.lookSel.kind != null && !st.lookSel.throwHold){
+      DLOG._decViol({
+        tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, bot: b.id, team: b.team,
+        type: "LOOK_OWNER_CONFLICT", selectedKind: st.lookSel.kind, selectedLvl: st.lookSel.lvl,
+        decisionOwner: "lookArbiter", writer: wr, why: data && data.why ? data.why : null,
+        task: b.post && b.post.tag ? b.post.tag : null
+      });
+    }
+    if(st.lookWriters.length > 1 && !(st.lookWriters.length === 2 && st.lookWriters.indexOf("turn:lookFace") >= 0 && (data && data.why === "init"))){
+      DLOG._decViol({
+        tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, bot: b.id, team: b.team,
+        type: "MULTI_FACING_WRITE_IN_TICK", writers: st.lookWriters.slice(),
+        selectedKind: st.lookSel ? st.lookSel.kind : null, why: data && data.why ? data.why : null
+      });
+    }
+  }
+};
 function dlogBot(b){ return DLOG.by[b.id] || (DLOG.by[b.id] = {}); }
 function dlogOf(b, key){
   if(!b) return [];

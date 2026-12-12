@@ -91,6 +91,7 @@ type NavGraph = Record<NavArea["id"], NavEdge[] | undefined>;
 declare var NAVAREAS: MapPack["navmesh"]["areas"];
 declare var NAV_BLOCKED: Record<NavArea["id"], boolean | undefined>;
 declare function navFloorZ(a: NavArea, x: number, y: number): number;
+declare var DLOG: { dec?: { on: boolean }; decLook?: (b: Bot, phase: string, data: Record<string, unknown>) => void };
 declare function segCrossesManualWalls(x1: number, y1: number, x2: number, y2: number): boolean;
 
 declare var MAP: MapPack;                          // 010:5
