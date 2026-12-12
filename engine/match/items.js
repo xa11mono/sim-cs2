@@ -299,11 +299,12 @@ function weaponPickupTick(){
   var postEnd = roundState === "ending";
   bots.forEach(function(b){
     if(!b.alive || b.planting || b.defusing) return;
+    var clearedPick = false;
     var cur = pickValue(b, b.primary);
     var postItemStillThere = groundWeapons.some(function(G){ return b.post && DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }) ||
       (postEnd && groundItems.some(function(G){ return b.post && DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }));
     // оружие уже подобрал кто-то другой — пост "за оружием" снять только при видимости места (без дыма и стены)
-    if(b.post && b.post.tag === "pickup" && !postItemStillThere && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, b.post.x, b.post.y, visBotZ(b), visFloorAt(b.post.x, b.post.y, b.z))){ clearPost(b); b._pickGo = null; }
+    if(b.post && b.post.tag === "pickup" && !postItemStillThere && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, b.post.x, b.post.y, visBotZ(b), visFloorAt(b.post.x, b.post.y, b.z))){ clearPost(b); b._pickGo = null; clearedPick = true; }
     // идёт за оружием — держим блок каждый тик: раньше блок жил 1 тик, и через
     // тик пост роли и "за оружием" перебивали друг друга (путь пересчитывался)
     else if(b.post && b.post.tag === "pickup" && b.state === "patrol" && (!b._sawEnemy || postEnd)){
@@ -318,7 +319,7 @@ function weaponPickupTick(){
       // оружия) ждёт, пока погаснет огонь на пути (tick: fireWait), — это не «иду слишком долго»: сроки на это время стоят
       if(b._fireWaitT != null && tick - b._fireWaitT <= 1){ b._pickT.t++; b._pickSince++; }
       var pickTooLong = tick - b._pickSince > (b._pickSave === roundNum ? 12 : 7)*TICK_HZ;   // (v334) на сейве идёт шагом — дольше
-      if((b.atPost && tick - b._pickT.t > TICK_HZ) || tick - b._pickT.t > (b._pickSave === roundNum ? 12 : 6)*TICK_HZ || pickTooLong){ b._pickIgnore = {x:b.post.x, y:b.post.y, round:roundNum}; if(pickTooLong) b._pickBan = tick + 8*TICK_HZ; clearPost(b); b._pickGo = null; b._pickSince = 0; }
+      if((b.atPost && tick - b._pickT.t > TICK_HZ) || tick - b._pickT.t > (b._pickSave === roundNum ? 12 : 6)*TICK_HZ || pickTooLong){ b._pickIgnore = {x:b.post.x, y:b.post.y, round:roundNum}; if(pickTooLong) b._pickBan = tick + 8*TICK_HZ; clearPost(b); b._pickGo = null; b._pickSince = 0; clearedPick = true; }
       else postKeep(b);   // идёт за оружием — затея ещё идёт (арбитр места)
     }
     // (v378) за оружием шёл, но задача важнее его увела (арбитр места) — помнит, где лежит, и вернётся, когда та кончится
@@ -345,6 +346,7 @@ function weaponPickupTick(){
     }
     // (9) в бою: с пистолетом/ПП, рядом (≤170px) лежит винтовка/AWP убитого, врага
     // сейчас не видно ~0.5с — быстро поднять (как в CS: "подобрал АК и дальше")
+    if(clearedPick) return;
     if(!b._sawEnemy && (b.state === "hold" || b.state === "engage" || b.state === "patrol") && tick - (b._lastSawT||0) > 32 &&
        !(bomb.state === "carried" && bomb.carrier === b) && b._fpT !== tick){
       // не срывается ради гана с важной позиции: после планта (ретейк/пост-плант)

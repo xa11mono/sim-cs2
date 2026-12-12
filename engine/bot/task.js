@@ -305,6 +305,7 @@ function taskAlive(b){
   if(!T || T.round !== roundNum) return false;
   var ttEp = typeof teamTac !== "undefined" && teamTac[b.team] && teamTac[b.team].planEpoch != null ? teamTac[b.team].planEpoch : null;
   if(T.epoch != null && ttEp != null && T.epoch !== ttEp && taskProp(T.tag, "epochBound")) return false;
+  if(b.nadeTask && !b.nadeTask.here && /^(?:lineup\b|stage[AB]:lu$)/.test(String(T.tag || ""))) return true;
   return (tick - T.t <= TASK_STALE || tick < taskKeepUntil(b, T.tag));
 }
 // можно ли сейчас поставить задачу tag (то же решение, что примет setPost) — для механик, которые решают, затевать ли своё
@@ -313,8 +314,11 @@ function taskCanSet(b, tag){
   if(D && (D.round !== roundNum || tick >= D.until || !b.alive)) D = taskSetDetour(b, null);
   if(D){ if(taskTagB(tag) === D.tb) return true;   // (v518a) отклонение уточняет свою точку
     if(taskLevel(tag) <= D.lv) return false; }      // главная задача ждёт конца отклонения (не перебивает его каждый тик)
-  var T = b._task; if(!taskAlive(b)) return true;
   var lv = taskLevel(tag), tb = taskTagB(tag);
+  var isLuReq = /^(?:lineup\b|stage[AB]:lu$)/.test(String(tag || ""));
+  var isProbeReq = /^probe(?!Hide$)/.test(String(tag || ""));
+  if(b.nadeTask && !b.nadeTask.here && ((lv <= 4 && !isLuReq) || isProbeReq)) return false;
+  var T = b._task; if(!taskAlive(b)) return true;
   if(tb === T.tb) return true;                     // та же задача — уточняет точку
   if(lv > T.lv){
     if(/^contact:(swing|hold)$/.test(String(tag)) && !b._sawEnemy && !((b._hitIn || []).some(function(h){ return tick - h[0] < 24; })) &&
@@ -324,9 +328,9 @@ function taskCanSet(b, tag){
     }
     return true;
   }
-  if((b.nadeTask && !b.nadeTask.here) || /^lineup\b|^(?:stage[AB]):lu$/.test(String(T.tag || ""))){
-    var sameGroup = tb === T.tb || (b.nadeTask && /^lineup\b|^(?:stage[AB]):lu$/.test(String(tag || "")));
-    if(lv <= 4 && !sameGroup) return false;
+  if((b.nadeTask && !b.nadeTask.here) || /^(?:lineup\b|stage[AB]:lu$)/.test(String(T.tag || ""))){
+    var sameGroup = tb === T.tb || (b.nadeTask && isLuReq);
+    if((lv <= 4 || isProbeReq) && !sameGroup) return false;
   }
   if(lv < T.lv) return false;                      // ниже — ждёт, пока текущая кончится
   var emOv = (b._sawEnemy || (b._hurtT != null && tick - b._hurtT < 16)) &&
@@ -465,10 +469,11 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
     else if(lv === 1 && R.idx < R.pts.length){
       R.want = [pt, look, hold, tag, spreadIdx];
       var cp = R.pts[R.idx], nx = R.pts[R.idx+1] || pt;
-      return {ok: setPost(b, cp, nx, true, "route:"+R.names[Math.min(R.idx, R.names.length-1)]).ok, why: "маршрут раша: пост — точка маршрута", lv: lv};
+      var rrR = setPostDo(b, cp, nx, true, "route:"+R.names[Math.min(R.idx, R.names.length-1)]);
+      return {ok: rrR.ok, why: "маршрут раша: пост — точка маршрута", lv: rrR.lv != null ? rrR.lv : lv};
     }
   }
-  if(lv === 1 && !/^after:/.test(String(tag))){ var AF = afterTaskPick(b, pt); if(AF) return {ok: setPost(b, AF.pt, AF.look, true, "after:hold").ok, why: "после задачи: держать место", lv: lv}; }
+  if(lv === 1 && !/^after:/.test(String(tag))){ var AF = afterTaskPick(b, pt); if(AF){ var rrA = setPostDo(b, AF.pt, AF.look, true, "after:hold"); return {ok: rrA.ok, why: "после задачи: держать место", lv: rrA.lv != null ? rrA.lv : lv}; } }
   if(!taskCanSet(b, tag)){ var dk = taskDetourKind(b, tag);   // (v547) задача фазы — не отказ, а отклонение, если она терпит это время
     if(!dk || !pt || !detourOk(b, dk, evalTravel(b, pt).sec)) return {ok: false, why: dk ? "отклонение не успевает" : "занято задачей уровня не ниже", lv: lv};
     detourStart(b, dk, tag, DETOUR_MAX[dk]); }

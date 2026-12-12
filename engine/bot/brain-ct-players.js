@@ -340,7 +340,7 @@ function ctBrainPlayers(K){
         var midLost2 = !!(zsMid2 && (zsMid2.state === "lost" || (zsMid2.flags && zsMid2.flags.lost)));
         var midCare = rmemRecent(RMEM.midDeath, 3).length >= 2;   // (10) рано умирал — отходит уже от одного
         var onMidSpot = DM.hypot(b.x - GEO.ctMid.x, b.y - GEO.ctMid.y) < 620;
-        if(onMidSpot && (nMid >= (midCare ? 1 : 2) || midLost2 || (b._midBack && b._midBack.round === roundNum && tick < b._midBack.until))){
+        if((onMidSpot && (nMid >= (midCare ? 1 : 2) || midLost2)) || (b._midBack && b._midBack.round === roundNum && tick < b._midBack.until)){
           if(!b._midBack || b._midBack.round !== roundNum){
             var MHb = (MAP.tactics.plays.midHold || {}).back;   // куда мидер отходит (набор карты)
             var backCands = pickSpots("midback", GEO.ctMid, 4, {team: "CT", rMin:180, rMax:420, minGap:90, hideFrom:[GEO.tMid, GEO.ctMidLook]});

@@ -116,6 +116,7 @@ function matchBegin(n, keepProfile, pause){
   clearzReset(); LAST_CLEAR = {CT:{}, T:{}}; POSCLR = {CT:{}, T:{}};
   if(typeof beliefReset === "function") beliefReset();
   if(typeof lkpReset === "function") lkpReset();
+  if(typeof tRequestExecute === "function" && tRequestExecute._cbs) tRequestExecute._cbs = { seq: 0, m: {} };
   clutchInfo = null;
   nadeReactReset(); awpSmokeCd = {CT:0, T:0};
   BUY_PRE = null;
@@ -238,6 +239,7 @@ function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
 
 function resetRound(){ var _ev = simEvIn("resetRound", arguments);
   voiceLines = []; VOICE_DIRTY = true;   // (v264) войс — только этого раунда
+  if(typeof tRequestExecute === "function" && tRequestExecute._cbs) tRequestExecute._cbs = { seq: 0, m: {} };
   roundNum++;
   if(sideSwapNow(roundNum)) swapSides();
   if(roundResetsGear(roundNum)){   // вторая половина / половина овертайма: деньги и оружие с нуля

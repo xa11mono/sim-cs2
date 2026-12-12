@@ -412,7 +412,7 @@ function ctInfoCheck(b, ct, cts){
     if(!stop){ var rPi = setPost(b, I.pt, I.look, true, "probeInfo"); if(!rPi.ok && rPi.why === "нет пути"){ I.on = false; if(b.post && /^probe(Info|Hide)$/.test(b.post.tag)) clearPost(b); return false; } return rPi.ok && b.post && b.post.tag === "probeInfo"; }
     I.on = false; if(b.post && /^probe(Info|Hide)$/.test(b.post.tag)) clearPost(b); return false;
   }
-  if(I || R.n >= INFO_MAX || b._sawEnemy || b._contact) return false;
+  if(I || R.n >= INFO_MAX || b._sawEnemy || b._contact || (b.nadeTask && !b.nadeTask.here)) return false;
   if(Object.keys(R.P).filter(function(k){ return R.P[k].on; }).length >= INFO_PAR) return false;
   // (v556, правило «код под производительность»: дорогие решения — не каждый тик у каждого) новая проверка — раз в INFO_EVERY тиков на бота
   // (перебор зон с линиями видимости), продолжение начатой — каждый тик (дёшево)

@@ -27,12 +27,14 @@ function tFallbackTick(){
   var tt = teamTac.T; if(!tt || tt.phase !== "setup") return;
   var secLeft = ROUND_TIME_SEC - (simTime - roundStartTime); if(secLeft < 35) return;
   var ED = enemySpawnDist("T");
+  var tSpawnZ = (typeof T_SPAWN !== "undefined" && T_SPAWN) ? zoneIdAt(T_SPAWN.x, T_SPAWN.y) : null;
   bots.forEach(function(b){
     if(!b.alive || b.team !== "T" || b._sawEnemy || b.planting || b._fbRound === roundNum) return;
     if(bomb && bomb.state === "carried" && bomb.carrier === b && (tt.phase !== "setup" || (b.post && taskProp(b.post.tag, "planStage")))) return;
     if(!taskCanSet(b, "repos:fallback")) return;   // (v378) идёт по задаче не ниже отката — арбитр места
     if(b.post && taskProp(b.post.tag, "planStage")) return;   // на стадии / выходе по плану — не откатывается (решение плана, не важность)
     var zb = bzOf(b.x, b.y); if(zb < 0) return;
+    if((tSpawnZ != null && zoneIdAt(b.x, b.y) === tSpawnZ) || (typeof T_SPAWN !== "undefined" && T_SPAWN && DM.hypot(b.x - T_SPAWN.x, b.y - T_SPAWN.y) < 260)) return;
     var L = kvLast("T"), ids = 0, cx = 0, cy = 0;
     for(var eid in L){ var lo = L[eid]; if(tick - lo.tick > FB.window*TICK_HZ) continue; var eb = bots.filter(function(o){ return o.id === eid; })[0]; if(!eb || !eb.alive) continue;
       if(DM.hypot(lo.x-b.x, lo.y-b.y) > 900) continue; ids++; cx += lo.x; cy += lo.y; }
@@ -47,7 +49,34 @@ function tFallbackTick(){
     var dx = th ? b.x-th.x : 0, dy = th ? b.y-th.y : 0, dl = DM.hypot(dx, dy);
     var center = dl > 1 ? walk({x:b.x+dx/dl*FB.back, y:b.y+dy/dl*FB.back}) : null;
     var cand = center ? pickSpots("tfb"+b.id, center, 4, {noCache:true, rMax:FB.rMax, minGap:40, hideFrom: th ? [th] : []}) : [];
-    var sp = coverPick(cand.filter(function(q){ var zq = bzOf(q.x, q.y); return zq >= 0 && ED[zq] >= ED[zb] + FB.gainED; }), coverZ(b), coverThreats(b, th ? [th] : []));   // (18.11) общий выбор укрытия (fight)
+    var notTSpawn = function(q){
+      if(!q) return false;
+      if(tSpawnZ != null && zoneIdAt(q.x, q.y) === tSpawnZ) return false;
+      if(typeof T_SPAWN !== "undefined" && T_SPAWN && DM.hypot(q.x - T_SPAWN.x, q.y - T_SPAWN.y) <= 260) return false;
+      return true;
+    };
+    var pathAvoidsTSpawn = function(q){
+      if(!notTSpawn(q)) return false;
+      if(tSpawnZ == null || typeof pathPts !== "function") return true;
+      var pts = pathPts(b.x, b.y, q.x, q.y, b.z);
+      if(!pts || !pts.length) return false;
+      for(var pi = 0; pi < pts.length; pi++){
+        var wx = pts[pi][0], wy = pts[pi][1];
+        if(zoneIdAt(wx, wy) === tSpawnZ) return false;
+        if(pi > 0 && zoneIdAt((pts[pi - 1][0] + wx) * 0.5, (pts[pi - 1][1] + wy) * 0.5) === tSpawnZ) return false;
+      }
+      return true;
+    };
+    var sp = coverPick(cand.filter(function(q){ var zq = bzOf(q.x, q.y); return zq >= 0 && ED[zq] >= ED[zb] + FB.gainED && pathAvoidsTSpawn(q); }), coverZ(b), coverThreats(b, th ? [th] : []));   // (18.11) общий выбор укрытия (fight)
+    if(!sp){
+      var safeMates = bots.filter(function(o){ return o !== b && o.alive && o.team === b.team && o.tRole !== "lurker"; }).sort(function(a, c){ return DM.hypot(a.x - b.x, a.y - b.y) - DM.hypot(c.x - b.x, c.y - b.y); });
+      for(var mi = 0; mi < safeMates.length; mi++){
+        var nm = safeMates[mi], wNm = walk({x: nm.x, y: nm.y});
+        if(!wNm || !pathAvoidsTSpawn(wNm)) continue;
+        var nz = bzOf(wNm.x, wNm.y);
+        if(nz >= 0 && ED[nz] >= ED[zb] && beliefCount("T", [nz]) < 0.5){ sp = wNm; break; }
+      }
+    }
     if(!sp) return;
     if(!setPostRenew(b, "fallback", sp, th || null, true, "repos:fallback").ok) return;
     b._fbRound = roundNum;

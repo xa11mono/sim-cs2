@@ -153,3 +153,72 @@ test("Детерминизм 4: Node core-mirage.js vs браузерный Work
   assert.ok(snapMsg && snapMsg.S, "Worker должен вернуть mkSnapshot()");
   assert.equal(digestSnap(snapMsg.S), nodeRun.hash, "Node-ядро и браузерный Worker разошлись по состоянию!");
 });
+
+test("Детерминизм 5: mkSnapshot/mkRestore в новом VM при активном _pendingExec и _fastGo + очистка _cbs", () => {
+  const vmA = loadCoreIsolated("mirage");
+  const resA = vmA.ev(`(function(){
+    freshMatch(120);
+    for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    var ts = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker"; });
+    var combos = naiCombosBy("T", "A");
+    var splitCb = combos.filter(function(c){ return c && c.slots && c.slots.some(function(s){ return /stairs|jungle/i.test(s.dest || ""); }); })[0] || combos[0];
+    teamTac.T.site = "A"; teamTac.T.phase = "setup";
+    teamTac.T.tac = Object.assign({}, teamTac.T.tac, { site: "A", style: "split" });
+    teamTac.T.combo = splitCb.id;
+    teamTac.T.comboIntent = null; teamTac.T._execPlan = null;
+    if(teamEco.T) teamEco.T._tnp = null;
+    ts.forEach(function(b){ b.money = 16000; b.nades.smoke = 1; b.nades.flash = 1; b.nades.molly = 1; });
+    teamNadePlan("T", "full");
+    ts.forEach(function(b){ npRoundStart(b); });
+    execPlanBuild(teamTac.T, ts[0], "T", { force: true });
+    exuScan(teamTac.T);
+    SIM_SHOW = true; voiceLines.length = 0;
+    var rFast = tFastGo(teamTac.T, { kind: "pick", site: "A" }, "testSnapFastGo");
+    var hasPending = !!(teamTac.T._pendingExec && teamTac.T._pendingExec.action && teamTac.T._pendingExec.action.kind === "pick");
+    var hasFastGo = !!(teamTac.T._fastGo);
+    var S = mkSnapshot();
+    for(var k = 0; k < 400; k++) stepTick();
+    return {
+      rFast: rFast,
+      hasPending: hasPending,
+      hasFastGo: hasFastGo,
+      snapHasAction: !!(S.teamTac && S.teamTac.T && S.teamTac.T._pendingExec && S.teamTac.T._pendingExec.action && S.teamTac.T._pendingExec.action.kind === "pick"),
+      snapHasFastGo: !!(S.teamTac && S.teamTac.T && S.teamTac.T._fastGo),
+      packedS: mkPack(S),
+      endSnap: mkSnapshot(),
+      voices: voiceLines.map(function(v){ return v.id + "|" + v.text; }),
+      cbsLenAfterRun: Object.keys((tRequestExecute._cbs && tRequestExecute._cbs.m) || {}).length
+    };
+  })()`);
+  assert.equal(resA.hasPending, true, "Должен сформироваться _pendingExec с action.kind='pick'");
+  assert.equal(resA.hasFastGo, true, "Должен сформироваться _fastGo");
+  assert.equal(resA.snapHasAction, true, "mkSnapshot должен сохранить _pendingExec.action");
+  assert.equal(resA.snapHasFastGo, true, "mkSnapshot должен сохранить _fastGo");
+  assert.equal(resA.cbsLenAfterRun, 0, "Чистый action не должен засорять tRequestExecute._cbs.m");
+
+  const vmB = loadCoreIsolated("mirage");
+  const resB = vmB.ev(`(function(packedS){
+    freshMatch(77);
+    for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    tRequestExecute._cbs = { seq: 42, m: { 999: function(){ throw new Error("stale cb leaked"); } } };
+    mkRestore(mkUnpack(packedS));
+    var cbsAfterRestore = Object.keys((tRequestExecute._cbs && tRequestExecute._cbs.m) || {}).length;
+    SIM_SHOW = true;
+    for(var k = 0; k < 400; k++) stepTick();
+    var endSnap = mkSnapshot();
+    var voices = voiceLines.map(function(v){ return v.id + "|" + v.text; });
+    tRequestExecute._cbs = { seq: 50, m: { 777: function(){} } };
+    freshMatch(120);
+    var cbsAfterFresh = Object.keys((tRequestExecute._cbs && tRequestExecute._cbs.m) || {}).length;
+    return {
+      cbsAfterRestore: cbsAfterRestore,
+      cbsAfterFresh: cbsAfterFresh,
+      endSnap: endSnap,
+      voices: voices
+    };
+  })(${JSON.stringify(resA.packedS)})`);
+  assert.equal(resB.cbsAfterRestore, 0, "mkRestore обязан очищать tRequestExecute._cbs.m");
+  assert.equal(resB.cbsAfterFresh, 0, "freshMatch обязан очищать tRequestExecute._cbs.m");
+  assert.equal(digestSnap(resB.endSnap), digestSnap(resA.endSnap), "Траектория после mkRestore(_pendingExec/_fastGo) в новом VM должна совпадать 1-в-1");
+  assert.deepEqual(Array.from(resB.voices), Array.from(resA.voices), "Озвучка tExecRunAction после mkRestore должна совпадать 1-в-1");
+});

@@ -172,6 +172,7 @@
    "owns": [
     "stagePost",
     "stageSetStageInfo",
+    "tExecRunAction",
     "tIglReplan",
     "tPendingExecTick",
     "tPhaseSet",

@@ -147,6 +147,7 @@ function tProbes(tt, ts){
   var groups = {};
   ts.forEach(function(b){
     if(!b.post || b.planting || (bomb.state === "carried" && bomb.carrier === b)) return;
+    if((b.nadeTask && !b.nadeTask.here) || /:lu$/.test(String(b.post.tag || ""))) return;
     if(/^probePair/.test(b.post.tag)) return; // напарник пробы — не сам проба
     if(bomb.state === "dropped" && (tt.fetchId === b.id || (tt.fetchCover && tt.fetchCover.id === b.id))) return; // (v286, И26) за бомбой / прикрывает — не проба
     if(b._midFlank && b._midFlank.round === roundNum) return; // заходит через Red Room — не проба

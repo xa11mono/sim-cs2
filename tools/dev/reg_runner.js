@@ -26,11 +26,19 @@ function getPooledCore(mapName, forceFreshVm, coreDir) {
   return ev;
 }
 
+function fmtFailRatePct(failed, eligible) {
+  if (!(eligible > 0)) return null;
+  if (failed <= 0) return 0;
+  const pct = (failed * 100) / eligible;
+  if (pct < 0.01) return +pct.toPrecision(3);
+  return +pct.toFixed(2);
+}
+
 function calcTrend(eligible, result, failRatePct, baseNat) {
   if (eligible === 0) return "NOT_COVERED";
   if (eligible < 5) return "INSUFFICIENT_SAMPLE";
   if (!baseNat || !baseNat.eligible) return null;
-  const baseRate = baseNat.failRatePct != null ? baseNat.failRatePct : +((baseNat.failed * 100) / baseNat.eligible).toFixed(2);
+  const baseRate = baseNat.failRatePct != null ? baseNat.failRatePct : fmtFailRatePct(baseNat.failed, baseNat.eligible);
   if (result === "KNOWN_FAIL" && (baseNat.result === "PASS" || failRatePct > baseRate + 0.25)) return "DEGRADED";
   if ((result === "PASS" && baseNat.result === "KNOWN_FAIL") || failRatePct < baseRate - 0.25) return "IMPROVED";
   return "UNCHANGED";
@@ -40,7 +48,7 @@ function makeResult(eligible, passed, failed, skipped, note, byMap, baseEntry) {
   const checked = passed + failed;
   let result = "NOT_COVERED";
   if (eligible > 0 && checked > 0) result = failed > 0 ? "KNOWN_FAIL" : "PASS";
-  const failRatePct = eligible > 0 ? +((failed * 100) / eligible).toFixed(2) : null;
+  const failRatePct = fmtFailRatePct(failed, eligible);
   const trend = calcTrend(eligible, result, failRatePct, baseEntry && baseEntry.natural);
   const out = { eligible, checked, passed, failed, skipped, failRatePct, result, trend, note: note || null };
   if (byMap) out.byMap = byMap;
@@ -961,7 +969,7 @@ function runAll(opts) {
     const r = (mb.el > 0 && ch > 0) ? (mb.fail > 0 ? "KNOWN_FAIL" : "PASS") : "NOT_COVERED";
     return {
       eligible: mb.el, checked: ch, passed: mb.pass, failed: mb.fail,
-      failRatePct: mb.el > 0 ? +((mb.fail * 100) / mb.el).toFixed(2) : null,
+      failRatePct: fmtFailRatePct(mb.fail, mb.el),
       result: r
     };
   };
