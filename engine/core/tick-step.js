@@ -21,15 +21,59 @@ function stepTick(){
     return;
   }
   if(roundState === "freeze"){
+    if(typeof freezeDropTick === "function") freezeDropTick();
     freezeLookTick(); nadePrecalcTick(); spotExposureWarmTick(); planWarmTick("CT"); planWarmTick("T");   // статические расчёты геометрии во время закупки (+H-1 v651: прогрев путей планировщиков, tactics.js)
-    if(simTime >= roundStartTime){ roundSetState("live"); freezeFxReset(); logEvent("Freeze-тайм окончен — раунд пошёл"); }
+    if(simTime >= roundStartTime){ if(typeof freezeDropFinalizeAll === "function") freezeDropFinalizeAll(); roundSetState("live"); freezeFxReset(); logEvent("Freeze-тайм окончен — раунд пошёл"); }
     return;
   }
   // ── этап 2. особые режимы: песочница, раунд из демки
   if(SANDBOX.on) sbTick();   // (v536) песочница: часы раунда и бомбы стоят (sandbox)
   if(DEMOV.on) dvTick();     // (v571) раунд из демки: события и места игроков — из демки (demo)
-  // ── этап 3. после конца раунда — только подбор оружия и предметов (и шаги ниже)
-  if(postRun){ weaponPickupTick(); itemPickupTick(); }   // (v564, В89) после раунда — подбирают оружие и предметы (как в CS2 до рестарта)
+  // ── этап 3. после конца раунда — подбор оружия и предметов + свободное движение под баннером
+  if(postRun){
+    weaponPickupTick(); itemPickupTick();
+    bots.forEach(function(b, bi){
+      if(!b.alive || b.planting || b.defusing || (b.post && b.post.tag === "pickup")) return;
+      if(b.path && b.pathIdx < b.path.length) return;
+      var tgt = null;
+      if(groundWeapons.length || groundItems.length){
+        var nearD = 950, curWv = typeof weaponValue === "function" ? weaponValue(b.primary) : -1;
+        var sortedGw = groundWeapons.slice().sort(function(a, c){
+          var va = typeof weaponValue === "function" ? weaponValue(a.key) : 0;
+          var vc = typeof weaponValue === "function" ? weaponValue(c.key) : 0;
+          return (vc - va) || (DM.hypot(a.x - b.baseX, a.y - b.baseY) - DM.hypot(c.x - b.baseX, c.y - b.baseY));
+        });
+        for(var gi = 0; gi < sortedGw.length; gi++){
+          var Gw = sortedGw[gi], wv = typeof weaponValue === "function" ? weaponValue(Gw.key) : 0;
+          if(wv <= curWv) continue;
+          var dw = DM.hypot(Gw.x - b.baseX, Gw.y - b.baseY);
+          if(dw > 45 && dw < nearD){ tgt = Gw; break; }
+        }
+        if(!tgt){
+          groundItems.forEach(function(G){
+            var dd = DM.hypot(G.x - b.baseX, G.y - b.baseY);
+            if(dd > 45 && dd < nearD){ nearD = dd; tgt = G; }
+          });
+        }
+      }
+      if(!tgt && typeof ROAM_ROUTES !== "undefined" && ROAM_ROUTES[b.team] && ROAM_ROUTES[b.team].length){
+        var rr = ROAM_ROUTES[b.team];
+        var idx = Math.floor(hashRand(roundNum*97 + tick + bi*31) * rr.length) % rr.length;
+        for(var k = 0; k < rr.length; k++){
+          var cand = rr[(idx + k) % rr.length];
+          if(cand && DM.hypot(cand.x - b.baseX, cand.y - b.baseY) > 140){ tgt = cand; break; }
+        }
+      }
+      if(!tgt && typeof BZ !== "undefined" && BZ.cent && BZ.cent.length){
+        var zi = Math.floor(hashRand(roundNum*131 + tick + bi*17) * BZ.cent.length) % BZ.cent.length;
+        tgt = BZ.cent[zi];
+      }
+      if(tgt){
+        var ptsP = buildWaypointPath(b.baseX, b.baseY, b.z, tgt.x, tgt.y, tgt.z || 0, b.team, botLane(b), false, botAvoidClimbs(b));
+        if(ptsP && ptsP.length) movePath(b, ptsP, "patrol", 0);
+      }
+    });
+  }   // (v564, В89) после раунда — подбирают оружие и предметы (как в CS2 до рестарта)
   // ── этап 4. Физика мира (t), восприятие и модель мира (t), затем решения команд и гранат (t)
   if(!postRun){
     // 4a. Физика снарядов/дымов/огней/бомбы начала тика (HE/огонь/флеш/дымы видны в Sensors(t) и hurtReactTick(t) без лага)
@@ -77,7 +121,16 @@ function stepTick(){
   var stepSounds = [];
   bots.forEach(function(bot){ stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD, stepSounds); });
   for(var si = 0; si < stepSounds.length; si++){ var ss = stepSounds[si]; moveSoundEmit(ss.b, ss.r, ss.kind, ss.why); }
-  if(postRun) return;   // (v564, В89) после конца раунда — только шаги
+  if(postRun){
+    var maxA = AIM_TURN_RATE * dtSec;
+    bots.forEach(function(bot){
+      if(!bot.alive || !(bot.curSpeed > 15) || bot.heading == null) return;
+      if(bot.facing === undefined){ lookFace(bot, bot.heading, "move"); return; }
+      var dh = DM.wrapPi(bot.heading - bot.facing);
+      if(Math.abs(dh) > 0.01) lookTurnBy(bot, Math.max(-maxA, Math.min(maxA, dh)), "move");
+    });
+    return;   // (v564, В89) после конца раунда — только шаги
+  }
   // ── этап 6. перестрелки (resolveEngagements: видимость, взгляд, выстрел), прострелы/спам дыма и конец тика
   resolveEngagements();
   smokeSpamTick();
@@ -187,9 +240,10 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
       if(bot.path.length === 0 || bot.pathIdx >= bot.path.length){
         if(bot.forcedRetreat) engagementSetForcedRetreat(bot, false);
         assignNewDestination(bot, tick);
+        if(bot.path.length && bot.pathIdx < bot.path.length && ladderTick(bot)){ traversing = true; usedMotion = true; }
       }
       // Новый путь может быть готов синхронно. Выполняем первый допустимый шаг сразу.
-      if(bot.pathIdx < bot.path.length){
+      if(!traversing && bot.pathIdx < bot.path.length){
         // corner rounding: skip ahead past any waypoint already within
         // ARRIVE_RADIUS (except the last — that one must be actually reached)
         // ...но только если от текущей позиции до СЛЕДУЮЩЕЙ точки прямая
@@ -211,6 +265,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           // (v555, отметка владельца м300 р5: путь обходил молотов на Cross по краю, а срезанный угол вёл прямо в огонь — бот 4,5 с ждал у края)
           // и не срезать, если прямая до следующей точки идёт через огонь (а до этой — нет)
           if(wdCur <= 1 || clReady || (wpA[3] !== "detour" && wdCur < ARRIVE_RADIUS &&
+              !(wpB[2] != null && wpB[2] - bot.z > STEP_UP_Z) && !(wpA[2] != null && wpA[2] - bot.z > STEP_UP_Z) &&
               (lvlOk && !crossesWall(bot.baseX, bot.baseY, wpB[0], wpB[1]) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, wpB[0], wpB[1], wpB[2]) &&
               !navPlayerWall(bot.baseX,bot.baseY,bot.z,wpB[0],wpB[1],wpB[2]) || navReachedDescent(bot,wpB) || navReachedDescent(bot,wpA,wpB)) &&
               !(fires.length && fireOnSeg(bot.baseX, bot.baseY, wpB[0], wpB[1], bot.z) && !fireOnSeg(bot.baseX, bot.baseY, wpA[0], wpA[1], bot.z)))) bot.pathIdx++;
@@ -221,22 +276,73 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         var dist = DM.hypot(dx,dy);
         var isLastLeg = bot.pathIdx === bot.path.length-1;
         var step = bot.curSpeed * dtSec;
-        // (v370, владелец: «не стоят в толпе») идём за своим, который идёт туда же, — держим дистанцию, а не наступаем ему на пятки:
-        // у про на выходе ближайший свой ближе 60 ед. карты только 11–13 % времени (tools: демки Mirage / Ancient), у ботов — 25 %
-        // (v448, док владельца 28.10 №4: «когда бегут по склону, сильно замедляются») раньше задний плёлся за своим на 25–36 % скорости
-        // (матч 1 р1: T1 за T3 на спавне — 10–12 ед. за 16 тиков вместо 24; у про в первые 10 с середина скорости 95, у ботов 85). Теперь
-        // сначала обходит сбоку (шаг в сторону от своего, если там пол своего уровня без обрыва и не стена), и только если некуда — тормозит
-        var folK = 1, folSide = 0, followScale = 1;
-        if(dist > FOLLOW_GAP){
-          var fx = dx/Math.max(dist, 0.01), fy = dy/Math.max(dist, 0.01);
-          for(var fi = 0; fi < bots.length; fi++){ var fo = bots[fi]; if(fo === bot || !fo.alive || fo.team !== bot.team || !(fo.curSpeed > 40) || fo.heading === undefined) continue;
-            var ox = fo.x-bot.x, oy = fo.y-bot.y, fwd = ox*fx + oy*fy, crs = ox*fy - oy*fx, lat = Math.abs(crs);
-            if(fwd > 0 && fwd < FOLLOW_GAP && lat < 40 && DM.cos(fo.heading)*fx + DM.sin(fo.heading)*fy > 0.5){ var kf = Math.max(0.25, (fwd - 20) / (FOLLOW_GAP - 20));
-              if(kf < folK){ folK = kf; folSide = crs > 0 ? -1 : 1; } } }   // folSide — в сторону, противоположную своему
+        // (v370/v654) предиктивное расхождение с союзниками (попутные, встречные и стоящие на горизонте 0.4–0.85с)
+        var folK = 1, folSide = 0, followScale = 1, folYield = false;
+        var wpNextFol = bot.path[bot.pathIdx+1];
+        var onDropEdge = (target[2] != null && !navSameFloorZ(target[2], bot.z, STEP_UP_Z)) ||
+          (wpNextFol && target[2] != null && wpNextFol[2] != null && !navSameFloorZ(wpNextFol[2], target[2], STEP_UP_Z));
+        if(dist > 1){
+          var fx = dx/dist, fy = dy/dist;
+          var steerPrio = function(pb){
+            if(!pb) return 0;
+            if(pb.planting || pb.defusing) return 5;
+            if(pb.team === "T" && (pb.tRole === "carrier" || (typeof teamTac !== "undefined" && teamTac.T && teamTac.T._carId === pb.id))) return 4;
+            if(pb.post && taskProp(pb.post.tag, "lineupTask")) return 3;
+            if(pb.team === "T" && pb.tRole === "entry") return 2;
+            return 1;
+          };
+          var myPrio = steerPrio(bot), myVx = fx * bot.curSpeed, myVy = fy * bot.curSpeed;
+          var bestSteerDist = Infinity, wantSide = 0, bestFoSpeed = 0;
+          for(var fi = 0; fi < bots.length; fi++){ var fo = bots[fi]; if(fo === bot || !fo.alive || fo.team !== bot.team || fo.heading === undefined) continue;
+            if(!navSameFloorZ(fo.z, bot.z, JUMP_UP)) continue;
+            var ox = fo.x-bot.x, oy = fo.y-bot.y, dNow = DM.hypot(ox, oy);
+            if(dNow > FOLLOW_GAP * 1.65) continue;
+            var fwd = ox*fx + oy*fy, crs = ox*fy - oy*fx, lat = Math.abs(crs);
+            var foAir = !!(fo._climb || (fo._pmotion && !fo._pmotion.onGround));
+            var foSpd = fo.curSpeed || 0, foFast = foSpd > 40, foAlign = DM.cos(fo.heading)*fx + DM.sin(fo.heading)*fy;
+            var foVx = foFast ? DM.cos(fo.heading)*foSpd : 0, foVy = foFast ? DM.sin(fo.heading)*foSpd : 0;
+            var rvx = myVx - foVx, rvy = myVy - foVy, rv2 = rvx*rvx + rvy*rvy;
+            var tCpa = rv2 > 16 ? Math.max(0, Math.min(0.85, -(ox*rvx + oy*rvy)/rv2)) : 0;
+            var cpaD = DM.hypot(ox - rvx*tCpa, oy - rvy*tCpa);
+            var headOn = foFast && foAlign < -0.25 && fwd > 0 && fwd < FOLLOW_GAP * 1.45 && (cpaD < 36 || lat < 32);
+            var passAhead = fwd > 0 && fwd < FOLLOW_GAP && (foFast ? (lat < 40 && foAlign > 0.5) : (lat < (onDropEdge ? 30 : 22) && (onDropEdge || foAir || fwd < 42)));
+            if(!headOn && !passAhead && !(tCpa > 0.05 && cpaD < 30 && fwd > -8)) continue;
+            var foPrio = steerPrio(fo);
+            var minGap = (onDropEdge || foAir) ? 16 : 22, floorK = (onDropEdge || foAir) ? 0 : (headOn ? 0.45 : 0.25);
+            var effD = Math.min(fwd > 0 ? fwd : dNow, cpaD + 16);
+            var kf = effD <= minGap ? floorK : Math.max(floorK, (effD - minGap) / (FOLLOW_GAP - minGap));
+            if(kf < folK || (headOn && dNow < bestSteerDist)){
+              if(kf < folK) folK = kf;
+              bestSteerDist = dNow; bestFoSpeed = foSpd;
+              // Встречные используют правило правой руки (+1 / симметричный отворот), попутные — противоположную crs сторону
+              var rawSide = headOn ? 1 : (crs >= 0 ? -1 : 1);
+              wantSide = (myPrio > foPrio && headOn) ? 1 : rawSide;
+              folYield = kf <= 0.05 && (foFast || foAir || onDropEdge) && myPrio <= foPrio;
+            }
+          }
           if(folK < 1){
-            var sdx = fx*0.8 + fy*folSide*0.6, sdy = fy*0.8 - fx*folSide*0.6, sqx = bot.baseX + sdx*30, sqy = bot.baseY + sdy*30;
-            if(!stepBlocked(bot.baseX, bot.baseY, sqx, sqy, bot) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, sqx, sqy, bot.z) && navSegNoDrop(bot.baseX, bot.baseY, bot.z, sqx, sqy, bot.z)){ dx = sdx*dist; dy = sdy*dist; }
-            else { step *= folK; followScale = folK; }
+            var smMap = MAP._steerMem || (MAP._steerMem = {});
+            var prevSm = smMap[bot.id];
+            if(prevSm && tick < prevSm.until && prevSm.r === roundNum) wantSide = prevSm.s;
+            var steered = false;
+            var angsTry = [[0.82, 0.57], [0.5, 0.866]]; // ~35° и ~60°
+            for(var si2 = 0; si2 < 2 && !steered; si2++){
+              var sdTry = si2 === 0 ? wantSide : -wantSide;
+              for(var ai2 = 0; ai2 < angsTry.length; ai2++){
+                var cA = angsTry[ai2][0], sA = angsTry[ai2][1];
+                var sdx = fx*cA + fy*sdTry*sA, sdy = fy*cA - fx*sdTry*sA, sqx = bot.baseX + sdx*32, sqy = bot.baseY + sdy*32;
+                if(!stepBlocked(bot.baseX, bot.baseY, sqx, sqy, bot) && navSegOnLevel(bot.baseX, bot.baseY, bot.z, sqx, sqy, bot.z) && navSegNoDrop(bot.baseX, bot.baseY, bot.z, sqx, sqy, bot.z)){
+                  var sideBusy = bots.some(function(ob){ return ob !== bot && ob.alive && ob.team === bot.team && DM.hypot(ob.x - sqx, ob.y - sqy) < 22 && navSameFloorZ(ob.z, bot.z, JUMP_UP); });
+                  if(!sideBusy){
+                    dx = sdx*dist; dy = sdy*dist; folYield = false; steered = true;
+                    smMap[bot.id] = {s: sdTry, until: tick + 18, r: roundNum};
+                    break;
+                  }
+                }
+              }
+            }
+            if(!steered && !onDropEdge && bestFoSpeed <= 10){ folYield = false; }
+            if(!steered){ step *= folK; followScale = folK; }
           }
         }
 
@@ -287,9 +393,9 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // (v450г) путь идёт сквозь огонь (обход длиннее, 050), а заходить в огонь боту не по делу (fireCommit) — ждёт у края, пока не
         // погаснет (fireGoneRepath, levels). Раньше упирался в край: веер проб, «застрял» → отталкивание, сброс пути, тот же путь заново —
         // переносы у огня на Ancient 58 → 128 на 100 раундов (замер 28.10)
-        var fireWait = !inFire(bot.baseX, bot.baseY, bot.z) && inFire(nx, ny, bot.z) && !fireCommit(bot) && fireOnSeg(bot.baseX, bot.baseY, target[0], target[1], bot.z);
+        var fireWait = !inFire(bot.baseX, bot.baseY, bot.z) && (inFire(nx, ny, bot.z) || fireOnSeg(bot.baseX, bot.baseY, nx, ny, bot.z)) && !fireCommit(bot);
         // (v555) упёрся в огонь, путь которого строился без него, — один раз на этот огонь путь заново (обход, если он не длиннее FIRE_DETOUR, 050)
-        var fwF = fireWait ? inFire(nx, ny, bot.z) : null, fwSkip = false;
+        var fwF = fireWait ? (inFire(nx, ny, bot.z) || inFire(target[0], target[1], bot.z) || fires[0]) : null, fwSkip = false;
         if(fwF && bot._fireRp !== fwF){ bot._fireRp = fwF; movePath(bot, [], "fire-repath", 0); fireWait = false; fwSkip = true; bot.curSpeed = 0; }
         physicalRoute = !!(Number.isFinite(bot.z) && m3() && !bot._boost && !bot._climb && !fwSkip && !fireWait);
         if(physicalRoute){
@@ -303,7 +409,9 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
             if(leftX*rx+leftY*ry>0){ dx=leftX;dy=leftY; } else { dx=rx;dy=ry; }
             pathSpeed=MOVE.wish;
           }
-          usedMotion = botPathMotion(bot, dx, dy, pathSpeed, isLastLeg);
+          if((bot.state === "retreat" || (bot.post && taskProp(bot.post.tag, "escape")) || (bot._fc && bot._fc.ph === "off")) &&
+           typeof tryTacticalAirRetreat === "function") tryTacticalAirRetreat(bot);
+        usedMotion = botPathMotion(bot, dx, dy, pathSpeed, isLastLeg, folYield);
           if(!usedMotion || bot._pmotion.contact) stepBlock = "physical-contact";
           if(usedMotion && isLastLeg){
             var finalGap=DM.hypot(target[0]-bot.baseX,target[1]-bot.baseY);
@@ -362,7 +470,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         if(!fwSkip && !fireWait) probStep(bot, actuallyMoved <= step*0.15 ? stepBlock : false, target, startX, startY, startZ);
         // (v403) высота бота — одно место navFollowFloor (levels): после шага здесь и после любого другого движения за тик (конец цикла)
         if(actuallyMoved > 0 && !physicalRoute) navFollowFloor(bot);
-        if(fireWait || (usedMotion && !bot._pmotion.onGround)){ moveSetStuckTicks(bot, 0); bot._np = null; bot._netStuck = 0; bot._progTick = tick; bot._progBest = Infinity; bot._idleT = tick; botTrail(bot, []); }
+        if(fireWait || (usedMotion && !bot._pmotion.onGround && !((bot._pmotion.airStuck || 0) >= 8))){ moveSetStuckTicks(bot, 0); bot._np = null; bot._netStuck = 0; bot._progTick = tick; bot._progBest = Infinity; bot._idleT = tick; botTrail(bot, []); }
         else {
         // "топчется": каждый тик куда-то сдвигается (веер проб у угла туда-сюда),
         // но за 1.5с никуда не ушёл — раньше это не считалось застреванием
@@ -398,7 +506,9 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         // blocked destination every tick, but the rendered facing now only
         // turns when the bot is really moving somewhere.
         // (v575, В144) в прыжке на бегу взгляд за ходом не тянется: у про камера за полёт поворачивает меньше хода (медиана 20° против 26°)
-        if(actuallyMoved > 0.15 && !bot.lookTarget && !(bot._jc && bot._jc.run)){
+        if(actuallyMoved > 0.15 && !bot.lookTarget && !(bot._jc && bot._jc.run) &&
+           !(bot.post && taskProp(bot.post.tag, "lookAlongRetreat")) &&
+           !(bot._contact && tick < bot._contact.until && tick - (bot._contactT || -1e9) < CAUTION_TICKS)){
           // плавно, а не рывком — иначе после того как бот перестал смотреть
           // на звук/врага, взгляд мгновенно щёлкал бы обратно по ходу движения
           // (v575, В140) поправка — порцией: ход ушёл от взгляда больше чем на 3° — доворот до конца (≤ 0,6°); мелкие сдвиги хода (шаги по навмешу)
@@ -410,29 +520,29 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         }
         // (Б1, Х1, сторож 21.10) «не сдвинулся» — меньше 15 % своего шага, без порога 0,3 ед.: при скорости < 19 ед./с (тормозит у
         // точки, шифт с тяжёлым оружием) целый шаг меньше 0,3, и бот, честно идущий медленно, через 40 тиков «застревал» → перенос
-        if(actuallyMoved > step*0.15){
+        var dirProj = dist > 0.01 ? ((bot.baseX - startX)*dx + (bot.baseY - startY)*dy)/dist : actuallyMoved;
+        if(folYield && (bot._np && tick - bot._np.t < 40)){
+          moveSetStuckTicks(bot, 0);
+        } else if(actuallyMoved > step*0.15 && !(stepBlock === "physical-contact" && dirProj <= step*0.1)){
           moveSetStuckTicks(bot, 0);
           if(actuallyMoved > step*0.6) bot._stuckResets = 0;
         } else {
           moveSetStuckTicks(bot, (bot.stuckTicks||0) + 1);
           if(bot.stuckTicks > 40){
-            // второй подряд "совсем не двигается" без нормального движения между
-            // ними — бот, скорее всего, стоит ровно НА линии стены (тогда любое
-            // движение формально её пересекает). Сдвигаем на несколько px в
-            // свободную сторону, иначе он так и будет стоять до конца раунда.
             bot._stuckResets = (bot._stuckResets||0) + 1;
             if(bot._jump && tick - bot._jump.t > 2*TICK_HZ) jumpSetJump(bot, null);
             var recovered = physicalRoute && recoverPhysicalRoute(bot);
             if(!recovered) probRouteReset(bot, "route-blocked");
             if(!physicalRoute && bot._stuckResets >= 2) escapeWallLine(bot);
             if(bot._stuckResets >= 2 || !navOnFloor(bot.baseX, bot.baseY, bot)){
-              var needPhysSnap = physicalRoute && !recovered && bot._stuckResets >= 2 && !navAt(bot.baseX, bot.baseY, bot.z);
-              bot._stuckResets = 0;
-              if(!physicalRoute || needPhysSnap) navSnap(bot);
-            } // was 90 (~1.4s) — with local navmesh/wall mismatches near doorways more likely right now (calibration mid-progress), a bot pinned there should give up and re-path faster (~0.6s) instead of visibly grinding against the corner
-            // this straight-line path is bad (cuts through wall geometry a
-            // hand-drawn zone shouldn't have allowed) — drop it and pick a
-            // fresh destination rather than crawl forever
+              var gSnapM = physicalRoute ? m3() : null, wSnap = gSnapM ? m3Game(gSnapM, bot.baseX, bot.baseY) : null;
+              var inSolidPhys = !!(gSnapM && wSnap && typeof m3InsideSolid === "function" && m3InsideSolid(gSnapM, wSnap[0], wSnap[1], bot.z, bot.crouching));
+              var needPhysSnap = physicalRoute && !recovered && bot._stuckResets >= 2 && (!navAt(bot.baseX, bot.baseY, bot.z) || inSolidPhys);
+              if(!physicalRoute || needPhysSnap){
+                bot._stuckResets = 0;
+                navSnap(bot);
+              }
+            }
             if(!recovered) movePath(bot,[],"route-blocked",0);
             moveSetStuckTicks(bot,0);
           }
@@ -488,6 +598,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
             navUnlinkBlocked(bot, pw);
             probRouteReset(bot, "progress-timeout");
             movePath(bot, [], "progress-timeout", 0); moveSetStuckTicks(bot, 0);
+            bot._progTick = tick; bot._progBest = Infinity; bot._progAt = {x:bot.baseX, y:bot.baseY, z:bot.z};
           }
         }
         }
@@ -513,7 +624,16 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     }
     if(!usedMotion && !physicalRoute && !bot._climb && !bot._boost) navFollowFloor(bot);
     if(!usedMotion){
-      if(!(traversing && carriedMotion?.onGround)) moveSetPhysicalMotion(bot,null);
+      if(carriedMotion && !carriedMotion.onGround && !traversing && !bot._climb && !bot._boost && typeof m3 === "function"){
+        var gFall = m3(), trFall = typeof nadeTraceFn === "function" ? nadeTraceFn() : null;
+        if(gFall && trFall){
+          var fallNext = globalThis.playerMotionTick(carriedMotion, {x:0, y:0, speed:0, crouch:!!bot.crouching, jump:false, brake:true}, trFall, NADE_P);
+          var fallRad = m3Radar(gFall, fallNext.x, fallNext.y), fallArea = navAt(fallRad[0], fallRad[1], fallNext.z);
+          commitPhysicalMotion(bot, fallNext, fallRad, fallArea);
+        }
+      } else if(!(traversing && carriedMotion?.onGround)){
+        moveSetPhysicalMotion(bot,null);
+      }
       if(physicalRoute) moveSpeed(bot,0,"physical-contact");
     }
     moveSetX(bot, bot.baseX);

@@ -18,7 +18,8 @@ function flankSpot(b, mate, ep){
   // точки пути; длина до точки ≤ 1000 и мимо врага ближе 200 — те же условия, что у обхода ниже
   var aMe = _angOff(DM.atan2(b.y-ep.y, b.x-ep.x), DM.atan2(mate.y-ep.y, mate.x-ep.x));
   if(aMe >= 0.87 && aMe <= 2.1){
-    var pp = buildWaypointPath(b.baseX, b.baseY, b.z, ep.x, ep.y, 0, b.team), prev = {x:b.x, y:b.y, z:b.z}, run = 0;
+    var epFloorZ = ep.z != null ? ep.z : (typeof visFloorAt === "function" ? visFloorAt(ep.x, ep.y, b.z) : b.z);
+    var pp = buildWaypointPath(b.baseX, b.baseY, b.z, ep.x, ep.y, epFloorZ, b.team), prev = {x:b.x, y:b.y, z:b.z}, run = 0;
     for(var i=0;i<pp.length && run <= 1000;i++){
       var w = {x:pp[i][0], y:pp[i][1], z:pp[i][2]}, seg = DM.hypot(w.x-prev.x, w.y-prev.y);
       for(var k=1;k<=4;k++){ var q = {x:prev.x+(w.x-prev.x)*k/4, y:prev.y+(w.y-prev.y)*k/4}, qz = prev.z != null && w.z != null ? prev.z+(w.z-prev.z)*k/4 : b.z;
@@ -47,6 +48,8 @@ function flankClaim(b, eid, take){
   return !busy;
 }
 function flankAssist(b){
+  if(b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)) return false;
+  if(b.post && b.post.tag === "lineup:exec") return false;
   // (v521, отметка владельца 10.11: sh1ro шёл в обход, враг сдвинулся на 40 px — с точки обхода его больше не видно, sh1ro стоял, пока zont1x не убили)
   // точка обхода, откуда врага уже не видно, — пересматривается сразу (не через 3 с), не чаще раза в 0,5 с
   // (изоляция, 27.11; аудит № 13) где враг сейчас — по знанию команды (последнее известное: радар, колл, слух — kvLast), а не истинное место
@@ -107,6 +110,8 @@ function assistPeek(b){
     }
   }
   if(b._sawEnemy || b.planting || b.defusing || b.hp <= LOW_HP) return false;
+  if(b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)) return false;
+  if(b.post && b.post.tag === "lineup:exec") return false;
   if(tick < (b._assistNext||0)) return false;
   // (v378) идёт по задаче не ниже — арбитр места; (v518a) главная задача терпит отклонение — помогает и с неё (detourOk, task)
   var detour = !taskCanSet(b, "repos:assist");
@@ -151,37 +156,43 @@ function assistPeek(b){
   return true;
 }
 // доля магазина, ниже которой игрок перезаряжается после боя — и (v521) ниже которой на линии «патронов мало» (470 duelEval)
-function rlFracOf(){ return 0.75; }
+function rlFracOf(){ return 0.48; }
 function updateReload(b){
   var w = b.weapon; if(!w || !b.alive) return;
   if(b._ammoFor !== w.key){ reloadSetAmmoFor(b, w.key); shotSetAmmo(b, w.mag); reloadSetReloading(b, false); reloadSetReloadUntil(b, 0); }
   // (v555, м298 р1: «пострелял, ушёл за укрытие и стоит») перезарядился — укрытие больше не нужно: задача снимается, бот возвращается к своей
   if(b._reloading && tick >= b.reloadUntil){ reloadSetReloading(b, false); shotSetAmmo(b, w.mag); if(b.post && b.post.tag === "repos:rlcover"){ taskKeep(b, 0, "assist"); clearPost(b); } }
   if(b._onPistol) pistolBack(b);
+  if(b._reloading && b._sawEnemy && b.ammo <= 0 && pistolSwap(b)) return;
   if(!b._reloading && b.ammo <= 0 && pistolSwap(b)) return;
-  // после перестрелки про перезаряжается почти всегда, если магазин заметно
-  // потрачен (а не только когда он почти пуст) — отсюда и звук перезарядки,
-  // на который пикают
+  // после перестрелки про перезаряжается, если магазин заметно потрачен, но не на открытом месте или активном простреле
   var rlFrac = rlFracOf(), rlWait = 96;
   var tacRl = !b._reloading && b.ammo > 0 && !b._sawEnemy && b.ammo < w.mag*rlFrac && tick - (b.lastShotTick||-999) > rlWait;
-  // тактическая перезарядка на виду у известного врага — сначала за укрытие
-  // (если патронов ещё не критично мало)
-  if(tacRl && b.ammo > w.mag*0.2 && !b.planting && !b.defusing){
-    // (v296) и враг за углом (≤ 900 px, ≤ 4 с — без линии сейчас): выглянет — застанет на перезарядке; укрытие — скрытое от его места
-    var ex = exposedTo(b, 900, 4*TICK_HZ, true);
-    // (v555, м298 р1) уже не видно ни с одного из этих мест (дошёл до укрытия / враг за углом) — перезаряжается сейчас. Было: пока инфа о враге
-    // свежая (4 с), перезарядка откладывалась, и бот стоял в укрытии, не перезаряжаясь, до 4 с + сама перезарядка
-    var exSee = ex.filter(function(f){ return hasLOS(b.x, b.y, f.x, f.y, b.z); });
-    if(exSee.length){ coverForReload(b, ex); tacRl = false; }
+  var nearSmokeRl = typeof smokes !== "undefined" && smokes.some(function(sm){
+    return DM.hypot(sm.x - b.x, sm.y - b.y) <= (typeof smokeRadiusNow === "function" ? smokeRadiusNow(sm) : 144) + 80;
+  });
+  // тактическая перезарядка на виду у известного врага (с учётом шага пика), под опасным входом или у/в смоке — сначала за укрытие
+  if(tacRl && b.ammo > 0 && !b.planting && !b.defusing){
+    var recentFight = (b._lastSawT != null && tick - b._lastSawT < 3*TICK_HZ) || (b._hurtT != null && tick - b._hurtT < 3*TICK_HZ) || !!(b._contact && tick < b._contact.until);
+    var ex = exposedTo(b, 900, 5*TICK_HZ, true);
+    var exSee = ex.filter(function(f){ return typeof spotSeen === "function" ? spotSeen({x:b.x, y:b.y}, b.z, f, true) : hasLOS(b.x, b.y, f.x, f.y, b.z, f.z); });
+    var thEnts = (typeof threatEntrances === "function" && typeof spotSeen === "function")
+      ? threatEntrances(b.team, {x:b.x, y:b.y}, 650).filter(function(e){ return e.w >= 0.2 && spotSeen({x:b.x, y:b.y}, b.z, e.pt, false); })
+      : [];
+    var unsafeSpot = exSee.length > 0 || nearSmokeRl || (recentFight && ex.length > 0 && b.ammo >= 6) ||
+      (thEnts.length > 0 && b.ammo >= Math.max(4, Math.ceil(w.mag * 0.15)));
+    if(unsafeSpot){
+      if(ex.length) coverForReload(b, ex);
+      else if(thEnts.length) coverForReload(b, thEnts.map(function(e){ return e.pt; }));
+      tacRl = false;
+    }
   }
   if(!b._reloading && (b.ammo <= 0 || tacRl)){
-    // (v296, владелец 14.10: «во время перезарядки не стояли столбом») пустой магазин на виду у известного врага — перезаряжается на ходу:
-    // за укрытие рядом (то же, что у тактической перезарядки), а нет укрытия — шаг вбок от линии врага (стрейф, ~50 px — проектное число)
     if(b.ammo <= 0 && !b.planting && !b.defusing){
       var exE = exposedTo(b, 900, 4*TICK_HZ, true);
-      if(exE.length && !coverForReload(b, exE) && !(b._rlCoverT && tick - b._rlCoverT < 3*TICK_HZ && b.post && b.post.tag === "repos:rlcover")){
+      if(exE.length && !coverForReload(b, exE) && !(b.post && b.post.tag === "repos:rlcover")){
         var ea = DM.atan2(exE[0].y-b.y, exE[0].x-b.x), sgn = hashRand(tick + b.id.charCodeAt(1)) < 0.5 ? 1 : -1;
-        var sq = walk({x: b.x + DM.cos(ea + sgn*Math.PI/2)*50, y: b.y + DM.sin(ea + sgn*Math.PI/2)*50});
+        var sq = walk({x: b.x + DM.cos(ea + sgn*Math.PI/2)*60, y: b.y + DM.sin(ea + sgn*Math.PI/2)*60});
         if(sq && !stepBlocked(b.x, b.y, sq.x, sq.y, b)){ if(setPostRenew(b, "assist", sq, exE[0], true, "repos:rlcover").ok && b.post && b.post.tag === "repos:rlcover") taskKeep(b, tick + Math.round(w.reload*TICK_HZ), "assist"); }
       }
     }

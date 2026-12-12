@@ -128,12 +128,15 @@ function preExecNow(tt){
 var CROSS_BELIEF = 0.3, CROSS_MAX = 2, CROSS_NEAR = 650;
 function tCrossSmoke(L){
   if(L.team !== "T" || L.type !== "smoke" || roundState !== "live" || bomb.state === "planted") return false;
+  var ttX = teamTac.T;
+  if(ttX && ttX.site && L.site && L.site !== ttX.site && L.site !== "M") return false;
   if((nadeFlags._xsN||0) >= CROSS_MAX || smokeCovered(L.to.x, L.to.y, L.team, L.to.z)) return false;
   if(tick % 16) return false;
   // CT там могут быть: по знанию команды (≥ CROSS_BELIEF) или это место, где CT держат (pos.ctHold набора карты — по демкам про) и
   // его не чекали пустым последние 10 с
   var zid = zoneIdAt(L.to.x, L.to.y), zi = BZ.idx[zid]; if(zi == null) return false;
-  var held = Object.keys(POS).some(function(k){ return (POS[k].ctHold || []).indexOf(zoneUserName(zid)) >= 0; });
+  var checkSites = (ttX && ttX.site && POS[ttX.site]) ? [ttX.site] : Object.keys(POS);
+  var held = checkSites.some(function(k){ return (POS[k].ctHold || []).indexOf(zoneUserName(zid)) >= 0; });
   var clr = CLEARZ.T[zid] && tick - CLEARZ.T[zid].tick < 10*TICK_HZ;
   if(beliefCount("T", [zi]) < CROSS_BELIEF && !(held && !clr && aliveCount("CT") >= 2)) return false;
   var thrower = bots.some(function(b){ return b.team === "T" && b.alive && b.nades && b.nades.smoke > 0 && !b.nadeTask && DM.hypot(b.x-L.from.x, b.y-L.from.y) < CROSS_NEAR; });

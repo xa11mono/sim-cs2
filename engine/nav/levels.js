@@ -47,8 +47,9 @@ function fireCommit(b){
   if(taskProp(b.post.tag, "fireIfLate") && !(bomb && bomb.state === "planted" && bombTimeLeftTicks() < FIRE_GATHER_LEFT*TICK_HZ)) return false;
   var nf = fires[0], bd = Infinity;
   for(var fi = 0; fi < fires.length; fi++){ var d = DM.hypot(fires[fi].x - b.baseX, fires[fi].y - b.baseY); if(d < bd){ bd = d; nf = fires[fi]; } }
-  var fr = nf ? fireRangePx(nf.type) : NADE.molly.radius;
-  return b.hp > fireDamageFor(2*fr/(SPEED*weaponSpeedMul(b))) + FIRE_MARGIN;
+  var fr = nf ? (nf.flames && nf.flames.length ? nf.flames.reduce(function(m, fl){ return Math.max(m, (fl.d||0) + fl.r); }, fireRangePx(nf.type)) : fireRangePx(nf.type)) + FIRE_BODY : NADE.molly.radius;
+  var runSec = 2 * fr / Math.max(1, SPEED * weaponSpeedMul(b)) + (b.curSpeed < SPEED * 0.7 ? 0.35 : 0);
+  return b.hp > fireDamageFor(runSec) + FIRE_MARGIN;
 }
 // (v321) высота шага: без связи в навмеше нельзя подняться выше прыжка (JUMP_UP), и нельзя залезть туда, откуда есть
 // только спуск (связь «только спрыгнуть» — окно B Apps на Mirage). Спрыгнуть — можно
@@ -101,17 +102,11 @@ function climbPhase(C){
 // jumpLook, 270), не дольше JUMP_FACE_WAIT, потом прыгает как есть. true — ещё разворачивается (обычный шаг не делается). Числа — проектные
 var JUMP_FACE = Math.PI/4, JUMP_FACE_BACK = Math.PI/2, JUMP_FACE_WAIT = 32;   // JUMP_FACE_BACK — проектное число (v551)
 function jumpFaceWait(bot, a, to){
-  // куда бот на самом деле прыгает (to — точка приземления этого прыжка): угол про — только если он не дальше JUMP_FACE от этого направления
-  // (про отталкиваются из своей точки, бот — до LADDER_NEAR раньше), иначе — само направление прыжка
+  // Прыжок выполняется с ходу без остановки и принудительного поворота в ящик/стену.
   if(to){ var dir = DM.atan2(to.y - bot.baseY, to.x - bot.baseX); if(a == null || Math.abs(DM.wrapPi(a - dir)) > JUMP_FACE) a = dir; }
   bot._jumpPrep = {a: a, t: tick};
-  if(bot.facing === undefined) return false;
-  var off = Math.abs(DM.wrapPi(bot.facing - a)), W = bot._jfw;
-  if(!W || tick - W.last > 2) W = bot._jfw = {t0: tick, last: tick}; W.last = tick;
-  // (v551, владелец 11.11: «нет инерции — встаёт в точку») стоит и разворачивается, только если смотрит назад (> JUMP_FACE_BACK); иначе прыгает
-  // с ходу, доворачивая взгляд в полёте (jumpLook — срочный поворот)
-  if(off <= JUMP_FACE_BACK || tick - W.t0 >= JUMP_FACE_WAIT){ bot._jfw = null; return false; }
-  bot.curSpeed = 0; return true;
+  bot._jfw = null;
+  return false;
 }
 // (v359, владелец: «сделать систему лестниц, чтобы не было проблем с Palace») лестница — отдельный переход: концы лестницы —
 // участки .nav (MAP.navmesh.ladders), низ и верх — ближайшая пара участков разной высоты. Путь ведёт на другой этаж через
@@ -120,7 +115,7 @@ function jumpFaceWait(bot, a, to){
 // участок другого конца и путь заново. Раньше этаж у лестницы угадывался по полу под ногами (оба этажа рядом) — бота
 // перекидывало между этажами и он «трясся»
 var CLIMB_FLOOR_TOL = NAV_FLOOR_TOL, CLIMB_MID_R = 50, CLIMB_MAX_STEP = 76;   // См. v541/v549: единый допуск высоты (NAV_FLOOR_TOL), радиус поиска опоры, максимальная высота одного шага.
-var GAP_NEAR = 8, JUMP_NEAR_WAIT = 16;   // JUMP_NEAR_WAIT — тиков (0,25 с), проектное число (v551)   // (v546) ед. карты: у точки отталкивания — прыгает (проектное число)
+var GAP_NEAR = 15, JUMP_NEAR_WAIT = 16;   // JUMP_NEAR_WAIT — тиков (0,25 с), проектное число (v551)   // (v546/v654) ед. карты: у точки отталкивания — прыгает с достаточным запасом для разбега
 var LADDERS = null, LADDERS_PHYS = false, LADDER_SPEED = 150, LADDER_NEAR = 40, LADDER_SEEK = 260, LADDER_FAR = 150;
 var CLIMB_BY_EDGE = {}, CLIMB_AT = {};   // (v551) подъём из демок по связи графа; по точке приземления в пути (navGapKey)
 function laddersBuild(){
@@ -310,18 +305,18 @@ function ladderTick(bot){
     if(dC > GAP_NEAR){ var JWc = bot._jnw; if(!JWc || tick - JWc.last > 2) JWc = bot._jnw = {t0: tick, last: tick}; JWc.last = tick;
       if(dC > LADDER_NEAR || tick - JWc.t0 < JUMP_NEAR_WAIT){ bot.path.splice(bot.pathIdx, 0, [CU.lo.x, CU.lo.y, CU.lo.z]); return false; } }
     if(jumpFaceWait(bot, CU.Y ? CU.Y.yaw0*Math.PI/180 : null, CU.mid || CU.hi)) return true;
-    var climb = {t0: tick, dur: Math.max(8, Math.round((CU.sec || 0.5)*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: CU.hi, mid: CU.mid || null, jump: true, Y: CU.Y || null, a0: bot.facing};
+    var climb = {t0: tick, dur: Math.max(8, Math.round((CU.sec || 0.5)*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: CU.hi, mid: CU.mid || null, jump: true, Y: CU.Y || null, a0: bot.facing, fromIdx: bot.pathIdx};
     if(!navStartJumpLink(bot,climb,CU.lo)) return true;
-    bot.pathIdx++;
+    if(!climb.physical) bot.pathIdx++;
     return ladderTick(bot);
   }
   var G = wp && NAV_GAP_AT[navGapKey(wp[0], wp[1])];
   if(G && navHasClimbEdge(G.a,G.b) && navPathUsesJump(bot,G.a) && navLinkEndMatchesHeight(wp[2], G.b.z)){
     if(DM.hypot(G.a.x - bot.baseX, G.a.y - bot.baseY) > GAP_NEAR){ bot.path.splice(bot.pathIdx, 0, [G.a.x, G.a.y, G.a.z]); return false; }
     if(jumpFaceWait(bot, G.yaw0*Math.PI/180, G.b)) return true;
-    var gap = {t0: tick, dur: Math.max(8, Math.round(G.sec*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: G.b, mid: null, jump: true, gap: true, G: G, a0: bot.facing};
+    var gap = {t0: tick, dur: Math.max(8, Math.round(G.sec*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: G.b, mid: null, jump: true, gap: true, G: G, a0: bot.facing, fromIdx: bot.pathIdx};
     if(!navStartJumpLink(bot,gap,G.a)) return true;
-    bot.pathIdx++;
+    if(!gap.physical) bot.pathIdx++;
     return ladderTick(bot);
   }
   // На отмеченном в пути уступе проверяем прыжок с подхода, пока есть
@@ -346,9 +341,9 @@ function ladderTick(bot){
           if(navAt(ptx, pty, wp[2])?.id === link.to){ tx = ptx; ty = pty; tz = navFloorZ(toA, ptx, pty); } }
       }
       var lift={t0:tick,from:{x:bot.baseX,y:bot.baseY,z:bot.z},
-        to:{x:tx,y:ty,z:tz,area:link.to},jump:true,a0:bot.facing};
+        to:{x:tx,y:ty,z:tz,area:link.to},jump:true,a0:bot.facing,fromIdx:bot.pathIdx};
       if(!navStartJumpLink(bot,lift,{area:lower.id})) return true;
-      bot.pathIdx++;
+      if(!lift.physical) bot.pathIdx++;
       return ladderTick(bot);
     }
   }
@@ -386,10 +381,10 @@ function ladderTick(bot){
   if(L.jump && jumpFaceWait(bot, L.Y ? L.Y.yaw0*Math.PI/180 : null, L.mid || L.far)) return true;
   var dz = Math.abs(L.far.z - L.near.z);
   // (v546) по лестнице шагом (bot.walking) — медленнее, как шаг (WALK_SPEED_FRAC), и бесшумно (шаги на лестнице — 540)
-  var ladder = {t0: tick, dur: Math.max(8, Math.round((L.sec || dz/LADDER_SPEED/(!L.jump && bot.walking ? WALK_SPEED_FRAC : 1))*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: L.far, mid: L.mid || null, jump: !!L.jump, Y: L.Y || null, a0: bot.facing};
+  var ladder = {t0: tick, dur: Math.max(8, Math.round((L.sec || dz/LADDER_SPEED/(!L.jump && bot.walking ? WALK_SPEED_FRAC : 1))*TICK_HZ)), from: {x: bot.baseX, y: bot.baseY, z: bot.z}, to: L.far, mid: L.mid || null, jump: !!L.jump, Y: L.Y || null, a0: bot.facing, fromIdx: bot.pathIdx};
   if(L.jump){ if(!navStartJumpLink(bot,ladder,L.near)) return true; }
   else navSetClimb(bot,ladder);
-  if(bot.path[bot.pathIdx] && DM.hypot(bot.path[bot.pathIdx][0]-L.near.x, bot.path[bot.pathIdx][1]-L.near.y) < 4) bot.pathIdx++;
+  if(bot.path[bot.pathIdx] && (!ladder.jump || !ladder.physical) && DM.hypot(bot.path[bot.pathIdx][0]-L.near.x, bot.path[bot.pathIdx][1]-L.near.y) < 4) bot.pathIdx++;
   return ladderTick(bot);
 }
 // (v336) пол участка — плоскость по высотам углов из .nav (p.z, ед. игры): у лестницы и пандуса участки наклонные, высота
@@ -610,11 +605,21 @@ var HGT_NEAR = 60;   // проектное число; ед. радара: пе�
 var FLOOR_HEAD = 72;   // ед. игры — рост стоя (CS2)
 function floorCover(x, y, z){
   var M = typeof m3 === "function" ? m3() : null; if(!M || z == null) return {under: 0, over: 0};
+  var fcMap = M._fcCache || (M._fcCache = new Map());
+  var fck = Math.round(x * 0.25) + "," + Math.round(y * 0.25) + "," + Math.round(z * 0.25);
+  var hit = fcMap.get(fck);
+  if(hit) return hit;
   var R = BODY_HALF, nu = 0, no = 0;
   for(var i = 0; i < 9; i++){ var a = i*Math.PI/4, px = i ? x + DM.cos(a)*R : x, py = i ? y + DM.sin(a)*R : y, F = m3Floors(M, px, py), u = 0, o = 0;
     for(var q = 0; q < F.length; q++){ if(F[q] > z + FLOOR_HEAD) u = 1; else if(F[q] < z - FLOOR_HEAD) o = 1; }
     nu += u; no += o; }
-  return {under: nu/9, over: no/9};
+  var res = {under: nu/9, over: no/9};
+  if(fcMap.size >= 2048){
+    var nFc = 0;
+    for(var dkFc of fcMap.keys()){ fcMap.delete(dkFc); if(++nFc >= 512) break; }
+  }
+  fcMap.set(fck, res);
+  return res;
 }
 // плавная смена на экране: доля «под этажом / над этажом» тянется к посчитанной за ~0,25 с (проектное число), без скачков
 // (Р3.2, 27.11) сброс сглаживания этажа (новое место бота) — у хозяина полей _underV / _overV
@@ -636,11 +641,19 @@ function navUnlinkBlocked(bot, pw){
   if(bot.z == null || !pw) return;
   var a1 = navOwnArea(bot, bot.baseX, bot.baseY); if(!a1) return;
   var d = DM.hypot(pw[0]-bot.baseX, pw[1]-bot.baseY); if(d < 1) return;
-  var px = bot.baseX + (pw[0]-bot.baseX)/d*6, py = bot.baseY + (pw[1]-bot.baseY)/d*6;
-  if(!heightBlocked(bot.baseX, bot.baseY, px, py, bot)) return;
+  var ux = (pw[0]-bot.baseX)/d, uy = (pw[1]-bot.baseY)/d;
+  var px = bot.baseX + ux*6, py = bot.baseY + uy*6, blocked = heightBlocked(bot.baseX, bot.baseY, px, py, bot);
+  if(!blocked && d > 12){ px = bot.baseX + ux*Math.min(d, 14); py = bot.baseY + uy*Math.min(d, 14); blocked = heightBlocked(bot.baseX, bot.baseY, px, py, bot); }
+  if(!blocked) return;
   var E = zoneGraph[a1.id] || [], best = -1, bd = Infinity;
-  E.forEach(function(e, i){ var to = navArea(e.to); if(!to) return; var dd = pointInPoly(px, py, to.points) ? 0 : DM.hypot(e.mid.x-px, e.mid.y-py); if(dd < bd){ bd = dd; best = i; } });
-  if(best < 0 || bd > 40) return;
+  E.forEach(function(e, i){ var to = navArea(e.to); if(!to) return;
+    var ez = e.z != null ? e.z : to.z;
+    if(pw[2] != null && ez != null && !navSameFloorZ(ez, pw[2], JUMP_UP) && !navSameFloorZ(ez, bot.z, JUMP_UP)) return;
+    var dz = pw[2] != null && ez != null ? Math.abs(ez - pw[2])*0.25 : 0;
+    var inP = pointInPoly(px, py, to.points) && (pw[2] == null || ez == null || navSameFloorZ(ez, pw[2], JUMP_UP));
+    var dd = (inP ? 0 : DM.hypot(e.mid.x-px, e.mid.y-py)) + dz;
+    if(dd < bd){ bd = dd; best = i; } });
+  if(best < 0 || bd > 48) return;
   var e = E[best]; E.splice(best, 1); NAV_UNLINKED.push([a1.id, e.to, best, e]);   // (Т-1) место и ребро — чтобы снимок мог вернуть связь при перемотке (src/marks.js mkGraphTo); игра их не читает
   if(typeof navGraphBump === "function") navGraphBump();
   pathCacheReset();
@@ -656,7 +669,7 @@ function stepWall(x1, y1, x2, y2, b){
   var M = MAP3D && m3(); if(!M || !b || b.z == null) return true;
   // (прогон 181, Ancient 16 матчей: переносов 45 → 67) снимать «стену» — только когда сходит вниз: пол там, куда шагает, ниже ног больше чем на
   // ступеньку в пределах щели NAV_GAP_TOL (бот у края ящика / уступа); остальные шаги — по-старому (низкая преграда, за которой у навмеша нет пола, — стена)
-  if(!navFloorNear(x2, y2, NAV_GAP_TOL, function(a){ return a.z < b.z - 18; })) return true;   // внизу рядом (щель) пола нет — не сход
+  if(!navFloorNear(x2, y2, Math.max(NAV_GAP_TOL, 24), function(a){ return a.z < b.z - 18; })) return true;   // внизу рядом (щель) пола нет — не сход
   return !m3Line(M, x1, y1, b.z + STEP_UP_Z, x2, y2, b.z + STEP_UP_Z, "nade") || !m3Line(M, x1, y1, b.z + STEP_BODY_Z, x2, y2, b.z + STEP_BODY_Z, "nade");
 }
 function stepBlocked(x1,y1,x2,y2,b, explain){

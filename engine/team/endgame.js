@@ -156,7 +156,8 @@ function endgameBrain(){
       if(bSite && b !== hunter && (kAge > (hunting ? 6 : 3)*TICK_HZ || d > 700)){   // (v555) сайт бомбы известен — туда, а не своя роль
         // (v560, В93, разбор владельца 11.11: «никто не идёт окружать / обходить — все в одну зону») против двоих: ближайший по пути к ним —
         // на них (охота ниже), второй — заходит с другой стороны (точка захода, как у фланга охотнику), остальные — на сайт бомбы
-        var BS = TT0._egBS && TT0._egBS.key === roundNum+":"+mine.length+":"+K.id ? TT0._egBS : (TT0._egBS = {key: roundNum+":"+mine.length+":"+K.id,
+        var bsKey = roundNum+":"+mine.length+":"+K.id+":"+Math.round(kp.x/96)+","+Math.round(kp.y/96);
+        var BS = TT0._egBS && TT0._egBS.key === bsKey ? TT0._egBS : (TT0._egBS = {key: bsKey,
           ord: mine.slice().sort(function(p, q){ return pathLenTo(p, kp.x, kp.y) - pathLenTo(q, kp.x, kp.y); }).map(function(m){ return m.id; }), fl: {}});
         var bi = !hunter ? BS.ord.indexOf(b.id) : -1, lead = bi > 0 ? mine.filter(function(m){ return m.id === BS.ord[0]; })[0] : null;
         if(bi === 0) kAge = 0;   // ведущий — на них, без предела свежести (как охотник)
@@ -219,9 +220,18 @@ function endgameBrain(){
       if(!b._egC || b._egC.gk !== gk || b._egC.round !== roundNum || b._egC.fl){
         // (v521, отметка владельца 10.11: двое стояли на Tetris — «рядом» с врагом (490 px по прямой), точка «держать угол на него» бралась рядом с
         // собой и без вида на него) рядом — точка рядом, только если оттуда его видно; нет такой — подтягивается к нему, как дальний
+        var maxPathLim = Math.max(900, d * 1.8);
         var farC = walk({x: kp.x + (b.x-kp.x)*Math.min(0.9, 420/Math.max(1, d)), y: kp.y + (b.y-kp.y)*Math.min(0.9, 420/Math.max(1, d))});
-        var spots = d < 650 ? pickSpots("eg:"+b.id+":"+gk, {x:b.x, y:b.y}, 2, {rMax:120, minGap:40, see:[kp]}).filter(function(q){ var kpZ = kp.z != null ? kp.z : visFloorAt(kp.x, kp.y, b.z); return hasLOS(q.x, q.y, kp.x, kp.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), kpZ); }) : [];
-        if(!spots.length) spots = pickSpots("egf:"+b.id+":"+gk, farC || {x:b.x, y:b.y}, 2, {rMax:200, minGap:40, see:[kp]});
+        if(!farC || pathLenTo(b, farC.x, farC.y) > maxPathLim){
+          var egPts = pathPts(b.x, b.y, kp.x, kp.y, b.z), egLen = polyLen(egPts);
+          if(egPts.length >= 2 && egLen > 60) farC = walk(pointAtDist(egPts, Math.max(0, egLen - 420)));
+        }
+        var spots = d < 650 ? pickSpots("eg:"+b.id+":"+gk, {x:b.x, y:b.y}, 3, {rMax:120, minGap:40, see:[kp]}).filter(function(q){ var kpZ = kp.z != null ? kp.z : visFloorAt(kp.x, kp.y, b.z); return hasLOS(q.x, q.y, kp.x, kp.y, q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), kpZ) && pathLenTo(b, q.x, q.y) <= maxPathLim; }) : [];
+        if(!spots.length){
+          spots = pickSpots("egf:"+b.id+":"+gk, farC || {x:b.x, y:b.y}, 3, {rMax:200, minGap:40, see:[kp]})
+            .filter(function(q){ return pathLenTo(b, q.x, q.y) <= maxPathLim; });
+          if(!spots.length && farC) spots = [farC];
+        }
         huntSetEgC(b, {gk:gk, round:roundNum, spot:spots[0], look:{x:kp.x, y:kp.y}});
       }
       if(BAL.egPair && egWaitPartner(b, mine, kp)) return;

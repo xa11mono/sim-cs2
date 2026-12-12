@@ -169,10 +169,32 @@ function d3Mul(a, b){
   }
   return o;
 }
-function d3Model(x, y, z, sx, sy, sz){ return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, x,y,z,1]); }
+function _d3MatTmp(){
+  var pool = D3._matPool;
+  if(!pool){
+    pool = D3._matPool = [];
+    for(var pi = 0; pi < 512; pi++) pool.push(new Float32Array(16));
+    D3._matPi = 0;
+  }
+  var m = pool[D3._matPi];
+  D3._matPi = (D3._matPi + 1) & 511;
+  return m;
+}
+function d3Model(x, y, z, sx, sy, sz){
+  var m = _d3MatTmp();
+  m[0]=sx; m[1]=0; m[2]=0; m[3]=0;
+  m[4]=0; m[5]=sy; m[6]=0; m[7]=0;
+  m[8]=0; m[9]=0; m[10]=sz; m[11]=0;
+  m[12]=x; m[13]=y; m[14]=z; m[15]=1;
+  return m;
+}
 function d3Rot(x, y, z, f, lx, ly, lz){
-  var c = Math.cos(f), s = Math.sin(f);
-  return new Float32Array([c*lx,0,s*lx,0, 0,ly,0,0, -s*lz,0,c*lz,0, x,y,z,1]);
+  var c = Math.cos(f), s = Math.sin(f), m = _d3MatTmp();
+  m[0]=c*lx; m[1]=0; m[2]=s*lx; m[3]=0;
+  m[4]=0; m[5]=ly; m[6]=0; m[7]=0;
+  m[8]=-s*lz; m[9]=0; m[10]=c*lz; m[11]=0;
+  m[12]=x; m[13]=y; m[14]=z; m[15]=1;
+  return m;
 }
 // Zero-alloc матрица трансформации части тела: M = T(px,py,pz) * Ry(yaw) * Rz(pitchZ) * T(ox,oy,oz) * S(sx,sy,sz)
 // Локальные оси модели: +X вперёд, +Y вверх, +Z вправо; поворот вперёд/назад — вокруг Z (pitchZ)
@@ -894,12 +916,21 @@ function d3BuildShadow(includeRoofs){
   var shRoofs = includeRoofs !== undefined ? !!includeRoofs : !!D3.roofs;
   D3.shadowRoofs = shRoofs;
   D3.shadowFinKey = d3FinishShadowKey();
-  if(D3.shadow){
-    if(D3.shadow.tex) gl.deleteTexture(D3.shadow.tex);
-    if(D3.shadow.fbo) gl.deleteFramebuffer(D3.shadow.fbo);
-    D3.shadow = null;
+  var cacheKey = (V && V.id ? V.id : "m") + "|" + shRoofs + "|" + q.shadowSize + "|" + D3.shadowFinKey;
+  var sc = D3.shadowCache || (D3.shadowCache = {});
+  if(V && q.shadowSize && sc[cacheKey]){
+    D3.shadow = sc[cacheKey];
+    D3.dirty = true;
+    return;
   }
-  if(!V || !q.shadowSize){ D3.stats.shadowMs = 0; D3.dirty = true; return; }
+  if(!V || !q.shadowSize){ D3.shadow = null; D3.stats.shadowMs = 0; D3.dirty = true; return; }
+  Object.keys(sc).forEach(function(ck){
+    if(ck.indexOf("|" + q.shadowSize + "|") < 0 || ck.indexOf((V && V.id ? V.id : "m") + "|") !== 0){
+      var old = sc[ck];
+      if(old){ if(old.tex) gl.deleteTexture(old.tex); if(old.fbo) gl.deleteFramebuffer(old.fbo); }
+      delete sc[ck];
+    }
+  });
 
   var t0 = performance.now();
   var sz = q.shadowSize;
@@ -993,6 +1024,8 @@ function d3BuildShadow(includeRoofs){
   gl.viewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
 
   D3.shadow = {tex: tex, fbo: fbo, size: sz, lightVP: lightVP};
+  if(!D3.shadowCache) D3.shadowCache = {};
+  D3.shadowCache[cacheKey] = D3.shadow;
   D3.stats.shadowMs = +(performance.now() - t0).toFixed(2);
   D3.dirty = true;
 }
@@ -1363,6 +1396,18 @@ function d3BuildAgentMeshes(gl){
 function d3Init(){
   if(D3.gl || D3.failed) return !!D3.gl;
   var c = document.getElementById("cv3");
+  if(c && !c._d3CtxBound){
+    c._d3CtxBound = true;
+    c.addEventListener("webglcontextlost", function(e){
+      if(e && e.preventDefault) e.preventDefault();
+      D3.ctxLost = true; D3.gl = null;
+      if(typeof logEvent === "function") logEvent("WebGL-контекст 3D потерян");
+    });
+    c.addEventListener("webglcontextrestored", function(){
+      D3.ctxLost = false; D3.gl = null; D3.failed = null;
+      if(D3.on){ d3Init(); D3.dirty = true; }
+    });
+  }
   try{
     var gl = c.getContext("webgl2", {antialias: true, alpha: false, premultipliedAlpha: false});
     if(!gl) throw new Error("браузер не даёт WebGL2");
@@ -1385,7 +1430,11 @@ function d3Init(){
 }
 
 function d3Toggle(on){
-  if(on && !d3Init()) on = false;
+  if(on && (D3.failed || D3.ctxLost)){ D3.failed = null; D3.gl = null; D3.ctxLost = false; }
+  if(on && !d3Init()){
+    on = false;
+    if(typeof showBanner === "function" && D3.failed) showBanner("3D-вид недоступен: " + D3.failed, "warn", 3500);
+  }
   D3.on = on;
   D3.dirty = true;
   ["cv3", "v3Lab", "v3Tools"].forEach(function(id){ var el = document.getElementById(id); if(el) el.hidden = !on; });
@@ -1393,5 +1442,7 @@ function d3Toggle(on){
   if(!on){ var xc0 = document.getElementById("v3Cross"); if(xc0) xc0.hidden = true; }
   var b = document.getElementById("btn3d");
   if(b){ b.classList.toggle("on", on); b.title = D3.failed ? "3D-вид недоступен: " + D3.failed : b.title; }
+  var bb3 = document.getElementById("btnBlast3d");
+  if(bb3){ bb3.classList.toggle("on", on); bb3.title = D3.failed ? "3D-вид недоступен: " + D3.failed : "Переключить 2D / 3D"; }
   try{ localStorage.setItem("sim-3d", on ? "1" : "0"); }catch(e){}
 }

@@ -29,7 +29,6 @@
       "Palace Entry",
       "Palace",
       "Pillars",
-      "Palace",
       "Palace Exit"
      ],
      "stage": "Palace",
@@ -121,7 +120,6 @@
       "Palace Entry",
       "Palace",
       "Pillars",
-      "Palace",
       "Palace Exit"
      ],
      "stage": "Palace",
@@ -234,7 +232,6 @@
       "Palace Entry",
       "Palace",
       "Pillars",
-      "Palace",
       "Palace Exit"
      ],
      "stage": "Palace",
@@ -275,7 +272,6 @@
       "Palace Entry",
       "Palace",
       "Pillars",
-      "Palace",
       "Palace Exit"
      ],
      "stage": "Palace",
@@ -447,7 +443,6 @@
       "Palace Entry",
       "Palace",
       "Pillars",
-      "Palace",
       "Palace Exit"
      ],
      "stage": "Palace",
@@ -473,7 +468,6 @@
       "Palace Entry",
       "Palace",
       "Pillars",
-      "Palace",
       "Palace Exit"
      ],
      "stage": "Palace",
@@ -585,7 +579,6 @@
       "Palace Entry",
       "Palace",
       "Pillars",
-      "Palace",
       "Palace Exit"
      ],
      "stage": "Palace",
@@ -644,7 +637,6 @@
    "ctHold": [
     "B Plat",
     "Van",
-    "Underpath",
     "Bench",
     "Kitchen",
     "B Trash",
@@ -654,7 +646,6 @@
    ],
    "ctSecond": [
     "Van",
-    "Underpath",
     "Bench",
     "Kitchen",
     "B Trash"
@@ -670,7 +661,6 @@
     "B Boost",
     "B Plat",
     "Van",
-    "Underpath",
     "Bench"
    ],
    "tPost": [
@@ -715,11 +705,7 @@
       "Dark",
       "A Site"
      ],
-     "look": "CT",
-     "lookPt": [
-      957.5,
-      1485.6
-     ],
+     "look": "Tetris",
      "spot": [
       1007.3,
       1537.8
@@ -762,12 +748,12 @@
       "Jungle",
       "Stairs"
      ],
-     "look": "Top Mid",
+     "look": "Tetris",
      "spot": [
-      830.8,
-      1021.4
+      1043.6,
+      1260.6
      ],
-     "lookYaw": -0.677
+     "lookYaw": -0.141
     },
     "roamer": {
      "pos": [
@@ -782,10 +768,10 @@
       778.8
      ],
      "spot": [
-      1043.6,
-      1260.6
+      830.8,
+      1021.4
      ],
-     "lookYaw": -0.141
+     "lookYaw": -0.677
     }
    }
   },
@@ -803,14 +789,10 @@
       "A Site",
       "Ninja"
      ],
-     "look": "CT",
-     "lookPt": [
-      957.5,
-      1485.6
-     ],
+     "look": "Tetris",
      "spot": [
-      1039.0,
-      1549.0
+      1039,
+      1549
      ],
      "lookYaw": -0.655
     },
@@ -828,7 +810,7 @@
      ],
      "spot": [
       812.3,
-      1044.0
+      1044
      ],
      "lookYaw": -0.399
     },
@@ -839,11 +821,7 @@
       "B Site",
       "Bench"
      ],
-     "look": "B Plat",
-     "lookPt": [
-      514.3,
-      406.4
-     ],
+     "look": "B Apartments",
      "spot": [
       441.1,
       404.1
@@ -858,7 +836,7 @@
       "Triple Box",
       "Sandwich"
      ],
-     "look": "Top Mid",
+     "look": "Tetris",
      "spot": [
       1065.8,
       1261.8
@@ -873,7 +851,7 @@
       "B Window",
       "Vent"
      ],
-     "look": "Top Mid",
+     "look": "B Short",
      "spot": [
       844.7,
       598.1
@@ -905,16 +883,16 @@
     },
     "mid": {
      "pos": [
-      "Connector",
-      "Jungle",
-      "Stairs"
+      "Short",
+      "Catwalk",
+      "Window"
      ],
      "look": "Top Mid",
      "spot": [
-      1004.3,
-      1002.0
+      966.2,
+      815.9
      ],
-     "lookYaw": -0.948
+     "lookYaw": 0.328
     },
     "anchorB": {
      "pos": [
@@ -936,8 +914,22 @@
     },
     "rotator": {
      "pos": [
-      "Short",
-      "Catwalk"
+      "Connector",
+      "Jungle",
+      "Stairs"
+     ],
+     "look": "Tetris",
+     "spot": [
+      1004.3,
+      1002
+     ],
+     "lookYaw": -0.948
+    },
+    "roamer": {
+     "pos": [
+      "Hole",
+      "Window",
+      "Under Window"
      ],
      "look": "Top Mid",
      "spot": [
@@ -945,24 +937,6 @@
       976.8
      ],
      "lookYaw": -0.197
-    },
-    "roamer": {
-     "pos": [
-      "Hole",
-      "Window",
-      "Connector",
-      "Under Window"
-     ],
-     "look": "Top Mid",
-     "lookPt": [
-      1505.9,
-      778.8
-     ],
-     "spot": [
-      966.2,
-      815.9
-     ],
-     "lookYaw": 0.328
     }
    }
   },
@@ -1030,7 +1004,7 @@
       "Sandwich",
       "Triple Box"
      ],
-     "look": "Top Mid",
+     "look": "Tetris",
      "spot": [
       1032.4,
       1233.8
@@ -1070,11 +1044,7 @@
       "A Site",
       "Ninja"
      ],
-     "look": "Catwalk",
-     "lookPt": [
-      1057.3,
-      811.5
-     ],
+     "look": "Tetris",
      "spot": [
       1013.6,
       1511.8
@@ -1083,11 +1053,10 @@
     },
     "mid": {
      "pos": [
-      "Connector",
-      "Stairs",
-      "CT",
-      "Triple Box",
-      "Sandwich"
+      "Short",
+      "Catwalk",
+      "Window",
+      "Hole"
      ],
      "look": "Top Mid",
      "spot": [
@@ -1103,11 +1072,7 @@
       "B Site",
       "Bench"
      ],
-     "look": "Stove",
-     "lookPt": [
-      667.6,
-      325.5
-     ],
+     "look": "B Apartments",
      "spot": [
       439.1,
       416.2
@@ -1140,7 +1105,7 @@
       "B Window",
       "Vent"
      ],
-     "look": "Top Mid",
+     "look": "B Short",
      "spot": [
       859.1,
       621.4
@@ -1163,11 +1128,7 @@
       "A Site",
       "A Trash"
      ],
-     "look": "Catwalk",
-     "lookPt": [
-      1057.3,
-      811.5
-     ],
+     "look": "Tetris",
      "spot": [
       974.6,
       1579.7
@@ -1180,11 +1141,7 @@
       "B Plat",
       "B Site"
      ],
-     "look": "B Plat",
-     "lookPt": [
-      514.3,
-      406.4
-     ],
+     "look": "B Apartments",
      "spot": [
       442.3,
       403.4
@@ -1198,12 +1155,12 @@
       "Triple Box",
       "Sandwich"
      ],
-     "look": "Top Mid",
+     "look": "Tetris",
      "spot": [
-      858.6,
-      586.8
+      998.1,
+      1224.6
      ],
-     "lookYaw": 0.906
+     "lookYaw": -1.054
     },
     "roamer": {
      "pos": [
@@ -1228,12 +1185,12 @@
       "Kitchen",
       "Arches"
      ],
-     "look": "Top Mid",
+     "look": "B Short",
      "spot": [
-      998.1,
-      1224.6
+      858.6,
+      586.8
      ],
-     "lookYaw": -1.054
+     "lookYaw": 0.906
     }
    },
    "stack": "A"
@@ -1284,7 +1241,7 @@
       "Jungle",
       "Stairs"
      ],
-     "look": "Top Mid",
+     "look": "Tetris",
      "spot": [
       1267.8,
       1454.9
@@ -1313,13 +1270,9 @@
       "A Default",
       "Sandwich"
      ],
-     "look": "Cross",
-     "lookPt": [
-      1101.7,
-      1230.0
-     ],
+     "look": "Tetris",
      "spot": [
-      992.0,
+      992,
       1251.1
      ],
      "lookYaw": -0.783
@@ -1340,11 +1293,7 @@
       "A Trash",
       "CT"
      ],
-     "look": "Catwalk",
-     "lookPt": [
-      1057.3,
-      811.5
-     ],
+     "look": "Tetris",
      "spot": [
       1008.2,
       1527.7
@@ -1358,14 +1307,10 @@
       "Bench",
       "B Site"
      ],
-     "look": "B Plat",
-     "lookPt": [
-      514.3,
-      406.4
-     ],
+     "look": "B Apartments",
      "spot": [
       441.5,
-      399.0
+      399
      ],
      "lookYaw": 0.032
     },
@@ -1377,12 +1322,12 @@
       "Jungle",
       "Dark"
      ],
-     "look": "Top Mid",
+     "look": "Tetris",
      "spot": [
-      857.9,
-      577.4
+      1030.2,
+      1225.1
      ],
-     "lookYaw": 0.982
+     "lookYaw": -1.168
     },
     "roamer": {
      "pos": [
@@ -1390,28 +1335,30 @@
       "Arches",
       "Vent"
      ],
-     "look": "Top Mid",
+     "look": "B Apartments",
      "spot": [
       533.2,
-      679.0
+      679
      ],
      "lookYaw": -0.642
     },
     "mid": {
      "pos": [
+      "Short",
       "Kitchen",
-      "B Window"
+      "B Window",
+      "Arches"
      ],
      "look": "B Apartments",
      "lookPt": [
       638.5,
-      420.0
+      420
      ],
      "spot": [
-      1030.2,
-      1225.1
+      857.9,
+      577.4
      ],
-     "lookYaw": -1.168
+     "lookYaw": 0.982
     }
    },
    "stack": "B"
@@ -1432,7 +1379,6 @@
      "Palace Entry",
      "Palace",
      "Pillars",
-     "Palace",
      "Palace Exit"
     ],
     "stage": "Palace",

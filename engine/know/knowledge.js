@@ -54,6 +54,7 @@ function teamSawGun(team, eid, key){ return bots.some(function(b){ var B = b.tea
 function seenPrimary(e, o){ var h = e.weapon && WEAPONS[e.weapon.key];
   if(h && h.slot === "primary") return e.weapon.key;
   return KNOW.seePrimaryBack && e.primary && WEAPONS[e.primary] && backSeen(o, e) ? e.primary : null; }
+function seenSecondary(e, o){ var h = e.weapon && WEAPONS[e.weapon.key]; return (h && h.slot === "secondary" && h.price > 0) ? e.weapon.key : null; }
 var KNOW_SAY = {steps:"шаги", water:"всплески в воде", shots:"стрельбу", hit:"что стреляют по мне", hurt:"ранение", reload:"перезарядку", zoom:"зум прицела", nade:"бросок гранаты", bounce:"отскок гранаты", drop:"сброс оружия", he:"взрыв HE", plant:"плант", defuse:"дефуз"};
 // позиции про из 88 демок Ancient (tools/map/positions_bake.py в ветке rebuild-v238; поля: сторона, тип, x, y,
 // доля раундов, spread, варианты места [x, y, доля]); n / byP / byW — в скольких раундах там стояли все / каждый
@@ -71,7 +72,14 @@ var KNOW_LOG = [];
 var NOTICE_P = {stand: 0.44, walk: 0.56, run: 0.6}, NOTICE_WIN = 3*64;   // доли — демки про (2 с, по движению); окно — как в мерке (3 с)
 function noticeShooter(b, src){
   if(!src) return true;
+  var visNone = !(b._visible && b._visible.some(function(o){ return o && o.alive; }));
+  var hs = b.heardSound;
+  var nearClose = visNone && (b._shotAtBy === src || (hs && hs.src === src && DM.hypot(hs.x - b.x, hs.y - b.y) <= 480));
   var N = b._notice || (b._notice = {}), e = N[src];
+  if(nearClose){
+    N[src] = {t: tick, ok: true};
+    return true;
+  }
   if(!e || tick - e.t > NOTICE_WIN){
     var sp = b.curSpeed || 0, p = sp < 10*SPD_K ? NOTICE_P.stand : sp < 40*SPD_K ? NOTICE_P.walk : NOTICE_P.run;
     e = N[src] = {t: tick, ok: hashRand(tick*37 + b.id.charCodeAt(0)*19 + b.id.charCodeAt(b.id.length-1)*5 + src.charCodeAt(src.length-1)*3) < p};
@@ -91,7 +99,7 @@ function ignoredShooter(b, id){
 function hearReal(o, s){
   if(roundState === "live"){
     if(s.z == null && s.src){ var sb = teamBot(s.src); if(sb) s = Object.assign({}, s, {z: sb.z}); }
-    (o.ears || (o.ears = [])).push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, kind:s.kind, occl:!!s.occl});
+    (o.ears || (o.ears = [])).push({x:s.x, y:s.y, z: s.z != null ? s.z : null, tick:tick, team:s.team, src:s.src, kind:s.kind, occl:!!s.occl});
     var buf = o._soundBuf || (o._soundBuf = []);
     var dup = buf.some(function(q){ return q.src === s.src && q.kind === s.kind && tick - q.tick < 8; });
     if(!dup){
@@ -129,14 +137,38 @@ function knowSound(o, s, origin){ var _ev = simEvIn("knowSound", arguments), was
     o._heardCall = s;
     if(was && !hearIsSynthetic(was) && tick - was.tick < 96){ simEvOut(_ev); return; }
   }
-  if(was && was.team && s !== was){
+  if(was && was.team && s !== was && origin !== "kill-promote"){
     var pCur = HEAR_PRIO[was.kind] || 1, pNew = HEAR_PRIO[s.kind] || 1, age = tick - was.tick;
     if(hearIsSynthetic(s) && age < 96 && pCur > pNew){ simEvOut(_ev); return; }
     if(!hearIsSynthetic(s) && age < 64 && pCur > pNew){ simEvOut(_ev); return; }
   }
   o.heardSound = s;
   if(DLOG.on && s && s !== was) dlog(o, "знание", "звук «" + (s.kind || "?") + "»" + (s.src ? " от " + s.src : ""), "_dlogK");
-  simEvOut(_ev); }
+  simEvOut(_ev);
+}
+function knowForgetDead(b, vicId, kp){
+  if(!b) return;
+  var nearDead = function(q){ return !!(kp && (!q.src || q.src === "?" || q.src === vicId) && DM.hypot(q.x - kp.x, q.y - kp.y) <= 180); };
+  var isDeadRec = function(q){ return !!(q && (q.src === vicId || nearDead(q))); };
+  if(Array.isArray(b._soundBuf) && b._soundBuf.length){
+    for(var si = b._soundBuf.length - 1; si >= 0; si--){
+      var sq = b._soundBuf[si];
+      if(!sq || sq.src === vicId || nearDead(sq)) b._soundBuf.splice(si, 1);
+    }
+  }
+  var hs = b.heardSound;
+  if(hs && isDeadRec(hs)){
+    var prom = (Array.isArray(b._soundBuf) && b._soundBuf.length && typeof threatSounds === "function")
+      ? threatSounds(b, 4*TICK_HZ).filter(function(q){ return q !== hs && !isDeadRec(q); })[0]
+      : null;
+    if(prom) knowSound(b, prom, "kill-promote");
+    else knowSound(b, null);
+  }
+  var li = b.lastIntel;
+  if(li && (li.id === vicId || (!li.id && kp && DM.hypot(li.x - kp.x, li.y - kp.y) <= 180))){
+    knowIntel(b, null);
+  }
+}
 function knowIntel(o, I, origin){ var _ev = simEvIn("knowIntel", arguments), cur = o.lastIntel;
   if(I && (I.src === "call" || I.src === "fade") && cur && tick - cur.tick < 48 && (!cur.src || cur.src === "spotted")){
     simEvOut(_ev); return;
@@ -236,9 +268,10 @@ function knowEnemySpots(team, id){
   var g = knowGraph(), A = TEAMK[team], K = A && A.know;   // только читаем: агента создаёт knowTick (events) в живом раунде
   if(!K || !K.enemies || K.key !== matchNum + ":" + roundNum) return [];
   var B = K.enemies[id]; if(!B) return [];
-  if(B.visible) return [{x: B.last.x, y: B.last.y, w: 1}];
+  if(B.visible) return [{x: B.last.x, y: B.last.y, z: B.last.z, w: 1}];
+  var lastZ = B.last ? B.last.z : undefined;
   return (B.hyps || []).map(function(h){
-    if(h.type === "held") return {x: h.x, y: h.y, w: h.weight || 0};
+    if(h.type === "held") return {x: h.x, y: h.y, z: h.z != null ? h.z : lastZ, w: h.weight || 0};
     if(h.type === "moved" && h.windows && h.windows.length){
       var zAct = null;
       for(var wi = 0; wi < h.windows.length; wi++){
@@ -247,10 +280,10 @@ function knowEnemySpots(team, id){
       }
       if(!zAct) return null;   // враг по времени ещё не мог покинуть held-зону
       var pz = g.c[zAct];
-      return pz ? {x: pz.x, y: pz.y, w: h.weight || 0} : null;
+      return pz ? {x: pz.x, y: pz.y, z: pz.z != null ? pz.z : lastZ, w: h.weight || 0} : null;
     }
     var p = h.zone && g.c[h.zone];
-    return p ? {x: p.x, y: p.y, w: h.weight || 0} : null;
+    return p ? {x: p.x, y: p.y, z: p.z != null ? p.z : lastZ, w: h.weight || 0} : null;
   }).filter(Boolean);
 }
 
@@ -346,7 +379,15 @@ function knowSpotBase(side){
     });
   return KNOW_SPOTS[side];
 }
-function knowSpotReach(p){ return (tick - roundStartTick)/TICK_HZ*SPEED >= p.run; }
+function knowSpotReach(p, team){
+  if((tick - roundStartTick)/TICK_HZ*SPEED < p.run) return false;
+  if(team && typeof REACH !== "undefined" && REACH[team] && typeof BZ !== "undefined" && BZ.idx && BZ.idx[p.zone] !== undefined && typeof reachPossible === "function"){
+    var zi = BZ.idx[p.zone];
+    if(reachPossible(team, zi)) return true;
+    return (BZ.nbr[zi] || []).some(function(nn){ return reachPossible(team, nn); });
+  }
+  return true;
+}
 
 // ---------- начало раунда: враги на своём спавне ----------
 function knowRoundStart(b){
@@ -410,7 +451,7 @@ function knowHearing(b){
     if(!(s.kind in KNOW.soundL)) continue;
     var d = DM.hypot(s.x-b.x, s.y-b.y), err = d*(s.occl ? 0.3 : 0.15) + 40;
     var zone = knowZoneAt(s.x, s.y, s.z);
-    K.heard.push({x: s.x, y: s.y, zone: zone, kind: s.kind, tick: tick, err: err});
+    K.heard.push({x: s.x, y: s.y, z: s.z, zone: zone, src: s.src, kind: s.kind, tick: tick, err: err});
     if(s.kind === "plant" && !K.planted) K.plantHeard = knowNearestSite(s.x, s.y);
     knowApply(b, s, err, zone, KNOW.soundL[s.kind], {say: "услышал " + (KNOW_SAY[s.kind] || s.kind)});
   }
@@ -426,8 +467,16 @@ function knowSources(K, test, sec){
     // раньше каждое место дальше srcApart считалось новым врагом. Теперь источник «идёт» за звуком: тот же, если до его
     // последнего звука не дальше srcApart + путь бегом за прошедшее время
     var q = null;
-    for(var qi = 0; qi < src.length && !q; qi++){ var Q = src[qi]; if(DM.hypot(Q.x - h.x, Q.y - h.y) < KNOW.srcApart + SPEED*Math.abs(h.tick - Q.tick)/TICK_HZ) q = Q; }
-    if(q){ q.x = h.x; q.y = h.y; q.tick = h.tick; } else src.push({x: h.x, y: h.y, tick: h.tick, zone: h.zone});
+    for(var qi = 0; qi < src.length && !q; qi++){
+      var Q = src[qi];
+      var dtSec = Math.abs(h.tick - Q.tick) / TICK_HZ;
+      var avgErr = ((Q.err || 0) + (h.err || 0)) * 0.5;
+      var baseR = dtSec <= 0.35 ? Math.min(135, KNOW.srcApart * 0.65 + Math.min(45, avgErr * 0.25)) : (KNOW.srcApart + Math.min(130, avgErr * 0.45));
+      var mergeR = baseR + SPEED * dtSec;
+      if(h.zone && Q.zone && h.zone !== Q.zone && DM.hypot(Q.x - h.x, Q.y - h.y) > 140) continue;
+      if(DM.hypot(Q.x - h.x, Q.y - h.y) < mergeR) q = Q;
+    }
+    if(q){ q.x = h.x; q.y = h.y; q.tick = h.tick; q.err = h.err || q.err || 0; } else src.push({x: h.x, y: h.y, tick: h.tick, zone: h.zone, err: h.err || 0});
   });
   return src;
 }
@@ -444,6 +493,30 @@ function threatPathSpots(team){
     if(!e.alive) return;
     (knowEnemySpots(team, e.id) || []).forEach(function(q){ if(q.w >= 0.05) L.push({x: q.x, y: q.y, z: q.z, w: q.w}); });
   });
+  var ta = typeof teamAgent === "function" ? teamAgent(team) : null;
+  var heard = ta && ta.know && ta.know.heard;
+  if(Array.isArray(heard)){
+    for(var hi = heard.length - 1; hi >= 0; hi--){
+      var h = heard[hi];
+      if(!h || h.nadeObj || tick - h.tick > 4*TICK_HZ) continue;
+      if(h.src && h.src !== "?" && typeof teamBot === "function"){
+        var hb = teamBot(h.src); if(hb && !hb.alive) continue;
+      }
+      if(!L.some(function(q){ return DM.hypot(q.x - h.x, q.y - h.y) < 120; })){
+        L.push({x: h.x, y: h.y, z: h.z, w: 0.55});
+      }
+    }
+  }
+  if(typeof BZ !== "undefined" && BZ.cent && typeof beliefZoneKnown === "function"){
+    for(var zi = 0; zi < BZ.cent.length; zi++){
+      var bw = beliefZoneKnown(team, zi);
+      if(bw < 0.45) continue;
+      var cz = BZ.cent[zi];
+      if(cz && !L.some(function(q){ return DM.hypot(q.x - cz.x, q.y - cz.y) < 140; })){
+        L.push({x: cz.x, y: cz.y, z: cz.z, w: Math.min(0.65, bw * 0.55)});
+      }
+    }
+  }
   KPC[team] = {tick: tick, m: matchNum, L: L}; return L;
 }
 function threatSounds(b, maxAge, kinds){
@@ -529,7 +602,14 @@ function threatKnownEnemies(b, opts){
       var s = snds[si];
       if(s.src && ignoredShooter(b, s.src)) continue;
       if(!distOk(s.x, s.y, s.z)) continue;
-      out.push({id: (s.src && s.src !== "?") ? s.src : null, x: s.x, y: s.y, z: s.z != null ? s.z : visFloorAt(s.x, s.y), tick: s.tick, w: 0.6, src: "sound", kind: s.kind, seen: false, occl: !!s.occl});
+      var sz0 = s.z != null ? s.z : visFloorAt(s.x, s.y);
+      var dupSeen = out.some(function(o0){
+        if(!o0.seen) return false;
+        if(s.src && s.src !== "?" && o0.id === s.src && DM.hypot(o0.x - s.x, o0.y - s.y) < 260) return true;
+        return DM.hypot(o0.x - s.x, o0.y - s.y) < 150 && Math.abs((o0.z != null ? o0.z : sz0) - sz0) <= 128;
+      });
+      if(dupSeen) continue;
+      out.push({id: (s.src && s.src !== "?") ? s.src : null, x: s.x, y: s.y, z: sz0, tick: s.tick, w: 0.6, src: "sound", kind: s.kind, seen: false, occl: !!s.occl});
     }
   }
   if(incHyps && b.know && b.know.enemies){

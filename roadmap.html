@@ -1,0 +1,3182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM-CS2 — Дорожная карта и идеи</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap');
+
+    :root {
+      --bg-canvas: #0B0F17;
+      --bg-surface: #121826;
+      --bg-elevated: #1A2234;
+      --bg-hover: #212B42;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+
+      --text-primary: #F1F5F9;
+      --text-secondary: #B4C0D0;
+      --text-muted: #8A9BB3;
+
+      --st-idea: #F59E0B;
+      --st-idea-bg: rgba(245, 158, 11, 0.14);
+      --st-designed: #38BDF8;
+      --st-designed-bg: rgba(56, 189, 248, 0.14);
+      --st-todo: #F97316;
+      --st-todo-bg: rgba(249, 115, 22, 0.14);
+      --st-progress: #A78BFA;
+      --st-progress-bg: rgba(167, 139, 250, 0.15);
+      --st-done: #10B981;
+      --st-done-bg: rgba(16, 185, 129, 0.14);
+
+      --risk-crit: #F43F5E;
+      --risk-crit-bg: rgba(244, 63, 94, 0.13);
+      --risk-warn: #FBBF24;
+      --risk-warn-bg: rgba(251, 191, 36, 0.12);
+
+      --accent-ct: #38BDF8;
+      --accent-t: #F59E0B;
+
+      --font-display: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+
+    p {
+      text-wrap: pretty;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-ct);
+      outline-offset: 2px;
+    }
+
+    /* Subtle grid texture */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.06), transparent 40%),
+        radial-gradient(circle at 86% 6%, rgba(245, 158, 11, 0.05), transparent 36%);
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      margin: 0 -24px 20px;
+      padding: 14px 24px;
+    }
+
+    .topbar-inner {
+      max-width: 1432px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(245, 158, 11, 0.18));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      color: var(--accent-ct);
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 23px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .sha-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-ct);
+    }
+
+    .dirty-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--st-idea);
+    }
+
+    .dirty-pill[hidden] {
+      display: none;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #E0F2FE;
+      font-weight: 600;
+    }
+
+    .btn-primary:hover {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.38);
+      color: #FEF3C7;
+    }
+
+    .btn-amber:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+      padding: 6px 10px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    /* Filter strip */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 250px;
+      max-width: 380px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 32px 7px 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 13px;
+      transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: rgba(56, 189, 248, 0.55);
+      background: var(--bg-elevated);
+    }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .pill:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .pill.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pill-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .pill.active .pill-count {
+      color: var(--text-secondary);
+    }
+
+    /* Section cards */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Analytics + Calendar Top Grid */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: stretch;
+    }
+
+    .charts-subgrid {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.95fr) minmax(260px, 1.25fr);
+      grid-template-rows: auto auto;
+      gap: 20px;
+    }
+
+    .chart-box {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 2px 0 0;
+      min-width: 0;
+    }
+
+    .chart-box-wide {
+      grid-column: 1 / -1;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .chart-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chart-sub {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+
+    /* Donut layout */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .donut-svg {
+      width: 132px;
+      height: 132px;
+      flex-shrink: 0;
+    }
+
+    .donut-legend {
+      flex: 1 1 130px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: left;
+      width: 100%;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .legend-item:hover, .legend-item.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Category bars */
+    .cat-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .cat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 6px;
+      margin: 0 -6px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      width: calc(100% + 12px);
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    }
+
+    .cat-row:hover, .cat-row.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+    }
+
+    .cat-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .cat-name {
+      color: var(--text-primary);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cat-stat {
+      color: var(--text-secondary);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .cat-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .cat-fill-done {
+      background: var(--st-done);
+      height: 100%;
+    }
+
+    .cat-fill-prog {
+      background: var(--st-designed);
+      height: 100%;
+    }
+
+    /* Timeline SVG chart */
+    .timeline-svg {
+      width: 100%;
+      height: 116px;
+      display: block;
+    }
+
+    /* Calendar */
+    .cal-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cal-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      display: grid;
+      place-items: center;
+      transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+    }
+
+    .cal-icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .cal-month-label {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day {
+      position: relative;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: rgba(11, 15, 23, 0.45);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 2px;
+      transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+    }
+
+    .cal-day.other-month {
+      color: var(--text-muted);
+      background: transparent;
+      border-color: rgba(148, 163, 184, 0.08);
+    }
+
+    .cal-day:hover:not(.other-month) {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .cal-day.today {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--accent-ct);
+      font-weight: 700;
+    }
+
+    .cal-day.selected {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent-ct);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 2px;
+      height: 5px;
+      align-items: center;
+    }
+
+    .cal-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .cal-summary {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+    }
+
+    /* Active filters strip */
+    .active-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .active-chips[hidden] {
+      display: none;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #E0F2FE;
+      font-size: 12px;
+    }
+
+    .chip button {
+      border: none;
+      background: none;
+      padding: 0;
+      color: inherit;
+      display: inline-flex;
+      opacity: 0.78;
+    }
+
+    .chip button:hover {
+      opacity: 1;
+    }
+
+    /* Master-detail workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 42%) minmax(0, 58%);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .list-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .seg-control {
+      display: inline-flex;
+      background: rgba(11, 15, 23, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .group-block {
+      margin-bottom: 14px;
+    }
+
+    .group-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .item-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      border-color: color-mix(in srgb, var(--item-color, var(--st-idea)) 24%, rgba(148, 163, 184, 0.16));
+      background: rgba(11, 15, 23, 0.55);
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .item-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .item-card:hover {
+      background: var(--bg-elevated);
+      border-color: color-mix(in srgb, var(--item-color, var(--st-idea)) 48%, rgba(148, 163, 184, 0.28));
+    }
+
+    .item-card.selected {
+      background: var(--bg-elevated);
+      border-color: var(--accent-ct);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .badge-idea { background: var(--st-idea-bg); color: var(--st-idea); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-designed { background: var(--st-designed-bg); color: var(--st-designed); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-todo { background: var(--st-todo-bg); color: var(--st-todo); border: 1px solid rgba(249, 115, 22, 0.38); }
+    .badge-in_progress { background: var(--st-progress-bg); color: var(--st-progress); border: 1px solid rgba(167, 139, 250, 0.35); }
+    .badge-done { background: var(--st-done-bg); color: var(--st-done); border: 1px solid rgba(16, 185, 129, 0.35); }
+
+    .badge-hole {
+      background: var(--risk-crit-bg);
+      color: #FDA4AF;
+      border: 1px solid rgba(244, 63, 94, 0.32);
+    }
+
+    .item-id {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .item-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .item-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .map-tag {
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+
+    .mini-progress {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-left: auto;
+    }
+
+    .mini-track {
+      width: 64px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+    }
+
+    .mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--item-color, var(--st-done));
+    }
+
+    /* Detail view */
+    .detail-panel {
+      position: sticky;
+      top: 118px;
+      max-height: calc(100vh - 136px);
+      overflow-y: auto;
+      padding: 22px;
+    }
+
+    .detail-panel::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .detail-panel::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+    }
+
+    .detail-head {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 18px;
+    }
+
+    .detail-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.26;
+      letter-spacing: -0.02em;
+      margin: 0;
+      max-width: 58ch;
+    }
+
+    .detail-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-select {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .detail-section {
+      margin-bottom: 20px;
+    }
+
+    .detail-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prose-card {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      color: #CBD5E1;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .prose-card p {
+      margin: 0 0 9px;
+      max-width: 70ch;
+    }
+
+    .prose-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Interactive Mechanic SVG Blueprint */
+    .blueprint-card {
+      background: #090D14;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0;
+      padding: 14px 22px;
+      margin: 0 -22px;
+      overflow: hidden;
+    }
+
+    .blueprint-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .bp-tab {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+    }
+
+    .bp-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #E0F2FE;
+      font-weight: 600;
+    }
+
+    .blueprint-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .bp-caption {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      max-width: 70ch;
+    }
+
+    /* Holes & risks */
+    .holes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .hole-card {
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      border-radius: 0;
+      padding: 12px 0;
+    }
+
+    .hole-card.warn {
+      background: transparent;
+      border-color: var(--border-subtle);
+    }
+
+    .hole-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+
+    .hole-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .sev-pill {
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .sev-crit {
+      background: var(--risk-crit-bg);
+      color: #FDA4AF;
+    }
+
+    .sev-warn {
+      background: var(--risk-warn-bg);
+      color: #FDE68A;
+    }
+
+    .hole-loc {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-ct);
+      margin-bottom: 5px;
+      word-break: break-word;
+    }
+
+    .hole-desc {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin: 0;
+      max-width: 70ch;
+    }
+
+    /* Design & reuse grid */
+    .code-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .code-chip {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #CBD5E1;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 4px;
+      border-radius: 0;
+      border: none;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      background: transparent;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease-out);
+    }
+
+    .check-row span {
+      max-width: 68ch;
+    }
+
+    .check-row:hover {
+      background: rgba(148, 163, 184, 0.05);
+    }
+
+    .check-row input {
+      margin-top: 3px;
+      accent-color: var(--st-done);
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-row.checked span {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(11, 15, 23, 0.65);
+      color: var(--text-primary);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .notes-area:focus {
+      outline: none;
+      border-color: var(--accent-ct);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(6, 9, 15, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop[hidden] {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .modal-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field input, .field select, .field textarea {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 13px;
+    }
+
+    .source-item {
+      padding: 11px 0;
+      border-radius: 0;
+      border: none;
+      border-bottom: 1px solid var(--border-subtle);
+      background: transparent;
+      margin-bottom: 0;
+    }
+
+    .source-path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--accent-ct);
+      word-break: break-all;
+      margin-bottom: 4px;
+    }
+
+    .source-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+      max-width: 68ch;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      z-index: 95;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transform: translateY(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .empty-state {
+      padding: 30px 16px;
+      text-align: center;
+      color: var(--text-secondary);
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .detail-panel {
+        position: static;
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 0 14px 32px;
+      }
+      .topbar {
+        margin: 0 -14px 16px;
+        padding: 12px 14px;
+      }
+      .charts-subgrid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">SIM-CS2 · Дорожная карта и идеи</h1>
+            <div class="brand-sub">
+              <span>Ветка: <span class="mono">v654-team-intel-v6</span></span>
+              <span class="sha-pill" id="buildShaPill" title="Актуальный MK_BUILD_SHA">SHA: 9b3812e7</span>
+              <span class="dirty-pill" id="localChangesBadge" hidden>Есть локальные правки</span>
+            </div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="btn btn-amber" id="btnAddEntry">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Добавить идею / задачу
+          </button>
+          <button type="button" class="btn" id="btnSources">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            Источники
+          </button>
+          <button type="button" class="btn btn-primary" id="btnExport">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Экспорт JSON
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" class="search-input" id="searchInput" placeholder="Поиск по идеям, файлам, дырам, картам..." aria-label="Поиск по дорожной карте">
+        </div>
+        <div class="status-pills" id="statusFilterBar" role="group" aria-label="Фильтр по статусу"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- Overview: Charts + Calendar -->
+    <section class="overview-grid" aria-label="Аналитика и календарь">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent-ct)" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            Аналитика дорожной карты
+          </h2>
+          <span class="panel-meta tabular" id="analyticsSummaryMeta"></span>
+        </div>
+
+        <div class="charts-subgrid">
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>Статусы</span>
+              <span class="chart-sub">клик — фильтр</span>
+            </div>
+            <div class="donut-wrap">
+              <svg class="donut-svg" id="donutChart" viewBox="0 0 140 140" role="img" aria-label="График распределения статусов"></svg>
+              <div class="donut-legend" id="donutLegend"></div>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>Покрытие по категориям</span>
+              <span class="chart-sub">выполнение и объём</span>
+            </div>
+            <div class="cat-bars" id="categoryBars"></div>
+          </div>
+
+          <div class="chart-box chart-box-wide">
+            <div class="chart-title">
+              <span>Активность по датам (добавлено vs реализовано)</span>
+              <span class="chart-sub" id="timelineMeta">по датам плана</span>
+            </div>
+            <svg class="timeline-svg" id="timelineChart" viewBox="0 0 760 116" preserveAspectRatio="none" role="img" aria-label="График активности по датам"></svg>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel cal-panel" aria-label="Календарь по датам">
+        <div>
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent-t)" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Календарь плана
+            </h2>
+            <div class="cal-nav">
+              <button type="button" class="cal-icon-btn" id="calPrev" title="Предыдущий месяц" aria-label="Предыдущий месяц">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+              <span class="cal-month-label" id="calMonthLabel"></span>
+              <button type="button" class="cal-icon-btn" id="calNext" title="Следующий месяц" aria-label="Следующий месяц">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="cal-summary" id="calSummary"></div>
+      </aside>
+    </section>
+
+    <div class="active-chips" id="activeChips" hidden></div>
+
+    <!-- Master-Detail Workspace -->
+    <section class="workspace" aria-label="Список задач и проект">
+      <div class="list-panel">
+        <div class="panel-header" style="margin-bottom: 4px;">
+          <h2 class="panel-title" id="listCountTitle">Записи плана</h2>
+          <div class="seg-control" role="group" aria-label="Группировка списка">
+            <button type="button" class="seg-btn active" data-group="category">По категориям</button>
+            <button type="button" class="seg-btn" data-group="date">По дате</button>
+          </div>
+        </div>
+        <div id="itemsContainer"></div>
+      </div>
+
+      <article class="panel detail-panel" id="detailPanel" aria-live="polite"></article>
+    </section>
+  </main>
+
+  <!-- Modal: Add Idea / Task -->
+  <div class="modal-backdrop" id="modalAdd" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalAddTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalAddTitle">Новая запись в дорожную карту</h3>
+        <button type="button" class="btn-ghost" id="closeModalAdd" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="formAddEntry">
+        <div class="field">
+          <label for="fTitle">Название идеи или задачи</label>
+          <input id="fTitle" type="text" required placeholder="Например: Контроль AWP-щели на Dust2 через тайминг смока">
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="fStatus">Метка / статус</label>
+            <select id="fStatus">
+              <option value="idea">Идея</option>
+              <option value="todo">Надо реализовать</option>
+              <option value="designed">Спроектировано</option>
+              <option value="in_progress">В работе</option>
+              <option value="done">Реализовано</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fDate">Дата добавления</label>
+            <input id="fDate" type="date" value="2026-12-11" required>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="fCategory">Категория</label>
+            <select id="fCategory">
+              <option value="Физика и движение">Физика и движение</option>
+              <option value="Гранаты и утилити">Гранаты и утилити</option>
+              <option value="Командный ИИ и тактики">Командный ИИ и тактики</option>
+              <option value="Восприятие и FoW">Восприятие и FoW</option>
+              <option value="Карты и протоколы">Карты и протоколы</option>
+              <option value="Интерфейс и 3D">Интерфейс и 3D</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fMaps">Карты (через запятую)</label>
+            <input id="fMaps" type="text" value="Mirage, Ancient" placeholder="Mirage, Ancient, Dust2">
+          </div>
+        </div>
+        <div class="field">
+          <label for="fSummary">Суть и заметка владельца</label>
+          <textarea id="fSummary" rows="4" placeholder="Опиши ситуацию из раунда или желаемую механику..."></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+          <button type="button" class="btn" id="cancelModalAdd">Отмена</button>
+          <button type="submit" class="btn btn-primary">Сохранить в дорожную карту</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: External Sources -->
+  <div class="modal-backdrop" id="modalSources" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalSourcesTitle">
+      <div class="modal-head">
+        <h3 class="modal-title" id="modalSourcesTitle">Внешние источники (главный проект)</h3>
+        <button type="button" class="btn-ghost" id="closeModalSources" aria-label="Закрыть">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="prose-card" style="margin-bottom: 14px;">
+        <p>Эти файлы главного проекта указаны только как <strong>внешние справочные источники</strong> для сверки контекста. Старые задачи из них сюда автоматически не переносятся.</p>
+      </div>
+      <div id="sourcesList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Embedded Roadmap Dataset -->
+  <script id="roadmap-data" type="application/json">
+  {
+    "schema": "sim-cs2-roadmap-v1",
+    "today": "2026-12-11",
+    "buildSha": "12108095641dc26351134305eb68c753167d324fff258e11bf5776ec6c194397",
+    "categories": [
+      "Карты и протоколы",
+      "Физика и движение",
+      "Гранаты и утилити",
+      "Командный ИИ и тактики",
+      "Восприятие и FoW",
+      "Интерфейс и 3D"
+    ],
+    "externalSources": [
+      {
+        "title": "Основной план главного проекта",
+        "path": "C:\\Projects\\sim-cs2-v647a\\00_PLAN.md",
+        "note": "Исторические этапы развития движка, физики и про-моделей. Только справочно."
+      },
+      {
+        "title": "Журнал прогресса и передачи главного проекта",
+        "path": "C:\\Projects\\sim-cs2-v647a\\PROGRESS.md и C:\\Projects\\sim-cs2-v647a\\HANDOFF.md",
+        "note": "Сводка реализованных версий в корневом репозитории."
+      },
+      {
+        "title": "Архивный Roadmap главного проекта",
+        "path": "C:\\Projects\\sim-cs2-v647a\\docs\\archive\\ROADMAP-to-2026-11-09.md",
+        "note": "Ранее запланированные вехи до выделения ветки v653/v654."
+      },
+      {
+        "title": "Дорожная карта оптимизаций производительности",
+        "path": "C:\\Projects\\sim-cs2-v647a\\rebuild\\perf-audit\\OPTIMIZATION_ROADMAP.md",
+        "note": "План ускорения WASM/JS ядер (r7_kernels, broadphase)."
+      },
+      {
+        "title": "Журнал текущей рабочей ветки (v654-team-intel-v6)",
+        "path": "C:\\Projects\\sim-cs2-v647a\\scratch\\v653-intelligence-audit\\PROGRESS.md",
+        "note": "Актуальное состояние сборок 654, отметки Match 13 и результаты тестов 51/51."
+      }
+    ],
+    "items": [
+      {
+        "id": "IDEA-001",
+        "title": "Стартовые перебежки под пылевое облако HE и air-strafe пропрыжка (dangerCross + heDust + airStrafeCross)",
+        "status": "idea",
+        "substatus": "Спроектировано",
+        "category": "Карты и протоколы",
+        "extraCategories": ["Физика и движение", "Гранаты и утилити"],
+        "maps": ["Общая", "Dust2 (будущая)", "Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": true,
+        "summary": [
+          "Общая механика безопасного прохода открытой простреливаемой линии в начале раунда (например, перебежка CT на B через Mid Doors на Dust2 под давлением T-снайпера из Suicide / T Spawn).",
+          "Вместо жёстких координат под конкретную карту протокол описывается как универсальный data-driven узел dangerCross: CT выбирают стратегию (HE + пропрыжка под пылевое облако, Cross Smoke, управляемый air-strafe прыжок или поздняя смена тайминга) в зависимости от awpProb из ECO_KNOW, прошлой памяти RMEM.awp и доступного инвентаря.",
+          "Критический упор сделан на доработку уже существующей физики прыжков в воздухе (engine/core/tick-jump.js + engine/bot/move.js) из случайных поворотов в управляемую air-strafe дугу с A/D-стрейфами и отворотом модели от линии прицела снайпера."
+        ],
+        "holes": [
+          {
+            "severity": "crit",
+            "title": "Взрыв HE сейчас не создаёт пылевое облако для видимости ботов",
+            "location": "engine/match/damage.js (L120–147) · engine/nades/smoke.js (L187)",
+            "description": "При детонации HE рассеивает существующий смок (holeUntil) и добавляет визуальный nadeFx, но не регистрирует временный 3D-блокер обзора в smokeBlocks / engSee. Без пылевого облака (~1.3–1.5 с, радиус ~85–95 px) T-снайпер свободно видит CT прямо сквозь взрыв — бросок HE становится бесполезным."
+          },
+          {
+            "severity": "crit",
+            "title": "Отсутствует контроллер синхронизации перебежки с гранатой (dangerCross)",
+            "location": "engine/team/ct-early.js (L142+) · engine/bot/move.js",
+            "description": "Есть ctEarlyPeek и экономический awpProb, но нет состояния «подойти к безопасному краю beforePt → дождаться etaDet - leadTicks для HE или раскрытия смока → синхронно пройти в afterPt». Без него CT перебегают раньше взрыва или создают пробку друг за другом."
+          },
+          {
+            "severity": "crit",
+            "title": "Существующий air-strafe в tick-jump.js пока стохастический, а не направленный под прострел",
+            "location": "engine/core/tick-jump.js (L47–60, 148–153) · engine/bot/move.js (L648–655)",
+            "description": "Механика нажатий A/D в полёте уже есть (RUN_JUMP, airKeysPlan, airKey и применение side = airKey(bot) в физическом интеграторе botPathMotion), но сейчас она срабатывает случайно по RUN_JUMP.rate от изгиба пути. Для пропрыжки щели нужна детерминированная функция airKeysPlanCross(b, crossDir, safeSide): разбег до takeoff на ноже/пистолете, прыжок на входе в проём, стрейф-дуга в сторону безопасного косяка (A/D по airAccel), опциональный crouch-tuck и faceAway от снайпера."
+          },
+          {
+            "severity": "warn",
+            "title": "Модель стрельбы не учитывает усложнение трекинга по air-strafe цели",
+            "location": "engine/bot/shoot.js (L221, 339)",
+            "description": "Признаки inair / _jc сейчас снижают точность самого стреляющего бота, но не добавляют честный штраф по вероятности попадания и трекингу цели, летящей по нелинейной дуге air-strafe через узкую щель 0.25–0.35 с."
+          },
+          {
+            "severity": "warn",
+            "title": "Нужна честная связка с экономикой (awpProb) и FoW-подсчётом у споттера T",
+            "location": "engine/team/economy.js (L169–180) · engine/know/events.js",
+            "description": "Чтобы CT не жгли HE и смоки на пистолетке/эко, стратегия перебежки должна читать enemyEcoGuess(team).awpProb и RMEM.awp. Споттер T в Suicide/Mid должен обновлять knowSetupRead только за реально увиденных через пыль/дым CT, без утечек истины."
+          }
+        ],
+        "reuse": [
+          "engine/core/tick-jump.js :: RUN_JUMP, airKey(), jumpSetJc()",
+          "engine/bot/move.js :: botPathMotion(), physicalMotionStart()",
+          "engine/nades/smoke.js :: smokeBlocks(), smokeSegHit3D()",
+          "engine/team/economy.js :: enemyEcoGuess().awpProb",
+          "engine/know/events.js :: knowSetupRead(), RMEM.awp"
+        ],
+        "files": [
+          "engine/match/damage.js",
+          "engine/nades/smoke.js",
+          "engine/core/tick-jump.js",
+          "engine/bot/move.js",
+          "engine/team/ct-early.js",
+          "engine/bot/shoot.js",
+          "engine/bot/look-arbiter.js",
+          "data/maps/*/map.json"
+        ],
+        "checklist": [
+          { "id": "c1", "text": "Аудит кода и архитектурное проектирование (найдены 5 дыр и точки переиспользования)", "done": true },
+          { "id": "c2", "text": "Добавить 3D-пылевое облако HE (heDust, ~1.35 с) в damage.js и smokeBlocks + отрисовку 2D/3D", "done": false },
+          { "id": "c3", "text": "Реализовать направленный airKeysPlanCross (A/D стрейф-дуга, crouch-tuck, отворот модели) в tick-jump.js и move.js", "done": false },
+          { "id": "c4", "text": "Добавить контроллер dangerCross (beforePt → waitDet/Smoke → cross) и выбор тактики по awpProb / RMEM.awp", "done": false },
+          { "id": "c5", "text": "Учесть нелинейный air-strafe цели при наведении/стрельбе в engine/bot/shoot.js", "done": false },
+          { "id": "c6", "text": "Проверить интеграцию с FoW (meta_know.js) и честным подсчётом перебегающих в knowSetupRead", "done": false },
+          { "id": "c7", "text": "Покрыть автотестами на Mirage/Ancient и будущем шаблоне карты + визуальная приёмка", "done": false }
+        ],
+        "acceptance": "Без чтения скрытого состояния T-снайпера CT экономят гранаты на пистолетке/эко, при высоком awpProb синхронно бросают HE/смок и проходят опасную линию пропрыжкой со стрейфами (кривая траектория в воздухе по A/D), а споттер T корректно теряет или видит проходящих через 3D-пыль.",
+        "ownerNote": "Помечено как идея на будущее (ориентир под Dust2 и общие механики). После ручного просмотра нескольких раундов на Mirage вернёмся к деталям и пометкам."
+      },
+      {
+        "id": "IDEA-002",
+        "title": "Аудит текущих тактик и расширение пула розыгрышей (Mirage и Ancient)",
+        "status": "idea",
+        "substatus": "На очереди после просмотра раундов",
+        "category": "Командный ИИ и тактики",
+        "extraCategories": ["Гранаты и утилити"],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": false,
+        "summary": [
+          "Провести предметную проверку уже существующего пула T_TACTICS и CT_SETUPS на Mirage и Ancient: выявить, какие тактики играются строго по замыслу, а какие срываются из-за маршрутов, слабых ролевых якорей или нехватки рабочих лайнапов.",
+          "По итогам аудита и просмотра ручных раундов на Mirage расширить пул недостающими про-розыгрышами CS2 (контактные выходы, перетяжки через контроль карты, поздние сплиты и вариативные агрессии CT)."
+        ],
+        "holes": [
+          {
+            "severity": "warn",
+            "title": "Риск «бумажных» тактик без проверенных гранат",
+            "location": "data/maps/*/tactics.json · engine/team/tactics.js · engine/nades/plan.js",
+            "description": "Добавление новых тактик только в JSON без привязки к не-карантинным комбо nades.ai и рабочим маршрутам via приводит к тому, что команды выбирают разное название, но выходят одинаково или без раскидки."
+          },
+          {
+            "severity": "warn",
+            "title": "Согласование темпа с экономикой и антиповтором",
+            "location": "engine/team/tactics.js :: chooseTactic() · engine/team/economy.js",
+            "description": "Каждая новая тактика должна иметь корректный вес по экономике (eco/force/full/awpProb), допустимые стили выхода и проверку execPlanBuild."
+          }
+        ],
+        "reuse": [
+          "engine/team/tactics.js :: chooseTactic(), tIglReplan()",
+          "engine/nades/plan.js :: execPickInitialCombo(), teamNadePlan()",
+          "engine/team/ct-setup.js :: CT_SETUPS, ctSpotPick()"
+        ],
+        "files": [
+          "engine/team/tactics.js",
+          "engine/team/igl.js",
+          "engine/nades/plan.js",
+          "data/maps/mirage/*",
+          "data/maps/ancient/*"
+        ],
+        "checklist": [
+          { "id": "t1", "text": "Собрать замечания владельца после просмотра раундов на Mirage", "done": false },
+          { "id": "t2", "text": "Замерить процент чистого исполнения и срывов по каждой текущей тактике T и расстановке CT", "done": false },
+          { "id": "t3", "text": "Сопоставить пул с актуальной про-метой CS2 (поиск референсов и таймингов)", "done": false },
+          { "id": "t4", "text": "Внедрить пакет новых тактик с проверенными комбо, маршрутами и регрессионными тестами", "done": false }
+        ],
+        "acceptance": "Каждая тактика пула на Mirage и Ancient подтверждает своё уникальное распределение зон, комбо гранат и адекватный процент доходов до сайта без системных срывов.",
+        "ownerNote": "Ожидает обратной связи после просмотра нескольких раундов на Mirage."
+      },
+      {
+        "id": "DONE-001",
+        "title": "Этап 1: Интерфейс, 3D-вид, дедупликация реплей-аудио и разбор взгляда",
+        "status": "done",
+        "substatus": "Верифицировано (SHA 9b3812e7)",
+        "category": "Интерфейс и 3D",
+        "extraCategories": [],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": false,
+        "summary": [
+          "Починена блокировка камеры OBS.lock, переключение #btn3d и #btnBlast3d, передача LOOKDBG.on и флага WK.booted между страницей и Worker.",
+          "Добавлены 3D-расчёт видимости (visToolDraw / vtSees), разведение наложенных дропов оружия, плавный поворот взгляда в postRun, дедупликация звуков при реплее (sndDedup) и порядок stepTick() перед rpRecord() для тикового Replay."
+        ],
+        "holes": [],
+        "reuse": ["view/app.js :: wkMsg(), frameBody()", "view/view3d-frame.js :: d3ReplayFrame()"],
+        "files": ["view/app.js", "view/observer.js", "view/view3d.js", "view/view3d-frame.js", "view/debug/look-debug.js", "view/replay-play.js"],
+        "checklist": [
+          { "id": "d1a", "text": "Worker/3D/OBS.lock и панель разбора взгляда", "done": true },
+          { "id": "d1b", "text": "Порядок stepTick/rpRecord и проверка Playwright (verify_stage1 + live_accept)", "done": true }
+        ],
+        "acceptance": "0 ошибок консоли/страницы на http://127.0.0.1:8081, звук CS2 декодирован (108/108), Replay детерминирован.",
+        "ownerNote": ""
+      },
+      {
+        "id": "DONE-002",
+        "title": "Этап 2: 3D-сейв от C4, слух, писк бомбы и чистый войс",
+        "status": "done",
+        "substatus": "Верифицировано",
+        "category": "Восприятие и FoW",
+        "extraCategories": [],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": false,
+        "summary": [
+          "Расчёт урона и выбора точки сейва от взрыва C4 переведён на 3D-маршруты (bombPathLen / bombDamageAt) с учётом threatKnownEnemies и без ложного запрета CT_SPAWN.",
+          "Очистка слуха/сигналов в knowKill, фильтрация мёртвых в teamChannel, дедупликация heardCands, слышимость писка C4 (m._bombBeep), закрытие утечки teamEco.CT в remDefuseEst и корректная отметка чистых зон markClear / zoneSeenAll >= 75%."
+        ],
+        "holes": [],
+        "reuse": ["engine/match/bomb.js :: bombPathLen(), bombDamageAt()", "engine/team/save-retake.js :: pickSaveSpot()"],
+        "files": ["engine/match/bomb.js", "engine/team/save-retake.js", "engine/know/knowledge.js", "engine/know/belief.js", "engine/know/events.js", "engine/know/voice.js"],
+        "checklist": [
+          { "id": "d2a", "text": "3D сейв от C4 и зачистка слуха при смерти", "done": true },
+          { "id": "d2b", "text": "Устранение FoW-утечек и проверка meta_know.js", "done": true }
+        ],
+        "acceptance": "0 плохих точек сейва в Match 13, 0 FoW-утечек по meta_know.js.",
+        "ownerNote": ""
+      },
+      {
+        "id": "DONE-003",
+        "title": "Этап 3: Прицеливание лайнапов, отмена задач после планта и антиповтор",
+        "status": "done",
+        "substatus": "Верифицировано",
+        "category": "Гранаты и утилити",
+        "extraCategories": [],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": false,
+        "summary": [
+          "Добавлен приоритетный канал прицеливания на точке лайнапа (LOOK_LEVEL.lineup), отмена очереди и задач exec/comboId после закладки C4, разведены таймеры ожидания (_pkWaitT0, aimWaitT0, _ozSince), исправлен ошибочный порог дистанции в nadeContactSafe и усилен антиповтор тактик и комбо."
+        ],
+        "holes": [],
+        "reuse": ["engine/nades/throw-checks.js :: nadeContactSafe(), updateNadeTask1()", "engine/bot/look-arbiter.js :: LOOK_LEVEL.lineup"],
+        "files": ["engine/nades/throw-checks.js", "engine/nades/throw.js", "engine/nades/decide.js", "engine/nades/plan.js", "engine/bot/look-arbiter.js", "engine/team/tactics.js"],
+        "checklist": [
+          { "id": "d3a", "text": "Исправление таймаутов и безопасности гранат", "done": true },
+          { "id": "d3b", "text": "Проверка прогона Match 13 (badExecCount = 0) и антиповтора на Mirage/Ancient", "done": true }
+        ],
+        "acceptance": "Уникальные тактики/комбо без подрядных повторов, 0 срывов в Match 13.",
+        "ownerNote": ""
+      },
+      {
+        "id": "DONE-004",
+        "title": "Этап 4: 3D-уступы, позиции под оружие, 2px-кэш взгляда и сброс waitPop",
+        "status": "done",
+        "substatus": "Верифицировано (SHA 9b3812e7)",
+        "category": "Физика и движение",
+        "extraCategories": [],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": false,
+        "summary": [
+          "Исправлены сходы с уступов (stepWall 24 px, recoverPhysicalRoute спуск до 140u), 3D-высоты в ctEarlyPeek, позиционирование CT и постпланта под эффективную дистанцию оружия, сближение SMG в fightStrafe, 3D-разведение exactStack и тайминги тыла (LOOK.timingSec = 5).",
+          "Дополнительно устранены коллизия 12px-кэша lookPtFloorAim (переведено на 2px сетку в engine/bot/look.js) и фантомное зависание waitPop при отмене флешки тиммейтом (moveSpeedTick в engine/bot/move.js)."
+        ],
+        "holes": [],
+        "reuse": ["engine/nav/levels.js :: stepWall()", "engine/bot/look.js :: lookPtFloorAim()", "engine/bot/move.js :: moveSpeedTick()"],
+        "files": ["engine/nav/levels.js", "engine/bot/move.js", "engine/bot/look.js", "engine/bot/look-threat.js", "engine/bot/task.js", "engine/bot/fight.js", "engine/team/ct-setup.js"],
+        "checklist": [
+          { "id": "d4a", "text": "3D переходы, позиции под оружие и разведение стаков", "done": true },
+          { "id": "d4b", "text": "Фикс 2px-кэша lookPtFloorAim и снятие просроченного waitPop (51/51 v654 tests PASS)", "done": true }
+        ],
+        "acceptance": "Пройдены verify_stage4.js и все 51/51 регрессионных тестов v654 на финальной сборке.",
+        "ownerNote": ""
+      },
+      {
+        "id": "DONE-005",
+        "title": "Этап 5: Намеренный тактический сброс C4 и FoW-модель экономики врага (ECO_KNOW)",
+        "status": "done",
+        "substatus": "Верифицировано (live + unit + multi-round)",
+        "category": "Командный ИИ и тактики",
+        "extraCategories": [],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": false,
+        "summary": [
+          "Внедрён намеренный безопасный сброс бомбы при дефолтах/фейках/длинных сетапах (tacticalDropBomb) с охраной от случайного подбора, триггерами возврата к выходу или при угрозе и кэшированием расчёта ETA (_tdEta / _tdSiteDel) в tBrainBomb.",
+          "Реализована честная межраундовая модель экономики противника ECO_KNOW (seenSecondary, ecoKnowKill, ecoKnowBonus, сброс OT_MONEY, расчёт awpProb), влияющая на antiEco, anti-AWP смоки, выбор тактик и дистанции CT."
+        ],
+        "holes": [],
+        "reuse": ["engine/match/bomb.js :: tacticalDropBomb(), dropBomb()", "engine/team/economy.js :: enemyEcoGuess(), ECO_KNOW"],
+        "files": ["engine/match/bomb.js", "engine/bot/brain-t.js", "engine/team/economy.js", "engine/know/knowledge.js", "engine/match/damage.js", "engine/match/round.js"],
+        "checklist": [
+          { "id": "d5a", "text": "Тактический сброс/возврат C4 и кэш _tdEta", "done": true },
+          { "id": "d5b", "text": "Калибровка ECO_KNOW (ошибка $478–$898) и проверка живой игры на :8081", "done": true }
+        ],
+        "acceptance": "0 застреваний сброшенной C4, средняя ошибка оценки экономики <= $900, подтверждено в живом браузере.",
+        "ownerNote": ""
+      },
+      {
+        "id": "DONE-006",
+        "title": "Этап 6: Исправления Match 123 — 3D-навигация без рывков, CS2-постраунд, C4/память, CT-Mid/войс и автосохранение",
+        "status": "done",
+        "substatus": "Верифицировано (live :8081 + Playwright + тесты)",
+        "category": "Командный ИИ и тактики",
+        "extraCategories": ["Физика и движение", "Интерфейс и 3D", "Восприятие и FoW"],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": false,
+        "summary": [
+          "Волна 1: ускорены просадки Worker (кэширование, frameTakePack, retakePost) и внедрён живой постраунд с CS2-баннером (#roundCard: эхо-заголовок, факт про нож, MVP, без таймера отсчёта и затемнения).",
+          "Волна 2: отключены стохастические прыжки RUN_JUMP, устранён 64-Гц мигающий progress-timeout, усилена 3D-навигация через уступы, дропы, стены, лестницы и головы союзников.",
+          "Волна 3: добавлена контекстная оценка c4Suitability и редкий эко-фейк с гранатой, безопасные маршруты для всех T (threatPathSpots, goalExR=90, динамический choosePlant), очистка памяти о погибших (knowForgetDead, intelDeath, afterKillReact) и ближний выбор позиций для SMG (tapFrom=280).",
+          "Волна 4: исправлен CT-Mid (GEO.ctMid.x/y, приоритет mid:back, 2 мидера при lost), защита от ухода и отбоя при bombDown, гистерезис смены сайта +0.65, живой спикер voiceSpeaker, очистка очереди при смене эпохи и полная переработка фраз войса CT/T.",
+          "Волна 5: автосохранение матча в IndexedDB + якорь в localStorage на pagehide с проверкой MK_BUILD_SHA и баннером «Продолжить / Новый матч»."
+        ],
+        "holes": [],
+        "reuse": [
+          "engine/match/bomb.js :: c4Suitability()",
+          "engine/know/knowledge.js :: knowForgetDead(), threatPathSpots()",
+          "engine/know/intel.js :: voiceSpeaker()",
+          "engine/know/voice.js :: teamVoiceFlushPlan()",
+          "view/app.js :: autosaveBar / sim-cs2-autosave"
+        ],
+        "files": [
+          "engine/core/tick-jump.js",
+          "engine/core/tick-step.js",
+          "engine/nav/levels.js",
+          "engine/nav/path-search.js",
+          "engine/bot/move.js",
+          "engine/match/bomb.js",
+          "engine/map/sites-spots.js",
+          "engine/know/knowledge.js",
+          "engine/know/events.js",
+          "engine/know/intel.js",
+          "engine/know/voice.js",
+          "engine/bot/fight-state.js",
+          "engine/bot/brain-ct.js",
+          "engine/bot/brain-ct-players.js",
+          "engine/bot/brain-t.js",
+          "engine/bot/brain-t-phases.js",
+          "engine/team/igl.js",
+          "engine/team/ct-setup.js",
+          "engine/match/journal.js",
+          "view/hud/scoreboard.js",
+          "view/app.js",
+          "tools/node/core_build.py"
+        ],
+        "checklist": [
+          { "id": "d6a", "text": "Волна 1: производительность Worker, фикс retakePost и CS2-постраунд (#roundCard)", "done": true },
+          { "id": "d6b", "text": "Волна 2: отключение RUN_JUMP, фикс progress-timeout и 3D-прыжки/дропы/стены", "done": true },
+          { "id": "d6c", "text": "Волна 3: c4Suitability, безопасные пути T, knowForgetDead/afterKillReact и SMG", "done": true },
+          { "id": "d6d", "text": "Волна 4: CT-Mid, защита bombDown, гистерезис +0.65 и чистый живой войс CT/T", "done": true },
+          { "id": "d6e", "text": "Волна 5: автосохранение матча в IndexedDB + баннер «Продолжить / Новый матч»", "done": true }
+        ],
+        "acceptance": "sim.js check EXIT 0, sim.js l0 EXIT 0, все v654_*.test.js и v654_match123_fixes.test.js PASS, Playwright 2D/3D/баннер/автосохранение на :8081 чисто.",
+        "ownerNote": ""
+      },
+      {
+        "id": "DONE-007",
+        "title": "Этап 7: Исправления Match 122 — 0 фризов, FoW-восприятие, инициативы, дропы, air-retreat и звуки победы CS2",
+        "status": "done",
+        "substatus": "Реализовано (Волны A–E)",
+        "category": "Командный ИИ и тактики",
+        "extraCategories": ["Физика и движение", "Гранаты и утилити", "Восприятие и FoW", "Интерфейс и 3D"],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-11",
+        "updatedAt": "2026-12-11",
+        "hasBlueprint": false,
+        "summary": [
+          "Волна A: устранены фризы Worker (отложенный packed autosave в IndexedDB, лимит 42k трассировок m3NadeTrace за тик, квантование nadeSolve, кэш MAP._climbPlanCache в planPhysicalJump, TOP-6 saveSpots с бюджетом 1 выбор/тик).",
+          "Волна B: очищен FoW-слух и войс (радар K.enemies[id].visible в teamNotice/knowApply, фикс склейки seen/heard, качественный урон в войсе без цифр/ников, дефуз без паузы при 0 живых T, устранён лишний шифт и открытые перезарядки).",
+          "Волна C: разделены insta и comboLive (инста-смоки со спавна Mirage/Ancient), защита soloBranch (Palace A Split) и маятника, снижен LOOK_LEVEL.lineup=10.5 и NADE_STILL_V=12, 3D-валидация nadeAskFlash, пологое CS2-затухание блайнда (flashMax=4.5) без слепого доджа.",
+          "Волна D: 3D-пол для ctspots (Underpath исключён для anchorB), 4-с гистерезис midCoverPost, сброс _hs по smokeUntil, ускорение ротации CT на пуш без гранат, охота на сейвера по hp >= 60, докупка базовой гранаты CT на eco и tier-4 в enemyEcoGuess, бисекция кромки в appearPoint, фикс Flee и чередования 2 углов на посту.",
+          "Волна E: реализован tryTacticalAirRetreat (air-strafe уход за угол с 3D-проверкой), единый координатор teamInitiativeTick (локальная тишина, временный чек-и-назад, парные пики), просьба дропа в войс и анимированный 2D/3D-бросок на фризтайме, оранжево-жёлтый #roundCard.t и оригинальные звуки победы CS2 (round_ctwin / round_twin)."
+        ],
+        "holes": [],
+        "reuse": [
+          "engine/core/tick-jump.js :: tryTacticalAirRetreat()",
+          "engine/team/ct-early.js :: teamInitiativeTick()",
+          "engine/team/economy.js :: freezeQueueDrop(), freezeDropTick(), freezeDropFinalizeAll()",
+          "engine/bot/look-threat.js :: appearPoint() (edge bisection)",
+          "view/app.js :: sndRoundWin()"
+        ],
+        "files": [
+          "engine/nades/flight.js",
+          "engine/nades/throw.js",
+          "engine/nades/plan.js",
+          "engine/nades/exec-sync.js",
+          "engine/nades/throw-checks.js",
+          "engine/nades/smoke.js",
+          "engine/know/voice.js",
+          "engine/know/events.js",
+          "engine/know/knowledge.js",
+          "engine/bot/look.js",
+          "engine/bot/look-threat.js",
+          "engine/bot/look-arbiter.js",
+          "engine/bot/fight.js",
+          "engine/bot/fight-state.js",
+          "engine/bot/move.js",
+          "engine/bot/brain-ct.js",
+          "engine/bot/brain-ct-players.js",
+          "engine/bot/brain-t-phases.js",
+          "engine/bot/brain-t-postplant.js",
+          "engine/team/ct-setup.js",
+          "engine/team/ct-early.js",
+          "engine/team/economy.js",
+          "engine/match/bomb.js",
+          "engine/match/damage.js",
+          "engine/match/items.js",
+          "engine/core/tick-jump.js",
+          "engine/core/tick-step.js",
+          "engine/core/tuning.js",
+          "view/draw-layers.js",
+          "view/view3d-frame.js",
+          "view/page/style.html",
+          "view/app.js"
+        ],
+        "checklist": [
+          { "id": "d7a", "text": "Волна A: устранение фризов FPS (packed autosave, лимит трассировок, кэш прыжков и сейва)", "done": true },
+          { "id": "d7b", "text": "Волна B: FoW-слух и войс (радар, урон без цифр/ников, клатч-дефуз, шифт и перезарядка)", "done": true },
+          { "id": "d7c", "text": "Волна C: инста-смоки, soloBranch/exuGate, 3D nadeAskFlash и CS2-флешка", "done": true },
+          { "id": "d7d", "text": "Волна D: 3D ctspots/Underpath, эко-докупка CT, кромка угла, чередование углов и фикс Flee", "done": true },
+          { "id": "d7e", "text": "Волна E: tacticalAirRetreat, teamInitiativeTick, 2D/3D дроп на фризе, оранжевый #roundCard.t и звуки CS2", "done": true }
+        ],
+        "acceptance": "sim.js check EXIT 0, sim.js l0 EXIT 0, все v654_*.test.js (включая v654_match122_fixes.test.js) PASS, замерено отсутствие фризов на seed=122, Playwright на :8081 чисто.",
+        "ownerNote": ""
+      },
+      {
+        "id": "DONE-008",
+        "title": "Этап 8: Системные исправления Match 121 (Пакеты 1–5) — якоря, 3D-физика/навигация, взгляд, гранаты, координация, войс и киллфид",
+        "status": "done",
+        "substatus": "Реализовано (Пакеты 1–5)",
+        "category": "Командный ИИ и тактики",
+        "extraCategories": ["Физика и движение", "Гранаты и утилити", "Восприятие и FoW", "Интерфейс и 3D"],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-12",
+        "updatedAt": "2026-12-12",
+        "hasBlueprint": false,
+        "summary": [
+          "Пакет 1 (Якоря, навигация и 3D-физика): удалён Underpath из B Mirage, zone57 переведена на сторону B Ancient, тег mid ограничен CT-мидом (awpSite переведён на set:awp*), добавлены m3InsideHull/m3InsideSolid, скольжение по наклонным граням Van/Car, исправлены _climbPlanCache/stepPhysicalClimb, огонь на полпути и кэпы девиации маршрута.",
+          "Пакет 2 (Взгляд, рекогносцировка и знания): приоритет LOOK_LEVEL.jump < angle, защита угроз/probeHide и учёт REACH в knowSpotReach/calcZoneTh/beliefKnowQ, исправлены infoGo, zoneSeenAll и фоллбэк probeHide.",
+          "Пакет 3 (Гранаты и FoW): локальная регистрация EXU в exuThrown без нарушения FoW, сохранение комбо при переколе tSetSite, запрет слияния слотов с разных крыльев (>450 px), развязка дедлока pkWait <-> exuGate, runup с учётом shift и синхронизация state/stage в exuSyncPlanSlots.",
+          "Пакет 4 (Координация, C4, перезарядка, клатч): защита lineup:exec в assist и assignNade, безопасный порог перезарядки 0.48 с 3D spotSeen/threatEntrances, укрытый заход Top Mid, подтягивание C4 без зависания minW1D >= 450, стабильный rotate CT, отсев дальних спотов MP9, валидация pathLenTo в endgame и сглаженный стык hunt/flee.",
+          "Пакет 5 (Киллфид, войс и роли врага): живая фраза «меня снял» без дубля в teamDeath, тишина войса в 0vN/1vN при сохранении обновления teamAgent/teamIntel, учёт убитых защитников по киллфиду в knowSetupRead."
+        ],
+        "holes": [],
+        "reuse": [
+          "engine/map/geometry3d.js :: m3InsideHull(), m3InsideSolid()",
+          "engine/know/knowledge.js :: knowSpotReach()",
+          "engine/nades/exec-sync.js :: exuThrown()",
+          "engine/bot/assist.js :: rlFracOf(), updateReload()",
+          "engine/know/events.js :: knowSetupRead()"
+        ],
+        "files": [
+          "data/maps/mirage/tactics.json",
+          "data/maps/ancient/zoneprops.json",
+          "engine/team/ct-setup.js",
+          "engine/bot/brain-ct-players.js",
+          "engine/bot/brain-t-phases.js",
+          "engine/map/geometry3d.js",
+          "engine/nades/flight.js",
+          "engine/bot/move.js",
+          "engine/nav/path-search.js",
+          "engine/nav/levels.js",
+          "engine/core/tick-step.js",
+          "engine/bot/look-arbiter.js",
+          "engine/bot/look.js",
+          "engine/know/knowledge.js",
+          "engine/know/belief.js",
+          "engine/team/ct-early.js",
+          "engine/nades/plan.js",
+          "engine/team/igl.js",
+          "engine/nades/throw-checks.js",
+          "engine/nades/decide.js",
+          "engine/nades/self.js",
+          "engine/nades/lineups.js",
+          "engine/nades/exec-sync.js",
+          "engine/match/damage.js",
+          "engine/bot/assist.js",
+          "engine/bot/brain-t.js",
+          "engine/team/lurker.js",
+          "engine/team/endgame.js",
+          "engine/bot/brain-t-postplant.js",
+          "engine/know/intel.js",
+          "engine/know/voice.js",
+          "engine/know/events.js"
+        ],
+        "checklist": [
+          { "id": "d8p1", "text": "Пакет 1: аудит якорей Mirage/Ancient, теги mid и 3D-физика/навигация/огонь", "done": true },
+          { "id": "d8p2", "text": "Пакет 2: приоритеты взгляда, недостижимые зоны и рекогносцировка CT", "done": true },
+          { "id": "d8p3", "text": "Пакет 3: комбо гранат, крылья <=450 px, pkWait/exuGate и FoW-чистый exuThrown", "done": true },
+          { "id": "d8p4", "text": "Пакет 4: защита lineup, безопасная перезарядка, C4, стабильный rotate, MP9 и постплант", "done": true },
+          { "id": "d8p5", "text": "Пакет 5: фраза «меня снял», тишина 0vN/1vN при обновлении знания и knowSetupRead с киллфидом", "done": true }
+        ],
+        "acceptance": "sim.js check EXIT 0, build_manifest --check ok, sim.js l0 8/8 PASS, v654_*.test.js 100% PASS (вкл. v654_match121_fixes.test.js), Mirage seed=121 (32500 тиков) 0 багов, v654_live_accept на :8081 ok.",
+        "ownerNote": ""
+      },
+      {
+        "id": "DONE-009",
+        "title": "Этап 9: Системные исправления Match 120 (Пакеты A–F) — 3D-физика/застревания, инста-смоки и раскидка в UI, прострелы/частицы, взгляд у стен, CT/угрозы и 1% FPS",
+        "status": "done",
+        "substatus": "Реализовано (Пакеты A–F)",
+        "category": "Командный ИИ и тактики",
+        "extraCategories": ["Физика и движение", "Гранаты и утилити", "Восприятие и FoW", "Интерфейс и 3D", "Производительность"],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-12",
+        "updatedAt": "2026-12-12",
+        "hasBlueprint": false,
+        "summary": [
+          "Пакет A (Физика, анти-застревания и обход союзников): убран сброс vz=0 в падении при боковом касании (flight.js) и в physicalMotionStart (move.js); расширена m3InsideSolid (±16u бакеты, bTri, fill); recoverPhysicalRoute для airStuck>=6 (4 попытки в воздухе, 2 на земле); предиктивный обход союзников с приоритетом носителя C4/лайнапа и таймаутом folYield в tick-step.js.",
+          "Пакет B (Инста-смоки, синхронизация и UI экономики): назначение insta-слотов по фактическому спавну (<=64u), удержание на спавне в brain-t-phases.js, учёт уже брошенных инста-смоков и from/to в runComboPlan; ожидание не-инста комбо в exuGate до 2.5с; сброс post=1 при ранней отмене лайнапа и альтернативный лайнап/доводка в throw-checks.js; клик по гранате во вкладке «Раскидка» рисует from->to на радаре (killfeed.js, draw-layers.js).",
+          "Пакет C (Переколы, тактики, claim и прострелы): блокировка ложного перекола в tRecallGate после брошенной раскидки/убийств и проверка ctHold в siteAssess; удалена петля Palace->Pillars->Palace в mirage/tactics.json; запрет подбора C4 фейкером; учёт coverThreats/coverPick в killMoveCover (+ немедленный выход при клатче CT); командный claim подбора оружия (items.js); исключён plaster из isThinTriMat, защита капитальных стен (>45u), 2D/3D частицы прострела по материалу (wbMat/wbIn/wbOut).",
+          "Пакет D (Взгляд у стен/колонн и 3D-голова): исправлен наклон головы в 3D (-b._aimPitch), проверка hasLOS в lookPathAheadPoint (turn.ts), ограничение веера openLook/openDirNear (±60°, с резервом до ±100° вдоль плоской стены) с удержанием кромки угла, фикс look-arbiter/look.",
+          "Пакет E (Угрозы, CT и темп UI): знаменатель WT в beliefKnowQ до фильтра CLEARZ, передача floorZ в hasVision, возврат ctInfoCheck при колле и запрет оголения сайта при allIn, быстрый дефуз при 0 живых T (save-retake.js), удалены проценты темпа из меню экономики.",
+          "Пакет F (Оптимизация 1% FPS в ядре и рендере): прогрев кандидатов взгляда lookWarmSlot() по 1-2 бота в тик и разнесение lookPlan T/CT (turn.ts, look.js); дедупликация nadeLaneFroms 16px и <=3 nadeLands в nadeThrowSpot; FIFO 8192 в m3TriPl; кэш M._fcCache в floorCover; пул матриц 512 Float32Array + кэш Shadow Map в view3d.js/view3d-frame.js; убраны shadowBlur с мелких иконок и форс-reflow, добавлен честный 1% Low FPS в perfUpdateHud."
+        ],
+        "holes": [],
+        "reuse": [
+          "engine/bot/look.js :: lookWarmSlot(), _lpState()",
+          "engine/nades/throw-checks.js :: nadeThrowSpot()",
+          "engine/nav/levels.js :: floorCover()",
+          "view/hud/killfeed.js :: renderEconTacticCard() (econSelNade)",
+          "view/view3d.js :: d3Model(), d3Rot()"
+        ],
+        "files": [
+          "engine/nades/flight.js",
+          "engine/map/geometry3d.js",
+          "engine/bot/move.js",
+          "engine/core/tick.js",
+          "engine/core/tick-step.js",
+          "engine/nades/plan.js",
+          "engine/bot/brain-t-phases.js",
+          "engine/nades/exec-sync.js",
+          "engine/nades/decide.js",
+          "engine/nades/throw-checks.js",
+          "engine/match/round.js",
+          "engine/team/igl.js",
+          "engine/bot/brain-t.js",
+          "engine/team/lurker.js",
+          "data/maps/mirage/tactics.json",
+          "engine/bot/assist.js",
+          "engine/bot/fight-state.js",
+          "engine/match/items.js",
+          "engine/map/walls-heights-cover.js",
+          "engine/nades/smoke-react.js",
+          "engine/bot/shoot.js",
+          "engine/bot/turn.ts",
+          "src/types/core.d.ts",
+          "engine/bot/look-peek.js",
+          "engine/bot/look-arbiter.js",
+          "engine/bot/look.js",
+          "engine/know/belief.js",
+          "engine/know/events.js",
+          "engine/know/intel.js",
+          "engine/team/ct-early.js",
+          "engine/bot/brain-ct.js",
+          "engine/team/save-retake.js",
+          "engine/nav/levels.js",
+          "view/hud/killfeed.js",
+          "view/draw-layers.js",
+          "view/draw-fx.js",
+          "view/view3d.js",
+          "view/view3d-frame.js",
+          "view/observer.js",
+          "view/app.js"
+        ],
+        "checklist": [
+          { "id": "d9pA", "text": "Пакет A: 3D-физика падения, m3InsideSolid ±16u, recoverPhysicalRoute и приоритетный обход союзников", "done": true },
+          { "id": "d9pB", "text": "Пакет B: инста-смоки по спавну, exuGate синхронизация, чистка post и клик from->to в экономике", "done": true },
+          { "id": "d9pC", "text": "Пакет C: переколы tRecallGate/siteAssess, петля Palace, claim предметов и прострелы/частицы", "done": true },
+          { "id": "d9pD", "text": "Пакет D: взгляд у стен/колонн (±60°/±100°), LOS в turn.ts и наклон головы 3D (-b._aimPitch)", "done": true },
+          { "id": "d9pE", "text": "Пакет E: beliefKnowQ WT, поведение CT при колле/клатче и удаление % темпа из UI", "done": true },
+          { "id": "d9pF", "text": "Пакет F: lookWarmSlot, nadeThrowSpot, m3TriPl FIFO, floorCover кэш и 2D/3D 1% Low FPS", "done": true }
+        ],
+        "acceptance": "sim.js check EXIT 0, build_manifest --check ok (7 артефактов), sim.js l0 8/8 PASS, match120_fixes 6/6 + build_parity + phaseA_nades_3d 14/14 PASS (полный набор 71/71 PASS до фикса nadeThrowSpot), Mirage 120 (36k тиков): over16 1684->467, over33 162->33, over50 23->9, airStuck20=0, stuck64=0, errs=0; Mirage 77/204 & Ancient 120: 0 застреваний/ошибок; v654_live_accept :8081 ok=true, 2D Chromium 60.1 FPS (59.5 1% Low).",
+        "ownerNote": ""
+      }
+    ]
+  }
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "sim_cs2_roadmap_state_v1";
+      const STATUS_META = {
+        idea:        { label: "Идея",             color: "#F59E0B", badgeClass: "badge-idea" },
+        designed:    { label: "Спроектировано",   color: "#38BDF8", badgeClass: "badge-designed" },
+        todo:        { label: "Надо реализовать", color: "#F97316", badgeClass: "badge-todo" },
+        in_progress: { label: "В работе",         color: "#A78BFA", badgeClass: "badge-in_progress" },
+        done:        { label: "Реализовано",      color: "#10B981", badgeClass: "badge-done" }
+      };
+      const STATUS_ORDER = ["idea", "designed", "todo", "in_progress", "done"];
+      const MONTH_NAMES = [
+        "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+        "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+      ];
+
+      const baseData = JSON.parse(document.getElementById("roadmap-data").textContent);
+
+      function loadUserState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { overrides: {}, added: [] };
+          const parsed = JSON.parse(raw);
+          return {
+            overrides: parsed.overrides || {},
+            added: Array.isArray(parsed.added) ? parsed.added : []
+          };
+        } catch (e) {
+          return { overrides: {}, added: [] };
+        }
+      }
+
+      let userState = loadUserState();
+
+      function saveUserState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+        } catch (e) {}
+        updateDirtyBadge();
+      }
+
+      function updateDirtyBadge() {
+        const hasOverrides = Object.keys(userState.overrides).length > 0 || userState.added.length > 0;
+        const badge = document.getElementById("localChangesBadge");
+        badge.hidden = !hasOverrides;
+      }
+
+      function getAllItems() {
+        const mergedBase = baseData.items.map((item) => {
+          const ov = userState.overrides[item.id];
+          if (!ov) return cloneItem(item);
+          const next = cloneItem(item);
+          if (ov.status) next.status = ov.status;
+          if (ov.substatus !== undefined) next.substatus = ov.substatus;
+          if (ov.updatedAt) next.updatedAt = ov.updatedAt;
+          if (ov.ownerNote !== undefined) next.ownerNote = ov.ownerNote;
+          if (ov.checklist) {
+            next.checklist = next.checklist.map((c) => ({
+              ...c,
+              done: Object.prototype.hasOwnProperty.call(ov.checklist, c.id) ? !!ov.checklist[c.id] : c.done
+            }));
+          }
+          return next;
+        });
+        const added = userState.added.map((item) => {
+          const ov = userState.overrides[item.id];
+          const next = cloneItem(item);
+          if (ov) {
+            if (ov.status) next.status = ov.status;
+            if (ov.ownerNote !== undefined) next.ownerNote = ov.ownerNote;
+            if (ov.updatedAt) next.updatedAt = ov.updatedAt;
+            if (ov.checklist) {
+              next.checklist = next.checklist.map((c) => ({
+                ...c,
+                done: Object.prototype.hasOwnProperty.call(ov.checklist, c.id) ? !!ov.checklist[c.id] : c.done
+              }));
+            }
+          }
+          return next;
+        });
+        return [...added, ...mergedBase];
+      }
+
+      function cloneItem(it) {
+        return JSON.parse(JSON.stringify(it));
+      }
+
+      function itemProgress(item) {
+        if (item.status === "done") return 100;
+        if (!item.checklist || !item.checklist.length) {
+          if (item.status === "designed") return 25;
+          if (item.status === "in_progress") return 50;
+          return 0;
+        }
+        const doneCount = item.checklist.filter((c) => c.done).length;
+        return Math.round((doneCount / item.checklist.length) * 100);
+      }
+
+      // View UI State
+      const ui = {
+        statusFilter: "all",
+        categoryFilter: null,
+        dateFilter: null,
+        search: "",
+        groupBy: "category",
+        selectedId: "IDEA-001",
+        blueprintTab: "spatial",
+        calYear: 2026,
+        calMonth: 11 // 0-indexed -> December
+      };
+
+      function getFilteredItems(all) {
+        const q = ui.search.trim().toLowerCase();
+        return all.filter((it) => {
+          if (ui.statusFilter !== "all" && it.status !== ui.statusFilter) return false;
+          if (ui.categoryFilter) {
+            const cats = [it.category].concat(it.extraCategories || []);
+            if (!cats.includes(ui.category)) return false;
+          }
+          if (ui.dateFilter && it.createdAt !== ui.dateFilter && it.updatedAt !== ui.dateFilter) return false;
+          if (q) {
+            const hay = [
+              it.id, it.title, it.category, it.substatus || "",
+              (it.maps || []).join(" "),
+              (it.files || []).join(" "),
+              (it.summary || []).join(" "),
+              (it.holes || []).map((h) => h.title + " " + h.location + " " + h.description).join(" ")
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderStatusFilterBar(all) {
+        const container = document.getElementById("statusFilterBar");
+        const counts = { all: all.length };
+        STATUS_ORDER.forEach((st) => { counts[st] = 0; });
+        all.forEach((it) => { counts[it.status] = (counts[it.status] || 0) + 1; });
+
+        const pills = [{ key: "all", label: "Все", color: null }].concat(
+          STATUS_ORDER.map((st) => ({ key: st, label: STATUS_META[st].label, color: STATUS_META[st].color }))
+        );
+
+        container.innerHTML = pills.map((p) => `
+          <button type="button" class="pill ${ui.statusFilter === p.key ? "active" : ""}" data-status="${p.key}">
+            ${p.color ? `<span class="dot" style="background:${p.color}"></span>` : ""}
+            <span>${escapeHtml(p.label)}</span>
+            <span class="pill-count">${counts[p.key] || 0}</span>
+          </button>
+        `).join("");
+
+        container.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            ui.statusFilter = btn.dataset.status;
+            renderAll();
+          });
+        });
+      }
+
+      function renderDonut(all) {
+        const svg = document.getElementById("donutChart");
+        const legend = document.getElementById("donutLegend");
+        const counts = {};
+        STATUS_ORDER.forEach((st) => { counts[st] = 0; });
+        all.forEach((it) => { counts[it.status] = (counts[it.status] || 0) + 1; });
+
+        const total = Math.max(1, all.length);
+        const avgPct = Math.round(all.reduce((s, it) => s + itemProgress(it), 0) / total);
+        const cx = 70, cy = 70, r = 54, circ = 2 * Math.PI * r;
+        let offset = 0;
+        const segments = [];
+
+        STATUS_ORDER.forEach((st) => {
+          const n = counts[st];
+          if (!n) return;
+          const len = (n / total) * circ;
+          segments.push({ st, n, len, offset, color: STATUS_META[st].color });
+          offset += len;
+        });
+
+        svg.innerHTML = `
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="12"/>
+          <g transform="rotate(-90 ${cx} ${cy})">
+            ${segments.map((sg) => `
+              <circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
+                stroke="${sg.color}" stroke-width="12"
+                stroke-dasharray="${Math.max(0, sg.len - 2).toFixed(2)} ${circ.toFixed(2)}"
+                stroke-dashoffset="${(-sg.offset).toFixed(2)}"
+                style="cursor:pointer" data-status="${sg.st}">
+                <title>${escapeHtml(STATUS_META[sg.st].label)}: ${sg.n}</title>
+              </circle>
+            `).join("")}
+          </g>
+          <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#F1F5F9" font-family="Manrope, sans-serif" font-size="22" font-weight="800" class="tabular">${avgPct}%</text>
+          <text x="${cx}" y="${cy + 15}" text-anchor="middle" fill="#B4C0D0" font-size="12">выполнено</text>
+        `;
+
+        svg.querySelectorAll("circle[data-status]").forEach((el) => {
+          el.addEventListener("click", () => {
+            const st = el.dataset.status;
+            ui.statusFilter = ui.statusFilter === st ? "all" : st;
+            renderAll();
+          });
+        });
+
+        legend.innerHTML = STATUS_ORDER.map((st) => `
+          <button type="button" class="legend-item ${ui.statusFilter === st ? "active" : ""}" data-status="${st}">
+            <span class="legend-left">
+              <span class="legend-swatch" style="background:${STATUS_META[st].color}"></span>
+              <span>${escapeHtml(STATUS_META[st].label)}</span>
+            </span>
+            <span class="mono tabular">${counts[st]}</span>
+          </button>
+        `).join("");
+
+        legend.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const st = btn.dataset.status;
+            ui.statusFilter = ui.statusFilter === st ? "all" : st;
+            renderAll();
+          });
+        });
+
+        document.getElementById("analyticsSummaryMeta").textContent =
+          `${all.length} записей · ${counts.done} реализовано · ${counts.idea + counts.designed + counts.todo} в планах`;
+      }
+
+      function renderCategoryBars(all) {
+        const container = document.getElementById("categoryBars");
+        const catSet = new Set(baseData.categories);
+        all.forEach((it) => catSet.add(it.category));
+
+        const rows = Array.from(catSet).map((cat) => {
+          const matching = all.filter((it) => it.category === cat);
+          const count = matching.length;
+          const done = matching.filter((it) => it.status === "done").length;
+          const avg = count ? Math.round(matching.reduce((s, it) => s + itemProgress(it), 0) / count) : 0;
+          const doneShare = count ? Math.round((done / count) * 100) : 0;
+          const progShare = Math.max(0, avg - doneShare);
+          return { cat, count, done, avg, doneShare, progShare };
+        }).filter((r) => r.count > 0);
+
+        container.innerHTML = rows.map((r) => `
+          <button type="button" class="cat-row ${ui.categoryFilter === r.cat ? "active" : ""}" data-cat="${escapeHtml(r.cat)}">
+            <div class="cat-row-top">
+              <span class="cat-name">${escapeHtml(r.cat)}</span>
+              <span class="cat-stat tabular mono">${r.done}/${r.count} · ${r.avg}%</span>
+            </div>
+            <div class="cat-track">
+              <div class="cat-fill-done" style="width:${r.doneShare}%"></div>
+              <div class="cat-fill-prog" style="width:${r.progShare}%"></div>
+            </div>
+          </button>
+        `).join("");
+
+        container.querySelectorAll("button").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const c = btn.dataset.cat;
+            ui.categoryFilter = ui.categoryFilter === c ? null : c;
+            renderAll();
+          });
+        });
+      }
+
+      function renderTimelineChart(all) {
+        const svg = document.getElementById("timelineChart");
+        const byDate = {};
+        all.forEach((it) => {
+          const d = it.createdAt;
+          if (!byDate[d]) byDate[d] = { date: d, total: 0, done: 0, planned: 0 };
+          byDate[d].total++;
+          if (it.status === "done") byDate[d].done++;
+          else byDate[d].planned++;
+        });
+
+        // Guarantee at least context dates around baseData.today so timeline is legible even on single day
+        const keys = Object.keys(byDate).sort();
+        const padDays = [];
+        if (keys.length === 1) {
+          const d0 = new Date(keys[0] + "T00:00:00");
+          for (let off = -3; off <= 3; off++) {
+            const dt = new Date(d0);
+            dt.setDate(d0.getDate() + off);
+            const iso = formatDateISO(dt);
+            if (!byDate[iso]) byDate[iso] = { date: iso, total: 0, done: 0, planned: 0 };
+            padDays.push(byDate[iso]);
+          }
+        } else {
+          keys.forEach((k) => padDays.push(byDate[k]));
+        }
+
+        const maxVal = Math.max(2, ...padDays.map((d) => d.total));
+        const W = 760, H = 122, padL = 32, padR = 16, padT = 16, padB = 28;
+        const plotW = W - padL - padR, plotH = H - padT - padB;
+        const step = plotW / Math.max(1, padDays.length);
+        const barW = Math.min(28, Math.max(10, step * 0.44));
+
+        let html = "";
+        for (let g = 0; g <= 2; g++) {
+          const y = padT + (plotH * g) / 2;
+          const v = Math.round(maxVal * (1 - g / 2));
+          html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(148,163,184,0.12)" stroke-dasharray="3 3"/>`;
+          html += `<text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#94A3B8" font-size="12" class="mono">${v}</text>`;
+        }
+
+        // Smooth trend line for cumulative done/total
+        const pts = padDays.map((d, idx) => {
+          const cx = padL + step * (idx + 0.5);
+          const cy = padT + plotH - (d.total / maxVal) * plotH;
+          return `${cx.toFixed(1)},${cy.toFixed(1)}`;
+        }).join(" ");
+        if (padDays.length > 1) {
+          html += `<polyline fill="none" stroke="rgba(56,189,248,0.45)" stroke-width="1.8" points="${pts}"/>`;
+        }
+
+        padDays.forEach((d, idx) => {
+          const cx = padL + step * (idx + 0.5);
+          const x = cx - barW / 2;
+          const hDone = (d.done / maxVal) * plotH;
+          const hPlan = (d.planned / maxVal) * plotH;
+          const yDone = padT + plotH - hDone;
+          const yPlan = yDone - hPlan;
+          const isSel = ui.dateFilter === d.date;
+          const shortLbl = d.date.slice(5);
+
+          html += `<g style="cursor:pointer" data-date="${d.date}">`;
+          html += `<rect x="${cx - step * 0.4}" y="${padT - 4}" width="${step * 0.8}" height="${plotH + 24}" rx="6" fill="${isSel ? "rgba(56,189,248,0.12)" : "transparent"}"/>`;
+          if (hDone > 0) {
+            html += `<rect x="${x}" y="${yDone}" width="${barW}" height="${hDone}" rx="3" fill="#10B981"/>`;
+          }
+          if (hPlan > 0) {
+            html += `<rect x="${x}" y="${yPlan}" width="${barW}" height="${hPlan}" rx="3" fill="#F59E0B"/>`;
+          }
+          if (d.total > 0) {
+            html += `<text x="${cx}" y="${yPlan - 5}" text-anchor="middle" fill="#F1F5F9" font-size="12" font-weight="600" class="mono">${d.total}</text>`;
+          }
+          html += `<text x="${cx}" y="${H - 6}" text-anchor="middle" fill="${isSel ? "#38BDF8" : "#94A3B8"}" font-size="12" font-weight="${isSel ? "700" : "500"}" class="mono">${shortLbl}</text>`;
+          html += `<title>${d.date}: всего ${d.total} (реализовано ${d.done}, идеи/в работе ${d.planned})</title>`;
+          html += `</g>`;
+        });
+
+        svg.innerHTML = html;
+        svg.querySelectorAll("g[data-date]").forEach((g) => {
+          g.addEventListener("click", () => {
+            const dt = g.dataset.date;
+            ui.dateFilter = ui.dateFilter === dt ? null : dt;
+            renderAll();
+          });
+        });
+
+        document.getElementById("timelineMeta").textContent =
+          `зелёный — реализовано · янтарный — идеи/в планах`;
+      }
+
+      function formatDateISO(dt) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, "0");
+        const d = String(dt.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function renderCalendar(all) {
+        const y = ui.calYear, m = ui.calMonth;
+        document.getElementById("calMonthLabel").textContent = `${MONTH_NAMES[m]} ${y}`;
+
+        const eventsByDay = {};
+        all.forEach((it) => {
+          (eventsByDay[it.createdAt] = eventsByDay[it.createdAt] || []).push(it);
+        });
+
+        const first = new Date(y, m, 1);
+        const startOffset = (first.getDay() + 6) % 7; // Monday = 0
+        const startDate = new Date(y, m, 1 - startOffset);
+
+        const cells = [];
+        for (let i = 0; i < 42; i++) {
+          const cur = new Date(startDate);
+          cur.setDate(startDate.getDate() + i);
+          const iso = formatDateISO(cur);
+          const inMonth = cur.getMonth() === m;
+          const isToday = iso === baseData.today;
+          const isSel = ui.dateFilter === iso;
+          const dayItems = eventsByDay[iso] || [];
+          const dots = dayItems.slice(0, 4).map((x) => `<span class="cal-dot" style="background:${STATUS_META[x.status].color}"></span>`).join("");
+          cells.push(`
+            <button type="button"
+              class="cal-day ${inMonth ? "" : "other-month"} ${isToday ? "today" : ""} ${isSel ? "selected" : ""}"
+              data-date="${iso}"
+              title="${iso}${dayItems.length ? ` — записей: ${dayItems.length}` : ""}">
+              <span>${cur.getDate()}</span>
+              <span class="cal-dots">${dots}</span>
+            </button>
+          `);
+        }
+
+        const grid = document.getElementById("calGrid");
+        grid.innerHTML = cells.join("");
+        grid.querySelectorAll("button[data-date]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const d = btn.dataset.date;
+            ui.dateFilter = ui.dateFilter === d ? null : d;
+            const parsed = new Date(d + "T00:00:00");
+            ui.calYear = parsed.getFullYear();
+            ui.calMonth = parsed.getMonth();
+            renderAll();
+          });
+        });
+
+        const sumEl = document.getElementById("calSummary");
+        if (ui.dateFilter) {
+          const list = eventsByDay[ui.dateFilter] || [];
+          sumEl.innerHTML = `
+            <span>Дата <strong class="mono">${ui.dateFilter}</strong>: найдено <strong>${list.length}</strong></span>
+            <button type="button" class="btn-ghost" id="btnClearCalDate" style="padding:3px 8px; font-size:12px;">Сбросить</button>
+          `;
+          document.getElementById("btnClearCalDate").addEventListener("click", () => {
+            ui.dateFilter = null;
+            renderAll();
+          });
+        } else {
+          const todayCount = (eventsByDay[baseData.today] || []).length;
+          sumEl.innerHTML = `
+            <span>Сегодня (<span class="mono">${baseData.today}</span>): ${todayCount} записей</span>
+            <button type="button" class="btn-ghost" id="btnJumpToday" style="padding:3px 8px; font-size:12px;">Фильтр сегодня</button>
+          `;
+          document.getElementById("btnJumpToday").addEventListener("click", () => {
+            ui.dateFilter = baseData.today;
+            ui.calYear = 2026;
+            ui.calMonth = 11;
+            renderAll();
+          });
+        }
+      }
+
+      function renderActiveChips() {
+        const wrap = document.getElementById("activeChips");
+        const chips = [];
+        if (ui.statusFilter !== "all") {
+          chips.push({ kind: "status", label: `Статус: ${STATUS_META[ui.statusFilter].label}` });
+        }
+        if (ui.categoryFilter) {
+          chips.push({ kind: "category", label: `Категория: ${ui.categoryFilter}` });
+        }
+        if (ui.dateFilter) {
+          chips.push({ kind: "date", label: `Дата: ${ui.dateFilter}` });
+        }
+        if (ui.search.trim()) {
+          chips.push({ kind: "search", label: `Поиск: «${ui.search.trim()}»` });
+        }
+        if (!chips.length) {
+          wrap.hidden = true;
+          wrap.innerHTML = "";
+          return;
+        }
+        wrap.hidden = false;
+        wrap.innerHTML = chips.map((c) => `
+          <span class="chip">
+            <span>${escapeHtml(c.label)}</span>
+            <button type="button" data-clear="${c.kind}" aria-label="Убрать фильтр">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </span>
+        `).join("") + `<button type="button" class="btn-ghost" id="btnClearAllFilters" style="font-size:12px; padding:3px 8px;">Сбросить всё</button>`;
+
+        wrap.querySelectorAll("button[data-clear]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.clear;
+            if (k === "status") ui.statusFilter = "all";
+            if (k === "category") ui.categoryFilter = null;
+            if (k === "date") ui.dateFilter = null;
+            if (k === "search") { ui.search = ""; document.getElementById("searchInput").value = ""; }
+            renderAll();
+          });
+        });
+        document.getElementById("btnClearAllFilters").addEventListener("click", () => {
+          ui.statusFilter = "all";
+          ui.categoryFilter = null;
+          ui.dateFilter = null;
+          ui.search = "";
+          document.getElementById("searchInput").value = "";
+          renderAll();
+        });
+      }
+
+      function renderItemsList(filtered) {
+        const container = document.getElementById("itemsContainer");
+        document.getElementById("listCountTitle").textContent = `Записи плана (${filtered.length})`;
+
+        if (!filtered.length) {
+          container.innerHTML = `<div class="empty-state">Нет записей под выбранные фильтры. Попробуй сбросить дату или статус.</div>`;
+          return;
+        }
+
+        if (!filtered.some((x) => x.id === ui.selectedId)) {
+          ui.selectedId = filtered[0].id;
+        }
+
+        const groups = {};
+        filtered.forEach((it) => {
+          const key = ui.groupBy === "date" ? it.createdAt : it.category;
+          (groups[key] = groups[key] || []).push(it);
+        });
+
+        const groupKeys = Object.keys(groups);
+        if (ui.groupBy === "date") groupKeys.sort((a, b) => b.localeCompare(a));
+
+        container.innerHTML = groupKeys.map((gk) => {
+          const list = groups[gk];
+          return `
+            <div class="group-block">
+              <div class="group-head">
+                <span>${escapeHtml(gk)}</span>
+                <span class="mono">${list.length}</span>
+              </div>
+              ${list.map((it) => {
+                const st = STATUS_META[it.status];
+                const pct = itemProgress(it);
+                const holeCount = (it.holes || []).length;
+                return `
+                  <button type="button"
+                    class="item-card ${it.id === ui.selectedId ? "selected" : ""}"
+                    data-id="${escapeHtml(it.id)}"
+                    style="--item-color:${st.color}">
+                    <div class="item-top">
+                      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="badge ${st.badgeClass}"><span class="badge-dot" style="background:${st.color}" aria-hidden="true"></span>${escapeHtml(st.label)}</span>
+                        ${it.substatus && it.status !== "done" ? `<span class="badge badge-designed">${escapeHtml(it.substatus)}</span>` : ""}
+                        ${holeCount ? `<span class="badge badge-hole">Дыры: ${holeCount}</span>` : ""}
+                      </div>
+                      <span class="item-id">${escapeHtml(it.id)} · ${escapeHtml(it.createdAt)}</span>
+                    </div>
+                    <h3 class="item-title">${escapeHtml(it.title)}</h3>
+                    <div class="item-meta-row">
+                      <div class="tag-row">
+                        ${(it.maps || []).map((mp) => `<span class="map-tag">${escapeHtml(mp)}</span>`).join("")}
+                      </div>
+                      <span class="mini-progress">
+                        <span class="mini-track"><span class="mini-fill" style="width:${pct}%"></span></span>
+                        <span class="mono tabular">${pct}%</span>
+                      </span>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }).join("");
+
+        container.querySelectorAll("button.item-card").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            ui.selectedId = btn.dataset.id;
+            renderItemsList(filtered);
+            renderDetail(filtered.find((x) => x.id === ui.selectedId));
+          });
+        });
+      }
+
+      function renderBlueprintSvg(tab) {
+        if (tab === "timeline") {
+          return {
+            svg: `
+              <svg class="blueprint-svg" viewBox="0 0 760 278" role="img" aria-label="Таймлайн синхронизации перебежки">
+                <rect x="0" y="0" width="760" height="278" rx="8" fill="#090D14"/>
+                <!-- Grid & axis -->
+                <line x1="112" y1="230" x2="740" y2="230" stroke="rgba(148,163,184,0.28)" stroke-width="1"/>
+                ${[0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8].map((s, idx) => {
+                  const x = 112 + (idx / 6) * 612;
+                  return `
+                    <line x1="${x}" y1="20" x2="${x}" y2="230" stroke="rgba(148,163,184,0.1)" stroke-dasharray="3 3"/>
+                    <text x="${x}" y="254" text-anchor="middle" fill="#94A3B8" font-size="14" class="mono">${s.toFixed(1)}s</text>
+                  `;
+                }).join("")}
+
+                <!-- Row 1: HE + Air-strafe cross -->
+                <text x="10" y="45" fill="#F1F5F9" font-size="14.5" font-weight="600">HE + Jump</text>
+                <rect x="112" y="26" width="114" height="28" rx="5" fill="rgba(56,189,248,0.22)" stroke="#38BDF8"/>
+                <text x="169" y="45" text-anchor="middle" fill="#E0F2FE" font-size="14.5">бросок HE</text>
+
+                <rect x="232" y="26" width="144" height="28" rx="5" fill="rgba(245,158,11,0.2)" stroke="#F59E0B"/>
+                <text x="304" y="45" text-anchor="middle" fill="#FEF3C7" font-size="14.5">полёт до etaDet</text>
+
+                <rect x="382" y="20" width="358" height="34" rx="5" fill="rgba(244,63,94,0.16)" stroke="#F43F5E" stroke-dasharray="4 2"/>
+                <text x="561" y="42" text-anchor="middle" fill="#FDA4AF" font-size="14.5">3D-пыль HE (1.35s, скрывает FoW)</text>
+
+                <rect x="364" y="60" width="214" height="26" rx="4" fill="rgba(16,185,129,0.28)" stroke="#10B981"/>
+                <text x="471" y="78" text-anchor="middle" fill="#D1FAE5" font-size="14.5" font-weight="600">air-strafe дуга A/D</text>
+
+                <!-- Row 2: Smoke cross -->
+                <text x="10" y="133" fill="#F1F5F9" font-size="14.5" font-weight="600">Cross Smoke</text>
+                <rect x="112" y="114" width="224" height="28" rx="5" fill="rgba(56,189,248,0.2)" stroke="#38BDF8"/>
+                <text x="224" y="133" text-anchor="middle" fill="#E0F2FE" font-size="14.5">бросок + раскрытие смока</text>
+                <rect x="344" y="114" width="396" height="28" rx="5" fill="rgba(148,163,184,0.22)" stroke="#CBD5E1"/>
+                <text x="542" y="133" text-anchor="middle" fill="#F1F5F9" font-size="14.5">1–2 CT бегут без урона / скрыто кол-во</text>
+
+                <!-- Row 3: Pure Jump-Strafe -->
+                <text x="10" y="195" fill="#F1F5F9" font-size="14.5" font-weight="600">Без гранат</text>
+                <rect x="112" y="176" width="196" height="28" rx="5" fill="rgba(249,115,22,0.2)" stroke="#F97316"/>
+                <text x="210" y="195" text-anchor="middle" fill="#FFEDD5" font-size="14.5">разбег (нож) → takeoff</text>
+                <rect x="314" y="176" width="256" height="28" rx="5" fill="rgba(16,185,129,0.22)" stroke="#10B981"/>
+                <text x="442" y="195" text-anchor="middle" fill="#D1FAE5" font-size="14.5">дуга A/D + crouch + faceAway</text>
+              </svg>
+            `,
+            caption: "Синхронизация по etaDet гарантирует выход CT за ~12 тиков до взрыва HE и вход в центр щели уже под пылевым облаком."
+          };
+        }
+
+        return {
+          svg: `
+            <svg class="blueprint-svg" viewBox="0 0 760 272" role="img" aria-label="2D-схема перебежки со стрейфами и пылевым облаком HE">
+              <defs>
+                <radialGradient id="heDustGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.48"/>
+                  <stop offset="55%" stop-color="#94A3B8" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#94A3B8" stop-opacity="0"/>
+                </radialGradient>
+                <marker id="arrowGreen" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                  <polygon points="0 0, 7 3.5, 0 7" fill="#10B981"/>
+                </marker>
+                <marker id="arrowRed" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                  <polygon points="0 0, 7 3.5, 0 7" fill="#F43F5E"/>
+                </marker>
+              </defs>
+              <rect x="0" y="0" width="760" height="272" rx="8" fill="#090D14"/>
+
+              <!-- Walls forming a gap -->
+              <rect x="210" y="30" width="28" height="90" rx="4" fill="#1E293B" stroke="#475569"/>
+              <rect x="210" y="170" width="28" height="70" rx="4" fill="#1E293B" stroke="#475569"/>
+              <text x="224" y="20" text-anchor="middle" fill="#B4C0D0" font-size="15">косяки проёма</text>
+
+              <!-- T Sniper Vision Cone blocked by HE dust -->
+              <polygon points="620,144 308,112 308,176" fill="rgba(244,63,94,0.12)"/>
+              <line x1="620" y1="144" x2="322" y2="144" stroke="#F43F5E" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrowRed)"/>
+              <circle cx="630" cy="144" r="10" fill="#F59E0B"/>
+              <text x="630" y="176" text-anchor="middle" fill="#FDE68A" font-size="15" font-weight="700">T AWP (Suicide)</text>
+              <text x="492" y="118" text-anchor="middle" fill="#FDA4AF" font-size="15">FoW перекрыт 3D-пылью HE</text>
+
+              <!-- HE Dust Cloud -->
+              <circle cx="284" cy="144" r="56" fill="url(#heDustGrad)" stroke="rgba(245,158,11,0.55)" stroke-dasharray="4 3"/>
+              <circle cx="284" cy="144" r="5" fill="#F97316"/>
+              <text x="284" y="222" text-anchor="middle" fill="#FDBA74" font-size="15" font-weight="600">взрыв HE · 3D облако 1.35s</text>
+
+              <!-- CT Spawn -> BeforePt -> Air-Strafe Arc -> AfterPt -->
+              <circle cx="95" cy="208" r="8" fill="#38BDF8"/>
+              <text x="95" y="236" text-anchor="middle" fill="#BAE6FD" font-size="15" font-weight="700">CT (B)</text>
+
+              <circle cx="156" cy="186" r="5" fill="#38BDF8" fill-opacity="0.6"/>
+              <text x="120" y="168" text-anchor="middle" fill="#B4C0D0" font-size="15">beforePt</text>
+
+              <path d="M 95 208 L 156 186 L 192 162" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="3 2"/>
+              <circle cx="192" cy="162" r="4.5" fill="#10B981"/>
+              <text x="156" y="140" text-anchor="middle" fill="#A7F3D0" font-size="15">takeoff</text>
+
+              <!-- Air-strafe curve -->
+              <path d="M 192 162 Q 230 124 242 82" fill="none" stroke="#10B981" stroke-width="2.6" marker-end="url(#arrowGreen)"/>
+              <circle cx="246" cy="70" r="5.5" fill="#10B981"/>
+              <text x="352" y="56" text-anchor="middle" fill="#6EE7B7" font-size="15" font-weight="700">afterPt (в укрытии)</text>
+              <text x="108" y="96" text-anchor="middle" fill="#A7F3D0" font-size="15">air-strafe A/D + faceAway</text>
+            </svg>
+          `,
+          caption: "CT доходит до beforePt, синхронизируется с взрывом HE (etaDet - 12 тиков) и пропрыгивает щель по кривой air-strafe за дальнее укрытие."
+        };
+      }
+
+      function renderDetail(item) {
+        const panel = document.getElementById("detailPanel");
+        if (!item) {
+          panel.innerHTML = `<div class="empty-state">Выбери запись слева или добавь новую идею кнопкой сверху.</div>`;
+          return;
+        }
+        const st = STATUS_META[item.status];
+        const pct = itemProgress(item);
+
+        const blueprintHtml = item.hasBlueprint ? (() => {
+          const bp = renderBlueprintSvg(ui.blueprintTab);
+          return `
+            <section class="detail-section">
+              <h3 class="sec-title"><span>Схема механики</span><span class="panel-meta">интерактивный обзор</span></h3>
+              <div class="blueprint-card">
+                <div class="blueprint-tabs">
+                  <button type="button" class="bp-tab ${ui.blueprintTab === "spatial" ? "active" : ""}" data-bp="spatial">2D-схема проёма + air-strafe</button>
+                  <button type="button" class="bp-tab ${ui.blueprintTab === "timeline" ? "active" : ""}" data-bp="timeline">Таймлайн синхронизации (0.0 → 1.8s)</button>
+                </div>
+                ${bp.svg}
+                <div class="bp-caption">${escapeHtml(bp.caption)}</div>
+              </div>
+            </section>
+          `;
+        })() : "";
+
+        const holesHtml = (item.holes && item.holes.length) ? `
+          <section class="detail-section">
+            <h3 class="sec-title">
+              <span>Найденные дыры и подводные камни (${item.holes.length})</span>
+              <span class="panel-meta">аудит по коду</span>
+            </h3>
+            <div class="holes-list">
+              ${item.holes.map((h) => `
+                <div class="hole-card ${h.severity === "warn" ? "warn" : ""}">
+                  <div class="hole-head">
+                    <span class="hole-title">${escapeHtml(h.title)}</span>
+                    <span class="sev-pill ${h.severity === "crit" ? "sev-crit" : "sev-warn"}">${h.severity === "crit" ? "Критично" : "Важно"}</span>
+                  </div>
+                  ${h.location ? `<div class="hole-loc">${escapeHtml(h.location)}</div>` : ""}
+                  <p class="hole-desc">${escapeHtml(h.description)}</p>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+        ` : "";
+
+        const checklistHtml = (item.checklist && item.checklist.length) ? `
+          <section class="detail-section">
+            <h3 class="sec-title">
+              <span>Проект реализации и этапы (${item.checklist.filter((c) => c.done).length}/${item.checklist.length})</span>
+              <span class="mono tabular panel-meta">${pct}%</span>
+            </h3>
+            ${item.reuse && item.reuse.length ? `
+              <div class="code-chips">
+                ${item.reuse.map((fn) => `<span class="code-chip">${escapeHtml(fn)}</span>`).join("")}
+              </div>
+            ` : ""}
+            <div class="checklist">
+              ${item.checklist.map((c) => `
+                <label class="check-row ${c.done ? "checked" : ""}">
+                  <input type="checkbox" data-check-id="${escapeHtml(c.id)}" ${c.done ? "checked" : ""}>
+                  <span>${escapeHtml(c.text)}</span>
+                </label>
+              `).join("")}
+            </div>
+            ${item.acceptance ? `
+              <div class="prose-card" style="margin-top:10px;">
+                <p><strong>Критерий приёмки:</strong> ${escapeHtml(item.acceptance)}</p>
+              </div>
+            ` : ""}
+          </section>
+        ` : "";
+
+        panel.innerHTML = `
+          <div class="detail-head">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+                <span class="badge ${st.badgeClass}">${escapeHtml(st.label)}</span>
+                ${item.substatus && item.status !== "done" ? `<span class="badge badge-designed">${escapeHtml(item.substatus)}</span>` : ""}
+                <span class="tag-row">${(item.maps || []).map((mp) => `<span class="map-tag">${escapeHtml(mp)}</span>`).join("")}</span>
+              </div>
+              <span class="item-id">${escapeHtml(item.id)} · добавлено ${escapeHtml(item.createdAt)}</span>
+            </div>
+
+            <h2 class="detail-title">${escapeHtml(item.title)}</h2>
+
+            <div class="detail-controls">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <label for="detailStatusSelect" style="font-size:12px; color:var(--text-secondary);">Метка статуса:</label>
+                <select id="detailStatusSelect" class="status-select">
+                  ${STATUS_ORDER.map((k) => `<option value="${k}" ${item.status === k ? "selected" : ""}>${escapeHtml(STATUS_META[k].label)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="mini-progress" style="margin-left:0;">
+                <span style="font-size:12px; color:var(--text-secondary);">Готовность</span>
+                <span class="mini-track" style="width:92px;"><span class="mini-fill" style="width:${pct}%; background:${st.color}"></span></span>
+                <span class="mono tabular" style="font-weight:700;">${pct}%</span>
+              </div>
+            </div>
+          </div>
+
+          <section class="detail-section">
+            <h3 class="sec-title"><span>Суть и контекст</span><span class="panel-meta">${escapeHtml(item.category)}</span></h3>
+            <div class="prose-card">
+              ${(item.summary || []).map((p) => `<p>${escapeHtml(p)}</p>`).join("")}
+            </div>
+          </section>
+
+          ${blueprintHtml}
+          ${holesHtml}
+          ${checklistHtml}
+
+          ${item.files && item.files.length ? `
+            <section class="detail-section">
+              <h3 class="sec-title"><span>Затрагиваемые файлы</span></h3>
+              <div class="code-chips">
+                ${item.files.map((f) => `<span class="code-chip">${escapeHtml(f)}</span>`).join("")}
+              </div>
+            </section>
+          ` : ""}
+
+          <section class="detail-section">
+            <h3 class="sec-title"><span>Заметка владельца</span><span class="panel-meta">автосохранение</span></h3>
+            <textarea class="notes-area" id="ownerNoteArea" placeholder="Добавь комментарий или ссылку на раунд Mirage...">${escapeHtml(item.ownerNote || "")}</textarea>
+          </section>
+        `;
+
+        // Bind events inside detail panel
+        document.getElementById("detailStatusSelect").addEventListener("change", (e) => {
+          const ov = userState.overrides[item.id] || (userState.overrides[item.id] = {});
+          ov.status = e.target.value;
+          ov.updatedAt = baseData.today;
+          saveUserState();
+          renderAll();
+          showToast(`Статус обновлён: ${STATUS_META[e.target.value].label}`);
+        });
+
+        panel.querySelectorAll(".bp-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            ui.blueprintTab = btn.dataset.bp;
+            renderDetail(getAllItems().find((x) => x.id === ui.selectedId));
+          });
+        });
+
+        panel.querySelectorAll("input[data-check-id]").forEach((cb) => {
+          cb.addEventListener("change", () => {
+            const ov = userState.overrides[item.id] || (userState.overrides[item.id] = {});
+            ov.checklist = ov.checklist || {};
+            ov.checklist[cb.dataset.checkId] = cb.checked;
+            ov.updatedAt = baseData.today;
+            saveUserState();
+            renderAll();
+          });
+        });
+
+        let noteTimer = null;
+        document.getElementById("ownerNoteArea").addEventListener("input", (e) => {
+          clearTimeout(noteTimer);
+          noteTimer = setTimeout(() => {
+            const ov = userState.overrides[item.id] || (userState.overrides[item.id] = {});
+            ov.ownerNote = e.target.value;
+            saveUserState();
+          }, 250);
+        });
+      }
+
+      function renderAll() {
+        const all = getAllItems();
+        const filtered = getFilteredItems(all);
+        renderStatusFilterBar(all);
+        renderDonut(all);
+        renderCategoryBars(all);
+        renderTimelineChart(all);
+        renderCalendar(all);
+        renderActiveChips();
+        renderItemsList(filtered);
+        renderDetail(filtered.find((x) => x.id === ui.selectedId) || filtered[0] || null);
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove("show"), 2400);
+      }
+
+      // Global controls
+      document.getElementById("buildShaPill").textContent = "SHA: " + baseData.buildSha.slice(0, 8);
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        ui.search = e.target.value;
+        renderAll();
+      });
+
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".seg-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          ui.groupBy = btn.dataset.group;
+          renderAll();
+        });
+      });
+
+      document.getElementById("calPrev").addEventListener("click", () => {
+        ui.calMonth--;
+        if (ui.calMonth < 0) { ui.calMonth = 11; ui.calYear--; }
+        renderCalendar(getAllItems());
+      });
+
+      document.getElementById("calNext").addEventListener("click", () => {
+        ui.calMonth++;
+        if (ui.calMonth > 11) { ui.calMonth = 0; ui.calYear++; }
+        renderCalendar(getAllItems());
+      });
+
+      // Modal Add
+      const modalAdd = document.getElementById("modalAdd");
+      const openAdd = () => {
+        modalAdd.hidden = false;
+        document.getElementById("fTitle").focus();
+      };
+      const closeAdd = () => { modalAdd.hidden = true; };
+      document.getElementById("btnAddEntry").addEventListener("click", openAdd);
+      document.getElementById("closeModalAdd").addEventListener("click", closeAdd);
+      document.getElementById("cancelModalAdd").addEventListener("click", closeAdd);
+
+      document.getElementById("formAddEntry").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("fTitle").value.trim();
+        if (!title) return;
+        const status = document.getElementById("fStatus").value;
+        const createdAt = document.getElementById("fDate").value || baseData.today;
+        const category = document.getElementById("fCategory").value;
+        const maps = document.getElementById("fMaps").value.split(",").map((s) => s.trim()).filter(Boolean);
+        const note = document.getElementById("fSummary").value.trim();
+        const newId = "USR-" + String(Date.now()).slice(-4);
+
+        userState.added.unshift({
+          id: newId,
+          title,
+          status,
+          substatus: status === "idea" ? "Записано" : "",
+          category,
+          maps: maps.length ? maps : ["Mirage", "Ancient"],
+          createdAt,
+          updatedAt: createdAt,
+          hasBlueprint: false,
+          summary: [note || "Добавлено вручную в дорожную карту."],
+          holes: [],
+          reuse: [],
+          files: [],
+          checklist: [{ id: newId + "-1", text: "Разобрать детали и требования перед реализацией", done: false }],
+          acceptance: "",
+          ownerNote: note
+        });
+        saveUserState();
+        ui.selectedId = newId;
+        ui.statusFilter = "all";
+        ui.categoryFilter = null;
+        ui.dateFilter = null;
+        document.getElementById("formAddEntry").reset();
+        document.getElementById("fDate").value = baseData.today;
+        closeAdd();
+        renderAll();
+        showToast(`Добавлена запись ${newId}`);
+      });
+
+      // Modal Sources
+      const modalSources = document.getElementById("modalSources");
+      document.getElementById("sourcesList").innerHTML = baseData.externalSources.map((src) => `
+        <div class="source-item">
+          <div style="font-weight:600; margin-bottom:4px;">${escapeHtml(src.title)}</div>
+          <div class="source-path">${escapeHtml(src.path)}</div>
+          <p class="source-desc">${escapeHtml(src.note)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("btnSources").addEventListener("click", () => { modalSources.hidden = false; });
+      document.getElementById("closeModalSources").addEventListener("click", () => { modalSources.hidden = true; });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          modalAdd.hidden = true;
+          modalSources.hidden = true;
+        }
+      });
+
+      // Export JSON
+      document.getElementById("btnExport").addEventListener("click", async () => {
+        const payload = {
+          ...baseData,
+          exportedAt: new Date().toISOString(),
+          items: getAllItems()
+        };
+        const text = JSON.stringify(payload, null, 2);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          }
+        } catch (e) {}
+        const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sim-cs2-roadmap-${baseData.today}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("JSON дорожной карты скачан и скопирован");
+      });
+
+      updateDirtyBadge();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

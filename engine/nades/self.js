@@ -2,11 +2,11 @@
 var nadeFlags = {};
 var comboCd = {}; // раздел 11.1: кулдаун комбо-гранаты на конкретного замеченного врага
 function antiEco(team){
-  var me = teamEco[team], en = teamEco[team === "CT" ? "T" : "CT"];
+  var me = teamEco[team];
   // не "знаем" чужой закуп, а читаем: по оружию, которое реально увидели
   // (первые контакты), иначе — по оценке денег до раунда
   var R = teamIntel[team] && teamIntel[team].buy;
-  var enEco = R && R.n >= 1 ? R.read === "eco" : !!(me && me.enemyGuess && me.enemyGuess.eco);
+  var enEco = (R && R.read) ? R.read === "eco" : !!(me && me.enemyGuess && me.enemyGuess.eco);
   return !!(me && (me.roundType === "full" || me.roundType === "half" || me.roundType === "force") && enEco);   // (v559) и форс: винтовки есть — есть что отдать
 }
 // (13) инфа о закупе врага по первым контактам: увидели — запомнили, с чем он.
@@ -24,14 +24,19 @@ function buyReadSee(team, eid, by){
   R.seen[eid] = k || "pistol"; R.n++;
   if(!W) R.pistols++; else if(W.price >= 2000) R.rifles++; else R.smg++;
   var prev = R.read;
-  if(R.rifles >= 1 || (R.smg + R.rifles >= 2)) R.read = "buy";
-  else if(R.pistols >= 2) R.read = "eco";
+  var gEco = !!(teamEco[team] && teamEco[team].enemyGuess && teamEco[team].enemyGuess.eco);
+  if(R.rifles >= 2 || (R.rifles >= 1 && R.smg >= 1) || (R.rifles >= 1 && !gEco && R.pistols === 0) || (R.smg >= 2)) R.read = "buy";
+  else if(R.pistols >= 2 && R.rifles === 0) R.read = "eco";
+  else if(R.rifles === 1 && (gEco || R.pistols >= 1)) R.read = "force";
   else if(R.pistols >= 1 && R.n === 1) R.read = R.read || null;
   if(R.read && R.read !== prev){
     var mate = bots.filter(function(o){ return o.team === team && o.alive; })[0];
-    if(mate) voiceLog(team, "buy"+R.read, mate.id, R.read === "eco" ? "у них пистолеты ("+R.pistols+" видели) — эко, не лезем в упор, держим дистанцию"
-      : "у них закуп — у "+eid+" "+(W ? W.name : "винтовка"));
-    logEvent(team+": закуп врага по контактам — "+(R.read === "eco" ? "эко" : "закуп")+" (видели: "+R.n+", винтовок "+R.rifles+", пистолетов "+R.pistols+")");
+    var rMsg = R.read === "eco" ? "у них пистолеты ("+R.pistols+" видели) — эко, не лезем в упор, держим дистанцию"
+      : R.read === "force" ? "у "+eid+" "+(W ? W.name : "винтовка")+" — похоже форс/сейв"
+      : "у них закуп — у "+eid+" "+(W ? W.name : "винтовка");
+    if(mate) voiceLog(team, "buy"+R.read, mate.id, rMsg);
+    var rLbl = R.read === "eco" ? "эко" : R.read === "force" ? "форс/сейв" : "закуп";
+    logEvent(team+": закуп врага по контактам — "+rLbl+" (видели: "+R.n+", винтовок "+R.rifles+", пистолетов "+R.pistols+")");
   }
 }
 function nadeCombos(){
@@ -111,9 +116,18 @@ function selfHyps(b, fn){
 // (v245) раньше — только когда носитель уже стоит на сайте: он сразу ставил бомбу, смок не успевал ни разу
 function selfPlantSmoke(b){
   if(b.team !== "T" || b.nades.smoke <= 0 || !bomb || bomb.state !== "carried" || !bomb.carrier || !bomb.carrier.alive) return false;
-  if(typeof npCanUse === "function" && !npCanUse(b, "smoke", "now", null)) return false;
+  var npMom = typeof npMomentNow === "function" ? npMomentNow(b) : "now";
+  if(typeof npCanUse === "function" && !npCanUse(b, "smoke", npMom, null)) return false;
   var tt = teamTac.T, k = tt && tt.site; if(!k || !SITES[k] || tt.phase !== "execute" || nadeFlags["plantSmoke"+k]) return false;
+  if(typeof EXU !== "undefined" && EXU && EXU.items){
+    var hasComboSmoke = Object.keys(EXU.items).some(function(ek){
+      var it = EXU.items[ek];
+      return it && it.site === k && it.type === "smoke" && (it.state === "assigned" || it.state === "flying" || it.state === "forming" || it.state === "ready");
+    });
+    if(hasComboSmoke) return false;
+  }
   var p = {x:SITES[k].x, y:SITES[k].y}, c = bomb.carrier;
+  if(smokeCovered(p.x, p.y, b.team, SITES[k].z)) return false;
   if(DM.hypot(c.x-p.x, c.y-p.y) > NADE_THROW_RANGE || DM.hypot(b.x-p.x, b.y-p.y) > NADE_THROW_RANGE) return false;
   if(smokes.some(function(q){ return DM.hypot(q.x-p.x, q.y-p.y) < smokeRadiusNow(q); })) return false;
   var seen = null;
@@ -238,7 +252,7 @@ function nadeReact(){
       var th = bots.filter(function(b){ return b.alive && b.team === team && b.nades && b.nades.he > 0 && !b.nadeTask && !b._sawEnemy &&
         DM.hypot(b.x-lo.x, b.y-lo.y) > 150 && DM.hypot(b.x-lo.x, b.y-lo.y) < NADE_THROW_RANGE && !hasLOS(b.x, b.y, lo.x, lo.y, b.z); })[0];
       if(th && assignNade(th, "he", {x:lo.x, y:lo.y}, "HE добить "+eH, {now:true, eid:eH}).ok){ nadeSetHeDone(h, true);
-        voiceLog(team, "hefin"+eH, th.id, eH+" на "+h.hp+" за углом — HE"); }
+        voiceLog(team, "hefin"+eH, th.id, "лоу за углом — кидаю HE"); }
     }
   });
   // (v419) «молотов на раш» (видели / слышали T у входа на сайт → ближайший CT молотов во вход) — теперь в «задержать гранатой»

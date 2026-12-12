@@ -44,16 +44,44 @@ function drawLayers(K){
     ctx.restore();
   }
   // оружие, пистолеты, гранаты, дефьюз-кит на земле — реальные SVG-силуэты из набора киллфида/гранат
+  var deadPts = bots.filter(function(b){ return !b.alive; });
+  var placed = [];
+  var giPos = function(G){
+    var dx = G.x, dy = G.y, idx = placed.length;
+    var minDead = 15 / view.scale, minItem = 12 / view.scale, pushD = 16 / view.scale;
+    for(var it = 0; it < 2; it++){
+      var hit = false;
+      for(var di = 0; di < deadPts.length; di++){
+        var dp = deadPts[di], ddx = dx - dp.x, ddy = dy - dp.y, dd = Math.hypot(ddx, ddy);
+        if(dd < minDead){
+          var ang = dd > 0.5 ? Math.atan2(ddy, ddx) : (idx * 2.1 + 0.7);
+          dx = dp.x + Math.cos(ang) * pushD;
+          dy = dp.y + Math.sin(ang) * pushD;
+          hit = true;
+        }
+      }
+      for(var pi = 0; pi < placed.length; pi++){
+        var pp = placed[pi], pdx = dx - pp.x, pdy = dy - pp.y, pd = Math.hypot(pdx, pdy);
+        if(pd < minItem){
+          var ang2 = pd > 0.5 ? Math.atan2(pdy, pdx) : (idx * 2.1 + 1.4);
+          dx += Math.cos(ang2) * (minItem - pd + 2 / view.scale);
+          dy += Math.sin(ang2) * (minItem - pd + 2 / view.scale);
+          hit = true;
+        }
+      }
+      if(!hit) break;
+    }
+    placed.push({x: dx, y: dy});
+    return {x: dx, y: dy};
+  };
   var giDraw = function(G, kind, col){
     var im = typeof radarIcon === "function" ? radarIcon(kind, G.key, col) : null;
     if(!im || !im.complete || !im.naturalWidth || !im._ar) return false;
-    var baseH = kind === "nade" ? 12 : kind === "kit" ? 11 : kind === "pistol" ? 9 : 10.5;
+    var baseH = kind === "nade" ? 13 : kind === "kit" ? 11 : kind === "pistol" ? 9 : 10.5;
     var H = baseH / view.scale, maxW = (kind === "w" ? 26 : kind === "nade" ? 14 : 16) / view.scale;
     var W = Math.min(H * im._ar, maxW); H = W / im._ar;
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.95)"; ctx.shadowBlur = 4; ctx.shadowOffsetY = 1;
-    ctx.drawImage(im, G.x - W/2, G.y - H/2, W, H);
-    ctx.restore();
+    var p = giPos(G);
+    ctx.drawImage(im, p.x - W/2, p.y - H/2, W, H);
     return true;
   };
   groundWeapons.forEach(function(G){
@@ -68,7 +96,8 @@ function drawLayers(K){
       ctx.save(); var rk = 4/view.scale; ctx.fillStyle = "rgba(90,160,230,0.9)"; ctx.fillRect(G.x-rk, G.y-rk, rk*2, rk*2); ctx.restore();
       return;
     }
-    var nCol = G.kind === "nade" ? ((typeof NADE_ICON_FILL !== "undefined" && NADE_ICON_FILL[G.key]) || "#eef0e8") : "#eef0e8";
+    var nk = G.kind === "nade" ? (typeof nadeImgKey === "function" ? nadeImgKey(G.key) : G.key) : "";
+    var nCol = G.kind === "nade" ? ((typeof NADE_ICON_FILL !== "undefined" && NADE_ICON_FILL[nk]) || "#eef0e8") : "#eef0e8";
     if(giDraw(G, G.kind === "nade" ? "nade" : "pistol", nCol)) return;
     ctx.save(); ctx.fillStyle = "rgba(210,210,200,0.85)"; ctx.beginPath(); ctx.arc(G.x, G.y, 3/view.scale, 0, Math.PI*2); ctx.fill(); ctx.restore();
   });
@@ -97,12 +126,43 @@ function drawLayers(K){
     ctx.font = (11/view.scale)+"px 'IBM Plex Mono',monospace"; ctx.textAlign = "center";
     FREEZE_FX.forEach(function(F){ var a = byId[F.from]; if(!a) return; var nm = WEAPONS[F.key] ? WEAPONS[F.key].name : F.key;
       if(F.kind === "drop" && byId[F.to]){ var c = byId[F.to];
-        ctx.strokeStyle = "rgba(255,230,150,0.9)"; ctx.lineWidth = 1.5/view.scale; ctx.setLineDash([4/view.scale, 3/view.scale]);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = "rgba(255,230,150,0.95)"; ctx.fillText("дроп "+nm, (a.x+c.x)/2, (a.y+c.y)/2 - 6/view.scale);
+        var durD = F.dur || 54, pD = F.delivered ? 1 : Math.max(0, Math.min(1, (tick - F.t) / durD));
+        var x0 = F.fx != null ? F.fx : a.x, y0 = F.fy != null ? F.fy : a.y, x1 = F.tx != null ? F.tx : c.x, y1 = F.ty != null ? F.ty : c.y;
+        ctx.strokeStyle = pD < 1 ? "rgba(255,214,102,0.92)" : "rgba(255,230,150,0.55)"; ctx.lineWidth = 1.5/view.scale; ctx.setLineDash([4/view.scale, 3/view.scale]);
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+        if(pD < 1){
+          var lx = x0 + (x1 - x0)*pD, ly = y0 + (y1 - y0)*pD - Math.sin(pD * Math.PI) * (9 / view.scale);
+          ctx.fillStyle = "#ffd666";
+          ctx.fillRect(lx - 4/view.scale, ly - 2/view.scale, 8/view.scale, 4/view.scale);
+          ctx.fillStyle = "rgba(255,238,175,0.98)"; ctx.fillText("дроп "+nm, lx, ly - 7/view.scale);
+        } else {
+          ctx.fillStyle = "rgba(255,230,150,0.8)"; ctx.fillText("дроп "+nm, (x0+x1)/2, (y0+y1)/2 - 6/view.scale);
+        }
       } else if(F.kind === "throw"){ ctx.fillStyle = "rgba(220,220,220,0.85)"; ctx.fillText("выкинул "+nm, a.x, a.y + 18/view.scale); }
       else if(F.kind === "sell"){ ctx.fillStyle = "rgba(150,220,140,0.9)"; ctx.fillText("продал "+nm, a.x, a.y + 18/view.scale); }   // (v334, М59)
     });
+  }
+  if(typeof view === "object" && view && view.econSelNade && view.econSelNade.round === roundNum && view.econSelNade.from){
+    var esn = view.econSelNade, sE = 1/view.scale, fxE = esn.from.x, fyE = esn.from.y;
+    ctx.save();
+    if(esn.to){
+      var txE = esn.to.x, tyE = esn.to.y;
+      ctx.strokeStyle = "rgba(255,214,102,0.88)"; ctx.lineWidth = 2*sE; ctx.setLineDash([6*sE, 4*sE]);
+      ctx.beginPath(); ctx.moveTo(fxE, fyE); ctx.lineTo(txE, tyE); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = "rgba(130,220,255,0.95)"; ctx.lineWidth = 2*sE;
+      ctx.beginPath(); ctx.arc(txE, tyE, 9*sE, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "rgba(130,220,255,0.22)"; ctx.fill();
+    }
+    ctx.strokeStyle = "#ffd666"; ctx.lineWidth = 2.4*sE;
+    ctx.beginPath(); ctx.arc(fxE, fyE, 10*sE, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle = "#ffd666"; ctx.beginPath(); ctx.arc(fxE, fyE, 3.2*sE, 0, Math.PI*2); ctx.fill();
+    ctx.font = "600 "+(10*sE)+"px 'IBM Plex Mono',monospace"; ctx.textAlign = "center";
+    var lblE = (esn.owner ? esn.owner + " · " : "") + (esn.type || "nade") + (esn.dest ? " → " + esn.dest : "");
+    ctx.fillStyle = "rgba(12,15,11,0.85)";
+    var twE = ctx.measureText(lblE).width + 10*sE;
+    ctx.fillRect(fxE - twE/2, fyE - 26*sE, twE, 14*sE);
+    ctx.fillStyle = "#ffd666"; ctx.fillText(lblE, fxE, fyE - 16*sE);
+    ctx.restore();
   }
 }
 

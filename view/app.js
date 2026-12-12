@@ -154,6 +154,14 @@ function sndBombStopPlant(){
     SND.plantNodes = null;
   }
 }
+function sndRoundWin(winner){
+  if(!SND.on || !SND.ctx || SND.muteBench || (typeof RP !== "undefined" && RP.on)) return;
+  if(winner !== "CT" && winner !== "T") return;
+  var rk = matchNum + ":" + roundNum;
+  if(SND._winKey === rk) return;
+  SND._winKey = rk;
+  sndPlay(winner === "CT" ? "round_ctwin" : "round_twin", 0.55, 0);
+}
 function sndBomb(kind, x, y){
   if(kind === "stopPlant"){ sndBombStopPlant(); return; }
   var g = sndGain(x, y, SND_R.bomb); if(!g) return;
@@ -223,9 +231,11 @@ function sndDedup(E){
   var rk = matchNum + ":" + roundNum;
   if(rk !== SND_LAST_KEY || tick < SND_LAST_TICK || SND_SEEN_N > 256){ SND_SEEN = {}; SND_SEEN_N = 0; SND_LAST_KEY = rk; }
   SND_LAST_TICK = tick;
-  var x = typeof E[5] === "number" ? Math.round(E[5]/16) : (E[5] && typeof E[5].x === "number" ? Math.round(E[5].x/16) : 0);
-  var y = typeof E[6] === "number" ? Math.round(E[6]/16) : (E[5] && typeof E[5].y === "number" ? Math.round(E[5].y/16) : 0);
-  var k = rk + ":" + E[2] + ":" + E[1] + ":" + x + ":" + y;
+  var sub = typeof E[5] === "string" ? E[5] : "";
+  var xi = sub ? 6 : 5, yi = sub ? 7 : 6;
+  var x = typeof E[xi] === "number" ? Math.round(E[xi]/16) : (E[xi] && typeof E[xi].x === "number" ? Math.round(E[xi].x/16) : 0);
+  var y = typeof E[yi] === "number" ? Math.round(E[yi]/16) : (E[xi] && typeof E[xi].y === "number" ? Math.round(E[xi].y/16) : 0);
+  var k = rk + ":" + E[2] + ":" + E[1] + ":" + sub + ":" + x + ":" + y;
   if(SND_SEEN[k]) return true;
   SND_SEEN[k] = 1; SND_SEEN_N++;
   return false;
@@ -240,7 +250,7 @@ function showSync(){
       }
       else if(E[0] === "banner") showBanner(E[1], E[2], E[3]);
       else if(E[0] === "sideSwap"){ plSelected = null; showBanner(E[1], null, 3000); }
-      else if(E[0] === "roundCard") showRoundCard(E[1], E[2], E[3]);
+      else if(E[0] === "roundCard"){ showRoundCard(E[1], E[2], E[3]); if(E[1]) sndRoundWin(E[1]); }
       else if(E[0] === "bombBoom") hudBombBoom();
       else if(E[0] === "buyShow"){ if(typeof buyShowStart === "function") buyShowStart(E[1], E[2]); }
       else if(E[0] === "bombPulse") hudBombPulse(E[1]);
@@ -261,9 +271,9 @@ function showSync(){
 // разминка, песочница, демо, новый матч / раунд, отметка (M), перемотка, повтор, пауза-таймаут, серия, хайлайты. Ни один режим не идёт
 // (WK_IDLE_MS подряд) — снимок страницы обратно в Worker (restore, со снимками перемотки). Редакторы карты, правки карты из базы страницы —
 // меняют данные карты, которых нет в снимке: симуляция остаётся на странице до перезагрузки (WK.stay — причина)
-var WK = {on: false, w: null, F: null, busy: false, pend: 0, cb: null, hand: false, after: [], stay: "", idle: 0, local: false, fresh: true, epoch: -1, seq: 0, resync: false, meta: null, metaOk: null, metaDiff: null, booted: false};
+var WK = {on: false, w: null, F: null, busy: false, pend: 0, cb: null, hand: false, after: [], stay: "", idle: 0, local: false, fresh: true, epoch: -1, seq: 0, resync: false, meta: null, metaOk: null, metaDiff: null, booted: false, onAutosave: null};
 var WK_IDLE_MS = 1000;   // проектное число: пауза без режимов до возврата в Worker (чтобы цепочка «кнопка → режим» не возвращалась на полпути)
-var WK_VIEW = /^(chk(Los|Tracers|Sound|Calls|Roam|Paths|Prob|Why|LookDbg|TeamDbg|Outline|Walls|Heights|Cover|Wallbang|Vis|Zones|Points|Danger|Navmesh|Portals|Rp|PerfHud|Pip)|btnPause|inpMatchNum|inpFpsCustom|selRp|selHud|selFpsCap|selQual|selDprCap|selPipSrc|pipSel|pipClose|btnModeStd|btnModeBlast|btnBlastExit|btnBlastPause|btnBlastPerf|chkBlastAds|btnSnd|sndVol|btnObs|btnObsMap|btn3d|v3[A-Za-z]+|btnExportProject|btnPerfReset|btnMarks|mkLX|mkX)$/;
+var WK_VIEW = /^(chk(Los|Tracers|Sound|Calls|Roam|Paths|Prob|Why|LookDbg|TeamDbg|Outline|Walls|Heights|Cover|Wallbang|Vis|Zones|Points|Danger|Navmesh|Portals|Rp|PerfHud|Pip|3dFin|3dOrigOnly|3dEnv|3dBase)|btnPause|inpMatchNum|inpFpsCustom|selRp|selHud|selFpsCap|selQual|selDprCap|selPipSrc|pipSel|pipClose|btnModeStd|btnModeBlast|btnBlastExit|btnBlastPause|btnBlastPerf|btnBlast3d|chkBlastAds|btnSnd|sndVol|btnObs|btnObsMap|btn3d|v3[A-Za-z]+|btnExportProject|btnPerfReset|btnMarks|btnAutosaveResume|btnAutosaveNew|btnAutosaveClose|mkLX|mkX)$/;
 // хранилище браузера (настройки и правки, которые ядро читает при загрузке) — в Worker то же, что у страницы; запись ядра — странице (ls)
 function wkLs(){ var D = {}; try{ for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); D[k] = localStorage.getItem(k); } }catch(e){} return D; }
 function wkVerifyId(meta){
@@ -280,8 +290,9 @@ function wkVerifyId(meta){
   return { ok: WK.metaOk, diff: diff };
 }
 function wkMsg(d){
-  if(d.id) wkVerifyId(d.id);
+  if(d.id){ wkVerifyId(d.id); WK.booted = true; }
   if(d.booted){ WK.booted = true; return; }
+  if(d.autosave){ if(WK.onAutosave) WK.onAutosave(d); return; }
   if(d.ls){ (Array.isArray(d.ls[0]) ? d.ls : [d.ls]).forEach(function(p){ try{ if(p[1] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], p[1]); }catch(e){} }); if(!d.F && !d.S && !d.B) return; }
   if(!d.F && !d.S && !d.B) return;
   if(d.S){ var f = WK.cb; WK.cb = null; if(f) f(d); return; }
@@ -295,11 +306,24 @@ function wkMsg(d){
     }
     WK.epoch = d.F.__epoch; WK.seq = d.F.__seq; WK.resync = false;
   }
+  if(typeof d.tick === "number"){
+    var wtNow = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if(WK_STAT._tTick >= 0 && d.tick > WK_STAT._tTick && wtNow > WK_STAT._tMs){
+      var dtSecW = (wtNow - WK_STAT._tMs) / 1000;
+      if(dtSecW >= 0.25){
+        WK_STAT.simTps = Math.round((d.tick - WK_STAT._tTick) / dtSecW);
+        WK_STAT._tTick = d.tick; WK_STAT._tMs = wtNow;
+      }
+    } else if(WK_STAT._tTick < 0 || d.tick < WK_STAT._tTick){
+      WK_STAT._tTick = d.tick; WK_STAT._tMs = wtNow;
+    }
+  }
+  if(d.enc != null) WK_STAT.lastEnc = d.enc;
   WK.F = d.F; WK.busy = false;
 }
 // (Р5.2) замер передачи кадров: байт на кадр, мс упаковки (Worker), распаковки и применения (страница); длинная задача по вине передачи —
 // распаковка + применение одного кадра дольше 50 мс (порог Long Tasks API)
-var WK_STAT = {n: 0, bytes: 0, maxBytes: 0, enc: 0, dec: 0, apply: 0, maxMs: 0, long: 0};
+var WK_STAT = {n: 0, bytes: 0, maxBytes: 0, enc: 0, dec: 0, apply: 0, maxMs: 0, long: 0, lastEnc: 0, simTps: 64, _tTick: -1, _tMs: 0};
 function wkStat(b, enc, dec){ var S = WK_STAT; S.n++; S.bytes += b; S.maxBytes = Math.max(S.maxBytes, b); S.enc += enc || 0; S.dec += dec; S.lastDec = dec; }
 function wkStatApply(ms){ var S = WK_STAT, all = ms + (S.lastDec || 0); S.apply += ms; S.maxMs = Math.max(S.maxMs, all); if(all > 50) S.long++; S.lastDec = 0; }
 function wkStart(pre){
@@ -336,17 +360,22 @@ function wkApplyFrame(){
   var F = WK.F;
   WK.F = null;
   frameApply(F, true);   // пакет уже распакован для этой страницы и больше нигде не хранится
+  var _cld = typeof chkLookDbg !== "undefined" ? chkLookDbg : document.getElementById("chkLookDbg");
+  if(_cld && typeof LOOKDBG !== "undefined" && LOOKDBG) LOOKDBG.on = !!_cld.checked;
   wkStatApply(performance.now() - t0);
   return true;
 }
 function wkFrame(ms){
   if(WK.hand) return;
   wkApplyFrame();
-  WK.pend += ms;
-  if(ms>0 && !WK.busy && !WK.resync && WK.pend > 0){
+  // Ограничиваем долг FRAME_CATCHUP_MS (как в main-thread) и шлём в Worker только при >= 1 тика,
+  // чтобы на 200 FPS не копить многосекундный catch-up и не гонять пустые 0-тиковые пакеты.
+  WK.pend = Math.min(WK.pend + ms, FRAME_CATCHUP_MS);
+  if(ms>0 && !WK.busy && !WK.resync && WK.pend >= TICK_MS){
     var batch = Math.min(WK.pend, FRAME_CATCHUP_MS);
     WK.pend -= batch; WK.fresh = false;
-    wkSend({cmd: "adv", ms: batch, now: nowTs});
+    var _cld = typeof chkLookDbg !== "undefined" ? chkLookDbg : document.getElementById("chkLookDbg");
+    wkSend({cmd: "adv", ms: batch, now: nowTs, ldbg: !!(_cld && _cld.checked), sel: typeof plSelected !== "undefined" ? plSelected : null});
   }
 }
 // симуляция — на страницу: снимок Worker (и снимки перемотки) → страница; then — когда страница уже ведёт игру
@@ -358,7 +387,10 @@ function wkToPage(then, why){
   WK.cb = function(d){
     // Кадр, который был в пути при передаче управления, уже забрал события у Worker.
     if(wkApplyFrame()){ rpRecord(); showSync(); }
-    mkRestore(d.S); if(d.cp){ MK.cps = d.cp.cps; MK.cpMatch = d.cp.m; MK.lastCpTick = d.cp.t; } if(d.dlog) DLOG.by = d.dlog;   // журнал решений — вне снимка, с переходом
+    mkRestore(d.S);
+    var _cld = typeof chkLookDbg !== "undefined" ? chkLookDbg : document.getElementById("chkLookDbg");
+    if(_cld && typeof LOOKDBG !== "undefined" && LOOKDBG) LOOKDBG.on = !!_cld.checked;
+    if(d.cp){ MK.cps = d.cp.cps; MK.cpMatch = d.cp.m; MK.lastCpTick = d.cp.t; } if(d.dlog) DLOG.by = d.dlog;   // журнал решений — вне снимка, с переходом
     WK.on = false; WK.hand = false; WK.F = null; WK.pend = 0; WK.idle = 0; WK.epoch = -1; WK.seq = 0; WK.resync = false; clockAcc(0);
     var A = WK.after; WK.after = []; A.forEach(function(f){ f(); }); };
   WK.w.postMessage({cmd: "snap", cp: !WK.local, now: nowTs});
@@ -371,7 +403,7 @@ function wkMode(){
 }
 // кадр страницы, пока симуляция на странице: редактор / правка карты — остаться; ни одного режима WK_IDLE_MS — обратно в Worker
 function wkPageFrame(dt){
-  if(!WK.w || WK.stay) return;
+  if(!WK.w || WK.stay || !WK.booted) return;
   var edited = typeof MAPED !== "undefined" && Object.keys(MAPED.src || {}).some(function(k){ return MAPED.src[k] && MAPED.src[k].from === "page"; });
   if(edited || (typeof MAPED !== "undefined" && MAPED.on) || ["chkLineups", "chkZoneEdit", "chkZoneAlign", "chkAlign", "chkNavWarp", "chkZoneShape"].some(function(id){ var c = document.getElementById(id); return c && c.checked; })){
     WK.stay = edited ? "правки карты с этой страницы" : "редактор"; return; }
@@ -494,7 +526,9 @@ function perfUpdateHud(ts){
     var sum = 0; PERF_ST.rDts.forEach(function(v){ sum += v; });
     var avg = sum / PERF_ST.rDts.length;
     var sorted = PERF_ST.rDts.slice().sort(function(a, b){ return b - a; });
-    var top1 = sorted[0];
+    var topK = Math.max(1, Math.min(sorted.length, Math.round(sorted.length * 0.015)));
+    var topSum = 0; for(var ti = 0; ti < topK; ti++) topSum += sorted[ti];
+    var top1 = topSum / topK;
     PERF_ST.avgMs = +avg.toFixed(1);
     PERF_ST.fps = Math.round(1000 / Math.max(1, avg));
     PERF_ST.low1 = Math.round(1000 / Math.max(1, top1));
@@ -504,13 +538,14 @@ function perfUpdateHud(ts){
   var cap = PERF_ST.capActive;
   var capLabel = cap > 0 ? ("cap " + cap + " FPS") : (PERF_CFG.fpsCap === "0" ? "без лимита" : "авто");
   var dispLabel = PERF_ST.hzEst > 0 ? ("~" + PERF_ST.hzEst + " Hz") : "оценка…";
-  if(note) note.textContent = "sim 64 Hz · " + capLabel + " · дисплей " + dispLabel;
+  var wkNote = WK.on ? (" · sim " + (WK_STAT.simTps || 64) + " TPS (W " + (WK_STAT.lastEnc || 0).toFixed(1) + "мс)") : "";
+  if(note) note.textContent = "sim 64 Hz · " + capLabel + " · дисплей " + dispLabel + wkNote;
   if(!PERF_CFG.perfHud) return;
   var elF = document.getElementById("phFps"), elL = document.getElementById("phLow1"), elM = document.getElementById("phMs"), elC = document.getElementById("phCap"), elO = document.getElementById("phObs");
   if(elF) elF.textContent = PERF_ST.fps ? String(PERF_ST.fps) : "—";
   if(elL) elL.textContent = PERF_ST.low1 ? String(PERF_ST.low1) : "—";
   if(elM) elM.textContent = PERF_ST.avgMs ? (PERF_ST.avgMs.toFixed(1) + " мс") : "— мс";
-  if(elC) elC.textContent = "sim 64 Hz · " + capLabel + (PERF_ST.hzEst && PERF_ST.fps && cap === 0 && PERF_ST.fps <= PERF_ST.hzEst + 2 ? " (дисплей)" : "");
+  if(elC) elC.textContent = "sim 64 Hz · " + capLabel + (PERF_ST.hzEst && PERF_ST.fps && cap === 0 && PERF_ST.fps <= PERF_ST.hzEst + 2 ? " (дисплей)" : "") + wkNote;
   if(elO && typeof OBS_DIR !== "undefined") elO.textContent = OBS.on ? ("Режиссёр [" + OBS_DIR.mode + "]: " + OBS_DIR.reason) : "Ручная камера";
 }
 function perfBindUi(){
@@ -540,6 +575,7 @@ function frameBody(ts){
   var dt = clockFrameDt(ts);
   perfRecordRawDt(dt);
   if(WK.on && !WK.hand && wkMode()){ if(!WK.fresh) wkToPage(); else if(!WK.busy) WK.on = false; }   // (Р5.2) режим без кнопки (разминка при загрузке): Worker ещё не играл — состояние то же, снимок не нужен
+  var _didTick = false;
   if(WK.on){ wkFrame(paused || rpHold() ? 0 : Math.min(dt, FRAME_CATCHUP_MS)); }   // (Р5.2) симуляция в Worker: время — туда, кадр — оттуда (повтор клатча ждёт — как ниже)
   else if(!paused && WARM.on){ var wdt = Math.min(0.1, dt/1000); if(warmTick(wdt, Math.random, warmFoe)) warmShow(false); clockAcc(0); }
   else if(!paused){
@@ -549,10 +585,10 @@ function frameBody(ts){
     clockAcc(accumulator + Math.min(dt, FRAME_CATCHUP_MS) * (LABV.on ? LABV.rate : 1));   // (Scenario Lab) скорость просмотра ×0,5…×4 — только в лаборатории
     // (v459) повтор клатча не успел до конца закупки — игра ждёт (те же тики потом, исход тот же)
     if(rpHold()) clockAcc(0);
-    while(accumulator >= TICK_MS){ stepTick(); if(LABV.on) labRecTick(); rpRecord(); clockAcc(accumulator - TICK_MS); }   // (Scenario Lab + тиковый Replay) запись на каждом тике
+    while(accumulator >= TICK_MS){ stepTick(); _didTick = true; if(LABV.on) labRecTick(); rpRecord(); clockAcc(accumulator - TICK_MS); }   // (Scenario Lab + тиковый Replay) запись на каждом тике
     mkAfterTicks(); labFrame();
   }
-  rpRecord();   // (v459) запись для повтора клатча — только читает
+  if(!_didTick) rpRecord();   // (v459) запись для повтора клатча — только читает
   var _bpSync = typeof document !== "undefined" ? document.getElementById("btnPause") : null;
   if(_bpSync && _bpSync.classList.contains("active") !== !!paused && typeof mkPauseLabel === "function") mkPauseLabel();
   if(perfShouldRender(ts)){
@@ -652,5 +688,239 @@ document.getElementById("btnRestartRound").addEventListener("click", function(){
   resetRound();
   draw();
 });
+
+// (Волна 5) Автосохранение текущего матча в IndexedDB + якорь в localStorage с проверкой MK_BUILD_SHA
+(function(){
+  if(typeof window === "undefined" || typeof document === "undefined" || typeof indexedDB === "undefined") return;
+  if(/[?&](lab|test|nosave|demo|sandbox)(=|&|$)/i.test(location.search || "")) return;
+  var bar = document.getElementById("autosaveBar");
+  var infoEl = document.getElementById("asInfo");
+  var btnResume = document.getElementById("btnAutosaveResume");
+  var btnNew = document.getElementById("btnAutosaveNew");
+  var btnClose = document.getElementById("btnAutosaveClose");
+  if(!bar || !infoEl) return;
+  var mapKey = (typeof MAP !== "undefined" && MAP && MAP.name) ? String(MAP.name) : "default";
+  var buildSha = typeof MK_BUILD_SHA !== "undefined" ? String(MK_BUILD_SHA) : "";
+  var DB_NAME = "sim-cs2-autosave", STORE = "saves", META_KEY = "sim_cs2_as_meta_" + mapKey;
+  var dbP = null, asReady = false, cancelled = false, pausedByBoot = false;
+  var lastWorkerSnap = null, lastSaveAt = 0, lastSavedRound = -1;
+
+  function validMeta(m){
+    return !!(m && m.map === mapKey && m.buildSha === buildSha && typeof m.tick === "number" && m.tick > 0 && !m.seriesDone);
+  }
+  function openDb(){
+    if(dbP) return dbP;
+    dbP = new Promise(function(resolve){
+      try{
+        var req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = function(ev){
+          var db = ev.target.result;
+          if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, {keyPath: "map"});
+        };
+        req.onsuccess = function(ev){ resolve(ev.target.result); };
+        req.onerror = function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+    return dbP;
+  }
+  function idbGet(){
+    return openDb().then(function(db){
+      if(!db) return null;
+      return new Promise(function(resolve){
+        try{
+          var tx = db.transaction(STORE, "readonly");
+          var rq = tx.objectStore(STORE).get(mapKey);
+          rq.onsuccess = function(){ resolve(rq.result || null); };
+          rq.onerror = function(){ resolve(null); };
+        }catch(e){ resolve(null); }
+      });
+    });
+  }
+  function idbPut(rec){
+    return openDb().then(function(db){
+      if(!db) return;
+      try{
+        var tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).put(rec);
+      }catch(e){}
+    });
+  }
+  function idbDel(){
+    try{ localStorage.removeItem(META_KEY); }catch(e){}
+    return openDb().then(function(db){
+      if(!db) return;
+      try{
+        var tx = db.transaction(STORE, "readwrite");
+        tx.objectStore(STORE).delete(mapKey);
+      }catch(e){}
+    });
+  }
+  function showBar(rec){
+    infoEl.textContent = "Матч №" + (rec.matchNum || 1) + " · Раунд " + (rec.roundNum || 1) + " (" + (rec.scoreT || 0) + ":" + (rec.scoreCT || 0) + ") · тик " + (rec.tick || 0);
+    bar.hidden = false;
+  }
+  function hideBar(){ bar.hidden = true; }
+  function inSpecMode(){
+    return (typeof SANDBOX !== "undefined" && SANDBOX.on) ||
+           (typeof DEMOV !== "undefined" && DEMOV.on) ||
+           (typeof LABV !== "undefined" && LABV.on) ||
+           !!(typeof MAPED !== "undefined" && MAPED.on);
+  }
+  function canSaveNow(){
+    return asReady && !(typeof WARM !== "undefined" && WARM.on) && !inSpecMode() && !wkMode() &&
+      tick > 0 && !(typeof seriesDone === "function" && seriesDone());
+  }
+  function buildRecord(S, meta, tVal, packedIn){
+    var mTick = tVal != null ? tVal : tick;
+    var packed = packedIn != null ? packedIn : (typeof mkPack === "function" ? mkPack(S) : null);
+    return {
+      map: mapKey, buildSha: buildSha, tick: mTick,
+      matchNum: meta.matchNum, roundNum: meta.roundNum,
+      scoreT: meta.scoreT, scoreCT: meta.scoreCT,
+      roundState: meta.roundState, seriesDone: !!meta.seriesDone,
+      savedAt: Date.now(), packed: packed, S: packed ? null : S
+    };
+  }
+  function persistMetaSync(rec){
+    if(!rec || !(rec.tick > 0) || rec.seriesDone) return;
+    try{
+      localStorage.setItem(META_KEY, JSON.stringify({
+        map: rec.map, buildSha: rec.buildSha, tick: rec.tick,
+        matchNum: rec.matchNum, roundNum: rec.roundNum,
+        scoreT: rec.scoreT, scoreCT: rec.scoreCT,
+        seriesDone: rec.seriesDone, savedAt: rec.savedAt
+      }));
+    }catch(e){}
+  }
+  function persistRecord(rec, immediate){
+    if(!rec || !(rec.tick > 0) || rec.seriesDone) return;
+    persistMetaSync(rec);
+    if(immediate){ idbPut(rec); return; }
+    var doPut = function(){ idbPut(rec); };
+    if(typeof requestIdleCallback === "function") requestIdleCallback(doPut, {timeout: 400});
+    else setTimeout(doPut, 0);
+  }
+  WK.onAutosave = function(d){
+    if(!asReady || !d || !(d.packed || d.S) || !d.meta) return;
+    lastWorkerSnap = {packed: d.packed || null, S: d.packed ? null : d.S, meta: d.meta, tick: d.tick};
+    if(d.meta.seriesDone){ idbDel(); return; }
+    if(d.tick > 0 && !(typeof WARM !== "undefined" && WARM.on) && !inSpecMode() && !wkMode()){
+      persistRecord(buildRecord(d.S, d.meta, d.tick, d.packed), false);
+    }
+  };
+  var bgSavePend = false;
+  function triggerSave(force){
+    if(!canSaveNow()) return;
+    var now = Date.now();
+    if(!force && now - lastSaveAt < 12000 && roundNum === lastSavedRound) return;
+    lastSaveAt = now; lastSavedRound = roundNum;
+    if(WK.on && !WK.local && WK.w){
+      if(!WK.hand && WK.booted) WK.w.postMessage({cmd: "autosave", now: nowTs});
+      return;
+    }
+    if(!WK.on && typeof mkSnapshot === "function"){
+      if(force){
+        var S0 = mkSnapshot();
+        var meta0 = {matchNum: matchNum, roundNum: roundNum, scoreT: score.T, scoreCT: score.CT, roundState: roundState, seriesDone: typeof seriesDone === "function" ? !!seriesDone() : false};
+        persistRecord(buildRecord(S0, meta0, tick), true);
+        return;
+      }
+      if(bgSavePend) return;
+      bgSavePend = true;
+      var runBg = function(){
+        bgSavePend = false;
+        if(!canSaveNow()) return;
+        var S = mkSnapshot();
+        var meta = {matchNum: matchNum, roundNum: roundNum, scoreT: score.T, scoreCT: score.CT, roundState: roundState, seriesDone: typeof seriesDone === "function" ? !!seriesDone() : false};
+        persistRecord(buildRecord(S, meta, tick), false);
+      };
+      if(typeof requestIdleCallback === "function") requestIdleCallback(runBg, {timeout: 400});
+      else setTimeout(runBg, 0);
+    }
+  }
+  function flushOnLeave(){
+    if(!canSaveNow()) return;
+    if(!WK.on && typeof mkSnapshot === "function"){
+      var S = mkSnapshot();
+      var meta = {matchNum: matchNum, roundNum: roundNum, scoreT: score.T, scoreCT: score.CT, roundState: roundState, seriesDone: typeof seriesDone === "function" ? !!seriesDone() : false};
+      persistRecord(buildRecord(S, meta, tick), true);
+    } else if(WK.on){
+      if(lastWorkerSnap && (lastWorkerSnap.packed || lastWorkerSnap.S) && lastWorkerSnap.meta && !lastWorkerSnap.meta.seriesDone){
+        persistRecord(buildRecord(lastWorkerSnap.S, lastWorkerSnap.meta, lastWorkerSnap.tick, lastWorkerSnap.packed), true);
+      }
+      if(!WK.local && WK.w && !WK.hand && WK.booted) WK.w.postMessage({cmd: "autosave", now: nowTs});
+    }
+  }
+
+  try{
+    var rawA = localStorage.getItem(META_KEY);
+    if(rawA){
+      var anc = JSON.parse(rawA);
+      if(validMeta(anc)){ pausedByBoot = true; if(typeof clockPause === "function") clockPause(true); }
+    }
+  }catch(e){}
+
+  idbGet().then(function(rec){
+    if(cancelled || inSpecMode()){
+      if(pausedByBoot && typeof clockPause === "function") clockPause(false);
+      asReady = true; return;
+    }
+    if(!rec || !validMeta(rec) || !(rec.packed || rec.S)){
+      if(pausedByBoot && typeof clockPause === "function"){ clockPause(false); if(typeof mkPauseLabel === "function") mkPauseLabel(); }
+      asReady = true; return;
+    }
+    function applySaved(){
+      if(cancelled || inSpecMode()){ asReady = true; return; }
+      var snapObj = rec.packed && typeof mkUnpack === "function" ? mkUnpack(rec.packed) : rec.S;
+      if(!snapObj){ asReady = true; return; }
+      if(typeof warmEnd === "function" && typeof WARM !== "undefined" && WARM.on) warmEnd();
+      if(typeof warmShow === "function") warmShow(false);
+      if(typeof mkRestore === "function") mkRestore(snapObj);
+      if(typeof clockAcc === "function") clockAcc(0);
+      if(typeof clockPause === "function") clockPause(true);
+      if(typeof mkPauseLabel === "function") mkPauseLabel();
+      if(typeof frameResetDelta === "function") frameResetDelta();
+      if(typeof renderVoice === "function") renderVoice();
+      if(typeof logRender === "function") logRender();
+      if(typeof renderFeed === "function") renderFeed();
+      if(typeof draw === "function") draw();
+      lastSavedRound = rec.roundNum || roundNum;
+      lastWorkerSnap = {S: snapObj, meta: {matchNum: rec.matchNum, roundNum: rec.roundNum, scoreT: rec.scoreT, scoreCT: rec.scoreCT, roundState: rec.roundState, seriesDone: !!rec.seriesDone}, tick: rec.tick};
+      showBar(rec);
+      asReady = true;
+    }
+    if(WK.on) wkToPage(applySaved);
+    else applySaved();
+  });
+
+  if(btnResume) btnResume.addEventListener("click", function(){
+    hideBar();
+    if(typeof clockPause === "function") clockPause(false);
+    if(typeof mkPauseLabel === "function") mkPauseLabel();
+  });
+  if(btnNew) btnNew.addEventListener("click", function(){
+    cancelled = true; hideBar(); idbDel(); lastWorkerSnap = null; lastSavedRound = -1;
+    var bf = document.getElementById("btnFreshMatch");
+    if(bf) bf.click();
+  });
+  if(btnClose) btnClose.addEventListener("click", function(){ hideBar(); });
+  var bfEl = document.getElementById("btnFreshMatch");
+  if(bfEl) bfEl.addEventListener("click", function(){
+    cancelled = true; hideBar(); idbDel(); lastWorkerSnap = null; lastSavedRound = -1;
+  });
+  ["btnSandbox", "btnDemoView"].forEach(function(bid){
+    var el = document.getElementById(bid);
+    if(el) el.addEventListener("click", function(){ if(!bar.hidden) hideBar(); });
+  });
+
+  setInterval(function(){
+    if(!bar.hidden && typeof paused !== "undefined" && !paused) hideBar();
+    if(typeof seriesDone === "function" && seriesDone()){ if(asReady) idbDel(); return; }
+    triggerSave(false);
+  }, 1000);
+
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) flushOnLeave(); });
+  window.addEventListener("pagehide", flushOnLeave);
+})();
 
 })();

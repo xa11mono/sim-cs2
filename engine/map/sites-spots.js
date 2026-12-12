@@ -267,13 +267,18 @@ function sitePlantOptions(k){
   return site._plantOpts;
 }
 function choosePlant(tt){
-  if(tt.plantPick) return tt.plantPick;
   var O = sitePlantOptions(tt.site), site = SITES[tt.site], g = GEO[tt.site];
+  var car = (typeof bomb !== "undefined" && bomb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive) ? bomb.carrier : null;
+  var curP = tt.plantPick;
+  if(curP && curP.pt){
+    var curPt = curP.pt, curZ = curPt.z != null ? curPt.z : navOnlyZ(curPt.x, curPt.y);
+    var inF = typeof inFire === "function" && inFire(curPt.x, curPt.y, curZ);
+    if(!inF && ((car && car.planting) || (tick - (curP.t || 0) < 16 && curP.t <= tick))) return curP;
+  }
   var ctA = aliveCount("CT"), tA = aliveCount("T");
   var tsAlive = bots.filter(function(b){ return b.team === "T" && b.alive; });
   var hasMol = tsAlive.some(function(b){ return fireNadeCount(b.nades) > 0; });
   var secLeft = typeof ROUND_TIME_SEC === "number" ? (ROUND_TIME_SEC - (simTime - roundStartTime)) : 60;
-  var car = (typeof bomb !== "undefined" && bomb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive) ? bomb.carrier : null;
 
   if(!RMEM._plM || RMEM._plM !== matchNum){ RMEM._plM = matchNum; RMEM._plH = {}; }
   var plHist = RMEM._plH[tt.site] || (RMEM._plH[tt.site] = []);
@@ -287,6 +292,16 @@ function choosePlant(tt){
       if(!eoP || !eoP.alive || eoP.team !== "CT" || tick - loP.tick > 10 * TICK_HZ) continue;
       freshCTs.push(loP);
     }
+  }
+  if(curP && curP.pt){
+    var curZ2 = curP.pt.z != null ? curP.pt.z : visFloorAt(curP.pt.x, curP.pt.y, site.z);
+    var curFire = typeof inFire === "function" && inFire(curP.pt.x, curP.pt.y, navOnlyZ(curP.pt.x, curP.pt.y));
+    var curVis = freshCTs.some(function(ct){
+      var ctz = ct.z != null ? ct.z : visFloorAt(ct.x, ct.y, curZ2);
+      return hasLOS(curP.pt.x, curP.pt.y, ct.x, ct.y, curZ2, ctz) && !(typeof smokeBlocks === "function" && smokeBlocks(curP.pt.x, curP.pt.y, ct.x, ct.y, curZ2 + 40, ctz + 40));
+    });
+    var carFarFromPick = !!(car && DM.hypot(car.x - site.x, car.y - site.y) < 420 && DM.hypot(curP.pt.x - car.x, curP.pt.y - car.y) > 220);
+    if(!curFire && !curVis && !carFarFromPick){ curP.t = tick; return curP; }
   }
   var tPosts = [];
   var rDefMax = (typeof DEFUSE_HEAR === "number" ? DEFUSE_HEAR : 700) - 60;
@@ -341,7 +356,7 @@ function choosePlant(tt){
     }
     if(car){
       var dCar = DM.hypot(c.x - car.x, c.y - car.y);
-      if(secLeft < 16) w *= (1 / (1 + dCar / 140));
+      w *= secLeft < 16 ? (1 / (1 + dCar / 140)) : (1 / (1 + dCar / 380));
     }
     var rep = plHist.filter(function(h){ return h.r !== roundNum && roundNum - h.r <= 2 && DM.hypot(c.x - h.x, c.y - h.y) < 35; }).length;
     if(rep > 0 && secLeft >= 12) w *= 0.35;
@@ -350,19 +365,23 @@ function choosePlant(tt){
     return { pt: { x: c.x, y: c.y }, w: w, kind: candKind, posts: matchingPosts.slice(0, 3).map(function(p){ return p.name; }), safeVis: !ctVis, dCar: car ? DM.hypot(c.x - car.x, c.y - car.y) : DM.hypot(c.x - defPt.x, c.y - defPt.y) };
   });
 
+  var safePool = scored.filter(function(p){ return p.safeVis; });
+  var pickPool = safePool.length ? safePool : scored;
   var chosen;
   if(secLeft < 11){
-    chosen = scored.slice().sort(function(p1, p2){ return (p1.safeVis === p2.safeVis ? 0 : (p1.safeVis ? -1 : 1)) || (p1.dCar - p2.dCar); })[0];
+    chosen = pickPool.slice().sort(function(p1, p2){ return (p1.safeVis === p2.safeVis ? 0 : (p1.safeVis ? -1 : 1)) || (p1.dCar - p2.dCar); })[0];
   } else {
-    var wSum = scored.reduce(function(a, v){ return a + v.w; }, 0);
+    var wSum = pickPool.reduce(function(a, v){ return a + v.w; }, 0);
     var hrP = hashRand(matchNum * 997 + roundNum * 131 + tt.site.charCodeAt(0) * 17) * wSum;
-    chosen = scored[scored.length - 1];
-    for(var i = 0; i < scored.length; i++){ hrP -= scored[i].w; if(hrP <= 0){ chosen = scored[i]; break; } }
+    chosen = pickPool[pickPool.length - 1];
+    for(var i = 0; i < pickPool.length; i++){ hrP -= pickPool[i].w; if(hrP <= 0){ chosen = pickPool[i]; break; } }
   }
   var pickedPt = chosen.pt, kind = chosen.kind;
-  plHist.push({r: roundNum, x: pickedPt.x, y: pickedPt.y}); if(plHist.length > 4) plHist.shift();
-  tt.plantPick = {pt: pickedPt, kind: kind, postPlan: chosen.posts};
-  logEvent("T: плант "+({safe:"в безопасную точку (не видно со входа CT)", open:"открытый — держим снаружи", def:"дефолтный", molly:"под молотов — сбить дефуз с пост-планта"})[kind]+" на "+tt.site);
+  if(!curP || DM.hypot(pickedPt.x - curP.pt.x, pickedPt.y - curP.pt.y) >= 20){
+    plHist.push({r: roundNum, x: pickedPt.x, y: pickedPt.y}); if(plHist.length > 4) plHist.shift();
+    logEvent("T: плант "+({safe:"в безопасную точку (не видно со входа CT)", open:"открытый — держим снаружи", def:"дефолтный", molly:"под молотов — сбить дефуз с пост-планта"})[kind]+" на "+tt.site);
+  }
+  tt.plantPick = {pt: pickedPt, kind: kind, postPlan: chosen.posts, t: tick};
   return tt.plantPick;
 }
 // (v381, М135) места планта про на этом сайте (MAP.pro.plants, tools/map/plants_bake.py), сначала частые

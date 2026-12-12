@@ -84,7 +84,7 @@ var LOOK = {
   claimR: 900,       // "рядом" для дележа направлений
   stick: 1.35,       // бонус текущему направлению (инерция)
   timingW: 0,        // вес "сюда враг может успеть раньше всего" (когда инфы нет)
-  timingSec: 12,     // за сколько секунд до возможного прихода врага начинаем туда смотреть
+  timingSec: 5,      // за сколько секунд до возможного прихода врага начинаем туда смотреть
   entryExp: 0.9,     // открытость прохода в свою зону (он всегда простреливает позицию)
   uncheckW: 0.05,    // вес непроверенного угла, куда враг мог успеть (когда реальной инфы нет)
   reachSlack: 4,     // сек: запас к таймингу — "мог прибежать чуть раньше расчёта"
@@ -134,13 +134,21 @@ function isRearZone(team, zb, j, b){
   // сам слышал/видел врага в этой зоне за последние 3 с — не тыл, даже если команда ещё не знает
   var c0 = BZ.cent[j];
   if(b && c0 && [(b.heardSound && !hearIsNadeObj(b.heardSound)) ? b.heardSound : null, b.lastIntel].some(function(q){ return q && (!q.team || q.team !== team) && tick - q.tick <= 3*TICK_HZ && (bzOf(q.x, q.y) === j || DM.hypot(q.x-c0.x, q.y-c0.y) <= 400); })) return false;
-  var ED = enemySpawnDist(team);
-  if(!(ED[j] > ED[zb] + LOOK.rearMargin)) return false;
   if(beliefZoneKnown(team, j) >= LOOK.rearInfo) return false;
   if(BZ.cent[j] && freshThreatNear(team, BZ.cent[j])) return false;
+  var ED = enemySpawnDist(team);
+  var isGeomRear = ED[j] > ED[zb] + LOOK.rearMargin;
   // (v280) по таймингу — тыл, только если враг не успеет туда дольше LOOK.timingSec (раньше — «не успел прямо сейчас»:
   // выкидывался угол, куда враг выйдет через 0,1 с); держит — другой тиммейт, не сам бот (игрок 8 «держал» Donut сам)
-  if(!REACH[team] || REACH[team][j] - tick > LOOK.timingSec*TICK_HZ){ REAR_WHY = "тыл: по таймингу враг не успеет туда " + LOOK.timingSec + "+ с"; return true; }
+  if(isGeomRear && (!REACH[team] || REACH[team][j] - tick > LOOK.timingSec*TICK_HZ)){ REAR_WHY = "тыл: по таймингу враг не успеет туда " + LOOK.timingSec + "+ с"; return true; }
+  if(!isGeomRear && REACH[team] && REACH[team][j] - tick > LOOK.timingSec*TICK_HZ){
+    var zpl = (b && b.post && b.post.look) ? bzOf(b.post.look.x, b.post.look.y) : -1;
+    if(j !== zpl && ((zpl >= 0 && REACH[team][zpl] + 2*TICK_HZ < REACH[team][j]) || REACH[team][zb] + 1.5*TICK_HZ < REACH[team][j])){
+      REAR_WHY = "тайминг: враг не успеет туда " + LOOK.timingSec + "+ с";
+      return true;
+    }
+  }
+  if(!isGeomRear) return false;
   // (v583a, Д5, владелец 17.11) «держит» — свой стоит в этой зоне (враг встретит его первым) или рядом (400 px) и смотрит туда: зона в его
   // поле зрения и видна ему (направление своего видно на радаре). Было: просто «свой в 400 px» — T1 в B Apartments смотрел на Van, а B Short,
   // B Site, Drop, Arches считались его и выпадали из взгляда T3
@@ -186,10 +194,30 @@ function appearPoint(o, j){
   if(k in APPEAR) return APPEAR[k];
   var cz = c.z != null ? c.z : navOnlyZ(c.x, c.y);
   var wp = buildWaypointPath(c.x, c.y, cz, o.x, o.y, o.z != null ? o.z : null), last = null;
-  // идём по пути врага к нам: первая точка, которую видно, — место появления
+  // идём по пути врага к нам: первая точка, которую видно, — место появления (+ бисекция кромки стены с офсетом)
   for(var i=0; i<wp.length; i++){ var q = {x:wp[i][0], y:wp[i][1], z:wp[i][2]}, d = DM.hypot(q.x-o.x, q.y-o.y);
     if(d < 50) break;
-    if(hasLOS(o.x, o.y, q.x, q.y, o.z, q.z)){ last = q; break; } }
+    if(hasLOS(o.x, o.y, q.x, q.y, o.z, q.z)){
+      if(i > 0){
+        var p0 = {x:wp[i-1][0], y:wp[i-1][1], z:wp[i-1][2]};
+        var lo = 0, hi = 1;
+        for(var s=0; s<5; s++){
+          var mid = (lo + hi) * 0.5;
+          var mx = p0.x + (q.x - p0.x) * mid, my = p0.y + (q.y - p0.y) * mid;
+          var mz = (p0.z != null && q.z != null) ? (p0.z + (q.z - p0.z) * mid) : q.z;
+          if(hasLOS(o.x, o.y, mx, my, o.z, mz)) hi = mid; else lo = mid;
+        }
+        var segL = DM.hypot(q.x - p0.x, q.y - p0.y);
+        var tUse = segL > 1e-3 ? Math.min(1, hi + 10 / segL) : hi;
+        last = {
+          x: p0.x + (q.x - p0.x) * tUse,
+          y: p0.y + (q.y - p0.y) * tUse,
+          z: (p0.z != null && q.z != null) ? (p0.z + (q.z - p0.z) * tUse) : q.z
+        };
+      } else last = q;
+      break;
+    }
+  }
   if(++APPEAR_N > 20000){ APPEAR = {}; APPEAR_N = 0; }   // (v520, лаги м200 р2) счётчик, а не Object.keys на каждой записи
   APPEAR[k] = last; return last;
 }

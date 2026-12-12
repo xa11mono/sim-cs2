@@ -39,7 +39,7 @@ Object.keys(VOICE_KEYS).forEach(function(k){ VOICE_KEYS[k].split(" ").forEach(fu
 function voiceKind(key, text){
   if(/^минус/.test(text)) return "death";
   // (v323, М34) переколл — смена сайта (CT и T): свой цвет
-  if(/ПЕРЕКОЛЛ/.test(text) || /^(reb|abort|allin)/.test(String(key))) return "recall";
+  if(/ПЕРЕКОЛЛ|меняем на|разворачиваемся|крутимся на|все на [AB]/i.test(text) || /^(reb|abort|allin|recall|exreb|clrreb|fakereal|few)/.test(String(key))) return "recall";
   // ключ колла = имя + id/зона («hurtCT1», «solo2») — берём самое длинное известное имя в начале
   var k = String(key), best = "";
   for(var name in VOICE_KEY_KIND) if(name.length > best.length && k.lastIndexOf(name, 0) === 0) best = name;
@@ -50,8 +50,9 @@ function voiceFeed(team, who, text, kind){ var _ev = simEvIn("voiceFeed", argume
   if(!SIM_SHOW) return simEvOut(_ev);   // (Р5.2) строки войса — только если их кто-то показывает (страница, Worker страницы); в Node — нет
   var sec = roundState === "live" ? Math.max(0, ROUND_TIME_SEC - (simTime - roundStartTime)) : ROUND_TIME_SEC;   // как таймер табло
   var planted = typeof bomb !== "undefined" && bomb && bomb.state === "planted";
+  var spkId = (who && who !== team && who !== "IGL" && who !== "CT" && who !== "T") ? who : (typeof voiceSpeaker === "function" ? voiceSpeaker(team, null, null) : null);
   voiceLines.unshift(showStamp({t: planted ? "💣" : Math.floor(sec/60)+":"+("0"+Math.floor(sec%60)).slice(-2), team: team,
-                      who: who && who !== team ? nick(who) : "колл", text: nickify(text), kind: kind}, voiceLines[0]));
+                      who: spkId ? nick(spkId) : team + "1", text: nickify(text), kind: kind}, voiceLines[0]));
   if(voiceLines.length > 60) voiceLines.length = 60;
   VOICE_DIRTY = true;   // (15.11, перестройка: показ отдельно от симуляции) рисует кадр (app), не симуляция
  simEvOut(_ev);}

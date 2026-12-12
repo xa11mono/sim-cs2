@@ -21,9 +21,18 @@ function tBrainPostplant(K){
       if(evalTravel(fq, bomb, {noWeapon: true, targetZ: bomb.z, padSec: DEFUSE_KIT_TICKS/TICK_HZ}).sec < leftS){ ctCanDefuse = true; break; } }
     if(ctCanDefuse) K.ts.forEach(function(b){ bombSetFlee(b, null); if(b.post && b.post.tag === "flee") clearPost(b); });
     var fleeing = (defusingNow || ctCanDefuse) ? [] : K.ts.filter(function(b){ if(b.planting) return false;
-      if(b._flee === fleeKey) return true;
+      if(b._flee && b._flee.active === fleeKey){
+        var fleeStuck = b._fleePt && DM.hypot(b.x - b._fleePt.x, b.y - b._fleePt.y) > 80 &&
+          (b.stuckTicks > 20 || (b._netStuck || 0) >= 2 || (b.post && b.post.tag === "flee" && (!b.path || !b.path.length)));
+        if(fleeStuck && tick - (b._flee.badT || 0) > 2*TICK_HZ){
+          bombMarkFleeBad(b, b._fleePt);
+          b._fleePt = bombFleePoint(b) || gs.tStage;
+          bombSetFleeActive(b, fleeKey);
+        }
+        return true;
+      }
       var fp = bombFleePoint(b) || gs.tStage;
-      if(leftS < 6 || leftS < evalTravel(b, fp, {padSec: 2}).sec){ bombSetFlee(b, fleeKey); b._fleePt = fp; return true; }
+      if(leftS < 6 || leftS < evalTravel(b, fp, {padSec: 2}).sec){ bombSetFleeActive(b, fleeKey); b._fleePt = fp; return true; }
       return false; });
     if(defusingNow) K.ts.forEach(function(b){ bombSetFlee(b, null); });
     if(fleeing.length){
@@ -35,8 +44,10 @@ function tBrainPostplant(K){
     var remDefuseEst = function(){
       if(!TK.on) return Infinity;
       var el = TK.start > 0 ? Math.max(0, tick - TK.start) : 0;
-      var cEco = (typeof teamEco !== "undefined" && teamEco.CT) ? teamEco.CT.roundType : "full";
-      var noKitEco = (cEco === "pistol" || cEco === "eco");
+      var eRead = typeof enemyEcoGuess === "function" ? enemyEcoGuess("T") : null;
+      var bRead = (typeof teamIntel !== "undefined" && teamIntel.T && teamIntel.T.buy) ? teamIntel.T.buy.read : null;
+      var isPistolR = (roundNum === 1 || roundNum === 13);
+      var noKitEco = isPistolR || bRead === "eco" || (!bRead && !!(eRead && eRead.eco));
       var baseT = (noKitEco || el >= DEFUSE_KIT_TICKS - 32) ? DEFUSE_TICKS : Math.round((DEFUSE_KIT_TICKS + DEFUSE_TICKS) * 0.5);
       return Math.max(0, baseT - el);
     };
@@ -143,8 +154,20 @@ function tBrainPostplant(K){
     var ctNearB = intelEstimate("T", bomb.x, bomb.y, 1200, 10*TICK_HZ);
     var tHyp = typeof threatIntentHypotheses === "function" ? threatIntentHypotheses("T") : null;
     var ctSaving = (tHyp ? tHyp.save >= 0.5 : (tick - bomb.plantTick > 12*TICK_HZ)) && (ctNearB.seen + ctNearB.heard) === 0 && aliveCount("CT") < K.ts.length;
-    if(ctSaving && bombTimeLeftTicks() > 12*TICK_HZ){
-      var hunters = group.filter(function(b){ return b.tRole==="entry" || b.tRole==="support"; });
+    var leftForHuntS = bombTimeLeftTicks() / TICK_HZ;
+    if(ctSaving && leftForHuntS > 15){
+      var keepMin = group.length >= 4 ? 2 : 1;
+      var maxH = Math.max(0, Math.min(2, group.length - keepMin));
+      var hunters = group.filter(function(b){
+        if(b.hp < 60 || (bomb && bomb.state === "carried" && bomb.carrier === b)) return false;
+        var fpH = bombFleePoint(b) || gs.tStage;
+        return evalTravel(b, fpH, {padSec: 3}).sec < leftForHuntS - 4;
+      })
+        .sort(function(a, c){
+          var ra = (a.tRole==="entry"||a.tRole==="support"?1:0) - (a.primary==="AWP"?2:0);
+          var rc = (c.tRole==="entry"||c.tRole==="support"?1:0) - (c.primary==="AWP"?2:0);
+          return (rc - ra) || (c.hp - a.hp);
+        }).slice(0, maxH);
       // где CT вероятнее всего прячутся: раньше было всего 2-3 фиксированные
       // точки вокруг спавна — хантеры весь раунд бегали туда-обратно между
       // одними и теми же двумя углами. Теперь набираем 5-7 точек по всей

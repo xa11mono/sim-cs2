@@ -133,29 +133,49 @@ function jumpCheckTick(b){
         if((oS.head || oS.body) && tick >= (o.blindUntil||0) && o.facing !== undefined && _angOff(DM.atan2(b.y-o.y, b.x-o.x), o.facing) < 1.05) intelPush(o.team, {type:"spotted", x:b.x, y:b.y, id:b.id, by:o.id, conf:1}); });
     }
     if(b._pmotion && !b._pmotion.onGround) return;
-    if(J.run && age >= Math.round(RUN_JUMP.air*TICK_HZ)){   // (v575, В144) приземление с бега — громко, ход теряет долю (у про ×0,65)
+    if(J.run && (age >= Math.round(RUN_JUMP.air*TICK_HZ) || (age >= 4 && (!b._jump || tick - b._jump.t >= 4)))){   // (v575, В144) приземление с бега (или прерванный на земле старт)
       landSound(b, false); jumpSetJc(b, null); landLook(b); return;
     }
-    if(!J.run && age === 38){   // приземление, с приседом
+    if(!J.run && (age >= 38 || (age >= 4 && b._pmotion && b._pmotion.onGround && (!b._jump || tick - b._jump.t >= 4)))){   // приземление, с приседом
       landSound(b, true); jumpSetJc(b, null); landLook(b);
     }
     return;
   }
-  // (v575, В144, владелец 13.11: «как про сокращают углы — у стенки прыгает и в воздухе поворачивает») прыжок на бегу: у про (12 демок Mirage,
-  // tools/measure/motion/pro_runjump_turn.py) — 3,9 прыжка на минуту бега по земле (≥ 200 ед./с), почти не зависит от поворота хода впереди
-  // (на 60–90° — вдвое чаще); ход в полёте поворачивает (медиана 37°) — по пути, как у бота; полёт 0,77 с; после приземления скорость ×0,65.
-  // Не в бою: вижу врага / стрелял / в меня стреляли ≤ 2 с — не прыгает (у про 12 % прыжков рядом с выстрелами)
-  var sp = (b.curSpeed || 0)*PX_UNITS;
-  if(sp >= 200 && !b.walking && !b._fc && !b._sawEnemy && !b._climb && !b.onLadder && !b.planting && !b.defusing && !(b.nadeTask && b.nadeTask.runPh) &&
-     tick >= (b.throwUntil || 0) && tick - (b._shotAtT||-1e9) >= 2*TICK_HZ && tick - (b.lastShotTick||-1e9) >= 2*TICK_HZ && b.path && b.pathIdx < b.path.length){
-    var tn = pathTurnAhead(b, (b.curSpeed || 0)*RUN_JUMP.air), k = 0; while(k < RUN_JUMP.turn.length - 1 && Math.abs(tn) > RUN_JUMP.turn[k]) k++;
-    if(hashRand(tick*613 + b.id.charCodeAt(b.id.length-1)*41 + roundNum*11) < RUN_JUMP.rate[k]/(60*TICK_HZ)){ jumpSetJc(b, {t: tick, run: true, tn: tn, keys: airKeysPlan(b, tn), v0: b.curSpeed, kt: Math.max(0.1, peekQ(RUN_JUMP.keep, hashRand(tick*71 + b.id.charCodeAt(0)*5)) - RUN_JUMP.keepAcc)}); jumpSetJump(b, {t: tick, up: true}); return; }
-  }
+  // Паразитные стохастические прыжки на бегу отключены: боты прыгают только по делу (подъёмы, щели, подсадки, чек JS).
   if(!JS || !JS.length) return;
   if(b.curSpeed > 20 || b._sawEnemy || b.planting || b.defusing || tick - (b._shotAtT||-1e9) < 2*TICK_HZ || tick - (b.lastShotTick||-1e9) < 2*TICK_HZ) return;
   var jsp = null; for(var i=0;i<JS.length;i++){ var q = JS[i]; if(q.side === b.team && DM.hypot(q.x-b.x, q.y-b.y) < 50){ jsp = q; break; } }
   if(!jsp) return;
   if(hashRand(tick*977 + b.id.charCodeAt(b.id.length-1)*31 + roundNum*7) < jsp.rate/(JUMP_HOLD_SEC*TICK_HZ)){ jumpSetJc(b, {t:tick}); jumpSetJump(b, {t:tick, up:true}); }
+}
+
+function tryTacticalAirRetreat(b, directAngle){
+  if(!b || !b.alive || b.walking || b.crouching || b._jc || b._climb || b._boost) return false;
+  if(b._pmotion && !b._pmotion.onGround) return false;
+  var urgent = b.state === "retreat" || (b.post && taskProp(b.post.tag, "escape")) || (b._fc && b._fc.ph === "off");
+  if(!urgent) return false;
+  if(directAngle == null && (!b.path || b.pathIdx >= b.path.length || b.curSpeed < SPEED * 0.72)) return false;
+  var tt = typeof teamTac !== "undefined" ? teamTac[b.team] : null;
+  var ar = tt && (tt._airRetT || (tt._airRetT = {}));
+  if(ar && tick - (ar[b.id] || -9999) <= 4*TICK_HZ) return false;
+  var tn = directAngle != null && b.facing != null ? DM.wrapPi(directAngle - b.facing) * 180 / Math.PI : pathTurnAhead(b, 110);
+  if(Math.abs(tn) < 28) return false;
+  var side = tn > 0 ? 1 : -1;
+  var geom = typeof m3 === "function" ? m3() : null;
+  if(geom && typeof nadeTraceFn === "function" && typeof physicalMotionStart === "function"){
+    var trace = nadeTraceFn(), st = physicalMotionStart(b, geom, trace);
+    if(!st || !st.onGround) return false;
+    var head = st.z + (b.crouching ? 38 : 56);
+    if(trace([st.x, st.y, head], [st.x, st.y, head + 72], 16, -1)) return false;
+    var hd = b.heading != null ? b.heading : (b.facing != null ? b.facing : DM.atan2(b.baseY - b.y, b.baseX - b.x));
+    var sx = -DM.sin(hd) * side, sy = -DM.cos(hd) * side;
+    if(trace([st.x, st.y, st.z + 24], [st.x + sx*24, st.y + sy*24, st.z + 24], 16, -1)) return false;
+  }
+  var airT = Math.round(RUN_JUMP.air * TICK_HZ * 0.85);
+  jumpSetJc(b, {t: tick, run: true, keys: [[0, airT, side]], retreat: true});
+  jumpSetJump(b, {t: tick, up: true});
+  if(ar) ar[b.id] = tick;
+  return true;
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.

@@ -33,7 +33,7 @@ function tIglReplan(tt, site, other, secLeft){
   // дефолт — начало: в конце фазы дефолта (defUntil — группа идёт на точку выхода; нет её — за CONT_SEC до выхода) IGL выбирает продолжение на этот сайт из выходов и сплитов набора — путь, который команда уже держит
   // (свой в 250 px от точки пути), лучше; где команда знает свежего CT (300 px) — хуже; поровну — жребий. Группа перестраивается под него
   // (выход — не раньше чем через CONT_REGROUP с). Тактика раунда в памяти матча — начало (tt.open)
-  if(tt.phase === "setup" && tt.tac.style === "default" && !tt._cont && tt.site === tt.tac.site && aliveT >= 3 && tt.execTick > tick && (tt.defUntil ? tick >= tt.defUntil : tt.execTick - tick <= CONT_SEC*TICK_HZ)){
+  if(tt.phase === "setup" && tt.tac.style === "default" && !tt._cont && aliveT >= 3 && tt.execTick > tick && (tt.defUntil ? tick >= tt.defUntil : tt.execTick - tick <= CONT_SEC*TICK_HZ)){
     tt._cont = tick;
     var tsC = bots.filter(function(b){ return b.team === "T" && b.alive; }), BLc = kvLast("T");
     var contScore = function(t){ var sc = 0; t.groups.forEach(function(g){ (g.via || []).forEach(function(n){ var zp = zonePoint(n, site); if(!zp) return;
@@ -44,7 +44,7 @@ function tIglReplan(tt, site, other, secLeft){
     cands.forEach(function(t, i){ var v = contScore(t) + hashRand(roundNum*271 + matchNum*13 + i)*0.5; if(v > bsC){ bsC = v; bestC = t; } });
     if(bestC){
       tt.open = tt.open || tt.tac; tt.tac = bestC; tt.execTick = Math.max(tt.execTick, tick + CONT_REGROUP*TICK_HZ);
-      voiceLog("T", "cont"+roundNum, "IGL", "после дефолта — "+bestC.name);
+      voiceLog("T", "cont"+roundNum, voiceSpeaker("T"), "после дефолта играем «"+bestC.name+"»");
       logEvent("IGL: дефолт → продолжение «"+bestC.name+"» (держим путь: "+Math.max(0, Math.round(bsC))+")");
     }
   }
@@ -58,7 +58,7 @@ function tIglReplan(tt, site, other, secLeft){
       if(dS > 1100 && iglTake(tt, last.tick)){
         tt._rpFast = true;
         tt.execTick = Math.max(tick + 4*TICK_HZ, Math.min(tt.execTick, tick + 6*TICK_HZ));
-        voiceLog("T", "rpfast", "IGL", "их игрок "+calloutName(last.kx, last.ky)+" — на "+tt.site+" без него, заходим раньше!");
+        voiceLog("T", "rpfast"+roundNum, voiceSpeaker("T"), "один их игрок "+calloutName(last.kx, last.ky)+" — выходим на "+tt.site+" раньше, пока не вернулся!");
         logEvent("IGL: минус в сетапе, но CT далеко от "+tt.site+" — выход раньше");
       }
     }
@@ -70,7 +70,7 @@ function tIglReplan(tt, site, other, secLeft){
       if(lastC && tick - lastC.tick < 2*TICK_HZ && iglTake(tt, lastC.tick)){
         tt._upSlow = tick; tt._rpFast = true; // и не ускоряемся на следующий минус
         if(tt.execTick - tick < 8*TICK_HZ) tt.execTick = tick + 8*TICK_HZ;
-        voiceLog("T", "upslow", "IGL", aliveT+" на "+aliveCT+" — не спешим, берём карту и заходим все вместе");
+        voiceLog("T", "upslow"+roundNum, voiceSpeaker("T"), "мы в большинстве ("+aliveT+" на "+aliveCT+") — не спешим, берём карту и выходим вместе");
         logEvent("IGL: численный перевес "+aliveT+"v"+aliveCT+" — без спешки, выход всей группой");
       }
     }
@@ -81,7 +81,7 @@ function tIglReplan(tt, site, other, secLeft){
       tt.regroup = tick;
       if(lk){ routeDrop(lk, true); }
       tt.execTick = Math.max(tt.execTick, tick + 5*TICK_HZ); // дать дойти
-      voiceLog("T", "regroup", "IGL", "минус два — "+(lk ? lk.id+" к нам, " : "")+"заходим все вместе");
+      voiceLog("T", "regroup"+roundNum, voiceSpeaker("T"), "потеряли двоих — "+(lk ? nick(lk.id)+" к нам, " : "")+"собираемся и выходим вместе");
       logEvent("IGL: потеряли двоих без размена — перегруппировка"+(lk ? " (лёркер "+lk.id+" к основной группе)" : ""));
     }
     // (S8) слышим ротацию CT на наш сайт — можно перейти на другой. Но это
@@ -102,7 +102,7 @@ function tIglReplan(tt, site, other, secLeft){
           tt.rebound = true;
           var tsR = bots.filter(function(b){ return b.team === "T" && b.alive; });
           var trvR = tsR.length ? tsR.reduce(function(s, b){ return s + evalTravel(b, SITES[other]).sec; }, 0) / tsR.length : 0;
-          voiceLog("T", "rotread", "IGL", toward.length+" CT ротируют на "+tt.site+" — идём на "+other+", но углы чекаем, там может кто-то остаться");
+          voiceLog("T", "rotread"+roundNum, voiceSpeaker("T"), "слышу ротацию на "+tt.site+" — разворачиваемся на "+other+", но углы проверяем");
           logEvent("IGL: слышим ротацию CT на "+tt.site+" → перекол на "+other+" (не значит, что там пусто)");
           tSetSite(tt, other); tPhaseSet(tt, "setup", "tIglReplan");
           tt.execTick = tick + Math.round(Math.min(Math.max(4, trvR*0.7), 12)*TICK_HZ);
@@ -127,11 +127,11 @@ function tIglReplan(tt, site, other, secLeft){
       nadeFlags.tExec = false; nadeFlags.tExecSm = false; nadeFlags.peekFlashPlanned = false;
       if(goOther){
         tSetSite(tt, other); tPhaseSet(tt, "setup", "tIglReplan"); tt.execTick = tick + Math.round(Math.min(travel*0.8, 14)*TICK_HZ);
-        voiceLog("T", "abort", "IGL", "выход не прошёл — отходим, все на "+other+"!");
+        voiceLog("T", "abort"+roundNum+"_r", voiceSpeaker("T"), "на "+tt.site+" не пускают — отходим, разворачиваемся на "+other+"!");
         logEvent("IGL: выход провалился ("+tD+" наших против "+cD+") — отход, перекол на "+other);
       } else {
         tPhaseSet(tt, "setup", "tIglReplan"); tt.execStart = null; tt.execTick = tick + 6*TICK_HZ;
-        voiceLog("T", "abort", "IGL", "стоп, отходим — перегруппируемся и заходим вместе");
+        voiceLog("T", "abort"+roundNum+"_h", voiceSpeaker("T"), "стоп выход — откатываемся, собираемся и пробуем ещё раз");
         logEvent("IGL: выход провалился ("+tD+" наших против "+cD+") — отход и повторный заход на "+tt.site);
       }
       return true;
@@ -232,10 +232,17 @@ function stagePost(mem, k){
 // поставить» на сейве / в одиночку это не трогает. Было: ветки перекола не знали, что защитники сняты и мы уже здесь
 function tSiteTaking(tt){
   var S = tt && SITES[tt.site]; if(!S) return false;
-  var kills = (teamIntel.T.sig || []).filter(function(sg){ return sg.type === "kill" && sg.tick >= roundStartTick && nearP(sg.x, sg.y, null, S.x, S.y, null, BOMB_HERE_R); }).length;
-  if(!kills) return false;
-  var tNear = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && nearP(b.x, b.y, b.z, S.x, S.y, null, BOMB_HERE_R); }).length;
-  return tNear > 0 && beliefCount("T", BZ.siteNear[tt.site] || []) <= tNear;
+  var siteKills = (teamIntel.T.sig || []).filter(function(sg){
+    return sg.type === "kill" && sg.tick >= roundStartTick && nearP(sg.x, sg.y, null, S.x, S.y, null, BOMB_HERE_R + 280);
+  }).length;
+  var committedSm = (typeof smokes !== "undefined" && smokes.some(function(sm){
+    return sm.team === "T" && DM.hypot(sm.x - S.x, sm.y - S.y) < 700 && tick - (sm.tick || tick) < 15 * TICK_HZ;
+  })) || (typeof nadesInAir !== "undefined" && nadesInAir.some(function(n){
+    return n.team === "T" && (n.type === "smoke" || (typeof isFireNade === "function" && isFireNade(n.type))) && DM.hypot(n.x - S.x, n.y - S.y) < 700;
+  }));
+  if(!siteKills && !committedSm) return false;
+  var tNear = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && nearP(b.x, b.y, b.z, S.x, S.y, null, BOMB_HERE_R + 300); }).length;
+  return tNear > 0 && beliefCount("T", BZ.siteNear[tt.site] || []) <= tNear + (siteKills > 0 ? 0.5 : 0);
 }
 // (28.11, Scenario Lab S-4) строгий режим тактики (LAB.strict): стратегическая смена сайта (перекол IGL / мозга T, плант на другом сайте)
 // не применяется — предложение, его вид, причина, фаза и тактика записываются (tt.labBlocked, след решений); оценка ситуации идёт как
@@ -270,7 +277,8 @@ function teamBumpEpoch(team, why){
     if(b._fc && !b._sawEnemy && typeof fightSetFc === "function") fightSetFc(b, null);
     if(b._sl && typeof slNew === "function") slNew(b, null);
   });
-  if(typeof LOOK_REPLAN !== "undefined") LOOK_REPLAN[team] = true;
+  if(typeof LOOK_REPLAN !== "undefined"){ LOOK_REPLAN[team] = true; if(typeof lookMarkUrgent === "function") lookMarkUrgent(team); }
+  if(typeof teamVoiceFlushPlan === "function") teamVoiceFlushPlan(team);
   dlogTeam(team, "эпоха", "ep=" + curEp + (why ? " (" + why + ")" : ""));
   return curEp;
 }
@@ -295,8 +303,8 @@ function tRecallGate(tt, site, kind, why, evTick, gain, opts){
   var execCommitted = (typeof preExecWalk === "function" && preExecWalk(tt)) ||
     (typeof preExecNow === "function" && preExecNow(tt)) ||
     (typeof nadesInAir !== "undefined" && nadesInAir.some(function(n){ return n.team === "T" && (n.type === "smoke" || (typeof isFireNade === "function" && isFireNade(n.type))); })) ||
-    (sitePt && typeof smokes !== "undefined" && smokes.some(function(s){ return s.team === "T" && DM.hypot(s.x - sitePt.x, s.y - sitePt.y) < 700 && tick - (s.tick || tick) < 12 * TICK_HZ; }));
-  if(!em && execCommitted && baseGain < 2.4) return false;
+    (sitePt && typeof smokes !== "undefined" && smokes.some(function(s){ return s.team === "T" && DM.hypot(s.x - sitePt.x, s.y - sitePt.y) < 700 && tick - (s.tick || tick) < 15 * TICK_HZ; }));
+  if(!em && execCommitted && baseGain < 3.2) return false;
   if(typeof decisionGateTry === "function" && !decisionGateTry("T", "siteRecall", {
     commitmentTicks: 12 * TICK_HZ, gain: baseGain, switchingCost: swCost, emergency: em, reason: why || kind
   }).ok) return false;
@@ -330,7 +338,15 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
     tt._recallCount = (tt._recallCount || 0) + 1;
     teamBumpEpoch("T", "смена сайта " + old + "→" + site);
     tt._defZ = null; tt.defUntil = null; tt._execPlan = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
-    tt.comboIntent = null; tt._bw = null;
+    tt._bw = null;
+    if(typeof execPickInitialCombo === "function" && tt.tac){
+      var rtNow = (teamEco.T && teamEco.T.roundType) || "full";
+      var newTac = tt.tac.site === site ? tt.tac : Object.assign({}, tt.tac, { site: site });
+      var reCombo = execPickInitialCombo(newTac, "T", rtNow);
+      tt.comboIntent = (reCombo && reCombo.comboId) ? reCombo : null;
+    } else {
+      tt.comboIntent = null;
+    }
   } else if(!tt.planEpoch){
     tt.planEpoch = 1;
   }

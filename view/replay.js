@@ -15,7 +15,7 @@ var RP_K = {
   maxClip: 20,        // клип длиннее maxClip с игры — короче запас до и после
   slowR: 0.45, slow: 0.3,   // замедление ×slow в slowR с вокруг фрага
   cut: 0.6,           // переход между кусками (наложение кадров), с
-  startDelay: 1.3,    // повтор начинается через startDelay с после конца раунда (видно карточку раунда и баннер)
+  startDelay: 4.8,    // повтор начинается после 5 с пост-раунда (без наложения живого взрыва на клип)
   emo: 2.2,           // эмоции: после последней реплики экран ещё стоит emo с
   typing: 0.45,       // реплика: «печатает…» перед фразой, с
   sayMin: 1.1,        // реплика держится до следующей не меньше, с
@@ -55,7 +55,7 @@ function rpNum(v){ return typeof v === "number" && isFinite(v) ? v : NaN; }
 function rpNewRec(){
   var nk = {}; bots.forEach(function(b){ nk[b.id] = nick(b.id); });
   var NK = {}; for(var k in NICKS) NK[k] = NICKS[k];
-  return {m: matchNum, round: roundNum, t0: tick, s: [], kills: [], tr: [], ev: [], vo: [], audio: [], seen: {tr: new Set(), vo: new Set(), kf: new Set()}, nick: nk, NK: NK, side: {CT: SIDE_TEAM.CT, T: SIDE_TEAM.T}, team: {CT: TEAM_NAME.CT, T: TEAM_NAME.T},
+  return {m: matchNum, round: roundNum, t0: tick, s: [], kills: [], tr: [], ev: [], vo: [], audio: [], seen: {tr: new Set(), vo: new Set(), kf: new Set(), audio: new Set()}, nick: nk, NK: NK, side: {CT: SIDE_TEAM.CT, T: SIDE_TEAM.T}, team: {CT: TEAM_NAME.CT, T: TEAM_NAME.T},
           logo: {CT: TEAM_LOGO.CT, T: TEAM_LOGO.T}, score0: {CT: score.CT, T: score.T}, solo: {}, lastBomb: bomb ? bomb.state : null};
 }
 function rpSample(R){
@@ -124,8 +124,15 @@ function rpRecord(){
   }
   RP.lastTs = nowTs;
   if(R){
+    var audSeen = R.seen.audio || (R.seen.audio = new Set());
     SHOW_Q.forEach(function(e){
-      if(e[0] === "snd" && e[2] >= R.t0 && e[3] === R.m && e[4] === R.round) R.audio.push({t:e[2], event:e});
+      if(e[0] === "snd" && e[2] >= R.t0 && e[3] === R.m && e[4] === R.round){
+        var sub = typeof e[5] === "string" ? e[5] : "";
+        var ax = typeof e[5] === "number" ? Math.round(e[5]/16) : Math.round((+e[6]||0)/16);
+        var ay = (typeof e[6] === "number" && typeof e[5] !== "string") ? Math.round(e[6]/16) : Math.round((+e[7]||0)/16);
+        var ak = e[2] + ":" + e[1] + ":" + sub + ":" + ax + ":" + ay;
+        if(!audSeen.has(ak)){ audSeen.add(ak); R.audio.push({t:e[2], event:e}); }
+      }
     });
     tracers.forEach(function(q){
       var t = q.rt ?? q.tk ?? tick;

@@ -316,11 +316,21 @@ function chooseTactic(){
   var weights = pool.map(function(t){
     var M = tacMem[t.id] || {n:0, w:0};
     var w = 0.5 + 1.5*((M.w + 1)/(M.n + 2));             // удачные всплывают, проваленные тонут
-    if(t.style === "split") w *= 1.6;                    // заходы с двух сторон — чаще
+    if(t.style === "split") w *= 1.25;                   // заходы с двух сторон — чуть чаще
     if(t.weight) w *= t.weight;                          // своя частота тактики из набора карты (Ancient: кейв на B ×1.5 — не забывать)
-    var l1 = tacHist[tacHist.length-1], l2 = tacHist[tacHist.length-2];
-    if(l1 === t.id) w *= 0.35;                          // только что играли
-    if(l1 === t.id && l2 === t.id) w *= 0.1;            // третий раз подряд — прочитана
+    var l1 = tacHist[tacHist.length-1], l2 = tacHist[tacHist.length-2], l3 = tacHist[tacHist.length-3];
+    var baseId = t.id.replace(/\d+$/, "");
+    if(l1 === t.id) w *= 0.25;                           // только что играли
+    else if(l1 && l1.replace(/\d+$/, "") === baseId) w *= 0.45;
+    if(l2 === t.id) w *= 0.50;
+    else if(l2 && l2.replace(/\d+$/, "") === baseId) w *= 0.65;
+    if(l3 === t.id) w *= 0.75;
+    if(l1 === t.id && l2 === t.id) w *= 0.1;             // третий раз подряд — прочитана
+    if(tacHist.length >= 2){
+      var t1 = T_TACTICS.filter(function(x){ return x.id === l1; })[0];
+      var t2 = T_TACTICS.filter(function(x){ return x.id === l2; })[0];
+      if(t1 && t2 && t1.site === t.site && t2.site === t.site) w *= 0.72;
+    }
     if(roundNum <= TOUT.T.until){ var TP = TOUT.T.plan || {};   // (v460) план тренера после паузы
       if(TOUT.T.avoid.indexOf(t.id) >= 0) w *= 0.15; else w *= 1.3;
       if(TP.site) w *= t.site === TP.site ? 1.8 : 0.5;
@@ -337,11 +347,22 @@ function chooseTactic(){
     // (В142, v576: у ботов «уходим от стака» ×0,3 / ×1,4 / фейк ×2,5 давало 73 % выходов на B против 37 % без стака; про почти не уходят: после
     // стака A в 2 из 3 раундов выходы A 55 % против 62 % без стака — шансы ×0,75, 262 выхода, tools/shadow/plans_mirage.json) стак — только этот множитель
     if(rd.stack && t.site === rd.stack && t.style !== "fake") w *= STACK_K;
-    // (D4 §6.6) Контекстная память T о привычках CT (без чтения внутреннего плана CT): стак на сайте и склонность к ретейкам
-    var stkM = oppMemRate("T", "ct_stack_" + t.site, {site: t.site});
+    // (D4 §6.6) Контекстная память T о привычках CT (без чтения внутреннего плана CT): стак на сайте и склонность к ретейкам + прогноз экономики врага
+    var eGuessT = (teamEco.T && teamEco.T.enemyGuess) || (typeof enemyEcoGuess === "function" ? enemyEcoGuess("T") : null);
+    var ecoCtxT = eGuessT ? eGuessT.type : "";
+    var stkM = oppMemRate("T", "ct_stack_" + t.site, {site: t.site, eco: ecoCtxT});
     if(stkM.conf > 0.15 && stkM.rate > 0.6 && t.style !== "fake") w *= 1 - 0.18 * stkM.conf;
-    var rtkM = oppMemRate("T", "ct_retake_heavy", {site: t.site});
+    var rtkM = oppMemRate("T", "ct_retake_heavy", {site: t.site, eco: ecoCtxT});
     if(rtkM.conf > 0.15 && rtkM.rate > 0.58 && t.style === "fake") w *= 1 + 0.3 * rtkM.conf;
+    if(eGuessT && eGuessT.eco){
+      if(t.style === "rush") w *= 0.75;
+      else if(t.style === "exec" || t.style === "default") w *= 1.15;
+    }
+    if(eGuessT && eGuessT.awpProb >= 0.6){
+      if(t.style === "split" || t.style === "exec") w *= 1.12;
+      else if(t.style === "rush") w *= 0.85;
+    }
+    if(type === "eco" && t.style === "fake" && !(roundNum <= TOUT.T.until && TOUT.T.plan && TOUT.T.plan.fake)) w *= 0.25;
     return w;
   });
   if(rd.stack) readTxt = "читаем CT: "+rd.stack+" — стак "+rd.n+" из "+rd.of+" раундов → уходим от "+rd.stack+" / фейк на "+rd.stack;

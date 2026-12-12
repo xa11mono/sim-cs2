@@ -205,13 +205,18 @@ function ctEarlyPeek(b, ct){
       // (00_PLAN, владелец 05.11: «на Top Mid — не один: либо вдвоём по миду, либо кто-то держит с Short, чтобы Top Mid был виден») подпуш
       // дальше — только в связке: свой рядом (TRADE_R) или свой видит точку подпуша; дальше — до последней такой точки
       var paired = function(q){ return bots.some(function(o){ return o !== b && o.alive && o.team === b.team && (nearP(o.x, o.y, o.z, q.x, q.y, q.z, TRADE_R) || hasLOS(o.x, o.y, q.x, q.y, o.z)); }); };
-      var wp = buildWaypointPath(b.x, b.y, b.z, stg.x, stg.y, 0), nxt = null;   // (п.3б) с высотой бота
+      var stgZ = stg.z != null ? stg.z : visFloorAt(stg.x, stg.y, b.z);
+      var wp = buildWaypointPath(b.x, b.y, b.z, stg.x, stg.y, stgZ), nxt = null;   // (п.3б) с высотой бота и цели
       for(var wi = 0; wi < wp.length; wi++){
-        var q = {x: wp[wi][0], y: wp[wi][1]}, zq = bzOf(q.x, q.y);
+        var q = {x: wp[wi][0], y: wp[wi][1], z: wp[wi][2] != null ? wp[wi][2] : b.z}, zq = bzOf(q.x, q.y);
         if(zq < 0 || reachPossible("CT", zq)) break;   // туда T уже могли дойти — дальше не лезем
         if(paired(q)) nxt = q;
       }
-      if(nxt && DM.hypot(nxt.x-b.x, nxt.y-b.y) > 60){ E.pt = walk(nxt); E.arr = 0; E.deep = (E.deep||0) + 1; return setPost(b, E.pt, stg, true, "earlyPeek").ok; }
+      if(nxt && DM.hypot(nxt.x-b.x, nxt.y-b.y) > 60){
+        var wn = walk(nxt);
+        E.pt = wn ? Object.assign({}, wn, {z: nxt.z != null ? nxt.z : visFloorAt(wn.x, wn.y, b.z)}) : nxt;
+        E.arr = 0; E.deep = (E.deep||0) + 1; return setPost(b, E.pt, stg, true, "earlyPeek").ok;
+      }
       E.deepDone = true;
     }
     if(E.deepDone && tick - E.arr > 0.8*TICK_HZ){
@@ -291,22 +296,26 @@ function midCoverPick(cts){
     var d = DM.hypot(o.x-GEO.ctMid.x, o.y-GEO.ctMid.y) + (oRole === "rotator" ? -150 : oRole === "roamer" ? -100 : 200);
     if(d < bd){ bd = d; best = o; }
   });
-  ct._mcv = {round:roundNum, id: best ? best.id : null, until: tick + 3*TICK_HZ};
+  ct._mcv = {round:roundNum, id: best ? best.id : null, until: tick + 4*TICK_HZ};
   return ct._mcv.id;
 }
 function midCoverPost(b, cts){
   var midAlive = cts.some(function(o){ return ctRoleRead(o) === "mid"; }); if(midAlive) return false;
   if(tick - roundStartTick < 5*TICK_HZ || (bomb && bomb.state === "planted")) return false;
-  if(midCoverPick(cts) !== b.id) return false;
+  var holdActive = b._midCover && b._midCover.round === roundNum && tick < (b._midCover.until || 0) &&
+    b.post && /^midcover/.test(b.post.tag) && !b._sawEnemy;
+  if(!holdActive && midCoverPick(cts) !== b.id) return false;
+  if(holdActive && teamTac.CT._mcv){ teamTac.CT._mcv.id = b.id; teamTac.CT._mcv.until = Math.max(teamTac.CT._mcv.until || 0, b._midCover.until); }
   var M2 = b._midCover;
   if(!M2 || M2.round !== roundNum){
     var sps2 = pickSpots("midcover", GEO.ctMid, 3, {team: "CT", rMin:60, rMax:300, minGap:60, see:[GEO.ctMidLook], hideFrom:[GEO.tMid]});
-    M2 = b._midCover = {round:roundNum, pt: sps2[0] || GEO.ctMid};
+    M2 = b._midCover = {round:roundNum, pt: sps2[0] || GEO.ctMid, until: 0};
     voiceLog("CT", "midcover"+roundNum, b.id, "минус мид — я ближе всех, беру мид");
   }
   var far = DM.hypot(b.x-M2.pt.x, b.y-M2.pt.y) > 220;
   // (этап B, М1) отказал арбитр — мид берёт другой (выбор снимается), этот бот играет свою роль
-  if(!setPost(b, M2.pt, GEO.ctMidLook, true, far ? "midcover:go" : "midcover").ok){ teamTac.CT._mcv = null; return false; }
+  if(!setPost(b, M2.pt, GEO.ctMidLook, true, far ? "midcover:go" : "midcover").ok){ teamTac.CT._mcv = null; M2.until = 0; return false; }
+  if(!M2.until || tick >= M2.until - TICK_HZ) M2.until = tick + 4*TICK_HZ;
   return true;
 }
 function anchorPosOf(k){
@@ -338,7 +347,14 @@ function infoBehind(b){
 // самой зоне (её середина на навмеше), а не первое место по пути, откуда видна середина (probeViewPoint — с края, издалека): «проверено — пусто»
 // только изнутри зоны
 function infoPoint(c){ var w = walk({x: c.x, y: c.y}); return w && navAt(w.x, w.y) ? w : null; }
-function infoGo(I, b, nx){ I.pt = nx.pt; I.j = nx.j; I.look = {x:nx.c.x, y:nx.c.y}; I.x = nx.c.x; I.y = nx.c.y; I.at = 0; I.prD = null; I.prT = 0; I.prBest = 0; }
+function infoGo(I, b, nx){
+  I.pt = nx.pt; I.j = nx.j;
+  var ctAlive = bots.filter(function(o){ return o.alive && o.team === "CT"; });
+  var nx2 = infoNext(b, nx.j, ctAlive);
+  var outLk = !nx2 && typeof outwardLook === "function" ? outwardLook(nx.pt, T_SPAWN) : null;
+  I.look = nx2 ? {x: nx2.c.x, y: nx2.c.y} : (outLk || T_SPAWN);
+  I.x = nx.c.x; I.y = nx.c.y; I.at = 0; I.prD = null; I.prT = 0; I.prBest = 0;
+}
 // следующая зона проверки: соседняя с проверенной, глубже к спавну T (меньше зон до него — BZ.DT), куда T по таймингу могут дойти и которую не чекали
 // за INFO_QUIET с; из нескольких — где команда ждёт T больше
 function infoNext(b, j, cts){
@@ -348,7 +364,7 @@ function infoNext(b, j, cts){
   (BZ.nbr[j] || []).forEach(function(n){
     var c = BZ.cent[n]; if(!c || !(BZ.DT[n] < BZ.DT[j]) || !reachPossible("CT", n)) return;
     var cz = CLEARZ.CT[BZ.ids[n]]; if(cz && tick - cz.tick < INFO_QUIET*TICK_HZ) return;
-    if(cts.some(function(o){ return o !== b && hasVision(o.x, o.y, c.x, c.y); })) return;
+    if(cts.some(function(o){ return o !== b && hasVision(o.x, o.y, c.x, c.y, o.z, c.z != null ? c.z : visFloorAt(c.x, c.y, o.z)); })) return;
     var w = beliefZoneKnown("CT", n); if(!best || w > best.w) best = {w:w, c:c, j:n};
   });
   if(!best) return null;
@@ -365,19 +381,26 @@ function ctInfoCheck(b, ct, cts){
     // (владелец 18.11: «пробы не надо отменять за какое-то время; дошёл, контакта нет — идёт дальше: не увидел — не значит, что их там не может
     // быть») снимается: увидел врага; не идёт к точке (застрял — taskWalkOn, 110); команда узнала о T свежее (смысл проверки ушёл). Дошёл и
     // глянул (0,5 / 1,5 с — проектные): пусто — «чекнул — пусто» (markClear) и дальше вглубь — соседняя зона ближе к их спавну (infoNext)
-    var BLi = kvLast("CT"), fresh = bots.some(function(t){ var q = BLi[t.id]; return t.team === "T" && t.alive && q && q.tick > I.t0; });
+    var BLi = kvLast("CT"), iSide = typeof ctSideOf === "function" ? ctSideOf(I.x, I.y) : null;
+    var fresh = bots.some(function(t){ var q = BLi[t.id]; if(!(t.team === "T" && t.alive && q && q.tick > I.t0)) return false;
+      return !!ct.call || !iSide || (typeof ctSideOf === "function" && ctSideOf(q.x, q.y) === iSide) || DM.hypot(q.x - I.x, q.y - I.y) < 1050; });
     if(b.atPost && !I.at) I.at = tick;
-    var seenFull = typeof zoneSeenAll === "function" && zoneSeenAll(b.id, I.j);
+    var seenFull = typeof zoneSeenAll === "function" && zoneSeenAll(b.id, BZ.ids[I.j]);
     var looked = b.atPost && I.at && tick - I.at > 0.5*TICK_HZ && (markClear("CT", I.x, I.y, b.id, false) || seenFull || tick - I.at > 1.5*TICK_HZ);
-    var stop = b._sawEnemy || fresh || (!b.atPost && !taskWalkOn(b, I.pt, I));
+    var stop = b._sawEnemy || fresh || !!(ct.call && !infoBehind(b)) || (!b.atPost && !taskWalkOn(b, I.pt, I));
     // (К1/К2, владелец 18.11: «прошёл, никого не увидел и встал — подождать, может кто-то придёт; никто не пришёл — пошёл дальше») глянул, пусто —
     // встаёт рядом укрыто от того, откуда они придут (следующая зона вглубь), и слушает случайно INFO_WAIT с (проектный разброс); кто-то идёт мимо — засада
     // (assist); тишина — сама по себе инфа (markClear уже сказал «пусто») — дальше вглубь
     if(looked && !stop && !I.waitT){ var nw = infoNext(b, I.j, cts), from = nw ? nw.c : {x:I.x, y:I.y}, TC = coverThreats(b, [from]);
-      I.waitT = tick + Math.round((INFO_WAIT[0] + (INFO_WAIT[1]-INFO_WAIT[0])*hashRand(tick*17 + b.id.charCodeAt(b.id.length-1)*7))*TICK_HZ);   // (владелец 19.11: «сколько сидеть — рандомно»)
-      I.hide = coverPick(pickSpots("infow"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, team: "CT", rMin:0, rMax:120, minGap:20, hideFrom:TC.concat(TC.exp)}), coverZ(b), TC) || {x:b.x, y:b.y};
-      I.hideLook = from; voiceLog("CT", "infow"+b.id+roundNum+I.n, b.id, calloutName(I.x, I.y).replace(/^на /, "")+" пусто — жду тут"); }
-    if(I.waitT && tick < I.waitT && !stop){ var rPh = setPost(b, I.hide, I.hideLook, true, "probeHide"); return rPh.ok && b.post && b.post.tag === "probeHide"; }
+      var hHide = coverPick(pickSpots("infow"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, team: "CT", rMin:0, rMax:120, minGap:20, hideFrom:TC.concat(TC.exp)}), coverZ(b), TC) ||
+                  coverPick(pickSpots("infow2"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, team: "CT", rMin:0, rMax:200, minGap:24, hideFrom:TC.concat(TC.exp)}), coverZ(b), TC);
+      if(hHide){
+        I.waitT = tick + Math.round((INFO_WAIT[0] + (INFO_WAIT[1]-INFO_WAIT[0])*hashRand(tick*17 + b.id.charCodeAt(b.id.length-1)*7))*TICK_HZ);   // (владелец 19.11: «сколько сидеть — рандомно»)
+        I.hide = hHide;
+        I.hideLook = from; voiceLog("CT", "infow"+b.id+roundNum+I.n, b.id, calloutName(I.x, I.y).replace(/^на /, "")+" пусто — жду тут");
+      }
+    }
+    if(I.waitT && tick < I.waitT && I.hide && !stop){ var rPh = setPost(b, I.hide, I.hideLook, true, "probeHide"); return rPh.ok && b.post && b.post.tag === "probeHide"; }
     if(looked && !stop){ I.waitT = 0; var nx = infoNext(b, I.j, cts); if(nx){ infoGo(I, b, nx); voiceLog("CT", "info"+b.id+roundNum+I.n+"_"+nx.j, b.id, "пусто, иду дальше — "+calloutName(nx.c.x, nx.c.y).replace(/^на /, "")); } else stop = true; }
     // (К2, владелец 18.11: «даже если уже начался выход, он продолжает идти — это второй фланг») команда узнала о T, а я у них в тылу (моя зона
     // ближе к их спавну, чем зона, где их знают): не бросаю — иду в спину (заход, assist)
@@ -394,8 +417,10 @@ function ctInfoCheck(b, ct, cts){
   // (v556, правило «код под производительность»: дорогие решения — не каждый тик у каждого) новая проверка — раз в INFO_EVERY тиков на бота
   // (перебор зон с линиями видимости), продолжение начатой — каждый тик (дёшево)
   if((tick + (b.id.charCodeAt(b.id.length-1)||0)) % INFO_EVERY) return false;
-  // команда давно ничего не знает о живых T
-  var BL = kvLast("CT"), fresh = bots.some(function(t){ var q = BL[t.id]; return t.team === "T" && t.alive && q && tick - q.tick < INFO_QUIET*TICK_HZ; });
+  // команда давно ничего не знает о живых T (по своему сектору/стороне, если нет активного колла)
+  var BL = kvLast("CT"), bSide = typeof ctSideOf === "function" ? ctSideOf(b.x, b.y) : null;
+  var fresh = bots.some(function(t){ var q = BL[t.id]; if(!(t.team === "T" && t.alive && q && tick - q.tick < INFO_QUIET*TICK_HZ)) return false;
+    return !!ct.call || !bSide || (typeof ctSideOf === "function" && ctSideOf(q.x, q.y) === bSide) || DM.hypot(q.x - b.x, q.y - b.y) < 1050; });
   if(fresh) return false;
   // кто идёт: не опорник, оставшийся на своём сайте один
   if(/^anchor/.test(ctRoleRead(b) || "") && !cts.some(function(o){ return o !== b && nearP(o.x, o.y, o.z, b.x, b.y, b.z, 600); })) return false;
@@ -407,7 +432,7 @@ function ctInfoCheck(b, ct, cts){
     var d = DM.hypot(c.x-b.x, c.y-b.y); if(d < INFO_MIN_R || d > INFO_R) continue;
     d = Math.max(d, pathLenTo(b, c.x, c.y)); if(d > INFO_R) continue;   // (18.11) «ближе» — по пути (проба в Underpath Stairs была 735 по пути при 400 по прямой)
     var zid = BZ.ids[j], cz = CLEARZ.CT[zid]; if(cz && tick - cz.tick < INFO_QUIET*TICK_HZ) continue;
-    if(cts.some(function(o){ return hasVision(o.x, o.y, c.x, c.y); })) continue;
+    if(cts.some(function(o){ return hasVision(o.x, o.y, c.x, c.y, o.z, c.z != null ? c.z : visFloorAt(c.x, c.y, o.z)); })) continue;
     var w = beliefZoneKnown("CT", j); if(!(w > INFO_W)) continue;
     // (владелец 19.11: «где угрозы меньше — туда проба вглубь, понять, что точно никого, и перестроиться») зона на стороне, где команда ждёт
     // меньше T, — важнее: проверка ради перестройки (ctRoleShift, ct-setup)
@@ -426,6 +451,101 @@ function ctInfoCheck(b, ct, cts){
   I = R.P[b.id] = {on: true, n: ++R.n, t0: tick}; infoGo(I, b, {c:best.c, j:best.j, pt:pt});
   voiceLog("CT", "info"+b.id+roundNum+I.n, b.id, "гляну "+calloutName(best.c.x, best.c.y).replace(/^на /, ""));
   return true;
+}
+
+// Единый координатор командных инициатив (ранний/мид/поздний раунд, локальная тишина, временный уход опорника с возвратом и парные пики).
+function teamInitiativeTick(team, K){
+  var tt = typeof teamTac !== "undefined" ? teamTac[team] : null; if(!tt) return;
+  if(!tt._init || tt._init.round !== roundNum){
+    tt._init = {round: roundNum, soloDone: {}, soloActive: {}, pushCd: 0, flashCd: 0};
+  }
+  var S = tt._init;
+  if(bomb && bomb.state === "planted") return;
+  if(team === "CT"){
+    if(tt.saving || tt.playRetake) return;
+    var cts = (K && K.cts) || bots.filter(function(o){ return o.team === "CT" && o.alive; });
+    var tAlive = aliveCount("T");
+    if(!cts.length || tAlive <= 0) return;
+    // 1) Продолжение / возврат временного "чек-и-назад" для одинокого опорника
+    Object.keys(S.soloActive).forEach(function(bid){
+      var act = S.soloActive[bid]; if(!act || !act.on) return;
+      var b = cts.filter(function(o){ return o.id === bid; })[0];
+      if(!b || b._sawEnemy || tt.call || tick >= act.retTick){
+        if(b && b.post && b.post.tag === "probeInfo") clearPost(b);
+        if(b && !tt.call && !b._sawEnemy && tick >= act.retTick){
+          voiceLog("CT", "soloret"+b.id+roundNum, b.id, act.site + " чисто, возвращаюсь на позицию");
+        }
+        act.on = false;
+        return;
+      }
+      if(!act.at && b.atPost) act.at = tick;
+      if(act.at && tick - act.at >= Math.round(1.6*TICK_HZ)){
+        markClear("CT", act.pt.x, act.pt.y, b.id, false);
+        act.retTick = Math.min(act.retTick, tick + 1);
+      }
+      var rSc = setPost(b, act.pt, act.look, true, "probeInfo");
+      if(!rSc.ok && rSc.why === "нет пути"){ act.on = false; if(b.post && b.post.tag === "probeInfo") clearPost(b); }
+    });
+    // 2) Старт "чек-и-назад" (6-8 с) для одинокого опорника на полностью тихом сайте
+    if(!tt.call && tick - roundStartTick >= 14*TICK_HZ && (tick % 16 === 0)){
+      cts.forEach(function(b){
+        var r = typeof ctRoleRead === "function" ? ctRoleRead(b) : b.tRole;
+        if(r !== "anchorA" && r !== "anchorB") return;
+        var k = r === "anchorA" ? "A" : "B";
+        if(S.soloDone[k] || S.soloActive[b.id] || b._sawEnemy || b._contact || !taskCanSet(b, "probeInfo")) return;
+        if(intelEstimate("CT", SITES[k].x, SITES[k].y, 700, 12*TICK_HZ).n > 0) return;
+        if(cts.some(function(o){ return o !== b && DM.hypot(o.x - SITES[k].x, o.y - SITES[k].y) < 550; })) return;
+        var ent = (entryPts(k) && entryPts(k)[0]) || (GEO[k] && GEO[k].tEntry);
+        var pt = ent ? infoPoint(ent) : null;
+        if(!pt || pathLenTo(b, pt.x, pt.y) > 480) return;
+        if(cts.some(function(o){ return o !== b && hasVision(o.x, o.y, pt.x, pt.y); })) return;
+        S.soloDone[k] = true;
+        var durT = Math.round((6 + hashRand(roundNum*43 + matchNum*17 + (k === "A" ? 11 : 23))*2) * TICK_HZ);
+        if(setPost(b, pt, GEO[k].tStage || pt, true, "probeInfo").ok){
+          S.soloActive[b.id] = {on: true, site: k, pt: pt, look: GEO[k].tStage || pt, retTick: tick + durT, at: 0};
+          voiceLog("CT", "solochk"+k+roundNum, b.id, "на " + k + " давно тихо — проверю проход и сразу назад");
+        }
+      });
+    }
+    // 3) Парный пик / реакция на дым мида при наличии большинства или в середине раунда
+    if(tick >= S.pushCd && tick >= S.flashCd && (tick % 32 === 0)){
+      var midSmoked = smokes.some(function(s){ return GEO && GEO.ctMid && DM.hypot(s.x - GEO.ctMid.x, s.y - GEO.ctMid.y) < 320 && s.until > tick + 3*TICK_HZ; });
+      if(midSmoked && !tt.call){
+        var midHolders = cts.filter(function(o){ var r = ctRoleRead(o); return (r === "mid" || r === "rotator") && !o._sawEnemy && taskCanSet(o, "probeInfo"); });
+        if(midHolders.length >= 1 && typeof nadeAskFlash === "function"){
+          var leadM = midHolders[0], flashPtM = GEO.tMid || GEO.ctMidLook;
+          if(flashPtM && nadeAskFlash(leadM, flashPtM, "мид в дыму — флешу под пик")){
+            S.flashCd = tick + 8*TICK_HZ;
+            S.pushCd = tick + 8*TICK_HZ;
+          }
+        }
+      } else if(cts.length > tAlive && cts.length >= 3 && !tt.call && tick - roundStartTick >= 18*TICK_HZ){
+        var freePair = cts.filter(function(o){ var r = ctRoleRead(o); return (r === "mid" || r === "rotator" || r === "roamer") && !o._sawEnemy && !o.nadeTask && taskCanSet(o, "probeInfo"); });
+        if(freePair.length >= 2 && GEO && GEO.tMid && typeof nadeAskFlash === "function"){
+          var f0 = freePair[0], f1 = freePair[1];
+          if(DM.hypot(f0.x - f1.x, f0.y - f1.y) < 520){
+            if(nadeAskFlash(f0, GEO.tMid, "инициатива — пик под флешку")){
+              S.flashCd = tick + 10*TICK_HZ;
+              S.pushCd = tick + 10*TICK_HZ;
+            }
+          }
+        }
+      }
+    }
+  } else if(team === "T"){
+    if(tt.phase !== "setup" || tt._fastGo || tick < S.flashCd || (tick % 32 !== 0)) return;
+    var ts = (K && K.ts) || bots.filter(function(o){ return o.team === "T" && o.alive; });
+    if(ts.length <= aliveCount("CT") || tick - roundStartTick < 15*TICK_HZ) return;
+    var pairT = ts.filter(function(o){ return !o._sawEnemy && !o.nadeTask && tt._carId !== o.id && (o.tRole === "entry" || o.tRole === "support") && taskCanSet(o, "probeInfo"); });
+    if(pairT.length >= 2 && K && K.g && K.g.tEntry && typeof nadeAskFlash === "function"){
+      var eT = pairT[0], sT = pairT[1];
+      if(DM.hypot(eT.x - sT.x, eT.y - sT.y) < 460 && intelEstimate("T", K.g.tEntry.x, K.g.tEntry.y, 480, 6*TICK_HZ).n > 0){
+        if(nadeAskFlash(eT, K.g.tEntry, "парный поджим под флешку")){
+          S.flashCd = tick + 10*TICK_HZ;
+        }
+      }
+    }
+  }
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.

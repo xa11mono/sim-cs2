@@ -138,13 +138,17 @@ function chooseCtSetup(){
     ["A", "B"].forEach(function(k){
       if(lost[k] >= 2 && ctSetupIsRetake(S, k)){ w *= 6; why[S.id] = "на "+k+" проигрываем "+lost[k]+" раунда — играем от ретейка"; }
     });
-    // (D4 §6.6) Контекстная память CT о темпе и склонности T к быстрым выходам (только по легальным наблюдениям CT)
-    var fastMem = oppMemRate("CT", "fast_hit");
+    // (D4 §6.6) Контекстная память CT о темпе и склонности T к быстрым выходам (только по легальным наблюдениям CT) + прогноз экономики T
+    var eGuessCT = (teamEco.CT && teamEco.CT.enemyGuess) || (typeof enemyEcoGuess === "function" ? enemyEcoGuess("CT") : null);
+    var fastMem = oppMemRate("CT", "fast_hit", {eco: eGuessCT ? eGuessCT.type : ""});
+    var hasEarlyS = !!(S.roles && Object.keys(S.roles).some(function(r){ return S.roles[r].early; }));
     if(fastMem.conf > 0.2){
-      if(fastMem.rate > 0.62 && S.roles && Object.keys(S.roles).some(function(r){ return S.roles[r].early; })) w *= (1 - 0.35 * fastMem.conf);
-      if(fastMem.rate < 0.35 && S.roles && Object.keys(S.roles).some(function(r){ return S.roles[r].early; })) w *= (1 + 0.15 * fastMem.conf);
+      if(fastMem.rate > 0.62 && hasEarlyS) w *= (1 - 0.35 * fastMem.conf);
+      if(fastMem.rate < 0.35 && hasEarlyS) w *= (1 + 0.15 * fastMem.conf);
     }
-    if(S.roles && Object.keys(S.roles).some(function(r){ return S.roles[r].early; })){
+    if(hasEarlyS){
+      if(eGuessCT && eGuessCT.eco) w *= 0.65;
+      else if(eGuessCT && eGuessCT.force) w *= 0.82;
       if(avgExec < 25) w *= 0.4; else if(avgExec > 45){ w *= 1.15; why[S.id] = "T выходят поздно (~"+Math.round(avgExec)+"с) — есть время за инфой"; }
     }
     var l1 = ctSetupHist[ctSetupHist.length-1], l2 = ctSetupHist[ctSetupHist.length-2];
@@ -296,13 +300,22 @@ function ctSetupRole(b, role, ct){
   var CPk = early ? null : ctSpotPick(b, S, role), spotP = CPk ? [CPk.x, CPk.y] : P.spot;
   if(spotP){
     var cS = {x: spotP[0], y: spotP[1]};
+    var spotNavS = typeof navAt === "function" ? navAt(cS.x, cS.y, (CPk && CPk.z != null) ? CPk.z : 9999) : null;
+    var spotFloorZ = (CPk && CPk.z != null) ? CPk.z : (spotNavS ? spotNavS.z : visFloorAt(cS.x, cS.y, b.z));
     var lkS = (P.lookPt && {x: P.lookPt[0], y: P.lookPt[1]}) || (P.look && zonePoint(P.look, cS)) || ref;
     var spS = pickSpots("cts:"+S.id+":"+role+":spot", cS, 6, {team: "CT", rMax: CT_SPOT_R, minGap: 30, see: [lkS]});
-    var lkSZ = lkS.z != null ? lkS.z : visFloorAt(lkS.x, lkS.y, b.z);
+    var lkSZ = lkS.z != null ? lkS.z : visFloorAt(lkS.x, lkS.y, spotFloorZ);
+    var isSideB = role === "anchorB" || ctSideOf(cS.x, cS.y) === "B";
+    var isUnderpath = function(px, py, pz){
+      if(typeof zoneIdAt !== "function") return false;
+      var zid = zoneIdAt(px, py, pz);
+      return zid === "Underpath" || (zid && typeof zoneUserName === "function" && zoneUserName(zid) === "Underpath");
+    };
     var freeS = spS.filter(function(q){
-      var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z);
+      var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, spotFloorZ);
+      if(isSideB && isUnderpath(q.x, q.y, qz)) return false;
       return hasLOS(q.x, q.y, lkS.x, lkS.y, qz, lkSZ) &&
-        (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkS, b.z)) &&
+        (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkS, spotFloorZ)) &&
         !spotTaken(b, q, "post") && crossOk(q);
     });
     // Если заданный ориентир закрыт стеной, пробуем собственный угол про-позиции CPk.yaw
@@ -311,14 +324,15 @@ function ctSetupRole(b, role, ct){
       var lkYaw = {x: cS.x + DM.cos(CPk.yaw) * 320, y: cS.y + DM.sin(CPk.yaw) * 320};
       var cosY = DM.cos(CPk.yaw), sinY = DM.sin(CPk.yaw);
       freeS = spS.filter(function(q){
-        var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z);
+        var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, spotFloorZ);
+        if(isSideB && isUnderpath(q.x, q.y, qz)) return false;
         return !spotTaken(b, q, "post") && crossOk(q) &&
           hasLOS(q.x, q.y, q.x + cosY * 110, q.y + sinY * 110, qz, qz) &&
-          (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkYaw, b.z));
+          (typeof postSpotValid3D !== "function" || postSpotValid3D({x: q.x, y: q.y, z: qz}, lkYaw, spotFloorZ));
       }).sort(function(p, q){ return DM.hypot(p.x-cS.x, p.y-cS.y) - DM.hypot(q.x-cS.x, q.y-cS.y); });
       if(freeS.length) lkS = lkYaw;
     }
-    if(CPk) freeS = freeS.map(function(q){ return Object.assign({}, q, {pro: 1, z: q.z != null ? q.z : visFloorAt(q.x, q.y, b.z)}); });   // (18.11) место про (ctspots) — точное в setPost, только 3D-валидное
+    if(CPk) freeS = freeS.map(function(q){ return Object.assign({}, q, {pro: 1, z: q.z != null ? q.z : visFloorAt(q.x, q.y, spotFloorZ)}); });   // (18.11) место про (ctspots) — точное в setPost, только 3D-валидное
     if(freeS.length){ nm = zoneUserName(zoneIdAt(cS.x, cS.y)) || nm0; c = cS; lk = lkS; spots = freeS.slice(0, 3); spots._free = 1; spots._see = 1; spots._spot = 1; tryN = []; }
     else if(CPk){ CPk.i = -1; }
   }
@@ -346,7 +360,7 @@ function ctSetupRole(b, role, ct){
   if(spots && !spots._free && crossAlt){ nm = crossAlt.nm; c = crossAlt.c; lk = crossAlt.lk; spots = crossAlt.spots; }
   if(!c) return false;
   Object.keys(RZ.z).forEach(function(n){ if(RZ.z[n] === b.id && n !== nm) delete RZ.z[n]; }); RZ.z[nm] = b.id;
-  var tag = (role === "anchorA" || role === "anchorB") ? "anchor" : role === "mid" ? "mid" : "set:"+role;
+  var tag = (role === "anchorA" || role === "anchorB") ? "anchor" : (role === "mid" && (!c || ctSideOf(c.x, c.y) === "M")) ? "mid" : "set:"+role;
   var spC = spots[weightedPick(spots.length, roundNum*53 + b.id.charCodeAt(2||1))];
   // (v570, прогон 217: Ancient «застрял (anchor): пост заново 12 раз за 5 с») место роли меняется по причине, а не при каждом пересчёте: текущее
   // место этой роли в этом районе ещё свободно (места своих — не ближе «личного места» и «своей линии») — остаётся (как пересмотр в holdGroup, 280)
@@ -379,15 +393,42 @@ function ctSpotPick(b, S, role){
   var n = bots.filter(function(o){ if(!o.alive || o.team !== "CT") return false; var r = ctRoleNow(o), q = r && S.roles[r] ? ctRolePt(S, r) : null; return q && ctSideOf(q.x, q.y) === side; }).length || 1, T = TS[n];
   var mine = RS.by[b.id]; if(mine && mine.role === role && mine.setup === S.id && mine.n === n) return mine.i >= 0 ? mine : null;
   if(!T){ var ks = Object.keys(TS).map(Number).sort(function(a, c){ return Math.abs(a - n) - Math.abs(c - n); }); T = TS[ks[0]]; }
-  var others = Object.keys(RS.by).map(function(k){ return RS.by[k]; }).filter(function(o){ var ob = teamBot(o.id); return o.id !== b.id && o.side === side && o.i >= 0 && ob && ob.alive && ob.team === b.team; });
+  var allOthers = Object.keys(RS.by).map(function(k){ return RS.by[k]; }).filter(function(o){ var ob = teamBot(o.id); return o.id !== b.id && o.i >= 0 && ob && ob.alive && ob.team === b.team; });
+  var sideOthers = allOthers.filter(function(o){ return o.side === side; });
   var soleAnchorSite = (n === 1 && (role === "anchorA" || role === "anchorB")) ? (role === "anchorA" ? "A" : "B") : null;
   var hasNearAnchor = !!(soleAnchorSite && SITES[soleAnchorSite] && T.spots.some(function(sp){ return DM.hypot(sp.x - SITES[soleAnchorSite].x, sp.y - SITES[soleAnchorSite].y) <= 340; }));
-  var w = T.spots.map(function(sp, i){
-    if(hasNearAnchor && DM.hypot(sp.x - SITES[soleAnchorSite].x, sp.y - SITES[soleAnchorSite].y) > 340) return 0;
-    if(others.some(function(o){ return (o.n === n && o.i === i) || DM.hypot(o.x - sp.x, o.y - sp.y) < CT_SPOT_GAP; })) return 0;
-    // пары — только из той же таблицы (тот же счёт CT на стороне): номер места из другой таблицы — другое место (было падение после пересчёта)
-    var v = sp.share; others.forEach(function(o){ var P2 = (o.n === n && T.spots[o.i] && T.spots[o.i].pair) || {}; v *= (P2[i] || CT_SPOT_PAIR0); }); return v; });
+  var wKeyC = b.primary || b.secondary || "", wClsC = typeof posWeaponClass === "function" ? posWeaponClass(b) : "rifle";
+  var isCloseC = wClsC === "smg" || (wClsC === "pistol" && wKeyC !== "DEAGLE");
+  var isSniperC = wClsC === "awp";
+  var entryRefC = (side === "A" || side === "B") ? ((GEO[side] && GEO[side].tEntry) || SITES[side]) : (GEO.tMid || GEO.ctMid);
+  var hasCloseSpotC = isCloseC && entryRefC && T.spots.some(function(sp0){ return DM.hypot(sp0.x - entryRefC.x, sp0.y - entryRefC.y) <= 320; });
+  var spotWeights = function(minGap){
+    return T.spots.map(function(sp, i){
+      if(side === "B" && typeof zoneIdAt === "function"){
+        var zsp = zoneIdAt(sp.x, sp.y, sp.z != null ? sp.z : visFloorAt(sp.x, sp.y));
+        if(zsp === "Underpath" || (zsp && typeof zoneUserName === "function" && zoneUserName(zsp) === "Underpath")) return 0;
+      }
+      if(hasNearAnchor && DM.hypot(sp.x - SITES[soleAnchorSite].x, sp.y - SITES[soleAnchorSite].y) > 340) return 0;
+      if(allOthers.some(function(o){ return (o.side === side && o.n === n && o.i === i) || DM.hypot(o.x - sp.x, o.y - sp.y) < minGap; })) return 0;
+      // пары — только из той же таблицы (тот же счёт CT на стороне): номер места из другой таблицы — другое место (было падение после пересчёта)
+      var v = sp.share; sideOthers.forEach(function(o){ var P2 = (o.n === n && T.spots[o.i] && T.spots[o.i].pair) || {}; v *= (P2[i] || CT_SPOT_PAIR0); });
+      if(entryRefC && typeof wpnRangeFit === "function"){
+        var dEntC = DM.hypot(sp.x - entryRefC.x, sp.y - entryRefC.y);
+        if(isCloseC){
+          v *= (hasCloseSpotC && dEntC > 360) ? 0.04 : (dEntC <= 320 ? (1.4 + 0.8 * wpnRangeFit(b, dEntC)) : (0.25 + 1.15 * wpnRangeFit(b, dEntC)));
+        }
+        else if(isSniperC) v *= (dEntC >= 280 ? 1.35 : (dEntC < 180 ? 0.65 : 1));
+        else if(typeof antiEco === "function" && antiEco("CT")) v *= (dEntC >= 240 ? 1.25 : 0.78);
+      }
+      return v;
+    });
+  };
+  var w = spotWeights(CT_SPOT_GAP);
   var tot = w.reduce(function(a, v){ return a + v; }, 0), pick = -1;
+  if(tot <= 0){
+    w = spotWeights(CT_SPOT_GAP * 0.45);
+    tot = w.reduce(function(a, v){ return a + v; }, 0);
+  }
   if(tot > 0){ var r = hashRand(roundNum*7919 + matchNum*131 + b.id.charCodeAt(b.id.length-1)*17 + role.length)*tot; for(var i = 0; i < w.length; i++){ r -= w[i]; if(r <= 0 && w[i] > 0){ pick = i; break; } } }
   var sp0 = pick >= 0 ? T.spots[pick] : null, lk0 = sp0 && sp0.look && sp0.look[0];
   RS.by[b.id] = {id: b.id, role: role, setup: S.id, side: side, n: n, i: pick, x: sp0 ? sp0.x : 0, y: sp0 ? sp0.y : 0, yaw: lk0 ? lk0[0] : null};
@@ -499,6 +540,7 @@ function ctSiteCanLeave(b, fromSite, toSite){
   var ct = typeof teamTac !== "undefined" ? teamTac.CT : null;
   if(!ct) return false;
   if(ct.saving || (bomb && bomb.state === "planted")) return true;
+  if(ct.bombDown && SITES[fromSite] && DM.hypot(ct.bombDown.x - SITES[fromSite].x, ct.bombDown.y - SITES[fromSite].y) < 700) return false;
   var HcS = ct.hyps || {};
   if(toSite && ((HcS["fakePivot" + toSite] || 0) >= 0.8 || (HcS["wave1PauseWave2" + toSite] || 0) >= 0.8)) return false;
   if(ct.call && ct.call.site === toSite){
@@ -540,7 +582,7 @@ function ctRoleShift(b, S, RT){
   if(home) delete RT.sh[b.id]; else RT.sh[b.id] = {role: role, t: tick};
   RT.by[b.id] = home ? null : role; if(home) delete RT.by[b.id]; RT.lastShift = tick;
   var nm = {A: "A", B: "B", M: "мид"};
-  voiceLog("CT", "shift"+b.id+roundNum+tick, b.id, (clr ? "на "+nm[my]+" пусто" : "на "+nm[to]+" их "+freshTo)+" — "+(home ? "возвращаюсь на " : "смещаюсь на ")+nm[to]);
+  voiceLog("CT", "shift"+b.id+roundNum+"_"+Math.floor(tick/(8*TICK_HZ)), b.id, (clr ? "на "+nm[my]+" пусто" : "на "+nm[to]+" их "+freshTo)+" — "+(home ? "возвращаюсь на " : "смещаюсь на ")+nm[to]);
   return role;
 }
 function ROLE_LABEL_CT(r){ return {anchorA:"опорник A", anchorB:"опорник B", mid:"мидер", rotator:"ротатор", roamer:"роумер"}[r] || r; }

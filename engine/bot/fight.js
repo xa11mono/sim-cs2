@@ -154,7 +154,17 @@ function fightStrafe(b, F){
   }
   var onLine = b._sawEnemy && hasLOS(b.baseX, b.baseY, e.x, e.y, b.z, e.z);
   var keepsLine = function(x,y,z){ return !onLine || hasLOS(x,y,e.x,e.y,z,e.z); };
-  var moved = botPathMotion(b,stop ? 0 : ax*F.sdir,stop ? 0 : ay*F.sdir,vmax,false,stop,keepsLine);
+  var mx = ax * F.sdir, my = ay * F.sdir;
+  if(!stop && typeof wpnKillDist === "function"){
+    var wkF = b.primary || (b.weapon && b.weapon.key) || "";
+    var wClsF = typeof posWeaponClass === "function" ? posWeaponClass(b) : "rifle";
+    var closeWF = (wClsF === "smg" || (wClsF === "pistol" && wkF !== "DEAGLE"));
+    if(closeWF && L > wpnKillDist(b)[1] * 1.15 && (b._visible || []).length <= 1){
+      mx = mx * 0.85 + (dx / L) * 0.52;
+      my = my * 0.85 + (dy / L) * 0.52;
+    }
+  }
+  var moved = botPathMotion(b,stop ? 0 : mx,stop ? 0 : my,vmax,false,stop,keepsLine);
   if(!moved || b._pmotion.contact && b.curSpeed < 1){
     F.sdir = -F.sdir; F.legT = 0;
     if(!moved && !stop) moved = botPathMotion(b,0,0,vmax,false,true,keepsLine);
@@ -308,6 +318,7 @@ function fightCycleTick(b, busy){
     // (v568, отметка владельца м3 р1 47 с, CT1: «уходит в укрытие и стоит очень долго») враг пропал дольше обычной паузы про между выглядываниями
     // (медиана D.pause[2]: CT 1,62 с, T 1,67 с) — перестрелка кончилась, дальше задача. Было — верхний край (D.pause[4], 2,6–2,7 с): стоял на линии
     if(!b._sawEnemy && tick - F.seen > D.pause[2]*TICK_HZ){ fightSetFc(b, null); fcWhy(b, "конец: врага не видно дольше паузы"); return; }   // враг пропал — перестрелка кончилась
+    if(!F.until && b.ammo <= 0) F.until = tick;
     if(!F.until && b.lastShotTick >= F.t) F.until = b.lastShotTick + Math.max(b.reactionTicks || 1, 8);   // (v520) первая оценка размена — через время реакции после первого выстрела (было: таймер «длительность пика про» ≈ 1 с)
     if(F.until && tick >= F.until){
       var e = duelFoe(b, F.e);
@@ -405,6 +416,7 @@ function fightCycleTick(b, busy){
   // дошёл — его укрытие и есть место задачи (у цикла было своё — то, откуда ушёл, на открытом)
   if(b.post && taskProp(b.post.tag, "escape")){ if(F.ph === "off"){ F.cx = b.post.x; F.cy = b.post.y; } if(!b.atPost){ F.mv = 0; return; } }
   if(F.ph === "back"){
+    if(b._reloading){ F.ph = "off"; F.mv = 0; F.until = Math.max(F.until || 0, b.reloadUntil || (tick + 32)); fcWhy(b, "перезарядка: не выхожу"); return; }
     var isCarBack = b.team === "T" && typeof teamTac !== "undefined" && teamTac.T && teamTac.T._carId === b.id;
     var tagBack = b.post ? String(b.post.tag || "") : "";
     if(!b._sawEnemy && b.post && (DM.hypot(b.post.x - b.baseX, b.post.y - b.baseY) > 420 || (isCarBack && /^(stage|plantspot|default:)/.test(tagBack) && DM.hypot(b.post.x - b.baseX, b.post.y - b.baseY) > 220))){
@@ -424,6 +436,7 @@ function fightCycleTick(b, busy){
   var vmax = SPEED*weaponSpeedMul(b);
   var remainsOnRoute = function(x,y){ return !stepBlocked(b.baseX,b.baseY,x,y,b); };
   var px0 = b.baseX, py0 = b.baseY;
+  if(F.ph === "off" && typeof tryTacticalAirRetreat === "function") tryTacticalAirRetreat(b, DM.atan2(ty - b.baseY, tx - b.baseX));
   if(!botPathMotion(b,tx-b.baseX,ty-b.baseY,vmax,true,false,remainsOnRoute)){
     fightSetFc(b, null); fcWhy(b, "конец: упёрся по пути к укрытию"); return;
   }
@@ -477,17 +490,19 @@ function ninjaOk(){
 }
 // ---- (7) перезарядка за укрытием ----
 function exposedTo(b, maxD, maxAge, anyLos){
-  // только реальная угроза выглянуть сейчас: свежая (≤4с) инфа и близко (≤600) —
-  // иначе бот уходил с угла на каждую перезарядку и сайт оставался пустым
+  // только реальная угроза выглянуть сейчас: свежая (≤4с) инфа, близкий звук шагов/выстрелов и выход у смока
   maxD = maxD || 600; maxAge = maxAge || 4*TICK_HZ;
   var BL = kvLast(b.team), out = [];
   for(var eid in BL){ var lo = BL[eid]; if(tick - lo.tick > maxAge) continue; var e = bots.filter(function(o){ return o.id === eid; })[0]; if(!e || !e.alive) continue;
-    if(DM.hypot(lo.x-b.x, lo.y-b.y) < maxD && (anyLos || hasLOS(b.x, b.y, lo.x, lo.y, b.z, lo.z != null ? lo.z : visFloorAt(lo.x, lo.y, b.z)))) out.push({x:lo.x, y:lo.y}); }
-  // (п.5 владельца 29.10, м1 р2 т12112: zont1x с 16 HP перезаряжался на виду — метку стрелка lkpTick стёр в тот же тик) по нему самому
-  // попали — откуда, он знает сам (урон + звук выстрела, heardSound «hit»): это тоже «на виду»
+    if(DM.hypot(lo.x-b.x, lo.y-b.y) < maxD && (anyLos || hasLOS(b.x, b.y, lo.x, lo.y, b.z, lo.z != null ? lo.z : visFloorAt(lo.x, lo.y, b.z)))) out.push({x:lo.x, y:lo.y, z:lo.z}); }
   var hs = b.heardSound;
-  if(hs && hs.kind === "hit" && hs.team && hs.team !== b.team && tick - hs.tick <= maxAge && DM.hypot(hs.x-b.x, hs.y-b.y) < maxD &&
-     !out.some(function(q){ return DM.hypot(q.x-hs.x, q.y-hs.y) < 60; })) out.push({x:hs.x, y:hs.y});
+  if(hs && hs.team && hs.team !== b.team && !hearIsNadeObj(hs) && tick - hs.tick <= Math.min(maxAge, 3.5*TICK_HZ) &&
+     DM.hypot(hs.x-b.x, hs.y-b.y) < (hs.kind === "hit" ? maxD : Math.min(maxD, 520)) &&
+     !out.some(function(q){ return DM.hypot(q.x-hs.x, q.y-hs.y) < 60; })){
+    if(hs.kind === "hit" || anyLos || hasLOS(b.x, b.y, hs.x, hs.y, b.z, hs.z != null ? hs.z : visFloorAt(hs.x, hs.y, b.z))){
+      out.push({x:hs.x, y:hs.y, z:hs.z});
+    }
+  }
   return out;
 }
 var RL_PEEK_R = 80, RL_PATH_FREE = 30;   // проектные числа: ед. карты — шаг врага из-за угла (выглянуть); начало пути к укрытию, которое и так на виду
@@ -527,8 +542,7 @@ function coverZ(b){ return function(q){ if(q.z != null) return q.z; var z = navO
 function rlSeen(q, z, f){ return spotSeen(q, z, f, true); }
 var RL_THREAT_W = 0.2;   // (v555) проектное число: вход, где команда ждёт врага с таким весом, — укрытие на перезарядку прячет и от него
 function coverForReload(b, from){
-  if(b._rlCoverT && tick - b._rlCoverT < 3*TICK_HZ) return true;
-  b._rlCoverT = tick;
+  if(b._rlCoverT && tick - b._rlCoverT < 3*TICK_HZ) return !!(b.post && b.post.tag === "repos:rlcover");
   // (v555, отметка владельца м298 р1: «а не открыт ли он с другой позиции») прятаться и от входов, где команда ждёт врага, — общий выбор coverPick
   // (отметка владельца 18.11, м5 р2 т8227, TeSeS: «открыт под игрока 4 с Palace») проверка — 3D с шагом врага (spotSeen)
   var T = coverThreats(b, from), qz = coverZ(b);
@@ -541,6 +555,7 @@ function coverForReload(b, from){
       return true; }), qz, T);
   if(!sp) return false;
   if(!setPostRenew(b, "fight", sp, from[0], true, "repos:rlcover").ok || !b.post || b.post.tag !== "repos:rlcover") return false;   // (этап B, М2)
+  b._rlCoverT = tick;
   taskKeep(b, tick + 3*TICK_HZ, "fight");
   logEvent(b.id+": уходит за укрытие перезарядиться");
   return true;
@@ -644,6 +659,37 @@ function lowHpBack(b){
 // выход T, время раунда, размен, бомба, ротация на подтверждённый выход.
 // (v438) слышимость бега: радиус звука бега (SOUND_RADIUS_RUN)
 function STEP_HEAR_R(){ return SOUND_RADIUS_RUN; }
+function canEnemyHearMeHere(b, ptsIn){
+  var foeTeam = b.team === "CT" ? "T" : "CT";
+  var foes = bots.filter(function(o){ return o.alive && o.team === foeTeam; });
+  if(!foes.length) return false;
+  var pts = ptsIn && ptsIn.length ? ptsIn : [[b.baseX, b.baseY, b.z]];
+  var hr = 1.28 * STEP_HEAR_R(), BL = typeof kvLast === "function" ? kvLast(b.team) : {};
+  var anyCloseOrUnknown = foes.some(function(fo){
+    var e = BL[fo.id];
+    if(!e || tick - e.tick > 7*TICK_HZ) return true;
+    var maxShift = SPEED * Math.max(0, tick - e.tick) / TICK_HZ;
+    return pts.some(function(q){
+      var d = DM.hypot(q[0] - e.x, q[1] - e.y);
+      return (d - maxShift) <= hr;
+    });
+  });
+  if(!anyCloseOrUnknown) return false;
+  var RT = typeof REACH !== "undefined" ? REACH[b.team] : null;
+  if(RT && typeof bzOf === "function"){
+    var ziB = bzOf(b.baseX, b.baseY);
+    var knownFreshClose = foes.some(function(fo){
+      var e = BL[fo.id]; if(!e || tick - e.tick > 7*TICK_HZ) return false;
+      var maxShift = SPEED * Math.max(0, tick - e.tick) / TICK_HZ;
+      return pts.some(function(q){ return (DM.hypot(q[0] - e.x, q[1] - e.y) - maxShift) <= hr; });
+    });
+    if(!knownFreshClose && ziB >= 0 && RT[ziB] != null && tick + 2*TICK_HZ < RT[ziB]){
+      var nbrReach = (BZ.nbr && BZ.nbr[ziB] || []).some(function(j){ return RT[j] != null && RT[j] <= tick + 2*TICK_HZ; });
+      if(!nbrReach) return false;
+    }
+  }
+  return true;
+}
 function dangerWalk(b){
   if(!b.post || b.state !== "patrol" || !BZ.ids.length) return false;
   var tag = b.post.tag || "";
@@ -674,38 +720,31 @@ function dangerWalk(b){
     var q = b.path[i], sl = DM.hypot(q[0]-px, q[1]-py); acc += sl; px = q[0]; py = q[1]; pts.push([px, py]);
   }
   if(!pts.length) pts.push([b.post.x, b.post.y]);
+  if(!canEnemyHearMeHere(b, pts)){ b._dwVal = false; return false; }
   var seenZ = {}, dz = 0;
-  // (v443, док владельца 27.10 р9: «игрок 4 шёл на шифте, где его никто бы не слышал — все CT в B Apps и на маркете») непроверенный
-  // угол заставлял идти шагом, если враг мог туда добежать хотя бы через 4 с, — а где команда видела врагов, не смотрел. Замер v442:
-  // первые 20 с раунда, враг в 600–900, — шагом 50 % у ботов T против 30 % у про, и в 54 % таких моментов причиной был этот угол.
-  // Теперь угол — только если враг мог уже быть там (без запаса) и есть живой враг, которого команда не видела / не слышала
-  // за 5 с (проектное число, как «свежая» инфа в 540) дальше слышимости моего бега от пути. Все живые засвечены далеко — бегом
   var foeAll = bots.filter(function(o){ return o.alive && o.team !== b.team; }), BLw = kvLast(b.team);
   var unacc = foeAll.some(function(o){ var e = BLw[o.id]; if(!e || tick - e.tick > 5*TICK_HZ) return true;
-    return pts.some(function(q){ return DM.hypot(q[0]-e.x, q[1]-e.y) <= 1.5*STEP_HEAR_R(); }); });
+    var maxShift = SPEED * Math.max(0, tick - e.tick) / TICK_HZ;
+    return pts.some(function(q){ return (DM.hypot(q[0]-e.x, q[1]-e.y) - maxShift) <= 1.35*STEP_HEAR_R(); }); });
   var uncW = function(j){ var R = REACH[foe]; return (R && !(R[j] <= tick)) ? 0 : uncheckedW(foe, j); };
   pts.forEach(function(q){
     var zi = bzOf(q[0], q[1]); if(zi < 0 || seenZ[zi]) return; seenZ[zi] = 1;
     var own = reachPossible(foe, zi) ? beliefZoneKnown(foe, zi) : 0;
     var nb = 0; (BZ.nbr[zi]||[]).forEach(function(j){ if(reachPossible(foe, j)) nb = Math.max(nb, beliefZoneKnown(foe, j)); });
     dz = Math.max(dz, own + 0.5*nb);
-    // (v143) непроверенный угол вплотную к пути, куда враг мог успеть — тихо,
-    // чтобы чекнуть его и не спалиться (у про: "иду шифтом, чекаю каждый угол")
     if(unacc){ var uc = uncW(zi); (BZ.nbr[zi]||[]).forEach(function(j){ var c = BZ.cent[j]; if(c && DM.hypot(c.x-q[0], c.y-q[1]) < 320) uc = Math.max(uc, uncW(j)); });
       if(uc >= 0.8) dz = Math.max(dz, LOOK.uncheckWalk); }
   });
-  b._dwVal = dz >= 0.12;
+  b._dwVal = dz >= 0.22;
   if(b._dwVal && !dwPrev) b._dwOnT = tick;
-  // "чисто" в одной зоне ≠ безопасно вокруг: карта вероятностей после колла
-  // "проверил — пусто" обнуляет зону, и раньше бот сразу срывался на бег и
-  // палил позицию. Если враг недавно (≤15с) был засвечен рядом с путём (≤650px)
-  // и он жив — идём тихо, пока его не найдут снова
   if(!b._dwVal){
-    var L = kvLast(b.team), BL = kvLast(b.team);
+    var BL = kvLast(b.team), nearHr = 1.25 * STEP_HEAR_R();
     outer: for(var eid in BL){
-      var lo = BL[eid]; if(!lo || tick - lo.tick > 15*TICK_HZ) continue;
+      var lo = BL[eid]; if(!lo || tick - lo.tick > 7*TICK_HZ) continue;
       var foeB = bots.filter(function(o){ return o.id === eid; })[0]; if(!foeB || !foeB.alive) continue;
-      for(var pi = 0; pi < pts.length; pi++) if(DM.hypot(pts[pi][0]-lo.x, pts[pi][1]-lo.y) < 650){ b._dwVal = true; b._dwWhy = "near"; if(!dwPrev) b._dwOnT = tick; break outer; }
+      var fzL = lo.z != null ? lo.z : visFloorAt(lo.x, lo.y, b.z);
+      if(b.z != null && fzL != null && typeof navSameFloorZ === "function" && !navSameFloorZ(b.z, fzL, 140)) continue;
+      for(var pi = 0; pi < pts.length; pi++) if(DM.hypot(pts[pi][0]-lo.x, pts[pi][1]-lo.y) < nearHr){ b._dwVal = true; b._dwWhy = "near"; if(!dwPrev) b._dwOnT = tick; break outer; }
     }
   }
   return b._dwVal;

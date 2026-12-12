@@ -39,7 +39,7 @@ function snapToWalkable(x, y){
   });
   return best ? {x:best.x, y:best.y} : {x:x, y:y};
 }
-var NAV_JUMP_UP = 64;   // (v533) ед. игры: выше без помощи не запрыгнуть — одно число для графа (нужно уже при загрузке) и движения (JUMP_UP, levels)
+var NAV_JUMP_UP = 68;   // (v533/v654) ед. игры: выше без помощи не запрыгнуть (с приседом в 3D до 68u) — одно число для графа и движения (JUMP_UP, levels)
 function rebuildNav(){
   applyNavTransform();
   // rescale edge-matching tolerances to the current navmesh scale (see the

@@ -178,8 +178,8 @@ function frameTake(){
   return F;
 }
 // (H-3 / C-7, v652-x20) версионированный delta-протокол кадра Worker с проекцией полей бота по FRAME_BOT_FIELDS
-var _WF_EPOCH = 0, _WF_SEQ = 0, _WF_PREV = null, _WF_MATCH = -1, _WF_ROUND = -1, _WF_TICK = -1, _WF_EVERY = 128;
-function frameResetDelta(){ _WF_EPOCH++; _WF_SEQ = 0; _WF_PREV = null; _WF_MATCH = -1; _WF_ROUND = -1; _WF_TICK = -1; }
+var _WF_EPOCH = 0, _WF_SEQ = 0, _WF_PREV = null, _WF_MATCH = -1, _WF_ROUND = -1, _WF_TICK = -1, _WF_FULL_TICK = -1, _WF_EVERY = 128;
+function frameResetDelta(){ _WF_EPOCH++; _WF_SEQ = 0; _WF_PREV = null; _WF_MATCH = -1; _WF_ROUND = -1; _WF_TICK = -1; _WF_FULL_TICK = -1; }
 function frameBotMap(){
   if(typeof bots === "undefined" || !Array.isArray(bots) || typeof FRAME_BOT_FIELDS === "undefined" || !FRAME_BOT_FIELDS.length) return null;
   var bm = new Map();
@@ -198,12 +198,19 @@ function frameBotMap(){
 function frameTakePack(forceFull){
   var L = frameList(), bm = frameBotMap();
   var hot = {bots: 1, tick: 1, simTime: 1, SHOW_Q: 1, tracers: 1, soundPings: 1, nadesInAir: 1, smokes: 1, fires: 1, nadeFx: 1, bomb: 1};
-  var needFull = !!forceFull || !_WF_PREV || (_WF_SEQ % _WF_EVERY === 0) ||
+  var needFull = !!forceFull || !_WF_PREV || _WF_FULL_TICK < 0 || (tick - _WF_FULL_TICK >= _WF_EVERY) ||
     _WF_MATCH !== matchNum || _WF_ROUND !== roundNum || tick < _WF_TICK;
   if(needFull && !_WF_PREV) _WF_PREV = {};
+  if(needFull) _WF_FULL_TICK = tick;
   var o = {__frame: 1, __full: needFull ? 1 : 0, __epoch: _WF_EPOCH, __seq: ++_WF_SEQ};
   for(var i = 0; i < L.length; i++){
-    var k = L[i][0], v = L[i][1]();
+    var k = L[i][0];
+    if(!needFull && !hot[k]){
+      if(k === "VOICE_FEED" || k === "voiceFeed"){ if(!VOICE_DIRTY && _WF_PREV[k] !== undefined) continue; }
+      else if(k === "kf" || k === "KF_FEED"){ if(!KF_DIRTY && _WF_PREV[k] !== undefined) continue; }
+      else if(k === "events" || k === "logList"){ if(!LOG_DIRTY && _WF_PREV[k] !== undefined) continue; }
+    }
+    var v = L[i][1]();
     if(k === "bots" && bm) v = v.map(function(b){ return bm.get(b) || b; });
     if(k === "SHOW_Q" && Array.isArray(v)) v = v.slice();
     if(hot[k]){

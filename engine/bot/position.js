@@ -32,7 +32,9 @@ function wpnKillDist(b){ var k = b.primary || (b.weapon && b.weapon.key) || "", 
 // винтовки (у оружия не короче АК — 1)
 function wpnRangeFit(b, d){
   var R = wpnKillDist(b)[1], Rr = WPN_KILL_M.AK[1]*39.37/PX_UNITS; if(R >= Rr) return 1;
-  return d <= R ? 1 : d >= Rr ? R/Rr : R/d;
+  if(d <= R) return 1;
+  var minFit = posWeaponClass(b) === "smg" ? 0.28 : 0.35;
+  return Math.max(minFit, (R / d) * (R / Rr));
 }
 function posTable(side, who, wc){
   var key = side + "|" + who + "|" + wc; if(POSPREF.cache[key]) return POSPREF.cache[key];
@@ -384,7 +386,8 @@ function ppProGroup(members, bp, site, tag){
   while(free.length){
     var bb = null, bi = -1, bs = -1;
     free.forEach(function(b){
-      var wKey = b.primary || b.secondary, wObj = wKey && WEAPONS[wKey], isSniper = wKey === "AWP" || wKey === "SSG", isClose = wObj && wObj.tier <= 3;
+      var wKey = b.primary || b.secondary, wCls = posWeaponClass(b), isSniper = wCls === "awp";
+      var isClose = wCls === "smg" || (wCls === "pistol" && wKey !== "DEAGLE") || wpnKillDist(b)[1] < WPN_KILL_M.AK[1]*39.37/PX_UNITS*0.85;
       var bidH = 0; for(var hi = 0; hi < b.id.length; hi++) bidH = (bidH * 31 + b.id.charCodeAt(hi)) % 100003;
       Z.spots.forEach(function(s, i){
       if(ppSpotFire(s, bp)) return;
@@ -414,7 +417,6 @@ function ppProGroup(members, bp, site, tag){
     bb._ppPro = {key: key, i: bi}; taken[bi] = (taken[bi] || 0) + 1; chosen.push(Z.spots[bi]);
     hist.push({r: roundNum, i: bi}); if(hist.length > 12) hist.shift();
     free = free.filter(function(o){ return o !== bb; });
-    voiceLog("T", "pppro"+bb.id, bb.id, "после планта встаю " + calloutName(Z.spots[bi].x, Z.spots[bi].y).replace(/^на /,""));
   }
   ppCheckStep(members, bp);
   members.forEach(function(b){ var A = b._ppPro; if(!A || A.key !== key){ return; }
@@ -429,7 +431,10 @@ function ppProGroup(members, bp, site, tag){
     };
     var lkA = (s.look && s.look[0] ? s.look[0][0] : DM.atan2(bp.y-s.y, bp.x-s.x));
     var ppLook = pickLookPt(lkA) || (s.look && s.look[1] ? pickLookPt(s.look[1][0]) : null) || pickLookPt(DM.atan2(bp.y-s.y, bp.x-s.x)) || {x: s.x + DM.cos(lkA)*PP_LOOK_D, y: s.y + DM.sin(lkA)*PP_LOOK_D};
-    if(setPost(b, {x: s.x, y: s.y, z: s.z != null ? s.z : sz, pro: 1}, ppLook, true, tag).ok && b.post && b.post.tag === tag) b.post.ppAlt = 1;
+    if(setPost(b, {x: s.x, y: s.y, z: s.z != null ? s.z : sz, pro: 1}, ppLook, true, tag).ok && b.post && b.post.tag === tag){
+      b.post.ppAlt = 1;
+      if(!A.logged){ A.logged = true; voiceLog("T", "pppro"+b.id+"_"+roundNum, b.id, "после планта встаю " + calloutName(s.x, s.y).replace(/^на /,"")); }
+    }
     else if(!(b.post && b.post.tag === tag)) b._ppPro = null;
   });
   return members.filter(function(b){ return !(b._ppPro && b._ppPro.key === key); });   // кому места не досталось

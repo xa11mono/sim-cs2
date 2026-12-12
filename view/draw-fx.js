@@ -200,6 +200,21 @@ function drawTracers(K){
           ctx.beginPath(); ctx.arc(X2, Y2, 2.2/S, 0, Math.PI*2); ctx.fill();
         }
       }
+      if(tr.wb && tr.wbIn && age < TRAVEL + 140){
+        var wa = Math.max(0, 1 - age / (TRAVEL + 140));
+        var wm = String(tr.wbMat || "");
+        var wcCol = (wm.indexOf("wood") >= 0 || wm.indexOf("plywood") >= 0) ? "rgba(235,170,85," : (wm.indexOf("metal") >= 0 ? "rgba(180,228,255," : "rgba(220,224,230,");
+        [tr.wbIn, tr.wbOut].forEach(function(wp, wi){
+          if(!wp) return;
+          ctx.fillStyle = wcCol + (0.85 * wa) + ")";
+          ctx.beginPath(); ctx.arc(wp.x, wp.y, (2.8 - wi*0.5)/S, 0, Math.PI*2); ctx.fill();
+          for(var spk = 0; spk < 3; spk++){
+            var sa = (tr.tk || 1) * 0.7 + spk * 2.1 + wi;
+            var sr = (2 + (1 - wa) * 7) / S;
+            ctx.beginPath(); ctx.arc(wp.x + Math.cos(sa)*sr, wp.y + Math.sin(sa)*sr, 1.1/S, 0, Math.PI*2); ctx.fill();
+          }
+        });
+      }
       if(tr.prefire){
         ctx.strokeStyle = "rgba(255,255,255,"+(a*0.45)+")";
         ctx.lineWidth = 0.9/S;

@@ -106,7 +106,7 @@ function siteRebalanceTick(){
     if(tick - R.t < REBAL.minHold*TICK_HZ) return;
     var q = bots.filter(function(x){ return x.id === R.by; })[0];
     var still = q && q.alive && (R.fwd ? DM.hypot(q.x-R.fx, q.y-R.fy) < 220 : true);
-    if(!still){ o._rebal = null; voiceLog("CT", "rebalOff"+o.id+tick, o.id, "возвращаюсь на свой угол"); }
+    if(!still){ o._rebal = null; voiceLog("CT", "rebalOff"+o.id+roundNum+"_"+Math.floor(tick/(8*TICK_HZ)), o.id, "возвращаюсь на свой угол"); }
   });
   ["A","B"].forEach(function(k){
     var site = SITES[k];
@@ -133,7 +133,7 @@ function siteRebalanceTick(){
       if(!sp) return;
       if(!setPost(o, sp.pt, sp.look, true, "rebal"+k).ok) return;
       o._rebal = {round:roundNum, t:tick, until:tick + 12*TICK_HZ, by:by.id, fwd:fwd, fx:by.x, fy:by.y, pt:sp.pt, look:sp.look, tag:"rebal"+k};
-      voiceLog("CT", "rebal"+o.id+tick, o.id, why);
+      voiceLog("CT", "rebal"+o.id+roundNum+"_"+Math.floor(tick/(8*TICK_HZ)), o.id, why);
     });
   });
 }

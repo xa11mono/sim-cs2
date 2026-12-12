@@ -86,13 +86,6 @@ function draw(){
     ctx.fillText("новый матч через "+Math.max(0, 7-(simTime-roundEndTime)).toFixed(1)+"с", cv.width/2, cv.height/2 + 18);
     ctx.restore();
   }
-  if(roundState === "ending"){
-    ctx.save();
-    ctx.setTransform(1,0,0,1,0,0);
-    ctx.fillStyle = (typeof isBlastHud === "function" && isBlastHud()) ? "rgba(7,10,18,0.42)" : "rgba(6,8,6,0.55)"; ctx.fillRect(0,0,cv.width,cv.height);
-    // (карточка итога раунда — HTML-оверлей #roundCard; отсчёт до следующего раунда — полоса внизу карточки, 640)
-    ctx.restore();
-  }
 }
 function drawHud(contacts){
   var c = (contacts || 0) / 1;

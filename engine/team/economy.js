@@ -43,14 +43,35 @@ function payRoundEconomy(winner, reason){
     var income = won ? ((reason === "bomb" || reason === "defuse") ? 3500 : WIN_REWARD) : LOSS_BONUS[Math.min(4, te.lossLevel)];
     // T проиграли, но успели заложить бомбу — каждому +$600 к loss bonus (CS2, с 23.05.2024; было $800)
     if(!won && team === "T" && bomb && (bomb.state === "planted" || bomb.state === "defused")) income += 600;
+    var obsTeam = team === "CT" ? "T" : "CT", sumEst = 0, cntEst = 0;
+    bots.forEach(function(b){ if(b.team === team){ sumEst += ecoKnowRow(obsTeam, b.id).m; cntEst++; } });
+    var teamAvgEst = cntEst ? sumEst / cntEst : START_MONEY;
     bots.forEach(function(b){
       if(b.team !== team) return;
       var inc = income;
       if(!won && team === "T" && reason === "time" && b.alive) inc = 0;
       economySetMoney(b, Math.min(MAX_MONEY, b.money + inc));
-      // (Г1) то же — в подсчёте соперника: траты (увиденное оружие, если не принесено) и доход по правилам
-      var R = ecoKnowRow(team === "CT" ? "T" : "CT", b.id), spend = R.gun && R.gun !== R.carry ? WEAPONS[R.gun].price : 0;
-      R.m = Math.min(MAX_MONEY, Math.max(0, R.m - spend) + inc); R.carry = b.alive ? (R.gun || R.carry) : null; R.gun = null;
+      // (Г1) то же — в подсчёте соперника: калиброванные траты и доход по публичным правилам без чтения скрытых полей b
+      var R = ecoKnowRow(obsTeam, b.id), spend = 0;
+      if(roundNum === 1 || roundNum === HALF_ROUNDS + 1){
+        spend = Math.min(R.m, Math.max(R.pistol && WEAPONS[R.pistol] ? WEAPONS[R.pistol].price : 0, 650));
+      } else {
+        if(R.gun && R.gun !== R.carry && WEAPONS[R.gun]) spend += WEAPONS[R.gun].price;
+        if(R.pistol && WEAPONS[R.pistol]) spend += WEAPONS[R.pistol].price;
+        if(R.gun){
+          if(!R.armorEst && R.m - spend >= 650) spend += (team === "T" ? Math.min(1000, R.m - spend) : Math.min(850, R.m - spend));
+          if(R.m - spend >= 500) spend += Math.min(team === "CT" ? 800 : 700, Math.round((R.m - spend) * 0.35));
+        } else if(!R.gun && !R.pistol && !b.alive){
+          if(teamAvgEst >= 3800 && R.m >= 3800) spend += Math.min(R.m, team === "CT" ? 4100 : 3700);
+          else if(teamAvgEst >= 2400 && R.m >= 2400) spend += Math.min(R.m, 1800);
+        } else if(R.pistol && !R.armorEst && R.m - spend >= 650 && teamAvgEst >= 2300){
+          spend += 650;
+        }
+      }
+      R.m = Math.min(MAX_MONEY, Math.max(0, R.m - spend) + inc);
+      R.carry = b.alive ? (R.gun || R.carry) : null;
+      R.armorEst = !!(b.alive && (R.armorEst || R.gun));
+      R.gun = null; R.pistol = null;
     });
     te.lastIncome = income;
     if(roundNum === 1 || roundNum === HALF_ROUNDS+1) te.wonPistol = won;
@@ -103,24 +124,62 @@ function nextLossIncome(team){ return LOSS_BONUS[Math.min(4, teamEco[team].lossL
 // времени, — 0; всё это видно по ходу матча); награды за убийства — из киллфида; траты — оружие, с которым врага видели в этом раунде
 // (если не принёс его из прошлого, дожив). Броню и гранаты команда не видит — их в тратах нет (оценка денег поэтому чуть завышена).
 // Сохранённые винтовки — у тех, кто дожил до конца раунда с увиденной у него винтовкой
-var ECO_KNOW = {CT:{}, T:{}};   // команда → id врага → {m: деньги по подсчёту, gun: лучшее увиденное в раунде, carry: дожил с ним}
-function ecoKnowReset(){ ECO_KNOW = {CT:{}, T:{}}; }
-function ecoKnowRow(team, id){ var K = ECO_KNOW[team]; return K[id] || (K[id] = {m: START_MONEY, gun: null, carry: null}); }
+var ECO_KNOW = {CT:{}, T:{}, _start: START_MONEY};   // команда → id врага → {m: деньги по подсчёту, gun: лучшее увиденное в раунде, carry: дожил с ним}
+function ecoKnowReset(startMoney){ ECO_KNOW = {CT:{}, T:{}, _start: startMoney != null ? startMoney : START_MONEY}; }
+function ecoKnowRow(team, id){ var K = ECO_KNOW[team], m0 = ECO_KNOW._start != null ? ECO_KNOW._start : START_MONEY; return K[id] || (K[id] = {m: m0, gun: null, carry: null, pistol: null, armorEst: false, hadAwpR: -99}); }
 function ecoKnowSeeTick(){
   bots.forEach(function(b){ if(!b.alive || !b._visible) return;
-    // (изоляция, P-C) видимое основное (seenPrimary), а не скрытый слот
-    b._visible.forEach(function(e){ var k = seenPrimary(e, b), W = k && WEAPONS[k]; if(!W) return; var R = ecoKnowRow(b.team, e.id);
-      if(!R.gun || W.price > WEAPONS[R.gun].price) R.gun = k; }); });
+    // (изоляция, P-C) видимое основное (seenPrimary) и пистолет (seenSecondary), а не скрытый слот
+    b._visible.forEach(function(e){
+      var R = ecoKnowRow(b.team, e.id);
+      var k = seenPrimary(e, b), W = k && WEAPONS[k];
+      if(W){ if(!R.gun || W.price > WEAPONS[R.gun].price) R.gun = k; if(k === "AWP") R.hadAwpR = roundNum; }
+      var pk = typeof seenSecondary === "function" ? seenSecondary(e, b) : null, PW = pk && WEAPONS[pk];
+      if(PW && (!R.pistol || PW.price > WEAPONS[R.pistol].price)) R.pistol = pk;
+    });
+  });
 }
-function ecoKnowKill(killer, reward){ if(!killer) return; var R = ecoKnowRow(killer.team === "CT" ? "T" : "CT", killer.id); R.m = Math.min(MAX_MONEY, R.m + reward); }
+function ecoKnowKill(killer, reward, wkey){
+  if(!killer) return;
+  var R = ecoKnowRow(killer.team === "CT" ? "T" : "CT", killer.id);
+  R.m = Math.min(MAX_MONEY, R.m + reward);
+  var W = wkey && WEAPONS[wkey];
+  if(W){
+    if(W.slot === "primary"){ if(!R.gun || W.price > WEAPONS[R.gun].price) R.gun = wkey; if(wkey === "AWP") R.hadAwpR = roundNum; }
+    else if(W.slot === "secondary" && W.price > 0){ if(!R.pistol || W.price > WEAPONS[R.pistol].price) R.pistol = wkey; }
+  }
+}
+function ecoKnowBonus(b, amount){
+  if(!b || !amount) return;
+  var R = ecoKnowRow(b.team === "CT" ? "T" : "CT", b.id);
+  R.m = Math.min(MAX_MONEY, R.m + amount);
+}
 function enemyEcoGuess(team){
   var en = team === "CT" ? "T" : "CT", ms = bots.filter(function(b){ return b.team === en; });
   var avg = ms.reduce(function(a, b){ return a + ecoKnowRow(team, b.id).m; }, 0) / Math.max(1, ms.length);
-  var guns = ms.filter(function(b){ var c = ecoKnowRow(team, b.id).carry; return c && WEAPONS[c].tier >= 5; }).length; // сохранили винтовки (видели)
-  var full = guns >= 3 || avg >= 4200;
-  var eco = !full && guns <= 1 && avg < 2300;
-  var force = !full && !eco;
-  return {avg:avg, full:full, eco:eco, force:force, guns:guns};
+  var guns = ms.filter(function(b){ var R = ecoKnowRow(team, b.id), c = R.carry || R.gun; return c && WEAPONS[c].tier >= 5; }).length; // винтовки (видели или сохранили)
+  var halfGuns = ms.filter(function(b){ var R = ecoKnowRow(team, b.id), c = R.carry || R.gun; return c && WEAPONS[c].tier === 4; }).length; // ПП/FAMAS/GALIL — признак half/force
+  var awpCarried = ms.filter(function(b){ return ecoKnowRow(team, b.id).carry === "AWP"; }).length;
+  var richPlayers = ms.filter(function(b){ return ecoKnowRow(team, b.id).m >= 4750; }).length;
+  var canFullCnt = ms.filter(function(b){ var R = ecoKnowRow(team, b.id), c = R.carry || R.gun; return (c && WEAPONS[c].tier >= 5) || R.m >= (en === "CT" ? 4200 : 3900); }).length;
+  var full = canFullCnt >= 3 || guns >= 3 || avg >= 4200;
+  var eco = !full && guns <= 1 && halfGuns <= 1 && avg < 2350;
+  var half = !full && !eco && (avg >= 3100 || guns >= 2 || canFullCnt >= 2 || (halfGuns >= 2 && avg >= 2300));
+  var force = !full && !eco && !half;
+  var type = full ? "full" : (half ? "half" : (force ? "force" : "eco"));
+  var awpProb = 0;
+  if(!(roundNum === 1 || roundNum === HALF_ROUNDS + 1)){
+    if(awpCarried > 0){
+      awpProb = 0.95;
+    } else {
+      var awpSeenRec = ms.some(function(b){ return roundNum - (ecoKnowRow(team, b.id).hadAwpR || -99) <= 3; }) ||
+        (team === "T" && typeof rmemRecent === "function" && rmemRecent(RMEM.awp, 3).some(function(q){ return q.seenT; }));
+      if(full && richPlayers >= 1) awpProb = Math.min(0.92, 0.45 + 0.15 * Math.min(2, richPlayers - 1) + (awpSeenRec ? 0.25 : 0));
+      else if(half && richPlayers >= 1) awpProb = awpSeenRec ? 0.35 : 0.2;
+      else awpProb = 0.05;
+    }
+  }
+  return {avg:avg, type:type, full:full, half:half, force:force, eco:eco, guns:guns, awpProb:awpProb, awpCarried:awpCarried, richPlayers:richPlayers};
 }
 // (v559, В76 ч.2, владелец 11.11: «у раунда своя цель — не всегда выиграть; цель меняется по событиям») цель раунда команды — из того, что
 // она знает: свой закуп, закуп соперника по увиденному оружию (antiEco, 410: читается по первым контактам — меняется по ходу раунда).
@@ -416,16 +475,64 @@ function buyForPlayer(b, type, idx){
 // (v469, п.20 владельца 29.10, р9 м1: TN1R подобрал AWP, а снайпер sh1ro остался с AK — «должны поменяться») AWP у не-снайпера, а снайпер
 // команды без неё — на закупке меняются: снайпер отдаёт свою винтовку, получает AWP (как дроп в CS; ответ про-аналитика 29.10: AWP —
 // снайперу). Снайпер — роль awp у T, мидер у CT (как awpAllowed, 450)
+function freezeDropApply(d){
+  if(!d || d.done) return;
+  d.done = true;
+  if(d.fx) d.fx.delivered = true;
+  var toB = bots.filter(function(o){ return o.id === d.toId; })[0];
+  if(!toB) return;
+  equipmentSetPrimary(toB, d.key);
+  if(toB.alive) equipmentSetWeapon(toB, WEAPONS[d.key]);
+  soundEv("sndPickup", toB, "w");
+}
+function freezeDropTick(){
+  if(typeof teamTac === "undefined") return;
+  ["CT", "T"].forEach(function(team){
+    var tt = teamTac[team], q = tt && tt._freezeDrops;
+    if(!q || !q.length) return;
+    q.forEach(function(d){ if(!d.done && tick >= d.deliverT) freezeDropApply(d); });
+    tt._freezeDrops = q.filter(function(d){ return !d.done; });
+  });
+}
+function freezeDropFinalizeAll(){
+  if(typeof teamTac === "undefined") return;
+  ["CT", "T"].forEach(function(team){
+    var tt = teamTac[team], q = tt && tt._freezeDrops;
+    if(!q || !q.length) return;
+    q.forEach(freezeDropApply);
+    tt._freezeDrops = [];
+  });
+}
+function freezeQueueDrop(team, fromB, toB, wKey, reqMsg, ansMsg){
+  if(reqMsg && typeof voiceLog === "function") voiceLog(team, "dropreq:"+toB.id+":"+roundNum, toB.id, reqMsg);
+  if(ansMsg && typeof voiceLog === "function") voiceLog(team, "dropans:"+fromB.id+":"+toB.id+":"+roundNum, fromB.id, ansMsg);
+  if(roundState !== "freeze"){
+    equipmentSetPrimary(toB, wKey);
+    FREEZE_FX.push({kind:"drop", from:fromB.id, to:toB.id, key:wKey, t:tick, dur:1, fx:fromB.x, fy:fromB.y, tx:toB.x, ty:toB.y, delivered:true});
+    return;
+  }
+  var dur = Math.round(0.85 * TICK_HZ);
+  var fxObj = {kind:"drop", from:fromB.id, to:toB.id, key:wKey, t:tick, dur:dur, fx:fromB.x, fy:fromB.y, tx:toB.x, ty:toB.y, delivered:false};
+  FREEZE_FX.push(fxObj);
+  var tt = typeof teamTac !== "undefined" ? teamTac[team] : null;
+  if(tt){
+    var q = tt._freezeDrops || (tt._freezeDrops = []);
+    q.push({team:team, fromId:fromB.id, toId:toB.id, key:wKey, startT:tick, deliverT:tick + dur, fx:fxObj, done:false});
+  } else freezeDropApply({toId:toB.id, key:wKey, fx:fxObj});
+}
 function awpSwap(team){
   var mates = bots.filter(function(b){ return b.team === team; });
   var isSn = function(b){ return typeof isSniper === "function" ? isSniper(b) : (b.tRole === "awp" || (team === "CT" && b.tRole === "mid")); };
   var sn = mates.filter(function(b){ return isSn(b) && b.primary !== "AWP"; })[0];
   var hold = mates.filter(function(b){ return b !== sn && b.primary === "AWP" && !isSn(b); })[0];
   if(!sn || !hold) return;
-  var give = sn.primary || null; equipmentSetPrimary(sn, "AWP"); equipmentSetPrimary(hold, give);
+  var give = sn.primary || null;
+  if(roundState !== "freeze") equipmentSetPrimary(hold, give);
+  else equipmentSetPrimary(hold, null);
+  equipmentSetPrimary(sn, null);
+  freezeQueueDrop(team, hold, sn, "AWP", "мне бы AWP, у тебя в руках", "меняемся — бросаю AWP");
+  if(give) freezeQueueDrop(team, sn, hold, give, null, null);
   logEvent(hold.id+" отдал AWP "+sn.id+(give ? ", взял "+WEAPONS[give].name : ""));
-  FREEZE_FX.push({kind:"drop", from:hold.id, to:sn.id, key:"AWP", t:tick});
-  if(give) FREEZE_FX.push({kind:"drop", from:sn.id, to:hold.id, key:give, t:tick});
 }
 function teamDrops(team, type){
   type = type || "full";
@@ -440,9 +547,9 @@ function teamDrops(team, type){
       var rich = mates.filter(function(m){ return m !== poor && m.money - rifle.price >= fullNeed(m); })
                       .sort(function(a,b){ return b.money - a.money; })[0];
       if(!rich) return;
-      economySetMoney(rich, rich.money - (rifle.price)); equipmentSetPrimary(poor, rifle.key);
+      economySetMoney(rich, rich.money - (rifle.price));
       logEvent(rich.id+" дропнул "+rifle.name+" → "+poor.id);
-      FREEZE_FX.push({kind:"drop", from:rich.id, to:poor.id, key:rifle.key, t:tick});   // (v321, М14) видно на радаре
+      freezeQueueDrop(team, rich, poor, rifle.key, "денег нет — скиньте " + rifle.name, "скидываю " + rifle.name);
     });
     return;
   }
@@ -466,9 +573,9 @@ function teamDrops(team, type){
       var rich = richCheap || mates.filter(function(m){ return m !== poor && m.money - dropW.price >= reserveFor(m); })
                                    .sort(function(a,b){ return b.money - a.money; })[0];
       if(!rich) return;
-      economySetMoney(rich, rich.money - dropW.price); equipmentSetPrimary(poor, dropW.key);
+      economySetMoney(rich, rich.money - dropW.price);
       logEvent(rich.id+" дропнул "+dropW.name+" → "+poor.id+" ("+type+")");
-      FREEZE_FX.push({kind:"drop", from:rich.id, to:poor.id, key:dropW.key, t:tick});
+      freezeQueueDrop(team, rich, poor, dropW.key, "скиньте пушку на раунд", "бросаю " + dropW.name);
     });
   }
 }
@@ -492,7 +599,7 @@ function teamAwp(team, type){
   if(awper.money >= P + ARMOR_PRICE){ economySetMoney(awper, awper.money - (P)); equipmentSetPrimary(awper, "AWP"); return; }
   var rich = mates.filter(function(m){ return m !== awper && m.money - P >= fullNeed(m); })
                   .sort(function(a,b){ return b.money - a.money; })[0];
-  if(rich){ economySetMoney(rich, rich.money - (P)); equipmentSetPrimary(awper, "AWP"); logEvent(rich.id+" скинул AWP → "+awper.id); FREEZE_FX.push({kind:"drop", from:rich.id, to:awper.id, key:"AWP", t:tick}); }
+  if(rich){ economySetMoney(rich, rich.money - (P)); logEvent(rich.id+" скинул AWP → "+awper.id); freezeQueueDrop(team, rich, awper, "AWP", "дропните AWP, не хватает", "дропаю AWP"); }
 }
 var BUY_SHOW_FIRST = [1.05, 2, 4.27, 8.5, 12.92], BUY_SHOW_GAP = 0.35;   // (v323, М28) числа закупа по очереди — описание у buyShowStart
 

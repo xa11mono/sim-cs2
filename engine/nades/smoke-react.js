@@ -138,6 +138,11 @@ function smokeSpamTick(){
       // упёрся — прострел снят (слепой не видит, куда стреляет, — как есть)
       if(!P.blind && !P.wb){ var cl0 = bulletClip3(b, P.pt.x, P.pt.y, P.pt), sm0 = P.s || smokes.filter(function(s){ return segHitsCircle(b.x, b.y, P.pt.x, P.pt.y, s.x, s.y, smokeRadiusNow(s)); })[0];
         if(cl0.wall && (!sm0 || DM.hypot(cl0.x-b.x, cl0.y-b.y) < DM.hypot(sm0.x-b.x, sm0.y-b.y) - smokeRadiusNow(sm0))){ b._spam = null; return; } }
+      if(P.wb){
+        var chkWb = typeof wbCanShoot === "function" ? wbCanShoot(b, P.pt) : null;
+        if(!chkWb || !chkWb.ok){ b._spam = null; return; }
+        P.wbTrace = chkWb;
+      }
       var fired = P.wb ? wallbangBullet(b, P.pt, P.wbTrace) : blindBullet(b, P.blind ? {x:P.pt.x, y:P.pt.y, z:P.pt.z, spread:BLIND_SPREAD} : P.pt);
       var limBullets = P.bullets || SMK.bullets;
       if(fired && ++P.shot >= limBullets){ P.shot = 0; P.bursts--; P.nextBurst = tick + (P.urgent ? 0 : SMK.burstGap); if(P.bursts <= 0) b._spam = null; }   // (v555) на дефуз — без пауз
@@ -242,7 +247,7 @@ function smokeShiftOnDetonate(s){
     var bEzD = visBotZ(b) + VIS_EYE.stand, lkZ = (lk && lk.z != null ? lk.z : visFloorAt(lk.x, lk.y, b.z)) + VIS_EYE.stand;
     if(!inside && !(typeof smokeSegHit3D === "function" ? smokeSegHit3D(s, NADE.smoke.radius, b.x, b.y, bEzD, lk.x, lk.y, lkZ, false) : segHitsCircle(b.x, b.y, lk.x, lk.y, s.x, s.y, NADE.smoke.radius))) return;   // смок не на его линии
     if(!inside && hashRand(s.born*53 + b.id.charCodeAt(0)*29 + b.id.length) >= SMK.shiftP) return;
-    shiftHold(b, {x:s.x, y:s.y}, null, "смок закрыл угол");
+    shiftHold(b, {x:s.x, y:s.y}, null, "смок закрыл угол", s.until);
   });
 }
 
@@ -264,7 +269,7 @@ function wallbangBullet(b, pt, trace){
     var endZ = pt.z != null ? visFloorAt(pt.x, pt.y, pt.z) + VIS_BODY.stand[0] : shotZ;
     if(sv){ endZ = visFloorAt(sv.x, sv.y, sv.z) + 38; ex = sv.x; ey = sv.y; }
     if(smokes && smokes.length) smokeHoleFlight(b, {x: ex, y: ey, z: endZ}, {x: ex, y: ey, z: endZ});
-    tracers.push(showStamp({wc: tracerClass(b.weapon), wk: w.key, sil: !!w.silenced, x1: b.x, y1: b.y, x2: ex, y2: ey, z1: shotZ, z2: endZ, sid: b.id, tk: tick, team: b.team, born: nowTs, hit: !!sv, miss: !sv, wb: true}, tracers[tracers.length - 1]));
+    tracers.push(showStamp({wc: tracerClass(b.weapon), wk: w.key, sil: !!w.silenced, x1: b.x, y1: b.y, x2: ex, y2: ey, z1: shotZ, z2: endZ, sid: b.id, tk: tick, team: b.team, born: nowTs, hit: !!sv, miss: !sv, wb: true, wbMat: trace.mat, wbIn: trace.entry || null, wbOut: trace.exit || null}, tracers[tracers.length - 1]));
     if(tracers.length > 60) tracers.shift();
     soundEv("sndShot", w, b.x, b.y);
     bots.forEach(function(o){

@@ -48,6 +48,8 @@ function tBrainSetup(K){
           var defMinD = (bomb && bomb.state === "carried" && bomb.carrier === b) ? 460 : 380;
           var poolSafe = pool.filter(function(z){ var q = zonePoint(z[0]); return q && (!S0def || (!onSite(S0def, q.x, q.y) && DM.hypot(q.x - S0def.x, q.y - S0def.y) >= defMinD)); });
           if(poolSafe.length) pool = poolSafe;
+          var poolNoOpenMid = pool.filter(function(z){ return z[0] !== "Mid"; });
+          if(poolNoOpenMid.length) pool = poolNoOpenMid;
           if(!pool.length) return null;
           var wt = pool.reduce(function(a, z){ return a + z[1]; }, 0), u = hashRand(seed)*wt, di = 0;
           while(di < pool.length - 1 && u > pool[di][1]){ u -= pool[di][1]; di++; }
@@ -127,14 +129,21 @@ function tBrainSetup(K){
           var lk = [GEO.A.tEntry, GEO.B.tEntry, GEO.tMidLook].filter(Boolean).sort(function(a, c){ return DM.hypot(a.x-Zp.x, a.y-Zp.y) - DM.hypot(c.x-Zp.x, c.y-Zp.y); })[0];
           // (v519, А-27: «не должно быть якорей в полностью открытых местах» — стоял в центре мида под Short, Connector, Window) место — укрытое
           // от сторон CT (мид CT, сайты), видеть вход — как было
+          var defHide = [GEO.ctMid, siteDefCenter("A"), siteDefCenter("B")];
+          ["Window", "Connector", "Short", "Catwalk", "Donut", "Red Room"].forEach(function(hNm){
+            if(hNm === zn0) return;
+            var hp = zonePoint(hNm);
+            if(hp && DM.hypot(hp.x - Zp.x, hp.y - Zp.y) < 1100) defHide.push(hp);
+          });
+          defHide = defHide.filter(Boolean);
           var isCarDef = !!(bomb && bomb.state === "carried" && bomb.carrier === b);
           var hasMateDef = isCarDef && K.ts.some(function(o){ return o !== b && o.tRole !== "lurker"; });
           var siteEmpDef = typeof siteAssess === "function" && K.tt.site ? siteAssess("T", K.tt.site).level === "empty" : false;
           if(isCarDef && hasMateDef && !siteEmpDef && tgt){
             var carDefPt = DM.hypot(Zp.x - tgt.x, Zp.y - tgt.y) < 485 ? carrierBackSpot(Zp, tgt, 485) : Zp;
-            groupPost([b], carDefPt, lk, tag, {team: "T", rMax:75, minGap:50, hideFrom:[GEO.ctMid, siteDefCenter("A"), siteDefCenter("B")].filter(Boolean)});
+            groupPost([b], carDefPt, lk, tag, {team: "T", rMax:75, minGap:50, hideFrom:defHide});
           } else {
-            groupPost([b], Zp, lk, tag, {team: "T", rMax:160, minGap:50, see:[lk], zone: zn0 ? zoneIdAt(Zp.x, Zp.y) : null, hideFrom:[GEO.ctMid, siteDefCenter("A"), siteDefCenter("B")].filter(Boolean)});   // (Г4, п.13: «default:Side Alley» стоял на T Spawn)
+            groupPost([b], Zp, lk, tag, {team: "T", rMax:160, minGap:50, see:[lk], zone: (zn0 && zn0 !== "Mid") ? zoneIdAt(Zp.x, Zp.y) : null, hideFrom:defHide});   // (Г4, п.13: «default:Side Alley» стоял на T Spawn)
           }
         });
       } else {
@@ -177,14 +186,40 @@ function tBrainSetup(K){
         var stCar = bomb && bomb.state === "carried" ? bomb.carrier : null;
         if(!K.tt.defUntil && K.tt.comboIntent && (!K.tt.comboIntent.site || K.tt.comboIntent.site === K.tt.site) && Array.isArray(K.tt.comboIntent.slots) && sp){
           var ciSlots = K.tt.comboIntent.slots, stayMem = [];
+          var soloBranch = mem.length <= 1;
+          var preWalkT = typeof PRE_EXEC_WALK === "number" ? PRE_EXEC_WALK : 9;
+          var execFar = (K.tt.execTick - tick) > (preWalkT + 4) * TICK_HZ;
+          var sinceSetup = tick - roundStartTick;
           mem.forEach(function(o){
-            if(o.tRole === "entry" || o.tRole === "lurker"){ stayMem.push(o); return; }
+            if(sinceSetup <= 9 * TICK_HZ){
+              if(o.nadeTask && o.nadeTask.source === "insta" && o.nadeTask.from){
+                routeDrop(o); stageSetStageInfo(o, null);
+                groupPost([o], walk(o.nadeTask.from), o.nadeTask.to ? walk(o.nadeTask.to) : lk, "lineup", { team: "T", rMax: 32, minGap: 20 });
+                return;
+              }
+              var myInsta = ciSlots.filter(function(sl){
+                if(!sl || !sl.from) return false;
+                var lidI = sl.naiId || sl.lid;
+                var luI = (sl.trigger === "insta") || (lidI && typeof naiLineupById === "function" && (naiLineupById(lidI) || {}).trigger === "insta");
+                if(!luI || (lidI && nadeFlags["naiInsta_" + lidI])) return false;
+                var tpI = isFireNade(sl.type) ? fireNadeOwned(o) : sl.type;
+                if(!tpI || !o.nades || o.nades[tpI] <= 0) return false;
+                return sl.plannedOwner === o.id || DM.hypot(o.x - sl.from.x, o.y - sl.from.y) <= 56;
+              })[0] || null;
+              if(myInsta && DM.hypot(o.x - myInsta.from.x, o.y - myInsta.from.y) <= 420){
+                routeDrop(o); stageSetStageInfo(o, null);
+                groupPost([o], walk(myInsta.from), myInsta.to ? walk(myInsta.to) : lk, "stage" + K.tt.site + ":lu", { team: "T", rMax: 36, minGap: 24 });
+                return;
+              }
+            }
+            if(soloBranch || o.tRole === "entry" || o.tRole === "lurker"){ stayMem.push(o); return; }
             var ciSl = ciSlots.filter(function(sl){
               if(!sl || sl.plannedOwner !== o.id || !sl.from) return false;
               var tp = isFireNade(sl.type) ? fireNadeOwned(o) : sl.type;
               return !!(tp && o.nades && o.nades[tp] > 0);
             })[0] || null;
-            if(!ciSl || DM.hypot(ciSl.from.x - sp.x, ciSl.from.y - sp.y) <= 260 || (typeof luPathUnsafe === "function" && luPathUnsafe(o, ciSl.from))){
+            var fromNearSpawn = !!(ciSl && ciSl.from && DM.hypot(ciSl.from.x - T_SPAWN.x, ciSl.from.y - T_SPAWN.y) < 360);
+            if(!ciSl || (fromNearSpawn && execFar) || DM.hypot(ciSl.from.x - sp.x, ciSl.from.y - sp.y) <= 260 || (typeof luPathUnsafe === "function" && luPathUnsafe(o, ciSl.from))){
               stayMem.push(o); return;
             }
             var sTgtLu = SITES[K.tt.site], luSafeCar = !(o === stCar && sTgtLu && DM.hypot(ciSl.from.x - sTgtLu.x, ciSl.from.y - sTgtLu.y) < 440 && (typeof siteAssess !== "function" || siteAssess("T", K.tt.site).level !== "empty"));
@@ -218,13 +253,29 @@ function tBrainSetup(K){
           var carHoldSafe = !!(sTgt && entAll && dSpS < 380 && !leadFront && dEntS > dSpS + 160 && K.secLeft > 22 && !siteEmpC && K.g.tStage);
           if(!siteEmpC && sTgt){
             var carBase = (carHoldSafe && K.g.tStage && DM.hypot(K.g.tStage.x - sTgt.x, K.g.tStage.y - sTgt.y) > dSpS) ? K.g.tStage : sp;
-            var carSp = carrierBackSpot(carBase, sTgt, 485);
+            var carMaxBack = Math.min(485, Math.max(220, dEntS > 0 ? dEntS + 220 : 380));
+            var carSp = carrierBackSpot(carBase, sTgt, carMaxBack);
             groupPost([stCar], carSp, lk, tag, {team: "T", rMax:75, minGap:55, hideFrom:[sTgt, lk, K.g.ctEntry].filter(Boolean)});
           } else {
             groupPost([stCar], sp, lk, tag, {team: "T", rMax:130, minGap:55, hideFrom:[sTgt, lk, K.g.ctEntry].filter(Boolean)});
           }
         } else {
-          groupPost(mem, sp, lk, tag, {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lk], see:[lk]});
+          var SSk = SITES[K.tt.site], dSpSite = SSk ? pathLenTo({baseX:sp.x, baseY:sp.y, z:sp.z}, SSk.x, SSk.y) : 0;
+          var aheadList = [], waitList = [];
+          mem.forEach(function(o){
+            if(dSpSite > 0 && SSk && !o._sawEnemy){
+              var dOB = pathLenTo(o, SSk.x, SSk.y);
+              if(dOB > 0 && dOB <= dSpSite - (typeof AHEAD_GAP === "number" ? AHEAD_GAP : 120)){
+                aheadList.push(o); return;
+              }
+            }
+            waitList.push(o);
+          });
+          aheadList.forEach(function(o){
+            if(o.post && /^stage/.test(o.post.tag) && taskProp(o.post.tag, "waitsAhead")) postKeep(o);
+            else groupPost([o], {x:o.x, y:o.y}, lk, "stage"+K.tt.site+":ahead", {team: "T", rMax:150, minGap:40, hideFrom:[SSk, lk], see:[lk]});
+          });
+          if(waitList.length) groupPost(waitList, sp, lk, tag, {team: "T", rMax:200, minGap:50, hideFrom:[SITES[K.tt.site], lk], see:[lk]});
         }
       });
     } else if(K.tac.style === "exec"){
@@ -282,7 +333,7 @@ function tBrainSetup(K){
             if(save > 0){
               K.tt.execTick -= save;
               logEvent("IGL: фейк на "+fk+" сработал — опорник ушёл, ускоряем выход на "+K.tt.site);
-              voiceLog("T", "fakeworked", "IGL", "они купились, идём на "+K.tt.site+" раньше");
+              voiceLog("T", "fakeworked"+roundNum, voiceSpeaker("T", fakers[0] && fakers[0].id), "на "+fk+" повелись — выходим на "+K.tt.site+" раньше!");
             }
           } else if(sawCtAtFakeEarly && stillThere && tick - K.tt.fakeOn > 10*TICK_HZ){
             K.tt._fakeRead = tick;
@@ -290,11 +341,11 @@ function tBrainSetup(K){
             // выходом») на фейке — один держит, а на нашем сайте команда знает двоих и больше: фейк становится выходом на сайт фейка (перекол), если
             // бомба не лежит у нашего сайта и время есть; иначе — по плану
             var hereN = siteAssess("T", K.tt.site).near, fkN = siteAssess("T", fk).near;
-            if(hereN >= 2 && fkN <= 1 && K.secLeft > 35 && !(bomb.state === "dropped" && DM.hypot(bomb.x-SITES[K.tt.site].x, bomb.y-SITES[K.tt.site].y) < BOMB_HERE_R)){
+            if(hereN >= 2 && fkN <= 1 && K.secLeft > 35 && !(bomb.state === "dropped" && DM.hypot(bomb.x-SITES[K.tt.site].x, bomb.y-SITES[K.tt.site].y) < BOMB_HERE_R) && tRecallOk(K.tt, fk, "fakereal", "на "+fk+" один, на "+K.tt.site+" "+hereN)){
               var trvF = evalTravel(SITES[K.tt.site], SITES[fk], {path: true, noWeapon: true}).sec;
               tSetSite(K.tt, fk); tPhaseSet(K.tt, "setup", "tBrainSetup"); K.tt.execTick = tick + Math.round(Math.min(trvF*0.8, 12)*TICK_HZ);
               logEvent("IGL: на "+fk+" не купились, но там один, а у нас их "+hereN+" — фейк становится выходом на "+fk);
-              voiceLog("T", "fakereal", "IGL", "на "+fk+" один и не уходит, у нас их "+hereN+" — заходим на "+fk);
+              voiceLog("T", "fakereal"+roundNum, voiceSpeaker("T", fakers[0] && fakers[0].id), "на "+fk+" один и не уходит, а у нас их "+hereN+" — заходим по-настоящему на "+fk+"!");
             } else logEvent("IGL: на "+fk+" не купились — держит место, играем по плану");
           }
         }
@@ -383,7 +434,7 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
             var wasPlantC = !!(b.post && b.post.tag === "plantspot");
             if(wasPlantC){
               if((dCarS > 260 && tick - (bwC.plantAt || 0) >= POST_DWELL && (w1BusyNade || dCarS < minW1D - 25)) || (dCarS <= 480 && minW1D >= 450)) return false;
-            } else if(w1BusyNade || dCarS <= minW1D + 40 || minW1D >= 450){
+            } else if(w1BusyNade || dCarS <= minW1D + 40 || (minW1D >= 450 && dCarS <= minW1D + 160)){
               return false;
             }
           }
@@ -443,7 +494,7 @@ function tBrainExecute(K){
     // числа проектные — по демкам «ждать после последней флешки» разное (0 / 4 / 8 с по вариантам), не правило
     // (v378) за раунд ждёт один раз (v353): ожидание кончилось по любой причине — второй раз в этом раунде не начинается (раньше
     // условие пропадало и появлялось, носитель переключался «ждать гранаты ↔ ставить» каждые ~0,7 с, таймер начинался заново)
-    var utilWait = function(b){ var had = !!(b._utilW && b._utilW.round === roundNum), w = utilWait0(b); if(!w && had) b._utilWDone = roundNum;
+    var utilWait = function(b){ var had = !!(b._utilW && b._utilW.round === roundNum && tick - b._utilW.t >= 8), w = utilWait0(b); if(!w && had) b._utilWDone = roundNum;
       if(!w && b.post && b.post.tag === "utilWait"){ b._utilW = null; clearPost(b); } return w; };   // (v349) ждать нечего — пост ожидания снять
     var utilWait0 = function(b){
       // (v350, владелец: «теперь они все останавливаются далеко, а не только пикающий») ждёт только энтри — первый на угол; кто сам
@@ -502,7 +553,7 @@ function tBrainExecute(K){
       K.tt.bombEsc = null;
     };
     if(carrier && carrier.alive && !carrier.planting && ready(carrier)){
-      if(!K.tt.plantPick && DM.hypot(carrier.x-K.site.x, carrier.y-K.site.y) < 500) choosePlant(K.tt);
+      if(DM.hypot(carrier.x-K.site.x, carrier.y-K.site.y) < 500) choosePlant(K.tt);
       var bwNow = carrierWaitState(K, carrier);
       var ppt = K.tt.plantPick ? K.tt.plantPick.pt : K.plantPt;
       var cm = K.ts.filter(function(o){ return o !== carrier && o.alive && o.tRole !== "lurker"; });
@@ -574,24 +625,33 @@ function tBrainExecute(K){
     }
     else if(carrier && carrier.alive && !carrier.planting){
       clearBombEsc();
-      var bwW = carrierWaitState(K, carrier);
-      bwW.waitSince = bwW.waitSince || tick;
-      var carLeads = K.ts.filter(function(o){ return o !== carrier && o.alive && (o.tRole === "entry" || o.tRole === "support"); })
-        .sort(function(a, c){ return DM.hypot(a.x - K.site.x, a.y - K.site.y) - DM.hypot(c.x - K.site.x, c.y - K.site.y); });
-      var carEntry = carLeads[0] || null;
-      var dCarSite = DM.hypot(carrier.x - K.site.x, carrier.y - K.site.y);
-      var dLeadSite = carEntry ? DM.hypot(carEntry.x - K.site.x, carEntry.y - K.site.y) : 1e9;
-      var hasPlantPost = !!(carrier.post && carrier.post.tag === "plantspot");
-      var keepPlant = hasPlantPost && !(dLeadSite >= 450 && dCarSite <= 480) && (tick - (bwW.plantAt || 0) < POST_DWELL || dCarSite < 260 || K.ts.some(function(o){ return o !== carrier && inSiteControl(K.tt.site, o); }));
-      if(keepPlant){
-        postKeep(carrier);
-      } else if(carEntry && (hasPlantPost || dCarSite < dLeadSite + 40)){
-        if(hasPlantPost) clearPost(carrier);
-        var dxB = T_SPAWN.x - carEntry.x, dyB = T_SPAWN.y - carEntry.y, dlB = DM.hypot(dxB, dyB) || 1;
-        var holdPt = walk({x: carEntry.x + dxB/dlB*110, y: carEntry.y + dyB/dlB*110});
-        if(!setPost(carrier, holdPt, K.site, true, "bombWait").ok && !carrier.post) stagePost([carrier], K.tt.site);
-      } else if(!carrier.post){
-        stagePost([carrier], K.tt.site);
+      if(carrier._sawEnemy || (carrier._hurtT && tick - carrier._hurtT < 48)){
+        if(carrier.post && carrier.post.tag === "bombWait") postKeep(carrier);
+      } else {
+        var bwW = carrierWaitState(K, carrier);
+        bwW.waitSince = bwW.waitSince || tick;
+        var carLeads = K.ts.filter(function(o){ return o !== carrier && o.alive && (o.tRole === "entry" || o.tRole === "support"); })
+          .sort(function(a, c){ return DM.hypot(a.x - K.site.x, a.y - K.site.y) - DM.hypot(c.x - K.site.x, c.y - K.site.y); });
+        var carEntry = carLeads[0] || null;
+        var dCarSite = DM.hypot(carrier.x - K.site.x, carrier.y - K.site.y);
+        var dLeadSite = carEntry ? DM.hypot(carEntry.x - K.site.x, carEntry.y - K.site.y) : 1e9;
+        var hasPlantPost = !!(carrier.post && carrier.post.tag === "plantspot");
+        var keepPlant = hasPlantPost && !(dLeadSite >= 450 && dCarSite <= 480) && (tick - (bwW.plantAt || 0) < POST_DWELL || dCarSite < 260 || K.ts.some(function(o){ return o !== carrier && inSiteControl(K.tt.site, o); }));
+        var mateNearCar = dCarSite < 280 && K.ts.some(function(o){ return o !== carrier && o.alive && nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R); });
+        if(keepPlant || mateNearCar){
+          if(carrier.post) postKeep(carrier);
+        } else if(carEntry && (hasPlantPost || dCarSite < dLeadSite + 40 || dCarSite > dLeadSite + 170)){
+          if(hasPlantPost) clearPost(carrier);
+          var dxB = T_SPAWN.x - carEntry.x, dyB = T_SPAWN.y - carEntry.y, dlB = DM.hypot(dxB, dyB) || 1;
+          var holdPt = walk({x: carEntry.x + dxB/dlB*115, y: carEntry.y + dyB/dlB*115});
+          if(carrier.post && carrier.post.tag === "bombWait" && DM.hypot(carrier.post.x - holdPt.x, carrier.post.y - holdPt.y) < 120){
+            postKeep(carrier);
+          } else if(!setPost(carrier, holdPt, K.site, true, "bombWait").ok && !carrier.post){
+            stagePost([carrier], K.tt.site);
+          }
+        } else if(!carrier.post){
+          stagePost([carrier], K.tt.site);
+        }
       }
     }
     var rest = K.pick(["entry","awp","support","igl"]).filter(function(b){ return b !== carrier && ready(b); });
@@ -665,6 +725,8 @@ function tBrainExecute(K){
           var best = null, bd = Infinity;
           POS[K.tt.site].tClear.forEach(function(n){ if(K.used[n]) return; var zp = zonePoint(n, K.site); if(!zp) return;
             var d = DM.hypot(zp.x-b.x, zp.y-b.y);
+            var zpZ = zp.z != null ? zp.z : visFloorAt(zp.x, zp.y, b.z);
+            if(b.z != null && zpZ != null && Math.abs(zpZ - b.z) > JUMP_UP) d += Math.abs(zpZ - b.z) * 2.5;
             // точка, которую смок закрывает от входа CT/опорника, — "занимаем под смок"
             if(smokeUp && (smokeBlocks(zp.x, zp.y, K.g.ctEntry.x, K.g.ctEntry.y) || smokeBlocks(zp.x, zp.y, siteDefCenter(K.tt.site).x, siteDefCenter(K.tt.site).y))) d -= 260;
             if(d < bd){ bd = d; best = n; } });
@@ -677,11 +739,15 @@ function tBrainExecute(K){
         if(b.tRole === "entry" && !rush){
           var C = b._clr;
           if(!C || C.round !== roundNum || C.site !== K.tt.site){
-            var left = POS[K.tt.site].tClear.slice(), from = {x:b.x, y:b.y}, list = [];
+            var left = POS[K.tt.site].tClear.slice(), from = {x:b.x, y:b.y, z:b.z}, list = [];
             while(left.length && list.length < 3){
               var bi = -1, bdd = Infinity;
-              left.forEach(function(n, i){ var zp = zonePoint(n, K.site); if(!zp) return; var dd = DM.hypot(zp.x-from.x, zp.y-from.y); if(dd < bdd){ bdd = dd; bi = i; } });
-              if(bi < 0) break; var nn = left.splice(bi, 1)[0]; list.push(nn); from = zonePoint(nn, K.site) || from;
+              left.forEach(function(n, i){ var zp = zonePoint(n, K.site); if(!zp) return;
+                var dd = DM.hypot(zp.x-from.x, zp.y-from.y);
+                var zpZ2 = zp.z != null ? zp.z : visFloorAt(zp.x, zp.y, from.z);
+                if(from.z != null && zpZ2 != null && Math.abs(zpZ2 - from.z) > JUMP_UP) dd += Math.abs(zpZ2 - from.z) * 2.5;
+                if(dd < bdd){ bdd = dd; bi = i; } });
+              if(bi < 0) break; var nn = left.splice(bi, 1)[0]; list.push(nn); var npZ = zonePoint(nn, K.site); from = npZ || from;
             }
             C = b._clr = {round:roundNum, site:K.tt.site, list:list, i:0, arr:0};
           }

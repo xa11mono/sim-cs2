@@ -263,7 +263,7 @@ function tProbes(tt, ts){
       P.cleared = true;
       var enN = intelEstimate("T", to.x, to.y, 450, 6*TICK_HZ).n;
       if(enN === 0){
-        markClear("T", P.pt.x, P.pt.y, pb.id);
+        markClear("T", to.x, to.y, pb.id);
         // там пусто — двое из этой группы идут брать контроль в другом месте,
         // пока до выхода есть время (потом зайдут на сайт уже оттуда)
         var tt2 = teamTac.T, SH = SHIFT_TO[key.charAt(0)];
@@ -295,22 +295,25 @@ function probeViewPoint(from, to, look){
   wp.forEach(function(w){ pts.push({x:w[0], y:w[1], z:w[2] != null ? w[2] : fz}); });
   var tot = 0; for(var i=1;i<pts.length;i++) tot += DM.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
   if(tot < 60) return null;
-  var cum = 0, firstVis = null, toEz = tz + VIS_EYE.stand;
+  var cum = 0, firstVis = null, bestVis = null, bestExp = Infinity, toEz = tz + VIS_EYE.stand;
   for(var j=1;j<pts.length;j++){
     var A = pts[j-1], B = pts[j], L = DM.hypot(B.x-A.x, B.y-A.y), n = Math.max(1, Math.ceil(L/12));
     for(var k=1;k<=n;k++){
       var pz = A.z + (B.z - A.z)*k/n;
       var p = {x: A.x + (B.x-A.x)*k/n, y: A.y + (B.y-A.y)*k/n, z: pz}, c = cum + L*k/n;
-      if(c < 0.15*tot || c > 0.72*tot) continue;
+      if(c < 0.12*tot || c > 0.56*tot) continue;
       if(hasVision(p.x, p.y, to.x, to.y, pz + VIS_EYE.stand, toEz)){
         if(!firstVis) firstVis = p;
-        if(typeof spotExposure !== "function" || spotExposure("T", p.x, p.y) <= 2) return walk(p);
+        var exP = typeof spotExposure === "function" ? spotExposure("T", p.x, p.y) : 0;
+        if(exP <= 2) return walk(p);
+        if(exP < bestExp){ bestExp = exP; bestVis = p; }
       }
     }
     cum += L;
   }
+  if(bestVis) return walk(bestVis);
   if(firstVis) return walk(firstVis);
-  return walk({x: from.x + (to.x-from.x)*0.6, y: from.y + (to.y-from.y)*0.6, z: fz});
+  return walk({x: from.x + (to.x-from.x)*0.42, y: from.y + (to.y-from.y)*0.42, z: fz});
 }
 // ---- отмеченные "проверено — пусто" зоны (для слоя «коллы» и решений) ----
 var CLEARZ = {CT:{}, T:{}};
@@ -331,12 +334,37 @@ function enemyPositions(team){
 }
 function posClearValid(team, id){ var c = POSCLR[team][id]; return !!c && tick < c.until; }
 function posClearTick(team){
+  var C = _POSL.__dist || (_POSL.__dist = {m:{}, s:""});
+  var sig = (MAP && MAP.name ? MAP.name : "") + "|" + (typeof WALLS_SIG !== "undefined" ? WALLS_SIG : "") + "|" + (typeof NAV_GRAPH_VER !== "undefined" ? NAV_GRAPH_VER : 0);
+  if(C.s !== sig){ C.m = {}; C.s = sig; }
   var L = enemyPositions(team), R = REACH[team];
   bots.forEach(function(b){ if(!b.alive || b.team !== team || tick < (b.blindUntil||0)) return;
     L.forEach(function(q){ var d = DM.hypot(q.x-b.x, q.y-b.y); if(d > 1100 || posClearValid(team, q.id)) return;
       if(!inFov(b, q.x, q.y) || !hasLOS(b.x, b.y, q.x, q.y, b.z) || smokeBlocks(b.x, b.y, q.x, q.y)) return;
       var until = Infinity;
-      if(R) for(var k = 0; k < R.length; k++){ if(R[k] > tick || !BZ.cent[k]) continue; var zc = BZ.cent[k], tt = tick + evalTravel({x: zc.x, y: zc.y, z: ZONE_Z[BZ.ids[k]]}, q, {noWeapon: true, targetZ: q.z}).sec*TICK_HZ; if(tt < until) until = tt; }
+      var qz = (typeof ZONE_Z !== "undefined" && BZ.ids[q.z]) ? ZONE_Z[BZ.ids[q.z]] : undefined;
+      if(R){
+        var miss = [];
+        for(var k = 0; k < R.length; k++){ if(R[k] > tick || !BZ.cent[k]) continue;
+          var ck = q.id + "|" + k, dtT = C.m[ck];
+          if(dtT !== undefined){
+            var ttC = tick + dtT; if(ttC < until) until = ttC;
+          } else {
+            var zc = BZ.cent[k], tickStepMax = (SPEED * 1.15) / TICK_HZ;
+            var lbT = DM.hypot(zc.x - q.x, zc.y - q.y) / tickStepMax;
+            miss.push({k: k, ck: ck, zc: zc, lbT: lbT});
+          }
+        }
+        if(miss.length){
+          miss.sort(function(a, c){ return a.lbT - c.lbT; });
+          for(var mi = 0; mi < miss.length; mi++){
+            var m = miss[mi];
+            if(tick + m.lbT >= until) break;
+            var dtM = C.m[m.ck] = evalTravel({x: m.zc.x, y: m.zc.y, z: ZONE_Z[BZ.ids[m.k]]}, q, {noWeapon: true, targetZ: qz}).sec * TICK_HZ;
+            var ttM = tick + dtM; if(ttM < until) until = ttM;
+          }
+        }
+      }
       POSCLR[team][q.id] = {tick: tick, until: until, by: b.id}; }); });
 }
 // (v321, М24, отметка владельца) T, проходя мимо сайта, видит его зоны (pos.tClear, входы) — если там никого, говорит
@@ -349,6 +377,7 @@ var CLR_POS_SEC = 6;   // проектное число: насколько св
 function tClearCalls(){
   var names = [];
   ["A","B"].forEach(function(k){ if(POS[k]) (POS[k].tClear || []).concat(POS[k].entries || []).forEach(function(n){ if(names.indexOf(n) < 0) names.push(n); }); });
+  if(POS.M) (POS.M.tHold || []).concat(POS.M.ctHold || []).forEach(function(n){ if(names.indexOf(n) < 0) names.push(n); });
   if(!names.length) return;
   var EP = enemyPositions("T"), ts = bots.filter(function(b){ return b.team === "T" && b.alive; });
   names.forEach(function(n){
@@ -363,7 +392,7 @@ function tClearCalls(){
         if(c.tick > last){ last = c.tick; who = c.by; } }
     } else {
       var smp = ZONE_SAMPLES[zid] || []; if(smp.length < 3) return;
-      who = (ts.filter(function(b){ return zoneSeenAll(b.id, zid); })[0] || {}).id;   // (Г1) все точки зоны, а не 2/3
+      who = (ts.filter(function(b){ return zoneSeenAll(b.id, zid); })[0] || {}).id;   // (Г1) достаточно ≥ 75% точек зоны
     }
     var wb = who && ts.filter(function(b){ return b.id === who; })[0]; if(!wb) return;
     // сам сейчас видит врага — ему не до коллов; враг в зоне виден своим — не пусто
@@ -374,14 +403,20 @@ function tClearCalls(){
   });
 }
 // (Г1, 04.11, разбор отметок «угроза»: «чекнул A Site — пусто», а CT стоял в невидимой трети зоны — 23 из 767 коллов на 8 матчах Mirage)
-// «пусто» — только про то, что реально видели: зона пуста, только если тот, кто говорит, сейчас видит все её точки (ZONE_SAMPLES: в поле
-// зрения, на линии, ≤ 1100). Раньше звали из пяти мест по разным правилам — проба и ранний пик CT по «команда ничего не знает рядом»,
-// зачистка углов T по «0,5 с никого не видно», проверка зон по ≥ 2/3 точек. Исключение — проверка по местам из демок (posChecked: все места
-// зоны были в поле зрения своих за CLR_POS_SEC — tClearCalls)
+// «пусто» — только про то, что реально видели: зона пуста, только если тот, кто говорит, сейчас видит ≥ 75% её точек (ZONE_SAMPLES: в поле
+// зрения, на линии, ≤ 1100), либо проверены все демо-позиции зоны (posChecked — tClearCalls)
 function zoneSeenAll(who, zid){
   var wb = who && bots.filter(function(o){ return o.id === who; })[0], smp = ZONE_SAMPLES[zid] || [];
   if(!wb || !wb.alive || !smp.length || tick < (wb.blindUntil||0)) return false;
-  return smp.every(function(q){ return DM.hypot(q.x-wb.x, q.y-wb.y) < 1100 && inFov(wb, q.x, q.y) && hasVision(wb.x, wb.y, q.x, q.y); });
+  var visEnemyInZone = bots.some(function(o){ return o.alive && o.team === wb.team && (o._visible || []).some(function(e){ return e.alive && e.team !== wb.team && zoneIdAt(e.x, e.y) === zid; }); });
+  if(visEnemyInZone) return false;
+  var seenCnt = 0;
+  for(var i = 0; i < smp.length; i++){
+    var q = smp[i];
+    if(DM.hypot(q.x-wb.x, q.y-wb.y) < 1100 && inFov(wb, q.x, q.y) && hasVision(wb.x, wb.y, q.x, q.y)) seenCnt++;
+  }
+  var reqCnt = smp.length <= 2 ? smp.length : Math.max(1, Math.ceil(smp.length * 0.75));
+  return seenCnt >= reqCnt;
 }
 var CLEAR_HEARD_SEC = 8;   // с: «шаги здесь» ещё свежие (проектное число)
 function markClear(team, x, y, who, posChecked){
@@ -437,15 +472,25 @@ function siteAssess(team, k){
     });
   }
   var confirmedFull = siteConfirmed(team, k);
-  var safeTakeEmpty = allyTook && smokedApproaches === 0;
+  var keyHoldClean = true;
+  if(P && P.ctHold && P.ctHold.length){
+    var CZh = CLEARZ[team] || {}, Sh0 = SITES[k];
+    var clrHoldN = P.ctHold.filter(function(n){
+      var ph = zonePoint(n, Sh0); if(!ph) return false;
+      var zh = zoneIdAt(ph.x, ph.y), ch = zh && CZh[zh];
+      return !!(ch && ch.round === roundNum && tick - ch.tick <= CLR_POS_SEC*TICK_HZ) || bots.some(function(o){ return o.alive && o.team === team && DM.hypot(o.x - ph.x, o.y - ph.y) < 180; });
+    }).length;
+    if(clrHoldN === 0) keyHoldClean = false;
+  }
+  var safeTakeEmpty = (team === "T" ? (allyTook && (unknown === 0 || keyHoldClean)) : false) && smokedApproaches === 0;
   var siteSafeToPlant = !!(allyTook && enemySmokedApproaches === 0);
-  var level = near ? "held" : (safeTakeEmpty || unknown === 0) ? "empty" : (unknown === 1 || allyTook) ? "weak" : "held";
+  var level = near ? "held" : (safeTakeEmpty || unknown === 0) ? "empty" : (unknown === 1 || (team === "T" && allyTook)) ? "weak" : "held";
   var confirmed = false;
   if(level === "empty"){
     var zSite = zoneIdAt(S.x, S.y);
     var zStSite = zSite && typeof zoneState === "function" ? zoneState(team, zSite) : null;
     var siteCompromised = !!(zStSite && (zStSite.flags.enemy || zStSite.flags.lost));
-    confirmed = !siteCompromised && (confirmedFull || (allyTook && smokedApproaches === 0 && !smokeCovered(S.x, S.y, team)));
+    confirmed = !siteCompromised && (confirmedFull || (allyTook && keyHoldClean && smokedApproaches === 0 && !smokeCovered(S.x, S.y, team)));
   }
   return {
     unknown: unknown, near: near, level: level,

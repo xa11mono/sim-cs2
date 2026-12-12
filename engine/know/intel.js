@@ -60,12 +60,16 @@ function lkpTick(){
       if(BZ.ids.length && beliefMassNear(team, id, e.x, e.y, 260) < 0.12){ delete L[id]; return; }
       // кто-то из своих смотрит на это место (в поле зрения, есть линия) и его там нет
       var checker = bots.filter(function(b){ if(!b.alive || b.team !== team || tick < (b.blindUntil||0)) return false;
-        var ez = e.z != null ? e.z : visFloorAt(e.x, e.y);
-        return DM.hypot(b.x-e.x, b.y-e.y) < 550 && hasVision(b.x, b.y, e.x, e.y, visBotZ(b) + VIS_EYE.stand, ez + 38) && inFov(b, e.x, e.y) && b._visible.indexOf(foe) < 0; })[0];
+        var bFl = visBotZ(b), ez = e.z != null ? e.z : visFloorAt(e.x, e.y, bFl);
+        return DM.hypot(b.x-e.x, b.y-e.y) < 550 && hasVision(b.x, b.y, e.x, e.y, bFl, ez) && inFov(b, e.x, e.y) && b._visible.indexOf(foe) < 0; })[0];
       if(checker){
-        delete L[id]; var zc = zoneIdAt(e.x, e.y); if(zc) CLEARZ[team][zc] = {tick:tick, x:e.x, y:e.y};
+        delete L[id]; var zc = zoneIdAt(e.x, e.y); if(zc) CLEARZ[team][zc] = {tick:tick, round:roundNum, x:e.x, y:e.y};
         knowClearZone(team, e.x, e.y, id);
-        voiceLog(team, "clr"+id, checker.id, calloutName(e.x, e.y).replace(/^на /, "")+" чисто, "+id+" ушёл");
+        var taK = typeof teamAgent === "function" ? teamAgent(team) : null;
+        var bpK = (taK && taK.know && taK.know.planted) ? (taK.know.bombPt || (taK.know.plantSite && SITES[taK.know.plantSite])) : null;
+        var plNear = !!(bpK && DM.hypot(e.x - bpK.x, e.y - bpK.y) < 750);
+        var zLabel = calloutName(e.x, e.y).replace(/^на /, "");
+        voiceLog(team, "clr"+id, checker.id, plNear ? (zLabel+" чисто, враг отошёл от позиции") : (zLabel+" чисто, "+id+" ушёл"));
       }
     });
   });
@@ -256,7 +260,17 @@ function intelDeath(victim, killer, side){
   if(!victim || roundState !== "live") return;
   // (v519, пак 09.11 п.10; А-38: «убили мид, убили двоих опорников A, а опорник другого сайта до сих пор стоит» — «T у другого сайта» считался
   // по последней позиции уже убитого) смерть видна в киллфиде всем: убитый стирается из памяти команды сразу, одно место, а не в каждом читателе
-  ["CT", "T"].forEach(function(t){ if(beliefLast[t]) delete beliefLast[t][victim.id]; });
+  ["CT", "T"].forEach(function(t){
+    if(beliefLast[t]) delete beliefLast[t][victim.id];
+    var ti = teamIntel && teamIntel[t];
+    if(ti){
+      if(ti.hurt) delete ti.hurt[victim.id];
+      if(ti.carrierId === victim.id){ ti.carrierId = null; ti.carrier = null; }
+      if(t !== victim.team && Array.isArray(ti.sig)){
+        ti.sig = ti.sig.filter(function(sg){ return sg.id !== victim.id; });
+      }
+    }
+  });
   // (изоляция, аудит Codex P-D, 27.11 + Фаза D FoW) убитый видел убийцу — только по единому кадру зрения (видит сейчас или видел ≤ 0,125 с назад, seenRecently).
   // Команда знает мгновенно только если убийцу видел живой тиммейт (liveSaw, радар CS2); иначе посмертный колл убитого идёт через commSend с задержкой 24 тика
   var liveSaw = !!killer && bots.some(function(o){ return o.alive && o !== victim && o.team === victim.team && (o._visible || []).indexOf(killer) >= 0; });
@@ -279,8 +293,10 @@ function intelDeath(victim, killer, side){
   // а не мгновенно в память команды (было: intelPush «sound» ±90 px в тик смерти — раньше, чем это можно сказать)
   var place = calloutName(victim.x, victim.y);
   var mine = aliveCount(victim.team), theirs = aliveCount(victim.team === "CT" ? "T" : "CT");
-  voiceLog(victim.team, "die"+victim.id, victim.id, "минус"+(killer ? (saw ? ", снял "+killer.id+" "+calloutName(killer.x, killer.y, true) : ", не видел кто") : " "+place)+
-    (mine > 0 ? ". "+mine+" на "+theirs : ". Все, их "+theirs));   // (v323) последний погибший — без «нас 0»
+  if(mine > 0){
+    voiceLog(victim.team, "die"+victim.id, victim.id, (killer ? (saw ? "меня снял "+killer.id+" "+calloutName(killer.x, killer.y, true) : "меня сняли — не видел кто") : "меня убили "+place)+
+      ". "+mine+" на "+theirs);
+  }
   if(mine === 1 && theirs >= 2){
     var last = bots.filter(function(o){ return o.team === victim.team && o.alive; })[0];
     if(last) voiceLog(victim.team, "clutch", last.id, "1 на "+theirs+" — "+
@@ -410,11 +426,17 @@ function intelDeath(victim, killer, side){
   if(victim.team === "T" && killer && killer.alive && kpKnown && teamTac.T && teamTac.T.phase === "execute" &&
      (victim.tRole === "entry" || !teamTac.T._popDone)){
     var kpF = {x: kpKnown.x, y: kpKnown.y};
-    var flc = bots.filter(function(o){ return o.alive && o.team === "T" && o !== victim && o.nades && o.nades.flash > 0 && !o.planting &&
+    var flcList = bots.filter(function(o){ return o.alive && o.team === "T" && o !== victim && o.nades && o.nades.flash > 0 && !o.planting &&
       !(bomb.state === "carried" && bomb.carrier === o) && DM.hypot(o.x-victim.x, o.y-victim.y) < 750; })
       .sort(function(a, c){ var ta = traders.some(function(T){ return T.b === a; }) ? 200 : 0, tc = traders.some(function(T){ return T.b === c; }) ? 200 : 0;
-        return (DM.hypot(a.x-victim.x, a.y-victim.y) + ta) - (DM.hypot(c.x-victim.x, c.y-victim.y) + tc); })[0];
-    if(flc && assignNade(flc, "flash", kpF, "поп на убийцу "+victim.id, {now:true, range:900}).ok){
+        return (DM.hypot(a.x-victim.x, a.y-victim.y) + ta) - (DM.hypot(c.x-victim.x, c.y-victim.y) + tc); });
+    var flc = null;
+    for(var fi = 0; fi < flcList.length; fi++){
+      if(assignNade(flcList[fi], "flash", kpF, "поп на убийцу "+victim.id, {now:true, range:900}).ok){
+        flc = flcList[fi]; break;
+      }
+    }
+    if(flc){
       teamTac.T._popDone = true;
       voiceLog("T", "pop"+victim.id, flc.id, "даю флешку на "+killer.id+" "+calloutName(kpF.x, kpF.y)+" — меняйте под неё!");
       // размен ждёт хлопка (не дольше ~1.2с): не выбегает раньше флешки
@@ -440,12 +462,47 @@ function intelDeath(victim, killer, side){
     if(killer && kpKnown){ knowIntel(b, {x:kpKnown.x, y:kpKnown.y, z:kpKnown.z, tick:tick, src:"call"}, "trade"); }
   });
 }
-// лог коллов — не спамить: раз в 4с на команду+зону
+function voiceSpeaker(team, preferId, refPt){
+  if(preferId && preferId !== team && preferId !== "IGL" && preferId !== "CT" && preferId !== "T"){
+    var pb = teamBot(preferId);
+    if(pb && pb.alive && pb.team === team) return pb.id;
+  }
+  var mates = bots.filter(function(o){ return o.team === team && o.alive; });
+  if(refPt && refPt.x != null && refPt.y != null && mates.length){
+    var nearB = null, bestD = 750;
+    mates.forEach(function(o){
+      var d = DM.hypot(o.x - refPt.x, o.y - refPt.y);
+      if(d <= bestD){ bestD = d; nearB = o; }
+    });
+    if(nearB) return nearB.id;
+  }
+  var pool = mates.length ? mates : bots.filter(function(o){ return o.team === team; });
+  if(!pool.length) return null;
+  var roleFn = typeof ctRoleRead === "function" ? ctRoleRead : function(o){ return o.tRole; };
+  pool.sort(function(a, c){
+    var ia = typeof prof === "function" ? prof(a, "iq") : 0.5;
+    var ic = typeof prof === "function" ? prof(c, "iq") : 0.5;
+    if(Math.abs(ic - ia) > 1e-6) return ic - ia;
+    var ra = team === "T" ? (a.tRole === "igl" ? 0 : 1) : (roleFn(a) === "rotator" ? 0 : 1);
+    var rc = team === "T" ? (c.tRole === "igl" ? 0 : 1) : (roleFn(c) === "rotator" ? 0 : 1);
+    return ra - rc;
+  });
+  return pool[0].id;
+}
+// лог коллов — не спамить: раз в 4с на команду+зону и по тексту
 function intelCallLog(team, key, text, who, kind){
   var L = teamIntel[team].lastCall;
   if(L[key] && tick - L[key] < 4*64) return;
+  if(text && L["txt:" + text] && tick - L["txt:" + text] < 4*64) return;
   L[key] = tick;
-  if(kind) voiceFeed(team, who, text, kind); else logEvent(text);
+  if(text) L["txt:" + text] = tick;
+  if(!who || who === team || who === "IGL" || who === "CT" || who === "T"){
+    who = voiceSpeaker(team, null, null);
+  }
+  if(kind){
+    if(typeof aliveCount !== "function" || aliveCount(team) > 1) voiceFeed(team, who, text, kind);
+    else logEvent(text);
+  } else logEvent(text);
 }
 // (17.11, перестройка, дубль 8) окно размена — одно место: «иду менять» (_tradeLock: до, где убили, kp) и «тревога после смерти своего»
 // (_tradeUntil); было — писали 110, 120, 180, 190, читали 150, 170 ×3, 270, 350, 500, 535 сами

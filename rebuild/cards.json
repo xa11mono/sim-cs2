@@ -246,7 +246,8 @@
     "teamDeath",
     "teamHeardToIntel",
     "teamNotice",
-    "teamTick"
+    "teamTick",
+    "teamVoiceFlushPlan"
    ],
    "src": "таблица «Где что»"
   },
@@ -279,6 +280,7 @@
    "owns": [
     "lookCands",
     "lookPlan",
+    "lookWarmSlot",
     "lookSetLkC",
     "lookSetLkPt",
     "lookSetLkTop",

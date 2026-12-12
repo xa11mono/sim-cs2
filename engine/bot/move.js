@@ -57,35 +57,28 @@ function moveWalkWhy(bot){
   if(bot.heardSound && !hearIsNadeObj(bot.heardSound) && tick - bot.heardSound.tick < SOUND_CAUTION_TICKS && DM.hypot(bot.heardSound.x-bot.baseX, bot.heardSound.y-bot.baseY) <= 1.5*STEP_HEAR_R() && !deadSrc(bot.heardSound.src, bot.heardSound)) return "слышал врага рядом";
   // роумер подходит к точке чека тихо (v560, В104: только пока он роумит — без задачи, как в stepTick → updateRoamer; было — и на чужой
   // задаче по старой точке чека: ротирующий шёл шагом «роумер у точки чека»)
-  if(isRoamer(bot) && !bot.post && !bot.roamChecking && bot.roamTarget && bot.state === "patrol" &&
+  var canHear = typeof canEnemyHearMeHere === "function" ? canEnemyHearMeHere(bot) : true;
+  if(isRoamer(bot) && !bot.post && !bot.roamChecking && bot.roamTarget && bot.state === "patrol" && canHear &&
      DM.hypot(bot.roamTarget.x-bot.baseX, bot.roamTarget.y-bot.baseY) < ROAM_QUIET_RADIUS) return "роумер у точки чека";
-  // заход на занятый врагом сайт (ретейк/ротация) — последние метры шагом
-  // (22.11, Ж23, разбор м271222 р6: karrigan шёл в спину шагом 9 с и не успел к планту) фланг / засада / в спину — шагом, только если по моему
-  // знанию враг может услышать мой бег: место, куда иду (где их слышал), или куда смотрю — ближе 1,5 слышимости бега (то же правило, что
-  // у звука и инфы выше). Было — шагом всегда, сколько бы до них ни было
   if(bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "flankTask")){ var fp = bot.post, fl = fp.look, hr = 1.5*STEP_HEAR_R();
     if(DM.hypot(fp.x-bot.baseX, fp.y-bot.baseY) <= hr || (fl && DM.hypot(fl.x-bot.baseX, fl.y-bot.baseY) <= hr)) return "фланг"; }
-  // (v583a, ретейк как у про: сходятся на ходу, не стоят на точке) CT на сборе ушёл вперёд своего больше чем на RT_GAP по пути — идёт шагом,
-  // пока тот не подтянется (расстояния — хозяин ретейка, 180: bomb.retake.apDist)
   if(bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "gatherTask") && bomb && bomb.retake && bomb.retake.apDist){ var AD = bomb.retake.apDist, me = AD[bot.id];
     if(me != null && Object.keys(AD).some(function(id){ return id !== bot.id && AD[id] - me > RT_GAP/PX_UNITS; })) return "ретейк — свой отстаёт, иду шагом"; }
-  if(bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "gatherTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 500) return "сбор на ретейк — последние метры";
-  if(bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "probeTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 420) return "проба — последние метры";
-  if(bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "shiftTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 450) return "перестановка — последние метры";
+  if(canHear && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "gatherTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 500) return "сбор на ретейк — последние метры";
+  if(canHear && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "probeTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 420) return "проба — последние метры";
+  if(canHear && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "shiftTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 450) return "перестановка — последние метры";
   // клатч T с бомбой: без инфы — на шифте (не палится бегом); бежит,
   // только если время поджимает или все CT известны и далеко
   if(bot.team === "T" && bomb && bomb.state === "carried" && bomb.carrier === bot && aliveCount("T") === 1 && soloMayWalk(bot)) return "клатч с бомбой";
-  if(bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "cautiousEnd") &&
+  if(canHear && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "cautiousEnd") &&
      DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 350) return "ретейк / ротация / дефуз — последние метры";
-  // лёркер ходит тихо всегда, кроме самого начала (до своей точки на сетапе)
-  // (v530, отметка владельца 10.11 «раш, а лёрк ходит на шифте») тишина лёркера — чтобы его не услышали, пока команда играет медленно; на раше
-  // команда сама шумит и выходит сразу — шаг ничего не скрывает, он отстаёт
-  if(bot.tRole === "lurker" && !(teamTac.T && teamTac.T.tac && teamTac.T.tac.style === "rush") && !(bomb && bomb.state === "planted") && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "lurkTask") && bot.post.tag !== "lurkStage"+(teamTac.T && teamTac.T.site==="A"?"B":"A")) return "лёркер";
+  // лёркер ходит тихо, только если кто-то из врагов может его услышать
+  if(canHear && bot.tRole === "lurker" && !(teamTac.T && teamTac.T.tac && teamTac.T.tac.style === "rush") && !(bomb && bomb.state === "planted") && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "lurkTask") && bot.post.tag !== "lurkStage"+(teamTac.T && teamTac.T.site==="A"?"B":"A")) return "лёркер";
   if(dangerWalk(bot)) return "опасное место";
   // (v323, М39) к дефузу близко — подходит шифтом, чтобы не выдать себя, если время есть (defuseWalk)
   if(defuseWalk(bot)) return "подход к дефузу";
   // добивание последнего — не бегом в открытую: последние метры тихим шагом
-  if(bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "endhuntTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 350) return "охота на последнего — последние метры";
+  if(canHear && bot.post && bot.state === "patrol" && taskProp(bot.post.tag, "endhuntTask") && DM.hypot(bot.post.x-bot.baseX, bot.post.y-bot.baseY) < 350) return "охота на последнего — последние метры";
   return null;
 }
 // почему шаг отменён — бегом (первая подходящая причина; зовётся, только когда moveWalkWhy сказал «шагом»)
@@ -146,14 +139,31 @@ var MOVE_STOP = [
   {why: "дефузит",                when: function(bot){ return bot.defusing; }},
   {why: "бросает гранату",        when: function(bot){ return tick < (bot.throwUntil||0) && !(!bot.nadeTask && bot._sawEnemy && tick - (bot._nadeT || -999) >= 3); }},
   {why: "стреляет по врагу",      when: function(bot){ return bot.state === "engage" && bot._sawEnemy; }},
+  {why: "перезаряжается",         when: function(bot){ return !!bot._reloading && bot.post && /^(contact:swing|tradeR|clear|probe|retakeEntry|rushFollow)/.test(String(bot.post.tag||"")) && !taskProp(bot.post.tag, "escape"); }},
   {why: "ждёт подбора лайнапа",   when: function(bot){ return bot.nadeTask?.waitForAim===tick && taskCanSet(bot,"lineup"); }}
 ];
 function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
   var why = null;
-  // ждёт хлопка флешки тиммейта (поп на убийцу / ретейк) — не выбегает раньше неё
+  // ждёт хлопка флешки тиммейта (поп на убийцу / ретейк / запрос флешки) — не выбегает раньше неё;
+  // если исполнитель отменил задачу / погиб и в воздухе нет этой флешки — ждать некого (снимаем стоп)
   var gWaitT = bot.team === "T" && teamTac.T && teamTac.T.phase === "execute" && GEO[teamTac.T.site] && GEO[teamTac.T.site].tEntry;
   var waitPopFar = !!(gWaitT && bot._waitPopKey && /^pop:/.test(bot._waitPopKey) && DM.hypot(bot.baseX - gWaitT.x, bot.baseY - gWaitT.y) > UTIL_AT_ENTRY);
-  var waitPop = (!waitPopFar && bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy) || (bot._ppWaitUntil > tick && !bot._sawEnemy);
+  var waitPopLive = true;
+  if(!waitPopFar && bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy && bot._waitPopKey && /^pop:/.test(bot._waitPopKey)){
+    var popWhy = bot._waitPopKey.slice(4);
+    var inAirPop = nadesInAir.some(function(n){ return n && n.team === bot.team && n.type === "flash" && n.why === popWhy; });
+    var inTaskPop = inAirPop || bots.some(function(o){
+      return o.alive && o.team === bot.team && (
+        (o.nadeTask && o.nadeTask.type === "flash" && o.nadeTask.why === popWhy) ||
+        (o.nadeQueue && o.nadeQueue.some(function(q){ return q && q.type === "flash" && q.why === popWhy; }))
+      );
+    });
+    if(!inTaskPop){
+      waitPopLive = false;
+      moveWaitPop(bot, 0, null, "flash-gone");
+    }
+  }
+  var waitPop = (waitPopLive && !waitPopFar && bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy) || (bot._ppWaitUntil > tick && !bot._sawEnemy);
   if(bot._pie && bot._pie.slice && tick - bot._pie.t < 16 && !bot._sawEnemy) runSpeed *= 0.75; // режет угол
   var targetSpeed = runSpeed;
   // (v583a, Д26, прогон 274: раненый CT с задачей «уйти из-под линии» погиб, стоя «держу угол», в 68 из 149 случаев — снова увидел врага, режим
@@ -180,13 +190,14 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
     bot._burning = true;
     if(!bot._fireExit || inFire(bot._fireExit.x, bot._fireExit.y, bot.z) || bot._fireExitFire !== burn){
       var best = null, bd = Infinity;
+      var fwdDir = (bot.path && bot.pathIdx < bot.path.length) ? {x: bot.path[bot.pathIdx][0], y: bot.path[bot.pathIdx][1]} : bot.post;
       for(var ai=0; ai<12; ai++){
         var aa = ai*Math.PI/6, rr = fireRangePx(burn.type) + 28;
         var qx = burn.x + DM.cos(aa)*rr, qy = burn.y + DM.sin(aa)*rr;
         if(insideSolidWall(qx, qy) || crossesWall(bot.baseX, bot.baseY, qx, qy)) continue;
         var dq = DM.hypot(qx-bot.baseX, qy-bot.baseY);
-        // ближе всего — и лучше в сторону, куда бот и так шёл
-        if(bot.post) dq += DM.hypot(qx-bot.post.x, qy-bot.post.y)*(0.08);   // (v151) ближний край важнее, не через весь огонь
+        // ближе всего — и заметно предпочитаем край в сторону пути/поста, чтобы не разворачиваться посреди пламени
+        if(fwdDir) dq += DM.hypot(qx-fwdDir.x, qy-fwdDir.y)*(0.25);
         if(dq < bd){ bd = dq; best = {x:qx, y:qy}; }
       }
       moveSetFireExit(bot, best); moveSetFireExitFire(bot, burn);
@@ -265,9 +276,10 @@ function recoverPhysicalRoute(bot){
   while(idx < path.length && path[idx][3] === "detour") idx++;
   var target=path[idx];
   var origin=bot._pmotion;
-  if(!target || !origin?.onGround) return false;
+  if(!target || !origin) return false;
+  if(!origin.onGround && (origin.airStuck || 0) < 6) return false;
   var prevTry=bot._detourTry, sameSpot=prevTry && tick - prevTry.t < 240 && DM.hypot(bot.baseX - prevTry.x, bot.baseY - prevTry.y) < 20 && navSameFloorZ(bot.z, prevTry.z);
-  if(sameSpot && prevTry.n >= 2) return false;
+  if(sameSpot && prevTry.n >= (origin.onGround ? 2 : 4)) return false;
   var x=bot.baseX,y=bot.baseY,z=bot.z, heading=DM.atan2(target[1]-y,target[0]-x);
   var geom=m3(), trace=nadeTraceFn(), bodies=physicalPlayerNeighbors(geom,x,y,bot,true);
   // Точка пути может остаться на верхней стороне уступа после того, как
@@ -276,12 +288,12 @@ function recoverPhysicalRoute(bot){
   if(!(bot.nadeTask && bot.nadeTask.runPh === "go") && !bot.planting && !bot.defusing && rise>STEP_UP_Z && rise<=JUMP_UP &&
      (!inFire(target[0],target[1],target[2]) || fireCommit(bot))){
     var upper=navAt(target[0],target[1],target[2]);
-    var climb={t0:tick,from:{x:x,y:y,z:z},to:{x:target[0],y:target[1],z:target[2],area:upper?.id},jump:true,a0:bot.facing};
+    var climb={t0:tick,from:{x:x,y:y,z:z},to:{x:target[0],y:target[1],z:target[2],area:upper?.id},jump:true,a0:bot.facing,fromIdx:idx};
     startPhysicalClimb(bot,climb);
     if(climb.physical){
       navSetClimb(bot,climb);
       moveSetDetourTry(bot,null);
-      movePath(bot,path,"physical-step-up",idx+1);
+      movePath(bot,path,"physical-step-up",idx);
       return true;
     }
   }
@@ -299,6 +311,7 @@ function recoverPhysicalRoute(bot){
     }
   }
   var last=path[path.length-1];
+  var curOwnArea=navOwnArea(bot,x,y), allowDrop=(target[2]!=null && target[2] < z - STEP_UP_Z) || (last && last[2] != null && last[2] < z - STEP_UP_Z) || (sameSpot && prevTry.n >= 1) || !origin.onGround;
   var avoid=typeof botAvoidClimbs === "function" ? botAvoidClimbs(bot) : undefined;
   var crouchPass = false;
   var runAngles = function(crouchOn, spdOn){
@@ -307,11 +320,16 @@ function recoverPhysicalRoute(bot){
       var command={x:DM.cos(angle),y:-DM.sin(angle),speed:spdOn,crouch:crouchOn,bodies:bodies};
       var predicted=origin;
       for(var t=0;t<simSteps;t++) predicted=globalThis.playerMotionTick(predicted,command,trace,NADE_P);
-      if(!predicted.onGround || Math.abs(predicted.z-z)>STEP_UP_Z) continue;
+      if(!predicted.onGround && allowDrop){
+        var fallBrake={...command,x:0,y:0,brake:true};
+        for(var ex=0;ex<48 && !predicted.onGround && z-predicted.z<=160;ex++) predicted=globalThis.playerMotionTick(predicted,fallBrake,trace,NADE_P);
+      }
+      if(!predicted.onGround || (predicted.z - z > STEP_UP_Z) || (z - predicted.z > 160)) continue;
       var at=m3Radar(geom,predicted.x,predicted.y), px=at[0], py=at[1], pz=predicted.z;
       var area=navAt(px,py,pz);
       if(!area || DM.hypot(px-x,py-y)<NAV_STEP_TOL || stepWall(x,y,px,py,bot) ||
         Math.abs(navFloorZ(area,px,py)-pz)>STEP_UP_Z || (inFire(px,py,pz) && !fireCommit(bot))) continue;
+      if(pz < z - STEP_UP_Z && origin.onGround && (!curOwnArea || (area.id !== curOwnArea.id && !navDropTo(curOwnArea, area)))) continue;
       var blocked=target[2]!=null && Math.abs(target[2]-pz)>STEP_UP_Z ||
         !navSegOnLevel(px,py,pz,target[0],target[1],target[2]) ||
         !navSegNoDrop(px,py,pz,target[0],target[1],target[2]) ||
@@ -327,7 +345,14 @@ function recoverPhysicalRoute(bot){
   if(!bot.crouching && (!candidate || DM.hypot(target[0]-candidate[0],target[1]-candidate[1]) >= DM.hypot(target[0]-x,target[1]-y))){
     runAngles(true, Math.min(speed, 85));
   }
-  if(!candidate) return false;
+  if(!candidate){
+    var nextAreaBad = navAt(target[0], target[1], target[2]);
+    if(curOwnArea && nextAreaBad && curOwnArea.id !== nextAreaBad.id && typeof navSetBadClimbs === "function"){
+      var bcRec = bot._badClimbs || navSetBadClimbs(bot, {});
+      bcRec[curOwnArea.id + ">" + nextAreaBad.id] = tick + 8 * TICK_HZ;
+    }
+    return false;
+  }
   if(crouchPass && !bot.crouching) placeStance(bot, true, "crouch-pass");
   moveSetDetourTry(bot,{x:x,y:y,z:z,t:tick,n:sameSpot ? prevTry.n + 1 : 1});
   movePath(bot,[candidate].concat(candidateOnward || []),"physical-detour",0);
@@ -341,7 +366,7 @@ function physicalPlayerNeighbors(geom,x,y,self,forPlan){
     if(other===self || !other.alive || !Number.isFinite(other.z) || DM.hypot(other.x-x,other.y-y)>80) continue;
     if(forPlan && other.team !== self.team && (self._visible || []).indexOf(other) < 0 && DM.hypot(other.x-x,other.y-y) > 36) continue;
     var at=m3Game(geom,other.x,other.y);
-    bodies.push([at[0],at[1],other.z,other.crouching ? 54 : 72]);
+    bodies.push([at[0],at[1],other.z,other.crouching ? 54 : 72,+(!!(self._boost && self._boost.pair === other.id && self._boost.top))]);
   }
   return bodies;
 }
@@ -384,11 +409,14 @@ function physicalMotionStart(bot, geom, trace){
   var below=trace([world[0],world[1],bot.z+14],[world[0],world[1],bot.z+16-STEP_UP_Z],16,1);
   if(!below){
     // У центра может быть пол своего уровня, а опора всего корпуса на
-    // склоне окажется чуть ниже. Подтверждаем её тем же свипом.
+    // склоне окажется чуть ниже. Подтверждаем её тем же свипом, а при зависании в воздухе — запускаем свободное падение до опоры.
     var surface=m3Floors(geom,bot.baseX,bot.baseY).find(function(z){ return z<=bot.z && bot.z-z<=NAV_FLOOR_TOL; });
-    if(surface==null || !trace([world[0],world[1],bot.z+14],[world[0],world[1],surface+16-STEP_UP_Z],16,1)) return null;
+    if(surface==null || !trace([world[0],world[1],bot.z+14],[world[0],world[1],surface+16-STEP_UP_Z],16,1)){
+      var anyBelow = trace([world[0],world[1],bot.z+14],[world[0],world[1],bot.z-1200],16);
+      if(!anyBelow) return null;
+    }
   }
-  return {x:world[0],y:world[1],z:bot.z,vx:sameXY?old.vx:0,vy:sameXY?old.vy:0,vz:0,onGround:false,airZ0:bot.z};
+  return {x:world[0],y:world[1],z:bot.z,vx:sameXY?old.vx:0,vy:sameXY?old.vy:0,vz:(sameXY && !old.onGround)?old.vz:0,onGround:false,airZ0:(sameXY && old.airZ0!=null)?old.airZ0:bot.z,airStuck:(sameXY && !old.onGround)?(old.airStuck||0):0};
 }
 
 function physicalNavSupport(x,y,z,area){
@@ -420,38 +448,48 @@ function physicalLinkLanding(state, landingPoint, geom){
   return false;
 }
 
-function planPhysicalJump(bot, start, landingPoint, geom, trace, bodies){
+function planPhysicalJump(bot, start, landingPoint, geom, trace, bodies, maxBudget){
   if(!start?.onGround) return null;
+  var _cp = (typeof MAP !== "undefined" && MAP) ? (MAP._climbPlanCache || (MAP._climbPlanCache = {r: -1, map: {}})) : null;
+  if(_cp && _cp.r !== roundNum){ _cp.r = roundNum; _cp.map = {}; }
+  var wMulKey = typeof weaponSpeedMul === "function" ? Math.round(weaponSpeedMul(bot) * 100) : 100;
+  var ckKey = Math.round(start.x/8)+","+Math.round(start.y/8)+","+Math.round(start.z/8)+"|"+Math.round(landingPoint.x)+","+Math.round(landingPoint.y)+","+(landingPoint.area||"")+"|"+(bot.walking?1:0)+(bot.crouching?1:0)+(bodies&&bodies.length?1:0)+"|"+wMulKey;
+  if(_cp && (ckKey in _cp.map)) return _cp.map[ckKey];
   var at=m3Game(geom,landingPoint.x,landingPoint.y);
   var fTgt=(landingPoint.area != null && typeof m3FloorNearNav === "function") ? m3FloorNearNav(geom,landingPoint.x,landingPoint.y,landingPoint.z) : landingPoint.z;
   var heading=DM.atan2(at[1]-start.y,at[0]-start.x);
   var bArg=bodies && bodies.length ? bodies : undefined;
   var speedModes = bot.walking ? [true, false] : [false];
   var crouchModes = bot.crouching ? [[true, true]] : [[false, false], [false, true], [true, true]];
+  var budget = maxBudget != null ? maxBudget : 1400;
   for(var wk of speedModes){
     var speed=SPEED*weaponSpeedMul(bot)*PX_UNITS*(wk ? WALK_SPEED_FRAC : 1);
     if(bot.crouching) speed=Math.min(speed,85);
     var jumpV=NADE_P.JUMP_V, gravity=NADE_P.GRAV_P;
     var limit=4+Math.ceil((jumpV+Math.sqrt(jumpV*jumpV+2*gravity*Math.max(0,start.z-landingPoint.z+24)))/gravity*TICK_HZ)+24;
     for(var retreat of [0,8,16,24,32]){
+      if(budget <= 0) break;
       var best=null, nearest=44;
       for(var cm of crouchModes){
+        if(budget <= 0) break;
         var crouchTakeoff = cm[0], crouchAir = cm[1];
         for(var angle of [heading,heading+Math.PI/12,heading-Math.PI/12,heading+Math.PI/6,heading-Math.PI/6]){
+          if(budget <= 0) break;
           var command={x:DM.cos(angle),y:DM.sin(angle),speed:speed,crouch:false,bodies:bArg};
           var launch=start;
           var backwards={...command,x:-command.x,y:-command.y};
-          for(var reversal=0;reversal<retreat && launch.onGround;reversal++) launch=globalThis.playerMotionTick(launch,backwards,trace,NADE_P);
+          for(var reversal=0;reversal<retreat && launch.onGround && budget>0;reversal++){ budget--; launch=globalThis.playerMotionTick(launch,backwards,trace,NADE_P); }
           var maxRunup=retreat ? retreat + 28 : 36;
-          for(var runup=0;runup<=maxRunup && launch.onGround;runup+=2){
+          for(var runup=0;runup<=maxRunup && launch.onGround && budget>0;runup+=2){
             var state=launch, tookOff=false, landingDistance=Infinity, postWalk=0;
-            for(var t=0;t<limit;t++){
+            for(var t=0;t<limit && budget>0;t++){
               var wantCrouch = t===0 ? crouchTakeoff : (tookOff && state.onGround ? false : crouchAir);
               var steerCmd = command;
               if(tookOff && state.onGround){
                 var dd=DM.hypot(at[0]-state.x,at[1]-state.y);
                 if(dd>1) steerCmd={x:(at[0]-state.x)/dd,y:(at[1]-state.y)/dd,speed:speed,crouch:false,bodies:bArg};
               }
+              budget--;
               state=globalThis.playerMotionTick(state,{...steerCmd,crouch:wantCrouch,jump:t===0},trace,NADE_P);
               if(!state.onGround){ if(Number.isFinite(landingDistance)) break; tookOff=true; continue; }
               if(!tookOff) break;
@@ -469,22 +507,24 @@ function planPhysicalJump(bot, start, landingPoint, geom, trace, bodies){
               if(d>44 || d>=landingDistance || Math.abs(state.z-fTgt)>28) break;
               landingDistance=d;
             }
-            if(best) break;
-            for(var approach=0;approach<2 && launch.onGround;approach++) launch=globalThis.playerMotionTick(launch,{...command,crouch:false},trace,NADE_P);
+            if(best || budget <= 0) break;
+            for(var approach=0;approach<2 && launch.onGround && budget>0;approach++){ budget--; launch=globalThis.playerMotionTick(launch,{...command,crouch:false},trace,NADE_P); }
           }
-          if(best) break;
+          if(best || budget <= 0) break;
         }
-        if(best) break;
+        if(best || budget <= 0) break;
       }
-      if(best) return best;
+      if(best){ if(_cp) _cp.map[ckKey] = best; return best; }
+      if(budget <= 0){ if(_cp) _cp.map[ckKey] = null; return null; }
     }
   }
+  if(_cp) _cp.map[ckKey] = null;
   return null;
 }
 
 function planTwoLegJump(bot, start, mid, hi, geom, trace, bodies){
-  var l1 = planPhysicalJump(bot, start, mid, geom, trace, bodies);
-  var l2 = l1 && planPhysicalJump(bot, l1.land, hi, geom, trace, bodies);
+  var l1 = planPhysicalJump(bot, start, mid, geom, trace, bodies, 1000);
+  var l2 = l1 && planPhysicalJump(bot, l1.land, hi, geom, trace, bodies, 1000);
   if(l1 && l2) return {first:l1, second:l2, mid:mid};
   if(!start?.onGround) return null;
   var gMid=m3Game(geom, mid.x, mid.y);
@@ -494,23 +534,28 @@ function planTwoLegJump(bot, start, mid, hi, geom, trace, bodies){
   var speedModes = bot.walking ? [true, false] : [false];
   var crouchModes = bot.crouching ? [[true, true]] : [[false, false], [false, true], [true, true]];
   var seen = new Set();
+  var budget = 1800;
   for(var wk of speedModes){
     var speed=SPEED*weaponSpeedMul(bot)*PX_UNITS*(wk ? WALK_SPEED_FRAC : 1);
     if(bot.crouching) speed=Math.min(speed,85);
     var jumpV=NADE_P.JUMP_V, gravity=NADE_P.GRAV_P;
     var limit=4+Math.ceil((jumpV+Math.sqrt(jumpV*jumpV+2*gravity*Math.max(0,start.z-mid.z+24)))/gravity*TICK_HZ)+12;
-    for(var retreat of [0,8,16,24,32]){
+    for(var retreat of [0,12,24]){
+      if(budget <= 0) break;
       for(var cm of crouchModes){
+        if(budget <= 0) break;
         var crouchTakeoff=cm[0], crouchAir=cm[1];
         for(var angle of [heading,heading+Math.PI/12,heading-Math.PI/12,heading+Math.PI/6,heading-Math.PI/6]){
+          if(budget <= 0) break;
           var command={x:DM.cos(angle),y:DM.sin(angle),speed:speed,crouch:false,bodies:bArg};
           var launch=start, backwards={...command,x:-command.x,y:-command.y};
-          for(var reversal=0;reversal<retreat && launch.onGround;reversal++) launch=globalThis.playerMotionTick(launch,backwards,trace,NADE_P);
+          for(var reversal=0;reversal<retreat && launch.onGround && budget>0;reversal++){ budget--; launch=globalThis.playerMotionTick(launch,backwards,trace,NADE_P); }
           var maxRunup=retreat ? retreat+28 : 36;
-          for(var runup=0;runup<=maxRunup && launch.onGround;runup+=2){
+          for(var runup=0;runup<=maxRunup && launch.onGround && budget>0;runup+=4){
             var state=launch, tookOff=false;
-            for(var t=0;t<limit;t++){
+            for(var t=0;t<limit && budget>0;t++){
               var wantCrouch=t===0 ? crouchTakeoff : crouchAir;
+              budget--;
               state=globalThis.playerMotionTick(state,{...command,crouch:wantCrouch,jump:t===0},trace,NADE_P);
               if(!state.onGround){ tookOff=true; continue; }
               if(!tookOff) break;
@@ -518,7 +563,7 @@ function planTwoLegJump(bot, start, mid, hi, geom, trace, bodies){
                 var ck=Math.round(state.x/10)+","+Math.round(state.y/10)+","+Math.round(state.z/8);
                 if(!seen.has(ck)){
                   seen.add(ck);
-                  var l2c=planPhysicalJump(bot, state, hi, geom, trace, bodies);
+                  var l2c=planPhysicalJump(bot, state, hi, geom, trace, bodies, Math.min(1400, Math.max(400, Math.floor(budget/2))));
                   if(l2c){
                     var rad=m3Radar(geom, state.x, state.y);
                     var calMid={x:rad[0], y:rad[1], z:state.z};
@@ -529,7 +574,7 @@ function planTwoLegJump(bot, start, mid, hi, geom, trace, bodies){
               }
               break;
             }
-            for(var approach=0;approach<2 && launch.onGround;approach++) launch=globalThis.playerMotionTick(launch,{...command,crouch:false},trace,NADE_P);
+            for(var approach=0;approach<4 && launch.onGround && budget>0;approach++){ budget--; launch=globalThis.playerMotionTick(launch,{...command,crouch:false},trace,NADE_P); }
           }
         }
       }
@@ -546,22 +591,14 @@ function startPhysicalClimb(bot, climb){
     if(bot._pmotion && !bot._pmotion.onGround) return "settling";
     start=physicalMotionStart(bot,geom,trace);
   }
-  var first=null, second=null, mid=climb.mid || null;
-  if(mid){
-    var pair=planTwoLegJump(bot,start,mid,climb.to,geom,trace);
-    if(!pair) return;
-    first=pair.first; second=pair.second; mid=pair.mid;
-  } else {
-    first=planPhysicalJump(bot,start,climb.to,geom,trace);
-    if(!first) return;
-  }
   var bodies=physicalPlayerNeighbors(geom,bot.baseX,bot.baseY,bot);
+  var first=null, second=null, mid=climb.mid || null;
   if(bodies.length){
     var tgt=mid || climb.to, gT=m3Game(geom,tgt.x,tgt.y);
     var fT=typeof m3FloorNearNav==="function" ? m3FloorNearNav(geom,tgt.x,tgt.y,tgt.z) : tgt.z;
     var occupied=bodies.some(function(bd){ return DM.hypot(bd[0]-gT[0],bd[1]-gT[1])<34 && Math.abs(bd[2]-fT)<=48; });
     if(occupied) return "blocked-body";
-    if(climb.mid){
+    if(mid){
       var bodyPair=planTwoLegJump(bot,start,mid,climb.to,geom,trace,bodies);
       if(!bodyPair) return "blocked-body";
       first=bodyPair.first; second=bodyPair.second; mid=bodyPair.mid;
@@ -569,6 +606,15 @@ function startPhysicalClimb(bot, climb){
       var bodyFirst=planPhysicalJump(bot,start,climb.to,geom,trace,bodies);
       if(!bodyFirst) return "blocked-body";
       first=bodyFirst;
+    }
+  } else {
+    if(mid){
+      var pair=planTwoLegJump(bot,start,mid,climb.to,geom,trace);
+      if(!pair) return;
+      first=pair.first; second=pair.second; mid=pair.mid;
+    } else {
+      first=planPhysicalJump(bot,start,climb.to,geom,trace);
+      if(!first) return;
     }
   }
   climb.physical={legs:second ? [first,second] : [first],phase:0,age:0,start:start,mid:mid};
@@ -603,19 +649,62 @@ function stepPhysicalClimb(bot, climb){
   commitPhysicalMotion(bot,next,at,area);
   run.age++;
   climb.air=next.onGround ? 0 : Math.max(0,Math.min(1,(run.age-leg.runup)/(leg.ticks-leg.runup)));
+  var maxClimbAge = (leg.ticks || 32) + 12;
+  if(run.age >= maxClimbAge && !next.onGround){
+    navSetClimb(bot, null);
+    var faT = climb.from && climb.from.x != null ? navAt(climb.from.x, climb.from.y, climb.from.z) : null;
+    if(faT && climb.to && climb.to.area != null && typeof navSetBadClimbs === "function"){
+      var bcT = bot._badClimbs || navSetBadClimbs(bot, {});
+      bcT[faT.id + ">" + climb.to.area] = tick + 8 * TICK_HZ;
+    }
+    movePath(bot, [], "climb-missed", 0);
+    return;
+  }
   if(!next.onGround || run.age<=leg.runup) return;
   var reached=physicalLinkLanding(next,landingPoint,geom);
   if(!old.onGround && Math.abs(old.vz || 0)>=180) landSound(bot,false,climb.gap && !climb.G?.walkOk ? "gap" : "up");
   if(reached && run.phase+1<run.legs.length && DM.hypot(at[0]-landingPoint.x,at[1]-landingPoint.y)*PX_UNITS>14 && run.age<leg.ticks) return;
   if(!reached && !leftLanding && run.age<leg.ticks) return;
   if(reached && run.phase+1<run.legs.length){
-    var remaining=planPhysicalJump(bot,next,climb.to,geom,trace);
+    var nextLeg = run.legs[run.phase + 1];
+    var dzPlan = leg.land ? (next.z - leg.land.z) : 999;
+    var closeToPlan = leg.land && DM.hypot(next.x - leg.land.x, next.y - leg.land.y) <= 12 && dzPlan * dzPlan <= 25;
+    var simOk = closeToPlan;
+    if(!simOk && nextLeg && nextLeg.command){
+      var simSt = next, simDir = 1, maxSim = Math.min(90, (nextLeg.ticks || 0) + 6), atSimT = m3Game(geom, climb.to.x, climb.to.y);
+      for(var st = 0; st < maxSim; st++){
+        simDir = st < (nextLeg.retreat || 0) ? -1 : 1;
+        var sX = nextLeg.command.x * simDir, sY = nextLeg.command.y * simDir, sCr = false;
+        if(st === nextLeg.runup) sCr = !!nextLeg.crouchTakeoff;
+        else if(st > nextLeg.runup){
+          if(simSt.onGround){
+            var sdd = DM.hypot(atSimT[0]-simSt.x, atSimT[1]-simSt.y);
+            if(sdd > 1){ sX = (atSimT[0]-simSt.x)/sdd; sY = (atSimT[1]-simSt.y)/sdd; }
+          } else sCr = !!nextLeg.crouchAir;
+        }
+        simSt = globalThis.playerMotionTick(simSt, {...nextLeg.command, x:sX, y:sY, crouch:sCr, jump:st===nextLeg.runup}, trace, NADE_P);
+        if(simSt.onGround && st >= nextLeg.runup && physicalLinkLanding(simSt, climb.to, geom)){ simOk = true; break; }
+      }
+    }
+    var remaining = simOk ? nextLeg : planPhysicalJump(bot,next,climb.to,geom,trace);
     if(remaining){ run.phase++;run.age=0;run.legs[run.phase]=remaining;return; }
   }
+  var climbed = reached && (run.phase + 1 >= run.legs.length || physicalLinkLanding(next, climb.to, geom));
   navSetClimb(bot,null);
-  var restPath = bot.path && bot.pathIdx < bot.path.length ? bot.path.slice(bot.pathIdx) : [];
-  movePath(bot,restPath,"climb-landed",0);
-  landLook(bot);
+  if(climbed){
+    var nextIdx = climb.fromIdx != null && bot.path && bot.pathIdx <= climb.fromIdx ? climb.fromIdx + 1 : bot.pathIdx;
+    while(bot.path && nextIdx < bot.path.length && DM.hypot(bot.path[nextIdx][0]-climb.to.x,bot.path[nextIdx][1]-climb.to.y) < 16) nextIdx++;
+    var restPath = bot.path && nextIdx < bot.path.length ? bot.path.slice(nextIdx) : [];
+    movePath(bot,restPath,"climb-landed",0);
+    landLook(bot);
+  } else {
+    var faM = climb.from && climb.from.x != null ? navAt(climb.from.x, climb.from.y, climb.from.z) : null;
+    if(faM && climb.to && climb.to.area != null && typeof navSetBadClimbs === "function"){
+      var bcM = bot._badClimbs || navSetBadClimbs(bot, {});
+      bcM[faM.id + ">" + climb.to.area] = tick + 8 * TICK_HZ;
+    }
+    movePath(bot,[],"climb-missed",0);
+  }
 }
 
 // Навигация задаёт направление и предел скорости; интегратор работает в игровых единицах.
@@ -682,6 +771,7 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
   };
   var next=globalThis.playerMotionTick(old,intent,trace,NADE_P), accepted=verify(next);
   var progress=function(state){ return (state.x-old.x)*wishX+(state.y-old.y)*wishY; };
+  var wpCur = bot.path && bot.path[bot.pathIdx], dropIntent = !!(wpCur && wpCur[2] != null && wpCur[2] < old.z - STEP_UP_Z);
   // Auto-crouch для низких проёмов 54..72u (Hole, Vent и т.п.): если стоя упираемся головой, а в приседе проходим вперёд — приседаем
   if(!accepts && old.onGround && !intent.crouch && !intent.jump && wish>0 && (!accepted || (next.contact && progress(next) < next.travel*0.25))){
     var crIntent = {...intent, crouch:true, speed:Math.min(intent.speed, 85)};
@@ -691,7 +781,7 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
       if(spotC){ next = trialC; accepted = spotC; intent.crouch = true; }
     }
   }
-  if(!accepts && old.onGround && next.onGround && !intent.jump && !brake && wish>0 &&
+  if(!accepts && old.onGround && (next.onGround || dropIntent) && !intent.jump && !brake && wish>0 &&
       (!accepted || (next.contact && progress(next) < next.travel*0.15))){
     // Движение боком у стены физически допустимо, даже если на этом тике
     // оно почти не приближает к точке пути. Сохраняем сторону скольжения.
@@ -704,7 +794,7 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
     for(var angle of [2,-2,3,-3]){
       var arc=angle*Math.PI/6, ca=DM.cos(arc), sa=DM.sin(arc);
       var trial=globalThis.playerMotionTick(old,{...intent,x:wishX*ca-wishY*sa,y:wishX*sa+wishY*ca},trace,NADE_P);
-      if(!trial.onGround || DM.hypot(trial.x-old.x,trial.y-old.y) <= trial.travel*0.15) continue;
+      if((!trial.onGround && (!dropIntent || trial.z > old.z + STEP_UP_Z || old.z - trial.z > 2*JUMP_UP)) || DM.hypot(trial.x-old.x,trial.y-old.y) <= trial.travel*0.15) continue;
       var improvement=quality(trial);
       if(improvement<=best) continue;
       var spot=verify(trial);

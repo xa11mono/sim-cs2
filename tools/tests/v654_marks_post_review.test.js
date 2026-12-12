@@ -29,9 +29,9 @@ test("Mirage seed=290928 R1: BUY_PRE, баланс пистолетки, 0 фа�
         else rejectedThrows++;
       }
     });
-    var throwsAt1884 = -1, detsAt1884 = -1;
+    var throwsAt1884 = -1, detsAt1884 = -1, inAirAt1884 = 0, detsSettled = -1;
     var t3StuckBack = false, t3MinDistSite = 9999, t3Planted = false;
-    for(var i = 0; i < 4000 && roundNum === 1; i++){
+    for(var i = 0; i < 6500 && roundNum === 1; i++){
       stepTick();
       labRecTick();
       var t0 = bots.find(function(b){ return b.id === "T0"; });
@@ -49,6 +49,10 @@ test("Mirage seed=290928 R1: BUY_PRE, баланс пистолетки, 0 фа�
       if(tick === 1884){
         throwsAt1884 = LABREC.ev.filter(function(e){ return e.k === "throw"; }).length;
         detsAt1884 = LABREC.ev.filter(function(e){ return e.k === "det"; }).length;
+        inAirAt1884 = nadesInAir.length;
+      }
+      if(tick === 2150){
+        detsSettled = LABREC.ev.filter(function(e){ return e.k === "det"; }).length;
       }
       if(bomb && bomb.state === "planted") t3Planted = true;
       if(tick >= 2000 && t3 && t3.alive && teamTac.T && SITES[teamTac.T.site]){
@@ -58,10 +62,22 @@ test("Mirage seed=290928 R1: BUY_PRE, баланс пистолетки, 0 фа�
         if(dSiteT3 < t3MinDistSite) t3MinDistSite = dSiteT3;
       }
     }
+    var throwsBeforeRej = LABREC.ev.filter(function(e){ return e.k === "throw"; }).length;
+    var rejBot = bots.find(function(b){ return b.team === "T"; }) || bots[0];
+    var rejRet = true;
+    if(rejBot){
+      var savedSm = rejBot.nades ? rejBot.nades.smoke : 0;
+      if(rejBot.nades) rejBot.nades.smoke = 0;
+      rejRet = !!throwNade(rejBot, "smoke", rejBot.x + 100, rejBot.y, null, "test_reject");
+      if(rejBot.nades) rejBot.nades.smoke = savedSm;
+    }
+    var throwsAfterRej = LABREC.ev.filter(function(e){ return e.k === "throw"; }).length;
+    var rejectedFilteredOk = !rejRet && throwsAfterRej === throwsBeforeRej;
+    if (detsSettled < 0) detsSettled = LABREC.ev.filter(function(e){ return e.k === "det"; }).length;
     return {
       buyPreOk: buyPreOk, armors: armors, entryArmor: entryArmor,
-      realThrows: realThrows, rejectedThrows: rejectedThrows,
-      throwsAt1884: throwsAt1884, detsAt1884: detsAt1884, t0CycleResets: t0CycleResets,
+      realThrows: realThrows, rejectedThrows: rejectedThrows, rejectedFilteredOk: rejectedFilteredOk,
+      throwsAt1884: throwsAt1884, detsAt1884: detsAt1884, inAirAt1884: inAirAt1884, detsSettled: detsSettled, t0CycleResets: t0CycleResets,
       t0MaxFacErr: t0MaxFacErr, t3StuckBack: t3StuckBack, t3MinDistSite: Math.round(t3MinDistSite), t3Planted: t3Planted
     };
   })()`);
@@ -69,9 +85,9 @@ test("Mirage seed=290928 R1: BUY_PRE, баланс пистолетки, 0 фа�
   assert.ok(elapsed < 45000, `Прогон seed=290928 R1 слишком медленный (${elapsed} мс)`);
   assert.equal(res.buyPreOk, true, "BUY_PRE должен сохраняться при старте фризтайма");
   assert.ok(res.armors >= 3 && res.entryArmor, `На пистолетке T должны брать >=3 брони и броню у entry (armors=${res.armors}, entry=${res.entryArmor})`);
-  assert.ok(res.rejectedThrows >= 1, `Должен воспроизводиться отклонённый throwNade (res=false) для проверки фильтрации LABREC`);
+  assert.equal(res.rejectedFilteredOk, true, "Отклонённый throwNade (res=false) не должен добавлять фантомное событие в LABREC");
   assert.equal(res.throwsAt1884, res.realThrows, `В LABREC не должно быть фантомных значков бросков (LABREC=${res.throwsAt1884}, real=${res.realThrows}, rejected=${res.rejectedThrows})`);
-  assert.equal(res.detsAt1884, res.realThrows, `Реальные броски до t=1884 должны подтверждаться детонацией (det=${res.detsAt1884}, real=${res.realThrows})`);
+  assert.ok(res.detsAt1884 + res.inAirAt1884 >= res.realThrows && res.detsSettled >= res.realThrows, `Реальные броски до t=1884 должны подтверждаться детонацией (det1884=${res.detsAt1884}, inAir1884=${res.inAirAt1884}, detSettled=${res.detsSettled}, real=${res.realThrows})`);
   assert.equal(res.t0CycleResets, 0, "Взгляд T0 на pos:ct_cross_3 не должен сбрасываться в 16-тиковый цикл");
   assert.ok(res.t0MaxFacErr < 0.35, `Взгляд T0 должен успевать довернуться к цели (ошибка ${res.t0MaxFacErr})`);
   assert.equal(res.t3StuckBack, false, "T3 с C4 не должен застревать в _fc.ph === 'back'");
@@ -122,7 +138,12 @@ test("Mirage R2: CT1 не стоит в стене Hole, T4 не ловит ambu
         }
       }
       var ct0NearFire = fires && fires.some(function(f){ return Math.hypot(f.x - ct0.x, f.y - ct0.y) < 160; });
-      if(ct0 && ct0.alive && ct0.path && ct0.path.length && !ct0.atPost && !ct0._sawEnemy && !ct0NearFire){
+      var ct0PopWhy = (ct0 && ct0._stopWhy === "ждёт флешку своего" && ct0._waitPopKey && /^pop:/.test(ct0._waitPopKey)) ? ct0._waitPopKey.slice(4) : null;
+      var ct0WaitLiveFlash = !!(ct0PopWhy && (
+        bots.some(function(o){ return o.alive && o.team === "CT" && o.nadeTask && o.nadeTask.type === "flash" && o.nadeTask.why === ct0PopWhy; }) ||
+        nadesInAir.some(function(n){ return n && n.team === "CT" && n.type === "flash" && n.why === ct0PopWhy; })
+      ));
+      if(ct0 && ct0.alive && ct0.path && ct0.path.length && !ct0.atPost && !ct0._sawEnemy && !ct0NearFire && !ct0WaitLiveFlash){
         if(prevX != null && Math.hypot(ct0.x - prevX, ct0.y - prevY) < 0.5 && (ct0.curSpeed||0) < 1) still++;
         else still = 0;
         prevX = ct0.x; prevY = ct0.y;

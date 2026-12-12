@@ -29,10 +29,9 @@ function nadeOrigin(n){
   if(!saw) return;
   var j = hashRand(tick*31 + n.ox*7), ja = hashRand(tick*17 + n.oy*3)*Math.PI*2, ex = n.ox + DM.cos(ja)*120*j, ey = n.oy + DM.sin(ja)*120*j;
   if(insideSolidWall(ex, ey)){ ex = n.ox; ey = n.oy; }
-  // (00_PLAN, аудит 2.2, 05.11) видевший бросок говорит в войс (voice: «слышу» — с задержкой фразы), а не мгновенно в память команды
-  var zN = knowZoneAt(ex, ey); if(zN && saw.voice) teamPropose(saw, {kind: "hear", zone: zN, sound: "nade", count: 1});
-  (saw.ears || (saw.ears = [])).push({x:ex, y:ey, tick:tick, team:n.team, kind:"nade", occl:true});
-  // (док 6) в войс — через знание и канал команды (teamNotice: «гранату кинули из X»), а не отдельной надписью
+  var zN = knowZoneAt(ex, ey);
+  (saw.ears || (saw.ears = [])).push({x:ex, y:ey, z:n.thrower.z != null ? n.thrower.z : null, tick:tick, team:n.team, kind:"nade", occl:true});
+  // (док 6) в войс — через единый канал knowHearing → teamNotice без двойного teamPropose
 }
 function detonate(n){ var _ev = simEvIn("detonate", arguments);
   var T = n.type;
@@ -73,19 +72,15 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
       // поэтому числа уверенности нет. Настоящий остаток ослепления — нет
       var FT = n.thrower && n.thrower.team !== b.team ? n.thrower.team : null;
       if(FT && bots.some(function(m){ return m.alive && m.team === FT && (m._visible || []).indexOf(b) >= 0; })){
-        var sK = BAL.flashMax * dirK * Math.max(0, 1 - d/1100);
+        var distFallK = d <= 420 ? 1 : Math.max(0, 1 - (d - 420)/1100);
+        var sK = BAL.flashMax * dirK * distFallK;
         if(sK > 0.35){ var TF = teamIntel[FT].flashed || (teamIntel[FT].flashed = {}), TF0 = TF[b.id], uK = tick + Math.round(sK*TICK_HZ);
           TF[b.id] = {until: Math.max(TF0 && TF0.until > tick ? TF0.until : 0, uK), hyp: true}; } }
-      // враг, который видел/слышал летящую флешку, может успеть отвернуться —
-      // тем вероятнее, чем выше навык (раньше флешка слепила "по учебнику" всегда)
-      // (этап 3, P2-2) свой отворачивается наверняка (×0,18 ниже), только если дослушал колл «флешу!» до хлопка;
-      // не предупреждённый — как враг: увернуться может, если видел/слышал бросок, иначе застаёт врасплох
+      // враг, который видел/слышал летящую флешку и не связан прямым боем, может успеть отвернуться
       var warned = b.team === n.team && (b === n.thrower || (n.warned && n.warned[b.id] !== undefined) || (!b._sawEnemy && n.aware && n.aware[b.id]));
       if(!warned){
-        // увернуться можно, только если знал о флешке (видел/слышал бросок);
-        // поп-флешка из-за стены почти всегда застаёт врасплох
-        var pD = ((n.aware && n.aware[b.id]) ? 0.5 + 0.3*prof(b, "disc") + 0.1*(b.skill-0.8)/0.4 : 0.3);
-        var dodge = hashRand(tick*29 + b.id.charCodeAt(0)*13 + b.id.length*7) < pD;
+        var pD = (n.aware && n.aware[b.id] && !b._sawEnemy) ? (0.45 + 0.3*prof(b, "disc") + 0.1*(b.skill-0.8)/0.4) : 0;
+        var dodge = pD > 0 && hashRand(tick*29 + b.id.charCodeAt(0)*13 + b.id.length*7) < pD;
         if(dodge){
           if(b.facing !== undefined){
             damageSetFlashDodge(b, DM.atan2(n.y - b.y, n.x - b.x) + Math.PI, tick + 24);
@@ -93,7 +88,8 @@ function detonate(n){ var _ev = simEvIn("detonate", arguments);
           dirK *= 0.3; if(dirK > 0.1) logEvent(b.id+" отвернулся от флешки");
         }
       }
-      var secs = BAL.flashMax * dirK * Math.max(0, 1 - d/1100);
+      var distFall = d <= 420 ? 1 : Math.max(0, 1 - (d - 420)/1100);
+      var secs = BAL.flashMax * dirK * distFall;
       // свои, кто знает про флешку (бросил сам / колл «флешу!»), отворачиваются — слепит их редко и слабо
       if(warned){
         if(b !== n.thrower && dirK > 0.35 && b.facing !== undefined){
@@ -203,9 +199,9 @@ function applyDamage(att, b, dmg, src, o){ var _ev = simEvIn("applyDamage", argu
   bombActReset(b); if(typeof exuOnDeath === "function") exuOnDeath(b, att, droppedNt); nadeSetNades(b, emptyNades()); nadeCancel(b, "death");
   dropBomb(b);
   intelDeath(b, foe, o.side);   // o.side — сторона мозга, из которого убили (засада из ctBrain), для выбора мест размена   // своего убил свой — в войсе «минус», без «убил X»: враг тут ни при чём
-  if(foe){ LOOK_REPLAN[foe.team] = true; foe._killHowT = tick; }   // _killHowT — для обсервера (показ)
+  if(foe){ LOOK_REPLAN[foe.team] = true; if(typeof lookMarkUrgent === "function") lookMarkUrgent(foe.team); foe._killHowT = tick; }   // _killHowT — для обсервера (показ)
   if(foe) hlKill(foe);   // (v447) хайлайт: серия в ударе
-  if(foe){ damageSetKills(foe, +foe.kills + 1); damageSetRoundKills(foe, +foe.roundKills + 1); economySetMoney(foe, Math.min(MAX_MONEY, foe.money + (o.reward || 300))); ecoKnowKill(foe, o.reward || 300); }   // (Г1) награда видна в киллфиде
+  if(foe){ damageSetKills(foe, +foe.kills + 1); damageSetRoundKills(foe, +foe.roundKills + 1); economySetMoney(foe, Math.min(MAX_MONEY, foe.money + (o.reward || 300))); ecoKnowKill(foe, o.reward || 300, o.wkey); }   // (Г1) награда видна в киллфиде
   else if(mate) economySetMoney(att, Math.max(0, att.money + FF_TK_CASH));
   var wkey = o.wkey || (src === "HE" ? "HE" : src === "зажигательная" ? "INC" : "MOLOTOV");
   logEvent((att?att.id:(src === "C4" ? "бомба" : "?"))+" ["+(o.wkey ? (WEAPONS[o.wkey] ? WEAPONS[o.wkey].name : o.wkey) : src)+"] "+(mate ? "убил своего " : att === b ? "убил себя " : "устранил ")+b.id+(o.note||""), true);
@@ -283,7 +279,7 @@ function nadesTick(){
     if(tick % 2 === 0){ n.trail.push([n.x, n.y, n.z]); if(n.trail.length > 40) n.trail.shift(); }
     if(!how) continue;
     nadesInAir.splice(i,1);
-    if(how === "lost"){ logEvent("граната "+NADE[n.type].name+" ушла за карту (физика) — без срабатывания"); continue; }   // не должно быть: под картой пол
+    if(how === "lost"){ logEvent("граната "+NADE[n.type].name+" ушла за карту (физика) — без срабатывания"); if(typeof exuLanded === "function") exuLanded(n, "ушла за карту"); continue; }   // не должно быть: под картой пол
     if((n.type === "smoke" || isFireNade(n.type)) && nadeOnRoof(n.x, n.y, n.z)){ n.onRoof = true; nadeOrigin(n); nadeFx.push({x:n.x, y:n.y, type:n.type, z:n.z, born:tick, roof:true}); exuLanded(n, true); continue; }
     detonate(n);
   }

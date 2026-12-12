@@ -22,13 +22,27 @@ function knowCall(b, msg){
 // «проверил — пусто» тиммейта (войс) или свой взгляд: гипотезы в этой зоне слабеют
 function knowClearZone(team, x, y, eidOnly){
   var zid = knowZoneAt(x, y), key = matchNum + ":" + roundNum; if(!zid) return;
+  var ta = typeof teamAgent === "function" ? teamAgent(team) : null;
+  var plSite = ta && ta.know && ta.know.planted ? ta.know.plantSite : null;
+  var plPt = (ta && ta.know && ta.know.bombPt && !ta.know.bombPt.gone) ? ta.know.bombPt : (plSite && SITES[plSite] ? SITES[plSite] : null);
+  var nearBomb = !!(plPt && DM.hypot(x - plPt.x, y - plPt.y) < 750);
+  var plZone = plPt ? knowZoneAt(plPt.x, plPt.y) : null;
   bots.concat(teamAgents()).forEach(function(m){
     if(!m.alive || m.team !== team || !m.know || m.know.key !== key) return;
     for(var id in m.know.enemies){
       if(eidOnly && id !== eidOnly) continue;
       var B = m.know.enemies[id], hit = false; if(B.visible) continue;
       B.hyps.forEach(function(h){ if(h.type !== "moved_unknown" && h.zone === zid){ h.weight *= KNOW.emptyLook; hit = true; } });
-      if(hit) knowNorm(B.hyps);
+      if(hit){
+        if(nearBomb && plZone){
+          var sumW = 0; B.hyps.forEach(function(h){ sumW += h.weight; });
+          var lostW = Math.max(0, 1 - sumW);
+          if(lostW > 0.05){
+            B.hyps.push({type: "held", zone: plZone, x: plPt.x, y: plPt.y, weight: lostW * 0.65, plant: true});
+          }
+        }
+        knowNorm(B.hyps);
+      }
     }
   });
 }
@@ -39,6 +53,15 @@ function knowApply(b, s, err, zone, L, opt){
   if(opt.only && !opt.only.length) return;
   var vis = 0;
   (b._visible || []).forEach(function(e){ if(DM.hypot(e.x-s.x, e.y-s.y) <= err + 30) vis++; });
+  if(!opt.voice && vis < (opt.mult || 1) && K && K.enemies){
+    for(var vid in K.enemies){
+      var Bv = K.enemies[vid];
+      if(Bv && Bv.visible && Bv.last && DM.hypot(Bv.last.x - s.x, Bv.last.y - s.y) <= err + 120 &&
+         (Bv.last.z == null || s.z == null || typeof navSameFloorZ !== "function" || navSameFloorZ(Bv.last.z, s.z, 128))){
+        vis++;
+      }
+    }
+  }
   if(vis >= (opt.mult || 1)) return;
   var expl = {}, tot = 0;
   for(var id in K.enemies){
@@ -68,14 +91,14 @@ function knowApply(b, s, err, zone, L, opt){
         if(!h.heard) return;
         if(mOk > 0) h.weight += move*mNo*(h.weight*h._c/mOk);
         specific = true;
-        if(zone){ h.x = s.x; h.y = s.y; h.zone = h.route[0] = zone; h.inView = false; h.htick = tick; h.voice = !!opt.voice; }
+        if(zone){ h.x = s.x; h.y = s.y; h.zone = h.route[0] = zone; h.inView = false; h.htick = tick; h.voice = !!opt.voice; h.hmult = opt.mult || 1; h.hshare = r; }
       } else h.weight *= 1 - move;
     });
     if(same && specific){ knowNorm(B2.hyps); continue; }
     if(!specific && zone){
       var take = r*L*(same ? 0.5 : 1);
       B2.hyps.forEach(function(h){ h.weight *= 1 - take; });
-      B2.hyps.splice(B2.hyps.length-1, 0, {type: "moved", zone: zone, x: s.x, y: s.y, route: [zone], windows: [], weight: take, heard: true, htick: tick, voice: !!opt.voice});
+      B2.hyps.splice(B2.hyps.length-1, 0, {type: "moved", zone: zone, x: s.x, y: s.y, route: [zone], windows: [], weight: take, heard: true, htick: tick, voice: !!opt.voice, hmult: opt.mult || 1, hshare: r});
       knowTrim(B2);
     }
     knowNorm(B2.hyps);
@@ -136,11 +159,11 @@ function knowLook(b){
   var K = b.know;
   if(tick < (b.blindUntil||0) || (tick + (b.id.charCodeAt(b.id.length-1)||0)) % KNOW.lookEvery) return;
   if(tick < (b.blindUntil || 0)) return;
-  var bEz = visBotZ(b) + VIS_EYE.stand;
+  var bFlZ = visBotZ(b);
   (K.spots || []).forEach(function(p){
     if(!p.open || DM.hypot(p.x-b.x, p.y-b.y) > KNOW.lookRange || !inFov(b, p.x, p.y)) return;
-    var pz = p.z != null ? p.z : visFloorAt(p.x, p.y);
-    if(!hasVision(b.x, b.y, p.x, p.y, bEz, pz + 38)) return;
+    var pz = p.z != null ? p.z : visFloorAt(p.x, p.y, bFlZ);
+    if(!hasVision(b.x, b.y, p.x, p.y, bFlZ, pz)) return;
     if(!(b._visible || []).some(function(e){ return DM.hypot(e.x-p.x, e.y-p.y) < 120; })) p.open = false;
   });
   for(var id in K.enemies){
@@ -154,8 +177,8 @@ function knowLook(b){
         if(h.vz !== vz){ h.vz = vz; h.inView = false; }
       }
       if(hx === undefined) return;
-      var hz = h.z != null ? h.z : visFloorAt(hx, hy);
-      var inView = (hx === b.x && hy === b.y) || (DM.hypot(hx-b.x, hy-b.y) <= KNOW.lookRange && inFov(b, hx, hy) && hasVision(b.x, b.y, hx, hy, bEz, hz + 38));
+      var hz = h.z != null ? h.z : visFloorAt(hx, hy, bFlZ);
+      var inView = (hx === b.x && hy === b.y) || (DM.hypot(hx-b.x, hy-b.y) <= KNOW.lookRange && inFov(b, hx, hy) && hasVision(b.x, b.y, hx, hy, bFlZ, hz));
       if(inView && !h.inView){
         h.weight *= KNOW.emptyLook; knowNorm(B.hyps);
         knowTrace(b, id, "посмотрел — пусто (" + knowZoneName(vz || h.zone) + ")");
@@ -258,6 +281,12 @@ function knowKill(att, vic){
     if(pos){
       knownPosByTeam[tm] = pos;
       (teamIntel[tm].foeDied || (teamIntel[tm].foeDied = [])).push({id: vic.id, tick: tick, x: pos.x, y: pos.y, z: pos.z});
+      var sigTm = teamIntel[tm].sig || [];
+      teamIntel[tm].sig = sigTm.filter(function(sg){
+        if(sg.id === vic.id) return false;
+        if(sg.type === "sound" && sg.tick <= tick && (!sg.id || sg.id === "?") && DM.hypot(sg.x - pos.x, sg.y - pos.y) <= 180) return false;
+        return true;
+      });
     }
   });
   bots.concat(teamAgents()).forEach(function(b){
@@ -265,11 +294,19 @@ function knowKill(att, vic){
     var K = b.know;
     if(vic.team !== b.team){
       if(K.enemies[vic.id]){ delete K.enemies[vic.id]; K.alive--; }
-      // (v273, владелец 14.10) киллфид + колл убившего «убил … на <место>»: свой звук и инфа рядом с известным местом фрага (≤300 px),
-      // полученные до него, — это был он; забываем (иначе бот смотрел на трупы). Без знания места смерти — не стираем (FoW)
+      // (v273/v654) очистка памяти об убитом по его id (и безымянные звуки <= 180 px), с сохранением живых источников в _soundBuf
       var kp = knownPosByTeam[b.team];
-      if(kp && b.heardSound && b.heardSound.team === vic.team && b.heardSound.tick <= tick && DM.hypot(b.heardSound.x-kp.x, b.heardSound.y-kp.y) <= 300) knowSound(b, null);
-      if(kp && b.lastIntel && b.lastIntel.tick <= tick && DM.hypot(b.lastIntel.x-kp.x, b.lastIntel.y-kp.y) <= 300) knowIntel(b, null);
+      if(typeof knowForgetDead === "function") knowForgetDead(b, vic.id, kp);
+      if(Array.isArray(K.heard) && K.heard.length){
+        var kpZone = kp ? knowZoneAt(kp.x, kp.y, kp.z) : null;
+        for(var hi = K.heard.length - 1; hi >= 0; hi--){
+          var hh = K.heard[hi];
+          if(hh.nadeObj || hh.tick > tick) continue;
+          if(hh.src === vic.id){ K.heard.splice(hi, 1); continue; }
+          if(hh.src && hh.src !== "?") continue;
+          if(kp && (DM.hypot(hh.x - kp.x, hh.y - kp.y) <= 180 || (kpZone && hh.zone === kpZone))) K.heard.splice(hi, 1);
+        }
+      }
       return;
     }
     // (v583a, Д2.2, владелец 17.11: «опорника B убили — понятно, где остальные враги, и плант будет там же») свой CT погиб на сайте до планта
@@ -313,16 +350,65 @@ function setupRegionAt(x, y){
 }
 function knowSetupRead(team){
   if(team !== "T" || roundState !== "live" || (bomb && bomb.state === "planted") || tick - roundStartTick > 40*TICK_HZ) return null;
-  var foes = bots.filter(function(o){ return o.team !== team && o.alive; }); if(foes.length !== 5) return null;
+  var allFoes = bots.filter(function(o){ return o.team !== team; });
+  var foesAlive = allFoes.filter(function(o){ return o.alive; });
+  if(!allFoes.length || !foesAlive.length) return null;
   var SR = setupRegions(); if(!SR.splits.length) return null;
-  var seen = {A:0, mid:0, B:0}, n = 0, BL = kvLast(team);
-  foes.forEach(function(o){ var l = BL[o.id]; if(!l || l.src !== "spotted" || l.tick < roundStartTick) return; var r = setupRegionAt(l.x, l.y); if(r){ seen[r]++; n++; } });
+  var seen = {A:0, mid:0, B:0}, deadReg = {A:0, mid:0, B:0}, nSeen = 0, nDead = 0, deadUnk = 0, BL = kvLast(team);
+  var killSig = (teamIntel && teamIntel[team] && Array.isArray(teamIntel[team].sig)) ? teamIntel[team].sig : [];
+  allFoes.forEach(function(o){
+    var l = BL[o.id];
+    var rSpot = (l && l.src === "spotted" && l.tick >= roundStartTick) ? setupRegionAt(l.x, l.y) : null;
+    if(o.alive){
+      if(rSpot){ seen[rSpot]++; nSeen++; }
+      return;
+    }
+    var rDead = rSpot;
+    if(!rDead){
+      for(var ki = killSig.length - 1; ki >= 0; ki--){
+        var kg = killSig[ki];
+        if(kg && kg.type === "kill" && kg.id === o.id){
+          if(kg.role === "anchorA") rDead = "A";
+          else if(kg.role === "anchorB") rDead = "B";
+          else if(kg.role === "mid") rDead = "mid";
+          else if(kg.x != null && kg.y != null) rDead = setupRegionAt(kg.x, kg.y);
+          break;
+        }
+      }
+    }
+    if(!rDead && typeof knownRole === "function"){
+      var kr = knownRole(o, team);
+      if(kr === "anchorA") rDead = "A";
+      else if(kr === "anchorB") rDead = "B";
+      else if(kr === "mid") rDead = "mid";
+    }
+    if(rDead){ deadReg[rDead]++; nDead++; }
+    else deadUnk++;
+  });
+  var n = nSeen + nDead;
   if(!n) return null;
-  var C = SR.splits.filter(function(S){ return S.A >= seen.A && S.mid >= seen.mid && S.B >= seen.B; }); if(!C.length) return null;
+  var C = SR.splits.filter(function(S){
+    return S.A >= seen.A + deadReg.A && S.mid >= seen.mid + deadReg.mid && S.B >= seen.B + deadReg.B;
+  });
+  if(!C.length) return null;
+  var filtered = C.length < SR.splits.length || nDead > 0;
   var W = C.reduce(function(a, S){ return a + S.w; }, 0), E = {A:0, mid:0, B:0};
-  C.forEach(function(S){ E.A += S.A*S.w/W; E.mid += S.mid*S.w/W; E.B += S.B*S.w/W; });
+  C.forEach(function(S){
+    var rA = Math.max(seen.A, S.A - deadReg.A), rM = Math.max(seen.mid, S.mid - deadReg.mid), rB = Math.max(seen.B, S.B - deadReg.B);
+    if(deadUnk > 0){
+      var extSum = Math.max(0, rA - seen.A) + Math.max(0, rM - seen.mid) + Math.max(0, rB - seen.B);
+      var wantExt = Math.max(0, foesAlive.length - nSeen);
+      if(extSum > 0 && wantExt < extSum){
+        var kSc = wantExt / extSum;
+        rA = seen.A + (rA - seen.A) * kSc;
+        rM = seen.mid + (rM - seen.mid) * kSc;
+        rB = seen.B + (rB - seen.B) * kSc;
+      }
+    }
+    E.A += rA*S.w/W; E.mid += rM*S.w/W; E.B += rB*S.w/W;
+  });
   C.sort(function(a, c){ return c.w - a.w; });
-  return {seen: seen, n: n, E: E, top: C.slice(0, 2).map(function(S){ return S.A + "-" + S.mid + "-" + S.B; })};
+  return {seen: seen, dead: deadReg, n: n, E: E, filtered: filtered, top: C.slice(0, 2).map(function(S){ return S.A + "-" + S.mid + "-" + S.B; })};
 }
 function knowTick(){
   if(roundState !== "live") return;
@@ -459,10 +545,55 @@ function knowTeamLook(A){
   // (`rebuild/after_r8/ISOLATION.md`, источники); видели место, а бомбы там нет — знание «нет на месте» (а не по истине задним числом)
   if(A.team === "CT" && bomb && (bomb.state === "dropped" || bomb.state === "planted") && sees(bomb.x, bomb.y)){
     var P0 = K.bombPt;
-    if(bomb.state === "planted" && (!P0 || P0.state !== "planted")) voiceLog("CT", "bombseen", "CT", "бомба " + calloutName(bomb.x, bomb.y).replace(/^на /, "") + "!");
+    if(bomb.state === "planted" && K.emptyPlantSites && bomb.site) delete K.emptyPlantSites[bomb.site];
+    if(bomb.state === "planted" && (!P0 || P0.state !== "planted")) voiceLog("CT", "bombseen"+roundNum, voiceSpeaker("CT", null, bomb), "бомба поставлена " + calloutName(bomb.x, bomb.y).replace(/^на /, "") + "!");
     K.bombPt = {x: bomb.x, y: bomb.y, z: bomb.z, state: bomb.state, site: bomb.state === "planted" ? bomb.site : null, tick: tick, gone: 0};
     if(bomb.state === "planted" && (!K.plantSite || K.plantGuess)){ K.plantSite = bomb.site; K.plantGuess = false; }
-  } else if(A.team === "CT" && K.bombPt && !K.bombPt.gone && sees(K.bombPt.x, K.bombPt.y)) K.bombPt.gone = tick;
+  } else if(A.team === "CT"){
+    if(K.bombPt && !K.bombPt.gone && sees(K.bombPt.x, K.bombPt.y)) K.bombPt.gone = tick;
+    if(bomb && bomb.state === "planted" && (!K.bombPt || K.bombPt.gone || K.bombPt.state !== "planted")){
+      K.emptyPlantSites = K.emptyPlantSites || {};
+      K.checkedPlantPts = K.checkedPlantPts || {};
+      ["A", "B"].forEach(function(X){
+        if(!SITES[X] || K.emptyPlantSites[X]) return;
+        var refPt = SITES[X].plant || SITES[X];
+        var pPts = (typeof sitePlantPro === "function" ? sitePlantPro(X) : []) || [];
+        if(!pPts.length) pPts = [refPt];
+        var chk = K.checkedPlantPts[X] || (K.checkedPlantPts[X] = {});
+        for(var pi = 0; pi < pPts.length; pi++){
+          if(sees(pPts[pi].x, pPts[pi].y)) chk[pi] = tick;
+        }
+        var heardBeep = mates.some(function(m){ return m._bombBeep && tick - m._bombBeep.tick <= 96; });
+        var onSiteQuiet = !heardBeep && mates.some(function(m){
+          var rZ = refPt.z != null ? refPt.z : visFloorAt(refPt.x, refPt.y, m.z);
+          if(!navSameFloorZ(m.z, rZ, FLOOR_TIER_Z)) return false;
+          return (typeof onSite === "function" && onSite(SITES[X], m.x, m.y)) || DM.hypot(m.x - refPt.x, m.y - refPt.y) <= 180 || DM.hypot(m.x - SITES[X].x, m.y - SITES[X].y) <= 180;
+        });
+        if(onSiteQuiet) chk._at = chk._at || tick;
+        else if(heardBeep) chk._at = 0;
+        var seenN = Object.keys(chk).filter(function(k){ return k !== "_at"; }).length;
+        var emptyConfirmed = (seenN >= Math.max(1, Math.ceil(pPts.length * 0.45)) && !heardBeep) ||
+          (onSiteQuiet && chk._at && tick - chk._at >= 72) ||
+          (onSiteQuiet && sees(refPt.x, refPt.y));
+        if(emptyConfirmed){
+          K.emptyPlantSites[X] = tick;
+          var curGuess = typeof ctBombSite === "function" ? ctBombSite() : K.plantSite;
+          if(X === curGuess || K.plantSite === X || K.emptyPlantSites[curGuess]){
+            var otherS = X === "A" ? "B" : "A";
+            if(SITES[otherS] && !K.emptyPlantSites[otherS]){
+              K.plantSite = otherS; K.plantGuess = true; K.plantShift = null;
+              knowPlantShift(K, otherS);
+              mates.forEach(function(m){
+                if(m.know){ m.know.plantSite = otherS; m.know.plantGuess = true; m.know.plantShift = null; knowPlantShift(m.know, otherS); }
+              });
+              if(mates[0]) voiceLog("CT", "emptyplant" + X + "_" + roundNum, mates[0].id, "на " + X + " бомбы нет — бежим на " + otherS + "!");
+              logEvent("CT: проверили " + X + " — бомбы нет, переключаем ретейк на " + otherS);
+            }
+          }
+        }
+      });
+    }
+  }
   // (изоляция, аудит Codex I-A, 27.11) оружие на полу, которое видел кто-то из команды (что и где лежит); место снова видно, а его нет — забыто.
   // Своё (уронил или погиб свой) команда знает и так — это у читателя (ctBrainSave)
   var IT = K.items || (K.items = {}), gid = function(G){ return G.from + "@" + G.t; };

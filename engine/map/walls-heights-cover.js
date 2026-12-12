@@ -366,7 +366,7 @@ function wbTraceRay(x1, y1, z1, x2, y2, z2, wkey){
     var ov = wbAt(mx, my, true);
     if(ov && ov.own && !ov.on) return {ok: false, reason: "no_penetration", mat: ov.mat || wbVpkMat(s.mat), t: Math.round(s.thickU)};
     var matKey = (ov && ov.on && ov.mat) ? ov.mat : wbVpkMat(s.mat);
-    var thick = (ov && ov.on && ov.t) ? Math.min(s.thickU, ov.t) : s.thickU;
+    var thick = (ov && ov.on && ov.t) ? (ov.own ? Math.min(s.thickU, ov.t) : (s.thickU > 45 && ov.t <= 16 ? s.thickU : Math.min(s.thickU, ov.t))) : s.thickU;
     if(thick > maxThick) return {ok: false, reason: "no_penetration", mat: matKey, t: Math.round(thick)};
     curDmg = wbAfter(wb.pen, curDmg, matKey, thick);
     totalThick += thick;

@@ -23,18 +23,27 @@ function lookPathAheadPoint(b: Bot): { x: number; y: number; z: number } | null{
       var seg = DM.hypot(nx - px, ny - py);
       if(acc + seg >= need && seg > 1){
         var q = (need - acc) / seg;
-        return {x: px + (nx - px)*q, y: py + (ny - py)*q, z: pz + (nz - pz)*q};
+        var tx = px + (nx - px)*q, ty = py + (ny - py)*q, tz = pz + (nz - pz)*q;
+        if(typeof hasLOS === "function" && !hasLOS(b.x, b.y, tx, ty, bz, tz) && DM.hypot(px - b.x, py - b.y) > 20){
+          return {x: px, y: py, z: pz};
+        }
+        return {x: tx, y: ty, z: tz};
       }
       acc += seg; px = nx; py = ny; pz = nz;
       if(i === b.path.length - 1 && acc > 20) return {x: px, y: py, z: pz};
     }
   }
   if(b.facing !== undefined){
-    var ax = b.x + DM.cos(b.facing)*140, ay = b.y + DM.sin(b.facing)*140;
-    var M = m3(), fz = M && b.z != null ? m3FloorAt(M, ax, ay, b.z) : null;
-    if(fz == null){ var a = navAt(ax, ay, b.z); fz = a ? navFloorZ(a, ax, ay) : bz; }
-    if(Math.abs(fz - bz) > 140) fz = bz;
-    return {x: ax, y: ay, z: fz};
+    var M = m3();
+    var stepDists = [140, 80, 45];
+    for(var di = 0; di < stepDists.length; di++){
+      var dA = stepDists[di], ax = b.x + DM.cos(b.facing)*dA, ay = b.y + DM.sin(b.facing)*dA;
+      var fz = M && b.z != null ? m3FloorAt(M, ax, ay, b.z) : null;
+      if(fz == null){ var a = navAt(ax, ay, b.z); fz = a ? navFloorZ(a, ax, ay) : bz; }
+      if(Math.abs(fz - bz) > 140) fz = bz;
+      if(typeof hasLOS !== "function" || hasLOS(b.x, b.y, ax, ay, bz, fz)) return {x: ax, y: ay, z: fz};
+    }
+    return {x: b.x + DM.cos(b.facing)*45, y: b.y + DM.sin(b.facing)*45, z: bz};
   }
   return null;
 }
@@ -49,6 +58,8 @@ function lookWantPitchDeg(b: Bot, look: LookPoint | null): number{
     var awpBody = !!(b.weapon && b.weapon.key === "AWP" && bodyVis);
     var th = (!awpBody && headVis) ? (e.crouching ? VIS_EYE.crouch : VIS_EYE.stand - 2) : (e.crouching ? VIS_BODY.crouch[0] : VIS_BODY.stand[0]);
     tx = e.x; ty = e.y; tz = visBotZ(e) + th;
+  } else if(look && look._lineupPitch != null){
+    return Math.max(-85, Math.min(85, look._lineupPitch));
   } else if(look){
     tx = look.x; ty = look.y;
     var tzBase: number | null | undefined = look.z;
@@ -124,8 +135,9 @@ function lookTick(): void{
   // (v291, И32, владелец 14.10: раунд 1, тик 3087 — игрок 6 убил в T Lower и отвернулся на Mid «как у про», пока второй T стоял
   // в 35 px от убитого) после фрага оценка взгляда стрелка пересчитывается сразу, а не через до 8 тиков
   if(BZ.ids.length){
-    if(tick % LOOK.planTicks === 0){ lookPlan("CT"); lookPlan("T"); LOOK_REPLAN.CT = LOOK_REPLAN.T = false; }
-    else ["CT","T"].forEach(function(t){ if(LOOK_REPLAN[t]){ LOOK_REPLAN[t] = false; lookPlan(t); } });
+    if(typeof lookWarmSlot === "function") lookWarmSlot();
+    if(tick % LOOK.planTicks === 0 || LOOK_REPLAN.T){ LOOK_REPLAN.T = false; lookPlan("T"); }
+    if((tick + (LOOK.planTicks >> 1)) % LOOK.planTicks === 0 || LOOK_REPLAN.CT){ LOOK_REPLAN.CT = false; lookPlan("CT"); }
   }
   bots.forEach(function(b){
     if(!b.alive) return;

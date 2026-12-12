@@ -190,7 +190,7 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
   // с какой дистанции уже тапают и насколько строго ждут остывания: USP — почти
   // всегда тапом (быстро жмут только вплотную), дигл — всегда, остальные
   // пистолеты — с ~110px, ПП и винтовки — с ~160px
-  var tapFrom = w.key === "USP" ? 45 : (w.spam >= 30 ? 0 : (w.slot === "secondary" ? 110 : 160));
+  var tapFrom = w.key === "USP" ? 45 : (w.spam >= 30 ? 0 : (w.slot === "secondary" ? 110 : (w.tier === 4 ? 280 : 160)));
   // (v530, отметка владельца 10.11 «зажимают, когда половина пуль идёт в укрытие»: с 450 px видна одна голова — 13 пуль за 2 с, попала 1) отсечка
   // или зажим — по размеру того, что видно: из-за укрытия торчит только голова — цель размером с голову, очередь в неё не идёт
   if(prefire) headOnly = false;
@@ -198,6 +198,7 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
   // tools: один тап на 1000–1500 ед. 82 %, 1500+ — 87 %, остальное 2–3 пули; пауза между очередями — медиана 0,5 с) дальше tapFrom — очередь
   // из TAP_LEN пуль (тап или 2–3 по долям про для дистанции), потом пауза не меньше TAP_PAUSE. Было: «ждать, пока остынет разброс» — выстрел
   // каждые 0,125 с, по сути зажим (р3 м302: CT4 10+ пуль подряд на 564 px в одну голову)
+  if(dist <= tapFrom) shooter._tap = null;
   if(w.spam && dist > tapFrom){
     var sinceT = tick - (shooter.lastShotTick || -1e9), du = dist*PX_UNITS, T = shooter._tap;
     // (v583a, Д29, владелец 18.11: «про в основном зажимают, даже вдаль; тапами — редко») доли — из перестрелок с убийством (демки Mirage, 4684
@@ -302,7 +303,7 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
   // (v375, отметка владельца: «стреляют в упор и не убивают, выстрелили всю обойму» — T2 на ящике Tetris, z −50, а пол под ним
   // −164: проверка пули шла от пола под ногами, не от бота — пули «уходили в ящик», хотя видимость (visParts) считалась по z)
   // высота — та же, что у видимости: бота (z), иначе пол под точкой
-  var edgeWallbang = false, wbMult = 1;
+  var edgeWallbang = false, wbMult = 1, wbEdgeRes = null;
   if(hbZone){ var fz0 = visFloorAt(shooter.x, shooter.y, shooter.z), fz1 = visFloorAt(target.x, target.y, target.z);   // то же правило, что в visParts
     if(shooter.z != null && Math.abs(fz0 - shooter.z) > JUMP_UP) fz0 = shooter.z; if(target.z != null && Math.abs(fz1 - target.z) > JUMP_UP) fz1 = target.z;
     var vz0 = fz0 + (shooter.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
@@ -311,7 +312,7 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
     var bx = target.x - (target.y - shooter.y)*bk, by = target.y + (target.x - shooter.x)*bk;
     if(!visMarch(shooter.x, shooter.y, vz0, bx, by, fz1 + Math.max(4, uy))){
       var wbEdge = typeof wbTraceRay === "function" ? wbTraceRay(shooter.x, shooter.y, shooter.z, bx, by, fz1, w.key) : null;
-      if(wbEdge && wbEdge.ok){ edgeWallbang = true; wbMult = wbEdge.mult || 0.7; }
+      if(wbEdge && wbEdge.ok){ edgeWallbang = true; wbMult = wbEdge.mult || 0.7; wbEdgeRes = wbEdge; }
       else { hbZone = null; shooter._covShot = tick; }
     } }
   // (v570) счёт своих пуль, ушедших в край / укрытие (видно по попаданиям в стену — как живому игроку): читает перестрелка (fight, место пика)
@@ -336,21 +337,26 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
     var hitSnd = headshot ? (target.helmet ? "hshelm" : "hs") : (target.armor ? "kevlar" : "body");
     soundEv("sndBody", hitSnd, target.x, target.y);
     var tgtZShot = visFloorAt(target.x, target.y, target.z) + (hitZone === "head" ? (target.crouching ? VIS_EYE.crouch : VIS_EYE.stand) - 2 : 38);
-    var killed = applyDamage(shooter, target, base * mult, "bullet", {armorRatio: armored ? w.armorPen : null, wkey:w.key, hs:headshot, reward:w.killReward||300, mods:{blind: shooter.blindUntil > tick, smoke: smokeBlocks(shooter.x, shooter.y, target.x, target.y, shotZ, tgtZShot), wall: edgeWallbang, noscope: noscope, inair: !!(shooter._pmotion && !shooter._pmotion.onGround)},
+    var shotThroughSmoke = smokeBlocks(shooter.x, shooter.y, target.x, target.y, shotZ, tgtZShot);
+    var killed = applyDamage(shooter, target, base * mult, "bullet", {armorRatio: armored ? w.armorPen : null, wkey:w.key, hs:headshot, reward:w.killReward||300, mods:{blind: shooter.blindUntil > tick, smoke: shotThroughSmoke, wall: edgeWallbang, noscope: noscope, inair: !!(shooter._pmotion && !shooter._pmotion.onGround)},
       note:(headshot?" (в голову)":"")+" (дист. "+Math.round(dist)+", +$"+(w.killReward||300)+")"});
-    if(!killed){
+    if(!killed && !shotThroughSmoke && !edgeWallbang){
       var HT = teamIntel[shooter.team].hurt || (teamIntel[shooter.team].hurt = {});
-      // (изоляция, аудит Codex F-A, 27.11) команда знает не настоящее HP и не точный урон, а то, что слышно и видно: было попадание и какого
-      // вида — по звуку попадания (hitSnd: в голову со шлемом / без, в тело в броне / без брони); в какую часть тела (грудь, живот, ноги) и
-      // сколько точно сняло — не слышно. Урон попадания — наименьший для этого вида по таблице оружия (известна игрокам; множители частей
-      // тела и брони — те же, что в расчёте урона выше: голова ×4, живот ×1,25, грудь ×1, ноги ×0,75 без брони), поэтому 100 − сумма — верхняя
-      // граница HP: настоящий урон не меньше, падение, чужие гранаты и износ брони её только понижают. Было: точное target.hp
-      var dmgLo = Math.round(base * (hitSnd === "hshelm" ? 4*w.armorPen : hitSnd === "hs" ? 4 : hitSnd === "kevlar" ? Math.min(0.75, w.armorPen) : 0.75));
+      // без чтения шлема/брони и без точных цифр/ников в войсе: грубая оценка с естественной погрешностью восприятия
+      var estHit = base * (headshot ? (w.armorPen >= 0.7 ? 3.0 : 2.2) : 0.9) * (0.88 + hashRand(seedS + 61) * 0.24);
+      var dmgLo = Math.max(8, Math.round(estHit));
       var prevH = HT[target.id], dmgK = (prevH ? prevH.dmg : 0) + dmgLo, hpK = Math.max(1, 100 - dmgK);
       var hList = (prevH && prevH.hits) ? prevH.hits.slice(-15) : [];
       hList.push([tick, shooter.id, dmgLo]);
-      HT[target.id] = {hp:hpK, dmg:dmgK, tick:tick, by:shooter.id, hits:hList};
-      if(hpK <= 40 && (!prevH || prevH.hp > 40)) voiceLog(shooter.team, "hurt"+target.id, shooter.id, "тапнул "+target.id+" на "+dmgK);
+      var tierH = headshot ? "nohead" : (hpK <= 35 ? "low" : (hpK <= 65 ? "half" : "hit"));
+      HT[target.id] = {hp:hpK, dmg:dmgK, tier:tierH, tick:tick, by:shooter.id, hits:hList};
+      if(headshot && (!prevH || prevH.tier !== "nohead")){
+        voiceLog(shooter.team, "hurt"+target.id, shooter.id, "дал без головы!");
+      } else if(hpK <= 35 && (!prevH || prevH.hp > 35)){
+        voiceLog(shooter.team, "hurt"+target.id, shooter.id, "дал дамаг — лоу хп");
+      } else if(hpK <= 65 && (!prevH || prevH.hp > 65)){
+        voiceLog(shooter.team, "hurt"+target.id, shooter.id, "попал — халф хп");
+      }
     }
     if(killed){
       if(deferQ){
@@ -396,6 +402,7 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
     smokeHoleFlight(shooter, {x: endX, y: endY, z: endZ}, {x: endX, y: endY, z: endZ});
   }
   tracers.push(showStamp({wc:tracerClass(shooter.weapon), wk:shooter.weapon && shooter.weapon.key, sil:!!(shooter.weapon && shooter.weapon.silenced), x1:shooter.x, y1:shooter.y, x2:endX, y2:endY, z1:shotZ, z2:endZ, sid:shooter.id, team:shooter.team, born:nowTs, hit:hit, head:headshot, prefire:prefire, miss:!hit, zone:hitZone, wb: edgeWallbang,
+    wbMat: wbEdgeRes ? wbEdgeRes.mat : null, wbIn: wbEdgeRes ? wbEdgeRes.entry : null, wbOut: wbEdgeRes ? wbEdgeRes.exit : null,
     tk:tick, sdx:shooter.x-(shooter.px != null ? shooter.px : shooter.x), sdy:shooter.y-(shooter.py != null ? shooter.py : shooter.y),   // (v414, М154) сдвиг за тик — для рисования
     tdx: hit ? target.x-(target.px != null ? target.px : target.x) : 0, tdy: hit ? target.y-(target.py != null ? target.py : target.y) : 0}, tracers[tracers.length - 1]));
   soundEv("sndShot", shooter.weapon, shooter.x, shooter.y);

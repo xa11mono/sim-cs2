@@ -97,6 +97,15 @@
       <span id="mkSlot" class="tb-group"></span>
     </div>
   </div>
+  <div id="autosaveBar" hidden>
+    <span class="as-tag">АВТОСОХРАНЕНИЕ</span>
+    <span class="as-info mono" id="asInfo"></span>
+    <span class="as-btns">
+      <button id="btnAutosaveResume" class="primary" type="button">Продолжить</button>
+      <button id="btnAutosaveNew" type="button">Новый матч</button>
+      <button id="btnAutosaveClose" type="button" title="Скрыть">✕</button>
+    </span>
+  </div>
   <div id="main">
     <canvas id="cv"></canvas>
     <canvas id="cv3" hidden></canvas>
@@ -118,7 +127,7 @@
       <button id="v3Wire" title="Каркас (диагностика)" aria-label="Каркас"></button>
     </div>
     <div id="bombEdge"></div>
-    <div id="blastCtrl"><button id="btnBlastExit" type="button" title="Вернуться в Standard HUD (клавиша B)">Standard HUD</button><button id="btnBlastPause" type="button">Пауза</button><button id="btnBlastPerf" type="button" title="Телеметрия FPS и режиссуры">FPS</button><label class="chk" title="Показать или скрыть партнёрские плашки"><input type="checkbox" id="chkBlastAds" checked> партнёры</label></div>
+    <div id="blastCtrl"><button id="btnBlastExit" type="button" title="Вернуться в Standard HUD (клавиша B)">Standard HUD</button><button id="btnBlastPause" type="button">Пауза</button><button id="btnBlastPerf" type="button" title="Телеметрия FPS и режиссуры">FPS</button><button id="btnBlast3d" type="button" title="Переключить 2D / 3D">3D</button><label class="chk" title="Показать или скрыть партнёрские плашки"><input type="checkbox" id="chkBlastAds" checked> партнёры</label></div>
     <div id="hudBrand"><div class="hb-veto" id="hbVeto"></div></div>
     <div id="blastAdL" class="blast-ad"><span class="ba-tag">ПАРТНЁР</span><b>SIM·ARENA</b></div>
     <div id="blastAdR" class="blast-ad"><span class="ba-live"><i></i>LIVE · ДАННЫЕ</span><b>CS2·TELEMETRY</b></div>

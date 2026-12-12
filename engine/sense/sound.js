@@ -45,7 +45,8 @@ function emitSound(src, x, y, rOpen, rWall, kind, seed, sz){
     var dEff = dz > 40 ? DM.hypot(d, dz * 0.85) : d;
     if(dEff > rOpen) return;
     var occl = (dz > 70) || !hasLOS(o.x, o.y, x, y, o.z, z0); if(occl && dEff > rWall) return;
-    var p = hearPos(o, x, y, seed + (o.id.charCodeAt(o.id.length-1)||0)*131, occl, z0) || {x:x, y:y};
+    var sWindow = Math.floor(tick / 32) * 31 + (src && src.id ? (src.id.charCodeAt(src.id.length-1)||0)*17 : 0);
+    var p = hearPos(o, x, y, sWindow + (o.id.charCodeAt(o.id.length-1)||0)*131, occl, z0) || {x:x, y:y};
     knowHear(o, {x:p.x, y:p.y, tick:tick, team:src.team, src:src.id, kind:kind, occl:occl});
     heard.push(o);
   });
@@ -155,7 +156,7 @@ function finishPush(b){
   if(!setPostRenew(b, "sound", sp, {x:tgt.x, y:tgt.y}, true, "repos:finish").ok || !b.post || b.post.tag !== "repos:finish") return;
   taskSetProbeLock(b, 0);
   b._finId = tid; taskKeep(b, tick + 3*TICK_HZ, "sound"); knowIntel(b, {x:tgt.x, y:tgt.y, tick:tick, src:"call"});
-  voiceLog(b.team, "fin"+tid+b.id, b.id, tid+" лоу, не больше "+HT[tid].hp+" — добиваю");
+  voiceLog(b.team, "fin"+tid+b.id, b.id, "там лоу хп — добиваю");
 }
 // ---- (S7) смок уходит — готовность к выходу из-за него ----
 function smokeFadeTick(){
@@ -247,8 +248,10 @@ function onBlind(b, threat){
 // ---- кончились патроны в бою: пистолет ----
 function pistolSwap(b){
   if(!b.primary || !b.secondary || b._onPistol || b.weapon !== WEAPONS[b.primary]) return false;
+  if(b._secAmmo != null && b._secAmmo <= 0) return false;
   var e = b._nearestEnemyBot, near = e && e.alive && nearP(e.x, e.y, e.z, b.x, b.y, b.z, 650);
-  if(!near && !(b.lastIntel && tick - b.lastIntel.tick < TICK_HZ && nearP(b.lastIntel.x, b.lastIntel.y, b.lastIntel.z, b.x, b.y, b.z, 650))) return false;
+  var hs = b.heardSound, nearH = hs && !hearIsNadeObj(hs) && hs.team && hs.team !== b.team && tick - hs.tick < 1.5*TICK_HZ && nearP(hs.x, hs.y, hs.z, b.x, b.y, b.z, 500);
+  if(!near && !nearH && !(b.lastIntel && tick - b.lastIntel.tick < TICK_HZ && nearP(b.lastIntel.x, b.lastIntel.y, b.lastIntel.z, b.x, b.y, b.z, 650))) return false;
   var W = WEAPONS[b.secondary];
   soundSetOnPistol(b, {prim:b.primary, ammo:Math.max(0, b.ammo||0)});
   equipmentSetWeapon(b, W); reloadSetAmmoFor(b, W.key); shotSetAmmo(b, b._secAmmo != null ? b._secAmmo : W.mag); reloadSetReloading(b, false); reloadSetReloadUntil(b, 0);
@@ -260,6 +263,7 @@ function pistolSwap(b){
 function pistolBack(b){
   if(!b._onPistol || b._sawEnemy || tick - (b.lastShotTick||-999) < 96) return;
   if(b.primary !== b._onPistol.prim){ soundSetOnPistol(b, null); return; }
+  if(b._onPistol.ammo <= 0 && b.ammo > 0 && typeof exposedTo === "function" && exposedTo(b, 650, 3*TICK_HZ, true).length) return;
   equipmentSetSecAmmo(b, b.ammo);
   var W = WEAPONS[b.primary];
   equipmentSetWeapon(b, W); reloadSetAmmoFor(b, W.key); shotSetAmmo(b, b._onPistol.ammo); reloadSetReloading(b, false); reloadSetReloadUntil(b, 0);

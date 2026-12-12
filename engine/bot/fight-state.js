@@ -51,7 +51,8 @@ function decideActionR(bot, nearestDist, alliesNear, enemiesSeen){ var RS = [];
     knownF = Math.max(knownF, enemiesSeen);
     var tradeM = bots.filter(function(o){ return o !== bot && o.alive && o.team === bot.team && nearP(o.x, o.y, o.z, bot.x, bot.y, bot.z, TRADE_R); }).length;
     if(knownF >= 2 && knownF > tradeM + 1){ RS.push("knownF >= 2 && knownF > tradeM + 1"); retreatScore += 0.35 + 0.1*(knownF - tradeM - 2); engageScore -= 0.25; holdScore -= 0.1;
-      if(bot._moV !== roundNum){ bot._moV = roundNum; voiceLog("CT", "mo"+bot.id+roundNum, bot.id, "их "+knownF+" на миде, я один — отхожу, не дуэлю"); } }
+      var nearMidMo = typeof GEO !== "undefined" && GEO.ctMid && DM.hypot(bot.x - GEO.ctMid.x, bot.y - GEO.ctMid.y) < 620;
+      if(bot._moV !== roundNum){ bot._moV = roundNum; voiceLog("CT", "mo"+bot.id+roundNum, bot.id, "их "+knownF+(nearMidMo ? " на миде" : " здесь")+", я один — отхожу, не дуэлю"); } }
   }
   // (v154) ценность дуэли. По демкам: у про в момент смерти в 71–77% рядом (≤350px)
   // есть свой на размен, у ботов было 38–54% — боты дерутся в одиночку.
@@ -232,6 +233,14 @@ function postKillDecide(sh, tg, vp, here){
 }
 function afterKillMove(sh, tg, w){
   if(!sh.alive || sh.planting || sh.defusing) return false;   // (v370) носитель — как все (v368)
+  if(tg && typeof aliveCount === "function" && aliveCount(tg.team) === 0){
+    if(typeof leaveHold === "function") leaveHold(sh);
+    if(sh.team === "CT" && bomb && bomb.state === "planted"){
+      fcEnd(sh, "конец: все враги убиты — бегом к бомбе");
+      if(sh.post && taskProp(sh.post.tag, "repos")) clearPost(sh);
+    }
+    return false;
+  }
   if(afterKillReact(sh, tg, w)) return true;
   if(hlHot(sh)) return false;   // (v447) в ударе — не уходит в укрытие, держит линию на следующего
   if((sh._visible||[]).some(function(o){ return o.alive && o !== tg; })) return false;   // ещё кого-то видит — стреляет (движение в бою — fightCycleTick)
@@ -274,11 +283,17 @@ function setPostRenewSafe(sh, why, pt, look, hold, tag){
   return true;
 }
 function killMoveCover(sh, tg){
+  if(sh.team === "CT" && bomb && bomb.state === "planted" && aliveCount("T") === 0) return false;
   if(!taskCanSet(sh, "repos:killmove")) return false;   // (v378) идёт по задаче важнее — арбитр места
   if(sh._contact) contactSetContact(sh, null);   // выход на контакт закончен — враг, на которого выходил, убит (иначе пост контакта держал его на месте)
   var hereK = {x:sh.x, y:sh.y}, vpK = {x:tg.x, y:tg.y}, lkK = sh.post && sh.post.look ? sh.post.look : vpK, seeK = sh.post && sh.post.look ? [sh.post.look] : [];
-  var candsK = pickSpots("kmv"+sh.id, hereK, 6, {noCache:true, rMin:KILL_MOVE[0], rMax:KILL_MOVE[1], minGap:30, hideFrom:[vpK], see:seeK})
+  var covThK = typeof coverThreats === "function" ? coverThreats(sh, [vpK]) : [vpK];
+  var candsK = pickSpots("kmv"+sh.id, hereK, 8, {noCache:true, rMin:KILL_MOVE[0], rMax:KILL_MOVE[1], minGap:30, hideFrom:covThK, see:seeK})
     .filter(function(q){ return DM.hypot(q.x-hereK.x, q.y-hereK.y) >= KILL_MOVE[0] && !carrierForwardUnsafe(sh, q); });
+  if(typeof coverPick === "function" && candsK.length > 1){
+    var safeK = coverPick(candsK, typeof coverZ === "function" ? coverZ(sh) : function(q){ return q.z != null ? q.z : sh.z; }, covThK);
+    if(safeK) candsK = [safeK].concat(candsK.filter(function(q){ return q !== safeK; }));
+  }
   var okK = false;
   for(var ki = 0; ki < candsK.length; ki++){
     if(setPostRenewSafe(sh, "afterkill", candsK[ki], lkK, true, "repos:killmove")){ okK = true; break; }
@@ -301,6 +316,13 @@ function afterKillReact(sh, tg, w){
   var LKk = kvLast(sh.team), foesNear = [];
   for(var eK in LKk){ var qK = LKk[eK]; if(eK === tg.id || tick - qK.tick > 5*TICK_HZ || DM.hypot(qK.x-sh.x, qK.y-sh.y) >= 1400) continue;
     if(bots.some(function(o){ return o.id === eK && o.alive; })) foesNear.push({id: eK, x: qK.x, y: qK.y}); }
+  var sndNearF = typeof threatSounds === "function" ? threatSounds(sh, 3*TICK_HZ) : [];
+  sndNearF.forEach(function(sn){
+    if(!sn || sn.src === tg.id || hearIsNadeObj(sn) || DM.hypot(sn.x - sh.x, sn.y - sh.y) >= 850) return;
+    if(!foesNear.some(function(f){ return (sn.src && f.id === sn.src) || DM.hypot(f.x - sn.x, f.y - sn.y) < 160; })){
+      foesNear.push({id: sn.src || ("snd:" + Math.round(sn.x)), x: sn.x, y: sn.y});
+    }
+  });
   if(!foesNear.length) return false;   // (v370) без известных врагов — в укрытие (killMoveCover)
   var mates = bots.filter(function(o){ return o !== sh && o.alive && o.team === sh.team && nearP(o.x, o.y, o.z, sh.x, sh.y, sh.z, TRADE_R); }).length;
   // ещё кого-то видит прямо сейчас — продолжает стрелять, не бегает
@@ -355,11 +377,20 @@ function afterKillReact(sh, tg, w){
   // (смена позиции после фрага) — после проверки агрессивного добора: раньше
   // шла первой и агрессивный стиль "убил — сразу за вторым" почти не срабатывал
   if(foesNear.length >= 1 && shiftHold(sh, vp, tg.id, "после фрага засветился")) return true;
+  if(sndNearF.some(function(sn){
+    if(!sn || sn.src === tg.id || hearIsNadeObj(sn) || DM.hypot(sn.x - sh.x, sn.y - sh.y) > 700) return false;
+    var aSn = DM.atan2(sn.y - sh.y, sn.x - sh.x);
+    return sh.facing == null || Math.abs(DM.wrapPi(aSn - sh.facing)) > Math.PI / 4;
+  })){
+    leaveHold(sh);
+    if(typeof LOOK_REPLAN !== "undefined") LOOK_REPLAN[sh.team] = true;
+    if(typeof lookMarkUrgent === "function") lookMarkUrgent(sh.team);
+  }
   return false;
 }
 // уйти с засвеченного угла чуть глубже: скрыто от точки контакта и известных
 // врагов, но видно тот же вход; до конца раунда это его новая точка
-function shiftHold(sh, vp, exceptId, why){
+function shiftHold(sh, vp, exceptId, why, smokeUntil){
   if(!(sh.atPost && sh.post && sh.post.hold) || taskProp(sh.post.tag, "shiftHoldBusy")) return false;
   if(sh._hs && sh._hs.round === roundNum && tick - sh._hs.t < 8*TICK_HZ) return false;
   var here = {x:sh.x, y:sh.y}, knownE = [], LKs = kvLast(sh.team);
@@ -373,7 +404,7 @@ function shiftHold(sh, vp, exceptId, why){
   var lk0 = sh.post.look, tg0 = sh.post.tag;
   if(!setPostRenew(sh, "afterkill", np, lk0, true, tg0).ok) return false;
   taskSetProbeLock(sh, 0);
-  sh._hs = {round:roundNum, tag:tg0, pt:np, t:tick};
+  sh._hs = {round:roundNum, tag:tg0, pt:np, t:tick, smokeUntil: smokeUntil || 0};
   leaveHold(sh);
   knowAvoidPeek(sh, {x:vp.x, y:vp.y}, 6);
   logEvent(sh.id+": "+why+" — ухожу глубже ("+calloutName(np.x, np.y)+")");

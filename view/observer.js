@@ -409,6 +409,9 @@ function miniBlastTarget(){
 function miniDraw(){
   var c = MINI.cv || (MINI.cv = document.getElementById("miniMap")); if(!c) return;
   var isBlast = typeof isBlastHud === "function" ? isBlastHud() : (typeof HUD_STYLE !== "undefined" && HUD_STYLE === "blast");
+  var nowM = performance.now();
+  if(!isBlast && MINI._drawTick === tick && (nowM - (MINI._drawTs || 0)) < 32 && (MINI._drawPanX === view.panX && MINI._drawPanY === view.panY && MINI._drawScale === view.scale)) return;
+  MINI._drawTick = tick; MINI._drawTs = nowM; MINI._drawPanX = view.panX; MINI._drawPanY = view.panY; MINI._drawScale = view.scale;
   var wantW = isBlast ? 524 : 232, wantH = isBlast ? 428 : 232;
   if(c.width !== wantW || c.height !== wantH){ c.width = wantW; c.height = wantH; }
   var x = MINI.ctx || (MINI.ctx = c.getContext("2d")), W = c.width, H = c.height;
@@ -419,14 +422,16 @@ function miniDraw(){
       if(!im || !im.complete || !im.naturalWidth || !im._ar) return false;
       var H = (kind === "nade" ? 8.5 : kind === "kit" ? 8 : kind === "pistol" ? 6 : 7.5) * iconMul / kScale;
       var W2 = Math.min(H * im._ar, (kind === "w" ? 22 : 14) * iconMul / kScale); H = W2 / im._ar;
-      x.save(); x.shadowColor = "rgba(0,0,0,.9)"; x.shadowBlur = 2.5;
-      x.drawImage(im, G.x - W2/2, G.y - H/2, W2, H); x.restore();
+      x.drawImage(im, G.x - W2/2, G.y - H/2, W2, H);
       return true;
     };
     if(typeof groundWeapons !== "undefined") groundWeapons.forEach(function(G){ mDrop(G, "w", "#eef0e8"); });
     if(typeof groundItems !== "undefined") groundItems.forEach(function(G){
       if(G.kind === "kit") mDrop(G, "kit", "#63b3ff");
-      else if(G.kind === "nade") mDrop(G, "nade", (typeof NADE_ICON_FILL !== "undefined" && NADE_ICON_FILL[G.key]) || "#eef0e8");
+      else if(G.kind === "nade"){
+        var nk = typeof nadeImgKey === "function" ? nadeImgKey(G.key) : G.key;
+        mDrop(G, "nade", (typeof NADE_ICON_FILL !== "undefined" && NADE_ICON_FILL[nk]) || "#eef0e8");
+      }
       else mDrop(G, "pistol", "#eef0e8");
     });
   };
@@ -637,26 +642,27 @@ function obsManual(){ OBS.manualUntil = performance.now() + 6000; OBS.sc = 0; }
     cw.addEventListener("change", function(){ try{ localStorage.setItem("sim-warmup", cw.checked ? "1" : "0"); }catch(e){} if(!cw.checked && warmEnd()) warmShow(false); }); }
   var ss = document.getElementById("selSeries"); if(ss) ss.addEventListener("change", function(){ seriesNew(+ss.value); seriesUpdate(); });
   var b = document.getElementById("btnObs");
-  if(b) b.addEventListener("click", function(){ OBS.on = !OBS.on; OBS.sc = 0; OBS.manualUntil = 0; if(!OBS.on) fit(); });
+  if(b) b.addEventListener("click", function(){ OBS.on = !OBS.on; OBS.sc = 0; OBS.manualUntil = 0; if(!OBS.on){ OBS.lock = null; fit(); } });
   OBS.full = true; try{ OBS.full = localStorage.getItem("sim-obs-full") !== "0"; }catch(e){}   // (v364) по умолчанию — вся карта
   var bm = document.getElementById("btnObsMap");
   if(bm) bm.addEventListener("click", function(){ var to = !(OBS.on && OBS.full); OBS.full = to; if(to) OBS.on = true; OBS.manualUntil = 0; OBS.tr = null;
     try{ localStorage.setItem("sim-obs-full", to ? "1" : "0"); }catch(e){} });
   cv.addEventListener("mousedown", obsManual); cv.addEventListener("wheel", obsManual, {passive:true});
-  // (v459) клик по игроку (панель или радар) — слежка за ним; повторный клик по нему или клик мимо — обсервер снова сам.
-  // Карточку игрока обсервер и так держит выбранной, поэтому решает клик сам по себе, а не plSelected
-  var obsLockTo = function(id){ var b = id ? teamBot(id) : null;
+  // (v459) клик по игроку (панель или радар) — фиксация обсервера только если он уже включён; plSelected ведёт scoreboard.js
+  var obsLockTo = function(id){
+    if(!OBS.on){ OBS.lock = null; return; }
+    var b = id ? teamBot(id) : null;
     if(!b || !b.alive || OBS.lock === id){
       OBS.lock = null;
       if(typeof D3 !== "undefined"){ if(D3.cam === "fp") D3.fpLock = null; D3.dirty = true; }
       return;
     }
-    OBS.lock = id; OBS.on = true; OBS.manualUntil = 0;
+    OBS.lock = id; OBS.manualUntil = 0;
     if(typeof D3 !== "undefined"){
-      if(D3.cam === "fp") D3.fpLock = id;
-      D3.autoFp = {id: id, t0: tick}; D3.cs = null; D3.dirty = true;
+      if(D3.cam === "fp"){ D3.fpLock = id; D3.autoFp = {id: id, t0: tick}; }
+      D3.cs = null; D3.dirty = true;
     }
-    if(plSelected !== id){ plSelected = id; playersUpdate(); } };
+  };
   ["plT","plCT"].forEach(function(id){ var el = document.getElementById(id); if(!el) return;
     el.addEventListener("pointerdown", function(e){ if(e.button !== 0) return; var c = e.target.closest && e.target.closest(".pl-card"); if(c) obsLockTo(c.dataset.id); }); });
   var obsDown = null;
@@ -667,7 +673,7 @@ function obsManual(){ OBS.manualUntil = performance.now() + 6000; OBS.sc = 0; }
     bots.forEach(function(b){ if(!b.alive) return; var dd = Math.hypot(b.x-w.x, b.y-w.y); if(dd < bd){ bd = dd; best = b; } });
     if(best) obsLockTo(best.id);
     else { OBS.lock = null; if(typeof D3 !== "undefined"){ if(D3.cam === "fp") D3.fpLock = null; D3.dirty = true; } } });
-  window.addEventListener("keydown", function(e){ if((e.key === "o" || e.key === "O" || e.key === "щ" || e.key === "Щ") && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")){ OBS.on = !OBS.on; OBS.sc = 0; OBS.manualUntil = 0; if(!OBS.on) fit(); } });
+  window.addEventListener("keydown", function(e){ if((e.key === "o" || e.key === "O" || e.key === "щ" || e.key === "Щ") && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || "")){ OBS.on = !OBS.on; OBS.sc = 0; OBS.manualUntil = 0; if(!OBS.on){ OBS.lock = null; fit(); } } });
 })();
 
 // (D6 §8.3) Задел для арены и вторичного кадра (Picture-in-Picture, строго показ)

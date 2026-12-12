@@ -227,7 +227,7 @@ function m3TraceSolids(M, ax, ay, az, bx, by, bz, kind, maxHits, earlyStopThick)
     var m = String(s || "").toLowerCase();
     return m.indexOf("glass") >= 0 || m.indexOf("chainlink") >= 0 || m.indexOf("vent") >= 0 ||
       m.indexOf("wood") >= 0 || m.indexOf("cardboard") >= 0 || m.indexOf("sheetrock") >= 0 ||
-      m.indexOf("plaster") >= 0 || m.indexOf("plastic") >= 0 || m.indexOf("metalpanel") >= 0 ||
+      m.indexOf("plastic") >= 0 || m.indexOf("metalpanel") >= 0 ||
       m.indexOf("barrel") >= 0 || m.indexOf("ladder") >= 0;
   }
   for(var step = 0; step < limit && tCur < 1 - 1e-5; step++){
@@ -492,6 +492,63 @@ function m3NadeTrace(M, A, B, r, surface){
   }
   return best;
 }
+function m3InsideHull(pl, ax, ay, az, r){
+  for(var q = 0; q < pl.length; q += 4){
+    var nx = pl[q], ny = pl[q+1], nz = pl[q+2], d = pl[q+3] + r*(Math.abs(nx) + Math.abs(ny) + Math.abs(nz));
+    if(nx*ax + ny*ay + nz*az - d > -M3_SKIN) return false;
+  }
+  return true;
+}
+function m3InsideSolid(M, X, Y, Z, crouch){
+  if(!M || !M.hullFlag) return false;
+  var BU = M.unit * M.B, BN = M.BN, r = 16;
+  var i0 = Math.max(0, Math.min(BN - 1, Math.floor((X - r - M.X0) / BU)));
+  var i1 = Math.max(0, Math.min(BN - 1, Math.floor((X + r - M.X0) / BU)));
+  var j0 = Math.max(0, Math.min(BN - 1, Math.floor((M.Y0 - (Y + r)) / BU)));
+  var j1 = Math.max(0, Math.min(BN - 1, Math.floor((M.Y0 - (Y - r)) / BU)));
+  var hb = M.hullBox, hullFlag = M.hullFlag, txy = M.triXY;
+  var zPts = crouch ? [Z + 20, Z + 38] : [Z + 20, Z + 44, Z + 56];
+  var checkedH = {}, checkedT = {};
+  for(var jb = j0; jb <= j1; jb++) for(var ib = i0; ib <= i1; ib++){
+    var bIdx = jb * BN + ib;
+    var lh = M.bHull[bIdx] || [];
+    for(var n = 0; n < lh.length; n++){
+      var hh = lh[n]; if(checkedH[hh] || !(hullFlag[hh] & 2)) continue;
+      checkedH[hh] = 1;
+      var q6 = hh*6;
+      if(hb[q6] > X + r || hb[q6+3] < X - r || hb[q6+1] > Y + r || hb[q6+4] < Y - r) continue;
+      var pl = M.nHullPl && M.nHullPl[hh];
+      if(!pl){ pl = []; for(var q = M.hullOff[hh]; q < M.hullOff[hh+1]; q++) pl.push(M.hullP[q*4], M.hullP[q*4+1], M.hullP[q*4+2], M.hullP[q*4+3]);
+        m3BevelPush(pl, hb[q6], hb[q6+1], hb[q6+2], hb[q6+3], hb[q6+4], hb[q6+5]); if(M.nHullPl) M.nHullPl[hh] = pl; }
+      for(var zi = 0; zi < zPts.length; zi++){
+        if(zPts[zi] >= hb[q6+2] - r && zPts[zi] <= hb[q6+5] + r && m3InsideHull(pl, X, Y, zPts[zi], r)) return true;
+      }
+    }
+    var lt = (M.bTri && M.bTri[bIdx]) || [];
+    for(var ti = 0; ti < lt.length; ti++){
+      var tk = lt[ti]; if(checkedT[tk]) continue;
+      checkedT[tk] = 1;
+      var k4 = tk * 4;
+      if(txy && (txy[k4] > X + r || txy[k4+1] < X - r || txy[k4+2] > Y + r || txy[k4+3] < Y - r)) continue;
+      var tp = m3TriPl(M, tk);
+      if(!tp) continue;
+      for(var zt = 0; zt < zPts.length; zt++){
+        if(m3InsideHull(tp, X, Y, zPts[zt], r - 2)) return true;
+      }
+    }
+  }
+  var FL = M.fill || [];
+  for(var fi = 0; fi < FL.length; fi++){
+    var F = FL[fi], bx = F.box;
+    if(bx[0] > X + r || bx[3] < X - r || bx[1] > Y + r || bx[4] < Y - r) continue;
+    var pf = F.pl;
+    if(!pf){ pf = []; F.p.forEach(function(p){ pf.push(p[0], p[1], p[2], p[3]); }); m3BevelPush(pf, bx[0], bx[1], bx[2], bx[3], bx[4], bx[5]); F.pl = pf; }
+    for(var zf = 0; zf < zPts.length; zf++){
+      if(zPts[zf] >= bx[2] - r && zPts[zf] <= bx[5] + r && m3InsideHull(pf, X, Y, zPts[zf], r)) return true;
+    }
+  }
+  return false;
+}
 function m3BevelPush(pl, x0, y0, z0, x1, y1, z1){ pl.push(1, 0, 0, x1, -1, 0, 0, -x0, 0, 1, 0, y1, 0, -1, 0, -y0, 0, 0, 1, z1, 0, 0, -1, -z0); }
 // отрезок центра A + t·D против выпуклого объёма (плоскости [nx, ny, nz, d] подряд, внутри — n·x ≤ d), каждая отодвинута на опору
 // кубика r → [t, nx, ny, nz] (плоскость входа) или null
@@ -518,7 +575,18 @@ function m3MatchRelease(){ var M = typeof M3 !== "undefined" ? M3 : null; if(M &
 // M3_TRIPL_MAX записями (полное — очищается, как PATHQ). Плоскости — функция неизменного треугольника, пересчёт даёт те же биты: на игру
 // предел не влияет (проектное число размера памяти, не поведения; отпечатки — rebuild/R6_R7.md)
 var M3_TRIPL_MAX = 65536;
-function m3TriPl(M, k){ var p = M.nTriPl.get(k); if(p === undefined){ p = m3TriPlanes(M.tri, k*9); if(M.nTriPl.size >= M3_TRIPL_MAX) M.nTriPl.clear(); M.nTriPl.set(k, p); } return p; }
+function m3TriPl(M, k){
+  var p = M.nTriPl.get(k);
+  if(p === undefined){
+    p = m3TriPlanes(M.tri, k*9);
+    if(M.nTriPl.size >= M3_TRIPL_MAX){
+      var nDrop = 0;
+      for(var dk of M.nTriPl.keys()){ M.nTriPl.delete(dk); if(++nDrop >= 8192) break; }
+    }
+    M.nTriPl.set(k, p);
+  }
+  return p;
+}
 // треугольник (вершины T[o..o+8]) как пластина: плоскость с двух сторон, рёбра, охват → как m3BoxPlanes
 function m3BoxTri(T, o, ax, ay, az, dx, dy, dz, r){ var pl = m3TriPlanes(T, o); return pl ? m3BoxPlanes(pl, ax, ay, az, dx, dy, dz, r) : null; }
 // Точный 13-осевой SAT для swept AABB (±r) против треугольника (v0, v1, v2):

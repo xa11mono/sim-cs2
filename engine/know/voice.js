@@ -1,4 +1,4 @@
-// [хозяева: teamChannel, teamDeath, teamHeardToIntel, teamNotice, teamTick] ======================= ВОЙС КОМАНДЫ (v241, из переделки 12_team.js) =======================
+// [хозяева: teamChannel, teamDeath, teamHeardToIntel, teamNotice, teamTick, teamVoiceFlushPlan] ======================= ВОЙС КОМАНДЫ (v241, из переделки 12_team.js) =======================
 // Одно место на «что команда сказала друг другу» (docs/BRAIN.md (историческое, дизайн Этапа 2), раздел 3; шаг 3 PROMPTS.md).
 // Слияние знания ботов — ТОЛЬКО через произнесённое: бот решает сказать по своему b.know
 // (09_knowledge.js), фраза ждёт реакции и своей очереди в канале, звучит какое-то время, и
@@ -144,15 +144,26 @@ function teamNotice(b){
     // не менялось, ротации не было) откуда кинули гранату — тоже «слышу врага там»: говорится в войс и идёт в знание команды
     if(s.kind !== "steps" && s.kind !== "water" && s.kind !== "shots" && s.kind !== "nade" && s.kind !== "hit" && s.kind !== "hurt") continue;
     if(!s.zone) continue;
-    // шумит тот, кого я сейчас вижу, — про него уже «see»
+    // шумит тот, кого я вижу или видит радар команды — про него уже есть «see»
     var vis = (b._visible || []).some(function(e){ return DM.hypot(e.x-s.x, e.y-s.y) <= s.err + 30; });
+    if(!vis && K && K.enemies){
+      for(var vid in K.enemies){
+        var Bv = K.enemies[vid];
+        if(Bv && Bv.visible && Bv.last && DM.hypot(Bv.last.x - s.x, Bv.last.y - s.y) <= s.err + 120 &&
+           (Bv.last.z == null || s.z == null || typeof navSameFloorZ !== "function" || navSameFloorZ(Bv.last.z, s.z, 128))){
+          vis = true; break;
+        }
+      }
+    }
     if(vis) continue;
     // тот же шум продолжается (стрельба, бег) — сказал один раз; снова — только после
-    // паузы TEAM.board без звуков в этой и соседних зонах — или когда по слуху их стало больше; обстрел себя (hit) — всегда срочно
+    // паузы TEAM.board без звуков в этой зоне — или когда по слуху их стало больше; обстрел себя (hit) — всегда срочно
     var near = teamNear(s.zone), quietFor = Infinity, told = 0;
-    near.forEach(function(z){ var t = V.heardAt[z]; if(t !== undefined){ quietFor = Math.min(quietFor, tick - t.tick); told = Math.max(told, t.n); } });
-    // больше, чем их живых (киллфид видят все), — не бывает
-    var n = Math.min(aliveCount(b.team === "CT" ? "T" : "CT"), knowSources(K, function(h){ return near.indexOf(h.zone) >= 0; }, KNOW.srcSec).length);
+    var vt0 = V.heardAt[s.zone]; if(vt0 !== undefined){ quietFor = Math.min(quietFor, tick - vt0.tick); told = Math.max(told, vt0.n); }
+    // считаем разные источники именно в s.zone (или на границе перехода <= 160 px), не плюсуя далёкие соседние зоны
+    var n = Math.min(aliveCount(b.team === "CT" ? "T" : "CT"), knowSources(K, function(h){
+      return h.zone === s.zone || (near.indexOf(h.zone) >= 0 && DM.hypot(h.x - s.x, h.y - s.y) <= 160);
+    }, KNOW.srcSec).length);
     if(n <= 0 && s.kind === "hit") n = 1;
     if(n <= 0) continue;
     var again = quietFor < teamSec(TEAM.board);
@@ -265,18 +276,24 @@ function teamChannel(T){
   if(S && tick >= S.end){
     T.speaking = null;
     var m = S.msg;
-    if(m.kind === "plant" || m.kind === "defuse") T.threats[m.kind] = {tick: tick, by: m.by};
-    else if(m.zone && m.kind !== "death" && m.kind !== "script"){   // «дым там» — не угроза на доске
-      var t = T.threats[m.zone], fresh = t && tick - t.tick <= teamSec(TEAM.board);
-      T.threats[m.zone] = {count: Math.max(m.count || 0, fresh ? t.count || 0 : 0), awp: !!m.awp || (fresh && t.awp),
-                           tick: tick, by: m.by, kind: m.kind, sound: m.sound || (fresh && t.sound) || null};
+    var deadIds = m.ids && m.ids.length && !m.ids.some(function(id){ var e = teamBot(id); return e && e.alive; });
+    var deadHear = m.kind === "hear" && m.zone && teamHeardDied(T.team, m);
+    if(!deadIds && !deadHear){
+      if(m.kind === "plant" || m.kind === "defuse") T.threats[m.kind] = {tick: tick, by: m.by};
+      else if(m.zone && m.kind !== "death" && m.kind !== "script"){   // «дым там» — не угроза на доске
+        var t = T.threats[m.zone], fresh = t && tick - t.tick <= teamSec(TEAM.board);
+        T.threats[m.zone] = {count: Math.max(m.count || 0, fresh ? t.count || 0 : 0), awp: !!m.awp || (fresh && t.awp),
+                             tick: tick, by: m.by, kind: m.kind, sound: m.sound || (fresh && t.sound) || null};
+      }
+      // (этап 3, P2-2) «флешу!» — кто дослушал до хлопка, знает и отворачивается (detonate)
+      if(m.kind === "flash" && m.nade){ m.nade.warned = m.nade.warned || {}; mates.forEach(function(o){ if(o.alive && o.id !== m.by) m.nade.warned[o.id] = tick; }); }
+      mates.forEach(function(o){ if(o.alive && o.id !== m.by) knowCall(o, m); });
+      knowCall(teamAgent(T.team), m);   // (этап 2, P1-2) договорённое — в знание команды
+      teamHeardToIntel(T.team, m);
+      if(m.kind !== "death" && (typeof aliveCount !== "function" || aliveCount(T.team) > 1)){
+        voiceFeed(T.team, m.by, m.text, VOICE_KIND[m.kind] || "plan");
+      }
     }
-    // (этап 3, P2-2) «флешу!» — кто дослушал до хлопка, знает и отворачивается (detonate)
-    if(m.kind === "flash" && m.nade){ m.nade.warned = m.nade.warned || {}; mates.forEach(function(o){ if(o.alive && o.id !== m.by) m.nade.warned[o.id] = tick; }); }
-    mates.forEach(function(o){ if(o.alive && o.id !== m.by) knowCall(o, m); });
-    knowCall(teamAgent(T.team), m);   // (этап 2, P1-2) договорённое — в знание команды
-    teamHeardToIntel(T.team, m);
-    voiceFeed(T.team, m.by, m.text, VOICE_KIND[m.kind] || "plan");
   }
   if(T.speaking || !T.queue.length) return;
   // кто следующий: срочное — первым, дальше по порядку
@@ -359,6 +376,22 @@ function teamTick(){
   });
   teamChannel(teamOf("T"));
   teamChannel(teamOf("CT"));
+}
+function teamVoiceFlushPlan(team){
+  var T = teamOf(team);
+  if(T && Array.isArray(T.queue)){
+    for(var qi = T.queue.length - 1; qi >= 0; qi--){
+      var m = T.queue[qi];
+      if(m && (m.kind === "igl" || m.kind === "script")) T.queue.splice(qi, 1);
+    }
+  }
+  bots.forEach(function(b){
+    if(b.team !== team || !b.voice || !Array.isArray(b.voice.pending)) return;
+    for(var pi = b.voice.pending.length - 1; pi >= 0; pi--){
+      var pm = b.voice.pending[pi];
+      if(pm && (pm.kind === "igl" || pm.kind === "script")) b.voice.pending.splice(pi, 1);
+    }
+  });
 }
 function voiceRoundReset(b){ b.voice = null; }
 

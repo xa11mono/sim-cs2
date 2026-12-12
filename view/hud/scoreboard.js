@@ -54,12 +54,11 @@ function sbSubUpdate(rtLeft, reg){
     return;
   }
   if(roundState === "ending"){
-    var w2 = (typeof RC_HALF !== "undefined" && RC_HALF) ? null : (scoreboardUpdate._lastWin || null);
-    var txt = w2 ? (TEAM_NAME[w2] + " ВЗЯЛИ РАУНД") : "РАУНД ЗАВЕРШЁН";
-    if(typeof RC_HALF !== "undefined" && RC_HALF) txt = "СМЕНА СТОРОН · ПЕРЕРЫВ";
-    var lg2 = w2 && TEAM_LOGO[w2] ? '<img alt="" src="'+TEAM_LOGO[w2]+'">' : "";
-    var rem = 1 - (simTime - roundEndTime)/Math.max(0.5, ROUND_RESTART_DELAY_SEC);
-    sbSubSet(sub, "sb-sub on" + (w2 ? " win-"+w2.toLowerCase() : ""), lg2 + "<span>"+txt+"</span>", rem);
+    if(typeof RC_HALF !== "undefined" && RC_HALF){
+      sbSubSet(sub, "sb-sub on", "<span>СМЕНА СТОРОН · ПЕРЕРЫВ</span>", null);
+    } else {
+      domClass(sub, "sb-sub"); domHtml(sub, "");
+    }
     return;
   }
   var toNow = typeof TO_NOW !== "undefined" ? TO_NOW : null;
@@ -152,8 +151,6 @@ function scoreboardUpdate(rtLeft){
     domText($("sbClWho"), nick(cb.id)); hudRoll($("sbClN"), foeN);
   } else if(sb.classList.contains("cl")) sb.classList.remove("cl", "duel");
   var rcEl = $("roundCard"); if(rcEl && roundState !== "ending" && rcEl.className) rcEl.className = "";
-  var rcN = $("rcNext");
-  if(rcN && roundState === "ending") rcN.style.transform = "scaleX("+Math.max(0, Math.min(1, 1 - (simTime - roundEndTime)/ROUND_RESTART_DELAY_SEC)).toFixed(3)+")";
   domText($("sbMatch"), "матч № "+matchNum);
   if(!WARM.on){
     var rTxt = isBlastHud() ? (ot ? ("ОТ "+ot+" · Р"+Math.max(1, roundNum)) : ("РАУНД "+Math.max(1, roundNum)+" / "+reg)) : ("РАУНД "+Math.max(1, roundNum));
@@ -196,7 +193,8 @@ var PL_ICON = {
 // (v290) бомба и гранаты в панелях игроков — иконки CS из набора киллфида (HE, молотов, флешка — владельца; бомба — KF_ICON.C4).
 // Остальные (смок, броня, шлем, кит) — пока свои, владелец пришлёт иконки CS
 function plKf(key){ var ic = KF_ICON[key]; return ic ? '<svg class="kf" viewBox="'+ic.vb+'">'+ic.svg+'</svg>' : ""; }
-PL_ICON.c4 = plKf("C4"); PL_ICON.flash = plKf("flash"); PL_ICON.he = plKf("HE"); PL_ICON.molly = plKf("MOLOTOV"); PL_ICON.inc = plKf("INC");
+function plNade(key){ var ic = typeof NADE_ICON !== "undefined" && NADE_ICON ? NADE_ICON[key] : null; return ic ? '<svg class="kf" viewBox="'+ic.vb+'">'+ic.svg+'</svg>' : ""; }
+PL_ICON.c4 = plKf("C4"); PL_ICON.smoke = plNade("smoke") || PL_ICON.smoke; PL_ICON.flash = plNade("flash") || plKf("flash"); PL_ICON.he = plNade("he") || plKf("HE"); PL_ICON.molly = plNade("molly") || plKf("MOLOTOV"); PL_ICON.inc = plNade("inc") || plKf("INC");
 var plSelected = null;
 // (v262) номер — тот же, что в кружке игрока на радаре (pnum)
 function plNum(b){ return pnum(b.id); }
@@ -448,7 +446,11 @@ function playersUpdate(){
     mates.forEach(function(b, i){ plCardUpdate(el._cards[i], b); });
   });
   var f = document.getElementById("plFocus"), b = plSelected && teamBot(plSelected);
-  if(!b || !b.alive){ plSelected = null; domClass(f, ""); var ph0 = document.getElementById("pfPhoto"); if(ph0) ph0.dataset.id = ""; return; }
+  if(!b || !b.alive){
+    var keepSel = !!(b && typeof LOOKDBG !== "undefined" && LOOKDBG && LOOKDBG.on);
+    if(!keepSel) plSelected = null;
+    domClass(f, ""); var ph0 = document.getElementById("pfPhoto"); if(ph0) ph0.dataset.id = ""; return;
+  }
   var cls = "show "+b.team.toLowerCase()+(f.classList.contains("pop") ? " pop" : "")+(f.classList.contains("sw") ? " sw" : "");
   if(f.className !== cls) f.className = cls;
   var ph = document.getElementById("pfPhoto"), nid = nick(b.id);
@@ -534,6 +536,8 @@ function hudStyleSet(mode, silent){
   if(bEx) bEx.addEventListener("click", function(){ hudStyleSet("base"); });
   var bp = document.getElementById("btnBlastPause");
   if(bp) bp.addEventListener("click", function(){ var p0 = document.getElementById("btnPause"); if(p0) p0.click(); });
+  var b3b = document.getElementById("btnBlast3d");
+  if(b3b) b3b.addEventListener("click", function(){ var b3 = document.getElementById("btn3d"); if(b3) b3.click(); });
   var ca = document.getElementById("chkBlastAds");
   if(ca){
     try{ if(localStorage.getItem("sim-blast-ads") === "0") ca.checked = false; }catch(e){}

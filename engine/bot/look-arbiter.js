@@ -14,7 +14,8 @@ var LOOK_LEVEL = {
   fight:  11,  // бой: свой закреплённый контакт ≤ 1 с, спам в смок, тиммейт попросил держать второй угол
   sound:  10,  // свои уши ≤ 1 с (шаги, выстрел, граната рядом), убили тиммейта рядом ≤ 3 с (киллфид + радар)
   team:    9,  // команда знает сейчас (видят / слышат / сказали ≤ 1 с)
-  jump:    8,  // (v548) прыжок через щель: к отталкиванию — по направлению прыжка, в полёте — по дуге к приземлению (углы из демок)
+  lineup: 10.5, // прицеливание на установленной точке лайнапа про (выше звуков/команды, ниже прямого боя)
+  jump:    6.5, // прыжок через щель/ящик ниже angle, не перебивает рабочий угол и не обходит lookWallClose
   angle:   7,  // мой угол: поручен задачей (роум-чек, фейк-дефуз, проверяемый проход) или выдан делёжом команды (lookPlan);
                // последняя позиция врага (1–8 с) и контакт старше 1 с — веса внутри дележа, чтобы чередовались с открытыми углами
   corner:  6,  // угол по пути, за которым может быть враг (prePeekTick)
@@ -92,7 +93,7 @@ function lookKnowPt(b, q, zb, mates, moving){
     // У предполагаемого выхода видна только нижняя часть. Проверяем
     // соседний угол подхода на уровне головы, пока противник не виден.
     var edge = lookControlPoint(b,cornerLook(b,q));
-    if(edge?.aimHeight === VIS_EYE.stand - 2) pt = edge;
+    if(edge?.aimHeight === VIS_EYE.stand - 2 && _angOff(DM.atan2(edge.y - b.y, edge.x - b.x), za) <= 1.2) pt = edge;
   }
   // (v281) видимой точки нет — место, где враг на своём пути зайдёт в мою зону
   if(!pt){ var wq0 = lookKnowPath(b, q);
@@ -130,16 +131,17 @@ function lookKnowCands(b){
   if(b._flashDodge && tick < b._flashDodge.until && b._flashDodge.pt && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "flash-dodge", pt: b._flashDodge.pt, sc: 6});
   if(b._coverDir && tick < b._coverDir.until && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "cover", pt: cornerLook(b, b._coverDir.pt) || b._coverDir.pt, sc: 1});
   if(b._spam && tick < b._spam.until) out.push({lvl: LOOK_LEVEL.fight, kind: "spam", pt: b._spam.pt, sc: (b._spam.wb || b._spam.urgent) ? 8 : 2});
-  if(lookContactFresh(b) && !ignoredShooter(b, b._contact.id)){
+  if(lookContactFresh(b) && !(b._contact && b._contact.id && typeof teamBot === "function" && teamBot(b._contact.id) && !teamBot(b._contact.id).alive) && !ignoredShooter(b, b._contact.id)){
     var cAim = (b._lastEnemyAim && b._lastEnemyAim.id === b._contact.id && tick - b._lastEnemyAim.at <= LOOK_FRESH) ? b._lastEnemyAim.aimH : undefined;
     add(LOOK_LEVEL.fight, "contact", {x: b._contact.x, y: b._contact.y, z: b._contact.z, aimHeight: cAim, id: b._contact.id, age: 0, commit: true}, 3);
   }
   // свои уши ≤ 1 с; взрыв HE уже прошёл, а на ходу дальние выстрелы (>520 open / 360 wall) остаются в памяти и не срывают угол (corner/look)
   var hs = b.heardSound;
+  var hsAlive = !hs || !hs.src || hs.src === "?" || (typeof teamBot !== "function" || !teamBot(hs.src) || teamBot(hs.src).alive);
   var hsShotOk = !hs || hs.kind !== "shots" || !moving || DM.hypot(hs.x - b.x, hs.y - b.y) <= (hs.occl ? 360 : 520);
   // прямой обстрел/попадание по боту (hit) и свежее ранение никогда не подавляются noticeShooter
   var hitHs = !!(hs && hs.kind === "hit");
-  if(hs && !hearIsNadeObj(hs) && hsShotOk && tick - hs.tick <= LOOK_FRESH && !(hs.kind === "shots" && !noticeShooter(b, hs.src))){
+  if(hs && hsAlive && !hearIsNadeObj(hs) && hsShotOk && tick - hs.tick <= LOOK_FRESH && !(hs.kind === "shots" && !noticeShooter(b, hs.src))){
     add(LOOK_LEVEL.sound, "sound", {x: hs.x, y: hs.y, z: hs.z, occl: !!hs.occl, age: tick - hs.tick, directHit: hitHs}, hitHs ? 3 : (hs.kind === "nade" ? LOOK.freshK : 1));
   }
   if(!(hitHs && tick - hs.tick <= LOOK_FRESH) && b._hurtT && tick - b._hurtT <= LOOK_FRESH && b._hurtFrom && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная"){
@@ -151,7 +153,13 @@ function lookKnowCands(b){
     if(s.type !== "died" || s.id === b.id) continue;
     var kbD = s.kid && typeof teamBot === "function" ? teamBot(s.kid) : null;
     if(kbD && !kbD.alive) continue;
-    if(DM.hypot(s.x-b.x, s.y-b.y) >= FB.deathR || polyLen(pathPts(b.x, b.y, s.x, s.y, b.z)) >= FB.deathR) continue;
+    if(DM.hypot(s.x-b.x, s.y-b.y) >= FB.deathR) continue;
+    var dpK = matchNum + ":" + roundNum + "|" + s.id + "@" + s.tick + "|" + Math.round(b.x/24) + "," + Math.round(b.y/24) + "," + Math.round((b.z||0)/24);
+    var dpRoot = _POSL.__dpath || (_POSL.__dpath = {});
+    var dpC = dpRoot[b.id] || (dpRoot[b.id] = {n: 0, m: {}});
+    if(dpC.n > 32){ dpC = dpRoot[b.id] = {n: 0, m: {}}; }
+    if(!(dpK in dpC.m)){ dpC.m[dpK] = polyLen(pathPts(b.x, b.y, s.x, s.y, b.z)); dpC.n++; }
+    if(dpC.m[dpK] >= FB.deathR) continue;
     var txD = s.kx, tyD = s.ky, tzD = s.kz, hasKillerPos = (txD != null && tyD != null);
     if(!hasKillerPos && s.kid){
       var klD = BLk[s.kid];
@@ -204,11 +212,12 @@ function lookAngleCand(b, moving){
     var check=lookControlPoint(b,b.post.look);
     if(check) return {lvl:LOOK_LEVEL.angle,kind:"post",pt:check,sc:1};
   }
-  if(!moving && b.atPost && b.post && b.post.tag === "ambush" && b.post.look && (!b._lkPick || !b._lkPick.fresh)){
+  var freshNearSnd = typeof threatSounds === "function" && threatSounds(b, 2*TICK_HZ).some(function(sn){ return sn && DM.hypot(sn.x - b.x, sn.y - b.y) <= 600; });
+  if(!moving && !freshNearSnd && b.atPost && b.post && (b.post.tag === "ambush" || b.post.tag === "probeHide") && b.post.look && (!b._lkPick || !b._lkPick.fresh)){
     var aCheck = lookResolvePt(b, b.post.look);
     if(aCheck && DM.hypot(aCheck.x - b.x, aCheck.y - b.y) >= 50) return {lvl: LOOK_LEVEL.angle, kind: "post", pt: aCheck, sc: 1};
   }
-  if(!moving && b.atPost && b.post?.setupLook && b.post.look && (!b._lkPick || (!b._lkPick.fresh && b._lkPick.sc < LOOK.claimMin))){
+  if(!moving && !freshNearSnd && b.atPost && b.post?.setupLook && b.post.look && (!b._lkPick || (!b._lkPick.fresh && b._lkPick.sc < LOOK.claimMin))){
     var sCheck = lookControlPoint(b, b.post.look) || lookControlPoint(b, appearFrom(b, b.post.look)) || lookControlPoint(b, cornerLook(b, b.post.look));
     if(sCheck && DM.hypot(sCheck.x - b.x, sCheck.y - b.y) >= 75) return {lvl: LOOK_LEVEL.angle, kind: "post", pt: sCheck, sc: 1};
   }
@@ -220,7 +229,8 @@ function lookAngleCand(b, moving){
   // Согласовано со сбросом в smoothLookFilter: отход (repos, flee, save), свежая угроза, подход к посту (< 100 px) и торможение — исключения.
   var nearPostLa = !!(b.post && DM.hypot(b.post.x - b.x, b.post.y - b.y) < 100);
   var slowTurnLa = (b.curSpeed || 0) < SPEED * 0.45;
-  if(moving && !(nearPostLa || slowTurnLa) && !(b.post && taskProp(b.post.tag, "lookAlongRetreat")) && !(b.lastIntel && tick - b.lastIntel.tick < CAUTION_TICKS) && !(b._lkPick && b._lkPick.fresh) &&
+  var activeThreatLa = !!(b._contact && tick < b._contact.until) || !!(b.heardSound && !hearIsNadeObj(b.heardSound) && tick - b.heardSound.tick < CAUTION_TICKS);
+  if(moving && !(nearPostLa || slowTurnLa || activeThreatLa) && !(b.post && taskProp(b.post.tag, "lookAlongRetreat")) && !(b.lastIntel && tick - b.lastIntel.tick < CAUTION_TICKS) && !(b._lkPick && b._lkPick.fresh) &&
      _angOff(DM.atan2(b._lkPt.y-b.y, b._lkPt.x-b.x), lookHeading(b)) > 1.9) return null;
   // Пока бот контролирует ту же область, видимая точка удержания
   // остаётся кандидатом и при перестроении точки зоны из нового места.
@@ -242,12 +252,12 @@ function lookAngleCand(b, moving){
        !reachPossible(b.team,j) || uncheckedW(b.team,j)<1) return null;
   }
   if(!pt) pt=lookResolvePt(b,b._lkPt);
-  if(pt && !(!moving && b.atPost && b.post && b.post.tag === "ambush" && b.post.look && (!b._lkPick || !b._lkPick.fresh) &&
+  if(pt && !(!moving && b.atPost && b.post && (b.post.tag === "ambush" || b.post.tag === "probeHide") && b.post.look && (!b._lkPick || !b._lkPick.fresh) &&
      _angOff(DM.atan2(pt.y-b.y, pt.x-b.x), DM.atan2(b.post.look.y-b.y, b.post.look.x-b.x)) > 1.65)){
     return {lvl:LOOK_LEVEL.angle,kind:"look",pt:pt,sc:1,plan:b._lkPick};
   }
   if(b._lkC && b._lkC.length){
-    var ambAng = (!moving && b.atPost && b.post && b.post.tag === "ambush" && b.post.look) ? DM.atan2(b.post.look.y-b.y, b.post.look.x-b.x) : null;
+    var ambAng = (!moving && b.atPost && b.post && (b.post.tag === "ambush" || b.post.tag === "probeHide") && b.post.look) ? DM.atan2(b.post.look.y-b.y, b.post.look.x-b.x) : null;
     var fbCands = b._lkC.slice().sort(function(a, c){ return c.sc - a.sc; });
     for(var fi = 0; fi < fbCands.length; fi++){
       var fc = fbCands[fi];
@@ -320,7 +330,7 @@ function lookTrace(b, R){
 }
 function lookResolve3D(b, pt){
   if(!pt || !b) return pt;
-  if(pt._vis3d && pt.z != null && pt.aimHeight != null) return pt;
+  if(pt._vis3d && (pt._lineupPitch != null || (pt.z != null && pt.aimHeight != null))) return pt;
   var ctrl = typeof lookControlPoint === "function" ? lookControlPoint(b, pt) : null;
   if(ctrl) return {x: ctrl.x, y: ctrl.y, z: ctrl.z, aimHeight: pt.aimHeight != null ? pt.aimHeight : ctrl.aimHeight, _vis3d: true};
   var z = pt.z;
@@ -346,6 +356,22 @@ function lookArbiterR(b){
     }
   }
   var jl = jumpLook(b); if(jl) C.push(jl);
+  if(!b._sawEnemy && b.nadeTask && b.nadeTask.from){
+    var ntL = b.nadeTask;
+    var dLu = DM.hypot(ntL.from.x - b.baseX, ntL.from.y - b.baseY);
+    var tolLu = (ntL.posTolPx > 0) ? Math.max(12, ntL.posTolPx) : LU_AT;
+    var zLuOk = ntL.from.z == null || b.z == null || navSameFloorZ(b.z, ntL.from.z, 36);
+    var atLu = zLuOk && (dLu <= tolLu || (b.atPost && b.post && taskProp(b.post.tag, "lineupTask") && dLu <= 24));
+    if(atLu){
+      var aimRad = ntL.aimYaw != null ? (-ntL.aimYaw * Math.PI / 180) : DM.atan2(ntL.y - b.y, ntL.x - b.x);
+      var pitLu = ntL.aimPitch != null ? ntL.aimPitch : null;
+      if(pitLu != null){ if(pitLu > 90) pitLu -= 360; else if(pitLu < -90) pitLu += 360; }
+      C.push({
+        lvl: LOOK_LEVEL.lineup, kind: "lineup", sc: 1,
+        pt: { x: b.x + DM.cos(aimRad) * 300, y: b.y + DM.sin(aimRad) * 300, z: b.z, aimHeight: VIS_EYE.stand - 2, _vis3d: true, _lineupPitch: pitLu }
+      });
+    }
+  }
   var best = null;
   C.forEach(function(c){ if(c.pt && (!best || c.lvl > best.lvl || c.lvl === best.lvl && c.sc > best.sc)) best = c; });
   var bestPt = best ? lookResolve3D(b, best.pt) : null;
@@ -433,10 +459,10 @@ function lookFilter(b, look, LD){
   if(ordinary && (!look || !look._vis3d || wallClose)){
     var wla = look ? DM.atan2(look.y-b.y, look.x-b.x) : (!(b.curSpeed > 15*SPD_K) && b.facing !== undefined ? b.facing : null);
     if(wla !== null && (wallClose || (!look && lookWallClose(b, {x:b.x+DM.cos(wla)*120, y:b.y+DM.sin(wla)*120})) || flatWallAhead(b, wla, 72))){
-      var wal = lookControlPoint(b,openDirNear(b,wla));
+      var wal = lookControlPoint(b,openDirNear(b,wla)) || (look ? lookControlPoint(b, cornerLook(b, look)) : null);
       if(wal) wal._vis3d = true;
       look = wal || null;
-      if(wal) lookReasonSet(b, (b.lookReason||"") + "+open");
+      if(wal) lookReasonSet(b, b.lookReason && String(b.lookReason).indexOf("open") >= 0 ? b.lookReason : "open");
       if(LD) LD.steps.push(wal ? "стена в 72 px — повернул на открытое" : "стена в 72 px — открытого нет");
     }
   }
@@ -469,6 +495,6 @@ function threatEntrances(team, center, r){
   return E;
 }
 function lookClearLand(b){ b._land = null; }
-function lookArbiterRoundReset(b){ lookReasonSet(b, null); b._lvc = null; b._land = null; b._lastEnemyAim = null; if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); }
+function lookArbiterRoundReset(b){ lookReasonSet(b, null); b._lvc = null; b._land = null; b._lastEnemyAim = null; if(typeof _POSL !== "undefined" && _POSL.__dpath) delete _POSL.__dpath[b.id]; if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); }
 
 

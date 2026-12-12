@@ -11,7 +11,12 @@ var VT = {a: null, b: null, img: null, key: null, step: 6, ms: 0}, VT_PICK_R = 1
 function vtOn(){ return !!(chkVis && chkVis.checked); }
 function vtSees(ax, ay, aC, bx, by, bC, az, bz){
   var p = visParts(ax, ay, aC, bx, by, bC, true, az, bz);
-  if((p.head || p.body) && smokeBlocks(ax, ay, bx, by)) return {head: false, body: false};
+  if(p.head || p.body){
+    var za = visFloorAt(ax, ay, az) + (aC ? VIS_EYE.crouch : VIS_EYE.stand);
+    var fb = visFloorAt(bx, by, bz);
+    var zb = fb + (p.head ? (bC ? VIS_HEAD.crouch : VIS_HEAD.stand) : (bC ? VIS_BODY.crouch[0] : VIS_BODY.stand[0]));
+    if(smokeBlocks(ax, ay, bx, by, za, zb)) return {head: false, body: false};
+  }
   return p;
 }
 function vtCompute(){
@@ -25,7 +30,8 @@ function vtCompute(){
     if(M){ if(m3FloorKinds(M, x, y).indexOf(1) < 0) continue; }   // (А5) не пол, куда можно дойти пешком (этажи геометрии)
     else { var k = Math.floor(y / VIS_CELL)*W + Math.floor(x / VIS_CELL);
       if(F[k] === -Infinity || S[k] > F[k] + VIS_FLOOR_EPS + 1) continue; }   // не пол (стена, пустота; верх укрытия — пол, если на нём навмеш)
-    var s = vtSees(A.x, A.y, false, x, y, false, A.z), c = vtSees(A.x, A.y, true, x, y, false, A.z);
+    var bz = visFloorAt(x, y, A.z);
+    var s = vtSees(A.x, A.y, false, x, y, false, A.z, bz), c = vtSees(A.x, A.y, true, x, y, false, A.z, bz);
     var vs = s.head || s.body, vc = c.head || c.body; if(!vs && !vc) continue;
     var col = vs && vc ? [70, 220, 90] : (vs ? [250, 205, 40] : [70, 170, 250]), o = (j*n + i)*4;
     D[o] = col[0]; D[o+1] = col[1]; D[o+2] = col[2]; D[o+3] = 150;
@@ -48,7 +54,8 @@ function visToolDraw(){
   var S = view.scale;
   if(VT.a){
     if(VT.key !== vtKey()) vtCompute();
-    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(VT.img, 0, 0, 2048, 2048); ctx.restore();
+    var vtSpan = VT.img.width * VT.step;
+    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(VT.img, 0, 0, vtSpan, vtSpan); ctx.restore();
   }
   function mark(p, lbl, col){
     ctx.beginPath(); ctx.arc(p.x, p.y, 7/S, 0, Math.PI*2); ctx.fillStyle = col; ctx.fill();
@@ -119,10 +126,22 @@ var LD_WHY = {pro:"точка про: с этого места про смотр
 var LD_URG = ["спокойно — поворот плавный, угол держит ≥0,8 с", "тревога — быстрый поворот (свежий звук/инфа рядом)", "бой — без задержек"];
 function ldN(v, k){ return (v === undefined || v === null || !isFinite(v)) ? "—" : (+v).toFixed(k === undefined ? 2 : k); }
 function lookDbgPanel(force){
+  if(chkLookDbg){
+    LOOKDBG.on = !!chkLookDbg.checked;
+    lookDbgEl.style.display = LOOKDBG.on ? "block" : "none";
+  }
   if(!LOOKDBG.on) return;
   if(!force && nowTs - (lookDbgPanel._t || 0) < 200) return; lookDbgPanel._t = nowTs;
-  var b = lookDbgBot();
-  if(!b){ lookDbgEl.innerHTML = '<div class="ld-h">Разбор взгляда</div><div class="ld-s">Кликни по живому игроку на радаре или по его карточке.</div>'; return; }
+  var rawId = lookDbgId();
+  var rawB = rawId ? bots.filter(function(o){ return o.id === rawId; })[0] : null;
+  var b = rawB && rawB.alive ? rawB : null;
+  if(!b){
+    var msg = rawB && !rawB.alive
+      ? (String(nick(rawB.id)) + ' выбыл в этом раунде — разбор продолжится в следующем раунде (или кликни по другому живому игроку).')
+      : 'Кликни по живому игроку на радаре или по его карточке.';
+    lookDbgEl.innerHTML = '<div class="ld-h">Разбор взгляда</div><div class="ld-s">' + msg + '</div>';
+    return;
+  }
   var esc = function(t){ return String(t).replace(/[&<>]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]; }); };
   var L = b._ld || {}, P = b._ldPlan, h = [];
   if(!b._ld) h.push('<div class="ld-s ld-f">Данных ещё нет: запиши хотя бы один тик с включённой галочкой (сними паузу на миг).</div>');
@@ -145,9 +164,11 @@ function lookDbgPanel(force){
       (P.why.length ? '<div class="ld-f">' + P.why.map(esc).join('<br>') + '</div>' : '') + '</div>');
   } else if(rs && rs !== "look") h.push('<div class="ld-s ld-f">Оценка угроз сейчас не решает: взгляд задан причиной выше (она важнее). Варианты — на радаре, если были.</div>');
   var src = [], hs = b.heardSound;
-  if(hs && tick - hs.tick < 6*TICK_HZ) src.push((hs.team && hs.team !== b.team ? "слышал врага" : "слышал") + " (" + (hs.kind || "звук") + ") " + esc(calloutName(hs.x, hs.y)) + ' · <span class="ld-n">' + ((tick-hs.tick)/TICK_HZ).toFixed(1) + ' с</span>');
-  if(b.lastIntel && tick - b.lastIntel.tick < 10*TICK_HZ) src.push("инфа " + esc(calloutName(b.lastIntel.x, b.lastIntel.y)) + ' · <span class="ld-n">' + ((tick-b.lastIntel.tick)/TICK_HZ).toFixed(1) + ' с</span>');
-  var BL = kvLast(b.team); for(var e in BL){ var q = BL[e]; if(!q || tick - q.tick > 15*TICK_HZ) continue; var eb = bots.filter(function(o){ return o.id === e; })[0]; if(!eb || !eb.alive) continue;
+  var BL = kvLast(b.team), blKeys = Object.keys(BL), seenLive = b._visible || [];
+  var hsIsDup = !!(hs && (seenLive.some(function(e){ return e.alive && DM.hypot(e.x - hs.x, e.y - hs.y) < 160; }) || blKeys.some(function(ek){ var qk = BL[ek]; return qk && (qk.src === "spotted" || ek === hs.src) && DM.hypot(qk.x - hs.x, qk.y - hs.y) < 140; })));
+  if(hs && tick - hs.tick < 6*TICK_HZ && !hsIsDup) src.push((hs.team && hs.team !== b.team ? "слышал врага" : "слышал") + " (" + (hs.kind || "звук") + ") " + esc(calloutName(hs.x, hs.y)) + ' · <span class="ld-n">' + ((tick-hs.tick)/TICK_HZ).toFixed(1) + ' с</span>');
+  if(b.lastIntel && tick - b.lastIntel.tick < 10*TICK_HZ && !seenLive.some(function(e){ return e.id === b.lastIntel.id; })) src.push("инфа " + esc(calloutName(b.lastIntel.x, b.lastIntel.y)) + ' · <span class="ld-n">' + ((tick-b.lastIntel.tick)/TICK_HZ).toFixed(1) + ' с</span>');
+  for(var e in BL){ var q = BL[e]; if(!q || tick - q.tick > 15*TICK_HZ) continue; var eb = bots.filter(function(o){ return o.id === e; })[0]; if(!eb || !eb.alive) continue;
     src.push("команда " + (lkpWord(q) === "видели" ? "видела " : "слышала ") + esc(nick(e)) + " " + esc(calloutName(q.x, q.y)) + ' · <span class="ld-n">' + ((tick-q.tick)/TICK_HZ).toFixed(1) + ' с</span>'); }
   if(b._coverDir && tick < b._coverDir.until) src.push("просьба прикрыть угол " + esc(calloutName(b._coverDir.pt.x, b._coverDir.pt.y)));
   if(b._spam && tick < b._spam.until) src.push("простреливает смок → " + esc(calloutName(b._spam.pt.x, b._spam.pt.y)));
@@ -171,6 +192,10 @@ function lookDbgPanel(force){
   lookDbgEl.innerHTML = h.join('');
 }
 function lookDbgDraw(){
+  if(chkLookDbg){
+    LOOKDBG.on = !!chkLookDbg.checked;
+    if(lookDbgEl) lookDbgEl.style.display = LOOKDBG.on ? "block" : "none";
+  }
   if(!LOOKDBG.on) return;
   lookDbgPanel(false);
   var b = lookDbgBot(); if(!b) return;
@@ -236,9 +261,11 @@ function lookDbgDraw(){
   }
   var mark = function(p, col, t){ ctx.beginPath(); ctx.arc(p.x, p.y, 5*s1, 0, Math.PI*2); ctx.strokeStyle = col; ctx.lineWidth = 1.5*s1; ctx.stroke();
     ctx.font = (8*s1) + "px 'IBM Plex Mono',monospace"; ctx.textAlign = "left"; ctx.fillStyle = col; ctx.fillText(t, p.x + 7*s1, p.y + 3*s1); };
-  var hs = b.heardSound; if(hs && tick - hs.tick < 6*TICK_HZ) mark(hs, "#7fd0c0", "звук " + ((tick-hs.tick)/TICK_HZ).toFixed(1) + " с");
-  if(b.lastIntel && tick - b.lastIntel.tick < 10*TICK_HZ) mark(b.lastIntel, "#c9a0ff", "инфа " + ((tick-b.lastIntel.tick)/TICK_HZ).toFixed(1) + " с");
-  var BL = kvLast(b.team); for(var e in BL){ var q = BL[e]; if(!q || tick - q.tick > 15*TICK_HZ) continue; var eb = bots.filter(function(o){ return o.id === e; })[0]; if(!eb || !eb.alive) continue;
+  var hs = b.heardSound, BL = kvLast(b.team), blKeysD = Object.keys(BL);
+  var hsDupD = !!(hs && ((b._visible||[]).some(function(e){ return e.alive && DM.hypot(e.x - hs.x, e.y - hs.y) < 160; }) || blKeysD.some(function(ek){ var qk = BL[ek]; return qk && (qk.src === "spotted" || ek === hs.src) && DM.hypot(qk.x - hs.x, qk.y - hs.y) < 140; })));
+  if(hs && tick - hs.tick < 6*TICK_HZ && !hsDupD) mark(hs, "#7fd0c0", "звук " + ((tick-hs.tick)/TICK_HZ).toFixed(1) + " с");
+  if(b.lastIntel && tick - b.lastIntel.tick < 10*TICK_HZ && !(b._visible||[]).some(function(e){ return e.id === b.lastIntel.id; })) mark(b.lastIntel, "#c9a0ff", "инфа " + ((tick-b.lastIntel.tick)/TICK_HZ).toFixed(1) + " с");
+  for(var e in BL){ var q = BL[e]; if(!q || tick - q.tick > 15*TICK_HZ) continue; var eb = bots.filter(function(o){ return o.id === e; })[0]; if(!eb || !eb.alive) continue;
     mark(q, lkpWord(q) === "видели" ? "#f08a7a" : "#7fd0c0", lkpWord(q) + " №" + pnum(e) + " " + ((tick-q.tick)/TICK_HZ).toFixed(1) + " с"); }
   if(b._coverDir && tick < b._coverDir.until) mark(b._coverDir.pt, "#9fbf6a", "прикрыть");
   // взгляды тиммейтов — тонко (делёж углов)

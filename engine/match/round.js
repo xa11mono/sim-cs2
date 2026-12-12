@@ -201,6 +201,23 @@ function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
   payRoundEconomy(winner, reason);
   roundState = "ending";
   roundEndTime = simTime;
+  if(typeof beliefPurgeDead === "function") beliefPurgeDead();
+  bots.forEach(function(b){
+    if(!b || !b.alive) return;
+    engagementSetSawEnemy(b, false);
+    fightReset(b);
+    fightSetFc(b, null);
+    placeResetTask(b);
+    placeResetPost(b);
+    if(typeof routeDrop === "function") routeDrop(b, true);
+    taskSetAtPost(b, false);
+    bombActReset(b);
+    nadeCancel(b, "endround");
+    moveWaitPop(b, 0, undefined, "endround");
+    moveSetHold(b, null);
+    retakeSetSaveSpot(b, null);
+    roamSetRoamChecking(b, false);
+  });
   var why = reason === "time" ? " (время вышло)" : (reason === "bomb" ? " (взрыв)" : (reason === "defuse" ? " (дефуз)" : ""));
   logEvent("Раунд "+roundNum+" завершён"+(winner? " — победа "+winner+" ("+TEAM_NAME[winner]+")"+why : " — обе команды уничтожены")+". Счёт "+TEAM_NAME.CT+" (CT) "+score.CT+" : "+score.T+" "+TEAM_NAME.T+" (T)", true);
   var over = matchOverWith(roundNum, score.CT, score.T);
@@ -225,7 +242,7 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
   if(roundResetsGear(roundNum)){   // вторая половина / половина овертайма: деньги и оружие с нуля
     if(roundNum === HALF_ROUNDS+1) startHalf();
     else { startHalf(true); bots.forEach(function(b){
-    moveSetPhysicalMotion(b,null); economySetMoney(b, OT_MONEY); }); logEvent("Овертайм: половина — по $"+OT_MONEY, true); }
+    moveSetPhysicalMotion(b,null); economySetMoney(b, OT_MONEY); }); if(typeof ecoKnowReset === "function") ecoKnowReset(OT_MONEY); logEvent("Овертайм: половина — по $"+OT_MONEY, true); }
   }
   bots.forEach(function(b){
     var sp = b.spawnPt;
@@ -300,7 +317,7 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
 function roundSetState(s){ roundState = s; }
 function roundSetStart(time, tk){ roundStartTime = time; roundStartTick = tk; }
 function simTimeSet(v){ simTime = v; }
-function freezeFxReset(){ FREEZE_FX = []; }
+function freezeFxReset(){ if(typeof freezeDropFinalizeAll === "function") freezeDropFinalizeAll(); FREEZE_FX = []; }
 // (Р5, 26.11) конец загрузки ядра — одно место для страницы (view/app.js зовёт на прежнем месте) и для ядра без показа (tools/node):
 // начальные поля ботов (BOT_INIT — для freshMatch) и состояние после загрузки (MK_LOAD — для чистого старта следующих матчей, Т-2)
 var BOT_INIT = null;

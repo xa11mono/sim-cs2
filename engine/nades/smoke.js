@@ -136,13 +136,34 @@ function buyNades(b, type){
   if(type === "eco" || type === "force" || type === "half"){
     var TP = teamNadePlan(b.team, type === "eco" ? "eco" : "force")[b.id] || [];
     if(!b.nades) nadeSetNades(b, emptyNades());
-    var keepE = (type === "eco") ? fullNeed(b) - nextLossIncome(b.team) : -1e9;
+    var fullKeepNeed = fullNeed(b) - (b.team === "CT" && !b.helmet && typeof HELMET_UPGRADE === "number" ? HELMET_UPGRADE : 0);
+    var keepE = (type === "eco") ? fullKeepNeed - nextLossIncome(b.team) : -1e9;
     TP.forEach(function(t){
       var nt = isFireNade(t) ? fireNadeForTeam(b.team) : t, pr = nadePrice(nt, b.team), tot = nadeTotalCount(b.nades);
       var fullSlot = nt === "flash" ? b.nades.flash >= 2 : isFireNade(nt) ? fireNadeCount(b.nades) >= 1 : b.nades[nt] >= 1;
       if(tot >= 4 || fullSlot || b.money < pr || b.money - pr < keepE) return;
       economySetMoney(b, b.money - (pr)); nadeChangeStock(b.nades, nt, 1); npBought(b, nt); });
-    if(type === "eco") return;
+    if(type === "eco"){
+      var ttF = typeof teamTac !== "undefined" ? teamTac.T : null;
+      if(b.team === "T" && ttF && ttF.tac && ttF.tac.style === "fake" && (b.tRole === "support" || b.tRole === "lurker") && nadeTotalCount(b.nades) === 0){
+        var fkOrder = ["smoke", "flash"];
+        for(var fi = 0; fi < fkOrder.length; fi++){
+          var fkT = fkOrder[fi], fkPr = nadePrice(fkT, b.team);
+          if(b.money >= fkPr && b.money - fkPr >= Math.max(0, keepE - 300)){
+            economySetMoney(b, b.money - fkPr); nadeChangeStock(b.nades, fkT, 1); npBought(b, fkT); break;
+          }
+        }
+      } else if(b.team === "CT" && b.money >= 1800 && nadeTotalCount(b.nades) === 0){
+        var ctEcoOrder = ["smoke", "flash", "he"];
+        for(var ci = 0; ci < ctEcoOrder.length; ci++){
+          var ctNt = ctEcoOrder[ci], ctPr = nadePrice(ctNt, b.team);
+          if(b.money >= ctPr && b.money - ctPr >= Math.max(0, keepE - 250)){
+            economySetMoney(b, b.money - ctPr); nadeChangeStock(b.nades, ctNt, 1); npBought(b, ctNt); break;
+          }
+        }
+      }
+      return;
+    }
     var keepHF = type === "half" && !(teamEco[b.team] && teamEco[b.team].bonus) ? Math.max(0, fullNeed(b) - nextLossIncome(b.team)) : 0;
     var capHF = 4;
     var wishHF = NADE_WISH_PRO[b.tRole] || ["smoke", "flash", "he", "flash"];

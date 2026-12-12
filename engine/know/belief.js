@@ -33,11 +33,20 @@ function beliefKnowQ(team, m, eid, e, n){
     if(h.type === "moved_unknown"){
       // доля на место — от ВСЕХ мест, куда враг уже мог дойти: проверенные (закрытые) свою долю
       // просто теряют, а не перекладывают на непроверенные (иначе вес «где не смотрел» рос бы сам)
-      var S = m.know.spots.filter(function(p){ return knowSpotReach(p) && BZ.idx[p.zone] !== undefined; });
+      var SReach = m.know.spots.filter(function(p){
+        return knowSpotReach(p, team) && BZ.idx[p.zone] !== undefined;
+      });
       // (v354, владелец: «по никам должны понимать, где примерно игрок — жив kyousuke, а он игрок B, значит скорее всего он там»)
       // доля места — по памяти матча: где этого игрока видели/слышали в прошлых раундах за эту сторону (pmWeight)
-      var WS = S.map(function(p){ return pmWeight(team, e, BZ.cent[BZ.idx[p.zone]]); }), WT = WS.reduce(function(a, c){ return a + c; }, 0) || 1;
-      S.forEach(function(p, si){ if(p.open) Q[BZ.idx[p.zone]] += h.weight*WS[si]/WT; });
+      // Знаменатель WT считаем ДО вычитания проверенных CLEARZ, чтобы чистота одних зон не раздувала угрозу в остальных.
+      var WS = SReach.map(function(p){ return pmWeight(team, e, BZ.cent[BZ.idx[p.zone]]); }), WT = WS.reduce(function(a, c){ return a + c; }, 0) || 1;
+      var quietTicks = (typeof INFO_QUIET === "number" ? INFO_QUIET : 10) * TICK_HZ;
+      SReach.forEach(function(p, si){
+        if(!p.open) return;
+        var cz = typeof CLEARZ !== "undefined" && CLEARZ[team] && CLEARZ[team][p.zone];
+        if(cz && tick - cz.tick < quietTicks) return;
+        Q[BZ.idx[p.zone]] += h.weight * WS[si] / WT;
+      });
       return;
     }
     knowHypSpread(h, H).forEach(function(q){ Q[q[0]] += q[1]; });
@@ -55,6 +64,7 @@ function beliefTick(){
     PORTAL_W[team] = portalWatched(team);
     // (этап 2, P1-2) карта команды — из знания команды (teamAgent: радар, войс, киллфид), не из личных гипотез тиммейтов
     var mates = [teamAgent(team)];
+    var heardCands = [];
     Object.keys(B).forEach(function(eid){
       var e = bots.filter(function(o){ return o.id === eid; })[0];
       if(!e || !e.alive){ delete B[eid]; delete beliefLast[team][eid]; return; } // смерть врага видна в киллфиде; (v519, пак 09.11 п.10) и его «где видели последний раз» — тоже
@@ -62,18 +72,38 @@ function beliefTick(){
       B[eid] = Q;
       // «слышали здесь» — только сказанное в войс (h.voice): вес гипотезы ≥ 0,35 (порог v166 beliefMassNear) —
       // последняя реальная инфа по этому врагу; «кто» — вывод знания (какой враг это объясняет), не подсказка игры.
-      // (аудит 11.10) раньше бралось и то, что тиммейт слышал сам и не сказал: общая точка команды (beliefLast) получала
-      // услышанное одним ботом без войса ~8 раз за раунд, и в 42 % случаев другой тиммейт сразу смотрел туда
       var hb = null;
       mates.forEach(function(m){ var H = m.know.enemies[eid]; if(!H || H.visible) return;
         H.hyps.forEach(function(h){ if(h.heard && h.voice && h.htick && h.weight >= 0.35 && (!hb || h.htick > hb.htick)) hb = h; }); });
       var bl = beliefLast[team][eid];
       pmNote(team, e, bl);   // (v354) память матча: где этого игрока первый раз в раунде видели/слышали
       if(hb && (!bl || hb.htick > bl.tick) && !(bl && bl.src === "spotted" && hb.htick - bl.tick < 2*TICK_HZ)){
-        beliefLast[team][eid] = {x:hb.x, y:hb.y, tick:hb.htick, src:"sound"}; beliefSeen[team][eid] = hb.htick;
-        reachOpen(team, hb.x, hb.y, eid); lkpSet(team, eid, hb.x, hb.y, "sound");
+        heardCands.push({eid: eid, hb: hb});
       }
     });
+    if(heardCands.length){
+      var hGroups = [];
+      heardCands.forEach(function(c){
+        var g = null;
+        for(var gi = 0; gi < hGroups.length; gi++){
+          var g0 = hGroups[gi][0];
+          if(g0.hb.htick === c.hb.htick && DM.hypot(g0.hb.x - c.hb.x, g0.hb.y - c.hb.y) < 120){ g = hGroups[gi]; break; }
+        }
+        if(g) g.push(c); else hGroups.push([c]);
+      });
+      hGroups.forEach(function(grp){
+        grp.sort(function(a, c){
+          return ((c.hb.weight || 0) - (a.hb.weight || 0)) || ((c.hb.hshare || 0) - (a.hb.hshare || 0)) || (a.eid < c.eid ? -1 : a.eid > c.eid ? 1 : 0);
+        });
+        var lim = 1;
+        grp.forEach(function(item){ if((item.hb.hmult || 1) > lim) lim = item.hb.hmult; });
+        for(var k = 0; k < Math.min(grp.length, lim); k++){
+          var it = grp[k], hb2 = it.hb;
+          beliefLast[team][it.eid] = {x:hb2.x, y:hb2.y, tick:hb2.htick, src:"sound"}; beliefSeen[team][it.eid] = hb2.htick;
+          reachOpen(team, hb2.x, hb2.y, it.eid); lkpSet(team, it.eid, hb2.x, hb2.y, "sound");
+        }
+      });
+    }
     // (владелец 18.11: «что ещё должно идти в угрозу, кроме войса?» — своя голова) у каждого бота — своё знание (что сам слышал / видел / откуда
     // по нему попали): по врагу, о котором его инфа свежее, чем у команды (не сказал / ещё не дошло), — его раскладка по зонам (b._belOwn), для
     // его взгляда (look-threat: beliefZoneKnown при LOOK_BEL_BOT). Стареет по той же кривой про (knowAge), что и знание команды
@@ -92,14 +122,14 @@ function beliefTick(){
       var zb = bzOf(b.x, b.y); if(zb < 0) return;
       var inSmk = typeof smokes !== "undefined" && smokes.some(function(s){ return DM.hypot(s.x-b.x, s.y-b.y) < smokeRadiusNow(s); });
       if(!inSmk) clearAll.push([zb, 0.92]);
-      var W = ZONE_DANGER_W[BZ.ids[zb]] || {}, bEz = visBotZ(b) + VIS_EYE.stand;
+      var W = ZONE_DANGER_W[BZ.ids[zb]] || {}, bFlZ = visBotZ(b);
       (ZONE_DANGER[BZ.ids[zb]]||[]).forEach(function(zid){
         var j = BZ.idx[zid]; if(j === undefined) return;
         var c = BZ.cent[j], d = DM.hypot(c.x-b.x, c.y-b.y);
         if(d > CONE_R*1.4) return;
         if(!inFov(b, c.x, c.y)) return;
-        var cz = c.z != null ? c.z : visFloorAt(c.x, c.y);
-        if(!hasVision(b.x, b.y, c.x, c.y, bEz, cz + 38)) return;
+        var cz = c.z != null ? c.z : visFloorAt(c.x, c.y, bFlZ);
+        if(!hasVision(b.x, b.y, c.x, c.y, bFlZ, cz)) return;
         clearAll.push([j, Math.min(0.9, 0.35 + 0.9*(W[zid]||0))]);
       });
     });
@@ -130,6 +160,17 @@ function beliefCount(team, zoneList){
 // каждого врага для команды team ({id: {x, y, z?, tick, src}}; пишут только хозяева: intelPush 190, сброс 200, beliefTick 240). Значение то же,
 // что прежнее чтение beliefLast[team] || {} (Э1); только чтение — решения не пишут в него (проверка сборки)
 function kvLast(team){ return beliefLast[team] || {}; }
+function beliefPurgeDead(){
+  ["CT","T"].forEach(function(team){
+    var B = belief[team], BL = beliefLast[team];
+    if(B) Object.keys(B).forEach(function(eid){ var e = teamBot(eid); if(!e || !e.alive) delete B[eid]; });
+    if(BL) Object.keys(BL).forEach(function(eid){ var e = teamBot(eid); if(!e || !e.alive) delete BL[eid]; });
+  });
+  bots.forEach(function(b){
+    if(!b || !b._belOwn) return;
+    Object.keys(b._belOwn).forEach(function(eid){ var e = teamBot(eid); if(!e || !e.alive) delete b._belOwn[eid]; });
+  });
+}
 
 // (v654 Фаза E, Раздел 7) Единая модель 7 состояний зон команды:
 // unknown, controlled, cleared, suspected, isolated (дым/огонь), enemy, lost.

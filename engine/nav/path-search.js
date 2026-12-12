@@ -19,7 +19,7 @@ function zoneDijkstraTS(fromId, toId, team, ctx){
   // к цели идти всё равно туда, и все пути кончаются у них (ретейк, плант); штраф — по длине пути внутри круга места (knownSegCost), а не
   // за переход: сколько ни нарезано участков, пройти круг насквозь стоит KNOWN_DETOUR × вес
   var tp0 = ctx.toPt;
-  var KP = ctx.fire && team ? knownPathSpots(team).filter(function(q){ return !tp0 || DM.hypot(q.x-tp0.x, q.y-tp0.y) > KNOWN_PATH_R; }) : [];
+  var KP = ctx.fire && team ? knownPathSpots(team).filter(function(q){ return !tp0 || DM.hypot(q.x-tp0.x, q.y-tp0.y) > 90; }) : [];
   // (док 6, п.6 «зависания»: в тике планта — 1069 поисков пути, 1,08 с; 707 из них — от бомбы к местам-кандидатам сейва, 349 — от бойца к
   // зонам ухода) поиск из одного начала в одной обстановке (тот же тик, команда, точка старта, огонь, известные враги, граф) продолжается
   // с места, где остановился прошлый, а не начинается заново: порядок обхода тот же, что у отдельного поиска до цели, — путь бит в бит
@@ -27,7 +27,8 @@ function zoneDijkstraTS(fromId, toId, team, ctx){
   var key = fromId + "|" + (team||"") + (ctx.quiet ? "|q" : "") + "|" + (fx0 ? fx0.x + "," + fx0.y : "") + "|" + (fireOn ? fires.map(function(f){ return f.x + "," + f.y + "," + f.born; }).join(";") : "") + "|" +
             KP.map(function(q){ return q.x + "," + q.y + "," + q.w; }).join(";") + "|" + (ctx.avoid ? Array.from(ctx.avoid).join(",") : "");
   var gvZ = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
-  var DJ = ZDJ.tick === tick && ZDJ.m === matchNum && ZDJ.graph === zoneGraph && ZDJ.gv === gvZ ? ZDJ.s : (ZDJ.tick = tick, ZDJ.m = matchNum, ZDJ.graph = zoneGraph, ZDJ.gv = gvZ, ZDJ.s = {});
+  var wSigD = typeof WALLS_SIG !== "undefined" ? WALLS_SIG : "";
+  var DJ = ZDJ.tick === tick && ZDJ.m === matchNum && ZDJ.graph === zoneGraph && ZDJ.gv === gvZ && ZDJ._ws === wSigD ? ZDJ.s : (ZDJ.tick = tick, ZDJ.m = matchNum, ZDJ.graph = zoneGraph, ZDJ.gv = gvZ, ZDJ._ws = wSigD, ZDJ._et = {}, ZDJ.s = {});
   var S = DJ[key];
   if(!S){ S = DJ[key] = {dist: {}, prev: {}, visited: {}, entry: {}, heap: makeHeap(), relax: null}; S.dist[fromId] = 0; if(fx0) S.entry[fromId] = fx0; S.heap.push(fromId, 0); }
   var dist = S.dist, prev = S.prev, visited = S.visited, entry = S.entry, heap = S.heap;
@@ -43,7 +44,10 @@ function zoneDijkstraTS(fromId, toId, team, ctx){
       if(side && side[edge.to] !== undefined && side[edge.to] < ROUTE_SIDE_LINE) w *= ROUTE_ENEMY_SIDE;   // (v259) CT — по своей стороне
       // (v438, док владельца 27.10: «боты часто идут в молик») переход в горящем огне — дороже на FIRE_DETOUR: путь обходит молотов, если обход
       // не длиннее; иначе идёт через огонь (как и раньше — fireCommit / ждёт у края). Только путь движения (buildWaypointPath)
-      if(fireOn && inFire(edge.mid.x, edge.mid.y, edge.z)) w += FIRE_DETOUR;
+      if(fireOn){
+        var fmX = (fromCentroid.x + edge.mid.x) * 0.5, fmY = (fromCentroid.y + edge.mid.y) * 0.5;
+        if(inFire(edge.mid.x, edge.mid.y, edge.z) || inFire(fmX, fmY, edge.z)) w += FIRE_DETOUR;
+      }
       // (Д3, скорость; облако м7: 60 млн вызовов knownSegCost за 8000 тиков) отсев по оси — тот же, что первой строкой knownSegCost
       // (места дальше R от отрезка по оси — 0), но без вызова функции; порядок сложения и сами слагаемые те же — результат бит в бит
       if(nKP){ var sax = fromCentroid.x, say = fromCentroid.y, sbx = edge.mid.x, sby = edge.mid.y;
@@ -200,9 +204,10 @@ function m3FloorNearNav(geom, x, y, z){
 }
 function navPlayerWall(x0,y0,z0,x1,y1,z1){
   var geom=m3();
-  if(!geom || z0==null || z1==null || Math.abs(z1-z0)>STEP_UP_Z) return false;
-  var start=m3Game(geom,x0,y0), end=m3Game(geom,x1,y1);
+  if(!geom || z0==null || z1==null || Math.abs(z1-z0) > JUMP_UP) return false;
   var fz0=m3FloorNearNav(geom,x0,y0,z0), fz1=m3FloorNearNav(geom,x1,y1,z1);
+  if(Math.abs(fz1-fz0) > STEP_UP_Z) return false;
+  var start=m3Game(geom,x0,y0), end=m3Game(geom,x1,y1);
   // Нижний край куба r=16 выше перешагиваемой ступеньки STEP_UP_Z=19 (35-16=19..51), верхний 38+16=54 (высота приседа — Hole/Vent проходимы через auto-crouch).
   for(var height of [35,38]){
     var hit=m3NadeTrace(geom,[start[0],start[1],fz0+height],[end[0],end[1],fz1+height],16);
@@ -216,17 +221,19 @@ function navWaypointPortal(from, waypoint){
   return (zoneGraph[from.id]||[]).find(function(edge){
     return edge.mid && !edge.gap && !NAV_LAD[from.id+">"+edge.to] &&
       !CLIMB_BY_EDGE[from.id+">"+edge.to] && Math.abs(edge.z-waypoint[2])<=STEP_UP_Z &&
-      DM.hypot(edge.mid.x-waypoint[0],edge.mid.y-waypoint[1])<=1;
+      (DM.hypot(edge.mid.x-waypoint[0],edge.mid.y-waypoint[1])<=1 ||
+       (edge.left && edge.right && distToSeg(waypoint[0],waypoint[1],[edge.left.x,edge.left.y,edge.right.x,edge.right.y])<=1.5));
   });
 }
 function navReachedDescent(bot, waypoint, next){
   if(!bot._pmotion?.onGround || waypoint[2]==null || bot.z-waypoint[2]<=NAV_DROP_STEP) return false;
+  if(DM.hypot(waypoint[0]-bot.baseX, waypoint[1]-bot.baseY) > 20) return false;
   var from=physicalNavSupport(bot.baseX,bot.baseY,bot.z,navAt(bot.baseX,bot.baseY,bot.z));
   if(!from) return false;
   var exit=navWaypointPortal(from,waypoint);
   return !!exit && navEdgeDz(from,exit)<-NAV_DROP_STEP &&
     !navPlayerWall(bot.baseX,bot.baseY,bot.z,waypoint[0],waypoint[1],bot.z) &&
-    (!next || next[2]<bot.z-STEP_UP_Z && !navPlayerWall(bot.baseX,bot.baseY,bot.z,next[0],next[1],bot.z));
+    (!next || (next[2]<bot.z-STEP_UP_Z && !navPlayerWall(bot.baseX,bot.baseY,bot.z,next[0],next[1],bot.z)));
 }
 // Сопоставляем проходы вокруг первого упора с коллайдером. Это
 // ограничение одного поиска пути, поэтому оно не меняет граф для команды.
@@ -253,8 +260,16 @@ function navBlockedPortals(x,y,z){
         Math.abs(to.z-z)>STEP_UP_Z) continue;
       var solid=clearance.get(edge);
       if(solid===undefined){
-        var other=zoneCentroid(to), angle=DM.atan2(other.y-center.y,other.x-center.x);
-        var dx=DM.cos(angle)*probe, dy=DM.sin(angle)*probe;
+        var other=zoneCentroid(to), edx=edge.right.x-edge.left.x, edy=edge.right.y-edge.left.y, elen=DM.hypot(edx, edy);
+        var nxP, nyP;
+        if(elen > 1e-3){
+          nxP = -edy/elen; nyP = edx/elen;
+          if((other.x-center.x)*nxP + (other.y-center.y)*nyP < 0){ nxP = -nxP; nyP = -nyP; }
+        } else {
+          var angle=DM.atan2(other.y-center.y,other.x-center.x);
+          nxP = DM.cos(angle); nyP = DM.sin(angle);
+        }
+        var dx=nxP*probe, dy=nyP*probe;
         solid=[0.25,0.5,0.75].every(function(f){
           var px=edge.left.x+(edge.right.x-edge.left.x)*f, py=edge.left.y+(edge.right.y-edge.left.y)*f;
           return navPlayerWall(px-dx,py-dy,navFloorZ(from,px,py),px+dx,py+dy,navFloorZ(to,px,py));
@@ -278,9 +293,11 @@ function laneShift(path, lane, x0, y0, z0, fixed){
     var nx = ax/la - bx/lb, ny = ay/la - by/lb, ln = DM.hypot(nx, ny); if(ln < 0.1){ px = P[0]; py = P[1]; pz = P[2]; continue; }   // наружу от угла; почти прямо (< ~6°) — не угол
     nx /= ln; ny /= ln;
     for(var k = 1; k >= 0.5; k -= 0.5){ var qx = P[0] + nx*d0*k, qy = P[1] + ny*d0*k;
-      if(navSegOnLevel(px, py, pz, qx, qy, P[2]) && navSegOnLevel(qx, qy, P[2], N[0], N[1], N[2]) && !crossesWall(px, py, qx, qy) && !crossesWall(qx, qy, N[0], N[1]) &&
-         navSegNoDrop(px, py, pz, qx, qy, P[2]) && navSegNoDrop(qx, qy, P[2], N[0], N[1], N[2]) &&
-         !navPlayerWall(px,py,pz,qx,qy,P[2]) && !navPlayerWall(qx,qy,P[2],N[0],N[1],N[2])){ out[i] = [qx, qy, P[2]]; break; } }
+      var dropLeg = N[2] != null && P[2] != null && (P[2] - N[2]) > JUMP_UP;
+      var nCheckZ = dropLeg ? P[2] : N[2];
+      if(navSegOnLevel(px, py, pz, qx, qy, P[2]) && navSegOnLevel(qx, qy, P[2], N[0], N[1], nCheckZ) && !crossesWall(px, py, qx, qy) && !crossesWall(qx, qy, N[0], N[1]) &&
+         navSegNoDrop(px, py, pz, qx, qy, P[2]) && navSegNoDrop(qx, qy, P[2], N[0], N[1], nCheckZ) &&
+         !navPlayerWall(px,py,pz,qx,qy,P[2]) && !navPlayerWall(qx,qy,P[2],N[0],N[1],nCheckZ)){ out[i] = [qx, qy, P[2]]; break; } }
     px = out[i][0]; py = out[i][1]; pz = out[i][2]; }
   return out;
 }
@@ -333,9 +350,9 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   // (v450, м19 р1: путь T0 к Tetris из-за молотова на T Ramp ушёл через спавн и Палас — ~1500 ед. обхода) цена огня копится по каждому
   // переходу внутри него, и обход через пол-карты выходил «дешевле». Обход берётся, только если он не длиннее пути через огонь больше чем
   // на FIRE_DETOUR (как и задумано в v438); иначе — путь через огонь: у края огня бот ждёт, пока погаснет (fireSafe, tick)
-  if(route && fires.length){ var r0 = zoneDijkstra(fz.id, tz.id, team, Object.assign({}, ctx, {fire: false}));
-    var rLen = function(R){ var L = 0, px = fromX, py = fromY; for(var ri = 0; ri < R.length-1; ri++){ var e = (zoneGraph[R[ri]]||[]).find(function(x){ return x.to === R[ri+1]; }); if(e && e.mid){ L += DM.hypot(e.mid.x-px, e.mid.y-py); px = e.mid.x; py = e.mid.y; } } return L + DM.hypot(toX-px, toY-py); };
-    if(r0 && rLen(route) > rLen(r0) + FIRE_DETOUR) route = r0; }
+  var rLen = function(R){ var L = 0, px = fromX, py = fromY; for(var ri = 0; ri < R.length-1; ri++){ var e = (zoneGraph[R[ri]]||[]).find(function(x){ return x.to === R[ri+1]; }); if(e && e.mid){ L += DM.hypot(e.mid.x-px, e.mid.y-py); px = e.mid.x; py = e.mid.y; } } return L + DM.hypot(toX-px, toY-py); };
+  if(route && (fires.length || team)){ var r0 = zoneDijkstra(fz.id, tz.id, team, Object.assign({}, ctx, {fire: false}));
+    if(r0 && rLen(route) > rLen(r0) * (fires.length ? 1 : 1.75) + (fires.length ? FIRE_DETOUR : 220)) route = r0; }
   if(!route){ if(!NAV_GRID) navGridBuild();
     var alts = (NAV_GRID[Math.floor(toX/NAV_GRID_C)+","+Math.floor(toY/NAV_GRID_C)]||[]).map(function(i){ return NAVAREAS[i]; })
       .filter(function(a){ return a !== tz && !NAV_BLOCKED[a.id] && pointInPoly(toX, toY, a.points); }).sort(function(a, c){ return Math.abs(a.z - tLvl) - Math.abs(c.z - tLvl); });
@@ -364,12 +381,25 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
     if(CLc){ cuts.push(ci); gapFix.push(CLc.lo, CLc.hi); CLIMB_AT[navGapKey(CLc.hi.x, CLc.hi.y)] = CLc; continue; }
     if(ce.mid && ((typeof NAV_LAD !== "undefined" && NAV_LAD[cPair[ci][0]+">"+cPair[ci][1]]) || (cA && cB && (cA.z - cB.z) > JUMP_UP))){ cuts.push(ci); continue; }
     if(cA && cB && ce.mid && !navPlane(cA).flat && !navPlane(cB).flat && navStepDz(cA, cB, ce.mid.x, ce.mid.y) > NAV_STEP_Z) cuts.push(ci); }
-  var path;
+  var path, cutFixed = gapFix.slice();
   if(!cuts.length) path = funnel(corridor, start0, end0);
   else { path = []; var sP = start0, prevC = 0;
-    cuts.concat([corridor.length]).forEach(function(ci2){ var G = ci2 < corridor.length ? corridor[ci2].gap : null;
+    cuts.concat([corridor.length]).forEach(function(ci2){ var ce2 = ci2 < corridor.length ? corridor[ci2] : null, G = ce2 ? ce2.gap : null;
       if(!G && ci2 < corridor.length){ var CLk = NAV_CLIMB_UP[cPair[ci2][0]+">"+cPair[ci2][1]] && CLIMB_BY_EDGE[cPair[ci2][0]+">"+cPair[ci2][1]]; if(CLk) G = {a: CLk.lo, b: CLk.hi}; }   // (v551) подъём — как щель
-      var eP = G ? {x:G.a.x, y:G.a.y, z:G.a.z} : ci2 < corridor.length ? {x:corridor[ci2].mid.x, y:corridor[ci2].mid.y, z:corridor[ci2].z} : end0;
+      var eP = G ? {x:G.a.x, y:G.a.y, z:G.a.z} : ce2 ? {x:ce2.mid.x, y:ce2.mid.y, z:ce2.z} : end0;
+      if(!G && ce2 && lane && ce2.left && ce2.right && !(typeof NAV_LAD !== "undefined" && NAV_LAD[cPair[ci2][0]+">"+cPair[ci2][1]])){
+        var wE = DM.hypot(ce2.right.x - ce2.left.x, ce2.right.y - ce2.left.y);
+        if(wE >= 28){
+          var ux = (ce2.right.x - ce2.left.x)/wE, uy = (ce2.right.y - ce2.left.y)/wE, maxOff = wE*0.5 - 12, off0 = Math.max(-maxOff, Math.min(maxOff, lane*LANE_W*1.4));
+          var cAz = zonesById[cPair[ci2][0]]?.z ?? ce2.z, nxE = -uy, nyE = ux;
+          if((sP.x - ce2.mid.x)*nxE + (sP.y - ce2.mid.y)*nyE < 0){ nxE = -nxE; nyE = -nyE; }
+          for(var kf = 1; kf >= 0.5; kf -= 0.5){
+            var qdx = ce2.mid.x + ux*off0*kf, qdy = ce2.mid.y + uy*off0*kf;
+            if(!crossesWall(sP.x, sP.y, qdx, qdy) && !navPlayerWall(qdx+nxE*8, qdy+nyE*8, cAz, qdx-nxE*8, qdy-nyE*8, cAz)){ eP = {x:qdx, y:qdy, z:ce2.z}; break; }
+          }
+        }
+      }
+      if(!G && ce2) cutFixed.push({x:eP.x, y:eP.y});
       var seg = funnel(corridor.slice(prevC, ci2), sP, eP); path = path.concat(path.length ? seg.slice(1) : seg); sP = eP; prevC = ci2 + 1;
       if(G){ path.push([G.b.x, G.b.y, G.b.z]); sP = {x:G.b.x, y:G.b.y, z:G.b.z}; } }); }
   // Проверка по стенам: funnel натягивает путь по геометрии НАВМЕША, а она
@@ -409,7 +439,8 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
           var detour=buildWaypointPath0(fromX,fromY,fromZ,toX,toY,toZ,team,lane,quiet,exclusions);
           var start=detour[0], goal=detour[detour.length-1];
           if(start && goal && DM.hypot(goal[0]-toX,goal[1]-toY)<NAV_STEP_TOL &&
-             !navPlayerWall(fromX,fromY,fromZ,start[0],start[1],start[2])) return detour;
+             !navPlayerWall(fromX,fromY,fromZ,start[0],start[1],start[2]) &&
+             polyLen([[fromX,fromY,fromZ]].concat(detour)) <= polyLen([[fromX,fromY,fromZ]].concat(mids))*1.75 + 250) return detour;
         }
         break;
       }
@@ -417,7 +448,7 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
     return mids;
   }
   // drop the leading point (== bot's current position, not a real waypoint)
-  var outP = lane != null ? laneShift(path.slice(1), lane, fromX, fromY, fromZ, cuts.map(function(ci){ return corridor[ci].mid; }).concat(gapFix)) : path.slice(1);
+  var outP = lane != null ? laneShift(path.slice(1), lane, fromX, fromY, fromZ, cutFixed) : path.slice(1);
   return outP;
 }
 
@@ -476,13 +507,14 @@ function r7PathStale(){
 function r7Path(fromId, toId, team, ctx){
   var c = ctx || {};
   var gvZ = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
-  var DJ = ZDJ.tick === tick && ZDJ.m === matchNum && ZDJ.graph === zoneGraph && ZDJ.gv === gvZ ? ZDJ.s : (ZDJ.tick = tick, ZDJ.m = matchNum, ZDJ.graph = zoneGraph, ZDJ.gv = gvZ, ZDJ.s = {});
+  var wSigD = typeof WALLS_SIG !== "undefined" ? WALLS_SIG : "";
+  var DJ = ZDJ.tick === tick && ZDJ.m === matchNum && ZDJ.graph === zoneGraph && ZDJ.gv === gvZ && ZDJ._ws === wSigD ? ZDJ.s : (ZDJ.tick = tick, ZDJ.m = matchNum, ZDJ.graph = zoneGraph, ZDJ.gv = gvZ, ZDJ._ws = wSigD, ZDJ._et = {}, ZDJ.s = {});
   if(DJ !== R7P.s){ R7P.s = DJ; R7P.gen++; }
   if(!R7P.g || r7PathStale()) r7PathUp();
   var fi = R7P.ix.get(String(fromId)), ti = R7P.ix.get(String(toId));
   if(fi === undefined || ti === undefined || fi === ti) return undefined;
   var fireOn = !!(c.fire && fires.length), tp0 = c.toPt;
-  var KP = c.fire && team ? knownPathSpots(team).filter(function(q){ return !tp0 || DM.hypot(q.x-tp0.x, q.y-tp0.y) > KNOWN_PATH_R; }) : [];
+  var KP = c.fire && team ? knownPathSpots(team).filter(function(q){ return !tp0 || DM.hypot(q.x-tp0.x, q.y-tp0.y) > 90; }) : [];
   // Те же активные пятна и проверки высоты, что у fireTouches.
   var hot = [];
   if(fireOn) for(var F of fires){
@@ -532,14 +564,31 @@ function evalTravel(actor, target, opts){
   if(fx == null || fy == null || tx == null || ty == null){
     return {dist: Infinity, speed: speed, sec: Infinity, ticks: Infinity, reachable: false, ok: false};
   }
+  var useActor = !o.from && actor && actor.baseX != null;
+  var bLane = (useActor && tz != null && o.path !== false && typeof pathLenTo !== "function") || (useActor && o.path !== false && tz != null && typeof buildWaypointPath === "function") ? (typeof botLane === "function" ? botLane(actor) : undefined) : undefined;
+  var bAvoidKey = "";
+  var bAvoid = undefined;
+  if(useActor && o.path !== false && tz != null && typeof buildWaypointPath === "function"){
+    bAvoid = typeof botAvoidClimbs === "function" ? botAvoidClimbs(actor) : undefined;
+    if(bAvoid && bAvoid.size) bAvoidKey = Array.from(bAvoid).join(",");
+  }
+  var modeKind = o.path === false ? "eu" : (useActor && tz == null && typeof pathLenTo === "function" ? ("pl:" + actor.id) : (useActor && typeof buildWaypointPath === "function" ? ("bw:" + (actor.team || "") + ":" + (bLane || "") + ":" + bAvoidKey) : "pp"));
+  var gvZ = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
+  var curTick = typeof tick === "number" ? tick : 0;
+  var curMatch = typeof matchNum === "number" ? matchNum : 0;
+  var wSigZ = (typeof WALLS_SIG !== "undefined" ? WALLS_SIG : "");
+  if(ZDJ.tick !== curTick || ZDJ.m !== curMatch || ZDJ.graph !== zoneGraph || ZDJ.gv !== gvZ || ZDJ._ws !== wSigZ){
+    ZDJ.tick = curTick; ZDJ.m = curMatch; ZDJ.graph = zoneGraph; ZDJ.gv = gvZ; ZDJ._ws = wSigZ; ZDJ.s = {}; ZDJ._et = {};
+  }
+  var etC = ZDJ._et || (ZDJ._et = {});
+  var etKey = modeKind + "|" + Math.round(fx * 2) + "," + Math.round(fy * 2) + "," + (fz != null ? Math.round(fz) : "n") + ">" + Math.round(tx * 2) + "," + Math.round(ty * 2) + "," + (tz != null ? Math.round(tz) : "n") + "|" + mode + "|" + speed.toFixed(3) + "|" + (o.detourMul || 1) + "|" + (o.padSec || 0) + "|" + (o.budgetSec != null ? o.budgetSec : "");
+  if(etKey in etC) return etC[etKey];
   var dist;
   if(o.path === false){
     dist = DM.hypot(tx - fx, ty - fy) * (o.detourMul || 1);
-  } else if(!o.from && actor && actor.baseX != null && tz == null && typeof pathLenTo === "function"){
+  } else if(useActor && tz == null && typeof pathLenTo === "function"){
     dist = pathLenTo(actor, tx, ty);
-  } else if(!o.from && actor && actor.baseX != null && typeof buildWaypointPath === "function"){
-    var bLane = typeof botLane === "function" ? botLane(actor) : undefined;
-    var bAvoid = typeof botAvoidClimbs === "function" ? botAvoidClimbs(actor) : undefined;
+  } else if(useActor && typeof buildWaypointPath === "function"){
     var pts = buildWaypointPath(fx, fy, fz, tx, ty, tz, actor.team, bLane, mode === "walk", bAvoid);
     dist = pts && pts.length ? polyLen([[fx, fy, fz]].concat(pts)) : Infinity;
   } else {
@@ -549,5 +598,6 @@ function evalTravel(actor, target, opts){
   var sec = reachable ? dist / Math.max(1, speed) + (o.padSec || 0) : Infinity;
   var ticks = Number.isFinite(sec) ? sec * TICK_HZ : Infinity;
   var ok = o.budgetSec != null ? sec <= o.budgetSec : reachable;
-  return {dist: dist, speed: speed, sec: sec, ticks: ticks, reachable: reachable, ok: ok};
+  var out = {dist: dist, speed: speed, sec: sec, ticks: ticks, reachable: reachable, ok: ok};
+  return (etC[etKey] = out);
 }

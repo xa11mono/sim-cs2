@@ -22,20 +22,20 @@ function bombActReset(b){ b.planting = false; b.defusing = false; b._defuseHeard
 function bombKnownFor(b){ return !bomb ? null : (b && b.team === "CT") ? ctBombPos() : bomb; }
 // src — откуда считать (по умолчанию настоящая бомба: физика урона); для решений CT — точка знания (bombKnownFor)
 var BOMB_PATH_C = {k: "", m: {}};
-function bombPathLen(x, y, src){
+function bombPathLen(x, y, src, tz){
   var S = src || bomb; if(!S) return Infinity;
   var own = S === bomb;
   var ek = own ? "" : (matchNum + ":" + roundNum + ":" + (typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0) + ":" + (fires.length ? tick : 0) + "|" + Math.round(S.x) + "," + Math.round(S.y) + "," + (S.z == null ? "" : Math.round(S.z)));
   if(!own && BOMB_PATH_C.k !== ek){ BOMB_PATH_C.k = ek; BOMB_PATH_C.m = {}; }
-  var C = own ? (bomb._pathC || (bomb._pathC = {})) : BOMB_PATH_C.m, k = Math.round(x/8)+","+Math.round(y/8);
+  var C = own ? (bomb._pathC || (bomb._pathC = {})) : BOMB_PATH_C.m, k = Math.round(x/8)+","+Math.round(y/8)+(tz == null ? "" : ","+Math.round(tz/32));
   if(C[k] != null) return C[k];
   var L = Infinity;
-  if(DM.hypot(x-S.x, y-S.y) < BOMB_DMG.reach){ var pts = pathPts(S.x, S.y, x, y, S.z); if(pts.length) L = polyLen(pts); }
+  if(DM.hypot(x-S.x, y-S.y) < BOMB_DMG.reach){ var pts = pathPts(S.x, S.y, x, y, S.z, tz); if(pts.length) L = polyLen(pts); }
   C[k] = L;
   return L;
 }
-function bombDamageAt(x, y, src){
-  var L = bombPathLen(x, y, src); if(!isFinite(L)) return 0;
+function bombDamageAt(x, y, src, tz){
+  var L = bombPathLen(x, y, src, tz); if(!isFinite(L) || L >= BOMB_DMG.reach) return 0;
   return Math.round(BOMB_DMG.max * DM.exp(-L*L/(2*BOMB_DMG.sigma*BOMB_DMG.sigma)));
 }
 // куда бежать от бомбы: раньше все T бежали в свою точку сбора (tStage), даже
@@ -67,19 +67,22 @@ function bombFleePoint(b){
   var F = b._flee;
   // (док 6, п.16: zont1x р11 — точку ухода посчитали, когда он был на TV (House), а уходить пришлось с T Ramp: 1305 ед. через всю карту вместо 154)
   // точка держится, пока боец рядом с местом, откуда её считали (FLEE_MOVE — проектное число); ушёл дальше — считается заново
-  if(F && F.round === roundNum && F.m === matchNum && DM.hypot(b.x-F.x0, b.y-F.y0) <= FLEE_MOVE) return F.pt;
+  if(F && typeof F === "object" && F.round === roundNum && F.m === matchNum && F.pt && DM.hypot(b.x-F.x0, b.y-F.y0) <= FLEE_MOVE) return F.pt;
   // (v583a, Д6, владелец 17.11: «зачем терять HP, если можно встать туда, где урона меньше — а вдруг пикнут, а ты избит бомбой; "лишь бы выжить" —
   // только когда HP мало») точка — с наименьшим уроном среди тех, куда успеваю до взрыва (с запасом FLEE_SPARE), из почти равных (ступень
   // FLEE_DMG_STEP HP) — ближе по пути; урон — худший в FLEE_SPOT px вокруг точки (бот встаёт не ровно в неё; было: в точке 47, в 11 px — 71).
   // Было: ближайшая точка, где урон ≤ HP − 30 (при 100 HP — соглашался на 70). Путь — не через сам взрыв, подальше от известного врага
   var R = BOMB_DMG.sigma, best = null, bs = Infinity, leftS = bombTimeLeftTicks()/TICK_HZ, v = SPEED*weaponSpeedMul(b);
   if(!BZ.ids.length) beliefBuild();
+  var badPts = (F && typeof F === "object" && F.round === roundNum && Array.isArray(F.bad)) ? F.bad : [];
   var dNow = DM.hypot(b.x-BK.x, b.y-BK.y);
   BZ.cent.forEach(function(c, i){
     if(!c) return;
     if(DM.hypot(c.x-BK.x, c.y-BK.y) > BOMB_DMG.reach + 100) return;
     var q = walk(c), dq = 0;
-    [[0, 0], [FLEE_SPOT, 0], [-FLEE_SPOT, 0], [0, FLEE_SPOT], [0, -FLEE_SPOT]].forEach(function(o){ dq = Math.max(dq, bombDamageAt(q.x + o[0], q.y + o[1], BK)); });
+    if(!q || !navAt(q.x, q.y, q.z)) return;
+    if(badPts.some(function(bp){ return DM.hypot(bp.x - q.x, bp.y - q.y) < 120; })) return;
+    [[0, 0], [FLEE_SPOT, 0], [-FLEE_SPOT, 0], [0, FLEE_SPOT], [0, -FLEE_SPOT]].forEach(function(o){ dq = Math.max(dq, bombDamageAt(q.x + o[0], q.y + o[1], BK, q.z)); });
     var pts = pathPts(b.x, b.y, q.x, q.y, b.z);
     if(pts.length < 1) return;
     var L = polyLen(pts); if(L/v > leftS - FLEE_SPARE) return;   // не успеваю — не вариант
@@ -89,7 +92,7 @@ function bombFleePoint(b){
     var sc = Math.round(dq/FLEE_DMG_STEP)*1e5 + L + (minD < Math.min(R*0.75, dNow - 30) ? 900 : 0) + 600*beliefZoneKnownB(b, i);
     if(sc < bs){ bs = sc; best = q; }
   });
-  bombSetFlee(b, {round:roundNum, m:matchNum, pt:best, hp:b.hp, x0:b.x, y0:b.y});
+  bombSetFlee(b, {round:roundNum, m:matchNum, pt:best, hp:b.hp, x0:b.x, y0:b.y, active:(F && F.round === roundNum ? F.active : null), bad:badPts, badT:(F && F.round === roundNum ? F.badT : 0)});
   if(best && b._fleeLog !== roundNum){ b._fleeLog = roundNum; logEvent(b.id+": уходит от бомбы — "+calloutName(best.x, best.y)); }
   return best;
 }
@@ -100,7 +103,7 @@ function resetBomb(){
   var carrier = null;
   order.forEach(function(r){ if(!carrier) carrier = bots.filter(function(b){ return b.team==="T" && b.tRole===r; })[0]; });
   carrier = carrier || bots.filter(function(b){ return b.team==="T"; })[0];
-  bomb = {state:"carried", carrier:carrier, x:carrier.x, y:carrier.y, z:carrier.z, site:null, plantTick:-1, explodeTick:-1};
+  bomb = {state:"carried", carrier:carrier, x:carrier.x, y:carrier.y, z:carrier.z, site:null, plantTick:-1, explodeTick:-1, tacticalDrop:null};
   bots.forEach(function(b){ b.planting = false; b.defusing = false; b.fakeUntil = 0; b.fakeHoldUntil = 0; retakeSetRetakeRole(b, null); b._defuseHeard = -9999; b._defuseStart = -9999; tradeEnd(b); taskSetFillLock(b, null); });
 }
 // (00_PLAN, прогон 184: Mirage м23 — 32 переноса «вне пола» у T Ramp, 1482,1281, бот шёл за бомбой) упавшее (бомба, оружие, гранаты, кит) — на пол
@@ -111,11 +114,57 @@ function dropOnFloor(x, y, z){
   var a = navFloorNear(x, y, 40, function(q){ return z == null || Math.abs(q.z - z) <= JUMP_UP; }); if(!a) return {x:x, y:y};
   var c = navClampInto(a, x, y); return {x:c.x, y:c.y};
 }
-function dropBomb(b){
+function dropBomb(b, tacWhy){
   if(bomb && bomb.state === "carried" && bomb.carrier === b){
     var dp = dropOnFloor(b.x, b.y, b.z); bomb.state = "dropped"; bomb.x = dp.x; bomb.y = dp.y; navSetZ(bomb, b.z); bomb.carrier = null;
-    logEvent(b.id+" погиб с бомбой — C4 на земле");
+    if(tacWhy){
+      bomb.tacticalDrop = { by: b.id, tick: tick, round: roundNum, why: tacWhy, zone: calloutName(dp.x, dp.y), x: dp.x, y: dp.y, z: b.z };
+      logEvent(b.id + " тактически оставил C4 (" + bomb.tacticalDrop.zone + " — " + tacWhy + ")");
+      voiceLog("T", "tdrop" + roundNum, b.id, "оставил C4 в безопасности (" + bomb.tacticalDrop.zone + "), " + tacWhy);
+    } else {
+      bomb.tacticalDrop = null;
+      logEvent(b.id+" погиб с бомбой — C4 на земле");
+    }
   }
+}
+function c4Suitability(b, tt, ts){
+  if(!b || !b.alive || b.team !== "T") return { avoid: true, penalty: 9999, clutch: false };
+  ts = ts || bots.filter(function(o){ return o.team === "T" && o.alive; });
+  tt = tt || (typeof teamTac !== "undefined" ? teamTac.T : null);
+  var secLeft = typeof ROUND_TIME_SEC === "number" ? (ROUND_TIME_SEC - (simTime - roundStartTime)) : 60;
+  var isClutchOrBroken = !tt || ts.length <= 2 || !!tt.saving || !!tt.rebound || !!tt.fewGo || !!tt.soloGo || secLeft < 35;
+  var penalty = 0, diverting = false;
+  if(!isClutchOrBroken && tt.site && SITES && SITES[tt.site]){
+    var other = tt.site === "A" ? "B" : "A", sMain = SITES[tt.site], sOther = SITES[other];
+    var pTag = b.post && b.post.tag ? String(b.post.tag) : "";
+    var ptCheck = (b.post && b.post.x != null) ? b.post : { x: b.baseX != null ? b.baseX : b.x, y: b.baseY != null ? b.baseY : b.y };
+    var ptDivert = !!(sOther && DM.hypot(ptCheck.x - sOther.x, ptCheck.y - sOther.y) + 250 < DM.hypot(ptCheck.x - sMain.x, ptCheck.y - sMain.y));
+    var isDivertRole = (b.tRole === "lurker") || !!(tt.tac && tt.tac.style === "fake" && tt.phase === "setup" && (b.tRole === "support" || b.tRole === "lurker"));
+    var isDivertTag = /^(fake|lurk|probe)/.test(pTag) && ptDivert;
+    var divertOwn = tt.phase === "setup" ? (isDivertRole || isDivertTag) : isDivertTag;
+    if(divertOwn){
+      var mainMates = ts.filter(function(o){
+        if(o === b || !o.alive) return false;
+        var oTag = o.post && o.post.tag ? String(o.post.tag) : "";
+        var oPt = (o.post && o.post.x != null) ? o.post : o;
+        var oPtDiv = !!(sOther && DM.hypot(oPt.x - sOther.x, oPt.y - sOther.y) + 250 < DM.hypot(oPt.x - sMain.x, oPt.y - sMain.y));
+        var oDivRole = (o.tRole === "lurker") || !!(tt.tac && tt.tac.style === "fake" && tt.phase === "setup" && (o.tRole === "support" || o.tRole === "lurker"));
+        var oDivTag = /^(fake|lurk|probe)/.test(oTag) && oPtDiv;
+        return !(tt.phase === "setup" ? (oDivRole || oDivTag) : oDivTag);
+      });
+      if(mainMates.length >= 2) diverting = true;
+    }
+  }
+  if(diverting) penalty += 900;
+  if(b.tRole === "entry" || b.tRole === "awp") penalty += 250;
+  if(b._sawEnemy || b._fc) penalty += 350;
+  if((b.hp || 100) < 35) penalty += 150;
+  return { avoid: diverting, penalty: penalty, clutch: isClutchOrBroken };
+}
+function tacticalDropBomb(b, why){
+  if(!bomb || bomb.state !== "carried" || bomb.carrier !== b || !b || !b.alive || b.planting || b._sawEnemy) return false;
+  dropBomb(b, why || "контроль карты");
+  return bomb.state === "dropped" && !bomb.carrier;
 }
 // звук дефуза слышат T в радиусе 700px — именно звук, а не "всезнание":
 // T, которые не рядом, про дефуз не знают
@@ -296,6 +345,7 @@ function bombTick(){
         bomb.plantTick = tick; bomb.explodeTick = tick + BOMB_TICKS; bomb.carrier = null;
         if(typeof teamTac !== "undefined" && teamTac.T) teamTac.T.saving = false;
         economySetMoney(c, Math.min(MAX_MONEY, c.money + 300));
+        if(typeof ecoKnowBonus === "function") ecoKnowBonus(c, 300);
         logEvent(c.id+" заложил бомбу на "+tac.site+" (+$300)", true);
         feedEvent("bomb", c.id+" заложил бомбу на "+tac.site);
       }
@@ -332,14 +382,23 @@ function bombTick(){
       });
     }
   } else if(bomb.state === "dropped"){
-    // подбирает любой живой T, пробежавший рядом
-    var aliveTp = aliveCount("T");
-    // энтри и AWP бомбу на бегу не подбирают (им лезть первыми) — только тот, кто
-    // за ней послан, или если нас осталось двое
-    var pick = bots.filter(function(b){ return b.team==="T" && b.alive && DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) < 36 &&
-      (b.z == null || bomb.z == null || Math.abs(b.z - bomb.z) <= FLOOR_TIER_Z) &&
-      !((b.tRole === "entry" || b.tRole === "awp") && aliveTp > 2 && !(teamTac.T && teamTac.T.fetchId === b.id)); })[0];
-    if(pick){ bomb.state = "carried"; bomb.carrier = pick; logEvent(pick.id+" подобрал бомбу"); }
+    // подбирает живой T, пробежавший рядом, с учётом контекста C4 (не на отвлекающем векторе при живой основной группе)
+    var aliveTs = bots.filter(function(o){ return o.team === "T" && o.alive; });
+    var isTacDrop = !!(bomb.tacticalDrop && bomb.tacticalDrop.round === roundNum);
+    var tdFetch = teamTac.T && teamTac.T.fetchId;
+    var allowTacAny = !!(isTacDrop && tdFetch && tick - bomb.tacticalDrop.tick >= 96);
+    var pick = (isTacDrop && !tdFetch) ? null : aliveTs.filter(function(b){
+      if(DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) >= 36) return false;
+      if(!navSameFloorZ(b.z, bomb.z, FLOOR_TIER_Z)) return false;
+      var suit = c4Suitability(b, teamTac.T, aliveTs);
+      if(b.id !== tdFetch){
+        if(suit.avoid) return false;
+        if(!suit.clutch && (b.tRole === "entry" || b.tRole === "awp")) return false;
+      }
+      if(isTacDrop && b.id !== tdFetch && !allowTacAny) return false;
+      return true;
+    })[0];
+    if(pick){ bomb.state = "carried"; bomb.carrier = pick; bomb.tacticalDrop = null; logEvent(isTacDrop ? (pick.id + " забрал оставленную C4 под выход") : (pick.id + " подобрал бомбу")); }
   } else if(bomb.state === "planted"){
     if(roundState === "live" && tick % 64 === 0 && typeof knowBombBeep === "function" && typeof hearPos === "function"){
       bots.forEach(function(o){
@@ -371,6 +430,7 @@ function bombTick(){
       } else if(tick >= def.defuseUntil){
         def.defusing = false; bomb.state = "defused"; soundEv("sndBomb", "defused", bomb.x, bomb.y);
         economySetMoney(def, Math.min(MAX_MONEY, def.money + 300));
+        if(typeof ecoKnowBonus === "function") ecoKnowBonus(def, 300);
         logEvent(def.id+" обезвредил бомбу (+$300)", true);
         feedEvent("defuse", def.id+" обезвредил бомбу"+(bots.some(function(o){ return o.team==="T" && o.alive; }) ? " под носом у T" : ""));
         endRound("CT", "defuse");
@@ -389,10 +449,11 @@ function bombTick(){
         var err = (hashRand(bomb.plantTick*13 + cand.id.charCodeAt(cand.id.length-1)*7) - 0.5)*2*DEFUSE_JUDGE*(1.5 - prof(cand, "disc"));
         cand._djErr = err; }
       if(cand && bombTimeLeftTicks()/TICK_HZ + (cand._djErr || 0) < dTicks/TICK_HZ){ if(cand._djLog !== bomb.plantTick){ cand._djLog = bomb.plantTick; logEvent(cand.id+": по таймеру не успеваю дефузнуть — не сажусь"); } cand = null; }
+      var tLeftAlive = bots.some(function(o){ return o.team==="T" && o.alive; });
+      if(!tLeftAlive && cand){ cand.fakeUntil = 0; cand.fakeHoldUntil = 0; cand.defuseCooldownUntil = 0; }
       if(cand && cand.fakeUntil && tick < cand.fakeUntil){ /* идёт фейк — ждём */ }
       else if(cand && cand.fakeHoldUntil && tick < cand.fakeHoldUntil){ /* после фейка держит угол */ }
       else if(cand && tick >= (cand.defuseCooldownUntil||0) && (!cand._sawEnemy || bombTimeLeftTicks() < dTicks+64)){
-        var tLeftAlive = bots.some(function(o){ return o.team==="T" && o.alive; });
         var smokePending = tLeftAlive && !smokeCovered(bomb.x, bomb.y, "CT", bomb.z) && (
           (typeof nadeFlags !== "undefined" && nadeFlags.defSmoke && tick - nadeFlags.defSmoke < 2.2*TICK_HZ) ||
           (typeof nadesInAir !== "undefined" && (nadesInAir || []).some(function(n){
@@ -431,4 +492,16 @@ function bombTick(){
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function bombSetFlee(bot, value){ return bot._flee = value; }
+function bombSetFleeActive(bot, key){
+  var F = (bot._flee && typeof bot._flee === "object" && bot._flee.round === roundNum) ? bot._flee : {round:roundNum, m:matchNum, pt:bot._fleePt || null, hp:bot.hp, x0:bot.x, y0:bot.y, bad:[], badT:0};
+  F.active = key;
+  return bombSetFlee(bot, F);
+}
+function bombMarkFleeBad(bot, pt){
+  var F = (bot._flee && typeof bot._flee === "object" && bot._flee.round === roundNum) ? bot._flee : {round:roundNum, m:matchNum, pt:null, hp:bot.hp, x0:bot.x, y0:bot.y, active:null, bad:[], badT:0};
+  if(!Array.isArray(F.bad)) F.bad = [];
+  if(pt) F.bad.push({x: pt.x, y: pt.y});
+  F.badT = tick; F.pt = null; F.active = null;
+  return bombSetFlee(bot, F);
+}
 function bombSetStopPlantUntil(bot, value){ return bot._stopPlantUntil = value; }

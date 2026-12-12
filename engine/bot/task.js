@@ -245,7 +245,7 @@ function taskProp(tag, prop){ var R = TASK_PROP[prop]; return !!R && R.test(Stri
 var TASK_LEVEL = [   // сверху — важнее; первая подходящая строка
   {lv:12, kind:"приказ песочницы",   re:/^sbGo$/},   // (v536) только в песочнице (sandbox): владелец сказал боту «иди сюда»
   {lv:11, kind:"бомба",              re:/^(flee|defuse|stopplant|antidefuse|plantspot)$/},
-  {lv:10, kind:"выжить",             re:/^save/},
+  {lv:10, kind:"выжить",             re:/^(save|repos:rlcover$)/},
   {lv:9,  kind:"бой",                re:/^(contact|tradeR$|repos:killmove|repos:finish)/},   // (v469, п.25) добить раненого — тоже бой, контакт его не перебивает
   {lv:8,  kind:"гранаты выхода",     re:/^lineup:exec$/},   // командные гранаты выхода выше fallback/endhunt, ниже боя
   {lv:8,  kind:"ретейк/сбор/ротация",re:/^(retake|gather|rotate$|rotate:|bombwatch|postplant|fetch$)/},
@@ -450,8 +450,8 @@ var SPREAD_DIRS = [Math.PI/2, -Math.PI/2, Math.PI*0.75, -Math.PI*0.75, Math.PI/4
 function postSrc(b){ return b.post ? (b.post.src || b.post) : null; }
 function setPostDo(b, pt, look, hold, tag, spreadIdx){
   var pt0 = pt;   // (v570) точка, как её дала задача (до сдвигов ниже) — у поста src: задача сверяет своё место с ней, а не со сдвинутым
-  // сменил позицию после фрага — роль в этом раунде ставит его уже на новую точку
-  if(b._hs && b._hs.round === roundNum && b._hs.tag === tag && pt && DM.hypot(pt.x-b._hs.pt.x, pt.y-b._hs.pt.y) < 320) pt = b._hs.pt;
+  // сменил позицию после фрага/смока — роль в этом раунде ставит его на новую точку, пока не рассеялся смок
+  if(b._hs && b._hs.round === roundNum && b._hs.tag === tag && (!b._hs.smokeUntil || tick <= b._hs.smokeUntil) && pt && DM.hypot(pt.x-b._hs.pt.x, pt.y-b._hs.pt.y) < 320) pt = b._hs.pt;
   var lv = taskLevel(tag);
   // маршрут раша — путь к посту роли: пост роли, пока маршрут не пройден, становится его концом (R.want); задача уровня
   // TASK_ROUTE_CANCEL и выше (и у CT — поставленная бомба) маршрут снимает; задачи между ними — пауза маршрута (v349)
@@ -522,8 +522,18 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // (v260, В3) та же точка и задача — путь не сбрасываем, но новое направление взгляда принимаем
   // (v570) та же точка — пост держится, но если после сдвига туда же встал свой (его пост поставлен позже — сдвиг считался без него), один
   // из двоих (у кого id больше) считает место заново: было — двое CT на охоте в одной точке (1026, 1493) до конца раунда
+  var strictPin = !!(taskProp(tag, "lineupTask") || /^(plantspot|defuse|route:|boost)/.test(String(tag)) || b._boost);
+  var exactStack = function(px, py, pz, checkIdOrder){
+    return bots.some(function(o){
+      if(o === b || !o.alive || o.team !== b.team || !o.post) return false;
+      if(checkIdOrder && !(o.id < b.id)) return false;
+      var oz = o.post.z != null ? o.post.z : o.z;
+      if(pz != null && oz != null && !navSameFloorZ(pz, oz, 36)) return false;
+      return DM.hypot(o.post.x - px, o.post.y - py) < 28;
+    });
+  };
   var ownL = hold && taskProp(String(tag), "ownLine") && !exact;
-  if(b.post && b.post.id === id && !(ownL && bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.id < b.id && o.post && DM.hypot(o.post.x-b.post.x, o.post.y-b.post.y) < SPOT_PERSONAL; }))){
+  if(b.post && b.post.id === id && !(ownL && bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.id < b.id && o.post && DM.hypot(o.post.x-b.post.x, o.post.y-b.post.y) < SPOT_PERSONAL; })) && !(exact && !strictPin && exactStack(b.post.x, b.post.y, b.post.z, true))){
     b.post.look = look || null;
     if(ownL && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
     return {ok: true, why: "тот же пост: новый взгляд", lv: lv};
@@ -571,6 +581,24 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
       if(losPost && !hasLOS(nx, ny, look.x, look.y, nz0, lkZ0p)) return false;   // (v520) раздвигание не отнимает обзор поста
       if(v3dOk && !postSpotValid3D({x:nx, y:ny, z:nz0}, look, nz0)) return false;
       x = nx; y = ny; return true; }); });
+  }
+  if(exact && !strictPin){
+    var pzEx = pt.z != null ? pt.z : visFloorAt(x, y, b.z);
+    if(exactStack(x, y, pzEx, false)){
+      var laEx = look ? DM.atan2(look.y - y, look.x - x) : 0, xEx = x, yEx = y;
+      var lkZEx = look ? (look.z != null ? look.z : visFloorAt(look.x, look.y, pzEx)) : pzEx;
+      var losEx = look && hasLOS(xEx, yEx, look.x, look.y, pzEx, lkZEx);
+      [36, 52, 72].some(function(r){ return SPREAD_DIRS.some(function(da){
+        var nx = xEx + DM.cos(laEx + da)*r, ny = yEx + DM.sin(laEx + da)*r;
+        if(insideSolidWall(nx, ny) || segCrossesManualWalls(xEx, yEx, nx, ny) || !navAt(nx, ny)) return false;
+        var nzEx = visFloorAt(nx, ny, pzEx);
+        if(!navSameFloorZ(pzEx, nzEx, 36) || exactStack(nx, ny, nzEx, false)) return false;
+        if(!hasLOS(xEx, yEx, nx, ny, pzEx, nzEx)) return false;
+        if(losEx && !hasLOS(nx, ny, look.x, look.y, nzEx, lkZEx)) return false;
+        if(v3dOk && !postSpotValid3D({x:nx, y:ny, z:nzEx}, look, nzEx)) return false;
+        x = nx; y = ny; return true;
+      }); });
+    }
   }
   // (v570) пересчёт того же поста (свой встал рядом) дал то же место — пост и путь не трогаем (иначе путь сбрасывался бы каждый тик)
   if(b.post && b.post.id === id && DM.hypot(b.post.x-x, b.post.y-y) < 2){ b.post.look = look || null; return {ok: true, why: "тот же пост: новый взгляд", lv: lv}; }

@@ -113,7 +113,9 @@ declare function visBotZ(b: Bot): number;
 declare function m3(): unknown;
 declare function m3FloorAt(M: unknown, x: number, y: number, z?: number): number | null;
 declare function navAt(x: number, y: number, z?: number | null): NavArea | null;
+declare function hasLOS(x1: number, y1: number, x2: number, y2: number, z1?: number | null, z2?: number | null): boolean;
 declare function lookPlan(team: string): void;                                     // 270:252
+declare function lookWarmSlot(): void;
 declare function lookArbiter(b: Bot): LookPoint | null;                            // 270 — прежний ответ «точка»
 declare function lookArbiterR(b: Bot): LookAnswer;
 /** ответ арбитра взгляда (270, Р3.2 взгляд ш.1): точка, уровень LOOK_LEVEL, причина, заявки (null — заявок не было: «враг виден») */

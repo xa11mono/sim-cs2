@@ -217,7 +217,9 @@ function d3Frame(opt){
     var k3 = (rm || jumpCut) ? 1 : (inBlend ? Math.min(baseK, 0.18) : baseK);
     if(jumpCut && !rm && D3.gl && D3.gl.canvas){
       D3._camBlend = 0;
-      D3.gl.canvas.classList.remove("v3-cut"); void D3.gl.canvas.offsetWidth; D3.gl.canvas.classList.add("v3-cut");
+      var cvCut = D3.gl.canvas;
+      cvCut.classList.remove("v3-cut");
+      requestAnimationFrame(function(){ if(cvCut) cvCut.classList.add("v3-cut"); });
     }
     if(!CS || ((CS.mode !== mode || jumpCut) && k3 === 1)){
       CS = D3.cs = {eye: eye.slice(), tgt: tgt.slice(), fov: fov, mode: mode};
@@ -588,6 +590,17 @@ function d3Frame(opt){
     draw(D3.box, d3Rot(G.x + Math.cos(ang)*len*0.42, gz + 0.7, G.y + Math.sin(ang)*len*0.42, ang, len*0.42, 0.28, 0.28), [0.66, 0.70, 0.76, 1], 0.5);
     draw(D3.box, d3Rot(G.x - Math.cos(ang)*len*0.18, gz + 0.35, G.y - Math.sin(ang)*len*0.18, ang, 0.85, 0.80, 0.44), [0.52, 0.38, 0.24, 1], 0.6);
   });
+  if(roundState === "freeze" && typeof FREEZE_FX !== "undefined" && FREEZE_FX.length) FREEZE_FX.forEach(function(F){
+    if(F.kind !== "drop" || F.delivered) return;
+    var durD = F.dur || 54, pD = Math.max(0, Math.min(1, (tick - F.t) / durD));
+    if(pD >= 1) return;
+    var x0 = F.fx != null ? F.fx : 0, y0 = F.fy != null ? F.fy : 0, x1 = F.tx != null ? F.tx : x0, y1 = F.ty != null ? F.ty : y0;
+    var wx = x0 + (x1 - x0)*pD, wy = y0 + (y1 - y0)*pD;
+    var gzD = d3FloorBelow(wx, wy, null)*D3_KZ + 3.4*Math.sin(pD * Math.PI);
+    var angD = Math.atan2(y1 - y0, x1 - x0) + pD*3.14;
+    var isSnD = F.key === "AWP" || F.key === "SSG", lenD = isSnD ? 7.2 : 5.5;
+    draw(D3.box, d3Rot(wx, gzD + 1.2, wy, angD, lenD, 0.65, 0.55), isSnD ? [0.35, 0.52, 0.34, 1] : [0.85, 0.68, 0.34, 1], 0.7);
+  });
 
   if(typeof groundItems !== "undefined") groundItems.forEach(function(G, gi){
     var gz = d3FloorBelow(G.x, G.y, G.z != null ? G.z + 12 : null)*D3_KZ, ang = ((gi * 2.4 + (G.t || 0) * 0.17) % 6.28);
@@ -707,7 +720,7 @@ function d3Frame(opt){
       var snT = Math.sin(-torsoPitch), csT = Math.cos(-torsoPitch);
       var neckX = snT * 9.0, neckY = hipY + csT * 9.0;
       var headMesh = b.team === "CT" ? (b.helmet ? am.ctHeadH : am.ctHeadB) : am.tHead;
-      var headPitch = (b._aimPitch != null ? Math.max(-0.45, Math.min(0.45, b._aimPitch*Math.PI/180)) : torsoPitch*0.2);
+      var headPitch = (b._aimPitch != null ? Math.max(-0.45, Math.min(0.45, -b._aimPitch*Math.PI/180)) : torsoPitch*0.2);
       draw(headMesh, d3M4Part(mOut, x, z, y, vf, neckX, neckY, 0, headPitch, 1, 1, 1), tc, 1);
 
       // --- 4. Руки и компактное оружие / бросок гранаты ---
@@ -826,7 +839,7 @@ function d3Frame(opt){
     var z2 = t.z2 ?? z1;
     var k = 1 - age/260, tc2 = t.team === "CT" ? [0.56, 0.75, 0.94] : [0.96, 0.75, 0.38];
     var A3 = [t.x1, z1*D3_KZ, t.y1], B3 = [t.x2, z2*D3_KZ, t.y2];
-    TRC.push([A3, B3, [tc2[0], tc2[1], tc2[2], 0.85*k], t.hit, t.sil ? 0 : Math.max(0, 1-age/(2*TICK_MS))]);
+    TRC.push([A3, B3, [tc2[0], tc2[1], tc2[2], 0.85*k], t.hit, t.sil ? 0 : Math.max(0, 1-age/(2*TICK_MS)), t.wb ? {m: t.wbMat, i: t.wbIn, o: t.wbOut, a: k} : null]);
   });
   if(TRC.length){
     gl.useProgram(pM.p); gl.depthMask(false); gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -834,9 +847,23 @@ function d3Frame(opt){
       var A3 = q[0], B3 = q[1], dx = B3[0]-A3[0], dy = B3[1]-A3[1], dz = B3[2]-A3[2], L3 = Math.hypot(dx, dy, dz) || 1;
       var ux = dx/L3, uy = dy/L3, uz = dz/L3, sxv = [-uz, 0, ux], sl = Math.hypot(sxv[0], sxv[2]) || 1; sxv = [sxv[0]/sl, 0, sxv[2]/sl];
       var up3 = [uy*sxv[2] - uz*sxv[1], uz*sxv[0] - ux*sxv[2], ux*sxv[1] - uy*sxv[0]], w3 = 0.42;
-      if(tracerOn) draw(D3.box, new Float32Array([ux*L3/2, uy*L3/2, uz*L3/2, 0, up3[0]*w3, up3[1]*w3, up3[2]*w3, 0, sxv[0]*w3, sxv[1]*w3, sxv[2]*w3, 0, A3[0] + dx/2, A3[1] + dy/2 - w3*0.5, A3[2] + dz/2, 1]), q[2], 0);
+      if(tracerOn){
+        var tm = D3._trMat || (D3._trMat = new Float32Array(16));
+        tm[0]=ux*L3/2; tm[1]=uy*L3/2; tm[2]=uz*L3/2; tm[3]=0;
+        tm[4]=up3[0]*w3; tm[5]=up3[1]*w3; tm[6]=up3[2]*w3; tm[7]=0;
+        tm[8]=sxv[0]*w3; tm[9]=sxv[1]*w3; tm[10]=sxv[2]*w3; tm[11]=0;
+        tm[12]=A3[0] + dx/2; tm[13]=A3[1] + dy/2 - w3*0.5; tm[14]=A3[2] + dz/2; tm[15]=1;
+        draw(D3.box, tm, q[2], 0);
+      }
       if(q[4] > 0) draw(D3.sphere, d3Model(A3[0]+ux*7, A3[1]+uy*7, A3[2]+uz*7, 2.4, 1.8, 2.4), [1, 0.67, 0.22, q[4]*0.55], 0, 1);
       if(tracerOn && q[3]) draw(D3.sphere, d3Model(B3[0], B3[1], B3[2], 1.5, 1.5, 1.5), [1, 0.35, 0.3, q[2][3]], 0);
+      var wbFx = q[5];
+      if(wbFx && wbFx.i){
+        var wm3 = String(wbFx.m || "");
+        var wc3 = (wm3.indexOf("wood") >= 0 || wm3.indexOf("plywood") >= 0) ? [0.95, 0.68, 0.32, wbFx.a*0.8] : (wm3.indexOf("metal") >= 0 ? [0.7, 0.9, 1.0, wbFx.a*0.85] : [0.85, 0.88, 0.92, wbFx.a*0.75]);
+        draw(D3.sphere, d3Model(wbFx.i.x, (wbFx.i.z != null ? wbFx.i.z*D3_KZ : A3[1]), wbFx.i.y, 1.3, 1.3, 1.3), wc3, 0, 1);
+        if(wbFx.o) draw(D3.sphere, d3Model(wbFx.o.x, (wbFx.o.z != null ? wbFx.o.z*D3_KZ : B3[1]), wbFx.o.y, 1.1, 1.1, 1.1), wc3, 0, 1);
+      }
     });
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true);
   }
@@ -937,7 +964,7 @@ function d3Tag(b, x, y, z, col){
 // ---------- Управление ----------
 (function(){
   var c = document.getElementById("cv3"), btn = document.getElementById("btn3d"); if(!c || !btn) return;
-  btn.addEventListener("click", function(){ d3Toggle(!D3.on); });
+  btn.addEventListener("click", function(){ d3Toggle(!D3.on); if(btn.blur) btn.blur(); });
   var setScale = function(f){
     var cx = (cv.width/2 - view.panX)/view.scale, cy = (cv.height/2 - view.panY)/view.scale;
     view.scale = Math.max(0.15, Math.min(12, view.scale*f));
@@ -969,8 +996,10 @@ function d3Tag(b, x, y, z, col){
     bots.forEach(function(b){ if(!b.alive) return; var p = d3Proj(b.x, (b.z || 0)*D3_KZ + 12, b.y); if(!p) return; var dd = Math.hypot(p[0] - mx, p[1] - my); if(dd < bd){ bd = dd; best = b; } });
     if(best && D3.cam === "fp"){ D3.fpLock = best.id; D3.fpYaw = 0; D3.fpPitch = 0; D3.dirty = true; return; }
     if(best){
-      if(OBS.lock === best.id) OBS.lock = null;
-      else { OBS.lock = best.id; OBS.on = true; OBS.manualUntil = 0; if(plSelected !== best.id){ plSelected = best.id; playersUpdate(); } }
+      plSelected = (plSelected === best.id ? null : best.id);
+      playersUpdate();
+      if(OBS.on){ OBS.lock = plSelected; OBS.manualUntil = 0; }
+      D3.cs = null;
     } else OBS.lock = null;
     D3.dirty = true;
   });

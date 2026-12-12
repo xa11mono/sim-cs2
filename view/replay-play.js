@@ -59,8 +59,9 @@ function rpSound(P, R, ci){
   if(R.audio){
     SND.replayAt = {x:P.cam.x, y:P.cam.y};
     try{
+      var played = P._sndIdx || (P._sndIdx = new Set());
       for(var i = rpTrFrom({tr:R.audio}, from); i < R.audio.length && R.audio[i].t <= P.rt; i++){
-        if(R.audio[i].t > from) sndDispatch(R.audio[i].event);
+        if(R.audio[i].t > from && !played.has(i)){ played.add(i); sndDispatch(R.audio[i].event); }
       }
     } finally { SND.replayAt = null; }
     return;

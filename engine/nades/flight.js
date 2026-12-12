@@ -218,7 +218,8 @@
     var dx = aim[0] - from[0], dy = aim[1] - from[1];
     if (DM.hypot(dx, dy) < 1) return null;
     var yaw0 = DM.atan2(dy, dx) / D2R, yaw = yaw0, best = null;
-    var vel = o.vel;
+    var vel = o.vel, traceCut = o.traceCut || null, _cut = false;
+    function isCut(){ if(_cut) return true; if(traceCut && traceCut()){ _cut = true; return true; } return false; }
     function score(r) {
       // (физика гранат, 30.10) ошибка — по месту в 3D (высота — с весом o.wz, по умолчанию 1): раньше высота шла с весом 0,5 и
       // смок «на крышу над целью» выигрывал у смока на пол цели рядом
@@ -281,36 +282,40 @@
     // порог «долетит» (o.need, иначе разброс про), — сначала без касания потолка; через потолок — только если других нет
     var clean = null;
     function finish() {
-      if (best && best.ceil && clean && type !== 'smoke') forceBest(clean);
-      if (type === 'smoke' && best && alt && best.t > AIM_SLOW && alt.t < best.t) forceBest(alt);
-      if (pool && best && pool.length && !steady({ yaw: best.yaw, pitch: best.pitch, s: best.strength, jump: best.jump })) {
+      if (!best) return null;
+      if (best && best.ceil && clean && type !== 'smoke' && !isCut()) forceBest(clean);
+      if (type === 'smoke' && best && alt && best.t > AIM_SLOW && alt.t < best.t && !isCut()) forceBest(alt);
+      if (pool && best && pool.length && !isCut() && !steady({ yaw: best.yaw, pitch: best.pitch, s: best.strength, jump: best.jump })) {
         var tMax = Math.max(best.t, AIM_SLOW), seen = {}, n = 0, pick = null;
         var C = type === 'smoke' ? pool.filter(function (c) { return c.t <= tMax; }).sort(function (a, b) { return ((a.sc > AIM_SAME ? 1 : 0) - (b.sc > AIM_SAME ? 1 : 0)) || a.t - b.t; })
               : pool.slice().sort(function (a, b) { return a.sc - b.sc; });
         for (var i = 0; i < C.length && n < AIM_ROBUST_N && !pick; i++) {
+          if (isCut()) break;
           var c = C[i], key = c.yaw.toFixed(1) + '|' + c.pitch.toFixed(1) + '|' + c.s + '|' + c.jump;
           if (seen[key]) continue; seen[key] = 1; n++;
           if (steady(c)) pick = c;
         }
-        if (pick) forceBest(pick);
+        if (pick && !isCut()) forceBest(pick);
       }
-      delete best.sc; delete best.ceil; return best;
+      delete best.sc; delete best.ceil; if (_cut) best._budgetCut = true; return best;
     }
     function refineFast() {
-      if (!coarse || !best || !coarse.length) return;
+      if (!coarse || !best || !coarse.length || isCut()) return;
       var C = coarse.filter(function (c) { return c.t < best.t && c.sc <= AIM_FAST_NEAR; }).sort(function (a, b) { return a.t - b.t; }).slice(0, AIM_FAST_N);
       coarse = null;   // уточнение — один раз
       C.forEach(function (c) {
+        if (isCut()) return;
         var cur = c.pitch, csc = c.sc;
-        AIM_FINE.forEach(function (st) { [-st, st].forEach(function (dp) { var q = tryOne(cur + dp, c.s, c.jump); if (q < csc) { csc = q; cur += dp; } }); });
+        AIM_FINE.forEach(function (st) { [-st, st].forEach(function (dp) { if (isCut()) return; var q = tryOne(cur + dp, c.s, c.jump); if (q < csc) { csc = q; cur += dp; } }); });
       });
     }
     function search(jump) {
-      [1, 0.5, 0].forEach(function (s) { for (var pt = -75; pt <= 45; pt += AIM_STEP) tryOne(pt, s, jump); });
+      [1, 0.5, 0].forEach(function (s) { for (var pt = -75; pt <= 45; pt += AIM_STEP) { if (isCut()) return; tryOne(pt, s, jump); } });
+      if (isCut() || !best) return;
       AIM_FINE.forEach(function (st) {
         var b0 = best;
-        if (b0.jump !== !!jump) return;
-        [-st, st].forEach(function (dp) { tryOne(b0.pitch + dp, b0.strength, jump); });
+        if (!b0 || b0.jump !== !!jump || isCut()) return;
+        [-st, st].forEach(function (dp) { if (!isCut()) tryOne(b0.pitch + dp, b0.strength, jump); });
       });
       refineFast();
     }
@@ -326,31 +331,34 @@
         if (best && best.sc <= (o.guessOk != null ? o.guessOk : AIM_JUMP_IF)) return finish();
       }
       for (var gy = -locY; gy <= locY + 1e-9; gy += locStep) { yaw = g.yaw + gy;
-        for (var gp = -locP; gp <= locP + 1e-9; gp += locStep) tryOne(g.pitch + gp, g.strength, g.jump); }
+        for (var gp = -locP; gp <= locP + 1e-9; gp += locStep) { if (isCut()) break; tryOne(g.pitch + gp, g.strength, g.jump); } if (isCut()) break; }
       yaw = yaw0;
-      if (o.guessOnly || best.sc <= (o.guessOk != null ? o.guessOk : AIM_JUMP_IF)) return finish();
+      if (isCut() || o.guessOnly || (best && best.sc <= (o.guessOk != null ? o.guessOk : AIM_JUMP_IF))) return finish();
     }
     search(false);
     // (тактика 30.10) смок — и в прыжке, даже если без прыжка попал: дальний смок про кидают в прыжке — он ниже и быстрее «свечи» (из
     // попавших в AIM_SAME берётся самый быстрый, tryOne)
-    if ((best.sc > AIM_JUMP_IF || (type === 'smoke' && best.sc <= AIM_SAME)) && !o.noJump) { if (type === 'smoke') coarse = []; search(true); }
+    if (!isCut() && (!best || best.sc > AIM_JUMP_IF || (type === 'smoke' && best.sc <= AIM_SAME)) && !o.noJump) { if (type === 'smoke') coarse = []; search(true); }
     // (тактика 30.10) лайнап смока (o.wide; решение одно на лайнап — кэш, 380) попал — ещё поворот вбок ради более быстрого броска: у про
     // дальние смоки часто — пологий бросок в прыжке с отскоком от стены на 1–3° в сторону от цели (Ancient «First Lane»: про 5,2–5,5 с,
     // прямо на цель — только «свеча» 10,8 с). ЛКМ (у про 86–90 % совпавших бросков — NADES.md), с прыжком и без; уточнение — refineFast
-    if (type === 'smoke' && o.wide && best.sc <= AIM_SAME) AIM_YAW_WIDE.forEach(function (dy_) {
+    if (!isCut() && type === 'smoke' && o.wide && best && best.sc <= AIM_SAME) AIM_YAW_WIDE.forEach(function (dy_) {
+      if (isCut()) return;
       yaw = yaw0 + dy_; coarse = [];
-      [false, true].forEach(function (jb) { if (jb && o.noJump) return; for (var pt = -75; pt <= 45; pt += AIM_STEP) tryOne(pt, 1, jb); });
+      [false, true].forEach(function (jb) { if (jb && o.noJump) return; for (var pt = -75; pt <= 45; pt += AIM_STEP) { if (isCut()) return; tryOne(pt, 1, jb); } });
       refineFast();
     });
+    if (!best) return null;
     yaw = best.yaw;
     // всё ещё мимо — поворот чуть в сторону (обойти край стены, отскок от стены), наклон — шагом вдвое крупнее
-    if (best.sc > AIM_JUMP_IF) (o.wide ? AIM_YAW_WIDE : AIM_YAW).forEach(function (dy_) {
+    if (!isCut() && best.sc > AIM_JUMP_IF) (o.wide ? AIM_YAW_WIDE : AIM_YAW).forEach(function (dy_) {
+      if (isCut()) return;
       yaw = yaw0 + dy_;
-      if (o.wide) { var jb = best.jump; [1, 0.5, 0].forEach(function (s) { for (var pt = -75; pt <= 45; pt += AIM_STEP) tryOne(pt, s, jb); }); }
-      else for (var pt = -75; pt <= 45; pt += 2 * AIM_STEP) { tryOne(pt, best.strength, best.jump); }
+      if (o.wide) { var jb = best.jump; [1, 0.5, 0].forEach(function (s) { for (var pt = -75; pt <= 45; pt += AIM_STEP) { if (isCut()) return; tryOne(pt, s, jb); } }); }
+      else for (var pt = -75; pt <= 45; pt += 2 * AIM_STEP) { if (isCut()) return; tryOne(pt, best.strength, best.jump); }
     });
     yaw = best.yaw;
-    if (best.yaw !== yaw0) AIM_FINE.forEach(function (st) { var b0 = best; [-st, st].forEach(function (dp) { tryOne(b0.pitch + dp, b0.strength, b0.jump); }); });
+    if (!isCut() && best.yaw !== yaw0) AIM_FINE.forEach(function (st) { var b0 = best; [-st, st].forEach(function (dp) { if (!isCut()) tryOne(b0.pitch + dp, b0.strength, b0.jump); }); });
     // (v500) смок, который ложится только «свечой» дольше AIM_SLOW, — и поворот вбок (AIM_YAW_WIDE) ради быстрого броска в разброс про
     // (AIM_SAME_PRO, ответ — finish). Раньше поворот перебирался только у лайнапа (o.wide) или если мимо: прогон 149, Mirage — смок T
     // «под плант» из B Apps в точку B: подбор 11,2 с (73 ед.), а в 80 ед. есть бросок 5,4 с поворотом на 4° (tools/nades, перебор
@@ -358,18 +366,19 @@
     // (v502) своя граната всё ещё дальше порога игры (o.need, 380: nadeAimLimit) — поворот шире (± AIM_BANK, шагом 4°, у лучшего ± 2°: броски от
     // стены и в обход угла) на полной силе (перебор прогона 152: все найденные — сила 1), наклон шагом AIM_STEP, затем уточнение
     // наклона у лучшего. Прогон 152: из отказов «не долетит» подбор пропускал бросок в 13 / 7 из 120 (Mirage / Ancient; перебор ± 40°)
-    if (o.need && best.sc > o.need) {
+    if (!isCut() && o.need && best.sc > o.need) {
       var bankStepY = vel ? 6 : 4, bankStepP = vel ? 6 : AIM_STEP;
-      for (var by = -AIM_BANK; by <= AIM_BANK; by += bankStepY) { if (by === 0) continue; yaw = yaw0 + by;
-        for (var pt = -75; pt <= 45; pt += bankStepP) tryOne(pt, 1, best.jump); }
-      var yb = best.yaw, pb = best.pitch; [-2, 2].forEach(function (d) { yaw = yb + d; for (var q = -8; q <= 8; q += 2) tryOne(pb + q, 1, best.jump); });
+      for (var by = -AIM_BANK; by <= AIM_BANK; by += bankStepY) { if (by === 0) continue; if (isCut()) break; yaw = yaw0 + by;
+        for (var pt = -75; pt <= 45; pt += bankStepP) { if (isCut()) break; tryOne(pt, 1, best.jump); } }
+      var yb = best.yaw, pb = best.pitch; if (!isCut()) [-2, 2].forEach(function (d) { yaw = yb + d; for (var q = -8; q <= 8; q += 2) { if (isCut()) break; tryOne(pb + q, 1, best.jump); } });
       yaw = best.yaw;
-      AIM_FINE.forEach(function (st) { var b0 = best; [-st, st].forEach(function (dp) { tryOne(b0.pitch + dp, b0.strength, b0.jump); }); });
+      if (!isCut()) AIM_FINE.forEach(function (st) { var b0 = best; [-st, st].forEach(function (dp) { if (!isCut()) tryOne(b0.pitch + dp, b0.strength, b0.jump); }); });
     }
-    if (type === 'smoke' && best.t > AIM_SLOW && !(alt && alt.t <= AIM_SLOW)) {
+    if (!isCut() && type === 'smoke' && best.t > AIM_SLOW && !(alt && alt.t <= AIM_SLOW)) {
       AIM_YAW_WIDE.forEach(function (dy_) {
+        if (isCut()) return;
         yaw = yaw0 + dy_; coarse = [];
-        [false, true].forEach(function (jb) { if (jb && o.noJump) return; for (var pt = -75; pt <= 45; pt += AIM_STEP) tryOne(pt, 1, jb); });
+        [false, true].forEach(function (jb) { if (jb && o.noJump) return; for (var pt = -75; pt <= 45; pt += AIM_STEP) { if (isCut()) return; tryOne(pt, 1, jb); } });
         refineFast();
       });
       yaw = best.yaw;
@@ -438,8 +447,8 @@
   }
 
   function playerMotionTick(state, intent, trace, P) {
+    var worldTrace = trace;
     if(intent.bodies?.length){
-      var worldTrace=trace;
       trace=function(a,b,r,surface){
         var terrain=worldTrace ? worldTrace(a,b,r,surface) : null;
         var body=playerBodyCollision(a,b,r,intent.bodies,surface);
@@ -461,24 +470,33 @@
     // CS2 duck-in-air (crouch-jump): переход в присед в воздухе или прыжок из приседа подтягивает ноги на DUCK_LIFT (18u)
     if (!onGround && crouch && !duckAir && (!state.crouch || jumped)) {
       var canLift = true;
-      if (state.crouch && trace) {
-        var hcLift = trace([x, y, z + 38], [x, y, z + 38 + DUCK_LIFT], 16, -1);
-        if (hcLift && hcLift.n[2] < -0.7) canLift = false;
+      if ((state.crouch || jumped) && trace) {
+        var topLift = state.crouch ? 38 : 56;
+        var hcLift = trace([x, y, z + topLift], [x, y, z + topLift + DUCK_LIFT], 16, -1);
+        if (hcLift && hcLift.n[2] < -0.5) canLift = false;
       }
       if (canLift) {
         z += DUCK_LIFT;
         duckAir = true;
       }
     } else if (!onGround && !crouch && duckAir) {
-      var hdDuck = trace ? trace([x, y, z + 16], [x, y, z + 16 - DUCK_LIFT], 16, 1) : null;
-      if (hdDuck && hdDuck.n[2] > 0.7) {
-        z -= DUCK_LIFT * Math.max(0, hdDuck.f);
-        vz = 0;
-        onGround = true;
+      var hdStandAir = trace ? trace([x, y, z + 38], [x, y, z + 56], 16, -1) : null;
+      if (hdStandAir && hdStandAir.n[2] < -0.5) {
+        crouch = true;
       } else {
-        z -= DUCK_LIFT;
+        var hdDuck = trace ? trace([x, y, z + 16], [x, y, z + 16 - DUCK_LIFT], 16) : null;
+        if (hdDuck && hdDuck.n[2] > 0.7) {
+          z -= DUCK_LIFT * Math.max(0, hdDuck.f);
+          vz = 0;
+          onGround = true;
+        } else if (hdDuck && hdDuck.n[2] > 0.05) {
+          z -= DUCK_LIFT * Math.max(0, hdDuck.f);
+          duckAir = false;
+        } else {
+          z -= DUCK_LIFT;
+        }
+        duckAir = false;
       }
-      duckAir = false;
     }
     var horizontal;
     if(intent.brake && onGround && (vx || vy)){
@@ -487,6 +505,23 @@
       if(horizontal[0]*vx+horizontal[1]*vy <= 0) horizontal=[0,0];
     } else horizontal=playerHorizontalVelocity(vx,vy,intent.x,intent.y,intent.speed,onGround,crouch,dt,intent.accelerationSpeed);
     vx = horizontal[0]; vy = horizontal[1];
+    // Мягкое соскальзывание с головы не-буст игрока, чтобы боты на дропе не зависали друг на друге
+    if (intent.bodies?.length && (onGround || vz <= 0)) {
+      for (var bi = 0; bi < intent.bodies.length; bi++) {
+        var bd = intent.bodies[bi];
+        if (bd[4]) continue;
+        var bTop = bd[2] + bd[3];
+        if (z < bTop - 6 || z > bTop + 6 || Math.abs(x - bd[0]) >= 32 || Math.abs(y - bd[1]) >= 32) continue;
+        var sx = x - bd[0], sy = y - bd[1], sd = DM.hypot(sx, sy);
+        if (sd < 0.5) {
+          sx = Math.abs(intent.x) + Math.abs(intent.y) > 0.1 ? -intent.y : 1;
+          sy = Math.abs(intent.x) + Math.abs(intent.y) > 0.1 ? intent.x : 0;
+          sd = DM.hypot(sx, sy) || 1;
+        }
+        var nxB = sx / sd, nyB = sy / sd, slideSpd = 180, curProj = vx * nxB + vy * nyB;
+        if (curProj < slideSpd) { vx += (slideSpd - curProj) * nxB; vy += (slideSpd - curProj) * nyB; }
+      }
+    }
 
     // 3D TryPlayerMove (XY slide + 18u step-up / slope walk)
     var rem = 1.0, horizontalContact = false, travel = DM.hypot(vx,vy)*dt, stepped = false;
@@ -538,18 +573,43 @@
         if (hc && hc.n[2] < -0.7) { z += dz * Math.max(0, hc.f); vz = 0; }
         else z += dz;
       } else if (trace && dz < 0) {
-        var hf = trace([x, y, z + 16], [x, y, z + 16 + dz], 16, 1);
+        var terHf = worldTrace ? worldTrace([x, y, z + 16], [x, y, z + 16 + dz], 16) : null;
+        var bodyHf = intent.bodies?.length ? playerBodyCollision([x, y, z + 16], [x, y, z + 16 + dz], 16, intent.bodies, 1) : null;
+        var hf = bodyHf && (!terHf || bodyHf.f < terHf.f) ? bodyHf : terHf;
         // На подъёме после горизонтального подшага ноги уже могут быть
         // ниже склона. Тогда вертикальный луч начинается внутри пола.
         if (!hf && (x !== state.x || y !== state.y)) {
-          var ramp = trace([state.x, state.y, z + 16], [x, y, z + 16 + dz], 16, 1);
-          if (ramp && ramp.n[2] > 0.7) {
+          var ramp = worldTrace ? worldTrace([state.x, state.y, z + 16], [x, y, z + 16 + dz], 16) : null;
+          if (ramp && ramp.n[2] > 0.05) {
             x = state.x + (x - state.x) * ramp.f;
             y = state.y + (y - state.y) * ramp.f;
             hf = ramp;
           }
         }
         if (hf && hf.n[2] > 0.7) { z += dz * Math.max(0, hf.f); vz = 0; onGround = true; }
+        else if (hf && hf.n[2] > 0.05) {
+          var zStepS = dz * Math.max(0, hf.f);
+          z += zStepS;
+          var vnS = vx * hf.n[0] + vy * hf.n[1] + vz * hf.n[2];
+          if (vnS < 0) { vx -= vnS * hf.n[0]; vy -= vnS * hf.n[1]; vz -= vnS * hf.n[2]; }
+          var pSx = x + hf.n[0] * 0.45, pSy = y + hf.n[1] * 0.45;
+          if (!tracePlayerXY(trace, x, y, z, pSx, pSy, crouch)) { x = pSx; y = pSy; }
+          var dzSlope = z - state.z;
+          if (dzSlope > -0.05 && dzSlope < 0.05 && vz >= 0) vz = -Math.max(40, GRAV_P * dt);
+          horizontalContact = true;
+        }
+        else if (hf) {
+          // Боковая грань при падении: отталкиваемся от грани по нормали, НЕ обнуляем vz и продолжаем падение вниз
+          var nLen = DM.hypot(hf.n[0], hf.n[1]) || 1;
+          var pNx = x + (hf.n[0] / nLen) * 0.75, pNy = y + (hf.n[1] / nLen) * 0.75;
+          if (!tracePlayerXY(trace, x, y, z, pNx, pNy, crouch)) { x = pNx; y = pNy; }
+          var hf2 = worldTrace ? worldTrace([x, y, z + 16], [x, y, z + 16 + dz], 16) : null;
+          if (hf2 && hf2.n[2] > 0.7) { z += dz * Math.max(0, hf2.f); vz = 0; onGround = true; }
+          else if (hf2 && hf2.n[2] > 0.05) { z += dz * Math.max(0, hf2.f); horizontalContact = true; }
+          else if (!hf2) z += dz;
+          else z += dz * Math.max(0.25, hf.f);
+          horizontalContact = true;
+        }
         else z += dz;
       } else {
         z += dz;
@@ -566,9 +626,25 @@
       }
     }
 
+    var airStuck = 0;
+    if (!onGround) {
+      var movedAir = (x > state.x ? x - state.x : state.x - x) + (y > state.y ? y - state.y : state.y - y) + (z > state.z ? z - state.z : state.z - z);
+      airStuck = movedAir < 0.25 ? ((state.airStuck || 0) + 1) : 0;
+      if (airStuck >= 6 && worldTrace) {
+        var asDirs = [[0.9, 0], [0, 0.9], [-0.9, 0], [0, -0.9]];
+        for (var asI = 0; asI < 4; asI++) {
+          var asX = x + asDirs[asI][0], asY = y + asDirs[asI][1];
+          if (!worldTrace([x, y, z + 20], [asX, asY, z + 20], 16) && !worldTrace([asX, asY, z + 16], [asX, asY, z + 12], 16)) {
+            x = asX; y = asY; z -= 0.4; break;
+          }
+        }
+      }
+    }
+
     if (onGround) duckAir = false;
     var outPM = {x:x,y:y,z:z,vx:vx,vy:vy,vz:vz,onGround:onGround,crouch:crouch,jumped:jumped,contact:horizontalContact,travel:travel};
     if (duckAir) outPM.duckAir = true;
+    if (airStuck > 0) outPM.airStuck = airStuck;
     return outPM;
   }
 

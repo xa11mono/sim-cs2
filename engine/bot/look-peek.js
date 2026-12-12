@@ -279,17 +279,22 @@ function appearFromCalc(b, q){
   return null;
 }
 function flatWallAhead(b, a, R){
-  var dx = DM.cos(a), dy = DM.sin(a), best = null;
+  var dx = DM.cos(a), dy = DM.sin(a), r3 = Math.min(R, 72);
+  if(typeof m3 === "function" && m3()){
+    var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
+    if(visLine(b.x, b.y, ez, b.x + dx*r3, b.y + dy*r3, ez, false)) return false;
+    var openL = visLine(b.x, b.y, ez, b.x + DM.cos(a - 0.16)*120, b.y + DM.sin(a - 0.16)*120, ez, false);
+    var openR = visLine(b.x, b.y, ez, b.x + DM.cos(a + 0.16)*120, b.y + DM.sin(a + 0.16)*120, ez, false);
+    return !(openL || openR);
+  }
+  var best = null;
   for(var i=0;i<MANUAL_WALLS.length;i++){ var w = MANUAL_WALLS[i];
     if(Math.max(w[0],w[2]) < b.x-R || Math.min(w[0],w[2]) > b.x+R || Math.max(w[1],w[3]) < b.y-R || Math.min(w[1],w[3]) > b.y+R) continue;
     var sx = w[2]-w[0], sy = w[3]-w[1], den = dx*sy - dy*sx; if(Math.abs(den) < 1e-9) continue;
     var qx = w[0]-b.x, qy = w[1]-b.y, t = (qx*sy - qy*sx)/den, u = (qx*dy - qy*dx)/den;
     if(t > 0 && t < R && u >= 0 && u <= 1 && (!best || t < best.t)) best = {t:t, e:Math.min(u, 1-u)*DM.hypot(sx, sy)};
   }
-  if(best && best.e > 10) return true;
-  var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
-  var r3 = Math.min(R, 72);
-  return !visLine(b.x, b.y, ez, b.x + dx*r3, b.y + dy*r3, ez, false);
+  return !!(best && best.e > 10);
 }
 function openDirNear(b, a){
   var zB = Math.round((b.z||0)/32), cB = b.crouching ? 1 : 0;
@@ -297,12 +302,23 @@ function openDirNear(b, a){
   if(b._odK === k) return b._odV;
   b._odK = k; b._odV = null;
   var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
-  for(var st=1; st<=11; st++) for(var sg=-1; sg<=1; sg+=2){
-    var an = a + sg*st*0.1745;
-    if(visLine(b.x, b.y, ez, b.x+DM.cos(an)*120, b.y+DM.sin(an)*120, ez, false)){
-      b._odV = {x:b.x+DM.cos(an)*220, y:b.y+DM.sin(an)*220, z:b.z};
-      return b._odV;
+  var postA = (!b.curSpeed || b.curSpeed < 40) && b.atPost && b.post && b.post.look ? DM.atan2(b.post.look.y - b.y, b.post.look.x - b.x) : null;
+  var bestA = null, bestSc = -Infinity;
+  var scanFan = function(st0, st1){
+    for(var st=st0; st<=st1; st++) for(var sg=-1; sg<=1; sg+=2){
+      var an = a + sg*st*0.1745;
+      if(postA !== null && _angOff(an, postA) > 1.45) continue;
+      if(!visLine(b.x, b.y, ez, b.x+DM.cos(an)*110, b.y+DM.sin(an)*110, ez, false)) continue;
+      var deep = visLine(b.x, b.y, ez, b.x+DM.cos(an)*170, b.y+DM.sin(an)*170, ez, false) ? 1 : 0;
+      var sc = deep * 2 - st * 0.25 + (postA !== null ? 0.4 * DM.cos(_angOff(an, postA)) : 0);
+      if(sc > bestSc){ bestSc = sc; bestA = an; }
     }
+  };
+  scanFan(1, 6);
+  if(bestA === null) scanFan(7, 10);
+  if(bestA !== null){
+    b._odV = {x:b.x+DM.cos(bestA)*220, y:b.y+DM.sin(bestA)*220, z:b.z};
+    return b._odV;
   }
   return null;
 }
@@ -374,14 +390,25 @@ function openLook(b, look){
   var ez = visBotZ(b) + (b.crouching ? VIS_EYE.crouch : VIS_EYE.stand);
   var free3D = function(an, r){ return visLine(b.x, b.y, ez, b.x + DM.cos(an)*r, b.y + DM.sin(an)*r, ez, false); };
   if(free3D(a, 72) && (free3D(a - 0.14, 52) || free3D(a + 0.14, 52))) return look;
-  for(var st = 1; st <= 11; st++){
+  // Если игрок держит кромку колонны/угла поста или прямое направление в пределах ±14°, оставляем кромку вместо ухода в сторону
+  var postA = b.atPost && b.post && b.post.look ? DM.atan2(b.post.look.y-b.y, b.post.look.x-b.x) : null;
+  var keepEdge = !!(b._sawEnemy || b._fc || (postA !== null && _angOff(a, postA) <= 0.35));
+  if(keepEdge && (free3D(a - 0.24, 100) || free3D(a + 0.24, 100))) return look;
+  var bestA = null, bestSc = -Infinity;
+  for(var st = 1; st <= 6; st++){
     for(var sg = -1; sg <= 1; sg += 2){
       var an = a + sg*st*0.1745;
+      if(postA !== null && _angOff(an, postA) > 1.45) continue;
       if(free3D(an, 110) && (free3D(an - 0.12, 72) || free3D(an + 0.12, 72))){
-        b._olV = {x:b.x+DM.cos(an)*200, y:b.y+DM.sin(an)*200, z:b.z};
-        return b._olV;
+        var deep = free3D(an, 170) ? 1 : 0;
+        var sc = deep * 2 - st * 0.25 + (postA !== null ? 0.4 * DM.cos(_angOff(an, postA)) : 0);
+        if(sc > bestSc){ bestSc = sc; bestA = an; }
       }
     }
+  }
+  if(bestA !== null){
+    b._olV = {x:b.x+DM.cos(bestA)*200, y:b.y+DM.sin(bestA)*200, z:b.z};
+    return b._olV;
   }
   b._olV = null; return null;   // открытого направления рядом нет — не поворачиваемся в стену
 }

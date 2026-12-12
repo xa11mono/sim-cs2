@@ -118,14 +118,19 @@ function applyPickupAmmo(b, wKey, ammo){
   reloadSetReloadUntil(b, 0);
 }
 function dropWeaponOnDeath(b){
-  var j = function(){ return dropOnFloor(b.x + (hashRand(tick*7 + groundItems.length)*16 - 8), b.y + (hashRand(tick*13 + groundItems.length)*16 - 8), b.z); };   // (00_PLAN) на пол (bomb)
+  var baseAng = hashRand(tick*7 + groundItems.length) * Math.PI * 2;
+  var j = function(slotIdx){
+    var ang = baseAng + (slotIdx || 0) * 2.1;
+    var dist = 14 + hashRand(tick*13 + (slotIdx || 0)*31 + groundItems.length) * 8;
+    return dropOnFloor(b.x + DM.cos(ang)*dist, b.y + DM.sin(ang)*dist, b.z);
+  };   // (00_PLAN) на пол (bomb)
   var w0 = dropOnFloor(b.x, b.y, b.z);
   // (У-18, v651 / fix v652-x20) дроп несёт фактический магазин основного оружия (включая случай смерти с пистолетом в руках)
-  if(b.primary && WEAPONS[b.primary]) groundWeapons.push({key:b.primary, x:w0.x, y:w0.y, t:tick, from:b.id, ammo:dropPrimAmmo(b)});
-  else if(b.secondary && WEAPONS[b.secondary]){ var p0 = j(); groundItems.push({kind:"pistol", key:b.secondary, x:p0.x, y:p0.y, t:tick, from:b.id, ammo:b.weapon === WEAPONS[b.secondary] && b._ammoFor === b.secondary ? b.ammo : null}); }
+  if(b.primary && WEAPONS[b.primary]) groundWeapons.push({key:b.primary, x:w0.x, y:w0.y, z:w0.z, t:tick, from:b.id, ammo:dropPrimAmmo(b)});
+  else if(b.secondary && WEAPONS[b.secondary]){ var p0 = j(0); groundItems.push({kind:"pistol", key:b.secondary, x:p0.x, y:p0.y, t:tick, from:b.id, ammo:b.weapon === WEAPONS[b.secondary] && b._ammoFor === b.secondary ? b.ammo : null}); }
   var N = b.nades || {}, nt = NADE_DROP_ORDER.filter(function(k){ return (N[k]||0) > 0; })[0];
-  if(nt){ var p1 = j(); groundItems.push({kind:"nade", key:nt, x:p1.x, y:p1.y, t:tick, from:b.id}); }
-  if(b.team === "CT" && b.kit){ var p2 = j(); groundItems.push({kind:"kit", key:"kit", x:p2.x, y:p2.y, t:tick, from:b.id}); }
+  if(nt){ var p1 = j(1); groundItems.push({kind:"nade", key:nt, x:p1.x, y:p1.y, t:tick, from:b.id}); }
+  if(b.team === "CT" && b.kit){ var p2 = j(2); groundItems.push({kind:"kit", key:"kit", x:p2.x, y:p2.y, t:tick, from:b.id}); }
   return nt || null;
 }
 // пройти по предмету — подобрать, если нужен (как в CS: пистолет — только лучше своего, гранаты — в пределах
@@ -267,15 +272,41 @@ function pickDetour(b, G){
   detourStart(b, "pickup", "pickup", toG/SPEED + 1.5);
   return true;
 }
+function pickClaimFree(b, pt){
+  if(!b || !pt) return true;
+  var cm = MAP._pickClaims;
+  if(!cm || cm.r !== roundNum) return true;
+  var list = cm[b.team] || [];
+  for(var i = 0; i < list.length; i++){
+    var c = list[i];
+    if(!c || c[0] === b.id || c[3] <= tick) continue;
+    if(DM.hypot(c[1] - pt.x, c[2] - pt.y) >= 44) continue;
+    var ob = bots.filter(function(o){ return o.id === c[0] && o.alive; })[0];
+    if(ob && DM.hypot(ob.x - pt.x, ob.y - pt.y) <= DM.hypot(b.x - pt.x, b.y - pt.y) + 90) return false;
+  }
+  return true;
+}
+function pickClaimTake(b, pt){
+  if(!b || !pt) return;
+  if(!MAP._pickClaims || MAP._pickClaims.r !== roundNum) MAP._pickClaims = { r: roundNum, CT: [], T: [] };
+  var list = MAP._pickClaims[b.team] || (MAP._pickClaims[b.team] = []);
+  var prev = list.filter(function(c){ return c && c[0] === b.id; })[0];
+  if(prev){ prev[1] = pt.x; prev[2] = pt.y; prev[3] = tick + 4*TICK_HZ; }
+  else list.push([b.id, pt.x, pt.y, tick + 4*TICK_HZ]);
+}
 function weaponPickupTick(){
   if((roundState !== "live" && roundState !== "ending")) return;   // (v564, В89) и после конца раунда, до рестарта
+  var postEnd = roundState === "ending";
   bots.forEach(function(b){
     if(!b.alive || b.planting || b.defusing) return;
+    var cur = pickValue(b, b.primary);
+    var postItemStillThere = groundWeapons.some(function(G){ return b.post && DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }) ||
+      (postEnd && groundItems.some(function(G){ return b.post && DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }));
     // оружие уже подобрал кто-то другой — пост "за оружием" снять только при видимости места (без дыма и стены)
-    if(b.post && b.post.tag === "pickup" && !groundWeapons.some(function(G){ return DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }) && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, b.post.x, b.post.y, visBotZ(b) + VIS_EYE.stand, visFloorAt(b.post.x, b.post.y) + 8)){ clearPost(b); b._pickGo = null; }
+    if(b.post && b.post.tag === "pickup" && !postItemStillThere && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, b.post.x, b.post.y, visBotZ(b), visFloorAt(b.post.x, b.post.y, b.z))){ clearPost(b); b._pickGo = null; }
     // идёт за оружием — держим блок каждый тик: раньше блок жил 1 тик, и через
     // тик пост роли и "за оружием" перебивали друг друга (путь пересчитывался)
-    else if(b.post && b.post.tag === "pickup" && b.state === "patrol" && !b._sawEnemy){
+    else if(b.post && b.post.tag === "pickup" && b.state === "patrol" && (!b._sawEnemy || postEnd)){
       // но не вечно: дошёл и не поднял (не положено по правилам/не лучше) или
       // идёт дольше 6с — бросить затею, вернуться к своей задаче
       if(!b._pickT || b._pickT.x !== b.post.x || b._pickT.y !== b.post.y) b._pickT = {x:b.post.x, y:b.post.y, t:tick};
@@ -293,18 +324,17 @@ function weaponPickupTick(){
     // (v378) за оружием шёл, но задача важнее его увела (арбитр места) — помнит, где лежит, и вернётся, когда та кончится
     else if(b._pickGo && b._pickGo.round === roundNum && !(b.post && b.post.tag === "pickup")){
       var PG = b._pickGo;
-      if(!groundWeapons.some(function(G){ return DM.hypot(G.x-PG.x, G.y-PG.y) < 40; }) && tick >= (b.blindUntil||0) && inFov(b, PG.x, PG.y) && hasVision(b.x, b.y, PG.x, PG.y, visBotZ(b) + VIS_EYE.stand, visFloorAt(PG.x, PG.y) + 8)) b._pickGo = null;   // (изоляция, I-A) пусто — когда видно в FOV, без дыма и ослепления
+      if(!groundWeapons.some(function(G){ return DM.hypot(G.x-PG.x, G.y-PG.y) < 40; }) && tick >= (b.blindUntil||0) && inFov(b, PG.x, PG.y) && hasVision(b.x, b.y, PG.x, PG.y, visBotZ(b), visFloorAt(PG.x, PG.y, b.z))) b._pickGo = null;   // (изоляция, I-A) пусто — когда видно в FOV, без дыма и ослепления
       else if(b.state === "patrol" && !b._sawEnemy && !(bomb.state === "carried" && bomb.carrier === b) && pickDetour(b, PG) && setPost(b, {x:PG.x, y:PG.y}, null, true, "pickup").ok){
         logEvent(b.id+": возвращаюсь за оружием"); return; }
     }
-    var cur = pickValue(b, b.primary);
     // подобрать под ногами
     for(var i=0;i<groundWeapons.length;i++){
       var G = groundWeapons[i];
       if(DM.hypot(G.x-b.baseX, G.y-b.baseY) > 38 || pickValue(b, G.key) <= cur) continue; // 38 ≥ радиуса "дошёл" (34), иначе стоял рядом и не поднимал
       if(G.key === "AWP" && !awpAllowed(b) && cur >= 5) continue; // снайпу — снайперу
       groundWeapons.splice(i, 1);
-      if(b.primary && !sellItem(b, b.primary)) groundWeapons.push({key:b.primary, x:b.x, y:b.y, t:tick, from:b.id, ammo:dropPrimAmmo(b)});   // (v334 / У-18 fix v652-x20)
+      if(b.primary && !sellItem(b, b.primary)) groundWeapons.push({key:b.primary, x:b.x, y:b.y, z:b.z, t:tick, from:b.id, ammo:dropPrimAmmo(b)});   // (v334 / У-18 fix v652-x20)
       equipmentSetPrimary(b, G.key); equipmentSetWeapon(b, WEAPONS[G.key]);
       if(b._onPistol) soundSetOnPistol(b, null);
       applyPickupAmmo(b, G.key, G.ammo);   // (У-18, v651 / fix v652-x20) поднятое оружие — с магазином владельца; полный — только если уронить не успели
@@ -324,15 +354,15 @@ function weaponPickupTick(){
       // (v518a) после планта — как везде; терпит ли это главная задача — pickDetour (цена по пути), а не «бомба стоит — только под ногами»
       // (v559, В76 ч.2) цель раунда «на следующий закуп» (эко) — винтовка убитого и есть цель: идёт за ней дальше (×PICK_ECO_K, проектное число)
       var gBest = null, gd = (foeNear ? 80 : 170)*(roundGoal(b.team) === "economy" || roundGoal(b.team) === "hero" ? PICK_ECO_K : 1);
-      var bEzG = visBotZ(b) + VIS_EYE.stand;
+      var bFlG = visBotZ(b);
       groundWeapons.forEach(function(G){
         if(pickValue(b, G.key) < cur + 2) return;
         if(G.key === "AWP" && !awpAllowed(b) && cur >= 5) return;
         if(b._pickIgnore && b._pickIgnore.round === roundNum && DM.hypot(G.x-b._pickIgnore.x, G.y-b._pickIgnore.y) < 40) return;
         if(tick < (b.blindUntil || 0)) return;
-        var gZ = G.z != null ? G.z : visFloorAt(G.x, G.y);
+        var gZ = G.z != null ? G.z : visFloorAt(G.x, G.y, bFlG);
         var dG = DM.hypot(G.x-b.x, G.y-b.y);
-        if(dG < gd && inFov(b, G.x, G.y) && hasVision(b.x, b.y, G.x, G.y, bEzG, gZ + 8)){ gd = dG; gBest = G; } });
+        if(dG < gd && (inFov(b, G.x, G.y) || (!foeNear && itemKnown(b.team, G))) && hasVision(b.x, b.y, G.x, G.y, bFlG, gZ)){ gd = dG; gBest = G; } });
       // (этап B, B-10) выйти из боя за оружием — только если арбитр места пустит подбор (было: бой переключался до ответа, при отказе бот
       // оставался «в патруле с ножом» без поста подбора)
       if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
@@ -343,52 +373,75 @@ function weaponPickupTick(){
         return;
       }
     }
-    // сходить за ним: рядом, заметно лучше своего, не в бою, без свежей инфы о враге рядом
-    if(b.state !== "patrol" || b._sawEnemy || (bomb.state === "carried" && bomb.carrier === b)) return;
+    // сходить за ним: рядом, заметно лучше своего, не в бою, без свежей инфы о враге рядом (в постраунде — свободно)
+    if(!postEnd && (b.state !== "patrol" || b._sawEnemy || (bomb.state === "carried" && bomb.carrier === b))) return;
     // (v518a, пак 09.11 п.1) было: «бомба стоит — не ходить» и отдельная ветка сейва, которую арбитр не пускал (сейв 10 > подбор 3).
     // Теперь одно правило для всех задач: ниже подбора — идёт, как было; выше — если главная задача терпит крюк (pickDetour, ниже)
-    var savingNow = b.team === "CT" && teamTac.CT && teamTac.CT.saving;
+    var savingNow = !postEnd && b.team === "CT" && teamTac.CT && teamTac.CT.saving;
     if(tick < (b._pdT || 0)) return;   // крюк по пути — не чаще раза в 0,25 с на бота (путь на пару «бот — оружие» — раз за решение)
     if(b.post && b.post.tag === "pickup") return;
-    // (v469, п.27 владельца 29.10, р12 м1: опорник B karrigan пошёл за оружием с самого B, хотя рядом стояли свои) ответ про-аналитика 29.10:
-    // за оружием не ходят, пока рядом бой (свежая инфа о враге ≤ 1200 ед. игры = 480 px); опорник, держащий вход на свой сайт, со своей точки за ним не уходит —
-    // только со слабым оружием (пистолет / ПП); идёт второй линии игрок или тот, у кого хуже ствол
-    // (v547, владелец 10.11: «в ретейке, пост-планте, сейве не подбирают, даже когда есть возможность») у задачи фазы (уровень ≥ 7) враги рядом
-    // есть почти всегда — «бой рядом» её не отменяет: решают опасность у самого оружия (danger ниже) и терпит ли задача крюк (pickDetour)
-    var LKp = kvLast(b.team), phaseP = taskAlive(b) && b._task.lv >= 7;
-    if(!phaseP) for(var eP in LKp){ if(tick - LKp[eP].tick < 3*TICK_HZ && DM.hypot(LKp[eP].x-b.x, LKp[eP].y-b.y) < 1200/MAP.pxUnits) return; }
-    var rPick = typeof ctRoleRead === "function" ? ctRoleRead(b) : b.tRole;
-    if((rPick === "anchorA" || rPick === "anchorB") && b.primary && WEAPONS[b.primary].tier >= 5) return;
-    if(b._pickBan > tick) return;
-    var best = null, bd = 420;
-    groundWeapons.forEach(function(G){
-      if(b._pickIgnore && b._pickIgnore.round === roundNum && DM.hypot(G.x-b._pickIgnore.x, G.y-b._pickIgnore.y) < 40) return;
-      if(!itemKnown(b.team, G)) return;   // (изоляция, I-A) идёт только за тем, о чём команда знает (видели / своё)
-      if(pickValue(b, G.key) < cur + (1) && !(G.key === "AWP" && awpAllowed(b) && pickValue(b, G.key) > cur)) return; // своя AWP — за второй не ходит (раньше шёл и стоял над ней)
-      // то же правило, что при подборе: AWP с винтовкой в руках берёт только снайпер/мидер
-      // (раньше шёл к AWP, а поднять "не имел права" — и стоял над ней)
-      if(G.key === "AWP" && !awpAllowed(b) && cur >= 5) return;
-      var d = DM.hypot(G.x-b.x, G.y-b.y); if(d < bd){ bd = d; best = G; }
-    });
-    if(!best) return;
-    if(savingNow && bomb && bomb.state === "planted"){
-      var bpPick = typeof ctBombPos === "function" ? ctBombPos() : null;
-      if(bpPick && bombDamageAt(best.x, best.y, bpPick) > 0 && bombTimeLeftTicks()/TICK_HZ < 9) return;
+    if(!postEnd){
+      var LKp = kvLast(b.team), phaseP = taskAlive(b) && b._task.lv >= 7;
+      if(!phaseP) for(var eP in LKp){ if(tick - LKp[eP].tick < 3*TICK_HZ && DM.hypot(LKp[eP].x-b.x, LKp[eP].y-b.y) < 1200/MAP.pxUnits) return; }
+      var rPick = typeof ctRoleRead === "function" ? ctRoleRead(b) : b.tRole;
+      if((rPick === "anchorA" || rPick === "anchorB") && b.primary && WEAPONS[b.primary].tier >= 5 &&
+         !groundWeapons.some(function(G){ return (G.key === "AK" || (G.key === "AWP" && awpAllowed(b))) && itemKnown(b.team, G) && DM.hypot(G.x-b.x, G.y-b.y) < 350; })) return;
+      if(b._pickBan > tick) return;
     }
-    var ziG = typeof bzOf === "function" ? bzOf(best.x, best.y, true, best.z) : -1;
-    var belRisk = (ziG >= 0 && typeof beliefCount === "function") ? beliefCount(b.team, [ziG]) : 0;
-    var danger = intelEstimate(b.team, best.x, best.y, 450, (savingNow ? 5 : 3)*TICK_HZ).n > 0 || (savingNow && belRisk >= 0.65);
-    if(danger) return;
+    var best = null, bd = postEnd ? 750 : 650;
+    groundWeapons.forEach(function(G){
+      if(!postEnd && b._pickIgnore && b._pickIgnore.round === roundNum && DM.hypot(G.x-b._pickIgnore.x, G.y-b._pickIgnore.y) < 40) return;
+      if(!postEnd && !itemKnown(b.team, G)) return;   // (изоляция, I-A) идёт только за тем, о чём команда знает (видели / своё); в постраунде знает всё на глазах/карте
+      if(!pickClaimFree(b, G)) return;
+      if(pickValue(b, G.key) < cur + (1) && !(G.key === "AWP" && awpAllowed(b) && pickValue(b, G.key) > cur)) return; // своя AWP — за второй не ходит (раньше шёл и стоял над ней)
+      if(G.key === "AWP" && !awpAllowed(b) && cur >= 5) return;
+      var d = DM.hypot(G.x-b.x, G.y-b.y);
+      if(postEnd && d > 180 && !hasVision(b.x, b.y, G.x, G.y, visBotZ(b), G.z != null ? G.z : visFloorAt(G.x, G.y, b.z)) && !pathPts(b.baseX, b.baseY, G.x, G.y, b.z).length) return;
+      if(d < bd){ bd = d; best = G; }
+    });
+    if(!best && postEnd){
+      var bestIt = null, bdIt = 650, N0 = b.nades || {};
+      groundItems.forEach(function(G){
+        if(b._pickIgnore && b._pickIgnore.round === roundNum && DM.hypot(G.x-b._pickIgnore.x, G.y-b._pickIgnore.y) < 40) return;
+        var need = false;
+        if(G.kind === "kit") need = (b.team === "CT" && !b.kit);
+        else if(G.kind === "nade"){
+          var nk = nadeCanonType(G.key), tot = nadeTotalCount(N0);
+          need = tot < 4 && (nk === "flash" ? N0.flash < 2 : isFireNade(nk) ? fireNadeCount(N0) < 1 : (N0[nk] || 0) < 1);
+        } else if(G.kind === "pistol"){
+          need = !!(b.secondary && WEAPONS[G.key] && WEAPONS[b.secondary] && WEAPONS[G.key].tier > WEAPONS[b.secondary].tier);
+        }
+        if(!need) return;
+        var dIt = DM.hypot(G.x-b.x, G.y-b.y);
+        if(dIt < bdIt){ bdIt = dIt; bestIt = G; }
+      });
+      if(bestIt){
+        b._pdT = tick + 16;
+        var rPkI = setPost(b, {x:bestIt.x, y:bestIt.y, z:bestIt.z}, null, true, "pickup");
+        if(rPkI.ok) b._pickGo = {x:bestIt.x, y:bestIt.y, round:roundNum};
+        return;
+      }
+    }
+    if(!best) return;
+    if(!postEnd){
+      if(savingNow && bomb && bomb.state === "planted"){
+        var bpPick = typeof ctBombPos === "function" ? ctBombPos() : null;
+        if(bpPick && bombDamageAt(best.x, best.y, bpPick) > 0 && bombTimeLeftTicks()/TICK_HZ < 9) return;
+      }
+      var ziG = typeof bzOf === "function" ? bzOf(best.x, best.y, true, best.z) : -1;
+      var belRisk = (ziG >= 0 && typeof beliefCount === "function") ? beliefCount(b.team, [ziG]) : 0;
+      var danger = intelEstimate(b.team, best.x, best.y, 450, (savingNow ? 5 : 3)*TICK_HZ).n > 0 || (savingNow && belRisk >= 0.65);
+      if(danger) return;
+    }
     b._pdT = tick + 16;
-    if(!pickDetour(b, best)) return;
-    if(setPost(b, {x:best.x, y:best.y}, null, true, "pickup").ok){ b._pickGo = {x:best.x, y:best.y, round:roundNum}; if(savingNow){ b._pickSave = roundNum; logEvent(b.id+": сейв — по пути подбираю "+WEAPONS[best.key].name); } }
+    if(!postEnd && !pickDetour(b, best)) return;
+    if(setPost(b, {x:best.x, y:best.y}, null, true, "pickup").ok){ pickClaimTake(b, best); b._pickGo = {x:best.x, y:best.y, round:roundNum}; if(savingNow){ b._pickSave = roundNum; logEvent(b.id+": сейв — по пути подбираю "+WEAPONS[best.key].name); } }
   });
 }
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function equipmentSetDrawUntil(bot, value){
   if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0;
-  if(roundState === "live" && value > tick && value !== bot._drawUntil) soundEv("sndBody", "draw", bot.x, bot.y);
   return bot._drawUntil = value;
 }
 function equipmentSetKnife(bot, value){ return bot._knife = value; }
@@ -398,6 +451,5 @@ function equipmentSetPrimary(bot, value){ return bot.primary = value; }
 function equipmentSetSecondary(bot, value){ return bot.secondary = value; }
 function equipmentSetWeapon(bot, value){
   if(value != null && (typeof value !== "object" || !value.key)) return bot.weapon;
-  if(roundState === "live" && bot.weapon && value && bot.weapon.key !== value.key) soundEv("sndBody", "draw", bot.x, bot.y);
   return bot.weapon = value;
 }

@@ -1,25 +1,36 @@
 // [хозяева: pickSaveSpot, retakeSetRetakeRole, retakeSetSaveSpot, updateRetake]
-var SAVE_TOPN = 12;
+var SAVE_TOPN = 6;
 function pickSaveSpot(b){
-  // только то, что команда знает (радар/слышали за 15с), а не настоящие позиции T
-  var ts = [], BLs = kvLast("CT");
-  for(var eidS in BLs){ var loS = BLs[eidS]; if(tick - loS.tick > 15*TICK_HZ) continue; if(bots.some(function(o){ return o.id === eidS && o.alive; })) ts.push({x:loS.x, y:loS.y, z:loS.z, tick:loS.tick}); }
-  var best = null, bs = -Infinity, cands = [];
+  // только то, что команда знает (радар/слышали/интел), а не настоящие позиции T
+  var ts = [];
+  if(typeof threatKnownEnemies === "function"){
+    var ke = threatKnownEnemies(b, {maxAge: 25*TICK_HZ, maxDist: 9000, includeVisible: true, includeLkp: true, includeSounds: true, includeHyps: false});
+    for(var ki = 0; ki < ke.length; ki++){
+      var qk = ke[ki];
+      if(qk.id && !bots.some(function(o){ return o.id === qk.id && o.alive; })) continue;
+      ts.push({x: qk.x, y: qk.y, z: qk.z, tick: qk.tick});
+    }
+  } else {
+    var BLs = kvLast("CT");
+    for(var eidS in BLs){ var loS = BLs[eidS]; if(tick - loS.tick > 25*TICK_HZ) continue; if(bots.some(function(o){ return o.id === eidS && o.alive; })) ts.push({x:loS.x, y:loS.y, z:loS.z, tick:loS.tick}); }
+  }
+  var best = null, bs = -Infinity, bestFb = null, bsFb = -Infinity, cands = [];
   var bk = bomb.state === "planted" ? bombKnownFor(b) : null;
   var leftS = bomb.state === "planted" ? bombTimeLeftTicks()/TICK_HZ : Infinity;
   NAVAREAS.forEach(function(z, i){
     if(i % 3) return; // прореживаем кандидатов — ~650 хватает с запасом
     if(NAV_BLOCKED[z.id] || !(zoneGraph[z.id]||[]).length) return;
     var c = zoneCentroid(z);
-    if(insideSolidWall(c.x, c.y)) return;
-    if(DM.hypot(c.x-CT_SPAWN.x, c.y-CT_SPAWN.y) < 220) return; // не на самом спавне
-    if(bomb.state === "planted" && evalTravel(b, c, {path: false, detourMul: 1.3, padSec: 1}).sec > leftS) return;
     var dT = Infinity, seen = false;
     for(var ti = 0; ti < ts.length; ti++){ var t = ts[ti], dt0 = DM.hypot(c.x-t.x, c.y-t.y); if(dt0 < dT) dT = dt0; }
     if(dT < 500) return;
-    for(var ti2 = 0; ti2 < ts.length; ti2++){ var cz0 = c.z != null ? c.z : visFloorAt(c.x, c.y, b.z); if(hasLOS(c.x, c.y, ts[ti2].x, ts[ti2].y, cz0, ts[ti2].z != null ? ts[ti2].z : visFloorAt(ts[ti2].x, ts[ti2].y, b.z))){ seen = true; break; } }
+    var cz = typeof ZONE_Z !== "undefined" && ZONE_Z[z.id] != null ? ZONE_Z[z.id] : visFloorAt(c.x, c.y, b.z);
+    if(bomb.state === "planted" && evalTravel(b, c, {targetZ: cz, path: false, detourMul: 1.3, padSec: 1}).sec > leftS) return;
+    var bDmg = bomb.state === "planted" ? bombDamageAt(c.x, c.y, bk, cz) : 0;
+    if(bDmg >= Math.max(15, b.hp - 25)) return;
+    if(insideSolidWall(c.x, c.y)) return;
+    for(var ti2 = 0; ti2 < ts.length; ti2++){ if(hasLOS(c.x, c.y, ts[ti2].x, ts[ti2].y, cz, ts[ti2].z != null ? ts[ti2].z : visFloorAt(ts[ti2].x, ts[ti2].y, b.z))){ seen = true; break; } }
     if(seen) return;
-    if(bomb.state === "planted" && bombDamageAt(c.x, c.y, bk) > 0) return;
     var dSelf = DM.hypot(c.x-b.baseX, c.y-b.baseY);
     var zcC = zoneIdAt(c.x, c.y), openC = zcC ? (ZONE_DANGER[zcC] || []).length : 0;
     var ziC = (typeof BZ !== "undefined" && BZ.idx && zcC) ? BZ.idx[zcC] : undefined;
@@ -27,29 +38,40 @@ function pickSaveSpot(b){
     var bRisk = (ziC !== undefined && typeof beliefCount === "function") ? beliefCount("CT", [ziC].concat(BZ.nbr[ziC] || [])) : 0;
     var rPen = (ziC !== undefined && typeof reachPossible === "function" && reachPossible("CT", ziC)) ? 75 : 0;
     var stAdj = zSt ? ((zSt.flags.enemy || zSt.flags.lost ? -500 : 0) + ((zSt.flags.controlled || zSt.flags.cleared) ? 50 : 0)) : 0;
-    var sc = Math.min(dT, 1200)*0.6 - dSelf - openC*40 - bRisk*180 - rPen + stAdj;
-    cands.push({c:c, sc:sc, dT:dT, openC:openC, stAdj:stAdj, rPen:rPen});
+    var sc = Math.min(dT, 1200)*0.6 - dSelf - openC*40 - bRisk*180 - rPen - bDmg*35 + stAdj;
+    cands.push({c:c, cz:cz, sc:sc, dT:dT, openC:openC, stAdj:stAdj, rPen:rPen, bRisk:bRisk, bDmg:bDmg});
   });
   cands.sort(function(a, c){ return c.sc - a.sc; });
   cands.slice(0, SAVE_TOPN).forEach(function(q){
-    var pts = pathPts(b.baseX, b.baseY, q.c.x, q.c.y, b.z), L = polyLen(pts), seenP = false, pathRisk = 0, seenZones = {};
-    for(var k = 0; k < pts.length && !seenP; k++){
-      var pzK = pts[k][2] != null ? pts[k][2] : b.z;
+    var pts = pathPts(b.baseX, b.baseY, q.c.x, q.c.y, b.z, q.cz), L = polyLen(pts), seenP = false, hitCnt = 0, pathRisk = 0, seenZones = {};
+    for(var k = 0; k < pts.length; k++){
+      var pzK = pts[k][2] != null ? pts[k][2] : b.z, ptHit = false;
       for(var ti3 = 0; ti3 < ts.length; ti3++){
         var f3 = ts[ti3];
-        if(hasLOS(pts[k][0], pts[k][1], f3.x, f3.y, pzK, f3.z != null ? f3.z : visFloorAt(f3.x, f3.y, pzK))){ seenP = true; break; }
-        if(tick - f3.tick <= 6*TICK_HZ && DM.hypot(pts[k][0] - f3.x, pts[k][1] - f3.y) < 260 && navSameFloorZ(pzK, f3.z != null ? f3.z : visFloorAt(f3.x, f3.y, pzK), 128)){ seenP = true; break; }
+        if(hasLOS(pts[k][0], pts[k][1], f3.x, f3.y, pzK, f3.z != null ? f3.z : visFloorAt(f3.x, f3.y, pzK))){ seenP = true; ptHit = true; break; }
+        if(tick - f3.tick <= 6*TICK_HZ && DM.hypot(pts[k][0] - f3.x, pts[k][1] - f3.y) < 260 && navSameFloorZ(pzK, f3.z != null ? f3.z : visFloorAt(f3.x, f3.y, pzK), 128)){ seenP = true; ptHit = true; break; }
       }
-      if(!seenP && typeof bzOf === "function" && typeof beliefCount === "function"){
+      if(ptHit) hitCnt++;
+      if(typeof bzOf === "function" && typeof beliefCount === "function"){
         var pzi = bzOf(pts[k][0], pts[k][1], true, pzK);
         if(pzi >= 0 && !seenZones[pzi]){ seenZones[pzi] = true; pathRisk += beliefCount("CT", [pzi]); }
       }
     }
-    if(seenP) return;
-    var sc2 = Math.min(q.dT, 1200)*0.6 - L - q.openC*40 - pathRisk*120 - q.rPen + q.stAdj;
-    if(sc2 > bs){ bs = sc2; best = q.c; }
+    var sc2 = Math.min(q.dT, 1200)*0.6 - L - q.openC*40 - q.bRisk*180 - pathRisk*160 - q.rPen - q.bDmg*35 + q.stAdj;
+    if(!seenP){
+      if(sc2 > bs){ bs = sc2; best = q.c; }
+    } else {
+      var fbSc = sc2 - hitCnt * 800;
+      if(fbSc > bsFb){ bsFb = fbSc; bestFb = q.c; }
+    }
   });
-  if(!best && cands.length) best = cands[0].c;
+  if(!best && bestFb) best = bestFb;
+  if(!best){
+    var ctDmg = bomb.state === "planted" ? bombDamageAt(CT_SPAWN.x, CT_SPAWN.y, bk, CT_SPAWN.z || 0) : 0;
+    var ctSeen = ts.some(function(f){ return hasLOS(CT_SPAWN.x, CT_SPAWN.y, f.x, f.y, CT_SPAWN.z || 0, f.z != null ? f.z : visFloorAt(f.x, f.y, b.z)); });
+    if(!ctSeen && ctDmg < Math.max(15, b.hp - 25)) best = {x:CT_SPAWN.x, y:CT_SPAWN.y};
+    else if(cands.length) best = cands[0].c;
+  }
   return best ? {x:best.x, y:best.y} : {x:CT_SPAWN.x, y:CT_SPAWN.y};
 }
 // укрытие для сейва T: подальше от известных CT и от сайтов, не на виду у живых CT
@@ -351,14 +373,26 @@ function pathLenTo(b, x, y, tz){
 // гипотез команды о T (знание, не истина); ничего — null (плана ретейка ещё нет). Истинное место бомбы не читается; «заложена» — публичное (HUD)
 function ctBombSite(){
   var K = teamAgent("CT").know, cts = bots.filter(function(o){ return o.alive && o.team === "CT" && o.know; });
+  var emp = (K && K.emptyPlantSites) || {};
   if(K.bombPt && !K.bombPt.gone && K.bombPt.site) return K.bombPt.site;
   var sure = cts.filter(function(o){ return o.know.plantSite && !o.know.plantGuess; })[0]; if(sure) return sure.know.plantSite;
-  if(K.plantSite) return K.plantSite;
-  var g = cts.filter(function(o){ return o.know.plantSite; })[0]; if(g) return g.know.plantSite;
-  var B = belief.CT || {}, m = {}; Object.keys(SITES).forEach(function(X){ m[X] = 0; });
+  if(K.plantSite && !emp[K.plantSite]) return K.plantSite;
+  var g = cts.filter(function(o){ return o.know.plantSite && !emp[o.know.plantSite]; })[0]; if(g) return g.know.plantSite;
+  var B = belief.CT || {}, m = {}; Object.keys(SITES).forEach(function(X){ if(!emp[X]) m[X] = 0; });
   Object.keys(B).forEach(function(eid){ var P = B[eid]; for(var i = 0; i < P.length; i++){ if(!P[i] || !BZ.cent[i]) continue; var X = knowNearestSite(BZ.cent[i].x, BZ.cent[i].y); if(X in m) m[X] += P[i]; } });
   var best = null; Object.keys(m).forEach(function(X){ if(m[X] > 0 && (!best || m[X] > m[best])) best = X; });
-  return best;
+  if(best) return best;
+  var leftSites = Object.keys(SITES).filter(function(X){ return !emp[X]; });
+  if(leftSites.length === 0 && Object.keys(SITES).length > 0){
+    if(K){ K.emptyPlantSites = {}; K.checkedPlantPts = {}; }
+    var nearS = null, nearD = Infinity;
+    Object.keys(SITES).forEach(function(X){
+      var d = cts.reduce(function(acc, c){ return Math.min(acc, DM.hypot(c.x - SITES[X].x, c.y - SITES[X].y)); }, Infinity);
+      if(d < nearD){ nearD = d; nearS = X; }
+    });
+    return nearS || Object.keys(SITES)[0] || null;
+  }
+  return Object.keys(emp).length > 0 && leftSites.length === 1 ? leftSites[0] : (leftSites[0] || null);
 }
 function ctBombKnow(){
   var P = teamAgent("CT").know.bombPt;
@@ -376,7 +410,8 @@ function ctBombKnow(){
 // точка для расчётов (путь, укрытие, урон) — по знанию; знания нет — null
 function ctBombPos(){ return ctBombKnow(); }
 function computeApproaches(cts){
-  var bp = ctBombPos(), site = bp.site;
+  var bp = ctBombPos(); if(!bp || !bp.site) return [];
+  var site = bp.site;
   var tIn = (site && GEO[site] ? [GEO[site].tEntry].concat(entryPts(site) || []) : []).filter(function(q){ return q && q.x != null; });
   var hidden1 = function(x, y){ var bpZ = bp.z != null ? bp.z : visFloorAt(bp.x, bp.y); var hz = visFloorAt(x, y, bpZ); return !hasLOS(x, y, bp.x, bp.y, hz, bpZ) && !tIn.some(function(q){ return hasLOS(x, y, q.x, q.y, hz, q.z != null ? q.z : visFloorAt(q.x, q.y, bpZ)); }); };
   var hidden = function(x, y){ return hidden1(x, y) && [[14,0],[-14,0],[0,14],[0,-14]].every(function(o){ return insideSolidWall(x+o[0], y+o[1]) || hidden1(x+o[0], y+o[1]); }); };
@@ -456,7 +491,7 @@ function gTag(b, R){ var i = R.assign[b.id]||0, a = R.approaches[i];
 var RT_WAIT = 3, RT_GAP = 400;   // RT_GAP, ед.: второй CT от первого при заходе у про — медиана 411 (322 ретейка Mirage)
 var _rtw = 0;   // с — у про второй заходит через ~3 с после первого (комментарий «need» ниже; демки)
 function updateRetake(cts){
-  var kn = ctBombKnow(); if(!kn) return;
+  var kn = ctBombKnow(); if(!kn){ if(bomb) bomb.retake = null; return; }
   var alive = cts.filter(function(b){ return !b._saveSpot; });
   if(!alive.length) return;
   var kv = kn.site + (kn.exact ? "@" + kn.x + "," + kn.y : ""), R = bomb.retake;
@@ -511,8 +546,8 @@ function updateRetake(cts){
     }
   }
   // (v257, К3) живых T нет (по табло знает любой) — собираться не от кого: все сразу к бомбе, дефузер дефузит
-  if(aliveCount("T") === 0 && R.phase !== "go"){
-    R.phase = "go"; R.goTick = tick; R.entryId = "-"; R.allDead = true;
+  if(aliveCount("T") === 0 && !R.allDead){
+    R.phase = "go"; if(R.goTick < 0) R.goTick = tick; R.entryId = "-"; R.allDead = true;
     if(def) voiceLog("CT", "alldead", def.id, "их больше нет — бегу дефузить, остальные к бомбе");
     logEvent("CT: ретейк — живых T нет, сразу на бомбу");
   }
@@ -596,7 +631,7 @@ function updateRetake(cts){
 // первый входящий: не дефузер, из основной точки захода, ближе всех к бомбе. (00_PLAN, ответы владельца 3 и 7А, 05.11) выбирается до
 // флешки: флешку кидает не он — «под флешку выходит не тот, кто кидает» (раньше оба — ближайший к бомбе, обычно один и тот же бот)
 function retakeEntryPick(R, alive, def){
-  var bp = ctBombPos();   // (изоляция, 27.11) где бомба — по знанию CT
+  var bp = ctBombPos(); if(!bp){ R.entryId = "-"; return; }   // (изоляция, 27.11) где бомба — по знанию CT
   var ents = alive.filter(function(b){ return b !== def; });
   ents.sort(function(a, c){ return ((R.assign[a.id] === 0 ? 0 : 300) + DM.hypot(a.x-bp.x, a.y-bp.y)) - ((R.assign[c.id] === 0 ? 0 : 300) + DM.hypot(c.x-bp.x, c.y-bp.y)); });
   R.entryId = ents[0] ? ents[0].id : "-";
@@ -639,41 +674,54 @@ function retakeUtil(R, alive){
     return pts[0] ? pts[0].pt : null;
   };
 
+  var maxRtDist = Math.round(NADE_THROW_RANGE * 0.95);
   // 1. Флешка на известного T или на бомбу
   if(!nadeFlags.retakeFlash){
-    var fl = sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && b.nades.flash > 0; }))[0];
-    if(fl){
-      var tgtF = {x: bp.x, y: bp.y}, bestA = Infinity;
-      freshTs.forEach(function(ft){ var dd = DM.hypot(ft.pt.x-fl.x, ft.pt.y-fl.y); if(dd < bestA){ bestA = dd; tgtF = {x:ft.pt.x, y:ft.pt.y, z:ft.pt.z}; } });
-      if(assignNade(fl, "flash", tgtF, "ретейк", {bkey:"CT.retake.flash."+bp.site, now:true, range:900}).ok){
+    var flCands = sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && b.nades.flash > 0; }));
+    for(var fi = 0; fi < flCands.length; fi++){
+      var fl = flCands[fi], tgtF = {x: bp.x, y: bp.y}, bestA = Infinity;
+      freshTs.forEach(function(ft){ var dd = DM.hypot(ft.pt.x-fl.x, ft.pt.y-fl.y); if(dd <= maxRtDist && dd < bestA){ bestA = dd; tgtF = {x:ft.pt.x, y:ft.pt.y, z:ft.pt.z}; } });
+      if(DM.hypot(tgtF.x - fl.x, tgtF.y - fl.y) > maxRtDist) continue;
+      var flTxt = "даю флешку "+(tgtF.x === bp.x && tgtF.y === bp.y ? "на бомбу" : "на "+calloutName(tgtF.x, tgtF.y))+" — заходим на хлопок";
+      if(assignNade(fl, "flash", tgtF, "ретейк", {bkey:"CT.retake.flash."+bp.site, now:true, throwVoice:{key:"rtflash", text:flTxt}}).ok){
         nadeFlags.retakeFlash = true; waitPop = true;
-        voiceLog("CT", "rtflash", fl.id, "даю флешку "+(tgtF.x === bp.x && tgtF.y === bp.y ? "на бомбу" : "на "+calloutName(tgtF.x, tgtF.y))+" — заходим на хлопок");
         parts.push(fl.id+" — флеш");
+        break;
       }
     }
   }
 
   // 2. Зажигательная / молотов на известную постплант-позицию T (вдали от самой бомбы, чтобы не мешать дефузу)
   if(!nadeFlags.retakeFire){
-    var fb = sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && ((b.nades.inc||0) + (b.nades.molly||0)) > 0; }))[0];
-    var fTgt = fb ? pickPostTarget(120) : null;
-    if(fb && fTgt){
-      var fKey = (fb.nades.inc || 0) > 0 ? "inc" : "molly";
-      if(assignNade(fb, fKey, fTgt, "ретейк: огонь на постплант", {bkey:"CT.retake.fire."+bp.site, now:true, range:900}).ok){
-        nadeFlags.retakeFire = true;
-        parts.push(fb.id+" — огонь");
+    var fbCands = sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && ((b.nades.inc||0) + (b.nades.molly||0)) > 0; }));
+    var fTgt = fbCands.length ? pickPostTarget(120) : null;
+    if(fTgt){
+      for(var fbi = 0; fbi < fbCands.length; fbi++){
+        var fb = fbCands[fbi];
+        if(DM.hypot(fTgt.x - fb.x, fTgt.y - fb.y) > maxRtDist) continue;
+        var fKey = (fb.nades.inc || 0) > 0 ? "inc" : "molly";
+        if(assignNade(fb, fKey, fTgt, "ретейк: огонь на постплант", {bkey:"CT.retake.fire."+bp.site, now:true}).ok){
+          nadeFlags.retakeFire = true;
+          parts.push(fb.id+" — огонь");
+          break;
+        }
       }
     }
   }
 
   // 3. HE граната по известному T или вероятному постплант-углу
   if(!nadeFlags.retakeHe){
-    var heb = sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && b.nades.he > 0; }))[0];
-    var heTgt = heb ? pickPostTarget(0) : null;
-    if(heb && heTgt){
-      if(assignNade(heb, "he", heTgt, "ретейк: HE на постплант", {bkey:"CT.retake.he."+bp.site, now:true, range:900}).ok){
-        nadeFlags.retakeHe = true;
-        parts.push(heb.id+" — HE");
+    var heCands = sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && b.nades.he > 0; }));
+    var heTgt = heCands.length ? pickPostTarget(0) : null;
+    if(heTgt){
+      for(var hi = 0; hi < heCands.length; hi++){
+        var heb = heCands[hi];
+        if(DM.hypot(heTgt.x - heb.x, heTgt.y - heb.y) > maxRtDist) continue;
+        if(assignNade(heb, "he", heTgt, "ретейк: HE на постплант", {bkey:"CT.retake.he."+bp.site, now:true}).ok){
+          nadeFlags.retakeHe = true;
+          parts.push(heb.id+" — HE");
+          break;
+        }
       }
     }
   }
@@ -705,10 +753,29 @@ function retakeUtil(R, alive){
   return parts.length ? { label: parts.join(", "), waitPop: waitPop } : null;
 }
 function retakePost(b, cts){
-  var R = bomb.retake; if(!R){ return; }
+  var R = bomb.retake;
   var bp = ctBombPos();
-  var a = R.approaches[R.assign[b.id] || 0];
-  if(R.phase === "gather" || R.phase === "util"){
+  if(!R || !bp){
+    if(bomb && !bp) bomb.retake = null;
+    var taK = teamAgent("CT").know, emp = (taK && taK.emptyPlantSites) || {};
+    var bestS = null, bestD = Infinity;
+    Object.keys(SITES).forEach(function(X){
+      if(emp[X]) return;
+      var pt = SITES[X].plant || SITES[X], dd = DM.hypot(b.x - pt.x, b.y - pt.y);
+      if(dd < bestD){ bestD = dd; bestS = pt; }
+    });
+    if(!bestS){
+      var firstKey = Object.keys(SITES)[0];
+      bestS = firstKey ? (SITES[firstKey].plant || SITES[firstKey]) : null;
+    }
+    if(bestS){
+      var rFb = setPost(b, bestS, bestS, true, "retake");
+      if(!rFb.ok && rFb.why === "нет пути" && b.post && b.post.tag === "retake") clearPost(b);
+    }
+    return;
+  }
+  var a = R.approaches[R.assign[b.id] || 0] || bp;
+  if(!R.allDead && aliveCount("T") > 0 && (R.phase === "gather" || R.phase === "util")){
     // стоим в укрытии и смотрим туда, откуда будет заход
     // один из собирающихся смотрит не на бомбу, а в спину — туда, откуда может
     // прийти лёркер (проход между сайтами), пока T ещё хватает на люрк.
@@ -754,6 +821,21 @@ function retakePost(b, cts){
       if(!setPost(b, dsp || a, bp, true, "retakeCover").ok && dsp){ if(!setPost(b, a, bp, true, "retakeCover").ok) return retakeClear(b, R, cts, a, bp); }
       return;
     }
+    if(!bp.exact){
+      var taK = teamAgent("CT").know, chkM = (taK && taK.checkedPlantPts && taK.checkedPlantPts[bp.site]) || {};
+      var checkPt = bp, bestChkD = Infinity;
+      if(DM.hypot(b.x - bp.x, b.y - bp.y) < 260 && typeof sitePlantPro === "function"){
+        var pPts = sitePlantPro(bp.site) || [];
+        for(var pi = 0; pi < pPts.length; pi++){
+          if(chkM[pi]) continue;
+          var ddChk = DM.hypot(pPts[pi].x - b.x, pPts[pi].y - b.y);
+          if(ddChk < bestChkD){ bestChkD = ddChk; checkPt = pPts[pi]; }
+        }
+      }
+      var rChk = setPost(b, checkPt, checkPt, true, "retake");
+      if(!rChk.ok && rChk.why === "нет пути") retakeClear(b, R, cts, a, bp);
+      return;
+    }
     var rDf = setPost(b, bp, null, true, "defuse");
     if(!rDf.ok && rDf.why === "нет пути") retakeClear(b, R, cts, a, bp);
     return;
@@ -784,6 +866,18 @@ function retakeKitFor(b, bp){
     if(t < bt && t + 1.5 < left){ bt = t; best = G; } });
   return best;
 }
+function retakeSmokeBlocksOwnApproach(pt, bp){
+  var rtAp = (bomb && bomb.retake && bomb.retake.approaches) || [];
+  if(!pt || !bp || !rtAp.length) return false;
+  for(var ai = 0; ai < rtAp.length; ai++){
+    var ap = rtAp[ai];
+    if(!ap) continue;
+    if(DM.hypot(pt.x - ap.x, pt.y - ap.y) < NADE.smoke.radius * 1.15) return true;
+    if(segPtDist(pt.x, pt.y, ap.x, ap.y, bp.x, bp.y) < NADE.smoke.radius * 0.85 &&
+       DM.hypot(pt.x - ap.x, pt.y - ap.y) < DM.hypot(bp.x - ap.x, bp.y - ap.y) - 40) return true;
+  }
+  return false;
+}
 function retakeSmokeTarget(bp){
   if(!bp || !bp.site || (teamTac.CT && teamTac.CT.saving)) return null;
   var gs = GEO[bp.site]; if(!gs) return null;
@@ -800,14 +894,14 @@ function retakeSmokeTarget(bp){
       });
     }
   });
-  if(!foeSpots.length) return {x: gs.tEntry.x, y: gs.tEntry.y, z: gs.tEntry.z};
+  if(!foeSpots.length) return (!retakeSmokeBlocksOwnApproach(gs.tEntry, bp)) ? {x: gs.tEntry.x, y: gs.tEntry.y, z: gs.tEntry.z} : null;
   var entCands = typeof threatEntrances === "function" ? threatEntrances("CT", bp, 650).map(function(E){ return {pt: E.pt, w: E.w || 0}; }) : [];
   if(!entCands.some(function(c){ return DM.hypot(c.pt.x - gs.tEntry.x, c.pt.y - gs.tEntry.y) < 160; })){
     entCands.push({pt: {x: gs.tEntry.x, y: gs.tEntry.y, z: gs.tEntry.z}, w: 0.05});
   }
   var best = null, bestSc = -1;
   entCands.forEach(function(c){
-    var p = c.pt; if(!p || insideSolidWall(p.x, p.y)) return;
+    var p = c.pt; if(!p || insideSolidWall(p.x, p.y) || retakeSmokeBlocksOwnApproach(p, bp)) return;
     var db = DM.hypot(p.x - bp.x, p.y - bp.y);
     if(db < 130 || db > 900) return;
     var dirW = c.w || 0;
@@ -826,11 +920,13 @@ function retakeSmokeTarget(bp){
 function retakeSmokeLineRelevant(pt, site){
   var bp = typeof ctBombPos === "function" ? ctBombPos() : null;
   if(!bp || !pt || (teamTac.CT && teamTac.CT.saving)) return false;
+  if(retakeSmokeBlocksOwnApproach(pt, bp)) return false;
   var tgt = retakeSmokeTarget(bp);
   if(!tgt) return false;
   return DM.hypot(pt.x - tgt.x, pt.y - tgt.y) <= NADE.smoke.radius * 2.2;
 }
 function retakeClear(b, R, cts, a, bp){
+  if(!bp || !bp.site) return;
   // прикрытие/фланг — места с видом на бомбу или её подходы, с распределением секторов угрозы между прикрывающими CT
   var others = cts.filter(function(c){ return c.retakeRole !== "defuser" && !c.defusing && R.assign[c.id] === R.assign[b.id]; });
   var spots = pickSpots("retake"+bp.site+"_"+(R.assign[b.id]||0), bp, Math.max(1, others.length), {team: "CT", rMin:80, rMax:300, minGap:90, must:[bp], see:[a]});
@@ -857,7 +953,8 @@ function retakeClear(b, R, cts, a, bp){
   if(!rCl.ok && rCl.why === "нет пути" && spots[oi]){ var rCl2 = setPost(b, bp, cLook, true, (b.id === R.entryId) ? "retakeEntry" : "retake"); if(!rCl2.ok && rCl2.why === "нет пути" && b.post && (b.post.tag === "retake" || b.post.tag === "retakeEntry")) clearPost(b); }
 }
 function retakeDefGo(b, R, cts){
-  var bp = ctBombPos();   // (изоляция, 27.11) где бомба — по знанию CT
+  if(aliveCount("T") === 0) return true;
+  var bp = ctBombPos(); if(!bp) return false;   // (изоляция, 27.11) где бомба — по знанию CT
   var secsLeft = bombTimeLeftTicks()/TICK_HZ;
   var late2 = secsLeft - (defuseEta(b) + 1) < 2.5;
   if(late2) return true;

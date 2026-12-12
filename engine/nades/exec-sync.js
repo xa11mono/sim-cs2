@@ -201,7 +201,7 @@ function exuSyncPlanSlots(tt, items){
 }
 function exuThrown(b, nd){
   var t = b.nadeTask;
-  var tt = typeof teamTac !== "undefined" ? teamTac.T : null;
+  var tt = (b && b.team === "T" && typeof teamTac !== "undefined") ? teamTac.T : null;
   if(tt && tt._execPlan && Array.isArray(tt._execPlan.slots)){
     for(var si = 0; si < tt._execPlan.slots.length; si++){
       var sl = tt._execPlan.slots[si];
@@ -210,6 +210,36 @@ function exuThrown(b, nd){
         sl.status = "thrown"; sl.thrownTick = tick; break;
       }
     }
+  }
+  if(exuIsExec(t) && t.exu == null && b && b.team === "T"){
+    var E0 = exuCur(), foundIt = null;
+    for(var ek in E0.items){
+      var exIt = E0.items[ek];
+      if(exIt && exIt.state === "assigned" && exIt.owner === b.id && exIt.type === t.type &&
+         ((t.luId && exIt.luId === t.luId) || (!t.luId && DM.hypot(exIt.x - t.x, exIt.y - t.y) < 40))){
+        foundIt = exIt; break;
+      }
+    }
+    if(!foundIt){
+      var nextId0 = ++E0.n, tz0 = t.z != null ? t.z : (typeof navOnlyZ === "function" ? navOnlyZ(t.x, t.y) : null);
+      var mode0 = (tt && tt._execPlan && tt._execPlan.mode) || (tt && tt.tac && tt.tac.style) || "exec";
+      var site0 = t.site || (tt && tt.site) || null;
+      var isCrit0 = t.type === "smoke" ? (site0 ? exuCritical(site0, t.x, t.y) : true) : !!(t.comboId && t.type === "flash" && (mode0 === "pop" || !!t.peekFor));
+      foundIt = {
+        id: nextId0, grenade_instance_id: "G-" + matchNum + "-" + roundNum + "-" + nextId0,
+        type: t.type, x: t.x, y: t.y, ez: tz0,
+        from: t.from ? {x: t.from.x, y: t.from.y, z: t.from.z} : null,
+        luId: t.luId || null, posTolPx: t.posTolPx || null,
+        aimYaw: t.aimYaw != null ? t.aimYaw : null, aimPitch: t.aimPitch != null ? t.aimPitch : null, aimDuck: !!t.aimDuck,
+        comboId: t.comboId || null, peekFor: t.peekFor || null,
+        why: t.why, site: site0, owner: b.id, crit: isCrit0, mode: mode0,
+        state: "assigned", stage: "assigned",
+        stages: {planned: t.plannedAt != null ? t.plannedAt : tick, bought: t.boughtAt != null ? t.boughtAt : null, assigned: tick},
+        at: tick, re: 0, backup: null
+      };
+      E0.items[foundIt.id] = foundIt;
+    }
+    t.exu = foundIt.id;
   }
   if(!exuIsExec(t) || t.exu == null || t.type !== nd.type) return;
   var it = exuCur().items[t.exu]; if(!it) return;
@@ -465,7 +495,7 @@ function exuTick(tt){
       if(it.crit && bomb.state !== "planted"){
         var adaptOk = typeof decisionGateTry !== "function" || decisionGateTry("T", "execAdapt:" + it.id, { commitmentTicks: 48, gain: 3, switchingCost: 1, reason: "срыв критичной " + it.type }).ok;
         if(adaptOk){
-          if(tt.phase === "setup") voiceLog("T", "exudrop"+it.id, "IGL", (it.type === "flash" ? "флешки" : "смока")+" «"+String(it.why).replace(/^лайнап /, "")+"» не будет — даём резервную флешку");
+          if(tt.phase === "setup") voiceLog("T", "exudrop"+it.id, voiceSpeaker("T", it.botId), (it.type === "flash" ? "флешки" : "смока")+" «"+String(it.why).replace(/^лайнап /, "")+"» не будет — кину запасную флешку");
           var car = bomb && bomb.state === "carried" ? bomb.carrier : null;
           var gS = GEO[tt.site], sPt = SITES[tt.site];
           var flTgt = gS && sPt ? {x: gS.tEntry.x + (sPt.x - gS.tEntry.x)*0.4, y: gS.tEntry.y + (sPt.y - gS.tEntry.y)*0.4} : {x: it.x, y: it.y};
@@ -493,6 +523,24 @@ function exuTick(tt){
 function exuGate(tt){
   var E = exuCur(), wait = null, eta = 0;
   var mode = (tt._execPlan && tt._execPlan.mode) || (tt.tac && tt.tac.style) || "exec";
+  var hasIntentNades = !!(tt && tt.comboIntent && tt.comboIntent.comboId && Array.isArray(tt.comboIntent.slots) && tt.comboIntent.slots.some(function(cs){ return cs && cs.trigger !== "insta"; }));
+  if(hasIntentNades && (!tt._execPlan || !tt._execPlan.slots || !tt._execPlan.slots.length)){
+    var exAgeWait = tt.execStart != null ? (tick - tt.execStart) : 0;
+    if((tt.phase === "execute" || (typeof preExecNow === "function" && preExecNow(tt))) && exAgeWait < Math.round(2.5 * TICK_HZ)){
+      return {go: false, why: "готовим раскидку перед выходом", eta: tick + TICK_HZ};
+    }
+  }
+  var minSmokeRem = Infinity, activeSmokeCount = 0;
+  Object.keys(E.items).forEach(function(k){
+    var it = E.items[k]; if(!it.crit || it.site !== tt.site) return;
+    if(it.type === "smoke" && (it.state === "ready" || it.stage === "effect_active" || it.stage === "effect_used" || it.done) && it.useAt != null){
+      var expTick = it.useAt + (NADE && NADE.smoke ? NADE.smoke.life : 18*TICK_HZ) - SMOKE_GROW;
+      if(expTick > tick){ activeSmokeCount++; minSmokeRem = Math.min(minSmokeRem, expTick - tick); }
+    }
+  });
+  if(activeSmokeCount >= 1 && minSmokeRem <= 11 * TICK_HZ){
+    return {go: true, why: "смоки уже раскрылись — выходим до рассеивания", eta: 0};
+  }
   Object.keys(E.items).forEach(function(k){
     var it = E.items[k]; if(!it.crit || it.site !== tt.site) return;
     if(it.type === "flash"){
@@ -547,12 +595,25 @@ function smokeLinePending(team){
 function smokeLineWait(b, P, S){
   if(!S.length) return null;
   var R = NADE.smoke.radius, Q = enemyPositions(b.team);
-  for(var i = 0; i < Q.length; i++){ var q = Q[i];
-    if(DM.hypot(q.x-P.x, q.y-P.y) > SLW_R) continue;
-    var s = S.filter(function(s){ return s.owner !== b.id && segPtDist(s.x, s.y, q.x, q.y, P.x, P.y) <= R; })[0]; if(!s) continue;
-    var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), pz = P.z != null ? P.z : visFloorAt(P.x, P.y, qz);
-    if(!hasLOS(q.x, q.y, P.x, P.y, qz, pz) || hasLOS(q.x, q.y, b.x, b.y, qz, b.z)) continue;
-    return {s:s, q:q};
+  var checkPts = [{x: P.x, y: P.y, z: P.z}];
+  if(b.path && b.path.length){
+    var accSl = 0, pxSl = b.baseX, pySl = b.baseY;
+    for(var si = b.pathIdx || 0; si < b.path.length && accSl < 260; si++){
+      var qp = b.path[si];
+      accSl += DM.hypot(qp[0] - pxSl, qp[1] - pySl);
+      pxSl = qp[0]; pySl = qp[1];
+      if(accSl >= 40) checkPts.push({x: qp[0], y: qp[1], z: qp[2]});
+    }
+  }
+  for(var ci = 0; ci < checkPts.length; ci++){
+    var cp = checkPts[ci];
+    for(var i = 0; i < Q.length; i++){ var q = Q[i];
+      if(DM.hypot(q.x-cp.x, q.y-cp.y) > SLW_R) continue;
+      var s = S.filter(function(s){ return s.owner !== b.id && segPtDist(s.x, s.y, q.x, q.y, cp.x, cp.y) <= R; })[0]; if(!s) continue;
+      var qz = q.z != null ? q.z : visFloorAt(q.x, q.y, b.z), pz = cp.z != null ? cp.z : visFloorAt(cp.x, cp.y, qz);
+      if(!hasLOS(q.x, q.y, cp.x, cp.y, qz, pz) || hasLOS(q.x, q.y, b.x, b.y, qz, b.z)) continue;
+      return {s:s, q:q};
+    }
   }
   return null;
 }

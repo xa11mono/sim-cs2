@@ -204,7 +204,7 @@ function engDecide(){
     var AR = decideActionR(b, b._nearestEnemyDist, alliesNear, enemiesSeen), next = AR.state;
     dlog(b, "оценка боя", next + ": " + (AR.why.length ? AR.why.join("; ") : "без поправок"), "_dlogF");   // (Р3.2 бой ш.2) причины — в след (вне состояния игры)
     // гистерезис: в отход и из отхода — не чаще раза в ~2.5с, но при угрозе в упор/установке/дефузе/<8с до взрыва снимается экстренно
-    var retEm = (b._nearestEnemyDist < 160) || b.planting || b.defusing ||
+    var retEm = (b._nearestEnemyDist < 160) || !!b._reloading || b.planting || b.defusing ||
       (bomb && bomb.state === "planted" && bombTimeLeftTicks() < 8 * TICK_HZ);
     if(next !== b.state && (next === "retreat" || b.state === "retreat") && !retEm && tick - (b.stateSince||0) < 160) next = b.state; // ~2.5с
     if(next !== b.state) engagementSetStateSince(b, tick);

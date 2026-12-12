@@ -52,6 +52,7 @@ function tBrain(){
   // на Ancient — через Red Room) и заходят на наш сайт оттуда, пока остальные — с обычной стороны ----
   tBrainMidTake(K);
   K.ts = bots.filter(function(b){ return b.team==="T" && b.alive; });
+  if(typeof teamInitiativeTick === "function") teamInitiativeTick("T", K);
   // пост "плант" у того, кто уже не носитель (поставил, отдал бомбу) — снять,
   // иначе стоял на точке планта (игроки из захода с другой стороны не получают
   // пост-плант позицию и оставались на ней до конца раунда)
@@ -99,13 +100,16 @@ function tBrain(){
     }
   }
   var stageOpt = function(k){ return {rMax:200, minGap:50, hideFrom:[SITES[k], GEO[k].anchor], see:[GEO[k].tEntry], avoidNades: tDeathSpots()}; };
-  K.midOpt = {team: "T", rMax:160, minGap:50, see:[GEO.tMidLook]};
+  K.midOpt = {team: "T", rMax:130, minGap:50, see:[GEO.tMidLook], hideFrom:[GEO.ctMid].filter(Boolean)};
   if(typeof routeContactWindow === "function" && GEO.tMid && GEO.ctMid){
     var midBot0 = bots.filter(function(b){ return b.team === "T" && b.alive && (b.tRole === "support" || b.tRole === "awp"); })[0];
     if(midBot0){
       var cwMid = routeContactWindow(midBot0, GEO.tMid, "CT");
-      if(cwMid && (cwMid.windowClosed || cwMid.arriveAt > cwMid.foeP50 + 2.0)){
-        K.midOpt.hideFrom = [GEO.ctMid];
+      if(cwMid && (cwMid.windowClosed || cwMid.arriveAt > cwMid.foeP50 + 1.0)){
+        ["Window", "Connector", "Short", "Catwalk"].forEach(function(zn){
+          var zp = zonePoint(zn);
+          if(zp && K.midOpt.hideFrom.indexOf(zp) < 0) K.midOpt.hideFrom.push(zp);
+        });
       }
     }
   }
@@ -163,6 +167,10 @@ function tBrainExecGo(K){
       var XG = exuGate(K.tt);
       if(!XG.go){ goNow = false; if(K.tt._smWaitLog !== XG.why){ K.tt._smWaitLog = XG.why; logEvent("T: ждём — "+XG.why); exuEv("wait", null, {why:XG.why}); } }
     }
+    if(goNow && bomb && bomb.state === "dropped" && bomb.tacticalDrop && bomb.tacticalDrop.round === roundNum && K.secLeft >= 35 && tick - K.tt.execTick < 8*TICK_HZ){
+      goNow = false;
+      if(K.tt._smWaitLog !== "подбор C4"){ K.tt._smWaitLog = "подбор C4"; logEvent("T: ждём подбора оставленной C4 перед выходом"); }
+    }
     if(goNow){
       tPhaseSet(K.tt, "execute", "tBrainExecGo"); K.tt.execStart = tick;
       exuEv("exec", null, {site:K.tt.site, late:K.secLeft < EXU_LATE});
@@ -182,7 +190,7 @@ function tBrainExecGo(K){
     var ourOnSite = bots.some(function(o){ return o.team === "T" && o.alive && (onSite(K.site, o.x, o.y) || DM.hypot(o.x-K.site.x, o.y-K.site.y) < 450); });
     if(!K.tt._fastGo && pickSig && aliveCount("T") >= 4 && (tick - roundStartTick > 22*TICK_HZ || ourOnSite) && iglTake(K.tt, pickSig.tick)){
       tFastGo(K.tt, function(){ tPhaseSet(K.tt, "execute", "tBrainExecGo"); K.tt.execStart = tick;
-        voiceLog("T", "pick"+K.tt.site, "IGL", "минус на "+K.tt.site+", заходим сразу!");
+        voiceLog("T", "pick"+K.tt.site+roundNum, voiceSpeaker("T", null, K.site), "сняли на "+K.tt.site+", выходим сразу!");
         logEvent("T: выход на "+K.tt.site+"! (сняли CT на сайте)"); });
     }
   }
@@ -238,10 +246,10 @@ function tBrainSiteSwitch(K){
     // (v560, В97, разбор владельца 11.11: «игрока перетягивают на B, хотя бомба не подобрана» — носитель погиб на Balcony, бомба легла на A,
     // в тот же тик «на A стак — перекол на B») бомба лежит у нашего сайта — перекол на другой не идёт: без неё там нечего делать, а нести её
     // через полкарты из-под огня — это не перекол. Сначала бомба (за ней идут — fetch), потом решение
-    var bombHere = bomb && bomb.state === "dropped" && DM.hypot(bomb.x-SITES[K.tt.site].x, bomb.y-SITES[K.tt.site].y) < BOMB_HERE_R;
+    var bombHere = bomb && bomb.state === "dropped" && !(bomb.tacticalDrop && bomb.tacticalDrop.round === roundNum) && DM.hypot(bomb.x-SITES[K.tt.site].x, bomb.y-SITES[K.tt.site].y) < BOMB_HERE_R;
     if(!bombHere && pickOther && carOK && (lateOK || tick - roundStartTick >= 14*TICK_HZ) && !tSiteTaking(K.tt) && aliveT >= (lateOK ? 2 : 3) && beliefCount("T", BZ.siteNear[K.other]||[]) < 0.9 && there < 1.5 && iglReads(K.tt, "po") && tRecallGate(K.tt, K.other, "перекол", "сняли опорника — сайт пустой", poSig ? poSig.tick : tick, 2.2)){
       K.tt.rebound = true;
-      voiceLog("T", "reb"+K.other, "IGL", lateOK ? "ПЕРЕКОЛЛ "+K.tt.site+" → "+K.other+": на "+K.tt.site+" их больше, на "+K.other+" сняли опорника — бомба на "+K.other+"!" : "минус на "+K.other+", там пусто — все на "+K.other+"!");
+      voiceLog("T", "reb"+K.other+roundNum, voiceSpeaker("T", null, SITES[K.other]), lateOK ? "разворачиваемся на "+K.other+" вместо "+K.tt.site+": на "+K.tt.site+" плотно, а на "+K.other+" сняли опорника — несём бомбу туда!" : "сняли на "+K.other+", сайт чистый — все на "+K.other+"!");
       logEvent("IGL: перекол → "+K.other+" (сняли CT, сайт пустой)");
       tSetSite(K.tt, K.other); tPhaseSet(K.tt, "setup", "tBrainSiteSwitch"); K.tt.execTick = tick + 3*TICK_HZ;
       return true;
@@ -255,7 +263,7 @@ function tBrainSiteSwitch(K){
       K.tt.rebound = true;
       logEvent("IGL: на "+K.tt.site+" стак (~"+Math.round(here)+"), перепривязка → "+K.other);
       // (v324) перекол говорится в войс — раньше был только в консоли, и в войсе потом звучало «бомба на B», хотя все шли на A
-      voiceLog("T", "reb"+K.other+"st", "IGL", "ПЕРЕКОЛЛ "+K.tt.site+" → "+K.other+": на "+K.tt.site+" стак (~"+Math.round(here)+(deathsHere ? ", минус там" : "")+") — все на "+K.other+"!");
+      voiceLog("T", "reb"+K.other+"st"+roundNum, voiceSpeaker("T", null, K.site), "разворачиваемся на "+K.other+" (не "+K.tt.site+"): на "+K.tt.site+" их человек "+Math.round(here)+(deathsHere ? ", уже потеряли своих" : "")+" — идём на "+K.other+"!");
       // перекол не значит "сразу выход": группа переходит и выходит примерно по
       // исходному таймингу (минимум через 8с, чтобы успеть дойти)
       var exT = K.tt.execTick; tSetSite(K.tt, K.other); tPhaseSet(K.tt, "setup", "tBrainSiteSwitch"); K.tt.execTick = Math.max(tick + 8*TICK_HZ, exT - 8*TICK_HZ);
@@ -268,15 +276,14 @@ function tBrainSiteSwitch(K){
   // (док 6, п.3: р3 3 на 3 — носитель в 213 от B и 1193 от A, по знанию на B 0,01, на A 0,94; правило требовало «нас больше» и не сработало,
   // носитель пошёл через карту на A) на выходе другой сайт берётся по знанию, а не по счёту: носителю туда ближе и врагов там по знанию меньше,
   // чем у нашего сайта; раз за раунд
-  if(K.tt.phase === "execute" && !K.tt._exReb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive && !carrierAtSite(K.tt)){
+  if((K.tt.phase === "execute" || K.tt.phase === "setup") && !K.tt._exReb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive && !carrierAtSite(K.tt)){
     var crE = bomb.carrier, dHe = polyLen(pathPts(crE.x, crE.y, SITES[K.tt.site].x, SITES[K.tt.site].y, crE.z)), dOe = polyLen(pathPts(crE.x, crE.y, SITES[K.other].x, SITES[K.other].y, crE.z));
     var eOe = intelEstimate("T", SITES[K.other].x, SITES[K.other].y, 400, 6*TICK_HZ), bOe = beliefCount("T", BZ.siteNear[K.other]||[]), bHe = beliefCount("T", BZ.siteNear[K.tt.site]||[]);
-    // (v519, пак 09.11 п.12; А-6: на раше в первые секунды «B пустой, бомба рядом — ставим B!») «там пусто» — по знанию команды (siteAssess, 150: каждый
-    // живой CT где-то замечен, и не у того сайта), а не «по карте вероятностей меньше 0,9» — в начале раунда о CT ещё ничего не знают, и отсутствие
-    // информации считалось пустым сайтом
-    if(dOe < dHe && bOe < 0.9 && bOe < bHe && eOe.n < 1.5 && siteAssess("T", K.other).level === "empty" && !tSiteTaking(K.tt) && tRecallGate(K.tt, K.other, "перекол на выходе", "другой сайт пуст, носителю ближе", tick, 2.5)){
+    var onOtherNear = (K.tt.phase === "execute" ? dOe < dHe : (dOe < 320 && dHe > 650));
+    var crO = siteAssess("T", K.other);
+    if(onOtherNear && bOe < 0.9 && bOe < bHe && eOe.n < 1.5 && crO.level === "empty" && !tSiteTaking(K.tt) && tRecallGate(K.tt, K.other, "перекол на выходе", "другой сайт пуст, носителю ближе", tick, crO.confirmed ? 3.3 : 2.1)){
       K.tt._exReb = true;
-      voiceLog("T", "exreb"+K.other, "IGL", K.other+" пустой, бомба рядом — ставим "+K.other+"!");
+      voiceLog("T", "exreb"+K.other+roundNum, voiceSpeaker("T", crE && crE.id, SITES[K.other]), K.other+" свободный, бомба уже рядом — ставим на "+K.other+"!");
       logEvent("IGL: на выходе перекол → "+K.other+" (носителю ближе, там пусто)");
       tSetSite(K.tt, K.other); K.tt.execStart = tick;
       return true;
@@ -294,13 +301,13 @@ function tBrainSiteSwitch(K){
       // команды (beliefCount: гипотезы врагов с направлением хода, уже со смертью своего), и другой сайт по знанию не полнее нашего: у него
       // меньше ждём врагов, или столько же, а носителю туда ближе. Было: «меньше одного врага» (0,69 < 0,9) и никого не видели и не слышали
       // за 6 с — знание о karrigan (0,69 на B против 0,57 на A) не учитывалось, и перекол уводил всех на сайт, где их ждали больше
-      var allyClean = !!(CR.allyTook && CR.near === 0 && (CR.unknown || 0) === 0);
-      if((CR.confirmed || allyClean || tick - roundStartTick >= 20*TICK_HZ) &&
+      var allyClean = !!(CR.allyTook && CR.confirmed && CR.near === 0 && (CR.unknown || 0) === 0);
+      if((CR.confirmed || allyClean || (tick - roundStartTick >= 24*TICK_HZ && CR.unknown === 0)) &&
          (bO < 0.9 || CR.confirmed || allyClean) &&
          (bO < bH || (bO <= bH && dOc < dHc - 250) || (allyClean && (K.tt.phase === "setup" || bH >= 0.6))) &&
          K.secLeft > evalTravel(crC, So, {padSec: PLANT_TICKS/TICK_HZ + 8}).sec &&
          !tSiteTaking(K.tt) &&
-         tRecallGate(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст", tick, CR.confirmed ? 2.6 : (allyClean ? 2.2 : 1.75))){   // (22.11, Ж16) сайт берётся — доигрываем
+         tRecallGate(K.tt, K.other, "перекол", "другой сайт прочекан / вероятно пуст", tick, CR.confirmed ? 3.3 : (allyClean ? 2.2 : 1.75))){   // (22.11, Ж16) сайт берётся — доигрываем
         K.tt._clrReb = true; K.tt.rebound = true;
         if(CR.allyTook && K.lurker && (onSite(So, K.lurker.x, K.lurker.y) || DM.hypot(K.lurker.x - So.x, K.lurker.y - So.y) < 420)){
           K.tt._lurkR = {round: roundNum, on: false};
@@ -308,7 +315,7 @@ function tBrainSiteSwitch(K){
         // (ответ владельца 2) подтверждённо пуст (позиции и подходы проверены / закрыты) — выход и плант сразу; только вероятно пуст (все CT
         // замечены в другом месте) — переколл, но занимать осторожно: сетап (занять и прочекать сайт), выход — по таймингу
         var conf = CR.confirmed;
-        voiceLog("T", "clrreb"+K.other, "IGL", "ПЕРЕКОЛЛ "+K.tt.site+" → "+K.other+": "+(conf ? K.other+" прочекали — пусто, все на "+K.other+", ставим там!" : K.other+" вероятно пустой — идём, заходим аккуратно, чекаем"));
+        voiceLog("T", "clrreb"+K.other+roundNum, voiceSpeaker("T", null, SITES[K.other]), "разворачиваемся с "+K.tt.site+" на "+K.other+": "+(conf ? K.other+" проверили — чисто, все туда, ставим!" : "на "+K.other+" похоже пусто — смещаемся и аккуратно проверяем углы"));
         logEvent("IGL: "+K.other+(conf ? " прочекан и пуст" : " вероятно пуст")+" — перекол → "+K.other);
         tSetSite(K.tt, K.other); K.site = SITES[K.tt.site];
         if(conf){ tPhaseSet(K.tt, "execute", "tBrainSiteSwitch"); K.tt.execStart = tick; K.tt.fewGo = true; }
@@ -350,16 +357,16 @@ function tBrainMidTake(K){
       if(seenHere > 0 && seenOther === 0 && !tSiteTaking(K.tt) && tRecallGate(K.tt, K.other, "добивание", "последних видели у своего сайта", tick, 2.5, { emergency: true })){ tSetSite(K.tt, K.other);   // (22.11, Ж16) последних видели у нас, но сайт берётся — добиваем здесь
         K.site = SITES[K.tt.site]; K.g = GEO[K.tt.site]; K.other = K.tt.site === "A" ? "B" : "A"; }
       K.tt.fewGo = true; tPhaseSet(K.tt, "execute", "tBrainMidTake"); K.tt.execStart = tick;
-      voiceLog("T", "few"+roundNum, "IGL", was !== K.tt.site ? "ПЕРЕКОЛЛ "+was+" → "+K.tt.site+": их осталось "+aCT+", на "+was+" видели — заходим сейчас!"
-                                                           : "их осталось "+aCT+" — заходим сейчас, бомба на "+K.tt.site+"!");
+      voiceLog("T", "few"+roundNum+"_"+K.tt.site, voiceSpeaker("T"), was !== K.tt.site ? "разворачиваемся с "+was+" на "+K.tt.site+": их осталось "+aCT+", видели на "+was+" — дожимаем "+K.tt.site+"!"
+                                                           : "их осталось "+aCT+" — выходим сейчас, бомба на "+K.tt.site+"!");
       logEvent("T: выход на "+K.tt.site+"! (CT осталось "+aCT+")"); });
     }
   }
   // (v381, М132) читаем расстановку CT по увиденному: новая картина — в войс (кто увидел — тот и говорит, команда понимает остальное)
   if(K.tt.phase === "setup" && tick % 16 === 0){ var SRd = knowSetupRead("T");
-    if(SRd && SRd.n > (K.tt.setupRead ? K.tt.setupRead.n : 0)){ K.tt.setupRead = SRd;
+    if(SRd && SRd.n >= 2 && SRd.filtered && SRd.n > (K.tt.setupRead ? K.tt.setupRead.n : 0)){ K.tt.setupRead = SRd;
       var sk = ["A","mid","B"].filter(function(r){ return SRd.seen[r]; }).map(function(r){ return (r === "mid" ? "на миду " : "на " + r + " ") + SRd.seen[r]; }).join(", ");
-      voiceLog("T", "setup" + roundNum + "_" + SRd.n, "IGL", sk + " — похоже " + SRd.top[0] + (SRd.E.A >= SRd.E.B + 0.5 ? ", на A плотнее" : SRd.E.B >= SRd.E.A + 0.5 ? ", на B плотнее" : "")); } }
+      voiceLog("T", "setup" + roundNum + "_" + SRd.n, voiceSpeaker("T"), sk + " — похоже играют " + SRd.top[0] + (SRd.E.A >= SRd.E.B + 0.65 ? ", на A плотнее" : SRd.E.B >= SRd.E.A + 0.65 ? ", на B плотнее" : "")); } }
   // раздел 12: проба увидела на нашем сайте ровно одного, и по карте там больше
   // никого — "там соло, заходим" (не ждём тайминга)
   if(K.tt.phase === "setup" && tick - roundStartTick > (28)*TICK_HZ && !K.tt.soloGo && !(hashRand(roundNum*577 + matchNum*41 + 3) < 0.5)){
@@ -369,7 +376,7 @@ function tBrainMidTake(K){
     var srS = K.tt.setupRead && tick - roundStartTick <= 40*TICK_HZ ? K.tt.setupRead.E[K.tt.site] : null;
     if(eS.seen === 1 && (beliefCount("T", BZ.siteNear[K.tt.site]||[]) < 1.4 || srS != null && srS <= 1.2) && aliveT2 >= 4 && iglReads(K.tt, "so")){
       K.tt.soloGo = true; tFastGo(K.tt, function(){ tPhaseSet(K.tt, "execute", "tBrainMidTake"); K.tt.execStart = tick;
-        voiceLog("T", "solo"+K.tt.site, "IGL", "на "+K.tt.site+" один — заходим сейчас!");
+        voiceLog("T", "solo"+K.tt.site+roundNum, voiceSpeaker("T", null, K.site), "на "+K.tt.site+" один защитник — заходим сразу!");
         logEvent("T: выход на "+K.tt.site+"! (по инфе там соло)"); });
     }
   }
@@ -402,6 +409,28 @@ function tBrainTeam(K){
 
 // часть tBrain (Р3.2 команда, разрезание в прежнем порядке) — операторы строк 305–355 исходного tBrain
 function tBrainBomb(K){
+  if(bomb.state === "carried" && !DEMOV.on && K.tt.phase === "setup" && !K.tt.saving && K.ts.length >= 3 && K.secLeft > 42 && K.tt._tacDropDone !== roundNum && K.tt.execTick && (K.tt.execTick - tick > 16*TICK_HZ)){
+    var suitCtd = typeof c4Suitability === "function" ? c4Suitability(bomb.carrier, K.tt, K.ts) : null;
+    var tacCtx = (K.tac && (K.tac.style === "default" || K.tac.style === "fake" || (K.tt.defUntil && tick < K.tt.defUntil - 6*TICK_HZ))) || !!(suitCtd && suitCtd.avoid);
+    var cTd = tacCtx ? bomb.carrier : null;
+    if(cTd && cTd.alive && cTd.team === "T" && !cTd.planting && !cTd._sawEnemy && !(cTd._hurtT && tick - cTd._hurtT < 4*TICK_HZ) &&
+       tick - roundStartTick >= 4*TICK_HZ && DM.hypot(cTd.x - T_SPAWN.x, cTd.y - T_SPAWN.y) >= 150 &&
+       (!SITES.A || DM.hypot(cTd.x - SITES.A.x, cTd.y - SITES.A.y) >= 480) && (!SITES.B || DM.hypot(cTd.x - SITES.B.x, cTd.y - SITES.B.y) >= 480) &&
+       navAt(cTd.baseX, cTd.baseY, cTd.z) && !inFire(cTd.baseX, cTd.baseY, cTd.z)){
+      var czTd = bzOf(cTd.baseX, cTd.baseY), BLtd = kvLast("T"), enemyCloseTd = false;
+      for(var etd in BLtd){
+        var qtd = BLtd[etd];
+        if(qtd && tick - qtd.tick <= 10*TICK_HZ && bots.some(function(o){ return o.id === etd && o.alive; }) && DM.hypot(qtd.x - cTd.x, qtd.y - cTd.y) < 650){ enemyCloseTd = true; break; }
+      }
+      var hiddenTd = [GEO.ctMid, SITES.A, SITES.B].filter(Boolean).every(function(ref){
+        return !hasLOS(cTd.baseX, cTd.baseY, ref.x, ref.y, cTd.z, ref.z);
+      });
+      if(czTd >= 0 && beliefZoneKnown("T", czTd) < 0.08 && !enemyCloseTd && hiddenTd && typeof tacticalDropBomb === "function"){
+        var dropWhy = (suitCtd && suitCtd.avoid) ? "оставляю основной группе" : K.tac.style === "fake" ? "под фейк и сбор инфы" : (K.tac.style === "default" ? "под дефолт — играем карту" : "сбор информации в сетапе");
+        if(tacticalDropBomb(cTd, dropWhy)) K.tt._tacDropDone = roundNum;
+      }
+    }
+  }
   if(bomb.state !== "dropped"){ K.tt.fetchId = null; K.tt.fetchCover = null; K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) clearPost(b); }); }
   // (док 6, п.18: р12 donk в 0:10,8 пошёл за бомбой — до неё 12,2 с, потом до A ещё 1597 ед.: поставить было невозможно) за бомбой идут, только
   // если успеть: дойти до бомбы, донести до ближнего сайта и поставить до конца раунда (бег — SPEED). Не успеть — бомбу не поднимают
@@ -410,71 +439,128 @@ function tBrainBomb(K){
     return evalTravel(b, bomb, {targetZ: bomb.z}).sec + Bk.d/Math.max(1, SPEED*weaponSpeedMul(b)) + PLANT_TICKS/TICK_HZ <= K.secLeft; };
   if(bomb.state === "dropped" && !K.ts.some(K.fetchOk)){ if(K.tt.fetchId){ K.tt.fetchId = null; K.tt.fetchCover = null; K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) clearPost(b); }); } }
   else if(bomb.state === "dropped"){
+    var isTacDrop = !!(bomb.tacticalDrop && bomb.tacticalDrop.round === roundNum);
+    var bombThreat = false;
+    if(isTacDrop){
+      var bzd = bzOf(bomb.x, bomb.y);
+      if(bzd >= 0 && beliefZoneKnown("T", bzd) >= 0.12) bombThreat = true;
+      if(!bombThreat){
+        var BLb = kvLast("T");
+        for(var ebd in BLb){
+          var qbd = BLb[ebd];
+          if(qbd && tick - qbd.tick <= 8*TICK_HZ && bots.some(function(o){ return o.id === ebd && o.alive; }) && DM.hypot(qbd.x - bomb.x, qbd.y - bomb.y) < 750){ bombThreat = true; break; }
+        }
+      }
+      var needPickup = !!(K.tt.phase !== "setup" || K.tt.rebound || K.tt._cont || K.tt._fastGo || K.tt.fewGo || K.tt.soloGo || K.tt.saving || K.ts.length <= 2 || K.secLeft < 42 || bombThreat || (K.tt.defUntil && tick >= K.tt.defUntil - 5*TICK_HZ));
+      if(!needPickup && K.tt.execTick){
+        var tdKey = roundNum + "|" + (K.tt.site || "") + "|" + Math.round(bomb.x) + "," + Math.round(bomb.y);
+        var tdC = bomb._tdEta;
+        if(!tdC || tdC.k !== tdKey || tick - tdC.t >= 16 || tick < tdC.t){
+          var minPickSec = Infinity;
+          var isFakeAvoid = function(ob){ return !!(K.tt.tac && K.tt.tac.style === "fake" && K.tt.fakeOn && K.tt.phase === "setup" && (ob.tRole === "support" || ob.tRole === "lurker")); };
+          K.ts.forEach(function(o){
+            if((typeof c4Suitability === "function" ? c4Suitability(o, K.tt, K.ts).avoid : (o.tRole === "lurker" && K.ts.length > 2)) || isFakeAvoid(o)) return;
+            minPickSec = Math.min(minPickSec, evalTravel(o, bomb, {targetZ: bomb.z}).sec);
+          });
+          if(!isFinite(minPickSec)) minPickSec = 6;
+          var stPtD = K.tt.site && SITES[K.tt.site], delSec = 0;
+          if(stPtD){
+            var delKey = (K.tt.site || "") + "|" + Math.round(bomb.x) + "," + Math.round(bomb.y);
+            var delC = bomb._tdSiteDel;
+            if(!delC || delC.k !== delKey){
+              var delPts = pathPts(bomb.x, bomb.y, stPtD.x, stPtD.y, bomb.z);
+              delSec = delPts.length ? polyLen(delPts) / Math.max(1, SPEED) : 0;
+              bomb._tdSiteDel = { k: delKey, sec: delSec };
+            } else {
+              delSec = delC.sec;
+            }
+          }
+          tdC = bomb._tdEta = { k: tdKey, t: tick, needSec: Math.max(14, minPickSec + delSec + 8) };
+        }
+        if((K.tt.execTick - tick) / TICK_HZ <= tdC.needSec) needPickup = true;
+      }
+      if(!needPickup){
+        K.tt.fetchId = null; K.tt.fetchCover = null;
+        K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) clearPost(b); });
+        return;
+      }
+    }
     var bd = Infinity;
     // кто пошёл за бомбой — тот и идёт, пока жив (раньше каждый тик выбирался
     // ближайший, и двое попеременно получали то "за бомбой", то свою точку)
     var prevF = K.tt.fetchId && K.ts.filter(function(b){ return b.id === K.tt.fetchId; })[0];
+    var isFakeRoleB = function(ob){ return !!(K.tt.tac && K.tt.tac.style === "fake" && K.tt.fakeOn && K.tt.phase === "setup" && (ob.tRole === "support" || ob.tRole === "lurker")); };
+    var hasMainCand = K.ts.some(function(o){ return K.fetchOk(o) && !isFakeRoleB(o) && !(typeof c4Suitability === "function" && c4Suitability(o, K.tt, K.ts).avoid); });
+    if(prevF && hasMainCand && (isFakeRoleB(prevF) || (typeof c4Suitability === "function" && c4Suitability(prevF, K.tt, K.ts).avoid))){
+      if(prevF.post && prevF.post.tag === "fetch") clearPost(prevF);
+      K.tt.fetchId = null; prevF = null;
+    }
     if(prevF){ bd = -1; K.fetcher = prevF;
-      // (v286, И26) прикрывающий уже стоит у бомбы, а сборщик ещё далеко (> 350 px — «рядом свой») — меняются: поднимает тот,
-      // кто рядом (раньше прикрывающий стоял в 120 px от бомбы десятки секунд и ждал сборщика)
       var FC0 = K.tt.fetchCover, cv0 = FC0 && FC0.id && FC0.round === roundNum ? K.ts.filter(function(o){ return o.id === FC0.id; })[0] : null;
-      if(cv0 && cv0.tRole !== "lurker" && DM.hypot(cv0.x-FC0.pt.x, cv0.y-FC0.pt.y) < 60 && DM.hypot(prevF.x-bomb.x, prevF.y-bomb.y) > 350 &&
+      if(cv0 && !(typeof c4Suitability === "function" ? c4Suitability(cv0, K.tt, K.ts).avoid : cv0.tRole === "lurker") && DM.hypot(cv0.x-FC0.pt.x, cv0.y-FC0.pt.y) < 60 && DM.hypot(prevF.x-bomb.x, prevF.y-bomb.y) > 350 &&
          DM.hypot(cv0.x-bomb.x, cv0.y-bomb.y) < DM.hypot(prevF.x-bomb.x, prevF.y-bomb.y)){
         K.fetcher = cv0; if(prevF.post && prevF.post.tag === "fetch") clearPost(prevF); }
     }
     K.ts.forEach(function(b){
       if(bd < 0 || !K.fetchOk(b)) return;
-      if(b.tRole==="lurker" && K.ts.length > 2) return; // лёркер за бомбой — только когда нас мало
-      // тот же приоритет по ролям: энтри и AWP за бомбой идут, только если сильно ближе
-      var d = DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) + ((b.tRole==="entry"||b.tRole==="awp") ? 250 : 0);
+      var suitF = typeof c4Suitability === "function" ? c4Suitability(b, K.tt, K.ts) : { avoid: b.tRole === "lurker" && K.ts.length > 2, penalty: (b.tRole === "entry" || b.tRole === "awp") ? 250 : 0 };
+      if(hasMainCand && suitF.avoid) return;
+      var d = DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) + suitF.penalty;
       if(d < bd){ bd = d; K.fetcher = b; }
     });
     if(K.fetcher){ K.tt.fetchId = K.fetcher.id;
       // (v286, И26) сборщик бомбы — не проба: старая проба снимается (раньше проба на B каждые 6–9 с выдёргивала его от бомбы)
       if(K.fetcher._probe && K.fetcher._probe.round === roundNum){ lurkSetProbe(K.fetcher, null); taskSetProbeLock(K.fetcher, 0); }
-      // (v269, пункт 2) за бомбой — не в одиночку: бомба лежит там, где убили носителя, — под тем же стрелком. У ботов 27 из
-      // 159 смертей T «один» (нет своего в 350 px) были по дороге за бомбой; у про в одиночку гибнут 20 % T (у ботов 49 %),
-      // а смерть рядом со своим разменивают в 27 % (у ботов 33 %). Ближайший к сборщику T (не лёркер, ≤ 500 px — как напарник
-      // пробы) прикрывает: встаёт на линии сборщик→бомба в 150 px от бомбы (как напарник пробы) и смотрит туда же
-      var FC = K.tt.fetchCover;
-      var pickFetchCover = function(){
-        return K.ts.filter(function(o){
-          return o !== K.fetcher && o.alive && o.tRole !== "lurker" && !o.planting && !o._sawEnemy && !tradeGoing(o) &&
-            DM.hypot(o.x-K.fetcher.x, o.y-K.fetcher.y) < 500 && taskCanSet(o, "fetchCover");
-        }).sort(function(a, c){ return DM.hypot(a.x-K.fetcher.x, a.y-K.fetcher.y) - DM.hypot(c.x-K.fetcher.x, c.y-K.fetcher.y); })[0] || null;
-      };
-      if(!FC || FC.round !== roundNum || FC.fid !== K.fetcher.id || FC.bx !== bomb.x || FC.by !== bomb.y){
-        var cand0 = pickFetchCover();
-        var lnF = DM.hypot(K.fetcher.x-bomb.x, K.fetcher.y-bomb.y) || 1, backF = Math.min(150, lnF*0.6);
-        FC = K.tt.fetchCover = {round: roundNum, fid: K.fetcher.id, bx: bomb.x, by: bomb.y, id: cand0 ? cand0.id : null,
-          waitSince: tick, retryAt: 0,
-          pt: walk({x: bomb.x + (K.fetcher.x-bomb.x)/lnF*backF, y: bomb.y + (K.fetcher.y-bomb.y)/lnF*backF})};
-      }
-      var cov = FC.id ? K.ts.filter(function(o){ return o.id === FC.id && o.alive; })[0] : null;
-      // (D3, F3): если прикрывающий погиб/пропал — переназначаем нового свободного (после короткого КД); если занят или застрял > 4 с — снимаем липкое ожидание
-      if(!cov && (!FC.retryAt || tick >= FC.retryAt)){
-        var cand1 = pickFetchCover();
-        if(cand1){ FC.id = cand1.id; FC.waitSince = tick; FC.retryAt = 0; cov = cand1; }
-        else { FC.id = null; FC.retryAt = tick + 32; }
-      }
-      if(cov){
-        var covDist = DM.hypot(cov.x-K.fetcher.x, cov.y-K.fetcher.y);
-        if(cov._sawEnemy || tradeGoing(cov)){
-          if(tick - (FC.waitSince || tick) > 4*TICK_HZ){ FC.id = null; FC.retryAt = tick + 32; cov = null; }
-        } else if(covDist > 350 && tick - (FC.waitSince || tick) > 4*TICK_HZ){
-          FC.id = null; FC.retryAt = tick + 32; cov = null;
-        } else if(!taskCanSet(cov, "fetchCover")){
-          FC.id = null; FC.retryAt = tick + 16; cov = null;
-        } else {
-          if(cov._probe && cov._probe.round === roundNum){ lurkSetProbe(cov, null); taskSetProbeLock(cov, 0); } // прикрывающий — тоже не проба
-          if(setPost(cov, FC.pt, {x:bomb.x, y:bomb.y}, true, "fetchCover").ok) taskSetProbeLock(cov, tick);
-          else { FC.id = null; FC.retryAt = tick + 16; cov = null; }
+      var safeTacFetch = isTacDrop && !bombThreat;
+      if(safeTacFetch){
+        K.tt.fetchCover = null;
+        K.ts.forEach(function(b){ if(b.post && b.post.tag === "fetchCover") clearPost(b); });
+        if(!setPost(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok){ K.tt.fetchId = null; }
+      } else {
+        // (v269, пункт 2) за бомбой — не в одиночку: бомба лежит там, где убили носителя, — под тем же стрелком. У ботов 27 из
+        // 159 смертей T «один» (нет своего в 350 px) были по дороге за бомбой; у про в одиночку гибнут 20 % T (у ботов 49 %),
+        // а смерть рядом со своим разменивают в 27 % (у ботов 33 %). Ближайший к сборщику T (не лёркер, ≤ 500 px — как напарник
+        // пробы) прикрывает: встаёт на линии сборщик→бомба в 150 px от бомбы (как напарник пробы) и смотрит туда же
+        var FC = K.tt.fetchCover;
+        var pickFetchCover = function(){
+          return K.ts.filter(function(o){
+            return o !== K.fetcher && o.alive && o.tRole !== "lurker" && !o.planting && !o._sawEnemy && !tradeGoing(o) &&
+              DM.hypot(o.x-K.fetcher.x, o.y-K.fetcher.y) < 500 && taskCanSet(o, "fetchCover");
+          }).sort(function(a, c){ return DM.hypot(a.x-K.fetcher.x, a.y-K.fetcher.y) - DM.hypot(c.x-K.fetcher.x, c.y-K.fetcher.y); })[0] || null;
+        };
+        if(!FC || FC.round !== roundNum || FC.fid !== K.fetcher.id || FC.bx !== bomb.x || FC.by !== bomb.y){
+          var cand0 = pickFetchCover();
+          var lnF = DM.hypot(K.fetcher.x-bomb.x, K.fetcher.y-bomb.y) || 1, backF = Math.min(150, lnF*0.6);
+          FC = K.tt.fetchCover = {round: roundNum, fid: K.fetcher.id, bx: bomb.x, by: bomb.y, id: cand0 ? cand0.id : null,
+            waitSince: tick, retryAt: 0,
+            pt: walk({x: bomb.x + (K.fetcher.x-bomb.x)/lnF*backF, y: bomb.y + (K.fetcher.y-bomb.y)/lnF*backF})};
         }
+        var cov = FC.id ? K.ts.filter(function(o){ return o.id === FC.id && o.alive; })[0] : null;
+        // (D3, F3): если прикрывающий погиб/пропал — переназначаем нового свободного (после короткого КД); если занят или застрял > 4 с — снимаем липкое ожидание
+        if(!cov && (!FC.retryAt || tick >= FC.retryAt)){
+          var cand1 = pickFetchCover();
+          if(cand1){ FC.id = cand1.id; FC.waitSince = tick; FC.retryAt = 0; cov = cand1; }
+          else { FC.id = null; FC.retryAt = tick + 32; }
+        }
+        if(cov){
+          var covDist = DM.hypot(cov.x-K.fetcher.x, cov.y-K.fetcher.y);
+          if(cov._sawEnemy || tradeGoing(cov)){
+            if(tick - (FC.waitSince || tick) > 4*TICK_HZ){ FC.id = null; FC.retryAt = tick + 32; cov = null; }
+          } else if(covDist > 350 && tick - (FC.waitSince || tick) > 4*TICK_HZ){
+            FC.id = null; FC.retryAt = tick + 32; cov = null;
+          } else if(!taskCanSet(cov, "fetchCover")){
+            FC.id = null; FC.retryAt = tick + 16; cov = null;
+          } else {
+            if(cov._probe && cov._probe.round === roundNum){ lurkSetProbe(cov, null); taskSetProbeLock(cov, 0); } // прикрывающий — тоже не проба
+            if(setPost(cov, FC.pt, {x:bomb.x, y:bomb.y}, true, "fetchCover").ok) taskSetProbeLock(cov, tick);
+            else { FC.id = null; FC.retryAt = tick + 16; cov = null; }
+          }
+        }
+        // к бомбе — когда прикрывающий рядом (350 px) или дедлайн ожидания снят; до того сборщик идёт к точке прикрытия
+        var withCov = !cov || DM.hypot(cov.x-K.fetcher.x, cov.y-K.fetcher.y) <= 350;
+        var rFt = setPost(K.fetcher, withCov ? {x:bomb.x, y:bomb.y, z:bomb.z} : FC.pt, withCov ? null : {x:bomb.x, y:bomb.y}, false, "fetch");
+        if(!rFt.ok && rFt.why === "нет пути" && !withCov){ FC.id = null; if(!setPost(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok) K.tt.fetchId = null; }
       }
-      // к бомбе — когда прикрывающий рядом (350 px) или дедлайн ожидания снят; до того сборщик идёт к точке прикрытия
-      var withCov = !cov || DM.hypot(cov.x-K.fetcher.x, cov.y-K.fetcher.y) <= 350;
-      var rFt = setPost(K.fetcher, withCov ? {x:bomb.x, y:bomb.y, z:bomb.z} : FC.pt, withCov ? null : {x:bomb.x, y:bomb.y}, false, "fetch");
-      if(!rFt.ok && rFt.why === "нет пути" && !withCov){ FC.id = null; if(!setPost(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok) K.tt.fetchId = null; }
     }
   }
 }
