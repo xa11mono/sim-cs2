@@ -180,22 +180,27 @@ function ctBrainPlayers(K){
       // важно: сайт всё равно надо прикрыть, поэтому НЕ ждём напарника, чтобы
       // не оставить точку вообще пустой — просто не всегда одна и та же открытая
       // точка и не всегда взгляд строго во вход по умолчанию
-      var apos = anchorPosOf(call.site);
-      var rSpots = pickSpots("rotateSpots"+call.site, siteDefCenter(call.site), 5, {team: "CT", rMax:230, minGap:60, see:[lookPt], hideFrom:[gc.tStage],
-        cross: apos ? {from:apos, pt:gc.tEntry} : null});
       var ctMem = typeof teamTac !== "undefined" && teamTac.CT ? teamTac.CT : null;
-      var rotSt = ctMem ? ((ctMem._rotSpot && ctMem._rotSpot.r === roundNum && ctMem._rotSpot.site === call.site) ? ctMem._rotSpot : (ctMem._rotSpot = {r: roundNum, site: call.site, by: {}})) : null;
+      var rotSt = ctMem ? ((ctMem._rotSpot && ctMem._rotSpot.r === roundNum && ctMem._rotSpot.site === call.site) ? ctMem._rotSpot : (ctMem._rotSpot = {r: roundNum, site: call.site, by: {}, spots: null, spotsAt: -1})) : null;
       var chosenR = rotSt ? rotSt.by[b.id] : null;
       if(chosenR && spotTaken(b, chosenR)) chosenR = null;
-      if(!chosenR && rSpots.length){
-        var freeR = rSpots.filter(function(q){ return !spotTaken(b, q); }), poolR = freeR.length ? freeR : rSpots;
-        var rPick = weightedPick(poolR.length, roundNum*271 + (b.id.charCodeAt(b.id.length-1)||0)*17 + (role==="rotator"?11:role==="roamer"?23:37));
-        chosenR = poolR[rPick];
-        if(rotSt && chosenR) rotSt.by[b.id] = chosenR;
+      if(!chosenR){
+        var rSpots = (rotSt && rotSt.spots && tick - (rotSt.spotsAt || -1e9) < 16) ? rotSt.spots : null;
+        if(!rSpots){
+          var apos = anchorPosOf(call.site);
+          rSpots = pickSpots("rotateSpots"+call.site, siteDefCenter(call.site), 5, {team: "CT", rMax:230, minGap:60, see:[lookPt], hideFrom:[gc.tStage],
+            cross: apos ? {from:apos, pt:gc.tEntry} : null});
+          if(rotSt){ rotSt.spots = rSpots; rotSt.spotsAt = tick; }
+        }
+        if(rSpots && rSpots.length){
+          var freeR = rSpots.filter(function(q){ return !spotTaken(b, q); }), poolR = freeR.length ? freeR : rSpots;
+          var rPick = weightedPick(poolR.length, roundNum*271 + (b.id.charCodeAt(b.id.length-1)||0)*17 + (role==="rotator"?11:role==="roamer"?23:37));
+          chosenR = poolR[rPick];
+          if(rotSt && chosenR) rotSt.by[b.id] = chosenR;
+        }
       }
       var rDest = chosenR || siteC;
       if(b._reloading || (b.ammo <= 0 && !b._onPistol && b.weapon && !b.planting && !b.defusing)) return;
-      if(b.post && /^(repos:mateDown|repos:lowhp)/.test(String(b.post.tag)) && b._task && b._task.t0 === tick) return;
       if(DM.hypot(b.x-siteC.x, b.y-siteC.y) > 600) safeRotate(b, rDest, call.site);
       if(b.post && b.post.tag === "rotate" && DM.hypot(b.post.x - rDest.x, b.post.y - rDest.y) < 40 && b._task && tick - b._task.t0 < POST_DWELL){
         postKeep(b);
@@ -227,7 +232,7 @@ function ctBrainPlayers(K){
       nMidPre = (estMidPre.seen || 0) + (estMidPre.heard || 0);
       var midZPre = typeof zoneIdAt === "function" ? zoneIdAt(GEO.ctMid.x, GEO.ctMid.y) : null;
       var zsPre = midZPre && typeof zoneState === "function" ? zoneState("CT", midZPre) : null;
-      midLostPre = !!(zsPre && (zsPre.state === "lost" || (zsPre.flags && zsPre.flags.lost)));
+      midLostPre = !!(zsPre && (zsPre.primary === "lost" || (zsPre.flags && zsPre.flags.lost)));
     }
     var midCarePre = rmemRecent(RMEM.midDeath, 3).length >= 2;
     var midDangerPre = !!(midBackPre || midLostPre || nMidPre >= (midCarePre ? 1 : 2));
@@ -340,7 +345,7 @@ function ctBrainPlayers(K){
         var nMid = (estMid2.seen || 0) + (estMid2.heard || 0);
         var midZ2 = typeof zoneIdAt === "function" ? zoneIdAt(GEO.ctMid.x, GEO.ctMid.y) : null;
         var zsMid2 = midZ2 && typeof zoneState === "function" ? zoneState("CT", midZ2) : null;
-        var midLost2 = !!(zsMid2 && (zsMid2.state === "lost" || (zsMid2.flags && zsMid2.flags.lost)));
+        var midLost2 = !!(zsMid2 && (zsMid2.primary === "lost" || (zsMid2.flags && zsMid2.flags.lost)));
         var midCare = rmemRecent(RMEM.midDeath, 3).length >= 2;   // (10) рано умирал — отходит уже от одного
         var onMidSpot = DM.hypot(b.x - GEO.ctMid.x, b.y - GEO.ctMid.y) < 620;
         if((!b._sawEnemy && onMidSpot && (nMid >= (midCare ? 1 : 2) || midLost2)) || midBackActive){

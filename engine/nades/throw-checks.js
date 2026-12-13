@@ -582,7 +582,9 @@ function updateNadeTask1(b){
       var M = luSpotFor(b, t.luL, t.npm);
       if(M && (M.from.x !== t.from.x || M.from.y !== t.from.y) && pathLenTo(b, M.from.x, M.from.y) + 120 < pathLenTo(b, t.from.x, t.from.y)){
         t.from = {x:M.from.x, y:M.from.y}; t.x = M.to.x; t.y = M.to.y; t.why = "лайнап «"+(M.name||LU_TYPE[M.type])+"»"; t.luId = M.id; t.runPh = null; t.runEnd = null;
-        if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b); } }
+        if(b.post && taskProp(b.post.tag, "lineupTask")){
+          taskYieldAndSet(b, {x:t.from.x, y:t.from.y}, {x:t.x, y:t.y}, true, t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup"), { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] });
+        } } }
     // (физика гранат: разбег) лайнап смока с эталоном броска на ходу (MAP.runups, tools/nades/runup_bake.js — броски про, повторённые скоростью
     // бота): встать в точку разгона позади точки броска, пробежать (или пройти шагом) через неё и кинуть на ходу; подбор — от эталона с
     // фактической скоростью бойца (throwNade: runGuess). Не вышло (нет точки разгона, не дошёл за RUN_SEC, проскочил) — бросок стоя, как раньше
@@ -738,7 +740,10 @@ function updateNadeTask1(b){
           nadeTaskEnd(b, "замена на альтернативный лайнап", 0, true);
           var rAlt = assignNade(b, t.type, altG.to, t.why, svOpt);
           if(rAlt && rAlt.ok) return;
-          if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
+          var rAltPost = taskYieldAndSet(b, t.from, {x:t.x, y:t.y}, true, t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup"), { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] });
+          if(!rAltPost || !rAltPost.ok){ nadeTaskEnd(b, "не дойти до точки броска", 1); return; }
+          t.waitForAim = tick;
+          return;
         }
         var rSp = setPost(b, t.from, {x:t.x, y:t.y}, true, t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup"));
         if(!rSp || !rSp.ok){ nadeTaskEnd(b, "не дойти до точки броска", 1); return; }

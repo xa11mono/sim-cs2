@@ -351,11 +351,26 @@
 5. **Конфликты задач и спам CT-ротаций:**
    - `9` `conflicting=true` записей (`clearPost -> setPost`, `fetch lv=8 == lineup:exec lv=8`, `pickup lv=3` в `ending`), а также массовый перерасчёт `rotateSpotsA` (`261` вариант каждые `5–8` тиков у CT в `t=27468..27481`).
 
-### 9.3. Программа Блоков 7.2–7.8 (ожидает утверждения владельца)
-- **7.2:** Арбитр задач (`taskYieldAndSet`), устранение `conflicting=true`, `AUD-006/009/010/015`, коалесинг `rotateSpotsA`.
-- **7.3:** Удаление 6 шаблонов ников врагов, зона смерти в `"не видел кто"`, закрытие P0 FoW (`AUD-001..004, 008, 011..013`).
+### 9.3. Утверждённая программа Блоков 7.2–7.8 (порядок №2)
+Последовательность выполнения утверждена владельцем (**вариант №2: `7.2 → 7.6 → 7.3 → 7.4 → 7.5 → 7.7 → 7.8`**), с сохранением воспроизводимой базы `bfd1434` (`7310c60`), обязательным повторным снятием базовых показателей после `7.6`, единой таблицей статусов `MATCH100_STATUS_TABLE.md` и проверкой инвариантов на Mirage и Ancient:
+- **7.2:** Арбитр задач (`taskYieldAndSet` + централизация `t0 === tick`), устранение `conflicting=true`, `AUD-006/009/010/015`, кэширование `rotateSpotsA`.
+- **7.6:** Цепочка карта/навмеш/Z-уровни/физика (`AUD-014`), различение ступеней, лестниц (`ladderTick` в `ending`), ящиков (`floorCover`) и паразитных прыжков (`329`), повторное снятие базы после физики.
+- **7.3:** Удаление 6 шаблонов ников врагов, зона смерти в `"не видел кто"`, совместное закрытие FoW (`AUD-001..004, 008, 011..013`).
 - **7.4:** Фикс `weakPlan` / `look-debug` / `b._visFacing` в 3D Worker + сброс `_ld*` в `resetRound()` (`20216`).
-- **7.5:** Сброс `EXU` в `resetRound()`, бесшовная замена лайнапа (`10179`), разведение `plantspot` vs `lineup:exec` (`28184`).
-- **7.6:** `AUD-014` (`navAt` Z-точность), подавление 329 прыжков на лестницах/ровном полу, `ladderTick` в `ending`, `floorCover` на ящиках.
+- **7.5:** Сброс `EXU` в `resetRound()`, бесшовная замена лайнапа (`10179`), разведение `plantspot` vs `lineup:exec` (`28184`), контроль HUD «Раскидка».
 - **7.7:** Профилирование `AUD-021` и оптимизация `1% Low FPS`.
-- **7.8:** Архитектурная декомпозиция (`AUD-016/017/019/020`), новые детекторы раздела 16 и повторная приёмка Матча №100.
+- **7.8:** Архитектурная декомпозиция (`AUD-016/017/019/020`), новые детекторы раздела 16 и повторная визуальная приёмка нескольких матчей.
+
+---
+
+## 10. Итоги Блока 7.2 (единый арбитр задач, CT-ротации и гейты)
+
+- **Внесённые исправления:**
+  - `engine/bot/task.js`: добавлен `taskYieldAndSet()` (`AUD-010`, безопасная уступка/откат без двойной записи `clearPost -> setPost`) и защита `if (!pt)` в `setPostDo`/`setPost`; усилен `taskKeepUntil` для `repos:rlcover` при активной перезарядке; централизована защита `T.t0 === tick` и приоритет `lineup:exec` над `fetch` при свободном тиммейте в `taskCanSet()`, а также запрет `kind === "pickup"` в `detourOk()` при `b._task.t0 === tick` (`AUD-009`). Зарегистрировано в `rebuild/cards.json`, `rebuild/field_writers.json`, `rebuild/owners.json`.
+  - Удалены 6 разрозненных локальных проверок `b._task && b._task.t0 === tick` (`engine/bot/assist.js:115`, `engine/bot/brain-ct-players.js:198`, `engine/bot/fight.js:592`, `engine/match/items.js:371,381`, `engine/sense/sound.js:92`), в `items.js` добавлен запрет подбора в `ending` на лестнице/в воздухе.
+  - Заменены обходы `clearPost -> setPost` на `taskYieldAndSet` (`engine/bot/brain-t-phases.js`, `engine/bot/brain-t-postplant.js:77`, `engine/nades/throw-checks.js:585,741`, `engine/bot/fight-state.js:277`), блок `coverplant` вынесен перед `rushFollow` и защищён `utilWait` в `brain-t-phases.js`.
+  - `engine/bot/brain-ct-players.js`: кэширование `rotateSpots` (вызов `pickSpots` только при `!chosenR` с 16-тиковым TTL) и исправление `AUD-015` (`.primary === "lost"` вместо `.state`); `engine/team/igl.js:351,419`: исправление `AUD-006` (`sm.born`/`s.born` вместо `s.tick`).
+- **Верификация (`17/17` автотестов + `8/8 L0` + манифест 7 артефактов `ok`):**
+  - `tools/tests/v654_block7_2_arbiter.test.js` (`3/3 PASS`): `REG-016F` подтвердил снижение `MULTI_TASK_WRITE_IN_TICK (conflicting === true)` с **`9` до `0`** на `Mirage#100` (`30500` тиков) и **`0`** на `Ancient#120` (`6000` тиков).
+  - Регрессии `v654_block3_1_arbiter.test.js` (`5/5`), `v654_block6_1_stabilize.test.js` (`6/6`), `v654_reg_suite.test.js` (`3/3`) — **100% PASS**.
+  - Сборка всех 7 артефактов (`tools/node/core_build.py`, `src/build.py`, `src/mkpub.py`), `python tools/dev/build_manifest.py --check --save-audit` — **`status: "ok"`**, `node tools/sim.js check` и `node tools/sim.js l0` (`8/8`) — **PASS**.

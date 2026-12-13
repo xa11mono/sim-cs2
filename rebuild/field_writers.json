@@ -1098,7 +1098,8 @@
    "task · clearPostDo",
    "task · placeResetTask",
    "task · routeTick",
-   "task · setPostDo"
+   "task · setPostDo",
+   "task · taskYieldAndSet"
   ],
   "_tcV": [
    "fight-state · decideActionR"
@@ -1435,7 +1436,8 @@
   "post": [
    "task · clearPostDo",
    "task · placeResetPost",
-   "task · setPostDo"
+   "task · setPostDo",
+   "task · taskYieldAndSet"
   ],
   "pp": [
    "observer · obsCtx"

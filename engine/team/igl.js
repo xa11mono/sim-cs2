@@ -348,7 +348,7 @@ function tSiteTaking(tt){
     return sg.type === "kill" && sg.tick >= roundStartTick && nearP(sg.x, sg.y, null, S.x, S.y, null, BOMB_HERE_R + 280);
   }).length;
   var committedSm = (typeof smokes !== "undefined" && smokes.some(function(sm){
-    return sm.team === "T" && DM.hypot(sm.x - S.x, sm.y - S.y) < 700 && tick - (sm.tick || tick) < 15 * TICK_HZ;
+    return sm.team === "T" && DM.hypot(sm.x - S.x, sm.y - S.y) < 700 && tick - (sm.born != null ? sm.born : tick) < 15 * TICK_HZ;
   })) || (typeof nadesInAir !== "undefined" && nadesInAir.some(function(n){
     return n.team === "T" && (n.type === "smoke" || (typeof isFireNade === "function" && isFireNade(n.type))) && DM.hypot(n.x - S.x, n.y - S.y) < 700;
   }));
@@ -416,7 +416,7 @@ function tRecallGate(tt, site, kind, why, evTick, gain, opts){
   var execCommitted = (typeof preExecWalk === "function" && preExecWalk(tt)) ||
     (typeof preExecNow === "function" && preExecNow(tt)) ||
     (typeof nadesInAir !== "undefined" && nadesInAir.some(function(n){ return n.team === "T" && (n.type === "smoke" || (typeof isFireNade === "function" && isFireNade(n.type))); })) ||
-    (sitePt && typeof smokes !== "undefined" && smokes.some(function(s){ return s.team === "T" && DM.hypot(s.x - sitePt.x, s.y - sitePt.y) < 700 && tick - (s.tick || tick) < 15 * TICK_HZ; }));
+    (sitePt && typeof smokes !== "undefined" && smokes.some(function(s){ return s.team === "T" && DM.hypot(s.x - sitePt.x, s.y - sitePt.y) < 700 && tick - (s.born != null ? s.born : tick) < 15 * TICK_HZ; }));
   if(!em && execCommitted && baseGain < 3.2) return false;
   if(typeof decisionGateTry === "function" && !decisionGateTry("T", "siteRecall", {
     commitmentTicks: 12 * TICK_HZ, gain: baseGain, switchingCost: swCost, emergency: em, reason: why || kind

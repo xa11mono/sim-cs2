@@ -273,10 +273,10 @@ function setPostRenewSafe(sh, why, pt, look, hold, tag){
   var r = setPostRenew(sh, why, pt, look, hold, tag);
   if(!r.ok || !sh.post || sh.post.tag !== tag) return false;
   if(carrierForwardUnsafe(sh, sh.post)){
-    clearPost(sh);
     if(prev && !carrierForwardUnsafe(sh, prev)){
-      var rp = setPost(sh, {x: prev.x, y: prev.y, z: prev.z}, prev.look, prev.hold, prev.tag);
-      if(!rp.ok) clearPost(sh);
+      taskYieldAndSet(sh, {x: prev.x, y: prev.y, z: prev.z}, prev.look, prev.hold, prev.tag, { expectedTags: [tag], fallbackClear: true });
+    } else {
+      clearPost(sh);
     }
     return false;
   }

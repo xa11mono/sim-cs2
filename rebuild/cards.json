@@ -119,6 +119,7 @@
     "taskSetFillLock",
     "taskSetProbeLock",
     "taskSetSetupLook",
+    "taskYieldAndSet",
     "updatePost"
    ],
    "src": "таблица «Где что»"

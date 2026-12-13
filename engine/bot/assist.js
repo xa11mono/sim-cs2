@@ -112,7 +112,6 @@ function assistPeek(b){
   if(b._sawEnemy || b.planting || b.defusing || b.hp <= LOW_HP) return false;
   if(b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)) return false;
   if(b.post && b.post.tag === "lineup:exec") return false;
-  if(b._task && b._task.t0 === tick) return false;
   if(tick < (b._assistNext||0)) return false;
   // (v378) идёт по задаче не ниже — арбитр места; (v518a) главная задача терпит отклонение — помогает и с неё (detourOk, task)
   var detour = !taskCanSet(b, "repos:assist");

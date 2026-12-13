@@ -74,7 +74,7 @@ function tBrainPostplant(K){
         K.tt._defLate = null; K.tt._defLateEv = null; K.tt._defLateReev = null;
         K.ts.forEach(function(b){ if(b.post && b.post.tag === "save"){ clearPost(b); retakeSetSaveSpot(b, null); } });
       } else {
-        K.ts.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(b.post && b.post.tag === "antidefuse") clearPost(b); if(!b.planting){ var rSvT = setPost(b, b._saveSpot, null, true, "save"); if(!rSvT.ok && rSvT.why === "нет пути") retakeSetSaveSpot(b, null); } });
+        K.ts.forEach(function(b){ if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b)); if(!b.planting){ var rSvT = (b.post && b.post.tag === "antidefuse") ? taskYieldAndSet(b, b._saveSpot, null, true, "save", { expectedTags: ["antidefuse"] }) : setPost(b, b._saveSpot, null, true, "save"); if(!rSvT.ok && rSvT.why === "нет пути") retakeSetSaveSpot(b, null); } });
         return true;
       }
     }

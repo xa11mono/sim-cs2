@@ -368,7 +368,7 @@ function weaponPickupTick(){
         if(dG < gd && (inFov(b, G.x, G.y) || (!foeNear && itemKnown(b.team, G))) && hasVision(b.x, b.y, G.x, G.y, bFlG, gZ)){ gd = dG; gBest = G; } });
       // (этап B, B-10) выйти из боя за оружием — только если арбитр места пустит подбор (было: бой переключался до ответа, при отказе бот
       // оставался «в патруле с ножом» без поста подбора)
-      if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && !(b._task && b._task.t0 === tick) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
+      if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
         b._fpT = tick;
         if(b.state !== "patrol"){ fightState(b, "patrol", "нож"); fightHoldOff(b, "knife"); engagementSetStateSince(b, tick); }
         if(setPost(b, {x:gBest.x, y:gBest.y}, null, true, "pickup").ok) b._pickGo = {x:gBest.x, y:gBest.y, round:roundNum};
@@ -376,9 +376,9 @@ function weaponPickupTick(){
         return;
       }
     }
-    // сходить за ним: рядом, заметно лучше своего, не в бою, без свежей инфы о враге рядом (в постраунде — свободно)
+    // сходить за ним: рядом, заметно лучше своего, не в бою, без свежей инфы о враге рядом (в постраунде — свободно, но не в воздухе/на лестнице)
+    if(postEnd && (b._climb || (b._pmotion && !b._pmotion.onGround))) return;
     if(!postEnd && (b.state !== "patrol" || b._sawEnemy || (bomb.state === "carried" && bomb.carrier === b))) return;
-    if(!postEnd && b._task && b._task.t0 === tick) return;
     // (v518a, пак 09.11 п.1) было: «бомба стоит — не ходить» и отдельная ветка сейва, которую арбитр не пускал (сейв 10 > подбор 3).
     // Теперь одно правило для всех задач: ниже подбора — идёт, как было; выше — если главная задача терпит крюк (pickDetour, ниже)
     var savingNow = !postEnd && b.team === "CT" && teamTac.CT && teamTac.CT.saving;

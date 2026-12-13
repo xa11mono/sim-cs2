@@ -1,4 +1,4 @@
-// [хозяева: clearPost, clearPostDo, detourOk, placeResetPost, placeStance, routeDrop, routeTick, setPost, setPostDo, startRoute, taskAdoptEpoch, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
+// [хозяева: clearPost, clearPostDo, detourOk, placeResetPost, placeStance, routeDrop, routeTick, setPost, setPostDo, startRoute, taskAdoptEpoch, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, taskYieldAndSet, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
 // Когда у бота в патруле есть пост — он идёт к нему, а дойдя (hold) стоит и
 // смотрит в look. Бой (engage/hold/retreat) по-прежнему перебивает всё.
 // ---- маршруты по названиям зон ----
@@ -273,7 +273,10 @@ function taskKeepUntil(b, tag){
   if(f[1] === "fill"){ var FL = b._fillLock;
     if(!FL || tick >= FL.until || (bomb && bomb.state === "planted") || (FL.team === "T" ? !(teamTac.T && teamTac.T.phase === FL.ph) : !!(teamTac.CT && teamTac.CT.playRetake))) return 0;
     return FL.until; }
-  if(f[1] === "repos") return b._reposUntil || 0;
+  if(f[1] === "repos"){
+    if(String(tag) === "repos:rlcover" && b._reloading && b.reloadUntil > tick) return Math.max(b._reposUntil || 0, b.reloadUntil);
+    return b._reposUntil || 0;
+  }
   var RB = b._rebal;
   return (RB && RB.round === roundNum) ? (RB.until || ((RB.t || tick) + 12*TICK_HZ)) : 0;   // конечный срок ребаланса (не Infinity)
 }
@@ -326,6 +329,24 @@ function taskCanSet(b, tag){
   }
   var T = b._task; if(!taskAlive(b)) return true;
   if(tb === T.tb) return true;                     // та же задача — уточняет точку
+  if(tag === "fetch" && b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId) && T.tag === "lineup:exec"){
+    var hasFreeFetchMate = bots.some(function(o){
+      return o !== b && o.alive && o.team === b.team && !o.nadeTask && (!o.post || taskLevel(o.post.tag) < 8);
+    });
+    if(hasFreeFetchMate) return false;
+  }
+  if(T.t0 === tick){
+    var keepExecLineup = /^contact:(swing|hold)$/.test(String(tag)) && !b._sawEnemy &&
+      !((b._hitIn || []).some(function(h){ return tick - h[0] < 24; })) &&
+      !(b._hurtT != null && tick - b._hurtT < 24) && b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId) &&
+      ((b.nadeTask.from ? DM.hypot(b.nadeTask.from.x - b.baseX, b.nadeTask.from.y - b.baseY) : 0) <= 220 || T.tag === "lineup:exec");
+    var allowRlSameTick = String(tag) !== "repos:rlcover" || b._reloading || b.ammo <= 0;
+    var bypassDetourPhase = !!(D && lv > D.lv && lv >= 8 && T.tb === D.tb);
+    var allowSameTick = (lv >= 10 && allowRlSameTick) || bypassDetourPhase ||
+      (lv === 9 && T.tb !== "repos:hurt" && (b._sawEnemy || (b._hurtT != null && tick - b._hurtT < 16)) && !keepExecLineup) ||
+      (isLuPostReq && b.nadeTask && !b.nadeTask.here);
+    if(!allowSameTick) return false;
+  }
   if(lv > T.lv){
     if(/^contact:(swing|hold)$/.test(String(tag)) && !b._sawEnemy && !((b._hitIn || []).some(function(h){ return tick - h[0] < 24; })) &&
        !(b._hurtT != null && tick - b._hurtT < 24) && b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)){
@@ -363,6 +384,7 @@ function taskSlackSec(b){
 // можно ли отклониться (cost — сколько секунд отнимет отклонение от главной задачи)
 function detourOk(b, kind, cost){
   if(!b.alive || b.planting || b.defusing) return false;
+  if(kind === "pickup" && taskAlive(b) && b._task.t0 === tick) return false;
   if(b._detour && b._detour.round === roundNum && tick < b._detour.until) return false;   // одно отклонение за раз
   var lv = taskAlive(b) ? b._task.lv : 1;
   // (v560, В101) несёт бомбу на точку планта (ещё не ставит), по нему стреляют — шаг за укрытие задача терпит (время — taskSlackSec ниже)
@@ -468,6 +490,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // сменил позицию после фрага/смока — роль в этом раунде ставит его на новую точку, пока не рассеялся смок
   if(b._hs && b._hs.round === roundNum && b._hs.tag === tag && (!b._hs.smokeUntil || tick <= b._hs.smokeUntil) && pt && DM.hypot(pt.x-b._hs.pt.x, pt.y-b._hs.pt.y) < 320) pt = b._hs.pt;
   var lv = taskLevel(tag);
+  if(!pt) return {ok: false, why: "нет точки", lv: lv};
   // маршрут раша — путь к посту роли: пост роли, пока маршрут не пройден, становится его концом (R.want); задача уровня
   // TASK_ROUTE_CANCEL и выше (и у CT — поставленная бомба) маршрут снимает; задачи между ними — пауза маршрута (v349)
   if(b._route && lv !== 2){
@@ -660,7 +683,7 @@ function setPost(b, pt, look, hold, tag){ var _ev = simEvIn("setPost", arguments
   if(!b){ simEvOut(_ev, r); return R; }
   var cur = b._task ? " (уровень " + b._task.lv + ")" : "";
   var actualTag = b.post ? b.post.tag : tag;
-  if(r && actualTag !== was) dlog(b, "место", "задача «" + actualTag + "»" + cur + (was ? " вместо «" + was + "»" : "") + " — " + calloutName(pt.x, pt.y));
+  if(r && actualTag !== was) dlog(b, "место", "задача «" + actualTag + "»" + cur + (was ? " вместо «" + was + "»" : "") + " — " + (pt ? calloutName(pt.x, pt.y) : "без точки"));
   else if(!r){ var busy = String(b._task ? b._task.tag : (b.post && b.post.tag));
     dlog(b, "место", "отказ «" + tag + "»: занят «" + busy + "»" + cur, undefined, /^[^»]+$/.test(String(tag)) && /^[^»]+$/.test(busy) ? {ask: String(tag), busy: busy} : null); }
   // (Р3.3) ответ арбитра на заявку — отдельный ключ следа (_dlogA): тексты _dlog читает счёт ошибок движения (problem-watch), их не трогать
@@ -694,6 +717,27 @@ function clearPost(b){
   var out = clearPostDo.apply(this, arguments);
   if(b && DLOG.dec && DLOG.dec.on && DLOG.decTask) DLOG.decTask(b, wasTag, null, {ok: !!wasTag, why: "clearPost"}, "clearPost");
   return out;
+}
+// (Блок 7.2, AUD-010) атомарная уступка/замена текущей задачи без вызова clearPost -> setPost и без двойной записи в DLOG.decTask
+function taskYieldAndSet(b, pt, look, hold, tag, opts){
+  opts = opts || {};
+  if(!b) return {ok: false, why: "нет бота", lv: taskLevel(tag)};
+  var prevTag = (b._task && b._task.tag) || (b.post && b.post.tag) || null;
+  var allowYield = !opts.expectedTags || !prevTag || opts.expectedTags.indexOf(prevTag) >= 0;
+  if(!allowYield) return setPost(b, pt, look, hold, tag, opts.spreadIdx);
+  var prevTask = b._task, prevPost = b.post, prevRepos = b._reposUntil, prevDetour = b._detour;
+  b._task = null;
+  if(prevDetour && prevPost && taskTagB(prevPost.tag) === prevDetour.tb) taskSetDetour(b, null);
+  if(opts.resetKeep) taskKeep(b, 0, "yield:" + String(tag));
+  var R = setPost(b, pt, look, hold, tag, opts.spreadIdx);
+  if(!R || !R.ok){
+    b._task = prevTask;
+    b.post = prevPost;
+    taskKeep(b, prevRepos || 0, "yield-revert");
+    taskSetDetour(b, prevDetour);
+    if(opts.fallbackClear) clearPost(b);
+  }
+  return R;
 }
 // (15.11, перестройка, фаза 3 — канал места, шаг 1) поля места — post, _task и стойка crouching (владелец 15.11: присед — место) — пишет
 // только этот файл; остальные — через интерфейс: стойка placeStance(b, сидеть?, причина) (бой — присед в очереди, ход — встать из огня,

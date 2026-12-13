@@ -534,11 +534,14 @@ function tBrainExecute(K){
       // условие то пропадало, то появлялось, таймер начинался заново, и выход откладывался без конца
       if(!waitOn) b._utilWDone = roundNum;
       // ждёт — стоит, где начал ждать (прицел на сайт); раньше выданный пост (зачистка угла) иначе вёл его дальше под гранаты
-      // (v378) носитель ещё не готов ставить (ждёт гранаты выхода) — свою же задачу плана «ставить» план и снимает: иначе
-      // «ставить» (важнее ожидания по таблице арбитра) держала пост, а «готов» не наступало — бот переключался туда-обратно
-      if(waitOn && b.post && b.post.tag === "plantspot" && !b.planting) clearPost(b);
+      // (v378 / Блок 7.2 AUD-010) носитель ещё не готов ставить — уступает свою же задачу «plantspot» через taskYieldAndSet
       if(waitOn && b.post && b.post.tag === "utilWait") postKeep(b);
-      else if(waitOn){ var rUw = setPost(b, {x:b._utilW.x, y:b._utilW.y}, S0, true, "utilWait"); if(!rUw.ok && rUw.why === "нет пути"){ b._utilWDone = roundNum; waitOn = false; } }
+      else if(waitOn){
+        var rUw = (b.post && b.post.tag === "plantspot" && !b.planting)
+          ? taskYieldAndSet(b, {x:b._utilW.x, y:b._utilW.y}, S0, true, "utilWait", { expectedTags: ["plantspot"] })
+          : setPost(b, {x:b._utilW.x, y:b._utilW.y}, S0, true, "utilWait");
+        if(!rUw.ok && rUw.why === "нет пути"){ b._utilWDone = roundNum; waitOn = false; }
+      }
       return waitOn;
     };
     var ready = function(b){
@@ -644,14 +647,18 @@ function tBrainExecute(K){
         var mateNearCar = dCarSite < 280 && K.ts.some(function(o){ return o !== carrier && o.alive && nearP(o.x, o.y, o.z, carrier.x, carrier.y, carrier.z, TRADE_R); });
         if(keepPlant || mateNearCar){
           if(carrier.post) postKeep(carrier);
+        } else if(carrier.post && carrier.post.tag === "utilWait"){
+          postKeep(carrier);
         } else if(carEntry && (hasPlantPost || dCarSite < dLeadSite + 40 || dCarSite > dLeadSite + 170)){
-          if(hasPlantPost) clearPost(carrier);
           var dxB = T_SPAWN.x - carEntry.x, dyB = T_SPAWN.y - carEntry.y, dlB = DM.hypot(dxB, dyB) || 1;
           var holdPt = walk({x: carEntry.x + dxB/dlB*115, y: carEntry.y + dyB/dlB*115});
           if(carrier.post && carrier.post.tag === "bombWait" && DM.hypot(carrier.post.x - holdPt.x, carrier.post.y - holdPt.y) < 120){
             postKeep(carrier);
-          } else if(!setPost(carrier, holdPt, K.site, true, "bombWait").ok && !carrier.post){
-            stagePost([carrier], K.tt.site);
+          } else {
+            var rBw = hasPlantPost
+              ? taskYieldAndSet(carrier, holdPt, K.site, true, "bombWait", { expectedTags: ["plantspot"] })
+              : setPost(carrier, holdPt, K.site, true, "bombWait");
+            if(!rBw.ok && !carrier.post) stagePost([carrier], K.tt.site);
           }
         } else if(!carrier.post){
           stagePost([carrier], K.tt.site);
@@ -659,6 +666,23 @@ function tBrainExecute(K){
       }
     }
     var rest = K.pick(["entry","awp","support","igl"]).filter(function(b){ return b !== carrier && ready(b); });
+    // (S5) ставят — двое ближних прикрывают подходы к ставящему под разными углами (до rushFollow, чтобы прикрывающие не дублировались в одном тике)
+    if(carrier && carrier.alive && (carrier.planting || (carrier.post && carrier.post.tag === "plantspot" && DM.hypot(carrier.x-carrier.post.x, carrier.y-carrier.post.y) < 90))){
+      // (v409, владелец 22.10: «coverplant очень часто меняется, бегают по всему сайту») точки искались каждый тик вокруг того места, где
+      // ставящий сейчас (он шёл — набор точек менялся), а какая кому — по тому, кто сейчас ближе (порядок переворачивался — менялись
+      // местами): м1 р1 Mirage — ≈ 40 смен точки у двоих за 10 с. Теперь центр — точка планта (не сам ставящий), точки выбираются
+      // один раз, кто взял — держит до конца прикрытия; второго добирают, только если прикрывающих меньше двух
+      var cp0 = carrier.planting ? {x:carrier.baseX, y:carrier.baseY} : {x:carrier.post.x, y:carrier.post.y};
+      var CV = K.tt._cov; if(!CV || CV.round !== roundNum || DM.hypot(CV.x-cp0.x, CV.y-cp0.y) > 90) CV = K.tt._cov = {round:roundNum, x:cp0.x, y:cp0.y, by:{}};
+      // (v521, отметка владельца 10.11 м200 р1: двое T стояли на Tetris, пока sh1ro ставил, — «могут пройти в сайт и занять позицию») прикрытие
+      // планта — той же системой, что пост-плант (holdGroup): все, кто рядом с точкой планта, видят её и держат разные входы (неизвестный
+      // враг может прийти любым — HOLD.anyW, знание сверху). Было: двое ближних на два заданных входа (вход CT, место опорника)
+      var okCov = function(b){ return !b._sawEnemy && DM.hypot(b.x-CV.x, b.y-CV.y) < 550 && !tradeGoing(b); };
+      var covs = rest.filter(okCov);
+      if(covs.length) holdGroup(covs, {key:"cp"+K.tt.site+Math.round(CV.x/30)+","+Math.round(CV.y/30), center:{x:CV.x, y:CV.y}, rArea:320, rMin:60, rMax:420, must:[{x:CV.x, y:CV.y}], anyFrom:true}, "coverplant");
+      if(covs.length && !K.tt._covVoice){ K.tt._covVoice = tick; voiceLog("T", "covplant", covs[0].id, "ставь, прикрываю"+(covs[1] ? " с "+covs[1].id : "")); }
+      rest = rest.filter(function(b){ return covs.indexOf(b) < 0; });
+    }
     // (v350, владелец: «все останавливаются далеко») раш: кто без задачи (поддержка, IGL; AWP без лайнапа) — идёт за энтри и держится
     // позади него (60–110 ед., проектные числа), а не стоит на месте сбора; энтри ждёт гранаты — ждут за ним
     if(rush){ var eB = K.ts.filter(function(o){ return o.tRole === "entry" && o.alive; })[0];
@@ -676,23 +700,6 @@ function tBrainExecute(K){
         if(o.post && o.post.tag === "rushFollow" && DM.hypot(postSrc(o).x-fp.x, postSrc(o).y-fp.y) < 40) return;   // не дёргать путь каждый тик; (v570) сверка — с точкой задачи (src): пост, сдвинутый раздвиганием на 80, «далеко» всегда — путь ставился каждый тик
         if(o.post && taskProp(o.post.tag, "onRoute") && o._route && o._route.pts[o._route.idx] && DM.hypot(o.post.x-o._route.pts[o._route.idx].x, o.post.y-o._route.pts[o._route.idx].y) < 40) return;   // идёт по маршруту к текущей точке
         var rRf = setPost(o, fp, SITES[K.tt.site], true, "rushFollow"); if(!rRf.ok && rRf.why === "нет пути" && o.post && o.post.tag === "rushFollow") clearPost(o); }); }
-    // (S5) ставят — двое ближних прикрывают подходы к ставящему под разными углами
-    if(carrier && carrier.alive && (carrier.planting || (carrier.post && carrier.post.tag === "plantspot" && DM.hypot(carrier.x-carrier.post.x, carrier.y-carrier.post.y) < 90))){
-      // (v409, владелец 22.10: «coverplant очень часто меняется, бегают по всему сайту») точки искались каждый тик вокруг того места, где
-      // ставящий сейчас (он шёл — набор точек менялся), а какая кому — по тому, кто сейчас ближе (порядок переворачивался — менялись
-      // местами): м1 р1 Mirage — ≈ 40 смен точки у двоих за 10 с. Теперь центр — точка планта (не сам ставящий), точки выбираются
-      // один раз, кто взял — держит до конца прикрытия; второго добирают, только если прикрывающих меньше двух
-      var cp0 = carrier.planting ? {x:carrier.baseX, y:carrier.baseY} : {x:carrier.post.x, y:carrier.post.y};
-      var CV = K.tt._cov; if(!CV || CV.round !== roundNum || DM.hypot(CV.x-cp0.x, CV.y-cp0.y) > 90) CV = K.tt._cov = {round:roundNum, x:cp0.x, y:cp0.y, by:{}};
-      // (v521, отметка владельца 10.11 м200 р1: двое T стояли на Tetris, пока sh1ro ставил, — «могут пройти в сайт и занять позицию») прикрытие
-      // планта — той же системой, что пост-плант (holdGroup): все, кто рядом с точкой планта, видят её и держат разные входы (неизвестный
-      // враг может прийти любым — HOLD.anyW, знание сверху). Было: двое ближних на два заданных входа (вход CT, место опорника)
-      var okCov = function(b){ return !b._sawEnemy && DM.hypot(b.x-CV.x, b.y-CV.y) < 550 && !tradeGoing(b); };
-      var covs = rest.filter(okCov);
-      if(covs.length) holdGroup(covs, {key:"cp"+K.tt.site+Math.round(CV.x/30)+","+Math.round(CV.y/30), center:{x:CV.x, y:CV.y}, rArea:320, rMin:60, rMax:420, must:[{x:CV.x, y:CV.y}], anyFrom:true}, "coverplant");
-      if(covs.length && !K.tt._covVoice){ K.tt._covVoice = tick; voiceLog("T", "covplant", covs[0].id, "ставь, прикрываю"+(covs[1] ? " с "+covs[1].id : "")); }
-      rest = rest.filter(function(b){ return covs.indexOf(b) < 0; });
-    }
     K.ts.forEach(function(b){
       if(!K.isMF(b) || b === carrier || b.planting || b === K.fetcher) return; // за бомбой — не держать сайт (раньше посты чередовались и он стоял)
       var bestN = null, bdd = Infinity;
