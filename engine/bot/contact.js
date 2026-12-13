@@ -260,6 +260,9 @@ function contactTick(b){
   // (v555, отметка владельца м298 р1: «раш вышел и стоит, перестреливаются; почему не пойти втроём и не задушить одного, занять его зону»)
   // в выходе T на одного врага выходят вместе (размен сразу); вне выхода — по-прежнему один выходит, остальные держат
   if(swing && !tExec && bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o._contact && o._contact.tag === "contact:swing" && tick < o._contact.until && DM.hypot(o._contact.x-C.x, o._contact.y-C.y) < 200; })) swing = false;   // на него уже выходит свой
+  if(K && K.id === C.id && (K.tag === "contact:swing" || K.tag === "contact:hold") && (K.tag === "contact:swing") !== swing && tick - (K.swT || K.born || -999) < 32 && !(cSmk && swing === false)){
+    swing = (K.tag === "contact:swing");
+  }
   // (v438, док владельца 27.10: точка «выхожу на него» на ящике Short / в Underpath без вида на врага — бот стоял 22 с) точка — на полу
   // своего уровня (не крыша ящика, не другой этаж: navAtLevel) и, если выходит, — оттуда видно место врага (3D-видимость с пола точки).
   // Нет такой — не выходит, держит (точку держать ищем так же, но вид не обязателен: держит угол, откуда враг придёт)
@@ -298,8 +301,10 @@ function contactTick(b){
   var sp = cand[0]; if(!sp) return;
   var tag = swing ? "contact:swing" : "contact:hold";
   // (v378) задача важнее контакта (бомба, сейв — арбитр места, setPost) — ноги остаются на ней, взгляд — на контакт
+  var prevCTag = K && K.tag, prevSwT = K && K.swT;
   if(!setPost(b, sp, look, true, tag).ok){ contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false, born: tick, viaSmoke: cSmk}); b._contactT = tick; return; }
-  contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: taskDeadline(b, sp, CONTACT_HOLD, b.walking), lock:true, pt:sp, tag:tag, born: tick, viaSmoke: cSmk}); b._contactT = tick;   // (18.11) срок — от прихода на точку выхода (task)
+  var nextSwT = (!prevCTag || prevCTag !== tag) ? tick : (prevSwT || K.born || tick);
+  contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: taskDeadline(b, sp, CONTACT_HOLD, b.walking), lock:true, pt:sp, tag:tag, born: tick, swT: nextSwT, viaSmoke: cSmk}); b._contactT = tick;   // (18.11) срок — от прихода на точку выхода (task)
   taskKeep(b, 0, "contact"); taskSetProbeLock(b, 0); knowIntel(b, {x:look.x, y:look.y, tick:tick, src:"call"});
   if(swing && !C.own && b.nades && b.nades.flash > 0 && C.d > 150 && !hasLOS(b.x, b.y, look.x, look.y, b.z)){
     if(assignNade(b, "flash", look, "флешка под выход на врага рядом", {now:true, range:900, forC: nadeOwnerOf(b, C.id || null)}).ok){

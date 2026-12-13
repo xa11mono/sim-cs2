@@ -407,7 +407,11 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
             var rx=runway.from.x-runway.runStart.x, ry=runway.from.y-runway.runStart.y;
             var leftX=runway.from.x-bot.baseX, leftY=runway.from.y-bot.baseY;
             if(leftX*rx+leftY*ry>0){ dx=leftX;dy=leftY; } else { dx=rx;dy=ry; }
-            pathSpeed=MOVE.wish;
+            var rRef = typeof runupFor === "function" ? runupFor(runway) : null;
+            pathSpeed = MOVE.wish;
+            if(rRef && rRef.speed > 0 && rRef.speed < pathSpeed * PX_UNITS){
+              pathSpeed = Math.min(pathSpeed, (rRef.speed * 1.04) / PX_UNITS);
+            }
           }
           if((bot.state === "retreat" || (bot.post && taskProp(bot.post.tag, "escape")) || (bot._fc && bot._fc.ph === "off")) &&
            typeof tryTacticalAirRetreat === "function") tryTacticalAirRetreat(bot);

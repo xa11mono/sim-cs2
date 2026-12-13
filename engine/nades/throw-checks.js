@@ -436,6 +436,7 @@ function runupStart(b, t, R){
     if(!floor) continue;
     var state={x:start[0],y:start[1],z:z+18-(18+STEP_UP_Z)*floor.f,vx:0,vy:0,vz:0,onGround:true,crouch:!!R.duck};
     var runMax = R.walk ? Math.min(maximum, SPEED * WALK_SPEED_FRAC * PX_UNITS) : maximum;
+    if(R.speed > 0 && R.speed < runMax) runMax = Math.min(runMax, R.speed * 1.04);
     var command={x:DM.cos(a),y:-DM.sin(a),speed:runMax,crouch:!!R.duck};
     for(var k=0;k<RUN_SEC*TICK_HZ;k++){
       var previous=state;
@@ -594,7 +595,7 @@ function updateNadeTask1(b){
       // оставляет (кроме боя: engage / retreat — сначала бой)
       var taskTag = t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup");
       var dFrom = DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY);
-      var isPreciseLu = !!(t.posTolPx > 0 || t.comboId || t.source === "nades_ai");
+      var isPreciseLu = !!(t.posTolPx > 0 || t.comboId || t.source === "nades_ai" || t.source === "insta");
       var atLim = (t.posTolPx > 0) ? Math.max(1.6, Math.min(12, t.posTolPx)) : LU_AT;
       var fromZ = (t.from.z != null && typeof t.from.z === "number") ? t.from.z : (typeof t.luZ === "number" ? t.luZ : null);
       var zOk = fromZ == null || b.z == null || navSameFloorZ(b.z, fromZ, 36);
@@ -603,13 +604,13 @@ function updateNadeTask1(b){
       var nbWait = !!(t.notBefore && tick < t.notBefore && (!teamTac.T || teamTac.T.phase === "setup" || (t.comboId && t.notBefore - tick <= 8*TICK_HZ)));
       if(nbWait && teamTac.T && teamTac.T.phase === "setup" && t.notBefore - tick > 8*TICK_HZ) nbWait = false;
       if(here){
-        if(!t.comboId && t.source !== "nades_ai" && !nbWait && !t._hereTried && (b.state === "patrol" || b.state === "hold") && nadeReady(b)){
+        if(!t.comboId && t.source !== "nades_ai" && t.source !== "insta" && !nbWait && !t._hereTried && (b.state === "patrol" || b.state === "hold") && nadeReady(b)){
           if(throwNade(b, t.type, t.x, t.y, true, t.why, false, t.from, t)){ nadeTaskEnd(b, "брошена отсюда", 1); return; }
           if(!nadeFailIs("pause")) t._hereTried = 1; }
         // (этап B, М3) уйти с угла к точке броска — только если арбитр пустит лайнап (иначе задача важнее держит бота, а лайнап каждый тик ломал удержание)
         if(b.state === "hold" && !b._sawEnemy && taskCanSet(b, taskTag)) leaveHold(b);
         var fromPt3 = {x: t.from.x, y: t.from.y, z: fromZ != null ? fromZ : t.from.z};
-        var lu = b.state === "patrol" && setPost(b, fromPt3, {x:t.x, y:t.y}, true, taskTag).ok;
+        var lu = b.state === "patrol" && b.nades && b.nades[t.type] > 0 && setPost(b, fromPt3, {x:t.x, y:t.y}, true, taskTag).ok;
         var combatInter = !!(b.post && /^(contact|repos)/.test(String(b.post.tag)));
         if(!lu && combatInter){
           t._intSince = t._intSince || tick;
@@ -625,14 +626,18 @@ function updateNadeTask1(b){
         // (v560, В106, разбор владельца 11.11: «куча гранат, но не кидают» — флешка ретейка 10 с ждала, пока боец встанет в точку броска, а он
         // в 18 ед. от неё шёл по ретейку — задача важнее, к точке не пускала) задача важнее не даёт дойти, а точка рядом (≤ LU_NEAR) — бросок
         // отсюда: подбор считает его из места бойца (лайнап — подсказкой), как свою гранату — тем же броском ниже (here), без ожидания остановки
-        if(lu || t._nearFail || t.comboId || t.source === "nades_ai" || DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY) > LU_NEAR){   // (Д27) «отсюда» не долетел — только из точки
+        if(lu || t._nearFail || t.comboId || t.source === "nades_ai" || t.source === "insta" || DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY) > LU_NEAR){   // (Д27) «отсюда» не долетел — только из точки
           if(!lu){ if(!t.int) t.int = {d: pathLenTo(b, t.from.x, t.from.y)}; }
           else if(t.int){ var dI = t.int.d, maxAfter = (t.comboId || t.exec) ? Math.max(dI + 260, 620) : Math.max(dI + 180, 320); t.int = null;
             if(pathLenTo(b, t.from.x, t.from.y) > maxAfter){ logEvent(b.id+": граната отменена — после другой задачи точка броска позади ("+t.why+")");
               nadeTaskEnd(b, "точка позади после задачи", 2, true); return; } }
           return; } }
       if(!here){
-        postKeep(b);   // стоит на точке броска — затея ещё идёт
+        if(b.state === "patrol" && !(b.post && taskProp(b.post.tag, "lineupTask")) && taskCanSet(b, taskTag)){
+          var herePt3 = {x: t.from.x, y: t.from.y, z: fromZ != null ? fromZ : t.from.z};
+          if(setPost(b, herePt3, {x: t.x, y: t.y}, true, taskTag).ok) postKeep(b);
+        }
+        else postKeep(b);   // стоит на точке броска — затея ещё идёт
         if(t.aimDuck && !b.crouching) placeStance(b, true, "lineup-duck");
         else if(!t.aimDuck && b.crouching && b._stanceWhy === "lineup-duck") placeStance(b, false, "lineup-stand");
         if(typeof exuMarkReady === "function") exuMarkReady(b, t);
@@ -689,13 +694,14 @@ function updateNadeTask1(b){
       if(!nadeReady(b)) return;   // (v340) только что кинул другую — задание ждёт
       // (Г3, 04.11, п.19: молотов «по инфе» 4 с ждал остановки, а ретейк вёл бойца к киту — сгорел) стоя — только лайнап (точный бросок про);
       // своя точка броска (gen) — и на ходу: подбор считает бросок со скоростью бойца (nadeBotVel → nadeSolve)
-      var vNow = nadeBotVel(b); if(!t.gen && !here && vNow && DM.hypot(vNow[0], vNow[1]) > NADE_STILL_V) return;   // (этап 4) лайнап — стоя: ещё идёт — ждёт
+      var vNow = nadeBotVel(b);
+      if(!t.gen && !here && vNow && DM.hypot(vNow[0], vNow[1]) > NADE_STILL_V){ t.waitForAim = tick; return; }   // (этап 4) лайнап — стоя: ещё идёт — ждёт
       if(!here && !t.gen && t.aimYaw != null){
         var aimWantRad = -t.aimYaw * Math.PI / 180;
         var angGap = b.facing != null ? Math.abs(DM.wrapPi(b.facing - aimWantRad)) : 0;
         if(angGap > 0.14){
           if(t.aimWaitT0 == null) t.aimWaitT0 = tick;
-          if(tick - t.aimWaitT0 < 24) return;
+          if(tick - t.aimWaitT0 < 24){ t.waitForAim = tick; return; }
         } else {
           t.aimWaitT0 = null;
         }
@@ -729,9 +735,10 @@ function updateNadeTask1(b){
             aimDuck: !!(altG.aim && altG.aim.duck), skipSelfWhy: true, skipRouteCheck: true,
             source: t.source || "nades_ai", goal: t.goal
           };
-          nadeTaskEnd(b, "замена на альтернативный лайнап", 1, true);
+          nadeTaskEnd(b, "замена на альтернативный лайнап", 0, true);
           var rAlt = assignNade(b, t.type, altG.to, t.why, svOpt);
           if(rAlt && rAlt.ok) return;
+          if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
         }
         var rSp = setPost(b, t.from, {x:t.x, y:t.y}, true, t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup"));
         if(!rSp || !rSp.ok){ nadeTaskEnd(b, "не дойти до точки броска", 1); return; }

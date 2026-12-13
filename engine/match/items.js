@@ -301,10 +301,11 @@ function weaponPickupTick(){
     if(!b.alive || b.planting || b.defusing) return;
     var clearedPick = false;
     var cur = pickValue(b, b.primary);
-    var postItemStillThere = groundWeapons.some(function(G){ return b.post && DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }) ||
-      (postEnd && groundItems.some(function(G){ return b.post && DM.hypot(G.x-b.post.x, G.y-b.post.y) < 40; }));
+    var pSrc = (b.post && b.post.tag === "pickup") ? (b._pickGo || postSrc(b)) : null;
+    var postItemStillThere = !!(pSrc && (groundWeapons.some(function(G){ return DM.hypot(G.x-pSrc.x, G.y-pSrc.y) < 40; }) ||
+      (postEnd && groundItems.some(function(G){ return DM.hypot(G.x-pSrc.x, G.y-pSrc.y) < 40; }))));
     // оружие уже подобрал кто-то другой — пост "за оружием" снять только при видимости места (без дыма и стены)
-    if(b.post && b.post.tag === "pickup" && !postItemStillThere && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, b.post.x, b.post.y, visBotZ(b), visFloorAt(b.post.x, b.post.y, b.z))){ clearPost(b); b._pickGo = null; clearedPick = true; }
+    if(b.post && b.post.tag === "pickup" && !postItemStillThere && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, pSrc.x, pSrc.y, visBotZ(b), visFloorAt(pSrc.x, pSrc.y, b.z))){ clearPost(b); b._pickGo = null; clearedPick = true; }
     // идёт за оружием — держим блок каждый тик: раньше блок жил 1 тик, и через
     // тик пост роли и "за оружием" перебивали друг друга (путь пересчитывался)
     else if(b.post && b.post.tag === "pickup" && b.state === "patrol" && (!b._sawEnemy || postEnd)){
@@ -326,7 +327,7 @@ function weaponPickupTick(){
     else if(b._pickGo && b._pickGo.round === roundNum && !(b.post && b.post.tag === "pickup")){
       var PG = b._pickGo;
       if(!groundWeapons.some(function(G){ return DM.hypot(G.x-PG.x, G.y-PG.y) < 40; }) && tick >= (b.blindUntil||0) && inFov(b, PG.x, PG.y) && hasVision(b.x, b.y, PG.x, PG.y, visBotZ(b), visFloorAt(PG.x, PG.y, b.z))) b._pickGo = null;   // (изоляция, I-A) пусто — когда видно в FOV, без дыма и ослепления
-      else if(b.state === "patrol" && !b._sawEnemy && !(bomb.state === "carried" && bomb.carrier === b) && pickDetour(b, PG) && setPost(b, {x:PG.x, y:PG.y}, null, true, "pickup").ok){
+      else if(b.state === "patrol" && !b._sawEnemy && !(bomb.state === "carried" && bomb.carrier === b) && !(b.post && b.post.tag === "coverplant") && pickDetour(b, PG) && setPost(b, {x:PG.x, y:PG.y}, null, true, "pickup").ok){
         logEvent(b.id+": возвращаюсь за оружием"); return; }
     }
     // подобрать под ногами
@@ -367,7 +368,7 @@ function weaponPickupTick(){
         if(dG < gd && (inFov(b, G.x, G.y) || (!foeNear && itemKnown(b.team, G))) && hasVision(b.x, b.y, G.x, G.y, bFlG, gZ)){ gd = dG; gBest = G; } });
       // (этап B, B-10) выйти из боя за оружием — только если арбитр места пустит подбор (было: бой переключался до ответа, при отказе бот
       // оставался «в патруле с ножом» без поста подбора)
-      if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
+      if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && !(b._task && b._task.t0 === tick) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
         b._fpT = tick;
         if(b.state !== "patrol"){ fightState(b, "patrol", "нож"); fightHoldOff(b, "knife"); engagementSetStateSince(b, tick); }
         if(setPost(b, {x:gBest.x, y:gBest.y}, null, true, "pickup").ok) b._pickGo = {x:gBest.x, y:gBest.y, round:roundNum};
@@ -377,6 +378,7 @@ function weaponPickupTick(){
     }
     // сходить за ним: рядом, заметно лучше своего, не в бою, без свежей инфы о враге рядом (в постраунде — свободно)
     if(!postEnd && (b.state !== "patrol" || b._sawEnemy || (bomb.state === "carried" && bomb.carrier === b))) return;
+    if(!postEnd && b._task && b._task.t0 === tick) return;
     // (v518a, пак 09.11 п.1) было: «бомба стоит — не ходить» и отдельная ветка сейва, которую арбитр не пускал (сейв 10 > подбор 3).
     // Теперь одно правило для всех задач: ниже подбора — идёт, как было; выше — если главная задача терпит крюк (pickDetour, ниже)
     var savingNow = !postEnd && b.team === "CT" && teamTac.CT && teamTac.CT.saving;
@@ -437,6 +439,13 @@ function weaponPickupTick(){
     }
     b._pdT = tick + 16;
     if(!postEnd && !pickDetour(b, best)) return;
+    if(!postEnd && !navAt(best.x, best.y, best.z)){
+      var naBk = navFloorNear(best.x, best.y, 40, function(a){ return b.z == null || Math.abs(a.z - b.z) <= JUMP_UP; });
+      if(naBk){
+        var cqBk = navClampInto(naBk, best.x, best.y);
+        if(DM.hypot(cqBk.x - best.x, cqBk.y - best.y) > 36){ b._pickIgnore = {x:best.x, y:best.y, round:roundNum}; return; }
+      }
+    }
     if(setPost(b, {x:best.x, y:best.y}, null, true, "pickup").ok){ pickClaimTake(b, best); b._pickGo = {x:best.x, y:best.y, round:roundNum}; if(savingNow){ b._pickSave = roundNum; logEvent(b.id+": сейв — по пути подбираю "+WEAPONS[best.key].name); } }
   });
 }

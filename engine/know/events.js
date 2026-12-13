@@ -159,11 +159,16 @@ function knowLook(b){
   var K = b.know;
   if(tick < (b.blindUntil||0) || (tick + (b.id.charCodeAt(b.id.length-1)||0)) % KNOW.lookEvery) return;
   if(tick < (b.blindUntil || 0)) return;
-  var bFlZ = visBotZ(b);
+  var bFlZ = visBotZ(b), vCache = {};
+  var visMemo = function(tx, ty, tz){
+    var vk = tx + "|" + ty + "|" + tz;
+    if(vk in vCache) return vCache[vk];
+    return (vCache[vk] = hasVision(b.x, b.y, tx, ty, bFlZ, tz));
+  };
   (K.spots || []).forEach(function(p){
     if(!p.open || DM.hypot(p.x-b.x, p.y-b.y) > KNOW.lookRange || !inFov(b, p.x, p.y)) return;
     var pz = p.z != null ? p.z : visFloorAt(p.x, p.y, bFlZ);
-    if(!hasVision(b.x, b.y, p.x, p.y, bFlZ, pz)) return;
+    if(!visMemo(p.x, p.y, pz)) return;
     if(!(b._visible || []).some(function(e){ return DM.hypot(e.x-p.x, e.y-p.y) < 120; })) p.open = false;
   });
   for(var id in K.enemies){
@@ -178,7 +183,7 @@ function knowLook(b){
       }
       if(hx === undefined) return;
       var hz = h.z != null ? h.z : visFloorAt(hx, hy, bFlZ);
-      var inView = (hx === b.x && hy === b.y) || (DM.hypot(hx-b.x, hy-b.y) <= KNOW.lookRange && inFov(b, hx, hy) && hasVision(b.x, b.y, hx, hy, bFlZ, hz));
+      var inView = (hx === b.x && hy === b.y) || (DM.hypot(hx-b.x, hy-b.y) <= KNOW.lookRange && inFov(b, hx, hy) && visMemo(hx, hy, hz));
       if(inView && !h.inView){
         h.weight *= KNOW.emptyLook; knowNorm(B.hyps);
         knowTrace(b, id, "посмотрел — пусто (" + knowZoneName(vz || h.zone) + ")");
@@ -539,7 +544,12 @@ function teamAgents(){ return roundState === "live" ? [teamAgent("CT"), teamAgen
 function knowTeamLook(A){
   var K = A.know, mates = bots.filter(function(m){ return m.alive && m.team === A.team && tick >= (m.blindUntil||0); });
   if(tick % KNOW.lookEvery) return;
-  var sees = function(hx, hy){ return mates.some(function(m){ return DM.hypot(hx-m.x, hy-m.y) <= KNOW.lookRange && inFov(m, hx, hy) && hasVision(m.x, m.y, hx, hy); }); };
+  var seesCache = {};
+  var sees = function(hx, hy){
+    var sk = hx + "|" + hy;
+    if(sk in seesCache) return seesCache[sk];
+    return (seesCache[sk] = mates.some(function(m){ return DM.hypot(hx-m.x, hy-m.y) <= KNOW.lookRange && inFov(m, hx, hy) && hasVision(m.x, m.y, hx, hy); }));
+  };
   var anyVis = []; mates.forEach(function(m){ (m._visible || []).forEach(function(e){ anyVis.push(e); }); });
   // (изоляция, 27.11) бомба на радаре CT: лежащую или заложенную бомбу, которую видит кто-то из команды, CS2 показывает на радаре всем
   // (`rebuild/after_r8/ISOLATION.md`, источники); видели место, а бомбы там нет — знание «нет на месте» (а не по истине задним числом)

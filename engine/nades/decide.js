@@ -423,8 +423,9 @@ function nadeTaskEnd(b, why, post, queue){
   if(b.nadeTask && b.nadeTask.exu != null && typeof exuNoteEnd === "function") exuNoteEnd(b.nadeTask, why);
   b.nadeTask = null; if(queue) nadeSetNadeQueue(b, null);
   dlog(b, "граната", "задание снято: " + why, "_dlogG");   // свой ключ следа: общий _dlog читает сторож PROB
-  if(post === 2 || (post === 1 && b.post && taskProp(b.post.tag, "lineupTask"))) clearPost(b);
   if(!queue && b.alive && b.nadeQueue && b.nadeQueue.length && typeof nadeQueueNext === "function") nadeQueueNext(b);
+  var keepLineupPost = !!(post === 1 && b.nadeTask && b.nadeTask.from && b.post && taskProp(b.post.tag, "lineupTask"));
+  if(post === 2 || (post === 1 && !keepLineupPost && b.post && taskProp(b.post.tag, "lineupTask"))) clearPost(b);
   simEvOut(_ev);
 }
 function nadeCancel(b, why){ nadeTaskEnd(b, why, 1, true); b._nadeWhy = why; }

@@ -112,6 +112,7 @@ function assistPeek(b){
   if(b._sawEnemy || b.planting || b.defusing || b.hp <= LOW_HP) return false;
   if(b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)) return false;
   if(b.post && b.post.tag === "lineup:exec") return false;
+  if(b._task && b._task.t0 === tick) return false;
   if(tick < (b._assistNext||0)) return false;
   // (v378) идёт по задаче не ниже — арбитр места; (v518a) главная задача терпит отклонение — помогает и с неё (detourOk, task)
   var detour = !taskCanSet(b, "repos:assist");
@@ -307,6 +308,7 @@ function ambushStartBack(b, ids, why, via, side){
 function ambushTick(b, side){
   if(!b.alive || roundState !== "live" || b.planting || b.defusing || (bomb && bomb.state === "carried" && bomb.carrier === b)) { if(b._amb) ambEnd(b, "занят"); return false; }
   var A = b._amb && b._amb.round === roundNum ? b._amb : null;
+  if(!A && b.team === "T" && bomb && bomb.state === "planted" && b.tRole !== "lurker") return false;
   if(A && (ambSeenBy(b) || b.hp <= LOW_HP)) return ambEnd(b, ambSeenBy(b) ? "меня увидели — бой" : "мало HP");
   var F = ambFoes(b);
   if(!A){

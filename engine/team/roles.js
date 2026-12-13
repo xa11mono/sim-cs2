@@ -57,13 +57,25 @@ function tFallbackTick(){
     };
     var pathAvoidsTSpawn = function(q){
       if(!notTSpawn(q)) return false;
-      if(tSpawnZ == null || typeof pathPts !== "function") return true;
-      var pts = pathPts(b.x, b.y, q.x, q.y, b.z);
+      if(tSpawnZ == null) return true;
+      var laneB = typeof botLane === "function" ? botLane(b) : 0;
+      var avoidC = typeof botAvoidClimbs === "function" ? botAvoidClimbs(b) : false;
+      var pts = typeof buildWaypointPath === "function"
+        ? buildWaypointPath(b.baseX, b.baseY, b.z, q.x, q.y, q.z != null ? q.z : null, b.team, laneB, false, avoidC)
+        : (typeof pathPts === "function" ? pathPts(b.x, b.y, q.x, q.y, b.z) : null);
       if(!pts || !pts.length) return false;
       for(var pi = 0; pi < pts.length; pi++){
         var wx = pts[pi][0], wy = pts[pi][1];
         if(zoneIdAt(wx, wy) === tSpawnZ) return false;
-        if(pi > 0 && zoneIdAt((pts[pi - 1][0] + wx) * 0.5, (pts[pi - 1][1] + wy) * 0.5) === tSpawnZ) return false;
+        if(pi > 0){
+          var px0 = pts[pi - 1][0], py0 = pts[pi - 1][1];
+          var segLen = DM.hypot(wx - px0, wy - py0);
+          var steps = Math.max(1, Math.ceil(segLen / 48));
+          for(var si = 1; si < steps; si++){
+            var fr = si / steps;
+            if(zoneIdAt(px0 + (wx - px0) * fr, py0 + (wy - py0) * fr) === tSpawnZ) return false;
+          }
+        }
       }
       return true;
     };

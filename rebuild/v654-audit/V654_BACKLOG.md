@@ -1,6 +1,6 @@
 # Единый бэклог v654 (`V654_BACKLOG.md`)
 
-Актуальный единый реестр остаточных проблем, классификации конфликтов задач, разбора `routeStall64`, честной оценки `REG-013B` и замеров производительности по состоянию на **Блок 6** (`v654-team-intel-v6`). Исторический документ `rebuild/v654-audit/BLOCK4_BACKLOG.md` сохранён без изменений.
+Актуальный единый реестр остаточных проблем, классификации конфликтов задач, разбора `routeStall64`, честной оценки `REG-013B` и замеров производительности по состоянию на **Блок 6.1** (`v654-team-intel-v6`). Исторический документ `rebuild/v654-audit/BLOCK4_BACKLOG.md` сохранён без изменений.
 
 ---
 
@@ -169,5 +169,56 @@
 | `REG-011` (перехват задачи при активном бое) | Блок 4 (`bee5552`) | `0/7` (`PASS`) в Б6. |
 | `staleEpochTasks` | Блок 3.1 (`7c737ab`) | `2 → 0` во всех 7 матчах в Б3.1, Б5 и Б6. |
 | `REG-013B` (`navReachedDescent`) | Блок 5 (`d8a7154`) + доводка Б6 | Честный Б3.1: `3/85 (3.53% KNOWN_FAIL)` → Б5: `0/95 (0%, PASS)` → Б6: **`0/83 (0%, PASS)`** (Mirage `80/80`, Ancient `3/3`). |
-| `REG-REACH-1` (мгновенное затопление от `R[u]<<tick`) | **Блок 6** (текущий) | **`7/7 ok: true`** на Mirage и Ancient (`REACH_CLR` барьер очистки). |
-| `REG-013A` (устаревший `REACH/LAST_CLEAR`) | **Блок 6** (текущий) | `1/37910` (B3.1) · `2/41342` (B5) → **`0/37097 (0%, PASS)`** (Mirage `22660/22660`, Ancient `14437/14437`). |
+| `REG-REACH-1` (мгновенное затопление от `R[u]<<tick`) | Блок 6 (`ef2a0b3`) | **`7/7 ok: true`** на Mirage и Ancient (`REACH_CLR` барьер очистки). |
+| `REG-013A` (устаревший `REACH/LAST_CLEAR`) | Блок 6 (`ef2a0b3`) | `1/37910` (B3.1) · `2/41342` (B5) → **`0/37097 (0%, PASS)`** (Mirage `22660/22660`, Ancient `14437/14437`). |
+| `REG-001`, `REG-003`, `REG-004`, `REG-008` | **Блок 6.1** (текущий) | **`REG-001`: `0/952`**, **`REG-003`: `0/2`**, **`REG-004`: `0/7`**, **`REG-008`: `0/889`** (`PASS`); все закрытые `REG` и `REG-REACH-1..7` сохранены. |
+
+---
+
+## 7. Итоги Блока 6.1 (стабилизация после `REACH`)
+
+Источники: `rebuild/v654-audit/REG_STATUS_BLOCK6_1.json`, `rebuild/v654-audit/DIAG_ROUTESTALL64_BLOCK6_1.json`, `rebuild/v654-audit/PERF_ANCIENT_PROFILE_BLOCK6_1.json`, `rebuild/v654-audit/PERF_BLOCK6_1.json`, `rebuild/v654-audit/PERF_BROWSER_BLOCK6_1.json`.
+
+### 7.1. Регрессии и аномалии (`REG_STATUS_BLOCK6_1.json`)
+
+- **Закрытые до нуля регрессии:**
+  - `REG-001`: `11/1542` (Б6) → **`0/952` (`PASS`)** (`engine/bot/look-arbiter.js`: при `rotate_threat` за стеной отфильтрованы противоположные `appearFrom` в `lookKnowPt` и `lookFilter`, приоритет отдан `cornerLook` / `openToward` в полусфере угрозы + усилена весовая шкала `kDist`/`kSrc`, ускорен `sharpUrgent` в `engine/bot/turn.ts`).
+  - `REG-003`: `2/6` (Б6) → **`0/2` (`PASS`)** (`engine/nades/throw.js`, `engine/nades/throw-checks.js`, `engine/core/tick-step.js`: ограничение скорости разбега `rRef.speed * 1.04`, разделение `_tnMiss` по `trusted`/`moving`, допуск верифицированных `exact`-лайнапов, удержание `lineup:exec` и `waitForAim`).
+  - `REG-004`: `1/11` (Б6) → **`0/7` (`PASS`)** (`engine/nades/plan.js`: запрещено слияние старых не-инста слотов дымов в `execPlanBuild`, когда `liveNonLurkSmokes === 0`).
+  - `REG-008`: **`0/889` (`PASS`)** (`engine/team/roles.js`: `pathAvoidsTSpawn` проверяет командный `buildWaypointPath` с шагом по сегменту <= `48 px`).
+  - Сохранены `PASS`: `REG-005` (`0/82716`), `REG-007` (`0/9748`), `REG-009` (`0/750`), `REG-010` (`0/1`), `REG-011` (`0/4`), `REG-012` (`0/1`), `REG-013A` (`0/28071`), `REG-013B` (`0/69`), `REG-REACH-1..7` (`7/7 ok: true`).
+  - Открытые в бэклоге: `REG-002` (`1/4`), `REG-006` (`114/82716`, `0.14%`), `REG-014` (`2/2`, закрывается в Блоке 7).
+- **Снижение аномалий (`Блок 6 → Блок 6.1` по 7 матчам):**
+  - `MULTI_TASK_WRITE_CONFLICTING`: `25 → 10` (`mirage#120 = 2`, `mirage#77 = 0`, `mirage#19 = 2`, `mirage#42 = 4`, `ancient#120 = 2`, `ancient#77 = 0`, `ancient#42 = 0`).
+  - `MULTI_TASK_WRITE_SEQUENTIAL`: `193 → 137`; `MULTI_TASK_WRITE_IN_TICK`: `218 → 147`.
+  - `taskOscABA`: `13 → 8`; `gazeRapidFlips`: `143 → 114`; `routeStall64`: `164 → 154`.
+  - `staleEpochTasks = 0`, `contactHoldFreeze192 = 0`, `LOOK_OWNER_CONFLICT = 0`, `MULTI_FACING_WRITE_CONFLICTING = 0`.
+
+### 7.2. Диагностика `routeStall64` (`DIAG_ROUTESTALL64_BLOCK6_1.json`)
+
+- **Итого эпизодов:** `192` (`avg = 103.2`, `p95 = 172` тиков; вечных застреваний `0`, `airStuck20 = 0`, `stuck64 = 0`, самый длинный эпизод `1617` тиков — штатное ожидание `ally_bodyblock_or_queue` в `ancient#77 r=1`).
+- **Штатные ожидания сохранены (`134/192`, `69.8%`):** `ally_bodyblock_or_queue` (`64`), `nade_lineup_or_wait` (`33`), `combat_or_contact_wait` (`20`), `execute_staging_wait` (`16`), `smoke_or_fire_block` (`1`).
+- **Вертикальные и геометрические (`58/192`, `30.2%`):** `vertical_level_stall` снизился с **`25` до `11`** (после фикса `ladderTick` в `engine/nav/levels.js` при `pm.contact && dz > STEP_UP_Z`), `climb_or_ladder_stall` (`10`), `nav_geometry_or_stuck` (`37`).
+
+### 7.3. Профилирование Ancient и производительность Блока 6.1
+
+- **Первопричина роста `hasVision` / `hasLOS` на Ancient в Блоке 6:** по трассировке на `ancient#120` `77.3%` вызовов `hasVision` приходились на `knowTeamLook` / `knowLook` (`engine/know/events.js`), из них `36.6%` на тик — точные координатные дубли.
+- **Оптимизация:** добавлен локальный на время вызова (не в снимке) координатный кэш `vCache` / `seesCache` в `engine/know/events.js` (`knowLook`, `knowTeamLook`).
+- **Проверка на 3 одинаковых снимках × 300 тиков (`PERF_ANCIENT_PROFILE_BLOCK6_1.json`):** `identicalOutput: true` во всех 3 окнах, `hasVision` сокращён на **`-16.61%`** (окно `t=1500`) и **`-8.36%`** (`t=3000`). 3 повторных прогона `ancient#120` × 3000 тиков: `avgMs = 3.066 / 3.108 / 3.044` (`p99Ms = 12.971 / 13.229 / 13.147`).
+- **`PERF_BLOCK6_1.json` (18000 тиков, Node `normal`):**
+  - **Mirage:** `avgMs = 4.289`, `p99Ms = 16.873`, `maxMs = 162.534`, `hasVision = 544114` (`-18.6%` vs Б6 `668399`), `hasLOS = 5050198`, `buildWaypointPath = 99114`, `errs = 0`.
+  - **Ancient:** `avgMs = 4.263`, **`p99Ms = 18.719`** (`-39.6%` vs Б6 `30.983`), `maxMs = 121.985` (было `134.416`), **`hasVision = 414200`** (`-42.1%` vs Б6 `715678`), **`hasLOS = 3477359`** (`-23.0%` vs Б6 `4517268`), **`buildWaypointPath = 76987`** (`-10.7%` vs Б6 `86204`), `errs = 0`.
+- **`PERF_BROWSER_BLOCK6_1.json`:** `mirage worker-2d`: `67.0 / 53.4 / 24.0 FPS` (`over33=1, errs=0`); `mirage worker-diag`: `67.2 / 59.5 / 59.5 FPS` (`over33=0, maxMs=16.8`); `ancient worker-2d`: `69.2 / 48.8 / 17.2 FPS` (`over33=3, errs=0`); `ancient worker-diag`: `69.3 / 59.5 / 59.5 FPS` (`over33=0, maxMs=16.8`).
+
+### 7.4. Кандидаты на будущую архитектурную консолидацию (`AUD-009` и `AUD-010`)
+
+По результатам независимого аудита (`rebuild/architecture-unification-audit/03_DECISION_CONFLICTS.md`) зафиксированы для последующей централизации в `engine/bot/task.js` (в Блоках 6.1 и 7 не переносятся):
+- **Локальные защиты одного тика `AUD-009` (оставшиеся 6 мест в 5 файлах):**
+  1. `engine/bot/assist.js:115` (`assistPeek`): не перебивать задачу с `b._task.t0 === tick`; подавляет конфликты `assist`/`peek` с задачей того же тика; защищено `tools/tests/v654_reg_suite.test.js` и `reg_runner`.
+  2. `engine/bot/brain-ct-players.js:198` (`ctBrainPlayers`): не запускать `safeRotate` поверх `repos:mateDown`/`repos:lowhp` в том же тике (`t0 === tick`); устраняет пару `clearPost/setPost(repos:*) => setPost(rotate)`; защищено `tools/tests/v654_block3_1_arbiter.test.js` и `reg_runner`.
+  3. `engine/bot/fight.js:592` (`lowHpBack`): не ставить `repos:lowhp` в тот же тик поверх `contact*` (`t0 === tick`); устраняет конфликт `contact:* => repos:lowhp`; защищено `tools/tests/v654_block3_1_arbiter.test.js` и `reg_runner`.
+  4. `engine/match/items.js:371` (`weaponPickupTick`, подбор под ногами) и `engine/match/items.js:381` (`weaponPickupTick`, дальний подбор): не отвлекать бота в тот же тик после назначения задачи; устраняет пары `anchor/probeInfo/mid:back => pickup` (`CONFLICTING: 25→10`). На строке `330` (возврат `b._pickGo`) защита `t0 === tick` снята в Блоке 6.1, чтобы не нарушать инвариант теста `tools/tests/v654_block3_1_arbiter.test.js:176`.
+  5. `engine/sense/sound.js:92` (`reloadPeek`): не запускать `reloadPeek` в тот же тик поверх `contact*`; устраняет конфликт `contact:* => repos:push/swing`; защищено `tools/tests/v654_block3_1_arbiter.test.js` и `reg_runner`.
+  6. Связанные анти-осцилляционные фильтры Блока 6.1 (`engine/bot/contact.js` 32-тиковый гистерезис `K.swT`, `engine/nades/exec-sync.js` `offUntil`, `engine/bot/assist.js` запрет `ambush` после планта не-лёркерам) — снизили `taskOscABA` (`13→8`).
+- **Обходы `clearPost -> setPost` (`AUD-010`, 6 мест в 5 файлах):** `engine/bot/brain-t-phases.js:539,648`, `engine/bot/brain-t-postplant.js:75`, `engine/nades/throw-checks.js:741`, `engine/bot/fight-state.js:276`, `engine/team/endgame.js:184` — остаются кандидатами на замену через единый `taskYieldAndSet` в `engine/bot/task.js`.
+- **Проверка `AUD-019` (`engine/nades/decide.js:424-429`):** утверждение независимого аудита о «всегда ложном `keepLineupPost`» **опровергнуто (`REFUTED`)**, т.к. на строке `426` вызывается `nadeQueueNext(b)`, способный переназначить `b.nadeTask` с `.from`; все 3 ветки покрыты тестом `AUD-019` в `tools/tests/v654_block6_1_stabilize.test.js`.

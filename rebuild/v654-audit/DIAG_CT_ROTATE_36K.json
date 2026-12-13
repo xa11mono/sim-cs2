@@ -1,3451 +1,411 @@
 [
   {
-    "tick": 2656,
+    "tick": 2368,
     "round": 1,
     "bot": "CT1",
     "role": "roamer",
-    "zone": "на «Dark»",
+    "zone": "на «Cross»",
     "pos": [
-      1331,
-      1467,
-      -149
+      971,
+      1374,
+      -152
     ],
     "postTag": "rotate",
-    "postZone": "на «Firebox»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 202,
-    "distViaSpawn": 1610
+    "distDirect": 321,
+    "distViaSpawn": 1160
   },
   {
-    "tick": 2656,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1301,
-      1252,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 294,
-    "distViaSpawn": 1706
-  },
-  {
-    "tick": 2672,
+    "tick": 2384,
     "round": 1,
     "bot": "CT1",
     "role": "roamer",
-    "zone": "на «Dark»",
+    "zone": "на «Cross»",
     "pos": [
-      1331,
-      1466,
-      -129
+      971,
+      1374,
+      -152
     ],
     "postTag": "rotate",
-    "postZone": "на «Firebox»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 202,
-    "distViaSpawn": 1610
+    "distDirect": 321,
+    "distViaSpawn": 1160
   },
   {
-    "tick": 2672,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1297,
-      1254,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 289,
-    "distViaSpawn": 1701
-  },
-  {
-    "tick": 2688,
+    "tick": 2400,
     "round": 1,
     "bot": "CT1",
     "role": "roamer",
-    "zone": "на «Dark»",
+    "zone": "на «Cross»",
     "pos": [
-      1331,
-      1466,
-      -110
+      971,
+      1374,
+      -152
     ],
     "postTag": "rotate",
-    "postZone": "на «Firebox»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 203,
-    "distViaSpawn": 1610
+    "distDirect": 320,
+    "distViaSpawn": 1160
   },
   {
-    "tick": 2688,
+    "tick": 2416,
     "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Cross»",
     "pos": [
-      1288,
-      1257,
-      -172
+      973,
+      1380,
+      -152
     ],
     "postTag": "rotate",
-    "postZone": "на «A Default»",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 315,
+    "distViaSpawn": 1154
+  },
+  {
+    "tick": 2432,
+    "round": 1,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Cross»",
+    "pos": [
+      976,
+      1390,
+      -152
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 306,
+    "distViaSpawn": 1145
+  },
+  {
+    "tick": 2448,
+    "round": 1,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Cross»",
+    "pos": [
+      978,
+      1402,
+      -152
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 300,
+    "distViaSpawn": 1139
+  },
+  {
+    "tick": 2464,
+    "round": 1,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Cross»",
+    "pos": [
+      980,
+      1413,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
     "distDirect": 279,
-    "distViaSpawn": 1691
+    "distViaSpawn": 1119
   },
   {
-    "tick": 2704,
+    "tick": 2480,
     "round": 1,
     "bot": "CT1",
     "role": "roamer",
-    "zone": "на «Dark»",
+    "zone": "на «Cross»",
     "pos": [
-      1331,
-      1465,
-      -90
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 208,
-    "distViaSpawn": 1610
-  },
-  {
-    "tick": 2704,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1280,
-      1260,
-      -123
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 267,
-    "distViaSpawn": 1679
-  },
-  {
-    "tick": 2720,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Dark»",
-    "pos": [
-      1331,
-      1465,
-      -71
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 208,
-    "distViaSpawn": 1611
-  },
-  {
-    "tick": 2720,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1278,
-      1265,
-      -120
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 262,
-    "distViaSpawn": 1674
-  },
-  {
-    "tick": 2736,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Dark»",
-    "pos": [
-      1331,
-      1465,
-      -52
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 208,
-    "distViaSpawn": 1611
-  },
-  {
-    "tick": 2736,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1275,
-      1268,
-      -120
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 259,
-    "distViaSpawn": 1671
-  },
-  {
-    "tick": 2752,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Dark»",
-    "pos": [
-      1331,
-      1464,
-      -40
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 208,
-    "distViaSpawn": 1611
-  },
-  {
-    "tick": 2752,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1274,
-      1276,
-      -121
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 251,
-    "distViaSpawn": 1664
-  },
-  {
-    "tick": 2768,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Dark»",
-    "pos": [
-      1328,
-      1468,
-      -40
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 204,
-    "distViaSpawn": 1606
-  },
-  {
-    "tick": 2768,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1272,
-      1286,
-      -155
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 239,
-    "distViaSpawn": 1651
-  },
-  {
-    "tick": 2784,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Balcony»",
-    "pos": [
-      1322,
-      1476,
-      -40
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 195,
-    "distViaSpawn": 1597
-  },
-  {
-    "tick": 2784,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1271,
-      1297,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 228,
-    "distViaSpawn": 1641
-  },
-  {
-    "tick": 2800,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Balcony»",
-    "pos": [
-      1315,
-      1485,
-      -39
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 184,
-    "distViaSpawn": 1586
-  },
-  {
-    "tick": 2800,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1270,
-      1309,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 217,
-    "distViaSpawn": 1630
-  },
-  {
-    "tick": 2816,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Balcony»",
-    "pos": [
-      1307,
-      1494,
-      -38
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 174,
-    "distViaSpawn": 1576
-  },
-  {
-    "tick": 2816,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1270,
-      1321,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 204,
-    "distViaSpawn": 1620
-  },
-  {
-    "tick": 2832,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Balcony»",
-    "pos": [
-      1299,
-      1503,
-      -38
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 165,
-    "distViaSpawn": 1568
-  },
-  {
-    "tick": 2832,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1269,
-      1333,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 192,
-    "distViaSpawn": 1611
-  },
-  {
-    "tick": 2848,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Balcony»",
-    "pos": [
-      1288,
-      1506,
-      -39
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 155,
-    "distViaSpawn": 1557
-  },
-  {
-    "tick": 2848,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1269,
-      1345,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 180,
-    "distViaSpawn": 1602
-  },
-  {
-    "tick": 2864,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Balcony»",
-    "pos": [
-      1277,
-      1509,
-      -39
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 147,
-    "distViaSpawn": 1549
-  },
-  {
-    "tick": 2864,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1269,
-      1357,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 168,
-    "distViaSpawn": 1594
-  },
-  {
-    "tick": 2880,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1266,
-      1512,
-      -39
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 179,
-    "distViaSpawn": 1641
-  },
-  {
-    "tick": 2880,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1269,
-      1369,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 156,
-    "distViaSpawn": 1585
-  },
-  {
-    "tick": 2896,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1264,
-      1514,
-      -39
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 177,
-    "distViaSpawn": 1639
-  },
-  {
-    "tick": 2896,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1268,
-      1381,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 145,
-    "distViaSpawn": 1577
-  },
-  {
-    "tick": 2912,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1263,
-      1515,
-      -39
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 182,
-    "distViaSpawn": 1644
-  },
-  {
-    "tick": 2912,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1268,
-      1393,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 132,
-    "distViaSpawn": 1570
-  },
-  {
-    "tick": 2928,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1260,
-      1515,
-      -64
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 185,
-    "distViaSpawn": 1646
-  },
-  {
-    "tick": 2928,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1268,
-      1405,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 120,
-    "distViaSpawn": 1563
-  },
-  {
-    "tick": 2944,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1254,
-      1514,
-      -139
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 121,
-    "distViaSpawn": 1519
-  },
-  {
-    "tick": 2944,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Tetris»",
-    "pos": [
-      1268,
-      1417,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Default»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 108,
-    "distViaSpawn": 1556
-  },
-  {
-    "tick": 2960,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1247,
-      1516,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 118,
-    "distViaSpawn": 1512
-  },
-  {
-    "tick": 2960,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Balcony»",
-    "pos": [
-      1267,
-      1429,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 385,
-    "distViaSpawn": 1282
-  },
-  {
-    "tick": 2976,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1240,
-      1524,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 110,
-    "distViaSpawn": 1502
-  },
-  {
-    "tick": 2976,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Balcony»",
-    "pos": [
-      1261,
-      1436,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 377,
-    "distViaSpawn": 1273
-  },
-  {
-    "tick": 2992,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1235,
-      1535,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 99,
-    "distViaSpawn": 1493
-  },
-  {
-    "tick": 2992,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Balcony»",
-    "pos": [
-      1250,
-      1440,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 365,
-    "distViaSpawn": 1262
-  },
-  {
-    "tick": 3008,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «A Default»",
-    "pos": [
-      1233,
-      1547,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 87,
-    "distViaSpawn": 1487
-  },
-  {
-    "tick": 3008,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Balcony»",
-    "pos": [
-      1239,
-      1443,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 353,
-    "distViaSpawn": 1250
-  },
-  {
-    "tick": 3024,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Firebox»",
-    "pos": [
-      1232,
-      1558,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 76,
-    "distViaSpawn": 1485
-  },
-  {
-    "tick": 3024,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Balcony»",
-    "pos": [
-      1227,
-      1446,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 342,
-    "distViaSpawn": 1238
-  },
-  {
-    "tick": 3040,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Firebox»",
-    "pos": [
-      1231,
-      1568,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 66,
-    "distViaSpawn": 1486
-  },
-  {
-    "tick": 3040,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Balcony»",
-    "pos": [
-      1215,
-      1448,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 330,
-    "distViaSpawn": 1226
-  },
-  {
-    "tick": 3056,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Firebox»",
-    "pos": [
-      1231,
-      1577,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 58,
-    "distViaSpawn": 1489
-  },
-  {
-    "tick": 3056,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1204,
-      1451,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 318,
-    "distViaSpawn": 1215
-  },
-  {
-    "tick": 3072,
-    "round": 1,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Firebox»",
-    "pos": [
-      1230,
-      1584,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Firebox»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 50,
-    "distViaSpawn": 1492
-  },
-  {
-    "tick": 3072,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1192,
-      1453,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 307,
-    "distViaSpawn": 1203
-  },
-  {
-    "tick": 3088,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1180,
-      1456,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 295,
-    "distViaSpawn": 1193
-  },
-  {
-    "tick": 3104,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1170,
-      1461,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 285,
-    "distViaSpawn": 1183
-  },
-  {
-    "tick": 3120,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1161,
-      1469,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 273,
-    "distViaSpawn": 1169
-  },
-  {
-    "tick": 3136,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1152,
-      1477,
-      -176
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 261,
-    "distViaSpawn": 1157
-  },
-  {
-    "tick": 3152,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1144,
-      1486,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 249,
-    "distViaSpawn": 1145
-  },
-  {
-    "tick": 3168,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1136,
-      1495,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 237,
-    "distViaSpawn": 1133
-  },
-  {
-    "tick": 3184,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1125,
-      1507,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 220,
-    "distViaSpawn": 1117
-  },
-  {
-    "tick": 3200,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1109,
-      1524,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 197,
-    "distViaSpawn": 1096
-  },
-  {
-    "tick": 3216,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1093,
-      1542,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 174,
-    "distViaSpawn": 1073
-  },
-  {
-    "tick": 3232,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1077,
-      1560,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 150,
-    "distViaSpawn": 1052
-  },
-  {
-    "tick": 3248,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1061,
-      1578,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 127,
-    "distViaSpawn": 1031
-  },
-  {
-    "tick": 3264,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Site»",
-    "pos": [
-      1045,
-      1595,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 104,
-    "distViaSpawn": 1011
-  },
-  {
-    "tick": 3280,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      1033,
-      1616,
-      -176
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 81,
-    "distViaSpawn": 997
-  },
-  {
-    "tick": 3296,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Ninja»",
-    "pos": [
-      1025,
-      1633,
-      -176
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 62,
-    "distViaSpawn": 992
-  },
-  {
-    "tick": 3936,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Ticket»",
-    "pos": [
-      993,
-      1692,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 154,
-    "distViaSpawn": 826
-  },
-  {
-    "tick": 3952,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Ticket»",
-    "pos": [
-      986,
-      1680,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 141,
-    "distViaSpawn": 813
-  },
-  {
-    "tick": 3968,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Ticket»",
-    "pos": [
-      980,
-      1670,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 130,
-    "distViaSpawn": 802
-  },
-  {
-    "tick": 3984,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Ticket»",
-    "pos": [
-      973,
-      1660,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 119,
-    "distViaSpawn": 791
-  },
-  {
-    "tick": 4000,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Ticket»",
-    "pos": [
-      966,
-      1651,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 108,
-    "distViaSpawn": 780
-  },
-  {
-    "tick": 4016,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Ticket»",
-    "pos": [
-      956,
-      1645,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 97,
-    "distViaSpawn": 768
-  },
-  {
-    "tick": 4032,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Ticket»",
-    "pos": [
-      945,
-      1640,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 85,
-    "distViaSpawn": 757
-  },
-  {
-    "tick": 4048,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      933,
-      1636,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 73,
-    "distViaSpawn": 745
-  },
-  {
-    "tick": 4064,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      923,
-      1633,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 63,
-    "distViaSpawn": 734
-  },
-  {
-    "tick": 4080,
-    "round": 1,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      915,
-      1631,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 55,
-    "distViaSpawn": 726
-  },
-  {
-    "tick": 5408,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «B Short»",
-    "pos": [
-      939,
-      651,
-      -169
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 936,
-    "distViaSpawn": 1724
-  },
-  {
-    "tick": 5424,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «B Short»",
-    "pos": [
-      958,
-      647,
-      -170
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 908,
-    "distViaSpawn": 1696
-  },
-  {
-    "tick": 5440,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Short»",
-    "pos": [
-      966,
-      659,
-      -169
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 892,
-    "distViaSpawn": 1685
-  },
-  {
-    "tick": 5456,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Short»",
-    "pos": [
-      965,
-      680,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 869,
-    "distViaSpawn": 1661
-  },
-  {
-    "tick": 5472,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Short»",
-    "pos": [
-      956,
-      701,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 856,
-    "distViaSpawn": 1638
-  },
-  {
-    "tick": 5488,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Short»",
-    "pos": [
-      937,
-      713,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 754,
-    "distViaSpawn": 1614
-  },
-  {
-    "tick": 5504,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      914,
-      720,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 755,
-    "distViaSpawn": 1590
-  },
-  {
-    "tick": 5520,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      896,
-      732,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 767,
-    "distViaSpawn": 1558
-  },
-  {
-    "tick": 5536,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      896,
-      748,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 868,
-    "distViaSpawn": 1541
-  },
-  {
-    "tick": 5552,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      896,
-      742,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 772,
-    "distViaSpawn": 1548
-  },
-  {
-    "tick": 5568,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      894,
-      747,
-      -149
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 777,
-    "distViaSpawn": 1550
-  },
-  {
-    "tick": 5584,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      890,
-      752,
-      -110
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 783,
-    "distViaSpawn": 1564
-  },
-  {
-    "tick": 5600,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      885,
-      757,
-      -71
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 760,
-    "distViaSpawn": 1523
-  },
-  {
-    "tick": 5616,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      879,
-      759,
-      -62
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 753,
-    "distViaSpawn": 1516
-  },
-  {
-    "tick": 5632,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Ladder»",
-    "pos": [
-      860,
-      761,
-      -63
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 735,
-    "distViaSpawn": 1497
-  },
-  {
-    "tick": 5648,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Vent»",
-    "pos": [
-      838,
-      768,
-      -56
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 715,
-    "distViaSpawn": 1473
-  },
-  {
-    "tick": 5664,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Vent»",
-    "pos": [
-      825,
-      784,
-      -55
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 697,
-    "distViaSpawn": 1449
-  },
-  {
-    "tick": 5680,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Vent»",
-    "pos": [
-      821,
-      807,
-      -56
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 675,
-    "distViaSpawn": 1427
-  },
-  {
-    "tick": 5696,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Vent»",
-    "pos": [
-      821,
-      831,
-      -56
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 651,
-    "distViaSpawn": 1403
-  },
-  {
-    "tick": 5712,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Vent»",
-    "pos": [
-      824,
-      849,
-      -56
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 633,
-    "distViaSpawn": 1385
-  },
-  {
-    "tick": 5728,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Window»",
-    "pos": [
-      826,
-      864,
-      -56
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 623,
-    "distViaSpawn": 1375
-  },
-  {
-    "tick": 5744,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Window»",
-    "pos": [
-      830,
-      885,
-      -70
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 713,
-    "distViaSpawn": 1387
-  },
-  {
-    "tick": 5760,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Window»",
-    "pos": [
-      833,
-      906,
-      -133
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 576,
-    "distViaSpawn": 1327
-  },
-  {
-    "tick": 5776,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Window»",
-    "pos": [
-      835,
-      928,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 554,
-    "distViaSpawn": 1306
-  },
-  {
-    "tick": 5792,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Window»",
-    "pos": [
-      833,
-      952,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 531,
-    "distViaSpawn": 1289
-  },
-  {
-    "tick": 5808,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Window»",
-    "pos": [
-      831,
-      976,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 507,
-    "distViaSpawn": 1255
-  },
-  {
-    "tick": 5824,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Window»",
-    "pos": [
-      830,
-      1000,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 483,
-    "distViaSpawn": 1231
-  },
-  {
-    "tick": 5840,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      829,
-      1024,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 459,
-    "distViaSpawn": 1207
-  },
-  {
-    "tick": 5856,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      824,
-      1047,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 435,
-    "distViaSpawn": 1176
-  },
-  {
-    "tick": 5872,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      820,
-      1071,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 411,
-    "distViaSpawn": 1159
-  },
-  {
-    "tick": 5888,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      813,
-      1094,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 388,
-    "distViaSpawn": 1170
-  },
-  {
-    "tick": 5904,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      806,
-      1116,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 366,
-    "distViaSpawn": 1173
-  },
-  {
-    "tick": 5920,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      804,
-      1129,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 354,
-    "distViaSpawn": 1180
-  },
-  {
-    "tick": 5936,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      805,
-      1141,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 342,
-    "distViaSpawn": 1191
-  },
-  {
-    "tick": 5952,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      807,
-      1153,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 330,
-    "distViaSpawn": 1207
-  },
-  {
-    "tick": 5968,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Hole»",
-    "pos": [
-      809,
-      1165,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 318,
-    "distViaSpawn": 1218
-  },
-  {
-    "tick": 5984,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Jungle»",
-    "pos": [
-      811,
-      1177,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 307,
-    "distViaSpawn": 1232
-  },
-  {
-    "tick": 6000,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Jungle»",
-    "pos": [
-      812,
-      1191,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 296,
-    "distViaSpawn": 1246
-  },
-  {
-    "tick": 6016,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Jungle»",
-    "pos": [
-      813,
-      1192,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 295,
-    "distViaSpawn": 1247
-  },
-  {
-    "tick": 6032,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Jungle»",
-    "pos": [
-      814,
-      1190,
-      -123
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 295,
-    "distViaSpawn": 1245
-  },
-  {
-    "tick": 6048,
-    "round": 1,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Jungle»",
-    "pos": [
-      817,
-      1186,
-      -113
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 296,
-    "distViaSpawn": 1242
-  },
-  {
-    "tick": 6512,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      368,
-      837,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 1118,
-    "distViaSpawn": 1233
-  },
-  {
-    "tick": 6528,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      369,
-      861,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 1095,
-    "distViaSpawn": 1209
-  },
-  {
-    "tick": 6544,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      372,
-      885,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 1074,
-    "distViaSpawn": 1185
-  },
-  {
-    "tick": 6560,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      382,
-      906,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 1051,
-    "distViaSpawn": 1150
-  },
-  {
-    "tick": 6576,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      397,
-      925,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 1028,
-    "distViaSpawn": 1127
-  },
-  {
-    "tick": 6592,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      419,
-      933,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 1001,
-    "distViaSpawn": 1118
-  },
-  {
-    "tick": 6608,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      442,
-      937,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 977,
-    "distViaSpawn": 1070
-  },
-  {
-    "tick": 6624,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      466,
-      939,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 953,
-    "distViaSpawn": 1046
-  },
-  {
-    "tick": 6640,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      490,
-      941,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 929,
-    "distViaSpawn": 1022
-  },
-  {
-    "tick": 6656,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      514,
-      943,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 904,
-    "distViaSpawn": 998
-  },
-  {
-    "tick": 6672,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      538,
-      945,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 880,
-    "distViaSpawn": 973
-  },
-  {
-    "tick": 6688,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      562,
-      946,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 857,
-    "distViaSpawn": 949
-  },
-  {
-    "tick": 6704,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      586,
-      946,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 834,
-    "distViaSpawn": 923
-  },
-  {
-    "tick": 6720,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      610,
-      947,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 811,
-    "distViaSpawn": 899
-  },
-  {
-    "tick": 6736,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      633,
-      952,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 793,
-    "distViaSpawn": 873
-  },
-  {
-    "tick": 6752,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      649,
-      964,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 780,
-    "distViaSpawn": 850
-  },
-  {
-    "tick": 6768,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      649,
       985,
-      -168
+      1410,
+      -180
     ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 760,
-    "distViaSpawn": 830
-  },
-  {
-    "tick": 6784,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      644,
-      1007,
-      -168
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 736,
-    "distViaSpawn": 806
-  },
-  {
-    "tick": 6800,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      644,
-      1031,
-      -171
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 713,
-    "distViaSpawn": 768
-  },
-  {
-    "tick": 6816,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      640,
-      1055,
-      -187
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": null,
-    "distDirect": 689,
-    "distViaSpawn": 756
-  },
-  {
-    "tick": 7360,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT Spawn»",
-    "pos": [
-      678,
-      1463,
-      -264
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 271,
-    "distViaSpawn": 394
+    "distDirect": 283,
+    "distViaSpawn": 1122
   },
   {
-    "tick": 7376,
+    "tick": 2496,
     "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT Spawn»",
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Cross»",
     "pos": [
-      678,
-      1475,
-      -264
+      994,
+      1415,
+      -180
     ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 260,
-    "distViaSpawn": 400
+    "distDirect": 282,
+    "distViaSpawn": 1122
   },
   {
-    "tick": 7392,
+    "tick": 2512,
     "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT Spawn»",
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Cross»",
     "pos": [
-      679,
-      1487,
-      -263
+      1000,
+      1411,
+      -180
     ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 249,
-    "distViaSpawn": 408
-  },
-  {
-    "tick": 7408,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT Spawn»",
-    "pos": [
-      679,
-      1499,
-      -260
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 239,
-    "distViaSpawn": 416
-  },
-  {
-    "tick": 7424,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT Spawn»",
-    "pos": [
-      680,
-      1511,
-      -257
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 228,
-    "distViaSpawn": 426
-  },
-  {
-    "tick": 7440,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT Spawn»",
-    "pos": [
-      683,
-      1523,
-      -255
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 218,
-    "distViaSpawn": 436
-  },
-  {
-    "tick": 7456,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT Spawn»",
-    "pos": [
-      685,
-      1535,
-      -253
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 207,
-    "distViaSpawn": 447
-  },
-  {
-    "tick": 7472,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT Spawn»",
-    "pos": [
-      689,
-      1546,
-      -250
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 197,
-    "distViaSpawn": 459
-  },
-  {
-    "tick": 7488,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      694,
-      1557,
-      -247
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 187,
-    "distViaSpawn": 471
-  },
-  {
-    "tick": 7504,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      698,
-      1568,
-      -245
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 178,
-    "distViaSpawn": 483
-  },
-  {
-    "tick": 7520,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      705,
-      1578,
-      -243
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 170,
-    "distViaSpawn": 495
-  },
-  {
-    "tick": 7536,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      712,
-      1587,
-      -241
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 162,
-    "distViaSpawn": 506
-  },
-  {
-    "tick": 7552,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      721,
-      1596,
-      -239
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 154,
-    "distViaSpawn": 532
-  },
-  {
-    "tick": 7568,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      729,
-      1605,
-      -232
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 147,
-    "distViaSpawn": 543
-  },
-  {
-    "tick": 7584,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      739,
-      1609,
-      -224
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 137,
-    "distViaSpawn": 554
-  },
-  {
-    "tick": 7600,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      751,
-      1610,
-      -224
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 126,
-    "distViaSpawn": 565
-  },
-  {
-    "tick": 7616,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      763,
-      1609,
-      -216
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 114,
-    "distViaSpawn": 575
-  },
-  {
-    "tick": 7632,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      775,
-      1609,
-      -208
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 102,
-    "distViaSpawn": 586
-  },
-  {
-    "tick": 7648,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      787,
-      1607,
-      -200
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 90,
-    "distViaSpawn": 597
-  },
-  {
-    "tick": 7664,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      799,
-      1606,
-      -200
-    ],
-    "postTag": "gatherSolo0",
-    "postZone": "на «CT»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 78,
-    "distViaSpawn": 607
-  },
-  {
-    "tick": 7680,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      810,
-      1605,
-      -192
-    ],
-    "postTag": "retake",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 325,
-    "distViaSpawn": 882
-  },
-  {
-    "tick": 7696,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      822,
-      1607,
-      -184
-    ],
-    "postTag": "retake",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 313,
-    "distViaSpawn": 894
-  },
-  {
-    "tick": 7712,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      833,
-      1610,
-      -176
-    ],
-    "postTag": "retake",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 301,
-    "distViaSpawn": 906
-  },
-  {
-    "tick": 7728,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
-    "pos": [
-      845,
-      1614,
-      -176
-    ],
-    "postTag": "retake",
-    "postZone": "на «A Site»",
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
     "distDirect": 289,
-    "distViaSpawn": 918
+    "distViaSpawn": 1128
   },
   {
-    "tick": 7744,
+    "tick": 2656,
     "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «A Trash»",
     "pos": [
-      856,
-      1617,
-      -168
+      998,
+      1576,
+      -180
     ],
-    "postTag": "retake",
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 116,
+    "distViaSpawn": 973
+  },
+  {
+    "tick": 2672,
+    "round": 1,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «A Trash»",
+    "pos": [
+      999,
+      1598,
+      -180
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 94,
+    "distViaSpawn": 966
+  },
+  {
+    "tick": 2688,
+    "round": 1,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «A Trash»",
+    "pos": [
+      1000,
+      1612,
+      -180
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 80,
+    "distViaSpawn": 964
+  },
+  {
+    "tick": 2704,
+    "round": 1,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «A Trash»",
+    "pos": [
+      1001,
+      1622,
+      -180
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 70,
+    "distViaSpawn": 965
+  },
+  {
+    "tick": 5856,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «Cross»",
+    "pos": [
+      1057,
+      1381,
+      -180
+    ],
+    "postTag": "rotate",
     "postZone": "на «A Site»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 277,
-    "distViaSpawn": 930
+    "distDirect": 160,
+    "distViaSpawn": 1284
   },
   {
-    "tick": 7760,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
+    "tick": 5872,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «Cross»",
     "pos": [
-      868,
-      1621,
-      -168
+      1062,
+      1404,
+      -180
     ],
-    "postTag": "retake",
+    "postTag": "rotate",
     "postZone": "на «A Site»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 265,
-    "distViaSpawn": 942
+    "distDirect": 136,
+    "distViaSpawn": 1241
   },
   {
-    "tick": 7776,
-    "round": 1,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «CT»",
+    "tick": 5888,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
     "pos": [
-      879,
-      1625,
-      -168
+      1073,
+      1425,
+      -180
     ],
-    "postTag": "retake",
+    "postTag": "rotate",
     "postZone": "на «A Site»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 253,
-    "distViaSpawn": 954
+    "distDirect": 113,
+    "distViaSpawn": 1276
   },
   {
-    "tick": 11440,
+    "tick": 5904,
     "round": 2,
     "bot": "CT0",
     "role": "mid",
-    "zone": "на «Stairs»",
+    "zone": "на «A Site»",
     "pos": [
-      1060,
-      1226,
-      -144
+      1085,
+      1446,
+      -180
     ],
     "postTag": "rotate",
-    "postZone": "на «Triple Box»",
+    "postZone": "на «A Site»",
     "route": [],
     "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 345,
-    "distViaSpawn": 1613
+    "safeRotKey": null,
+    "distDirect": 90,
+    "distViaSpawn": 1226
   },
   {
-    "tick": 11456,
+    "tick": 5920,
     "round": 2,
     "bot": "CT0",
     "role": "mid",
-    "zone": "на «Cross»",
+    "zone": "на «A Site»",
     "pos": [
-      1042,
-      1229,
-      -168
+      1094,
+      1468,
+      -180
     ],
     "postTag": "rotate",
-    "postZone": "на «Triple Box»",
+    "postZone": "на «A Site»",
     "route": [],
     "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 344,
-    "distViaSpawn": 1596
+    "safeRotKey": null,
+    "distDirect": 67,
+    "distViaSpawn": 1232
   },
   {
-    "tick": 11472,
+    "tick": 5936,
     "round": 2,
     "bot": "CT0",
     "role": "mid",
-    "zone": "на «Cross»",
+    "zone": "на «A Site»",
     "pos": [
-      1038,
-      1239,
-      -168
+      1106,
+      1478,
+      -180
     ],
     "postTag": "rotate",
-    "postZone": "на «Triple Box»",
+    "postZone": "на «A Site»",
     "route": [],
     "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 336,
-    "distViaSpawn": 1606
+    "safeRotKey": null,
+    "distDirect": 57,
+    "distViaSpawn": 1339
   },
   {
-    "tick": 11488,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1038,
-      1251,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 324,
-    "distViaSpawn": 1596
-  },
-  {
-    "tick": 11504,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1040,
-      1264,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 312,
-    "distViaSpawn": 1601
-  },
-  {
-    "tick": 11520,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1043,
-      1276,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 299,
-    "distViaSpawn": 1608
-  },
-  {
-    "tick": 11536,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1045,
-      1288,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 287,
-    "distViaSpawn": 1492
-  },
-  {
-    "tick": 11552,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1048,
-      1300,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 274,
-    "distViaSpawn": 1480
-  },
-  {
-    "tick": 11568,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1051,
-      1313,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 262,
-    "distViaSpawn": 1469
-  },
-  {
-    "tick": 11584,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1051,
-      1331,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 270,
-    "distViaSpawn": 1470
-  },
-  {
-    "tick": 11600,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1049,
-      1350,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 227,
-    "distViaSpawn": 1435
-  },
-  {
-    "tick": 11616,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1061,
-      1351,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 222,
-    "distViaSpawn": 1442
-  },
-  {
-    "tick": 11632,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1074,
-      1349,
-      -164
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 221,
-    "distViaSpawn": 1453
-  },
-  {
-    "tick": 11648,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1076,
-      1349,
-      -164
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 220,
-    "distViaSpawn": 1454
-  },
-  {
-    "tick": 11664,
-    "round": 2,
-    "bot": "CT0",
-    "role": "mid",
-    "zone": "на «Cross»",
-    "pos": [
-      1077,
-      1348,
-      -164
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA1",
-    "distDirect": 222,
-    "distViaSpawn": 1455
-  },
-  {
-    "tick": 11680,
+    "tick": 5936,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Mid Bench»",
     "pos": [
-      954,
+      943,
+      990,
+      -250
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 479,
+    "distViaSpawn": 1864
+  },
+  {
+    "tick": 5952,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Mid Bench»",
+    "pos": [
+      964,
       992,
       -243
     ],
@@ -3454,75 +414,56 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 445,
-    "distViaSpawn": 1890
+    "distDirect": 458,
+    "distViaSpawn": 1844
   },
   {
-    "tick": 11696,
+    "tick": 5968,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Mid Bench»",
     "pos": [
-      970,
-      991,
-      -243
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 430,
-    "distViaSpawn": 1874
-  },
-  {
-    "tick": 11712,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Mid Bench»",
-    "pos": [
+      987,
       989,
-      986,
-      -262
+      -255
     ],
     "postTag": "rotate",
     "postZone": "на «Cross»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 415,
-    "distViaSpawn": 1851
+    "distDirect": 436,
+    "distViaSpawn": 1817
   },
   {
-    "tick": 11728,
+    "tick": 5984,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Mid Bench»",
     "pos": [
-      1006,
-      991,
-      -262
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 401,
-    "distViaSpawn": 1841
-  },
-  {
-    "tick": 11744,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Mid Bench»",
-    "pos": [
-      1017,
       1008,
+      993,
+      -262
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 424,
+    "distViaSpawn": 1805
+  },
+  {
+    "tick": 6000,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Connector»",
+    "pos": [
+      1020,
+      1012,
       -264
     ],
     "postTag": "rotate",
@@ -3530,37 +471,18 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 382,
-    "distViaSpawn": 1780
+    "distDirect": 399,
+    "distViaSpawn": 1738
   },
   {
-    "tick": 11760,
+    "tick": 6016,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1022,
       1021,
-      -264
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 368,
-    "distViaSpawn": 1765
-  },
-  {
-    "tick": 11952,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1024,
-      1031,
+      1029,
       -256
     ],
     "postTag": "rotate",
@@ -3568,18 +490,37 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 358,
-    "distViaSpawn": 1755
+    "distDirect": 382,
+    "distViaSpawn": 1719
   },
   {
-    "tick": 11968,
+    "tick": 6032,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1028,
-      1038,
+      1021,
+      1023,
+      -264
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 388,
+    "distViaSpawn": 1725
+  },
+  {
+    "tick": 6048,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Connector»",
+    "pos": [
+      1021,
+      1036,
       -248
     ],
     "postTag": "rotate",
@@ -3587,37 +528,18 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 350,
-    "distViaSpawn": 1750
+    "distDirect": 375,
+    "distViaSpawn": 1712
   },
   {
-    "tick": 11984,
+    "tick": 6064,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1032,
-      1048,
-      -232
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 340,
-    "distViaSpawn": 1754
-  },
-  {
-    "tick": 12000,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1036,
-      1058,
+      1021,
+      1059,
       -224
     ],
     "postTag": "rotate",
@@ -3625,18 +547,18 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 329,
-    "distViaSpawn": 1721
+    "distDirect": 354,
+    "distViaSpawn": 1690
   },
   {
-    "tick": 12016,
+    "tick": 6080,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1040,
-      1069,
+      1023,
+      1074,
       -216
     ],
     "postTag": "rotate",
@@ -3644,265 +566,18 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 319,
-    "distViaSpawn": 1711
+    "distDirect": 340,
+    "distViaSpawn": 1676
   },
   {
-    "tick": 12032,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1044,
-      1079,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 309,
-    "distViaSpawn": 1707
-  },
-  {
-    "tick": 12048,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1048,
-      1089,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 299,
-    "distViaSpawn": 1693
-  },
-  {
-    "tick": 12064,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1049,
-      1095,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 293,
-    "distViaSpawn": 1685
-  },
-  {
-    "tick": 12080,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1049,
-      1093,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 295,
-    "distViaSpawn": 1691
-  },
-  {
-    "tick": 12096,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1049,
-      1093,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 295,
-    "distViaSpawn": 1691
-  },
-  {
-    "tick": 12112,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1049,
-      1093,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 295,
-    "distViaSpawn": 1691
-  },
-  {
-    "tick": 12128,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1049,
-      1093,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 295,
-    "distViaSpawn": 1691
-  },
-  {
-    "tick": 12144,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1049,
-      1093,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 295,
-    "distViaSpawn": 1691
-  },
-  {
-    "tick": 12160,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1047,
-      1093,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 294,
-    "distViaSpawn": 1689
-  },
-  {
-    "tick": 12176,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1046,
-      1099,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 288,
-    "distViaSpawn": 1680
-  },
-  {
-    "tick": 12192,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1045,
-      1108,
-      -208
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 279,
-    "distViaSpawn": 1671
-  },
-  {
-    "tick": 12208,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1042,
-      1107,
-      -208
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 281,
-    "distViaSpawn": 1672
-  },
-  {
-    "tick": 12224,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1037,
-      1100,
-      -216
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 287,
-    "distViaSpawn": 1679
-  },
-  {
-    "tick": 12240,
+    "tick": 6096,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
       1030,
-      1092,
+      1084,
       -216
     ],
     "postTag": "rotate",
@@ -3910,18 +585,18 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 299,
-    "distViaSpawn": 1696
+    "distDirect": 327,
+    "distViaSpawn": 1664
   },
   {
-    "tick": 12256,
+    "tick": 6112,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1028,
-      1092,
+      1039,
+      1093,
       -216
     ],
     "postTag": "rotate",
@@ -3929,18 +604,18 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 301,
-    "distViaSpawn": 1698
+    "distDirect": 422,
+    "distViaSpawn": 1652
   },
   {
-    "tick": 12272,
+    "tick": 6128,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1029,
-      1098,
+      1046,
+      1102,
       -216
     ],
     "postTag": "rotate",
@@ -3948,56 +623,189 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 290,
-    "distViaSpawn": 1665
+    "distDirect": 412,
+    "distViaSpawn": 1641
   },
   {
-    "tick": 12288,
+    "tick": 6144,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Apartments»",
+    "pos": [
+      563,
+      376,
+      -48
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1632,
+    "distViaSpawn": 2306
+  },
+  {
+    "tick": 6144,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1031,
-      1108,
-      -208
+      1046,
+      1114,
+      -200
     ],
     "postTag": "rotate",
     "postZone": "на «Cross»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 281,
-    "distViaSpawn": 1653
+    "distDirect": 296,
+    "distViaSpawn": 1630
   },
   {
-    "tick": 12304,
+    "tick": 6160,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Apartments»",
+    "pos": [
+      543,
+      384,
+      -48
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1614,
+    "distViaSpawn": 2287
+  },
+  {
+    "tick": 6160,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1033,
-      1118,
-      -192
+      1042,
+      1124,
+      -179
     ],
     "postTag": "rotate",
     "postZone": "на «Cross»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 270,
-    "distViaSpawn": 1644
+    "distDirect": 390,
+    "distViaSpawn": 1619
   },
   {
-    "tick": 12320,
+    "tick": 6176,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Plat»",
+    "pos": [
+      520,
+      395,
+      -48
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1592,
+    "distViaSpawn": 2265
+  },
+  {
+    "tick": 6176,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1035,
-      1129,
+      1037,
+      1124,
+      -138
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 391,
+    "distViaSpawn": 1621
+  },
+  {
+    "tick": 6192,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Plat»",
+    "pos": [
+      500,
+      409,
+      -48
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1559,
+    "distViaSpawn": 2231
+  },
+  {
+    "tick": 6192,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Connector»",
+    "pos": [
+      1032,
+      1124,
+      -146
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 286,
+    "distViaSpawn": 1603
+  },
+  {
+    "tick": 6208,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Plat»",
+    "pos": [
+      497,
+      419,
+      -44
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1559,
+    "distViaSpawn": 2222
+  },
+  {
+    "tick": 6208,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Connector»",
+    "pos": [
+      1027,
+      1124,
       -184
     ],
     "postTag": "rotate",
@@ -4005,18 +813,75 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 259,
-    "distViaSpawn": 1639
+    "distDirect": 286,
+    "distViaSpawn": 1601
   },
   {
-    "tick": 12336,
+    "tick": 6224,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Plat»",
+    "pos": [
+      496,
+      412,
+      -48
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1558,
+    "distViaSpawn": 2223
+  },
+  {
+    "tick": 6224,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1036,
-      1140,
+      1029,
+      1128,
+      -184
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 282,
+    "distViaSpawn": 1597
+  },
+  {
+    "tick": 6240,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Plat»",
+    "pos": [
+      479,
+      417,
+      -44
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1574,
+    "distViaSpawn": 2206
+  },
+  {
+    "tick": 6240,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Connector»",
+    "pos": [
+      1033,
+      1138,
       -168
     ],
     "postTag": "rotate",
@@ -4024,18 +889,18 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 248,
-    "distViaSpawn": 1640
+    "distDirect": 272,
+    "distViaSpawn": 1588
   },
   {
-    "tick": 12352,
+    "tick": 6256,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1037,
-      1151,
+      1034,
+      1150,
       -168
     ],
     "postTag": "rotate",
@@ -4043,17 +908,17 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 237,
-    "distViaSpawn": 1618
+    "distDirect": 260,
+    "distViaSpawn": 1580
   },
   {
-    "tick": 12368,
+    "tick": 6272,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
-      1036,
+      1033,
       1162,
       -168
     ],
@@ -4062,18 +927,37 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 226,
-    "distViaSpawn": 1612
+    "distDirect": 248,
+    "distViaSpawn": 1573
   },
   {
-    "tick": 12384,
+    "tick": 6288,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Connector»",
+    "pos": [
+      1033,
+      1175,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 235,
+    "distViaSpawn": 1543
+  },
+  {
+    "tick": 6304,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
     "pos": [
       1034,
-      1173,
+      1187,
       -168
     ],
     "postTag": "rotate",
@@ -4081,133 +965,380 @@
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 216,
-    "distViaSpawn": 1581
+    "distDirect": 223,
+    "distViaSpawn": 1528
   },
   {
-    "tick": 12400,
+    "tick": 6320,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Connector»",
-    "pos": [
-      1035,
-      1184,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 205,
-    "distViaSpawn": 1567
-  },
-  {
-    "tick": 12416,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Connector»",
-    "pos": [
-      1036,
-      1195,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 194,
-    "distViaSpawn": 1559
-  },
-  {
-    "tick": 12432,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1038,
-      1205,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Cross»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 183,
-    "distViaSpawn": 1549
-  },
-  {
-    "tick": 12448,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1040,
-      1216,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 255,
-    "distViaSpawn": 1446
-  },
-  {
-    "tick": 12464,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1039,
-      1227,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 244,
-    "distViaSpawn": 1442
-  },
-  {
-    "tick": 12480,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
     "pos": [
       1037,
-      1240,
+      1199,
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «Triple Box»",
+    "postZone": "на «Cross»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 277,
-    "distViaSpawn": 1445
+    "distDirect": 211,
+    "distViaSpawn": 1521
   },
   {
-    "tick": 12496,
+    "tick": 6336,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Van»",
+    "pos": [
+      410,
+      474,
+      -166
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1443,
+    "distViaSpawn": 2100
+  },
+  {
+    "tick": 6336,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Cross»",
     "pos": [
-      1034,
-      1260,
+      1041,
+      1211,
       -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 269,
+    "distViaSpawn": 1510
+  },
+  {
+    "tick": 6352,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Van»",
+    "pos": [
+      387,
+      482,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1422,
+    "distViaSpawn": 2075
+  },
+  {
+    "tick": 6352,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1043,
+      1223,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 187,
+    "distViaSpawn": 1508
+  },
+  {
+    "tick": 6368,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Van»",
+    "pos": [
+      371,
+      500,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1404,
+    "distViaSpawn": 2041
+  },
+  {
+    "tick": 6368,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1045,
+      1236,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 174,
+    "distViaSpawn": 1513
+  },
+  {
+    "tick": 6384,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Bench»",
+    "pos": [
+      362,
+      522,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1381,
+    "distViaSpawn": 2016
+  },
+  {
+    "tick": 6384,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1046,
+      1248,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 162,
+    "distViaSpawn": 1533
+  },
+  {
+    "tick": 6400,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Default»",
+    "pos": [
+      360,
+      547,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1356,
+    "distViaSpawn": 1989
+  },
+  {
+    "tick": 6400,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1047,
+      1261,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 150,
+    "distViaSpawn": 1517
+  },
+  {
+    "tick": 6416,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Trash»",
+    "pos": [
+      359,
+      572,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1332,
+    "distViaSpawn": 1956
+  },
+  {
+    "tick": 6416,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1048,
+      1273,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 201,
+    "distViaSpawn": 1522
+  },
+  {
+    "tick": 6432,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Trash»",
+    "pos": [
+      361,
+      597,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1307,
+    "distViaSpawn": 1932
+  },
+  {
+    "tick": 6432,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1050,
+      1286,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 125,
+    "distViaSpawn": 1405
+  },
+  {
+    "tick": 6448,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Trash»",
+    "pos": [
+      363,
+      622,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1282,
+    "distViaSpawn": 1906
+  },
+  {
+    "tick": 6448,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1051,
+      1298,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 113,
+    "distViaSpawn": 1393
+  },
+  {
+    "tick": 6464,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Trash»",
+    "pos": [
+      364,
+      647,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Sandwich»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1257,
+    "distViaSpawn": 1881
+  },
+  {
+    "tick": 6464,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1052,
+      1310,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 164,
+    "distViaSpawn": 1382
+  },
+  {
+    "tick": 6480,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
+    "pos": [
+      1136,
+      1435,
+      -176
     ],
     "postTag": "rotate",
     "postZone": "на «Triple Box»",
@@ -4215,18 +1346,75 @@
     "viaKitchen": false,
     "safeRotKey": null,
     "distDirect": 206,
-    "distViaSpawn": 1444
+    "distViaSpawn": 1236
   },
   {
-    "tick": 12512,
+    "tick": 6480,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Cross»",
     "pos": [
-      1031,
-      1282,
+      1053,
+      1323,
       -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 89,
+    "distViaSpawn": 1370
+  },
+  {
+    "tick": 6496,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
+    "pos": [
+      1131,
+      1438,
+      -176
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Triple Box»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 200,
+    "distViaSpawn": 1231
+  },
+  {
+    "tick": 6496,
+    "round": 2,
+    "bot": "CT2",
+    "role": "rotator",
+    "zone": "на «Cross»",
+    "pos": [
+      1052,
+      1335,
+      -172
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 77,
+    "distViaSpawn": 1359
+  },
+  {
+    "tick": 6512,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
+    "pos": [
+      1121,
+      1442,
+      -180
     ],
     "postTag": "rotate",
     "postZone": "на «Triple Box»",
@@ -4234,1381 +1422,431 @@
     "viaKitchen": false,
     "safeRotKey": null,
     "distDirect": 190,
-    "distViaSpawn": 1453
+    "distViaSpawn": 1228
   },
   {
-    "tick": 12528,
+    "tick": 6512,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Cross»",
     "pos": [
-      1027,
-      1303,
-      -168
+      1050,
+      1348,
+      -172
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Cross»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 64,
+    "distViaSpawn": 1348
+  },
+  {
+    "tick": 6528,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
+    "pos": [
+      1111,
+      1448,
+      -180
     ],
     "postTag": "rotate",
     "postZone": "на «Triple Box»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 170,
-    "distViaSpawn": 1447
+    "distDirect": 178,
+    "distViaSpawn": 1218
   },
   {
-    "tick": 12544,
+    "tick": 6528,
     "round": 2,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Cross»",
     "pos": [
-      1027,
-      1325,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 377,
-    "distViaSpawn": 1216
-  },
-  {
-    "tick": 12560,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1030,
-      1346,
-      -172
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 360,
-    "distViaSpawn": 1199
-  },
-  {
-    "tick": 12576,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1030,
-      1365,
+      1049,
+      1360,
       -176
     ],
     "postTag": "rotate",
-    "postZone": "на «Ticket»",
+    "postZone": "на «Cross»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 343,
-    "distViaSpawn": 1182
+    "distDirect": 107,
+    "distViaSpawn": 1337
   },
   {
-    "tick": 12592,
+    "tick": 6544,
     "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
     "pos": [
-      1035,
-      1377,
+      1100,
+      1453,
       -180
     ],
     "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 338,
-    "distViaSpawn": 1177
-  },
-  {
-    "tick": 12608,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1035,
-      1377,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 338,
-    "distViaSpawn": 1177
-  },
-  {
-    "tick": 12624,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1035,
-      1377,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 338,
-    "distViaSpawn": 1177
-  },
-  {
-    "tick": 12640,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1035,
-      1377,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 338,
-    "distViaSpawn": 1177
-  },
-  {
-    "tick": 12656,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1035,
-      1377,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 338,
-    "distViaSpawn": 1177
-  },
-  {
-    "tick": 12672,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1035,
-      1377,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 338,
-    "distViaSpawn": 1177
-  },
-  {
-    "tick": 12688,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1028,
-      1384,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 328,
-    "distViaSpawn": 1167
-  },
-  {
-    "tick": 12704,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1015,
-      1398,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 308,
-    "distViaSpawn": 1147
-  },
-  {
-    "tick": 12720,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1006,
-      1407,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 295,
-    "distViaSpawn": 1135
-  },
-  {
-    "tick": 12736,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1000,
-      1416,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 285,
-    "distViaSpawn": 1124
-  },
-  {
-    "tick": 12752,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      998,
-      1427,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 278,
-    "distViaSpawn": 1117
-  },
-  {
-    "tick": 12768,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      997,
-      1438,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 266,
-    "distViaSpawn": 1105
-  },
-  {
-    "tick": 12784,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Palm»",
-    "pos": [
-      997,
-      1449,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 266,
-    "distViaSpawn": 1106
-  },
-  {
-    "tick": 12800,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      998,
-      1460,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 232,
-    "distViaSpawn": 1074
-  },
-  {
-    "tick": 12816,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      998,
-      1471,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 221,
-    "distViaSpawn": 1063
-  },
-  {
-    "tick": 12832,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      998,
-      1482,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 210,
-    "distViaSpawn": 1052
-  },
-  {
-    "tick": 12848,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      999,
-      1493,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 199,
-    "distViaSpawn": 1042
-  },
-  {
-    "tick": 12864,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      999,
-      1504,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 188,
-    "distViaSpawn": 1031
-  },
-  {
-    "tick": 12880,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      999,
-      1515,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 199,
-    "distViaSpawn": 1037
-  },
-  {
-    "tick": 12896,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      1000,
-      1526,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
+    "postZone": "на «Triple Box»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
     "distDirect": 166,
-    "distViaSpawn": 1011
+    "distViaSpawn": 1209
   },
   {
-    "tick": 12912,
+    "tick": 6544,
     "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      1000,
-      1537,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 155,
-    "distViaSpawn": 1001
-  },
-  {
-    "tick": 12928,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      1000,
-      1548,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 144,
-    "distViaSpawn": 993
-  },
-  {
-    "tick": 12944,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      1001,
-      1559,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 133,
-    "distViaSpawn": 986
-  },
-  {
-    "tick": 12960,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Triple Box»",
-    "pos": [
-      1001,
-      1570,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 122,
-    "distViaSpawn": 979
-  },
-  {
-    "tick": 12976,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      1002,
-      1581,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 111,
-    "distViaSpawn": 974
-  },
-  {
-    "tick": 12992,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      1002,
-      1592,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 100,
-    "distViaSpawn": 970
-  },
-  {
-    "tick": 13008,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      1002,
-      1603,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 89,
-    "distViaSpawn": 968
-  },
-  {
-    "tick": 13024,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      1003,
-      1614,
-      -180
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 77,
-    "distViaSpawn": 967
-  },
-  {
-    "tick": 13040,
-    "round": 2,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «A Trash»",
-    "pos": [
-      1003,
-      1631,
-      -176
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Ticket»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 61,
-    "distViaSpawn": 970
-  },
-  {
-    "tick": 15184,
-    "round": 3,
     "bot": "CT2",
     "role": "rotator",
     "zone": "на «Cross»",
     "pos": [
-      964,
-      1235,
-      -168
+      1047,
+      1372,
+      -180
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Cross»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 322,
-    "distViaSpawn": 1527
+    "distDirect": 96,
+    "distViaSpawn": 1327
   },
   {
-    "tick": 15200,
-    "round": 3,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
+    "tick": 6560,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
     "pos": [
-      970,
-      1243,
-      -168
+      1089,
+      1459,
+      -180
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Triple Box»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 311,
-    "distViaSpawn": 1538
+    "distDirect": 154,
+    "distViaSpawn": 1204
   },
   {
-    "tick": 15264,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
+    "tick": 6576,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
     "pos": [
-      363,
-      872,
-      -168
+      1079,
+      1464,
+      -180
     ],
     "postTag": "rotate",
     "postZone": "на «Triple Box»",
     "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 998,
-    "distViaSpawn": 1400
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 142,
+    "distViaSpawn": 1173
   },
   {
-    "tick": 15280,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
+    "tick": 6592,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
     "pos": [
-      367,
-      871,
-      -168
+      1068,
+      1470,
+      -180
     ],
     "postTag": "rotate",
     "postZone": "на «Triple Box»",
     "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 996,
-    "distViaSpawn": 1395
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 130,
+    "distViaSpawn": 1161
   },
   {
-    "tick": 15296,
-    "round": 3,
+    "tick": 6592,
+    "round": 2,
     "bot": "CT1",
     "role": "roamer",
     "zone": "на «Kitchen»",
     "pos": [
-      377,
-      888,
+      368,
+      845,
       -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1166,
+    "distViaSpawn": 1367
+  },
+  {
+    "tick": 6608,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
+    "pos": [
+      1057,
+      1475,
+      -180
     ],
     "postTag": "rotate",
     "postZone": "на «Triple Box»",
     "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 977,
-    "distViaSpawn": 1376
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 119,
+    "distViaSpawn": 1149
   },
   {
-    "tick": 15312,
-    "round": 3,
+    "tick": 6608,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
+    "pos": [
+      370,
+      870,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1144,
+    "distViaSpawn": 1342
+  },
+  {
+    "tick": 6624,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
+    "pos": [
+      1047,
+      1480,
+      -164
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Triple Box»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 108,
+    "distViaSpawn": 1137
+  },
+  {
+    "tick": 6624,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
+    "pos": [
+      376,
+      894,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1121,
+    "distViaSpawn": 1318
+  },
+  {
+    "tick": 6640,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «A Site»",
+    "pos": [
+      1035,
+      1481,
+      -180
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Triple Box»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 96,
+    "distViaSpawn": 1127
+  },
+  {
+    "tick": 6640,
+    "round": 2,
     "bot": "CT1",
     "role": "roamer",
     "zone": "на «Kitchen»",
     "pos": [
       388,
-      909,
+      916,
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «Triple Box»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 953,
-    "distViaSpawn": 1339
+    "safeRotKey": "saferotA2",
+    "distDirect": 1097,
+    "distViaSpawn": 1281
   },
   {
-    "tick": 15328,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
+    "tick": 6656,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «Triple Box»",
     "pos": [
-      405,
-      926,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 929,
-    "distViaSpawn": 1317
-  },
-  {
-    "tick": 15344,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      428,
-      934,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 899,
-    "distViaSpawn": 1303
-  },
-  {
-    "tick": 15360,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      453,
-      938,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 874,
-    "distViaSpawn": 1254
-  },
-  {
-    "tick": 15376,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      478,
-      940,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 849,
-    "distViaSpawn": 1229
-  },
-  {
-    "tick": 15392,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      503,
-      942,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 824,
-    "distViaSpawn": 1204
-  },
-  {
-    "tick": 15408,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      528,
-      944,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 799,
-    "distViaSpawn": 1178
-  },
-  {
-    "tick": 15424,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      553,
-      946,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 774,
-    "distViaSpawn": 1153
-  },
-  {
-    "tick": 15440,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      578,
-      946,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 750,
-    "distViaSpawn": 1129
-  },
-  {
-    "tick": 15456,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      603,
-      947,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 726,
-    "distViaSpawn": 1100
-  },
-  {
-    "tick": 15472,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      627,
-      951,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 705,
-    "distViaSpawn": 1074
-  },
-  {
-    "tick": 15488,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      645,
-      965,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 682,
-    "distViaSpawn": 1043
-  },
-  {
-    "tick": 15504,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      659,
-      986,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 657,
-    "distViaSpawn": 1026
-  },
-  {
-    "tick": 15504,
-    "round": 3,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      1001,
-      1362,
-      -133
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Balcony»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 253,
-    "distViaSpawn": 1454
-  },
-  {
-    "tick": 15520,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Kitchen»",
-    "pos": [
-      675,
-      1005,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 633,
-    "distViaSpawn": 995
-  },
-  {
-    "tick": 15520,
-    "round": 3,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      999,
-      1366,
-      -120
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Balcony»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 255,
-    "distViaSpawn": 1450
-  },
-  {
-    "tick": 15536,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Hole»",
-    "pos": [
-      693,
       1023,
-      -167
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA3",
-    "distDirect": 609,
-    "distViaSpawn": 987
-  },
-  {
-    "tick": 15536,
-    "round": 3,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      997,
-      1369,
-      -157
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Balcony»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 256,
-    "distViaSpawn": 1446
-  },
-  {
-    "tick": 15552,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Hole»",
-    "pos": [
-      711,
-      1038,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA3",
-    "distDirect": 587,
-    "distViaSpawn": 958
-  },
-  {
-    "tick": 15552,
-    "round": 3,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      996,
-      1373,
+      1479,
       -180
     ],
     "postTag": "rotate",
-    "postZone": "на «Balcony»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": null,
-    "distDirect": 257,
-    "distViaSpawn": 1441
-  },
-  {
-    "tick": 15568,
-    "round": 3,
-    "bot": "CT1",
-    "role": "roamer",
-    "zone": "на «Hole»",
-    "pos": [
-      717,
-      1047,
-      -121
-    ],
-    "postTag": "rotate",
     "postZone": "на «Triple Box»",
     "route": [],
     "viaKitchen": false,
-    "safeRotKey": "saferotA3",
-    "distDirect": 574,
-    "distViaSpawn": 976
+    "safeRotKey": null,
+    "distDirect": 84,
+    "distViaSpawn": 1120
   },
   {
-    "tick": 15568,
-    "round": 3,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
+    "tick": 6656,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
     "pos": [
-      996,
-      1374,
+      407,
+      930,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1074,
+    "distViaSpawn": 1261
+  },
+  {
+    "tick": 6672,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «Triple Box»",
+    "pos": [
+      1011,
+      1476,
       -180
     ],
     "postTag": "rotate",
-    "postZone": "на «Balcony»",
+    "postZone": "на «Triple Box»",
     "route": [],
     "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 257,
-    "distViaSpawn": 1440
+    "distDirect": 72,
+    "distViaSpawn": 1116
   },
   {
-    "tick": 15584,
-    "round": 3,
+    "tick": 6672,
+    "round": 2,
     "bot": "CT1",
     "role": "roamer",
-    "zone": "на «Hole»",
+    "zone": "на «Kitchen»",
     "pos": [
-      720,
-      1050,
-      -111
+      431,
+      936,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ticket»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 1045,
+    "distViaSpawn": 1224
+  },
+  {
+    "tick": 6688,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на «Triple Box»",
+    "pos": [
+      1000,
+      1473,
+      -180
     ],
     "postTag": "rotate",
     "postZone": "на «Triple Box»",
     "route": [],
     "viaKitchen": false,
-    "safeRotKey": "saferotA3",
-    "distDirect": 571,
-    "distViaSpawn": 956
-  },
-  {
-    "tick": 15584,
-    "round": 3,
-    "bot": "CT2",
-    "role": "rotator",
-    "zone": "на «Cross»",
-    "pos": [
-      994,
-      1364,
-      -176
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Balcony»",
-    "route": [],
-    "viaKitchen": false,
     "safeRotKey": null,
-    "distDirect": 260,
-    "distViaSpawn": 1450
+    "distDirect": 60,
+    "distViaSpawn": 1116
   },
   {
-    "tick": 15600,
-    "round": 3,
+    "tick": 6688,
+    "round": 2,
     "bot": "CT1",
     "role": "roamer",
-    "zone": "на «Hole»",
-    "pos": [
-      726,
-      1039,
-      -111
-    ],
-    "postTag": "rotate",
-    "postZone": "на «Triple Box»",
-    "route": [],
-    "viaKitchen": false,
-    "safeRotKey": "saferotA3",
-    "distDirect": 572,
-    "distViaSpawn": 968
-  },
-  {
-    "tick": 15776,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen Door»",
-    "pos": [
-      367,
-      830,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 1106,
-    "distViaSpawn": 1530
-  },
-  {
-    "tick": 15792,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
     "zone": "на «Kitchen»",
     "pos": [
-      369,
-      854,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 1075,
-    "distViaSpawn": 1497
-  },
-  {
-    "tick": 15808,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      371,
-      879,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 1053,
-    "distViaSpawn": 1473
-  },
-  {
-    "tick": 15824,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      380,
-      902,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 1030,
-    "distViaSpawn": 1436
-  },
-  {
-    "tick": 15840,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      394,
-      923,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 1006,
-    "distViaSpawn": 1411
-  },
-  {
-    "tick": 15856,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      416,
-      933,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 984,
-    "distViaSpawn": 1401
-  },
-  {
-    "tick": 15872,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      437,
-      937,
-      -168
-    ],
-    "postTag": "rotate",
-    "postZone": "на «A Site»",
-    "route": [],
-    "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 956,
-    "distViaSpawn": 1357
-  },
-  {
-    "tick": 15888,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
-    "zone": "на «Kitchen»",
-    "pos": [
-      459,
+      455,
       939,
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 934,
-    "distViaSpawn": 1335
+    "safeRotKey": "saferotA2",
+    "distDirect": 1020,
+    "distViaSpawn": 1200
   },
   {
-    "tick": 15904,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
+    "tick": 6704,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
     "zone": "на «Kitchen»",
     "pos": [
-      481,
+      479,
       941,
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 912,
-    "distViaSpawn": 1313
+    "safeRotKey": "saferotA2",
+    "distDirect": 996,
+    "distViaSpawn": 1176
   },
   {
-    "tick": 15920,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
+    "tick": 6720,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
     "zone": "на «Kitchen»",
     "pos": [
       503,
@@ -5616,87 +1854,1493 @@
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 890,
-    "distViaSpawn": 1291
+    "safeRotKey": "saferotA2",
+    "distDirect": 972,
+    "distViaSpawn": 1152
   },
   {
-    "tick": 15936,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
+    "tick": 6736,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
     "zone": "на «Kitchen»",
     "pos": [
-      525,
+      527,
       944,
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 868,
-    "distViaSpawn": 1268
+    "safeRotKey": "saferotA2",
+    "distDirect": 948,
+    "distViaSpawn": 1127
   },
   {
-    "tick": 15952,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
+    "tick": 6752,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
     "zone": "на «Kitchen»",
     "pos": [
-      547,
+      551,
       946,
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 846,
-    "distViaSpawn": 1246
+    "safeRotKey": "saferotA2",
+    "distDirect": 924,
+    "distViaSpawn": 1103
   },
   {
-    "tick": 15968,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
+    "tick": 6768,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
     "zone": "на «Kitchen»",
     "pos": [
-      569,
+      575,
       946,
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Ticket»",
     "route": [],
     "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 825,
-    "distViaSpawn": 1224
+    "safeRotKey": "saferotA2",
+    "distDirect": 901,
+    "distViaSpawn": 1079
   },
   {
-    "tick": 15984,
-    "round": 3,
-    "bot": "CT3",
-    "role": "anchorB",
+    "tick": 6832,
+    "round": 2,
+    "bot": "CT0",
+    "role": "mid",
+    "zone": "на A",
+    "pos": [
+      1013,
+      1459,
+      -180
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": null,
+    "distDirect": 195,
+    "distViaSpawn": 1117
+  },
+  {
+    "tick": 6848,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
     "zone": "на «Kitchen»",
     "pos": [
-      591,
-      946,
+      627,
+      952,
       -168
     ],
     "postTag": "rotate",
-    "postZone": "на «A Site»",
+    "postZone": "на «Ninja»",
     "route": [],
     "viaKitchen": true,
-    "safeRotKey": "saferotA3",
-    "distDirect": 804,
-    "distViaSpawn": 1200
+    "safeRotKey": "saferotA2",
+    "distDirect": 882,
+    "distViaSpawn": 1076
+  },
+  {
+    "tick": 6864,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
+    "pos": [
+      646,
+      959,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 865,
+    "distViaSpawn": 1056
+  },
+  {
+    "tick": 6880,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
+    "pos": [
+      651,
+      977,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 848,
+    "distViaSpawn": 1034
+  },
+  {
+    "tick": 6896,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
+    "pos": [
+      645,
+      999,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 941,
+    "distViaSpawn": 1012
+  },
+  {
+    "tick": 6912,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
+    "pos": [
+      645,
+      1023,
+      -167
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 918,
+    "distViaSpawn": 984
+  },
+  {
+    "tick": 6928,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
+    "pos": [
+      642,
+      1046,
+      -182
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 895,
+    "distViaSpawn": 953
+  },
+  {
+    "tick": 6944,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Kitchen»",
+    "pos": [
+      634,
+      1069,
+      -196
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": true,
+    "safeRotKey": "saferotA2",
+    "distDirect": 871,
+    "distViaSpawn": 915
+  },
+  {
+    "tick": 7296,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT Spawn»",
+    "pos": [
+      682,
+      1521,
+      -255
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 416,
+    "distViaSpawn": 631
+  },
+  {
+    "tick": 7312,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT Spawn»",
+    "pos": [
+      687,
+      1544,
+      -251
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 396,
+    "distViaSpawn": 653
+  },
+  {
+    "tick": 7328,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      696,
+      1566,
+      -246
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 378,
+    "distViaSpawn": 676
+  },
+  {
+    "tick": 7344,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      703,
+      1589,
+      -243
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 365,
+    "distViaSpawn": 701
+  },
+  {
+    "tick": 7360,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      708,
+      1613,
+      -241
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 361,
+    "distViaSpawn": 723
+  },
+  {
+    "tick": 7376,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      713,
+      1635,
+      -238
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 349,
+    "distViaSpawn": 753
+  },
+  {
+    "tick": 7392,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      717,
+      1645,
+      -232
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 345,
+    "distViaSpawn": 761
+  },
+  {
+    "tick": 7408,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      727,
+      1648,
+      -211
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 335,
+    "distViaSpawn": 771
+  },
+  {
+    "tick": 7424,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      737,
+      1648,
+      -170
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 324,
+    "distViaSpawn": 781
+  },
+  {
+    "tick": 7440,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      748,
+      1649,
+      -178
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 314,
+    "distViaSpawn": 791
+  },
+  {
+    "tick": 7456,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      758,
+      1649,
+      -208
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 303,
+    "distViaSpawn": 801
+  },
+  {
+    "tick": 7472,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      770,
+      1651,
+      -208
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 291,
+    "distViaSpawn": 813
+  },
+  {
+    "tick": 7488,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      782,
+      1653,
+      -200
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 280,
+    "distViaSpawn": 825
+  },
+  {
+    "tick": 7504,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      794,
+      1656,
+      -192
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 268,
+    "distViaSpawn": 837
+  },
+  {
+    "tick": 7520,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      805,
+      1658,
+      -184
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 257,
+    "distViaSpawn": 833
+  },
+  {
+    "tick": 7536,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      817,
+      1660,
+      -176
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 245,
+    "distViaSpawn": 861
+  },
+  {
+    "tick": 7552,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      829,
+      1662,
+      -176
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 234,
+    "distViaSpawn": 873
+  },
+  {
+    "tick": 7568,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      841,
+      1664,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 222,
+    "distViaSpawn": 885
+  },
+  {
+    "tick": 7584,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      853,
+      1663,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 211,
+    "distViaSpawn": 896
+  },
+  {
+    "tick": 7600,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      864,
+      1660,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 199,
+    "distViaSpawn": 907
+  },
+  {
+    "tick": 7616,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      876,
+      1657,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 187,
+    "distViaSpawn": 918
+  },
+  {
+    "tick": 7632,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «CT»",
+    "pos": [
+      887,
+      1654,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 175,
+    "distViaSpawn": 929
+  },
+  {
+    "tick": 7648,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      899,
+      1652,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 163,
+    "distViaSpawn": 917
+  },
+  {
+    "tick": 7664,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      911,
+      1649,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 151,
+    "distViaSpawn": 924
+  },
+  {
+    "tick": 7680,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      923,
+      1646,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 139,
+    "distViaSpawn": 934
+  },
+  {
+    "tick": 7696,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      934,
+      1644,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 127,
+    "distViaSpawn": 944
+  },
+  {
+    "tick": 7712,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      946,
+      1642,
+      -168
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 115,
+    "distViaSpawn": 956
+  },
+  {
+    "tick": 7728,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      958,
+      1643,
+      -172
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 104,
+    "distViaSpawn": 966
+  },
+  {
+    "tick": 7744,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      969,
+      1646,
+      -172
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 92,
+    "distViaSpawn": 978
+  },
+  {
+    "tick": 7760,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      981,
+      1650,
+      -176
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 82,
+    "distViaSpawn": 990
+  },
+  {
+    "tick": 7776,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      991,
+      1652,
+      -172
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 72,
+    "distViaSpawn": 1001
+  },
+  {
+    "tick": 7792,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      1000,
+      1652,
+      -172
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 63,
+    "distViaSpawn": 1010
+  },
+  {
+    "tick": 7808,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ticket»",
+    "pos": [
+      1008,
+      1651,
+      -172
+    ],
+    "postTag": "rotate",
+    "postZone": "на «Ninja»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotA2",
+    "distDirect": 55,
+    "distViaSpawn": 1017
+  },
+  {
+    "tick": 8736,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1180,
+      922,
+      -259
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1355,
+    "distViaSpawn": 2927
+  },
+  {
+    "tick": 8752,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1179,
+      922,
+      -260
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1354,
+    "distViaSpawn": 2926
+  },
+  {
+    "tick": 8768,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1160,
+      923,
+      -268
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1336,
+    "distViaSpawn": 2908
+  },
+  {
+    "tick": 8784,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1137,
+      924,
+      -274
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1313,
+    "distViaSpawn": 2885
+  },
+  {
+    "tick": 8800,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1113,
+      928,
+      -275
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1290,
+    "distViaSpawn": 2866
+  },
+  {
+    "tick": 8816,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1089,
+      928,
+      -276
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1266,
+    "distViaSpawn": 2838
+  },
+  {
+    "tick": 8832,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1065,
+      926,
+      -275
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1242,
+    "distViaSpawn": 2825
+  },
+  {
+    "tick": 8848,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1042,
+      924,
+      -274
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1218,
+    "distViaSpawn": 2826
+  },
+  {
+    "tick": 8864,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      1018,
+      922,
+      -272
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1195,
+    "distViaSpawn": 2849
+  },
+  {
+    "tick": 8880,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      994,
+      922,
+      -269
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1171,
+    "distViaSpawn": 2832
+  },
+  {
+    "tick": 8896,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      970,
+      923,
+      -263
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1148,
+    "distViaSpawn": 2842
+  },
+  {
+    "tick": 8912,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      946,
+      924,
+      -262
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1128,
+    "distViaSpawn": 2864
+  },
+  {
+    "tick": 8928,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      922,
+      922,
+      -264
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1111,
+    "distViaSpawn": 2888
+  },
+  {
+    "tick": 8944,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      902,
+      910,
+      -288
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1091,
+    "distViaSpawn": 2919
+  },
+  {
+    "tick": 8960,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      890,
+      895,
+      -288
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1075,
+    "distViaSpawn": 2943
+  },
+  {
+    "tick": 8976,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      894,
+      900,
+      -288
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1080,
+    "distViaSpawn": 2937
+  },
+  {
+    "tick": 8992,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Mid»",
+    "pos": [
+      893,
+      889,
+      -288
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1070,
+    "distViaSpawn": 2947
+  },
+  {
+    "tick": 9008,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      890,
+      868,
+      -312
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1049,
+    "distViaSpawn": 2968
+  },
+  {
+    "tick": 9024,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      888,
+      845,
+      -344
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1025,
+    "distViaSpawn": 2992
+  },
+  {
+    "tick": 9040,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      885,
+      821,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 1001,
+    "distViaSpawn": 3023
+  },
+  {
+    "tick": 9056,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      883,
+      797,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 977,
+    "distViaSpawn": 3047
+  },
+  {
+    "tick": 9072,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ladder»",
+    "pos": [
+      881,
+      773,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 953,
+    "distViaSpawn": 3071
+  },
+  {
+    "tick": 9088,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ladder»",
+    "pos": [
+      880,
+      749,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 929,
+    "distViaSpawn": 3095
+  },
+  {
+    "tick": 9104,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ladder»",
+    "pos": [
+      880,
+      725,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 905,
+    "distViaSpawn": 3119
+  },
+  {
+    "tick": 9120,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Ladder»",
+    "pos": [
+      881,
+      710,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 890,
+    "distViaSpawn": 3135
+  },
+  {
+    "tick": 9136,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      881,
+      698,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 878,
+    "distViaSpawn": 3146
+  },
+  {
+    "tick": 9152,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      882,
+      686,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 866,
+    "distViaSpawn": 3158
+  },
+  {
+    "tick": 9168,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      883,
+      671,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 851,
+    "distViaSpawn": 3173
+  },
+  {
+    "tick": 9184,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Short»",
+    "pos": [
+      884,
+      649,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 829,
+    "distViaSpawn": 3195
+  },
+  {
+    "tick": 9200,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Short»",
+    "pos": [
+      886,
+      625,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 805,
+    "distViaSpawn": 3219
+  },
+  {
+    "tick": 9216,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Short»",
+    "pos": [
+      887,
+      601,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 781,
+    "distViaSpawn": 3243
+  },
+  {
+    "tick": 9232,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «B Short»",
+    "pos": [
+      886,
+      577,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 757,
+    "distViaSpawn": 3267
+  },
+  {
+    "tick": 9248,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      891,
+      554,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 728,
+    "distViaSpawn": 3292
+  },
+  {
+    "tick": 9264,
+    "round": 2,
+    "bot": "CT1",
+    "role": "roamer",
+    "zone": "на «Underpath»",
+    "pos": [
+      905,
+      535,
+      -368
+    ],
+    "postTag": "rotate",
+    "postZone": "на «B Apartments»",
+    "route": [],
+    "viaKitchen": false,
+    "safeRotKey": "saferotB2",
+    "distDirect": 709,
+    "distViaSpawn": 3325
   }
 ]

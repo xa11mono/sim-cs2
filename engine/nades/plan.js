@@ -1350,6 +1350,11 @@ function execPlanBuild(tt, carrier, team, opts){
   };
   var bestPick = null, bestPickEval = -1e9;
   var aliveNonLurk = ts.filter(function(o){ return o.tRole !== "lurker"; }).length;
+  var liveNonLurkSmokes = ts.reduce(function(acc, o){
+    return acc + ((o.tRole !== "lurker" && o.nades) ? (o.nades.smoke || 0) : 0);
+  }, 0);
+  var oldHasNonInstaSmoke = !!(tt.comboIntent && Array.isArray(tt.comboIntent.slots) &&
+    tt.comboIntent.slots.some(function(s){ return s && s.type === "smoke" && s.trigger !== "insta"; }));
   for(var kIdx = 0; kIdx < Math.min(5, scoredCombos.length); kIdx++){
     var cand = scoredCombos[kIdx];
     var dry = runComboPlan(cand, false);
@@ -1370,7 +1375,7 @@ function execPlanBuild(tt, carrier, team, opts){
     if(flashAssigned && !nadeFlags.peekFlashPlanned) nadeFlags.peekFlashPlanned = tick;
     logEvent("T: командный план выхода на " + tt.site + " [" + (best.mode || "exec") + "] — комбо «" + best.combo.label + "» (" + best.variant + ", слотов: " + assigned + ")");
   }
-  var keepOldMulti = !!(assigned === 1 && aliveNonLurk >= 2 && tt.comboIntent && tt.comboIntent.site === tt.site && Array.isArray(tt.comboIntent.slots) && tt.comboIntent.slots.length >= 2 && tt.phase === "setup");
+  var keepOldMulti = !!(assigned === 1 && aliveNonLurk >= 2 && tt.comboIntent && tt.comboIntent.site === tt.site && Array.isArray(tt.comboIntent.slots) && tt.comboIntent.slots.length >= 2 && tt.phase === "setup" && (!oldHasNonInstaSmoke || liveNonLurkSmokes > 0));
   var planComboId = keepOldMulti ? tt.comboIntent.comboId : best.combo.id;
   var planLabel = keepOldMulti ? tt.comboIntent.label : best.combo.label;
   tt._execPlan = {key: key, site: tt.site, mode: best.mode || "exec", comboId: planComboId, label: planLabel, variant: best.variant, targetSlots: best.slots.length, slotsAssigned: assigned, critCount: critCount, slots: assignedSlots, builtAt: tick};
@@ -1394,16 +1399,22 @@ function execPlanBuild(tt, carrier, team, opts){
   });
   prevSlots.forEach(function(ps){
     if(!ps) return;
+    if(liveNonLurkSmokes === 0 && ps.type === "smoke" && ps.trigger !== "insta") return;
     if(!mergedSlots.some(function(ms){ return ms.type === ps.type && ms.dest === ps.dest; })){
       var keepOwner = ps.plannedOwner && !wingConflict(mergedSlots, ps.plannedOwner, ps.from) ? ps.plannedOwner : null;
       mergedSlots.push(keepOwner === ps.plannedOwner ? ps : Object.assign({}, ps, { plannedOwner: null }));
     }
   });
-  var calcNeeded = prevIntent && prevIntent.needed ? prevIntent.needed : best.combo.slots.reduce(function(acc, s){
-    var k = isFireNade(s.type) ? "molly" : s.type;
-    acc[k] = (acc[k] || 0) + 1;
-    return acc;
-  }, {smoke:0, flash:0, molly:0, he:0});
+  var countNeededSlots = function(slotList){
+    return slotList.reduce(function(acc, s){
+      var k = isFireNade(s.type) ? "molly" : s.type;
+      acc[k] = (acc[k] || 0) + 1;
+      return acc;
+    }, {smoke:0, flash:0, molly:0, he:0});
+  };
+  var calcNeeded = (prevIntent && prevIntent.needed && !(liveNonLurkSmokes === 0 && oldHasNonInstaSmoke))
+    ? prevIntent.needed
+    : countNeededSlots((liveNonLurkSmokes === 0 && oldHasNonInstaSmoke) ? mergedSlots : best.combo.slots);
   tt.comboIntent = Object.assign({}, tt.comboIntent || {}, { site: tt.site, mode: best.mode || "exec", comboId: planComboId, label: planLabel, needed: calcNeeded, slots: mergedSlots });
   return tt._execPlan;
 }

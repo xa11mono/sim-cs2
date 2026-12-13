@@ -1,10 +1,10 @@
 {
   "schema": "v654-reg-status-v2",
-  "generatedAt": "2026-12-13T10:11:34.200Z",
+  "generatedAt": "2026-12-13T12:53:48.932Z",
   "coreDir": "dist",
-  "baselinePath": "rebuild\\v654-audit\\REG_STATUS_BLOCK5.json",
+  "baselinePath": null,
   "matches": [
-    "mirage#120@36000",
+    "mirage#120@12000",
     "mirage#77@12000",
     "mirage#19@12000",
     "mirage#42@12000",
@@ -105,28 +105,28 @@
         }
       },
       "natural": {
-        "eligible": 1542,
-        "checked": 1542,
-        "passed": 1531,
-        "failed": 11,
+        "eligible": 952,
+        "checked": 952,
+        "passed": 952,
+        "failed": 0,
         "skipped": 0,
-        "failRatePct": 0.71,
-        "result": "KNOWN_FAIL",
-        "trend": "DEGRADED",
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 1029,
-            "checked": 1029,
-            "passed": 1018,
-            "failed": 11,
-            "failRatePct": 1.07,
-            "result": "KNOWN_FAIL"
+            "eligible": 744,
+            "checked": 744,
+            "passed": 744,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
           },
           "ancient": {
-            "eligible": 513,
-            "checked": 513,
-            "passed": 513,
+            "eligible": 208,
+            "checked": 208,
+            "passed": 208,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -159,20 +159,20 @@
         }
       },
       "natural": {
-        "eligible": 3,
-        "checked": 3,
-        "passed": 2,
+        "eligible": 4,
+        "checked": 4,
+        "passed": 3,
         "failed": 1,
         "skipped": 0,
-        "failRatePct": 33.33,
+        "failRatePct": 25,
         "result": "KNOWN_FAIL",
         "trend": "INSUFFICIENT_SAMPLE",
         "note": "Дефект фланговых подходов ретейка B; проверяется отдельно от исторического эпизода маршрута CT4 через Kitchen на t=3579 (см. DIAG_CT_ROTATE_36K.json).",
         "byMap": {
           "mirage": {
-            "eligible": 2,
-            "checked": 2,
-            "passed": 2,
+            "eligible": 3,
+            "checked": 3,
+            "passed": 3,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -200,28 +200,28 @@
         }
       },
       "natural": {
-        "eligible": 6,
-        "checked": 6,
-        "passed": 4,
-        "failed": 2,
+        "eligible": 2,
+        "checked": 2,
+        "passed": 2,
+        "failed": 0,
         "skipped": 0,
-        "failRatePct": 33.33,
-        "result": "KNOWN_FAIL",
-        "trend": "DEGRADED",
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "INSUFFICIENT_SAMPLE",
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 4,
-            "checked": 4,
-            "passed": 2,
-            "failed": 2,
-            "failRatePct": 50,
-            "result": "KNOWN_FAIL"
+            "eligible": 1,
+            "checked": 1,
+            "passed": 1,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
           },
           "ancient": {
-            "eligible": 2,
-            "checked": 2,
-            "passed": 2,
+            "eligible": 1,
+            "checked": 1,
+            "passed": 1,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -241,31 +241,31 @@
         }
       },
       "natural": {
-        "eligible": 11,
-        "checked": 11,
-        "passed": 10,
-        "failed": 1,
+        "eligible": 7,
+        "checked": 7,
+        "passed": 7,
+        "failed": 0,
         "skipped": 0,
-        "failRatePct": 9.09,
-        "result": "KNOWN_FAIL",
-        "trend": "DEGRADED",
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 7,
-            "checked": 7,
-            "passed": 7,
+            "eligible": 4,
+            "checked": 4,
+            "passed": 4,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
           },
           "ancient": {
-            "eligible": 4,
-            "checked": 4,
+            "eligible": 3,
+            "checked": 3,
             "passed": 3,
-            "failed": 1,
-            "failRatePct": 25,
-            "result": "KNOWN_FAIL"
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
           }
         }
       }
@@ -282,28 +282,28 @@
         }
       },
       "natural": {
-        "eligible": 109572,
-        "checked": 109572,
-        "passed": 109572,
+        "eligible": 82716,
+        "checked": 82716,
+        "passed": 82716,
         "failed": 0,
         "skipped": 0,
         "failRatePct": 0,
         "result": "PASS",
-        "trend": "UNCHANGED",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 66252,
-            "checked": 66252,
-            "passed": 66252,
+            "eligible": 43314,
+            "checked": 43314,
+            "passed": 43314,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
           },
           "ancient": {
-            "eligible": 43320,
-            "checked": 43320,
-            "passed": 43320,
+            "eligible": 39402,
+            "checked": 39402,
+            "passed": 39402,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -322,30 +322,30 @@
         }
       },
       "natural": {
-        "eligible": 109572,
-        "checked": 109572,
-        "passed": 109429,
-        "failed": 143,
+        "eligible": 82716,
+        "checked": 82716,
+        "passed": 82602,
+        "failed": 114,
         "skipped": 0,
-        "failRatePct": 0.13,
+        "failRatePct": 0.14,
         "result": "KNOWN_FAIL",
-        "trend": "UNCHANGED",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 66252,
-            "checked": 66252,
-            "passed": 66143,
-            "failed": 109,
-            "failRatePct": 0.16,
+            "eligible": 43314,
+            "checked": 43314,
+            "passed": 43234,
+            "failed": 80,
+            "failRatePct": 0.18,
             "result": "KNOWN_FAIL"
           },
           "ancient": {
-            "eligible": 43320,
-            "checked": 43320,
-            "passed": 43286,
+            "eligible": 39402,
+            "checked": 39402,
+            "passed": 39368,
             "failed": 34,
-            "failRatePct": 0.08,
+            "failRatePct": 0.09,
             "result": "KNOWN_FAIL"
           }
         }
@@ -362,28 +362,28 @@
         }
       },
       "natural": {
-        "eligible": 13253,
-        "checked": 13253,
-        "passed": 13253,
+        "eligible": 9748,
+        "checked": 9748,
+        "passed": 9748,
         "failed": 0,
         "skipped": 0,
         "failRatePct": 0,
         "result": "PASS",
-        "trend": "UNCHANGED",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 9039,
-            "checked": 9039,
-            "passed": 9039,
+            "eligible": 5205,
+            "checked": 5205,
+            "passed": 5205,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
           },
           "ancient": {
-            "eligible": 4214,
-            "checked": 4214,
-            "passed": 4214,
+            "eligible": 4543,
+            "checked": 4543,
+            "passed": 4543,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -407,28 +407,28 @@
         }
       },
       "natural": {
-        "eligible": 1666,
-        "checked": 1666,
-        "passed": 1666,
+        "eligible": 889,
+        "checked": 889,
+        "passed": 889,
         "failed": 0,
         "skipped": 0,
         "failRatePct": 0,
         "result": "PASS",
-        "trend": "UNCHANGED",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 1210,
-            "checked": 1210,
-            "passed": 1210,
+            "eligible": 501,
+            "checked": 501,
+            "passed": 501,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
           },
           "ancient": {
-            "eligible": 456,
-            "checked": 456,
-            "passed": 456,
+            "eligible": 388,
+            "checked": 388,
+            "passed": 388,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -451,28 +451,28 @@
         }
       },
       "natural": {
-        "eligible": 1257,
-        "checked": 1257,
-        "passed": 1257,
+        "eligible": 750,
+        "checked": 750,
+        "passed": 750,
         "failed": 0,
         "skipped": 0,
         "failRatePct": 0,
         "result": "PASS",
-        "trend": "UNCHANGED",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 829,
-            "checked": 829,
-            "passed": 829,
+            "eligible": 437,
+            "checked": 437,
+            "passed": 437,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
           },
           "ancient": {
-            "eligible": 428,
-            "checked": 428,
-            "passed": 428,
+            "eligible": 313,
+            "checked": 313,
+            "passed": 313,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -488,6 +488,47 @@
         "details": {
           "ok": true,
           "frozenTicks": 0
+        }
+      },
+      "natural": {
+        "eligible": 1,
+        "checked": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "INSUFFICIENT_SAMPLE",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 1,
+            "checked": 1,
+            "passed": 1,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 0,
+            "checked": 0,
+            "passed": 0,
+            "failed": 0,
+            "failRatePct": null,
+            "result": "NOT_COVERED"
+          }
+        }
+      }
+    },
+    "REG-011": {
+      "id": "REG-011",
+      "title": "Расхождение выбранной и фактической точки планта C4",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "blk": "идёт к точке планта (42 px)",
+          "distToPick": 42
         }
       },
       "natural": {
@@ -520,47 +561,6 @@
         }
       }
     },
-    "REG-011": {
-      "id": "REG-011",
-      "title": "Расхождение выбранной и фактической точки планта C4",
-      "controlled": {
-        "result": "PASS",
-        "details": {
-          "ok": true,
-          "blk": "идёт к точке планта (42 px)",
-          "distToPick": 42
-        }
-      },
-      "natural": {
-        "eligible": 7,
-        "checked": 7,
-        "passed": 7,
-        "failed": 0,
-        "skipped": 0,
-        "failRatePct": 0,
-        "result": "PASS",
-        "trend": "UNCHANGED",
-        "note": null,
-        "byMap": {
-          "mirage": {
-            "eligible": 5,
-            "checked": 5,
-            "passed": 5,
-            "failed": 0,
-            "failRatePct": 0,
-            "result": "PASS"
-          },
-          "ancient": {
-            "eligible": 2,
-            "checked": 2,
-            "passed": 2,
-            "failed": 0,
-            "failRatePct": 0,
-            "result": "PASS"
-          }
-        }
-      }
-    },
     "REG-012": {
       "id": "REG-012",
       "title": "Мигание stage*:lu (сдвиг proSnap/checkView и A->B->A)",
@@ -573,28 +573,28 @@
         }
       },
       "natural": {
-        "eligible": 5,
-        "checked": 5,
-        "passed": 5,
+        "eligible": 1,
+        "checked": 1,
+        "passed": 1,
         "failed": 0,
         "skipped": 0,
         "failRatePct": 0,
         "result": "PASS",
-        "trend": "UNCHANGED",
+        "trend": "INSUFFICIENT_SAMPLE",
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 3,
-            "checked": 3,
-            "passed": 3,
+            "eligible": 0,
+            "checked": 0,
+            "passed": 0,
             "failed": 0,
-            "failRatePct": 0,
-            "result": "PASS"
+            "failRatePct": null,
+            "result": "NOT_COVERED"
           },
           "ancient": {
-            "eligible": 2,
-            "checked": 2,
-            "passed": 2,
+            "eligible": 1,
+            "checked": 1,
+            "passed": 1,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -651,28 +651,28 @@
         }
       },
       "natural": {
-        "eligible": 37097,
-        "checked": 37097,
-        "passed": 37097,
+        "eligible": 28071,
+        "checked": 28071,
+        "passed": 28071,
         "failed": 0,
         "skipped": 0,
         "failRatePct": 0,
         "result": "PASS",
-        "trend": "IMPROVED",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 22660,
-            "checked": 22660,
-            "passed": 22660,
+            "eligible": 14817,
+            "checked": 14817,
+            "passed": 14817,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
           },
           "ancient": {
-            "eligible": 14437,
-            "checked": 14437,
-            "passed": 14437,
+            "eligible": 13254,
+            "checked": 13254,
+            "passed": 13254,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -694,28 +694,28 @@
         }
       },
       "natural": {
-        "eligible": 83,
-        "checked": 83,
-        "passed": 83,
+        "eligible": 69,
+        "checked": 69,
+        "passed": 69,
         "failed": 0,
         "skipped": 0,
         "failRatePct": 0,
         "result": "PASS",
-        "trend": "UNCHANGED",
+        "trend": null,
         "note": null,
         "byMap": {
           "mirage": {
-            "eligible": 80,
-            "checked": 80,
-            "passed": 80,
+            "eligible": 62,
+            "checked": 62,
+            "passed": 62,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
           },
           "ancient": {
-            "eligible": 3,
-            "checked": 3,
-            "passed": 3,
+            "eligible": 7,
+            "checked": 7,
+            "passed": 7,
             "failed": 0,
             "failRatePct": 0,
             "result": "PASS"
@@ -773,19 +773,19 @@
     {
       "map": "mirage",
       "seed": 120,
-      "ticks": 36000,
-      "taskOscABA": 5,
-      "gazeRapidFlips": 42,
-      "routeStall64": 40,
+      "ticks": 12000,
+      "taskOscABA": 2,
+      "gazeRapidFlips": 19,
+      "routeStall64": 11,
       "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
         "LOOK_OWNER_CONFLICT": 0,
         "MULTI_FACING_WRITE_CONFLICTING": 0,
         "MULTI_FACING_WRITE_BENIGN": 0,
-        "MULTI_TASK_WRITE_IN_TICK": 60,
-        "MULTI_TASK_WRITE_CONFLICTING": 17,
-        "MULTI_TASK_WRITE_SEQUENTIAL": 43
+        "MULTI_TASK_WRITE_IN_TICK": 25,
+        "MULTI_TASK_WRITE_CONFLICTING": 2,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 23
       }
     },
     {
@@ -793,17 +793,17 @@
       "seed": 77,
       "ticks": 12000,
       "taskOscABA": 1,
-      "gazeRapidFlips": 19,
-      "routeStall64": 16,
+      "gazeRapidFlips": 14,
+      "routeStall64": 11,
       "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
         "LOOK_OWNER_CONFLICT": 0,
         "MULTI_FACING_WRITE_CONFLICTING": 0,
         "MULTI_FACING_WRITE_BENIGN": 0,
-        "MULTI_TASK_WRITE_IN_TICK": 37,
+        "MULTI_TASK_WRITE_IN_TICK": 17,
         "MULTI_TASK_WRITE_CONFLICTING": 0,
-        "MULTI_TASK_WRITE_SEQUENTIAL": 37
+        "MULTI_TASK_WRITE_SEQUENTIAL": 17
       }
     },
     {
@@ -811,62 +811,62 @@
       "seed": 19,
       "ticks": 12000,
       "taskOscABA": 1,
-      "gazeRapidFlips": 25,
-      "routeStall64": 32,
+      "gazeRapidFlips": 20,
+      "routeStall64": 47,
       "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
         "LOOK_OWNER_CONFLICT": 0,
         "MULTI_FACING_WRITE_CONFLICTING": 0,
         "MULTI_FACING_WRITE_BENIGN": 0,
-        "MULTI_TASK_WRITE_IN_TICK": 29,
+        "MULTI_TASK_WRITE_IN_TICK": 12,
         "MULTI_TASK_WRITE_CONFLICTING": 2,
-        "MULTI_TASK_WRITE_SEQUENTIAL": 27
+        "MULTI_TASK_WRITE_SEQUENTIAL": 10
       }
     },
     {
       "map": "mirage",
       "seed": 42,
       "ticks": 12000,
-      "taskOscABA": 0,
-      "gazeRapidFlips": 23,
-      "routeStall64": 10,
+      "taskOscABA": 2,
+      "gazeRapidFlips": 27,
+      "routeStall64": 23,
       "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
         "LOOK_OWNER_CONFLICT": 0,
         "MULTI_FACING_WRITE_CONFLICTING": 0,
         "MULTI_FACING_WRITE_BENIGN": 0,
-        "MULTI_TASK_WRITE_IN_TICK": 23,
-        "MULTI_TASK_WRITE_CONFLICTING": 2,
-        "MULTI_TASK_WRITE_SEQUENTIAL": 21
+        "MULTI_TASK_WRITE_IN_TICK": 37,
+        "MULTI_TASK_WRITE_CONFLICTING": 4,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 33
       }
     },
     {
       "map": "ancient",
       "seed": 120,
       "ticks": 12000,
-      "taskOscABA": 4,
-      "gazeRapidFlips": 8,
-      "routeStall64": 34,
+      "taskOscABA": 2,
+      "gazeRapidFlips": 14,
+      "routeStall64": 15,
       "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
         "LOOK_OWNER_CONFLICT": 0,
         "MULTI_FACING_WRITE_CONFLICTING": 0,
         "MULTI_FACING_WRITE_BENIGN": 0,
-        "MULTI_TASK_WRITE_IN_TICK": 14,
-        "MULTI_TASK_WRITE_CONFLICTING": 0,
-        "MULTI_TASK_WRITE_SEQUENTIAL": 14
+        "MULTI_TASK_WRITE_IN_TICK": 15,
+        "MULTI_TASK_WRITE_CONFLICTING": 2,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 13
       }
     },
     {
       "map": "ancient",
       "seed": 77,
       "ticks": 12000,
-      "taskOscABA": 2,
-      "gazeRapidFlips": 12,
-      "routeStall64": 27,
+      "taskOscABA": 0,
+      "gazeRapidFlips": 9,
+      "routeStall64": 39,
       "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
@@ -883,81 +883,19 @@
       "seed": 42,
       "ticks": 12000,
       "taskOscABA": 0,
-      "gazeRapidFlips": 14,
-      "routeStall64": 5,
+      "gazeRapidFlips": 11,
+      "routeStall64": 8,
       "contactHoldFreeze192": 0,
       "staleEpochTasks": 0,
       "violations": {
         "LOOK_OWNER_CONFLICT": 0,
         "MULTI_FACING_WRITE_CONFLICTING": 0,
         "MULTI_FACING_WRITE_BENIGN": 0,
-        "MULTI_TASK_WRITE_IN_TICK": 28,
-        "MULTI_TASK_WRITE_CONFLICTING": 4,
-        "MULTI_TASK_WRITE_SEQUENTIAL": 24
+        "MULTI_TASK_WRITE_IN_TICK": 14,
+        "MULTI_TASK_WRITE_CONFLICTING": 0,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 14
       }
     }
   ],
-  "failSamples": {
-    "REG-003": [
-      {
-        "map": "mirage",
-        "seed": 120,
-        "tick": 10905,
-        "combo": "Insta A Exec: 4 smokes + A Default flash"
-      },
-      {
-        "map": "mirage",
-        "seed": 42,
-        "tick": 10311,
-        "combo": "Insta A Exec: 4 smokes + A Default flash"
-      }
-    ],
-    "REG-001": [
-      {
-        "map": "mirage",
-        "seed": 77,
-        "round": 1,
-        "tick": 2780,
-        "id": "CT2",
-        "off": 2.43,
-        "lookReason": "rotate_threat"
-      },
-      {
-        "map": "mirage",
-        "seed": 77,
-        "round": 1,
-        "tick": 2796,
-        "id": "CT2",
-        "off": 2.57,
-        "lookReason": "rotate_threat"
-      },
-      {
-        "map": "mirage",
-        "seed": 77,
-        "round": 1,
-        "tick": 2800,
-        "id": "CT2",
-        "off": 2.5,
-        "lookReason": "rotate_threat"
-      },
-      {
-        "map": "mirage",
-        "seed": 77,
-        "round": 1,
-        "tick": 2804,
-        "id": "CT2",
-        "off": 2.45,
-        "lookReason": "rotate_threat"
-      },
-      {
-        "map": "mirage",
-        "seed": 77,
-        "round": 1,
-        "tick": 2808,
-        "id": "CT2",
-        "off": 2.39,
-        "lookReason": "rotate_threat"
-      }
-    ]
-  }
+  "failSamples": {}
 }

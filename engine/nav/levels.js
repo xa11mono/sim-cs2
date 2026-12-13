@@ -322,27 +322,32 @@ function ladderTick(bot){
   // На отмеченном в пути уступе проверяем прыжок с подхода, пока есть
   // место для разбега. Для прочих точек сохраняем проверку после упора.
   var pm=bot._pmotion, dz=wp && wp[2]-bot.z;
+  var distWp = wp ? DM.hypot(wp[0]-bot.baseX, wp[1]-bot.baseY) : Infinity;
   if(pm?.onGround && MOVE.wish>0 && !bot.planting && !bot.defusing &&
      !(bot.nadeTask && bot.nadeTask.runPh === "go") && dz>STEP_UP_Z && dz<=JUMP_UP &&
-     DM.hypot(wp[0]-bot.baseX,wp[1]-bot.baseY)<=GAP_NEAR){
+     distWp<=GAP_NEAR){
     var lower=navOwnArea(bot,bot.baseX,bot.baseY);
     // У точки на границе полигонов navAt может вернуть исходную площадку или щель.
     var link=lower && navWaypointPortal(lower,wp);
+    var upper=null;
     if(!link && lower && pm.contact){
-      var upper=navAt(wp[0],wp[1],wp[2]);
+      upper=navAt(wp[0],wp[1],wp[2]);
       if(upper) link=(zoneGraph[lower.id]||[]).find(function(e){ return e.to===upper.id; });
     }
-    if(link && navEdgeDz(lower,link)>STEP_UP_Z){
-      var toA = navArea(link.to), cA = toA && typeof zoneCentroid === "function" ? zoneCentroid(toA) : null;
+    var needStepJump = (link && (navEdgeDz(lower,link)>STEP_UP_Z || (pm.contact && dz>STEP_UP_Z))) ||
+                       (!link && pm.contact && distWp <= 18);
+    if(needStepJump){
+      var toId = link ? link.to : (upper ? upper.id : (navAt(wp[0], wp[1], wp[2])?.id ?? null));
+      var toA = toId != null ? navArea(toId) : null, cA = toA && typeof zoneCentroid === "function" ? zoneCentroid(toA) : null;
       var tx = wp[0], ty = wp[1], tz = wp[2];
-      if(cA){
+      if(cA && toId != null){
         var dlx = cA.x - wp[0], dly = cA.y - wp[1], dld = DM.hypot(dlx, dly);
         if(dld > 1){ var push = Math.min(20, dld * 0.5); var ptx = wp[0] + dlx/dld*push, pty = wp[1] + dly/dld*push;
-          if(navAt(ptx, pty, wp[2])?.id === link.to){ tx = ptx; ty = pty; tz = navFloorZ(toA, ptx, pty); } }
+          if(navAt(ptx, pty, wp[2])?.id === toId){ tx = ptx; ty = pty; tz = navFloorZ(toA, ptx, pty); } }
       }
       var lift={t0:tick,from:{x:bot.baseX,y:bot.baseY,z:bot.z},
-        to:{x:tx,y:ty,z:tz,area:link.to},jump:true,a0:bot.facing,fromIdx:bot.pathIdx};
-      if(!navStartJumpLink(bot,lift,{area:lower.id})) return true;
+        to:{x:tx,y:ty,z:tz,area:toId},jump:true,a0:bot.facing,fromIdx:bot.pathIdx};
+      if(!navStartJumpLink(bot,lift,lower ? {area:lower.id} : null)) return true;
       if(!lift.physical) bot.pathIdx++;
       return ladderTick(bot);
     }

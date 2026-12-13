@@ -1,0 +1,4701 @@
+{
+  "schema": "v654-browser-perf-v1",
+  "generatedAt": "2026-12-13T13:24:02.903Z",
+  "preliminary": true,
+  "args": {
+    "url": "http://127.0.0.1:8081",
+    "maps": [
+      "mirage",
+      "ancient"
+    ],
+    "durationSec": 40,
+    "modes": [
+      "worker-2d",
+      "main-2d",
+      "worker-3d",
+      "worker-diag"
+    ],
+    "gpu": "default",
+    "out": "C:\\Projects\\sim-cs2-v647a\\scratch\\v653-intelligence-audit\\rebuild\\v654-audit\\PERF_BROWSER_BLOCK6_1.json"
+  },
+  "browserReg014": {
+    "mirage": {
+      "same": false,
+      "diffCount": 6,
+      "firstDiffBots": [
+        {
+          "clean": [
+            "CT1",
+            10946,
+            15297,
+            -854,
+            "set:roamer"
+          ],
+          "afterPrevMatch": [
+            "CT1",
+            11007,
+            15053,
+            -635,
+            "set:roamer"
+          ]
+        },
+        {
+          "clean": [
+            "CT2",
+            9792,
+            15649,
+            -1530,
+            "lineup"
+          ],
+          "afterPrevMatch": [
+            "CT2",
+            9789,
+            15671,
+            -1439,
+            "lineup"
+          ]
+        },
+        {
+          "clean": [
+            "CT3",
+            4906,
+            9436,
+            -3142,
+            "anchor"
+          ],
+          "afterPrevMatch": [
+            "CT3",
+            4858,
+            9436,
+            -3142,
+            "anchor"
+          ]
+        },
+        {
+          "clean": [
+            "CT4",
+            10033,
+            15908,
+            -1600,
+            "anchor"
+          ],
+          "afterPrevMatch": [
+            "CT4",
+            10108,
+            15664,
+            -1567,
+            "anchor"
+          ]
+        }
+      ],
+      "frameBreakdown": {
+        "dlogOn": true,
+        "dlogDecOn": false,
+        "framePackedBytes": 293399,
+        "top10FrameFields": [
+          {
+            "k": "bots",
+            "bytes": 165328
+          },
+          {
+            "k": "TEAMK",
+            "bytes": 41696
+          },
+          {
+            "k": "SHOW_Q",
+            "bytes": 22187
+          },
+          {
+            "k": "TEAM_LOGO",
+            "bytes": 17518
+          },
+          {
+            "k": "bomb",
+            "bytes": 15907
+          },
+          {
+            "k": "nadeFlags",
+            "bytes": 12035
+          },
+          {
+            "k": "PROB",
+            "bytes": 7762
+          },
+          {
+            "k": "soundPings",
+            "bytes": 4559
+          },
+          {
+            "k": "belief",
+            "bytes": 3943
+          },
+          {
+            "k": "teamTac",
+            "bytes": 3696
+          }
+        ],
+        "top10SnapFields": [
+          {
+            "k": "WPM",
+            "bytes": 3011420
+          },
+          {
+            "k": "NAV_ID",
+            "bytes": 918756
+          },
+          {
+            "k": "PLAYER_PHOTO",
+            "bytes": 570399
+          },
+          {
+            "k": "bots",
+            "bytes": 260683
+          },
+          {
+            "k": "KNOW_POSITIONS",
+            "bytes": 247767
+          },
+          {
+            "k": "PRO_GROUPS",
+            "bytes": 123725
+          },
+          {
+            "k": "PRO_LINEUPS",
+            "bytes": 116618
+          },
+          {
+            "k": "ZIDX",
+            "bytes": 72846
+          },
+          {
+            "k": "_zoneSide",
+            "bytes": 62852
+          },
+          {
+            "k": "POSPREF",
+            "bytes": 48156
+          }
+        ]
+      }
+    },
+    "ancient": {
+      "same": false,
+      "diffCount": 10,
+      "firstDiffBots": [
+        {
+          "clean": [
+            "CT0",
+            10561,
+            1704,
+            1498,
+            "lineup:exec"
+          ],
+          "afterPrevMatch": [
+            "CT0",
+            10544,
+            1663,
+            1501,
+            "lineup:exec"
+          ]
+        },
+        {
+          "clean": [
+            "CT1",
+            7365,
+            4717,
+            1579,
+            "mid"
+          ],
+          "afterPrevMatch": [
+            "CT1",
+            7490,
+            4215,
+            1860,
+            "mid"
+          ]
+        },
+        {
+          "clean": [
+            "CT2",
+            12591,
+            5224,
+            -172,
+            "anchor"
+          ],
+          "afterPrevMatch": [
+            "CT2",
+            13026,
+            5184,
+            -86,
+            "anchor"
+          ]
+        },
+        {
+          "clean": [
+            "CT3",
+            6992,
+            4759,
+            2683,
+            null
+          ],
+          "afterPrevMatch": [
+            "CT3",
+            7093,
+            4805,
+            2412,
+            null
+          ]
+        }
+      ],
+      "frameBreakdown": {
+        "dlogOn": true,
+        "dlogDecOn": false,
+        "framePackedBytes": 288915,
+        "top10FrameFields": [
+          {
+            "k": "bots",
+            "bytes": 160693
+          },
+          {
+            "k": "TEAMK",
+            "bytes": 44124
+          },
+          {
+            "k": "SHOW_Q",
+            "bytes": 19868
+          },
+          {
+            "k": "nadesInAir",
+            "bytes": 19385
+          },
+          {
+            "k": "TEAM_LOGO",
+            "bytes": 17518
+          },
+          {
+            "k": "bomb",
+            "bytes": 15684
+          },
+          {
+            "k": "PROB",
+            "bytes": 7405
+          },
+          {
+            "k": "nadeFlags",
+            "bytes": 6628
+          },
+          {
+            "k": "soundPings",
+            "bytes": 4237
+          },
+          {
+            "k": "TACT_DBG",
+            "bytes": 3221
+          }
+        ],
+        "top10SnapFields": [
+          {
+            "k": "WPM",
+            "bytes": 1919114
+          },
+          {
+            "k": "NAV_ID",
+            "bytes": 622272
+          },
+          {
+            "k": "PLAYER_PHOTO",
+            "bytes": 570399
+          },
+          {
+            "k": "bots",
+            "bytes": 229980
+          },
+          {
+            "k": "KNOW_POSITIONS",
+            "bytes": 125069
+          },
+          {
+            "k": "PRO_GROUPS",
+            "bytes": 65143
+          },
+          {
+            "k": "PRO_LINEUPS",
+            "bytes": 60812
+          },
+          {
+            "k": "_zoneSide",
+            "bytes": 47872
+          },
+          {
+            "k": "ZIDX",
+            "bytes": 47047
+          },
+          {
+            "k": "TEAMK",
+            "bytes": 44124
+          }
+        ]
+      }
+    }
+  },
+  "results": [
+    {
+      "map": "mirage",
+      "mode": "worker-2d",
+      "url": "http://127.0.0.1:8081/mirage-radar.html?worker=1",
+      "durationSec": 40,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2685,
+      "liveFrames": 2669,
+      "avgFps": 67,
+      "low1Fps": 53.4,
+      "low01Fps": 24,
+      "frameTimeMs": {
+        "avg": 14.92,
+        "p1Avg": 18.72,
+        "p01Avg": 41.75,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 16.8,
+        "max": 66.7
+      },
+      "rafWorkMs": {
+        "avg": 0.63,
+        "p95": 1,
+        "p99": 1.9,
+        "max": 69.8
+      },
+      "thresholds": {
+        "over16": 1483,
+        "over25": 1,
+        "over33": 1,
+        "over50": 1,
+        "over100": 0,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 374,
+        "staleTickPct": 14.01,
+        "maxStaleTickRun": 9,
+        "maxTickJump": 7,
+        "motionJitter": {
+          "jump1": 2095,
+          "jump2": 182,
+          "jump3plus": 17
+        },
+        "stateAgeMs": {
+          "avg": 13.22,
+          "p95": 14.6,
+          "p99": 80.9,
+          "max": 349.8
+        },
+        "freezeSpans": {
+          "maxMs": 355.5,
+          "over33": 23,
+          "over50": 10,
+          "over100": 4,
+          "over200": 1
+        },
+        "phaseStats": {
+          "loading": {
+            "frames": 16,
+            "avgFps": 50.5,
+            "low1Fps": 15,
+            "low01Fps": 15,
+            "p99Ms": 16.8,
+            "maxDtMs": 66.7,
+            "over33": 1,
+            "over50": 1,
+            "maxWorkMs": 69.8
+          },
+          "freeze": {
+            "frames": 1131,
+            "avgFps": 80.1,
+            "low1Fps": 59.5,
+            "low01Fps": 59.5,
+            "p99Ms": 16.8,
+            "maxDtMs": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "maxWorkMs": 7.8
+          },
+          "live": {
+            "frames": 1538,
+            "avgFps": 60,
+            "low1Fps": 59.5,
+            "low01Fps": 59.5,
+            "p99Ms": 16.8,
+            "maxDtMs": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "maxWorkMs": 4.7
+          }
+        },
+        "simRealDriftMs": 425.4
+      },
+      "wkStat": {
+        "msgs": 2296,
+        "avgEncMs": 6.094,
+        "maxEncMs": 142,
+        "over16": 43,
+        "over33": 11,
+        "over50": 6,
+        "avgBytes": 141765,
+        "maxBytes": 301165
+      },
+      "webglInfo": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Google)",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "hardwareAccelerated": false
+      },
+      "d3Stats": null,
+      "frameBreakdown": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 159.78
+          },
+          {
+            "t": 5,
+            "usedMB": 128.69
+          },
+          {
+            "t": 10,
+            "usedMB": 149.16
+          },
+          {
+            "t": 15,
+            "usedMB": 161.64
+          },
+          {
+            "t": 20,
+            "usedMB": 196.55
+          },
+          {
+            "t": 25,
+            "usedMB": 296.43
+          },
+          {
+            "t": 30,
+            "usedMB": 177.87
+          },
+          {
+            "t": 35,
+            "usedMB": 201.14
+          },
+          {
+            "t": 40,
+            "usedMB": 278.17
+          }
+        ],
+        "growthMB": 118.39
+      },
+      "fatal": false,
+      "endTick": 2590,
+      "top20HeavyFrames": [
+        {
+          "tSec": 0.241,
+          "dtMs": 66.7,
+          "workMs": 0.8,
+          "stateAgeMs": 240.7,
+          "tickBefore": -1,
+          "tickAfter": 30,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "loading",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": "restore",
+          "mod640": false
+        },
+        {
+          "tSec": 0.235,
+          "dtMs": 16.6,
+          "workMs": 69.8,
+          "stateAgeMs": 235.4,
+          "tickBefore": -1,
+          "tickAfter": 30,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "loading",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": "restore",
+          "mod640": false
+        }
+      ],
+      "heavyFrameTrace": [
+        {
+          "tSec": 0.355,
+          "freezeSpanMs": 355.5,
+          "tickBefore": 52,
+          "tickAfter": 58,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 21.7,
+          "wkLastBytes": 15577,
+          "wkMaxBytes": 63389,
+          "wkMsgs": 2,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.951,
+          "freezeSpanMs": 177.1,
+          "tickBefore": 2383,
+          "tickAfter": 2384,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 14.8,
+          "wkLastBytes": 227151,
+          "wkMaxBytes": 272984,
+          "wkMsgs": 2122,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 14.591,
+          "freezeSpanMs": 155.3,
+          "tickBefore": 960,
+          "tickAfter": 961,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 142,
+          "wkLastBytes": 205124,
+          "wkMaxBytes": 205124,
+          "wkMsgs": 840,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 24.909,
+          "freezeSpanMs": 153.1,
+          "tickBefore": 1617,
+          "tickAfter": 1618,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 9,
+          "wkLastBytes": 204330,
+          "wkMaxBytes": 263019,
+          "wkMsgs": 1444,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 12.839,
+          "freezeSpanMs": 87.2,
+          "tickBefore": 853,
+          "tickAfter": 854,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.7,
+          "wkLastBytes": 15570,
+          "wkMaxBytes": 63391,
+          "wkMsgs": 745,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 29.626,
+          "freezeSpanMs": 82.6,
+          "tickBefore": 1920,
+          "tickAfter": 1921,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 76.2,
+          "wkLastBytes": 215922,
+          "wkMaxBytes": 264545,
+          "wkMsgs": 1717,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 39.694,
+          "freezeSpanMs": 82.4,
+          "tickBefore": 2560,
+          "tickAfter": 2561,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 78.9,
+          "wkLastBytes": 240153,
+          "wkMaxBytes": 301165,
+          "wkMsgs": 2274,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 19.558,
+          "freezeSpanMs": 68.6,
+          "tickBefore": 1280,
+          "tickAfter": 1281,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 59.9,
+          "wkLastBytes": 208267,
+          "wkMaxBytes": 258706,
+          "wkMsgs": 1131,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 37.008,
+          "freezeSpanMs": 56.8,
+          "tickBefore": 2384,
+          "tickAfter": 2391,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 55.2,
+          "wkLastBytes": 219235,
+          "wkMaxBytes": 272984,
+          "wkMsgs": 2123,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 24.96,
+          "freezeSpanMs": 51.1,
+          "tickBefore": 1618,
+          "tickAfter": 1625,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 44.5,
+          "wkLastBytes": 203259,
+          "wkMaxBytes": 263019,
+          "wkMsgs": 1445,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 9.486,
+          "freezeSpanMs": 49.8,
+          "tickBefore": 640,
+          "tickAfter": 641,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 33.4,
+          "wkLastBytes": 15573,
+          "wkMaxBytes": 63391,
+          "wkMsgs": 548,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.571,
+          "freezeSpanMs": 47.2,
+          "tickBefore": 2239,
+          "tickAfter": 2240,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 39.2,
+          "wkLastBytes": 230004,
+          "wkMaxBytes": 272984,
+          "wkMsgs": 1999,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 14.636,
+          "freezeSpanMs": 45.1,
+          "tickBefore": 961,
+          "tickAfter": 968,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 34.7,
+          "wkLastBytes": 189608,
+          "wkMaxBytes": 205124,
+          "wkMsgs": 841,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 29.671,
+          "freezeSpanMs": 44.5,
+          "tickBefore": 1921,
+          "tickAfter": 1927,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 38.4,
+          "wkLastBytes": 216473,
+          "wkMaxBytes": 264545,
+          "wkMsgs": 1718,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 30.926,
+          "freezeSpanMs": 39.7,
+          "tickBefore": 2006,
+          "tickAfter": 2008,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 26.8,
+          "wkLastBytes": 221026,
+          "wkMaxBytes": 272831,
+          "wkMsgs": 1789,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 14.042,
+          "freezeSpanMs": 39.4,
+          "tickBefore": 931,
+          "tickAfter": 934,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 26.8,
+          "wkLastBytes": 37771,
+          "wkMaxBytes": 63391,
+          "wkMsgs": 815,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 37.657,
+          "freezeSpanMs": 37.9,
+          "tickBefore": 2432,
+          "tickAfter": 2434,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 24.4,
+          "wkLastBytes": 240167,
+          "wkMaxBytes": 272984,
+          "wkMsgs": 2157,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 39.73,
+          "freezeSpanMs": 35.9,
+          "tickBefore": 2561,
+          "tickAfter": 2567,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 31.7,
+          "wkLastBytes": 236726,
+          "wkMaxBytes": 301165,
+          "wkMsgs": 2275,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 29.342,
+          "freezeSpanMs": 35.2,
+          "tickBefore": 1905,
+          "tickAfter": 1906,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 27.7,
+          "wkLastBytes": 216782,
+          "wkMaxBytes": 264545,
+          "wkMsgs": 1704,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.638,
+          "freezeSpanMs": 35.2,
+          "tickBefore": 2243,
+          "tickAfter": 2246,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 22.8,
+          "wkLastBytes": 216416,
+          "wkMaxBytes": 272984,
+          "wkMsgs": 2001,
+          "lastCmdSent": "adv"
+        }
+      ]
+    },
+    {
+      "map": "mirage",
+      "mode": "main-2d",
+      "url": "http://127.0.0.1:8081/mirage-radar.html?worker=0",
+      "durationSec": 40,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2649,
+      "liveFrames": 0,
+      "avgFps": 66.1,
+      "low1Fps": 22.9,
+      "low01Fps": 7.5,
+      "frameTimeMs": {
+        "avg": 15.14,
+        "p1Avg": 43.64,
+        "p01Avg": 133.4,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 83.4,
+        "max": 150.1
+      },
+      "rafWorkMs": {
+        "avg": 3.76,
+        "p95": 9.6,
+        "p99": 15.1,
+        "max": 111.7
+      },
+      "thresholds": {
+        "over16": 1473,
+        "over25": 17,
+        "over33": 10,
+        "over50": 6,
+        "over100": 3,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 0,
+        "staleTickPct": 0,
+        "maxStaleTickRun": 0,
+        "maxTickJump": 0,
+        "motionJitter": {
+          "jump1": 0,
+          "jump2": 0,
+          "jump3plus": 0
+        },
+        "stateAgeMs": {
+          "avg": 18300.1,
+          "p95": 37822.2,
+          "p99": 39656.5,
+          "max": 40111.4
+        },
+        "freezeSpans": {
+          "maxMs": 0,
+          "over33": 0,
+          "over50": 0,
+          "over100": 0,
+          "over200": 0
+        },
+        "phaseStats": {
+          "freeze": {
+            "frames": 1136,
+            "avgFps": 79.6,
+            "low1Fps": 43.8,
+            "low01Fps": 20,
+            "p99Ms": 16.8,
+            "maxDtMs": 50,
+            "over33": 1,
+            "over50": 0,
+            "maxWorkMs": 33
+          },
+          "live": {
+            "frames": 1513,
+            "avgFps": 58.5,
+            "low1Fps": 17,
+            "low01Fps": 6.7,
+            "p99Ms": 16.8,
+            "maxDtMs": 150.1,
+            "over33": 9,
+            "over50": 6,
+            "maxWorkMs": 111.7
+          }
+        },
+        "simRealDriftMs": null
+      },
+      "wkStat": null,
+      "webglInfo": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Google)",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "hardwareAccelerated": false
+      },
+      "d3Stats": null,
+      "frameBreakdown": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 175.28
+          },
+          {
+            "t": 5,
+            "usedMB": 117.51
+          },
+          {
+            "t": 10,
+            "usedMB": 122.9
+          },
+          {
+            "t": 15,
+            "usedMB": 148.03
+          },
+          {
+            "t": 20,
+            "usedMB": 192.18
+          },
+          {
+            "t": 25,
+            "usedMB": 220.43
+          },
+          {
+            "t": 30,
+            "usedMB": 188.96
+          },
+          {
+            "t": 35,
+            "usedMB": 216.66
+          },
+          {
+            "t": 40,
+            "usedMB": 294.16
+          }
+        ],
+        "growthMB": 118.88
+      },
+      "fatal": false,
+      "endTick": 2608,
+      "top20HeavyFrames": [
+        {
+          "tSec": 37.088,
+          "dtMs": 150.1,
+          "workMs": 46.8,
+          "stateAgeMs": 37088.4,
+          "tickBefore": -1,
+          "tickAfter": 2405,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 25.04,
+          "dtMs": 116.7,
+          "workMs": 29.6,
+          "stateAgeMs": 25040,
+          "tickBefore": -1,
+          "tickAfter": 1638,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 14.41,
+          "dtMs": 100.1,
+          "workMs": 25.8,
+          "stateAgeMs": 14410.2,
+          "tickBefore": -1,
+          "tickAfter": 950,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 39.456,
+          "dtMs": 83.4,
+          "workMs": 21.3,
+          "stateAgeMs": 39456.5,
+          "tickBefore": -1,
+          "tickAfter": 2560,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": true
+        },
+        {
+          "tSec": 19.348,
+          "dtMs": 66.7,
+          "workMs": 11.2,
+          "stateAgeMs": 19348,
+          "tickBefore": -1,
+          "tickAfter": 1270,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 29.4,
+          "dtMs": 66.7,
+          "workMs": 21.7,
+          "stateAgeMs": 29399.7,
+          "tickBefore": -1,
+          "tickAfter": 1907,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 11.951,
+          "dtMs": 50,
+          "workMs": 0.5,
+          "stateAgeMs": 11950.9,
+          "tickBefore": -1,
+          "tickAfter": 805,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 37.113,
+          "dtMs": 49.9,
+          "workMs": 20,
+          "stateAgeMs": 37112.6,
+          "tickBefore": -1,
+          "tickAfter": 2405,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 29.113,
+          "dtMs": 33.4,
+          "workMs": 11.5,
+          "stateAgeMs": 29113.4,
+          "tickBefore": -1,
+          "tickAfter": 1907,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 37.134,
+          "dtMs": 33.4,
+          "workMs": 15.6,
+          "stateAgeMs": 37134.1,
+          "tickBefore": -1,
+          "tickAfter": 2416,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 0.032,
+          "dtMs": 33.3,
+          "workMs": 6.8,
+          "stateAgeMs": 31.7,
+          "tickBefore": -1,
+          "tickAfter": 38,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 9.307,
+          "dtMs": 33.3,
+          "workMs": 0.1,
+          "stateAgeMs": 9306.8,
+          "tickBefore": -1,
+          "tickAfter": 629,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 14.424,
+          "dtMs": 33.3,
+          "workMs": 10.3,
+          "stateAgeMs": 14423.9,
+          "tickBefore": -1,
+          "tickAfter": 967,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 18.309,
+          "dtMs": 33.3,
+          "workMs": 5.3,
+          "stateAgeMs": 18308.7,
+          "tickBefore": -1,
+          "tickAfter": 1205,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 25.057,
+          "dtMs": 33.3,
+          "workMs": 13.3,
+          "stateAgeMs": 25057.2,
+          "tickBefore": -1,
+          "tickAfter": 1638,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 29.418,
+          "dtMs": 33.3,
+          "workMs": 14.8,
+          "stateAgeMs": 29418,
+          "tickBefore": -1,
+          "tickAfter": 1926,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 34.342,
+          "dtMs": 33.3,
+          "workMs": 15.3,
+          "stateAgeMs": 34341.8,
+          "tickBefore": -1,
+          "tickAfter": 2228,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 18.298,
+          "dtMs": 16.7,
+          "workMs": 29.7,
+          "stateAgeMs": 18298.4,
+          "tickBefore": -1,
+          "tickAfter": 1205,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 29.374,
+          "dtMs": 16.7,
+          "workMs": 72.2,
+          "stateAgeMs": 29374,
+          "tickBefore": -1,
+          "tickAfter": 1907,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 30.79,
+          "dtMs": 16.7,
+          "workMs": 21.3,
+          "stateAgeMs": 30789.9,
+          "tickBefore": -1,
+          "tickAfter": 2004,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        }
+      ],
+      "heavyFrameTrace": []
+    },
+    {
+      "map": "mirage",
+      "mode": "worker-3d",
+      "url": "http://127.0.0.1:8081/mirage-radar.html?worker=1",
+      "durationSec": 40,
+      "preliminary": true,
+      "errs": [],
+      "frames": 179,
+      "liveFrames": 179,
+      "avgFps": 4.4,
+      "low1Fps": 2.9,
+      "low01Fps": 2.9,
+      "frameTimeMs": {
+        "avg": 227.92,
+        "p1Avg": 350,
+        "p01Avg": 350,
+        "p95": 300,
+        "p99": 316.8,
+        "p999": 333.3,
+        "max": 350
+      },
+      "rafWorkMs": {
+        "avg": 1.14,
+        "p95": 2.3,
+        "p99": 3,
+        "max": 7.8
+      },
+      "thresholds": {
+        "over16": 160,
+        "over25": 160,
+        "over33": 160,
+        "over50": 160,
+        "over100": 160,
+        "over200": 146
+      },
+      "smoothness": {
+        "staleTickFrames": 20,
+        "staleTickPct": 11.17,
+        "maxStaleTickRun": 1,
+        "maxTickJump": 7,
+        "motionJitter": {
+          "jump1": 0,
+          "jump2": 0,
+          "jump3plus": 159
+        },
+        "stateAgeMs": {
+          "avg": 3.45,
+          "p95": 3.5,
+          "p99": 8.2,
+          "max": 298.4
+        },
+        "freezeSpans": {
+          "maxMs": 569.2,
+          "over33": 159,
+          "over50": 159,
+          "over100": 159,
+          "over200": 147
+        },
+        "phaseStats": {
+          "freeze": {
+            "frames": 156,
+            "avgFps": 4.3,
+            "low1Fps": 2.9,
+            "low01Fps": 2.9,
+            "p99Ms": 316.8,
+            "maxDtMs": 350,
+            "over33": 138,
+            "over50": 138,
+            "maxWorkMs": 7.8
+          },
+          "live": {
+            "frames": 23,
+            "avgFps": 4.8,
+            "low1Fps": 3.3,
+            "low01Fps": 3.3,
+            "p99Ms": 283.3,
+            "maxDtMs": 300,
+            "over33": 22,
+            "over50": 22,
+            "maxWorkMs": 3.5
+          }
+        },
+        "simRealDriftMs": 25070.2
+      },
+      "wkStat": {
+        "msgs": 159,
+        "avgEncMs": 15.959,
+        "maxEncMs": 382.4,
+        "over16": 55,
+        "over33": 24,
+        "over50": 8,
+        "avgBytes": 44141,
+        "maxBytes": 252995
+      },
+      "webglInfo": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Google)",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "hardwareAccelerated": false
+      },
+      "d3Stats": null,
+      "frameBreakdown": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 201.97
+          },
+          {
+            "t": 5,
+            "usedMB": 206.01
+          },
+          {
+            "t": 10,
+            "usedMB": 218.42
+          },
+          {
+            "t": 15,
+            "usedMB": 231.76
+          },
+          {
+            "t": 20,
+            "usedMB": 236.76
+          },
+          {
+            "t": 25,
+            "usedMB": 132.64
+          },
+          {
+            "t": 30,
+            "usedMB": 137.25
+          },
+          {
+            "t": 35,
+            "usedMB": 163.67
+          },
+          {
+            "t": 40,
+            "usedMB": 138.24
+          }
+        ],
+        "growthMB": -63.73
+      },
+      "fatal": false,
+      "endTick": 1099,
+      "top20HeavyFrames": [
+        {
+          "tSec": 34.916,
+          "dtMs": 350,
+          "workMs": 0.8,
+          "stateAgeMs": 1.1,
+          "tickBefore": 933,
+          "tickAfter": 939,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 72.8,
+          "wkLastBytes": 37769,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 134,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 0.912,
+          "dtMs": 333.3,
+          "workMs": 1.1,
+          "stateAgeMs": 1.3,
+          "tickBefore": 95,
+          "tickAfter": 101,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 46.7,
+          "wkLastBytes": 15576,
+          "wkMaxBytes": 15576,
+          "wkMsgs": 3,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 34.014,
+          "dtMs": 316.8,
+          "workMs": 1.2,
+          "stateAgeMs": 1.4,
+          "tickBefore": 914,
+          "tickAfter": 920,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1,
+          "wkLastBytes": 15561,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 131,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 3.904,
+          "dtMs": 316.7,
+          "workMs": 1,
+          "stateAgeMs": 1.6,
+          "tickBefore": 159,
+          "tickAfter": 165,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 33.3,
+          "wkLastBytes": 15574,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 13,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 29.13,
+          "dtMs": 316.7,
+          "workMs": 1.1,
+          "stateAgeMs": 1.4,
+          "tickBefore": 799,
+          "tickAfter": 805,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.9,
+          "wkLastBytes": 15567,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 113,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 3.584,
+          "dtMs": 316.6,
+          "workMs": 0,
+          "stateAgeMs": 0.5,
+          "tickBefore": 152,
+          "tickAfter": 159,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 26.4,
+          "wkLastBytes": 15577,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 12,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 36.044,
+          "dtMs": 316.6,
+          "workMs": 0.8,
+          "stateAgeMs": 298.4,
+          "tickBefore": 959,
+          "tickAfter": 959,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1.8,
+          "wkLastBytes": 74638,
+          "wkMaxBytes": 74638,
+          "wkMsgs": 137,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 4.497,
+          "dtMs": 300.1,
+          "workMs": 1.3,
+          "stateAgeMs": 1.5,
+          "tickBefore": 171,
+          "tickAfter": 178,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 31.7,
+          "wkLastBytes": 15575,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 15,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 5.385,
+          "dtMs": 300.1,
+          "workMs": 0,
+          "stateAgeMs": 0.7,
+          "tickBefore": 191,
+          "tickAfter": 197,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 29.7,
+          "wkLastBytes": 15577,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 18,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 1.226,
+          "dtMs": 300,
+          "workMs": 1.7,
+          "stateAgeMs": 1.9,
+          "tickBefore": 101,
+          "tickAfter": 107,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 25.6,
+          "wkLastBytes": 15576,
+          "wkMaxBytes": 15576,
+          "wkMsgs": 4,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 1.805,
+          "dtMs": 300,
+          "workMs": 0,
+          "stateAgeMs": 0.4,
+          "tickBefore": 114,
+          "tickAfter": 120,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 25.5,
+          "wkLastBytes": 15573,
+          "wkMaxBytes": 15576,
+          "wkMsgs": 6,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 2.383,
+          "dtMs": 300,
+          "workMs": 2.6,
+          "stateAgeMs": 2.8,
+          "tickBefore": 127,
+          "tickAfter": 133,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 28,
+          "wkLastBytes": 15578,
+          "wkMaxBytes": 15578,
+          "wkMsgs": 8,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 2.97,
+          "dtMs": 300,
+          "workMs": 2,
+          "stateAgeMs": 2.4,
+          "tickBefore": 139,
+          "tickAfter": 146,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 32.9,
+          "wkLastBytes": 15577,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 10,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 3.274,
+          "dtMs": 300,
+          "workMs": 0.1,
+          "stateAgeMs": 0.4,
+          "tickBefore": 146,
+          "tickAfter": 152,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 18.6,
+          "wkLastBytes": 15574,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 11,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 4.804,
+          "dtMs": 300,
+          "workMs": 3,
+          "stateAgeMs": 3.3,
+          "tickBefore": 178,
+          "tickAfter": 184,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 28.8,
+          "wkLastBytes": 15574,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 16,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 5.964,
+          "dtMs": 300,
+          "workMs": 1,
+          "stateAgeMs": 1.5,
+          "tickBefore": 203,
+          "tickAfter": 210,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 33.6,
+          "wkLastBytes": 15581,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 20,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 27.717,
+          "dtMs": 300,
+          "workMs": 1.1,
+          "stateAgeMs": 1.2,
+          "tickBefore": 767,
+          "tickAfter": 773,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15566,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 108,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 36.905,
+          "dtMs": 300,
+          "workMs": 0.9,
+          "stateAgeMs": 22.5,
+          "tickBefore": 971,
+          "tickAfter": 978,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 43.1,
+          "wkLastBytes": 195503,
+          "wkMaxBytes": 210418,
+          "wkMsgs": 140,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 0.591,
+          "dtMs": 299.9,
+          "workMs": 0.9,
+          "stateAgeMs": 1.4,
+          "tickBefore": 88,
+          "tickAfter": 95,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 42.4,
+          "wkLastBytes": 15575,
+          "wkMaxBytes": 15575,
+          "wkMsgs": 2,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 4.208,
+          "dtMs": 299.9,
+          "workMs": 1.1,
+          "stateAgeMs": 1.4,
+          "tickBefore": 165,
+          "tickAfter": 171,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 32.3,
+          "wkLastBytes": 15574,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 14,
+          "lastCmdSent": "adv",
+          "mod640": false
+        }
+      ],
+      "heavyFrameTrace": [
+        {
+          "tSec": 36.315,
+          "freezeSpanMs": 569.2,
+          "tickBefore": 959,
+          "tickAfter": 965,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 382.4,
+          "wkLastBytes": 210418,
+          "wkMaxBytes": 210418,
+          "wkMsgs": 138,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.915,
+          "freezeSpanMs": 340.7,
+          "tickBefore": 933,
+          "tickAfter": 939,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 72.8,
+          "wkLastBytes": 37769,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 134,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 0.911,
+          "freezeSpanMs": 322,
+          "tickBefore": 95,
+          "tickAfter": 101,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 46.7,
+          "wkLastBytes": 15576,
+          "wkMaxBytes": 15576,
+          "wkMsgs": 3,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.012,
+          "freezeSpanMs": 319,
+          "tickBefore": 914,
+          "tickAfter": 920,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1,
+          "wkLastBytes": 15561,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 131,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 3.902,
+          "freezeSpanMs": 318.5,
+          "tickBefore": 159,
+          "tickAfter": 165,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 33.3,
+          "wkLastBytes": 15574,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 13,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 29.129,
+          "freezeSpanMs": 317.9,
+          "tickBefore": 799,
+          "tickAfter": 805,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.9,
+          "wkLastBytes": 15567,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 113,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 1.224,
+          "freezeSpanMs": 312.4,
+          "tickBefore": 101,
+          "tickAfter": 107,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 25.6,
+          "wkLastBytes": 15576,
+          "wkMaxBytes": 15576,
+          "wkMsgs": 4,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 3.584,
+          "freezeSpanMs": 309.9,
+          "tickBefore": 152,
+          "tickAfter": 159,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 26.4,
+          "wkLastBytes": 15577,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 12,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 3.274,
+          "freezeSpanMs": 306.1,
+          "tickBefore": 146,
+          "tickAfter": 152,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 18.6,
+          "wkLastBytes": 15574,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 11,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 4.8,
+          "freezeSpanMs": 304.6,
+          "tickBefore": 178,
+          "tickAfter": 184,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 28.8,
+          "wkLastBytes": 15574,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 16,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 4.207,
+          "freezeSpanMs": 304.5,
+          "tickBefore": 165,
+          "tickAfter": 171,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 32.3,
+          "wkLastBytes": 15574,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 14,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 2.968,
+          "freezeSpanMs": 303.4,
+          "tickBefore": 139,
+          "tickAfter": 146,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 32.9,
+          "wkLastBytes": 15577,
+          "wkMaxBytes": 15582,
+          "wkMsgs": 10,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 27.716,
+          "freezeSpanMs": 302.8,
+          "tickBefore": 767,
+          "tickAfter": 773,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15566,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 108,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 0.589,
+          "freezeSpanMs": 300.8,
+          "tickBefore": 88,
+          "tickAfter": 95,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 42.4,
+          "wkLastBytes": 15575,
+          "wkMaxBytes": 15575,
+          "wkMsgs": 2,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 5.963,
+          "freezeSpanMs": 297.7,
+          "tickBefore": 203,
+          "tickAfter": 210,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 33.6,
+          "wkLastBytes": 15581,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 20,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 6.258,
+          "freezeSpanMs": 295.4,
+          "tickBefore": 210,
+          "tickAfter": 216,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 30.2,
+          "wkLastBytes": 15580,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 21,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 1.804,
+          "freezeSpanMs": 295.3,
+          "tickBefore": 114,
+          "tickAfter": 120,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 25.5,
+          "wkLastBytes": 15573,
+          "wkMaxBytes": 15576,
+          "wkMsgs": 6,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.609,
+          "freezeSpanMs": 294.7,
+          "tickBefore": 965,
+          "tickAfter": 971,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 36.6,
+          "wkLastBytes": 189703,
+          "wkMaxBytes": 210418,
+          "wkMsgs": 139,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 5.093,
+          "freezeSpanMs": 292.9,
+          "tickBefore": 184,
+          "tickAfter": 191,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 26.7,
+          "wkLastBytes": 63388,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 17,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 5.385,
+          "freezeSpanMs": 291.4,
+          "tickBefore": 191,
+          "tickAfter": 197,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 29.7,
+          "wkLastBytes": 15577,
+          "wkMaxBytes": 63388,
+          "wkMsgs": 18,
+          "lastCmdSent": "adv"
+        }
+      ]
+    },
+    {
+      "map": "mirage",
+      "mode": "worker-diag",
+      "url": "http://127.0.0.1:8081/mirage-radar.html?worker=1",
+      "durationSec": 40,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2694,
+      "liveFrames": 2694,
+      "avgFps": 67.2,
+      "low1Fps": 59.5,
+      "low01Fps": 59.5,
+      "frameTimeMs": {
+        "avg": 14.87,
+        "p1Avg": 16.8,
+        "p01Avg": 16.8,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 16.8,
+        "max": 16.8
+      },
+      "rafWorkMs": {
+        "avg": 0.73,
+        "p95": 1.3,
+        "p99": 1.8,
+        "max": 4.9
+      },
+      "thresholds": {
+        "over16": 1485,
+        "over25": 0,
+        "over33": 0,
+        "over50": 0,
+        "over100": 0,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 381,
+        "staleTickPct": 14.14,
+        "maxStaleTickRun": 9,
+        "maxTickJump": 7,
+        "motionJitter": {
+          "jump1": 2103,
+          "jump2": 193,
+          "jump3plus": 17
+        },
+        "stateAgeMs": {
+          "avg": 11.95,
+          "p95": 14.2,
+          "p99": 46.4,
+          "max": 173.6
+        },
+        "freezeSpans": {
+          "maxMs": 179,
+          "over33": 23,
+          "over50": 9,
+          "over100": 3,
+          "over200": 0
+        },
+        "phaseStats": {
+          "freeze": {
+            "frames": 1126,
+            "avgFps": 80.8,
+            "low1Fps": 59.5,
+            "low01Fps": 59.5,
+            "p99Ms": 16.8,
+            "maxDtMs": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "maxWorkMs": 2.2
+          },
+          "live": {
+            "frames": 1568,
+            "avgFps": 60,
+            "low1Fps": 59.5,
+            "low01Fps": 59.5,
+            "p99Ms": 16.8,
+            "maxDtMs": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "maxWorkMs": 4.9
+          }
+        },
+        "simRealDriftMs": 118.5
+      },
+      "wkStat": {
+        "msgs": 2313,
+        "avgEncMs": 6.089,
+        "maxEncMs": 131.3,
+        "over16": 52,
+        "over33": 7,
+        "over50": 4,
+        "avgBytes": 156974,
+        "maxBytes": 327467
+      },
+      "webglInfo": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Google)",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "hardwareAccelerated": false
+      },
+      "d3Stats": null,
+      "frameBreakdown": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 168.39
+          },
+          {
+            "t": 5,
+            "usedMB": 130.09
+          },
+          {
+            "t": 10,
+            "usedMB": 148.4
+          },
+          {
+            "t": 15,
+            "usedMB": 135.72
+          },
+          {
+            "t": 20,
+            "usedMB": 196.82
+          },
+          {
+            "t": 25,
+            "usedMB": 150.71
+          },
+          {
+            "t": 30,
+            "usedMB": 186.7
+          },
+          {
+            "t": 35,
+            "usedMB": 249.92
+          },
+          {
+            "t": 40,
+            "usedMB": 320.58
+          }
+        ],
+        "growthMB": 152.19
+      },
+      "fatal": false,
+      "endTick": 2623,
+      "top20HeavyFrames": [],
+      "heavyFrameTrace": [
+        {
+          "tSec": 36.617,
+          "freezeSpanMs": 179,
+          "tickBefore": 2395,
+          "tickAfter": 2396,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 20.9,
+          "wkLastBytes": 247176,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 2122,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 14.08,
+          "freezeSpanMs": 144.8,
+          "tickBefore": 960,
+          "tickAfter": 961,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 131.3,
+          "wkLastBytes": 209002,
+          "wkMaxBytes": 209002,
+          "wkMsgs": 831,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 24.58,
+          "freezeSpanMs": 141.4,
+          "tickBefore": 1630,
+          "tickAfter": 1631,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 13.3,
+          "wkLastBytes": 220514,
+          "wkMaxBytes": 279137,
+          "wkMsgs": 1448,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 39.161,
+          "freezeSpanMs": 81.5,
+          "tickBefore": 2560,
+          "tickAfter": 2561,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 78.9,
+          "wkLastBytes": 269336,
+          "wkMaxBytes": 327467,
+          "wkMsgs": 2260,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 29.086,
+          "freezeSpanMs": 75.4,
+          "tickBefore": 1920,
+          "tickAfter": 1921,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 69.3,
+          "wkLastBytes": 240048,
+          "wkMaxBytes": 292484,
+          "wkMsgs": 1711,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 12.51,
+          "freezeSpanMs": 74.1,
+          "tickBefore": 864,
+          "tickAfter": 865,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.7,
+          "wkLastBytes": 15572,
+          "wkMaxBytes": 63389,
+          "wkMsgs": 746,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 19.041,
+          "freezeSpanMs": 68.8,
+          "tickBefore": 1280,
+          "tickAfter": 1281,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 58.2,
+          "wkLastBytes": 220514,
+          "wkMaxBytes": 270278,
+          "wkMsgs": 1123,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.67,
+          "freezeSpanMs": 52.9,
+          "tickBefore": 2396,
+          "tickAfter": 2403,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 48.3,
+          "wkLastBytes": 260389,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 2123,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 8.987,
+          "freezeSpanMs": 50.7,
+          "tickBefore": 640,
+          "tickAfter": 641,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 33.6,
+          "wkLastBytes": 15571,
+          "wkMaxBytes": 63389,
+          "wkMsgs": 538,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.037,
+          "freezeSpanMs": 46,
+          "tickBefore": 2239,
+          "tickAfter": 2240,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 38.7,
+          "wkLastBytes": 255541,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 1994,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 29.128,
+          "freezeSpanMs": 42.4,
+          "tickBefore": 1921,
+          "tickAfter": 1926,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 29.6,
+          "wkLastBytes": 240844,
+          "wkMaxBytes": 292484,
+          "wkMsgs": 1712,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.26,
+          "freezeSpanMs": 39.3,
+          "tickBefore": 2252,
+          "tickAfter": 2255,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 28.1,
+          "wkLastBytes": 245208,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 2004,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.709,
+          "freezeSpanMs": 38.2,
+          "tickBefore": 2403,
+          "tickAfter": 2407,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 26.6,
+          "wkLastBytes": 246316,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 2124,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 30.421,
+          "freezeSpanMs": 34.7,
+          "tickBefore": 2007,
+          "tickAfter": 2009,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 18.5,
+          "wkLastBytes": 255506,
+          "wkMaxBytes": 303708,
+          "wkMsgs": 1785,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 33.02,
+          "freezeSpanMs": 34.6,
+          "tickBefore": 2174,
+          "tickAfter": 2176,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 19.8,
+          "wkLastBytes": 266832,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 1935,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 28.808,
+          "freezeSpanMs": 34.4,
+          "tickBefore": 1905,
+          "tickAfter": 1906,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 25.9,
+          "wkLastBytes": 242646,
+          "wkMaxBytes": 292484,
+          "wkMsgs": 1698,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.038,
+          "freezeSpanMs": 34,
+          "tickBefore": 2367,
+          "tickAfter": 2369,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 21,
+          "wkLastBytes": 252103,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 2098,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.505,
+          "freezeSpanMs": 33.9,
+          "tickBefore": 2268,
+          "tickAfter": 2271,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 19.8,
+          "wkLastBytes": 237775,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 2016,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.004,
+          "freezeSpanMs": 33.9,
+          "tickBefore": 2364,
+          "tickAfter": 2367,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 21.7,
+          "wkLastBytes": 295574,
+          "wkMaxBytes": 306842,
+          "wkMsgs": 2097,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 24.614,
+          "freezeSpanMs": 33.8,
+          "tickBefore": 1631,
+          "tickAfter": 1637,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 29.8,
+          "wkLastBytes": 226404,
+          "wkMaxBytes": 279137,
+          "wkMsgs": 1449,
+          "lastCmdSent": "adv"
+        }
+      ]
+    },
+    {
+      "map": "ancient",
+      "mode": "worker-2d",
+      "url": "http://127.0.0.1:8081/ancient-radar.html?worker=1",
+      "durationSec": 40,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2775,
+      "liveFrames": 2753,
+      "avgFps": 69.2,
+      "low1Fps": 48.8,
+      "low01Fps": 17.2,
+      "frameTimeMs": {
+        "avg": 14.46,
+        "p1Avg": 20.49,
+        "p01Avg": 58.25,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 16.8,
+        "max": 66.6
+      },
+      "rafWorkMs": {
+        "avg": 0.61,
+        "p95": 1.1,
+        "p99": 2,
+        "max": 48.9
+      },
+      "thresholds": {
+        "over16": 1482,
+        "over25": 3,
+        "over33": 3,
+        "over50": 1,
+        "over100": 0,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 513,
+        "staleTickPct": 18.63,
+        "maxStaleTickRun": 19,
+        "maxTickJump": 6,
+        "motionJitter": {
+          "jump1": 1992,
+          "jump2": 215,
+          "jump3plus": 32
+        },
+        "stateAgeMs": {
+          "avg": 14.82,
+          "p95": 26,
+          "p99": 96.3,
+          "max": 408.8
+        },
+        "freezeSpans": {
+          "maxMs": 412,
+          "over33": 51,
+          "over50": 14,
+          "over100": 4,
+          "over200": 1
+        },
+        "phaseStats": {
+          "loading": {
+            "frames": 22,
+            "avgFps": 48.9,
+            "low1Fps": 15,
+            "low01Fps": 15,
+            "p99Ms": 49.9,
+            "maxDtMs": 66.6,
+            "over33": 3,
+            "over50": 1,
+            "maxWorkMs": 48.9
+          },
+          "freeze": {
+            "frames": 1083,
+            "avgFps": 77.8,
+            "low1Fps": 59.5,
+            "low01Fps": 59.5,
+            "p99Ms": 16.8,
+            "maxDtMs": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "maxWorkMs": 1.6
+          },
+          "live": {
+            "frames": 1670,
+            "avgFps": 64.8,
+            "low1Fps": 59.5,
+            "low01Fps": 59.5,
+            "p99Ms": 16.8,
+            "maxDtMs": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "maxWorkMs": 3.8
+          }
+        },
+        "simRealDriftMs": 428
+      },
+      "wkStat": {
+        "msgs": 2241,
+        "avgEncMs": 5.707,
+        "maxEncMs": 129.6,
+        "over16": 95,
+        "over33": 15,
+        "over50": 5,
+        "avgBytes": 135390,
+        "maxBytes": 278633
+      },
+      "webglInfo": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Google)",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "hardwareAccelerated": false
+      },
+      "d3Stats": null,
+      "frameBreakdown": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 208.15
+          },
+          {
+            "t": 5,
+            "usedMB": 175.65
+          },
+          {
+            "t": 10,
+            "usedMB": 194.47
+          },
+          {
+            "t": 15,
+            "usedMB": 209.04
+          },
+          {
+            "t": 20,
+            "usedMB": 212.96
+          },
+          {
+            "t": 25,
+            "usedMB": 298.33
+          },
+          {
+            "t": 30,
+            "usedMB": 254.65
+          },
+          {
+            "t": 35,
+            "usedMB": 302.33
+          },
+          {
+            "t": 40,
+            "usedMB": 334.98
+          }
+        ],
+        "growthMB": 126.83
+      },
+      "fatal": false,
+      "endTick": 2602,
+      "top20HeavyFrames": [
+        {
+          "tSec": 0.02,
+          "dtMs": 66.6,
+          "workMs": 13.1,
+          "stateAgeMs": 20.3,
+          "tickBefore": -1,
+          "tickAfter": 38,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "loading",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": "boot",
+          "mod640": false
+        },
+        {
+          "tSec": 0.327,
+          "dtMs": 49.9,
+          "workMs": 0.5,
+          "stateAgeMs": 327.1,
+          "tickBefore": -1,
+          "tickAfter": 54,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "loading",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": "restore",
+          "mod640": false
+        },
+        {
+          "tSec": 0.034,
+          "dtMs": 33.4,
+          "workMs": 9.1,
+          "stateAgeMs": 33.8,
+          "tickBefore": -1,
+          "tickAfter": 38,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "loading",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": "boot",
+          "mod640": false
+        },
+        {
+          "tSec": 0.324,
+          "dtMs": 16.7,
+          "workMs": 48.9,
+          "stateAgeMs": 323.5,
+          "tickBefore": -1,
+          "tickAfter": 54,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "loading",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": "restore",
+          "mod640": false
+        }
+      ],
+      "heavyFrameTrace": [
+        {
+          "tSec": 0.412,
+          "freezeSpanMs": 412,
+          "tickBefore": 65,
+          "tickAfter": 71,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 18.7,
+          "wkLastBytes": 15598,
+          "wkMaxBytes": 51591,
+          "wkMsgs": 2,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 38.107,
+          "freezeSpanMs": 176.1,
+          "tickBefore": 2469,
+          "tickAfter": 2471,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 13.6,
+          "wkLastBytes": 211003,
+          "wkMaxBytes": 262588,
+          "wkMsgs": 2149,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 14.438,
+          "freezeSpanMs": 142.5,
+          "tickBefore": 960,
+          "tickAfter": 962,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 129.6,
+          "wkLastBytes": 222402,
+          "wkMaxBytes": 222402,
+          "wkMsgs": 832,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 25.022,
+          "freezeSpanMs": 123.6,
+          "tickBefore": 1637,
+          "tickAfter": 1638,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 7.1,
+          "wkLastBytes": 206653,
+          "wkMaxBytes": 253983,
+          "wkMsgs": 1453,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 39.529,
+          "freezeSpanMs": 97.7,
+          "tickBefore": 2561,
+          "tickAfter": 2563,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 85,
+          "wkLastBytes": 222227,
+          "wkMaxBytes": 278633,
+          "wkMsgs": 2212,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 29.435,
+          "freezeSpanMs": 69.1,
+          "tickBefore": 1921,
+          "tickAfter": 1923,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 59.3,
+          "wkLastBytes": 202269,
+          "wkMaxBytes": 254359,
+          "wkMsgs": 1706,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.873,
+          "freezeSpanMs": 59.6,
+          "tickBefore": 2397,
+          "tickAfter": 2399,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 48.8,
+          "wkLastBytes": 211989,
+          "wkMaxBytes": 262588,
+          "wkMsgs": 2102,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 38.163,
+          "freezeSpanMs": 55.9,
+          "tickBefore": 2471,
+          "tickAfter": 2477,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 53.6,
+          "wkLastBytes": 209471,
+          "wkMaxBytes": 262588,
+          "wkMsgs": 2150,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.349,
+          "freezeSpanMs": 54.1,
+          "tickBefore": 2364,
+          "tickAfter": 2366,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 41.9,
+          "wkLastBytes": 228300,
+          "wkMaxBytes": 254359,
+          "wkMsgs": 2088,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 19.388,
+          "freezeSpanMs": 53.3,
+          "tickBefore": 1280,
+          "tickAfter": 1282,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 47,
+          "wkLastBytes": 201986,
+          "wkMaxBytes": 247783,
+          "wkMsgs": 1123,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 11.964,
+          "freezeSpanMs": 52.4,
+          "tickBefore": 808,
+          "tickAfter": 809,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.6,
+          "wkLastBytes": 15606,
+          "wkMaxBytes": 51593,
+          "wkMsgs": 692,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.682,
+          "freezeSpanMs": 51.7,
+          "tickBefore": 2385,
+          "tickAfter": 2388,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 40.2,
+          "wkLastBytes": 210073,
+          "wkMaxBytes": 262588,
+          "wkMsgs": 2097,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.923,
+          "freezeSpanMs": 50.8,
+          "tickBefore": 2399,
+          "tickAfter": 2403,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 48.9,
+          "wkLastBytes": 241544,
+          "wkMaxBytes": 262588,
+          "wkMsgs": 2103,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 39.579,
+          "freezeSpanMs": 50.4,
+          "tickBefore": 2563,
+          "tickAfter": 2569,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 36.4,
+          "wkLastBytes": 222909,
+          "wkMaxBytes": 278633,
+          "wkMsgs": 2213,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.436,
+          "freezeSpanMs": 49.7,
+          "tickBefore": 2241,
+          "tickAfter": 2244,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 44.5,
+          "wkLastBytes": 239907,
+          "wkMaxBytes": 254359,
+          "wkMsgs": 2000,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 27.646,
+          "freezeSpanMs": 45.4,
+          "tickBefore": 1808,
+          "tickAfter": 1810,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 35.1,
+          "wkLastBytes": 205174,
+          "wkMaxBytes": 254359,
+          "wkMsgs": 1604,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 38.206,
+          "freezeSpanMs": 43.6,
+          "tickBefore": 2477,
+          "tickAfter": 2481,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 32.5,
+          "wkLastBytes": 217931,
+          "wkMaxBytes": 262588,
+          "wkMsgs": 2151,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 38.605,
+          "freezeSpanMs": 41.9,
+          "tickBefore": 2505,
+          "tickAfter": 2507,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 30.4,
+          "wkLastBytes": 229425,
+          "wkMaxBytes": 278633,
+          "wkMsgs": 2169,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 35.654,
+          "freezeSpanMs": 41.7,
+          "tickBefore": 2320,
+          "tickAfter": 2323,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 29.4,
+          "wkLastBytes": 217248,
+          "wkMaxBytes": 254359,
+          "wkMsgs": 2053,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.43,
+          "freezeSpanMs": 41.7,
+          "tickBefore": 2369,
+          "tickAfter": 2372,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 40,
+          "wkLastBytes": 262588,
+          "wkMaxBytes": 262588,
+          "wkMsgs": 2090,
+          "lastCmdSent": "adv"
+        }
+      ]
+    },
+    {
+      "map": "ancient",
+      "mode": "main-2d",
+      "url": "http://127.0.0.1:8081/ancient-radar.html?worker=0",
+      "durationSec": 40,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2798,
+      "liveFrames": 0,
+      "avgFps": 69.7,
+      "low1Fps": 23.1,
+      "low01Fps": 7.5,
+      "frameTimeMs": {
+        "avg": 14.35,
+        "p1Avg": 43.26,
+        "p01Avg": 133.4,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 83.3,
+        "max": 150
+      },
+      "rafWorkMs": {
+        "avg": 3.19,
+        "p95": 9,
+        "p99": 17.2,
+        "max": 114.2
+      },
+      "thresholds": {
+        "over16": 1470,
+        "over25": 18,
+        "over33": 11,
+        "over50": 6,
+        "over100": 2,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 0,
+        "staleTickPct": 0,
+        "maxStaleTickRun": 0,
+        "maxTickJump": 0,
+        "motionJitter": {
+          "jump1": 0,
+          "jump2": 0,
+          "jump3plus": 0
+        },
+        "stateAgeMs": {
+          "avg": 19661.09,
+          "p95": 38821.3,
+          "p99": 39922.2,
+          "max": 40180.5
+        },
+        "freezeSpans": {
+          "maxMs": 0,
+          "over33": 0,
+          "over50": 0,
+          "over100": 0,
+          "over200": 0
+        },
+        "phaseStats": {
+          "freeze": {
+            "frames": 1109,
+            "avgFps": 77.5,
+            "low1Fps": 43.8,
+            "low01Fps": 15,
+            "p99Ms": 16.8,
+            "maxDtMs": 66.7,
+            "over33": 2,
+            "over50": 1,
+            "maxWorkMs": 24.3
+          },
+          "live": {
+            "frames": 1689,
+            "avgFps": 65.4,
+            "low1Fps": 17.5,
+            "low01Fps": 6.7,
+            "p99Ms": 16.8,
+            "maxDtMs": 150,
+            "over33": 9,
+            "over50": 5,
+            "maxWorkMs": 114.2
+          }
+        },
+        "simRealDriftMs": null
+      },
+      "wkStat": null,
+      "webglInfo": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Google)",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "hardwareAccelerated": false
+      },
+      "d3Stats": null,
+      "frameBreakdown": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 195.48
+          },
+          {
+            "t": 5,
+            "usedMB": 176.36
+          },
+          {
+            "t": 10,
+            "usedMB": 180.24
+          },
+          {
+            "t": 15,
+            "usedMB": 205.87
+          },
+          {
+            "t": 20,
+            "usedMB": 249.56
+          },
+          {
+            "t": 25,
+            "usedMB": 274.88
+          },
+          {
+            "t": 30,
+            "usedMB": 276.69
+          },
+          {
+            "t": 35,
+            "usedMB": 288.03
+          },
+          {
+            "t": 40,
+            "usedMB": 322.7
+          }
+        ],
+        "growthMB": 127.22
+      },
+      "fatal": false,
+      "endTick": 2596,
+      "top20HeavyFrames": [
+        {
+          "tSec": 37.18,
+          "dtMs": 150,
+          "workMs": 0,
+          "stateAgeMs": 37179.6,
+          "tickBefore": -1,
+          "tickAfter": 2407,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 14.48,
+          "dtMs": 116.8,
+          "workMs": 23.1,
+          "stateAgeMs": 14479.7,
+          "tickBefore": -1,
+          "tickAfter": 952,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 39.522,
+          "dtMs": 100,
+          "workMs": 0,
+          "stateAgeMs": 39522.4,
+          "tickBefore": -1,
+          "tickAfter": 2562,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 25.14,
+          "dtMs": 83.3,
+          "workMs": 26.4,
+          "stateAgeMs": 25140.3,
+          "tickBefore": -1,
+          "tickAfter": 1639,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 0.116,
+          "dtMs": 66.7,
+          "workMs": 15,
+          "stateAgeMs": 116.1,
+          "tickBefore": -1,
+          "tickAfter": 40,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 39.605,
+          "dtMs": 50.1,
+          "workMs": 0,
+          "stateAgeMs": 39604.5,
+          "tickBefore": -1,
+          "tickAfter": 2562,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 19.417,
+          "dtMs": 50,
+          "workMs": 7.9,
+          "stateAgeMs": 19416.9,
+          "tickBefore": -1,
+          "tickAfter": 1271,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 29.448,
+          "dtMs": 50,
+          "workMs": 11.6,
+          "stateAgeMs": 29447.8,
+          "tickBefore": -1,
+          "tickAfter": 1911,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 37.235,
+          "dtMs": 50,
+          "workMs": 0,
+          "stateAgeMs": 37235,
+          "tickBefore": -1,
+          "tickAfter": 2407,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 13.065,
+          "dtMs": 33.4,
+          "workMs": 0.3,
+          "stateAgeMs": 13064.8,
+          "tickBefore": -1,
+          "tickAfter": 872,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 38.904,
+          "dtMs": 33.4,
+          "workMs": 0,
+          "stateAgeMs": 38904.4,
+          "tickBefore": -1,
+          "tickAfter": 2516,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 25.152,
+          "dtMs": 33.3,
+          "workMs": 7.9,
+          "stateAgeMs": 25152.5,
+          "tickBefore": -1,
+          "tickAfter": 1639,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 27.082,
+          "dtMs": 33.3,
+          "workMs": 7.7,
+          "stateAgeMs": 27082.2,
+          "tickBefore": -1,
+          "tickAfter": 1767,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 32.933,
+          "dtMs": 33.3,
+          "workMs": 15,
+          "stateAgeMs": 32932.6,
+          "tickBefore": -1,
+          "tickAfter": 2135,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 37.272,
+          "dtMs": 33.3,
+          "workMs": 0,
+          "stateAgeMs": 37271.9,
+          "tickBefore": -1,
+          "tickAfter": 2421,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 37.972,
+          "dtMs": 33.3,
+          "workMs": 0,
+          "stateAgeMs": 37972.5,
+          "tickBefore": -1,
+          "tickAfter": 2467,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 39.058,
+          "dtMs": 33.3,
+          "workMs": 0,
+          "stateAgeMs": 39057.7,
+          "tickBefore": -1,
+          "tickAfter": 2532,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 39.562,
+          "dtMs": 33.3,
+          "workMs": 0,
+          "stateAgeMs": 39561.9,
+          "tickBefore": -1,
+          "tickAfter": 2562,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 9.364,
+          "dtMs": 16.7,
+          "workMs": 23.6,
+          "stateAgeMs": 9363.8,
+          "tickBefore": -1,
+          "tickAfter": 632,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        },
+        {
+          "tSec": 13.881,
+          "dtMs": 16.7,
+          "workMs": 24.3,
+          "stateAgeMs": 13880.6,
+          "tickBefore": -1,
+          "tickAfter": 920,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0,
+          "wkLastBytes": 0,
+          "wkMaxBytes": 0,
+          "wkMsgs": 0,
+          "lastCmdSent": null,
+          "mod640": false
+        }
+      ],
+      "heavyFrameTrace": []
+    },
+    {
+      "map": "ancient",
+      "mode": "worker-3d",
+      "url": "http://127.0.0.1:8081/ancient-radar.html?worker=1",
+      "durationSec": 40,
+      "preliminary": true,
+      "errs": [],
+      "frames": 180,
+      "liveFrames": 180,
+      "avgFps": 3.6,
+      "low1Fps": 0.1,
+      "low01Fps": 0.1,
+      "frameTimeMs": {
+        "avg": 281.66,
+        "p1Avg": 12416.2,
+        "p01Avg": 12416.2,
+        "p95": 550,
+        "p99": 1516.6,
+        "p999": 2066.6,
+        "max": 12416.2
+      },
+      "rafWorkMs": {
+        "avg": 0.95,
+        "p95": 1.9,
+        "p99": 2.6,
+        "max": 6
+      },
+      "thresholds": {
+        "over16": 147,
+        "over25": 146,
+        "over33": 140,
+        "over50": 134,
+        "over100": 134,
+        "over200": 63
+      },
+      "smoothness": {
+        "staleTickFrames": 32,
+        "staleTickPct": 17.78,
+        "maxStaleTickRun": 1,
+        "maxTickJump": 7,
+        "motionJitter": {
+          "jump1": 2,
+          "jump2": 10,
+          "jump3plus": 136
+        },
+        "stateAgeMs": {
+          "avg": 1.58,
+          "p95": 2.7,
+          "p99": 11.3,
+          "max": 15.2
+        },
+        "freezeSpans": {
+          "maxMs": 12374.3,
+          "over33": 140,
+          "over50": 136,
+          "over100": 134,
+          "over200": 63
+        },
+        "phaseStats": {
+          "freeze": {
+            "frames": 174,
+            "avgFps": 3.7,
+            "low1Fps": 0.1,
+            "low01Fps": 0.1,
+            "p99Ms": 900,
+            "maxDtMs": 12416.2,
+            "over33": 135,
+            "over50": 129,
+            "maxWorkMs": 6
+          },
+          "live": {
+            "frames": 6,
+            "avgFps": 1.6,
+            "low1Fps": 0.5,
+            "low01Fps": 0.5,
+            "p99Ms": 983.3,
+            "maxDtMs": 2066.6,
+            "over33": 5,
+            "over50": 5,
+            "maxWorkMs": 3.1
+          }
+        },
+        "simRealDriftMs": 37511.8
+      },
+      "wkStat": {
+        "msgs": 148,
+        "avgEncMs": 7.264,
+        "maxEncMs": 197.1,
+        "over16": 21,
+        "over33": 7,
+        "over50": 3,
+        "avgBytes": 23684,
+        "maxBytes": 223363
+      },
+      "webglInfo": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Google)",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "hardwareAccelerated": false
+      },
+      "d3Stats": null,
+      "frameBreakdown": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 230.63
+          },
+          {
+            "t": 5,
+            "usedMB": 316.8
+          },
+          {
+            "t": 10,
+            "usedMB": 331.64
+          },
+          {
+            "t": 15,
+            "usedMB": 335.37
+          },
+          {
+            "t": 20,
+            "usedMB": 349.29
+          },
+          {
+            "t": 25,
+            "usedMB": 351.53
+          },
+          {
+            "t": 30,
+            "usedMB": 342.95
+          },
+          {
+            "t": 35,
+            "usedMB": 187.59
+          },
+          {
+            "t": 40,
+            "usedMB": 193.39
+          }
+        ],
+        "growthMB": -37.24
+      },
+      "fatal": false,
+      "endTick": 989,
+      "top20HeavyFrames": [
+        {
+          "tSec": 12.868,
+          "dtMs": 12416.2,
+          "workMs": 0,
+          "stateAgeMs": 14.2,
+          "tickBefore": 135,
+          "tickAfter": 138,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 9,
+          "wkLastBytes": 15599,
+          "wkMaxBytes": 15601,
+          "wkMsgs": 15,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 50.686,
+          "dtMs": 2066.6,
+          "workMs": 1.5,
+          "stateAgeMs": 11.3,
+          "tickBefore": 983,
+          "tickAfter": 989,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 28,
+          "wkLastBytes": 192245,
+          "wkMaxBytes": 223363,
+          "wkMsgs": 148,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 33.345,
+          "dtMs": 1516.6,
+          "workMs": 1.1,
+          "stateAgeMs": 1.8,
+          "tickBefore": 439,
+          "tickAfter": 445,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1,
+          "wkLastBytes": 15600,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 63,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 48.618,
+          "dtMs": 983.3,
+          "workMs": 1.1,
+          "stateAgeMs": 2.9,
+          "tickBefore": 976,
+          "tickAfter": 983,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 55,
+          "wkLastBytes": 199491,
+          "wkMaxBytes": 223363,
+          "wkMsgs": 147,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 34.24,
+          "dtMs": 900,
+          "workMs": 1.6,
+          "stateAgeMs": 2.1,
+          "tickBefore": 445,
+          "tickAfter": 452,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1.2,
+          "wkLastBytes": 51590,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 64,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 25.814,
+          "dtMs": 816.7,
+          "workMs": 1.2,
+          "stateAgeMs": 1.4,
+          "tickBefore": 349,
+          "tickAfter": 356,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.7,
+          "wkLastBytes": 15596,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 49,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 31.826,
+          "dtMs": 733.3,
+          "workMs": 1.2,
+          "stateAgeMs": 1.5,
+          "tickBefore": 432,
+          "tickAfter": 439,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1,
+          "wkLastBytes": 15599,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 62,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 31.088,
+          "dtMs": 683.4,
+          "workMs": 1.1,
+          "stateAgeMs": 1.4,
+          "tickBefore": 426,
+          "tickAfter": 432,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15593,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 61,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 23.998,
+          "dtMs": 550,
+          "workMs": 0.9,
+          "stateAgeMs": 1.2,
+          "tickBefore": 330,
+          "tickAfter": 336,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15595,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 46,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 34.8,
+          "dtMs": 550,
+          "workMs": 0.9,
+          "stateAgeMs": 1.4,
+          "tickBefore": 452,
+          "tickAfter": 458,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.9,
+          "wkLastBytes": 15598,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 65,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 26.347,
+          "dtMs": 533.3,
+          "workMs": 2.5,
+          "stateAgeMs": 2.7,
+          "tickBefore": 356,
+          "tickAfter": 362,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15597,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 50,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 21.613,
+          "dtMs": 516.7,
+          "workMs": 0.9,
+          "stateAgeMs": 1.2,
+          "tickBefore": 292,
+          "tickAfter": 298,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15595,
+          "wkMaxBytes": 51586,
+          "wkMsgs": 40,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 24.485,
+          "dtMs": 500,
+          "workMs": 1,
+          "stateAgeMs": 1.3,
+          "tickBefore": 336,
+          "tickAfter": 343,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.7,
+          "wkLastBytes": 15598,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 47,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 17.279,
+          "dtMs": 499.9,
+          "workMs": 0.1,
+          "stateAgeMs": 0.5,
+          "tickBefore": 215,
+          "tickAfter": 221,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 17.1,
+          "wkLastBytes": 15591,
+          "wkMaxBytes": 51586,
+          "wkMsgs": 28,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 22.443,
+          "dtMs": 499.9,
+          "workMs": 1,
+          "stateAgeMs": 1.2,
+          "tickBefore": 304,
+          "tickAfter": 311,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15597,
+          "wkMaxBytes": 51586,
+          "wkMsgs": 42,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 24.999,
+          "dtMs": 499.9,
+          "workMs": 1,
+          "stateAgeMs": 1.2,
+          "tickBefore": 343,
+          "tickAfter": 349,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.7,
+          "wkLastBytes": 15597,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 48,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 27.986,
+          "dtMs": 450,
+          "workMs": 1.5,
+          "stateAgeMs": 1.9,
+          "tickBefore": 381,
+          "tickAfter": 388,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.9,
+          "wkLastBytes": 15596,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 54,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 38.156,
+          "dtMs": 449.9,
+          "workMs": 0.9,
+          "stateAgeMs": 1.3,
+          "tickBefore": 503,
+          "tickAfter": 509,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.6,
+          "wkLastBytes": 15594,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 73,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 27.549,
+          "dtMs": 433.3,
+          "workMs": 0.9,
+          "stateAgeMs": 1.5,
+          "tickBefore": 375,
+          "tickAfter": 381,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1.2,
+          "wkLastBytes": 15595,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 53,
+          "lastCmdSent": "adv",
+          "mod640": false
+        },
+        {
+          "tSec": 35.234,
+          "dtMs": 433.3,
+          "workMs": 0.9,
+          "stateAgeMs": 1.2,
+          "tickBefore": 458,
+          "tickAfter": 464,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 2.3,
+          "wkLastBytes": 15596,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 66,
+          "lastCmdSent": "adv",
+          "mod640": false
+        }
+      ],
+      "heavyFrameTrace": [
+        {
+          "tSec": 12.854,
+          "freezeSpanMs": 12374.3,
+          "tickBefore": 135,
+          "tickAfter": 138,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 9,
+          "wkLastBytes": 15599,
+          "wkMaxBytes": 15601,
+          "wkMsgs": 15,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 50.675,
+          "freezeSpanMs": 2059.4,
+          "tickBefore": 983,
+          "tickAfter": 989,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 28,
+          "wkLastBytes": 192245,
+          "wkMaxBytes": 223363,
+          "wkMsgs": 148,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 33.343,
+          "freezeSpanMs": 1519,
+          "tickBefore": 439,
+          "tickAfter": 445,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1,
+          "wkLastBytes": 15600,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 63,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 48.615,
+          "freezeSpanMs": 991.1,
+          "tickBefore": 976,
+          "tickAfter": 983,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 55,
+          "wkLastBytes": 199491,
+          "wkMaxBytes": 223363,
+          "wkMsgs": 147,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.238,
+          "freezeSpanMs": 894.4,
+          "tickBefore": 445,
+          "tickAfter": 452,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1.2,
+          "wkLastBytes": 51590,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 64,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 25.813,
+          "freezeSpanMs": 815,
+          "tickBefore": 349,
+          "tickAfter": 356,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.7,
+          "wkLastBytes": 15596,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 49,
+          "lastCmdSent": "autosave"
+        },
+        {
+          "tSec": 31.824,
+          "freezeSpanMs": 737.9,
+          "tickBefore": 432,
+          "tickAfter": 439,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1,
+          "wkLastBytes": 15599,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 62,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 31.086,
+          "freezeSpanMs": 679.9,
+          "tickBefore": 426,
+          "tickAfter": 432,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15593,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 61,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.798,
+          "freezeSpanMs": 560.9,
+          "tickBefore": 452,
+          "tickAfter": 458,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.9,
+          "wkLastBytes": 15598,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 65,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 23.997,
+          "freezeSpanMs": 559.5,
+          "tickBefore": 330,
+          "tickAfter": 336,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15595,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 46,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 26.345,
+          "freezeSpanMs": 531.9,
+          "tickBefore": 356,
+          "tickAfter": 362,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15597,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 50,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 24.998,
+          "freezeSpanMs": 513.9,
+          "tickBefore": 343,
+          "tickAfter": 349,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.7,
+          "wkLastBytes": 15597,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 48,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 21.611,
+          "freezeSpanMs": 512.2,
+          "tickBefore": 292,
+          "tickAfter": 298,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15595,
+          "wkMaxBytes": 51586,
+          "wkMsgs": 40,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 22.442,
+          "freezeSpanMs": 503.8,
+          "tickBefore": 304,
+          "tickAfter": 311,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.8,
+          "wkLastBytes": 15597,
+          "wkMaxBytes": 51586,
+          "wkMsgs": 42,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 17.279,
+          "freezeSpanMs": 499.2,
+          "tickBefore": 215,
+          "tickAfter": 221,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 17.1,
+          "wkLastBytes": 15591,
+          "wkMaxBytes": 51586,
+          "wkMsgs": 28,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 24.484,
+          "freezeSpanMs": 486.7,
+          "tickBefore": 336,
+          "tickAfter": 343,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.7,
+          "wkLastBytes": 15598,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 47,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 38.155,
+          "freezeSpanMs": 449.2,
+          "tickBefore": 503,
+          "tickAfter": 509,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.6,
+          "wkLastBytes": 15594,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 73,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 27.548,
+          "freezeSpanMs": 440.1,
+          "tickBefore": 375,
+          "tickAfter": 381,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 1.2,
+          "wkLastBytes": 15595,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 53,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 27.984,
+          "freezeSpanMs": 436.7,
+          "tickBefore": 381,
+          "tickAfter": 388,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.9,
+          "wkLastBytes": 15596,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 54,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 35.233,
+          "freezeSpanMs": 434.6,
+          "tickBefore": 458,
+          "tickAfter": 464,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 2.3,
+          "wkLastBytes": 15596,
+          "wkMaxBytes": 51590,
+          "wkMsgs": 66,
+          "lastCmdSent": "adv"
+        }
+      ]
+    },
+    {
+      "map": "ancient",
+      "mode": "worker-diag",
+      "url": "http://127.0.0.1:8081/ancient-radar.html?worker=1",
+      "durationSec": 40,
+      "preliminary": true,
+      "errs": [],
+      "frames": 2778,
+      "liveFrames": 2778,
+      "avgFps": 69.3,
+      "low1Fps": 59.5,
+      "low01Fps": 59.5,
+      "frameTimeMs": {
+        "avg": 14.42,
+        "p1Avg": 16.8,
+        "p01Avg": 16.8,
+        "p95": 16.7,
+        "p99": 16.8,
+        "p999": 16.8,
+        "max": 16.8
+      },
+      "rafWorkMs": {
+        "avg": 0.67,
+        "p95": 1.3,
+        "p99": 1.8,
+        "max": 5.8
+      },
+      "thresholds": {
+        "over16": 1491,
+        "over25": 0,
+        "over33": 0,
+        "over50": 0,
+        "over100": 0,
+        "over200": 0
+      },
+      "smoothness": {
+        "staleTickFrames": 515,
+        "staleTickPct": 18.54,
+        "maxStaleTickRun": 21,
+        "maxTickJump": 6,
+        "motionJitter": {
+          "jump1": 2022,
+          "jump2": 207,
+          "jump3plus": 34
+        },
+        "stateAgeMs": {
+          "avg": 13.25,
+          "p95": 24.6,
+          "p99": 55.7,
+          "max": 169.8
+        },
+        "freezeSpans": {
+          "maxMs": 173.9,
+          "over33": 50,
+          "over50": 16,
+          "over100": 4,
+          "over200": 0
+        },
+        "phaseStats": {
+          "freeze": {
+            "frames": 1086,
+            "avgFps": 77.8,
+            "low1Fps": 59.5,
+            "low01Fps": 59.5,
+            "p99Ms": 16.8,
+            "maxDtMs": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "maxWorkMs": 1.8
+          },
+          "live": {
+            "frames": 1692,
+            "avgFps": 64.9,
+            "low1Fps": 59.5,
+            "low01Fps": 59.5,
+            "p99Ms": 16.8,
+            "maxDtMs": 16.8,
+            "over33": 0,
+            "over50": 0,
+            "maxWorkMs": 5.8
+          }
+        },
+        "simRealDriftMs": 135
+      },
+      "wkStat": {
+        "msgs": 2264,
+        "avgEncMs": 5.871,
+        "maxEncMs": 128,
+        "over16": 85,
+        "over33": 19,
+        "over50": 4,
+        "avgBytes": 147441,
+        "maxBytes": 307926
+      },
+      "webglInfo": {
+        "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "vendor": "WebKit",
+        "renderer": "WebKit WebGL",
+        "unmaskedVendor": "Google Inc. (Google)",
+        "unmaskedRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "hardwareAccelerated": false
+      },
+      "d3Stats": null,
+      "frameBreakdown": null,
+      "heapMB": {
+        "samples": [
+          {
+            "t": 0,
+            "usedMB": 208.95
+          },
+          {
+            "t": 5,
+            "usedMB": 179.04
+          },
+          {
+            "t": 10,
+            "usedMB": 197.86
+          },
+          {
+            "t": 15,
+            "usedMB": 227.58
+          },
+          {
+            "t": 20,
+            "usedMB": 252.26
+          },
+          {
+            "t": 25,
+            "usedMB": 341.32
+          },
+          {
+            "t": 30,
+            "usedMB": 283.94
+          },
+          {
+            "t": 35,
+            "usedMB": 316.72
+          },
+          {
+            "t": 40,
+            "usedMB": 372.18
+          }
+        ],
+        "growthMB": 163.23
+      },
+      "fatal": false,
+      "endTick": 2630,
+      "top20HeavyFrames": [],
+      "heavyFrameTrace": [
+        {
+          "tSec": 37.647,
+          "freezeSpanMs": 173.9,
+          "tickBefore": 2468,
+          "tickAfter": 2469,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 9.3,
+          "wkLastBytes": 223923,
+          "wkMaxBytes": 292137,
+          "wkMsgs": 2153,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 13.988,
+          "freezeSpanMs": 141.6,
+          "tickBefore": 959,
+          "tickAfter": 961,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 128,
+          "wkLastBytes": 225560,
+          "wkMaxBytes": 225560,
+          "wkMsgs": 828,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 25.593,
+          "freezeSpanMs": 126.7,
+          "tickBefore": 1701,
+          "tickAfter": 1702,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 10.3,
+          "wkLastBytes": 223508,
+          "wkMaxBytes": 269597,
+          "wkMsgs": 1508,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 39.105,
+          "freezeSpanMs": 100.6,
+          "tickBefore": 2560,
+          "tickAfter": 2562,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 96.2,
+          "wkLastBytes": 246703,
+          "wkMaxBytes": 307926,
+          "wkMsgs": 2207,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 37.715,
+          "freezeSpanMs": 67.8,
+          "tickBefore": 2469,
+          "tickAfter": 2475,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 52.3,
+          "wkLastBytes": 239023,
+          "wkMaxBytes": 292137,
+          "wkMsgs": 2154,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 18.948,
+          "freezeSpanMs": 67.1,
+          "tickBefore": 1279,
+          "tickAfter": 1281,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 49.8,
+          "wkLastBytes": 217651,
+          "wkMaxBytes": 259507,
+          "wkMsgs": 1118,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 28.984,
+          "freezeSpanMs": 62.8,
+          "tickBefore": 1920,
+          "tickAfter": 1922,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 58.5,
+          "wkLastBytes": 221323,
+          "wkMaxBytes": 273091,
+          "wkMsgs": 1701,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.439,
+          "freezeSpanMs": 56.4,
+          "tickBefore": 2397,
+          "tickAfter": 2399,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 46,
+          "wkLastBytes": 239624,
+          "wkMaxBytes": 292137,
+          "wkMsgs": 2100,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 12.533,
+          "freezeSpanMs": 53.5,
+          "tickBefore": 872,
+          "tickAfter": 873,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "freeze",
+          "wkLastEncMs": 0.6,
+          "wkLastBytes": 15604,
+          "wkMaxBytes": 51596,
+          "wkMsgs": 749,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 38.149,
+          "freezeSpanMs": 52.5,
+          "tickBefore": 2501,
+          "tickAfter": 2504,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 39.9,
+          "wkLastBytes": 258966,
+          "wkMaxBytes": 307926,
+          "wkMsgs": 2169,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 33.973,
+          "freezeSpanMs": 52.1,
+          "tickBefore": 2239,
+          "tickAfter": 2242,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 46.4,
+          "wkLastBytes": 261801,
+          "wkMaxBytes": 274893,
+          "wkMsgs": 1992,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.151,
+          "freezeSpanMs": 51.9,
+          "tickBefore": 2251,
+          "tickAfter": 2253,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 42.3,
+          "wkLastBytes": 218663,
+          "wkMaxBytes": 274893,
+          "wkMsgs": 1997,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.203,
+          "freezeSpanMs": 51.5,
+          "tickBefore": 2253,
+          "tickAfter": 2256,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 44.1,
+          "wkLastBytes": 226198,
+          "wkMaxBytes": 274893,
+          "wkMsgs": 1998,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 38.2,
+          "freezeSpanMs": 51.3,
+          "tickBefore": 2504,
+          "tickAfter": 2507,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 41,
+          "wkLastBytes": 268318,
+          "wkMaxBytes": 307926,
+          "wkMsgs": 2170,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 36.49,
+          "freezeSpanMs": 50.7,
+          "tickBefore": 2399,
+          "tickAfter": 2403,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 46.5,
+          "wkLastBytes": 267870,
+          "wkMaxBytes": 292137,
+          "wkMsgs": 2101,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 37.765,
+          "freezeSpanMs": 50.6,
+          "tickBefore": 2475,
+          "tickAfter": 2479,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 35,
+          "wkLastBytes": 236892,
+          "wkMaxBytes": 292137,
+          "wkMsgs": 2155,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 38.096,
+          "freezeSpanMs": 49.8,
+          "tickBefore": 2498,
+          "tickAfter": 2501,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 36.4,
+          "wkLastBytes": 307926,
+          "wkMaxBytes": 307926,
+          "wkMsgs": 2168,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 37.815,
+          "freezeSpanMs": 49.7,
+          "tickBefore": 2479,
+          "tickAfter": 2483,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 38.9,
+          "wkLastBytes": 241296,
+          "wkMaxBytes": 292137,
+          "wkMsgs": 2156,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 35.981,
+          "freezeSpanMs": 48.7,
+          "tickBefore": 2368,
+          "tickAfter": 2371,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 33.6,
+          "wkLastBytes": 292137,
+          "wkMaxBytes": 292137,
+          "wkMsgs": 2081,
+          "lastCmdSent": "adv"
+        },
+        {
+          "tSec": 34.249,
+          "freezeSpanMs": 46,
+          "tickBefore": 2256,
+          "tickAfter": 2260,
+          "roundNum": null,
+          "roundState": null,
+          "phaseTag": "live",
+          "wkLastEncMs": 33.8,
+          "wkLastBytes": 224151,
+          "wkMaxBytes": 274893,
+          "wkMsgs": 1999,
+          "lastCmdSent": "adv"
+        }
+      ]
+    }
+  ]
+}

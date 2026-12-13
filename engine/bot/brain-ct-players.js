@@ -194,6 +194,8 @@ function ctBrainPlayers(K){
         if(rotSt && chosenR) rotSt.by[b.id] = chosenR;
       }
       var rDest = chosenR || siteC;
+      if(b._reloading || (b.ammo <= 0 && !b._onPistol && b.weapon && !b.planting && !b.defusing)) return;
+      if(b.post && /^(repos:mateDown|repos:lowhp)/.test(String(b.post.tag)) && b._task && b._task.t0 === tick) return;
       if(DM.hypot(b.x-siteC.x, b.y-siteC.y) > 600) safeRotate(b, rDest, call.site);
       if(b.post && b.post.tag === "rotate" && DM.hypot(b.post.x - rDest.x, b.post.y - rDest.y) < 40 && b._task && tick - b._task.t0 < POST_DWELL){
         postKeep(b);
@@ -332,7 +334,8 @@ function ctBrainPlayers(K){
       // до конца и умирал первым в ~40% раундов (двое T на одного). Теперь:
       // на миде слышно/видно двоих+ — отходит на глубокую точку (Red Room/
       // Connector сторона), откуда их встретит вместе с тиммейтами
-      if(!b._sawEnemy){
+      var midBackActive = !!(b._midBack && b._midBack.round === roundNum && tick < b._midBack.until);
+      if(!b._sawEnemy || midBackActive){
         var estMid2 = intelEstimate("CT", GEO.ctMid.x, GEO.ctMid.y, 680, 4*TICK_HZ);
         var nMid = (estMid2.seen || 0) + (estMid2.heard || 0);
         var midZ2 = typeof zoneIdAt === "function" ? zoneIdAt(GEO.ctMid.x, GEO.ctMid.y) : null;
@@ -340,7 +343,7 @@ function ctBrainPlayers(K){
         var midLost2 = !!(zsMid2 && (zsMid2.state === "lost" || (zsMid2.flags && zsMid2.flags.lost)));
         var midCare = rmemRecent(RMEM.midDeath, 3).length >= 2;   // (10) рано умирал — отходит уже от одного
         var onMidSpot = DM.hypot(b.x - GEO.ctMid.x, b.y - GEO.ctMid.y) < 620;
-        if((onMidSpot && (nMid >= (midCare ? 1 : 2) || midLost2)) || (b._midBack && b._midBack.round === roundNum && tick < b._midBack.until)){
+        if((!b._sawEnemy && onMidSpot && (nMid >= (midCare ? 1 : 2) || midLost2)) || midBackActive){
           if(!b._midBack || b._midBack.round !== roundNum){
             var MHb = (MAP.tactics.plays.midHold || {}).back;   // куда мидер отходит (набор карты)
             var backCands = pickSpots("midback", GEO.ctMid, 4, {team: "CT", rMin:180, rMax:420, minGap:90, hideFrom:[GEO.tMid, GEO.ctMidLook]});
@@ -353,7 +356,7 @@ function ctBrainPlayers(K){
             b._midBack = {round:roundNum, pt:deep || GEO.ctMid, until: tick + 12*TICK_HZ};
             voiceLog("CT", "midback"+roundNum, b.id, nMid >= 1 ? "на миде их "+Math.max(1, Math.round(nMid))+" — отхожу глубже, не дуэлю один" : "мид потерян — отхожу глубже");
           }
-          if(nMid >= 2 || midLost2) b._midBack.until = tick + 8*TICK_HZ;
+          if(!b._sawEnemy && (nMid >= 2 || midLost2)) b._midBack.until = tick + 8*TICK_HZ;
           var rMb = setPost(b, b._midBack.pt, GEO.ctMid, true, "mid:back");
           if(!rMb.ok && rMb.why === "нет пути") b._midBack = null;
           return;

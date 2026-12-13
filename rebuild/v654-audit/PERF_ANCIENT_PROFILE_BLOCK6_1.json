@@ -1,0 +1,105 @@
+{
+  "schema": "v654-ancient-profile-b6_1-v1",
+  "generatedAt": "2026-12-13T13:10:47.584Z",
+  "note": "Identical snapshots (3x300 ticks) comparing per-call knowLook/knowTeamLook vCache/seesCache vs uncached, plus 3 repeated 3000-tick runs of ancient#120.",
+  "sameSituations": [
+    {
+      "startTick": 1500,
+      "windowTicks": 300,
+      "identicalOutput": true,
+      "withoutCache": {
+        "ms": 3040.03,
+        "avgMs": 10.133,
+        "hasVision": 9418,
+        "hasLOS": 75175,
+        "buildWaypointPath": 1254
+      },
+      "withCache": {
+        "ms": 2960.01,
+        "avgMs": 9.867,
+        "hasVision": 7854,
+        "hasLOS": 73611,
+        "buildWaypointPath": 1254
+      },
+      "deltaHasVisionPct": -16.61
+    },
+    {
+      "startTick": 3000,
+      "windowTicks": 300,
+      "identicalOutput": true,
+      "withoutCache": {
+        "ms": 6580.01,
+        "avgMs": 21.933,
+        "hasVision": 8739,
+        "hasLOS": 53707,
+        "buildWaypointPath": 1664
+      },
+      "withCache": {
+        "ms": 6577.21,
+        "avgMs": 21.924,
+        "hasVision": 8008,
+        "hasLOS": 52976,
+        "buildWaypointPath": 1664
+      },
+      "deltaHasVisionPct": -8.36
+    },
+    {
+      "startTick": 5000,
+      "windowTicks": 300,
+      "identicalOutput": true,
+      "withoutCache": {
+        "ms": 587.42,
+        "avgMs": 1.958,
+        "hasVision": 0,
+        "hasLOS": 0,
+        "buildWaypointPath": 0
+      },
+      "withCache": {
+        "ms": 585.83,
+        "avgMs": 1.953,
+        "hasVision": 0,
+        "hasLOS": 0,
+        "buildWaypointPath": 0
+      },
+      "deltaHasVisionPct": 0
+    }
+  ],
+  "repeatedRuns3000Ticks": [
+    {
+      "run": 1,
+      "ticks": 3000,
+      "totalMs": 9199.28,
+      "avgMs": 3.066,
+      "p95Ms": 7.113,
+      "p99Ms": 12.971,
+      "maxMs": 123.103,
+      "hasVision": 60651,
+      "hasLOS": 586427,
+      "buildWaypointPath": 10819
+    },
+    {
+      "run": 2,
+      "ticks": 3000,
+      "totalMs": 9325.26,
+      "avgMs": 3.108,
+      "p95Ms": 7.342,
+      "p99Ms": 13.229,
+      "maxMs": 102.058,
+      "hasVision": 60651,
+      "hasLOS": 586427,
+      "buildWaypointPath": 10819
+    },
+    {
+      "run": 3,
+      "ticks": 3000,
+      "totalMs": 9130.83,
+      "avgMs": 3.044,
+      "p95Ms": 7.081,
+      "p99Ms": 13.147,
+      "maxMs": 101.527,
+      "hasVision": 60651,
+      "hasLOS": 586427,
+      "buildWaypointPath": 10819
+    }
+  ]
+}

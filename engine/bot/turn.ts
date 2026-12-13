@@ -307,14 +307,16 @@ function handTurn(b: Bot, curFace: number, dd: number, ctx: string, trk?: boolea
   // длительности про (у мелких доводок про пик ~0,4°/тик — медленный сдвиг, а не рывок)
   var pk = handQ(M.pk, U(0), 0.7, 1.3), Tq = M.T || [2, 3, 4];
   var T = Math.max(2, Math.round(Math.max(Tq[0]*0.7, Math.min(Tq[2]*1.4, 1.875*deg/Math.max(0.05, pk)))));
+  var sharpUrgent = !!(urgentBreak && Math.abs(dd) > 1.6);
+  if(sharpUrgent) T = Math.max(2, Math.min(T, 7));
   // промах: перелёт — с быстрым возвратом (у про — доля SB.pb поворотов, через 1–3 тика, на долю угла SB.bratio); иначе — недолёт в той доле,
   // за которой у про идёт доводка (M.corr — доля рывков, за которыми в 24 тика рывок туда же и меньше, pro_turn_model 15.11; было — любой следующий
   // рывок: лишняя доводка после 60–70 % поворотов), её делает следующий рывок после паузы
-  var back = !trk && U(1) < (SB.pb || 0), A = dd, segs: HandSeg[] = [];
+  var back = !trk && !sharpUrgent && U(1) < (SB.pb || 0), A = dd, segs: HandSeg[] = [];
   if(back){ var ob = Math.min(HAND_ERR_MAX*deg, handQ(SB.bdeg, U(2), 0.5, 1.2))*Math.PI/180; A = dd + (dd > 0 ? ob : -ob); }   // перелёт — в градусах (демки: 1–8° медиана)
-  else if(!trk && U(3) < (M.corr || 0)) A = dd*(1 - Math.min(ctx === "f" ? HAND_ERR_MAX_F : HAND_ERR_MAX, handQ(M.ratio, U(2), 0.5, 1.2)));
+  else if(!trk && !sharpUrgent && U(3) < (M.corr || 0)) A = dd*(1 - Math.min(ctx === "f" ? HAND_ERR_MAX_F : HAND_ERR_MAX, handQ(M.ratio, U(2), 0.5, 1.2)));
   // составной поворот (у про — доля SB.p): два слитных колокола — разгон и основной, второй с доли SB.at длительности, на долю угла SB.share
-  if(!trk && T >= 4 && U(4) < (SB.p || 0)){
+  if(!trk && !sharpUrgent && T >= 4 && U(4) < (SB.p || 0)){
     var at = handQ(SB.at, U(5), 0.8, 1.2), sh = handQ(SB.share, U(6), 0.9, 1.05), t2 = Math.max(1, Math.round(at*T));
     segs.push({t0: tick, T: Math.max(2, Math.min(T, Math.round(t2*1.25))), A: A*(1 - sh)}); segs.push({t0: tick + t2, T: Math.max(2, T - t2), A: A*sh});   // первый кончается чуть позже начала второго — провал скорости между пиками, как у про
   } else segs.push({t0: tick, T: T, A: A});

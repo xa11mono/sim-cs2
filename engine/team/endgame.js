@@ -118,6 +118,11 @@ function endgameBrain(){
     }
     mine.forEach(function(b){
       if(b.planting || b.defusing || b._sawEnemy || b._stopPlantUntil > tick) return;
+      if(b._reloading || (b.ammo <= 0 && !b._onPistol && b.weapon)) return;
+      if(team === "T" && b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId || b.nadeTask.source === "insta")) return;
+      if(team === "CT" && teamTac.CT && teamTac.CT.bombWatch && teamTac.CT.bombWatch.id === b.id) return;
+      if(team === "CT" && teamTac.CT && teamTac.CT.call && !(bomb && bomb.state === "planted") && SITES[teamTac.CT.call.site] &&
+         DM.hypot(b.x - SITES[teamTac.CT.call.site].x, b.y - SITES[teamTac.CT.call.site].y) > 550) return;
       if(team === "T" && bomb && bomb.state === "carried" && bomb.carrier === b) return; // носитель ставит
       // (v521, отметка владельца 10.11) бомбу ставят — остальные прикрывают плант (brain-t, coverplant: держат входы вокруг точки планта), не охотятся
       var BC = team === "T" && bomb && bomb.state === "carried" ? bomb.carrier : null;

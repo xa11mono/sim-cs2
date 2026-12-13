@@ -84,6 +84,12 @@ function lookKnowPt(b, q, zb, mates, moving){
   // направление; первая видимая отсюда точка этой линии на его этаже). Его путь ко мне (appearFrom) — если такой точки нет
   var mvp = (!srcVis && q.commit && q.id) ? lookMovePt(b, q) : null;
   var pt = srcVis ? {x: q.x, y: q.y, z: qFloor != null ? qFloor : q.z, aimHeight: q.aimHeight} : (mvp || apf || cornerLook(b, q) || openToward(b, za, LOOK.sndOpen));
+  if(q.rotateThreat && !srcVis && apf && _angOff(DM.atan2(apf.y - b.y, apf.x - b.x), za) > 1.7){
+    var corR = cornerLook(b, q), opR = openToward(b, za, LOOK.sndOpen);
+    if(corR && _angOff(DM.atan2(corR.y - b.y, corR.x - b.x), za) <= 1.7) pt = corR;
+    else if(opR && _angOff(DM.atan2(opR.y - b.y, opR.x - b.x), za) <= 1.7) pt = opR;
+    else if(d <= 700) pt = {x: q.x, y: q.y, z: qFloor != null ? qFloor : q.z};
+  }
   // (v568, отметка владельца м3 р1 47 с, CT1: «смотрит вообще не туда, откуда стреляли») в перестрелке (_fc) враг выйдет на линию, через
   // которую стреляли, а не из прохода по пути пешком: точка по пути дальше CORNER_FIGHT_OFF от направления на него — смотреть по этой линии
   if(b._fc && pt && pt !== mvp && !srcVis && _angOff(DM.atan2(pt.y-b.y, pt.x-b.x), za) > CORNER_FIGHT_OFF){ var dl0 = Math.min(220, d); pt = {x: b.x + DM.cos(za)*dl0, y: b.y + DM.sin(za)*dl0};
@@ -187,11 +193,11 @@ function lookKnowCands(b){
       var ebR = bots.filter(function(o){ return o.id === eidR; })[0]; if(!ebR || !ebR.alive) continue;
       var dR = DM.hypot(loR.x - b.x, loR.y - b.y);
       if(dR >= 1400) continue;
-      var kDist = dR <= 700 ? 2.2 : (dR < 900 ? (2.2 - 1.2 * (dR - 700) / 200) : 1.0);
-      var kSrc = loR.src === "spotted" ? 1.0 : 0.65;
+      var kDist = dR <= 700 ? (3.4 - 1.4 * dR / 700) : (dR < 900 ? (2.0 - 1.0 * (dR - 700) / 200) : 1.0);
+      var kSrc = loR.src === "spotted" ? 1.0 : (dR <= 600 ? 0.95 : 0.72);
       add(LOOK_LEVEL.team, "rotate_threat", {
         x: loR.x, y: loR.y, z: loR.z, age: tick - loR.tick, maxAge: 4 * TICK_HZ,
-        directHit: true, ignoreCov: true
+        directHit: true, ignoreCov: true, rotateThreat: true
       }, kDist * kSrc);
     }
   }
@@ -459,9 +465,12 @@ function lookFilter(b, look, LD){
   var ordinary=b._lookLvl<=LOOK_LEVEL.angle && !b._sawEnemy;
   var teamOccl = b._lookLvl === LOOK_LEVEL.team && !b._sawEnemy && !b._fc && look && !look._vis3d && !lookVisible(b, look);
   if((ordinary || teamOccl) && look && !look._vis3d && !lookVisible(b, look)){
-    var apL = lookControlPoint(b,appearFrom(b,look)) || lookControlPoint(b,cornerLook(b,look)) || (teamOccl && b.atPost && b.post && b.post.look ? lookControlPoint(b, b.post.look) : null);
+    var lkAng = DM.atan2(look.y - b.y, look.x - b.x);
+    var apfRawL = appearFrom(b, look);
+    var apfValidL = apfRawL && !(b.lookReason === "rotate_threat" && _angOff(DM.atan2(apfRawL.y - b.y, apfRawL.x - b.x), lkAng) > 1.7);
+    var apL = (apfValidL ? lookControlPoint(b, apfRawL) : null) || lookControlPoint(b,cornerLook(b,look)) || (teamOccl && b.lookReason !== "rotate_threat" && b.atPost && b.post && b.post.look ? lookControlPoint(b, b.post.look) : null);
     if(apL){ apL._vis3d = true; look = apL; if(LD) LD.steps.push("точка за стеной — смотрю, откуда выйдет"); }
-    else if(teamOccl){ var pOp = lookControlPoint(b, openDirNear(b, DM.atan2(look.y-b.y, look.x-b.x))); if(pOp){ pOp._vis3d = true; look = pOp; } }
+    else if(teamOccl){ var pOp = lookControlPoint(b, openDirNear(b, lkAng)); if(pOp && !(b.lookReason === "rotate_threat" && _angOff(DM.atan2(pOp.y - b.y, pOp.x - b.x), lkAng) > 1.7)){ pOp._vis3d = true; look = pOp; } }
   }
   if(look && ordinary && lookOnMate(b, look)){
     var keepSlMate = !!(b._sl && b._sl.pt && (b._sl.lvl || 0) <= LOOK_LEVEL.angle && tick - b._sl.since < 18 &&

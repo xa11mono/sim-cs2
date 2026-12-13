@@ -317,12 +317,14 @@ function throwNadeDo(b, type, tx, ty, lob, why, trusted, from, task){
   type = nadeCanonType(type);
   if(isFireNade(type) && b && b.nades && !(b.nades[type] > 0)){ var owned = fireNadeOwned(b); if(owned) type = owned; }
   var M0 = b._tnMiss;
-  if(M0 && M0.r === roundNum && M0.type === type && M0.tx === tx && M0.ty === ty && M0.lob === !!lob && DM.hypot(b.baseX-M0.x, b.baseY-M0.y) < NADE_RETRY_D &&
+  var V0miss = nadeBotVel(b), movingMiss = !!(V0miss && DM.hypot(V0miss[0], V0miss[1]) > NADE_STILL_V);
+  if(M0 && M0.r === roundNum && M0.type === type && M0.tx === tx && M0.ty === ty && M0.lob === !!lob &&
+     M0.trusted === !!trusted && M0.moving === movingMiss && DM.hypot(b.baseX-M0.x, b.baseY-M0.y) < NADE_RETRY_D &&
      b.nades && b.nades[type] > 0 && nadeReady(b)){ nadeFail(NADE_FAIL_CODE[M0.why], M0.why); return false; }
   var allowCorpseExecT = !!(task && task.comboId && (!isFireNade(type) && type !== "he" || (typeof teamTac !== "undefined" && teamTac.T && teamTac.T.execStart != null && tick - teamTac.T.execStart <= 3*TICK_HZ)));
   if(type !== "smoke" && type !== "decoy" && !allowCorpseExecT && roundState === "live" && knowCorpseOnly(b.team, {x: tx, y: ty})){ nadeFail("corpse"); return false; }   // (22.11, Ж18) и прямые броски мимо задачи
   var ok = throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task);
-  b._tnMiss = (!ok && nadeFailIs("wallFar")) ? {r: roundNum, type: type, tx: tx, ty: ty, lob: !!lob, x: b.baseX, y: b.baseY, why: NADE_FAIL} : null;
+  b._tnMiss = (!ok && nadeFailIs("wallFar")) ? {r: roundNum, type: type, tx: tx, ty: ty, lob: !!lob, trusted: !!trusted, moving: movingMiss, x: b.baseX, y: b.baseY, why: NADE_FAIL} : null;
   return ok;
 }
 // (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
@@ -361,7 +363,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   var bz = b.z != null ? b.z : visFloorAt(b.x, b.y), guess = null;
   var _exactA = (from && _tk && _tk.luId) ? luAimFor(type, from.x, from.y, tx, ty, bz, _tz0, _tk.luId) : null;
   if(_exactA && from && DM.hypot(b.x - from.x, b.y - from.y) <= Math.max(6, _exactA.posTolPx || 6)){
-    guess = {yaw: _exactA.yaw, pitch: _exactA.pitch, strength: _exactA.strength, jump: !!_exactA.jump, duck: !!_exactA.duck, spawn: _exactA.spawn||0, e3: _exactA.err, levelOk: true, exactZ: _exactA.toZ != null, exact: true};
+    guess = {yaw: _exactA.yaw, pitch: _exactA.pitch, strength: _exactA.strength, jump: !!_exactA.jump, mechJump: !!_exactA.mechJump, duck: !!_exactA.duck, spawn: _exactA.spawn||0, e3: _exactA.err, levelOk: true, exactZ: _exactA.toZ != null, exact: true};
   } else if(from){   // (v493) и стоя ровно в точке: решение точки лайнапа — с прицелом про (luAimFor), подбор с нуля его не находит
     // Подсказка относится к опоре в точке лайнапа. Высота бойца вдали
     // от неё выбирает этаж, но сама не задаёт высоту старта подсказки.
@@ -370,7 +372,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   }
   // (разбег) бросок на ходу — подсказка подбора: эталон броска про (поворот, наклон, сила, прыжок на бинде), уточняется с фактической скоростью
   var RG = b.nadeTask && b.nadeTask.runPh === "go" ? runupFor(b.nadeTask) : null;
-  if(RG) guess = {yaw: RG.yaw, pitch: RG.pitch, strength: RG.strength, jump: RG.jump, duck: !!RG.duck, spawn: RG.spawn||0, e3: RG.err, levelOk: true, exactZ: true, exact: true};
+  if(RG) guess = {yaw: RG.yaw, pitch: RG.pitch, strength: RG.strength, jump: RG.jump, mechJump: !!RG.mechJump, duck: !!RG.duck, spawn: RG.spawn||0, e3: RG.err, levelOk: true, exactZ: true, exact: true};
   if(!nadeBudgetLeft(isExecThrow)){ nadeFail("budget"); return false; }
   var V = nadeBotVel(b);
   if(RG && RG.vz > 60 && !RG.jump) V = V ? [V[0], V[1], RG.vz] : [0, 0, RG.vz];
@@ -382,7 +384,9 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
   // (этап 1б) лайнап — в пределах действия самой гранаты: дым, огонь, HE, сработавшие дальше своего радиуса от цели, цель не накрывают
   // (прогон 126, Mirage м53: молотов «T Ramp» с ошибкой подбора 378 ед. — в пределах прежних 400 — ударил в стену в 25 px и загорелся у
   // своего, тот застрял в огне: 30 «переносов»). Радиус — NADE (px радара → ед. игры); флешке радиуса нет — как было (× 4)
-  if(S.e3 > nadeAimLimit(type, trusted)){ nadeFail("far"); nadeNoteFail(b, type, tx, ty); return false; }
+  var aimLim = nadeAimLimit(type, trusted);
+  var exactGeoOk = !!(guess && guess.exact && S.levelOk !== false && DM.hypot(S.err || 0, S.dz || 0) <= aimLim * 0.5);
+  if(S.e3 > aimLim && !exactGeoOk){ nadeFail("far"); nadeNoteFail(b, type, tx, ty); return false; }
   var a = DM.atan2(ty-b.y, tx-b.x), F = m3Game(M, b.x, b.y);
   // вылет — тот бросок, что подобрала физика (S): в полёте — состояние физики (ед. игры: p, v, t, касания — 385), x, y, z — где
   // граната сейчас (радар; z — ед. игры), tx, ty — где сработает по расчёту той же физики (другие решения смотрят туда)

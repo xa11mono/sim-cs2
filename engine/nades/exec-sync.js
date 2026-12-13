@@ -636,13 +636,14 @@ function smokeLineTick(){
   var S = null;
   bots.forEach(function(b){
     var W = b._slw && b._slw.round === roundNum ? b._slw : null, on = !!(W && W.on);
-    var stop = function(){ if(on && b.post && b.post.tag === "smokeLine") clearPost(b); b._slw = {round:roundNum, t:tick, on:false}; };
+    var stop = function(){ if(on && b.post && b.post.tag === "smokeLine") clearPost(b); b._slw = {round:roundNum, t:tick, on:false, offUntil: tick + 48}; };
     if(b.team !== "T" || !b.alive) return;
     // (v562) граната с места (нет точки броска или она рядом, ≤ LU_NEAR) ожидание не снимает — бросок и так с этого места; снимает — если за
     // броском надо идти (было: любой бросок «под пробу» на миг снимал ожидание, бот шёл на точку подготовки и тут же возвращался)
     var ntGo = b.nadeTask && b.nadeTask.from && DM.hypot(b.nadeTask.from.x-b.baseX, b.nadeTask.from.y-b.baseY) > LU_NEAR;
     if(ntGo || b._sawEnemy || (bomb.carrier === b && b.planting)){ if(on) stop(); return; }
     if(b.nadeTask){ if(on) postKeep(b); return; }
+    if(!on && W && W.offUntil && tick < W.offUntil) return;
     if(W && tick - W.t < 16){ if(on) postKeep(b); return; }   // пересмотр раз в 0,25 с (BELIEF_STEP)
     var P = on ? W.dest : b.post; if(!P){ if(on) stop(); return; }   // ждущий — проверяется точка, куда шёл
     if(on && b.post && b.post.tag !== "smokeLine"){ b._slw = {round:roundNum, t:tick, on:false}; return; }   // пост перебила задача важнее
