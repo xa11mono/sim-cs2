@@ -33,7 +33,7 @@ function stepTick(){
   if(postRun){
     weaponPickupTick(); itemPickupTick();
     bots.forEach(function(b, bi){
-      if(!b.alive || b.planting || b.defusing || (b.post && b.post.tag === "pickup")) return;
+      if(!b.alive || b.planting || b.defusing || b._climb || (b.post && b.post.tag === "pickup")) return;
       if(b.path && b.pathIdx < b.path.length) return;
       var tgt = null;
       if(groundWeapons.length || groundItems.length){
@@ -61,12 +61,20 @@ function stepTick(){
         var idx = Math.floor(hashRand(roundNum*97 + tick + bi*31) * rr.length) % rr.length;
         for(var k = 0; k < rr.length; k++){
           var cand = rr[(idx + k) % rr.length];
-          if(cand && DM.hypot(cand.x - b.baseX, cand.y - b.baseY) > 140){ tgt = cand; break; }
+          if(cand && DM.hypot(cand.x - b.baseX, cand.y - b.baseY) > 140 && (cand.z == null || b.z == null || Math.abs(cand.z - b.z) <= JUMP_UP)){ tgt = cand; break; }
+        }
+        if(!tgt) for(var k2 = 0; k2 < rr.length; k2++){
+          var cand2 = rr[(idx + k2) % rr.length];
+          if(cand2 && DM.hypot(cand2.x - b.baseX, cand2.y - b.baseY) > 140){ tgt = cand2; break; }
         }
       }
       if(!tgt && typeof BZ !== "undefined" && BZ.cent && BZ.cent.length){
         var zi = Math.floor(hashRand(roundNum*131 + tick + bi*17) * BZ.cent.length) % BZ.cent.length;
-        tgt = BZ.cent[zi];
+        for(var kz = 0; kz < BZ.cent.length; kz++){
+          var zc = BZ.cent[(zi + kz) % BZ.cent.length];
+          if(zc && (zc.z == null || b.z == null || Math.abs(zc.z - b.z) <= JUMP_UP)){ tgt = zc; break; }
+        }
+        if(!tgt) tgt = BZ.cent[zi];
       }
       if(tgt){
         var ptsP = buildWaypointPath(b.baseX, b.baseY, b.z, tgt.x, tgt.y, tgt.z || 0, b.team, botLane(b), false, botAvoidClimbs(b));

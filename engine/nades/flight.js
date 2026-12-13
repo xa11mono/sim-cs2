@@ -529,7 +529,6 @@
       var nx = x + vx * dt * rem, ny = y + vy * dt * rem;
       var h = trace ? tracePlayerXY(trace, x, y, z, nx, ny, crouch) : null;
       if (!h) { x = nx; y = ny; break; }
-      horizontalContact = true;
       if (onGround && !stepped) {
         var hStep = tracePlayerXY(trace, x, y, z + 18, nx, ny, crouch);
         if (!hStep || hStep.f > h.f + 0.05) {
@@ -545,6 +544,7 @@
               if (!(hcUp1 && hcUp1.n[2] < -0.7) && !(hcUp2 && hcUp2.n[2] < -0.7)) {
                 x = sx; y = sy; z = zNew; stepped = true;
                 if (!hStep) break;
+                horizontalContact = true;
                 rem *= (1 - hStep.f);
                 var dotS = vx * hStep.n[0] + vy * hStep.n[1];
                 if (dotS < 0) { vx -= dotS * hStep.n[0]; vy -= dotS * hStep.n[1]; }
@@ -554,6 +554,7 @@
           }
         }
       }
+      horizontalContact = true;
       var f = Math.max(0, h.f);
       x += (nx - x) * f + h.n[0] * 0.05;
       y += (ny - y) * f + h.n[1] * 0.05;

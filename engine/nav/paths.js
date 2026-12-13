@@ -177,8 +177,8 @@ function rebuildNav(){
         }
         // (v320) связь в навмеше бывает односторонней — «только спрыгнуть» (в .nav есть za→zb, нет zb→za): по ней не
         // залезают обратно (Mirage: окно B Apps). Раньше граф был без направления
-        if((za.conn||[]).indexOf(zb.id) >= 0) zoneGraph[za.id].push({to:zb.id, mid:mid, z:zb.z, left:seg[0], right:seg[1]});
-        if((zb.conn||[]).indexOf(za.id) >= 0) zoneGraph[zb.id].push({to:za.id, mid:mid, z:za.z, left:seg[1], right:seg[0]});
+        if((za.conn||[]).indexOf(zb.id) >= 0) zoneGraph[za.id].push({to:zb.id, mid:mid, z:navFloorZ(zb, mid.x, mid.y), left:seg[0], right:seg[1]});
+        if((zb.conn||[]).indexOf(za.id) >= 0) zoneGraph[zb.id].push({to:za.id, mid:mid, z:navFloorZ(za, mid.x, mid.y), left:seg[1], right:seg[0]});
         portalCount++;
       });
     });
@@ -204,8 +204,8 @@ function rebuildNav(){
         var ca = zoneCentroid(za), cb = zoneCentroid(zb), la = Math.max(1, DM.hypot(ca.x-m.x, ca.y-m.y)), lb = Math.max(1, DM.hypot(cb.x-m.x, cb.y-m.y));
         var ea = Math.min(6, la), eb = Math.min(6, lb), pA = {x: m.x + (ca.x-m.x)/la*ea, y: m.y + (ca.y-m.y)/la*ea}, pB = {x: m.x + (cb.x-m.x)/lb*eb, y: m.y + (cb.y-m.y)/lb*eb};
         if(!visLine(pA.x, pA.y, zA + NAV_LINK_KNEE, pB.x, pB.y, zB + NAV_LINK_KNEE)) continue;
-        zoneGraph[za.id].push({to:zb.id, mid:m, z:zb.z, left:sg[0], right:sg[1]});
-        zoneGraph[zb.id].push({to:za.id, mid:m, z:za.z, left:sg[1], right:sg[0]});
+        zoneGraph[za.id].push({to:zb.id, mid:m, z:zB, left:sg[0], right:sg[1]});
+        zoneGraph[zb.id].push({to:za.id, mid:m, z:zA, left:sg[1], right:sg[0]});
         navAutoLinks++; } }); }
   // (отметка владельца 18.11, м5 р1, T4 на Balcony: «доходит до края, разворачивается и идёт к месту спрыгивания — зачем, если можно просто
   // шагнуть вперёд и упасть?») в .nav игры спрыгнуть с края верхнего пола можно только там, где Valve поставили связь, и где прыгали про в

@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "block": "7.6",
+    "parentCommit": "de85ff7f272b2ba47459dfcac3aa653fcb088bf7",
+    "mirageParityOk": true,
+    "mirageParityHash": "42f77d1ad7d67b11",
+    "note": "Пост-7.6 базовый срез (Требование №4) после исправления физики ступеней, AUD-014 и арбитра; MATCH100_BASELINE_TRACE.json сохранён без изменений."
+  },
+  "comparisonVsBfd1434": {
+    "mirage30500": {
+      "before": {
+        "stairsJumpsCount": 329,
+        "dlogTotalViols": 79,
+        "dlogConflicting": 9
+      },
+      "after": {
+        "stairsJumpsCount": 12,
+        "dlogTotalViols": 51,
+        "dlogConflicting": 0,
+        "flatClimbsNonGap": 0,
+        "realClimbs": 85,
+        "gapClimbs": 6,
+        "airStuck20": 0,
+        "endingNewClimbs": 0,
+        "fightRepathFlips": 15
+      }
+    }
+  },
+  "mirage": {
+    "map": "mirage",
+    "seed": 100,
+    "ticks": 30500,
+    "score": {
+      "CT": 1,
+      "T": 2
+    },
+    "roundsCompleted": 4,
+    "rounds": [
+      {
+        "r": 1,
+        "t0": 0,
+        "tac": "Раш B через Apps",
+        "site": "B",
+        "plantTick": 3777,
+        "t1": 6656,
+        "score": {
+          "CT": 0,
+          "T": 1
+        }
+      },
+      {
+        "r": 2,
+        "t0": 6657,
+        "tac": "Дефолт → поздний выход B через Apps",
+        "site": "B",
+        "plantTick": 14159,
+        "t1": 16148,
+        "score": {
+          "CT": 0,
+          "T": 2
+        }
+      },
+      {
+        "r": 3,
+        "t0": 16149,
+        "tac": "Сплит A: Connector + Palace",
+        "site": "A",
+        "plantTick": null,
+        "t1": 24788,
+        "score": {
+          "CT": 1,
+          "T": 2
+        }
+      },
+      {
+        "r": 4,
+        "t0": 24789,
+        "tac": "Сплит A: Connector + Palace, поздний",
+        "site": "A",
+        "plantTick": null,
+        "t1": 30500,
+        "score": {
+          "CT": 1,
+          "T": 2
+        }
+      }
+    ],
+    "stairsJumpsCount": 12,
+    "flatClimbsNonGap": 0,
+    "gapClimbs": 6,
+    "realClimbs": 85,
+    "endingNewClimbs": 0,
+    "airStuck20": 0,
+    "maxAirStuck": 1,
+    "fightRepathFlips": 15,
+    "dlogTotalViols": 51,
+    "dlogConflicting": 0,
+    "probSummary": {
+      "n": {
+        "stall": 0,
+        "nav": 0,
+        "tug": 8
+      },
+      "sub": {
+        "tug.postReversal": 8
+      },
+      "totalEv": 8
+    },
+    "voices": 0,
+    "kills": 0,
+    "throws": 0,
+    "dets": 0,
+    "exuEvents": 0,
+    "parityOk": true,
+    "parityHash": "42f77d1ad7d67b11"
+  },
+  "ancient": {
+    "map": "ancient",
+    "seed": 120,
+    "ticks": 6000,
+    "score": {
+      "CT": 0,
+      "T": 0
+    },
+    "roundsCompleted": 1,
+    "rounds": [
+      {
+        "r": 1,
+        "t0": 0,
+        "tac": "Выход B через кейв",
+        "site": "B",
+        "plantTick": 4743,
+        "t1": 6000,
+        "score": {
+          "CT": 0,
+          "T": 0
+        }
+      }
+    ],
+    "stairsJumpsCount": 1,
+    "flatClimbsNonGap": 0,
+    "gapClimbs": 0,
+    "realClimbs": 7,
+    "endingNewClimbs": 0,
+    "airStuck20": 0,
+    "maxAirStuck": 0,
+    "fightRepathFlips": 1,
+    "dlogTotalViols": 8,
+    "dlogConflicting": 0,
+    "probSummary": {
+      "n": {
+        "stall": 1,
+        "nav": 0,
+        "tug": 0
+      },
+      "sub": {
+        "stall.blockedStep": 1
+      },
+      "totalEv": 1
+    },
+    "voices": 0,
+    "kills": 0,
+    "throws": 0,
+    "dets": 0,
+    "exuEvents": 0
+  }
+}

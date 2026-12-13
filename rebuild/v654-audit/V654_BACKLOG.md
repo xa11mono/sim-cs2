@@ -374,3 +374,32 @@
   - `tools/tests/v654_block7_2_arbiter.test.js` (`3/3 PASS`): `REG-016F` подтвердил снижение `MULTI_TASK_WRITE_IN_TICK (conflicting === true)` с **`9` до `0`** на `Mirage#100` (`30500` тиков) и **`0`** на `Ancient#120` (`6000` тиков).
   - Регрессии `v654_block3_1_arbiter.test.js` (`5/5`), `v654_block6_1_stabilize.test.js` (`6/6`), `v654_reg_suite.test.js` (`3/3`) — **100% PASS**.
   - Сборка всех 7 артефактов (`tools/node/core_build.py`, `src/build.py`, `src/mkpub.py`), `python tools/dev/build_manifest.py --check --save-audit` — **`status: "ok"`**, `node tools/sim.js check` и `node tools/sim.js l0` (`8/8`) — **PASS**.
+
+---
+
+## 11. Итоги Блока 7.6 (физика ступеней, лестницы, ящики, Z-навмеш AUD-014 и пост-7.6 база)
+
+- **Внесённые исправления:**
+  - `engine/nav/navmesh.ts` + `src/types/core.d.ts`: устранён `AUD-014` — `navAt(x,y,z)` сравнивает `navFloorZ(zn, x, y)` без порога игнорирования `NAV_JUMP_UP (68u)`; `computePortal` возвращает перепад `dz` и предпочитает сегменты с меньшим `|dz|` при разнице `> 18u`; объявление `navFloorZ` расширено структурно без `as`-кастов (`tsc 6.0.2`: `0` ошибок).
+  - `engine/nav/paths.js` и `engine/nav/path-search.js`: обычные `.nav` и `navAutoLinks` рёбра сохраняют высоту пола портала `navFloorZ(zb, mid.x, mid.y)` вместо центра полигона `zb.z` (не меняя `drop`/`gap` `edge.z`, чтобы сохранить `REG-013B`); `funnel()` и `navWaypointPortal()` используют `navFloorZ` на не-drop/не-gap рёбрах.
+  - `engine/nades/flight.js` и `engine/bot/move.js`: `playerMotionTick` больше не выставляет `horizontalContact = true` перед успешным шагом вверх до `18u` (`stepped && !hStep`); добавлен чистый симулятор шага `canWalkStepUp(bot, tx, ty, tz)`, и `recoverPhysicalRoute` (`physical-step-up`) запускается только при `!canWalkStepUp(...)`.
+  - `engine/nav/levels.js`: запрещено начинать новые `_climb` в `roundState === "ending"` (кроме `pickup`, уже активные `_climb` завершаются чисто); `needStepJump` требует фактического `dzActual > STEP_UP_Z && dzActual <= JUMP_UP && !canWalkStepUp(...)`; `floorCover()` проверяет наличие и текущего (`|F-z| <= FLOOR_TIER_Z`), и нижнего (`F < z - FLOOR_HEAD`) ярусов в одном 3D-столбце (сохраняя Balcony over Shadow и убирая ложный `over` на одиночных ящиках); при безпрыжковом `_climb` обнуляется `c.under`.
+  - `engine/core/tick-step.js` и `engine/core/tick-jump.js`: `postRun` пропускает ботов с активным `b._climb` и предпочитает цели того же яруса; просроченный `b._jump` на земле сбрасывается после `TICK_HZ` тиков.
+  - `engine/bot/task.js` и `engine/nades/throw-checks.js`: устранены 3 сдвинутых пост-физикой эпизода `REG-016F` (`t=2868` — `bypassDetourPhase` ограничен `D.kind === "pickup"`; `t=15749` — перезапись в тот же тик на `lv===10` разрешена только при `T.lv < 9`; `t=30130` — ленивая постановка `lineup` поста в `throw-checks.js` до немедленного броска).
+- **Сравнение до (`bfd1434`, `MATCH100_BASELINE_TRACE.json`) и после (`MATCH100_POST76_BASELINE.json`):**
+
+| Показатель | Mirage#100 до (`bfd1434`) | Mirage#100 после (`7.6`) | Ancient#120 (`6000` т., после `7.6`) |
+|---|---:|---:|---:|
+| Детерминизм (`DLOG` ON vs OFF) | `bce93a8b3fbd8ce5` | **`42f77d1ad7d67b11` (`parityOk: true`)** | проверено в тестах `PASS` |
+| `stairsJumpsCount` (`REG-016H`) | `329` | **`12`** | **`1`** |
+| `flatClimbsNonGap` (без `gap`) | — | **`0`** | **`0`** |
+| `realClimbs` / `gapClimbs` | — | `85` / `6` | `7` / `0` |
+| `endingNewClimbs` | — | **`0`** | **`0`** |
+| `airStuck20` / `maxAirStuck` | — | **`0` / `1`** | **`0` / `0`** |
+| `dlogConflicting` (`REG-016F`) | `9` | **`0`** (`51` допустимых) | **`0`** (`8` допустимых) |
+| Счёт к концу прогона | `CT 2 : T 3` (`30.5k` т.) | `CT 1 : T 2` (`30.5k` т.) | `CT 0 : T 0` (`6k` т., `1` раунд завершается после планта) |
+
+- **Верификация и синхронизация дорожной карты:**
+  - `tools/tests/v654_block7_6_physics_nav.test.js` + `7_2` + `3_1` + `5`: **`17/17 PASS`**.
+  - Сборка всех 7 артефактов (`tools/node/core_build.py`, `src/build.py`, `src/mkpub.py`, вкл. пересчёт `data/maps/mirage/nadeguess.json` и `data/maps/ancient/nadeguess.json`), `python tools/dev/build_manifest.py --check --save-audit` (`status: "ok"`), `node tools/sim.js check` и `node tools/sim.js l0` (**`8/8 PASS`**).
+  - Проведена полная сквозная сверка `AUD-001..023 ↔ M0–M6 ↔ Блоки 7.2–7.8 (+ Этапы 8.0–8.2) ↔ АРХ-01..13` в `rebuild/v654-audit/match100/MATCH100_IMPLEMENTATION_PLAN.md` и закреплены правила интеграции новых механик в `AGENTS.md`.

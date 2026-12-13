@@ -82,7 +82,7 @@ type NavPoint = NavXY & {z?: number};
 interface NavArea { id: number; z: number; points: NavPoint[]; conn: number[] }
 type NavSegment = [NavXY, NavXY];
 type WallSegment = [number, number, number, number];
-interface NavPortal { mid: NavXY; seg: NavSegment }
+interface NavPortal { mid: NavXY; seg: NavSegment; dz?: number }
 interface NavEdge {
   to: NavArea["id"];
   mid: NavXY;
@@ -95,7 +95,7 @@ interface NavEdge {
 type NavGraph = Record<NavArea["id"], NavEdge[] | undefined>;
 declare var NAVAREAS: MapPack["navmesh"]["areas"];
 declare var NAV_BLOCKED: Record<NavArea["id"], boolean | undefined>;
-declare function navFloorZ(a: NavArea, x: number, y: number): number;
+declare function navFloorZ(a: Pick<NavArea, "points"> & Partial<Pick<NavArea, "z">>, x: number, y: number): number;
 declare var DLOG: { dec?: { on: boolean }; decLook?: (b: Bot, phase: string, data: Record<string, unknown>) => void };
 declare function segCrossesManualWalls(x1: number, y1: number, x2: number, y2: number): boolean;
 

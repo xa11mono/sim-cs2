@@ -269,6 +269,30 @@ function moveSetStopWhy(bot, value){ return bot._stopWhy = value; }
 function moveSetX(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.x; return bot.x = value; }
 function moveSetY(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot.y; return bot.y = value; }
 
+function canWalkStepUp(bot, tx, ty, tz){
+  var geom = typeof m3 === "function" ? m3() : null, trace = typeof nadeTraceFn === "function" ? nadeTraceFn() : null;
+  if(!geom || !trace) return false;
+  var start = physicalMotionStart(bot, geom, trace);
+  if(!start || !start.onGround) return false;
+  var tgtZ = tz != null && typeof m3FloorNearNav === "function" ? m3FloorNearNav(geom, tx, ty, tz) : (tz != null ? tz : start.z);
+  if(tgtZ - start.z <= STEP_UP_Z) return true;
+  var at = m3Game(geom, tx, ty), d0 = DM.hypot(at[0] - start.x, at[1] - start.y);
+  if(d0 < 1e-3) return tgtZ - start.z <= STEP_UP_Z;
+  var speed = SPEED * (typeof weaponSpeedMul === "function" ? weaponSpeedMul(bot) : 1) * PX_UNITS;
+  if(bot.crouching) speed = Math.min(speed, 85);
+  var st = start;
+  for(var i = 0; i < 16; i++){
+    var dx = at[0] - st.x, dy = at[1] - st.y, dd = DM.hypot(dx, dy);
+    if(dd < 1e-3) break;
+    st = globalThis.playerMotionTick(st, {x: dx/dd, y: dy/dd, speed: speed, crouch: !!bot.crouching, jump: false}, trace, NADE_P);
+    if(!st.onGround) return false;
+    var dNow = DM.hypot(at[0] - st.x, at[1] - st.y);
+    if(st.z >= tgtZ - STEP_UP_Z || (dNow <= 18 && st.z >= tgtZ - 8)) return true;
+  }
+  var dEnd = DM.hypot(at[0] - st.x, at[1] - st.y);
+  return st.onGround && (st.z - start.z >= 10) && (d0 - dEnd >= 8);
+}
+
 // Если короткий отрезок перекрыт, выбираем новую точку для ввода. Положение
 // остаётся собственностью физического шага, точка не переносит бота.
 function recoverPhysicalRoute(bot){
@@ -284,11 +308,13 @@ function recoverPhysicalRoute(bot){
   var geom=m3(), trace=nadeTraceFn(), bodies=physicalPlayerNeighbors(geom,x,y,bot,true);
   // Точка пути может остаться на верхней стороне уступа после того, как
   // корпус пришёл на соседнюю опору. Проверяем физический прыжок с этой опоры.
-  var rise=target[2]-z;
+  var tgtZRec = target[2] != null && typeof m3FloorNearNav === "function" ? m3FloorNearNav(geom, target[0], target[1], target[2]) : target[2];
+  var rise = tgtZRec != null ? (tgtZRec - z) : 0;
   if(!(bot.nadeTask && bot.nadeTask.runPh === "go") && !bot.planting && !bot.defusing && rise>STEP_UP_Z && rise<=JUMP_UP &&
-     (!inFire(target[0],target[1],target[2]) || fireCommit(bot))){
-    var upper=navAt(target[0],target[1],target[2]);
-    var climb={t0:tick,from:{x:x,y:y,z:z},to:{x:target[0],y:target[1],z:target[2],area:upper?.id},jump:true,a0:bot.facing,fromIdx:idx};
+     !canWalkStepUp(bot, target[0], target[1], tgtZRec) &&
+     (!inFire(target[0],target[1],tgtZRec) || fireCommit(bot))){
+    var upper=navAt(target[0],target[1],tgtZRec);
+    var climb={t0:tick,from:{x:x,y:y,z:z},to:{x:target[0],y:target[1],z:tgtZRec,area:upper?.id},jump:true,a0:bot.facing,fromIdx:idx};
     startPhysicalClimb(bot,climb);
     if(climb.physical){
       navSetClimb(bot,climb);

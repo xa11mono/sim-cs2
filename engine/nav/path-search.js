@@ -107,7 +107,16 @@ function funnel(corridor, start, end){
   var path = [{x:start.x,y:start.y}], pathZ = [start.z];
   var apex = start, left = start, right = start;
   var apexIdx = 0, leftIdx = 0, rightIdx = 0;
-  function zAt(i){ return i<=0 ? start.z : (i>n ? end.z : corridor[i-1].z); }
+  function zAt(i, pt){
+    if(i <= 0) return start.z;
+    if(i > n) return end.z;
+    var ed = corridor[i - 1];
+    if(ed && !ed.drop && !ed.gap && pt && typeof zonesById !== "undefined" && typeof navFloorZ === "function"){
+      var toA = zonesById[ed.to];
+      if(toA) return navFloorZ(toA, pt.x, pt.y);
+    }
+    return ed.z;
+  }
 
   var i = 1;
   var guard = (n+2)*3 + 8; // hard cap so a malformed/self-crossing corridor can't hang the sim
@@ -121,7 +130,7 @@ function funnel(corridor, start, end){
       if(vEq(apex,right) || triarea2(apex, left, R) > 0){
         right = R; rightIdx = i;
       } else {
-        path.push({x:left.x,y:left.y}); pathZ.push(zAt(leftIdx));
+        path.push({x:left.x,y:left.y}); pathZ.push(zAt(leftIdx, left));
         apex = left; apexIdx = leftIdx;
         left = apex; right = apex; leftIdx = apexIdx; rightIdx = apexIdx;
         i = apexIdx + 1;
@@ -133,7 +142,7 @@ function funnel(corridor, start, end){
       if(vEq(apex,left) || triarea2(apex, right, L) < 0){
         left = L; leftIdx = i;
       } else {
-        path.push({x:right.x,y:right.y}); pathZ.push(zAt(rightIdx));
+        path.push({x:right.x,y:right.y}); pathZ.push(zAt(rightIdx, right));
         apex = right; apexIdx = rightIdx;
         left = apex; right = apex; leftIdx = apexIdx; rightIdx = apexIdx;
         i = apexIdx + 1;
@@ -219,8 +228,10 @@ function navPlayerWall(x0,y0,z0,x1,y1,z1){
 // коридора лишний, если до кромки свободно на высоте текущей опоры.
 function navWaypointPortal(from, waypoint){
   return (zoneGraph[from.id]||[]).find(function(edge){
+    var toA = typeof zonesById !== "undefined" ? zonesById[edge.to] : null;
+    var zMatch = Math.abs(edge.z - waypoint[2]) <= STEP_UP_Z || (toA && typeof navFloorZ === "function" && Math.abs(navFloorZ(toA, waypoint[0], waypoint[1]) - waypoint[2]) <= STEP_UP_Z);
     return edge.mid && !edge.gap && !NAV_LAD[from.id+">"+edge.to] &&
-      !CLIMB_BY_EDGE[from.id+">"+edge.to] && Math.abs(edge.z-waypoint[2])<=STEP_UP_Z &&
+      !CLIMB_BY_EDGE[from.id+">"+edge.to] && zMatch &&
       (DM.hypot(edge.mid.x-waypoint[0],edge.mid.y-waypoint[1])<=1 ||
        (edge.left && edge.right && distToSeg(waypoint[0],waypoint[1],[edge.left.x,edge.left.y,edge.right.x,edge.right.y])<=1.5));
   });

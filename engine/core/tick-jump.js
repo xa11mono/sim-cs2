@@ -80,6 +80,7 @@ function pathAheadDir(b, D){
 }
 function jumpCheckTick(b){
   if(b._landAt && tick >= b._landAt && b.alive && roundState === "live") landSound(b, false, "up");   // (v335) запрыгнул — приземлился
+  if(b._jump && tick - b._jump.t >= TICK_HZ && (!b._pmotion || b._pmotion.onGround)) jumpSetJump(b, null);
   if(b._boost && (roundState !== "live" || !b.alive)){ boostEnd(b); return; }
   if(roundState !== "live" || !b.alive) return;
   // (v575, В144) подсадка: наверху — на тиммейте (его место, глаза выше на lift), пока не кончится время; кто-то из двоих погиб — конец

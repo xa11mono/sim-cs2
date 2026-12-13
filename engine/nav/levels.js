@@ -295,6 +295,7 @@ function ladderTick(bot){
     return true;
   }
   if(bot.z == null || !bot.path || bot.pathIdx >= bot.path.length) return false;
+  if(roundState === "ending" && !(bot.post && bot.post.tag === "pickup")) return false;
   var wp = bot.path[bot.pathIdx];
   // (v546) прыжок через щель (NAV_GAPS, paths): следующая точка пути — точка приземления; у точки отталкивания (≤ GAP_NEAR) — прыжок
   // (время полёта — медиана из демок, приземление — со звуком); дальше — сначала к точке отталкивания
@@ -345,11 +346,16 @@ function ladderTick(bot){
         if(dld > 1){ var push = Math.min(20, dld * 0.5); var ptx = wp[0] + dlx/dld*push, pty = wp[1] + dly/dld*push;
           if(navAt(ptx, pty, wp[2])?.id === toId){ tx = ptx; ty = pty; tz = navFloorZ(toA, ptx, pty); } }
       }
-      var lift={t0:tick,from:{x:bot.baseX,y:bot.baseY,z:bot.z},
-        to:{x:tx,y:ty,z:tz,area:toId},jump:true,a0:bot.facing,fromIdx:bot.pathIdx};
-      if(!navStartJumpLink(bot,lift,lower ? {area:lower.id} : null)) return true;
-      if(!lift.physical) bot.pathIdx++;
-      return ladderTick(bot);
+      var geomJ = typeof m3 === "function" ? m3() : null;
+      var tzActual = (geomJ && typeof m3FloorNearNav === "function") ? m3FloorNearNav(geomJ, tx, ty, tz) : tz;
+      var dzActual = tzActual - bot.z;
+      if(dzActual > STEP_UP_Z && dzActual <= JUMP_UP && !(typeof canWalkStepUp === "function" && canWalkStepUp(bot, tx, ty, tzActual))){
+        var lift={t0:tick,from:{x:bot.baseX,y:bot.baseY,z:bot.z},
+          to:{x:tx,y:ty,z:tzActual,area:toId},jump:true,a0:bot.facing,fromIdx:bot.pathIdx};
+        if(!navStartJumpLink(bot,lift,lower ? {area:lower.id} : null)) return true;
+        if(!lift.physical) bot.pathIdx++;
+        return ladderTick(bot);
+      }
     }
   }
   if(!wp || wp[2] == null || Math.abs(wp[2] - bot.z) <= JUMP_UP) return false;
@@ -615,9 +621,9 @@ function floorCover(x, y, z){
   var hit = fcMap.get(fck);
   if(hit) return hit;
   var R = BODY_HALF, nu = 0, no = 0;
-  for(var i = 0; i < 9; i++){ var a = i*Math.PI/4, px = i ? x + DM.cos(a)*R : x, py = i ? y + DM.sin(a)*R : y, F = m3Floors(M, px, py), u = 0, o = 0;
-    for(var q = 0; q < F.length; q++){ if(F[q] > z + FLOOR_HEAD) u = 1; else if(F[q] < z - FLOOR_HEAD) o = 1; }
-    nu += u; no += o; }
+  for(var i = 0; i < 9; i++){ var a = i*Math.PI/4, px = i ? x + DM.cos(a)*R : x, py = i ? y + DM.sin(a)*R : y, F = m3Floors(M, px, py), u = 0, hasCur = 0, hasLow = 0;
+    for(var q = 0; q < F.length; q++){ if(F[q] > z + FLOOR_HEAD) u = 1; else { if(Math.abs(F[q] - z) <= FLOOR_TIER_Z) hasCur = 1; if(F[q] < z - FLOOR_HEAD) hasLow = 1; } }
+    nu += u; if(hasCur && hasLow) no++; }
   var res = {under: nu/9, over: no/9};
   if(fcMap.size >= 2048){
     var nFc = 0;
@@ -633,7 +639,7 @@ function floorViewTick(b){
   var c = floorCover(b.x, b.y, b.z), k = 0.25;
   // (отметка владельца 18.11, м5 р1, лестница с Balcony: «стал серым, как будто под этажом») лестница в данных — в 4–5 ед. внутри контура пола
   // над ней, в игре она висит на краю, снаружи: на лестнице «под полом» не считается
-  if(b._climb) c.under = 0;
+  if(b._climb && !b._climb.jump) c.under = 0;
   b._underV = b._underV == null ? c.under : b._underV + (c.under - b._underV)*k;
   b._overV = b._overV == null ? c.over : b._overV + (c.over - b._overV)*k;
 }

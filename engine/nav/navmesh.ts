@@ -46,16 +46,21 @@ function navGridBuild(): void{
 function navAt(x: number, y: number, z?: number | null): NavArea | null{
   if(!NAV_GRID) navGridBuild();
   var L = NAV_GRID![Math.floor(x/NAV_GRID_C)+","+Math.floor(y/NAV_GRID_C)]; if(!L) return null; // тип: navGridBuild синхронно присваивает сетку при её отсутствии
-  var first: NavArea | null = null, best: NavArea | null = null, bd = Infinity;
+  var first: NavArea | null = null, firstD = Infinity, best: NavArea | null = null, bd = Infinity;
   for(var i=0;i<L.length;i++){
     var zn = NAVAREAS[L[i]];
     if(NAV_BLOCKED[zn.id] || !pointInPoly(x,y,zn.points)) continue;
-    if(!first) first = zn;
+    var d = Infinity;
+    if(z != null){
+      var pz = typeof navFloorZ === "function" ? navFloorZ(zn, x, y) : zn.z;
+      d = Math.abs(pz - z);
+    }
+    if(!first){ first = zn; firstD = d; }
     if(z == null) break;
-    var d = Math.abs(zn.z - z); if(d < bd){ bd = d; best = zn; }
+    if(d < bd){ bd = d; best = zn; }
   }
   if(!first) return null;
-  return (best && Math.abs(best.z - first.z) > NAV_JUMP_UP) ? best : first;   // разные этажи — по высоте; один этаж — как раньше
+  return (best && firstD - bd > 1) ? best : first;   // Z-чувствительный выбор полигона без порога NAV_JUMP_UP (AUD-014)
 }
 // (v546, владелец 10.11, Mirage A: «бот хочет запрыгнуть на ящик и не может») высота пола под точкой, если он там один (крыша ящика, уступ):
 // у точек поста высоты нет (места про, раскладки — по радару), и путь вёл на пол бота рядом с ящиком. Под точкой несколько этажей
@@ -135,18 +140,26 @@ function segOverlap(ea: NavSegment, eb: NavSegment): NavSegment | null{
 // sub-segment) AND the single LONGEST overlapping segment, oriented along
 // za's own edge direction — that's what the funnel algorithm needs: the real
 // physical "doorway" a bot can cross anywhere along, not just at one point.
-function computePortal(za: Pick<NavArea, "points">, zb: Pick<NavArea, "points">): NavPortal | null{
+function computePortal(za: Pick<NavArea, "points"> & Partial<Pick<NavArea, "z">>, zb: Pick<NavArea, "points"> & Partial<Pick<NavArea, "z">>): NavPortal | null{
   var ei = zoneEdges(za), ej = zoneEdges(zb), segs: NavSegment[] = [];
   ei.forEach(function(ea){ ej.forEach(function(eb){ var ov = segOverlap(ea,eb); if(ov) segs.push(ov); }); });
   if(!segs.length) return null;
-  var sx=0, sy=0, totalLen=0, longest=segs[0], longestLen=-1;
+  var hasZ = za.z != null && zb.z != null && typeof navFloorZ === "function";
+  var sx=0, sy=0, totalLen=0, longest=segs[0], longestLen=-1, bestAbsDz=Infinity;
   segs.forEach(function(s){
     var len = dist2(s[0],s[1]);
-    sx += (s[0].x+s[1].x)/2*len; sy += (s[0].y+s[1].y)/2*len; totalLen += len;
-    if(len>longestLen){ longestLen=len; longest=s; }
+    var mx = (s[0].x+s[1].x)/2, my = (s[0].y+s[1].y)/2;
+    sx += mx*len; sy += my*len; totalLen += len;
+    var absDz = hasZ ? Math.abs(navFloorZ(zb, mx, my) - navFloorZ(za, mx, my)) : 0;
+    if(!hasZ || segs.length === 1){
+      if(len>longestLen){ longestLen=len; longest=s; bestAbsDz=absDz; }
+    } else if(absDz + 18 < bestAbsDz || (Math.abs(absDz - bestAbsDz) <= 18 && len > longestLen)){
+      longestLen = len; longest = s; bestAbsDz = absDz;
+    }
   });
   var mid = totalLen>0 ? {x:sx/totalLen, y:sy/totalLen} : {x:segs[0][0].x, y:segs[0][0].y};
-  return {mid:mid, seg:longest};
+  var dz = hasZ ? (navFloorZ(zb, mid.x, mid.y) - navFloorZ(za, mid.x, mid.y)) : undefined;
+  return dz !== undefined ? {mid:mid, seg:longest, dz:dz} : {mid:mid, seg:longest};
 }
 
 
