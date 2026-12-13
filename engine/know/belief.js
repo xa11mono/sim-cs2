@@ -134,7 +134,8 @@ function beliefTick(){
       });
     });
     reachStep(team, clearAll);
-    var CLT = LAST_CLEAR[team] || (LAST_CLEAR[team] = {}); clearAll.forEach(function(cz){ if(cz[1] >= 0.5) CLT[cz[0]] = tick; });
+    var CLT = LAST_CLEAR[team] || (LAST_CLEAR[team] = {}), RTc = REACH[team];
+    clearAll.forEach(function(cz){ if(cz[1] >= 0.5 && (!RTc || RTc[cz[0]] > tick)) CLT[cz[0]] = tick; });
   });
 }
 // сколько врагов команда ожидает в наборе зон (сумма по всем живым врагам)

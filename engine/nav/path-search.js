@@ -262,8 +262,10 @@ function navLandedDescentAction(bot){
       }
     }
   }
-  // Случай 2: бот сорвался ниже верхнего пути (> JUMP_UP) без валидного подъёма/лестницы к wpA
-  if(justDropped && wpA[2] > bot.z + JUMP_UP && DM.hypot(wpA[0] - bot.baseX, wpA[1] - bot.baseY) <= 72){
+  // Случай 2: бот сорвался с перепада > JUMP_UP или ниже верхнего пути (> JUMP_UP) без валидного подъёма/лестницы к wpA
+  var fellHigh = !!(justDropped && bot._pmotion.landDropZ > JUMP_UP);
+  var wpAboveJump = wpA[2] > bot.z + JUMP_UP;
+  if(justDropped && (wpAboveJump || fellHigh) && DM.hypot(wpA[0] - bot.baseX, wpA[1] - bot.baseY) <= 72){
     var ca = navOwnArea(bot, bot.baseX, bot.baseY);
     if(!ca || !navSameFloorZ(ca.z, bot.z, STEP_UP_Z)) return null;
     var keyA = navGapKey(wpA[0], wpA[1]);
@@ -271,8 +273,7 @@ function navLandedDescentAction(bot){
     if(cuA && navHasClimbEdge(cuA.lo, cuA.hi) && navLinkEndMatchesHeight(wpA[2], cuA.hi.z) && Math.abs(cuA.lo.z - bot.z) <= JUMP_UP) return null;
     var gA = NAV_GAP_AT[keyA];
     if(gA && navHasClimbEdge(gA.a, gA.b) && navLinkEndMatchesHeight(wpA[2], gA.b.z) && Math.abs(gA.a.z - bot.z) <= JUMP_UP) return null;
-    if(navJumpLinked(ca, wpA[2])) return null;
-    if(typeof ladderFor === "function"){
+    if(wpAboveJump && typeof ladderFor === "function"){
       var lad = ladderFor(bot.baseX, bot.baseY, bot.z, wpA[2], LADDER_SEEK);
       if(lad && DM.hypot(wpA[0] - lad.far.x, wpA[1] - lad.far.y) < LADDER_FAR) return null;
     }

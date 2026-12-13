@@ -204,7 +204,7 @@ var beliefLast = {CT:{}, T:{}};
 // (reachOpen с id: радар, смерть своего, войс). REACH[команда] = самое раннее по живым врагам (убитые — из киллфида — выпадают).
 // Раньше фронт был один на всех от спавна: открытая зона оставалась открытой до конца раунда, кто бы где ни был, — к середине
 // раунда штриховка «враг мог дойти, команда не ждёт» покрывала полкарты (31–45 зон из 59–71), а враг там был в 3–4 % проверок
-var REACH = {CT:null, T:null}, REACH_E = {CT:{}, T:{}}, REACH_SRC = {CT:{}, T:{}};
+var REACH = {CT:null, T:null}, REACH_E = {CT:{}, T:{}}, REACH_SRC = {CT:{}, T:{}}, REACH_CLR = {CT:{}, T:{}};
 function reachFrom(zi, t0){
   var n = BZ.ids.length, D = bzDist(zi >= 0 ? [zi] : []), R = new Float64Array(n);
   for(var i=0;i<n;i++) R[i] = t0 + D[i]/SPEED*TICK_HZ;
@@ -212,15 +212,16 @@ function reachFrom(zi, t0){
 }
 function reachMin(team){
   var n = BZ.ids.length, R = new Float64Array(n).fill(Infinity), E = REACH_E[team];
-  for(var id in E){ var e = teamBot(id); if(!e || !e.alive){ delete E[id]; continue; } var Re = E[id]; for(var i=0;i<n;i++) if(Re[i] < R[i]) R[i] = Re[i]; }
+  for(var id in E){ var e = teamBot(id); if(!e || !e.alive){ delete E[id]; if(REACH_CLR[team]) delete REACH_CLR[team][id]; continue; } var Re = E[id]; for(var i=0;i<n;i++) if(Re[i] < R[i]) R[i] = Re[i]; }
   REACH[team] = R;
 }
 function reachReset(){
   if(!BZ.ids.length) return;
+  var n = BZ.ids.length;
   ["CT","T"].forEach(function(team){
     var sp = team === "CT" ? T_SPAWN : CT_SPAWN, base = reachFrom(bzOf(sp.x, sp.y), roundStartTick);
-    REACH_E[team] = {}; REACH_SRC[team] = {};
-    bots.forEach(function(e){ if(e.team !== team) REACH_E[team][e.id] = Float64Array.from(base); });
+    REACH_E[team] = {}; REACH_SRC[team] = {}; REACH_CLR[team] = {};
+    bots.forEach(function(e){ if(e.team !== team){ REACH_E[team][e.id] = Float64Array.from(base); REACH_CLR[team][e.id] = new Float64Array(n).fill(-1e9); } });
     reachMin(team);
   });
 }
@@ -230,22 +231,25 @@ function reachOpen(team, x, y, id){
   var R = REACH[team]; if(!R) return; var zi = bzOf(x, y); if(zi < 0) return;
   var Re = id && REACH_E[team][id]; if(!Re) return;
   Re[zi] = Math.min(Re[zi], tick); R[zi] = Math.min(R[zi], tick);
+  if(REACH_CLR[team] && REACH_CLR[team][id]) REACH_CLR[team][id][zi] = -1e9;
   REACH_SRC[team][id] = {zi: zi, t: tick};
 }
 function reachPossible(team, i){ var R = REACH[team]; return !R || R[i] <= tick; }
 function reachStep(team, clearList){
   var E = REACH_E[team]; if(!REACH[team]) return;
+  if(!REACH_CLR[team]) REACH_CLR[team] = {};
   for(var id in E){
     var src = REACH_SRC[team][id], cl = clearList;
+    if(!REACH_CLR[team][id]) REACH_CLR[team][id] = new Float64Array(E[id].length).fill(-1e9);
     // зона, где его только что видели / слышали, «пусто» не закрывает (большую зону свой может «видеть» и не видя его)
-    if(src){ E[id] = reachFrom(src.zi, src.t); delete REACH_SRC[team][id]; cl = clearList.filter(function(cz){ return cz[0] !== src.zi; }); }
-    reachStepOne(E[id], cl);
+    if(src){ E[id] = reachFrom(src.zi, src.t); REACH_CLR[team][id].fill(-1e9); delete REACH_SRC[team][id]; cl = clearList.filter(function(cz){ return cz[0] !== src.zi; }); }
+    reachStepOne(E[id], cl, REACH_CLR[team][id]);
   }
   reachMin(team);
 }
 // один фронт: зоны, куда свои смотрят и там пусто, закрываются; закрытые пересчитываются от открытых
-function reachStepOne(R, clearList){
-  clearList.forEach(function(cz){ if(cz[1] >= 0.5) R[cz[0]] = Math.max(R[cz[0]], tick + BELIEF_STEP + 1); });
+function reachStepOne(R, clearList, clearAt){
+  clearList.forEach(function(cz){ if(cz[1] >= 0.5){ R[cz[0]] = Math.max(R[cz[0]], tick + BELIEF_STEP + 1); if(clearAt) clearAt[cz[0]] = tick; } });
   // (фото) раньше "куда враг мог успеть" считалось один раз от спавна по
   // свободной карте — и зоны за живым мидером считались достижимыми, хотя
   // пройти туда можно только через него. Теперь каждый шаг: закрытые зоны
@@ -276,7 +280,9 @@ function reachStepOne(R, clearList){
         }
         et[ek] = dt;
       }
-      var tv = D[u] + dt; if(tv < D[v]) D[v] = tv; }
+      var clrV = clearAt ? clearAt[v] : -1e9;
+      var baseT = D[u] > clrV ? D[u] : clrV;
+      var tv = baseT + dt; if(tv < D[v]) D[v] = tv; }
   }
   for(var i2=0;i2<n;i2++) if(R[i2] > tick && !fixed[i2]) R[i2] = D[i2];
 }

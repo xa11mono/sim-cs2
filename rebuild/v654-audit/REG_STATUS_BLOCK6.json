@@ -1,0 +1,963 @@
+{
+  "schema": "v654-reg-status-v2",
+  "generatedAt": "2026-12-13T10:11:34.200Z",
+  "coreDir": "dist",
+  "baselinePath": "rebuild\\v654-audit\\REG_STATUS_BLOCK5.json",
+  "matches": [
+    "mirage#120@36000",
+    "mirage#77@12000",
+    "mirage#19@12000",
+    "mirage#42@12000",
+    "ancient#120@12000",
+    "ancient#77@12000",
+    "ancient#42@12000"
+  ],
+  "reachProofs": {
+    "mirage": {
+      "REG-REACH-1": {
+        "ok": true,
+        "afterClear": 1617,
+        "after16": 1667,
+        "tickNow": 1616,
+        "why": "зона удержалась"
+      },
+      "REG-REACH-2": {
+        "ok": true,
+        "reachV": 2268,
+        "tickNow": 1728
+      },
+      "REG-REACH-3": {
+        "ok": true,
+        "openedAt": 2272,
+        "why": "открылась"
+      },
+      "REG-REACH-4": {
+        "ok": true,
+        "firstR": 1617,
+        "secondR": 1667,
+        "tickNow": 1632
+      },
+      "REG-REACH-5": {
+        "ok": true,
+        "openViaAlt": 1680
+      },
+      "REG-REACH-6": {
+        "ok": true,
+        "reachAfterOpen": 1600,
+        "tickNow": 1600
+      },
+      "REG-REACH-7": {
+        "ok": true,
+        "reachPartial": 1590,
+        "tickNow": 1600
+      }
+    },
+    "ancient": {
+      "REG-REACH-1": {
+        "ok": true,
+        "afterClear": 1617,
+        "after16": 1729,
+        "tickNow": 1616,
+        "why": "зона удержалась"
+      },
+      "REG-REACH-2": {
+        "ok": true,
+        "reachV": 1911,
+        "tickNow": 1728
+      },
+      "REG-REACH-3": {
+        "ok": true,
+        "openedAt": 1936,
+        "why": "открылась"
+      },
+      "REG-REACH-4": {
+        "ok": true,
+        "firstR": 1617,
+        "secondR": 1729,
+        "tickNow": 1632
+      },
+      "REG-REACH-5": {
+        "ok": true,
+        "openViaAlt": 1808
+      },
+      "REG-REACH-6": {
+        "ok": true,
+        "reachAfterOpen": 1600,
+        "tickNow": 1600
+      },
+      "REG-REACH-7": {
+        "ok": true,
+        "reachPartial": 1590,
+        "tickNow": 1600
+      }
+    }
+  },
+  "registry": {
+    "REG-001": {
+      "id": "REG-001",
+      "title": "Ротация с известной угрозой сбоку (взгляд спиной к врагу)",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "viol": 0,
+          "lookBack": 0
+        }
+      },
+      "natural": {
+        "eligible": 1542,
+        "checked": 1542,
+        "passed": 1531,
+        "failed": 11,
+        "skipped": 0,
+        "failRatePct": 0.71,
+        "result": "KNOWN_FAIL",
+        "trend": "DEGRADED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 1029,
+            "checked": 1029,
+            "passed": 1018,
+            "failed": 11,
+            "failRatePct": 1.07,
+            "result": "KNOWN_FAIL"
+          },
+          "ancient": {
+            "eligible": 513,
+            "checked": 513,
+            "passed": 513,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-002": {
+      "id": "REG-002",
+      "title": "Выбор маршрута CT / доступность flanking подходов ретейка",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "mirage": {
+            "hasShort": true,
+            "appZones": [
+              "на «Kitchen»",
+              "на «Short»"
+            ]
+          },
+          "ancient": {
+            "hasFlank": true,
+            "appZones": [
+              "на «First Lane»",
+              "на «Alley»",
+              "на «Rat»"
+            ]
+          }
+        }
+      },
+      "natural": {
+        "eligible": 3,
+        "checked": 3,
+        "passed": 2,
+        "failed": 1,
+        "skipped": 0,
+        "failRatePct": 33.33,
+        "result": "KNOWN_FAIL",
+        "trend": "INSUFFICIENT_SAMPLE",
+        "note": "Дефект фланговых подходов ретейка B; проверяется отдельно от исторического эпизода маршрута CT4 через Kitchen на t=3579 (см. DIAG_CT_ROTATE_36K.json).",
+        "byMap": {
+          "mirage": {
+            "eligible": 2,
+            "checked": 2,
+            "passed": 2,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 1,
+            "checked": 1,
+            "passed": 0,
+            "failed": 1,
+            "failRatePct": 100,
+            "result": "KNOWN_FAIL"
+          }
+        }
+      }
+    },
+    "REG-003": {
+      "id": "REG-003",
+      "title": "Инста-смоки со спавна (в т.ч. перенесённый инвентарь)",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "thrownInsta": 1,
+          "combo": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7"
+        }
+      },
+      "natural": {
+        "eligible": 6,
+        "checked": 6,
+        "passed": 4,
+        "failed": 2,
+        "skipped": 0,
+        "failRatePct": 33.33,
+        "result": "KNOWN_FAIL",
+        "trend": "DEGRADED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 4,
+            "checked": 4,
+            "passed": 2,
+            "failed": 2,
+            "failRatePct": 50,
+            "result": "KNOWN_FAIL"
+          },
+          "ancient": {
+            "eligible": 2,
+            "checked": 2,
+            "passed": 2,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-004": {
+      "id": "REG-004",
+      "title": "Преждевременный выход exec без смоков комбо",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "critSmokes": 2,
+          "firedDelta": -1
+        }
+      },
+      "natural": {
+        "eligible": 11,
+        "checked": 11,
+        "passed": 10,
+        "failed": 1,
+        "skipped": 0,
+        "failRatePct": 9.09,
+        "result": "KNOWN_FAIL",
+        "trend": "DEGRADED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 7,
+            "checked": 7,
+            "passed": 7,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 4,
+            "checked": 4,
+            "passed": 3,
+            "failed": 1,
+            "failRatePct": 25,
+            "result": "KNOWN_FAIL"
+          }
+        }
+      }
+    },
+    "REG-005": {
+      "id": "REG-005",
+      "title": "Конкурирующие владельцы направления взгляда (LOOK_OWNER_CONFLICT)",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "violCount": 0,
+          "sample": null
+        }
+      },
+      "natural": {
+        "eligible": 109572,
+        "checked": 109572,
+        "passed": 109572,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "UNCHANGED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 66252,
+            "checked": 66252,
+            "passed": 66252,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 43320,
+            "checked": 43320,
+            "passed": 43320,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-006": {
+      "id": "REG-006",
+      "title": "Осцилляция взгляда между постом и угрозой",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "checkedTicks": 2000
+        }
+      },
+      "natural": {
+        "eligible": 109572,
+        "checked": 109572,
+        "passed": 109429,
+        "failed": 143,
+        "skipped": 0,
+        "failRatePct": 0.13,
+        "result": "KNOWN_FAIL",
+        "trend": "UNCHANGED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 66252,
+            "checked": 66252,
+            "passed": 66143,
+            "failed": 109,
+            "failRatePct": 0.16,
+            "result": "KNOWN_FAIL"
+          },
+          "ancient": {
+            "eligible": 43320,
+            "checked": 43320,
+            "passed": 43286,
+            "failed": 34,
+            "failRatePct": 0.08,
+            "result": "KNOWN_FAIL"
+          }
+        }
+      }
+    },
+    "REG-007": {
+      "id": "REG-007",
+      "title": "Конфликт probe и активной nadeTask",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "postTag": "stageA:lu"
+        }
+      },
+      "natural": {
+        "eligible": 13253,
+        "checked": 13253,
+        "passed": 13253,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "UNCHANGED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 9039,
+            "checked": 9039,
+            "passed": 9039,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 4214,
+            "checked": 4214,
+            "passed": 4214,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-008": {
+      "id": "REG-008",
+      "title": "Некорректный fallback на T_SPAWN и противоречивый войс перекола",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "fired": true,
+          "badVoice": [],
+          "siteNow": "B",
+          "voices": [
+            "на A не пускают — отходим, разворачиваемся на B!"
+          ]
+        }
+      },
+      "natural": {
+        "eligible": 1666,
+        "checked": 1666,
+        "passed": 1666,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "UNCHANGED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 1210,
+            "checked": 1210,
+            "passed": 1210,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 456,
+            "checked": 456,
+            "passed": 456,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-009": {
+      "id": "REG-009",
+      "title": "Преждевременный взгляд lineup до готовности / под звуком врага",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "arbKind": null,
+          "forcedFace": false,
+          "faceWhy": "freeze",
+          "lookLevelLineup": 9.5,
+          "lookLevelSound": 10
+        }
+      },
+      "natural": {
+        "eligible": 1257,
+        "checked": 1257,
+        "passed": 1257,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "UNCHANGED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 829,
+            "checked": 829,
+            "passed": 829,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 428,
+            "checked": 428,
+            "passed": 428,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-010": {
+      "id": "REG-010",
+      "title": "Бесконечное удержание contact:hold (v=0) за смоком",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "frozenTicks": 0
+        }
+      },
+      "natural": {
+        "eligible": 4,
+        "checked": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "INSUFFICIENT_SAMPLE",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 3,
+            "checked": 3,
+            "passed": 3,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 1,
+            "checked": 1,
+            "passed": 1,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-011": {
+      "id": "REG-011",
+      "title": "Расхождение выбранной и фактической точки планта C4",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "blk": "идёт к точке планта (42 px)",
+          "distToPick": 42
+        }
+      },
+      "natural": {
+        "eligible": 7,
+        "checked": 7,
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "UNCHANGED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 5,
+            "checked": 5,
+            "passed": 5,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 2,
+            "checked": 2,
+            "passed": 2,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-012": {
+      "id": "REG-012",
+      "title": "Мигание stage*:lu (сдвиг proSnap/checkView и A->B->A)",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "snapped": false,
+          "testedNearPro": true
+        }
+      },
+      "natural": {
+        "eligible": 5,
+        "checked": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "UNCHANGED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 3,
+            "checked": 3,
+            "passed": 3,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 2,
+            "checked": 2,
+            "passed": 2,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-013A": {
+      "id": "REG-013A",
+      "title": "Возвращение устаревшей информации REACH/BELIEF после зачистки",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "details": {
+            "REG-REACH-1": {
+              "ok": true,
+              "afterClear": 1617,
+              "after16": 1667,
+              "tickNow": 1616,
+              "why": "зона удержалась"
+            },
+            "REG-REACH-2": {
+              "ok": true,
+              "reachV": 2268,
+              "tickNow": 1728
+            },
+            "REG-REACH-3": {
+              "ok": true,
+              "openedAt": 2272,
+              "why": "открылась"
+            },
+            "REG-REACH-4": {
+              "ok": true,
+              "firstR": 1617,
+              "secondR": 1667,
+              "tickNow": 1632
+            },
+            "REG-REACH-5": {
+              "ok": true,
+              "openViaAlt": 1680
+            },
+            "REG-REACH-6": {
+              "ok": true,
+              "reachAfterOpen": 1600,
+              "tickNow": 1600
+            },
+            "REG-REACH-7": {
+              "ok": true,
+              "reachPartial": 1590,
+              "tickNow": 1600
+            }
+          }
+        }
+      },
+      "natural": {
+        "eligible": 37097,
+        "checked": 37097,
+        "passed": 37097,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "IMPROVED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 22660,
+            "checked": 22660,
+            "passed": 22660,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 14437,
+            "checked": 14437,
+            "passed": 14437,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-013B": {
+      "id": "REG-013B",
+      "title": "Возврат к пройденному вейпоинту после падения со спуска",
+      "controlled": {
+        "result": "PASS",
+        "details": {
+          "ok": true,
+          "pathIdx": 1,
+          "botZ": -168,
+          "wpAZ": -36,
+          "wpBZ": -164
+        }
+      },
+      "natural": {
+        "eligible": 83,
+        "checked": 83,
+        "passed": 83,
+        "failed": 0,
+        "skipped": 0,
+        "failRatePct": 0,
+        "result": "PASS",
+        "trend": "UNCHANGED",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 80,
+            "checked": 80,
+            "passed": 80,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          },
+          "ancient": {
+            "eligible": 3,
+            "checked": 3,
+            "passed": 3,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
+          }
+        }
+      }
+    },
+    "REG-014": {
+      "id": "REG-014",
+      "title": "Утечка состояния при повторном freshMatch() в одном VM-контексте",
+      "controlled": {
+        "result": "KNOWN_FAIL",
+        "details": {
+          "ok": false,
+          "mirage": {
+            "same": false
+          },
+          "ancient": {
+            "same": false
+          }
+        }
+      },
+      "natural": {
+        "eligible": 2,
+        "checked": 2,
+        "passed": 0,
+        "failed": 2,
+        "skipped": 0,
+        "failRatePct": 100,
+        "result": "KNOWN_FAIL",
+        "trend": "INSUFFICIENT_SAMPLE",
+        "note": null,
+        "byMap": {
+          "mirage": {
+            "eligible": 1,
+            "checked": 1,
+            "passed": 0,
+            "failed": 1,
+            "failRatePct": 100,
+            "result": "KNOWN_FAIL"
+          },
+          "ancient": {
+            "eligible": 1,
+            "checked": 1,
+            "passed": 0,
+            "failed": 1,
+            "failRatePct": 100,
+            "result": "KNOWN_FAIL"
+          }
+        }
+      }
+    }
+  },
+  "anomalies": [
+    {
+      "map": "mirage",
+      "seed": 120,
+      "ticks": 36000,
+      "taskOscABA": 5,
+      "gazeRapidFlips": 42,
+      "routeStall64": 40,
+      "contactHoldFreeze192": 0,
+      "staleEpochTasks": 0,
+      "violations": {
+        "LOOK_OWNER_CONFLICT": 0,
+        "MULTI_FACING_WRITE_CONFLICTING": 0,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 60,
+        "MULTI_TASK_WRITE_CONFLICTING": 17,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 43
+      }
+    },
+    {
+      "map": "mirage",
+      "seed": 77,
+      "ticks": 12000,
+      "taskOscABA": 1,
+      "gazeRapidFlips": 19,
+      "routeStall64": 16,
+      "contactHoldFreeze192": 0,
+      "staleEpochTasks": 0,
+      "violations": {
+        "LOOK_OWNER_CONFLICT": 0,
+        "MULTI_FACING_WRITE_CONFLICTING": 0,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 37,
+        "MULTI_TASK_WRITE_CONFLICTING": 0,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 37
+      }
+    },
+    {
+      "map": "mirage",
+      "seed": 19,
+      "ticks": 12000,
+      "taskOscABA": 1,
+      "gazeRapidFlips": 25,
+      "routeStall64": 32,
+      "contactHoldFreeze192": 0,
+      "staleEpochTasks": 0,
+      "violations": {
+        "LOOK_OWNER_CONFLICT": 0,
+        "MULTI_FACING_WRITE_CONFLICTING": 0,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 29,
+        "MULTI_TASK_WRITE_CONFLICTING": 2,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 27
+      }
+    },
+    {
+      "map": "mirage",
+      "seed": 42,
+      "ticks": 12000,
+      "taskOscABA": 0,
+      "gazeRapidFlips": 23,
+      "routeStall64": 10,
+      "contactHoldFreeze192": 0,
+      "staleEpochTasks": 0,
+      "violations": {
+        "LOOK_OWNER_CONFLICT": 0,
+        "MULTI_FACING_WRITE_CONFLICTING": 0,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 23,
+        "MULTI_TASK_WRITE_CONFLICTING": 2,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 21
+      }
+    },
+    {
+      "map": "ancient",
+      "seed": 120,
+      "ticks": 12000,
+      "taskOscABA": 4,
+      "gazeRapidFlips": 8,
+      "routeStall64": 34,
+      "contactHoldFreeze192": 0,
+      "staleEpochTasks": 0,
+      "violations": {
+        "LOOK_OWNER_CONFLICT": 0,
+        "MULTI_FACING_WRITE_CONFLICTING": 0,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 14,
+        "MULTI_TASK_WRITE_CONFLICTING": 0,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 14
+      }
+    },
+    {
+      "map": "ancient",
+      "seed": 77,
+      "ticks": 12000,
+      "taskOscABA": 2,
+      "gazeRapidFlips": 12,
+      "routeStall64": 27,
+      "contactHoldFreeze192": 0,
+      "staleEpochTasks": 0,
+      "violations": {
+        "LOOK_OWNER_CONFLICT": 0,
+        "MULTI_FACING_WRITE_CONFLICTING": 0,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 27,
+        "MULTI_TASK_WRITE_CONFLICTING": 0,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 27
+      }
+    },
+    {
+      "map": "ancient",
+      "seed": 42,
+      "ticks": 12000,
+      "taskOscABA": 0,
+      "gazeRapidFlips": 14,
+      "routeStall64": 5,
+      "contactHoldFreeze192": 0,
+      "staleEpochTasks": 0,
+      "violations": {
+        "LOOK_OWNER_CONFLICT": 0,
+        "MULTI_FACING_WRITE_CONFLICTING": 0,
+        "MULTI_FACING_WRITE_BENIGN": 0,
+        "MULTI_TASK_WRITE_IN_TICK": 28,
+        "MULTI_TASK_WRITE_CONFLICTING": 4,
+        "MULTI_TASK_WRITE_SEQUENTIAL": 24
+      }
+    }
+  ],
+  "failSamples": {
+    "REG-003": [
+      {
+        "map": "mirage",
+        "seed": 120,
+        "tick": 10905,
+        "combo": "Insta A Exec: 4 smokes + A Default flash"
+      },
+      {
+        "map": "mirage",
+        "seed": 42,
+        "tick": 10311,
+        "combo": "Insta A Exec: 4 smokes + A Default flash"
+      }
+    ],
+    "REG-001": [
+      {
+        "map": "mirage",
+        "seed": 77,
+        "round": 1,
+        "tick": 2780,
+        "id": "CT2",
+        "off": 2.43,
+        "lookReason": "rotate_threat"
+      },
+      {
+        "map": "mirage",
+        "seed": 77,
+        "round": 1,
+        "tick": 2796,
+        "id": "CT2",
+        "off": 2.57,
+        "lookReason": "rotate_threat"
+      },
+      {
+        "map": "mirage",
+        "seed": 77,
+        "round": 1,
+        "tick": 2800,
+        "id": "CT2",
+        "off": 2.5,
+        "lookReason": "rotate_threat"
+      },
+      {
+        "map": "mirage",
+        "seed": 77,
+        "round": 1,
+        "tick": 2804,
+        "id": "CT2",
+        "off": 2.45,
+        "lookReason": "rotate_threat"
+      },
+      {
+        "map": "mirage",
+        "seed": 77,
+        "round": 1,
+        "tick": 2808,
+        "id": "CT2",
+        "off": 2.39,
+        "lookReason": "rotate_threat"
+      }
+    ]
+  }
+}

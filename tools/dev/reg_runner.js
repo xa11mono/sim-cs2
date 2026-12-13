@@ -759,7 +759,9 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
             if(!ad13) airDrop[b.id] = { zStart: prevZ != null ? prevZ : b.z, xStart: b.x, yStart: b.y, pathRef: b.path, initLen: b.path ? b.path.length : 0 };
           } else if(ad13){
             if(ad13.zStart - b.z > JUMP_UP && b.path && b.path.length && b.pathIdx < b.path.length){
-              dropWatch[b.id] = { until: tick + 48, revTicks: 0, z0: b.z, zStart: ad13.zStart, xStart: ad13.xStart, yStart: ad13.yStart, pathRef: ad13.pathRef || b.path, initLen: ad13.pathRef ? ad13.initLen : b.path.length, done: false };
+              var wpLand = b.path[b.pathIdx];
+              var sawLo = (wpLand && wpLand[2] != null && wpLand[2] <= b.z + STEP_UP_Z) ? b.pathIdx : null;
+              dropWatch[b.id] = { until: tick + 48, revTicks: 0, z0: b.z, zStart: ad13.zStart, xStart: ad13.xStart, yStart: ad13.yStart, pathRef: ad13.pathRef || b.path, initLen: ad13.pathRef ? ad13.initLen : b.path.length, sawLowerIdx: sawLo, done: false };
             }
             delete airDrop[b.id];
           }
@@ -768,7 +770,7 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
             var wp0d = b.path && b.pathIdx < b.path.length ? b.path[b.pathIdx] : null;
             var wp1d = b.path && b.pathIdx + 1 < b.path.length ? b.path[b.pathIdx + 1] : null;
             var nearDropEdge = !!(wp0d && (DM.hypot(wp0d[0] - b.x, wp0d[1] - b.y) < 160 || DM.hypot(wp0d[0] - dw.xStart, wp0d[1] - dw.yStart) < 160));
-            var directRev = !!(b.path === dw.pathRef && b.z <= dw.z0 + 4 && nearDropEdge && wp0d[2] != null && wp0d[2] > b.z + STEP_UP_Z && (wp0d[2] >= dw.zStart - STEP_UP_Z || wp0d[2] > b.z + JUMP_UP));
+            var directRev = !!(b.path === dw.pathRef && !(dw.sawLowerIdx != null && b.pathIdx > dw.sawLowerIdx) && b.z <= dw.z0 + 4 && nearDropEdge && wp0d[2] != null && wp0d[2] > b.z + STEP_UP_Z && (wp0d[2] >= dw.zStart - STEP_UP_Z || wp0d[2] > b.z + JUMP_UP));
             var spliceRev = !!(b.path === dw.pathRef && b.path.length > dw.initLen && wp0d && wp1d && wp1d[2] != null && wp1d[2] >= dw.zStart - STEP_UP_Z && wp1d[2] > b.z + JUMP_UP && DM.hypot(wp0d[0] - dw.xStart, wp0d[1] - dw.yStart) < 160);
             if(directRev || spliceRev) dw.revTicks++;
             if(tick >= dw.until || dw.revTicks >= 6){

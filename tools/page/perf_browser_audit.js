@@ -18,6 +18,7 @@ function parseArgs(argv) {
     maps: ["mirage", "ancient"],
     durationSec: 40,
     modes: ["worker-2d", "main-2d", "worker-3d", "worker-diag"],
+    gpu: "default",
     out: path.join(ROOT, "rebuild", "v654-audit", "PERF_BROWSER_BASELINE_DONE009.json")
   };
   for (let i = 0; i < argv.length; i++) {
@@ -28,6 +29,7 @@ function parseArgs(argv) {
       out.maps = m === "both" ? ["mirage", "ancient"] : [m];
     } else if (a === "--duration" && argv[i + 1]) out.durationSec = Math.max(10, +argv[++i] || 40);
     else if (a === "--modes" && argv[i + 1]) out.modes = argv[++i].split(",");
+    else if (a === "--gpu" && argv[i + 1]) out.gpu = argv[++i];
     else if (a === "--out" && argv[i + 1]) out.out = path.resolve(ROOT, argv[++i]);
   }
   return out;
@@ -85,17 +87,34 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
       heapSamples: []
     };
 
-    const getPhaseTag = (P, tNow, nowP) => {
+    const getRoundNumFromDom = () => {
+      if (typeof window.roundNum === "number") return window.roundNum;
+      const re = document.getElementById("sbRound");
+      const m = re ? (re.textContent || "").match(/(\d+)/) : null;
+      return m ? +m[1] : null;
+    };
+    const isFreezeNow = () => {
+      if (typeof window.roundState === "string") return window.roundState === "freeze";
+      const pg = document.getElementById("sbProg");
+      return !!(pg && pg.classList && pg.classList.contains("frz"));
+    };
+    const getLiveTick = (P) => {
+      if (P.workerTick >= 0) return P.workerTick;
+      if (typeof window.tick === "number") return window.tick;
+      const mtEl = document.getElementById("matchTick");
+      const mtM = mtEl ? (mtEl.textContent || "").match(/тик\s+(\d+)/) : null;
+      return mtM && +mtM[1] > 0 ? +mtM[1] : -1;
+    };
+    const getPhaseTag = (P, tNow, nowP, tBefore) => {
       if (nowP < P.modeSwitchWindowUntil) return "mode_switch";
-      if (tNow < 0) return "loading";
-      const rN = typeof window.roundNum === "number" ? window.roundNum : null;
+      if (tNow < 0 || (typeof tBefore === "number" && tBefore < 0 && (P.lastCmdSent === "boot" || P.lastCmdSent === "restore"))) return "loading";
+      const rN = getRoundNumFromDom();
       if (rN != null && P.prevRoundNum != null && rN !== P.prevRoundNum) {
         P.roundChangeUntil = nowP + 400;
       }
       if (rN != null) P.prevRoundNum = rN;
       if (nowP < P.roundChangeUntil) return "round_change";
-      const rS = typeof window.roundState === "string" ? window.roundState : null;
-      if (rS === "freeze") return "freeze";
+      if (isFreezeNow()) return "freeze";
       return "live";
     };
     window.__perfGetPhase = getPhaseTag;
@@ -187,10 +206,11 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
               P.rafDts.push(dt);
               P.workDts.push(workMs);
               const tBefore = P.prevWorkerTick;
-              const tNow = P.workerTick >= 0 ? P.workerTick : (typeof window.tick === "number" ? window.tick : -1);
-              const ph = getPhaseTag(P, tNow, nowP);
-              const ps = P.phaseStats[ph] || (P.phaseStats[ph] = { frames: 0, over33: 0, over50: 0, maxDtMs: 0, maxWorkMs: 0 });
+              const tNow = getLiveTick(P);
+              const ph = getPhaseTag(P, tNow, nowP, tBefore);
+              const ps = P.phaseStats[ph] || (P.phaseStats[ph] = { frames: 0, over33: 0, over50: 0, maxDtMs: 0, maxWorkMs: 0, dts: [] });
               ps.frames++;
+              ps.dts.push(dt);
               if (dt > 33.33) ps.over33++;
               if (dt > 50) ps.over50++;
               if (dt > ps.maxDtMs) ps.maxDtMs = +dt.toFixed(2);
@@ -389,6 +409,54 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
       } catch (e) { frameBreakdown = { err: String(e && e.message || e) }; }
     }
 
+    const phaseBreakdown = {};
+    for (const phKey of Object.keys(P.phaseStats)) {
+      const rawPs = P.phaseStats[phKey];
+      const pdts = (rawPs.dts || []).slice().sort((a, b) => a - b);
+      const pAvg = avg(pdts), p1 = tailAvg(pdts, 0.01), p01 = tailAvg(pdts, 0.001);
+      phaseBreakdown[phKey] = {
+        frames: rawPs.frames,
+        avgFps: pAvg > 0 ? +(1000 / pAvg).toFixed(1) : 0,
+        low1Fps: p1 > 0 ? +(1000 / p1).toFixed(1) : 0,
+        low01Fps: p01 > 0 ? +(1000 / p01).toFixed(1) : 0,
+        p99Ms: pct(pdts, 0.99),
+        maxDtMs: rawPs.maxDtMs,
+        over33: rawPs.over33,
+        over50: rawPs.over50,
+        maxWorkMs: rawPs.maxWorkMs
+      };
+    }
+
+    let webglInfo = null;
+    try {
+      const cv3 = document.getElementById("cv3");
+      const gl = (cv3 && (cv3.getContext("webgl2") || cv3.getContext("webgl"))) || (() => {
+        const tmp = document.createElement("canvas");
+        return tmp.getContext("webgl2") || tmp.getContext("webgl");
+      })();
+      if (gl) {
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        const unmVend = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : null;
+        const unmRend = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null;
+        const rend = gl.getParameter(gl.RENDERER);
+        webglInfo = {
+          version: gl.getParameter(gl.VERSION),
+          vendor: gl.getParameter(gl.VENDOR),
+          renderer: rend,
+          unmaskedVendor: unmVend,
+          unmaskedRenderer: unmRend,
+          hardwareAccelerated: !/swiftshader|llvmpipe|softpipe|basic render/i.test(String(unmRend || rend || ""))
+        };
+      }
+    } catch (e) { webglInfo = { err: String(e && e.message || e) }; }
+
+    const d3Stats = (typeof D3 !== "undefined" && D3) ? {
+      on: !!D3.on,
+      qual: D3.qual,
+      finishState: D3.finishState,
+      stats: D3.stats ? JSON.parse(JSON.stringify(D3.stats)) : null
+    } : null;
+
     return {
       frames: dts.length,
       liveFrames: P.liveFrames,
@@ -430,10 +498,12 @@ async function runBrowserScenario(browser, baseUrl, mapName, mode, durationSec) 
           over100: fSpans.filter(x => x > 100).length,
           over200: fSpans.filter(x => x > 200).length
         },
-        phaseStats: P.phaseStats,
+        phaseStats: phaseBreakdown,
         simRealDriftMs
       },
       wkStat,
+      webglInfo,
+      d3Stats,
       frameBreakdown,
       heapMB: { samples: heaps, growthMB: heapGrowthMB },
       fatal: !!document.getElementById("fatalBox"),
@@ -517,9 +587,13 @@ async function checkBrowserReg014(browser, baseUrl, maps) {
 
 (async () => {
   const args = parseArgs(process.argv.slice(2));
+  const launchArgs = ["--enable-precise-memory-info"];
+  if (args.gpu === "d3d11") {
+    launchArgs.push("--use-gl=angle", "--use-angle=d3d11", "--ignore-gpu-blocklist");
+  }
   const browser = await chromium.launch({
     headless: true,
-    args: ["--enable-precise-memory-info"]
+    args: launchArgs
   });
   const results = [];
   try {

@@ -163,3 +163,27 @@ test("Блок 5 (REG-013B): Ancient — приземление со спуск�
   assert.ok(r.pathIdx >= 1, `На Ancient ожидался переход pathIdx >= 1, получено ${r.pathIdx}`);
   assert.equal(r.climb, false);
 });
+
+test("Блок 6 (REG-013B): Mirage Mid (T1) — падение при оставшемся верхнем вейпоинте за пределами прямого CLIMB/GAP вызывает repath", () => {
+  const r = evMirage(`(function(){
+    freshMatch(77);
+    for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    var b = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
+    var lx = 1368.7, ly = 932.4, lz = -163.3;
+    var ca = navAt(lx, ly, lz);
+    moveSetX(b, lx); moveSetY(b, ly); b.baseX = lx; b.baseY = ly;
+    navSetZ(b, ca ? navFloorZ(ca, lx, ly) : lz);
+    if(ca) navSetArea(b, ca.id);
+    moveSetPhysicalMotion(b, { x: 0, y: 0, z: b.z, vx: 0, vy: 0, vz: 0, onGround: true, crouch: false, landDropZ: 81.2, landDropTick: tick });
+    movePath(b, [[1382.8, 924.1, -112], [1409.05, 937.6, -97.9]], "test-mid-parapet-drop", 1);
+    var act = navLandedDescentAction(b);
+    return {
+      areaFound: !!ca,
+      repath: !!(act && act.repath),
+      skipTo: act && act.skipTo != null ? act.skipTo : null
+    };
+  })()`);
+  assert.equal(r.areaFound, true);
+  assert.equal(r.repath, true, "При падении мимо ступенек подъёма к последнему верхнему вейпоинту требуется repath");
+  assert.equal(r.skipTo, null);
+});
