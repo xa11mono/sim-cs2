@@ -962,6 +962,7 @@
     "buildWaypointPath",
     "funnel",
     "hasLOS",
+    "navLandedDescentAction",
     "zoneDijkstra"
    ],
    "src": "Р4.4 (деление крупного файла)"

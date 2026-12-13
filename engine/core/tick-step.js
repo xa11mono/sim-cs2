@@ -223,6 +223,13 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     // (отметка владельца 18.11, м5 р2 т6916, CT1 в 33 ед. от точки выхода на бортике) задача «выйти на врага», врага не видно — по пути до точки
     // и в перестрелке (fcSwingGo, fight): иначе бот стоял, не дойдя, и задача «встала» через 1,5 с
     var beforeClimbMotion=bot._pmotion;
+    if(!carriedInAir && typeof navLandedDescentAction === "function"){
+      var descAct = navLandedDescentAction(bot);
+      if(descAct){
+        if(descAct.skipTo != null) bot.pathIdx = descAct.skipTo;
+        else if(descAct.repath) movePath(bot, [], "drop-repath", 0);
+      }
+    }
     var traversing=!usedMotion && !carriedInAir && ladderTick(bot);
     usedMotion=usedMotion || !!bot._pmotion && bot._pmotion!==beforeClimbMotion;
     // Пока бот доворачивается перед прыжком, торможение и опора остаются

@@ -812,6 +812,12 @@ function botPathMotion(bot, dx, dy, speed, last, brake, accepts){
   var radar=accepted.radar, area=accepted.area;
   if(old.onGround && !next.onGround) next.airZ0 = old.z;
   else if(!old.onGround && !next.onGround && old.airZ0 != null) next.airZ0 = old.airZ0;
+  if(!old.onGround && next.onGround){
+    var dropZAll = old.airZ0 != null ? (old.airZ0 - next.z) : 0;
+    if(dropZAll > STEP_UP_Z){ next.landDropZ = dropZAll; next.landDropTick = tick; }
+  } else if(old.onGround && next.onGround && old.landDropTick != null && tick - old.landDropTick <= 16){
+    next.landDropZ = old.landDropZ; next.landDropTick = old.landDropTick;
+  }
   if(!old.onGround && next.onGround && roundState === "live"){
     var dropZ = old.airZ0 != null ? (old.airZ0 - next.z) : 0;
     var dropMin = typeof LAND_SOUND_DROP !== "undefined" ? LAND_SOUND_DROP : 24;

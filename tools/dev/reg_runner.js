@@ -623,7 +623,7 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
       };
       function addSample(k, rec){ var a = R.samples[k] || (R.samples[k] = []); if(a.length < 5) a.push(rec); }
       var roundSt = null, prevPhase = "setup", prevRound = 0, vLenPrev = 0;
-      var dropWatch = {}, holdWatch = {}, botZPrev = {}, abaHist = {}, lookHist = {}, prevTagAll = {}, stallAnc = {}, prevEpochT = 1, epochSwitchTick = -999, epochFlagged = {};
+      var dropWatch = {}, airDrop = {}, holdWatch = {}, botZPrev = {}, abaHist = {}, lookHist = {}, prevTagAll = {}, stallAnc = {}, prevEpochT = 1, epochSwitchTick = -999, epochFlagged = {};
 
       function closeReg3Round(st){
         if(st && st.hadInstaSlot && !st.instaClosed){
@@ -647,7 +647,7 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
           closeReg12Round(roundSt);
           prevRound = roundNum;
           roundSt = { hadInstaSlot: false, instaThrown: 0, instaClosed: false, hadStageLu: false, stageLuOsc: false, stageLuClosed: false, plantedDone: false };
-          prevPhase = "setup"; dropWatch = {}; holdWatch = {}; abaHist = {}; lookHist = {}; prevTagAll = {}; stallAnc = {}; epochFlagged = {};
+          prevPhase = "setup"; dropWatch = {}; airDrop = {}; holdWatch = {}; abaHist = {}; lookHist = {}; prevTagAll = {}; stallAnc = {}; epochFlagged = {};
         }
         if(roundState !== "live") continue;
         var curEp = teamTac.T ? teamTac.T.planEpoch : 1;
@@ -750,20 +750,33 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
 
         // Покадровые проверки ботов (каждые 4 тика для скорости + дропы каждый тик)
         for(var bi = 0; bi < bots.length; bi++){
-          var b = bots[bi]; if(!b.alive) continue;
+          var b = bots[bi]; if(!b.alive){ delete airDrop[b.id]; continue; }
           var prevZ = botZPrev[b.id]; botZPrev[b.id] = b.z;
-          // REG-013B: факт приземления со спуска > JUMP_UP
-          if(prevZ != null && prevZ - b.z > JUMP_UP && b.path && b.path.length && b.pathIdx < b.path.length){
-            dropWatch[b.id] = { until: tick + 48, revTicks: 0, z0: b.z, done: false };
+          // REG-013B: многотиковое отслеживание спуска (> JUMP_UP от старта падения до приземления)
+          var onG13 = b._pmotion ? !!b._pmotion.onGround : !b._fall;
+          var ad13 = airDrop[b.id];
+          if(!onG13){
+            if(!ad13) airDrop[b.id] = { zStart: prevZ != null ? prevZ : b.z, xStart: b.x, yStart: b.y, pathRef: b.path, initLen: b.path ? b.path.length : 0 };
+          } else if(ad13){
+            if(ad13.zStart - b.z > JUMP_UP && b.path && b.path.length && b.pathIdx < b.path.length){
+              dropWatch[b.id] = { until: tick + 48, revTicks: 0, z0: b.z, zStart: ad13.zStart, xStart: ad13.xStart, yStart: ad13.yStart, pathRef: ad13.pathRef || b.path, initLen: ad13.pathRef ? ad13.initLen : b.path.length, done: false };
+            }
+            delete airDrop[b.id];
           }
           if(dropWatch[b.id] && !dropWatch[b.id].done){
             var dw = dropWatch[b.id];
-            if(b.path && b.pathIdx < b.path.length && b.path[b.pathIdx][2] != null && b.path[b.pathIdx][2] > b.z + STEP_UP_Z){
-              dw.revTicks++;
-            }
+            var wp0d = b.path && b.pathIdx < b.path.length ? b.path[b.pathIdx] : null;
+            var wp1d = b.path && b.pathIdx + 1 < b.path.length ? b.path[b.pathIdx + 1] : null;
+            var nearDropEdge = !!(wp0d && (DM.hypot(wp0d[0] - b.x, wp0d[1] - b.y) < 160 || DM.hypot(wp0d[0] - dw.xStart, wp0d[1] - dw.yStart) < 160));
+            var directRev = !!(b.path === dw.pathRef && b.z <= dw.z0 + 4 && nearDropEdge && wp0d[2] != null && wp0d[2] > b.z + STEP_UP_Z && (wp0d[2] >= dw.zStart - STEP_UP_Z || wp0d[2] > b.z + JUMP_UP));
+            var spliceRev = !!(b.path === dw.pathRef && b.path.length > dw.initLen && wp0d && wp1d && wp1d[2] != null && wp1d[2] >= dw.zStart - STEP_UP_Z && wp1d[2] > b.z + JUMP_UP && DM.hypot(wp0d[0] - dw.xStart, wp0d[1] - dw.yStart) < 160);
+            if(directRev || spliceRev) dw.revTicks++;
             if(tick >= dw.until || dw.revTicks >= 6){
               R.reg13b.el++;
-              if(dw.revTicks >= 6) R.reg13b.f++; else R.reg13b.p++;
+              if(dw.revTicks >= 6){
+                R.reg13b.f++;
+                addSample("REG-013B", { map: ${JSON.stringify(mapName)}, seed: ${seed}, round: roundNum, tick: tick, id: b.id, zStart: Math.round(dw.zStart), zLand: Math.round(dw.z0), post: b.post ? b.post.tag : null, wp0: wp0d ? [Math.round(wp0d[0]), Math.round(wp0d[1]), wp0d[2] != null ? Math.round(wp0d[2]) : null] : null });
+              } else R.reg13b.p++;
               dw.done = true;
             }
           }

@@ -1,4 +1,4 @@
-// [хозяева: buildWaypointPath, funnel, hasLOS, zoneDijkstra] (Р3.2, канал «ход») параметры поиска — явный контекст ctx {from, toPt, fire, nearest, quiet} (был: свойства функции zoneDijkstra.*,
+// [хозяева: buildWaypointPath, funnel, hasLOS, navLandedDescentAction, zoneDijkstra] (Р3.2, канал «ход») параметры поиска — явный контекст ctx {from, toPt, fire, nearest, quiet} (был: свойства функции zoneDijkstra.*,
 // их задавал и сбрасывал buildWaypointPath0); без ctx — как в покое (всё выключено)
 // (Р7, 27.11) поиск считает ядро Rust (tools/r7/kernels, r7Path), бит в бит с эталоном zoneDijkstraTS (тело прежнее, остаётся). Режимы — r7Mode
 function zoneDijkstra(fromId, toId, team, ctx){
@@ -234,6 +234,51 @@ function navReachedDescent(bot, waypoint, next){
   return !!exit && navEdgeDz(from,exit)<-NAV_DROP_STEP &&
     !navPlayerWall(bot.baseX,bot.baseY,bot.z,waypoint[0],waypoint[1],bot.z) &&
     (!next || (next[2]<bot.z-STEP_UP_Z && !navPlayerWall(bot.baseX,bot.baseY,bot.z,next[0],next[1],bot.z)));
+}
+function navLandedDescentAction(bot){
+  if(!bot || bot._climb || bot._boost || bot.z == null) return null;
+  var onG = bot._pmotion ? !!bot._pmotion.onGround : !bot._fall;
+  if(!onG || !bot.path || bot.pathIdx >= bot.path.length) return null;
+  if(bot.nadeTask && bot.nadeTask.runPh === "go") return null;
+  var wpA = bot.path[bot.pathIdx];
+  if(!wpA || wpA[2] == null || wpA[2] <= bot.z + STEP_UP_Z) return null;
+  var justDropped = !!(bot._pmotion && bot._pmotion.landDropTick != null && tick - bot._pmotion.landDropTick <= 16 && bot._pmotion.landDropZ > STEP_UP_Z);
+  // Случай 1: путь продолжается на нижнем полу, где бот уже приземлился — пропустить верхнюю кромку
+  if(justDropped || wpA[2] > bot.z + JUMP_UP){
+    var lim = Math.min(bot.path.length - 1, bot.pathIdx + 3);
+    for(var k = bot.pathIdx + 1; k <= lim; k++){
+      var wpK = bot.path[k];
+      if(!wpK || wpK[2] == null) continue;
+      if(wpA[2] - wpK[2] > STEP_UP_Z && Math.abs(wpK[2] - bot.z) <= FLOOR_TIER_Z){
+        if(fires.length && fireOnSeg(bot.baseX, bot.baseY, wpK[0], wpK[1], bot.z)) continue;
+        if(!crossesWall(bot.baseX, bot.baseY, wpK[0], wpK[1]) &&
+           !navPlayerWall(bot.baseX, bot.baseY, bot.z, wpK[0], wpK[1], wpK[2])){
+          return { skipTo: k };
+        }
+        if(DM.hypot(wpK[0] - bot.baseX, wpK[1] - bot.baseY) + 8 < DM.hypot(wpA[0] - bot.baseX, wpA[1] - bot.baseY) &&
+           navSegOnLevel(bot.baseX, bot.baseY, bot.z, wpK[0], wpK[1], wpK[2])){
+          return { skipTo: k };
+        }
+      }
+    }
+  }
+  // Случай 2: бот сорвался ниже верхнего пути (> JUMP_UP) без валидного подъёма/лестницы к wpA
+  if(justDropped && wpA[2] > bot.z + JUMP_UP && DM.hypot(wpA[0] - bot.baseX, wpA[1] - bot.baseY) <= 72){
+    var ca = navOwnArea(bot, bot.baseX, bot.baseY);
+    if(!ca || !navSameFloorZ(ca.z, bot.z, STEP_UP_Z)) return null;
+    var keyA = navGapKey(wpA[0], wpA[1]);
+    var cuA = CLIMB_AT[keyA];
+    if(cuA && navHasClimbEdge(cuA.lo, cuA.hi) && navLinkEndMatchesHeight(wpA[2], cuA.hi.z) && Math.abs(cuA.lo.z - bot.z) <= JUMP_UP) return null;
+    var gA = NAV_GAP_AT[keyA];
+    if(gA && navHasClimbEdge(gA.a, gA.b) && navLinkEndMatchesHeight(wpA[2], gA.b.z) && Math.abs(gA.a.z - bot.z) <= JUMP_UP) return null;
+    if(navJumpLinked(ca, wpA[2])) return null;
+    if(typeof ladderFor === "function"){
+      var lad = ladderFor(bot.baseX, bot.baseY, bot.z, wpA[2], LADDER_SEEK);
+      if(lad && DM.hypot(wpA[0] - lad.far.x, wpA[1] - lad.far.y) < LADDER_FAR) return null;
+    }
+    return { repath: true };
+  }
+  return null;
 }
 // Сопоставляем проходы вокруг первого упора с коллайдером. Это
 // ограничение одного поиска пути, поэтому оно не меняет граф для команды.
