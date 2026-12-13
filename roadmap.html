@@ -2188,7 +2188,7 @@
         "id": "BLOCK-7.1-7.8",
         "title": "Программа Блоков 7.1–7.8: фундаментальная стабилизация после ручной приёмки Матча №100 (bfd1434)",
         "status": "in_progress",
-        "substatus": "Блоки 7.2, 7.6, 7.3 и 7.4 завершены (32/32 тестов, 8/8 L0) — следующий Блок 7.5 (аудит и цикл раскидок)",
+        "substatus": "Блоки 7.2, 7.6, 7.3 и 7.4 (вкл. 7.4.1) завершены (34/34 тестов, 8/8 L0) — следующий Блок 7.5 (аудит и цикл раскидок)",
         "category": "Командный ИИ и тактики",
         "extraCategories": ["Физика и движение", "Гранаты и утилити", "Восприятие и FoW", "Интерфейс и 3D", "Производительность"],
         "maps": ["Mirage", "Ancient"],
@@ -2200,7 +2200,7 @@
           "Блок 7.2 (завершён): внедрён единый taskYieldAndSet (AUD-009/010), исправлены sm.born (AUD-006) и zsPre.primary (AUD-015), кэширован rotateSpots, убраны 6 обходов t0===tick, conflicting снижен с 9 до 0 (17/17 PASS).",
           "Блок 7.6 (завершён): закрыт AUD-014 (navAt Z, computePortal dz, navFloorZ в paths/funnel), playerMotionTick/canWalkStepUp (stairsJumpsCount 329->12, flatClimbsNonGap=0, airStuck20=0, endingNewClimbs=0, conflicting=0), 3D floorCover, снят MATCH100_POST76_BASELINE.json (parity 42f77d1ad7d67b11). Проведена единая сверка AUD-001..023 + M0–M6 + АРХ-01..13; последующие этапы 8.0–8.2 закреплены в дорожной карте.",
           "Блок 7.3 (завершён): закрыты AUD-001..004, 007 (3D z + navSameFloorZ), 008 (инвариантность кэша, знаний и решений ботов на Mirage и Ancient), 011 (KnowledgeQuery), 012 (knowSetupRead), 013 (единый канал звука с z), 016 (удалены tSiteHist и RMEM.rush), REG-016A/B = 0; выполнен ZONE_THREAT_AND_MAP_CONTROL_AUDIT.md, 9 уточнений включены в Блок 7.4, аудит раскидок — в Блок 7.5, модули A–E — в Этапы 8.0–8.2.",
-          "Блок 7.4 (завершён): закрыты AUD-023, REG-016C (_ld* freeze=0), REG-016D (weakPlan wall-fallback + L.final в look-debug), REG-016G (b._visFacing ?? facing), все 9 уточнений ZONE_THREAT_AND_MAP_CONTROL_AUDIT.md (nbrThreatInfo без двойного счёта, 3D bzWalk, closeK гейт, LOOK.claim + swap, без хардкода имён зон) + REG-016F (detourOk t0===tick) + REG-016H (сброс b._jump); Mirage wallClose 12.86->9.58%, warned35 88.35->91.58%, uncovDup 654->402; Ancient uncovDup 170->39 (4.76%), warned35 91.67->95.83%; 32/32 тестов + 8/8 L0 PASS."
+          "Блок 7.4 + 7.4.1 (завершён): закрыты AUD-023, REG-016C (_ld* freeze=0), REG-016D (weakPlan wall-fallback + L.final в look-debug), REG-016G (b._visFacing ?? facing), REG-016F/H, все 9 уточнений ZONE_THREAT_AND_MAP_CONTROL_AUDIT.md, а также в 7.4.1 закрыты ложный 2D freshThreatNear (с zoneIdx и hasLOS) и дальний перелив nbrThreatInfo (farNbrW/farNbrMax); по расширенному сравнению 7.3->7.4->7.4.1 (Mirage 3x6000t, Ancient 6x6000t) unjustifiedFarSpill упал 14.98->0.22% (Mirage) и 15.25->0.07% (Ancient), dupFreshOtherZone 344->0 и 80->1, контакты <=35° выросли 86.82->89.19% (Mirage) и 89.83->93.94% (Ancient); 34/34 тестов + 8/8 L0 PASS."
         ],
         "holes": [
           {
@@ -2245,6 +2245,9 @@
           "rebuild/v654-audit/match100/ZONE_THREAT_AND_MAP_CONTROL_AUDIT.md",
           "rebuild/v654-audit/match100/BLOCK7_4_LOOK_BEFORE.json",
           "rebuild/v654-audit/match100/BLOCK7_4_LOOK_AFTER.json",
+          "rebuild/v654-audit/match100/BLOCK7_4_1_CMP_7_3.json",
+          "rebuild/v654-audit/match100/BLOCK7_4_1_CMP_7_4.json",
+          "rebuild/v654-audit/match100/BLOCK7_4_1_CMP_7_4_1.json",
           "rebuild/v654-audit/match100/MATCH100_IMPLEMENTATION_PLAN.md"
         ],
         "checklist": [
@@ -2260,7 +2263,7 @@
           { "id": "e81", "text": "Этап 8.1 (M4-ext+M5-full): Остаток файлов >600 строк (AUD-019), универсальный импорт карт (AUD-020), турнирная память OPP_KEY + Модули A/B/D (пространственный контроль, модель расстановки, Theory of Mind)", "done": false },
           { "id": "e82", "text": "Этап 8.2 (M6-full): Изоляция Replay/Worker (отказ от rpWorldWith/HL.p AUD-018), единый MatchEventStream и раздельные слои диагностики Модуля E", "done": false }
         ],
-        "acceptance": "Блок 7.4: v654_block7_4_look_threat 5/5 + все регрессионные сьюты 32/32 PASS, 8/8 sim.js l0, tsc 0 ошибок, 7/7 артефактов манифеста ok; REG-016C/D/F/G/H=0, AUD-023 закрыт; честное 5-seed сравнение Mirage+Ancient без регрессий контактов.",
+        "acceptance": "Блок 7.4 + 7.4.1: v654_block7_4_look_threat 7/7 + все регрессионные сьюты 34/34 PASS, 8/8 sim.js l0, tsc 0 ошибок, 7/7 артефактов манифеста ok; REG-016C/D/F/G/H=0, AUD-023 закрыт; расширенное сравнение 7.3->7.4->7.4.1 (Mirage 3x6000t, Ancient 6x6000t).",
         "ownerNote": ""
       }
     ]

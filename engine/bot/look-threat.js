@@ -23,21 +23,42 @@ function beliefZoneKnownB(b, i){
   for(var eid in B) t += (O && O[eid] ? O[eid][i] : B[eid][i]);
   return t;
 }
-// в этой зоне (или рядом, ≤400) есть враг, которого видели/слышали ≤3с назад
-function freshThreatNear(team, c){
+// в этой зоне (или рядом у видимого порога смежной зоны, не за стеной) есть враг, которого видели/слышали ≤3с назад
+function freshThreatNear(team, c, zoneIdx){
   var list = threatKnownEnemies(team, {maxAge: 3*TICK_HZ, maxDist: 9000, includeSounds: false});
+  var cz0 = c.z != null ? c.z : null;
   for(var i = 0; i < list.length; i++){
     var q = list[i];
-    if(DM.hypot(q.x - c.x, q.y - c.y) < 400 && (c.z == null || q.z == null || navSameFloorZ(c.z, q.z, FLOOR_TIER_Z))) return true;
+    if(cz0 != null && q.z != null && !navSameFloorZ(cz0, q.z, FLOOR_TIER_Z)) continue;
+    var cz = cz0 != null ? cz0 : visFloorAt(c.x, c.y, q.z);
+    if(cz != null && q.z != null && !navSameFloorZ(cz, q.z, FLOOR_TIER_Z)) continue;
+    if(zoneIdx != null && zoneIdx >= 0){
+      var qz = bzOf(q.x, q.y, true, q.z);
+      if(qz === zoneIdx) return true;
+      if(BZ.nbr[zoneIdx] && BZ.nbr[zoneIdx].indexOf(qz) >= 0 && DM.hypot(q.x - c.x, q.y - c.y) < 220 && hasLOS(q.x, q.y, c.x, c.y, q.z, cz)) return true;
+    } else if(DM.hypot(q.x - c.x, q.y - c.y) < 240 && hasLOS(q.x, q.y, c.x, c.y, q.z, cz)){
+      return true;
+    }
   }
   return false;
 }
-function recentThreatNear(team, c){
+function recentThreatNear(team, c, zoneIdx){
   var list = threatKnownEnemies(team, {maxAge: 10*TICK_HZ, maxDist: 9000, includeSounds: false}), best = 1;
+  var cz0 = c.z != null ? c.z : null;
   for(var i = 0; i < list.length; i++){
     var q = list[i], age = tick - q.tick;
     if(age <= 3*TICK_HZ || age > 10*TICK_HZ) continue;
-    if(DM.hypot(q.x - c.x, q.y - c.y) > 450 || (c.z != null && q.z != null && !navSameFloorZ(c.z, q.z, FLOOR_TIER_Z))) continue;
+    var cz = cz0 != null ? cz0 : visFloorAt(c.x, c.y, q.z);
+    if(cz != null && q.z != null && !navSameFloorZ(cz, q.z, FLOOR_TIER_Z)) continue;
+    var hit = false;
+    if(zoneIdx != null && zoneIdx >= 0){
+      var qz = bzOf(q.x, q.y, true, q.z);
+      if(qz === zoneIdx) hit = true;
+      else if(BZ.nbr[zoneIdx] && BZ.nbr[zoneIdx].indexOf(qz) >= 0 && DM.hypot(q.x - c.x, q.y - c.y) < 260 && hasLOS(q.x, q.y, c.x, c.y, q.z, cz)) hit = true;
+    } else if(DM.hypot(q.x - c.x, q.y - c.y) < 260 && hasLOS(q.x, q.y, c.x, c.y, q.z, cz)){
+      hit = true;
+    }
+    if(!hit) continue;
     var k = 1 + 0.6 * (1 - age / (10 * TICK_HZ));
     if(k > best) best = k;
   }
@@ -62,7 +83,9 @@ function recentThreatNear(team, c){
 // =====================================================================
 var LOOK = {
   maxDist: 1100,     // дальше этой дистанции зону как угрозу не рассматриваем
-  nbrW: 0.6,         // вклад врага за входом в зону (он оттуда выйдет)
+  nbrW: 0.6,         // вклад прямого соседа за входом в зону (он оттуда выйдет)
+  farNbrW: 0.27,     // вес дальнего 2+ хопового перелива (ниже прямого соседа)
+  farNbrMax: 0.35,   // мягкое насыщение суммарного дальнего перелива (не перебивает свежего known)
   planTicks: 8,   // период распределения направлений между игроками
   checkK: 0.5, checkAng: 1.6, checkEvery: 4, checkDur: 1.2,   // (v260) проверка второго угла стоя: ≥ половины главного, ≥ 90° в сторону, раз в 4–8 с на 1,2 с — проектные числа
   sndOpen: 1.05,     // (v261, В5) шум без видимого угла — открытое направление в пределах ±60° от него — проектное число
@@ -135,9 +158,15 @@ function mateWatches(o, pt){
 function isRearZone(team, zb, j, b){
   // сам слышал/видел врага в этой зоне за последние 3 с — не тыл, даже если команда ещё не знает
   var c0 = BZ.cent[j];
-  if(b && c0 && [(b.heardSound && !hearIsNadeObj(b.heardSound)) ? b.heardSound : null, b.lastIntel].some(function(q){ return q && (!q.team || q.team !== team) && tick - q.tick <= 3*TICK_HZ && (bzOf(q.x, q.y) === j || DM.hypot(q.x-c0.x, q.y-c0.y) <= 400); })) return false;
+  if(b && c0 && [(b.heardSound && !hearIsNadeObj(b.heardSound)) ? b.heardSound : null, b.lastIntel].some(function(q){
+    if(!q || (q.team && q.team === team) || tick - q.tick > 3*TICK_HZ) return false;
+    var qz = bzOf(q.x, q.y, true, q.z);
+    if(qz === j) return true;
+    var cz = c0.z != null ? c0.z : visFloorAt(c0.x, c0.y, q.z);
+    return DM.hypot(q.x-c0.x, q.y-c0.y) <= 220 && hasLOS(q.x, q.y, c0.x, c0.y, q.z, cz);
+  })) return false;
   if(beliefZoneKnown(team, j) >= LOOK.rearInfo) return false;
-  if(BZ.cent[j] && freshThreatNear(team, BZ.cent[j])) return false;
+  if(BZ.cent[j] && freshThreatNear(team, BZ.cent[j], j)) return false;
   var ED = enemySpawnDist(team);
   var isGeomRear = ED[j] > ED[zb] + LOOK.rearMargin;
   // (v280) по таймингу — тыл, только если враг не успеет туда дольше LOOK.timingSec (раньше — «не успел прямо сейчас»:
@@ -301,45 +330,61 @@ function nbrThreatInfo(team, j, zb, skipVis){
       var dn = W[k][nn]; if(!(dn < W[k][j])) continue;
       if(k !== nn && !reachPossible(team, k)) continue;
       var bk = beliefZoneKnown(team, k); if(!(bk > 0)) continue;
-      var dEff = k === nn ? 0 : (dn + 0.20 * W[nn][j]);
+      var isDir = k === nn;
+      var dEff = isDir ? 0 : (dn + 0.40 * W[nn][j]);
       var onWayMate = !nnMate && mateZs.some(function(u){ return u !== j && u !== zb && W[k][u] + W[u][nn] <= dn + 24; });
-      var seen = k !== nn && BZ.nbr[nn].some(function(p){ return (PW[p+","+nn] || mateZ[p]) && W[k][p] + W[p][nn] <= dn + 1; });
+      var seen = !isDir && BZ.nbr[nn].some(function(p){ return (PW[p+","+nn] || mateZ[p]) && W[k][p] + W[p][nn] <= dn + 1; });
       var mK = pWatchK * (nnMate ? LOOK.mateThere : ((seen || onWayMate) ? LOOK.watchedNbr : 1));
-      var cVal = LOOK.nbrW * bk * DM.exp(-dEff / LOOK.nearPx) * mK;
+      var wBase = isDir ? LOOK.nbrW : LOOK.farNbrW;
+      var cVal = wBase * bk * DM.exp(-dEff / LOOK.nearPx) * mK;
       var prev = bestByK[k];
-      if(!prev || cVal > prev.val) bestByK[k] = { val: cVal, nn: nn, direct: k === nn };
+      if(!prev || cVal > prev.val) bestByK[k] = { val: cVal, nn: nn, direct: isDir };
     }
   });
-  var total = 0, direct = 0, nBest = -1, nVal = 0;
+  var direct = 0, farRaw = 0, nBest = -1, nVal = 0;
   for(var ks in bestByK){
     var e = bestByK[ks];
-    total += e.val;
     if(e.direct) direct += e.val;
+    else farRaw += e.val;
     nnTotals[e.nn] = (nnTotals[e.nn] || 0) + e.val;
     if(nnTotals[e.nn] > nVal){ nVal = nnTotals[e.nn]; nBest = e.nn; }
   }
+  var farCapped = farRaw > 0 ? LOOK.farNbrMax * (1 - DM.exp(-farRaw / LOOK.farNbrMax)) : 0;
   var R = REACH[team];
   var reachNow = reachPossible(team, j);
   var etaSec = (R && isFinite(R[j])) ? Math.max(0, (R[j] - tick) / TICK_HZ) : Infinity;
-  var etaK = reachNow ? 1 : (etaSec < LOOK.emergeLeadSec ? (1 - etaSec / LOOK.emergeLeadSec) : 0);
-  return { total: total * etaK, direct: direct * etaK, nBest: nBest, nVal: nVal * etaK, reachNow: reachNow, etaSec: etaSec };
+  var u = reachNow ? 1 : (etaSec < LOOK.emergeLeadSec ? (1 - etaSec / LOOK.emergeLeadSec) : 0);
+  var directEtaK = reachNow ? 1 : (u * (0.5 + 0.5 * u));
+  var farEtaK = reachNow ? 1 : (u * u * 0.5);
+  var directOut = direct * directEtaK;
+  var farOut = farCapped * farEtaK;
+  var totalOut = directOut + farOut;
+  var rawSum = direct + farRaw;
+  var nValOut = rawSum > 0 ? nVal * (totalOut / rawSum) : 0;
+  return { total: totalOut, direct: directOut, far: farOut, nBest: nBest, nVal: nValOut, reachNow: reachNow, etaSec: etaSec };
 }
 // (отметка владельца 18.11, м33 р1: «у игроков 5 и 7 растёт угроза в Jungle, когда там тиммейты») враг из зоны k входит в nn через соседа p
 // (последний шаг его пути: W[k][p] + W[p][nn] = W[k][nn]); этот проход видит свой (PORTAL_W — как у входа в зону бота) — встретит его первым:
 // доля × LOOK.watchedNbr. Было: «вход видит свой» проверялся только у самого входа в зону бота — угроза из A Site текла в Jungle через Cross,
 // хотя проход A Site → Cross держал CT1 с Triple Box
 function nbrThreat(team, j, nn, zb){
-  var W = bzWalk(), t = 0, PW = PORTAL_W[team] || {}, mc = _nbrTeamCtx(team), mateZ = mc.mateZ, mateZs = mc.mateZs;
+  var W = bzWalk(), tDir = 0, tFar = 0, PW = PORTAL_W[team] || {}, mc = _nbrTeamCtx(team), mateZ = mc.mateZ, mateZs = mc.mateZs;
   var nnMate = !!mateZ[nn];
   for(var k=0;k<W.length;k++){ if(k === j || k === zb) continue;
     var dn = W[k][nn]; if(!(dn < W[k][j])) continue;
     if(k !== nn && !reachPossible(team, k)) continue;
     var bk = beliefZoneKnown(team, k); if(bk > 0){
-      var dEff = k === nn ? 0 : (dn + 0.20 * W[nn][j]);
+      var isDir = k === nn;
+      var dEff = isDir ? 0 : (dn + 0.40 * W[nn][j]);
       var onWayMate = !nnMate && mateZs.some(function(u){ return u !== j && u !== zb && W[k][u] + W[u][nn] <= dn + 24; });
-      var seen = k !== nn && BZ.nbr[nn].some(function(p){ return (PW[p+","+nn] || mateZ[p]) && W[k][p] + W[p][nn] <= dn + 1; });
-      t += bk * DM.exp(-dEff / LOOK.nearPx) * (nnMate ? LOOK.mateThere : ((seen || onWayMate) ? LOOK.watchedNbr : 1)); } }
-  return t;
+      var seen = !isDir && BZ.nbr[nn].some(function(p){ return (PW[p+","+nn] || mateZ[p]) && W[k][p] + W[p][nn] <= dn + 1; });
+      var contrib = bk * DM.exp(-dEff / LOOK.nearPx) * (nnMate ? LOOK.mateThere : ((seen || onWayMate) ? LOOK.watchedNbr : 1));
+      if(isDir) tDir += contrib; else tFar += contrib;
+    }
+  }
+  var farMaxNorm = LOOK.farNbrMax / LOOK.nbrW;
+  var farScaled = tFar > 0 ? farMaxNorm * (1 - DM.exp(-(tFar * (LOOK.farNbrW / LOOK.nbrW)) / farMaxNorm)) : 0;
+  return tDir + farScaled;
 }
 // (v261, В5) шум слышен, а видимого угла, откуда выйдет враг, нет (стоит в углу за ящиком) — игрок всё равно
 // поворачивается на шум: самое открытое видимое направление в пределах ±span от шума (ближе к шуму — лучше)

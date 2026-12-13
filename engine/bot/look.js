@@ -45,9 +45,9 @@ function lookCands0(b, W){
   var calcZoneTh = function(j, skipVis, recDz){
     var zid = BZ.ids[j], bel0 = beliefZoneKnown(team, j);
     var reachNow = reachPossible(team, j);
-    if(!reachNow && !(bel0 >= 0.05 && freshThreatNear(team, BZ.cent[j]))) bel0 = 0;
+    if(!reachNow && !(bel0 >= 0.05 && freshThreatNear(team, BZ.cent[j], j))) bel0 = 0;
     var ni = nbrThreatInfo(team, j, zb, skipVis);
-    var nbr = ni.total, directNbr = ni.direct, nBest = ni.nBest, nVal = ni.nVal, etaSec = ni.etaSec;
+    var nbr = ni.total, directNbr = ni.direct, farNbr = ni.far, nBest = ni.nBest, nVal = ni.nVal, etaSec = ni.etaSec;
     var hab = 0;
     if(habZ[j] && reachNow){
       var czHab = typeof CLEARZ !== "undefined" && CLEARZ[team] && CLEARZ[team][zid];
@@ -62,8 +62,8 @@ function lookCands0(b, W){
       if(isFinite(rmin)) tim = LOOK.timingW * DM.exp(-Math.max(0, rmin - tick)/(LOOK.timingSec*TICK_HZ));
     }
     var pro = hab + unc + tim, th = bel0 + nbr + pro;
-    var dz = recDz && D ? (D[j] = {reach: reachNow, eta: isFinite(etaSec) ? +etaSec.toFixed(2) : null, bel: bel0, nbr: nbr, directNbr: directNbr, hab: hab, unc: unc, tim: tim, pro: pro, th: th, wd: Wd[zid]||0}) : null;
-    return {th: th, bel: bel0, nbr: nbr, directNbr: directNbr, pro: pro, reachNow: reachNow, etaSec: etaSec, nBest: nBest, nVal: nVal, dz: dz};
+    var dz = recDz && D ? (D[j] = {reach: reachNow, eta: isFinite(etaSec) ? +etaSec.toFixed(2) : null, bel: bel0, nbr: nbr, directNbr: directNbr, farNbr: farNbr, hab: hab, unc: unc, tim: tim, pro: pro, th: th, wd: Wd[zid]||0}) : null;
+    return {th: th, bel: bel0, nbr: nbr, directNbr: directNbr, farNbr: farNbr, pro: pro, reachNow: reachNow, etaSec: etaSec, nBest: nBest, nVal: nVal, dz: dz};
   };
   var vgZ = typeof VIS_GEN === "number" ? VIS_GEN : 0;
   var zvcK = (MAP && MAP.name ? MAP.name : "")+"|"+Math.round(b.x/16)+","+Math.round(b.y/16)+","+Math.round((b.z||0)/16)+"|"+(b.crouching?1:0)+"|"+vgZ;
@@ -144,17 +144,17 @@ function lookCands0(b, W){
     var c = (r1.nBest !== p0.nBest0) ? (pickZonePt(j, zid, p0.cz, r1.nBest, r1.nVal, r1.dz) || p0.c) : p0.c;
     var d = DM.hypot(c.x-b.x, c.y-b.y);
     var za = DM.atan2(c.y-b.y, c.x-b.x);
-    var fresh = freshThreatNear(team, c);
+    var fresh = freshThreatNear(team, c, j);
     // 3) оценка
     var sc = r1.th * (0.4 + (Wd[zid]||0)) / (1 + d/(moving ? LOOK.distMove : LOOK.distHold));
     var F = explain ? [["угроза зоны", r1.th], ["простреливает меня", 0.4 + (Wd[zid]||0)], ["дистанция " + Math.round(d), 1/(1 + d/(moving ? LOOK.distMove : LOOK.distHold))]] : null;
     var behind = moving ? _angOff(za, hdA) > 1.9 : (atHold && postA !== null && _angOff(za, postA) > 2.2);
     if(d < LOOK.closeR && !behind){
-      if(r1.bel >= 0.05 || fresh){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
+      if(r1.bel >= 0.05 || (fresh && (r1.reachNow || r1.directNbr >= 0.05))){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
       else if(r1.directNbr >= 0.15 && r1.reachNow){ sc *= LOOK.closeDirectK; if(F) F.push(["близкий выход", LOOK.closeDirectK]); }
     }
     if(fresh){ sc *= LOOK.freshK; if(F) F.push(["свежая угроза", LOOK.freshK]); }
-    else if(typeof recentThreatNear === "function"){ var recK = recentThreatNear(team, c); if(recK > 1){ sc *= recK; if(F) F.push(["недавний контакт", recK]); } }
+    else if(typeof recentThreatNear === "function"){ var recK = recentThreatNear(team, c, j); if(recK > 1){ sc *= recK; if(F) F.push(["недавний контакт", recK]); } }
     if(postA !== null && _angOff(za, postA) < 0.9){ sc *= LOOK.postK; if(F) F.push(["угол поста", LOOK.postK]); }
     if(moving){ var hd = _angOff(za, hdA); if(hd < 0.9){ sc *= LOOK.headK; if(F) F.push(["по ходу", LOOK.headK]); } else if(hd > 1.9 && !(fresh && d <= 250)){ sc *= rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove; if(F) F.push([rearCov(c) ? "за спиной (прикрыт)" : "за спиной", rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
     else if(behind && !fresh){ sc *= LOOK.behindHold; if(F) F.push(["за спиной поста", LOOK.behindHold]); }
@@ -172,7 +172,7 @@ function lookCands0(b, W){
     if(visZ[nn]) return;
     var d = DM.hypot(p.x-b.x, p.y-b.y); if(d < 40 || d > LOOK.maxDist || !hasLOS(b.x, b.y, p.x, p.y, b.z)) return;
     var nnReach = reachPossible(team, nn), nnBel = beliefZoneKnown(team, nn);
-    if(!nnReach && !(nnBel >= 0.05 && freshThreatNear(team, BZ.cent[nn]))) nnBel = 0;
+    if(!nnReach && !(nnBel >= 0.05 && freshThreatNear(team, BZ.cent[nn], nn))) nnBel = 0;
     var nnInfo = nbrThreatInfo(team, nn, zb, visZ);
     var nnHab = 0;
     if(habZ[nn] && nnReach){
@@ -187,17 +187,17 @@ function lookCands0(b, W){
     // (v151) не середина прохода, а место, где враг из этой зоны реально появится
     var ap = appearPoint(b, nn); if(ap){ c = ap; d = DM.hypot(ap.x-b.x, ap.y-b.y); }
     if(d < 200){ var ext = {x:b.x+(c.x-b.x)/d*200, y:b.y+(c.y-b.y)/d*200}; if(hasLOS(b.x, b.y, ext.x, ext.y, b.z)) c = ext; }
-    var za = DM.atan2(c.y-b.y, c.x-b.x), fresh = freshThreatNear(team, p);
+    var za = DM.atan2(c.y-b.y, c.x-b.x), fresh = freshThreatNear(team, p, nn);
     var sc = th * LOOK.entryExp / (1 + Math.max(d,200)/(moving ? LOOK.distMove : LOOK.distHold));
     var F = explain ? [["угроза за входом", th], ["вход в мою зону", LOOK.entryExp], ["дистанция " + Math.round(d), 1/(1 + Math.max(d,200)/(moving ? LOOK.distMove : LOOK.distHold))]] : null;
-    if(D && !D[nn]) D[nn] = {reach: nnReach, eta: isFinite(nnInfo.etaSec) ? +nnInfo.etaSec.toFixed(2) : null, th: th, bel: nnBel, nbr: nnInfo.total, directNbr: nnInfo.direct, hab: nnHab, unc: nnUnc, tim: 0, pro: nnHab + nnUnc, entry: true};
+    if(D && !D[nn]) D[nn] = {reach: nnReach, eta: isFinite(nnInfo.etaSec) ? +nnInfo.etaSec.toFixed(2) : null, th: th, bel: nnBel, nbr: nnInfo.total, directNbr: nnInfo.direct, farNbr: nnInfo.far, hab: nnHab, unc: nnUnc, tim: 0, pro: nnHab + nnUnc, entry: true};
     var behind = moving ? _angOff(za, hdA) > 1.9 : (atHold && postA !== null && _angOff(za, postA) > 2.2);
     if(d < LOOK.closeR && !behind){
-      if(nnBel >= 0.05 || fresh){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
+      if(nnBel >= 0.05 || (fresh && (nnReach || nnInfo.direct >= 0.05))){ sc *= LOOK.closeK; if(F) F.push(["близко", LOOK.closeK]); }
       else if(nnInfo.direct >= 0.15 && nnReach){ sc *= LOOK.closeDirectK; if(F) F.push(["близкий выход", LOOK.closeDirectK]); }
     }
     if(fresh){ sc *= LOOK.freshK; if(F) F.push(["свежая угроза", LOOK.freshK]); }
-    else if(typeof recentThreatNear === "function"){ var recK = recentThreatNear(team, c); if(recK > 1){ sc *= recK; if(F) F.push(["недавний контакт", recK]); } }
+    else if(typeof recentThreatNear === "function"){ var recK = recentThreatNear(team, c, nn); if(recK > 1){ sc *= recK; if(F) F.push(["недавний контакт", recK]); } }
     if(postA !== null && _angOff(za, postA) < 0.9){ sc *= LOOK.postK; if(F) F.push(["угол поста", LOOK.postK]); }
     if(moving){ var hd = _angOff(za, hdA); if(hd < 0.9){ sc *= LOOK.headK; if(F) F.push(["по ходу", LOOK.headK]); } else if(hd > 1.9 && !(fresh && d <= 250)){ sc *= rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove; if(F) F.push([rearCov(c) ? "за спиной (прикрыт)" : "за спиной", rearCov(c) ? LOOK.behindMoveCov : LOOK.behindMove]); } }
     else if(behind && !fresh){ sc *= LOOK.behindHold; if(F) F.push(["за спиной поста", LOOK.behindHold]); }
@@ -213,7 +213,7 @@ function lookCands0(b, W){
     if(posClearValid(team, q.id) || (!reachPossible(team, q.z))) return;
     var th = beliefZoneKnown(team, q.z) + nbrThreatInfo(team, q.z, zb, null).total;
     if(th <= 0) return;
-    var za = DM.atan2(q.y-b.y, q.x-b.x), fresh = freshThreatNear(team, q);
+    var za = DM.atan2(q.y-b.y, q.x-b.x), fresh = freshThreatNear(team, q, q.z);
     if(!moving){
       var refA = postA !== null ? postA : b.facing;
       if(!fresh && refA != null && _angOff(za, refA) > 2.2){
@@ -571,7 +571,7 @@ function lookPlan(team){
     b._lkPick = p;
     if((p ? p.j : null) !== b._lkZ){ lookSetLkZ(b, p ? p.j : null); }
     lookSetLkPt(b, p ? p.pt : null);
-    if(LOOKDBG.on) b._ldPlan = {tick: tick, pick: p ? p.j : null, why: why, cands: b._lkC.map(function(c){ return {j: c.j, pt: c.pt, src: c.src, pos: c.pos, sc: c.sc, f: c.f, fresh: c.fresh, snd: c.snd}; })};
+    if(LOOKDBG.on) b._ldPlan = {tick: tick, pick: p ? p.j : null, why: why, cands: b._lkC.map(function(c){ return {j: c.j, pt: c.pt, src: c.src, pos: c.pos, sc: c.sc, f: c.f, fresh: c.fresh, snd: c.snd, dead: !!c._dead}; })};
     lookSetLkTop(b, b._lkC.filter(function(c){ return !c._dead; }).sort(function(x, y){ return y.sc - x.sc; }).slice(0, 3).map(function(c){ return [c.snd ? "звук/контакт" : typeof c.j === "string" ? "свой угол" : c.j >= 1000 ? "выход из " + (ZONE_NAMES[BZ.ids[c.j-1000]] || BZ.ids[c.j-1000]) : (ZONE_NAMES[BZ.ids[c.j]] || BZ.ids[c.j]), c.sc]; }));
   });
 }

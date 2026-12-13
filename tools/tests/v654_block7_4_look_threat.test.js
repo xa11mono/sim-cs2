@@ -328,3 +328,144 @@ test("Блок 7.4 (Уточнение 6): LOOK.claim распределяет �
   assert.ok(res.splitDifferent, `тиммейты должны разойтись на разные зоны z1=${res.z1} и z2=${res.z2}, получено: ${JSON.stringify(res.splitPicks)}`);
   assert.ok(res.jointBothOnZ1, `при отсутствии альтернатив оба должны держать общую угрозу z1=${res.z1}, получено: ${JSON.stringify(res.jointPicks)}`);
 });
+
+test("Блок 7.4.1 (Уточнение 2-3): freshThreatNear не пробивает стены/чужие зоны и не даёт closeK на пустой недостижимой зоне", () => {
+  for (const [name, ev] of [["mirage", evMirage], ["ancient", evAncient]]) {
+    const res = ev(`(function(){
+      freshMatch(100);
+      for (var t = 0; t < 200; t++) stepTick();
+      var foe = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
+      var mate = bots.filter(function(o){ return o.team === "CT" && o.alive; })[0];
+      // Находим пару несмежных зон (zA, zB), где центры ближе 380 px, но без LOS или разные зоны
+      var pair = null;
+      for (var a = 0; a < BZ.ids.length && !pair; a++) {
+        var ca = BZ.cent[a]; if (!ca) continue;
+        var za = ZONE_Z[BZ.ids[a]] != null ? ZONE_Z[BZ.ids[a]] : visFloorAt(ca.x, ca.y);
+        for (var b = 0; b < BZ.ids.length && !pair; b++) {
+          if (b === a || (BZ.nbr[a] && BZ.nbr[a].indexOf(b) >= 0)) continue;
+          var cb = BZ.cent[b]; if (!cb) continue;
+          var zb = ZONE_Z[BZ.ids[b]] != null ? ZONE_Z[BZ.ids[b]] : visFloorAt(cb.x, cb.y, za);
+          if (typeof navSameFloorZ === "function" && za != null && zb != null && !navSameFloorZ(za, zb, FLOOR_TIER_Z)) continue;
+          var d = DM.hypot(ca.x - cb.x, ca.y - cb.y);
+          if (d < 380 && bzOf(cb.x, cb.y, true, zb) === b && !hasLOS(cb.x, cb.y, ca.x, ca.y, zb, za)) {
+            pair = { a: a, b: b, ca: { x: ca.x, y: ca.y, z: za }, cb: { x: cb.x, y: cb.y, z: zb } };
+          }
+        }
+      }
+      if (!pair) return { pairFound: false };
+
+      var BL = kvLast("CT");
+      var savedFoe = BL[foe.id];
+      BL[foe.id] = { x: pair.cb.x, y: pair.cb.y, z: pair.cb.z, tick: tick };
+      var wallFresh = freshThreatNear("CT", pair.ca, pair.a);
+
+      BL[foe.id] = { x: pair.ca.x, y: pair.ca.y, z: pair.ca.z, tick: tick };
+      var sameZoneFresh = freshThreatNear("CT", pair.ca, pair.a);
+
+      // Проверка closeK на пустой недостижимой зоне даже при видимом close-враге:
+      // пусть враг свеж у смежной зоны c direct=0 и bel=0, reach=false
+      var savedR = REACH.CT.slice(), savedBel = belief.CT;
+      var belEmpty = new Float32Array(BZ.ids.length);
+      belief.CT = {}; belief.CT[foe.id] = belEmpty;
+      REACH.CT[pair.a] = tick + Math.round(0.4 * TICK_HZ);
+      // Ставим свежий след рядом с центром a (внутри a), но bel=0 и reachNow=false
+      var origX = mate.x, origY = mate.y, origZ = mate.z, origLD = LOOKDBG.on;
+      mate.x = pair.ca.x + 80; mate.y = pair.ca.y; mate.z = pair.ca.z;
+      LOOKDBG.on = true;
+      var cands = lookCands(mate, portalWatched("CT"));
+      var unreachHasCloseK = cands.some(function(c){
+        return (c.j === pair.a || c.j === 1000 + pair.a) && c.f && c.f.some(function(it){ return it[0] === "близко"; });
+      });
+
+      mate.x = origX; mate.y = origY; mate.z = origZ; LOOKDBG.on = origLD;
+      for (var ri = 0; ri < REACH.CT.length; ri++) REACH.CT[ri] = savedR[ri];
+      belief.CT = savedBel;
+      if (savedFoe) BL[foe.id] = savedFoe; else delete BL[foe.id];
+      return { pairFound: true, wallFresh, sameZoneFresh, unreachHasCloseK };
+    })()`);
+    assert.ok(res.pairFound, `${name}: должна найтись пара близких несмежных зон без LOS`);
+    assert.equal(res.wallFresh, false, `${name}: враг за стеной в несмежной зоне не должен давать freshThreatNear для зоны A`);
+    assert.equal(res.sameZoneFresh, true, `${name}: враг в самой зоне A должен давать freshThreatNear`);
+    assert.equal(res.unreachHasCloseK, false, `${name}: пустая недостижимая зона (bel=0, reachNow=false, direct=0) не должна получать closeK=2.0`);
+  }
+});
+
+test("Блок 7.4.1 (Дальний перелив): farNbrMax ограничивает дальний перелив, прямая угроза сильнее при reachNow и !reachNow", () => {
+  for (const [name, ev] of [["mirage", evMirage], ["ancient", evAncient]]) {
+    const res = ev(`(function(){
+      freshMatch(100);
+      stepTick();
+      var targetJ = -1;
+      for (var j = 0; j < BZ.ids.length; j++) {
+        if (BZ.nbr[j] && BZ.nbr[j].length >= 1) { targetJ = j; break; }
+      }
+      if (targetJ < 0) return { ok: false };
+      var nnSet = new Set(BZ.nbr[targetJ]); nnSet.add(targetJ);
+      var farZones = [];
+      for (var k = 0; k < BZ.ids.length; k++) {
+        if (!nnSet.has(k)) farZones.push(k);
+        if (farZones.length >= 6) break;
+      }
+      var R = REACH.CT, savedR = R.slice(), savedBel = belief.CT;
+      for (var r = 0; r < R.length; r++) R[r] = tick - 10;
+      var savedMates = bots.filter(function(o){ return o.team === "CT" && o.alive; }).map(function(o){ return { b: o, x: o.x, y: o.y, z: o.z }; });
+      for (var mi = 0; mi < savedMates.length; mi++) {
+        savedMates[mi].b.x = BZ.cent[targetJ].x;
+        savedMates[mi].b.y = BZ.cent[targetJ].y;
+        savedMates[mi].b.z = ZONE_Z[BZ.ids[targetJ]] || savedMates[mi].z;
+      }
+
+      // 1) Сценарий 6 дальних зон с bel=1.0 каждой при пустом прямом соседе (reachNow = true)
+      var bel = {};
+      for (var fi = 0; fi < farZones.length; fi++) {
+        var arr = new Float32Array(BZ.ids.length);
+        arr[farZones[fi]] = 1.0;
+        bel["T_FAR_" + fi] = arr;
+      }
+      belief.CT = bel;
+      var farReachInfo = nbrThreatInfo("CT", targetJ, -1, null);
+
+      // 2) Та же конфигурация при !reachNow (eta = 1.25c, u = 0.5)
+      R[targetJ] = tick + Math.round(1.25 * TICK_HZ);
+      var farUnreachInfo = nbrThreatInfo("CT", targetJ, -1, null);
+
+      // 3) Один прямой сосед при !reachNow (eta = 1.25c) и при reachNow
+      var directArr = new Float32Array(BZ.ids.length);
+      directArr[BZ.nbr[targetJ][0]] = 1.0;
+      belief.CT = { T_DIR: directArr };
+      var dirUnreachInfo = nbrThreatInfo("CT", targetJ, -1, null);
+      R[targetJ] = tick - 10;
+      var dirReachInfo = nbrThreatInfo("CT", targetJ, -1, null);
+
+      for (var mj = 0; mj < savedMates.length; mj++) {
+        savedMates[mj].b.x = savedMates[mj].x;
+        savedMates[mj].b.y = savedMates[mj].y;
+        savedMates[mj].b.z = savedMates[mj].z;
+      }
+      for (var ri = 0; ri < R.length; ri++) R[ri] = savedR[ri];
+      belief.CT = savedBel;
+
+      return {
+        ok: true,
+        farCap: LOOK.farNbrMax,
+        farReachTotal: +farReachInfo.total.toFixed(6),
+        farReachFar: +farReachInfo.far.toFixed(6),
+        farReachDirect: +farReachInfo.direct.toFixed(6),
+        farUnreachTotal: +farUnreachInfo.total.toFixed(6),
+        dirUnreachTotal: +dirUnreachInfo.total.toFixed(6),
+        dirReachTotal: +dirReachInfo.total.toFixed(6),
+        nbrW: LOOK.nbrW
+      };
+    })()`);
+    assert.ok(res.ok, `${name}: должна найтись топология для теста дальнего перелива`);
+    assert.equal(res.farReachDirect, 0, `${name}: прямой вклад должен быть 0 без врага у прямого соседа`);
+    assert.ok(res.farReachTotal > 0 && res.farReachTotal <= res.farCap + 1e-6,
+      `${name}: дальний перелив должен ограничиваться farNbrMax=${res.farCap}, получено ${res.farReachTotal}`);
+    assert.ok(res.farUnreachTotal < res.farReachTotal * 0.20,
+      `${name}: при !reachNow (eta=1.25с) дальний перелив должен сильно гаситься (${res.farUnreachTotal} vs ${res.farReachTotal})`);
+    assert.ok(res.dirUnreachTotal > res.farUnreachTotal,
+      `${name}: прямой сосед при !reachNow (${res.dirUnreachTotal}) должен превосходить дальний перелив (${res.farUnreachTotal})`);
+    assert.ok(res.dirReachTotal >= res.nbrW * 0.99 || res.dirReachTotal > res.farCap,
+      `${name}: прямой сосед при reachNow сохраняет полную силу (${res.dirReachTotal})`);
+  }
+});

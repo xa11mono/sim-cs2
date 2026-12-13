@@ -456,3 +456,28 @@
   - Новый набор `tools/tests/v654_block7_4_look_threat.test.js` (**`5/5 PASS`**): `REG-016C` (`0` утечек `_ld*` на Mirage и Ancient), `REG-016D` (`0` нулевых `final` + wall-fallback `weakPlan` + статическая проверка `planActive`), `REG-016G` (единый `_visFacing ?? facing`), инварианты Уточнений 1–5 (отсутствие двойного счёта в `nbrThreatInfo`, ETA-порог `emergeLeadSec`, сохранённый `direct` пре-эйм, 3D `bzWalk`, запрет `closeK` без `bel/direct/fresh`, `0` хардкода имён зон) и Уточнения 6 (распределение `LOOK.claim` + совместный контроль).
   - Полная регрессия 7 сьютов (**`32/32 PASS`**): `v654_block7_4_look_threat` (`5/5`), `v654_block7_3_fow_know` (`6/6`), `v654_block7_2_arbiter` (`3/3`, вкл. `REG-016F`), `v654_block7_6_physics_nav` (`4/4`, вкл. `REG-016H`), `v654_block6_1_stabilize` (`7/7`), `v654_match121_fixes` (`5/5`), `v654_reg_suite` (`2/2`, вкл. `REG-001`..`008` и `AUD-019`).
   - Сборка всех 7 артефактов + `python tools/dev/build_manifest.py --check --save-audit` (`status: "ok"`, `errors: []`), `node tools/sim.js check` (`EXIT 0`), `node tools/sim.js l0` (**`8/8 PASS`**, `doc_links.js`: `0` битых ссылок).
+
+### 13.1. Дожим Блока 7.4.1 (`freshThreatNear` без пробития стен, разделение дальнего перелива `nbrThreatInfo` и расширенное сравнение `7.3 → 7.4 → 7.4.1`)
+
+- **Внесённые исправления:**
+  - `engine/bot/look-threat.js`: в `LOOK` добавлены `farNbrW: 0.27` и `farNbrMax: 0.35`; `freshThreatNear(team, c, zoneIdx)` и `recentThreatNear(team, c, zoneIdx)` переведены с 2D-круга на проверку реальной зоны `qz === zoneIdx` либо смежного портала `< 220 px` (`260 px` для recent) с прямым `hasLOS` и проверкой этажа; то же правило в `isRearZone`; в `nbrThreatInfo` и `nbrThreat` разделены прямой сосед (`k === nn`, `nbrW: 0.6`, `dEff = 0`) и дальний перелив (`k !== nn`, `farNbrW: 0.27`, `dEff = dn + 0.40 * W[nn][j]`, мягкое насыщение `farNbrMax * (1 - exp(-farRaw / farNbrMax))`), при `!reachNow` дальний перелив гасится квадратично (`u^2 * 0.5`), сохраняя упреждающий контроль прямого входа (`u * (0.5 + 0.5 * u)`).
+  - `engine/bot/look.js`: передан `zoneIdx` во все вызовы `freshThreatNear`/`recentThreatNear`; закрыт ложный `closeK = 2.0` на пустой недостижимой зоне (`bel >= 0.05 || (fresh && (reachNow || directNbr >= 0.05))`); в `b._ldPlan.cands` добавлен `dead: !!c._dead`.
+  - `tools/dev/diag_block7_4_look.js`: единая методика `Mirage [100, 77, 120] × 6000t` и `Ancient [120, 77, 100, 121, 122, 123] × 6000t`, `closeK`/`closeDirectK` по факту в `c.f`, исключение неполных и межраундовых окон, разделение 3 слоёв (`plan` / `arbiter` / `exec`), трекинг уникальных эпизодов и длительности, классификация обоснованности на `t0` (`realKnown`, `justifiedDirectPreaim`, `diffusePrior`, `unjustifiedFarSpill`, `otherProactive`) и повторная классификация `freshBoth` (`freshSameZone` vs `freshOtherZone` vs `nonFreshUncov`).
+- **Артефакты сравнения:** `rebuild/v654-audit/match100/BLOCK7_4_1_CMP_7_3.json`, `rebuild/v654-audit/match100/BLOCK7_4_1_CMP_7_4.json`, `rebuild/v654-audit/match100/BLOCK7_4_1_CMP_7_4_1.json`.
+
+| Показатель | Mirage `7.3` | Mirage `7.4` | Mirage `7.4.1` | Ancient `7.3` | Ancient `7.4` | Ancient `7.4.1` |
+|---|---:|---:|---:|---:|---:|---:|
+| Выборка (seeds × ticks / kills) | `3×6000t` (`15`) | `3×6000t` (`21`) | `3×6000t` (`19`) | `6×6000t` (`37`) | `6×6000t` (`37`) | `6×6000t` (`35`) |
+| `unjustifiedFarSpill` (выборки / эпизоды) | `14.98%` (`1168` / `200`) | `9.48%` (`521` / `81`) | `0.22%` (`13` / `5`) | `15.25%` (`2448` / `315`) | `8.05%` (`1165` / `166`) | `0.07%` (`10` / `4`) |
+| `unjustifiedBeatKnown` | `247` | `189` | `8` | `212` | `151` | `3` |
+| `farOnly` spillover / `farWonEmergedPct` | `34.99%` / `1.28%` | `41.43%` / `8.08%` | `3.65%` / `0%` (`12`) | `42.31%` / `7.17%` | `29.65%` / `5.35%` | `1.44%` / `0%` (`10`) |
+| `spillEmerged3sPct` (`spillover.n`) | `4.51%` (`6890`) | `10.93%` (`3097`) | `14.49%` (`1507`) | `15.60%` (`10566`) | `14.44%` (`7908`) | `17.94%` (`3257`) |
+| `closeKApplied` в spillover | `2364` | `405` | `30` (`+214` dir) | `4520` | `337` | `146` (`+1038` dir) |
+| `realKnownEmergedPct` (`knownStrChoice`) | `97.91%` (`334`) | `93.87%` (`765`) | `85.19%` (`1335`) | `90.74%` (`1096`) | `83.46%` (`1804`) | `90.93%` (`2441`) |
+| `justifiedPreaimEmergedPct` | `6.20%` (`1016`) | `6.17%` (`373`) | `6.73%` (`639`) | `26.72%` (`2470`) | `22.35%` (`2881`) | `18.89%` (`2843`) |
+| `planEmergedAllPct` (`Known` / `Proactive`) | `15.44%` (`38.10` / `2.65`) | `20.34%` (`44.80` / `4.36`) | `16.53%` (`34.62` / `3.66`) | `17.79%` (`41.55` / `9.40`) | `16.68%` (`32.69` / `9.67`) | `17.13%` (`38.44` / `7.85`) |
+| Контакты `warned35` / `missed60` | `86.82%` / `2.33%` | `92.04%` / `1.33%` | `89.19%` / `0.68%` | `89.83%` / `3.39%` | `92.02%` / `3.78%` | `93.94%` / `1.52%` |
+| `aligned25ToFinal` / `WhenPlan` / `wallClose` | `90.91` / `81.22` / `11.71` | `93.11` / `87.51` / `9.04` | `91.93` / `85.36` / `10.54` | `93.68` / `85.60` / `7.79` | `93.67` / `87.36` / `8.10` | `94.16` / `86.89` / `7.65` |
+| Дубли `dupPairs600` (`nonFresh` / `freshOtherZone`) | `2030` (`334` / `344`) | `860` (`18` / `77`) | `924` (`12` / `0`) | `2140` (`396` / `80`) | `1604` (`21` / `19`) | `2067` (`26` / `1`) |
+
+- **Верификация 7.4.1:** `tools/tests/v654_block7_4_look_threat.test.js` (**`7/7 PASS`**), полная регрессия 7 сьютов (**`34/34 PASS`**), `node tools/sim.js check` (`EXIT 0`), `python tools/dev/build_manifest.py --check` (`status: "ok"` по 7 артефактам), `node tools/sim.js l0` (**`8/8 PASS`**).
