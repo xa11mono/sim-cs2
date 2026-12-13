@@ -3,10 +3,8 @@
 function beliefObserve(team, sg){
   if(!BZ.ids.length) return;
   if((sg.type === "spotted" || sg.type === "sound") && sg.id && sg.id !== "?" && !(teamBot(sg.id) && !teamBot(sg.id).alive)){   // (v519) убитый — не «где он сейчас»
-    reachOpen(team, sg.x, sg.y, sg.id);
+    reachOpen(team, sg.x, sg.y, sg.id, sg.z);
     beliefSeen[team][sg.id] = tick;
-    var bl = beliefLast[team][sg.id];
-    if(!(bl && bl.src === "spotted" && sg.type === "sound" && tick - bl.tick < 2*TICK_HZ)) beliefLast[team][sg.id] = {x:sg.x, y:sg.y, tick:tick, src:sg.type};
   }
 }
 var BELIEF_STEP = 16; // тиков (0.25с)
@@ -64,46 +62,14 @@ function beliefTick(){
     PORTAL_W[team] = portalWatched(team);
     // (этап 2, P1-2) карта команды — из знания команды (teamAgent: радар, войс, киллфид), не из личных гипотез тиммейтов
     var mates = [teamAgent(team)];
-    var heardCands = [];
     Object.keys(B).forEach(function(eid){
       var e = bots.filter(function(o){ return o.id === eid; })[0];
       if(!e || !e.alive){ delete B[eid]; delete beliefLast[team][eid]; return; } // смерть врага видна в киллфиде; (v519, пак 09.11 п.10) и его «где видели последний раз» — тоже
       var Q = beliefKnowQ(team, mates[0], eid, e, n);
       B[eid] = Q;
-      // «слышали здесь» — только сказанное в войс (h.voice): вес гипотезы ≥ 0,35 (порог v166 beliefMassNear) —
-      // последняя реальная инфа по этому врагу; «кто» — вывод знания (какой враг это объясняет), не подсказка игры.
-      var hb = null;
-      mates.forEach(function(m){ var H = m.know.enemies[eid]; if(!H || H.visible) return;
-        H.hyps.forEach(function(h){ if(h.heard && h.voice && h.htick && h.weight >= 0.35 && (!hb || h.htick > hb.htick)) hb = h; }); });
       var bl = beliefLast[team][eid];
       pmNote(team, e, bl);   // (v354) память матча: где этого игрока первый раз в раунде видели/слышали
-      if(hb && (!bl || hb.htick > bl.tick) && !(bl && bl.src === "spotted" && hb.htick - bl.tick < 2*TICK_HZ)){
-        heardCands.push({eid: eid, hb: hb});
-      }
     });
-    if(heardCands.length){
-      var hGroups = [];
-      heardCands.forEach(function(c){
-        var g = null;
-        for(var gi = 0; gi < hGroups.length; gi++){
-          var g0 = hGroups[gi][0];
-          if(g0.hb.htick === c.hb.htick && DM.hypot(g0.hb.x - c.hb.x, g0.hb.y - c.hb.y) < 120){ g = hGroups[gi]; break; }
-        }
-        if(g) g.push(c); else hGroups.push([c]);
-      });
-      hGroups.forEach(function(grp){
-        grp.sort(function(a, c){
-          return ((c.hb.weight || 0) - (a.hb.weight || 0)) || ((c.hb.hshare || 0) - (a.hb.hshare || 0)) || (a.eid < c.eid ? -1 : a.eid > c.eid ? 1 : 0);
-        });
-        var lim = 1;
-        grp.forEach(function(item){ if((item.hb.hmult || 1) > lim) lim = item.hb.hmult; });
-        for(var k = 0; k < Math.min(grp.length, lim); k++){
-          var it = grp[k], hb2 = it.hb;
-          beliefLast[team][it.eid] = {x:hb2.x, y:hb2.y, tick:hb2.htick, src:"sound"}; beliefSeen[team][it.eid] = hb2.htick;
-          reachOpen(team, hb2.x, hb2.y, it.eid); lkpSet(team, it.eid, hb2.x, hb2.y, "sound");
-        }
-      });
-    }
     // (владелец 18.11: «что ещё должно идти в угрозу, кроме войса?» — своя голова) у каждого бота — своё знание (что сам слышал / видел / откуда
     // по нему попали): по врагу, о котором его инфа свежее, чем у команды (не сказал / ещё не дошло), — его раскладка по зонам (b._belOwn), для
     // его взгляда (look-threat: beliefZoneKnown при LOOK_BEL_BOT). Стареет по той же кривой про (knowAge), что и знание команды
@@ -119,7 +85,7 @@ function beliefTick(){
     var clearAll = [];
     bots.forEach(function(b){
       if(!b.alive || b.team !== team || (b._visible||[]).length || tick < (b.blindUntil||0)) return;
-      var zb = bzOf(b.x, b.y); if(zb < 0) return;
+      var zb = bzOf(b.x, b.y, false, b.z); if(zb < 0) return;
       var inSmk = typeof smokes !== "undefined" && smokes.some(function(s){ return DM.hypot(s.x-b.x, s.y-b.y) < smokeRadiusNow(s); });
       if(!inSmk) clearAll.push([zb, 0.92]);
       var W = ZONE_DANGER_W[BZ.ids[zb]] || {}, bFlZ = visBotZ(b);
@@ -180,8 +146,10 @@ function beliefWorldSig(team){
   var bSum = 0;
   for(var bi = 0; bi < bots.length; bi++){
     var bo = bots[bi];
-    if(bo && bo.alive) bSum += ((bi + 1) * 131 + Math.round(bo.x) * 7 + Math.round(bo.y) * 13 + ((bo.blindUntil || 0) > tick ? 3 : 0));
+    if(bo && bo.alive && bo.team === team) bSum += ((bi + 1) * 131 + Math.round(bo.x) * 7 + Math.round(bo.y) * 13 + ((bo.blindUntil || 0) > tick ? 3 : 0));
   }
+  var foeTeam = team === "CT" ? "T" : "CT";
+  var foeN = typeof aliveCount === "function" ? aliveCount(foeTeam) : 0;
   var kvSum = 0, BLs = typeof kvLast === "function" ? kvLast(team) : null;
   if(BLs){
     for(var eid in BLs){
@@ -197,8 +165,15 @@ function beliefWorldSig(team){
       if(czMap[zk] && czMap[zk].tick != null) czSum = (czSum + (czMap[zk].tick | 0)) | 0;
     }
   }
-  var bSt = (typeof bomb !== "undefined" && bomb) ? bomb.state : "";
-  return tick + "|" + matchNum + "|" + roundNum + "|" + smokes.length + "|" + fires.length + "|" + sigLen + "|" + czLen + "|" + czSum + "|" + kvSum + "|" + bSt + "|" + bSum;
+  var bSt = "";
+  if(team === "CT"){
+    var taCT = typeof teamAgent === "function" ? teamAgent("CT") : null;
+    var kCT = taCT && taCT.know;
+    bSt = kCT && kCT.planted ? ("planted:" + (kCT.plantSite || "")) : (kCT && kCT.bombPt && !kCT.bombPt.gone ? "seen" : "unplanted");
+  } else {
+    bSt = (typeof bomb !== "undefined" && bomb) ? bomb.state : "";
+  }
+  return tick + "|" + matchNum + "|" + roundNum + "|" + smokes.length + "|" + fires.length + "|" + sigLen + "|" + czLen + "|" + czSum + "|" + kvSum + "|" + bSt + "|" + foeN + "|" + bSum;
 }
 function zoneState(team, zid){
   if(!team || !zid || !BZ || !BZ.idx) return { zid: zid || null, zi: -1, primary: "unknown", flags: { unknown: true, controlled: false, cleared: false, suspected: false, isolated: false, enemy: false, lost: false }, mass: 0, allyCount: 0, smoked: false, reachable: false };
@@ -220,12 +195,13 @@ function zoneState(team, zid){
   var seeWin = (typeof SITE_SEEN_SEC === "number" ? SITE_SEEN_SEC : 8) * TICK_HZ;
   var clrWin = (typeof CLR_POS_SEC === "number" ? CLR_POS_SEC : 6) * TICK_HZ;
 
+  var zfn = typeof zoneIdAt3 === "function" ? zoneIdAt3 : (typeof zoneIdAt === "function" ? zoneIdAt : null);
   var enemy = false, latestEnemyTick = -1e9;
   for(var eid in BL){
     var lo = BL[eid], eb = teamBot(eid);
     if(!eb || !eb.alive || eb.team === team || !lo) continue;
     if(tick - lo.tick > seeWin) continue;
-    var lz = typeof zoneIdAt === "function" ? zoneIdAt(lo.x, lo.y) : null;
+    var lz = zfn ? zfn(lo.x, lo.y, lo.z) : null;
     if(lz === zid && (!clrRec || clrRec.tick <= lo.tick)){
       enemy = true;
       if(lo.tick > latestEnemyTick) latestEnemyTick = lo.tick;
@@ -236,7 +212,7 @@ function zoneState(team, zid){
   for(var ai = 0; ai < bots.length; ai++){
     var ao = bots[ai];
     if(!ao || !ao.alive || ao.team !== team) continue;
-    if(typeof zoneIdAt === "function" && zoneIdAt(ao.x, ao.y) === zid) allyCount++;
+    if(zfn && zfn(ao.x, ao.y, ao.z) === zid) allyCount++;
   }
   if(!enemy && allyCount === 0 && typeof hasVision === "function"){
     var eyeStd = typeof VIS_EYE !== "undefined" ? VIS_EYE.stand : 52;
@@ -258,8 +234,8 @@ function zoneState(team, zid){
     for(var si = sg.length - 1; si >= 0; si--){
       var s = sg[si];
       if(tick - s.tick > 18 * TICK_HZ) break;
-      if(s.type === "died"){
-        var dz = typeof zoneIdAt === "function" ? zoneIdAt(s.x, s.y) : null;
+      if(s.type === "died" && s.x != null && s.y != null){
+        var dz = zfn ? zfn(s.x, s.y, s.z) : null;
         if(dz === zid){ lastAllyDeath = s.tick; break; }
       }
     }
@@ -383,3 +359,32 @@ function playerMemReset(){
   zoneState._c = null;
   threatIntentHypotheses._c = null;
 }
+// (AUD-011) Единый фасад запросов знаний с согласованными окнами и 3D-зонами
+var KNOW_POLICY = { freshSeeSec: 8, clearSec: 6, beliefFreshSec: 10, massMin: 0.35, threatMaxAgeSec: 4 };
+var KnowledgeQuery = {
+  policy: KNOW_POLICY,
+  zone: function(team, zid){ return zoneState(team, zid); },
+  zones: function(team){ return zoneStates(team); },
+  area: function(team, x, y, r, opts){
+    opts = opts || {};
+    var win = opts.windowTicks != null ? opts.windowTicks : KNOW_POLICY.freshSeeSec * TICK_HZ;
+    return intelEstimate(team, x, y, r, win, opts.z);
+  },
+  site: function(team, siteKey){
+    var sa = typeof siteAssess === "function" ? siteAssess(team, siteKey) : null;
+    var bc = (typeof BZ !== "undefined" && BZ.siteNear && BZ.siteNear[siteKey]) ? beliefCount(team, BZ.siteNear[siteKey]) : 0;
+    var S = typeof SITES !== "undefined" && SITES ? SITES[siteKey] : null;
+    var est = S ? intelEstimate(team, S.x, S.y, 420, KNOW_POLICY.freshSeeSec * TICK_HZ, S.z) : {n:0, seen:0, heard:0, conf:0, last:-1};
+    var zSite = S && typeof zoneIdAt3 === "function" ? zoneIdAt3(S.x, S.y, S.z) : null;
+    var zSt = zSite ? zoneState(team, zSite) : null;
+    return Object.assign({}, sa || {unknown:0, near:0, level:"held", confirmed:false, allyTook:false, smokedApproaches:0, enemySmokedApproaches:0, siteSafeToPlant:false}, {
+      beliefCount: +bc.toFixed(3),
+      estimate: est,
+      siteZoneState: zSt
+    });
+  },
+  setup: function(team){ return typeof knowSetupRead === "function" ? knowSetupRead(team) : null; },
+  threats: function(botOrTeam, opts){ return typeof threatKnownEnemies === "function" ? threatKnownEnemies(botOrTeam, opts) : []; },
+  lastKnown: function(team){ return kvLast(team); },
+  kills: function(team){ return typeof roundKillEvents === "function" ? roundKillEvents(team) : []; }
+};

@@ -86,7 +86,7 @@ function flankAssist(b){
   taskKeep(b, tick + 6*TICK_HZ, "assist");
   knowIntel(b, {x:ep.x, y:ep.y, tick:tick, src:"call"});
   flankClaim(b, E.id, true); b._flankE = E.id; b._flankT = tick;
-  voiceLog(b.team, "flank"+b.id, b.id, "захожу с фланга на "+E.id);
+  voiceLog(b.team, "flank"+b.id, b.id, "захожу с фланга "+calloutName(ep.x, ep.y, false, E.z));
   return true;
 }
 var ASSIST_EDGE = {fwd: [30, 45, 60, 75, 90, 110, 130], side: [0, 40, -40, 80, -80]};   // (v570) проектные числа: шаг вперёд ≈ полкорпуса, в стороны ≈ «личное место»

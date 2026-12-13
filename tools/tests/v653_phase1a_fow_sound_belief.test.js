@@ -167,6 +167,7 @@ test("T1A.3 (DEF-A04 + DEF-C11): изоляция teamHeardDied и прохож�
     var ct = bots.find(function(b){ return b.team === "CT" && b.alive; });
     var t = bots.find(function(b){ return b.team === "T" && b.alive; });
     moveSetX(t, st.x); moveSetY(t, st.y);
+    ct._visible = [t];
     knowKill(ct, t);
     var legalDied = teamHeardDied("CT", {zone: zn, made: tick - 2});
 
@@ -228,6 +229,7 @@ test("T1A.4 (DEF-A05 + DEF-A08 + DEF-A09 + DEF-A10): срыв планта, pick
     groundWeapons.length = 0;
     t.planting = false;
     var farPt = {x: SITES.B.x, y: SITES.B.y};
+    clearPost(t);
     setPost(t, farPt, null, true, "pickup");
     weaponPickupTick();
     var keptPickupBlind = !!(t.post && t.post.tag === "pickup");

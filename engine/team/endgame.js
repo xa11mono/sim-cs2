@@ -215,7 +215,7 @@ function endgameBrain(){
         if(!fsp) b._fsFail = {id: K.id, t: tick};
         if(fsp) flankClaim(b, K.id, true);
         if(fsp){ huntSetEgC(b, {gk:gk, round:roundNum, spot:fsp, look:{x:kp.x, y:kp.y}, fl:K.id});
-          voiceLog(team, "flank"+b.id, b.id, "захожу с фланга на "+K.id); }
+          voiceLog(team, "flank"+b.id, b.id, "захожу с фланга "+calloutName(kp.x, kp.y, false, kp.z)); }
       }
       if(b._egC && b._egC.round === roundNum && b._egC.fl === K.id && mC){
         var rF = setPost(b, b._egC.spot, {x:kp.x, y:kp.y}, true, "endhunt");

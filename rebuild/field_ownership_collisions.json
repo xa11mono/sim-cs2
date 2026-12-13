@@ -213,6 +213,13 @@
   },
   {
    "file": "events.js",
+   "function": "knowApply",
+   "field": "z",
+   "expression": "h.z = hzA",
+   "count": 1
+  },
+  {
+   "file": "events.js",
    "function": "knowKill",
    "field": "alive",
    "expression": "K.alive--",

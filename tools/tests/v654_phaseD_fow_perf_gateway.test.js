@@ -33,6 +33,7 @@ test("Phase D.1 (DEF-V6-14): закрытие 4 FoW-утечек и раздел
     t1.x = t1.baseX = 240; t1.y = t1.baseY = 240; t1.z = -100;
     knowSound(c0, { x: t1.x + 40, y: t1.y, z: t1.z, tick: tick, team: "T", kind: "step" });
     knowIntel(c0, { x: t1.x + 50, y: t1.y, z: t1.z, tick: tick, src: "sound" });
+    c1._visible = [t1]; // c1 видел t1 при убийстве (AUD-002)
     knowKill(c1, t1);
     var clearedSoundKnown = !c0.heardSound;
     var clearedIntelKnown = !c0.lastIntel;
@@ -243,10 +244,10 @@ test("Phase D.3 (DEF-V6-13): epochBound CT, POST_DWELL emergency, retreat emerge
     var ctStaleEpochBlocked = !taskAlive(c0);
 
     // 2. taskCanSet POST_DWELL + emergencyOverride
-    c0._task = { tag: "hold:mid", tb: "hold:mid", lv: 4, t0: tick, t: tick, round: roundNum, epoch: teamTac.CT.planEpoch };
+    c0._task = { tag: "hold:mid", tb: "hold:mid", lv: 4, t0: tick - 1, t: tick - 1, round: roundNum, epoch: teamTac.CT.planEpoch };
     var lvOther = Object.keys(TASK_LEVEL).length ? "rebalA" : "hold:A";
     // Возьмём пару тегов ровно того же уровня (hold:A и hold:B -> lv одинаковый)
-    c0._task = { tag: "repos:assist", tb: "repos:assist", lv: taskLevel("repos:assist"), t0: tick, t: tick, round: roundNum, epoch: teamTac.CT.planEpoch };
+    c0._task = { tag: "repos:assist", tb: "repos:assist", lv: taskLevel("repos:assist"), t0: tick - 1, t: tick - 1, round: roundNum, epoch: teamTac.CT.planEpoch };
     c0._sawEnemy = false; c0._hurtT = -999;
     var blockedSameLvEarly = taskCanSet(c0, "repos:hurt"); // lv равны -> блокируется POST_DWELL
     c0._sawEnemy = true;

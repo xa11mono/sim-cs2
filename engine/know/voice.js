@@ -201,8 +201,9 @@ function teamClaimPosition(b, pt, tag){
   if(!b || !b.team || !pt) return null;
   var T = teamOf(b.team);
   if(!T.claimedPositions) T.claimedPositions = {};
-  var zn = typeof zoneIdAt === "function" ? zoneIdAt(pt.x, pt.y) : null;
-  T.claimedPositions[b.id] = { x: pt.x, y: pt.y, z: pt.z != null ? pt.z : b.z, zone: zn, tag: String(tag || ""), since: tick };
+  var ptZ = pt.z != null ? pt.z : b.z;
+  var zn = typeof zoneIdAt3 === "function" ? zoneIdAt3(pt.x, pt.y, ptZ) : (typeof zoneIdAt === "function" ? zoneIdAt(pt.x, pt.y) : null);
+  T.claimedPositions[b.id] = { x: pt.x, y: pt.y, z: ptZ, zone: zn, tag: String(tag || ""), since: tick };
   return T.claimedPositions[b.id];
 }
 function teamReleasePosition(b){
@@ -326,18 +327,19 @@ function teamHeardToIntel(team, m){
   if(m.kind === "plant" && SITES[m.site]){
     var st = SITES[m.site];
     if(typeof reachOpen === "function" && typeof REACH_E !== "undefined" && REACH_E[team] && typeof BZ !== "undefined" && BZ.idx){
-      var zP = typeof zoneIdAt === "function" ? zoneIdAt(st.x, st.y) : null, ziP = zP ? BZ.idx[zP] : undefined;
+      var zP = typeof zoneIdAt3 === "function" ? zoneIdAt3(st.x, st.y, st.z) : (typeof zoneIdAt === "function" ? zoneIdAt(st.x, st.y) : null), ziP = zP ? BZ.idx[zP] : undefined;
       if(ziP !== undefined){
         var bestP = null, bestEt = Infinity;
         for(var pid in REACH_E[team]){ var pe = REACH_E[team][pid]; if(pe && pe[ziP] < bestEt){ bestEt = pe[ziP]; bestP = pid; } }
-        if(bestP) reachOpen(team, st.x, st.y, bestP);
+        if(bestP) reachOpen(team, st.x, st.y, bestP, st.z);
       }
     }
-    intelPush(team, {type:"sound", x:st.x, y:st.y, id:"?", by:m.by, kind:"plant", conf:0.9});
-    teamIntel[team].plantHeard = {site:m.site, tick:tick, x:st.x, y:st.y};
+    intelPush(team, {type:"sound", x:st.x, y:st.y, z:st.z, id:"?", by:m.by, kind:"plant", conf:0.9});
+    teamIntel[team].plantHeard = {site:m.site, tick:tick, x:st.x, y:st.y, z:st.z};
     return;
   }
   if(m.kind !== "hear" || !g.c[m.zone]) return;
+  var mz = (typeof ZONE_Z !== "undefined" && ZONE_Z[m.zone] != null) ? ZONE_Z[m.zone] : null;
   var cf = m.sound === "hit" ? 0.7 : 0.4, cands = [], TA = typeof teamAgent === "function" ? teamAgent(team) : null;
   if(TA && TA.know && TA.know.enemies){
     for(var eid in TA.know.enemies){
@@ -346,7 +348,7 @@ function teamHeardToIntel(team, m){
       (B.hyps || []).forEach(function(h){
         if(h.heard && h.voice && h.zone === m.zone && h.htick === tick && h.weight >= 0.35 && (!bestH || h.weight > bestH.weight)) bestH = h;
       });
-      if(bestH) cands.push({id: eid, w: bestH.weight, x: bestH.x != null ? bestH.x : g.c[m.zone].x, y: bestH.y != null ? bestH.y : g.c[m.zone].y});
+      if(bestH) cands.push({id: eid, w: bestH.weight, x: bestH.x != null ? bestH.x : g.c[m.zone].x, y: bestH.y != null ? bestH.y : g.c[m.zone].y, z: bestH.z != null ? bestH.z : mz});
     }
   }
   if(cands.length){
@@ -354,17 +356,16 @@ function teamHeardToIntel(team, m){
     var lim = Math.min(cands.length, Math.max(1, m.count || 1));
     for(var ci = 0; ci < lim; ci++){
       var c = cands[ci];
-      if(typeof reachOpen === "function") reachOpen(team, c.x, c.y, c.id);
-      intelPush(team, {type:"sound", x:c.x, y:c.y, id:c.id, by:m.by, kind:m.sound, conf:cf, count:m.count});
+      intelPush(team, {type:"sound", x:c.x, y:c.y, z:c.z != null ? c.z : mz, id:c.id, by:m.by, kind:m.sound, conf:cf, count:m.count});
     }
     return;
   }
   if(typeof reachOpen === "function" && typeof REACH_E !== "undefined" && REACH_E[team] && typeof BZ !== "undefined" && BZ.idx && BZ.idx[m.zone] !== undefined){
     var ziH = BZ.idx[m.zone], bestHId = null, bestHEt = Infinity;
     for(var hid in REACH_E[team]){ var he = REACH_E[team][hid]; if(he && he[ziH] < bestHEt){ bestHEt = he[ziH]; bestHId = hid; } }
-    if(bestHId) reachOpen(team, g.c[m.zone].x, g.c[m.zone].y, bestHId);
+    if(bestHId) reachOpen(team, g.c[m.zone].x, g.c[m.zone].y, bestHId, mz);
   }
-  intelPush(team, {type:"sound", x:g.c[m.zone].x, y:g.c[m.zone].y, id:"?", by:m.by, kind:m.sound, conf:cf, count:m.count});
+  intelPush(team, {type:"sound", x:g.c[m.zone].x, y:g.c[m.zone].y, z:mz, id:"?", by:m.by, kind:m.sound, conf:cf, count:m.count});
 }
 // ---------- раз в тик, после knowTick ----------
 function teamTick(){

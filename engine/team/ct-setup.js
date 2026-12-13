@@ -628,10 +628,12 @@ function rememberRound(winner){
   if(ctExecSec != null){
     oppMemObserve("CT", "fast_hit", ctExecSec < 28, {eco: ctBuyRead});
   }
-  if(teamTac.CT && teamTac.CT.hyps && (teamTac.CT.hyps.fakePivotA > 0.45 || teamTac.CT.hyps.fakePivotB > 0.45)){
-    oppMemObserve("CT", "fake_pattern", true, {site: ctS || "any", eco: ctBuyRead});
-  } else if(ctS === "A" || ctS === "B"){
-    oppMemObserve("CT", "fake_pattern", false, {site: ctS, eco: ctBuyRead});
+  if(ctS === "A" || ctS === "B"){
+    var ctOther = ctS === "A" ? "B" : "A";
+    var obs = teamIntel && teamIntel.CT && teamIntel.CT.siteObs;
+    var tReal = (bomb && bomb.plantTick >= roundStartTick) ? bomb.plantTick : (obs && obs[ctS] != null ? obs[ctS] : tick);
+    var observedFake = !!(obs && obs[ctOther] != null && obs[ctOther] + 3*TICK_HZ <= tReal);
+    oppMemObserve("CT", "fake_pattern", observedFake, {site: ctS, eco: ctBuyRead});
   }
   var seenTot = (tt.seenCT ? (tt.seenCT.A||0) + (tt.seenCT.B||0) : 0);
   if(seenTot >= 2){
@@ -639,8 +641,22 @@ function rememberRound(winner){
     oppMemObserve("T", "ct_stack_A", aS >= 3 || (aS >= 2 && aS > bS), {site: "A"});
     oppMemObserve("T", "ct_stack_B", bS >= 3 || (bS >= 2 && bS > aS), {site: "B"});
   }
-  if(planted && tt.site){
-    oppMemObserve("T", "ct_retake_heavy", winner === "CT", {site: tt.site});
+  if(planted && tt.site && SITES[tt.site]){
+    var rsPt = SITES[tt.site], rSeenIds = {};
+    var pt0 = bomb && bomb.plantTick >= roundStartTick ? bomb.plantTick : roundStartTick;
+    var tSig = (teamIntel && teamIntel.T && teamIntel.T.sig) || [];
+    for(var si = 0; si < tSig.length; si++){
+      var sg = tSig[si];
+      if(!sg || sg.tick < pt0 || sg.x == null || sg.y == null) continue;
+      if((sg.type === "spotted" || sg.type === "kill") && sg.id && DM.hypot(sg.x - rsPt.x, sg.y - rsPt.y) < 750) rSeenIds[sg.id] = 1;
+    }
+    var kEvs = typeof roundKillEvents === "function" ? roundKillEvents("T") : [];
+    for(var ki = 0; ki < kEvs.length; ki++){
+      var kv = kEvs[ki];
+      if(kv && kv.tick >= pt0 && kv.posKnown && kv.victimPos && kv.victimId && DM.hypot(kv.victimPos.x - rsPt.x, kv.victimPos.y - rsPt.y) < 750) rSeenIds[kv.victimId] = 1;
+    }
+    var retakeSeen = Object.keys(rSeenIds).length;
+    oppMemObserve("T", "ct_retake_heavy", retakeSeen >= 3 || (retakeSeen >= 2 && winner === "CT"), {site: tt.site});
   }
 }
 // ---- любимые углы CT (для T) ----

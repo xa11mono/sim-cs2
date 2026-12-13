@@ -227,8 +227,8 @@ function reachReset(){
 }
 // команда узнала, где враг id (видели / слышали именно его): его фронт — заново от этой точки (на следующем шаге reachStep),
 // зона открыта сразу
-function reachOpen(team, x, y, id){
-  var R = REACH[team]; if(!R) return; var zi = bzOf(x, y); if(zi < 0) return;
+function reachOpen(team, x, y, id, z){
+  var R = REACH[team]; if(!R) return; var zi = bzOf(x, y, false, z); if(zi < 0) return;
   var Re = id && REACH_E[team][id]; if(!Re) return;
   Re[zi] = Math.min(Re[zi], tick); R[zi] = Math.min(R[zi], tick);
   if(REACH_CLR[team] && REACH_CLR[team][id]) REACH_CLR[team][id][zi] = -1e9;
@@ -286,9 +286,17 @@ function reachStepOne(R, clearList, clearAt){
   }
   for(var i2=0;i2<n;i2++) if(R[i2] > tick && !fixed[i2]) R[i2] = D[i2];
 }
-function beliefMassNear(team, eid, x, y, r){
+function beliefMassNear(team, eid, x, y, r, z){
   var P = belief[team] && belief[team][eid]; if(!P) return 0;
-  var t = 0, z0 = bzOf(x, y);
-  for(var i=0;i<P.length;i++){ if(!P[i]) continue; var c = BZ.cent[i]; if(i === z0 || (c && DM.hypot(c.x-x, c.y-y) <= r)) t += P[i]; }
+  var t = 0, z0 = bzOf(x, y, false, z), sameFlTol = typeof FLOOR_HEAD === "number" ? FLOOR_HEAD * 1.5 : 108;
+  for(var i=0;i<P.length;i++){
+    if(!P[i]) continue;
+    if(z != null && i !== z0){
+      var iz = ZONE_Z[BZ.ids[i]];
+      if(iz != null && !(typeof navSameFloorZ === "function" ? navSameFloorZ(iz, z, sameFlTol) : Math.abs(iz - z) <= sameFlTol)) continue;
+    }
+    var c = BZ.cent[i];
+    if(i === z0 || (c && DM.hypot(c.x-x, c.y-y) <= r)) t += P[i];
+  }
   return t;
 }

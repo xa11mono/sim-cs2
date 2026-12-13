@@ -32,8 +32,8 @@ function buyReadSee(team, eid, by){
   if(R.read && R.read !== prev){
     var mate = bots.filter(function(o){ return o.team === team && o.alive; })[0];
     var rMsg = R.read === "eco" ? "у них пистолеты ("+R.pistols+" видели) — эко, не лезем в упор, держим дистанцию"
-      : R.read === "force" ? "у "+eid+" "+(W ? W.name : "винтовка")+" — похоже форс/сейв"
-      : "у них закуп — у "+eid+" "+(W ? W.name : "винтовка");
+      : R.read === "force" ? "у них "+(W ? W.name : "винтовка")+" — похоже форс/сейв"
+      : "у них закуп — "+(W ? W.name : "винтовка");
     if(mate) voiceLog(team, "buy"+R.read, mate.id, rMsg);
     var rLbl = R.read === "eco" ? "эко" : R.read === "force" ? "форс/сейв" : "закуп";
     logEvent(team+": закуп врага по контактам — "+rLbl+" (видели: "+R.n+", винтовок "+R.rifles+", пистолетов "+R.pistols+")");

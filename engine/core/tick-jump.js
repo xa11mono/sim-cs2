@@ -129,9 +129,9 @@ function jumpCheckTick(b){
       bots.forEach(function(o){ if(!o.alive || o.team === b.team) return; var d = DM.hypot(o.x-b.x, o.y-b.y); if(d > 1100) return;
         if(smokeBlocks(b.x, b.y, o.x, o.y)) return;
         var bS = visParts(b.x, b.y, false, o.x, o.y, o.crouching, true, b.z, o.z, lift, 0), oS = visParts(o.x, o.y, o.crouching, b.x, b.y, false, true, o.z, b.z, 0, lift);
-        if((bS.head || bS.body) && tick >= (b.blindUntil||0) && _angOff(DM.atan2(o.y-b.y, o.x-b.x), b.facing) < 1.05){ intelPush(b.team, {type:"spotted", x:o.x, y:o.y, id:o.id, by:b.id, conf:1});
-          voiceLog(b.team, "jc"+o.id+Math.floor(tick/(4*TICK_HZ)), b.id, "чек прыжком: вижу "+nick(o.id)+" — "+calloutName(o.x, o.y)); }
-        if((oS.head || oS.body) && tick >= (o.blindUntil||0) && o.facing !== undefined && _angOff(DM.atan2(b.y-o.y, b.x-o.x), o.facing) < 1.05) intelPush(o.team, {type:"spotted", x:b.x, y:b.y, id:b.id, by:o.id, conf:1}); });
+        if((bS.head || bS.body) && tick >= (b.blindUntil||0) && _angOff(DM.atan2(o.y-b.y, o.x-b.x), b.facing) < 1.05){ intelPush(b.team, {type:"spotted", x:o.x, y:o.y, z:o.z, id:o.id, by:b.id, conf:1});
+          voiceLog(b.team, "jc"+o.id+Math.floor(tick/(4*TICK_HZ)), b.id, "чек прыжком: вижу врага — "+calloutName(o.x, o.y, false, o.z)); }
+        if((oS.head || oS.body) && tick >= (o.blindUntil||0) && o.facing !== undefined && _angOff(DM.atan2(b.y-o.y, b.x-o.x), o.facing) < 1.05) intelPush(o.team, {type:"spotted", x:b.x, y:b.y, z:b.z, id:b.id, by:o.id, conf:1}); });
     }
     if(b._pmotion && !b._pmotion.onGround) return;
     if(J.run && (age >= Math.round(RUN_JUMP.air*TICK_HZ) || (age >= 4 && (!b._jump || tick - b._jump.t >= 4)))){   // (v575, В144) приземление с бега (или прерванный на земле старт)

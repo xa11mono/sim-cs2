@@ -4,7 +4,6 @@
 //   подход к сайту), look — куда смотреть/выходить оттуда; "TMID" — мид со
 //   стороны T. rushVia — маршрут раша. Названия — из слоя «зоны».
 var T_TACTICS = MAP.tactics.tTactics;
-var tSiteHist = []; // раздел 12: куда T реально выходили по раундам (для стака CT)
 var teamTac = { T: null, CT: {call:null} };
 var siteHeatPending = {};
 var siteHeat = {A:1, B:1}; // CT "запоминают", куда T чаще выходят в этом матче
@@ -98,12 +97,12 @@ function oppMemExplain(team, patternKey, ctx){
   return oppMemRate(team, patternKey, ctx).explain;
 }
 function memSnapshot(){ return {tacMem:tacMem, ctRead:ctRead, roundHist:roundHist, ctHabit:ctHabit, tacHist:tacHist, ctSetupHist:ctSetupHist, ctSetupMem:ctSetupMem,
-  aggrObs:aggrObs, siteHeat:siteHeat, tSiteHist:tSiteHist, RMEM:RMEM, nadeLandHistory:nadeLandHistory, lastTacticId:lastTacticId, OPP_MEM:oppMemClone(OPP_MEM)}; }
+  aggrObs:aggrObs, siteHeat:siteHeat, RMEM:RMEM, nadeLandHistory:nadeLandHistory, lastTacticId:lastTacticId, OPP_MEM:oppMemClone(OPP_MEM)}; }
 function memRestore(M){ tacMem = M.tacMem; ctRead = M.ctRead; roundHist = M.roundHist; ctHabit = M.ctHabit; tacHist = M.tacHist; ctSetupHist = M.ctSetupHist; ctSetupMem = M.ctSetupMem;
-  aggrObs = M.aggrObs; siteHeat = M.siteHeat; tSiteHist = M.tSiteHist; rmemSet(M.RMEM); nadeLandSet(M.nadeLandHistory); lastTacticId = M.lastTacticId; OPP_MEM = oppMemClone(M.OPP_MEM); }
+  aggrObs = M.aggrObs; siteHeat = M.siteHeat; rmemSet(M.RMEM); nadeLandSet(M.nadeLandHistory); lastTacticId = M.lastTacticId; OPP_MEM = oppMemClone(M.OPP_MEM); }
 // новый расклад: пустая память + профиль соперника по этому раскладу
 function memStart(){
-  siteHeat = {A:1, B:1}; tSiteHist = []; rmemSet({awp:[], aggro:[], rush:[], midDeath:[]}); nadeLandSet({A:[], B:[]}); lastTacticId = null;
+  siteHeat = {A:1, B:1}; rmemSet({awp:[], aggro:[], midDeath:[]}); nadeLandSet({A:[], B:[]}); lastTacticId = null;
   tacMem = {}; ctRead = []; roundHist = []; ctHabit = {}; tacHist = []; ctSetupHist = []; ctSetupMem = {}; aggrObs = {}; oppMemReset(); loadOppProfile();
 }
 function resetMatchMemory(){ MEM_BOX = {}; bots.forEach(function(b){ setupSetMistakes(b, 0); }); memStart(); }

@@ -19,7 +19,7 @@ function tBrain(){
   if(K.tt.seenCT && tick % 16 === 0 && (K.tt.phase === "setup" || (K.tt.execStart != null && tick - K.tt.execStart < 8*TICK_HZ))){
     ["A","B"].forEach(function(k){ var e = intelEstimate("T", SITES[k].x, SITES[k].y, 450, 4*TICK_HZ); if(e.seen > K.tt.seenCT[k]) K.tt.seenCT[k] = e.seen; });
   }
-  if(K.tt.phase !== "setup" && !K.tt.histed){ K.tt.histed = true; tSiteHist.push(K.tt.site); }
+  if(K.tt.phase !== "setup" && !K.tt.histed){ K.tt.histed = true; }
   // (v510 / REG-004) отложенный запрос execute (_pendingExec): брошенный смок раскрылся, exuGate открыт или вышел таймаут — запускаем
   if(typeof tPendingExecTick === "function") tPendingExecTick(K.tt);
   K.tac = K.tt.tac, K.site = SITES[K.tt.site], K.g = GEO[K.tt.site];
@@ -262,9 +262,13 @@ function tBrainSiteSwitch(K){
   // чем у нашего сайта; раз за раунд
   if((K.tt.phase === "execute" || K.tt.phase === "setup") && !K.tt._exReb && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive && !carrierAtSite(K.tt)){
     var crE = bomb.carrier, dHe = polyLen(pathPts(crE.x, crE.y, SITES[K.tt.site].x, SITES[K.tt.site].y, crE.z)), dOe = polyLen(pathPts(crE.x, crE.y, SITES[K.other].x, SITES[K.other].y, crE.z));
-    var eOe = intelEstimate("T", SITES[K.other].x, SITES[K.other].y, 400, 6*TICK_HZ), bOe = beliefCount("T", BZ.siteNear[K.other]||[]), bHe = beliefCount("T", BZ.siteNear[K.tt.site]||[]);
+    var kqO = typeof KnowledgeQuery !== "undefined" ? KnowledgeQuery.site("T", K.other) : null;
+    var kqH = typeof KnowledgeQuery !== "undefined" ? KnowledgeQuery.site("T", K.tt.site) : null;
+    var eOe = kqO ? kqO.estimate : intelEstimate("T", SITES[K.other].x, SITES[K.other].y, 400, 6*TICK_HZ);
+    var bOe = kqO ? kqO.beliefCount : beliefCount("T", BZ.siteNear[K.other]||[]);
+    var bHe = kqH ? kqH.beliefCount : beliefCount("T", BZ.siteNear[K.tt.site]||[]);
     var onOtherNear = (K.tt.phase === "execute" ? dOe < dHe : (dOe < 320 && dHe > 650));
-    var crO = siteAssess("T", K.other);
+    var crO = kqO || siteAssess("T", K.other);
     if(onOtherNear && bOe < 0.9 && bOe < bHe && eOe.n < 1.5 && crO.level === "empty" && !tSiteTaking(K.tt) && tRecallGate(K.tt, K.other, "перекол на выходе", "другой сайт пуст, носителю ближе", tick, crO.confirmed ? 3.3 : 2.1)){
       K.tt._exReb = true;
       voiceLog("T", "exreb"+K.other+roundNum, voiceSpeaker("T", crE && crE.id, SITES[K.other]), K.other+" свободный, бомба уже рядом — ставим на "+K.other+"!");
@@ -277,10 +281,14 @@ function tBrainSiteSwitch(K){
   // (v490) другой сайт «вероятно пуст» — все живые CT недавно замечены в другом месте (siteAssess, 150; было: 2+ / 6 прочеканных зон), и носи-
   // успевает дойти и поставить: идём туда. Повод — либо CT по знанию у нашего сайта, либо носитель ближе к другому. Раз за раунд
   if(!K.tt._clrReb && !K.tt.rebound && bomb.state === "carried" && bomb.carrier && bomb.carrier.alive && !carrierAtSite(K.tt) && aliveCount("T") >= 2){
-    var So = SITES[K.other], CR = siteAssess("T", K.other);   // (v490) «вероятно пуст» — все живые CT недавно замечены в другом месте
+    var So = SITES[K.other];
+    var qO2 = typeof KnowledgeQuery !== "undefined" ? KnowledgeQuery.site("T", K.other) : null;
+    var qH2 = typeof KnowledgeQuery !== "undefined" ? KnowledgeQuery.site("T", K.tt.site) : null;
+    var CR = qO2 || siteAssess("T", K.other);   // (v490) «вероятно пуст» — все живые CT недавно замечены в другом месте
     if(CR.level === "empty"){
       var crC = bomb.carrier, dHc = polyLen(pathPts(crC.x, crC.y, K.site.x, K.site.y, crC.z)), dOc = polyLen(pathPts(crC.x, crC.y, So.x, So.y, crC.z));
-      var bO = beliefCount("T", BZ.siteNear[K.other]||[]), bH = beliefCount("T", BZ.siteNear[K.tt.site]||[]);
+      var bO = qO2 ? qO2.beliefCount : beliefCount("T", BZ.siteNear[K.other]||[]);
+      var bH = qH2 ? qH2.beliefCount : beliefCount("T", BZ.siteNear[K.tt.site]||[]);
       // (v432, М167, м1 Mirage р10: в 1:06 «B прочекали — пусто», хотя T знали — karrigan на B, 6 с назад убил там donk) пусто — по знанию
       // команды (beliefCount: гипотезы врагов с направлением хода, уже со смертью своего), и другой сайт по знанию не полнее нашего: у него
       // меньше ждём врагов, или столько же, а носителю туда ближе. Было: «меньше одного врага» (0,69 < 0,9) и никого не видели и не слышали
@@ -348,10 +356,22 @@ function tBrainMidTake(K){
     }
   }
   // (v381, М132) читаем расстановку CT по увиденному: новая картина — в войс (кто увидел — тот и говорит, команда понимает остальное)
-  if(K.tt.phase === "setup" && tick % 16 === 0){ var SRd = knowSetupRead("T");
-    if(SRd && SRd.n >= 2 && SRd.filtered && SRd.n > (K.tt.setupRead ? K.tt.setupRead.n : 0)){ K.tt.setupRead = SRd;
+  if(K.tt.phase === "setup" && tick % 16 === 0){
+    var SRd = typeof KnowledgeQuery !== "undefined" ? KnowledgeQuery.setup("T") : knowSetupRead("T");
+    var prevSr = K.tt.setupRead;
+    var srChanged = SRd && SRd.n >= 2 && SRd.filtered && (
+      !prevSr ||
+      SRd.n > prevSr.n ||
+      (SRd.top && prevSr.top && SRd.top[0] !== prevSr.top[0]) ||
+      Math.abs(SRd.E.A - prevSr.E.A) >= 0.25 ||
+      Math.abs(SRd.E.B - prevSr.E.B) >= 0.25
+    );
+    if(srChanged){
+      K.tt.setupRead = SRd;
       var sk = ["A","mid","B"].filter(function(r){ return SRd.seen[r]; }).map(function(r){ return (r === "mid" ? "на миду " : "на " + r + " ") + SRd.seen[r]; }).join(", ");
-      voiceLog("T", "setup" + roundNum + "_" + SRd.n, voiceSpeaker("T"), sk + " — похоже играют " + SRd.top[0] + (SRd.E.A >= SRd.E.B + 0.65 ? ", на A плотнее" : SRd.E.B >= SRd.E.A + 0.65 ? ", на B плотнее" : "")); } }
+      voiceLog("T", "setup" + roundNum + "_" + (SRd.top[0] || "") + "_" + SRd.n, voiceSpeaker("T"), sk + " — похоже играют " + SRd.top[0] + (SRd.E.A >= SRd.E.B + 0.65 ? ", на A плотнее" : SRd.E.B >= SRd.E.A + 0.65 ? ", на B плотнее" : ""));
+    }
+  }
   // раздел 12: проба увидела на нашем сайте ровно одного, и по карте там больше
   // никого — "там соло, заходим" (не ждём тайминга)
   if(K.tt.phase === "setup" && tick - roundStartTick > (28)*TICK_HZ && !K.tt.soloGo && !(hashRand(roundNum*577 + matchNum*41 + 3) < 0.5)){

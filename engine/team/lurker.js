@@ -186,7 +186,7 @@ function tProbes(tt, ts){
       // адаптация: здесь в этом матче уже умирали ≥2 раз — на сухую не пикаем
       if(tick >= P.until && tDeathsNear(to.x, to.y, 450) >= 2){
         var hasU = ts.some(function(o){ return DM.hypot(o.x-pb.x, o.y-pb.y) < 500 && o.nades && (o.nades.flash > 0 || o.nades.smoke > 0); });
-        if(!hasU){ P.until = tick + 30*TICK_HZ; if(!tt["_ad"+key]){ tt["_ad"+key] = true; logEvent("T: на «"+(zoneUserName(zoneIdAt(to.x, to.y)) || key)+"» уже умирали "+tDeathsNear(to.x, to.y, 450)+" раза — без гранат туда не пикаем"); } return; }
+        if(!hasU){ P.until = tick + 30*TICK_HZ; if(!tt["_ad"+key]){ tt["_ad"+key] = true; logEvent("T: на «"+(zoneUserName(zoneIdAt3(to.x, to.y, to.z)) || key)+"» уже умирали "+tDeathsNear(to.x, to.y, 450)+" раза — без гранат туда не пикаем"); } return; }
         P.needUtil = true;
       }
       if(tick >= P.until){ P.ph = 1; P.n++; P.since = tick;
@@ -220,7 +220,7 @@ function tProbes(tt, ts){
         if(!P.deep){ var vp = probeViewPoint(from, to, look); if(vp) P.pt = vp; }
         P.prD = null; P.prT = 0; P.prBest = 0;
         if(P.deep){
-          voiceLog("T", "probe"+key+pb.id, pb.id, "подпушу "+(key === "M" ? "мид" : (zoneUserName(zoneIdAt(to.x, to.y)) || key.charAt(0)))+", посмотрю, сколько их там");
+          voiceLog("T", "probe"+key+pb.id, pb.id, "подпушу "+(key === "M" ? "мид" : (zoneUserName(zoneIdAt3(to.x, to.y, to.z)) || key.charAt(0)))+", посмотрю, сколько их там");
           // флешка под подпуш от ближайшего тиммейта (не вся раскидка — одна)
           var fl = ts.filter(function(o){ return o !== pb && !o.nadeTask && o.nades && o.nades.flash > 0 && DM.hypot(o.x-pb.x, o.y-pb.y) < 500; })[0];
           if(fl && roundGoal("T") !== "keepGuns"){
@@ -383,7 +383,7 @@ function tClearCalls(){
   var EP = enemyPositions("T"), ts = bots.filter(function(b){ return b.team === "T" && b.alive; });
   names.forEach(function(n){
     var p = zonePoint(n); if(!p) return;
-    var zid = zoneIdAt(p.x, p.y); if(!zid) return;
+    var zid = zoneIdAt3(p.x, p.y, p.z); if(!zid) return;
     var C = CLEARZ.T[zid]; if(C && C.round === roundNum) return;
     var j = BZ.idx[zid], ps = EP.filter(function(q){ return q.z === j; }), who = null;
     if(ps.length){
@@ -399,8 +399,8 @@ function tClearCalls(){
     // сам сейчас видит врага — ему не до коллов; враг в зоне виден своим — не пусто
     // (изоляция, аудит Codex P-A, 27.11) «видит» — единый кадр зрения (_visible: 3D, дым, конус), а не линия до настоящего места каждого CT
     if((wb._visible || []).some(function(e){ return e.alive && e.team === "CT"; })) return;
-    if(ts.some(function(b){ return (b._visible || []).some(function(e){ return e.alive && e.team === "CT" && zoneIdAt(e.x, e.y) === zid; }); })) return;
-    if(markClear("T", p.x, p.y, wb.id, ps.length > 0)) CLEARZ.T[zid].round = roundNum;
+    if(ts.some(function(b){ return (b._visible || []).some(function(e){ return e.alive && e.team === "CT" && zoneIdAt3(e.x, e.y, e.z) === zid; }); })) return;
+    if(markClear("T", p.x, p.y, wb.id, ps.length > 0, p.z)) CLEARZ.T[zid].round = roundNum;
   });
 }
 // (Г1, 04.11, разбор отметок «угроза»: «чекнул A Site — пусто», а CT стоял в невидимой трети зоны — 23 из 767 коллов на 8 матчах Mirage)
@@ -409,7 +409,7 @@ function tClearCalls(){
 function zoneSeenAll(who, zid){
   var wb = who && bots.filter(function(o){ return o.id === who; })[0], smp = ZONE_SAMPLES[zid] || [];
   if(!wb || !wb.alive || !smp.length || tick < (wb.blindUntil||0)) return false;
-  var visEnemyInZone = bots.some(function(o){ return o.alive && o.team === wb.team && (o._visible || []).some(function(e){ return e.alive && e.team !== wb.team && zoneIdAt(e.x, e.y) === zid; }); });
+  var visEnemyInZone = bots.some(function(o){ return o.alive && o.team === wb.team && (o._visible || []).some(function(e){ return e.alive && e.team !== wb.team && zoneIdAt3(e.x, e.y, e.z) === zid; }); });
   if(visEnemyInZone) return false;
   var seenCnt = 0;
   for(var i = 0; i < smp.length; i++){
@@ -420,15 +420,15 @@ function zoneSeenAll(who, zid){
   return seenCnt >= reqCnt;
 }
 var CLEAR_HEARD_SEC = 8;   // с: «шаги здесь» ещё свежие (проектное число)
-function markClear(team, x, y, who, posChecked){
-  var zid = zoneIdAt(x, y); if(!zid) return null;
+function markClear(team, x, y, who, posChecked, z){
+  var zid = zoneIdAt3(x, y, z); if(!zid) return null;
   if(!posChecked && !zoneSeenAll(who, zid)) return null;
-  CLEARZ[team][zid] = {tick:tick, x:x, y:y, round:roundNum};
-  knowClearZone(team, x, y);
+  CLEARZ[team][zid] = {tick:tick, x:x, y:y, z:z, round:roundNum};
+  knowClearZone(team, x, y, null, z);
   // (v566, владелец 12.11: «если шаги Tetris, то как Tetris чисто») звук на слух ложится в соседнюю зону; команда только что сказала шаги
   // здесь, а глазами тут пусто — так и говорят: чисто, шаги дальше (сказанное о шагах — доска войса, 230)
   var TH = teamOf(team).threats[zid], heard = TH && tick - TH.tick <= CLEAR_HEARD_SEC*TICK_HZ;
-  voiceLog(team, "clz"+zid, who, (zoneUserName(zid) || calloutName(x, y).replace(/^на /, ""))+" чисто"+(heard ? ", шаги дальше" : ""));
+  voiceLog(team, "clz"+zid, who, (zoneUserName(zid) || calloutName(x, y, false, z).replace(/^на /, ""))+" чисто"+(heard ? ", шаги дальше" : ""));
   return zid;
 }
 // (v490) оценка сайта k командой team — по тому, где команда недавно видела живых врагов: «не знаем, где» = живые враги, которых своя команда
@@ -457,9 +457,9 @@ function siteAssess(team, k){
     var CZs = CLEARZ[team] || {}, Ss = SITES[k];
     P.ctRetake.forEach(function(n){
       var p = zonePoint(n, Ss); if(!p) return;
-      var z = zoneIdAt(p.x, p.y), c = z && CZs[z];
+      var z = zoneIdAt3(p.x, p.y, p.z), c = z && CZs[z];
       var fr = !!(c && c.round === roundNum && tick - c.tick <= CLR_POS_SEC*TICK_HZ);
-      var al = bots.some(function(o){ return o.alive && o.team === team && zoneIdAt(o.x, o.y) === z; });
+      var al = bots.some(function(o){ return o.alive && o.team === team && zoneIdAt3(o.x, o.y, o.z) === z; });
       if(!fr && !al && smokeCovered(p.x, p.y, team)){
         smokedApproaches++;
         var hasEnemySm = smokes.some(function(sm){
@@ -478,19 +478,20 @@ function siteAssess(team, k){
     var CZh = CLEARZ[team] || {}, Sh0 = SITES[k];
     var clrHoldN = P.ctHold.filter(function(n){
       var ph = zonePoint(n, Sh0); if(!ph) return false;
-      var zh = zoneIdAt(ph.x, ph.y), ch = zh && CZh[zh];
+      var zh = zoneIdAt3(ph.x, ph.y, ph.z), ch = zh && CZh[zh];
       return !!(ch && ch.round === roundNum && tick - ch.tick <= CLR_POS_SEC*TICK_HZ) || bots.some(function(o){ return o.alive && o.team === team && DM.hypot(o.x - ph.x, o.y - ph.y) < 180; });
     }).length;
     if(clrHoldN === 0) keyHoldClean = false;
   }
   var safeTakeEmpty = (team === "T" ? (allyTook && (unknown === 0 || keyHoldClean)) : false) && smokedApproaches === 0;
   var siteSafeToPlant = !!(allyTook && enemySmokedApproaches === 0);
+  var zSite = zoneIdAt3(S.x, S.y, S.z);
+  var zStSite = zSite && typeof zoneState === "function" ? zoneState(team, zSite) : null;
+  var siteCompromised = !!(zStSite && (zStSite.flags.enemy || zStSite.flags.lost));
+  if(zStSite && zStSite.flags.enemy) near = Math.max(near, 1);
   var level = near ? "held" : (safeTakeEmpty || unknown === 0) ? "empty" : (unknown === 1 || (team === "T" && allyTook)) ? "weak" : "held";
   var confirmed = false;
   if(level === "empty"){
-    var zSite = zoneIdAt(S.x, S.y);
-    var zStSite = zSite && typeof zoneState === "function" ? zoneState(team, zSite) : null;
-    var siteCompromised = !!(zStSite && (zStSite.flags.enemy || zStSite.flags.lost));
     confirmed = !siteCompromised && (confirmedFull || (allyTook && keyHoldClean && smokedApproaches === 0 && !smokeCovered(S.x, S.y, team)));
   }
   return {
@@ -504,16 +505,16 @@ function siteAssess(team, k){
 // (00_PLAN, пакет тактики, ответ владельца 2 от 04.11 + v654 Раздел 7): дым НЕ означает безопасность зоны или подхода — подход подтверждён только проверкой глазами или живым союзником
 function siteConfirmed(team, k){
   var P = POS[k], CZ = CLEARZ[team] || {}, S = SITES[k]; if(!P || !P.tClear || !P.tClear.length) return false;
-  var fresh = function(n){ var p = zonePoint(n, S); if(!p) return true; var z = zoneIdAt(p.x, p.y), c = z && CZ[z];
+  var fresh = function(n){ var p = zonePoint(n, S); if(!p) return true; var z = zoneIdAt3(p.x, p.y, p.z), c = z && CZ[z];
     return !!(c && c.round === roundNum && tick - c.tick <= CLR_POS_SEC*TICK_HZ); };
   if(!P.tClear.every(fresh)) return false;
   return (P.ctRetake || []).every(function(n){
-    var p = zonePoint(n, S); if(!p) return true; var z = zoneIdAt(p.x, p.y);
+    var p = zonePoint(n, S); if(!p) return true; var z = zoneIdAt3(p.x, p.y, p.z);
     var zSt = z && typeof zoneState === "function" ? zoneState(team, z) : null;
     if(zSt && (zSt.flags.enemy || zSt.flags.lost)) return false;
     var allyCovers = bots.some(function(o){
       if(!o.alive || o.team !== team) return false;
-      if(zoneIdAt(o.x, o.y) === z) return true;
+      if(zoneIdAt3(o.x, o.y, o.z) === z) return true;
       return (o.blindUntil || 0) <= tick && DM.hypot(o.x - p.x, o.y - p.y) < 380 && hasVision(o.x, o.y, p.x, p.y, o.z, p.z);
     });
     return fresh(n) || allyCovers;

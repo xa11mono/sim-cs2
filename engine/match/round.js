@@ -199,7 +199,6 @@ function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
   ctObserveSiteHeat();
   for(var shk in siteHeatPending){ siteHeat[shk] = (siteHeat[shk]||0) + 1; } siteHeatPending = {};
   if(winner){ score[winner]++; }
-  if(teamTac.T && teamTac.T.tac && teamTac.T.tac.style === "rush"){ RMEM.rush.push({site:teamTac.T.site, round:roundNum}); if(RMEM.rush.length > 6) RMEM.rush.shift(); }
   rememberRound(winner);
   posRoundEnd(winner);
   timeoutCheck(winner);
