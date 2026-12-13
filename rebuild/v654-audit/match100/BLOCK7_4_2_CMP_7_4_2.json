@@ -1,0 +1,2799 @@
+{
+  "ticksPerSeed": 6000,
+  "untilMatchEnd": false,
+  "coreDir": "dist",
+  "mirage": {
+    "counts": {
+      "kills": 22,
+      "deaths": 22,
+      "roundsFinished": 2,
+      "ticksRun": 18000,
+      "elapsedMs": 231362,
+      "spillover": {
+        "n": 1555,
+        "thSum": 774.7037647781015,
+        "foeInZone": 126,
+        "foeInNbr": 860,
+        "closeKApplied": 42,
+        "closeDirectApplied": 270,
+        "wonPlan": 694,
+        "inRear": 164,
+        "direct": 1450,
+        "farOnly": 56,
+        "proOnly": 49,
+        "farWon": 15,
+        "farWonFull": 15,
+        "farWonExcluded": 0,
+        "farWonEmerged": 2,
+        "directWon": 640,
+        "directWonFull": 640,
+        "directWonExcluded": 0,
+        "directWonEmerged": 62,
+        "emerged3s": 246,
+        "excludedWindows": 3
+      },
+      "planEff": {
+        "total": 5692,
+        "belKnown": 2251,
+        "proactive": 3441,
+        "pickKnownStr": 0,
+        "closeKInPick": 1079,
+        "closeDirectInPick": 190,
+        "emergedAll": 859,
+        "emergedKnown": 753,
+        "emergedProactive": 106,
+        "excludedWindows": 63
+      },
+      "basis": {
+        "realKnown": {
+          "total": 589,
+          "emerged3s": 503,
+          "excluded": 24
+        },
+        "diffusePrior": {
+          "total": 1669,
+          "emerged3s": 257,
+          "excluded": 24
+        },
+        "justifiedDirectPreaim": {
+          "total": 683,
+          "emerged3s": 43,
+          "excluded": 0
+        },
+        "unjustifiedFarSpill": {
+          "total": 14,
+          "emerged3s": 2,
+          "excluded": 0,
+          "beatKnown": 8
+        },
+        "otherProactive": {
+          "total": 2737,
+          "emerged3s": 54,
+          "excluded": 15
+        },
+        "knownStrChoice": {
+          "total": 1409
+        }
+      },
+      "layers": {
+        "plan": {
+          "total": 11849,
+          "zoneNum": 5755,
+          "knownStr": 1409,
+          "posStr": 165,
+          "postStr": 1104,
+          "otherStr": 427,
+          "none": 2989,
+          "adoptedByArbiter": 4283,
+          "facingAligned25AtSlice": 3384,
+          "overriddenByArbiter": 7566,
+          "overriddenByReason": {
+            "null": 4053,
+            "open": 245,
+            "lineup": 69,
+            "jump": 18,
+            "post": 207,
+            "land": 24,
+            "glance": 202,
+            "sound": 397,
+            "contact": 517,
+            "enemy": 804,
+            "team": 270,
+            "rotate_threat": 366,
+            "corner": 36,
+            "death": 102,
+            "cover": 62,
+            "throw": 20,
+            "flash-dodge": 3,
+            "nade": 2,
+            "blind": 169
+          }
+        },
+        "arbiter": {
+          "liveTicks": 94912,
+          "byReason": {
+            "null": 32389,
+            "look": 34300,
+            "open": 1975,
+            "lineup": 556,
+            "glance": 1697,
+            "jump": 147,
+            "post": 1634,
+            "land": 207,
+            "sound": 3236,
+            "contact": 4163,
+            "enemy": 6355,
+            "team": 2162,
+            "rotate_threat": 2950,
+            "corner": 280,
+            "death": 821,
+            "cover": 495,
+            "nade": 9,
+            "throw": 153,
+            "flash-dodge": 24,
+            "blind": 1359
+          },
+          "planAdopted": 34300,
+          "nullFinalLookReason": 0
+        },
+        "exec": {
+          "withFinal": 63914,
+          "aligned25ToFinal": 58546,
+          "planAdoptedTicks": 32428,
+          "aligned25WhenPlan": 27173,
+          "wallClose": 10763,
+          "wallMoving": 9430,
+          "wallStill": 1333,
+          "wallFinalClose": 2506,
+          "liveBotTicks": 94912
+        }
+      },
+      "contacts": {
+        "total": 153,
+        "warned35": 137,
+        "side60": 15,
+        "missed60": 1,
+        "bySeen": 85,
+        "byHurt": 68
+      },
+      "teamOverlap": {
+        "totalPlanBots": 5678,
+        "dupPairs600": 689,
+        "uncoveredAtDup": 83,
+        "freshSameZone": 67,
+        "freshAdjVisible": 3,
+        "freshOtherZone": 0,
+        "nonFreshUncov": 13,
+        "oppTicks": 2943
+      },
+      "episodes": {
+        "wallStill": {
+          "samples": 1333,
+          "episodes": 138,
+          "totalDurTicks": 1333,
+          "avgDurTicks": 9.7,
+          "maxDurTicks": 185
+        },
+        "wallClose": {
+          "samples": 10763,
+          "episodes": 619,
+          "totalDurTicks": 10763,
+          "avgDurTicks": 17.4,
+          "maxDurTicks": 247
+        },
+        "dupAll": {
+          "samples": 689,
+          "episodes": 161,
+          "totalDurTicks": 5512,
+          "avgDurTicks": 34.2,
+          "maxDurTicks": 256
+        },
+        "directSpillWon": {
+          "samples": 640,
+          "episodes": 140,
+          "totalDurTicks": 5120,
+          "avgDurTicks": 36.6,
+          "maxDurTicks": 288
+        },
+        "dupNonFreshUncov": {
+          "samples": 13,
+          "episodes": 7,
+          "totalDurTicks": 104,
+          "avgDurTicks": 14.9,
+          "maxDurTicks": 24
+        },
+        "farSpillWon": {
+          "samples": 15,
+          "episodes": 8,
+          "totalDurTicks": 120,
+          "avgDurTicks": 15,
+          "maxDurTicks": 56
+        },
+        "unjustifiedFarSpill": {
+          "samples": 14,
+          "episodes": 7,
+          "totalDurTicks": 112,
+          "avgDurTicks": 16,
+          "maxDurTicks": 56
+        },
+        "dupFreshSameZone": {
+          "samples": 67,
+          "episodes": 7,
+          "totalDurTicks": 536,
+          "avgDurTicks": 76.6,
+          "maxDurTicks": 256
+        },
+        "spillBeatKnown": {
+          "samples": 8,
+          "episodes": 3,
+          "totalDurTicks": 64,
+          "avgDurTicks": 21.3,
+          "maxDurTicks": 40
+        },
+        "dupFreshAdjVisible": {
+          "samples": 3,
+          "episodes": 1,
+          "totalDurTicks": 24,
+          "avgDurTicks": 24,
+          "maxDurTicks": 24
+        }
+      },
+      "reg016c": {
+        "freezeBotsChecked": 12330,
+        "leaksLd": 0,
+        "leaksArb": 0,
+        "leaksPlan": 0,
+        "leaksZones": 0
+      },
+      "reg016d": {
+        "nullFinalLookReason": 0
+      }
+    },
+    "rates": {
+      "msPerTick": 12.8534,
+      "spillAvgTh": 0.498,
+      "spillFoeInZonePct": 8.1,
+      "spillEmerged3sPct": 15.85,
+      "farSpillPct": 3.6,
+      "farWonEmergedPct": 13.33,
+      "directWonEmergedPct": 9.69,
+      "planEmergedAllPct": 15.09,
+      "planEmergedKnownPct": 33.45,
+      "planEmergedProactivePct": 3.08,
+      "realKnownEmergedPct": 85.4,
+      "justifiedPreaimEmergedPct": 6.3,
+      "unjustifiedFarSpillPct": 0.25,
+      "planAdoptedAtSlicePct": 36.15,
+      "planFacingAligned25AtSlicePct": 79.01,
+      "planAdoptedByArbiterPct": 36.14,
+      "facingAligned25Pct": 91.6,
+      "facingAligned25WhenPlanPct": 83.79,
+      "facingWallClosePct": 11.34,
+      "facingWallStillPct": 1.4,
+      "contactWarned35Pct": 89.54,
+      "contactSide60Pct": 9.8,
+      "contactMissed60Pct": 0.65,
+      "dupUncoveredPct": 12.05,
+      "dupNonFreshUncovPct": 1.89,
+      "dupFreshSameZonePct": 9.72,
+      "dupFreshAdjVisiblePct": 0.44,
+      "dupFreshOtherZonePct": 0
+    },
+    "seeds": [
+      {
+        "seed": 100,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 1,
+          "T": 0
+        },
+        "kills": 8,
+        "deaths": 8,
+        "roundsFinished": 1,
+        "spillover": {
+          "n": 477,
+          "thSum": 254.95855016500246,
+          "foeInZone": 33,
+          "foeInNbr": 297,
+          "closeKApplied": 25,
+          "closeDirectApplied": 54,
+          "wonPlan": 172,
+          "inRear": 18,
+          "direct": 445,
+          "farOnly": 23,
+          "proOnly": 9,
+          "farWon": 1,
+          "farWonFull": 1,
+          "farWonExcluded": 0,
+          "farWonEmerged": 0,
+          "directWon": 165,
+          "directWonFull": 165,
+          "directWonExcluded": 0,
+          "directWonEmerged": 14,
+          "emerged3s": 78,
+          "excludedWindows": 0
+        },
+        "planEff": {
+          "total": 1602,
+          "belKnown": 555,
+          "proactive": 1047,
+          "pickKnownStr": 0,
+          "closeKInPick": 253,
+          "closeDirectInPick": 44,
+          "emergedAll": 185,
+          "emergedKnown": 126,
+          "emergedProactive": 59,
+          "excludedWindows": 0
+        },
+        "basis": {
+          "realKnown": {
+            "total": 172,
+            "emerged3s": 122,
+            "excluded": 0
+          },
+          "diffusePrior": {
+            "total": 389,
+            "emerged3s": 10,
+            "excluded": 0
+          },
+          "justifiedDirectPreaim": {
+            "total": 167,
+            "emerged3s": 15,
+            "excluded": 0
+          },
+          "unjustifiedFarSpill": {
+            "total": 1,
+            "emerged3s": 0,
+            "excluded": 0,
+            "beatKnown": 0
+          },
+          "otherProactive": {
+            "total": 873,
+            "emerged3s": 38,
+            "excluded": 0
+          },
+          "knownStrChoice": {
+            "total": 377
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 3561,
+            "zoneNum": 1602,
+            "knownStr": 377,
+            "posStr": 41,
+            "postStr": 206,
+            "otherStr": 170,
+            "none": 1165,
+            "adoptedByArbiter": 937,
+            "facingAligned25AtSlice": 659,
+            "overriddenByArbiter": 2624,
+            "overriddenByReason": {
+              "null": 1501,
+              "open": 67,
+              "lineup": 17,
+              "jump": 12,
+              "post": 86,
+              "land": 1,
+              "glance": 61,
+              "sound": 138,
+              "contact": 240,
+              "enemy": 240,
+              "team": 44,
+              "rotate_threat": 145,
+              "corner": 4,
+              "death": 36,
+              "cover": 32
+            }
+          },
+          "arbiter": {
+            "liveTicks": 28527,
+            "byReason": {
+              "null": 12048,
+              "look": 7457,
+              "open": 569,
+              "lineup": 136,
+              "glance": 500,
+              "jump": 97,
+              "post": 696,
+              "land": 16,
+              "sound": 1125,
+              "contact": 1930,
+              "enemy": 1872,
+              "team": 343,
+              "rotate_threat": 1157,
+              "corner": 32,
+              "death": 293,
+              "cover": 256
+            },
+            "planAdopted": 7457,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 16901,
+            "aligned25ToFinal": 15158,
+            "planAdoptedTicks": 6671,
+            "aligned25WhenPlan": 5330,
+            "wallClose": 3754,
+            "wallMoving": 3446,
+            "wallStill": 308,
+            "wallFinalClose": 422,
+            "liveBotTicks": 28527
+          }
+        },
+        "contacts": {
+          "total": 61,
+          "warned35": 52,
+          "side60": 8,
+          "missed60": 1,
+          "bySeen": 34,
+          "byHurt": 27
+        },
+        "teamOverlap": {
+          "totalPlanBots": 1595,
+          "dupPairs600": 172,
+          "uncoveredAtDup": 39,
+          "freshSameZone": 31,
+          "freshAdjVisible": 0,
+          "freshOtherZone": 0,
+          "nonFreshUncov": 8,
+          "oppTicks": 918
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 308,
+            "episodes": 40,
+            "totalDurTicks": 308,
+            "avgDurTicks": 7.7,
+            "maxDurTicks": 76
+          },
+          "wallClose": {
+            "samples": 3754,
+            "episodes": 232,
+            "totalDurTicks": 3754,
+            "avgDurTicks": 16.2,
+            "maxDurTicks": 125
+          },
+          "dupAll": {
+            "samples": 172,
+            "episodes": 54,
+            "totalDurTicks": 1376,
+            "avgDurTicks": 25.5,
+            "maxDurTicks": 224
+          },
+          "directSpillWon": {
+            "samples": 165,
+            "episodes": 54,
+            "totalDurTicks": 1320,
+            "avgDurTicks": 24.4,
+            "maxDurTicks": 152
+          },
+          "dupNonFreshUncov": {
+            "samples": 8,
+            "episodes": 4,
+            "totalDurTicks": 64,
+            "avgDurTicks": 16,
+            "maxDurTicks": 24
+          },
+          "farSpillWon": {
+            "samples": 1,
+            "episodes": 1,
+            "totalDurTicks": 8,
+            "avgDurTicks": 8,
+            "maxDurTicks": 8
+          },
+          "unjustifiedFarSpill": {
+            "samples": 1,
+            "episodes": 1,
+            "totalDurTicks": 8,
+            "avgDurTicks": 8,
+            "maxDurTicks": 8
+          },
+          "dupFreshSameZone": {
+            "samples": 31,
+            "episodes": 3,
+            "totalDurTicks": 248,
+            "avgDurTicks": 82.7,
+            "maxDurTicks": 184
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 2810,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": {
+          "x": 1324.3,
+          "y": 359.4,
+          "z": -136,
+          "pick": "known",
+          "candsTop": [
+            {
+              "zone": "known",
+              "j": "known",
+              "sc": 0.0726,
+              "fresh": false,
+              "f": [
+                [
+                  "путь к известному врагу (CT3, 0.2 с)",
+                  0.2756590023615144
+                ],
+                [
+                  "путь закрывает свой",
+                  0.15
+                ],
+                [
+                  "по ходу",
+                  1.3
+                ],
+                [
+                  "уже смотрит сюда",
+                  1.35
+                ]
+              ]
+            },
+            {
+              "zone": "T Apps",
+              "j": 25,
+              "sc": 0.0071,
+              "fresh": false,
+              "f": [
+                [
+                  "угроза зоны",
+                  0.01019455004517766
+                ],
+                [
+                  "простреливает меня",
+                  0.675
+                ],
+                [
+                  "дистанция 106",
+                  0.7911328934060747
+                ],
+                [
+                  "по ходу",
+                  1.3
+                ]
+              ]
+            }
+          ],
+          "zones": {
+            "T Apps": {
+              "reach": false,
+              "eta": 0.27,
+              "bel": 0,
+              "nbr": 0.01019455004517766,
+              "directNbr": 0,
+              "farNbr": 0.01019455004517766,
+              "hab": 0,
+              "unc": 0,
+              "tim": 0,
+              "pro": 0,
+              "th": 0.01019455004517766,
+              "wd": 0.275
+            },
+            "Side Alley": {
+              "reach": false,
+              "eta": 3.01,
+              "bel": 0,
+              "nbr": 0,
+              "directNbr": 0,
+              "farNbr": 0,
+              "absentFromCands": true
+            },
+            "T Spawn": {
+              "reach": false,
+              "eta": 2.6,
+              "bel": 0,
+              "nbr": 0,
+              "directNbr": 0,
+              "farNbr": 0,
+              "absentFromCands": true
+            },
+            "CT Spawn": {
+              "reach": true,
+              "eta": 0,
+              "bel": 0.2924747169017792,
+              "nbr": 0.6097,
+              "directNbr": 0.4656,
+              "farNbr": 0.1441,
+              "absentFromCands": true
+            },
+            "подход к T Spawn": {
+              "reach": false,
+              "eta": 0.32,
+              "bel": 0,
+              "nbr": 0.0279,
+              "directNbr": 0,
+              "farNbr": 0.0279,
+              "absentFromCands": true
+            }
+          }
+        },
+        "perf": {
+          "elapsedMs": 56695.3,
+          "msPerTick": 9.4492,
+          "ticksPerSec": 105.8
+        }
+      },
+      {
+        "seed": 77,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 1,
+          "T": 0
+        },
+        "kills": 8,
+        "deaths": 8,
+        "roundsFinished": 1,
+        "spillover": {
+          "n": 485,
+          "thSum": 231.61933568529935,
+          "foeInZone": 73,
+          "foeInNbr": 178,
+          "closeKApplied": 5,
+          "closeDirectApplied": 3,
+          "wonPlan": 198,
+          "inRear": 5,
+          "direct": 427,
+          "farOnly": 28,
+          "proOnly": 30,
+          "farWon": 9,
+          "farWonFull": 9,
+          "farWonExcluded": 0,
+          "farWonEmerged": 2,
+          "directWon": 163,
+          "directWonFull": 163,
+          "directWonExcluded": 0,
+          "directWonEmerged": 43,
+          "emerged3s": 131,
+          "excludedWindows": 0
+        },
+        "planEff": {
+          "total": 1634,
+          "belKnown": 644,
+          "proactive": 990,
+          "pickKnownStr": 0,
+          "closeKInPick": 124,
+          "closeDirectInPick": 4,
+          "emergedAll": 405,
+          "emergedKnown": 364,
+          "emergedProactive": 41,
+          "excludedWindows": 48
+        },
+        "basis": {
+          "realKnown": {
+            "total": 303,
+            "emerged3s": 267,
+            "excluded": 24
+          },
+          "diffusePrior": {
+            "total": 342,
+            "emerged3s": 98,
+            "excluded": 24
+          },
+          "justifiedDirectPreaim": {
+            "total": 182,
+            "emerged3s": 23,
+            "excluded": 0
+          },
+          "unjustifiedFarSpill": {
+            "total": 10,
+            "emerged3s": 2,
+            "excluded": 0,
+            "beatKnown": 6
+          },
+          "otherProactive": {
+            "total": 797,
+            "emerged3s": 15,
+            "excluded": 0
+          },
+          "knownStrChoice": {
+            "total": 565
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 3388,
+            "zoneNum": 1682,
+            "knownStr": 565,
+            "posStr": 32,
+            "postStr": 311,
+            "otherStr": 119,
+            "none": 679,
+            "adoptedByArbiter": 1264,
+            "facingAligned25AtSlice": 1083,
+            "overriddenByArbiter": 2124,
+            "overriddenByReason": {
+              "null": 942,
+              "lineup": 19,
+              "throw": 9,
+              "land": 3,
+              "post": 36,
+              "open": 58,
+              "flash-dodge": 3,
+              "glance": 42,
+              "corner": 8,
+              "nade": 1,
+              "sound": 69,
+              "contact": 132,
+              "enemy": 349,
+              "team": 168,
+              "rotate_threat": 164,
+              "death": 58,
+              "blind": 63
+            }
+          },
+          "arbiter": {
+            "liveTicks": 27148,
+            "byReason": {
+              "null": 7511,
+              "look": 10132,
+              "lineup": 155,
+              "nade": 4,
+              "throw": 68,
+              "land": 31,
+              "post": 303,
+              "open": 459,
+              "flash-dodge": 24,
+              "glance": 350,
+              "corner": 66,
+              "sound": 572,
+              "contact": 1071,
+              "enemy": 2749,
+              "team": 1343,
+              "rotate_threat": 1333,
+              "death": 466,
+              "blind": 511
+            },
+            "planAdopted": 10132,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 19824,
+            "aligned25ToFinal": 18595,
+            "planAdoptedTicks": 9724,
+            "aligned25WhenPlan": 8633,
+            "wallClose": 2048,
+            "wallMoving": 1872,
+            "wallStill": 176,
+            "wallFinalClose": 501,
+            "liveBotTicks": 27148
+          }
+        },
+        "contacts": {
+          "total": 63,
+          "warned35": 60,
+          "side60": 3,
+          "missed60": 0,
+          "bySeen": 36,
+          "byHurt": 27
+        },
+        "teamOverlap": {
+          "totalPlanBots": 1637,
+          "dupPairs600": 244,
+          "uncoveredAtDup": 39,
+          "freshSameZone": 36,
+          "freshAdjVisible": 0,
+          "freshOtherZone": 0,
+          "nonFreshUncov": 3,
+          "oppTicks": 862
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 176,
+            "episodes": 29,
+            "totalDurTicks": 176,
+            "avgDurTicks": 6.1,
+            "maxDurTicks": 21
+          },
+          "wallClose": {
+            "samples": 2048,
+            "episodes": 132,
+            "totalDurTicks": 2048,
+            "avgDurTicks": 15.5,
+            "maxDurTicks": 152
+          },
+          "dupAll": {
+            "samples": 244,
+            "episodes": 53,
+            "totalDurTicks": 1952,
+            "avgDurTicks": 36.8,
+            "maxDurTicks": 256
+          },
+          "directSpillWon": {
+            "samples": 163,
+            "episodes": 41,
+            "totalDurTicks": 1304,
+            "avgDurTicks": 31.8,
+            "maxDurTicks": 120
+          },
+          "unjustifiedFarSpill": {
+            "samples": 10,
+            "episodes": 4,
+            "totalDurTicks": 80,
+            "avgDurTicks": 20,
+            "maxDurTicks": 56
+          },
+          "dupNonFreshUncov": {
+            "samples": 3,
+            "episodes": 2,
+            "totalDurTicks": 24,
+            "avgDurTicks": 12,
+            "maxDurTicks": 16
+          },
+          "dupFreshSameZone": {
+            "samples": 36,
+            "episodes": 4,
+            "totalDurTicks": 288,
+            "avgDurTicks": 72,
+            "maxDurTicks": 256
+          },
+          "farSpillWon": {
+            "samples": 9,
+            "episodes": 3,
+            "totalDurTicks": 72,
+            "avgDurTicks": 24,
+            "maxDurTicks": 56
+          },
+          "spillBeatKnown": {
+            "samples": 6,
+            "episodes": 2,
+            "totalDurTicks": 48,
+            "avgDurTicks": 24,
+            "maxDurTicks": 40
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 9520,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null,
+        "perf": {
+          "elapsedMs": 86323.6,
+          "msPerTick": 14.3873,
+          "ticksPerSec": 69.5
+        }
+      },
+      {
+        "seed": 120,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 0,
+          "T": 0
+        },
+        "kills": 6,
+        "deaths": 6,
+        "roundsFinished": 0,
+        "spillover": {
+          "n": 593,
+          "thSum": 288.1258789277996,
+          "foeInZone": 20,
+          "foeInNbr": 385,
+          "closeKApplied": 12,
+          "closeDirectApplied": 213,
+          "wonPlan": 324,
+          "inRear": 141,
+          "direct": 578,
+          "farOnly": 5,
+          "proOnly": 10,
+          "farWon": 5,
+          "farWonFull": 5,
+          "farWonExcluded": 0,
+          "farWonEmerged": 0,
+          "directWon": 312,
+          "directWonFull": 312,
+          "directWonExcluded": 0,
+          "directWonEmerged": 5,
+          "emerged3s": 37,
+          "excludedWindows": 3
+        },
+        "planEff": {
+          "total": 2456,
+          "belKnown": 1052,
+          "proactive": 1404,
+          "pickKnownStr": 0,
+          "closeKInPick": 702,
+          "closeDirectInPick": 142,
+          "emergedAll": 269,
+          "emergedKnown": 263,
+          "emergedProactive": 6,
+          "excludedWindows": 15
+        },
+        "basis": {
+          "realKnown": {
+            "total": 114,
+            "emerged3s": 114,
+            "excluded": 0
+          },
+          "diffusePrior": {
+            "total": 938,
+            "emerged3s": 149,
+            "excluded": 0
+          },
+          "justifiedDirectPreaim": {
+            "total": 334,
+            "emerged3s": 5,
+            "excluded": 0
+          },
+          "unjustifiedFarSpill": {
+            "total": 3,
+            "emerged3s": 0,
+            "excluded": 0,
+            "beatKnown": 2
+          },
+          "otherProactive": {
+            "total": 1067,
+            "emerged3s": 1,
+            "excluded": 15
+          },
+          "knownStrChoice": {
+            "total": 467
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 4900,
+            "zoneNum": 2471,
+            "knownStr": 467,
+            "posStr": 92,
+            "postStr": 587,
+            "otherStr": 138,
+            "none": 1145,
+            "adoptedByArbiter": 2082,
+            "facingAligned25AtSlice": 1642,
+            "overriddenByArbiter": 2818,
+            "overriddenByReason": {
+              "null": 1610,
+              "open": 120,
+              "lineup": 33,
+              "throw": 11,
+              "land": 20,
+              "glance": 99,
+              "post": 85,
+              "nade": 1,
+              "jump": 6,
+              "sound": 190,
+              "contact": 145,
+              "enemy": 215,
+              "team": 58,
+              "death": 8,
+              "rotate_threat": 57,
+              "corner": 24,
+              "blind": 106,
+              "cover": 30
+            }
+          },
+          "arbiter": {
+            "liveTicks": 39237,
+            "byReason": {
+              "null": 12830,
+              "look": 16711,
+              "open": 947,
+              "lineup": 265,
+              "nade": 5,
+              "throw": 85,
+              "land": 160,
+              "glance": 847,
+              "post": 635,
+              "jump": 50,
+              "sound": 1539,
+              "enemy": 1734,
+              "contact": 1162,
+              "team": 476,
+              "death": 62,
+              "rotate_threat": 460,
+              "corner": 182,
+              "blind": 848,
+              "cover": 239
+            },
+            "planAdopted": 16711,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 27189,
+            "aligned25ToFinal": 24793,
+            "planAdoptedTicks": 16033,
+            "aligned25WhenPlan": 13210,
+            "wallClose": 4961,
+            "wallMoving": 4112,
+            "wallStill": 849,
+            "wallFinalClose": 1583,
+            "liveBotTicks": 39237
+          }
+        },
+        "contacts": {
+          "total": 29,
+          "warned35": 25,
+          "side60": 4,
+          "missed60": 0,
+          "bySeen": 15,
+          "byHurt": 14
+        },
+        "teamOverlap": {
+          "totalPlanBots": 2446,
+          "dupPairs600": 273,
+          "uncoveredAtDup": 5,
+          "freshSameZone": 0,
+          "freshAdjVisible": 3,
+          "freshOtherZone": 0,
+          "nonFreshUncov": 2,
+          "oppTicks": 1163
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 849,
+            "episodes": 69,
+            "totalDurTicks": 849,
+            "avgDurTicks": 12.3,
+            "maxDurTicks": 185
+          },
+          "wallClose": {
+            "samples": 4961,
+            "episodes": 255,
+            "totalDurTicks": 4961,
+            "avgDurTicks": 19.5,
+            "maxDurTicks": 247
+          },
+          "dupAll": {
+            "samples": 273,
+            "episodes": 54,
+            "totalDurTicks": 2184,
+            "avgDurTicks": 40.4,
+            "maxDurTicks": 248
+          },
+          "directSpillWon": {
+            "samples": 312,
+            "episodes": 45,
+            "totalDurTicks": 2496,
+            "avgDurTicks": 55.5,
+            "maxDurTicks": 288
+          },
+          "farSpillWon": {
+            "samples": 5,
+            "episodes": 4,
+            "totalDurTicks": 40,
+            "avgDurTicks": 10,
+            "maxDurTicks": 16
+          },
+          "spillBeatKnown": {
+            "samples": 2,
+            "episodes": 1,
+            "totalDurTicks": 16,
+            "avgDurTicks": 16,
+            "maxDurTicks": 16
+          },
+          "unjustifiedFarSpill": {
+            "samples": 3,
+            "episodes": 2,
+            "totalDurTicks": 24,
+            "avgDurTicks": 12,
+            "maxDurTicks": 16
+          },
+          "dupNonFreshUncov": {
+            "samples": 2,
+            "episodes": 1,
+            "totalDurTicks": 16,
+            "avgDurTicks": 16,
+            "maxDurTicks": 16
+          },
+          "dupFreshAdjVisible": {
+            "samples": 3,
+            "episodes": 1,
+            "totalDurTicks": 24,
+            "avgDurTicks": 24,
+            "maxDurTicks": 24
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null,
+        "perf": {
+          "elapsedMs": 88343.1,
+          "msPerTick": 14.7239,
+          "ticksPerSec": 67.9
+        }
+      }
+    ]
+  },
+  "ancient": {
+    "counts": {
+      "kills": 31,
+      "deaths": 31,
+      "roundsFinished": 1,
+      "ticksRun": 36000,
+      "elapsedMs": 515053.5,
+      "spillover": {
+        "n": 3257,
+        "thSum": 1496.4340602053826,
+        "foeInZone": 283,
+        "foeInNbr": 2171,
+        "closeKApplied": 146,
+        "closeDirectApplied": 1038,
+        "wonPlan": 2269,
+        "inRear": 151,
+        "direct": 3006,
+        "farOnly": 127,
+        "proOnly": 124,
+        "farWon": 46,
+        "farWonFull": 46,
+        "farWonExcluded": 0,
+        "farWonEmerged": 4,
+        "directWon": 2154,
+        "directWonFull": 2123,
+        "directWonExcluded": 31,
+        "directWonEmerged": 431,
+        "emerged3s": 572,
+        "excludedWindows": 68
+      },
+      "planEff": {
+        "total": 14862,
+        "belKnown": 4506,
+        "proactive": 10356,
+        "pickKnownStr": 0,
+        "closeKInPick": 2394,
+        "closeDirectInPick": 936,
+        "emergedAll": 2545,
+        "emergedKnown": 1732,
+        "emergedProactive": 813,
+        "excludedWindows": 473
+      },
+      "basis": {
+        "realKnown": {
+          "total": 1000,
+          "emerged3s": 902,
+          "excluded": 98
+        },
+        "diffusePrior": {
+          "total": 3537,
+          "emerged3s": 858,
+          "excluded": 105
+        },
+        "justifiedDirectPreaim": {
+          "total": 2825,
+          "emerged3s": 540,
+          "excluded": 63
+        },
+        "unjustifiedFarSpill": {
+          "total": 40,
+          "emerged3s": 4,
+          "excluded": 0,
+          "beatKnown": 2
+        },
+        "otherProactive": {
+          "total": 7460,
+          "emerged3s": 241,
+          "excluded": 207
+        },
+        "knownStrChoice": {
+          "total": 2441
+        }
+      },
+      "layers": {
+        "plan": {
+          "total": 29386,
+          "zoneNum": 15335,
+          "knownStr": 2441,
+          "posStr": 349,
+          "postStr": 3676,
+          "otherStr": 1134,
+          "none": 6451,
+          "adoptedByArbiter": 12550,
+          "facingAligned25AtSlice": 10438,
+          "overriddenByArbiter": 16836,
+          "overriddenByReason": {
+            "null": 9215,
+            "open": 1203,
+            "lineup": 204,
+            "throw": 60,
+            "land": 18,
+            "roam": 106,
+            "nade": 3,
+            "sound": 1172,
+            "glance": 316,
+            "contact": 1412,
+            "enemy": 1414,
+            "rotate_threat": 569,
+            "team": 406,
+            "blind": 217,
+            "corner": 183,
+            "death": 119,
+            "flash-dodge": 13,
+            "post": 129,
+            "spam": 45,
+            "cover": 32
+          }
+        },
+        "arbiter": {
+          "liveTicks": 235250,
+          "byReason": {
+            "null": 73661,
+            "look": 100500,
+            "open": 9534,
+            "lineup": 1621,
+            "nade": 32,
+            "throw": 484,
+            "land": 143,
+            "roam": 862,
+            "sound": 9391,
+            "glance": 2678,
+            "contact": 11307,
+            "enemy": 11299,
+            "rotate_threat": 4507,
+            "team": 3251,
+            "blind": 1737,
+            "corner": 1493,
+            "death": 957,
+            "flash-dodge": 108,
+            "post": 1064,
+            "spam": 365,
+            "cover": 256
+          },
+          "planAdopted": 100500,
+          "nullFinalLookReason": 0
+        },
+        "exec": {
+          "withFinal": 166092,
+          "aligned25ToFinal": 156389,
+          "planAdoptedTicks": 96310,
+          "aligned25WhenPlan": 83685,
+          "wallClose": 17998,
+          "wallMoving": 15119,
+          "wallStill": 2879,
+          "wallFinalClose": 2725,
+          "liveBotTicks": 235250
+        }
+      },
+      "contacts": {
+        "total": 264,
+        "warned35": 248,
+        "side60": 12,
+        "missed60": 4,
+        "bySeen": 158,
+        "byHurt": 106
+      },
+      "teamOverlap": {
+        "totalPlanBots": 15188,
+        "dupPairs600": 2070,
+        "uncoveredAtDup": 133,
+        "freshSameZone": 101,
+        "freshAdjVisible": 5,
+        "freshOtherZone": 1,
+        "nonFreshUncov": 26,
+        "oppTicks": 6853
+      },
+      "episodes": {
+        "wallStill": {
+          "samples": 2879,
+          "episodes": 342,
+          "totalDurTicks": 2879,
+          "avgDurTicks": 8.4,
+          "maxDurTicks": 513
+        },
+        "wallClose": {
+          "samples": 17998,
+          "episodes": 1189,
+          "totalDurTicks": 17998,
+          "avgDurTicks": 15.1,
+          "maxDurTicks": 517
+        },
+        "dupAll": {
+          "samples": 2070,
+          "episodes": 314,
+          "totalDurTicks": 16560,
+          "avgDurTicks": 52.7,
+          "maxDurTicks": 640
+        },
+        "directSpillWon": {
+          "samples": 2154,
+          "episodes": 191,
+          "totalDurTicks": 17232,
+          "avgDurTicks": 90.2,
+          "maxDurTicks": 1280
+        },
+        "farSpillWon": {
+          "samples": 46,
+          "episodes": 16,
+          "totalDurTicks": 368,
+          "avgDurTicks": 23,
+          "maxDurTicks": 64
+        },
+        "spillBeatKnown": {
+          "samples": 2,
+          "episodes": 1,
+          "totalDurTicks": 16,
+          "avgDurTicks": 16,
+          "maxDurTicks": 16
+        },
+        "unjustifiedFarSpill": {
+          "samples": 40,
+          "episodes": 13,
+          "totalDurTicks": 320,
+          "avgDurTicks": 24.6,
+          "maxDurTicks": 64
+        },
+        "dupFreshOtherZone": {
+          "samples": 1,
+          "episodes": 1,
+          "totalDurTicks": 8,
+          "avgDurTicks": 8,
+          "maxDurTicks": 8
+        },
+        "dupNonFreshUncov": {
+          "samples": 26,
+          "episodes": 8,
+          "totalDurTicks": 208,
+          "avgDurTicks": 26,
+          "maxDurTicks": 88
+        },
+        "dupFreshAdjVisible": {
+          "samples": 5,
+          "episodes": 4,
+          "totalDurTicks": 40,
+          "avgDurTicks": 10,
+          "maxDurTicks": 16
+        },
+        "dupFreshSameZone": {
+          "samples": 101,
+          "episodes": 11,
+          "totalDurTicks": 808,
+          "avgDurTicks": 73.5,
+          "maxDurTicks": 304
+        }
+      },
+      "reg016c": {
+        "freezeBotsChecked": 9600,
+        "leaksLd": 0,
+        "leaksArb": 0,
+        "leaksPlan": 0,
+        "leaksZones": 0
+      },
+      "reg016d": {
+        "nullFinalLookReason": 0
+      }
+    },
+    "rates": {
+      "msPerTick": 14.307,
+      "spillAvgTh": 0.459,
+      "spillFoeInZonePct": 8.69,
+      "spillEmerged3sPct": 17.94,
+      "farSpillPct": 3.9,
+      "farWonEmergedPct": 8.7,
+      "directWonEmergedPct": 20.3,
+      "planEmergedAllPct": 17.12,
+      "planEmergedKnownPct": 38.44,
+      "planEmergedProactivePct": 7.85,
+      "realKnownEmergedPct": 90.2,
+      "justifiedPreaimEmergedPct": 19.12,
+      "unjustifiedFarSpillPct": 0.27,
+      "planAdoptedAtSlicePct": 42.71,
+      "planFacingAligned25AtSlicePct": 83.17,
+      "planAdoptedByArbiterPct": 42.72,
+      "facingAligned25Pct": 94.16,
+      "facingAligned25WhenPlanPct": 86.89,
+      "facingWallClosePct": 7.65,
+      "facingWallStillPct": 1.22,
+      "contactWarned35Pct": 93.94,
+      "contactSide60Pct": 4.55,
+      "contactMissed60Pct": 1.52,
+      "dupUncoveredPct": 6.43,
+      "dupNonFreshUncovPct": 1.26,
+      "dupFreshSameZonePct": 4.88,
+      "dupFreshAdjVisiblePct": 0.24,
+      "dupFreshOtherZonePct": 0.05
+    },
+    "seeds": [
+      {
+        "seed": 120,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 0,
+          "T": 0
+        },
+        "kills": 5,
+        "deaths": 5,
+        "roundsFinished": 0,
+        "spillover": {
+          "n": 1137,
+          "thSum": 538.1284951806762,
+          "foeInZone": 17,
+          "foeInNbr": 645,
+          "closeKApplied": 93,
+          "closeDirectApplied": 338,
+          "wonPlan": 775,
+          "inRear": 55,
+          "direct": 1110,
+          "farOnly": 26,
+          "proOnly": 1,
+          "farWon": 10,
+          "farWonFull": 10,
+          "farWonExcluded": 0,
+          "farWonEmerged": 0,
+          "directWon": 764,
+          "directWonFull": 750,
+          "directWonExcluded": 14,
+          "directWonEmerged": 54,
+          "emerged3s": 61,
+          "excludedWindows": 27
+        },
+        "planEff": {
+          "total": 3118,
+          "belKnown": 882,
+          "proactive": 2236,
+          "pickKnownStr": 0,
+          "closeKInPick": 730,
+          "closeDirectInPick": 308,
+          "emergedAll": 361,
+          "emergedKnown": 312,
+          "emergedProactive": 49,
+          "excludedWindows": 84
+        },
+        "basis": {
+          "realKnown": {
+            "total": 126,
+            "emerged3s": 113,
+            "excluded": 0
+          },
+          "diffusePrior": {
+            "total": 756,
+            "emerged3s": 199,
+            "excluded": 0
+          },
+          "justifiedDirectPreaim": {
+            "total": 699,
+            "emerged3s": 34,
+            "excluded": 30
+          },
+          "unjustifiedFarSpill": {
+            "total": 10,
+            "emerged3s": 0,
+            "excluded": 0,
+            "beatKnown": 2
+          },
+          "otherProactive": {
+            "total": 1527,
+            "emerged3s": 15,
+            "excluded": 54
+          },
+          "knownStrChoice": {
+            "total": 394
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 5323,
+            "zoneNum": 3202,
+            "knownStr": 394,
+            "posStr": 54,
+            "postStr": 467,
+            "otherStr": 199,
+            "none": 1007,
+            "adoptedByArbiter": 2495,
+            "facingAligned25AtSlice": 2021,
+            "overriddenByArbiter": 2828,
+            "overriddenByReason": {
+              "null": 1475,
+              "open": 96,
+              "lineup": 26,
+              "throw": 10,
+              "land": 2,
+              "roam": 24,
+              "nade": 1,
+              "sound": 277,
+              "glance": 32,
+              "contact": 234,
+              "enemy": 207,
+              "rotate_threat": 171,
+              "team": 149,
+              "blind": 73,
+              "corner": 20,
+              "death": 28,
+              "flash-dodge": 3
+            }
+          },
+          "arbiter": {
+            "liveTicks": 42609,
+            "byReason": {
+              "null": 11783,
+              "look": 19981,
+              "open": 746,
+              "lineup": 214,
+              "nade": 5,
+              "throw": 85,
+              "land": 10,
+              "roam": 192,
+              "sound": 2213,
+              "glance": 281,
+              "contact": 1881,
+              "enemy": 1662,
+              "rotate_threat": 1356,
+              "team": 1196,
+              "blind": 585,
+              "corner": 165,
+              "death": 230,
+              "flash-dodge": 24
+            },
+            "planAdopted": 19981,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 31664,
+            "aligned25ToFinal": 29935,
+            "planAdoptedTicks": 19194,
+            "aligned25WhenPlan": 16206,
+            "wallClose": 3276,
+            "wallMoving": 2792,
+            "wallStill": 484,
+            "wallFinalClose": 609,
+            "liveBotTicks": 42609
+          }
+        },
+        "contacts": {
+          "total": 41,
+          "warned35": 41,
+          "side60": 0,
+          "missed60": 0,
+          "bySeen": 21,
+          "byHurt": 20
+        },
+        "teamOverlap": {
+          "totalPlanBots": 3162,
+          "dupPairs600": 546,
+          "uncoveredAtDup": 7,
+          "freshSameZone": 0,
+          "freshAdjVisible": 0,
+          "freshOtherZone": 1,
+          "nonFreshUncov": 6,
+          "oppTicks": 1163
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 484,
+            "episodes": 61,
+            "totalDurTicks": 484,
+            "avgDurTicks": 7.9,
+            "maxDurTicks": 59
+          },
+          "wallClose": {
+            "samples": 3276,
+            "episodes": 193,
+            "totalDurTicks": 3276,
+            "avgDurTicks": 17,
+            "maxDurTicks": 225
+          },
+          "dupAll": {
+            "samples": 546,
+            "episodes": 69,
+            "totalDurTicks": 4368,
+            "avgDurTicks": 63.3,
+            "maxDurTicks": 640
+          },
+          "directSpillWon": {
+            "samples": 764,
+            "episodes": 59,
+            "totalDurTicks": 6112,
+            "avgDurTicks": 103.6,
+            "maxDurTicks": 1144
+          },
+          "farSpillWon": {
+            "samples": 10,
+            "episodes": 4,
+            "totalDurTicks": 80,
+            "avgDurTicks": 20,
+            "maxDurTicks": 32
+          },
+          "spillBeatKnown": {
+            "samples": 2,
+            "episodes": 1,
+            "totalDurTicks": 16,
+            "avgDurTicks": 16,
+            "maxDurTicks": 16
+          },
+          "unjustifiedFarSpill": {
+            "samples": 10,
+            "episodes": 4,
+            "totalDurTicks": 80,
+            "avgDurTicks": 20,
+            "maxDurTicks": 32
+          },
+          "dupFreshOtherZone": {
+            "samples": 1,
+            "episodes": 1,
+            "totalDurTicks": 8,
+            "avgDurTicks": 8,
+            "maxDurTicks": 8
+          },
+          "dupNonFreshUncov": {
+            "samples": 6,
+            "episodes": 2,
+            "totalDurTicks": 48,
+            "avgDurTicks": 24,
+            "maxDurTicks": 24
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null,
+        "perf": {
+          "elapsedMs": 81111.1,
+          "msPerTick": 13.5185,
+          "ticksPerSec": 74
+        }
+      },
+      {
+        "seed": 77,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 0,
+          "T": 0
+        },
+        "kills": 3,
+        "deaths": 3,
+        "roundsFinished": 0,
+        "spillover": {
+          "n": 578,
+          "thSum": 206.34781355143812,
+          "foeInZone": 97,
+          "foeInNbr": 297,
+          "closeKApplied": 3,
+          "closeDirectApplied": 85,
+          "wonPlan": 361,
+          "inRear": 67,
+          "direct": 460,
+          "farOnly": 47,
+          "proOnly": 71,
+          "farWon": 27,
+          "farWonFull": 27,
+          "farWonExcluded": 0,
+          "farWonEmerged": 2,
+          "directWon": 306,
+          "directWonFull": 304,
+          "directWonExcluded": 2,
+          "directWonEmerged": 100,
+          "emerged3s": 146,
+          "excludedWindows": 2
+        },
+        "planEff": {
+          "total": 3521,
+          "belKnown": 1011,
+          "proactive": 2510,
+          "pickKnownStr": 0,
+          "closeKInPick": 216,
+          "closeDirectInPick": 65,
+          "emergedAll": 443,
+          "emergedKnown": 157,
+          "emergedProactive": 286,
+          "excludedWindows": 107
+        },
+        "basis": {
+          "realKnown": {
+            "total": 114,
+            "emerged3s": 112,
+            "excluded": 15
+          },
+          "diffusePrior": {
+            "total": 915,
+            "emerged3s": 63,
+            "excluded": 41
+          },
+          "justifiedDirectPreaim": {
+            "total": 871,
+            "emerged3s": 252,
+            "excluded": 32
+          },
+          "unjustifiedFarSpill": {
+            "total": 21,
+            "emerged3s": 2,
+            "excluded": 0,
+            "beatKnown": 0
+          },
+          "otherProactive": {
+            "total": 1600,
+            "emerged3s": 14,
+            "excluded": 19
+          },
+          "knownStrChoice": {
+            "total": 205
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 5827,
+            "zoneNum": 3628,
+            "knownStr": 205,
+            "posStr": 35,
+            "postStr": 732,
+            "otherStr": 239,
+            "none": 988,
+            "adoptedByArbiter": 2579,
+            "facingAligned25AtSlice": 2230,
+            "overriddenByArbiter": 3248,
+            "overriddenByReason": {
+              "null": 1844,
+              "open": 297,
+              "lineup": 7,
+              "throw": 12,
+              "post": 2,
+              "nade": 2,
+              "sound": 476,
+              "glance": 74,
+              "corner": 81,
+              "contact": 167,
+              "land": 4,
+              "enemy": 168,
+              "team": 35,
+              "rotate_threat": 79
+            }
+          },
+          "arbiter": {
+            "liveTicks": 46641,
+            "byReason": {
+              "null": 14626,
+              "look": 20771,
+              "open": 2371,
+              "lineup": 53,
+              "nade": 7,
+              "throw": 98,
+              "post": 18,
+              "sound": 3807,
+              "glance": 649,
+              "corner": 650,
+              "contact": 1337,
+              "land": 35,
+              "enemy": 1316,
+              "team": 282,
+              "rotate_threat": 621
+            },
+            "planAdopted": 20771,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 32641,
+            "aligned25ToFinal": 30572,
+            "planAdoptedTicks": 20099,
+            "aligned25WhenPlan": 17916,
+            "wallClose": 3722,
+            "wallMoving": 3227,
+            "wallStill": 495,
+            "wallFinalClose": 604,
+            "liveBotTicks": 46641
+          }
+        },
+        "contacts": {
+          "total": 29,
+          "warned35": 28,
+          "side60": 1,
+          "missed60": 0,
+          "bySeen": 18,
+          "byHurt": 11
+        },
+        "teamOverlap": {
+          "totalPlanBots": 3628,
+          "dupPairs600": 539,
+          "uncoveredAtDup": 6,
+          "freshSameZone": 0,
+          "freshAdjVisible": 2,
+          "freshOtherZone": 0,
+          "nonFreshUncov": 4,
+          "oppTicks": 1262
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 495,
+            "episodes": 81,
+            "totalDurTicks": 495,
+            "avgDurTicks": 6.1,
+            "maxDurTicks": 84
+          },
+          "wallClose": {
+            "samples": 3722,
+            "episodes": 256,
+            "totalDurTicks": 3722,
+            "avgDurTicks": 14.5,
+            "maxDurTicks": 498
+          },
+          "dupAll": {
+            "samples": 539,
+            "episodes": 90,
+            "totalDurTicks": 4312,
+            "avgDurTicks": 47.9,
+            "maxDurTicks": 360
+          },
+          "directSpillWon": {
+            "samples": 306,
+            "episodes": 28,
+            "totalDurTicks": 2448,
+            "avgDurTicks": 87.4,
+            "maxDurTicks": 592
+          },
+          "farSpillWon": {
+            "samples": 27,
+            "episodes": 10,
+            "totalDurTicks": 216,
+            "avgDurTicks": 21.6,
+            "maxDurTicks": 64
+          },
+          "unjustifiedFarSpill": {
+            "samples": 21,
+            "episodes": 7,
+            "totalDurTicks": 168,
+            "avgDurTicks": 24,
+            "maxDurTicks": 64
+          },
+          "dupNonFreshUncov": {
+            "samples": 4,
+            "episodes": 3,
+            "totalDurTicks": 32,
+            "avgDurTicks": 10.7,
+            "maxDurTicks": 16
+          },
+          "dupFreshAdjVisible": {
+            "samples": 2,
+            "episodes": 1,
+            "totalDurTicks": 16,
+            "avgDurTicks": 16,
+            "maxDurTicks": 16
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null,
+        "perf": {
+          "elapsedMs": 115121.4,
+          "msPerTick": 19.1869,
+          "ticksPerSec": 52.1
+        }
+      },
+      {
+        "seed": 100,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 1,
+          "T": 0
+        },
+        "kills": 7,
+        "deaths": 7,
+        "roundsFinished": 1,
+        "spillover": {
+          "n": 374,
+          "thSum": 207.76195198735297,
+          "foeInZone": 33,
+          "foeInNbr": 286,
+          "closeKApplied": 34,
+          "closeDirectApplied": 157,
+          "wonPlan": 269,
+          "inRear": 0,
+          "direct": 346,
+          "farOnly": 7,
+          "proOnly": 21,
+          "farWon": 7,
+          "farWonFull": 7,
+          "farWonExcluded": 0,
+          "farWonEmerged": 0,
+          "directWon": 250,
+          "directWonFull": 250,
+          "directWonExcluded": 0,
+          "directWonEmerged": 102,
+          "emerged3s": 114,
+          "excludedWindows": 24
+        },
+        "planEff": {
+          "total": 1570,
+          "belKnown": 629,
+          "proactive": 941,
+          "pickKnownStr": 0,
+          "closeKInPick": 317,
+          "closeDirectInPick": 143,
+          "emergedAll": 545,
+          "emergedKnown": 403,
+          "emergedProactive": 142,
+          "excludedWindows": 72
+        },
+        "basis": {
+          "realKnown": {
+            "total": 228,
+            "emerged3s": 228,
+            "excluded": 72
+          },
+          "diffusePrior": {
+            "total": 403,
+            "emerged3s": 177,
+            "excluded": 0
+          },
+          "justifiedDirectPreaim": {
+            "total": 218,
+            "emerged3s": 45,
+            "excluded": 0
+          },
+          "unjustifiedFarSpill": {
+            "total": 7,
+            "emerged3s": 0,
+            "excluded": 0,
+            "beatKnown": 0
+          },
+          "otherProactive": {
+            "total": 714,
+            "emerged3s": 95,
+            "excluded": 0
+          },
+          "knownStrChoice": {
+            "total": 263
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 3667,
+            "zoneNum": 1642,
+            "knownStr": 263,
+            "posStr": 43,
+            "postStr": 481,
+            "otherStr": 145,
+            "none": 1093,
+            "adoptedByArbiter": 1369,
+            "facingAligned25AtSlice": 1093,
+            "overriddenByArbiter": 2298,
+            "overriddenByReason": {
+              "null": 1253,
+              "open": 128,
+              "lineup": 53,
+              "post": 11,
+              "throw": 13,
+              "flash-dodge": 3,
+              "sound": 69,
+              "enemy": 273,
+              "rotate_threat": 93,
+              "contact": 171,
+              "team": 41,
+              "glance": 30,
+              "death": 48,
+              "corner": 3,
+              "land": 1,
+              "blind": 108
+            }
+          },
+          "arbiter": {
+            "liveTicks": 29354,
+            "byReason": {
+              "null": 10090,
+              "look": 10903,
+              "open": 1023,
+              "lineup": 423,
+              "post": 88,
+              "nade": 7,
+              "throw": 96,
+              "flash-dodge": 24,
+              "sound": 548,
+              "enemy": 2177,
+              "rotate_threat": 743,
+              "contact": 1377,
+              "team": 329,
+              "glance": 246,
+              "death": 385,
+              "corner": 23,
+              "land": 8,
+              "blind": 864
+            },
+            "planAdopted": 10903,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 19635,
+            "aligned25ToFinal": 18631,
+            "planAdoptedTicks": 10251,
+            "aligned25WhenPlan": 8688,
+            "wallClose": 1646,
+            "wallMoving": 1421,
+            "wallStill": 225,
+            "wallFinalClose": 192,
+            "liveBotTicks": 29354
+          }
+        },
+        "contacts": {
+          "total": 52,
+          "warned35": 49,
+          "side60": 1,
+          "missed60": 2,
+          "bySeen": 33,
+          "byHurt": 19
+        },
+        "teamOverlap": {
+          "totalPlanBots": 1620,
+          "dupPairs600": 317,
+          "uncoveredAtDup": 72,
+          "freshSameZone": 71,
+          "freshAdjVisible": 0,
+          "freshOtherZone": 0,
+          "nonFreshUncov": 1,
+          "oppTicks": 920
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 225,
+            "episodes": 47,
+            "totalDurTicks": 225,
+            "avgDurTicks": 4.8,
+            "maxDurTicks": 21
+          },
+          "wallClose": {
+            "samples": 1646,
+            "episodes": 146,
+            "totalDurTicks": 1646,
+            "avgDurTicks": 11.3,
+            "maxDurTicks": 63
+          },
+          "dupAll": {
+            "samples": 317,
+            "episodes": 30,
+            "totalDurTicks": 2536,
+            "avgDurTicks": 84.5,
+            "maxDurTicks": 416
+          },
+          "directSpillWon": {
+            "samples": 250,
+            "episodes": 29,
+            "totalDurTicks": 2000,
+            "avgDurTicks": 69,
+            "maxDurTicks": 256
+          },
+          "dupFreshSameZone": {
+            "samples": 71,
+            "episodes": 5,
+            "totalDurTicks": 568,
+            "avgDurTicks": 113.6,
+            "maxDurTicks": 304
+          },
+          "farSpillWon": {
+            "samples": 7,
+            "episodes": 1,
+            "totalDurTicks": 56,
+            "avgDurTicks": 56,
+            "maxDurTicks": 56
+          },
+          "unjustifiedFarSpill": {
+            "samples": 7,
+            "episodes": 1,
+            "totalDurTicks": 56,
+            "avgDurTicks": 56,
+            "maxDurTicks": 56
+          },
+          "dupNonFreshUncov": {
+            "samples": 1,
+            "episodes": 1,
+            "totalDurTicks": 8,
+            "avgDurTicks": 8,
+            "maxDurTicks": 8
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 9600,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null,
+        "perf": {
+          "elapsedMs": 50659.2,
+          "msPerTick": 8.4432,
+          "ticksPerSec": 118.4
+        }
+      },
+      {
+        "seed": 121,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 0,
+          "T": 0
+        },
+        "kills": 7,
+        "deaths": 7,
+        "roundsFinished": 0,
+        "spillover": {
+          "n": 260,
+          "thSum": 110.92101469478865,
+          "foeInZone": 12,
+          "foeInNbr": 189,
+          "closeKApplied": 9,
+          "closeDirectApplied": 103,
+          "wonPlan": 141,
+          "inRear": 0,
+          "direct": 217,
+          "farOnly": 22,
+          "proOnly": 21,
+          "farWon": 0,
+          "farWonFull": 0,
+          "farWonExcluded": 0,
+          "farWonEmerged": 0,
+          "directWon": 120,
+          "directWonFull": 120,
+          "directWonExcluded": 0,
+          "directWonEmerged": 26,
+          "emerged3s": 40,
+          "excludedWindows": 0
+        },
+        "planEff": {
+          "total": 1797,
+          "belKnown": 897,
+          "proactive": 900,
+          "pickKnownStr": 0,
+          "closeKInPick": 507,
+          "closeDirectInPick": 56,
+          "emergedAll": 482,
+          "emergedKnown": 422,
+          "emergedProactive": 60,
+          "excludedWindows": 21
+        },
+        "basis": {
+          "realKnown": {
+            "total": 266,
+            "emerged3s": 210,
+            "excluded": 11
+          },
+          "diffusePrior": {
+            "total": 636,
+            "emerged3s": 214,
+            "excluded": 6
+          },
+          "justifiedDirectPreaim": {
+            "total": 120,
+            "emerged3s": 17,
+            "excluded": 1
+          },
+          "unjustifiedFarSpill": {
+            "total": 0,
+            "emerged3s": 0,
+            "excluded": 0,
+            "beatKnown": 0
+          },
+          "otherProactive": {
+            "total": 775,
+            "emerged3s": 41,
+            "excluded": 3
+          },
+          "knownStrChoice": {
+            "total": 667
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 4714,
+            "zoneNum": 1818,
+            "knownStr": 667,
+            "posStr": 67,
+            "postStr": 643,
+            "otherStr": 351,
+            "none": 1168,
+            "adoptedByArbiter": 1798,
+            "facingAligned25AtSlice": 1505,
+            "overriddenByArbiter": 2916,
+            "overriddenByReason": {
+              "null": 1523,
+              "open": 39,
+              "lineup": 21,
+              "throw": 6,
+              "roam": 26,
+              "post": 27,
+              "glance": 45,
+              "corner": 16,
+              "sound": 110,
+              "contact": 504,
+              "enemy": 403,
+              "rotate_threat": 65,
+              "team": 80,
+              "death": 11,
+              "flash-dodge": 4,
+              "blind": 36
+            }
+          },
+          "arbiter": {
+            "liveTicks": 37743,
+            "byReason": {
+              "null": 12203,
+              "look": 14348,
+              "open": 318,
+              "lineup": 166,
+              "nade": 4,
+              "throw": 52,
+              "roam": 215,
+              "post": 225,
+              "glance": 388,
+              "corner": 124,
+              "sound": 891,
+              "contact": 4024,
+              "enemy": 3223,
+              "rotate_threat": 518,
+              "team": 637,
+              "death": 83,
+              "flash-dodge": 36,
+              "blind": 288
+            },
+            "planAdopted": 14348,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 26454,
+            "aligned25ToFinal": 24991,
+            "planAdoptedTicks": 13538,
+            "aligned25WhenPlan": 12027,
+            "wallClose": 3219,
+            "wallMoving": 2816,
+            "wallStill": 403,
+            "wallFinalClose": 381,
+            "liveBotTicks": 37743
+          }
+        },
+        "contacts": {
+          "total": 77,
+          "warned35": 69,
+          "side60": 7,
+          "missed60": 1,
+          "bySeen": 48,
+          "byHurt": 29
+        },
+        "teamOverlap": {
+          "totalPlanBots": 1786,
+          "dupPairs600": 137,
+          "uncoveredAtDup": 12,
+          "freshSameZone": 9,
+          "freshAdjVisible": 3,
+          "freshOtherZone": 0,
+          "nonFreshUncov": 0,
+          "oppTicks": 1147
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 403,
+            "episodes": 52,
+            "totalDurTicks": 403,
+            "avgDurTicks": 7.8,
+            "maxDurTicks": 134
+          },
+          "wallClose": {
+            "samples": 3219,
+            "episodes": 203,
+            "totalDurTicks": 3219,
+            "avgDurTicks": 15.9,
+            "maxDurTicks": 213
+          },
+          "dupAll": {
+            "samples": 137,
+            "episodes": 41,
+            "totalDurTicks": 1096,
+            "avgDurTicks": 26.7,
+            "maxDurTicks": 128
+          },
+          "directSpillWon": {
+            "samples": 120,
+            "episodes": 20,
+            "totalDurTicks": 960,
+            "avgDurTicks": 48,
+            "maxDurTicks": 192
+          },
+          "dupFreshSameZone": {
+            "samples": 9,
+            "episodes": 3,
+            "totalDurTicks": 72,
+            "avgDurTicks": 24,
+            "maxDurTicks": 48
+          },
+          "dupFreshAdjVisible": {
+            "samples": 3,
+            "episodes": 3,
+            "totalDurTicks": 24,
+            "avgDurTicks": 8,
+            "maxDurTicks": 8
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null,
+        "perf": {
+          "elapsedMs": 67269.1,
+          "msPerTick": 11.2115,
+          "ticksPerSec": 89.2
+        }
+      },
+      {
+        "seed": 122,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 0,
+          "T": 0
+        },
+        "kills": 2,
+        "deaths": 2,
+        "roundsFinished": 0,
+        "spillover": {
+          "n": 596,
+          "thSum": 272.6814365645079,
+          "foeInZone": 74,
+          "foeInNbr": 515,
+          "closeKApplied": 0,
+          "closeDirectApplied": 235,
+          "wonPlan": 500,
+          "inRear": 9,
+          "direct": 591,
+          "farOnly": 2,
+          "proOnly": 3,
+          "farWon": 2,
+          "farWonFull": 2,
+          "farWonExcluded": 0,
+          "farWonEmerged": 2,
+          "directWon": 495,
+          "directWonFull": 480,
+          "directWonExcluded": 15,
+          "directWonEmerged": 89,
+          "emerged3s": 106,
+          "excludedWindows": 15
+        },
+        "planEff": {
+          "total": 3057,
+          "belKnown": 592,
+          "proactive": 2465,
+          "pickKnownStr": 0,
+          "closeKInPick": 376,
+          "closeDirectInPick": 234,
+          "emergedAll": 356,
+          "emergedKnown": 221,
+          "emergedProactive": 135,
+          "excludedWindows": 126
+        },
+        "basis": {
+          "realKnown": {
+            "total": 141,
+            "emerged3s": 141,
+            "excluded": 0
+          },
+          "diffusePrior": {
+            "total": 456,
+            "emerged3s": 85,
+            "excluded": 34
+          },
+          "justifiedDirectPreaim": {
+            "total": 651,
+            "emerged3s": 109,
+            "excluded": 0
+          },
+          "unjustifiedFarSpill": {
+            "total": 2,
+            "emerged3s": 2,
+            "excluded": 0,
+            "beatKnown": 0
+          },
+          "otherProactive": {
+            "total": 1807,
+            "emerged3s": 19,
+            "excluded": 92
+          },
+          "knownStrChoice": {
+            "total": 454
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 5789,
+            "zoneNum": 3183,
+            "knownStr": 454,
+            "posStr": 98,
+            "postStr": 993,
+            "otherStr": 81,
+            "none": 980,
+            "adoptedByArbiter": 2735,
+            "facingAligned25AtSlice": 2317,
+            "overriddenByArbiter": 3054,
+            "overriddenByReason": {
+              "null": 1651,
+              "open": 536,
+              "lineup": 85,
+              "throw": 9,
+              "post": 35,
+              "roam": 56,
+              "glance": 84,
+              "sound": 91,
+              "corner": 22,
+              "land": 11,
+              "enemy": 174,
+              "contact": 63,
+              "team": 53,
+              "rotate_threat": 122,
+              "spam": 13,
+              "cover": 32,
+              "death": 14,
+              "flash-dodge": 3
+            }
+          },
+          "arbiter": {
+            "liveTicks": 46332,
+            "byReason": {
+              "null": 13213,
+              "look": 21906,
+              "open": 4229,
+              "lineup": 674,
+              "nade": 4,
+              "throw": 68,
+              "post": 297,
+              "roam": 455,
+              "glance": 678,
+              "sound": 732,
+              "corner": 190,
+              "land": 90,
+              "enemy": 1390,
+              "contact": 506,
+              "team": 429,
+              "rotate_threat": 976,
+              "spam": 103,
+              "cover": 256,
+              "death": 112,
+              "flash-dodge": 24
+            },
+            "planAdopted": 21906,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 34304,
+            "aligned25ToFinal": 32442,
+            "planAdoptedTicks": 21277,
+            "aligned25WhenPlan": 18590,
+            "wallClose": 4018,
+            "wallMoving": 2935,
+            "wallStill": 1083,
+            "wallFinalClose": 802,
+            "liveBotTicks": 46332
+          }
+        },
+        "contacts": {
+          "total": 25,
+          "warned35": 24,
+          "side60": 1,
+          "missed60": 0,
+          "bySeen": 17,
+          "byHurt": 8
+        },
+        "teamOverlap": {
+          "totalPlanBots": 3183,
+          "dupPairs600": 386,
+          "uncoveredAtDup": 36,
+          "freshSameZone": 21,
+          "freshAdjVisible": 0,
+          "freshOtherZone": 0,
+          "nonFreshUncov": 15,
+          "oppTicks": 1262
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 1083,
+            "episodes": 71,
+            "totalDurTicks": 1083,
+            "avgDurTicks": 15.3,
+            "maxDurTicks": 513
+          },
+          "wallClose": {
+            "samples": 4018,
+            "episodes": 217,
+            "totalDurTicks": 4018,
+            "avgDurTicks": 18.5,
+            "maxDurTicks": 517
+          },
+          "dupAll": {
+            "samples": 386,
+            "episodes": 69,
+            "totalDurTicks": 3088,
+            "avgDurTicks": 44.8,
+            "maxDurTicks": 192
+          },
+          "directSpillWon": {
+            "samples": 495,
+            "episodes": 44,
+            "totalDurTicks": 3960,
+            "avgDurTicks": 90,
+            "maxDurTicks": 1280
+          },
+          "dupFreshSameZone": {
+            "samples": 21,
+            "episodes": 3,
+            "totalDurTicks": 168,
+            "avgDurTicks": 56,
+            "maxDurTicks": 88
+          },
+          "dupNonFreshUncov": {
+            "samples": 15,
+            "episodes": 2,
+            "totalDurTicks": 120,
+            "avgDurTicks": 60,
+            "maxDurTicks": 88
+          },
+          "farSpillWon": {
+            "samples": 2,
+            "episodes": 1,
+            "totalDurTicks": 16,
+            "avgDurTicks": 16,
+            "maxDurTicks": 16
+          },
+          "unjustifiedFarSpill": {
+            "samples": 2,
+            "episodes": 1,
+            "totalDurTicks": 16,
+            "avgDurTicks": 16,
+            "maxDurTicks": 16
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null,
+        "perf": {
+          "elapsedMs": 93237.1,
+          "msPerTick": 15.5395,
+          "ticksPerSec": 64.4
+        }
+      },
+      {
+        "seed": 123,
+        "ticksRun": 6000,
+        "finishedMatch": false,
+        "finalScore": {
+          "CT": 0,
+          "T": 0
+        },
+        "kills": 7,
+        "deaths": 7,
+        "roundsFinished": 0,
+        "spillover": {
+          "n": 312,
+          "thSum": 160.5933482266187,
+          "foeInZone": 50,
+          "foeInNbr": 239,
+          "closeKApplied": 7,
+          "closeDirectApplied": 120,
+          "wonPlan": 223,
+          "inRear": 20,
+          "direct": 282,
+          "farOnly": 23,
+          "proOnly": 7,
+          "farWon": 0,
+          "farWonFull": 0,
+          "farWonExcluded": 0,
+          "farWonEmerged": 0,
+          "directWon": 219,
+          "directWonFull": 219,
+          "directWonExcluded": 0,
+          "directWonEmerged": 60,
+          "emerged3s": 105,
+          "excludedWindows": 0
+        },
+        "planEff": {
+          "total": 1799,
+          "belKnown": 495,
+          "proactive": 1304,
+          "pickKnownStr": 0,
+          "closeKInPick": 248,
+          "closeDirectInPick": 130,
+          "emergedAll": 358,
+          "emergedKnown": 217,
+          "emergedProactive": 141,
+          "excludedWindows": 63
+        },
+        "basis": {
+          "realKnown": {
+            "total": 125,
+            "emerged3s": 98,
+            "excluded": 0
+          },
+          "diffusePrior": {
+            "total": 371,
+            "emerged3s": 120,
+            "excluded": 24
+          },
+          "justifiedDirectPreaim": {
+            "total": 266,
+            "emerged3s": 83,
+            "excluded": 0
+          },
+          "unjustifiedFarSpill": {
+            "total": 0,
+            "emerged3s": 0,
+            "excluded": 0,
+            "beatKnown": 0
+          },
+          "otherProactive": {
+            "total": 1037,
+            "emerged3s": 57,
+            "excluded": 39
+          },
+          "knownStrChoice": {
+            "total": 458
+          }
+        },
+        "layers": {
+          "plan": {
+            "total": 4066,
+            "zoneNum": 1862,
+            "knownStr": 458,
+            "posStr": 52,
+            "postStr": 360,
+            "otherStr": 119,
+            "none": 1215,
+            "adoptedByArbiter": 1574,
+            "facingAligned25AtSlice": 1272,
+            "overriddenByArbiter": 2492,
+            "overriddenByReason": {
+              "null": 1469,
+              "lineup": 12,
+              "throw": 10,
+              "open": 107,
+              "post": 54,
+              "corner": 41,
+              "glance": 51,
+              "sound": 149,
+              "team": 48,
+              "enemy": 189,
+              "contact": 273,
+              "rotate_threat": 39,
+              "death": 18,
+              "spam": 32
+            }
+          },
+          "arbiter": {
+            "liveTicks": 32571,
+            "byReason": {
+              "null": 11746,
+              "look": 12591,
+              "lineup": 91,
+              "nade": 5,
+              "throw": 85,
+              "open": 847,
+              "post": 436,
+              "corner": 341,
+              "glance": 436,
+              "sound": 1200,
+              "enemy": 1531,
+              "team": 378,
+              "contact": 2182,
+              "rotate_threat": 293,
+              "death": 147,
+              "spam": 262
+            },
+            "planAdopted": 12591,
+            "nullFinalLookReason": 0
+          },
+          "exec": {
+            "withFinal": 21394,
+            "aligned25ToFinal": 19818,
+            "planAdoptedTicks": 11951,
+            "aligned25WhenPlan": 10258,
+            "wallClose": 2117,
+            "wallMoving": 1928,
+            "wallStill": 189,
+            "wallFinalClose": 137,
+            "liveBotTicks": 32571
+          }
+        },
+        "contacts": {
+          "total": 40,
+          "warned35": 37,
+          "side60": 2,
+          "missed60": 1,
+          "bySeen": 21,
+          "byHurt": 19
+        },
+        "teamOverlap": {
+          "totalPlanBots": 1809,
+          "dupPairs600": 145,
+          "uncoveredAtDup": 0,
+          "freshSameZone": 0,
+          "freshAdjVisible": 0,
+          "freshOtherZone": 0,
+          "nonFreshUncov": 0,
+          "oppTicks": 1099
+        },
+        "episodes": {
+          "wallStill": {
+            "samples": 189,
+            "episodes": 30,
+            "totalDurTicks": 189,
+            "avgDurTicks": 6.3,
+            "maxDurTicks": 30
+          },
+          "wallClose": {
+            "samples": 2117,
+            "episodes": 174,
+            "totalDurTicks": 2117,
+            "avgDurTicks": 12.2,
+            "maxDurTicks": 67
+          },
+          "dupAll": {
+            "samples": 145,
+            "episodes": 15,
+            "totalDurTicks": 1160,
+            "avgDurTicks": 77.3,
+            "maxDurTicks": 232
+          },
+          "directSpillWon": {
+            "samples": 219,
+            "episodes": 11,
+            "totalDurTicks": 1752,
+            "avgDurTicks": 159.3,
+            "maxDurTicks": 992
+          }
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null,
+        "perf": {
+          "elapsedMs": 107655.6,
+          "msPerTick": 17.9426,
+          "ticksPerSec": 55.7
+        }
+      }
+    ]
+  }
+}

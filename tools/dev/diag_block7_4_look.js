@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 "use strict";
-// Расширенная сравнительная диагностика подсистемы взгляда (7.3 -> 7.4 -> 7.4.1).
-// Единая неинвазивная методика (readOnly bzOf): разделение 3 слоёв (plan / arbiter / exec),
-// фактический closeK, исключение неполных/межраундовых окон, учёт эпизодов и длительности,
-// классификация обоснованности по информации на момент t0 и переклассификация freshBoth.
-// Запуск: node tools/dev/diag_block7_4_look.js [--out=path.json] [--ticks=6000]
+// Единая неинвазивная сравнительная диагностика подсистемы взгляда (7.3 -> 7.4 -> 7.4.1 -> 7.4.2).
+// Использует readOnly bzOf, единый классификатор direct/far по версиям, точный подсчёт убийств/смертей,
+// полные окна в знаменателях, проверку реального farP >= 0.05, разделение freshSameZone/freshAdjVisible/freshOtherZone,
+// сцепку 3 слоёв (plan -> arbiter -> exec) и замер вычислительной стоимости.
+// Запуск: node tools/dev/diag_block7_4_look.js [--out=path.json] [--ticks=6000] [--core-dir=dist]
+//         [--maps=mirage,ancient] [--mirage-seeds=100,77,120] [--ancient-seeds=120,77,100,121,122,123] [--until-match-end]
 
 const fs = require("node:fs");
 const path = require("node:path");
@@ -15,15 +16,26 @@ const ROOT = path.resolve(__dirname, "..", "..");
 function parseArgs(argv) {
   let out = null;
   let ticks = 6000;
+  let coreDir = "dist";
+  let maps = ["mirage", "ancient"];
+  let mirageSeeds = [100, 77, 120];
+  let ancientSeeds = [120, 77, 100, 121, 122, 123];
+  let untilMatchEnd = false;
   for (const a of argv) {
     if (a.startsWith("--out=")) out = a.slice(6);
     else if (a.startsWith("--ticks=")) ticks = Math.max(1000, parseInt(a.slice(8), 10) || 6000);
+    else if (a.startsWith("--core-dir=")) coreDir = a.slice(11);
+    else if (a.startsWith("--maps=")) maps = a.slice(7).split(",").map(s => s.trim()).filter(Boolean);
+    else if (a.startsWith("--mirage-seeds=")) mirageSeeds = a.slice(15).split(",").map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
+    else if (a.startsWith("--ancient-seeds=")) ancientSeeds = a.slice(16).split(",").map(s => parseInt(s.trim(), 10)).filter(n => !isNaN(n));
+    else if (a === "--until-match-end") untilMatchEnd = true;
   }
-  return { out, ticks };
+  return { out, ticks, coreDir, maps, mirageSeeds, ancientSeeds, untilMatchEnd };
 }
 
-function loadCore(mapName) {
-  const src = fs.readFileSync(path.join(ROOT, "dist", `core-${mapName}.js`), "utf8");
+function loadCore(mapName, coreDir) {
+  const fullPath = path.isAbsolute(coreDir) ? path.join(coreDir, `core-${mapName}.js`) : path.join(ROOT, coreDir, `core-${mapName}.js`);
+  const src = fs.readFileSync(fullPath, "utf8");
   const ctx = {
     console, Math, Date, JSON, Array, Object, Number, String, Boolean, RegExp, Map, Set,
     Error, TypeError, RangeError, Float32Array, Float64Array, Int32Array, Uint8Array,
@@ -41,10 +53,11 @@ function loadCore(mapName) {
   return ctx.__ev;
 }
 
-function runMap(mapName, seeds, ticks) {
-  const ev = loadCore(mapName);
+function runMap(mapName, seeds, opts) {
+  const ev = loadCore(mapName, opts.coreDir);
   const perSeed = [];
   for (const seed of seeds) {
+    const t0Ns = process.hrtime.bigint();
     const r = ev(`(function(){
       freshMatch(${seed});
       LOOKDBG.on = true;
@@ -53,10 +66,33 @@ function runMap(mapName, seeds, ticks) {
       var roundByTick = [];
       var stateByTick = [];
       var prevSaw = {};
-      var kills = 0, prevKills = 0, roundsFinished = 0, prevRound = 1;
+      var prevAlive = {};
+      bots.forEach(function(o){ prevAlive[o.id] = !!o.alive; });
 
-      var spillover = { n: 0, thSum: 0, foeInZone: 0, foeInNbr: 0, closeKApplied: 0, closeDirectApplied: 0, wonPlan: 0, inRear: 0, direct: 0, farOnly: 0, farWon: 0, farWonEmerged: 0, directWon: 0, directWonEmerged: 0, emerged3s: 0, excludedWindows: 0, _pending: [], _pf: [], _pd: [] };
-      var planEff = { total: 0, belKnown: 0, proactive: 0, pickKnownStr: 0, closeKInPick: 0, closeDirectInPick: 0, emergedAll: 0, emergedKnown: 0, emergedProactive: 0, excludedWindows: 0, _pending: [] };
+      var m0 = typeof matchNum === "number" ? matchNum : 1;
+      var kills = 0, deaths = 0, roundsFinished = 0, prevRound = 1, lastScore = null, finishedMatch = false;
+      var killHookInstalled = false;
+      if(typeof simEvOn === "function"){
+        simEvOn("feedKill", function(ph){ if(ph === "in") kills++; });
+        killHookInstalled = true;
+      }
+
+      var spillover = {
+        n: 0, thSum: 0, foeInZone: 0, foeInNbr: 0,
+        closeKApplied: 0, closeDirectApplied: 0,
+        wonPlan: 0, inRear: 0,
+        direct: 0, farOnly: 0, proOnly: 0,
+        farWon: 0, farWonFull: 0, farWonExcluded: 0, farWonEmerged: 0,
+        directWon: 0, directWonFull: 0, directWonExcluded: 0, directWonEmerged: 0,
+        emerged3s: 0, excludedWindows: 0,
+        _pending: [], _pf: [], _pd: []
+      };
+      var planEff = {
+        total: 0, belKnown: 0, proactive: 0, pickKnownStr: 0,
+        closeKInPick: 0, closeDirectInPick: 0,
+        emergedAll: 0, emergedKnown: 0, emergedProactive: 0,
+        excludedWindows: 0, _pending: []
+      };
       var basis = {
         realKnown: { total: 0, emerged3s: 0, excluded: 0 },
         diffusePrior: { total: 0, emerged3s: 0, excluded: 0 },
@@ -66,12 +102,22 @@ function runMap(mapName, seeds, ticks) {
         knownStrChoice: { total: 0 }
       };
       var layers = {
-        plan: { total: 0, zoneNum: 0, knownStr: 0, posStr: 0, postStr: 0, otherStr: 0, none: 0 },
+        plan: {
+          total: 0, zoneNum: 0, knownStr: 0, posStr: 0, postStr: 0, otherStr: 0, none: 0,
+          adoptedByArbiter: 0, facingAligned25AtSlice: 0, overriddenByArbiter: 0, overriddenByReason: {}
+        },
         arbiter: { liveTicks: 0, byReason: {}, planAdopted: 0, nullFinalLookReason: 0 },
-        exec: { withFinal: 0, aligned25ToFinal: 0, planAdoptedTicks: 0, aligned25WhenPlan: 0, wallClose: 0, liveBotTicks: 0 }
+        exec: {
+          withFinal: 0, aligned25ToFinal: 0,
+          planAdoptedTicks: 0, aligned25WhenPlan: 0,
+          wallClose: 0, wallMoving: 0, wallStill: 0, wallFinalClose: 0, liveBotTicks: 0
+        }
       };
       var contacts = { total: 0, warned35: 0, side60: 0, missed60: 0, bySeen: 0, byHurt: 0 };
-      var teamOverlap = { totalPlanBots: 0, dupPairs600: 0, uncoveredAtDup: 0, freshSameZone: 0, freshOtherZone: 0, nonFreshUncov: 0, oppTicks: 0 };
+      var teamOverlap = {
+        totalPlanBots: 0, dupPairs600: 0, uncoveredAtDup: 0,
+        freshSameZone: 0, freshAdjVisible: 0, freshOtherZone: 0, nonFreshUncov: 0, oppTicks: 0
+      };
       var reg016c = { freezeBotsChecked: 0, leaksLd: 0, leaksArb: 0, leaksPlan: 0, leaksZones: 0 };
       var reg016d = { nullFinalLookReason: 0 };
       var m100t2005 = null;
@@ -88,7 +134,7 @@ function runMap(mapName, seeds, ticks) {
             var dur = cur.last - cur.start + stepMax;
             m.episodes++; m.totalDur += dur; if(dur > m.maxDur) m.maxDur = dur;
           }
-          m.active[key] = { start: tickNow, last: tickNow };
+          m.active[key] = { start: tickNow, last: tickNow, stepMaxSafe: stepMax };
         }
       }
       function epFlush(){
@@ -96,50 +142,119 @@ function runMap(mapName, seeds, ticks) {
         for(var bk in epTracker){
           var m = epTracker[bk];
           for(var k in m.active){
-            var cur = m.active[k], dur = cur.last - cur.start + cur.stepMaxSafe;
-            if(!cur.stepMaxSafe) dur = cur.last - cur.start + (bk === "wallClose" ? 1 : 8);
+            var cur = m.active[k], dur = cur.last - cur.start + (cur.stepMaxSafe || (bk.indexOf("wall") === 0 ? 1 : 8));
             m.episodes++; m.totalDur += dur; if(dur > m.maxDur) m.maxDur = dur;
           }
-          out[bk] = { samples: m.samples, episodes: m.episodes, totalDurTicks: m.totalDur, avgDurTicks: m.episodes ? +(m.totalDur / m.episodes).toFixed(1) : 0, maxDurTicks: m.maxDur };
+          out[bk] = {
+            samples: m.samples, episodes: m.episodes, totalDurTicks: m.totalDur,
+            avgDurTicks: m.episodes ? +(m.totalDur / m.episodes).toFixed(1) : 0,
+            maxDurTicks: m.maxDur
+          };
         }
         return out;
       }
 
-      // Проверка реальной свежести угрозы в самой зоне p1 (без ложного 2D-радиуса за стеной)
-      function isRealFreshInZone(b, zoneIdx){
-        if(zoneIdx < 0 || typeof threatKnownEnemies !== "function") return false;
+      // Классификация реальной свежести угрозы в зоне zoneIdx без 2D-пробития стен:
+      // "sameZone" | "adjVisible" (смежный портал <220 px и прямой hasLOS) | "otherZone"
+      function classifyRealFresh(b, zoneIdx){
+        if(zoneIdx < 0 || typeof threatKnownEnemies !== "function") return "otherZone";
         var list = threatKnownEnemies(b.team, {maxAge: 3*TICK_HZ, maxDist: 9000, includeSounds: false});
-        var cZ = BZ.cent[zoneIdx];
+        var cZ = BZ.cent[zoneIdx], adjHit = false;
         for(var li = 0; li < list.length; li++){
           var q = list[li];
           if(cZ && cZ.z != null && q.z != null && typeof navSameFloorZ === "function" && !navSameFloorZ(cZ.z, q.z, FLOOR_TIER_Z)) continue;
           var qz = bzOf(q.x, q.y, true, q.z);
-          if(qz === zoneIdx) return true;
-          if(BZ.nbr[zoneIdx] && BZ.nbr[zoneIdx].indexOf(qz) >= 0 && cZ && DM.hypot(q.x - cZ.x, q.y - cZ.y) < 220 && hasLOS(q.x, q.y, cZ.x, cZ.y, q.z, cZ.z)) return true;
+          if(qz === zoneIdx) return "sameZone";
+          if(BZ.nbr[zoneIdx] && BZ.nbr[zoneIdx].indexOf(qz) >= 0 && cZ && DM.hypot(q.x - cZ.x, q.y - cZ.y) < 220 && hasLOS(q.x, q.y, cZ.x, cZ.y, q.z, cZ.z)){
+            adjHit = true;
+          }
         }
-        return false;
+        return adjHit ? "adjVisible" : "otherZone";
       }
 
-      // Оценка прямого соседа (работает одинаково в 7.3 без directNbr и в 7.4/7.4.1)
-      function evalDirectNbr(team, pj, zd){
-        if(zd && zd.directNbr != null) return zd.directNbr;
-        if(!BZ.nbr[pj]) return 0;
-        var sum = 0;
-        for(var ni = 0; ni < BZ.nbr[pj].length; ni++){
-          var nn = BZ.nbr[pj][ni];
+      // Единый неинвазивный классификатор прямого (direct) и дальнего (far) перелива для ВСЕХ версий (7.3 .. 7.4.2)
+      function evalNbrUnified(team, j, zb){
+        if(!BZ.nbr[j] || !BZ.nbr[j].length) return { direct: 0, far: 0, total: 0 };
+        var W = bzWalk(), PW = PORTAL_W[team] || {};
+        var mateZ = {}, mateZs = [];
+        for(var mi = 0; mi < bots.length; mi++){
+          var mo = bots[mi];
+          if(!mo.alive || mo.team !== team) continue;
+          var mz = bzOf(mo.x, mo.y, true, mo.z);
+          if(mz >= 0 && !mateZ[mz]){ mateZ[mz] = 1; mateZs.push(mz); }
+        }
+        var farW = (LOOK.farNbrW != null) ? LOOK.farNbrW : 0.27;
+        var farMax = (LOOK.farNbrMax != null) ? LOOK.farNbrMax : 0.35;
+        var leadSec = (LOOK.emergeLeadSec != null) ? LOOK.emergeLeadSec : 2.5;
+        var bestByK = {};
+        for(var ni = 0; ni < BZ.nbr[j].length; ni++){
+          var nn = BZ.nbr[j][ni];
+          if(nn === zb) continue;
           if(typeof reachPossible === "function" && !reachPossible(team, nn)) continue;
-          sum += (beliefZoneKnown(team, nn) || 0) * LOOK.nbrW;
+          var nnMate = !!mateZ[nn];
+          var pWatchK = PW[j+","+nn] ? LOOK.watchedNbr : 1;
+          for(var k = 0; k < W.length; k++){
+            if(k === j || k === zb) continue;
+            var dn = W[k][nn]; if(!(dn < W[k][j])) continue;
+            if(k !== nn && typeof reachPossible === "function" && !reachPossible(team, k)) continue;
+            var bk = beliefZoneKnown(team, k); if(!(bk > 0)) continue;
+            var isDir = (k === nn);
+            var dEff = isDir ? 0 : (dn + 0.40 * W[nn][j]);
+            var onWayMate = !nnMate && mateZs.some(function(u){ return u !== j && u !== zb && W[k][u] + W[u][nn] <= dn + 24; });
+            var seen = !isDir && BZ.nbr[nn].some(function(p){ return (PW[p+","+nn] || mateZ[p]) && W[k][p] + W[p][nn] <= dn + 1; });
+            var mK = pWatchK * (nnMate ? LOOK.mateThere : ((seen || onWayMate) ? LOOK.watchedNbr : 1));
+            var cVal = (isDir ? LOOK.nbrW : farW) * bk * DM.exp(-dEff / LOOK.nearPx) * mK;
+            var prev = bestByK[k];
+            if(!prev || cVal > prev.val || (cVal === prev.val && nn < prev.nn)){
+              bestByK[k] = { val: cVal, nn: nn, direct: isDir };
+            }
+          }
         }
-        return sum;
+        var direct = 0, farRaw = 0;
+        for(var ks in bestByK){
+          var e = bestByK[ks];
+          if(e.direct) direct += e.val; else farRaw += e.val;
+        }
+        var farCapped = farRaw > 0 ? farMax * (1 - DM.exp(-farRaw / farMax)) : 0;
+        var R = REACH[team];
+        var reachNow = typeof reachPossible === "function" ? reachPossible(team, j) : true;
+        var etaSec = (R && isFinite(R[j])) ? Math.max(0, (R[j] - tick) / TICK_HZ) : Infinity;
+        var u = reachNow ? 1 : (etaSec < leadSec ? (1 - etaSec / leadSec) : 0);
+        var directOut = direct * (reachNow ? 1 : (u * (0.5 + 0.5 * u)));
+        var farOut = farCapped * (reachNow ? 1 : (u * u * 0.5));
+        return { direct: directOut, far: farOut, total: directOut + farOut };
       }
 
-      var maxTickSeen = 0;
-      for(var i = 0; i < ${ticks}; i++){
+      var maxTickSeen = 0, ticksRun = 0, totalBotKillsBeforeReset = 0;
+      for(var i = 0; i < ${opts.ticks}; i++){
+        var prevMatch = typeof matchNum === "number" ? matchNum : m0;
+        var prevScoreStr = typeof score !== "undefined" && score ? (score.CT + ":" + score.T) : null;
+        var prevSumKills = 0;
+        for(var ki0 = 0; ki0 < bots.length; ki0++) prevSumKills += (bots[ki0].kills || 0);
+
         stepTick();
+        ticksRun++;
+
+        var curMatch = typeof matchNum === "number" ? matchNum : m0;
+        if(curMatch !== prevMatch){
+          finishedMatch = true;
+          if(${opts.untilMatchEnd ? "true" : "false"}) break;
+          totalBotKillsBeforeReset += prevSumKills;
+          bots.forEach(function(o){ prevAlive[o.id] = !!o.alive; });
+          prevSaw = {};
+          continue;
+        }
+        if(typeof score !== "undefined" && score) lastScore = { CT: score.CT, T: score.T };
+
         var t = tick;
         if(t > maxTickSeen) maxTickSeen = t;
         if(roundNum > prevRound){ roundsFinished += (roundNum - prevRound); prevRound = roundNum; }
-        if(killfeed.length > prevKills){ kills += (killfeed.length - prevKills); prevKills = killfeed.length; }
+
+        for(var di0 = 0; di0 < bots.length; di0++){
+          var db = bots[di0];
+          if(prevAlive[db.id] && !db.alive && (roundState === "live" || roundState === "ending")) deaths++;
+          prevAlive[db.id] = !!db.alive;
+        }
 
         var ez = { T: {}, CT: {} };
         for(var bi = 0; bi < bots.length; bi++){
@@ -178,7 +293,7 @@ function runMap(mapName, seeds, ticks) {
           var foeMap = ez[foeTeam];
           var zb = bzOf(b.x, b.y, true, b.z);
 
-          // Слой 2 (финальный арбитр) и Слой 3 (исполнение) — каждый live-тик
+          // Слой 2 (арбитр) и Слой 3 (исполнение) — каждый live-тик
           layers.arbiter.liveTicks++;
           var rf = b._ld ? (b._ld.reasonFinal || "null") : (b.lookReason || "null");
           layers.arbiter.byReason[rf] = (layers.arbiter.byReason[rf] || 0) + 1;
@@ -190,10 +305,12 @@ function runMap(mapName, seeds, ticks) {
 
           if(b.facing != null && typeof lookWallClose === "function"){
             var lookPt = (b._ld && b._ld.final) ? b._ld.final : b.lookTarget;
+            var finClose = false;
             if(lookPt && lookPt.x != null && lookPt.y != null){
               layers.exec.withFinal++;
               var wantA = DM.atan2(lookPt.y - b.y, lookPt.x - b.x);
               if(Math.abs(DM.wrapPi(b.facing - wantA)) <= 0.45) layers.exec.aligned25ToFinal++;
+              finClose = lookWallClose(b, lookPt);
             }
             if(rf === "look" && b._lkPt && b._lkPt.x != null){
               layers.exec.planAdoptedTicks++;
@@ -203,12 +320,18 @@ function runMap(mapName, seeds, ticks) {
             var aheadPt = { x: b.x + DM.cos(b.facing) * 120, y: b.y + DM.sin(b.facing) * 120 };
             if(!b._sawEnemy && lookWallClose(b, aheadPt)){
               layers.exec.wallClose++;
+              var isMv = (b.curSpeed || 0) > 15;
+              if(isMv) layers.exec.wallMoving++; else {
+                layers.exec.wallStill++;
+                epRec("wallStill", b.id + ":" + roundNum, t, 1);
+              }
+              if(finClose) layers.exec.wallFinalClose++;
               epRec("wallClose", b.id + ":" + roundNum, t, 1);
             }
             layers.exec.liveBotTicks++;
           }
 
-          // Контакты (первое обнаружение врага или получение выстрела)
+          // Контакты
           var wasSaw = !!prevSaw[b.id];
           var nowSaw = !!b._sawEnemy;
           var newHurt = b._hurtT === t && b._hurtSrc !== "молотов" && b._hurtSrc !== "зажигательная" && b._hurtFrom && b._hurtFrom.x != null;
@@ -226,7 +349,7 @@ function runMap(mapName, seeds, ticks) {
           }
           prevSaw[b.id] = nowSaw;
 
-          // Слой 1 (план взгляда каждые 8 тиков)
+          // Слой 1 (план взгляда каждые 8 тиков) + явная сцепка со Слоем 2/3 на этом тике
           if(t % LOOK.planTicks === 0 && b._ldZones && zb >= 0){
             var D = b._ldZones;
             var ED = typeof enemySpawnDist === "function" ? enemySpawnDist(b.team) : null;
@@ -242,7 +365,6 @@ function runMap(mapName, seeds, ticks) {
               }
             }
 
-            // Инвентаризация выбора плана
             layers.plan.total++;
             if(pickJ == null) layers.plan.none++;
             else if(typeof pickJ === "number") layers.plan.zoneNum++;
@@ -251,11 +373,19 @@ function runMap(mapName, seeds, ticks) {
             else if(String(pickJ).indexOf("post") === 0) layers.plan.postStr++;
             else layers.plan.otherStr++;
 
-            if(pickJ === "known"){
-              basis.knownStrChoice.total++;
+            if(rf === "look"){
+              layers.plan.adoptedByArbiter++;
+              if(b.facing != null && b._lkPt && b._lkPt.x != null){
+                var sliceAng = DM.atan2(b._lkPt.y - b.y, b._lkPt.x - b.x);
+                if(Math.abs(DM.wrapPi(b.facing - sliceAng)) <= 0.45) layers.plan.facingAligned25AtSlice++;
+              }
+            } else {
+              layers.plan.overriddenByArbiter++;
+              layers.plan.overriddenByReason[rf] = (layers.plan.overriddenByReason[rf] || 0) + 1;
             }
 
-            // Проверяем, есть ли в cands сильный известный кандидат
+            if(pickJ === "known") basis.knownStrChoice.total++;
+
             var knCand = cands.filter(function(c){ return c.j === "known" && !c.dead; })[0] || null;
             var hasStrongKnown = !!(knCand && knCand.sc > 0.05);
             var BL = kvLast(b.team);
@@ -278,8 +408,9 @@ function runMap(mapName, seeds, ticks) {
                 var czCand = candByZone[j];
                 var hasCloseK = !!(czCand && czCand.f && czCand.f.some(function(it){ return it[0] === "близко"; }));
                 var hasCloseDir = !!(czCand && czCand.f && czCand.f.some(function(it){ return it[0] === "близкий выход"; }));
-                var dirNbr = evalDirectNbr(b.team, j, zd);
-                var isDir = dirNbr >= 0.05;
+                var uInfo = evalNbrUnified(b.team, j, zb);
+                var isDir = uInfo.direct >= 0.05;
+                var isFar = !isDir && uInfo.far >= 0.05;
                 var won = (pickJ === j || pickJ === 1000 + j);
 
                 spillover.n++;
@@ -288,19 +419,22 @@ function runMap(mapName, seeds, ticks) {
                 if(BZ.nbr[j] && BZ.nbr[j].some(function(nn){ return !!foeMap[nn]; })) spillover.foeInNbr++;
                 if(hasCloseK) spillover.closeKApplied++;
                 if(hasCloseDir) spillover.closeDirectApplied++;
-                if(isDir) spillover.direct++; else spillover.farOnly++;
+                if(isDir) spillover.direct++;
+                else if(isFar) spillover.farOnly++;
+                else spillover.proOnly++;
+
                 if(won){
                   spillover.wonPlan++;
                   if(isDir){
                     spillover.directWon++;
                     epRec("directSpillWon", b.id + ":" + roundNum + ":" + j, t, 8);
                     spillover._pd.push({ t0: t, t1: t + T_WIN, r0: roundNum, foeTeam: foeTeam, j: j });
-                  } else {
+                  } else if(isFar){
                     spillover.farWon++;
                     epRec("farSpillWon", b.id + ":" + roundNum + ":" + j, t, 8);
                     spillover._pf.push({ t0: t, t1: t + T_WIN, r0: roundNum, foeTeam: foeTeam, j: j });
                   }
-                  if(hasStrongKnown || hasRealZoneInCands) epRec("spillBeatKnown", b.id + ":" + roundNum + ":" + j, t, 8);
+                  if(isFar && (hasStrongKnown || hasRealZoneInCands)) epRec("spillBeatKnown", b.id + ":" + roundNum + ":" + j, t, 8);
                 }
                 if(ED && ED[j] > ED[zb] + LOOK.rearMargin) spillover.inRear++;
                 spillover._pending.push({ t0: t, t1: t + T_WIN, r0: roundNum, foeTeam: foeTeam, j: j });
@@ -316,7 +450,9 @@ function runMap(mapName, seeds, ticks) {
                 var hasRealP = !!realZoneMap[pj];
                 var reachNowP = dzP && dzP.reach != null ? !!dzP.reach : (typeof reachPossible === "function" ? reachPossible(b.team, pj) : true);
                 var etaP = dzP && dzP.eta != null ? dzP.eta : (REACH[b.team] && isFinite(REACH[b.team][pj]) ? Math.max(0, (REACH[b.team][pj] - t) / TICK_HZ) : 999);
-                var dirP = evalDirectNbr(b.team, pj, dzP);
+                var uP = evalNbrUnified(b.team, pj, zb);
+                var dirP = uP.direct;
+                var farP = uP.far;
                 var thP = dzP ? (dzP.th || 0) : 0;
 
                 if(pickCand.f && pickCand.f.some(function(it){ return it[0] === "близко"; })) planEff.closeKInPick++;
@@ -327,7 +463,7 @@ function runMap(mapName, seeds, ticks) {
                 if(hasRealP) basisCat = "realKnown";
                 else if(isKnown) basisCat = "diffusePrior";
                 else if(dirP >= 0.05 && reachNowP) basisCat = "justifiedDirectPreaim";
-                else if(belP < 0.01 && dirP < 0.05 && (thP >= 0.25 || (!reachNowP && etaP > 0.25 && thP >= 0.20))){
+                else if(belP < 0.01 && dirP < 0.05 && farP >= 0.05 && (thP >= 0.25 || (!reachNowP && etaP > 0.25 && thP >= 0.20))){
                   basisCat = "unjustifiedFarSpill";
                   if(hasStrongKnown || hasRealZoneInCands) beatKnFlag = true;
                   epRec("unjustifiedFarSpill", b.id + ":" + roundNum + ":" + pj, t, 8);
@@ -385,9 +521,13 @@ function runMap(mapName, seeds, ticks) {
                       teamOverlap.nonFreshUncov++;
                       epRec("dupNonFreshUncov", pairKey, t, 8);
                     } else {
-                      if(isRealFreshInZone(b1, p1) && isRealFreshInZone(b2, p1)){
+                      var f1 = classifyRealFresh(b1, p1), f2 = classifyRealFresh(b2, p1);
+                      if(f1 === "sameZone" && f2 === "sameZone"){
                         teamOverlap.freshSameZone++;
                         epRec("dupFreshSameZone", pairKey, t, 8);
+                      } else if((f1 === "sameZone" || f1 === "adjVisible") && (f2 === "sameZone" || f2 === "adjVisible")){
+                        teamOverlap.freshAdjVisible++;
+                        epRec("dupFreshAdjVisible", pairKey, t, 8);
                       } else {
                         teamOverlap.freshOtherZone++;
                         epRec("dupFreshOtherZone", pairKey, t, 8);
@@ -434,7 +574,12 @@ function runMap(mapName, seeds, ticks) {
         }
       }
 
-      // Проверка полного окна (исключаем обрезанные хвостом симуляции или переходом между раундами)
+      if(!killHookInstalled){
+        var curSumKills = 0;
+        for(var ki1 = 0; ki1 < bots.length; ki1++) curSumKills += (bots[ki1].kills || 0);
+        kills = totalBotKillsBeforeReset + curSumKills;
+      }
+
       function isFullWindow(t0, t1, r0){
         if(t1 > maxTickSeen) return false;
         for(var tt = t0 + 1; tt <= t1; tt++){
@@ -456,8 +601,8 @@ function runMap(mapName, seeds, ticks) {
       }
 
       checkEmerged(spillover._pending, function(q, hit){ if(hit) spillover.emerged3s++; }, function(){ spillover.excludedWindows++; });
-      checkEmerged(spillover._pd, function(q, hit){ if(hit) spillover.directWonEmerged++; }, null);
-      checkEmerged(spillover._pf, function(q, hit){ if(hit) spillover.farWonEmerged++; }, null);
+      checkEmerged(spillover._pd, function(q, hit){ spillover.directWonFull++; if(hit) spillover.directWonEmerged++; }, function(){ spillover.directWonExcluded++; });
+      checkEmerged(spillover._pf, function(q, hit){ spillover.farWonFull++; if(hit) spillover.farWonEmerged++; }, function(){ spillover.farWonExcluded++; });
       delete spillover._pending; delete spillover._pd; delete spillover._pf;
 
       checkEmerged(planEff._pending, function(q, hit){
@@ -478,11 +623,17 @@ function runMap(mapName, seeds, ticks) {
       delete planEff._pending;
 
       return {
-        seed: ${seed}, kills, roundsFinished,
+        seed: ${seed}, ticksRun, finishedMatch, finalScore: lastScore, kills, deaths, roundsFinished,
         spillover, planEff, basis, layers, contacts, teamOverlap,
         episodes: epFlush(), reg016c, reg016d, m100t2005
       };
     })()`);
+    const elapsedMs = Number(process.hrtime.bigint() - t0Ns) / 1e6;
+    r.perf = {
+      elapsedMs: +elapsedMs.toFixed(1),
+      msPerTick: +(elapsedMs / Math.max(1, r.ticksRun)).toFixed(4),
+      ticksPerSec: +((r.ticksRun * 1000) / Math.max(1e-6, elapsedMs)).toFixed(1)
+    };
     perSeed.push(r);
   }
   return perSeed;
@@ -490,8 +641,14 @@ function runMap(mapName, seeds, ticks) {
 
 function agg(list) {
   const sum = {
-    kills: 0, roundsFinished: 0,
-    spillover: { n: 0, thSum: 0, foeInZone: 0, foeInNbr: 0, closeKApplied: 0, closeDirectApplied: 0, wonPlan: 0, inRear: 0, direct: 0, farOnly: 0, farWon: 0, farWonEmerged: 0, directWon: 0, directWonEmerged: 0, emerged3s: 0, excludedWindows: 0 },
+    kills: 0, deaths: 0, roundsFinished: 0, ticksRun: 0, elapsedMs: 0,
+    spillover: {
+      n: 0, thSum: 0, foeInZone: 0, foeInNbr: 0, closeKApplied: 0, closeDirectApplied: 0,
+      wonPlan: 0, inRear: 0, direct: 0, farOnly: 0, proOnly: 0,
+      farWon: 0, farWonFull: 0, farWonExcluded: 0, farWonEmerged: 0,
+      directWon: 0, directWonFull: 0, directWonExcluded: 0, directWonEmerged: 0,
+      emerged3s: 0, excludedWindows: 0
+    },
     planEff: { total: 0, belKnown: 0, proactive: 0, pickKnownStr: 0, closeKInPick: 0, closeDirectInPick: 0, emergedAll: 0, emergedKnown: 0, emergedProactive: 0, excludedWindows: 0 },
     basis: {
       realKnown: { total: 0, emerged3s: 0, excluded: 0 },
@@ -502,28 +659,35 @@ function agg(list) {
       knownStrChoice: { total: 0 }
     },
     layers: {
-      plan: { total: 0, zoneNum: 0, knownStr: 0, posStr: 0, postStr: 0, otherStr: 0, none: 0 },
+      plan: { total: 0, zoneNum: 0, knownStr: 0, posStr: 0, postStr: 0, otherStr: 0, none: 0, adoptedByArbiter: 0, facingAligned25AtSlice: 0, overriddenByArbiter: 0, overriddenByReason: {} },
       arbiter: { liveTicks: 0, byReason: {}, planAdopted: 0, nullFinalLookReason: 0 },
-      exec: { withFinal: 0, aligned25ToFinal: 0, planAdoptedTicks: 0, aligned25WhenPlan: 0, wallClose: 0, liveBotTicks: 0 }
+      exec: { withFinal: 0, aligned25ToFinal: 0, planAdoptedTicks: 0, aligned25WhenPlan: 0, wallClose: 0, wallMoving: 0, wallStill: 0, wallFinalClose: 0, liveBotTicks: 0 }
     },
     contacts: { total: 0, warned35: 0, side60: 0, missed60: 0, bySeen: 0, byHurt: 0 },
-    teamOverlap: { totalPlanBots: 0, dupPairs600: 0, uncoveredAtDup: 0, freshSameZone: 0, freshOtherZone: 0, nonFreshUncov: 0, oppTicks: 0 },
+    teamOverlap: { totalPlanBots: 0, dupPairs600: 0, uncoveredAtDup: 0, freshSameZone: 0, freshAdjVisible: 0, freshOtherZone: 0, nonFreshUncov: 0, oppTicks: 0 },
     episodes: {},
     reg016c: { freezeBotsChecked: 0, leaksLd: 0, leaksArb: 0, leaksPlan: 0, leaksZones: 0 },
     reg016d: { nullFinalLookReason: 0 }
   };
   for (const r of list) {
     sum.kills += r.kills || 0;
+    sum.deaths += r.deaths || 0;
     sum.roundsFinished += r.roundsFinished || 0;
+    sum.ticksRun += r.ticksRun || 0;
+    sum.elapsedMs = +(sum.elapsedMs + (r.perf?.elapsedMs || 0)).toFixed(1);
     for (const grp of ["spillover", "planEff", "contacts", "teamOverlap", "reg016c", "reg016d"]) {
       for (const k of Object.keys(sum[grp])) sum[grp][k] += (r[grp][k] || 0);
     }
     for (const bk of Object.keys(sum.basis)) {
       for (const k of Object.keys(sum.basis[bk])) sum.basis[bk][k] += (r.basis[bk][k] || 0);
     }
-    for (const lk of ["plan", "exec"]) {
-      for (const k of Object.keys(sum.layers[lk])) sum.layers[lk][k] += (r.layers[lk][k] || 0);
+    for (const k of Object.keys(sum.layers.plan)) {
+      if (k !== "overriddenByReason") sum.layers.plan[k] += (r.layers.plan[k] || 0);
     }
+    for (const rk of Object.keys(r.layers.plan.overriddenByReason || {})) {
+      sum.layers.plan.overriddenByReason[rk] = (sum.layers.plan.overriddenByReason[rk] || 0) + r.layers.plan.overriddenByReason[rk];
+    }
+    for (const k of Object.keys(sum.layers.exec)) sum.layers.exec[k] += (r.layers.exec[k] || 0);
     sum.layers.arbiter.liveTicks += r.layers.arbiter.liveTicks || 0;
     sum.layers.arbiter.planAdopted += r.layers.arbiter.planAdopted || 0;
     sum.layers.arbiter.nullFinalLookReason += r.layers.arbiter.nullFinalLookReason || 0;
@@ -543,26 +707,33 @@ function agg(list) {
   return {
     counts: sum,
     rates: {
+      msPerTick: +(sum.elapsedMs / Math.max(1, sum.ticksRun)).toFixed(4),
       spillAvgTh: sum.spillover.n ? +(sum.spillover.thSum / sum.spillover.n).toFixed(3) : 0,
       spillFoeInZonePct: pct(sum.spillover.foeInZone, sum.spillover.n),
       spillEmerged3sPct: pct(sum.spillover.emerged3s, fullSpill),
       farSpillPct: pct(sum.spillover.farOnly, sum.spillover.n),
-      farWonEmergedPct: pct(sum.spillover.farWonEmerged, sum.spillover.farWon),
+      farWonEmergedPct: pct(sum.spillover.farWonEmerged, sum.spillover.farWonFull),
+      directWonEmergedPct: pct(sum.spillover.directWonEmerged, sum.spillover.directWonFull),
       planEmergedAllPct: pct(sum.planEff.emergedAll, sum.planEff.total),
       planEmergedKnownPct: pct(sum.planEff.emergedKnown, sum.planEff.belKnown),
       planEmergedProactivePct: pct(sum.planEff.emergedProactive, sum.planEff.proactive),
       realKnownEmergedPct: pct(sum.basis.realKnown.emerged3s, sum.basis.realKnown.total),
       justifiedPreaimEmergedPct: pct(sum.basis.justifiedDirectPreaim.emerged3s, sum.basis.justifiedDirectPreaim.total),
       unjustifiedFarSpillPct: pct(sum.basis.unjustifiedFarSpill.total, sum.planEff.total),
+      planAdoptedAtSlicePct: pct(sum.layers.plan.adoptedByArbiter, sum.layers.plan.total),
+      planFacingAligned25AtSlicePct: pct(sum.layers.plan.facingAligned25AtSlice, sum.layers.plan.adoptedByArbiter),
       planAdoptedByArbiterPct: pct(sum.layers.arbiter.planAdopted, sum.layers.arbiter.liveTicks),
       facingAligned25Pct: pct(sum.layers.exec.aligned25ToFinal, sum.layers.exec.withFinal),
       facingAligned25WhenPlanPct: pct(sum.layers.exec.aligned25WhenPlan, sum.layers.exec.planAdoptedTicks),
       facingWallClosePct: pct(sum.layers.exec.wallClose, sum.layers.exec.liveBotTicks),
+      facingWallStillPct: pct(sum.layers.exec.wallStill, sum.layers.exec.liveBotTicks),
       contactWarned35Pct: pct(sum.contacts.warned35, sum.contacts.total),
       contactSide60Pct: pct(sum.contacts.side60, sum.contacts.total),
       contactMissed60Pct: pct(sum.contacts.missed60, sum.contacts.total),
       dupUncoveredPct: pct(sum.teamOverlap.uncoveredAtDup, sum.teamOverlap.dupPairs600),
       dupNonFreshUncovPct: pct(sum.teamOverlap.nonFreshUncov, sum.teamOverlap.dupPairs600),
+      dupFreshSameZonePct: pct(sum.teamOverlap.freshSameZone, sum.teamOverlap.dupPairs600),
+      dupFreshAdjVisiblePct: pct(sum.teamOverlap.freshAdjVisible, sum.teamOverlap.dupPairs600),
       dupFreshOtherZonePct: pct(sum.teamOverlap.freshOtherZone, sum.teamOverlap.dupPairs600)
     },
     seeds: list
@@ -570,13 +741,19 @@ function agg(list) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const mirageSeeds = runMap("mirage", [100, 77, 120], args.ticks);
-const ancientSeeds = runMap("ancient", [120, 77, 100, 121, 122, 123], args.ticks);
 const report = {
   ticksPerSeed: args.ticks,
-  mirage: agg(mirageSeeds),
-  ancient: agg(ancientSeeds)
+  untilMatchEnd: args.untilMatchEnd,
+  coreDir: args.coreDir
 };
+if (args.maps.includes("mirage")) {
+  const mirageSeeds = runMap("mirage", args.mirageSeeds, args);
+  report.mirage = agg(mirageSeeds);
+}
+if (args.maps.includes("ancient")) {
+  const ancientSeeds = runMap("ancient", args.ancientSeeds, args);
+  report.ancient = agg(ancientSeeds);
+}
 
 if (args.out) {
   const outAbs = path.resolve(ROOT, args.out);
@@ -584,9 +761,12 @@ if (args.out) {
   fs.writeFileSync(outAbs, JSON.stringify(report, null, 2), "utf8");
   console.log("Saved:", outAbs);
 }
-console.log("MIRAGE RATES:", JSON.stringify(report.mirage.rates));
-console.log("MIRAGE BASIS:", JSON.stringify(report.mirage.counts.basis), "OVERLAP:", JSON.stringify(report.mirage.counts.teamOverlap));
-console.log("ANCIENT RATES:", JSON.stringify(report.ancient.rates));
-console.log("ANCIENT BASIS:", JSON.stringify(report.ancient.counts.basis), "OVERLAP:", JSON.stringify(report.ancient.counts.teamOverlap));
-const t2005 = mirageSeeds.find(s => s.seed === 100)?.m100t2005;
-if (t2005) console.log("Mirage#100 t=2005 T3 pick:", JSON.stringify(t2005.pick), "zones:", JSON.stringify(t2005.zones));
+for (const m of args.maps) {
+  if (!report[m]) continue;
+  console.log(`${m.toUpperCase()} K/D=${report[m].counts.kills}/${report[m].counts.deaths} RATES:`, JSON.stringify(report[m].rates));
+  console.log(`${m.toUpperCase()} BASIS:`, JSON.stringify(report[m].counts.basis), "OVERLAP:", JSON.stringify(report[m].counts.teamOverlap));
+  if (m === "mirage") {
+    const t2005 = report[m].seeds.find(s => s.seed === 100)?.m100t2005;
+    if (t2005) console.log("Mirage#100 t=2005 T3 pick:", JSON.stringify(t2005.pick), "zones:", JSON.stringify(t2005.zones));
+  }
+}

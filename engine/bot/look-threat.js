@@ -318,7 +318,7 @@ function _nbrTeamCtx(team){
 // с разделением прямого соседнего выхода (direct, k === nn) и многошагового перелива, а также учётом ETA до зоны j (emergeLeadSec).
 function nbrThreatInfo(team, j, zb, skipVis){
   var W = bzWalk(), PW = PORTAL_W[team] || {}, mc = _nbrTeamCtx(team), mateZ = mc.mateZ, mateZs = mc.mateZs;
-  var bestByK = {}, nnTotals = {};
+  var bestByK = {}, nnDir = {}, nnFar = {};
   BZ.nbr[j].forEach(function(nn){
     if(nn === zb) return;
     if(!reachPossible(team, nn)) return;
@@ -338,16 +338,14 @@ function nbrThreatInfo(team, j, zb, skipVis){
       var wBase = isDir ? LOOK.nbrW : LOOK.farNbrW;
       var cVal = wBase * bk * DM.exp(-dEff / LOOK.nearPx) * mK;
       var prev = bestByK[k];
-      if(!prev || cVal > prev.val) bestByK[k] = { val: cVal, nn: nn, direct: isDir };
+      if(!prev || cVal > prev.val || (cVal === prev.val && nn < prev.nn)) bestByK[k] = { val: cVal, nn: nn, direct: isDir };
     }
   });
-  var direct = 0, farRaw = 0, nBest = -1, nVal = 0;
+  var direct = 0, farRaw = 0;
   for(var ks in bestByK){
     var e = bestByK[ks];
-    if(e.direct) direct += e.val;
-    else farRaw += e.val;
-    nnTotals[e.nn] = (nnTotals[e.nn] || 0) + e.val;
-    if(nnTotals[e.nn] > nVal){ nVal = nnTotals[e.nn]; nBest = e.nn; }
+    if(e.direct){ direct += e.val; nnDir[e.nn] = (nnDir[e.nn] || 0) + e.val; }
+    else { farRaw += e.val; nnFar[e.nn] = (nnFar[e.nn] || 0) + e.val; }
   }
   var farCapped = farRaw > 0 ? LOOK.farNbrMax * (1 - DM.exp(-farRaw / LOOK.farNbrMax)) : 0;
   var R = REACH[team];
@@ -359,9 +357,19 @@ function nbrThreatInfo(team, j, zb, skipVis){
   var directOut = direct * directEtaK;
   var farOut = farCapped * farEtaK;
   var totalOut = directOut + farOut;
-  var rawSum = direct + farRaw;
-  var nValOut = rawSum > 0 ? nVal * (totalOut / rawSum) : 0;
-  return { total: totalOut, direct: directOut, far: farOut, nBest: nBest, nVal: nValOut, reachNow: reachNow, etaSec: etaSec };
+  var farScale = farRaw > 0 ? (farOut / farRaw) : 0;
+  var nBest = -1, nVal = 0, seenNn = {};
+  for(var ni0 = 0; ni0 < BZ.nbr[j].length; ni0++){
+    var nn0 = BZ.nbr[j][ni0];
+    if(seenNn[nn0]) continue;
+    seenNn[nn0] = 1;
+    var vNn = (nnDir[nn0] || 0) * directEtaK + (nnFar[nn0] || 0) * farScale;
+    if(vNn > nVal || (vNn === nVal && vNn > 0 && (nBest < 0 || nn0 < nBest))){
+      nVal = vNn;
+      nBest = nn0;
+    }
+  }
+  return { total: totalOut, direct: directOut, far: farOut, nBest: nBest, nVal: nVal, reachNow: reachNow, etaSec: etaSec };
 }
 // (отметка владельца 18.11, м33 р1: «у игроков 5 и 7 растёт угроза в Jungle, когда там тиммейты») враг из зоны k входит в nn через соседа p
 // (последний шаг его пути: W[k][p] + W[p][nn] = W[k][nn]); этот проход видит свой (PORTAL_W — как у входа в зону бота) — встретит его первым:

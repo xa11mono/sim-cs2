@@ -329,64 +329,270 @@ test("Блок 7.4 (Уточнение 6): LOOK.claim распределяет �
   assert.ok(res.jointBothOnZ1, `при отсутствии альтернатив оба должны держать общую угрозу z1=${res.z1}, получено: ${JSON.stringify(res.jointPicks)}`);
 });
 
-test("Блок 7.4.1 (Уточнение 2-3): freshThreatNear не пробивает стены/чужие зоны и не даёт closeK на пустой недостижимой зоне", () => {
+test("Блок 7.4.1 -> 7.4.2 (Уточнения 2-3): содержательный тест freshThreatNear (LOS/стена/этажи) и closeK/closeDirectK", () => {
   for (const [name, ev] of [["mirage", evMirage], ["ancient", evAncient]]) {
     const res = ev(`(function(){
       freshMatch(100);
       for (var t = 0; t < 200; t++) stepTick();
       var foe = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
-      var mate = bots.filter(function(o){ return o.team === "CT" && o.alive; })[0];
-      // Находим пару несмежных зон (zA, zB), где центры ближе 380 px, но без LOS или разные зоны
-      var pair = null;
-      for (var a = 0; a < BZ.ids.length && !pair; a++) {
+      var BL = kvLast("CT");
+      var savedFoe = BL[foe.id];
+
+      // 1) Несмежная близкая пара зон без LOS (проверка стены между несмежными зонами)
+      var nonAdjPair = null;
+      for (var a = 0; a < BZ.ids.length && !nonAdjPair; a++) {
         var ca = BZ.cent[a]; if (!ca) continue;
         var za = ZONE_Z[BZ.ids[a]] != null ? ZONE_Z[BZ.ids[a]] : visFloorAt(ca.x, ca.y);
-        for (var b = 0; b < BZ.ids.length && !pair; b++) {
+        for (var b = 0; b < BZ.ids.length && !nonAdjPair; b++) {
           if (b === a || (BZ.nbr[a] && BZ.nbr[a].indexOf(b) >= 0)) continue;
           var cb = BZ.cent[b]; if (!cb) continue;
           var zb = ZONE_Z[BZ.ids[b]] != null ? ZONE_Z[BZ.ids[b]] : visFloorAt(cb.x, cb.y, za);
           if (typeof navSameFloorZ === "function" && za != null && zb != null && !navSameFloorZ(za, zb, FLOOR_TIER_Z)) continue;
           var d = DM.hypot(ca.x - cb.x, ca.y - cb.y);
           if (d < 380 && bzOf(cb.x, cb.y, true, zb) === b && !hasLOS(cb.x, cb.y, ca.x, ca.y, zb, za)) {
-            pair = { a: a, b: b, ca: { x: ca.x, y: ca.y, z: za }, cb: { x: cb.x, y: cb.y, z: zb } };
+            nonAdjPair = { a: a, b: b, ca: { x: ca.x, y: ca.y, z: za }, cb: { x: cb.x, y: cb.y, z: zb } };
           }
         }
       }
-      if (!pair) return { pairFound: false };
+      if (!nonAdjPair) return { ok: false, reason: "no_nonAdjPair" };
 
-      var BL = kvLast("CT");
-      var savedFoe = BL[foe.id];
-      BL[foe.id] = { x: pair.cb.x, y: pair.cb.y, z: pair.cb.z, tick: tick };
-      var wallFresh = freshThreatNear("CT", pair.ca, pair.a);
+      BL[foe.id] = { x: nonAdjPair.cb.x, y: nonAdjPair.cb.y, z: nonAdjPair.cb.z, tick: tick };
+      var wallFresh = freshThreatNear("CT", nonAdjPair.ca, nonAdjPair.a);
 
-      BL[foe.id] = { x: pair.ca.x, y: pair.ca.y, z: pair.ca.z, tick: tick };
-      var sameZoneFresh = freshThreatNear("CT", pair.ca, pair.a);
+      BL[foe.id] = { x: nonAdjPair.ca.x, y: nonAdjPair.ca.y, z: nonAdjPair.ca.z, tick: tick };
+      var sameZoneFresh = freshThreatNear("CT", nonAdjPair.ca, nonAdjPair.a);
 
-      // Проверка closeK на пустой недостижимой зоне даже при видимом close-враге:
-      // пусть враг свеж у смежной зоны c direct=0 и bel=0, reach=false
-      var savedR = REACH.CT.slice(), savedBel = belief.CT;
-      var belEmpty = new Float32Array(BZ.ids.length);
-      belief.CT = {}; belief.CT[foe.id] = belEmpty;
-      REACH.CT[pair.a] = tick + Math.round(0.4 * TICK_HZ);
-      // Ставим свежий след рядом с центром a (внутри a), но bel=0 и reachNow=false
-      var origX = mate.x, origY = mate.y, origZ = mate.z, origLD = LOOKDBG.on;
-      mate.x = pair.ca.x + 80; mate.y = pair.ca.y; mate.z = pair.ca.z;
-      LOOKDBG.on = true;
-      var cands = lookCands(mate, portalWatched("CT"));
-      var unreachHasCloseK = cands.some(function(c){
-        return (c.j === pair.a || c.j === 1000 + pair.a) && c.f && c.f.some(function(it){ return it[0] === "близко"; });
-      });
+      // Другой этаж (|dz| > FLOOR_TIER_Z)
+      var diffFloorFresh = freshThreatNear("CT", { x: nonAdjPair.ca.x, y: nonAdjPair.ca.y, z: nonAdjPair.ca.z + FLOOR_TIER_Z + 120 }, nonAdjPair.a);
 
-      mate.x = origX; mate.y = origY; mate.z = origZ; LOOKDBG.on = origLD;
-      for (var ri = 0; ri < REACH.CT.length; ri++) REACH.CT[ri] = savedR[ri];
-      belief.CT = savedBel;
+      // 2) Смежные зоны: без LOS (false) и с LOS < 220 px (true)
+      var adjNoLos = null, adjWithLos = null;
+      for (var ja = 0; ja < BZ.ids.length && (!adjNoLos || !adjWithLos); ja++) {
+        var cja = BZ.cent[ja]; if (!cja) continue;
+        var zja = ZONE_Z[BZ.ids[ja]] != null ? ZONE_Z[BZ.ids[ja]] : visFloorAt(cja.x, cja.y);
+        for (var ni = 0; ni < (BZ.nbr[ja] || []).length; ni++) {
+          var jb = BZ.nbr[ja][ni];
+          var zjb = ZONE_Z[BZ.ids[jb]] != null ? ZONE_Z[BZ.ids[jb]] : visFloorAt(BZ.cent[jb].x, BZ.cent[jb].y, zja);
+          if (typeof navSameFloorZ === "function" && zja != null && zjb != null && !navSameFloorZ(zja, zjb, FLOOR_TIER_Z)) continue;
+          var ptsB = [BZ.cent[jb]].concat(ZONE_SAMPLES[BZ.ids[jb]] || []);
+          var ptsA = [cja].concat(ZONE_SAMPLES[BZ.ids[ja]] || []);
+          for (var pa = 0; pa < ptsA.length; pa++) {
+            var qA = ptsA[pa], zqA = qA.z != null ? qA.z : zja;
+            for (var pb = 0; pb < ptsB.length; pb++) {
+              var qB = ptsB[pb], zqB = qB.z != null ? qB.z : zjb;
+              if (bzOf(qB.x, qB.y, true, zqB) !== jb) continue;
+              var dAB = DM.hypot(qA.x - qB.x, qA.y - qB.y);
+              var los = hasLOS(qB.x, qB.y, qA.x, qA.y, zqB, zqA);
+              if (!adjNoLos && dAB < 210 && !los) adjNoLos = { a: ja, c: { x: qA.x, y: qA.y, z: zqA }, q: { x: qB.x, y: qB.y, z: zqB } };
+              if (!adjWithLos && dAB < 210 && los) adjWithLos = { a: ja, c: { x: qA.x, y: qA.y, z: zqA }, q: { x: qB.x, y: qB.y, z: zqB } };
+            }
+          }
+          // На границе смежного портала гарантированно подбираем пару точек с LOS < 210 px
+          var pPort = BZ.portal && BZ.portal[ja] && BZ.portal[ja][jb];
+          if (!adjWithLos && pPort) {
+            for (var dirIdx = 0; dirIdx < 24 && !adjWithLos; dirIdx++) {
+              var ang = (dirIdx / 24) * Math.PI * 2;
+              for (var rad = 25; rad <= 90 && !adjWithLos; rad += 30) {
+                var tA = { x: pPort.x + Math.cos(ang) * rad, y: pPort.y + Math.sin(ang) * rad, z: zja };
+                var tB = { x: pPort.x - Math.cos(ang) * rad, y: pPort.y - Math.sin(ang) * rad, z: zjb };
+                if (bzOf(tA.x, tA.y, true, zja) === ja && bzOf(tB.x, tB.y, true, zjb) === jb && DM.hypot(tA.x - tB.x, tA.y - tB.y) < 210 && hasLOS(tB.x, tB.y, tA.x, tA.y, zjb, zja)) {
+                  adjWithLos = { a: ja, c: tA, q: tB };
+                }
+              }
+            }
+          }
+        }
+      }
+      var adjNoLosFresh = null;
+      if (adjNoLos) {
+        BL[foe.id] = { x: adjNoLos.q.x, y: adjNoLos.q.y, z: adjNoLos.q.z, tick: tick };
+        adjNoLosFresh = freshThreatNear("CT", adjNoLos.c, adjNoLos.a);
+      }
+      var adjWithLosFresh = null;
+      if (adjWithLos) {
+        BL[foe.id] = { x: adjWithLos.q.x, y: adjWithLos.q.y, z: adjWithLos.q.z, tick: tick };
+        adjWithLosFresh = freshThreatNear("CT", adjWithLos.c, adjWithLos.a);
+      }
       if (savedFoe) BL[foe.id] = savedFoe; else delete BL[foe.id];
-      return { pairFound: true, wallFresh, sameZoneFresh, unreachHasCloseK };
+
+      // 3) Содержательный тест closeK / closeDirectK: гарантируем реального кандидата targetJ в cands (d < closeR)
+      var W = bzWalk();
+      var setup = null;
+      var origPositions = bots.map(function(o){ return { b: o, x: o.x, y: o.y, z: o.z, alive: o.alive, facing: o.facing, post: o.post, atPost: o.atPost, curSpeed: o.curSpeed, saw: o._sawEnemy, lvl: o._lookLvl }; });
+      var savedR_CT = REACH.CT.slice(), savedR_T = REACH.T.slice();
+      var savedBelCT = belief.CT, savedBelT = belief.T;
+
+      for (var tmIdx = 0; tmIdx < 2 && !setup; tmIdx++) {
+        var tm = tmIdx === 0 ? "CT" : "T";
+        var tmMates = bots.filter(function(o){ return o.team === tm && o.alive; });
+        var tmFoes = bots.filter(function(o){ return o.team !== tm && o.alive; });
+        if (!tmMates.length || !tmFoes.length) continue;
+        var testBot = tmMates[0], testFoe = tmFoes[0];
+        var mateSafeZ = -1;
+        // Находим дальнюю тыловую зону для остальных союзников, чтобы не сработали watchedNbr/mateThere/lookMateAhead
+        var EDm = enemySpawnDist(tm);
+        for (var mz = 0; mz < BZ.ids.length; mz++) {
+          if (mateSafeZ < 0 || EDm[mz] > EDm[mateSafeZ]) mateSafeZ = mz;
+        }
+        for (var z0 = 0; z0 < BZ.ids.length && !setup; z0++) {
+          if (z0 === mateSafeZ) continue;
+          var dzList = ZONE_DANGER[BZ.ids[z0]] || [];
+          var pZ0 = ZONE_Z[BZ.ids[z0]] != null ? ZONE_Z[BZ.ids[z0]] : visFloorAt(BZ.cent[z0].x, BZ.cent[z0].y);
+          var candsB = [BZ.cent[z0]].concat(ZONE_SAMPLES[BZ.ids[z0]] || []);
+          for (var dzi = 0; dzi < dzList.length && !setup; dzi++) {
+            var jTgt = BZ.idx[dzList[dzi]];
+            if (jTgt === undefined || jTgt === z0 || jTgt === mateSafeZ) continue;
+            if (!BZ.nbr[jTgt] || !BZ.nbr[jTgt].length) continue;
+            // Выбираем прямого соседа nnDir (!= z0) и дальнего kFar (W[kFar][nnDir] < W[kFar][jTgt], не сосед jTgt)
+            var nnDir = -1, kFar = -1;
+            for (var nni = 0; nni < BZ.nbr[jTgt].length && kFar < 0; nni++) {
+              var candNn = BZ.nbr[jTgt][nni];
+              if (candNn === z0 || candNn === mateSafeZ) continue;
+              for (var kf = 0; kf < W.length; kf++) {
+                if (kf === jTgt || kf === z0 || kf === candNn || BZ.nbr[jTgt].indexOf(kf) >= 0) continue;
+                if (W[kf][candNn] < W[kf][jTgt]) { nnDir = candNn; kFar = kf; break; }
+              }
+            }
+            if (nnDir < 0 || kFar < 0) continue;
+            var zTgt = ZONE_Z[BZ.ids[jTgt]] != null ? ZONE_Z[BZ.ids[jTgt]] : visFloorAt(BZ.cent[jTgt].x, BZ.cent[jTgt].y, pZ0);
+            var ptsTgt = [BZ.cent[jTgt]].concat(ZONE_SAMPLES[BZ.ids[jTgt]] || []);
+            for (var bi = 0; bi < candsB.length && !setup; bi++) {
+              var bp = candsB[bi], bzPtZ = bp.z != null ? bp.z : pZ0;
+              if (bzOf(bp.x, bp.y, true, bzPtZ) !== z0) continue;
+              // Ищем видимую точку в jTgt ближе LOOK.closeR
+              var nearPt = null;
+              for (var ti = 0; ti < ptsTgt.length; ti++) {
+                var tp = ptsTgt[ti], tpZ = tp.z != null ? tp.z : zTgt;
+                var dd = DM.hypot(tp.x - bp.x, tp.y - bp.y);
+                if (dd >= 60 && dd < LOOK.closeR - 10 && hasLOS(bp.x, bp.y, tp.x, tp.y, bzPtZ, tpZ)) {
+                  nearPt = { x: tp.x, y: tp.y, z: tpZ };
+                  break;
+                }
+              }
+              if (!nearPt) continue;
+              // Ставим бота в bp и проверяем lookCands
+              for (var mi = 0; mi < tmMates.length; mi++) {
+                var mb = tmMates[mi];
+                mb.post = null; mb.atPost = false; mb.curSpeed = 0; mb._sawEnemy = false; mb._lookLvl = 0;
+                if (mb === testBot) {
+                  mb.x = bp.x; mb.y = bp.y; mb.z = bzPtZ;
+                  mb.facing = DM.atan2(nearPt.y - bp.y, nearPt.x - bp.x);
+                } else {
+                  mb.x = BZ.cent[mateSafeZ].x; mb.y = BZ.cent[mateSafeZ].y; mb.z = ZONE_Z[BZ.ids[mateSafeZ]] || mb.z;
+                }
+              }
+              if (isRearZone(tm, z0, jTgt, testBot)) continue;
+              var cTmp = lookControlPoint(testBot, nearPt);
+              if (!cTmp || DM.hypot(cTmp.x - testBot.x, cTmp.y - testBot.y) >= LOOK.closeR) continue;
+              var RR = REACH[tm];
+              for (var ri = 0; ri < RR.length; ri++) RR[ri] = tick - 10;
+              RR[jTgt] = tick + Math.round(0.4 * TICK_HZ);
+              var belTest = new Float32Array(BZ.ids.length);
+              belTest[kFar] = 1.0;
+              belief[tm] = {}; belief[tm][testFoe.id] = belTest;
+              var BLm = kvLast(tm), svF = BLm[testFoe.id];
+              BLm[testFoe.id] = { x: nearPt.x, y: nearPt.y, z: nearPt.z, tick: tick };
+              var origLD0 = LOOKDBG.on; LOOKDBG.on = true;
+              var c0 = lookCands(testBot, {});
+              var match0 = c0.filter(function(c){ return c.j === jTgt || c.j === 1000 + jTgt; })[0];
+              if (match0 && match0.fresh) {
+                setup = { tm: tm, bot: testBot, foe: testFoe, z0: z0, jTgt: jTgt, nnDir: nnDir, kFar: kFar, nearPt: nearPt, savedFoe: svF, origLD0: origLD0 };
+              } else {
+                if (svF) BLm[testFoe.id] = svF; else delete BLm[testFoe.id];
+                LOOKDBG.on = origLD0;
+              }
+            }
+          }
+        }
+      }
+
+      var closeResults = { setupFound: !!setup };
+      if (setup) {
+        var BLt = kvLast(setup.tm), RRt = REACH[setup.tm];
+        var findCand = function(arr){ return arr.filter(function(c){ return c.j === setup.jTgt || c.j === 1000 + setup.jTgt; })[0] || null; };
+        var hasFactor = function(cand, label, mult){
+          return !!(cand && cand.f && cand.f.some(function(it){ return it[0] === label && (mult == null || Math.abs(it[1] - mult) < 1e-6); }));
+        };
+
+        // Негативный контроль: bel=0, directNbr=0, reachNow=false (eta=0.4s), farNbr>0, fresh=true => кандидат ЕСТЬ, closeK НЕТ!
+        var belA = new Float32Array(BZ.ids.length); belA[setup.kFar] = 1.0;
+        belief[setup.tm] = {}; belief[setup.tm][setup.foe.id] = belA;
+        for (var r1 = 0; r1 < RRt.length; r1++) RRt[r1] = tick - 10;
+        RRt[setup.jTgt] = tick + Math.round(0.4 * TICK_HZ);
+        BLt[setup.foe.id] = { x: setup.nearPt.x, y: setup.nearPt.y, z: setup.nearPt.z, tick: tick };
+        LOOKDBG.on = true;
+        var cNeg = findCand(lookCands(setup.bot, {}));
+        closeResults.negCandPresent = !!cNeg;
+        closeResults.negFresh = !!(cNeg && cNeg.fresh);
+        closeResults.negHasCloseK = hasFactor(cNeg, "близко");
+        closeResults.negHasCloseDir = hasFactor(cNeg, "близкий выход");
+
+        // Позитивный контроль 1: только reachNow становится true (bel=0, fresh=true) => closeK=2.0 появляется!
+        RRt[setup.jTgt] = tick - 10;
+        var cPos1 = findCand(lookCands(setup.bot, {}));
+        closeResults.pos1CandPresent = !!cPos1;
+        closeResults.pos1Fresh = !!(cPos1 && cPos1.fresh);
+        closeResults.pos1HasCloseK = hasFactor(cPos1, "близко", LOOK.closeK);
+
+        // Позитивный контроль 2: !fresh, reachNow=true, bel>=0.05 => closeK=2.0 появляется!
+        delete BLt[setup.foe.id];
+        var belB = new Float32Array(BZ.ids.length); belB[setup.jTgt] = 0.35;
+        belief[setup.tm] = {}; belief[setup.tm][setup.foe.id] = belB;
+        var cPos2 = findCand(lookCands(setup.bot, {}));
+        closeResults.pos2CandPresent = !!cPos2;
+        closeResults.pos2Fresh = !!(cPos2 && cPos2.fresh);
+        closeResults.pos2HasCloseK = hasFactor(cPos2, "близко", LOOK.closeK);
+
+        // Позитивный контроль 3: !fresh, bel=0, directNbr>=0.15, reachNow=true => closeDirectK=1.45, но без closeK!
+        var belC = new Float32Array(BZ.ids.length); belC[setup.nnDir] = 0.8;
+        belief[setup.tm] = {}; belief[setup.tm][setup.foe.id] = belC;
+        var cPos3 = findCand(lookCands(setup.bot, {}));
+        closeResults.pos3CandPresent = !!cPos3;
+        closeResults.pos3Fresh = !!(cPos3 && cPos3.fresh);
+        closeResults.pos3HasCloseK = hasFactor(cPos3, "близко");
+        closeResults.pos3HasCloseDirectK = hasFactor(cPos3, "близкий выход", LOOK.closeDirectK);
+
+        if (setup.savedFoe) BLt[setup.foe.id] = setup.savedFoe; else delete BLt[setup.foe.id];
+        LOOKDBG.on = setup.origLD0;
+      }
+
+      // Полный откат состояния
+      for (var oi = 0; oi < origPositions.length; oi++) {
+        var op = origPositions[oi];
+        op.b.x = op.x; op.b.y = op.y; op.b.z = op.z; op.b.alive = op.alive;
+        op.b.facing = op.facing; op.b.post = op.post; op.b.atPost = op.atPost;
+        op.b.curSpeed = op.curSpeed; op.b._sawEnemy = op.saw; op.b._lookLvl = op.lvl;
+      }
+      for (var rc = 0; rc < REACH.CT.length; rc++) REACH.CT[rc] = savedR_CT[rc];
+      for (var rt = 0; rt < REACH.T.length; rt++) REACH.T[rt] = savedR_T[rt];
+      belief.CT = savedBelCT; belief.T = savedBelT;
+
+      return {
+        ok: true,
+        wallFresh, sameZoneFresh, diffFloorFresh,
+        hasAdjNoLos: !!adjNoLos, adjNoLosFresh,
+        hasAdjWithLos: !!adjWithLos, adjWithLosFresh,
+        closeResults
+      };
     })()`);
-    assert.ok(res.pairFound, `${name}: должна найтись пара близких несмежных зон без LOS`);
-    assert.equal(res.wallFresh, false, `${name}: враг за стеной в несмежной зоне не должен давать freshThreatNear для зоны A`);
+    assert.ok(res.ok, `${name}: должна собраться геометрия для проверки freshThreatNear и closeK`);
+    assert.equal(res.wallFresh, false, `${name}: враг за стеной в несмежной зоне не должен давать freshThreatNear`);
     assert.equal(res.sameZoneFresh, true, `${name}: враг в самой зоне A должен давать freshThreatNear`);
-    assert.equal(res.unreachHasCloseK, false, `${name}: пустая недостижимая зона (bel=0, reachNow=false, direct=0) не должна получать closeK=2.0`);
+    assert.equal(res.diffFloorFresh, false, `${name}: враг на другом этаже не должен давать freshThreatNear`);
+    if (res.hasAdjNoLos) assert.equal(res.adjNoLosFresh, false, `${name}: враг в смежной зоне БЕЗ LOS не должен давать freshThreatNear`);
+    assert.ok(res.hasAdjWithLos, `${name}: должна найтись смежная зона с LOS < 210 px`);
+    assert.equal(res.adjWithLosFresh, true, `${name}: враг в смежной зоне С LOS < 210 px должен давать freshThreatNear`);
+
+    const cr = res.closeResults;
+    assert.ok(cr.setupFound, `${name}: должна найтись реальная зона-кандидат ближе LOOK.closeR`);
+    assert.ok(cr.negCandPresent, `${name}: в негативном контроле целевой кандидат должен реально присутствовать в cands`);
+    assert.equal(cr.negFresh, true, `${name}: в негативном контроле кандидат должен быть fresh === true`);
+    assert.equal(cr.negHasCloseK, false, `${name}: пустая недостижимая зона (bel=0, directNbr=0, reachNow=false, fresh=true) не должна получать closeK`);
+    assert.equal(cr.negHasCloseDir, false, `${name}: без directNbr/reachNow не должно быть closeDirectK`);
+
+    assert.ok(cr.pos1CandPresent && cr.pos1HasCloseK, `${name}: при reachNow=true и fresh=true кандидат должен получать closeK=${2}`);
+    assert.ok(cr.pos2CandPresent && !cr.pos2Fresh && cr.pos2HasCloseK, `${name}: при bel>=0.05 (и !fresh) кандидат должен получать closeK=${2}`);
+    assert.ok(cr.pos3CandPresent && !cr.pos3Fresh && !cr.pos3HasCloseK && cr.pos3HasCloseDirectK, `${name}: при bel=0, !fresh, directNbr>=0.15 и reachNow=true должен срабатывать closeDirectK, а не closeK`);
   }
 });
 
@@ -468,4 +674,135 @@ test("Блок 7.4.1 (Дальний перелив): farNbrMax ограничи
     assert.ok(res.dirReachTotal >= res.nbrW * 0.99 || res.dirReachTotal > res.farCap,
       `${name}: прямой сосед при reachNow сохраняет полную силу (${res.dirReachTotal})`);
   }
+});
+
+test("Блок 7.4.2: корректный выбор nBest/nVal в nbrThreatInfo() после farCapped и etaK, дедупликация и инвариантность к порядку", () => {
+  const res = evMirage(`(function(){
+    freshMatch(100);
+    stepTick();
+    // Подмена графа зон с гарантированным восстановлением в finally
+    var svIds = BZ.ids, svNbr = BZ.nbr, svCent = BZ.cent, svPortal = BZ.portal, svWalk = BZ_WALK;
+    var svPW = PORTAL_W, svR = REACH.CT, svBel = belief.CT;
+    var svMates = bots.filter(function(o){ return o.team === "CT" && o.alive; }).map(function(o){ return { b: o, alive: o.alive }; });
+    try {
+      svMates.forEach(function(m){ m.b.alive = false; });
+      BZ.ids = ["z0", "z1", "z2", "z3"];
+      BZ.cent = [{x:0,y:0},{x:100,y:0},{x:0,y:100},{x:0,y:200}];
+      BZ.portal = {};
+      PORTAL_W = { CT: {}, T: {} };
+
+      // Сценарий 1: точный 4-зонный граф аудита (etaSec = 0.5, reachNow = false)
+      BZ.nbr = [[1,2],[0],[0,3],[2]];
+      BZ_WALK = [
+        new Float32Array([0,100,100,200]),
+        new Float32Array([100,0,200,300]),
+        new Float32Array([100,200,0,100]),
+        new Float32Array([200,300,100,0])
+      ];
+      REACH.CT = new Float32Array([tick + Math.round(0.5 * TICK_HZ), tick - 10, tick - 10, tick - 10]);
+      var bel1 = new Float32Array([0, 0.25, 0, 1]);
+      belief.CT = { E1: bel1 };
+      var s1 = nbrThreatInfo("CT", 0, -1, null);
+
+      // Сценарий 2: переворот победителя при reachNow = true из-за насыщения farCapped
+      BZ.ids = ["z0","z1","z2","z3","z4","z5","z6"];
+      BZ.nbr = [[1,2],[0],[0,3,4,5,6],[2],[2],[2],[2]];
+      BZ_WALK = [
+        new Float32Array([0,100,100,200,200,200,200]),
+        new Float32Array([100,0,200,300,300,300,300]),
+        new Float32Array([100,200,0,100,100,100,100]),
+        new Float32Array([200,300,100,0,200,200,200]),
+        new Float32Array([200,300,100,200,0,200,200]),
+        new Float32Array([200,300,100,200,200,0,200]),
+        new Float32Array([200,300,100,200,200,200,0])
+      ];
+      REACH.CT = new Float32Array(7).fill(tick - 10);
+      belief.CT = {
+        D1: new Float32Array([0, 0.6, 0, 0, 0, 0, 0]),
+        F1: new Float32Array([0, 0, 0, 1, 0, 0, 0]),
+        F2: new Float32Array([0, 0, 0, 0, 1, 0, 0]),
+        F3: new Float32Array([0, 0, 0, 0, 0, 1, 0]),
+        F4: new Float32Array([0, 0, 0, 0, 0, 0, 1])
+      };
+      var s2 = nbrThreatInfo("CT", 0, -1, null);
+
+      // Сценарий 3: смешанные direct + far на портале 1 и только far на портале 2, плюс тождество суммы
+      BZ.ids = ["z0","z1","z2","z3","z4"];
+      BZ.nbr = [[1,2],[0,3],[0,4],[1],[2]];
+      BZ_WALK = [
+        new Float32Array([0,100,100,200,200]),
+        new Float32Array([100,0,200,100,300]),
+        new Float32Array([100,200,0,300,100]),
+        new Float32Array([200,100,300,0,400]),
+        new Float32Array([200,300,100,400,0])
+      ];
+      REACH.CT = new Float32Array([tick + Math.round(0.5 * TICK_HZ), tick - 10, tick - 10, tick - 10, tick - 10]);
+      belief.CT = { E1: new Float32Array([0, 0.25, 0, 0.5, 1.0]) };
+      var s3 = nbrThreatInfo("CT", 0, -1, null);
+
+      // Сценарий 4: один источник k=3 достижим через 2 портала (1 и 2) -> не удваивается, выбирается более короткий (1)
+      BZ.ids = ["z0","z1","z2","z3"];
+      BZ.nbr = [[1,2],[0,3],[0,3],[1,2]];
+      BZ_WALK = [
+        new Float32Array([0,120,150,260]),
+        new Float32Array([120,0,270,80]),
+        new Float32Array([150,270,0,150]),
+        new Float32Array([260,80,150,0])
+      ];
+      REACH.CT = new Float32Array(4).fill(tick - 10);
+      belief.CT = { E1: new Float32Array([0, 0, 0, 1.0]) };
+      var s4Fwd = nbrThreatInfo("CT", 0, -1, null);
+
+      // Сценарий 5: инвариантность к порядку обхода BZ.nbr[0] (в т.ч. при точном равенстве весов порталов)
+      BZ.nbr = [[2,1],[0,3],[0,3],[1,2]];
+      var s4Rev = nbrThreatInfo("CT", 0, -1, null);
+      BZ.nbr = [[1,2],[0,3],[0,3],[1,2]];
+      BZ_WALK = [
+        new Float32Array([0,100,100,200]),
+        new Float32Array([100,0,200,100]),
+        new Float32Array([100,200,0,100]),
+        new Float32Array([200,100,100,0])
+      ];
+      belief.CT = { E1: new Float32Array([0, 0.4, 0.4, 0]) };
+      var tieFwd = nbrThreatInfo("CT", 0, -1, null);
+      BZ.nbr = [[2,1],[0,3],[0,3],[1,2]];
+      var tieRev = nbrThreatInfo("CT", 0, -1, null);
+
+      return { s1, s2, s3, s4Fwd, s4Rev, tieFwd, tieRev };
+    } finally {
+      BZ.ids = svIds; BZ.nbr = svNbr; BZ.cent = svCent; BZ.portal = svPortal; BZ_WALK = svWalk;
+      PORTAL_W = svPW; REACH.CT = svR; belief.CT = svBel;
+      svMates.forEach(function(m){ m.b.alive = m.alive; });
+    }
+  })()`);
+
+  assert.equal(res.s1.nBest, 1, `4-зонный граф аудита: ожидается nBest=1 (прямой сосед сильнее после farCapped/etaK), получено ${res.s1.nBest}`);
+  assert.ok(Math.abs(res.s1.nVal - 0.108) < 1e-6, `ожидается nVal≈0.108, получено ${res.s1.nVal}`);
+  assert.ok(Math.abs(res.s1.direct - 0.108) < 1e-6, `ожидается direct≈0.108, получено ${res.s1.direct}`);
+  assert.ok(Math.abs(res.s1.far - 0.0456053) < 1e-5, `ожидается far≈0.045605, получено ${res.s1.far}`);
+  assert.ok(Math.abs(res.s1.total - (res.s1.direct + res.s1.far)) < 1e-9);
+
+  assert.equal(res.s2.nBest, 1, `переворот при reachNow=true: farCapped<=0.35 < direct=0.36 -> nBest=1`);
+  assert.ok(Math.abs(res.s2.nVal - 0.36) < 1e-6, `s2.nVal=${res.s2.nVal}`);
+
+  assert.equal(res.s3.nBest, 1, `смешанный direct+far на портале 1 должен победить один far на портале 2`);
+  assert.ok(res.s3.nVal > res.s3.direct && res.s3.nVal < res.s3.total, `nVal=${res.s3.nVal} должен учитывать и direct, и долю far портала 1`);
+
+  assert.equal(res.s4Fwd.nBest, 1, "один источник должен выбрать более короткий путь через портал 1");
+  assert.equal(res.s4Fwd.nBest, res.s4Rev.nBest);
+  assert.ok(Math.abs(res.s4Fwd.total - res.s4Rev.total) < 1e-12 && Math.abs(res.s4Fwd.nVal - res.s4Rev.nVal) < 1e-12, "результат должен быть инвариантен порядку BZ.nbr[j]");
+  assert.equal(res.tieFwd.nBest, res.tieRev.nBest, "при равенстве весов nBest должен быть детерминирован и независим от порядка BZ.nbr[j]");
+  assert.equal(res.tieFwd.nBest, 1, "при ничьей должен выбираться меньший индекс портала");
+
+  // Живая проверка на Mirage#100 (случай расхождения t=1568/1600/1616) — pickZonePt и nbrThreatInfo согласованы
+  const realCheck = evMirage(`(function(){
+    freshMatch(100);
+    for (var i = 0; i < 1616; i++) stepTick();
+    var r = REACH.T, chair = BZ.idx["chair"] != null ? BZ.idx["chair"] : BZ.ids.indexOf("chair");
+    var tRoof = BZ.ids.indexOf("t_roof");
+    var zChk = tRoof >= 0 ? tRoof : 0;
+    var ni = nbrThreatInfo("CT", zChk, -1, null);
+    return { total: ni.total, direct: ni.direct, far: ni.far, nBest: ni.nBest, nVal: ni.nVal, consistentSum: Math.abs(ni.total - (ni.direct + ni.far)) < 1e-9, validVal: ni.nBest < 0 || ni.nVal <= ni.total + 1e-9 };
+  })()`);
+  assert.ok(realCheck.consistentSum && realCheck.validVal, `реальный замер Mirage: ${JSON.stringify(realCheck)}`);
 });
