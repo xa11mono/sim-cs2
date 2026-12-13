@@ -1,0 +1,467 @@
+{
+  "ticksPerSeed": 4500,
+  "mirage": {
+    "counts": {
+      "spillover": {
+        "n": 2232,
+        "thSum": 1214.7841141211277,
+        "foeInZone": 125,
+        "foeInNbr": 663,
+        "closeK": 975,
+        "wonPlan": 1062,
+        "inRear": 85,
+        "emerged3s": 266
+      },
+      "planEff": {
+        "total": 4723,
+        "belKnown": 1893,
+        "proactive": 2830,
+        "emergedAll": 1061,
+        "emergedKnown": 945,
+        "emergedProactive": 116
+      },
+      "facingStats": {
+        "liveBotTicks": 70498,
+        "aligned25": 42661,
+        "withTarget": 45849,
+        "wallClose": 6757
+      },
+      "contacts": {
+        "total": 190,
+        "warned35": 174,
+        "side60": 15,
+        "missed60": 1,
+        "bySeen": 125,
+        "byHurt": 65
+      },
+      "teamOverlap": {
+        "totalPlanBots": 4568,
+        "dupPairs600": 732,
+        "uncoveredAtDup": 402,
+        "oppTicks": 2020
+      },
+      "reg016c": {
+        "freezeBotsChecked": 9400,
+        "leaksLd": 0,
+        "leaksArb": 0,
+        "leaksPlan": 0,
+        "leaksZones": 0
+      },
+      "reg016d": {
+        "nullFinalLookReason": 0
+      }
+    },
+    "rates": {
+      "spillAvgTh": 0.544,
+      "spillFoeInZonePct": 5.6,
+      "spillEmerged3sPct": 11.92,
+      "planEmergedAllPct": 22.46,
+      "planEmergedKnownPct": 49.92,
+      "planEmergedProactivePct": 4.1,
+      "facingAligned25Pct": 93.05,
+      "facingWallClosePct": 9.58,
+      "contactWarned35Pct": 91.58,
+      "contactSide60Pct": 7.89,
+      "contactMissed60Pct": 0.53,
+      "dupUncoveredPct": 54.92
+    },
+    "seeds": [
+      {
+        "seed": 100,
+        "spillover": {
+          "n": 1014,
+          "thSum": 570.230113733602,
+          "foeInZone": 38,
+          "foeInNbr": 350,
+          "closeK": 536,
+          "wonPlan": 437,
+          "inRear": 38,
+          "emerged3s": 129
+        },
+        "planEff": {
+          "total": 1573,
+          "belKnown": 500,
+          "proactive": 1073,
+          "emergedAll": 316,
+          "emergedKnown": 244,
+          "emergedProactive": 72
+        },
+        "facingStats": {
+          "liveBotTicks": 24626,
+          "aligned25": 14153,
+          "withTarget": 15352,
+          "wallClose": 2930
+        },
+        "contacts": {
+          "total": 84,
+          "warned35": 76,
+          "side60": 8,
+          "missed60": 0,
+          "bySeen": 55,
+          "byHurt": 29
+        },
+        "teamOverlap": {
+          "totalPlanBots": 1572,
+          "dupPairs600": 231,
+          "uncoveredAtDup": 125,
+          "oppTicks": 770
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": {
+          "x": 1324.3,
+          "y": 359.4,
+          "z": -136,
+          "pick": "known",
+          "candsTop": [
+            {
+              "zone": "known",
+              "j": "known",
+              "sc": 0.0538,
+              "f": [
+                [
+                  "путь к известному врагу (CT3, 0.1 с)",
+                  0.27609005622583765
+                ],
+                [
+                  "путь закрывает свой",
+                  0.15
+                ],
+                [
+                  "по ходу",
+                  1.3
+                ]
+              ]
+            },
+            {
+              "zone": "T Apps",
+              "j": 25,
+              "sc": 0.0521,
+              "f": [
+                [
+                  "угроза зоны",
+                  0.05562381010260141
+                ],
+                [
+                  "простреливает меня",
+                  0.675
+                ],
+                [
+                  "дистанция 106",
+                  0.7911328934060747
+                ],
+                [
+                  "по ходу",
+                  1.3
+                ],
+                [
+                  "уже смотрит сюда",
+                  1.35
+                ]
+              ]
+            }
+          ],
+          "zones": {
+            "T Apps": {
+              "reach": false,
+              "eta": 0.27,
+              "bel": 0,
+              "nbr": 0.05562381010260141,
+              "directNbr": 0,
+              "hab": 0,
+              "unc": 0,
+              "tim": 0,
+              "pro": 0,
+              "th": 0.05562381010260141,
+              "wd": 0.275
+            }
+          }
+        }
+      },
+      {
+        "seed": 77,
+        "spillover": {
+          "n": 777,
+          "thSum": 415.1085629767367,
+          "foeInZone": 60,
+          "foeInNbr": 191,
+          "closeK": 250,
+          "wonPlan": 303,
+          "inRear": 41,
+          "emerged3s": 89
+        },
+        "planEff": {
+          "total": 1385,
+          "belKnown": 742,
+          "proactive": 643,
+          "emergedAll": 557,
+          "emergedKnown": 543,
+          "emergedProactive": 14
+        },
+        "facingStats": {
+          "liveBotTicks": 19735,
+          "aligned25": 12865,
+          "withTarget": 13691,
+          "wallClose": 1393
+        },
+        "contacts": {
+          "total": 68,
+          "warned35": 64,
+          "side60": 3,
+          "missed60": 1,
+          "bySeen": 45,
+          "byHurt": 23
+        },
+        "teamOverlap": {
+          "totalPlanBots": 1376,
+          "dupPairs600": 388,
+          "uncoveredAtDup": 256,
+          "oppTicks": 563
+        },
+        "reg016c": {
+          "freezeBotsChecked": 9400,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null
+      },
+      {
+        "seed": 120,
+        "spillover": {
+          "n": 441,
+          "thSum": 229.4454374107889,
+          "foeInZone": 27,
+          "foeInNbr": 122,
+          "closeK": 189,
+          "wonPlan": 322,
+          "inRear": 6,
+          "emerged3s": 48
+        },
+        "planEff": {
+          "total": 1765,
+          "belKnown": 651,
+          "proactive": 1114,
+          "emergedAll": 188,
+          "emergedKnown": 158,
+          "emergedProactive": 30
+        },
+        "facingStats": {
+          "liveBotTicks": 26137,
+          "aligned25": 15643,
+          "withTarget": 16806,
+          "wallClose": 2434
+        },
+        "contacts": {
+          "total": 38,
+          "warned35": 34,
+          "side60": 4,
+          "missed60": 0,
+          "bySeen": 25,
+          "byHurt": 13
+        },
+        "teamOverlap": {
+          "totalPlanBots": 1620,
+          "dupPairs600": 113,
+          "uncoveredAtDup": 21,
+          "oppTicks": 687
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null
+      }
+    ]
+  },
+  "ancient": {
+    "counts": {
+      "spillover": {
+        "n": 3597,
+        "thSum": 1764.1254944165976,
+        "foeInZone": 335,
+        "foeInNbr": 1452,
+        "closeK": 1241,
+        "wonPlan": 2196,
+        "inRear": 210,
+        "emerged3s": 513
+      },
+      "planEff": {
+        "total": 5251,
+        "belKnown": 1238,
+        "proactive": 4013,
+        "emergedAll": 499,
+        "emergedKnown": 130,
+        "emergedProactive": 369
+      },
+      "facingStats": {
+        "liveBotTicks": 67716,
+        "aligned25": 42251,
+        "withTarget": 45560,
+        "wallClose": 4458
+      },
+      "contacts": {
+        "total": 24,
+        "warned35": 23,
+        "side60": 0,
+        "missed60": 1,
+        "bySeen": 18,
+        "byHurt": 6
+      },
+      "teamOverlap": {
+        "totalPlanBots": 5251,
+        "dupPairs600": 820,
+        "uncoveredAtDup": 39,
+        "oppTicks": 1772
+      },
+      "reg016c": {
+        "freezeBotsChecked": 0,
+        "leaksLd": 0,
+        "leaksArb": 0,
+        "leaksPlan": 0,
+        "leaksZones": 0
+      },
+      "reg016d": {
+        "nullFinalLookReason": 0
+      }
+    },
+    "rates": {
+      "spillAvgTh": 0.49,
+      "spillFoeInZonePct": 9.31,
+      "spillEmerged3sPct": 14.26,
+      "planEmergedAllPct": 9.5,
+      "planEmergedKnownPct": 10.5,
+      "planEmergedProactivePct": 9.2,
+      "facingAligned25Pct": 92.74,
+      "facingWallClosePct": 6.58,
+      "contactWarned35Pct": 95.83,
+      "contactSide60Pct": 0,
+      "contactMissed60Pct": 4.17,
+      "dupUncoveredPct": 4.76
+    },
+    "seeds": [
+      {
+        "seed": 120,
+        "spillover": {
+          "n": 1441,
+          "thSum": 891.0869371848105,
+          "foeInZone": 22,
+          "foeInNbr": 515,
+          "closeK": 732,
+          "wonPlan": 981,
+          "inRear": 118,
+          "emerged3s": 113
+        },
+        "planEff": {
+          "total": 2374,
+          "belKnown": 645,
+          "proactive": 1729,
+          "emergedAll": 163,
+          "emergedKnown": 95,
+          "emergedProactive": 68
+        },
+        "facingStats": {
+          "liveBotTicks": 32306,
+          "aligned25": 20110,
+          "withTarget": 21732,
+          "wallClose": 2452
+        },
+        "contacts": {
+          "total": 20,
+          "warned35": 19,
+          "side60": 0,
+          "missed60": 1,
+          "bySeen": 14,
+          "byHurt": 6
+        },
+        "teamOverlap": {
+          "totalPlanBots": 2374,
+          "dupPairs600": 504,
+          "uncoveredAtDup": 38,
+          "oppTicks": 886
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null
+      },
+      {
+        "seed": 77,
+        "spillover": {
+          "n": 2156,
+          "thSum": 873.0385572317872,
+          "foeInZone": 313,
+          "foeInNbr": 937,
+          "closeK": 509,
+          "wonPlan": 1215,
+          "inRear": 92,
+          "emerged3s": 400
+        },
+        "planEff": {
+          "total": 2877,
+          "belKnown": 593,
+          "proactive": 2284,
+          "emergedAll": 336,
+          "emergedKnown": 35,
+          "emergedProactive": 301
+        },
+        "facingStats": {
+          "liveBotTicks": 35410,
+          "aligned25": 22141,
+          "withTarget": 23828,
+          "wallClose": 2006
+        },
+        "contacts": {
+          "total": 4,
+          "warned35": 4,
+          "side60": 0,
+          "missed60": 0,
+          "bySeen": 4,
+          "byHurt": 0
+        },
+        "teamOverlap": {
+          "totalPlanBots": 2877,
+          "dupPairs600": 316,
+          "uncoveredAtDup": 1,
+          "oppTicks": 886
+        },
+        "reg016c": {
+          "freezeBotsChecked": 0,
+          "leaksLd": 0,
+          "leaksArb": 0,
+          "leaksPlan": 0,
+          "leaksZones": 0
+        },
+        "reg016d": {
+          "nullFinalLookReason": 0
+        },
+        "m100t2005": null
+      }
+    ]
+  }
+}

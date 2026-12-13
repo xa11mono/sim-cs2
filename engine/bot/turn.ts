@@ -20,7 +20,7 @@ function lookPostRunTick(dtSec: number): void{
     if(Math.abs(dh) > 0.01) faceWrite(bot, bot.facing + Math.max(-maxA, Math.min(maxA, dh)), "move", "turn:postRun");
   });
 }
-function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; b._hand = null; b._aimTrk = false; b._throwFace = null; b._moveLookHint = null; if(typeof lookClearLand === "function") lookClearLand(b); if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); lookSetAimFix(b, false); }
+function lookReset(b: Bot): void{ b.facing = undefined; b._faceWhy = "reset"; b._aimPitch = undefined; b._prevAimPitch = undefined; b._pitchVel = 0; b._hand = null; b._aimTrk = false; b._throwFace = null; b._moveLookHint = null; b._ld = undefined; if(typeof lookClearLand === "function") lookClearLand(b); if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); lookSetAimFix(b, false); }
 
 function lookPathAheadPoint(b: Bot): { x: number; y: number; z: number } | null{
   var bz = b.z ?? 0;
@@ -172,8 +172,8 @@ function lookTick(): void{
     }
     var slReason = (heldOld && b._sl && b._sl.reason) ? b._sl.reason : null;
     var slLvl = (heldOld && b._sl && b._sl.lvl != null) ? b._sl.lvl : null;
-    var finalReason = throwHold ? (throwReq ? throwReq.why : "throw") : (slReason || b.lookReason || null);
-    var finalLvl = throwHold ? LOOK_LEVEL.fight : (slLvl != null ? slLvl : (b._lookLvl || 0));
+    var finalReason = throwHold ? (throwReq ? throwReq.why : "throw") : (!look ? null : (slReason || b.lookReason || null));
+    var finalLvl = throwHold ? LOOK_LEVEL.fight : (!look ? 0 : (slLvl != null ? slLvl : (b._lookLvl || 0)));
     if(typeof lookCommit === "function") lookCommit(b, rawR, look, finalReason, finalLvl, heldOld);
     if(typeof DLOG !== "undefined" && DLOG.dec && DLOG.dec.on && DLOG.decLook) DLOG.decLook(b, "select", {kind: finalReason, lvl: finalLvl, rawKind: rawR.kind, throwHold: throwHold});
     if(LD){ LD.final = look ? {x: look.x, y: look.y} : null; LD.reasonFinal = finalReason; LD.heldOld = heldOld; b._ld = LD; }

@@ -183,10 +183,12 @@ function lookDbgPanel(force){
     }
   }
   var Z = b._ldZones || {}, zl = Object.keys(Z).map(function(j){ return [+j, Z[j]]; }).filter(function(r){ return (r[1].th||0) > 0.005; }).sort(function(x, y){ return (y[1].th||0) - (x[1].th||0); }).slice(0, 8);
-  if(zl.length) h.push('<div class="ld-s"><div class="ld-k">Опасность зон, откуда могут прийти (из оценки взгляда)</div><table><tr class="ld-f"><td>зона</td><td>итог</td><td>враг тут</td><td>соседи</td><td>тайминг</td><td>непров.</td><td>привычка</td></tr>' +
+  if(zl.length) h.push('<div class="ld-s"><div class="ld-k">Опасность зон, откуда могут прийти (из оценки взгляда)</div><table><tr class="ld-f"><td>зона</td><td>дост.</td><td>итог</td><td>враг тут</td><td>выход</td><td>проакт.</td></tr>' +
     zl.map(function(r){ var d = r[1], zn = zoneUserName(BZ.ids[r[0]]) || BZ.ids[r[0]];
-      return '<tr><td>' + esc(zn) + (d.entry ? ' (вход)' : '') + '</td><td class="ld-n">' + ldN(d.th) + '</td><td class="ld-n">' + ldN(d.bel) + '</td><td class="ld-n">' + ldN(d.nbr) + '</td><td class="ld-n">' + ldN(d.tim) + '</td><td class="ld-n">' + ldN(d.unc) + '</td><td class="ld-n">' + ldN(d.hab) + '</td></tr>'; }).join('') +
-    '</table><div class="ld-f">«враг тут» — сколько врагов команда ждёт в зоне (её знание, не правда); на радаре — красным. Штриховка — по таймингу враг уже мог дойти, но команда там никого не ждёт</div></div>');
+      var reachStr = d.reach === false ? ('+' + (d.eta != null ? d.eta + 'с' : '∞')) : 'да';
+      var proVal = d.pro != null ? d.pro : ((d.hab || 0) + (d.unc || 0) + (d.tim || 0));
+      return '<tr><td>' + esc(zn) + (d.entry ? ' (вход)' : '') + '</td><td class="ld-n">' + esc(reachStr) + '</td><td class="ld-n">' + ldN(d.th) + '</td><td class="ld-n">' + ldN(d.bel) + '</td><td class="ld-n">' + ldN(d.nbr) + '</td><td class="ld-n">' + ldN(proVal) + '</td></tr>'; }).join('') +
+    '</table><div class="ld-f">«дост.» — физическая достижимость (или время подхода); «враг тут» — текущее присутствие (bel); «выход» — прогноз появления через соседа; «проакт.» — привычка/непроверено/тайминг</div></div>');
   var sk = Object.keys(Z).filter(function(j){ return Z[j].skip && Z[j].skip !== "угрозы нет"; }).map(function(j){ return esc(zoneUserName(BZ.ids[j]) || BZ.ids[j]) + " — " + esc(Z[j].skip); });
   if(sk.length) h.push('<div class="ld-s"><div class="ld-k">Зоны, которые не рассматривал</div><div class="ld-f">' + sk.join('; ') + '</div></div>');
   lookDbgEl.innerHTML = h.join('');
@@ -239,7 +241,7 @@ function lookDbgDraw(){
     var af = Math.atan2(L.final.y - b.y, L.final.x - b.x), ap = Math.atan2(pickCand.pt.y - b.y, pickCand.pt.x - b.x);
     samePlanAng = Math.abs(Math.atan2(Math.sin(af - ap), Math.cos(af - ap))) <= 0.25;
   }
-  var planActive = !!(P && (!rsCur || rsCur === "look") && !(L && L.heldOld) && samePlanAng && tick - P.tick <= LOOK.planTicks * 2);
+  var planActive = !!(P && L && L.final && (!rsCur || rsCur === "look") && !L.heldOld && samePlanAng && tick - P.tick <= LOOK.planTicks * 2);
   if(P){ var cs = P.cands.slice().sort(function(x, y){ return y.sc - x.sc; }).slice(0, 8), smx = Math.max(0.001, cs.length ? cs[0].sc : 1);
     cs.forEach(function(c, i){ var pick = c.j === P.pick, k = Math.max(0.15, c.sc/smx);
       ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(c.pt.x, c.pt.y);

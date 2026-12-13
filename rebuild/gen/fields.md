@@ -238,13 +238,13 @@
 
 ## `lookReason`
 
-- **хозяин** `lookReasonSet · look-arbiter` — 1 (стр. 302)
-- **хозяин** `lookApply · look-arbiter` — 1 (стр. 304)
+- **хозяин** `lookReasonSet · look-arbiter` — 1 (стр. 314)
+- **хозяин** `lookApply · look-arbiter` — 1 (стр. 316)
 
 ## `_lookLvl`
 
-- **хозяин** `lookReasonSet · look-arbiter` — 2 (стр. 302, 302)
-- **хозяин** `lookApply · look-arbiter` — 1 (стр. 304)
+- **хозяин** `lookReasonSet · look-arbiter` — 2 (стр. 314, 314)
+- **хозяин** `lookApply · look-arbiter` — 1 (стр. 316)
 
 ## `heardSound`
 
@@ -433,19 +433,19 @@
 
 ## `_lkC`
 
-- **хозяин** `lookSetLkC · look` — 1 (стр. 722)
+- **хозяин** `lookSetLkC · look` — 1 (стр. 782)
 
 ## `_lkPt`
 
-- **хозяин** `lookSetLkPt · look` — 1 (стр. 723)
+- **хозяин** `lookSetLkPt · look` — 1 (стр. 783)
 
 ## `_lkTop`
 
-- **хозяин** `lookSetLkTop · look` — 1 (стр. 724)
+- **хозяин** `lookSetLkTop · look` — 1 (стр. 784)
 
 ## `_lkZ`
 
-- **хозяин** `lookSetLkZ · look` — 1 (стр. 725)
+- **хозяин** `lookSetLkZ · look` — 1 (стр. 785)
 
 ## `_lurkArr`
 

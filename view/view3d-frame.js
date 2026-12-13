@@ -104,7 +104,7 @@ function d3Frame(opt){
         bz += 4 * jq * (1 - jq) * (JC.run ? 42 : 57) * D3_KZ;
       }
     }
-    var facing=workerPose ? (b.facing || 0) : (b._visFacing ?? b.facing ?? 0);
+    var facing = (b._visFacing != null) ? b._visFacing : (b.facing || 0);
     return d3WorkerPose(b,{x:bx,y:by,z:bz,fz:fz0,clAir:clAir,jq:jq,facing:facing},workerPose);
   };
 

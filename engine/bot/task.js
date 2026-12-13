@@ -384,7 +384,7 @@ function taskSlackSec(b){
 // можно ли отклониться (cost — сколько секунд отнимет отклонение от главной задачи)
 function detourOk(b, kind, cost){
   if(!b.alive || b.planting || b.defusing) return false;
-  if(kind === "pickup" && taskAlive(b) && b._task.t0 === tick) return false;
+  if(kind !== "hurt" && taskAlive(b) && b._task.t0 === tick) return false;
   if(b._detour && b._detour.round === roundNum && tick < b._detour.until) return false;   // одно отклонение за раз
   var lv = taskAlive(b) ? b._task.lv : 1;
   // (v560, В101) несёт бомбу на точку планта (ещё не ставит), по нему стреляют — шаг за укрытие задача терпит (время — taskSlackSec ниже)

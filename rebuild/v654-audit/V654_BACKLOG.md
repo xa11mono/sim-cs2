@@ -423,3 +423,36 @@
   - `tools/tests/v654_block7_3_fow_know.test.js` (`6/6 PASS`): `REG-016A/B` (`0` ников врагов и `0` потерь зоны смерти на Mirage 8k и Ancient 6k), `AUD-001/002/003`, `AUD-004 + AUD-016`, `AUD-008 + треб. №9` (инвариантность `beliefWorldSig`, `zoneState`, `threatIntentHypotheses`, `beliefZoneKnown`, `KnowledgeQuery.site`, `lookCands`, `lookArbiter` на Mirage и Ancient), `AUD-007` (2-этажная изоляция), `AUD-011/012/013`.
   - Смежные наборы на актуальном ядре: `v653_phase1a_fow_sound_belief` (`6/6`), `v654_phaseD_fow_perf_gateway` (`3/3`), `v654_block6_reach` (`3/3`), а также `v654_block7_2_arbiter` (`3/3`), `v654_block7_6_physics_nav` (`4/4`), `v654_match121_fixes` (`5/5`), `v654_block6_1_stabilize` (`7/7`).
   - Пересборка всех 7 артефактов + `python tools/dev/build_manifest.py --check --save-audit` (`status: "ok"`, `errors: []`), `node tools/sim.js check` (`EXIT 0`) и `node tools/sim.js l0` (**`8/8 PASS`**, `doc_links.js`: `0` битых ссылок).
+
+---
+
+## 13. Итоги Блока 7.4 (Подсистема взгляда, угроза зон, 3D-позировка, отладка, `AUD-023`, `AUD-005` ч.1 и 9 уточнений аудита угроз)
+
+- **Внесённые исправления:**
+  - `engine/bot/look-threat.js`: добавлены `closeDirectK: 1.45` и `emergeLeadSec: 2.5`; в `bzWalk()` учтён 3D-перепад высот (`dz > 40 ? dz * 0.5 : 0`); добавлены `_nbrTeamCtx(team)` и `nbrThreatInfo(team, j, zb, skipVis)` с выбором лучшего пути на уникальный источник `k` (устранение двойного счёта одной гипотезы через несколько порталов), линейным окном `etaK` (`emergeLeadSec = 2.5 с`) и разделением `total`/`direct`/`reachNow`/`etaSec`; `nbrThreat()` выровнен по `dEff = k === nn ? 0 : (dn + 0.20 * W[nn][j])` без `Math.pow`. Захардкоженные имена зон отсутствуют (проверено автотестом).
+  - `engine/bot/look.js`: в `calcZoneTh()` разделены `reachNow`/`etaSec`, `bel`, `nbr`/`directNbr` и проактивный блок `pro` (`hab`/`unc`/`tim`); `closeK` (`2.0`) гейтируется по `bel >= 0.05 || fresh`, а `closeDirectK` (`1.45`) — по `directNbr >= 0.15 && reachNow`; `KNOWN_W` откалиброван до `0.28`; в `lookPlan()` введены `_candZoneId`, `_applyClaim` (приоритет свободных угроз с `hasAlt >= LOOK.claimMin * 0.5`, мягкое снижение `0.55` при совместном контроле без потери цели), фиксация `preClaimed` только для `enemy`/`fight`/`sound` (`>= LOOK_LEVEL.sound`) и 1-проходный `swap` для снятия асимметричных дублей при свободных угрозах `>= LOOK.claimMin`; в `smoothLookFilter()` при `weakPlan` у стены добавлен безопасный разворот через `openDirNear`; в `lookRoundReset()` очищаются `b._ldPlan = null; b._ldZones = null`.
+  - `engine/bot/look-arbiter.js`, `engine/bot/turn.ts`, `rebuild/field_writers.json`: дедупликация вторичных `kind === "team"` кандидатов в `lookKnowCands`; очистка `b._ldArb = null` и `b._ld = undefined` в `resetRound()` (`REG-016C` / `AUD-005` ч.1); принудительный сброс `finalReason = null` / `finalLvl = 0` в `lookTick()` при `!throwHold && !look` (`REG-016D`).
+  - `view/debug/look-debug.js` и `view/view3d-frame.js`: `planActive` теперь требует `L && L.final`; в `lookDbgPanel()` обновлены колонки таблицы угроз (`дост.`, `враг тут`, `выход`, `проакт.`); в `d3BotPos()` унифицирован `facing` через `(b._visFacing != null) ? b._visFacing : (b.facing || 0)` (`REG-016G`).
+  - Точечное закрытие 2 регрессий, выявленных сдвигом траектории боя на Mirage#100: в `engine/bot/task.js` (`detourOk`) запрет смены только что назначенной в этом же тике задачи (`b._task.t0 === tick`) расширен на все неэкстренные detour-виды (`kind !== "hurt"`, `REG-016F`); в `engine/core/tick-jump.js` (`jumpCheckTick`) добавлен сброс `b._jump` при завершении `_jc`-прыжка и при устойчивом `onGround` (`REG-016H`).
+- **Честное 5-seed сравнение DO (`43d3551`) vs ПОСЛЕ (финал Блока 7.4, Mirage seeds `[100, 77, 120]` + Ancient seeds `[120, 77]`, 4500 тиков, неинвазивный `bzOf(..., true, ...)`):**
+  - Артефакты: `tools/dev/diag_block7_4_look.js`, `rebuild/v654-audit/match100/BLOCK7_4_LOOK_BEFORE.json`, `rebuild/v654-audit/match100/BLOCK7_4_LOOK_AFTER.json`.
+
+| Метрика (5 seeds, 4500t) | Mirage BEFORE | Mirage AFTER | Ancient BEFORE | Ancient AFTER |
+|---|---:|---:|---:|---:|
+| Ложный spillover (`bel < 0.01`, `th >= 0.25`) | `5432` (avg `0.697`) | `2232` (-58.9%, avg `0.544`) | `3387` (avg `0.601`) | `3597` (avg `0.490`) |
+| Враг реально появился за 3с на spillover | `4.88%` (`265`) | `11.92%` (`266`) | `16.95%` (`574`) | `14.26%` (`513`) |
+| Точность `planEmergedAllPct` (`known` / `proactive`) | `13.00%` (`35.23%` / `2.86%`) | `22.46%` (`49.92%` / `4.10%`) | `15.20%` (`35.22%` / `9.78%`) | `9.50%` (`10.50%` / `9.20%`) |
+| Совпадение взгляда с целью `<= 25°` (`aligned25Pct`) | `89.98%` | `93.05%` (+3.07 p.p.) | `93.16%` | `92.74%` (-0.42 p.p.) |
+| Тики взгляда вплотную в стену (`wallClosePct`) | `12.86%` | `9.58%` (-3.28 p.p.) | `7.60%` | `6.58%` (-1.02 p.p.) |
+| Контакты под контролем `<= 35°` (`warned35Pct`) | `88.35%` (`91/103`) | `91.58%` (`174/190`) | `91.67%` (`44/48`) | `95.83%` (`23/24`) |
+| Пропущенные сбоку/сзади `> 60°` (`missed60Pct`) | `0.97%` (`1/103`) | `0.53%` (`1/190`) | `0.00%` (`0/48`) | `4.17%` (`1/24`) |
+| Командное дублирование `<= 600px` (`dupPairs600`) | `1180` | `732` (-38.0%) | `764` | `820` |
+| Избыточные дубли при свободной угрозе (`uncoveredAtDup`) | `654` (`55.42%`) | `402` (`54.92%`, -38.5% абс.) | `170` (`22.25%`) | `39` (`4.76%`, -77.1%) |
+| `REG-016D` (`final === null` при `reason === "look"`) | `1365` | `0` | `649` | `0` |
+| `REG-016C` (утечки `_ld*` во freeze R2+) | — | `0` (`9400` проверок) | — | `0` |
+| `Mirage#100 t=2005 T3` | `pick=25` (`T Apps th=0.1319`) | `pick="known"` (`T Apps th=0.0556, pro=0`) | — | — |
+
+- **Верификация (`32/32` автотестов + `8/8 L0` + манифест 7 артефактов `ok`):**
+  - Новый набор `tools/tests/v654_block7_4_look_threat.test.js` (**`5/5 PASS`**): `REG-016C` (`0` утечек `_ld*` на Mirage и Ancient), `REG-016D` (`0` нулевых `final` + wall-fallback `weakPlan` + статическая проверка `planActive`), `REG-016G` (единый `_visFacing ?? facing`), инварианты Уточнений 1–5 (отсутствие двойного счёта в `nbrThreatInfo`, ETA-порог `emergeLeadSec`, сохранённый `direct` пре-эйм, 3D `bzWalk`, запрет `closeK` без `bel/direct/fresh`, `0` хардкода имён зон) и Уточнения 6 (распределение `LOOK.claim` + совместный контроль).
+  - Полная регрессия 7 сьютов (**`32/32 PASS`**): `v654_block7_4_look_threat` (`5/5`), `v654_block7_3_fow_know` (`6/6`), `v654_block7_2_arbiter` (`3/3`, вкл. `REG-016F`), `v654_block7_6_physics_nav` (`4/4`, вкл. `REG-016H`), `v654_block6_1_stabilize` (`7/7`), `v654_match121_fixes` (`5/5`), `v654_reg_suite` (`2/2`, вкл. `REG-001`..`008` и `AUD-019`).
+  - Сборка всех 7 артефактов + `python tools/dev/build_manifest.py --check --save-audit` (`status: "ok"`, `errors: []`), `node tools/sim.js check` (`EXIT 0`), `node tools/sim.js l0` (**`8/8 PASS`**, `doc_links.js`: `0` битых ссылок).

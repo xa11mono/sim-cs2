@@ -80,7 +80,7 @@ function pathAheadDir(b, D){
 }
 function jumpCheckTick(b){
   if(b._landAt && tick >= b._landAt && b.alive && roundState === "live") landSound(b, false, "up");   // (v335) запрыгнул — приземлился
-  if(b._jump && tick - b._jump.t >= TICK_HZ && (!b._pmotion || b._pmotion.onGround)) jumpSetJump(b, null);
+  if(b._jump && (!b._pmotion || b._pmotion.onGround) && (tick - b._jump.t >= TICK_HZ || (!b._jc && !b._climb && tick - b._jump.t >= 32))) jumpSetJump(b, null);
   if(b._boost && (roundState !== "live" || !b.alive)){ boostEnd(b); return; }
   if(roundState !== "live" || !b.alive) return;
   // (v575, В144) подсадка: наверху — на тиммейте (его место, глаза выше на lift), пока не кончится время; кто-то из двоих погиб — конец
@@ -135,10 +135,10 @@ function jumpCheckTick(b){
     }
     if(b._pmotion && !b._pmotion.onGround) return;
     if(J.run && (age >= Math.round(RUN_JUMP.air*TICK_HZ) || (age >= 4 && (!b._jump || tick - b._jump.t >= 4)))){   // (v575, В144) приземление с бега (или прерванный на земле старт)
-      landSound(b, false); jumpSetJc(b, null); landLook(b); return;
+      landSound(b, false); jumpSetJc(b, null); jumpSetJump(b, null); landLook(b); return;
     }
     if(!J.run && (age >= 38 || (age >= 4 && b._pmotion && b._pmotion.onGround && (!b._jump || tick - b._jump.t >= 4)))){   // приземление, с приседом
-      landSound(b, true); jumpSetJc(b, null); landLook(b);
+      landSound(b, true); jumpSetJc(b, null); jumpSetJump(b, null); landLook(b);
     }
     return;
   }

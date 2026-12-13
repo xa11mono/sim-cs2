@@ -67,11 +67,13 @@ var LOOK = {
   checkK: 0.5, checkAng: 1.6, checkEvery: 4, checkDur: 1.2,   // (v260) проверка второго угла стоя: ≥ половины главного, ≥ 90° в сторону, раз в 4–8 с на 1,2 с — проектные числа
   sndOpen: 1.05,     // (v261, В5) шум без видимого угла — открытое направление в пределах ±60° от него — проектное число
   nearPx: 360,       // (v260) враг дальше за входом: вес exp(-путь/nearPx), ~0,5 на 250 px — проектное число
-  watchedNbr: 0.25,  // …если этот вход видит тиммейт — враг сначала выйдет на него
-  habitW: 0.25,      // любимое место соперника (память прошлых раундов)
+  watchedNbr: 0.25,  // тиммейт на проходе встречает врага первым — вес остаётся на размен/смерть тиммейта
+  habitW: 0.25,      // любимое место соперника (память прошлых раундов, взвешивается по CLEARZ)
   distHold: 700,     // затухание веса с расстоянием, стоя
   distMove: 400,     // …на ходу (ближние углы важнее)
-  closeR: 280, closeK: 2.0,      // совсем рядом — не стоять к нему спиной
+  closeR: 280, closeK: 2.0,      // совсем рядом при подтверждённом присутствии — не стоять спиной
+  closeDirectK: 1.45,            // умеренное усиление близости для прямого соседнего выхода (directNbr >= 0.15)
+  emergeLeadSec: 2.5,            // горизонт упреждающего контроля входа по ETA (с): 0..2.5с линейно затухает к 0
   freshK: 2.5,       // свежая инфа (видели/слышали ≤3с рядом с точкой)
   postK: 1.5,        // направление поста по сетапу — вес роли, не приказ
   headK: 1.3,        // на ходу: по направлению движения
@@ -267,30 +269,76 @@ function bzWalk(){
   BZ_WALK = BZ.ids.map(function(_, s){ var D = new Float32Array(n).fill(Infinity), done = new Uint8Array(n); D[s] = 0;
     for(;;){ var u = -1; for(var i=0;i<n;i++) if(!done[i] && D[i] < Infinity && (u < 0 || D[i] < D[u])) u = i;
       if(u < 0) break; done[u] = 1;
+      var zu = ZONE_Z[BZ.ids[u]] || 0;
       BZ.nbr[u].forEach(function(v){ var p = BZ.portal[u][v] || BZ.cent[v];
-        var w = DM.hypot(p.x-BZ.cent[u].x, p.y-BZ.cent[u].y) + DM.hypot(BZ.cent[v].x-p.x, BZ.cent[v].y-p.y);
+        var zv = ZONE_Z[BZ.ids[v]] || 0, dz = Math.abs(zu - zv);
+        var w = DM.hypot(p.x-BZ.cent[u].x, p.y-BZ.cent[u].y) + DM.hypot(BZ.cent[v].x-p.x, BZ.cent[v].y-p.y) + (dz > 40 ? dz * 0.5 : 0);
         if(D[u] + w < D[v]) D[v] = D[u] + w; }); }
     return D; });
   return BZ_WALK;
+}
+function _nbrTeamCtx(team){
+  var mateZ = {}, mateZs = [];
+  if(typeof bots !== "undefined") bots.forEach(function(o){
+    if(!o.alive || o.team !== team) return;
+    var mz = bzOf(o.x, o.y, false, o.z); if(mz >= 0 && !mateZ[mz]){ mateZ[mz] = 1; mateZs.push(mz); }
+  });
+  return { mateZ: mateZ, mateZs: mateZs };
+}
+// Уникальное распределение гипотез по соседним проходам в зону j без двойного учёта одного источника через несколько маршрутов,
+// с разделением прямого соседнего выхода (direct, k === nn) и многошагового перелива, а также учётом ETA до зоны j (emergeLeadSec).
+function nbrThreatInfo(team, j, zb, skipVis){
+  var W = bzWalk(), PW = PORTAL_W[team] || {}, mc = _nbrTeamCtx(team), mateZ = mc.mateZ, mateZs = mc.mateZs;
+  var bestByK = {}, nnTotals = {};
+  BZ.nbr[j].forEach(function(nn){
+    if(nn === zb) return;
+    if(!reachPossible(team, nn)) return;
+    if(skipVis && skipVis[nn]) return;
+    var nnMate = !!mateZ[nn];
+    var pWatchK = PW[j+","+nn] ? LOOK.watchedNbr : 1;
+    for(var k=0;k<W.length;k++){
+      if(k === j || k === zb) continue;
+      var dn = W[k][nn]; if(!(dn < W[k][j])) continue;
+      if(k !== nn && !reachPossible(team, k)) continue;
+      var bk = beliefZoneKnown(team, k); if(!(bk > 0)) continue;
+      var dEff = k === nn ? 0 : (dn + 0.20 * W[nn][j]);
+      var onWayMate = !nnMate && mateZs.some(function(u){ return u !== j && u !== zb && W[k][u] + W[u][nn] <= dn + 24; });
+      var seen = k !== nn && BZ.nbr[nn].some(function(p){ return (PW[p+","+nn] || mateZ[p]) && W[k][p] + W[p][nn] <= dn + 1; });
+      var mK = pWatchK * (nnMate ? LOOK.mateThere : ((seen || onWayMate) ? LOOK.watchedNbr : 1));
+      var cVal = LOOK.nbrW * bk * DM.exp(-dEff / LOOK.nearPx) * mK;
+      var prev = bestByK[k];
+      if(!prev || cVal > prev.val) bestByK[k] = { val: cVal, nn: nn, direct: k === nn };
+    }
+  });
+  var total = 0, direct = 0, nBest = -1, nVal = 0;
+  for(var ks in bestByK){
+    var e = bestByK[ks];
+    total += e.val;
+    if(e.direct) direct += e.val;
+    nnTotals[e.nn] = (nnTotals[e.nn] || 0) + e.val;
+    if(nnTotals[e.nn] > nVal){ nVal = nnTotals[e.nn]; nBest = e.nn; }
+  }
+  var R = REACH[team];
+  var reachNow = reachPossible(team, j);
+  var etaSec = (R && isFinite(R[j])) ? Math.max(0, (R[j] - tick) / TICK_HZ) : Infinity;
+  var etaK = reachNow ? 1 : (etaSec < LOOK.emergeLeadSec ? (1 - etaSec / LOOK.emergeLeadSec) : 0);
+  return { total: total * etaK, direct: direct * etaK, nBest: nBest, nVal: nVal * etaK, reachNow: reachNow, etaSec: etaSec };
 }
 // (отметка владельца 18.11, м33 р1: «у игроков 5 и 7 растёт угроза в Jungle, когда там тиммейты») враг из зоны k входит в nn через соседа p
 // (последний шаг его пути: W[k][p] + W[p][nn] = W[k][nn]); этот проход видит свой (PORTAL_W — как у входа в зону бота) — встретит его первым:
 // доля × LOOK.watchedNbr. Было: «вход видит свой» проверялся только у самого входа в зону бота — угроза из A Site текла в Jungle через Cross,
 // хотя проход A Site → Cross держал CT1 с Triple Box
 function nbrThreat(team, j, nn, zb){
-  var W = bzWalk(), t = 0, PW = PORTAL_W[team] || {}, mateZ = {}, mateZs = [];
-  if(typeof bots !== "undefined") bots.forEach(function(o){
-    if(!o.alive || o.team !== team) return;
-    var mz = bzOf(o.x, o.y, false, o.z); if(mz >= 0 && !mateZ[mz]){ mateZ[mz] = 1; mateZs.push(mz); }
-  });
+  var W = bzWalk(), t = 0, PW = PORTAL_W[team] || {}, mc = _nbrTeamCtx(team), mateZ = mc.mateZ, mateZs = mc.mateZs;
   var nnMate = !!mateZ[nn];
   for(var k=0;k<W.length;k++){ if(k === j || k === zb) continue;
     var dn = W[k][nn]; if(!(dn < W[k][j])) continue;
     if(k !== nn && !reachPossible(team, k)) continue;
     var bk = beliefZoneKnown(team, k); if(bk > 0){
+      var dEff = k === nn ? 0 : (dn + 0.20 * W[nn][j]);
       var onWayMate = !nnMate && mateZs.some(function(u){ return u !== j && u !== zb && W[k][u] + W[u][nn] <= dn + 24; });
       var seen = k !== nn && BZ.nbr[nn].some(function(p){ return (PW[p+","+nn] || mateZ[p]) && W[k][p] + W[p][nn] <= dn + 1; });
-      t += bk * DM.exp(-dn / LOOK.nearPx) * (nnMate ? LOOK.mateThere : ((seen || onWayMate) ? LOOK.watchedNbr : 1)); } }
+      t += bk * DM.exp(-dEff / LOOK.nearPx) * (nnMate ? LOOK.mateThere : ((seen || onWayMate) ? LOOK.watchedNbr : 1)); } }
   return t;
 }
 // (v261, В5) шум слышен, а видимого угла, откуда выйдет враг, нет (стоит в углу за ящиком) — игрок всё равно

@@ -565,16 +565,20 @@
    "engagements · engSee"
   ],
   "_ld": [
-   "turn · lookTick"
+   "turn · lookTick",
+   "turn · lookReset"
   ],
   "_ldArb": [
-   "look-arbiter · lookApply"
+   "look-arbiter · lookApply",
+   "look-arbiter · lookArbiterRoundReset"
   ],
   "_ldPlan": [
-   "look · lookPlan"
+   "look · lookPlan",
+   "look · lookRoundReset"
   ],
   "_ldZones": [
-   "look · lookCands0"
+   "look · lookCands0",
+   "look · lookRoundReset"
   ],
   "_lkC": [
    "look · lookSetLkC"

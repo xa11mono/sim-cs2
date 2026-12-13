@@ -128,9 +128,21 @@ function lookKnowCands(b){
     // (отметка владельца 18.11, м5 р2 т6382, CT1 на B Short: шаги T этажом ниже — по прямой 200, по пути 924 — перебили врага, убившего своего,
     // в 422 по пути) «близко» — по пути с высотами (сколько ему идти до меня), а не по прямой
     var dW = c.d; if(!q.commit && !q.directHit){ var wp = lookKnowPath(b, q); if(wp.length > 1) dW = Math.max(dW, polyLen(wp)); if(dW > kMin + KNOW_NEAR_SLACK) return; }
+    var useLvl = lvl, useMul = k || 1;
+    // Дедупликация непрямого командного колла (kind==="team"): если союзник рядом уже смотрит туда И у бота есть другая непокрытая угроза >= claimMin, уступаем её дележу
+    if(useLvl === LOOK_LEVEL.team && kind === "team" && !q.directHit && !q.rotateThreat && typeof mateWatches === "function" && Array.isArray(b._lkC)){
+      var watchedByMate = mates.some(function(o){ return DM.hypot(o.x - b.x, o.y - b.y) <= 500 && mateWatches(o, c.pt); });
+      if(watchedByMate){
+        var cAng = DM.atan2(c.pt.y - b.y, c.pt.x - b.x);
+        var hasUncovAlt = b._lkC.some(function(a){
+          return !a._dead && a.pt && a.sc >= LOOK.claimMin && DM.hypot(a.pt.x - c.pt.x, a.pt.y - c.pt.y) >= 220 && _angOff(a.a, cAng) > 0.6;
+        });
+        if(hasUncovAlt){ useLvl = LOOK_LEVEL.angle; useMul *= 0.4; }
+      }
+    }
     var decay = q.maxAge ? Math.max(0.15, 1 - q.age / (q.maxAge * 1.2)) : Math.max(0.05, 1 - q.age / 192);
     var nearMul = (!q.noNearBoost && dW < 300) ? 2 : 1;
-    out.push({lvl: lvl, kind: kind, pt: c.pt, sc: LOOK.contactW * nearMul / (1 + dW/700) * decay * (k || 1)});
+    out.push({lvl: useLvl, kind: kind, pt: c.pt, sc: LOOK.contactW * nearMul / (1 + dW/700) * decay * useMul});
   };
   // бой: удержание направления ослеплённого (в т.ч. при отходе), запрос прикрыть второй угол, уклонение от флешки, спам в смок, свой контакт (v367)
   if(b._blind && tick < b._blind.until && b._blind.face && !b._sawEnemy) out.push({lvl: LOOK_LEVEL.fight, kind: "blind", pt: b._blind.face, sc: 3});
@@ -543,6 +555,6 @@ function threatEntrances(team, center, r){
   return E;
 }
 function lookClearLand(b){ b._land = null; }
-function lookArbiterRoundReset(b){ lookReasonSet(b, null); b._lvc = null; b._land = null; b._lastEnemyAim = null; if(typeof _POSL !== "undefined" && _POSL.__dpath) delete _POSL.__dpath[b.id]; if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); }
+function lookArbiterRoundReset(b){ lookReasonSet(b, null); b._lvc = null; b._land = null; b._lastEnemyAim = null; b._ldArb = null; if(typeof _POSL !== "undefined" && _POSL.__dpath) delete _POSL.__dpath[b.id]; if(typeof damageSetFlashDodge === "function") damageSetFlashDodge(b, null, 0); }
 
 

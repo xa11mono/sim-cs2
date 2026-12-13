@@ -176,7 +176,7 @@
    "snap": true
   },
   "APPEAR": {
-   "decl": "look-threat.js:190",
+   "decl": "look-threat.js:192",
    "init": "ObjectExpression",
    "w": {
     "appearPoint · look-threat": 1
@@ -191,7 +191,7 @@
    "snap": true
   },
   "APPEAR_N": {
-   "decl": "look-threat.js:190",
+   "decl": "look-threat.js:192",
    "init": "Literal",
    "w": {
     "appearPoint · look-threat": 2
@@ -589,11 +589,11 @@
     "items": 3,
     "knowledge": 9,
     "lineups": 1,
-    "look": 28,
+    "look": 27,
     "look-arbiter": 6,
     "look-debug": 16,
     "look-peek": 17,
-    "look-threat": 32,
+    "look-threat": 36,
     "lurker": 6,
     "nav-zones": 6,
     "position": 1,
@@ -611,7 +611,7 @@
    "snap": true
   },
   "BZ_WALK": {
-   "decl": "look-threat.js:261",
+   "decl": "look-threat.js:263",
    "init": "Literal",
    "w": {
     "bzPortalReset · look-threat": 1,
@@ -687,6 +687,7 @@
     "draw-fx": 3,
     "intel": 4,
     "lineups": 2,
+    "look": 6,
     "lurker": 6
    },
    "snap": true
@@ -1853,11 +1854,11 @@
     "lab-rec": 2,
     "levels": 47,
     "lineups": 27,
-    "look": 73,
-    "look-arbiter": 64,
+    "look": 76,
+    "look-arbiter": 67,
     "look-debug": 4,
     "look-peek": 68,
-    "look-threat": 21,
+    "look-threat": 22,
     "lurker": 25,
     "map-cover": 5,
     "modes": 14,
@@ -1989,7 +1990,7 @@
    "snap": true
   },
   "EWL": {
-   "decl": "look-threat.js:169",
+   "decl": "look-threat.js:171",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -3402,7 +3403,7 @@
    "snap": true
   },
   "JUMP_TURN_R": {
-   "decl": "look-arbiter.js:409",
+   "decl": "look-arbiter.js:421",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3732,7 +3733,7 @@
    "snap": true
   },
   "KNOWN_SEC": {
-   "decl": "look.js:281",
+   "decl": "look.js:296",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3742,7 +3743,7 @@
    "snap": true
   },
   "KNOWN_W": {
-   "decl": "look.js:281",
+   "decl": "look.js:296",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3784,7 +3785,7 @@
    "snap": true
   },
   "KNOW_NEAR_SLACK": {
-   "decl": "look-arbiter.js:206",
+   "decl": "look-arbiter.js:218",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3864,7 +3865,7 @@
    "snap": "нет: EXTRA_STATIC"
   },
   "KWL_CELL": {
-   "decl": "look.js:282",
+   "decl": "look.js:297",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3874,7 +3875,7 @@
    "snap": true
   },
   "KWL_TTL": {
-   "decl": "look.js:282",
+   "decl": "look.js:297",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3891,7 +3892,7 @@
    "r": {
     "brain-t": 10
    },
-   "snap": true
+   "snap": "нет: неизменяемый объект-фасад с методами (AUD-011)"
   },
   "LAB": {
    "decl": "modes.js:16",
@@ -4188,7 +4189,7 @@
    "snap": true
   },
   "LAND_HOLD": {
-   "decl": "look-arbiter.js:410",
+   "decl": "look-arbiter.js:422",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -4250,7 +4251,7 @@
    "snap": true
   },
   "LAST_CLEAR": {
-   "decl": "look-threat.js:103",
+   "decl": "look-threat.js:105",
    "init": "ObjectExpression",
    "w": {
     "beliefReset · reach": 1,
@@ -4360,9 +4361,9 @@
    "r": {
     "fight": 1,
     "look": 116,
-    "look-arbiter": 10,
+    "look-arbiter": 11,
     "look-debug": 1,
-    "look-threat": 12,
+    "look-threat": 19,
     "turn": 3
    },
    "snap": "нет: STATIC"
@@ -4418,13 +4419,13 @@
    "m": {},
    "r": {
     "look": 6,
-    "look-arbiter": 27,
+    "look-arbiter": 29,
     "turn": 2
    },
    "snap": true
   },
   "LOOK_REPLAN": {
-   "decl": "look.js:500",
+   "decl": "look.js:549",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -4444,7 +4445,7 @@
    "snap": true
   },
   "LOOK_SMOKE_K": {
-   "decl": "look.js:359",
+   "decl": "look.js:374",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4454,7 +4455,7 @@
    "snap": true
   },
   "LOOK_WALL_CLOSE": {
-   "decl": "look-arbiter.js:453",
+   "decl": "look-arbiter.js:465",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4864,7 +4865,7 @@
    "snap": true
   },
   "MATE_AIM": {
-   "decl": "look-threat.js:127",
+   "decl": "look-threat.js:129",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6892,7 +6893,7 @@
    "snap": true
   },
   "PORTAL_W": {
-   "decl": "look-threat.js:256",
+   "decl": "look-threat.js:258",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -6903,7 +6904,7 @@
    "r": {
     "belief": 1,
     "look": 6,
-    "look-threat": 1
+    "look-threat": 2
    },
    "snap": true
   },
@@ -7543,7 +7544,7 @@
     "lineups": 1,
     "look": 1,
     "look-debug": 1,
-    "look-threat": 9,
+    "look-threat": 10,
     "lurker": 2,
     "reach": 4
    },
@@ -7592,7 +7593,7 @@
    "snap": true
   },
   "REAR_EVERY": {
-   "decl": "look.js:548",
+   "decl": "look.js:597",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -7602,7 +7603,7 @@
    "snap": true
   },
   "REAR_MATE_R": {
-   "decl": "look.js:548",
+   "decl": "look.js:597",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7612,7 +7613,7 @@
    "snap": true
   },
   "REAR_WHY": {
-   "decl": "look-threat.js:165",
+   "decl": "look-threat.js:167",
    "init": "Literal",
    "w": {
     "isRearZone · look-threat": 3
@@ -8439,7 +8440,7 @@
    "snap": true
   },
   "SL": {
-   "decl": "look.js:495",
+   "decl": "look.js:544",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -8460,7 +8461,7 @@
    "snap": true
   },
   "SL_MORE": {
-   "decl": "look.js:539",
+   "decl": "look.js:588",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8470,7 +8471,7 @@
    "snap": true
   },
   "SL_THREAT": {
-   "decl": "look.js:539",
+   "decl": "look.js:588",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9235,11 +9236,11 @@
     "lab-rec": 4,
     "levels": 9,
     "lineups": 20,
-    "look": 10,
+    "look": 12,
     "look-arbiter": 9,
     "look-debug": 18,
     "look-peek": 12,
-    "look-threat": 12,
+    "look-threat": 13,
     "lurker": 26,
     "modes": 2,
     "move": 14,
@@ -10717,6 +10718,7 @@
    "r": {
     "belief": 2,
     "events": 4,
+    "look-threat": 2,
     "lurker": 3,
     "reach": 9,
     "save-retake": 3,
@@ -10737,7 +10739,7 @@
    "snap": "нет: кэш"
   },
   "_ED": {
-   "decl": "look-threat.js:104",
+   "decl": "look-threat.js:106",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -11085,7 +11087,7 @@
     "lab-rec": 9,
     "levels": 2,
     "lineups": 13,
-    "look": 11,
+    "look": 12,
     "look-arbiter": 3,
     "look-debug": 6,
     "look-peek": 3,
@@ -12632,7 +12634,7 @@
     "lab": 11,
     "lab-rec": 21,
     "lineups": 2,
-    "look": 1,
+    "look": 3,
     "look-arbiter": 2,
     "look-peek": 6,
     "lurker": 31,
@@ -13389,11 +13391,11 @@
     "lab-rec": 24,
     "levels": 31,
     "lineups": 13,
-    "look": 80,
+    "look": 82,
     "look-arbiter": 46,
     "look-debug": 23,
     "look-peek": 27,
-    "look-threat": 7,
+    "look-threat": 8,
     "lurker": 50,
     "modes": 18,
     "move": 30,
@@ -14222,16 +14224,16 @@
   },
   "_chk": {
    "w": [
-    "look.js:475 lookPlan",
-    "look.js:478 lookPlan",
-    "look.js:726 lookRoundReset"
+    "look.js:524 lookPlan",
+    "look.js:527 lookPlan",
+    "look.js:786 lookRoundReset"
    ],
    "lit": [],
    "r": 5
   },
   "_chkNext": {
    "w": [
-    "look.js:476 lookPlan"
+    "look.js:525 lookPlan"
    ],
    "lit": [],
    "r": 2
@@ -14880,16 +14882,16 @@
   },
   "_gl": {
    "w": [
-    "look.js:585 smoothLookFilter",
-    "look.js:587 smoothLookFilter",
-    "look.js:726 lookRoundReset"
+    "look.js:634 smoothLookFilter",
+    "look.js:636 smoothLookFilter",
+    "look.js:786 lookRoundReset"
    ],
    "lit": [],
    "r": 8
   },
   "_glNext": {
    "w": [
-    "look.js:568 smoothLookFilter"
+    "look.js:617 smoothLookFilter"
    ],
    "lit": [],
    "r": 2
@@ -15230,17 +15232,17 @@
   },
   "_kwl": {
    "w": [
-    "look.js:341 knownWayLook"
+    "look.js:356 knownWayLook"
    ],
    "lit": [],
    "r": 2
   },
   "_land": {
    "w": [
-    "look-arbiter.js:411 landLook",
-    "look-arbiter.js:426 jumpLook",
-    "look-arbiter.js:545 lookClearLand",
-    "look-arbiter.js:546 lookArbiterRoundReset"
+    "look-arbiter.js:423 landLook",
+    "look-arbiter.js:438 jumpLook",
+    "look-arbiter.js:557 lookClearLand",
+    "look-arbiter.js:558 lookArbiterRoundReset"
    ],
    "lit": [],
    "r": 5
@@ -15254,8 +15256,8 @@
   },
   "_lastEnemyAim": {
    "w": [
-    "look-arbiter.js:310 lookApply",
-    "look-arbiter.js:546 lookArbiterRoundReset"
+    "look-arbiter.js:322 lookApply",
+    "look-arbiter.js:558 lookArbiterRoundReset"
    ],
    "lit": [],
    "r": 7
@@ -15269,9 +15271,9 @@
   },
   "_lastReplanT": {
    "w": [
-    "look.js:616 smoothLookFilter",
-    "look.js:636 smoothLookFilter",
-    "look.js:726 lookRoundReset"
+    "look.js:665 smoothLookFilter",
+    "look.js:685 smoothLookFilter",
+    "look.js:786 lookRoundReset"
    ],
    "lit": [],
    "r": 5
@@ -15286,58 +15288,62 @@
   },
   "_ld": {
    "w": [
-    "turn.ts:179 lookTick"
+    "turn.ts:179 lookTick",
+    "turn.ts:23 lookReset"
    ],
    "lit": [],
-   "r": 1
+   "r": 2
   },
   "_ldArb": {
    "w": [
-    "look-arbiter.js:315 lookApply"
+    "look-arbiter.js:327 lookApply",
+    "look-arbiter.js:558 lookArbiterRoundReset"
    ],
    "lit": [],
-   "r": 1
+   "r": 2
   },
   "_ldPlan": {
    "w": [
-    "look.js:482 lookPlan"
+    "look.js:531 lookPlan",
+    "look.js:786 lookRoundReset"
    ],
    "lit": [],
-   "r": 1
+   "r": 2
   },
   "_ldZones": {
    "w": [
-    "look.js:44 lookCands0"
+    "look.js:44 lookCands0",
+    "look.js:786 lookRoundReset"
    ],
    "lit": [],
-   "r": 1
+   "r": 2
   },
   "_lkC": {
    "w": [
-    "look.js:722 lookSetLkC"
+    "look.js:782 lookSetLkC"
    ],
    "lit": [],
-   "r": 21
+   "r": 23
   },
   "_lkPick": {
    "w": [
-    "look.js:430 lookPlan",
-    "look.js:437 lookPlan",
-    "look.js:479 lookPlan"
+    "look.js:445 lookPlan",
+    "look.js:485 lookPlan",
+    "look.js:528 lookPlan"
    ],
    "lit": [],
    "r": 36
   },
   "_lkPt": {
    "w": [
-    "look.js:723 lookSetLkPt"
+    "look.js:783 lookSetLkPt"
    ],
    "lit": [],
    "r": 6
   },
   "_lkTop": {
    "w": [
-    "look.js:724 lookSetLkTop"
+    "look.js:784 lookSetLkTop"
    ],
    "lit": [],
    "r": 1
@@ -15351,16 +15357,16 @@
   },
   "_lkZ": {
    "w": [
-    "look.js:725 lookSetLkZ"
+    "look.js:785 lookSetLkZ"
    ],
    "lit": [],
    "r": 4
   },
   "_lookLvl": {
    "w": [
-    "look-arbiter.js:302 lookReasonSet",
-    "look-arbiter.js:302 lookReasonSet",
-    "look-arbiter.js:304 lookApply"
+    "look-arbiter.js:314 lookReasonSet",
+    "look-arbiter.js:314 lookReasonSet",
+    "look-arbiter.js:316 lookApply"
    ],
    "lit": [],
    "r": 16
@@ -15394,8 +15400,8 @@
   },
   "_lpfa": {
    "w": [
-    "look.js:294 lookPtFloorAim",
-    "look.js:726 lookRoundReset"
+    "look.js:309 lookPtFloorAim",
+    "look.js:786 lookRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -15448,8 +15454,8 @@
   },
   "_lvc": {
    "w": [
-    "look-arbiter.js:450 lookVisible",
-    "look-arbiter.js:546 lookArbiterRoundReset"
+    "look-arbiter.js:462 lookVisible",
+    "look-arbiter.js:558 lookArbiterRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -16124,7 +16130,7 @@
   },
   "_rearNext": {
    "w": [
-    "look.js:578 smoothLookFilter"
+    "look.js:627 smoothLookFilter"
    ],
    "lit": [],
    "r": 2
@@ -16367,23 +16373,23 @@
   },
   "_sl": {
    "w": [
-    "look.js:545 slNew",
-    "look.js:593 smoothLookFilter",
-    "look.js:599 smoothLookFilter",
-    "look.js:606 smoothLookFilter",
-    "look.js:607 smoothLookFilter",
-    "look.js:610 smoothLookFilter",
-    "look.js:616 smoothLookFilter",
-    "look.js:636 smoothLookFilter",
-    "look.js:641 smoothLookFilter",
-    "look.js:726 lookRoundReset"
+    "look.js:594 slNew",
+    "look.js:642 smoothLookFilter",
+    "look.js:648 smoothLookFilter",
+    "look.js:655 smoothLookFilter",
+    "look.js:656 smoothLookFilter",
+    "look.js:659 smoothLookFilter",
+    "look.js:665 smoothLookFilter",
+    "look.js:685 smoothLookFilter",
+    "look.js:690 smoothLookFilter",
+    "look.js:786 lookRoundReset"
    ],
    "lit": [],
    "r": 63
   },
   "_slAtPrev": {
    "w": [
-    "look.js:594 smoothLookFilter"
+    "look.js:643 smoothLookFilter"
    ],
    "lit": [],
    "r": 2
@@ -17092,7 +17098,7 @@
     "turn.ts:5 faceWrite"
    ],
    "lit": [],
-   "r": 64
+   "r": 68
   },
   "fakeHoldUntil": {
    "w": [
@@ -17296,8 +17302,8 @@
   },
   "lookReason": {
    "w": [
-    "look-arbiter.js:302 lookReasonSet",
-    "look-arbiter.js:304 lookApply"
+    "look-arbiter.js:314 lookReasonSet",
+    "look-arbiter.js:316 lookApply"
    ],
    "lit": [],
    "r": 34
@@ -17886,7 +17892,7 @@
     "fight.js:257",
     "weapons-bots.js:89"
    ],
-   "r": 971
+   "r": 974
   },
   "y": {
    "w": [
@@ -17896,7 +17902,7 @@
     "fight.js:257",
     "weapons-bots.js:89"
    ],
-   "r": 970
+   "r": 973
   },
   "z": {
    "w": [
@@ -17959,7 +17965,7 @@
   },
   "lookDbgDraw._pat": {
    "w": [
-    "look-debug.js:213 lookDbgDraw"
+    "look-debug.js:215 lookDbgDraw"
    ]
   },
   "lookDbgPanel._t": {
