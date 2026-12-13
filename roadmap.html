@@ -2183,6 +2183,77 @@
         ],
         "acceptance": "sim.js check EXIT 0, build_manifest --check ok (7 артефактов), sim.js l0 8/8 PASS, match120_fixes 6/6 + build_parity + phaseA_nades_3d 14/14 PASS (полный набор 71/71 PASS до фикса nadeThrowSpot), Mirage 120 (36k тиков): over16 1684->467, over33 162->33, over50 23->9, airStuck20=0, stuck64=0, errs=0; Mirage 77/204 & Ancient 120: 0 застреваний/ошибок; v654_live_accept :8081 ok=true, 2D Chromium 60.1 FPS (59.5 1% Low).",
         "ownerNote": ""
+      },
+      {
+        "id": "BLOCK-7.1-7.8",
+        "title": "Программа Блоков 7.1–7.8: фундаментальная стабилизация после ручной приёмки Матча №100 (bfd1434)",
+        "status": "in_progress",
+        "substatus": "Блок 7.1 завершён (ожидает утверждения владельца на старт 7.2)",
+        "category": "Командный ИИ и тактики",
+        "extraCategories": ["Физика и движение", "Гранаты и утилити", "Восприятие и FoW", "Интерфейс и 3D", "Производительность"],
+        "maps": ["Mirage", "Ancient"],
+        "createdAt": "2026-12-13",
+        "updatedAt": "2026-12-13",
+        "hasBlueprint": true,
+        "summary": [
+          "Блок 7.1 (завершён): снята полная детерминистическая трасса Матча №100 (Mirage, 30500 тиков, parity bce93a8b3fbd8ce5, 16+1 окон), журнал событий (437 voice, 36 kills, 85 exuEvents, 324 throws, 37 dets, 0 heDamages, 0 errs), 2D и WebGL 3D скриншоты, проведена ревизия M0 (AUD-001..023) и составлены 8 аудиторских отчётов в rebuild/v654-audit/match100/.",
+          "Ключевые новые находки: 6 шаблонов утечки ников врагов в войс (52+ раза), утечка глобального EXU и b._ld/_ldPlan/_ldZones через resetRound() во freeze R3/R4/R6, жёлтый луч look-debug при LD.final=null (weakPlan на 15354/28184), преждевременный exuFail при замене лайнапа (10179), 9 conflicting=true записей арбитра (AUD-009/010), 329 прыжков на лестницах/полу и спам rotateSpotsA (27482).",
+          "Блоки 7.2–7.8 (план): 7.2 Арбитр задач и CT-ротации -> 7.3 FoW/знания/нейтральный войс -> 7.4 Взгляд/3D Worker/_ld reset -> 7.5 EXU/лайнапы/раскидка -> 7.6 Физика/Z-навигация (AUD-014) -> 7.7 Производительность (AUD-021) -> 7.8 Консолидация и финальная приёмка."
+        ],
+        "holes": [
+          {
+            "severity": "crit",
+            "title": "9 конфликтных записей арбитра и обходы clearPost->setPost (AUD-009/010)",
+            "location": "engine/bot/task.js · brain-ct-players.js · throw-checks.js",
+            "description": "Требуется единый taskYieldAndSet() и устранение спама rotateSpotsA в Блоке 7.2."
+          },
+          {
+            "severity": "crit",
+            "title": "6 шаблонов утечки ников врагов и P0 FoW (AUD-001..004, AUD-008)",
+            "location": "engine/know/intel.js · events.js · belief.js · endgame.js · assist.js · self.js",
+            "description": "52+ раскрытий ников соперников в Матче №100 и потеря зоны смерти в «не видел кто» — к исправлению в Блоке 7.3."
+          },
+          {
+            "severity": "warn",
+            "title": "Межраундовая утечка EXU и _ld* в resetRound(), баг weakPlan в look-debug и преждевременный exuFail",
+            "location": "engine/match/round.js · look.js · turn.ts · view/debug/look-debug.js · throw-checks.js",
+            "description": "Устраняется в Блоках 7.4 и 7.5 без правок в Блоке 7.1."
+          },
+          {
+            "severity": "warn",
+            "title": "329 прыжков/зацепов на лестницах и Z-слепота navAt (AUD-014)",
+            "location": "engine/nav/navmesh.ts · levels.js · bot/move.js · core/tick-step.js",
+            "description": "План Блока 7.6 (с инженерной оценкой альтернативного порядка до 7.5)."
+          }
+        ],
+        "reuse": [
+          "tools/dev/diag_match100.js",
+          "tools/dev/diag_match100_events.js",
+          "tools/dev/diag_match100_visual.js",
+          "rebuild/v654-audit/match100/MATCH100_IMPLEMENTATION_PLAN.md"
+        ],
+        "files": [
+          "rebuild/v654-audit/match100/MATCH100_EPISODE_REGISTRY.json",
+          "rebuild/v654-audit/match100/MATCH100_ROOT_CAUSES.md",
+          "rebuild/v654-audit/match100/MATCH100_MOVEMENT_AUDIT.md",
+          "rebuild/v654-audit/match100/MATCH100_DECISION_CONFLICTS.md",
+          "rebuild/v654-audit/match100/MATCH100_KNOWLEDGE_AUDIT.md",
+          "rebuild/v654-audit/match100/MATCH100_LOOK_AUDIT.md",
+          "rebuild/v654-audit/match100/MATCH100_PLAN_AND_HUD_AUDIT.md",
+          "rebuild/v654-audit/match100/MATCH100_IMPLEMENTATION_PLAN.md"
+        ],
+        "checklist": [
+          { "id": "b71", "text": "Блок 7.1: Трасса, события, 2D/3D скриншоты, M0-аудит и план 7.1–7.8", "done": true },
+          { "id": "b72", "text": "Блок 7.2: Арбитр задач, CT-ротации, AUD-006/009/010/015", "done": false },
+          { "id": "b73", "text": "Блок 7.3: Войс без ников, зона смерти, P0 FoW (AUD-001..004, 008)", "done": false },
+          { "id": "b74", "text": "Блок 7.4: Взгляд, weakPlan/look-debug, b._visFacing и сброс _ld*", "done": false },
+          { "id": "b75", "text": "Блок 7.5: Сброс EXU, замена лайнапа, plantspot vs lineup:exec и HUD", "done": false },
+          { "id": "b76", "text": "Блок 7.6: Физика, лестницы, ящики, Z-порталы (AUD-014)", "done": false },
+          { "id": "b77", "text": "Блок 7.7: Оптимизация производительности (AUD-021) и 1% Low FPS", "done": false },
+          { "id": "b78", "text": "Блок 7.8: Консолидация, детекторы раздела 16 и повторная приёмка", "done": false }
+        ],
+        "acceptance": "Блок 7.1: 0 правок в engine/src/view, sim.js check PASS, JSON валидны, коммит контрольной точки выполнен.",
+        "ownerNote": ""
       }
     ]
   }

@@ -325,3 +325,37 @@
   - `P0` (`AUD-001`, `AUD-002`, `AUD-003`, `AUD-004`): каналы знаний об убийствах/позициях (`intelDeath`/`knowKill`/`oppMemRate`) — требуют отдельного перепроектирования информационной модели (не вносились в Блоках 6.1–7).
   - `P1` (`AUD-006`, `AUD-007`, `AUD-008`, `AUD-009`, `AUD-010`, `AUD-011`, `AUD-012`, `AUD-013`, `AUD-014`): несовпадение поля смока `.tick`/`.born`, потери `z` в 2D-интеле и `navAt`, включение врагов в `beliefWorldSig`, локальные защиты `t0 === tick` (`AUD-009`) и обходы `clearPost -> setPost` (`AUD-010`), дублирующие оценки и каналы связи.
   - `P2` / `P3` (`AUD-015`, `AUD-016` — отмечен в реестре как `OBSOLETE`, `AUD-017`, `AUD-018` — отмечен как `INTENTIONAL`, `AUD-019` — размер 20 файлов, `AUD-020`, `AUD-021` — требует замеров профилировщика на следующем этапе, `AUD-022` — `SAFE`, `AUD-023` — подтверждённая централизация `faceWrite()`).
+
+---
+
+## 9. Блок 7.1 — базовый аудит Матча №100 (`bfd1434`), ревизия M0 и план Блоков 7.1–7.8
+
+Источники: `rebuild/v654-audit/match100/MATCH100_EPISODE_REGISTRY.json`, `MATCH100_BASELINE_TRACE.json`, `MATCH100_EVENTS_LOG.json`, `MATCH100_ROOT_CAUSES.md`, `MATCH100_MOVEMENT_AUDIT.md`, `MATCH100_DECISION_CONFLICTS.md`, `MATCH100_KNOWLEDGE_AUDIT.md`, `MATCH100_LOOK_AUDIT.md`, `MATCH100_PLAN_AND_HUD_AUDIT.md`, `MATCH100_IMPLEMENTATION_PLAN.md`, `shots/visual_meta.json`.
+
+### 9.1. Фактические метрики контрольного воспроизведения (`Mirage`, `matchNum=100`, `30500` тиков)
+- `parityOk = true` (`bce93a8b3fbd8ce5`), `errs = 0`, `pageErrors = 0`, завершено 5 раундов (`CT 2 : T 3`).
+- `voices = 437`, `kills = 36` (вкл. `1` тимкилл `T2 -> T3` сквозь смок на `t=22395`), `exuEvents = 85`, `throws = 324`, `dets = 37`, `heDamages = []`, `c4Drops = 13`.
+- `stairsJumpsCount = 329` (выборка 80: `79` прыжков, `1` подъем), `dlogTotalViols = 79` (`9` с `conflicting=true`).
+
+### 9.2. Новые подтверждённые первопричины в дополнение к `AUD-001..023`
+1. **Межраундовая утечка в `resetRound()` (`engine/match/round.js:244-322`, расширение `AUD-005`):**
+   - `resetRound()` не сбрасывает глобальный `EXU` — во freeze-тайме R3 (`t=13800`), R4 (`t=19809`) и R6 (`t=29486`) в `EXU.items` сохраняются гранаты/таймлайны прошлого раунда.
+   - `resetRound()` не обнуляет `b._ld`, `b._ldArb`, `b._ldPlan`, `b._ldZones`, из-за чего в R4 freeze (`t=20216`) остаются артефакты R3 (`enemy->NaN`, старые списки зон).
+2. **Ложный жёлтый луч и взгляд в стену (`t=15354`, `t=28184`):**
+   - При `weakPlan` (`sc < LOOK.claimMin`) `smoothLookFilter()` (`engine/bot/look.js:650-658`) возвращает `S.pt = null`, `lookTick()` (`engine/bot/turn.ts:175-179`) оставляет `LD.finalReason = "look"`, а `lookDbgDraw()` (`view/debug/look-debug.js:238-242`) рисует активный жёлтый луч при `!L.final`.
+   - `view/view3d-frame.js:107` в `workerPose` использует сырой `b.facing` вместо сглаженного `b._visFacing`.
+3. **Утечка ников соперников и потеря зоны смерти (`52+` инстансов):**
+   - 6 шаблонов (`engine/know/intel.js:72, 110, 297, 441`, `engine/team/endgame.js:218`, `engine/bot/assist.js:89`, `engine/nades/self.js:36`); при `!saw` в `"меня сняли — не видел кто"` теряется зона смерти жертвы.
+4. **Преждевременный `exuFail` при замене альтернативного лайнапа (`t=10179`):**
+   - `engine/nades/throw-checks.js:738-739` вызывает `nadeTaskEnd()` до `assignNade()`, провоцируя ложный статус `failed` («Срыв») в `exec-sync.js:476` и `conflicting=true` на `t=10178`.
+5. **Конфликты задач и спам CT-ротаций:**
+   - `9` `conflicting=true` записей (`clearPost -> setPost`, `fetch lv=8 == lineup:exec lv=8`, `pickup lv=3` в `ending`), а также массовый перерасчёт `rotateSpotsA` (`261` вариант каждые `5–8` тиков у CT в `t=27468..27481`).
+
+### 9.3. Программа Блоков 7.2–7.8 (ожидает утверждения владельца)
+- **7.2:** Арбитр задач (`taskYieldAndSet`), устранение `conflicting=true`, `AUD-006/009/010/015`, коалесинг `rotateSpotsA`.
+- **7.3:** Удаление 6 шаблонов ников врагов, зона смерти в `"не видел кто"`, закрытие P0 FoW (`AUD-001..004, 008, 011..013`).
+- **7.4:** Фикс `weakPlan` / `look-debug` / `b._visFacing` в 3D Worker + сброс `_ld*` в `resetRound()` (`20216`).
+- **7.5:** Сброс `EXU` в `resetRound()`, бесшовная замена лайнапа (`10179`), разведение `plantspot` vs `lineup:exec` (`28184`).
+- **7.6:** `AUD-014` (`navAt` Z-точность), подавление 329 прыжков на лестницах/ровном полу, `ladderTick` в `ending`, `floorCover` на ящиках.
+- **7.7:** Профилирование `AUD-021` и оптимизация `1% Low FPS`.
+- **7.8:** Архитектурная декомпозиция (`AUD-016/017/019/020`), новые детекторы раздела 16 и повторная приёмка Матча №100.

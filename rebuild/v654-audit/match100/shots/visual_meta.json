@@ -1,0 +1,846 @@
+{
+  "webglInfo": {
+    "ok": true,
+    "vendor": "Google Inc. (Google)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "pageErrors": [],
+  "frames": [
+    {
+      "tick": 2005,
+      "focusId": "T3",
+      "shot2d": "match100_t2005_2d.png",
+      "shot3d": "match100_t2005_3d_fp.png",
+      "snap": {
+        "tick": 2005,
+        "roundNum": 1,
+        "tacName": "Раш B через Apps",
+        "econText": "Экономика\nЭкономика\nРаскидка\nраунд 1\nCT\nпистолетный\n$450 · при поражении +1900\nцель: выиграть раунд\nрасстановка «Расстановка 3-1-1 (A-мид-B)»\nрасстановка по ролям\n5kyousuke\tмидер\tDual Berettas\t—\t\t0/0\t$0\n6m0NESY\tроумер\tUSP-S\tК\t\t0/0\t$150\n7TeSeS\tротатор\tUSP-S\tК\t\t0/0\t$150\n8karrigan\tопорник B\tUSP-S\t—\t\t0/0\t$0\n9NiKo\tопорник A\tUSP-S\tК\t\t0/0\t$150\nT\nпистолетный\n$700 · при поражении +1900\nцель: выиграть раунд",
+        "bots": [
+          {
+            "id": "CT0",
+            "nick": "kyousuke",
+            "pnum": 5,
+            "x": 804.6,
+            "y": 989.2,
+            "z": -130.2,
+            "facing": -29.9,
+            "visFacing": -29.9,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1079,
+              832
+            ],
+            "ldPlanPick": 22
+          },
+          {
+            "id": "CT1",
+            "nick": "m0NESY",
+            "pnum": 6,
+            "x": 1090.5,
+            "y": 1299.8,
+            "z": -40,
+            "facing": 74.8,
+            "visFacing": 74.8,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1254,
+              1309
+            ],
+            "ldPlanPick": "pos:t_t_ramp_1"
+          },
+          {
+            "id": "CT2",
+            "nick": "TeSeS",
+            "pnum": 7,
+            "x": 1024.2,
+            "y": 1231.5,
+            "z": -168,
+            "facing": -84.4,
+            "visFacing": -84.5,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1049,
+              1000
+            ],
+            "ldPlanPick": 23
+          },
+          {
+            "id": "CT3",
+            "nick": "karrigan",
+            "pnum": 8,
+            "x": 583.5,
+            "y": 608,
+            "z": -165.8,
+            "facing": -93.8,
+            "visFacing": -94,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              653,
+              360
+            ],
+            "ldPlanPick": 2
+          },
+          {
+            "id": "CT4",
+            "nick": "NiKo",
+            "pnum": 9,
+            "x": 1305.3,
+            "y": 1508.9,
+            "z": -38,
+            "facing": -85.2,
+            "visFacing": -85.2,
+            "underV": 0,
+            "overV": 1,
+            "ldFinal": [
+              1325,
+              1275
+            ],
+            "ldPlanPick": 46
+          },
+          {
+            "id": "T0",
+            "nick": "donk",
+            "pnum": 0,
+            "x": 867.9,
+            "y": 454.7,
+            "z": -80,
+            "facing": -134.4,
+            "visFacing": -134,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": 6
+          },
+          {
+            "id": "T1",
+            "nick": "sh1ro",
+            "pnum": 1,
+            "x": 776.8,
+            "y": 393.8,
+            "z": -80,
+            "facing": -174.3,
+            "visFacing": -174.3,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              465,
+              379
+            ],
+            "ldPlanPick": 1
+          },
+          {
+            "id": "T2",
+            "nick": "TN1R",
+            "pnum": 2,
+            "x": 1626,
+            "y": 435.2,
+            "z": -208,
+            "facing": 55.1,
+            "visFacing": 55.1,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1794,
+              675
+            ],
+            "ldPlanPick": 31
+          },
+          {
+            "id": "T3",
+            "nick": "magixx",
+            "pnum": 3,
+            "x": 1628.1,
+            "y": 449.5,
+            "z": -186.8,
+            "facing": 155.4,
+            "visFacing": 155.4,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1448,
+              532
+            ],
+            "ldPlanPick": 30
+          },
+          {
+            "id": "T4",
+            "nick": "zont1x",
+            "pnum": 4,
+            "x": 1004,
+            "y": 457.4,
+            "z": -82,
+            "facing": -54.9,
+            "visFacing": -55.6,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": 6
+          }
+        ]
+      }
+    },
+    {
+      "tick": 4024,
+      "focusId": "T3",
+      "shot2d": "match100_t4024_2d.png",
+      "shot3d": "match100_t4024_3d_fp.png",
+      "snap": {
+        "tick": 4024,
+        "roundNum": 1,
+        "tacName": "Раш B через Apps",
+        "econText": "Экономика\nЭкономика\nРаскидка\nраунд 1\nCT\nпистолетный\n$1350 · при поражении +1900\nцель: выиграть раунд\nрасстановка «Расстановка 3-1-1 (A-мид-B)»\nретейк B: заход!\n5kyousuke\tмидер\tUSP-S\t—\t\t0/1\t$0\n6m0NESY\tроумер · дефузер\tUSP-S\tК\t\t2/0\t$750\n7TeSeS\tротатор · прикрытие\tUSP-S\tК 88\t\t1/0\t$450\n8karrigan\tопорник B\tUSP-S\t—\t\t0/1\t$0\n9NiKo\tопорник A · фланг\tUSP-S\tК\t\t0/0\t$150\nT\nпистолетный\n$1600 · при поражении +19",
+        "bots": [
+          {
+            "id": "CT1",
+            "nick": "m0NESY",
+            "pnum": 6,
+            "x": 440.8,
+            "y": 933.6,
+            "z": -168,
+            "facing": -126.4,
+            "visFacing": -126.3,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              364,
+              846
+            ],
+            "ldPlanPick": 4
+          },
+          {
+            "id": "CT2",
+            "nick": "TeSeS",
+            "pnum": 7,
+            "x": 526.1,
+            "y": 929.4,
+            "z": -168,
+            "facing": -88.4,
+            "visFacing": -88.4,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              537,
+              712
+            ],
+            "ldPlanPick": null
+          },
+          {
+            "id": "CT4",
+            "nick": "NiKo",
+            "pnum": 9,
+            "x": 793.8,
+            "y": 1068.9,
+            "z": -168,
+            "facing": -103.2,
+            "visFacing": -102.8,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": null
+          },
+          {
+            "id": "T1",
+            "nick": "sh1ro",
+            "pnum": 1,
+            "x": 588.1,
+            "y": 459.1,
+            "z": -168.8,
+            "facing": 100.7,
+            "visFacing": 100.7,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              552,
+              678
+            ],
+            "ldPlanPick": 15
+          },
+          {
+            "id": "T3",
+            "nick": "magixx",
+            "pnum": 3,
+            "x": 565.7,
+            "y": 544.5,
+            "z": -164,
+            "facing": 96.6,
+            "visFacing": 96.6,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              540,
+              763
+            ],
+            "ldPlanPick": 15
+          }
+        ]
+      }
+    },
+    {
+      "tick": 8357,
+      "focusId": "T2",
+      "shot2d": "match100_t8357_2d.png",
+      "shot3d": null,
+      "snap": {
+        "tick": 8357,
+        "roundNum": 2,
+        "tacName": "Дефолт → поздний выход B через Apps",
+        "econText": "Экономика\nЭкономика\nРаскидка\nраунд 2\nTEAM SPIRIT · T\nРаунд 2\nВыбранная тактика\nДефолт → поздний выход B через Apps\nВыбранная комбинация гранат\nДефолт → поздний выход B через Apps\nГранаты комбинации не требуются\nИгрок\tГранаты · статус\n\ndonk\nэнтри\n\t\nрезерв\nEntry\n\n\nsh1ro\nснайпер\n\t\n—\nБез гранат\n\n\nTN1R\nвторой (размен)\n\t\n—\nБез гранат\n\n\nmagixx\nсаппорт · IGL\n\t\nрезерв\nРезерв\n\n\nzont1x\nлёркер\n\t\n—\nБез гранат\n",
+        "bots": [
+          {
+            "id": "CT0",
+            "nick": "kyousuke",
+            "pnum": 5,
+            "x": 1258.9,
+            "y": 875.7,
+            "z": -166,
+            "facing": 14,
+            "visFacing": 13.8,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1384,
+              919
+            ],
+            "ldPlanPick": "snd17,11"
+          },
+          {
+            "id": "CT1",
+            "nick": "m0NESY",
+            "pnum": 6,
+            "x": 824,
+            "y": 1076.9,
+            "z": -168,
+            "facing": -79.9,
+            "visFacing": -79.9,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              841,
+              945
+            ],
+            "ldPlanPick": 21
+          },
+          {
+            "id": "CT2",
+            "nick": "TeSeS",
+            "pnum": 7,
+            "x": 1049.7,
+            "y": 1226.7,
+            "z": -162.8,
+            "facing": 178.4,
+            "visFacing": 178.4,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": 7
+          },
+          {
+            "id": "CT3",
+            "nick": "karrigan",
+            "pnum": 8,
+            "x": 349.9,
+            "y": 442,
+            "z": -79.8,
+            "facing": -15.5,
+            "visFacing": -15.5,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              539,
+              395
+            ],
+            "ldPlanPick": 2
+          },
+          {
+            "id": "CT4",
+            "nick": "NiKo",
+            "pnum": 9,
+            "x": 1043.2,
+            "y": 1578.5,
+            "z": -180,
+            "facing": -40.2,
+            "visFacing": -40.2,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1325,
+              1327
+            ],
+            "ldPlanPick": 50
+          },
+          {
+            "id": "T0",
+            "nick": "donk",
+            "pnum": 0,
+            "x": 916.2,
+            "y": 458.8,
+            "z": -80,
+            "facing": -164.3,
+            "visFacing": -164.3,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              744,
+              382
+            ],
+            "ldPlanPick": 3
+          },
+          {
+            "id": "T1",
+            "nick": "sh1ro",
+            "pnum": 1,
+            "x": 1169.7,
+            "y": 497.8,
+            "z": -80,
+            "facing": 170.2,
+            "visFacing": 170.2,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              895,
+              550
+            ],
+            "ldPlanPick": 70
+          },
+          {
+            "id": "T2",
+            "nick": "TN1R",
+            "pnum": 2,
+            "x": 1381.5,
+            "y": 923.2,
+            "z": -122,
+            "facing": 171.7,
+            "visFacing": 171.7,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              898,
+              983
+            ],
+            "ldPlanPick": "pos:ct_mid_1"
+          },
+          {
+            "id": "T3",
+            "nick": "magixx",
+            "pnum": 3,
+            "x": 1537.4,
+            "y": 474.7,
+            "z": -258.6,
+            "facing": -162.8,
+            "visFacing": -162.8,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": null
+          },
+          {
+            "id": "T4",
+            "nick": "zont1x",
+            "pnum": 4,
+            "x": 1395.7,
+            "y": 755.9,
+            "z": -167.5,
+            "facing": 146.1,
+            "visFacing": 146.1,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1202,
+              893
+            ],
+            "ldPlanPick": 22
+          }
+        ]
+      }
+    },
+    {
+      "tick": 15354,
+      "focusId": "T3",
+      "shot2d": "match100_t15354_2d.png",
+      "shot3d": "match100_t15354_3d_fp.png",
+      "snap": {
+        "tick": 15354,
+        "roundNum": 3,
+        "tacName": "Сплит A: Ramp + Palace (вариант 2)",
+        "econText": "Экономика\nЭкономика\nРаскидка\n0/5\nраунд 3\nTEAM SPIRIT · T\nРаунд 3\nВыбранная тактика\nСплит A: Ramp + Palace (вариант 2)\nВыбранная комбинация гранат\nInsta A Exec: 4 smokes + A Default flash\n4 Smoke\n1 Flash\nИгрок\tГранаты · статус\n\ndonk\nэнтри\n\t\nTop Mid\nПлан\nрезерв\nВ запасе\n\n\nsh1ro\nснайпер\n\t\nJungle\nНазначена\nA Default\nНазначена\nрезерв\nВ запасе\n\n\nTN1R\nвторой (размен)\n\t\nWindow\nНазначена\nрезерв\nВ запасе\n\n\n",
+        "bots": [
+          {
+            "id": "CT0",
+            "nick": "kyousuke",
+            "pnum": 5,
+            "x": 1036.4,
+            "y": 1220.8,
+            "z": -168,
+            "facing": -93.3,
+            "visFacing": -93.3,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1384,
+              919
+            ],
+            "ldPlanPick": "snd17,11"
+          },
+          {
+            "id": "CT1",
+            "nick": "m0NESY",
+            "pnum": 6,
+            "x": 503.8,
+            "y": 943.9,
+            "z": -168,
+            "facing": -180,
+            "visFacing": -180,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              841,
+              945
+            ],
+            "ldPlanPick": 21
+          },
+          {
+            "id": "CT2",
+            "nick": "TeSeS",
+            "pnum": 7,
+            "x": 852.8,
+            "y": 930,
+            "z": -135,
+            "facing": -14.1,
+            "visFacing": -14.1,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": 7
+          },
+          {
+            "id": "CT3",
+            "nick": "karrigan",
+            "pnum": 8,
+            "x": 703.4,
+            "y": 1034.2,
+            "z": -168,
+            "facing": 29.4,
+            "visFacing": 29.3,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              539,
+              395
+            ],
+            "ldPlanPick": 2
+          },
+          {
+            "id": "CT4",
+            "nick": "NiKo",
+            "pnum": 9,
+            "x": 984.8,
+            "y": 1582.2,
+            "z": -180,
+            "facing": -63.9,
+            "visFacing": -64,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1325,
+              1327
+            ],
+            "ldPlanPick": 50
+          },
+          {
+            "id": "T0",
+            "nick": "donk",
+            "pnum": 0,
+            "x": 1512.7,
+            "y": 1322.8,
+            "z": -264,
+            "facing": 175.9,
+            "visFacing": 175.9,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              744,
+              382
+            ],
+            "ldPlanPick": 3
+          },
+          {
+            "id": "T1",
+            "nick": "sh1ro",
+            "pnum": 1,
+            "x": 1677.5,
+            "y": 1291.4,
+            "z": -160,
+            "facing": 90,
+            "visFacing": 90,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              895,
+              550
+            ],
+            "ldPlanPick": 70
+          },
+          {
+            "id": "T2",
+            "nick": "TN1R",
+            "pnum": 2,
+            "x": 1574.1,
+            "y": 1224.4,
+            "z": -262.5,
+            "facing": 127.3,
+            "visFacing": 127.6,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              898,
+              983
+            ],
+            "ldPlanPick": "pos:ct_mid_1"
+          },
+          {
+            "id": "T3",
+            "nick": "magixx",
+            "pnum": 3,
+            "x": 1664,
+            "y": 1182.7,
+            "z": -110,
+            "facing": 168.9,
+            "visFacing": 168.9,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": null
+          },
+          {
+            "id": "T4",
+            "nick": "zont1x",
+            "pnum": 4,
+            "x": 1581.3,
+            "y": 495.6,
+            "z": -258,
+            "facing": -177.8,
+            "visFacing": -177.8,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1202,
+              893
+            ],
+            "ldPlanPick": 22
+          }
+        ]
+      }
+    },
+    {
+      "tick": 28184,
+      "focusId": "T2",
+      "shot2d": "match100_t28184_2d.png",
+      "shot3d": "match100_t28184_3d_fp.png",
+      "snap": {
+        "tick": 28184,
+        "roundNum": 5,
+        "tacName": "Сплит A: Ramp + Palace",
+        "econText": "Экономика\nЭкономика\nРаскидка\n2/6\nраунд 5\nTEAM SPIRIT · T\nРаунд 5\nВыбранная тактика\nСплит A: Ramp + Palace\nВыбранная комбинация гранат\nFull A Exec: Triple, Balcony + Ramp\n3 Smoke\n1 Flash\n2 Molotov\nИгрок\tГранаты · статус\n\ndonk\nэнтри\n\t\n—\nEntry\n\n\nsh1ro\nснайпер\n\t\nStairs\nБрошена\nRamp\nБрошена\nрезерв\nВ запасе\n\n\nTN1R\nвторой (размен)\n\t\nBalcony\nСрыв\nJungle\nСрыв\nрезерв\nВ запасе\n\n\nmagixx\nсаппорт · IGL\n\t\nTriple",
+        "bots": [
+          {
+            "id": "CT3",
+            "nick": "karrigan",
+            "pnum": 8,
+            "x": 363.6,
+            "y": 635.7,
+            "z": -168,
+            "facing": 87.3,
+            "visFacing": 87.3,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              375,
+              854
+            ],
+            "ldPlanPick": "known"
+          },
+          {
+            "id": "T0",
+            "nick": "donk",
+            "pnum": 0,
+            "x": 1261.5,
+            "y": 1346.2,
+            "z": -168,
+            "facing": 131.8,
+            "visFacing": 132.2,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": 39
+          },
+          {
+            "id": "T1",
+            "nick": "sh1ro",
+            "pnum": 1,
+            "x": 1145.7,
+            "y": 1483.4,
+            "z": -180,
+            "facing": -105,
+            "visFacing": -105,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1091,
+              1288
+            ],
+            "ldPlanPick": 40
+          },
+          {
+            "id": "T2",
+            "nick": "TN1R",
+            "pnum": 2,
+            "x": 1294.7,
+            "y": 1535.2,
+            "z": -38,
+            "facing": 172.9,
+            "visFacing": 173.3,
+            "underV": 0,
+            "overV": 0.87,
+            "ldFinal": null,
+            "ldPlanPick": 42
+          },
+          {
+            "id": "T3",
+            "nick": "magixx",
+            "pnum": 3,
+            "x": 1241.1,
+            "y": 1507.2,
+            "z": -168,
+            "facing": 163.6,
+            "visFacing": 163.6,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": null,
+            "ldPlanPick": 37
+          },
+          {
+            "id": "T4",
+            "nick": "zont1x",
+            "pnum": 4,
+            "x": 1028.3,
+            "y": 1009.4,
+            "z": -264,
+            "facing": 85.2,
+            "visFacing": 85.2,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1043,
+              1206
+            ],
+            "ldPlanPick": 23
+          }
+        ]
+      }
+    },
+    {
+      "tick": 29168,
+      "focusId": "T1",
+      "shot2d": "match100_t29168_2d.png",
+      "shot3d": "match100_t29168_3d_fp.png",
+      "snap": {
+        "tick": 29168,
+        "roundNum": 5,
+        "tacName": "Сплит A: Ramp + Palace",
+        "econText": "Экономика\nЭкономика\nРаскидка\n2/6\nраунд 5\nTEAM SPIRIT · T\nРаунд 5\nВыбранная тактика\nСплит A: Ramp + Palace\nВыбранная комбинация гранат\nFull A Exec: Triple, Balcony + Ramp\n3 Smoke\n1 Flash\n2 Molotov\nИгрок\tГранаты · статус\n\ndonk\nэнтри\n\t\n—\nEntry\n\n\nsh1ro\nснайпер\n\t\nStairs\nБрошена\nRamp\nБрошена\nрезерв\nВ запасе\n\n\nTN1R\nвторой (размен)\n\t\nBalcony\nСрыв\nJungle\nСрыв\nрезерв\nВ запасе\n\n\nmagixx\nсаппорт · IGL\n\t\nTriple",
+        "bots": [
+          {
+            "id": "T0",
+            "nick": "donk",
+            "pnum": 0,
+            "x": 1180.5,
+            "y": 1572.5,
+            "z": -172,
+            "facing": 153.6,
+            "visFacing": 153.6,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              945,
+              1689
+            ],
+            "ldPlanPick": "known"
+          },
+          {
+            "id": "T1",
+            "nick": "sh1ro",
+            "pnum": 1,
+            "x": 1281.4,
+            "y": 1253.7,
+            "z": -159,
+            "facing": 113.5,
+            "visFacing": 113.5,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              1196,
+              1457
+            ],
+            "ldPlanPick": "known"
+          },
+          {
+            "id": "T2",
+            "nick": "TN1R",
+            "pnum": 2,
+            "x": 946.6,
+            "y": 1646.8,
+            "z": -151.8,
+            "facing": 172.1,
+            "visFacing": -187.3,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              689,
+              1602
+            ],
+            "ldPlanPick": 42
+          },
+          {
+            "id": "T3",
+            "nick": "magixx",
+            "pnum": 3,
+            "x": 814.3,
+            "y": 1641.6,
+            "z": -184,
+            "facing": -145.8,
+            "visFacing": -145.5,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              678,
+              1517
+            ],
+            "ldPlanPick": 41
+          },
+          {
+            "id": "T4",
+            "nick": "zont1x",
+            "pnum": 4,
+            "x": 784.2,
+            "y": 1619.4,
+            "z": -200,
+            "facing": -136.7,
+            "visFacing": -136.7,
+            "underV": 0,
+            "overV": 0,
+            "ldFinal": [
+              678,
+              1517
+            ],
+            "ldPlanPick": "known"
+          }
+        ]
+      }
+    }
+  ]
+}
