@@ -570,7 +570,7 @@ function m3BoxPlanes(pl, ax, ay, az, dx, dy, dz, r){
 // (Р6, 27.11) память между матчами: ленивые плоскости треугольников и блоков (nTriPl, nHullPl) — ответ функции от неизменяемой геометрии;
 // новый матч начинает с пустых — куча возвращается к уровню после загрузки (Ancient: ~91 тыс. записей ≈ 100 МБ к 20 000 тикам, растёт до числа
 // треугольников). Игра та же: m3TriPl / m3HullPl считают заново то же число (проверка — отпечатки, rebuild/R6_SPEED.md)
-function m3MatchRelease(){ var M = typeof M3 !== "undefined" ? M3 : null; if(M && M.nTriPl){ M.nTriPl.clear(); M.nHullPl.length = 0; M.nDenseTri.length = 0; M.nDenseTriCount = 0; } }
+function m3MatchRelease(){ var M = typeof M3 !== "undefined" ? M3 : null; if(M && M.nTriPl){ M.nTriPl.clear(); M.nHullPl.length = 0; M.nDenseTri.length = 0; M.nDenseTriCount = 0; } if(M && M._fcCache) M._fcCache.clear(); }
 // (Р6 К-10б, 27.11) рост памяти внутри матча: запись — 44 числа (~0,4 КБ), у Ancient к концу матча ~449 тыс. записей; хранилище ограничено
 // M3_TRIPL_MAX записями (полное — очищается, как PATHQ). Плоскости — функция неизменного треугольника, пересчёт даёт те же биты: на игру
 // предел не влияет (проектное число размера памяти, не поведения; отпечатки — rebuild/R6_R7.md)

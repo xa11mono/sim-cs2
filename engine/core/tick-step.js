@@ -324,7 +324,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           if(folK < 1){
             var smMap = MAP._steerMem || (MAP._steerMem = {});
             var prevSm = smMap[bot.id];
-            if(prevSm && tick < prevSm.until && prevSm.r === roundNum) wantSide = prevSm.s;
+            if(prevSm && tick < prevSm.until && prevSm.r === roundNum && prevSm.m === matchNum) wantSide = prevSm.s;
             var steered = false;
             var angsTry = [[0.82, 0.57], [0.5, 0.866]]; // ~35° и ~60°
             for(var si2 = 0; si2 < 2 && !steered; si2++){
@@ -336,7 +336,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
                   var sideBusy = bots.some(function(ob){ return ob !== bot && ob.alive && ob.team === bot.team && DM.hypot(ob.x - sqx, ob.y - sqy) < 22 && navSameFloorZ(ob.z, bot.z, JUMP_UP); });
                   if(!sideBusy){
                     dx = sdx*dist; dy = sdy*dist; folYield = false; steered = true;
-                    smMap[bot.id] = {s: sdTry, until: tick + 18, r: roundNum};
+                    smMap[bot.id] = {s: sdTry, until: tick + 18, r: roundNum, m: matchNum};
                     break;
                   }
                 }

@@ -378,3 +378,8 @@ function threatIntentHypotheses(team){
   res.topIntent = bestK;
   return (hc.by[team] = res);
 }
+function playerMemReset(){
+  PLAYER_MEM = {key: null, by: {}};
+  zoneState._c = null;
+  threatIntentHypotheses._c = null;
+}

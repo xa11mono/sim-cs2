@@ -222,3 +222,106 @@
   6. Связанные анти-осцилляционные фильтры Блока 6.1 (`engine/bot/contact.js` 32-тиковый гистерезис `K.swT`, `engine/nades/exec-sync.js` `offUntil`, `engine/bot/assist.js` запрет `ambush` после планта не-лёркерам) — снизили `taskOscABA` (`13→8`).
 - **Обходы `clearPost -> setPost` (`AUD-010`, 6 мест в 5 файлах):** `engine/bot/brain-t-phases.js:539,648`, `engine/bot/brain-t-postplant.js:75`, `engine/nades/throw-checks.js:741`, `engine/bot/fight-state.js:276`, `engine/team/endgame.js:184` — остаются кандидатами на замену через единый `taskYieldAndSet` в `engine/bot/task.js`.
 - **Проверка `AUD-019` (`engine/nades/decide.js:424-429`):** утверждение независимого аудита о «всегда ложном `keepLineupPost`» **опровергнуто (`REFUTED`)**, т.к. на строке `426` вызывается `nadeQueueNext(b)`, способный переназначить `b.nadeTask` с `.from`; все 3 ветки покрыты тестом `AUD-019` в `tools/tests/v654_block6_1_stabilize.test.js`.
+
+---
+
+## 8. Итоги Блока 7 (изоляция матчей, `AUD-005` / `REG-014`)
+
+Источники: `rebuild/v654-audit/REG_STATUS_BLOCK7.json`, `rebuild/v654-audit/PERF_BLOCK7.json`, `rebuild/v654-audit/PERF_BROWSER_BLOCK7.json`, `tools/tests/v654_block7_isolation.test.js`, `rebuild/architecture-unification-audit/CONFLICT_REGISTRY.json`.
+
+### 8.1. Установленная первопричина `REG-014` и внесённые исправления
+
+- **Первопричина расхождения в `REG-014`:** динамическое свойство `MAP._steerMem` (`engine/core/tick-step.js:325`), прикреплённое к статическому объекту `MAP` (вне `__SNAP` и вне `mkSnapExt()` до Блока 7), индексировалось только по `{r: roundNum, until}` **без `matchNum`** и не сбрасывалось при `matchBegin()` / `resetRound()`. После прогона матча `77` при повторном `freshMatch(120)` в том же VM/Worker-контексте бот читал прошломатчевое направление объезда `smMap[bot.id].s` уже на первом живом тике движения (`t=961` на Ancient `CT3`, `t=962` на Mirage `CT0`), вызывая каскадное расхождение симуляции.
+- **Родственные кэши вне `MK_LOAD` / с неполным ключом:**
+  1. `MAP._pickClaims` (`engine/match/items.js:277,291`): индексировался только по `r: roundNum` без `matchNum` и не входил в `mkSnapExt()`.
+  2. `MAP._climbPlanCache` (`engine/bot/move.js:453`): индексировался только по `r: roundNum` без `matchNum`, а его огрублённый ключ (`Math.round(start.x/8)...`) зависит от порядка посещения ячеек в раунде; отсутствие `MAP._climbPlanCache` в `mkSnapExt()` вызывало расхождение `mkSnapshot/mkRestore` на Mirage на тике `1614` (бот `T1`, сценарий `7.4`).
+  3. Функциональные и модульные кэши вне `MK_LOAD`/`mkRestore`: `zoneState._c` (`engine/know/belief.js:208`), `threatIntentHypotheses._c` (`engine/know/belief.js:302`), `engSee._c` (`engine/bot/engagements.js:31`), `KPC` (`engine/know/knowledge.js:487`), `M3._fcCache` (`engine/nav/levels.js:613`).
+- **Исправления Блока 7:**
+  - `engine/core/tick-step.js` (`327, 339`): добавлен `m: matchNum` в проверку и запись `MAP._steerMem`.
+  - `engine/match/items.js` (`278, 291`): добавлен `m: matchNum` в проверку и запись `MAP._pickClaims`.
+  - `engine/bot/move.js` (`453-454`): добавлен `m: matchNum` в проверку и сброс `MAP._climbPlanCache`.
+  - `engine/know/belief.js` (`381-385`): добавлена `playerMemReset()` (сброс `PLAYER_MEM`, `zoneState._c`, `threatIntentHypotheses._c`).
+  - `engine/match/round.js` (`104-109, 244-246`): в `matchBegin()` добавлен сброс `MAP._steerMem`, `MAP._pickClaims`, `MAP._climbPlanCache`, `engSee._c`, `threatPathSpotsReset()`, `playerMemReset()`; в `resetRound()` добавлена очистка `MAP._steerMem`, `MAP._pickClaims`, `MAP._climbPlanCache`.
+  - `src/snapshot.js` (`95-97, 122-127, 169-174`): `MAP._steerMem`, `MAP._pickClaims`, `MAP._climbPlanCache` включены в `mkSnapExt()` / `mkExtRestore()` (в `MK_LOAD` они `null`, поэтому `mkMatchClean()` удаляет их); в `mkRestore()` добавлен явный сброс `zoneState._c`, `threatIntentHypotheses._c`, `engSee._c`, `threatPathSpotsReset()`.
+  - `engine/map/geometry3d.js` (`573`): добавлена очистка `M._fcCache.clear()` в `m3MatchRelease()`.
+
+### 8.2. Полный попозиционный аудит состояний и кэшей `AUD-005`
+
+| Состояние / кэш | Жизненный цикл и место | Прямой / косвенный сброс | Участие `MK_LOAD` / `mkMatchClean` | Участие `mkRestore` | Инвалидация ключей | Влияние на повторный `freshMatch` и исход |
+|---|---|---|---|---|---|---|
+| `MK_LOAD` / `mkMatchClean()` | `src/snapshot.js` + `src/marks_build.py` (841 имя в `__SNAP`) | `matchBegin()` вызывает `mkMatchClean()` до инициализации матча | Истина во всех 7 сборках (`typeof MK_LOAD === "object"`) | Полное восстановление `__SNAP` + `mkExtRestore` | — | Базовый механизм изоляции |
+| `PLAYER_MEM` | `engine/know/belief.js:16` (история игроков в матче) | `matchBegin()` → `playerMemReset()`, а также лениво в `pmBook` | Входит в `__SNAP` и `MK_LOAD` | Перезаписывается из снимка (`mkRestore`) | `PLAYER_MEM.key !== matchNum` (`pmBook`) | До фикса: утечка при повторном `matchNum` без `MK_LOAD`; закрыто |
+| `POST_VIEW` | `engine/bot/task.js:403` (раундовый кэш видимости постов) | Пересоздание на новом `k` в `task.js:425` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | `matchNum + ":" + roundNum` | Без утечки в Блоке 7 |
+| `_zbnCache` | `engine/know/intel.js:176` (имена зон по координатам) | `zoneNameCacheReset()` (`intel.js:517`) + `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | По ключам зон карты | Сбрасывается при `MK_LOAD` |
+| `ZIDX` | `engine/know/intel.js:195` (пространственная сетка зон) | `zoneIndexReset()` (`intel.js:516`) + `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | `zoneIdxOk()` проверяет ссылки `ZONEMAP.zones[i].points` | Не влияет на детерминизм при одинаковой геометрии |
+| `ED_CACHE` | `engine/map/sites-spots.js:447` (`{CT, T}` дистанции прострелов) | Сброс при правке карты (`sites-spots.js:85`) + `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | По команде `CT`/`T` от неизменяемой геометрии | Геометрический кэш без утечки |
+| `TEAMK` | `engine/know/events.js:529` (знание команды по тикам) | Обновляется каждый тик / раунд, сбрасывается `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | По команде и текущему состоянию | Закрыт через `MK_LOAD` |
+| `teamKnow` | `engine/know/voice.js:40` (голосовая модель знания) | Обновляется в тике, сбрасывается `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | `matchNum + ":" + roundNum` (`voice.js:57`) | Закрыт через `MK_LOAD` и ключом `m:r` |
+| `TO_LAST` | `engine/team/tactics.js:169` (последний таймаут) | Инициализация `null`, сброс `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | По `roundNum` таймаутов | Закрыт через `MK_LOAD` |
+| `TO_FORCE` | `engine/team/tactics.js:169` (ручной таймаут из UI) | Сброс после обработки в `tactics.js` и `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | Булев флаг на текущий тик/конец раунда | Закрыт через `MK_LOAD` |
+| `EXU` | `engine/nades/exec-sync.js:18` (таймлайн выхода) | Новый на план / фазу, сброс `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | По `planEpoch` / плану раунда | Закрыт через `MK_LOAD` |
+| `PROB` | `engine/debug/problem-watch.js:4` (наблюдение аномалий) | `probReset()` при смене `PROB.match !== matchNum` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | `PROB.match !== matchNum` | Доступен из снапшота; не влияет на физику/RNG |
+| `navTallDone` | `engine/nav/paths.js:317` (флаг пересчёта высоких рёбер) | `MK_LOAD` + `navCutTall()` в начале матча/раунда | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается из снимка | Булев флаг готовности рёбер | Согласован в `MK_LOAD` |
+| `NAV_UNLINKED` | `engine/nav/levels.js:644` (список удалённых рёбер) | `MK_LOAD` + `mkGraphTo()` при восстановлении графа | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается через `mkGraphTo(Lp)` | Порядок вырезания рёбер графа | Восстановление графа бит-в-бит |
+| `WPM` | `engine/nav/path-search.js:353` (кэш путей между зонами) | Лимит `>= 8000` или смена графа/`m`/`gv`, плюс `MK_LOAD` | Входит в `__SNAP` и `MK_LOAD` | Восстанавливается (`WPM.graph = zoneGraph`) | `WPM.graph`, `matchNum`, `gvNow` | Бит-в-бит сохранность в `mkRestore` |
+| `PATHQ` / `PATHQ_N` | `engine/map/sites-spots.js:6` (короткоживущий кэш `pathPts`) | TTL `32` тика, переполнение `> 4500`, `mkExtRestore` | В `mkSnapExt()` / `MK_LOAD.__ext` (`pathq: {}`) | Восстанавливается в `mkExtRestore` | `tick - c.t <= PATHQ_TTL && c.t <= tick` | Бит-в-бит сохранность и сброс при `MK_LOAD` |
+| `DLOG` (`observed`) | `engine/debug/trace.js:8` (история логов/решений) | `_dlog`/`_dlogA` в `mkSnapExt()`; `DLOG.dec` не влияет на RNG | `_dlog`/`_dlogA` в `MK_LOAD.__ext` (`{}`) | Восстанавливается в `mkExtRestore` | Кольцевые буферы по ботам | Детерминизм `DLOG.dec` ON vs OFF доказан (`Детерминизм 2`) |
+| `OPP` / `SERIES` | `engine/team/tactics.js:115`, `engine/match/journal.js:21` | `MK_KEEP = ["OPP", "SERIES"]`; сброс при `keepProfile=false` (`round.js:112`) | Сохраняется только при `keepProfile=true`, иначе сбрасывается | Восстанавливается из `__SNAP` | Межматчевая память серии | Намеренно переносится лишь при `keepProfile=true` |
+| `ROUTE_ETA` | `engine/know/reach.js:18` (времена прохода стат. графа) | Кэш статической геометрии (не зависит от раунда) | Вне `__SNAP` (безопасный геометрический кэш) | Не требует сброса на той же карте | `MAP.map + ":" + BZ.ids.length` | Нулевое влияние на детерминизм |
+| `KPC` | `engine/know/knowledge.js:487` (`threatPathSpots` кэш) | `threatPathSpotsReset()` при `resetRound()`, `matchBegin()`, `mkRestore()` | Вне `__SNAP`; очищается через `matchBegin()` / `mkRestore()` | Очищается в `mkRestore()` | `C.tick === tick && C.m === matchNum` | Исключён перенос через границу матча/отката |
+| `zoneState._c` | `engine/know/belief.js:208` | `playerMemReset()` в `matchBegin()`, сброс в `mkRestore()` | Вне `__SNAP`; очищается в `matchBegin()` | Очищается в `mkRestore()` | `sig === sigNow` | Опасность при совпадении `sig` между матчами устранена |
+| `threatIntentHypotheses._c` | `engine/know/belief.js:302` | `playerMemReset()` в `matchBegin()`, сброс в `mkRestore()` | Вне `__SNAP`; очищается в `matchBegin()` | Очищается в `mkRestore()` | `hc.sig === sig` | Опасность при совпадении `sig` устранена |
+| `engSee._c` | `engine/bot/engagements.js:31` | Сброс в `matchBegin()` (`round.js:105`) и `mkRestore()` | Вне `__SNAP`; очищается в `matchBegin()` | Очищается в `mkRestore()` | По тику/состоянию живых и дымов | Утечка невозможна |
+| `M3._fcCache` | `engine/nav/levels.js:613` | `m3MatchRelease()` (`geometry3d.js:573`) | Вне `__SNAP`; очищается в `matchBegin()` | На той же карте статичен (`M._fcCache`) | По координатам `key` 3D-геометрии | Сбрасывается при смене матча, память освобождается |
+| `MAP._steerMem` | `engine/core/tick-step.js:325` | `matchBegin()`, `resetRound()`, `mkExtRestore()` | В `mkSnapExt()` (`MK_LOAD`: `steerMem: null`) | Сохраняется/восстанавливается в `mkExtRestore` | `prevSm.r === roundNum && prevSm.m === matchNum && tick < until` | **Основная причина `REG-014` (`t=961/962`)**; полностью устранено |
+| `MAP._pickClaims` | `engine/match/items.js:277,291` | `matchBegin()`, `resetRound()`, `mkExtRestore()` | В `mkSnapExt()` (`MK_LOAD`: `pickClaims: null`) | Сохраняется/восстанавливается в `mkExtRestore` | `cm.m === matchNum && cm.r === roundNum` | Устранена потенциальная утечка на том же `r` |
+| `MAP._climbPlanCache` | `engine/bot/move.js:453` | `matchBegin()`, `resetRound()`, `mkExtRestore()` | В `mkSnapExt()` (`MK_LOAD`: `climbPlanCache: null`) | Сохраняется/восстанавливается в `mkExtRestore` | `_cp.m === matchNum && _cp.r === roundNum` | Закрыло расхождение `7.4` (`mkSnapshot/mkRestore` на Mirage `t=1614`) |
+
+### 8.3. Верификация Блока 7 и сравнительная динамика (`Блок 3.1 → Блок 5 → Блок 6 → Блок 6.1 → Блок 7`)
+
+- **Специализированные и регрессионные тесты (`36/36 PASS`, `0` сбоев, `0` пропусков):**
+  - `tools/tests/v654_block7_isolation.test.js`: **6/6 PASS** (`691.53 с`) — `7.1 diffSeed (77→120)`, `7.2 sameSeed (120→120)`, `7.3 swapSides (HALF_ROUNDS→120)`, `7.4 mkSnapshot/mkRestore`, `7.5 Node vs Browser Worker (77→120)`, `7.6 Node vs Browser Main Thread ?worker=0 (77→120)` на Mirage и Ancient.
+  - Существующие 7 наборов + детерминизм (`v654_reg_suite`, `v654_block4_unit`, `v654_block3_1_arbiter`, `v654_block5_descent`, `v654_block6_reach`, `v654_block6_1_stabilize`, `v654_determinism`): **30/30 PASS** (`390.10 с`).
+  - `node tools/dev/perf_audit.js` + `node tools/page/perf_browser_audit.js`: `browserReg014.mirage.same = true` (`diffCount: 0`), `browserReg014.ancient.same = true` (`diffCount: 0`), `errs = 0` во всех 8 режимах.
+
+| Метрика (`REG_STATUS` / аномалии) | Блок 3.1 | Блок 5 | Блок 6 | Блок 6.1 | Блок 7 |
+|---|---:|---:|---:|---:|---:|
+| `REG-001` (взгляд) | `0/1889` (`PASS`) | `0/1617` (`PASS`) | `11/1542` (`KNOWN_FAIL`) | `0/952` (`PASS`) | **`0/952` (`PASS`)** |
+| `REG-002` | `1/2` (`KNOWN_FAIL`) | `1/4` (`KNOWN_FAIL`) | `1/3` (`KNOWN_FAIL`) | `1/4` (`KNOWN_FAIL`) | `1/4` (`KNOWN_FAIL`) |
+| `REG-003` (гранаты) | `1/6` (`KNOWN_FAIL`) | `1/6` (`KNOWN_FAIL`) | `2/6` (`KNOWN_FAIL`) | `0/2` (`PASS`) | **`0/2` (`PASS`)** |
+| `REG-004` (срыв экзека) | `0/10` (`PASS`) | `0/10` (`PASS`) | `1/11` (`KNOWN_FAIL`) | `0/7` (`PASS`) | **`0/7` (`PASS`)** |
+| `REG-005` | `0/115390` (`PASS`) | `0/125533` (`PASS`) | `0/109572` (`PASS`) | `0/82716` (`PASS`) | **`0/82716` (`PASS`)** |
+| `REG-006` | `173/115390` | `176/125533` | `143/109572` | `114/82716` (`0.14%`) | `114/82716` (`0.14%`) |
+| `REG-007`..`REG-012` | `0` сбоев (`PASS`) | `0` сбоев (`PASS`) | `0` сбоев (`PASS`) | `0` сбоев (`PASS`) | **`0` сбоев (`PASS`)** |
+| `REG-013A` (`LAST_CLEAR`) | `1/37910` | `2/41342` | `0/37097` (`PASS`) | `0/28071` (`PASS`) | **`0/28071` (`PASS`)** |
+| `REG-013B` (`navReachedDescent`) | `0/0` (`NOT_COVERED`) | `0/95` (`PASS`) | `0/83` (`PASS`) | `0/69` (`PASS`) | **`0/69` (`PASS`)** |
+| `REG-014` (`freshMatch`) | `2/2` (`KNOWN_FAIL`) | `2/2` (`KNOWN_FAIL`) | `2/2` (`KNOWN_FAIL`) | `2/2` (`KNOWN_FAIL`) | **`0/2` (`PASS`)** |
+| `REG-REACH-1..7` | — | — | `7/7 ok` | `7/7 ok` | **`7/7 ok`** |
+| `MULTI_TASK_WRITE_CONFLICTING` | `34` | `26` | `25` | `10` | **`10`** |
+| `taskOscABA` / `gazeRapidFlips` / `routeStall64` | `10 / 173 / 255` | `7 / 176 / 234` | `13 / 143 / 164` | `8 / 114 / 154` | **`8 / 114 / 154`** |
+
+| Производительность (`normal`, 18000 тиков Node) | Блок 3.1 | Блок 5 | Блок 6 | Блок 6.1 | Блок 7 |
+|---|---:|---:|---:|---:|---:|
+| Mirage `avgMs / p99Ms / maxMs` | `3.665 / 17.87 / 271.637` | `4.486 / 22.058 / 143.268` | `3.793 / 16.141 / 120.045` | `4.289 / 16.873 / 162.534` | `4.116 / 16.192 / 155.026` |
+| Ancient `avgMs / p99Ms / maxMs` | `3.425 / 16.131 / 160.587` | `4.023 / 21.865 / 115.593` | `4.154 / 30.983 / 134.416` | `4.263 / 18.719 / 121.985` | `4.312 / 19.145 / 121.936` |
+| Mirage `hasVision / hasLOS` | `718696 / 4777210` | `634553 / 4800352` | `668399 / 5205526` | `544114 / 5050198` | `544114 / 5050198` |
+| Ancient `hasVision / hasLOS` | `401160 / 3543235` | `568045 / 3801399` | `715678 / 4517268` | `414200 / 3477359` | `414200 / 3477359` |
+
+| Браузер (`PERF_BROWSER`) `avg / 1% / 0.1% FPS` | Блок 3.1 | Блок 5 | Блок 6 | Блок 6.1 | Блок 7 |
+|---|---|---|---|---|---|
+| Mirage `worker-2d` (`errs=0`) | `68.0 / 53.6 / 24.0` | `67.0 / 27.8 / 15.0` | `67.3 / 53.4 / 24.0` | `67.0 / 53.4 / 24.0` | `67.0 / 53.4 / 24.0` |
+| Mirage `worker-diag` (`errs=0`) | `68.3 / 59.5 / 59.5` | `67.9 / 59.5 / 59.5` | `67.8 / 59.5 / 59.5` | `67.2 / 59.5 / 59.5` | `67.1 / 59.5 / 59.5` |
+| Ancient `worker-2d` (`errs=0`) | `70.2 / 49.1 / 15.0` | `69.9 / 48.8 / 15.0` | `71.4 / 50.6 / 17.1` | `69.2 / 48.8 / 17.2` | `68.9 / 50.3 / 17.2` |
+| Ancient `worker-diag` (`errs=0`) | `70.3 / 59.5 / 59.5` | `69.7 / 42.4 / 10.9` | `72.0 / 59.5 / 59.5` | `69.3 / 59.5 / 59.5` | `69.1 / 59.5 / 59.5` |
+
+### 8.4. Классификация находок независимого аудита (`AUD-001..023`)
+
+- **Решено (в Блоке 7):**
+  - `AUD-005` (`P0`, изоляция матчей / `REG-014`): первопричина устранена (`MAP._steerMem`, `MAP._pickClaims`, `MAP._climbPlanCache`, сбросы кэшей в `matchBegin`/`resetRound`/`mkRestore`/`m3MatchRelease`); `REG-014` переведён в `PASS` (`0/2` в Node и `diffCount=0` в Worker/Browser).
+- **Опровергнуто при проверке кода и тестами (`REFUTED`):**
+  - `AUD-019` (частный тезис аудита о «всегда ложном `keepLineupPost`» в `engine/nades/decide.js:424-429`): опровергнут в Блоке 6.1 (вызов `nadeQueueNext(b)` может переназначить `b.nadeTask.from`); сама архитектурная часть `AUD-019` о крупных файлах (`20` файлов > 600 строк) остаётся в общем бэклоге качества кода.
+  - Часть утверждения `AUD-005` об отсутствии `MK_LOAD`/`mkMatchClean` в Node и отсутствии 14 перечисленных структур в `MK_LOAD`: опровергнута — все 7 артефактов имеют `MK_LOAD` и `mkMatchClean()`, а `PLAYER_MEM`, `POST_VIEW`, `_zbnCache`, `ZIDX`, `ED_CACHE`, `TEAMK`, `teamKnow`, `TO_LAST`, `TO_FORCE`, `EXU`, `PROB`, `navTallDone`, `NAV_UNLINKED`, `WPM`, `PATHQ`, `DLOG.observed` включены в `__SNAP`/`mkSnapExt`.
+- **Подтверждено и оставлено в бэклоге без правок (следующие этапы M1–M6, вне объёма Блоков 6.1–7):**
+  - `P0` (`AUD-001`, `AUD-002`, `AUD-003`, `AUD-004`): каналы знаний об убийствах/позициях (`intelDeath`/`knowKill`/`oppMemRate`) — требуют отдельного перепроектирования информационной модели (не вносились в Блоках 6.1–7).
+  - `P1` (`AUD-006`, `AUD-007`, `AUD-008`, `AUD-009`, `AUD-010`, `AUD-011`, `AUD-012`, `AUD-013`, `AUD-014`): несовпадение поля смока `.tick`/`.born`, потери `z` в 2D-интеле и `navAt`, включение врагов в `beliefWorldSig`, локальные защиты `t0 === tick` (`AUD-009`) и обходы `clearPost -> setPost` (`AUD-010`), дублирующие оценки и каналы связи.
+  - `P2` / `P3` (`AUD-015`, `AUD-016` — отмечен в реестре как `OBSOLETE`, `AUD-017`, `AUD-018` — отмечен как `INTENTIONAL`, `AUD-019` — размер 20 файлов, `AUD-020`, `AUD-021` — требует замеров профилировщика на следующем этапе, `AUD-022` — `SAFE`, `AUD-023` — подтверждённая централизация `faceWrite()`).

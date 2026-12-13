@@ -275,7 +275,7 @@ function pickDetour(b, G){
 function pickClaimFree(b, pt){
   if(!b || !pt) return true;
   var cm = MAP._pickClaims;
-  if(!cm || cm.r !== roundNum) return true;
+  if(!cm || cm.m !== matchNum || cm.r !== roundNum) return true;
   var list = cm[b.team] || [];
   for(var i = 0; i < list.length; i++){
     var c = list[i];
@@ -288,7 +288,7 @@ function pickClaimFree(b, pt){
 }
 function pickClaimTake(b, pt){
   if(!b || !pt) return;
-  if(!MAP._pickClaims || MAP._pickClaims.r !== roundNum) MAP._pickClaims = { r: roundNum, CT: [], T: [] };
+  if(!MAP._pickClaims || MAP._pickClaims.m !== matchNum || MAP._pickClaims.r !== roundNum) MAP._pickClaims = { m: matchNum, r: roundNum, CT: [], T: [] };
   var list = MAP._pickClaims[b.team] || (MAP._pickClaims[b.team] = []);
   var prev = list.filter(function(c){ return c && c[0] === b.id; })[0];
   if(prev){ prev[1] = pt.x; prev[2] = pt.y; prev[3] = tick + 4*TICK_HZ; }

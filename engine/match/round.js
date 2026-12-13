@@ -101,6 +101,10 @@ function matchBegin(n, keepProfile, pause){
   if((MATCH_DIRTY || tick > 0) && typeof mkMatchClean === "function") mkMatchClean();
   if(_labKeep !== null && typeof labSet === "function") labSet(_labKeep);
   m3MatchRelease();   // (Р6) ленивые плоскости геометрии прошлого матча — освободить (ответ тот же, engine/map/geometry3d.js)
+  if(typeof MAP !== "undefined" && MAP){ delete MAP._steerMem; delete MAP._pickClaims; delete MAP._climbPlanCache; }
+  if(typeof engSee === "function") engSee._c = null;
+  if(typeof threatPathSpotsReset === "function") threatPathSpotsReset();
+  if(typeof playerMemReset === "function") playerMemReset();
   MATCH_DIRTY = true;
   if(typeof WARM !== "undefined" && WARM.on){ WARM = {on:false}; }   // кнопку «пропустить разминку» прячет кадр (app, warmSkipSync)   // (v306) новый матч / перемотка — разминка кончилась
   if(pause) clockPause(true);
@@ -239,6 +243,7 @@ function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
 
 function resetRound(){ var _ev = simEvIn("resetRound", arguments);
   voiceLines = []; VOICE_DIRTY = true;   // (v264) войс — только этого раунда
+  if(typeof MAP !== "undefined" && MAP){ delete MAP._steerMem; delete MAP._pickClaims; delete MAP._climbPlanCache; }
   if(typeof tRequestExecute === "function" && tRequestExecute._cbs) tRequestExecute._cbs = { seq: 0, m: {} };
   roundNum++;
   if(sideSwapNow(roundNum)) swapSides();

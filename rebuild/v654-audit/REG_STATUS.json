@@ -1,6 +1,6 @@
 {
   "schema": "v654-reg-status-v2",
-  "generatedAt": "2026-12-13T12:53:48.932Z",
+  "generatedAt": "2026-12-13T14:22:46.816Z",
   "coreDir": "dist",
   "baselinePath": null,
   "matches": [
@@ -727,43 +727,43 @@
       "id": "REG-014",
       "title": "Утечка состояния при повторном freshMatch() в одном VM-контексте",
       "controlled": {
-        "result": "KNOWN_FAIL",
+        "result": "PASS",
         "details": {
-          "ok": false,
+          "ok": true,
           "mirage": {
-            "same": false
+            "same": true
           },
           "ancient": {
-            "same": false
+            "same": true
           }
         }
       },
       "natural": {
         "eligible": 2,
         "checked": 2,
-        "passed": 0,
-        "failed": 2,
+        "passed": 2,
+        "failed": 0,
         "skipped": 0,
-        "failRatePct": 100,
-        "result": "KNOWN_FAIL",
+        "failRatePct": 0,
+        "result": "PASS",
         "trend": "INSUFFICIENT_SAMPLE",
         "note": null,
         "byMap": {
           "mirage": {
             "eligible": 1,
             "checked": 1,
-            "passed": 0,
-            "failed": 1,
-            "failRatePct": 100,
-            "result": "KNOWN_FAIL"
+            "passed": 1,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
           },
           "ancient": {
             "eligible": 1,
             "checked": 1,
-            "passed": 0,
-            "failed": 1,
-            "failRatePct": 100,
-            "result": "KNOWN_FAIL"
+            "passed": 1,
+            "failed": 0,
+            "failRatePct": 0,
+            "result": "PASS"
           }
         }
       }

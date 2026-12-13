@@ -450,8 +450,8 @@ function physicalLinkLanding(state, landingPoint, geom){
 
 function planPhysicalJump(bot, start, landingPoint, geom, trace, bodies, maxBudget){
   if(!start?.onGround) return null;
-  var _cp = (typeof MAP !== "undefined" && MAP) ? (MAP._climbPlanCache || (MAP._climbPlanCache = {r: -1, map: {}})) : null;
-  if(_cp && _cp.r !== roundNum){ _cp.r = roundNum; _cp.map = {}; }
+  var _cp = (typeof MAP !== "undefined" && MAP) ? (MAP._climbPlanCache || (MAP._climbPlanCache = {m: -1, r: -1, map: {}})) : null;
+  if(_cp && (_cp.m !== matchNum || _cp.r !== roundNum)){ _cp.m = matchNum; _cp.r = roundNum; _cp.map = {}; }
   var wMulKey = typeof weaponSpeedMul === "function" ? Math.round(weaponSpeedMul(bot) * 100) : 100;
   var ckKey = Math.round(start.x/8)+","+Math.round(start.y/8)+","+Math.round(start.z/8)+"|"+Math.round(landingPoint.x)+","+Math.round(landingPoint.y)+","+(landingPoint.area||"")+"|"+(bot.walking?1:0)+(bot.crouching?1:0)+(bodies&&bodies.length?1:0)+"|"+wMulKey;
   if(_cp && (ckKey in _cp.map)) return _cp.map[ckKey];

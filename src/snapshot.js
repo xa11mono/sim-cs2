@@ -92,7 +92,10 @@ function mkSnapExt(){
   // (H-22, 28.11) обязательный след бота (_dlog, _dlogA в DLOG.observed — пишется всегда, Р3.3) читает сторож PROB, который входит в снимок:
   // без следа снимок на тике N дальше давал другой PROB (I-23: why.arb → null). Весь DLOG по-прежнему вне снимка — только эти два ключа
   var dl = {}; for(k in DLOG.observed){ var o = DLOG.observed[k]; if(o._dlog || o._dlogA) dl[k] = {_dlog: o._dlog || [], _dlogA: o._dlogA || []}; }
-  return {guess: own, rt: nadeGuess.rt, pathq: live, pathqN: PATHQ_N, sf: mkStaticFields(), dlog: dl};
+  var sm = (typeof MAP !== "undefined" && MAP && MAP._steerMem) ? MAP._steerMem : null;
+  var pc = (typeof MAP !== "undefined" && MAP && MAP._pickClaims) ? MAP._pickClaims : null;
+  var cp = (typeof MAP !== "undefined" && MAP && MAP._climbPlanCache) ? MAP._climbPlanCache : null;
+  return {guess: own, rt: nadeGuess.rt, pathq: live, pathqN: PATHQ_N, sf: mkStaticFields(), dlog: dl, steerMem: sm, pickClaims: pc, climbPlanCache: cp};
 }
 // (Т-1б) поля-кэши, которые игра дописывает в объекты неизменяемых данных (MK_STATIC_FIELDS — из реестра, строки f:): [путь объекта, поле, значение]
 function mkStaticFields(){
@@ -117,6 +120,11 @@ function mkExtRestore(x){
   if(x.sf) mkStaticFieldsRestore(x.sf);
   if(x.dlog){ DLOG.observed = {}; for(k in x.dlog){ DLOG.observed[k] = {_dlog: x.dlog[k]._dlog, _dlogA: x.dlog[k]._dlogA};
     if(DLOG.by[k]){ DLOG.by[k]._dlog = x.dlog[k]._dlog; DLOG.by[k]._dlogA = x.dlog[k]._dlogA; } } }
+  if(typeof MAP !== "undefined" && MAP){
+    if(x.steerMem) MAP._steerMem = x.steerMem; else delete MAP._steerMem;
+    if(x.pickClaims) MAP._pickClaims = x.pickClaims; else delete MAP._pickClaims;
+    if(x.climbPlanCache) MAP._climbPlanCache = x.climbPlanCache; else delete MAP._climbPlanCache;
+  }
 }
 // граф связей → состояние снимка: Lp — вырезанные связи страницы до восстановления, NAV_UNLINKED — уже из снимка. Общая история —
 // одинаковое начало списков; вырезанное страницей позже — вернуть (ребро и место хранит запись, 370 navUnlinkBlocked), вырезанное в снимке
@@ -160,6 +168,10 @@ function mkRestore(data){ var c = structuredClone(data); for(var f = c.__fmt || 
   if(c.__refs) mkRefsApply(c.__refs, function(n, v){ L.forEach(function(e){ if(e[0] === n) e[2](v); }); });
   if(typeof SHOW_Q !== "undefined" && Array.isArray(SHOW_Q)) SHOW_Q.length = 0;
   if(typeof tRequestExecute === "function" && tRequestExecute._cbs) tRequestExecute._cbs = { seq: 0, m: {} };
+  if(typeof zoneState === "function") zoneState._c = null;
+  if(typeof threatIntentHypotheses === "function") threatIntentHypotheses._c = null;
+  if(typeof engSee === "function") engSee._c = null;
+  if(typeof threatPathSpotsReset === "function") threatPathSpotsReset();
   mkExtRestore(c.__ext); mkRebaseShow(); }
 // (Р5.1, 26.11) кадр показа (frameMake): снимок только переменных, которые читает показ и меняет симуляция (FRAME_VARS — состав из rebuild/gen/frame.json,
 // вставляет src/marks_build.py), со ссылками на неизменяемые данные (__refs), как у снимка. frameApply — разложить кадр в переменные этой
