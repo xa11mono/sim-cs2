@@ -111,6 +111,7 @@
     "setPost",
     "setPostDo",
     "startRoute",
+    "taskAdoptEpoch",
     "taskDetourKind",
     "taskProp",
     "taskSetAtPost",

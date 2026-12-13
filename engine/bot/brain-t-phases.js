@@ -259,11 +259,12 @@ function tBrainSetup(K){
           }
         } else {
           var SSk = SITES[K.tt.site], dSpSite = SSk ? pathLenTo({baseX:sp.x, baseY:sp.y, z:sp.z}, SSk.x, SSk.y) : 0;
-          var aheadList = [], waitList = [];
+          var aheadList = [], waitList = [], gapA = typeof AHEAD_GAP === "number" ? AHEAD_GAP : 120;
           mem.forEach(function(o){
             if(dSpSite > 0 && SSk && !o._sawEnemy){
               var dOB = pathLenTo(o, SSk.x, SSk.y);
-              if(dOB > 0 && dOB <= dSpSite - (typeof AHEAD_GAP === "number" ? AHEAD_GAP : 120)){
+              var isAhead = !!(o.post && /^stage/.test(o.post.tag) && taskProp(o.post.tag, "waitsAhead"));
+              if((dOB > 0 && dOB <= dSpSite - gapA) || (isAhead && (!(dOB > 0) || dOB <= dSpSite - gapA + 80))){
                 aheadList.push(o); return;
               }
             }

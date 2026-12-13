@@ -140,6 +140,7 @@ function contactTick(b){
       b._contactT = tick;
     }
   }
+  if(b._detour && b._detour.round === roundNum && tick < b._detour.until && b._detour.kind === "hurt") return;
   var C = contactInfo(b); if(!C) return;
   var cSmk = !!(C.viaSmoke || (typeof smokeBlocks === "function" && smokes && smokes.length && smokeBlocks(b.x, b.y, C.x, C.y, visBotZ(b) + VIS_EYE.stand, (C.z != null ? C.z : visFloorAt(C.x, C.y, b.z)) + VIS_EYE.stand)));
   // (00_PLAN, аудит 3.4, 05.11: «контакт (ур. 9) держится, когда команде уже критически мало времени на ретейк») начатый контакт пересматривается
@@ -484,13 +485,18 @@ function teamBrains(){
   bombTick();
   if(roundState !== "live") return; // дефуз мог только что закончить раунд
   routeTick();
-  bots.forEach(function(b){ contactTick(b); hurtReactTick(b); });   // (v367) реакция на контакт — до мозгов, их посты её не перебивают; (v518a) и на урон
+  bots.forEach(function(b){ hurtReactTick(b); contactTick(b); });   // сначала уход от обстрела, затем контакт — без двойной записи в тик
   bots.forEach(function(b){ ctDelayNade(b); });   // (v419) задержать гранатой — после реакции на контакт (знает, держит ли угол)
-  tBrain(); ctBrain(); endgameBrain(); lineupTick(); smokeEdgeTick(); smokeLineTick(); fireSmokeTick(); weaponPickupTick(); itemPickupTick();
-  bots.forEach(function(b){ if(b.alive && b._heardReload) reloadPeek(b); });
-  if(tick % 4 === 0) bots.forEach(function(b){ if(b.alive) assistPeek(b); });
   if(tick % 8 === 2) bots.forEach(function(b){ if(b.alive) lowHpBack(b); });
   if(tick % 8 === 4) bots.forEach(function(b){ if(b.alive) finishPush(b); });
+  endgameBrain();
+  lineupTick(); smokeEdgeTick(); smokeLineTick(); fireSmokeTick();
+  var prevPhT = teamTac.T ? teamTac.T.phase : null;
+  tBrain(); ctBrain();
+  if(teamTac.T && teamTac.T.phase !== prevPhT && teamTac.T.phase === "execute") lineupTick();
+  weaponPickupTick(); itemPickupTick();
+  bots.forEach(function(b){ if(b.alive && b._heardReload) reloadPeek(b); });
+  if(tick % 4 === 0) bots.forEach(function(b){ if(b.alive) assistPeek(b); });
   smokeFadeTick(); awpSmokeTick(); bombPassTick();
 }
 

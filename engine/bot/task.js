@@ -1,4 +1,4 @@
-// [хозяева: clearPost, clearPostDo, detourOk, placeResetPost, placeStance, routeDrop, routeTick, setPost, setPostDo, startRoute, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
+// [хозяева: clearPost, clearPostDo, detourOk, placeResetPost, placeStance, routeDrop, routeTick, setPost, setPostDo, startRoute, taskAdoptEpoch, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
 // Когда у бота в патруле есть пост — он идёт к нему, а дойдя (hold) стоит и
 // смотрит в look. Бой (engage/hold/retreat) по-прежнему перебивает всё.
 // ---- маршруты по названиям зон ----
@@ -316,8 +316,14 @@ function taskCanSet(b, tag){
     if(taskLevel(tag) <= D.lv) return false; }      // главная задача ждёт конца отклонения (не перебивает его каждый тик)
   var lv = taskLevel(tag), tb = taskTagB(tag);
   var isLuReq = /^(?:lineup\b|stage[AB]:lu$)/.test(String(tag || ""));
+  var isLuPostReq = taskProp(tag, "lineupTask");
   var isProbeReq = /^probe/.test(String(tag || ""));
-  if(b.nadeTask && !b.nadeTask.here && ((lv <= 4 && !isLuReq) || isProbeReq)) return false;
+  if(b.nadeTask && !b.nadeTask.here){
+    if(b.nadeTask.from){
+      var nadeLv = (b.nadeTask.exec || b.nadeTask.comboId || b.nadeTask.bkey || b.nadeTask.source === "insta") ? 8 : 4;
+      if(!isLuPostReq && (lv < nadeLv || isProbeReq)) return false;
+    } else if((lv <= 4 && !isLuReq) || isProbeReq) return false;
+  }
   var T = b._task; if(!taskAlive(b)) return true;
   if(tb === T.tb) return true;                     // та же задача — уточняет точку
   if(lv > T.lv){
@@ -383,7 +389,8 @@ function taskCanTry(b, tag){ if(taskCanSet(b, tag)) return true; var dk = taskDe
 // начать отклонение: задача tag на sec секунд, главная задача (её уровень) ждёт
 function detourStart(b, kind, tag, sec){
   var lv = taskAlive(b) ? b._task.lv : 1;
-  taskSetDetour(b, {kind:kind, tb:taskTagB(tag), lv:Math.max(lv, taskLevel(tag)), until: tick + Math.round(sec*TICK_HZ), round:roundNum});
+  var prevLv = (b._detour && b._detour.round === roundNum && tick < b._detour.until) ? (b._detour.lv || 1) : 1;
+  taskSetDetour(b, {kind:kind, tb:taskTagB(tag), lv:Math.max(lv, prevLv, taskLevel(tag)), until: tick + Math.round(sec*TICK_HZ), round:roundNum});
 }
 // механика держит свою текущую задачу (пост не меняется — подтвердить, что затея ещё идёт)
 function postKeep(b){ if(b.post && b._task && b._task.tag === b.post.tag) b._task.t = tick; }
@@ -525,6 +532,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   // давал «новый пост» — бот перебегал. Живой игрок, получив тот же приказ, остаётся на месте и только поворачивает голову; переставляется,
   // если туда встал свой (ниже, v570). Проверено 17.11: «остаться, только если с места видна точка взгляда» — прыжков 37 вместо 19:
   // точка взгляда таких задач (сигнал команды) часто не видна ни с какого места, и каждое её обновление снова двигало бота
+  if(b._detour && tagB !== b._detour.tb) taskSetDetour(b, null);
   var id = tag + "|" + Math.round(pt0.x) + "," + Math.round(pt0.y);
   var epT = (typeof teamTac !== "undefined" && teamTac[b.team] && teamTac[b.team].planEpoch != null) ? teamTac[b.team].planEpoch : null;
   if(!b._task || b._task.tb !== tagB || b._task.round !== roundNum || !taskAlive(b)) b._task = {tag:String(tag), tb:tagB, lv:lv, t0:tick, t:tick, round:roundNum, epoch:epT};
@@ -740,6 +748,7 @@ function updatePost(b){
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function taskSetDetour(bot, value){ return bot._detour = value; }
+function taskAdoptEpoch(bot, ep){ if(bot && bot._task && ep != null) bot._task["epoch"] = ep; }
 function taskSetFillLock(bot, value){ return bot._fillLock = value; }
 function taskSetProbeLock(bot, value){ if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0; return bot._probeLock = value; }
 function taskSetAtPost(bot, value){ value = !!(value && bot.post); return bot.atPost = value; }

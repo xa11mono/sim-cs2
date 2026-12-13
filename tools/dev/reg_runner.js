@@ -616,7 +616,7 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
         reg1: {el:0,p:0,f:0}, reg2: {el:0,p:0,f:0}, reg3: {el:0,p:0,f:0}, reg4: {el:0,p:0,f:0},
         reg6: {el:0,p:0,f:0}, reg7: {el:0,p:0,f:0}, reg8: {el:0,p:0,f:0}, reg9: {el:0,p:0,f:0},
         reg10: {el:0,p:0,f:0}, reg11: {el:0,p:0,f:0}, reg12: {el:0,p:0,f:0}, reg13a: {el:0,p:0,f:0}, reg13b: {el:0,p:0,f:0},
-        violLook: 0, violMultiFaceConf: 0, violMultiFaceBenign: 0, violTask: 0, violTicksChecked: 0,
+        violLook: 0, violMultiFaceConf: 0, violMultiFaceBenign: 0, violTask: 0, violTaskConf: 0, violTaskSeq: 0, violTicksChecked: 0,
         rotEvents: [],
         samples: {},
         anom: { map: ${JSON.stringify(mapName)}, seed: ${seed}, ticks: ${mTicks}, taskOscABA: 0, gazeRapidFlips: 0, routeStall64: 0, contactHoldFreeze192: 0, staleEpochTasks: 0 }
@@ -889,13 +889,19 @@ function scanNaturalMatches(matches, ticksPerMatch, coreDir) {
           if(viols[vi].conflicting !== false) R.violMultiFaceConf++;
           else R.violMultiFaceBenign++;
         }
-        else if(viols[vi].type === "MULTI_TASK_WRITE_IN_TICK") R.violTask++;
+        else if(viols[vi].type === "MULTI_TASK_WRITE_IN_TICK"){
+          R.violTask++;
+          if(viols[vi].conflicting !== false) R.violTaskConf++;
+          else R.violTaskSeq++;
+        }
       }
       R.anom.violations = {
         LOOK_OWNER_CONFLICT: R.violLook,
         MULTI_FACING_WRITE_CONFLICTING: R.violMultiFaceConf,
         MULTI_FACING_WRITE_BENIGN: R.violMultiFaceBenign,
-        MULTI_TASK_WRITE_IN_TICK: R.violTask
+        MULTI_TASK_WRITE_IN_TICK: R.violTask,
+        MULTI_TASK_WRITE_CONFLICTING: R.violTaskConf,
+        MULTI_TASK_WRITE_SEQUENTIAL: R.violTaskSeq
       };
       return R;
     })()`);

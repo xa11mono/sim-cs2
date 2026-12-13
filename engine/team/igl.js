@@ -483,15 +483,36 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
     // зачистка, удержание, дефолт, лёрк, шифт, ожидание) — снят: новый даст тактика под новый сайт
     var tg = b.post && b.post.tag;
     // (v519, пак 09.11 п.12) и проба под старый сайт (у пробы свой тег probe…, раньше не снималась — после перекола бот ещё шёл «посмотреть» старый сайт)
+    var inCombat = !!(b._sawEnemy || b._fc || b.state === "engage" || b.state === "retreat");
     var oldPost = old && old !== site && tg && (
       taskProp(tg, "epochBound") ||
       tg.indexOf("stage" + old) === 0 || tg.indexOf("sitehold" + old) === 0 || tg.indexOf("clear" + old) === 0 ||
       tg.indexOf("probe" + old) === 0 || tg.indexOf("default") === 0 || tg.indexOf("lurk") === 0 ||
       tg.indexOf("take" + old) === 0 || tg.indexOf("hold" + old) === 0 ||
       tg === "shift" || tg === "utilWait" || tg === "bombWait" || tg === "bombEscort" ||
-      tg === "rushFollow" || tg === "coverplant" || (tg === "plantspot" && !b.planting)
+      tg === "rushFollow" || tg === "coverplant" || (tg === "plantspot" && !b.planting) ||
+      (!inCombat && tg.indexOf("repos:") === 0 && tg !== "repos:rlcover")
     );
-    if(oldPost) clearPost(b);
+    if(oldPost){
+      if(tg && tg.indexOf("repos:") === 0 && typeof taskKeep === "function") taskKeep(b, 0, "igl-site");
+      if(b._detour && b._detour.kind !== "pickup" && typeof taskSetDetour === "function") taskSetDetour(b, null);
+      clearPost(b);
+    }
+    if(old && old !== site && !inCombat && tg === "tradeR" && b.post && SITES[old] && SITES[site] &&
+       DM.hypot(b.post.x - SITES[old].x, b.post.y - SITES[old].y) < DM.hypot(b.post.x - SITES[site].x, b.post.y - SITES[site].y)){
+      if(typeof tradeEnd === "function") tradeEnd(b, true);
+      clearPost(b);
+    }
+    if(old && old !== site && !inCombat && (tg === "contact:swing" || tg === "contact:hold") && b.post && SITES[old] && SITES[site] &&
+       DM.hypot(b.post.x - SITES[old].x, b.post.y - SITES[old].y) < DM.hypot(b.post.x - SITES[site].x, b.post.y - SITES[site].y)){
+      if(b._contact && typeof contactSetContact === "function"){
+        contactSetContact(b, Object.assign({}, b._contact, { lock: false, until: Math.min(b._contact.until || (tick + 96), tick + 96) }));
+      }
+      clearPost(b);
+    }
+    if(old && old !== site && inCombat && b._task && b._task.epoch != null && b._task.epoch !== tt.planEpoch && typeof taskAdoptEpoch === "function"){
+      taskAdoptEpoch(b, tt.planEpoch);
+    }
     if(old && old !== site && b._fc && !b._sawEnemy && typeof fightSetFc === "function") fightSetFc(b, null);
     var t = b.nadeTask;
     if(old && old !== site && t && (t.exec || (t.site && t.site !== site) || (SITES[old] && DM.hypot(t.x-SITES[old].x, t.y-SITES[old].y) < DM.hypot(t.x-SITES[site].x, t.y-SITES[site].y)))){

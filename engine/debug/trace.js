@@ -34,7 +34,9 @@ DLOG.decTask = function(b, prevTag, reqTag, res, source){
   if(ok && newTag !== prevTag){
     st.taskWrites.push({prev: prevTag || null, next: newTag, source: source || null});
     if(st.taskWrites.length > 1){
-      DLOG._decViol({tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, bot: b.id, team: b.team, type: "MULTI_TASK_WRITE_IN_TICK", writes: st.taskWrites.slice()});
+      var ws = st.taskWrites.slice();
+      var isSeqClearSet = ws.length === 2 && ws[0].source === "clearPost" && ws[1].source === "setPost" && ws[0].prev !== ws[1].next;
+      DLOG._decViol({tick: tick, round: typeof roundNum !== "undefined" ? roundNum : 0, bot: b.id, team: b.team, type: "MULTI_TASK_WRITE_IN_TICK", conflicting: !isSeqClearSet, writes: ws});
     }
   }
   var lkKey = (prevTag || "") + "->" + (reqTag || "") + "|" + (ok ? 1 : 0) + "|" + (res && res.why ? res.why : "");

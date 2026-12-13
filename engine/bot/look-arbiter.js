@@ -187,10 +187,12 @@ function lookKnowCands(b){
       var ebR = bots.filter(function(o){ return o.id === eidR; })[0]; if(!ebR || !ebR.alive) continue;
       var dR = DM.hypot(loR.x - b.x, loR.y - b.y);
       if(dR >= 1400) continue;
+      var kDist = dR <= 700 ? 2.2 : (dR < 900 ? (2.2 - 1.2 * (dR - 700) / 200) : 1.0);
+      var kSrc = loR.src === "spotted" ? 1.0 : 0.65;
       add(LOOK_LEVEL.team, "rotate_threat", {
         x: loR.x, y: loR.y, z: loR.z, age: tick - loR.tick, maxAge: 4 * TICK_HZ,
         directHit: true, ignoreCov: true
-      }, dR < 700 ? 2.2 : 1.0);
+      }, kDist * kSrc);
     }
   }
   return out;

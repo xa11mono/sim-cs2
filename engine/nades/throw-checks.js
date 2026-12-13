@@ -489,11 +489,12 @@ function runupTick(b, t){
   if(tick - t.runT0 > RUN_SEC*TICK_HZ || d > t.runMin + RUN_PAST){
     if(!t.runRetry && tick <= t.until - 3*TICK_HZ){
       t.runRetry = 1; t.runPh = "to"; t.runEnd = null; t.runMin = Infinity;
-      if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
+      if(t.runStart && !setPost(b, t.runStart, t.from, false, taskTag).ok){ t.runFail = true; t.runPh = null; return false; }
+      postKeep(b);
       return true;
     }
     if(t.runOwn){ nadeTaskEnd(b, "разбег: не успел / проскочил", 1); return true; }
-    t.runFail = true; t.runPh = null; if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b); return true;
+    t.runFail = true; t.runPh = null; return false;
   }
   // скорость в тик броска — как у эталона (± 10 %, план п. 3): не разогнался — не кидает (проскочит — бросок стоя)
   // (В142, v579) направление — по своей линии разгона (точка разгона → точка броска; её выбирают до ± 20° от направления про, runupStart):
@@ -507,7 +508,7 @@ function runupTick(b, t){
   if(!throwNade(b, t.type, t.x, t.y, true, t.why, !t.runOwn, t.from, t)){
     if(nadeFailIs("wait")) return true;
     if(t.runOwn){ nadeTaskEnd(b, "разбег: не легла", 1); return true; }   // (v504) своя с разбега не легла — стоя отсюда не долетала: снимается
-    t.runFail = true; t.runPh = null; if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b); return true; }   // с хода не ложится (подбор с фактической скоростью) — бросок стоя
+    t.runFail = true; t.runPh = null; return false; }   // с хода не ложится (подбор с фактической скоростью) — бросок стоя
   nadeTaskEnd(b, "брошена с разбега", 1); return true;
 }
 function updateNadeTask1(b){
