@@ -1,6 +1,14 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-14 (**Блок 7.7 полностью закрыт**: устранён 120k-сдвиг `ppFeasTrue 92→91` в `_ppFeasCache` (`engine/nades/decide.js`), `Ancient ppFeasTrue === 92 / declinedTotal === 1997`, 120k `ON vs OFF` 6/6 точек совпадают побитово, `fpdiff = 0` на `3×18k`, `l0` `8/8`, `determinism` `5/5`, `MK_BUILD_SHA: 2e68c4b673fcb7dc67298d2503f986fe7f5404b1042901d9d8ed8a63f201e5c0`; переход к Блоку 7.8).
+Последнее обновление: 2026-12-15 (**Блоки 7.8.1–7.8.3a завершены**: `АРХ-01` + 0 конфликтов `fetch`/`plantspot` vs `nadeTask`, аудит 18 same-site `tIglReplan` с 1 непустым переключением, `coreMatchReset` с `REG-014 = PASS` при `MK_LOAD = null` на Mirage/Ancient, 3-уровневый контракт памяти с `PLAYER_MEM` в `MEM_BOX`, `mapSiteKeys()` + реестр 88 вхождений, read-only фасад `ecoKnowQuery`, `АР-28`; `sim.js check = 0`, `build_manifest = ok`, `l0 8/8`, `7.8 8/8`, `7.3 6/6`, `7.5 8/8`, `determinism 5/5`; переход к `7.8.3b`).
+
+## 0h. Блоки 7.8.1–7.8.3a (актуальный статус)
+
+- **7.8.1 (`BLOCK7_8_TASK_INVENTORY.md`):** `TASK_PROP.noNadeTask` (`engine/bot/task.js`), синхронный `nadeCancel` в `setPostDo`, закрытие ре-попа очереди и обходов `!opts.from`/`_blkSince` (`engine/nades/decide.js`, `engine/nades/throw-checks.js`, `rebuild/task_kinds.json`). Mirage #100 (170k) и Ancient #120 (160k): `0` конфликтов.
+- **7.8.2 (`BLOCK7_8_SAMESITE_REPLAN.json`):** 16 прогонов по 60k тиков с `R7.K=true` → `18` переключений (`1` непустое `mirage#290928 R3 t=15488`), `_execPlan`, `EXU.items` и `_execHud` согласованы без потерь.
+- **7.8.3a (`AUD-005/017/020/022`, `АРХ-12`):** `coreMatchReset(keepProfile)` (`engine/match/round.js` + сбросы у владельцев), `PLAYER_MEM` в `MEM_BOX` + `matchMemoryContract()`, `mapSiteKeys()` + `BLOCK7_8_MAP_HARDCODES_REGISTRY.md`, `ecoKnowTeamView`/`ecoKnowQuery` (`engine/team/economy.js`), `АР-28` в `docs/architecture/DECISIONS.md` и правила `docs/rules/code.md`.
+- **Верификация (`MK_BUILD_SHA: 3dc3e3c0cfce270d22e194cfa207c96afdf7b0ee59e6fc0a6e6e9abefeb4058b`):** `sim.js check` (`0` ошибок), `build_manifest --check --save-audit` (`ok`), `sim.js l0` (`8/8 PASS`), `v654_block7_8_consolidation` (`8/8 PASS`), `v654_block7_3_fow_know` (`6/6 PASS`), `v654_block7_5_nade_lifecycle` (`8/8 PASS`), `v654_determinism` (`5/5 PASS`).
+- **Очередь далее:** `7.8.3b` (декомпозиция `plan.js`, `throw-checks.js`, `save-retake.js` с `fpdiff = 0`) → `7.8.4` (полная приёмка + браузер 2D/3D + отчёт) → публикация/коммит документации и read-only `STAGE8_0_ARCHITECTURE_PLAN.md`.
 
 ## 0g. Блоки 7.2–7.7 (актуальный статус)
 

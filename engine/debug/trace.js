@@ -10,6 +10,10 @@ DLOG.decReset = function(){
   var d = DLOG.dec;
   d.buf.length = 0; d.violations.length = 0; d.tickId = -1; d.tickState = {}; d.lastTask = {}; d.lastLook = {}; d.prevLookSel = {};
 };
+function dlogReset(){
+  DLOG.by = {}; DLOG.observed = {};
+  if(typeof DLOG.decReset === "function") DLOG.decReset();
+}
 DLOG._decTickSync = function(){
   var d = DLOG.dec;
   if(d.tickId !== tick){ d.tickId = tick; d.tickState = {}; }

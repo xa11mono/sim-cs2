@@ -1,24 +1,27 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
-Дата обновления: 2026-12-14.
-Текущий коммит: закрытие **Блока 7.7** поверх `c7bb496` (`v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`).
-Единый манифест сборок: `MK_BUILD_SHA = 2e68c4b673fcb7dc67298d2503f986fe7f5404b1042901d9d8ed8a63f201e5c0`, `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check --save-audit`: `ok`, 7/7 артефактов).
+Дата обновления: 2026-12-15.
+Текущий этап: завершены **Блоки 7.8.1–7.8.3a** поверх `e079a07` (`v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`); следующий шаг — чистая декомпозиция `7.8.3b` (`fpdiff = 0`).
+Единый манифест сборок: `MK_BUILD_SHA = 3dc3e3c0cfce270d22e194cfa207c96afdf7b0ee59e6fc0a6e6e9abefeb4058b`, `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check --save-audit`: `ok`, 7/7 артефактов).
 
-## 0. Текущий чекпоинт (Блок 7.7 ЗАКРЫТ → переход к Блоку 7.8)
+## 0. Текущий чекпоинт (Блоки 7.8.1–7.8.3a ЗАВЕРШЕНЫ → переход к 7.8.3b)
 
-- **Что уже завершено (`c7bb496`):**
-  - **Блок 7.7 (`2A–2E`):** `nadeFlags._ppFeasCache`, `NavGridFast`/`navGridAt`, `visLine` `m3()` fast-path, `ZDJ._bwp` + `VIS._los`, исключение чистых кэшей `WPM`, `NAV_ID`, `PP`, `POSPREF` из `__SNAP` (с возвратом `APPEAR`/`APPEAR_N` в `__SNAP` ради `Детерминизм 3`), `frameList()` + `frameBotMaps()` + dirty-проверки HUD/Replay, `wkPump()` + `wk2dPose()`, асинхронный пошаговый `d3BuildShadow()` (`6 мс/кадр`).
-  - **Пройденные проверки на `c7bb496`:** `sim.js check` (`0` ошибок), `sim.js l0` (`8/8 PASS`), `build_manifest.py --check --save-audit` (`ok`), `check_fpdiff.js --verify=BLOCK7_7_BASE491_FP.json` (`fpdiff = 0`, 3×18k), `v654_determinism.test.js` (`5/5 PASS`), `v654_block7_isolation.test.js` (`6/6 PASS`, `0 skip` с `:8081` + `NODE_PATH`), пакет 2 (`18/18 PASS`).
-- **Что завершено в дозакрытии Блока 7.7:**
-  - Локализована и исправлена первопричина 120k-расхождения `Ancient #120` (`ppFeasTrue 92 -> 91`, первый сдвиг на тике `94801` у `T3` R13): `_ppFeasCache` (`engine/nades/decide.js:382-423`) теперь кэширует исключительно `solP._budgetCut` (`trBefore <= 16000 && !cutNow`) с **точным float-ключом**, передавая штатные вызовы в `nadeSolve`/`nadeAimCache`.
-  - Проверено после правки `decide.js`: пересборка всех 7 артефактов (`MK_BUILD_SHA: 2e68c4b6...`), `build_manifest.py --check --save-audit` (`ok`), `sim.js check` (`0` ошибок), `sim.js l0` (`8/8 PASS`), `check_fpdiff.js --verify=BLOCK7_7_BASE491_FP.json` (`fpdiff = 0`, 3×18k), `v654_determinism.test.js` (`5/5 PASS`), `diag_block7_7_ppsmoke.js` (`Ancient #120`: `ppFeasTrue === 92`, `declinedTotal === 1997`, `ppFeasMs -69.5%`; `Mirage #100`: `164` / `962`), 120k-контроль `ppCache ON vs OFF` (6/6 точек совпадают на Mirage и Ancient).
-  - Дополнен `rebuild/v654-audit/match100/BLOCK7_7_PERF_REPORT.md` (`loading/freeze/live`, `D3D11` vs `SwiftShader`, `maxStaleTickRun`, `Shadow`, память, остаточные узкие места).
-- **Следующие этапы по утверждённому плану:**
-  1. `7.8.1`: инвентаризация источников задач (`АРХ-01`) и аудит/исправление 5 остаточных окон `fetch`/`plantspot` vs `nadeTask` через существующих владельцев + тесты.
-  2. `7.8.2`: сбор и аудит естественных непустых same-site `tIglReplan` переключений (`liveExuAtSwitch > 0`).
-  3. `7.8.3a` (отдельный коммит): `coreMatchReset()` (`AUD-005`/`REG-014` в чистом Node), 3-уровневая память (`AUD-017`), `MAP.sites` (`AUD-020`), read-only `ECO_KNOW` (`AUD-022`), стандарты `DECISIONS.md`/`code.md` (`АРХ-12`).
-  4. `7.8.3b` (отдельный коммит): чистая декомпозиция `plan.js`, `throw-checks.js`, `save-retake.js` (строго `fpdiff = 0`).
-  5. `7.8.4` и `Этап 8.0 (read-only план)`: полная регрессионная приёмка, чек-лист визуальной проверки владельца и проект `STAGE8_0_ARCHITECTURE_PLAN.md` (без реализации 8.0).
+- **Блок 7.8.1 (`АРХ-01` и конфликтные окна `fetch`/`plantspot` vs `nadeTask`):**
+  - Составлена полная инвентаризация источников задач, прямых писателей и всех 10 `_locks` (`rebuild/v654-audit/match100/BLOCK7_8_TASK_INVENTORY.md`), разобраны все 5 остаточных конфликтных окон.
+  - В `engine/bot/task.js` добавлено свойство `TASK_PROP.noNadeTask` (`fetch`, `plantspot`, `planting`), синхронный вызов `nadeCancel` при постановке/удержании несовместимой задачи в `setPostDo`; в `engine/nades/decide.js` (`nadeTaskEnd`) закрыт ре-поп очереди при `queue=true` с записью `exuNoteEnd`; в `engine/nades/throw-checks.js` (`assignNadeDo`, `updateNadeTask1`) устранены обходы `!opts.from` / `skipTaskCheck` и 8-тиковая задержка снятия `fetch`. Обновлён `rebuild/task_kinds.json`. Конфликты на Mirage #100 (170k) и Ancient #120 (160k) сведены к `0`.
+- **Блок 7.8.2 (`same-site tIglReplan`):**
+  - Собран скан `8` seed × `2` карты × `60 000` тиков (`BLOCK7_8_SAMESITE_REPLAN.json`, `R7.K = true`, `done 16/16`): `18` переключений (`1` непустое: `mirage#290928 R3 t=15488`, `defB_bapartment -> execB_bapartment`, слот `exu=1` `T0` сохранён, слот `exu=2` `T1` добавлен и синхронизирован в `_execHud.slots` со следующего тика `15505` без сиротских записей и потерь).
+- **Блок 7.8.3a (`AUD-005`, `AUD-017`, `AUD-020`, `AUD-022`, `АРХ-12`):**
+  - `AUD-005` (`engine/match/round.js` + функции сброса у владельцев): выделен единый `coreMatchReset(keepProfile)` с явной очисткой `POST_VIEW`, `TEAMK`, `teamKnow`, `FLANK_CLAIM`, `PORTAL_W`, `APPEAR`/`APPEAR_N`, `LOOK_REPLAN`, `_POSL`, `TDEATHS`, `PROB`, `DLOG`, `TOUT`/`TO_LAST`/`TO_FORCE`, `VIS._los`, `ZDJ`, `EXU`, `WB_CD`, `NADE_TICK`; повторный `freshMatch(seed)` при `MK_LOAD = null` в чистом Node совпадает с `MK_LOAD` побитово (`REG-014`).
+  - `AUD-017` (`engine/know/belief.js`, `engine/team/tactics.js`): закреплён 3-уровневый контракт памяти `matchMemoryContract()` (`Round`, `MatchOpponentModel`, `Series`), включён `PLAYER_MEM` (`playerMemSnapshot`/`playerMemRestore`) в `memSnapshot`/`memRestore`/`memStart` и перенос `MEM_BOX` при `swapSides()`.
+  - `AUD-020` (`engine/map/sites-spots.js` и безопасные общие циклы): добавлен детерминированный `mapSiteKeys()` и опубликован реестр 88 вхождений (`BLOCK7_8_MAP_HARDCODES_REGISTRY.md`).
+  - `AUD-022` (`engine/team/economy.js`): добавлен чистый read-only фасад `ecoKnowTeamView(obsTeam)` / `ecoKnowQuery(obsTeam)` (без чтения скрытой истины врага и без утечки ссылок).
+  - `АРХ-12`: добавлена строка `АР-28` в `docs/architecture/DECISIONS.md` и правила владения/сброса/декомпозиции в `docs/rules/code.md`.
+- **Проверки на текущем состоянии:** `sim.js check` (`0` ошибок), `build_manifest.py --check --save-audit` (`ok`, `7/7`), `sim.js l0` (`8/8 PASS`), `v654_block7_8_consolidation.test.js` (`8/8 PASS`), `v654_block7_3_fow_know.test.js` (`6/6 PASS`), `v654_block7_5_nade_lifecycle.test.js` (`8/8 PASS`), `v654_determinism.test.js` (`5/5 PASS`).
+- **Далее по плану:**
+  1. `7.8.3b` (отдельный коммит): чистая декомпозиция `engine/nades/plan.js`, `engine/nades/throw-checks.js`, `engine/team/save-retake.js` со строгой проверкой `fpdiff = 0` (`BLOCK7_8_PRE_SPLIT_FP.json`).
+  2. `7.8.4`: полная приёмочная матрица, `reg_runner`, изоляция (`:8081`), браузер 2D/3D (SwiftShader + D3D11 + 4–6 PNG) и отчёт `BLOCK7_8_ACCEPTANCE_REPORT.md` с чек-листом визуальной приёмки.
+  3. Документация: финальный read-only план Этапа `8.0` (`STAGE8_0_ARCHITECTURE_PLAN.md`) и актуализация `V654_BACKLOG.md`, `MATCH100_STATUS_TABLE.md`, `MATCH100_IMPLEMENTATION_PLAN.md`, `roadmap.html`.
 
 ---
 

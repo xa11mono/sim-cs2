@@ -54,7 +54,7 @@ function intelPush(team, sig){
      sig.x != null && sig.y != null && !(typeof bomb !== "undefined" && bomb && bomb.state === "planted") &&
      typeof SITES !== "undefined" && SITES){
     var so = teamIntel.CT.siteObs || (teamIntel.CT.siteObs = {A:null, B:null});
-    ["A", "B"].forEach(function(sk){
+    (typeof mapSiteKeys === "function" ? mapSiteKeys() : ["A", "B"]).forEach(function(sk){
       var sp = SITES[sk];
       if(sp && so[sk] == null && DM.hypot(sig.x - sp.x, sig.y - sp.y) < 550) so[sk] = tick;
     });

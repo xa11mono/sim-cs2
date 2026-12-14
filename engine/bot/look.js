@@ -590,6 +590,7 @@ var SL = {refine: 0.09,
 // 1 — тревога (свежий звук/контакт рядом): поворот быстрый, но тоже без
 //     метаний — держит новое направление хотя бы 0,25с; 0 — спокойно
 var LOOK_REPLAN = {CT:false, T:false};   // (v291) фраг — пересчитать оценку взгляда команды стрелка на следующем тике
+function lookReplanReset(){ LOOK_REPLAN = {CT:false, T:false}; if(typeof _POSL !== "undefined" && _POSL){ delete _POSL.__lp; delete _POSL.__dpath; delete _POSL.__zvis; } }
 function lookUrgent(b){
   // (v291, И32) лучший вариант оценки — свежая угроза: «плавность» не держит прежний спокойный угол (раньше держала 0,7 с —
   // игрок 6 после фрага смотрел на Mid, пока второй T выходил из T Lower)

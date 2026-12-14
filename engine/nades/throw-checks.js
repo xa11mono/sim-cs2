@@ -163,6 +163,10 @@ function assignNadeDo(b, type, target, why, opts){
   if((b.nades[realT] || 0) <= 0) return {ok: false, why: "нет гранаты"};
   type = realT;
   opts = opts || {};
+  if(b.planting || (b.post && typeof taskProp === "function" && taskProp(b.post.tag, "noNadeTask"))){
+    nadeFail("busy", "занят задачей " + (b.planting ? "planting" : b.post.tag));
+    return {ok: false, why: "занят задачей " + (b.planting ? "planting" : b.post.tag)};
+  }
   if(!opts.comboId && !opts.exec && opts.npm !== "exec" && opts.npm !== "fake" && !opts.bkey){
     if(b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)){ nadeFail("busy", "занят гранатой выхода"); return {ok: false, why: "занят гранатой выхода"}; }
     if(b.post && /^lineup/.test(b.post.tag)){ nadeFail("busy", "на точке лайнапа"); return {ok: false, why: "на точке лайнапа"}; }
@@ -540,7 +544,12 @@ function updateNadeTask1(b){
       // задание сгорело, а пост "лайнап" остался — снять, иначе стоит на точке броска весь раунд
       nadeTaskEnd(b, "срок / мёртв / нет гранаты", 1);
       return; }
-    if(b.planting || b.defusing) return;
+    var curTagNt = (typeof taskAlive === "function" && taskAlive(b) && b._task && b._task.tag) ? String(b._task.tag) : (b.post && b.post.tag ? String(b.post.tag) : "");
+    if(b.planting || (curTagNt && ((typeof taskProp === "function" && taskProp(curTagNt, "noNadeTask")) || /^(flee|save|stopplant|antidefuse)$/.test(curTagNt)))){
+      nadeTaskEnd(b, "перебито задачей " + (b.planting ? "planting" : curTagNt), 0, true);
+      return;
+    }
+    if(b.defusing) return;
     if(underThreat && !t.here){
       if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
       if(tick < (b.throwUntil || 0)) nadeSetThrowUntil(b, 0);
@@ -629,19 +638,14 @@ function updateNadeTask1(b){
         var curTagBl = curTBl ? String(curTBl.tag || "") : (b.post && b.post.tag ? String(b.post.tag) : "");
         var curLvBl = curTBl ? curTBl.lv : (curTagBl && typeof taskLevel === "function" ? taskLevel(curTagBl) : 0);
         if(!lu){
-          if(b.planting || /^(plantspot|flee|save|defuse|stopplant|antidefuse)$/.test(curTagBl)){
-            nadeTaskEnd(b, "перебито задачей " + (b.planting ? "planting" : curTagBl), 0, false); return;
+          if(b.planting || (curTagBl && typeof taskProp === "function" && taskProp(curTagBl, "noNadeTask")) || /^(flee|save|defuse|stopplant|antidefuse)$/.test(curTagBl)){
+            nadeTaskEnd(b, "перебито задачей " + (b.planting ? "planting" : curTagBl), 0, true); return;
           }
-          if(/^fetch/.test(curTagBl)){
-            t._blkSince = t._blkSince || tick;
-            if(tick - t._blkSince >= 8 || dFrom > 140){
-              nadeTaskEnd(b, "перебито задачей fetch", 0, false); return;
-            }
-          } else if(!/^(contact|repos|utilWait|utilHold|smokeLine|bombWait|stage|route:|lineup)/.test(curTagBl) &&
-                    typeof taskLevel === "function" && curLvBl >= taskLevel(taskTag)){
+          if(!/^(contact|repos|utilWait|utilHold|smokeLine|bombWait|stage|route:|lineup)/.test(curTagBl) &&
+             typeof taskLevel === "function" && curLvBl >= taskLevel(taskTag)){
             t._blkSince = t._blkSince || tick;
             if(tick - t._blkSince >= 24){
-              nadeTaskEnd(b, "перебито задачей " + curTagBl, 0, false); return;
+              nadeTaskEnd(b, "перебито задачей " + curTagBl, 0, true); return;
             }
           } else if(!/^(contact|repos)/.test(curTagBl)){
             t._blkSince = null;

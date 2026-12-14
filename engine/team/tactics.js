@@ -97,13 +97,27 @@ function oppMemExplain(team, patternKey, ctx){
   return oppMemRate(team, patternKey, ctx).explain;
 }
 function memSnapshot(){ return {tacMem:tacMem, ctRead:ctRead, roundHist:roundHist, ctHabit:ctHabit, tacHist:tacHist, ctSetupHist:ctSetupHist, ctSetupMem:ctSetupMem,
-  aggrObs:aggrObs, siteHeat:siteHeat, RMEM:RMEM, nadeLandHistory:nadeLandHistory, lastTacticId:lastTacticId, OPP_MEM:oppMemClone(OPP_MEM)}; }
+  aggrObs:aggrObs, siteHeat:siteHeat, RMEM:RMEM, nadeLandHistory:nadeLandHistory, lastTacticId:lastTacticId, OPP_MEM:oppMemClone(OPP_MEM),
+  PLAYER_MEM:(typeof playerMemSnapshot === "function" ? playerMemSnapshot() : null)}; }
 function memRestore(M){ tacMem = M.tacMem; ctRead = M.ctRead; roundHist = M.roundHist; ctHabit = M.ctHabit; tacHist = M.tacHist; ctSetupHist = M.ctSetupHist; ctSetupMem = M.ctSetupMem;
-  aggrObs = M.aggrObs; siteHeat = M.siteHeat; rmemSet(M.RMEM); nadeLandSet(M.nadeLandHistory); lastTacticId = M.lastTacticId; OPP_MEM = oppMemClone(M.OPP_MEM); }
+  aggrObs = M.aggrObs; siteHeat = M.siteHeat; rmemSet(M.RMEM); nadeLandSet(M.nadeLandHistory); lastTacticId = M.lastTacticId; OPP_MEM = oppMemClone(M.OPP_MEM);
+  if(typeof playerMemRestore === "function"){ if(M.PLAYER_MEM) playerMemRestore(M.PLAYER_MEM); else if(typeof playerMemReset === "function") playerMemReset(); } }
+// (AUD-017) 3-уровневый контракт памяти: Round (внутри раунда), MatchOpponentModel (по раскладу сторон с переносом в MEM_BOX), Series (между матчами)
+function matchMemoryContract(){
+  return {
+    round: ["teamIntel", "TEAMK", "beliefLast", "beliefSeen", "CLEARZ", "EXU", "zoneState._c", "threatIntentHypotheses._c"],
+    matchOpponentModel: ["tacMem", "ctRead", "roundHist", "ctHabit", "tacHist", "ctSetupHist", "ctSetupMem", "aggrObs", "siteHeat", "RMEM", "nadeLandHistory", "lastTacticId", "OPP_MEM", "PLAYER_MEM"],
+    series: ["OPP", "SERIES"]
+  };
+}
 // новый расклад: пустая память + профиль соперника по этому раскладу
 function memStart(){
-  siteHeat = {A:1, B:1}; rmemSet({awp:[], aggro:[], midDeath:[]}); nadeLandSet({A:[], B:[]}); lastTacticId = null;
-  tacMem = {}; ctRead = []; roundHist = []; ctHabit = {}; tacHist = []; ctSetupHist = []; ctSetupMem = {}; aggrObs = {}; oppMemReset(); loadOppProfile();
+  var _sk = typeof mapSiteKeys === "function" ? mapSiteKeys() : ["A", "B"];
+  var _sh = {}, _nl = {}; _sk.forEach(function(k){ _sh[k] = 1; _nl[k] = []; });
+  siteHeat = _sh; rmemSet({awp:[], aggro:[], midDeath:[]}); nadeLandSet(_nl); lastTacticId = null;
+  tacMem = {}; ctRead = []; roundHist = []; ctHabit = {}; tacHist = []; ctSetupHist = []; ctSetupMem = {}; aggrObs = {}; oppMemReset();
+  if(typeof playerMemReset === "function") playerMemReset();
+  loadOppProfile();
 }
 function resetMatchMemory(){ MEM_BOX = {}; bots.forEach(function(b){ setupSetMistakes(b, 0); }); memStart(); }
 // Профиль соперника: что команды выучили друг о друге за матч (тактики, что
@@ -167,7 +181,7 @@ var TO_SEC = 30, TO_PLAN_ROUNDS = 3;
 var TOUT = {CT:{left:3, streak:0, until:0, avoid:[], plan:null}, T:{left:3, streak:0, until:0, avoid:[], plan:null}};
 var TO_NOW = null, TO_LAST = null, TO_FORCE = false, TO_DEATHS = {CT:[], T:[]};
 function timeoutForce(){ TO_FORCE = true; }   // (Р5, 27.11) «Взять паузу» — команда показа
-function timeoutsReset(){ TOUT = {CT:{left:3, streak:0, until:0, avoid:[], plan:null}, T:{left:3, streak:0, until:0, avoid:[], plan:null}}; TO_NOW = null; TO_DEATHS = {CT:[], T:[]}; }
+function timeoutsReset(){ TOUT = {CT:{left:3, streak:0, until:0, avoid:[], plan:null}, T:{left:3, streak:0, until:0, avoid:[], plan:null}}; TO_NOW = null; TO_LAST = null; TO_FORCE = false; TO_DEATHS = {CT:[], T:[]}; }
 function timeoutCheck(winner){
   TO_NOW = null;
   var nx = roundNum + 1;

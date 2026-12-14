@@ -547,6 +547,7 @@ function knowRetakeDrift(b){
 // Своих ушей и «было бы слышно» у него нет: что слышал один, команда узнаёт только из войса. Карту belief, которую читают
 // взгляд, позиция и коллы, собирает beliefTick только отсюда. Раньше — среднее гипотез живых тиммейтов, включая несказанное
 var TEAMK = {};
+function teamAgentsReset(){ TEAMK = {}; }
 function teamAgent(team){
   var key = matchNum + ":" + roundNum, A = TEAMK[team];
   if(!A || !A.know || A.know.key !== key || A._t > tick){ A = TEAMK[team] = {id: "team" + team, team: team, alive: true, x: 0, y: 0, ears: [], _visible: [], _team: true}; knowRoundStart(A); }

@@ -218,6 +218,7 @@ var TASK_PROP = {
   saveTask:         /^save$/,        // взгляд на посту; смена места после фрага: сейв (look, fight-state)
   plantSpot:        /^plantspot$/,   // эндгейм: носитель у точки планта (endgame)
   plantGo:          /^plantspot/,    // бой: носитель идёт ставить — перестрелка по памяти кончилась (engagements)
+  noNadeTask:       /^(fetch|plantspot|planting)$/,   // задачи с жёстким владением ходом/бомбой: несовместимы с nadeTask (Блок 7.8.1)
   pickupTask:       /^pickup$/,      // CT: идёт подбирать — не переставлять (brain-ct)
   reposMove:        /^repos/,        // шаг: перестановка в бою — бегом, угол не режет (move)
   flankTask:        /^(flank1|flank2|ambush|backstab)$/,   // шаг: фланг; засада / заход в спину — тихо (move, К1)
@@ -423,6 +424,7 @@ var POST_DWELL = 96;   // (v375) 1,5 с — проектное число
 var POST_ARRIVE = 8;
 // (19.11) «точное место» — спрашивать таблицу свойств (taskProp): копия списка в переменной попадала в снимок и со старого снимка была старой
 var POST_VIEW_R = 120, POST_VIEW = {k: null, m: {}};   // px — насколько можно сдвинуть пост ради обзора (проектное число)
+function postViewReset(){ POST_VIEW = {k: null, m: {}}; }
 function postSpotValid3D(pt, look, botZ){
   if(!pt || !look) return true;
   if(insideSolidWall(pt.x, pt.y)) return false;
@@ -577,6 +579,9 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   if(b.post && b.post.id === id && !(ownL && bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.id < b.id && o.post && DM.hypot(o.post.x-b.post.x, o.post.y-b.post.y) < SPOT_PERSONAL; })) && !(exact && !strictPin && exactStack(b.post.x, b.post.y, b.post.z, true))){
     b.post.look = look || null;
     if(ownL && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
+    if(taskProp(tag, "noNadeTask") && (b.nadeTask || (b.nadeQueue && b.nadeQueue.length)) && typeof nadeCancel === "function"){
+      nadeCancel(b, "перебито задачей " + tag);
+    }
     return {ok: true, why: "тот же пост: новый взгляд", lv: lv};
   }
   var x = pt.x, y = pt.y;
@@ -657,6 +662,9 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   if(hold && taskProp(tag, "ownLine") && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
   taskSetAtPost(b, false);
   if(b.state === "patrol"){ movePath(b, [], "post", 0); }
+  if(taskProp(tag, "noNadeTask") && (b.nadeTask || (b.nadeQueue && b.nadeQueue.length)) && typeof nadeCancel === "function"){
+    nadeCancel(b, "перебито задачей " + tag);
+  }
   return {ok: true, why: "поставлен", lv: lv};
 }
 // (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)

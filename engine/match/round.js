@@ -94,27 +94,27 @@ function swapSides(){
 // штатный переход к следующему матчу (tick) — без паузы
 var MATCH_DIRTY = false;
 function freshMatch(n, keepProfile){ matchBegin(n, keepProfile, true); }
-function matchBegin(n, keepProfile, pause){
-  // (Р3.4, 25.11) и первый матч страницы, если до него игра уже делала шаги по часам страницы (кадры до остановки инструментом, ≈1,2 с:
-  // предрасчёт подсказок броска и др.) — состояние перед матчем не должно зависеть от часов страницы и нагрузки браузера
-  var _labKeep = typeof LAB !== "undefined" ? LAB : null;
-  if((MATCH_DIRTY || tick > 0) && typeof mkMatchClean === "function") mkMatchClean();
-  if(_labKeep !== null && typeof labSet === "function") labSet(_labKeep);
+// (AUD-005) Единый явный сброс состояния и кэшей матча в ядре (одинаковый чистый старт с MK_LOAD и в чистом Node без mkMatchClean)
+function coreMatchReset(keepProfile){
   m3MatchRelease();   // (Р6) ленивые плоскости геометрии прошлого матча — освободить (ответ тот же, engine/map/geometry3d.js)
   if(typeof MAP !== "undefined" && MAP){ delete MAP._steerMem; delete MAP._pickClaims; delete MAP._climbPlanCache; }
   if(typeof engSee === "function") engSee._c = null;
+  if(typeof VIS !== "undefined" && VIS && VIS._los) VIS._los = null;
   if(typeof threatPathSpotsReset === "function") threatPathSpotsReset();
   if(typeof playerMemReset === "function") playerMemReset();
   MATCH_DIRTY = true;
-  if(typeof WARM !== "undefined" && WARM.on){ WARM = {on:false}; }   // кнопку «пропустить разминку» прячет кадр (app, warmSkipSync)   // (v306) новый матч / перемотка — разминка кончилась
-  if(pause) clockPause(true);
-  clockSet(0); simTime = 0; roundStartTick = 0;
+  if(typeof WARM !== "undefined" && WARM.on){ WARM = {on:false}; }
   if(!keepProfile) OPP = null;
   var clr = function(o){ for(var k in o) delete o[k]; };
-  [spotCache, OUTWARD_CACHE, _ED, EWL, APPEAR, HOLD_CANDS, nadeFlags, comboCd, siteHeatPending].forEach(function(o){ if(o) clr(o); });
+  [spotCache, OUTWARD_CACHE, EXP_CACHE, _ED, EWL, APPEAR, HOLD_CANDS, nadeFlags, comboCd, siteHeatPending].forEach(function(o){ if(o) clr(o); });
   if(typeof pathCacheReset === "function") pathCacheReset();
+  if(typeof zoneNameCacheReset === "function") zoneNameCacheReset();
   if(typeof nadeGuessStore === "function" && nadeGuessStore.reset) nadeGuessStore.reset();
-  nadeLandSet({A:[], B:[]});
+  if(typeof nadeSolveRoundReset === "function") nadeSolveRoundReset();
+  if(typeof NADE_TICK !== "undefined" && NADE_TICK){ NADE_TICK.t = -1; NADE_TICK.n = 0; NADE_TICK.tr = 0; NADE_TICK.cut = false; }
+  var _nl0 = {}, _sk0 = typeof mapSiteKeys === "function" ? mapSiteKeys() : ["A", "B"];
+  _sk0.forEach(function(k){ _nl0[k] = []; });
+  nadeLandSet(_nl0);
   tracers.length = 0; soundPings.length = 0; nadesInAir.length = 0; smokes.length = 0; fires.length = 0; nadeFx.length = 0;
   groundWeapons.length = 0; groundItems.length = 0; events.length = 0; killfeed.length = 0;
   clearzReset(); LAST_CLEAR = {CT:{}, T:{}}; POSCLR = {CT:{}, T:{}};
@@ -123,14 +123,36 @@ function matchBegin(n, keepProfile, pause){
   if(typeof tRequestExecute === "function" && tRequestExecute._cbs) tRequestExecute._cbs = { seq: 0, m: {} };
   clutchInfo = null;
   nadeReactReset(); awpSmokeCd = {CT:0, T:0};
+  if(typeof exuRoundReset === "function") exuRoundReset();
+  if(typeof smokeReactRoundReset === "function") smokeReactRoundReset(null);
+  if(typeof postViewReset === "function") postViewReset();
+  if(typeof teamAgentsReset === "function") teamAgentsReset();
+  if(typeof teamKnowReset === "function") teamKnowReset();
+  if(typeof flankClaimReset === "function") flankClaimReset();
+  if(typeof portalWReset === "function") portalWReset();
+  if(typeof lookReplanReset === "function") lookReplanReset();
+  if(typeof tDeathsReset === "function") tDeathsReset();
+  if(typeof probReset === "function") probReset();
+  if(typeof dlogReset === "function") dlogReset();
   BUY_PRE = null;
   teamEco = { CT: {lossLevel: 1, roundType: "pistol", lastIncome: 0}, T: {lossLevel: 1, roundType: "pistol", lastIncome: 0} };
+  if(typeof ecoKnowReset === "function") ecoKnowReset();
+}
+function matchBegin(n, keepProfile, pause){
+  // (Р3.4, 25.11) и первый матч страницы, если до него игра уже делала шаги по часам страницы (кадры до остановки инструментом, ≈1,2 с:
+  // предрасчёт подсказок броска и др.) — состояние перед матчем не должно зависеть от часов страницы и нагрузки браузера
+  var _labKeep = typeof LAB !== "undefined" ? LAB : null;
+  if((MATCH_DIRTY || tick > 0) && typeof mkMatchClean === "function") mkMatchClean();
+  if(_labKeep !== null && typeof labSet === "function") labSet(_labKeep);
+  coreMatchReset(keepProfile);
   // бот — как при загрузке страницы: лишние поля (накопленные за прошлые матчи)
   // удаляем, простые значения возвращаем к исходным
   bots.forEach(function(b, i){
     var I = BOT_INIT[i] || {};
     for(var k in b){ if(!(k in I.keys)) delete b[k]; else if(k in I.vals) b[k] = I.vals[k]; }
   });
+  if(pause) clockPause(true);
+  clockSet(0); simTime = 0; roundStartTick = 0;
   matchNum = n - 1;
   newMatch();
 }

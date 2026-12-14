@@ -493,6 +493,11 @@ function nadeTaskObserved(b){ simEvOut(simEvIn("nadeTaskObserved", arguments)); 
 function nadeTaskEnd(b, why, post, queue){
   var _ev = simEvIn("nadeTaskEnd", arguments);
   if(b.nadeTask && b.nadeTask.exu != null && typeof exuNoteEnd === "function") exuNoteEnd(b.nadeTask, why);
+  if(queue && Array.isArray(b.nadeQueue) && b.nadeQueue.length && typeof exuNoteEnd === "function"){
+    for(var qi = 0; qi < b.nadeQueue.length; qi++){
+      if(b.nadeQueue[qi] && b.nadeQueue[qi].exu != null) exuNoteEnd(b.nadeQueue[qi], why);
+    }
+  }
   b.nadeTask = null; if(queue) nadeSetNadeQueue(b, null);
   dlog(b, "граната", "задание снято: " + why, "_dlogG");   // свой ключ следа: общий _dlog читает сторож PROB
   if(!queue && b.alive && b.nadeQueue && b.nadeQueue.length && typeof nadeQueueNext === "function") nadeQueueNext(b);

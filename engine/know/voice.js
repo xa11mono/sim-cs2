@@ -38,6 +38,7 @@ var TEAM = {   // проектные числа переделки (BRAIN 1: ф�
 };
 var TEAM_PRIO = {death: 2, plant: 2, defuse: 2, igl: 2, flash: 2, see: 1, script: 1, hear: 0};
 var teamKnow = {};       // T / CT → teamKnowledge
+function teamKnowReset(){ teamKnow = {}; }
 
 function teamNew(team){
   return {

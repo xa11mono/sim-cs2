@@ -12,7 +12,7 @@ var BELIEF_STEP = 16; // тиков (0.25с)
 // карты: ближайший сайт в PM_SITE_R ед. (Short — B, Palace — A), иначе мид. Только то, что команда сама знала (beliefLast) — не
 // подсказка игры. Свой счёт на каждый матч и каждую сторону соперника (после смены сторон — заново)
 var PLAYER_MEM = {key: null, by: {}}, PM_SITE_R = 700, PM_MIN = 2, PM_GAIN = 2;   // проектные числа
-function pmRegion(pt){ var best = "M", bd = PM_SITE_R; ["A","B"].forEach(function(k){ var d = DM.hypot(pt.x-SITES[k].x, pt.y-SITES[k].y); if(d < bd){ bd = d; best = k; } }); return best; }
+function pmRegion(pt){ var best = "M", bd = PM_SITE_R; (typeof mapSiteKeys === "function" ? mapSiteKeys() : ["A","B"]).forEach(function(k){ if(!SITES[k]) return; var d = DM.hypot(pt.x-SITES[k].x, pt.y-SITES[k].y); if(d < bd){ bd = d; best = k; } }); return best; }
 function pmBook(team, e){ var k = matchNum; if(PLAYER_MEM.key !== k){ PLAYER_MEM = {key: k, by: {}}; } var id = team+">"+e.team+":"+e.id; return PLAYER_MEM.by[id] || (PLAYER_MEM.by[id] = {A:0, B:0, M:0, n:0, last:-1}); }
 function pmNote(team, e, bl){
   if(!bl || bl.tick < roundStartTick || (bomb && bomb.state === "planted")) return;
@@ -358,6 +358,13 @@ function playerMemReset(){
   PLAYER_MEM = {key: null, by: {}};
   zoneState._c = null;
   threatIntentHypotheses._c = null;
+}
+function playerMemSnapshot(){
+  return { key: PLAYER_MEM.key, by: JSON.parse(JSON.stringify(PLAYER_MEM.by || {})) };
+}
+function playerMemRestore(snap){
+  if(!snap || typeof snap !== "object"){ PLAYER_MEM = {key: null, by: {}}; return; }
+  PLAYER_MEM = { key: snap.key != null ? snap.key : null, by: JSON.parse(JSON.stringify(snap.by || {})) };
 }
 // (AUD-011) Единый фасад запросов знаний с согласованными окнами и 3D-зонами
 var KNOW_POLICY = { freshSeeSec: 8, clearSec: 6, beliefFreshSec: 10, massMin: 0.35, threatMaxAgeSec: 4 };

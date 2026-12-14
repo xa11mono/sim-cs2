@@ -41,6 +41,7 @@ function flankSpot(b, mate, ep){
 // (v295, владелец 14.10: раунд 3 — оба игрока B пошли на T4 «с другой стороны», B опустел) на одного врага заходит один:
 // команда помнит, кто уже заходит (6 с — как пост захода), остальные держат свои места
 var FLANK_CLAIM = {CT:{}, T:{}};
+function flankClaimReset(){ FLANK_CLAIM = {CT:{}, T:{}}; }
 function flankClaim(b, eid, take){
   var C = FLANK_CLAIM[b.team], c = C[eid];
   var busy = c && c.id !== b.id && c.until > tick && bots.some(function(o){ return o.id === c.id && o.alive; });

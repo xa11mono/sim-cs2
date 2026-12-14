@@ -181,6 +181,25 @@ function enemyEcoGuess(team){
   }
   return {avg:avg, type:type, full:full, half:half, force:force, eco:eco, guns:guns, awpProb:awpProb, awpCarried:awpCarried, richPlayers:richPlayers};
 }
+// (AUD-022) Чистый read-only фасад экономики соперника без чтения скрытых полей врага и без утечки ссылок на внутренний объект
+function ecoKnowTeamView(obsTeam){
+  var en = obsTeam === "CT" ? "T" : "CT";
+  var out = {};
+  var K = (typeof ECO_KNOW !== "undefined" && ECO_KNOW && ECO_KNOW[obsTeam]) ? ECO_KNOW[obsTeam] : {};
+  var m0 = (typeof ECO_KNOW !== "undefined" && ECO_KNOW && ECO_KNOW._start != null) ? ECO_KNOW._start : START_MONEY;
+  bots.forEach(function(b){
+    if(b.team !== en) return;
+    var r = K[b.id];
+    out[b.id] = r
+      ? { m: r.m, gun: r.gun || null, carry: r.carry || null, pistol: r.pistol || null, armorEst: !!r.armorEst, hadAwpR: r.hadAwpR != null ? r.hadAwpR : -99 }
+      : { m: m0, gun: null, carry: null, pistol: null, armorEst: false, hadAwpR: -99 };
+  });
+  return out;
+}
+function ecoKnowQuery(obsTeam){
+  var est = enemyEcoGuess(obsTeam);
+  return Object.assign({}, est, { obsTeam: obsTeam, rows: ecoKnowTeamView(obsTeam) });
+}
 // (v559, В76 ч.2, владелец 11.11: «у раунда своя цель — не всегда выиграть; цель меняется по событиям») цель раунда команды — из того, что
 // она знает: свой закуп, закуп соперника по увиденному оружию (antiEco, 410: читается по первым контактам — меняется по ходу раунда).
 // Источники — ответы двух ИИ, сверенные с демками (PRO_PLAY §4): эко — на следующий закуп (забрать оружие, урон по дорогим, плант +$800);

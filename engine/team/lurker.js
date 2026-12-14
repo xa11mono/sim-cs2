@@ -132,6 +132,7 @@ var SHIFT_TO = MAP.tactics.shiftTo;
 // ---- память смертей T за матч (про меняют паттерн: умер дважды в A Main —
 // в третий раз туда иначе или не идут) ----
 var TDEATHS = {m:-1, list:[]};
+function tDeathsReset(){ TDEATHS = {m:-1, list:[]}; if(typeof tProbes === "function") tProbes._st = null; }
 function tDeathAdd(v){ if(TDEATHS.m !== matchNum) TDEATHS = {m:matchNum, list:[]};
   TDEATHS.list.push({x:v.x, y:v.y, round:roundNum, id:v.id, tag: v.post ? v.post.tag : ""}); }
 function tDeathsNear(x, y, r, id){ if(TDEATHS.m !== matchNum) return 0;

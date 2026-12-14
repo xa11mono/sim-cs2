@@ -1,16 +1,6 @@
 {
  "_": "Таблица видов задач (TaskKind, Р3.2 место, Р-6): тег → уровень арбитра (TASK_LEVEL), свойства (TASK_PROP), файлы. Пишет node tools/rebuild/task_kinds.js --write; проверяет сборка. «…» — переменная часть тега. dynamic — места, где тег из данных (позиция роли, тактика).",
  "kinds": {
-  "after:hold": {
-   "lv": 1,
-   "level": "пост роли",
-   "props": [
-    "ownLine"
-   ],
-   "files": [
-    "task.js"
-   ]
-  },
   "ambush": {
    "lv": 6,
    "level": "перестановка в бою",
@@ -201,7 +191,8 @@
     "fireCommit",
     "dangerWalkSkip",
     "briefStop",
-    "exactSpot"
+    "exactSpot",
+    "noNadeTask"
    ],
    "files": [
     "brain-t.js"
@@ -290,6 +281,7 @@
     "epochBound"
    ],
    "files": [
+    "exec-sync.js",
     "plan.js"
    ]
   },
@@ -433,6 +425,7 @@
     "exactSpot",
     "plantSpot",
     "plantGo",
+    "noNadeTask",
     "epochBound"
    ],
    "files": [
@@ -866,20 +859,6 @@
     "brain-ct-players.js"
    ]
   },
-  "route:…": {
-   "lv": 2,
-   "level": "маршрут",
-   "props": [
-    "rushFollowable",
-    "briefStop",
-    "exactSpot",
-    "onRoute",
-    "epochBound"
-   ],
-   "files": [
-    "task.js"
-   ]
-  },
   "rushFollow": {
    "lv": 1,
    "level": "пост роли",
@@ -1055,36 +1034,40 @@
   }
  },
  "dynamic": [
-  "sites-spots.js:591",
-  "sites-spots.js:592",
+  "sites-spots.js:613",
+  "sites-spots.js:614",
   "task.js:95",
-  "task.js:300",
-  "task.js:378",
-  "task.js:472",
+  "task.js:304",
+  "task.js:411",
+  "task.js:508",
+  "task.js:734",
+  "task.js:739",
   "ct-setup.js:372",
-  "save-retake.js:794",
-  "save-retake.js:804",
-  "save-retake.js:805",
-  "save-retake.js:852",
+  "save-retake.js:800",
+  "save-retake.js:810",
+  "save-retake.js:811",
   "save-retake.js:858",
+  "save-retake.js:864",
   "position.js:423",
   "position.js:434",
   "position.js:468",
-  "roles.js:105",
+  "roles.js:146",
   "pro-positions.js:83",
   "ct-early.js:88",
   "ct-early.js:102",
-  "endgame.js:302",
-  "contact.js:266",
-  "plan.js:1424",
-  "throw-checks.js:214",
-  "throw-checks.js:458",
-  "throw-checks.js:485",
-  "throw-checks.js:608",
-  "throw-checks.js:610",
-  "throw-checks.js:736",
+  "endgame.js:358",
+  "contact.js:305",
+  "plan.js:1632",
+  "throw-checks.js:221",
+  "throw-checks.js:471",
+  "throw-checks.js:497",
+  "throw-checks.js:503",
+  "throw-checks.js:628",
+  "throw-checks.js:629",
+  "throw-checks.js:636",
+  "throw-checks.js:675",
+  "throw-checks.js:677",
   "fight-state.js:273",
-  "fight-state.js:278",
-  "fight-state.js:405"
+  "fight-state.js:406"
  ]
 }

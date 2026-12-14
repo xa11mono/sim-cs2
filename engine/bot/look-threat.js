@@ -285,6 +285,7 @@ function portalWatched(team){
   return W;
 }
 var PORTAL_W = {CT:{}, T:{}};
+function portalWReset(){ PORTAL_W = {CT:{}, T:{}}; APPEAR = {}; APPEAR_N = 0; }
 // кандидаты взгляда для одного бота: [{j, pt, sc, fresh}]
 // (v260, В3) сколько врагов выйдет из зоны j через соседа nn: кто в nn — целиком, кто дальше за nn
 // (дойдёт до nn раньше, чем до j) — с весом exp(-путь до nn / LOOK.nearPx). Считаем по длине пути, а не по

@@ -1,5 +1,14 @@
 // [хозяева: nearP, pathFireSig, pickSpots, plantSpotState] ---------- сайты и авто-геометрия (проходы, точки сбора, позиции) ----------
 var SITES = {}, GEO = {};
+function mapSiteKeys(){
+  var ks = (typeof SITES !== "undefined" && SITES) ? Object.keys(SITES) : [];
+  if(ks.length) return ks.sort();
+  if(typeof MAP !== "undefined" && MAP && MAP.zones && MAP.zones.sites){
+    var mk = Object.keys(MAP.zones.sites);
+    if(mk.length) return mk.sort();
+  }
+  return ["A", "B"];
+}
 // (v359, отметка владельца р7 «упал FPS»: профиль снимка — 2/3 времени тика в поиске пути, buildWaypointPath из «длина пути
 // до …» в мозгах (флажок, эндгейм, пост-плант) — одни и те же пары точек каждый тик) запросы «путь / длина пути» для решений
 // помнятся PATHQ_TTL тиков с точностью PATHQ_Q ед. карты (проектные числа); движение ботов строит путь как раньше
@@ -8,7 +17,7 @@ var PATHQ = {}, PATHQ_N = 0, PATHQ_TTL = 32, PATHQ_Q = 6;
 function pathCacheReset(){
   PATHQ = {}; PATHQ_N = 0;
   if(typeof WPM !== "undefined" && WPM){ WPM.n = 0; WPM.s = {}; WPM.gv = -1; }
-  if(typeof ZDJ !== "undefined" && ZDJ){ ZDJ.tick = -1; ZDJ.s = {}; ZDJ.gv = -1; }
+  if(typeof ZDJ !== "undefined" && ZDJ){ ZDJ.tick = -1; ZDJ.s = {}; ZDJ._et = {}; ZDJ._bwp = {}; ZDJ.gv = -1; }
 }
 function pathFireSig(){
   if(typeof fires === "undefined" || !fires.length) return "";
@@ -77,7 +86,7 @@ function navLinkCheck(){
 }
 
 function buildSites(){
-  ["A","B"].forEach(function(k){
+  mapSiteKeys().forEach(function(k){
     var uz = USER_ZONES.filter(function(z){ return z.kind === (k==="A" ? "sitea" : "siteb") && z.basePoints.length >= 3; })[0];
     var poly = uz ? zoneObjAbsPoints(uz) : null;
     // (v321) граница сайта из набора карты (zones.sites — по местам плантов про из демок, как в игре), иначе — зона с ролью сайта
@@ -89,7 +98,7 @@ function buildSites(){
     var ps = sitePlantSpot(SITES[k]); SITES[k].plant = ps;
   });
   spotCache = {}; OUTWARD_CACHE = {}; EXP_CACHE = {}; ED_CACHE = {CT:null, T:null}; EXP_WARM = null;
-  ["A","B"].forEach(function(k){
+  mapSiteKeys().forEach(function(k){
     var s = SITES[k];
     var tp = pathPts(T_SPAWN.x, T_SPAWN.y, s.x, s.y);
     var cp = pathPts(CT_SPAWN.x, CT_SPAWN.y, s.x, s.y);
@@ -144,7 +153,7 @@ function defPosCatalog(){
       crossWith: [], fallbackId: null
     });
   };
-  ["A", "B", "M"].forEach(function(k){
+  mapSiteKeys().concat(["M"]).forEach(function(k){
     var ref = k === "M" ? GEO.ctMid : SITES[k];
     var pc = (typeof POS !== "undefined" && POS[k]) ? POS[k] : {};
     var addList = function(list, role, src){
@@ -165,7 +174,7 @@ function defPosCatalog(){
       if(sp && sp.x != null && sp.y != null) addPos(k, sp, sp.name || sp.z || ("spot" + idx), idx < 2 ? "anchor" : "offangle", "ctspots");
     });
   });
-  ["A", "B", "M"].forEach(function(k){
+  mapSiteKeys().concat(["M"]).forEach(function(k){
     var arr = cat[k], ptE = gTgt[k];
     arr.forEach(function(a){
       if(ptE){

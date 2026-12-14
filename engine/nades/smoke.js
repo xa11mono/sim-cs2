@@ -91,14 +91,14 @@ var nadesInAir = [];   // {type, x,y, vx,vy, born, thrower, team, trail:[]}
 var nadeLandHistory = {A:[], B:[]}; // раздел 11.1: где команда обычно кидает молотов/HE по сайту, по матчу
 function recordNadeLand(n){
   if(!isFireNade(n.type) && n.type !== "he") return;
-  ["A","B"].forEach(function(k){
-    if(DM.hypot(n.x-SITES[k].x, n.y-SITES[k].y) < 750){
-      nadeLandHistory[k].push({x:n.x, y:n.y, team:n.team});
+  (typeof mapSiteKeys === "function" ? mapSiteKeys() : ["A","B"]).forEach(function(k){
+    if(SITES[k] && DM.hypot(n.x-SITES[k].x, n.y-SITES[k].y) < 750){
+      (nadeLandHistory[k] || (nadeLandHistory[k] = [])).push({x:n.x, y:n.y, team:n.team});
       if(nadeLandHistory[k].length > 14) nadeLandHistory[k].shift();
     }
   });
 }
-function enemyNadeSpots(team, site){ return nadeLandHistory[site].filter(function(h){ return h.team !== team; }); }
+function enemyNadeSpots(team, site){ return (nadeLandHistory[site] || []).filter(function(h){ return h.team !== team; }); }
 var smokes = [];       // {x,y,born,until}
 var fires = [];        // {x,y,z,type,flames,born,until,team,thrower}
 var nadeFx = [];       // визуальные вспышки/взрывы {type,x,y,born}
