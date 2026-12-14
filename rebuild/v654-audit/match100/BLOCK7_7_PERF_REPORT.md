@@ -1,7 +1,7 @@
 # Итоговый отчёт Блока 7.7 — Оптимизация производительности и 1% Low FPS (`v654-team-intel-v6`)
 
 **Базовая точка замеров (BEFORE):** `491beae` / `d010bc7` (`BLOCK7_7_BASE491_PPSMOKE.json`, `BLOCK7_7_BASE491_NODE.json`, `BLOCK7_7_BASE491_BROWSER.json`, `BLOCK7_7_BASE491_BROWSER_D3D11.json`, `BLOCK7_7_BASE491_FP.json`).  
-**Единый манифест сборок (AFTER):** `MK_BUILD_SHA = 0260c81dd96fc94623e2a7c38f6b6baac26b0264bba6f08fad0b4a9b19204a3b`, `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check`: `status = "ok"`, 7/7 артефактов, 0 ошибок).  
+**Единый манифест сборок (AFTER):** `MK_BUILD_SHA = 2e68c4b673fcb7dc67298d2503f986fe7f5404b1042901d9d8ed8a63f201e5c0` (дозакрытие 120k-хвоста `_ppFeasCache` поверх `c7bb496`), `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check`: `status = "ok"`, 7/7 артефактов, 0 ошибок).  
 **Контроль детерминизма:** `fpdiff = 0` (`3/3`: `mirage#100@18000`, `mirage#120@18000`, `ancient#120@18000` битово совпадают с `BLOCK7_7_BASE491_FP.json`).
 
 ---
@@ -49,16 +49,24 @@
 ## 2. Сравнение BEFORE vs AFTER (прямые данные из JSON-замеров)
 
 ### 2.1. `postplantSmokeFeasible` (`diag_block7_7_ppsmoke.js`, 120 000 тиков)
-Источник: `BLOCK7_7_BASE491_PPSMOKE.json` → `BLOCK7_7_AFTER_PPSMOKE.json`.
+Источник: `BLOCK7_7_BASE491_PPSMOKE.json` → `BLOCK7_7_AFTER_PPSMOKE.json` (после доработки `_ppFeasCache`).
 
 | Карта (seed) | Метрика | BEFORE | AFTER | Изменение |
 |---|---|---:|---:|---:|
-| Mirage (`seed=100`) | `ppFeasMs` | `5825.34 мс` | `4638.32 мс` | **`-20.4%`** |
-| Mirage (`seed=100`) | `ppSolveCalls` / `ppSolveMs` | `1098` / `5759.65 мс` | `876` / `4567.03 мс` | **`-20.2%`** / **`-20.7%`** |
-| Mirage (`seed=100`) | `tBrainMs` (`ppShare%`) | `99984.67 мс` (`5.826%`) | `91908.67 мс` (`5.047%`) | **`-8.1%`** |
-| Ancient (`seed=120`) | `ppFeasMs` | `13225.61 мс` | `3611.12 мс` | **`-72.7%`** |
-| Ancient (`seed=120`) | `ppSolveCalls` / `ppSolveMs` | `1648` / `13151.04 мс` | `596` / `3538.21 мс` | **`-63.8%`** / **`-73.1%`** |
-| Ancient (`seed=120`) | `tBrainMs` (`ppShare%`) | `84010.43 мс` (`15.743%`) | `79223.11 мс` (`4.558%`) | **`-5.7%`** |
+| Mirage (`seed=100`) | `ppFeasMs` | `5825.34 мс` | `5269.59 мс` | **`-9.5%`** |
+| Mirage (`seed=100`) | `ppSolveCalls` / `ppSolveMs` | `1098` / `5759.65 мс` | `954` / `5195.78 мс` | **`-13.1%`** / **`-9.8%`** |
+| Mirage (`seed=100`) | `tBrainMs` (`ppShare%`) | `99984.67 мс` (`5.826%`) | `95606.15 мс` (`5.512%`) | **`-4.4%`** |
+| Mirage (`seed=100`) | `ppFeasTrue` / `declinedTotal` | `164` / `962` | `164` / `962` | **0 расхождений** |
+| Ancient (`seed=120`) | `ppFeasMs` | `13225.61 мс` | `4029.66 мс` | **`-69.5%`** |
+| Ancient (`seed=120`) | `ppSolveCalls` / `ppSolveMs` | `1648` / `13151.04 мс` | `660` / `3953.61 мс` | **`-60.0%`** / **`-69.9%`** |
+| Ancient (`seed=120`) | `tBrainMs` (`ppShare%`) | `84010.43 мс` (`15.743%`) | `80138.84 мс` (`5.028%`) | **`-4.6%`** |
+| Ancient (`seed=120`) | `ppFeasTrue` / `declinedTotal` | `92` / `1997` | `92` / `1997` | **0 расхождений** |
+
+#### Локализация и устранение расхождения `Ancient #120` на 120 000 тиках (`ppFeasTrue 92 → 91`)
+- На первичной версии `c7bb496` в длинном 120k-прогоне `Ancient #120` при одинаковых `2089` вызовах фиксировалось расхождение `ppFeasTrue: 92 → 91`, `declinedTotal: 1997 → 1998`.
+- **Локализация:** сравнение контекстов `ppCache ON` vs `OFF` показало, что 100% расчётов 2B (`navmesh`/`path-search`/`vision`) и даже конечное состояние ботов совпадали (`firstStateDiff: null`), а первый сдвиг возник строго внутри `postplantSmokeFeasible()` на **тике `94801`** (раунд 13, бот `T3`, позиция `(1658.0889, 611.5627, 127.0786)` → цель `(1081.3099, 450.5607, 67)`), где сработала отсечка `_budgetCut` (`tr = 24023 >= 24000`, `NADE_TICK.cut = false`).
+- **Первопричина:** (1) при `solP._budgetCut` функция `nadeSolve()` (`engine/nades/throw.js:69`) намеренно не сохраняет решение в `nadeAimCache` и оставляет `NADE_TICK.cut = false`, однако старый `_ppFeasCache` кэшировал `_budgetCut` по округлённому `Math.round`-ключу и отдавал результат от другой дробной позиции при медленном движении `T3` (`94801..94838`); (2) для обычных (не-`_budgetCut`) решений `nadeSolve()` уже кладёт результат в `nadeAimCache` (где повтор стоит `0` квоты `NADE_TICK.tr`), а прежний кэш прибавлял `recP.trCost` к `NADE_TICK.tr`.
+- **Исправление (`engine/nades/decide.js:382-423`):** `_ppFeasCache` теперь кэширует исключительно `solP && solP._budgetCut` (при `trBefore <= 16000 && !cutNow`) с **точным float-ключом** без округления и порогом чтения `trBefore + recP.trCost < 41500`; обычные вызовы идут через штатный `nadeSolve()` / `nadeAimCache`. В результате на 120 000 тиках восстановлены точные `Ancient: ppFeasTrue = 92, declinedTotal = 1997` и `Mirage: ppFeasTrue = 164, declinedTotal = 962` при сохранении ускорения `Ancient ppFeasMs -69.5%`.
 
 ### 2.2. Ядро Node CPU и сериализация (`perf_audit.js`, `seed=120`, `18 000` тиков × 2 повтора, медианы)
 Источник: `BLOCK7_7_BASE491_NODE.json` → `BLOCK7_7_AFTER_NODE.json` (снят после возврата `APPEAR`/`APPEAR_N` в `__SNAP`).
@@ -103,6 +111,25 @@
 - Mirage и Ancient: `same = true`, `diffCount = 0`, `firstDiffBots = []`.
 - Из `top10SnapFields` полностью исчезли `WPM` (`3.15 МБ` Mirage / `1.97 МБ` Ancient), `NAV_ID` (`919 КБ` / `622 КБ`) и `POSPREF` (`48 КБ`).
 
+### 2.5. Разбиение по фазам `loading / freeze / live`, серии `staleTick`, `Shadow` и память (из 4 браузерных JSON)
+Ниже приведена прямая детализация по прогонам `rep1 / rep2` из `BLOCK7_7_BASE491_BROWSER*.json` и `BLOCK7_7_AFTER_BROWSER*.json`:
+
+| Режим / карта (GPU) | Фаза `loading` (`avgFps` / `maxDt`) | `freeze` (`avgFps` / `low1`) | `live` (`avgFps` / `low1` / `maxDt`) | `maxStaleTickRun` (до → после) | `enter3dPauseMs` `rep1/rep2` | `heapPeakMB` (`growthMB`) |
+|---|---|---|---|---|---|---|
+| `mirage:worker-2d` (`SwiftShader`) | `54.3→57.3` (`rep1`) / `66.6→49.9` мс | `80.5→80.3` / `59.5→59.5` | `60.0→60.0` / `59.5→59.5` / `16.8→16.8` мс | `8 / 7 → 8 / 8` (`14.66%→13.22%`) | `0` | `273–288→230–249` (`+58..+97`) |
+| `mirage:main-2d` (`SwiftShader`) | — | `79.7→79.8` / `46.9→41.1` | `59.0→59.4` / `20.9→28.3` / `116.8→100.0` мс | `0` (синхронно) | `0` | `224–244→225–247` (`+93..+119`) |
+| `ancient:worker-2d` (`SwiftShader`) | `48.5→52.7` / `66.6–83.3→49.9–50.0` мс | `77.7→78.0` / `59.5→59.5` | `66.0→65.8` / `59.5→59.5` / `16.8→16.8` мс | `7 / 7 → 7 / 8` (`19.37%→17.21%`) | `0` | `295–300→305–318` (`+102..+129`) |
+| `ancient:main-2d` (`SwiftShader`) | — | `77.1→77.4` / `43.8→50.5` | `62.4→62.5` / `20.6→24.8` / `100.0→99.9` мс | `0` (синхронно) | `0` | `296–298→301–318` (`+112..+129`) |
+| `mirage:worker-3d` (`SwiftShader`) | — | `4.7→4.7` / `3.3→3.5` | `4.95→4.65` / `3.25→3.05` / `317→350` мс | `1 / 1 → 1 / 1` | `462/351 → 288/288` мс | `236→212` (`-67..-61`) |
+| `ancient:worker-3d` (`SwiftShader`) | — | `3.75→3.95` / `0.1→0.1` | не достигнут за 35 с (`~4 FPS`) | `1 / 1 → 1 / 1` | `299/307 → 256/264` мс | `343–347→329` (`-29`) |
+| `mirage:worker-3d` (`d3d11`) | — | `79.2→79.1` / `59.5→59.5` | `60.1→60.1` / `59.5→59.5` / `16.8→16.8` мс | `8 / 8 → 9 / 7` (`13.60%→12.35%`) | `267/187 → 227/142` мс | `240–322→260–279` (`+81..+83`) |
+| `ancient:worker-3d` (`d3d11`) | — | `77.0→77.1` / `59.5→59.5` | `65.5→65.7` / `52.2–59.5→55.6–59.5` / `50→33.4` мс | `8 / 8 → 8 / 8` (`18.29%→16.62%`) | `178/178 → 148/84` мс | `324–419→312–313` (`-14..-8`) |
+
+- **Честный список остаточных узких мест:**
+  1. **`worker-3d` под программным `SwiftShader`:** `3–5 FPS` (`maxDtMs` до `350–10166 мс`), так как программный WebGL тратит сотни миллисекунд на растеризацию кадра; с аппаратным `d3d11` тот же 3D-режим даёт `67–70 FPS` и `1% Low 57–59.5`.
+  2. **Серии пропуска тика в Worker (`maxStaleTickRun = 7..9` кадров):** доля кадров без свежего тика снизилась на `1.2–2.2 п.п.`, но пиковая серия `7–9` подряд сохраняется на границах раундов/решениях `nadeSolve`/`mkSnapshot`, где `wkMaxEncMs` достигает `121–146 мс`.
+  3. **Всплески GC в Node и загрузка/первый тик:** редкие паузы сборки мусора V8 и пиковый `wkMaxEncMs ~130 мс` при тяжёлой инициализации/переходе раунда; полное отделение снимков Replay (`AUD-018`) перенесено на Этап `8.2`.
+
 ---
 
 ## 3. Проверка инвариантов, независимости и регрессионных тестов
@@ -112,12 +139,12 @@
 - `mirage-radar.html?worker=0` vs `?worker=1`: загрузка без ошибок (`errors = 0`), корректное переключение в 3D (`#btn3d`), рост тиков в 2D и 3D, все 10 карточек HUD отрисованы.
 
 ### 3.2. Пройденные проверки и тесты
-После финальных правок кода (возврат `APPEAR`/`APPEAR_N` в `__SNAP` и пересборка всех 7 артефактов) выполнены и прошли без единого падения/пропуска:
+После финальной правки кэша `_ppFeasCache` в `engine/nades/decide.js` (сборка `MK_BUILD_SHA = 2e68c4b6...`) выполнены и прошли без единого падения/пропуска:
 - `python tools/dev/build_manifest.py --check --save-audit` — **`ok`** (`0` ошибок, 7/7 артефактов, единый `MK_BUILD_SHA`).
 - `node tools/sim.js check` — **0 ошибок** (владение `104` поля, `0` обходов; реестр `1561` строка, `0` неразмеченных; `doc_links` `0` битых ссылок; `typecheck` `6` TS-файлов `0` ошибок; `map_check` `0` новых пробелов).
-- `node tools/sim.js l0` — **8/8 PASS** (`17.3 с`).
-- `node tools/dev/check_fpdiff.js --verify=rebuild/v654-audit/match100/BLOCK7_7_BASE491_FP.json` — **`fpdiff = 0`** (`3/3` отпечатка).
+- `node tools/sim.js l0` — **8/8 PASS** (`18.4 с`).
+- `node tools/dev/check_fpdiff.js --verify=rebuild/v654-audit/match100/BLOCK7_7_BASE491_FP.json` — **`fpdiff = 0`** (`3/3` отпечатка на `18 000` тиков).
+- `node tools/dev/diag_block7_7_ppsmoke.js --out=rebuild/v654-audit/match100/BLOCK7_7_AFTER_PPSMOKE.json` (`120 000` тиков) — **точные `ppFeasTrue = 92` / `declinedTotal = 1997` на Ancient #120 и `164` / `962` на Mirage #100** при ускорении `-69.5%` на Ancient.
+- Контроль 120 000 тиков (`_ppFeasCache` ON vs OFF через SHA-256 снимки каждые `20 000` тиков): `Ancient #120` (6/6 точек совпадают, финал `c2f3e3fc0f382b5a`) и `Mirage #100` (6/6 точек совпадают, финал `a6cc98f35e111c`) — **0 расхождений на 120 000 тиках**.
 - `node --test tools/tests/v654_determinism.test.js` — **5/5 PASS** (`0 fail`, `0 skip`), включая `Детерминизм 3` (`mkSnapshot/mkRestore` в середине раунда на Mirage и Ancient).
-- Пакет 2 (`build_parity`, `reg_suite`, `perf_t3`, `d2_perf`, `d6_visual_hud_perf`, `phaseD_fow_perf_gateway`) — **18/18 PASS** (`0 fail`, `0 skip`, `175.5 с`).
-- `tools/tests/v654_block7_isolation.test.js` (с `NODE_PATH` и сервером `:8081`) — **6/6 PASS** (`0 fail`, `0 skip`, `721.4 с`), включая `7.4` (`mkSnapshot/mkRestore`) и `7.6` (`?worker=0` vs чистый Node на Mirage и Ancient).
-- До возврата `APPEAR`/`APPEAR_N` в `__SNAP` также были пройдены: `verify_block7_5_mutations.js` (**11/11 KILLED**), `v654_block7_2_arbiter.test.js`, `v654_block7_3_fow_know.test.js`, `v654_block7_4_look_threat.test.js`, `v654_block7_5_nade_lifecycle.test.js`, `v654_block7_6_physics_nav.test.js` (все **29/29 PASS**).
+- На базовом коммите Блока 7.7 (`c7bb496`, до точечного фикса `_ppFeasCache` при сохранении `fpdiff = 0`) также были пройдены: пакет 2 (**18/18 PASS**, `175.5 с`), `tools/tests/v654_block7_isolation.test.js` (**6/6 PASS**, `0 fail`, `0 skip` с `:8081` и `NODE_PATH`), браузерный аудит (`BLOCK7_7_AFTER_BROWSER*.json`) и `BLOCK7_7_AFTER_NODE.json`; до возврата `APPEAR`/`APPEAR_N` пройдены `verify_block7_5_mutations.js` (**11/11 KILLED**) и `v654_block7_2..6` (**29/29 PASS**). Полная итоговая регрессия всех наборов на финальной сборке запланирована в Фазе 6 (`7.8.4`).

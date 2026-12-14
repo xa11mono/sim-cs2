@@ -380,17 +380,18 @@ function postplantSmokeFeasible(smb, ptSm){
   if(!hasLosDirect && typeof nadeTallWall === "function" && nadeTallWall(smb.x, smb.y, ptSm.x, ptSm.y, "smoke")) return false;
   if(typeof m3 === "function" && m3() && typeof nadeSolve === "function"){
     var velP = typeof nadeBotVel === "function" ? nadeBotVel(smb) : null;
-    // (Блок 7.7) Точный кэш исхода nadeSolve для postplant-смока: повторяет квантование ключа nadeSolve,
-    // закрывает повторные 24000-трассировочные отсечки (_budgetCut) и сохраняет точную квоту NADE_TICK (fpdiff === 0).
+    // (Блок 7.7) Точный кэш исхода _budgetCut для postplant-смока: при !solP._budgetCut сам nadeSolve кладёт решение
+    // в nadeAimCache (0 трассировок на повторе), а при _budgetCut кэшируем строго по точным float-координатам
+    // без округления и без искажения NADE_TICK.tr на обычных хитах (fpdiff === 0 на 120k тиках).
     var ppCache = (typeof nadeFlags !== "undefined" && nadeFlags) ? (nadeFlags._ppFeasCache || (nadeFlags._ppFeasCache = {})) : null;
-    var ppKey = ppCache ? (Math.round(smb.x) + "," + Math.round(smb.y) + "," + Math.round(zB) + "|" +
-      Math.round(ptSm.x) + "," + Math.round(ptSm.y) + "|" + Math.round(zT) + "|" +
-      (smb.crouching ? 1 : 0) + (velP ? ("|v" + Math.round(velP[0]) + "," + Math.round(velP[1]) + "," + Math.round(velP[2])) : "")) : null;
+    var ppKey = ppCache ? (smb.x + "," + smb.y + "," + zB + "|" +
+      ptSm.x + "," + ptSm.y + "|" + zT + "|" +
+      (smb.crouching ? 1 : 0) + (velP ? ("|v" + velP[0] + "," + velP[1] + "," + velP[2]) : "")) : null;
     var hasTickObj = (typeof NADE_TICK !== "undefined" && NADE_TICK);
     var trBefore = (hasTickObj && NADE_TICK.t === tick) ? (NADE_TICK.tr || 0) : 0;
     if(ppCache && ppKey in ppCache){
       var recP = ppCache[ppKey];
-      if(trBefore + recP.trCost < 42000){
+      if(trBefore + recP.trCost < 41500){
         if(hasTickObj){
           if(NADE_TICK.t !== tick){ NADE_TICK.t = tick; NADE_TICK.n = 0; NADE_TICK.tr = 0; NADE_TICK.cut = false; }
           if(recP.paidKey && typeof NADE_SOLVE_PAID !== "undefined" && NADE_SOLVE_PAID && !NADE_SOLVE_PAID[recP.paidKey]){
@@ -409,7 +410,7 @@ function postplantSmokeFeasible(smb, ptSm){
     var limP = typeof nadeAimLimit === "function" ? nadeAimLimit("smoke", false) : NADE.smoke.radius;
     var okP = !(!solP || solP.levelOk === false || solP.e3 > limP);
     var cutNow = (hasTickObj && NADE_TICK.t === tick && NADE_TICK.cut);
-    if(ppCache && trBefore <= 18000 && !cutNow){
+    if(ppCache && solP && solP._budgetCut && trBefore <= 16000 && !cutNow){
       var paidK = "smoke|" + Math.round(smb.x) + "," + Math.round(smb.y) + "," + Math.round(zB) + "|" +
         Math.round(ptSm.x) + "," + Math.round(ptSm.y) + "|z" + Math.round(zT) +
         (smb.crouching ? "d" : "") + (velP ? ("|v" + Math.round(velP[0]) + "," + Math.round(velP[1]) + "," + Math.round(velP[2])) : "");

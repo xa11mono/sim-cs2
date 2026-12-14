@@ -1,6 +1,6 @@
 {
   "schema": "v654-ppsmoke-audit-v1",
-  "generatedAt": "2026-12-14T15:44:03.374Z",
+  "generatedAt": "2026-12-14T18:55:24.522Z",
   "runs": [
     {
       "map": "mirage",
@@ -9,17 +9,17 @@
       "executedTicks": 120000,
       "rounds": 16,
       "tBrainCalls": 94080,
-      "tBrainMs": 91908.67,
+      "tBrainMs": 95606.15,
       "ppImprovCalls": 16648,
-      "ppImprovMs": 4796.18,
+      "ppImprovMs": 5437.66,
       "ppFeasCalls": 1126,
-      "ppFeasMs": 4638.32,
-      "ppFeasShareOfTBrainPct": 5.047,
+      "ppFeasMs": 5269.59,
+      "ppFeasShareOfTBrainPct": 5.512,
       "ppFeasTrue": 164,
       "ppFeasFalse": 962,
       "ppFeasCutExit": 0,
-      "ppSolveCalls": 876,
-      "ppSolveMs": 4567.03,
+      "ppSolveCalls": 954,
+      "ppSolveMs": 5195.78,
       "declinedTotal": 962,
       "uniqueCoarse": 80,
       "exactRepeatCalls": 174,
@@ -101,7 +101,7 @@
           "cut": false
         }
       ],
-      "wallMs": 489082
+      "wallMs": 511023
     },
     {
       "map": "ancient",
@@ -110,23 +110,23 @@
       "executedTicks": 120000,
       "rounds": 17,
       "tBrainCalls": 96638,
-      "tBrainMs": 79223.11,
+      "tBrainMs": 80138.84,
       "ppImprovCalls": 13378,
-      "ppImprovMs": 3777.21,
+      "ppImprovMs": 4196.49,
       "ppFeasCalls": 2089,
-      "ppFeasMs": 3611.12,
-      "ppFeasShareOfTBrainPct": 4.558,
-      "ppFeasTrue": 91,
-      "ppFeasFalse": 1998,
+      "ppFeasMs": 4029.66,
+      "ppFeasShareOfTBrainPct": 5.028,
+      "ppFeasTrue": 92,
+      "ppFeasFalse": 1997,
       "ppFeasCutExit": 0,
-      "ppSolveCalls": 596,
-      "ppSolveMs": 3538.21,
-      "declinedTotal": 1998,
+      "ppSolveCalls": 660,
+      "ppSolveMs": 3953.61,
+      "declinedTotal": 1997,
       "uniqueCoarse": 94,
       "exactRepeatCalls": 1140,
       "exactRepeatSharePct": 54.57,
       "exactRepeatDeclinedCalls": 1138,
-      "exactRepeatDeclinedSharePct": 56.96,
+      "exactRepeatDeclinedSharePct": 56.99,
       "nadeCutTicks": 1,
       "nadeCutInPpTick": 0,
       "otherNadeBlockedByPpCut": 0,
@@ -202,7 +202,7 @@
           "cut": false
         }
       ],
-      "wallMs": 367822
+      "wallMs": 374973
     }
   ]
 }

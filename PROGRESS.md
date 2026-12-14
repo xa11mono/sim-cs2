@@ -1,6 +1,16 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-12 (Выполнены и верифицированы **Пакеты A–F по системному разбору Mirage `seed=120` и аудиту Mirage/Ancient**: `airStuck20=0` и `stuck64=0` на 90 000 суммарных тиках, просадки Worker на Mirage `seed=120` снижены с `over16: 1684, over33: 162, over50: 23` до `over16: 467, over33: 33, over50: 9`, инста-смоки со спавна, клик гранаты `from -> to` в экономике, 2D/3D-частицы прострела, фикс 3D-головы `-b._aimPitch` и взгляда у стен, 2D браузера `60.1 FPS / 59.5 1% Low`; `MK_BUILD_SHA: 3460ec94e08b0fcea223f237c2713064c52967cf320eed74c8bcf15860943128`).
+Последнее обновление: 2026-12-14 (**Блок 7.7 полностью закрыт**: устранён 120k-сдвиг `ppFeasTrue 92→91` в `_ppFeasCache` (`engine/nades/decide.js`), `Ancient ppFeasTrue === 92 / declinedTotal === 1997`, 120k `ON vs OFF` 6/6 точек совпадают побитово, `fpdiff = 0` на `3×18k`, `l0` `8/8`, `determinism` `5/5`, `MK_BUILD_SHA: 2e68c4b673fcb7dc67298d2503f986fe7f5404b1042901d9d8ed8a63f201e5c0`; переход к Блоку 7.8).
+
+## 0g. Блоки 7.2–7.7 (актуальный статус)
+
+- **Блоки 7.2–7.6 и 7.5.1:** реализованы и зафиксированы (`491beae` / `d010bc7`), подробности в `rebuild/v654-audit/match100/MATCH100_STATUS_TABLE.md` и `BLOCK7_5_1_ACCEPTANCE_REPORT.md`.
+- **Блок 7.7 (завершён и закрыт):**
+  - Этапы `2A–2E` + фикс точного float-ключа `_ppFeasCache` для `solP._budgetCut` в `engine/nades/decide.js`.
+  - Пройдены: `build_manifest.py --check --save-audit` (`ok`, 7/7), `sim.js check` (`0` ошибок), `sim.js l0` (`8/8 PASS`), `check_fpdiff.js` (`fpdiff = 0` на `3×18k`), `v654_determinism.test.js` (`5/5 PASS`), `diag_block7_7_ppsmoke.js` (`Ancient #120`: `ppFeasTrue = 92`, `declinedTotal = 1997`, `ppFeasMs -69.5%`; `Mirage #100`: `164` / `962`), побитовая проверка 120k `ON vs OFF` (`6/6` точек на обеих картах). Отчёт дополнен: `rebuild/v654-audit/match100/BLOCK7_7_PERF_REPORT.md`.
+- **Очередь далее:** Блок `7.8.1` (`АРХ-01` + 5 окон `fetch`/`plantspot` vs `nadeTask`) → `7.8.2` (непустые same-site `tIglReplan`) → `7.8.3a` (`coreMatchReset`/`AUD-005`, `AUD-017`, `AUD-020`, `AUD-022`, `АРХ-12`) → `7.8.3b` (резка 3 монолитов при `fpdiff = 0`) → `7.8.4` (полная приёмка + чек-лист визуальной проверки) → read-only план Этапа `8.0`.
+
+## 0f. Итоги Пакетов A–F (системные исправления по разбору Mirage `seed=120` и аудиту Mirage/Ancient)
 
 ## 0f. Итоги Пакетов A–F (системные исправления по разбору Mirage `seed=120` и оптимизации 1% FPS)
 

@@ -1,6 +1,28 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
-Дата обновления: 2026-12-11.
+Дата обновления: 2026-12-14.
+Текущий коммит: закрытие **Блока 7.7** поверх `c7bb496` (`v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`).
+Единый манифест сборок: `MK_BUILD_SHA = 2e68c4b673fcb7dc67298d2503f986fe7f5404b1042901d9d8ed8a63f201e5c0`, `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check --save-audit`: `ok`, 7/7 артефактов).
+
+## 0. Текущий чекпоинт (Блок 7.7 ЗАКРЫТ → переход к Блоку 7.8)
+
+- **Что уже завершено (`c7bb496`):**
+  - **Блок 7.7 (`2A–2E`):** `nadeFlags._ppFeasCache`, `NavGridFast`/`navGridAt`, `visLine` `m3()` fast-path, `ZDJ._bwp` + `VIS._los`, исключение чистых кэшей `WPM`, `NAV_ID`, `PP`, `POSPREF` из `__SNAP` (с возвратом `APPEAR`/`APPEAR_N` в `__SNAP` ради `Детерминизм 3`), `frameList()` + `frameBotMaps()` + dirty-проверки HUD/Replay, `wkPump()` + `wk2dPose()`, асинхронный пошаговый `d3BuildShadow()` (`6 мс/кадр`).
+  - **Пройденные проверки на `c7bb496`:** `sim.js check` (`0` ошибок), `sim.js l0` (`8/8 PASS`), `build_manifest.py --check --save-audit` (`ok`), `check_fpdiff.js --verify=BLOCK7_7_BASE491_FP.json` (`fpdiff = 0`, 3×18k), `v654_determinism.test.js` (`5/5 PASS`), `v654_block7_isolation.test.js` (`6/6 PASS`, `0 skip` с `:8081` + `NODE_PATH`), пакет 2 (`18/18 PASS`).
+- **Что завершено в дозакрытии Блока 7.7:**
+  - Локализована и исправлена первопричина 120k-расхождения `Ancient #120` (`ppFeasTrue 92 -> 91`, первый сдвиг на тике `94801` у `T3` R13): `_ppFeasCache` (`engine/nades/decide.js:382-423`) теперь кэширует исключительно `solP._budgetCut` (`trBefore <= 16000 && !cutNow`) с **точным float-ключом**, передавая штатные вызовы в `nadeSolve`/`nadeAimCache`.
+  - Проверено после правки `decide.js`: пересборка всех 7 артефактов (`MK_BUILD_SHA: 2e68c4b6...`), `build_manifest.py --check --save-audit` (`ok`), `sim.js check` (`0` ошибок), `sim.js l0` (`8/8 PASS`), `check_fpdiff.js --verify=BLOCK7_7_BASE491_FP.json` (`fpdiff = 0`, 3×18k), `v654_determinism.test.js` (`5/5 PASS`), `diag_block7_7_ppsmoke.js` (`Ancient #120`: `ppFeasTrue === 92`, `declinedTotal === 1997`, `ppFeasMs -69.5%`; `Mirage #100`: `164` / `962`), 120k-контроль `ppCache ON vs OFF` (6/6 точек совпадают на Mirage и Ancient).
+  - Дополнен `rebuild/v654-audit/match100/BLOCK7_7_PERF_REPORT.md` (`loading/freeze/live`, `D3D11` vs `SwiftShader`, `maxStaleTickRun`, `Shadow`, память, остаточные узкие места).
+- **Следующие этапы по утверждённому плану:**
+  1. `7.8.1`: инвентаризация источников задач (`АРХ-01`) и аудит/исправление 5 остаточных окон `fetch`/`plantspot` vs `nadeTask` через существующих владельцев + тесты.
+  2. `7.8.2`: сбор и аудит естественных непустых same-site `tIglReplan` переключений (`liveExuAtSwitch > 0`).
+  3. `7.8.3a` (отдельный коммит): `coreMatchReset()` (`AUD-005`/`REG-014` в чистом Node), 3-уровневая память (`AUD-017`), `MAP.sites` (`AUD-020`), read-only `ECO_KNOW` (`AUD-022`), стандарты `DECISIONS.md`/`code.md` (`АРХ-12`).
+  4. `7.8.3b` (отдельный коммит): чистая декомпозиция `plan.js`, `throw-checks.js`, `save-retake.js` (строго `fpdiff = 0`).
+  5. `7.8.4` и `Этап 8.0 (read-only план)`: полная регрессионная приёмка, чек-лист визуальной проверки владельца и проект `STAGE8_0_ARCHITECTURE_PLAN.md` (без реализации 8.0).
+
+---
+
+## 0-архив. История предыдущих этапов (2026-12-11)
 Текущий этап: **Закрыты 8 пострелизных пользовательских отметок (`Mirage` `seed=290928`) и калибровка переколов (`normal`-режим)** на ветке `v654-team-intel-v6` (`MK_BUILD_SHA: ce316b48e8e24170b0f851e3ff5df00fa975dcbe90230c9ba50e8428a67ee7f2`):
 - **8 пользовательских отметок (Волны A–D):**
   - `#1` CT flank при 0 живых T / планте + защита лестницы Vent от перехода сквозь стену (`engine/bot/brain-ct.js`, `engine/team/ct-early.js`, `engine/bot/brain-ct-players.js`, `engine/bot/assist.js`, `engine/nav/levels.js`, `engine/nav/path-search.js`, `engine/bot/move.js`).
