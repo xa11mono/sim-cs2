@@ -1,10 +1,17 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
 Дата обновления: 2026-12-15.
-Текущий этап: завершены **Блоки 7.8.1–7.8.3a** поверх `e079a07` (`v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`); следующий шаг — чистая декомпозиция `7.8.3b` (`fpdiff = 0`).
-Единый манифест сборок: `MK_BUILD_SHA = 3dc3e3c0cfce270d22e194cfa207c96afdf7b0ee59e6fc0a6e6e9abefeb4058b`, `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check --save-audit`: `ok`, 7/7 артефактов).
+Текущий этап: завершён **Блок 7.8.3b** (`fpdiff = 0`, 7/7 артефактов пересобраны) поверх `bd4d893` (`v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`); следующий шаг — полная приёмка `7.8.4`.
+Единый манифест сборок: `MK_BUILD_SHA = 01eb5033fb0d1b8ee8f05133d4eda021e80f0f3a739a60d94c29fe8edc746a30`, `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check --save-audit`: `ok`, 7/7 артефактов).
 
-## 0. Текущий чекпоинт (Блоки 7.8.1–7.8.3a ЗАВЕРШЕНЫ → переход к 7.8.3b)
+## 0. Текущий чекпоинт (Блоки 7.8.1–7.8.3b ЗАВЕРШЕНЫ → переход к 7.8.4)
+
+- **Блок 7.8.3b (чистая декомпозиция трёх крупных файлов без изменения поведения):**
+  - Модуль 1: `engine/nades/plan.js` (1881 строка) → `engine/nades/plan.js` (`604`), `engine/nades/plan-exec-score.js` (`506`), `engine/nades/plan-exec-build.js` (`452`), `engine/nades/plan-nai.js` (`321`).
+  - Модуль 2: `engine/nades/throw-checks.js` (889 строк) → `engine/nades/throw-checks.js` (`421`) и `engine/nades/throw-exec.js` (`467`); перенесены 2 записи в `rebuild/field_ownership_collisions.json`.
+  - Модуль 3: `engine/team/save-retake.js` (995 строк) → `engine/team/save-retake.js` (`352`), `engine/team/retake-plan.js` (`424`), `engine/team/retake-exec.js` (`224`); перенесена запись `_nearBombT` (`retakeDefGo`) в `rebuild/field_writers.json`.
+  - Обновлены `rebuild/files.json`, `rebuild/cards.json` (115 файлов, 0 расхождений) и `docs/ARCHITECTURE.md`.
+  - Проверка эквивалентности `check_fpdiff.js --verify=rebuild/v654-audit/match100/BLOCK7_8_PRE_SPLIT_FP.json`: **`fpdiff: 0` (`3/3`, побитовое совпадение `mirage#100@18000`, `mirage#120@18000`, `ancient#120@18000`)**; `sim.js check` (`0` ошибок); `build_manifest.py --check --save-audit` (`ok`, `7/7`); `sim.js l0` (`8/8 PASS` за `17.2 с`).
 
 - **Блок 7.8.1 (`АРХ-01` и конфликтные окна `fetch`/`plantspot` vs `nadeTask`):**
   - Составлена полная инвентаризация источников задач, прямых писателей и всех 10 `_locks` (`rebuild/v654-audit/match100/BLOCK7_8_TASK_INVENTORY.md`), разобраны все 5 остаточных конфликтных окон.

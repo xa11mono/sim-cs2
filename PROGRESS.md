@@ -1,8 +1,10 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-15 (**Блоки 7.8.1–7.8.3a завершены**: `АРХ-01` + 0 конфликтов `fetch`/`plantspot` vs `nadeTask`, аудит 18 same-site `tIglReplan` с 1 непустым переключением, `coreMatchReset` с `REG-014 = PASS` при `MK_LOAD = null` на Mirage/Ancient, 3-уровневый контракт памяти с `PLAYER_MEM` в `MEM_BOX`, `mapSiteKeys()` + реестр 88 вхождений, read-only фасад `ecoKnowQuery`, `АР-28`; `sim.js check = 0`, `build_manifest = ok`, `l0 8/8`, `7.8 8/8`, `7.3 6/6`, `7.5 8/8`, `determinism 5/5`; переход к `7.8.3b`).
+Последнее обновление: 2026-12-15 (**Блок 7.8.3b завершён**: чистый сплит `plan.js` (4 файла), `throw-checks.js` (2 файла) и `save-retake.js` (3 файла), `fpdiff = 0` (`3/3`), `sim.js check = 0`, 7/7 артефактов `MK_BUILD_SHA: 01eb5033fb0d1b8ee8f05133d4eda021e80f0f3a739a60d94c29fe8edc746a30`, `sim.js l0 = 8/8`; переход к полной приёмке `7.8.4`).
 
-## 0h. Блоки 7.8.1–7.8.3a (актуальный статус)
+## 0h. Блоки 7.8.1–7.8.3b (актуальный статус)
+
+- **7.8.3b (`BLOCK7_8_PRE_SPLIT_FP.json`):** декомпозированы `engine/nades/plan.js` (`plan.js`, `plan-exec-score.js`, `plan-exec-build.js`, `plan-nai.js`), `engine/nades/throw-checks.js` (`throw-checks.js`, `throw-exec.js`) и `engine/team/save-retake.js` (`save-retake.js`, `retake-plan.js`, `retake-exec.js`); обновлены `rebuild/files.json`, `rebuild/cards.json`, `rebuild/field_ownership_collisions.json`, `rebuild/field_writers.json`, `docs/ARCHITECTURE.md`. Пересобраны все 7 артефактов (`build_manifest = ok`), `check_fpdiff.js` = `0` (`3/3`), `sim.js check` = `0`, `sim.js l0` = `8/8 PASS`.
 
 - **7.8.1 (`BLOCK7_8_TASK_INVENTORY.md`):** `TASK_PROP.noNadeTask` (`engine/bot/task.js`), синхронный `nadeCancel` в `setPostDo`, закрытие ре-попа очереди и обходов `!opts.from`/`_blkSince` (`engine/nades/decide.js`, `engine/nades/throw-checks.js`, `rebuild/task_kinds.json`). Mirage #100 (170k) и Ancient #120 (160k): `0` конфликтов.
 - **7.8.2 (`BLOCK7_8_SAMESITE_REPLAN.json`):** 16 прогонов по 60k тиков с `R7.K=true` → `18` переключений (`1` непустое `mirage#290928 R3 t=15488`), `_execPlan`, `EXU.items` и `_execHud` согласованы без потерь.

@@ -28,6 +28,8 @@
   "brain-t-phases.js",
   "brain-t-postplant.js",
   "save-retake.js",
+  "retake-plan.js",
+  "retake-exec.js",
   "intel.js",
   "reach.js",
   "knowledge.js",
@@ -50,10 +52,14 @@
   "contact.js",
   "smoke.js",
   "plan.js",
+  "plan-exec-score.js",
+  "plan-exec-build.js",
+  "plan-nai.js",
   "exec-sync.js",
   "levels.js",
   "throw.js",
   "throw-checks.js",
+  "throw-exec.js",
   "flight.js",
   "lineups.js",
   "damage.js",
@@ -331,6 +337,20 @@
    "legacy": "180"
   },
   {
+   "file": "retake-plan.js",
+   "id": "retake-plan",
+   "part": "decide",
+   "sys": "сейв, ретейк",
+   "dir": "engine/team"
+  },
+  {
+   "file": "retake-exec.js",
+   "id": "retake-exec",
+   "part": "decide",
+   "sys": "сейв, ретейк",
+   "dir": "engine/team"
+  },
+  {
    "file": "intel.js",
    "id": "intel",
    "part": "decide",
@@ -505,6 +525,27 @@
    "legacy": "365"
   },
   {
+   "file": "plan-exec-score.js",
+   "id": "plan-exec-score",
+   "part": "decide",
+   "sys": "гранаты",
+   "dir": "engine/nades"
+  },
+  {
+   "file": "plan-exec-build.js",
+   "id": "plan-exec-build",
+   "part": "decide",
+   "sys": "гранаты",
+   "dir": "engine/nades"
+  },
+  {
+   "file": "plan-nai.js",
+   "id": "plan-nai",
+   "part": "decide",
+   "sys": "гранаты",
+   "dir": "engine/nades"
+  },
+  {
    "file": "exec-sync.js",
    "id": "exec-sync",
    "part": "decide",
@@ -531,6 +572,13 @@
   {
    "file": "throw-checks.js",
    "id": "throw-checks",
+   "part": "decide",
+   "sys": "гранаты",
+   "dir": "engine/nades"
+  },
+  {
+   "file": "throw-exec.js",
+   "id": "throw-exec",
    "part": "decide",
    "sys": "гранаты",
    "dir": "engine/nades"
