@@ -1,8 +1,16 @@
 # PROGRESS — SIM-CS2 (`v654-team-intel-v6`)
 
-Последнее обновление: 2026-12-15 (**Блок 7.8.3b завершён**: чистый сплит `plan.js` (4 файла), `throw-checks.js` (2 файла) и `save-retake.js` (3 файла), `fpdiff = 0` (`3/3`), `sim.js check = 0`, 7/7 артефактов `MK_BUILD_SHA: 01eb5033fb0d1b8ee8f05133d4eda021e80f0f3a739a60d94c29fe8edc746a30`, `sim.js l0 = 8/8`; переход к полной приёмке `7.8.4`).
+Последнее обновление: 2026-12-15 (**Блок 7.8 выполнен программно (`bd4d893` + `8e90ad0`), приёмка 7.8.4 пройдена; ручная визуальная приёмка владельца ОТКРЫТА; подготовлен read-only `STAGE8_0_ARCHITECTURE_PLAN.md`**).
 
-## 0h. Блоки 7.8.1–7.8.3b (актуальный статус)
+## 0h. Блоки 7.8.1–7.8.4 (итоговый статус)
+
+- **7.8.4 (полная приёмочная матрица — `BLOCK7_8_ACCEPTANCE_REPORT.md`):**
+  - `71/71 PASS` (`0` skip) по всем 15 тестовым сьютам (`7.2..7.8`, `determinism 5/5`, `build_parity 4/4`, `reg_suite 2/2`, `perf_t3 2/2`, `d2_perf 2/2`, `phaseD 3/3`, `d6_visual_hud_perf 5/5`, `isolation :8081 6/6`), `sim.js l0` (`8/8 PASS`), `verify_block7_5_mutations.js` (`11/11 KILLED`), `sim.js check` (`0` ошибок).
+  - `BLOCK7_8_REG_STATUS.json`: `15/15` контролируемых сценариев `PASS` (`REG-014` → `PASS`), `7/7` `REG-REACH` `PASS`, `MULTI_TASK_WRITE_CONFLICTING = 0` на всех 7 матчах; остаточные `KNOWN_FAIL` (`REG-001` `0.35%`, `REG-004` `12.5%`, `REG-006` `0.09%`, `REG-013B` `2.5%`) вынесены в `V654_BACKLOG.md`.
+  - `BLOCK7_8_NADE_DIAG.json` (`5win`): `conflictEpisodesCount: 0`, `freezeExuLeaks: 0/12`, `altFalseFails: 0`, `sameSiteReplanDrops: 0`, `ppSmokeFails: 0`, `ready: 19` (`+1`).
+  - `BLOCK7_8_PERF_NODE.json` (ненагруженный CPU, `--repeats=2`): без деградаций (`Mirage avgMs 4.325 / p1 23.269`, `Ancient avgMs 3.511 / mkSnapshot -6.19%`).
+  - `BLOCK7_8_BROWSER_ACCEPT.json` (`:8081`, `SwiftShader + D3D11`): `ok: true`, `realErrs: []`, `60 FPS` в `2D` и `3D D3D11`, `6` PNG-кадров в `rebuild/v654-audit/match100/frames_7_8/`.
+  - **Чек-лист ручной визуальной проверки владельца:** **ОТКРЫТО / ОЖИДАЕТ ПОДТВЕРЖДЕНИЯ ВЛАДЕЛЬЦА**; read-only проект `STAGE8_0_ARCHITECTURE_PLAN.md` готов к утверждению перед Этапом `8.0`.
 
 - **7.8.3b (`BLOCK7_8_PRE_SPLIT_FP.json`):** декомпозированы `engine/nades/plan.js` (`plan.js`, `plan-exec-score.js`, `plan-exec-build.js`, `plan-nai.js`), `engine/nades/throw-checks.js` (`throw-checks.js`, `throw-exec.js`) и `engine/team/save-retake.js` (`save-retake.js`, `retake-plan.js`, `retake-exec.js`); обновлены `rebuild/files.json`, `rebuild/cards.json`, `rebuild/field_ownership_collisions.json`, `rebuild/field_writers.json`, `docs/ARCHITECTURE.md`. Пересобраны все 7 артефактов (`build_manifest = ok`), `check_fpdiff.js` = `0` (`3/3`), `sim.js check` = `0`, `sim.js l0` = `8/8 PASS`.
 

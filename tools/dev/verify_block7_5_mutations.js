@@ -144,9 +144,16 @@ const results = [];
 // M4: отключаем быстрое снятие nadeTask при конфликте с plantspot внутри бандла
 {
   const ev = evalWithPatch("mirage", (s) => {
-    const re = /if\s*\(\s*(b\d*)\.planting\s*\|\|\s*\/\^\(plantspot\|flee\|save\|defuse\|stopplant\|antidefuse\)\$\/\.test\(curTagBl\)\s*\)\s*\{/;
-    if (!re.test(s)) throw new Error("M4 marker not found");
-    return s.replace(re, 'if(false){');
+    const reOld = /if\s*\(\s*(b\d*)\.planting\s*\|\|\s*\/\^\(plantspot\|flee\|save\|defuse\|stopplant\|antidefuse\)\$\/\.test\(curTagBl\)\s*\)\s*\{/;
+    if (reOld.test(s)) return s.replace(reOld, 'if(false){');
+    const reTask = /if\s*\(\s*taskProp\s*\(\s*tag\s*,\s*"noNadeTask"\s*\)/g;
+    const reNt = /if\s*\(\s*b\d*\.planting\s*\|\|\s*\(?\s*curTagNt\s*&&[^\n{]+\{/g;
+    const reBl = /if\s*\(\s*b\d*\.planting\s*\|\|\s*\(?\s*curTagBl\s*&&[^\n{]+\{/g;
+    if (!reTask.test(s) || !reNt.test(s) || !reBl.test(s)) throw new Error("M4 marker not found");
+    return s
+      .replace(reTask, 'if(false && taskProp(tag,"noNadeTask")')
+      .replace(reNt, 'if(false){')
+      .replace(reBl, 'if(false){');
   });
   const r = ev(`(function(){
     freshMatch(100);

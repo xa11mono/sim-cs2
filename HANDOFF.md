@@ -1,10 +1,19 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
 Дата обновления: 2026-12-15.
-Текущий этап: завершён **Блок 7.8.3b** (`fpdiff = 0`, 7/7 артефактов пересобраны) поверх `bd4d893` (`v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`); следующий шаг — полная приёмка `7.8.4`.
+Текущий этап: **Блок 7.8 (`7.8.1–7.8.4`) выполнен программно** (`bd4d893` + `8e90ad0`, `v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`); **ручная визуальная приёмка владельца ОТКРЫТА**; подготовлен read-only проект `rebuild/v654-audit/match100/STAGE8_0_ARCHITECTURE_PLAN.md`.
 Единый манифест сборок: `MK_BUILD_SHA = 01eb5033fb0d1b8ee8f05133d4eda021e80f0f3a739a60d94c29fe8edc746a30`, `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check --save-audit`: `ok`, 7/7 артефактов).
 
-## 0. Текущий чекпоинт (Блоки 7.8.1–7.8.3b ЗАВЕРШЕНЫ → переход к 7.8.4)
+## 0. Текущий чекпоинт (Блок 7.8.4 ПРИНЯТ ТЕХНИЧЕСКИ → ОЖИДАЕТ ВИЗУАЛЬНОЙ ПРИЁМКИ ВЛАДЕЛЬЦА)
+
+- **Блок 7.8.4 (`rebuild/v654-audit/match100/BLOCK7_8_ACCEPTANCE_REPORT.md`):**
+  - Автотесты на финальной сборке `8e90ad0`: **`71/71 PASS`** (`0` skip: `block7_2` 3/3, `block7_3` 6/6, `block7_4` 8/8, `block7_5` 8/8, `block7_6` 4/4, `block7_8` 8/8, `determinism` 5/5, `build_parity` 4/4, `reg_suite` 2/2, `perf_t3` 2/2, `d2_perf` 2/2, `phaseD` 3/3, `d6_visual_hud_perf` 5/5, `isolation :8081` 6/6) + `sim.js l0` (`8/8 PASS`) + `verify_block7_5_mutations.js` (`11/11 KILLED`, маркер `M4` обновлён под `TASK_PROP.noNadeTask`) + `sim.js check` (`0` ошибок).
+  - `reg_runner.js` (`BLOCK7_8_REG_STATUS.json`): `15/15` контролируемых сценариев `PASS` (`REG-014` → `PASS`), `7/7` `REG-REACH` `PASS`, `MULTI_TASK_WRITE_CONFLICTING = 0` на всех 7 матчах; остаточные `KNOWN_FAIL` (`REG-001` `0.35%`, `REG-004` `12.5%`, `REG-006` `0.09%`, `REG-013B` `2.5%`) зафиксированы честно в `V654_BACKLOG.md`.
+  - `diag_block7_5_nades.js --mode=5win` (`BLOCK7_8_NADE_DIAG.json`): `conflictEpisodesCount: 0`, `freezeExuLeaks: 0/12`, `altFalseFails: 0`, `sameSiteReplanDrops: 0`, `ppSmokeFails: 0`, `ready: 19` (`+1`).
+  - Ненагруженный `perf_audit.js --repeats=2` (`BLOCK7_8_PERF_NODE.json`): деградаций `>15%` нет (`Mirage avgMs +2.05%`, `p1Ms -4.0%`; `Ancient avgMs -0.74%`, `mkSnapshotAvgMs -6.19%`, побитовый `fpHash` сохранён).
+  - Браузерная приёмка на `:8081` (`BLOCK7_8_BROWSER_ACCEPT.json`): `ok: true`, `SwiftShader + D3D11 (RTX 3070)` `realErrs: []`, `nonApi4xx: []`, `60 FPS` в `2D` и `3D D3D11`, `6` PNG-кадров в `rebuild/v654-audit/match100/frames_7_8/`.
+  - Read-only проект следующей фазы: `rebuild/v654-audit/match100/STAGE8_0_ARCHITECTURE_PLAN.md` (без правок кода `8.0`).
+  - **Статус визуальной приёмки владельца:** **ОТКРЫТО / ОЖИДАЕТ ПОДТВЕРЖДЕНИЯ ВЛАДЕЛЬЦА** (чек-лист в разделе 7 отчёта `BLOCK7_8_ACCEPTANCE_REPORT.md`).
 
 - **Блок 7.8.3b (чистая декомпозиция трёх крупных файлов без изменения поведения):**
   - Модуль 1: `engine/nades/plan.js` (1881 строка) → `engine/nades/plan.js` (`604`), `engine/nades/plan-exec-score.js` (`506`), `engine/nades/plan-exec-build.js` (`452`), `engine/nades/plan-nai.js` (`321`).

@@ -573,3 +573,18 @@
 - **Этап 2D (`view/app.js`, `view/draw-bots.js`, `view/hud/*`, `view/replay.js`):** `wkPump()` в `wkMsg`/`wkFrame` (`staleTickPct` снижен на `1.2–2.2 п.п.`), read-only 2D-интерполяция `wk2dPose(bot)`, кэши DOM и dirty-проверки в `scoreboard.js`/`voice-console.js`/`killfeed.js`, ранний выход `!RP.enabled` и прямые циклы в `replay.js`. `main-2d low1Fps`: Mirage `28.4 → 33.2 (+16.9%)`, Ancient `27.6 → 33.4 (+21.0%)`, `worker-2d maxMs`: Mirage `66.6 → 58.3 мс`, Ancient `74.95 → 49.95 мс`.
 - **Этап 2E (`view/view3d.js`, `view/view3d-frame.js`):** пошаговый асинхронный `d3BuildShadow()` (`D3.shadowJob`, бюджет `6 мс/кадр`, `d3ShadowStep(6)`, атомарный swap, очистка `shadowCache` в `d3FreeVisual()`). `enter3dPauseMs` (`rep 1`): SwiftShader `462 → 288 мс` (`-37.7%`) / `299 → 256 мс` (`-14.4%`), `d3d11` `267 → 227 мс` (`-15.0%`) / `178 → 148 мс` (`-16.9%`), Ancient `d3d11 low01Fps 44.7 → 49.65`, `maxMs 33.4 → 25.1 мс`.
 - **Верификация (`0260c81dd9...`):** `fpdiff = 0` (`3/3`), `build_manifest.py --check = ok` (`7/7`), `sim.js check` = `0`, `sim.js l0` = `8/8 PASS` (`17.3 с`), `v654_determinism.test.js` = `5/5 PASS`, `v654_block7_isolation.test.js` = `6/6 PASS` (`0 skip`), `build_parity + reg_suite + perf_t3 + d2_perf + d6_visual_hud_perf + phaseD` = `18/18 PASS`, паритет `2D / 3D SwiftShader / 3D d3d11` на 1500 тиках + `?worker=0/1` (`errors=0`). Остаток в 7.8 / 8.2: программный SwiftShader FPS (`~4 FPS`) и `rpWorldWith` (Этап 8.2).
+
+---
+
+## 15. Итоги Блока 7.8 и перенесённый бэклог Этапов 8.0–8.2 (`8e90ad0`)
+
+- **Закрыто в Блоке 7.8 (`match100/BLOCK7_8_ACCEPTANCE_REPORT.md`):**
+  - `MULTI_TASK_WRITE_CONFLICTING`: снижен с `34` (Блок 3.1) / `26` (Блок 5) / `25` (Блок 6) до **`0` во всех 7 естественных матчах `reg_runner.js`** (`Mirage#100` `170k`, `Ancient#120` `160k`, `BLOCK7_8_REG_STATUS.json`).
+  - `REG-014` (`AUD-005`): переведён из `KNOWN_FAIL` (`2/2`) в **`PASS`** (`coreMatchReset(keepProfile)` в `engine/match/round.js`, побитовое совпадение при `MK_LOAD = null` и в `v654_block7_isolation.test.js` `6/6` на `:8081`).
+  - `REG-002` (`0/1`) и `REG-003` (`0/5`, было `2/6` в Блоке 6) на выборке `reg_runner.js` — **`PASS`**.
+  - `AUD-017`, `AUD-020` (общие циклы + `mapSiteKeys()` + реестр `88` вхождений), `AUD-022` (`ecoKnowQuery` / `ecoKnowTeamView`), `АРХ-12` (`АР-28`, `docs/rules/code.md`), декомпозиция 3 монолитов `plan.js` / `throw-checks.js` / `save-retake.js` с **`fpdiff = 0`** (`8e90ad0`), прогон `71/71` автотестов + `8/8` L0 + `11/11` мутаций + браузер `:8081` (`SwiftShader + D3D11`, `ok: true`).
+- **Остаётся в бэклоге на Этапы 8.0–8.2:**
+  - Естественные `KNOWN_FAIL`: `REG-001` (`5/1430 = 0.35%`, ниже Блока 6 `0.71%`), `REG-004` (`1/8 = 12.5%`), `REG-006` (`69/80202 = 0.09%`), `REG-013B` (`2/80 = 2.50%`, Mirage `repos:hurt` на спуске, Ancient `0/5`).
+  - **Этап 8.0 (`match100/STAGE8_0_ARCHITECTURE_PLAN.md`):** единый `IntentProposal`, матрица совместимости каналов, инвариантность к порядку вызовов, снятие остаточных `10` `_locks`, `IntentDecisionTrace`, ядро Модулей `C`/`E`.
+  - **Этап 8.1:** `78` картоспецифичных хардкодов (`match100/BLOCK7_8_MAP_HARDCODES_REGISTRY.md`), остаток файлов `> 600` строк (`AUD-019`), персистентная память `OPP_KEY` и Модули `A`/`B`/`D`.
+  - **Этап 8.2:** изоляция `rpWorldWith()` / `HL.p` (`AUD-018`) и `MatchEventStream` + раздельные диагностические слои Модуля `E`.
