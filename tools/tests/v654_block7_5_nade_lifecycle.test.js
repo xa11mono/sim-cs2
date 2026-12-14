@@ -797,3 +797,117 @@ test("T7 (Блок 7.5.1): nadeFailedHere(opts.from), независимость
   assert.equal(r7.realWrongFloorState, "failed", "флешка на реально другом этаже должна отклоняться как failed");
   assert.equal(r7.carUrgent, true, "tCarrierPlantUrgent должен распознавать носителя C4 на/рядом с сайтом");
 });
+
+test("T8 (коррекция 7.5.1): единый классификатор full/reduced_ok, обязательные слоты, двойной учёт и реальные Mirage R16 / Ancient R15, R19", () => {
+  const { loadCatalog, classifyComboOutcome } = require("../dev/combo_outcome.js");
+  const mirageCat = loadCatalog("mirage");
+  const ancientCat = loadCatalog("ancient");
+
+  const twoReqSpec = [
+    { type: "smoke", dest: "A CT", req: true, naiId: "lu_ct" },
+    { type: "smoke", dest: "Donut", req: true, naiId: "lu_donut" }
+  ];
+  const threeMixedSpec = [
+    { type: "smoke", dest: "A CT", req: true, naiId: "lu_ct" },
+    { type: "smoke", dest: "Donut", req: true, naiId: "lu_donut" },
+    { type: "flash", dest: "Elbow", req: false, naiId: "lu_elbow" }
+  ];
+  const roundsDone = [{ round: 1, completed: true }];
+
+  // 1) Контрольный: 2 обязательных слота — 1 ready, 2й flying => строгий partial (НЕ full и НЕ reduced_ok)
+  const rFly = classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c_two", variant: "full", targetSlots: 2, catalogSlots: 2, slotsSpec: twoReqSpec },
+    [
+      { round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_ct", finalState: "ready", thrownAt: 100 },
+      { round: 1, id: 2, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_donut", finalState: "flying", thrownAt: 110 }
+    ],
+    roundsDone,
+    {}
+  );
+  assert.equal(rFly.outcome, "partial", "1 ready + 1 flying не может быть full или reduced_ok");
+
+  // 2) Контрольный: 1 ready из 2 обязательных при variant="full" => partial (НЕ reduced_ok)
+  const rMissReq = classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c_two", variant: "full", targetSlots: 2, catalogSlots: 2, slotsSpec: twoReqSpec },
+    [
+      { round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_ct", finalState: "ready", thrownAt: 100 }
+    ],
+    roundsDone,
+    {}
+  );
+  assert.equal(rMissReq.outcome, "partial", "отсутствующий обязательный слот при variant=full не должен давать reduced_ok");
+
+  // 3) Двойной учёт: 2 EXU ready на один и тот же слот A CT при отсутствующем Donut => partial + duplicateSlotItems >= 1
+  const rDup = classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c_two", variant: "full", targetSlots: 2, catalogSlots: 2, slotsSpec: twoReqSpec },
+    [
+      { round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_ct", finalState: "ready", thrownAt: 100 },
+      { round: 1, id: 2, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_ct", finalState: "ready", thrownAt: 105 }
+    ],
+    roundsDone,
+    {}
+  );
+  assert.equal(rDup.outcome, "partial", "два ready в один и тот же слот без второго обязательного не должны давать full");
+  assert.equal(rDup.uniqueReadyCount, 1);
+  assert.ok(rDup.duplicateSlotItems >= 1, "должен фиксироваться дубликат слота");
+
+  // 4) Честный full: оба уникальных обязательных слота ready при variant="full" => full
+  const rFull = classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c_two", variant: "full", targetSlots: 2, catalogSlots: 2, slotsSpec: twoReqSpec },
+    [
+      { round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_ct", finalState: "ready", thrownAt: 100 },
+      { round: 1, id: 2, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_donut", finalState: "ready", thrownAt: 105 }
+    ],
+    roundsDone,
+    {}
+  );
+  assert.equal(rFull.outcome, "full");
+
+  // 5) Честный reduced_ok: подтверждённое сокращение partial_2 (target=2 < catalog=3), оба обязательных готовы => reduced_ok
+  const rRedOk = classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c_mix", variant: "partial_2", targetSlots: 2, catalogSlots: 3, slotsSpec: threeMixedSpec },
+    [
+      { round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c_mix", type: "smoke", luId: "lu_ct", finalState: "ready", thrownAt: 100 },
+      { round: 1, id: 2, site: "A", planEpoch: 1, comboId: "c_mix", type: "smoke", luId: "lu_donut", finalState: "ready", thrownAt: 105 }
+    ],
+    roundsDone,
+    {}
+  );
+  assert.equal(rRedOk.outcome, "reduced_ok");
+
+  // 6) Сокращение partial_2, но исполнен опциональный Elbow вместо обязательного Donut => НЕ reduced_ok (partial)
+  const rRedMissReq = classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c_mix", variant: "partial_2", targetSlots: 2, catalogSlots: 3, slotsSpec: threeMixedSpec },
+    [
+      { round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c_mix", type: "smoke", luId: "lu_ct", finalState: "ready", thrownAt: 100 },
+      { round: 1, id: 2, site: "A", planEpoch: 1, comboId: "c_mix", type: "flash", luId: "lu_elbow", finalState: "ready", thrownAt: 105 }
+    ],
+    roundsDone,
+    {}
+  );
+  assert.equal(rRedMissReq.outcome, "partial", "сокращённый состав без обязательного слота не должен давать reduced_ok");
+
+  // 7) Осмысленная отмена всех назначенных слотов => cancelled
+  const rCanc = classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c_two", variant: "full", targetSlots: 2, catalogSlots: 2, slotsSpec: twoReqSpec },
+    [
+      { round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_ct", finalState: "cancelled", cancelWhy: "смена сайта" },
+      { round: 1, id: 2, site: "A", planEpoch: 1, comboId: "c_two", type: "smoke", luId: "lu_donut", finalState: "cancelled", cancelWhy: "смена сайта" }
+    ],
+    roundsDone,
+    {}
+  );
+  assert.equal(rCanc.outcome, "cancelled");
+
+  // 8) Реальные сохранённые случаи из BLOCK7_5_1_AFTER_FULLMATCH.json: Mirage R16, Ancient R15, Ancient R19 => строго partial
+  const fm = JSON.parse(fs.readFileSync(path.join(ROOT, "rebuild", "v654-audit", "match100", "BLOCK7_5_1_AFTER_FULLMATCH.json"), "utf8"));
+  const mirRun = fm.runs.find(r => r.map === "mirage");
+  const ancRun = fm.runs.find(r => r.map === "ancient");
+  const mir16C = mirRun.combos.find(c => c.round === 16 && c.itemCount > 0);
+  const anc15C = ancRun.combos.find(c => c.round === 15 && c.itemCount > 0);
+  const anc19C = ancRun.combos.find(c => c.round === 19 && c.itemCount > 0);
+  assert.ok(mir16C && anc15C && anc19C, "в BLOCK7_5_1_AFTER_FULLMATCH.json должны присутствовать Mirage R16, Ancient R15, Ancient R19");
+  assert.equal(classifyComboOutcome(mir16C, mirRun.exuItems, mirRun.rounds, mirageCat).outcome, "partial", "Mirage R16 (отсутствует обязательный смок) должен быть partial");
+  assert.equal(classifyComboOutcome(anc15C, ancRun.exuItems, ancRun.rounds, ancientCat).outcome, "partial", "Ancient R15 (отсутствует обязательный смок) должен быть partial");
+  assert.equal(classifyComboOutcome(anc19C, ancRun.exuItems, ancRun.rounds, ancientCat).outcome, "partial", "Ancient R19 (отсутствует обязательный Donut) должен быть partial");
+});

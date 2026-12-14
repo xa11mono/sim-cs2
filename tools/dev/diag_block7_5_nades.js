@@ -12,6 +12,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
+const { loadCatalog, classifyComboOutcome } = require("./combo_outcome");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 
@@ -463,11 +464,39 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
             round: roundNum, tick: tick, site: tt.site, sameSite: sameSite,
             oldTac: prevTacSnap.tacId, newTac: tt.tac.id,
             oldStyle: prevTacSnap.style, newStyle: tt.tac.style,
-            dropObserved: false, liveExuAtSwitch: 0, epSlotsAfter16: null
+            dropObserved: false, liveExuAtSwitch: 0, epSlotsAfter16: null,
+            beforeDetail: null, afterDetail: null
           };
+          function capSwitchState(){
+            var exList = [];
+            if(E && E.items){
+              for(var ek in E.items){
+                var eit = E.items[ek];
+                if(!eit) continue;
+                exList.push({id: eit.id, owner: eit.owner, state: eit.state, voided: !!eit.voided, site: eit.site, type: eit.type, tacId: eit.tacId || null, comboId: eit.comboId || null});
+              }
+            }
+            var qSnap = bots.filter(function(o){ return o.team === "T" && o.alive && ((o.nadeQueue && o.nadeQueue.length) || o.nadeTask); }).map(function(o){
+              return {
+                bot: o.id,
+                task: o.nadeTask ? { exu: o.nadeTask.exu || null, why: o.nadeTask.why || null, exec: !!o.nadeTask.exec, state: o.state } : null,
+                queue: (o.nadeQueue || []).map(function(q){ return { type: q.type, why: q.why || null, exu: q.exu || null }; })
+              };
+            });
+            var hudSl = (tt._execHud && Array.isArray(tt._execHud.slots)) ? tt._execHud.slots.map(function(s){
+              return { uid: s.uid, exuId: s.exuId, owner: s.owner, type: s.type, dest: s.dest, status: s.status };
+            }) : [];
+            return {
+              tick: tick, tacId: tt.tac ? tt.tac.id : null, epoch: tt.planEpoch || 1,
+              epKey: tt._execPlan ? tt._execPlan.key : null,
+              epSlotsCount: (tt._execPlan && Array.isArray(tt._execPlan.slots)) ? tt._execPlan.slots.length : 0,
+              exuItems: exList, queues: qSnap, hudSlots: hudSl
+            };
+          }
           if(E && E.items){
             for(var kSw in E.items) if(E.items[kSw] && !E.items[kSw].voided && E.items[kSw].site === tt.site && E.items[kSw].state !== "void" && E.items[kSw].state !== "failed" && E.items[kSw].state !== "cancelled") sw.liveExuAtSwitch++;
           }
+          if(sw.liveExuAtSwitch > 0) sw.beforeDetail = capSwitchState();
           ro.tacSwitches.push(sw);
           if(sameSite) sameSiteSwitches.push(sw);
           prevTacSnap = {round: roundNum, site: tt.site, tacId: tt.tac.id, style: tt.tac.style, epoch: tt.planEpoch || 1};
@@ -483,6 +512,7 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
             ssw.epSlotsAfter16 = epLenS;
             ssw.liveExuAfter16 = liveExuS;
             if(liveExuS > 0 && epLenS === 0) ssw.dropObserved = true;
+            if(ssw.liveExuAtSwitch > 0) ssw.afterDetail = capSwitchState();
           }
         }
 
@@ -593,74 +623,8 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
     }
     STATS.ppPending = ppPend;
 
-    // Привязка EXU.items к комбо строго по (round, comboId, site, epoch)
-    var naiComboCat = {};
-    if(typeof naiCombosAll === "function"){
-      try {
-        (naiCombosAll() || []).forEach(function(nc){ if(nc && nc.id) naiComboCat[nc.id] = nc; });
-      } catch(eNai) {}
-    } else if(typeof MAP !== "undefined" && MAP && Array.isArray(MAP.naiCombos)){
-      MAP.naiCombos.forEach(function(nc){ if(nc && nc.id) naiComboCat[nc.id] = nc; });
-    }
-    var combos = comboOrder.map(function(ck){
-      var c = comboRecs[ck];
-      var catEntry = naiComboCat[c.comboId] || null;
-      var catalogN = c.catalogSlots || (catEntry && Array.isArray(catEntry.slots) ? catEntry.slots.length : 0) || c.targetSlots || 0;
-      var targetN = c.targetSlots || catalogN;
-      var reqN = c.requiredSlots || (catEntry && Array.isArray(catEntry.slots) ? catEntry.slots.filter(function(s){ return s && (s.req || s.crit || s.required || s.type === "smoke"); }).length : 0) || targetN;
-      var optN = Math.max(0, catalogN - reqN);
-      var items = exuItems.filter(function(it){
-        return it.round === c.round && it.comboId === c.comboId && it.site === c.site && ((it.planEpoch || 1) === (c.epoch || 1));
-      });
-      var activeItems = items.filter(function(it){ return !it.voided; });
-      var evalItems = activeItems.length > 0 ? activeItems : items;
-      var thrownOrReady = evalItems.filter(function(it){ return it.thrownAt != null || it.finalState === "ready" || it.finalState === "forming" || it.finalState === "flying"; }).length;
-      var readyCnt = evalItems.filter(function(it){ return it.finalState === "ready" || it.finalState === "forming"; }).length;
-      var failedCnt = evalItems.filter(function(it){ return it.finalState === "failed"; }).length;
-      var cancelledCnt = evalItems.filter(function(it){ return it.finalState === "cancelled" || it.finalState === "void"; }).length;
-      var voidedCnt = items.filter(function(it){ return !!it.voided || it.finalState === "void"; }).length;
-      var roC = rounds[c.round - 1];
-      var incomplete = !(roC && roC.completed);
-      var allVoidedByRecall = items.length > 0 && activeItems.length === 0;
-      var outcome = "not_started";
-      if(items.length === 0){
-        outcome = incomplete ? "incomplete" : "not_started";
-      } else if(allVoidedByRecall){
-        outcome = thrownOrReady > 0 && failedCnt === 0 ? "partial" : "cancelled";
-      } else if(thrownOrReady >= evalItems.length && failedCnt === 0 && cancelledCnt === 0){
-        if(catalogN > 0 && thrownOrReady >= catalogN && c.variant === "full"){
-          outcome = "full";
-        } else if(thrownOrReady > 0){
-          outcome = "reduced_ok";
-        }
-      } else if(thrownOrReady > 0){
-        outcome = "partial";
-      } else if(cancelledCnt === evalItems.length){
-        outcome = "cancelled";
-      } else if(failedCnt > 0){
-        outcome = "failed";
-      } else if(incomplete){
-        outcome = "incomplete";
-      }
-      c.catalogSlots = catalogN;
-      c.targetSlots = targetN;
-      c.requiredSlots = reqN;
-      c.optionalSlots = optN;
-      c.itemCount = items.length;
-      c.assignedSlots = evalItems.length;
-      c.readySlots = readyCnt;
-      c.thrownOrReady = thrownOrReady;
-      c.readyCount = readyCnt;
-      c.failedSlots = failedCnt;
-      c.failedCount = failedCnt;
-      c.cancelledSlots = cancelledCnt;
-      c.cancelledCount = cancelledCnt;
-      c.voidedSlots = voidedCnt;
-      c.voided = voidedCnt > 0;
-      c.outcome = outcome;
-      c.incompleteRound = incomplete;
-      return c;
-    });
+    // Передаём raw combos в Node, где единый classifyComboOutcome выставит все поля
+    var combos = comboOrder.map(function(ck){ return comboRecs[ck]; });
 
     // DLOG арбитра
     var arbViol = { conflicting: 0, sameTick: 0, oscABA: 0, staleEpoch: 0 };
@@ -709,6 +673,41 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
       }
     });
   })()`));
+
+  // Единая классификация комбо (Node + combo_outcome.js)
+  const catalogMap = loadCatalog(mapName);
+  raw.combos = (raw.combos || []).map((c) => {
+    const cl = classifyComboOutcome(c, raw.exuItems, raw.rounds, catalogMap);
+    const roC = (raw.rounds || [])[c.round - 1];
+    return {
+      ...c,
+      catalogSlots: cl.catalogSlots,
+      targetSlots: cl.targetSlots,
+      requiredSlots: cl.requiredSlots,
+      optionalSlots: cl.optionalSlots,
+      confirmedReduced: cl.confirmedReduced,
+      itemCount: cl.itemCount,
+      assignedSlots: cl.assignedSlots,
+      readySlots: cl.readyCnt,
+      readyCount: cl.readyCnt,
+      uniqueReadyCount: cl.uniqueReadyCount,
+      uniqueRequiredReadyCount: cl.uniqueRequiredReadyCount,
+      duplicateSlotItems: cl.duplicateSlotItems,
+      missingRequiredSlots: cl.missingRequiredSlots,
+      allRequiredReady: cl.allRequiredReady,
+      inFlightCount: cl.inFlightCount,
+      assignedUnthrownCount: cl.assignedUnthrownCount,
+      thrownOrReady: cl.thrownOrReady,
+      failedSlots: cl.failedCnt,
+      failedCount: cl.failedCnt,
+      cancelledSlots: cl.cancelledCnt,
+      cancelledCount: cl.cancelledCnt,
+      voidedSlots: cl.voidedCnt,
+      voided: cl.voidedCnt > 0,
+      outcome: cl.outcome,
+      incompleteRound: !(roC && roC.completed)
+    };
+  });
 
   // Постобработка в Node: группировки, причины и расхождение failEvents vs failedItems
   const byState = {};

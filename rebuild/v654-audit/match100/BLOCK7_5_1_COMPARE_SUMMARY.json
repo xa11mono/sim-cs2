@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T10:27:31.187Z",
+  "generatedAt": "2026-12-14T12:58:15.024Z",
   "methodology": "v7.5.1 unified combo outcome (full vs reduced_ok, key=(round,comboId,site,epoch)), separated voided vs execution state, natural runs only",
   "datasets": {
     "fiveWin": {
@@ -87,8 +87,7 @@
           "combosUnified": {
             "failed": 3,
             "not_started": 10,
-            "partial": 4,
-            "reduced_ok": 3,
+            "partial": 7,
             "incomplete": 3,
             "cancelled": 1
           },
@@ -122,7 +121,7 @@
               "targetSlots": 6,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             },
             {
               "map": "mirage",
@@ -136,7 +135,7 @@
               "targetSlots": 2,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             },
             {
               "map": "mirage",
@@ -150,7 +149,7 @@
               "targetSlots": 2,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             }
           ]
         },
@@ -201,8 +200,7 @@
             "combosUnified": {
               "failed": 1,
               "not_started": 7,
-              "partial": 3,
-              "reduced_ok": 3,
+              "partial": 6,
               "incomplete": 2,
               "cancelled": 1
             },
@@ -233,7 +231,7 @@
                 "targetSlots": 6,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "mirage",
@@ -247,7 +245,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "mirage",
@@ -261,7 +259,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ]
           },
@@ -371,8 +369,7 @@
             "combosUnified": {
               "failed": 1,
               "not_started": 1,
-              "partial": 1,
-              "reduced_ok": 1
+              "partial": 2
             },
             "outcomeShifts": [
               {
@@ -387,7 +384,7 @@
                 "targetSlots": 6,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ],
             "fourCauses": {
@@ -453,10 +450,9 @@
               "partial": 1
             },
             "combosUnified": {
-              "reduced_ok": 1,
+              "partial": 2,
               "not_started": 3,
-              "incomplete": 1,
-              "partial": 1
+              "incomplete": 1
             },
             "outcomeShifts": [
               {
@@ -471,7 +467,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ],
             "fourCauses": {
@@ -539,9 +535,8 @@
             },
             "combosUnified": {
               "not_started": 3,
-              "reduced_ok": 1,
+              "partial": 2,
               "cancelled": 1,
-              "partial": 1,
               "incomplete": 1
             },
             "outcomeShifts": [
@@ -557,7 +552,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ],
             "fourCauses": {
@@ -790,9 +785,9 @@
           },
           "combosUnified": {
             "not_started": 14,
-            "partial": 7,
+            "partial": 6,
             "incomplete": 4,
-            "reduced_ok": 2
+            "cancelled": 3
           },
           "fourCauses": {
             "altRejectFromHere": 3,
@@ -824,7 +819,7 @@
               "targetSlots": 2,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             },
             {
               "map": "mirage",
@@ -838,7 +833,7 @@
               "targetSlots": 2,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             },
             {
               "map": "ancient",
@@ -852,7 +847,35 @@
               "targetSlots": 2,
               "itemCount": 2,
               "from": "full",
-              "to": "partial"
+              "to": "cancelled"
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "round": 3,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+              "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+              "catalogSlots": 5,
+              "targetSlots": 5,
+              "itemCount": 3,
+              "from": "partial",
+              "to": "cancelled"
+            },
+            {
+              "map": "ancient",
+              "seed": 77,
+              "round": 1,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+              "label": "Donut flash + A CT smoke",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 2,
+              "from": "partial",
+              "to": "cancelled"
             }
           ]
         },
@@ -897,9 +920,8 @@
             },
             "combosUnified": {
               "not_started": 8,
-              "partial": 4,
-              "incomplete": 2,
-              "reduced_ok": 2
+              "partial": 6,
+              "incomplete": 2
             },
             "fourCauses": {
               "altRejectFromHere": 3,
@@ -929,7 +951,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "mirage",
@@ -943,7 +965,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ]
           },
@@ -988,7 +1010,7 @@
               "incomplete": 2
             },
             "combosUnified": {
-              "partial": 3,
+              "cancelled": 3,
               "not_started": 6,
               "incomplete": 2
             },
@@ -1018,7 +1040,35 @@
                 "targetSlots": 2,
                 "itemCount": 2,
                 "from": "full",
-                "to": "partial"
+                "to": "cancelled"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 3,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+                "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+                "catalogSlots": 5,
+                "targetSlots": 5,
+                "itemCount": 3,
+                "from": "partial",
+                "to": "cancelled"
+              },
+              {
+                "map": "ancient",
+                "seed": 77,
+                "round": 1,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+                "label": "Donut flash + A CT smoke",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 2,
+                "from": "partial",
+                "to": "cancelled"
               }
             ]
           }
@@ -1136,10 +1186,9 @@
               "partial": 1
             },
             "combosUnified": {
-              "reduced_ok": 1,
+              "partial": 2,
               "not_started": 3,
-              "incomplete": 1,
-              "partial": 1
+              "incomplete": 1
             },
             "outcomeShifts": [
               {
@@ -1154,7 +1203,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ],
             "fourCauses": {
@@ -1217,8 +1266,7 @@
             },
             "combosUnified": {
               "not_started": 2,
-              "reduced_ok": 1,
-              "partial": 1
+              "partial": 2
             },
             "outcomeShifts": [
               {
@@ -1233,7 +1281,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ],
             "fourCauses": {
@@ -1302,7 +1350,7 @@
               "incomplete": 2
             },
             "combosUnified": {
-              "partial": 2,
+              "cancelled": 2,
               "not_started": 1,
               "incomplete": 2
             },
@@ -1319,7 +1367,21 @@
                 "targetSlots": 2,
                 "itemCount": 2,
                 "from": "full",
-                "to": "partial"
+                "to": "cancelled"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 3,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+                "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+                "catalogSlots": 5,
+                "targetSlots": 5,
+                "itemCount": 3,
+                "from": "partial",
+                "to": "cancelled"
               }
             ],
             "fourCauses": {
@@ -1385,10 +1447,25 @@
               "not_started": 5
             },
             "combosUnified": {
-              "partial": 1,
+              "cancelled": 1,
               "not_started": 5
             },
-            "outcomeShifts": [],
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 77,
+                "round": 1,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+                "label": "Donut flash + A CT smoke",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 2,
+                "from": "partial",
+                "to": "cancelled"
+              }
+            ],
             "fourCauses": {
               "altRejectFromHere": 0,
               "missFromLineup": 1,
@@ -1515,9 +1592,8 @@
             "not_started": 11,
             "failed": 1,
             "full": 1,
-            "partial": 4,
+            "partial": 6,
             "incomplete": 4,
-            "reduced_ok": 2,
             "cancelled": 1
           },
           "fourCauses": {
@@ -1534,7 +1610,36 @@
             "контакт с врагом": 4,
             "перебито боем/свингом": 5
           },
-          "outcomeShifts": []
+          "outcomeShifts": [
+            {
+              "map": "mirage",
+              "seed": 77,
+              "round": 1,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+              "label": "A Pop: Ramp + Balcony flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "reduced_ok",
+              "to": "partial"
+            },
+            {
+              "map": "mirage",
+              "seed": 120,
+              "round": 1,
+              "site": "B",
+              "epoch": 2,
+              "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+              "label": "B Pop: GeT_RiGhT + B Default flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "reduced_ok",
+              "to": "partial"
+            }
+          ]
         },
         "byMap": {
           "mirage": {
@@ -1585,9 +1690,8 @@
               "not_started": 9,
               "failed": 1,
               "full": 1,
-              "partial": 2,
-              "incomplete": 3,
-              "reduced_ok": 2
+              "partial": 4,
+              "incomplete": 3
             },
             "fourCauses": {
               "altRejectFromHere": 0,
@@ -1602,7 +1706,36 @@
               "альтернативный лайнап отклонён: риск ослепить своего в бою": 1,
               "контакт с врагом": 2
             },
-            "outcomeShifts": []
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 77,
+                "round": 1,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+                "label": "A Pop: Ramp + Balcony flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "reduced_ok",
+                "to": "partial"
+              },
+              {
+                "map": "mirage",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+                "label": "B Pop: GeT_RiGhT + B Default flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "reduced_ok",
+                "to": "partial"
+              }
+            ]
           },
           "ancient": {
             "windows": 2,
@@ -1780,11 +1913,26 @@
               "incomplete": 1
             },
             "combosUnified": {
-              "reduced_ok": 1,
+              "partial": 1,
               "not_started": 5,
               "incomplete": 1
             },
-            "outcomeShifts": [],
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 77,
+                "round": 1,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+                "label": "A Pop: Ramp + Balcony flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "reduced_ok",
+                "to": "partial"
+              }
+            ],
             "fourCauses": {
               "altRejectFromHere": 0,
               "missFromLineup": 0,
@@ -1846,11 +1994,25 @@
             },
             "combosUnified": {
               "not_started": 2,
-              "reduced_ok": 1,
-              "partial": 1,
+              "partial": 2,
               "incomplete": 1
             },
-            "outcomeShifts": [],
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+                "label": "B Pop: GeT_RiGhT + B Default flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "reduced_ok",
+                "to": "partial"
+              }
+            ],
             "fourCauses": {
               "altRejectFromHere": 0,
               "missFromLineup": 1,
@@ -2071,8 +2233,7 @@
           "combosUnified": {
             "failed": 6,
             "not_started": 18,
-            "partial": 16,
-            "reduced_ok": 3,
+            "partial": 19,
             "cancelled": 2
           },
           "fourCauses": {
@@ -2111,7 +2272,7 @@
               "targetSlots": 6,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             },
             {
               "map": "mirage",
@@ -2125,7 +2286,7 @@
               "targetSlots": 5,
               "itemCount": 2,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             },
             {
               "map": "mirage",
@@ -2139,7 +2300,7 @@
               "targetSlots": 2,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             }
           ]
         },
@@ -2188,8 +2349,7 @@
             "combosUnified": {
               "failed": 3,
               "not_started": 8,
-              "partial": 8,
-              "reduced_ok": 3,
+              "partial": 11,
               "cancelled": 1
             },
             "fourCauses": {
@@ -2222,7 +2382,7 @@
                 "targetSlots": 6,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "mirage",
@@ -2236,7 +2396,7 @@
                 "targetSlots": 5,
                 "itemCount": 2,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "mirage",
@@ -2250,7 +2410,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ]
           },
@@ -2375,8 +2535,7 @@
             "combosUnified": {
               "failed": 3,
               "not_started": 8,
-              "partial": 8,
-              "reduced_ok": 3,
+              "partial": 11,
               "cancelled": 1
             },
             "outcomeShifts": [
@@ -2392,7 +2551,7 @@
                 "targetSlots": 6,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "mirage",
@@ -2406,7 +2565,7 @@
                 "targetSlots": 5,
                 "itemCount": 2,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "mirage",
@@ -2420,7 +2579,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ],
             "fourCauses": {
@@ -2602,9 +2761,8 @@
             "not_started": 30,
             "partial": 20,
             "failed": 5,
-            "reduced_ok": 4,
-            "full": 2,
-            "cancelled": 1
+            "cancelled": 5,
+            "full": 2
           },
           "fourCauses": {
             "altRejectFromHere": 24,
@@ -2636,6 +2794,20 @@
               "map": "mirage",
               "seed": 100,
               "round": 8,
+              "site": "B",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:3fb6b2230fb79e9099f7d49d1bca18afa9392cd147903b0f8a81387ec7d2d5c5",
+              "label": "B Exec: Market Window, B Plat + B Bench",
+              "catalogSlots": 3,
+              "targetSlots": 3,
+              "itemCount": 2,
+              "from": "partial",
+              "to": "cancelled"
+            },
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 8,
               "site": "A",
               "epoch": 2,
               "comboId": "nai_combo:mirage:t:9d6ada2ab4fbf348b753539167a345a46842b5005655732932a02d7299c0d2e7",
@@ -2644,7 +2816,21 @@
               "targetSlots": 2,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
+            },
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 9,
+              "site": "B",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:27f928e05d38c50b0e2ec2d52547b63bfc5472e8b8bcc957406a9d6ed7a8bea5",
+              "label": "B Exec: 2 smokes, B Default + GeT_RiGhT",
+              "catalogSlots": 4,
+              "targetSlots": 4,
+              "itemCount": 4,
+              "from": "partial",
+              "to": "cancelled"
             },
             {
               "map": "mirage",
@@ -2658,7 +2844,7 @@
               "targetSlots": 6,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             },
             {
               "map": "ancient",
@@ -2672,7 +2858,21 @@
               "targetSlots": 2,
               "itemCount": 2,
               "from": "full",
-              "to": "partial"
+              "to": "cancelled"
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "round": 3,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+              "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+              "catalogSlots": 5,
+              "targetSlots": 5,
+              "itemCount": 3,
+              "from": "partial",
+              "to": "cancelled"
             },
             {
               "map": "ancient",
@@ -2686,7 +2886,7 @@
               "targetSlots": 5,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             },
             {
               "map": "ancient",
@@ -2700,7 +2900,7 @@
               "targetSlots": 2,
               "itemCount": 1,
               "from": "full",
-              "to": "reduced_ok"
+              "to": "partial"
             }
           ]
         },
@@ -2749,7 +2949,7 @@
               "not_started": 14,
               "partial": 11,
               "failed": 2,
-              "reduced_ok": 2,
+              "cancelled": 2,
               "full": 1
             },
             "fourCauses": {
@@ -2777,6 +2977,20 @@
                 "map": "mirage",
                 "seed": 100,
                 "round": 8,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:3fb6b2230fb79e9099f7d49d1bca18afa9392cd147903b0f8a81387ec7d2d5c5",
+                "label": "B Exec: Market Window, B Plat + B Bench",
+                "catalogSlots": 3,
+                "targetSlots": 3,
+                "itemCount": 2,
+                "from": "partial",
+                "to": "cancelled"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 8,
                 "site": "A",
                 "epoch": 2,
                 "comboId": "nai_combo:mirage:t:9d6ada2ab4fbf348b753539167a345a46842b5005655732932a02d7299c0d2e7",
@@ -2785,7 +2999,21 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 9,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:27f928e05d38c50b0e2ec2d52547b63bfc5472e8b8bcc957406a9d6ed7a8bea5",
+                "label": "B Exec: 2 smokes, B Default + GeT_RiGhT",
+                "catalogSlots": 4,
+                "targetSlots": 4,
+                "itemCount": 4,
+                "from": "partial",
+                "to": "cancelled"
               },
               {
                 "map": "mirage",
@@ -2799,7 +3027,7 @@
                 "targetSlots": 6,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ]
           },
@@ -2848,11 +3076,10 @@
               "cancelled": 1
             },
             "combosUnified": {
-              "partial": 9,
+              "cancelled": 3,
               "not_started": 16,
-              "reduced_ok": 2,
+              "partial": 9,
               "failed": 3,
-              "cancelled": 1,
               "full": 1
             },
             "fourCauses": {
@@ -2886,7 +3113,21 @@
                 "targetSlots": 2,
                 "itemCount": 2,
                 "from": "full",
-                "to": "partial"
+                "to": "cancelled"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 3,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+                "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+                "catalogSlots": 5,
+                "targetSlots": 5,
+                "itemCount": 3,
+                "from": "partial",
+                "to": "cancelled"
               },
               {
                 "map": "ancient",
@@ -2900,7 +3141,7 @@
                 "targetSlots": 5,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "ancient",
@@ -2914,7 +3155,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ]
           }
@@ -2970,10 +3211,24 @@
               "not_started": 14,
               "partial": 11,
               "failed": 2,
-              "reduced_ok": 2,
+              "cancelled": 2,
               "full": 1
             },
             "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 8,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:3fb6b2230fb79e9099f7d49d1bca18afa9392cd147903b0f8a81387ec7d2d5c5",
+                "label": "B Exec: Market Window, B Plat + B Bench",
+                "catalogSlots": 3,
+                "targetSlots": 3,
+                "itemCount": 2,
+                "from": "partial",
+                "to": "cancelled"
+              },
               {
                 "map": "mirage",
                 "seed": 100,
@@ -2986,7 +3241,21 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 9,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:27f928e05d38c50b0e2ec2d52547b63bfc5472e8b8bcc957406a9d6ed7a8bea5",
+                "label": "B Exec: 2 smokes, B Default + GeT_RiGhT",
+                "catalogSlots": 4,
+                "targetSlots": 4,
+                "itemCount": 4,
+                "from": "partial",
+                "to": "cancelled"
               },
               {
                 "map": "mirage",
@@ -3000,7 +3269,7 @@
                 "targetSlots": 6,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ],
             "fourCauses": {
@@ -3081,11 +3350,10 @@
               "cancelled": 1
             },
             "combosUnified": {
-              "partial": 9,
+              "cancelled": 3,
               "not_started": 16,
-              "reduced_ok": 2,
+              "partial": 9,
               "failed": 3,
-              "cancelled": 1,
               "full": 1
             },
             "outcomeShifts": [
@@ -3101,7 +3369,21 @@
                 "targetSlots": 2,
                 "itemCount": 2,
                 "from": "full",
-                "to": "partial"
+                "to": "cancelled"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 3,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+                "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+                "catalogSlots": 5,
+                "targetSlots": 5,
+                "itemCount": 3,
+                "from": "partial",
+                "to": "cancelled"
               },
               {
                 "map": "ancient",
@@ -3115,7 +3397,7 @@
                 "targetSlots": 5,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               },
               {
                 "map": "ancient",
@@ -3129,7 +3411,7 @@
                 "targetSlots": 2,
                 "itemCount": 1,
                 "from": "full",
-                "to": "reduced_ok"
+                "to": "partial"
               }
             ],
             "fourCauses": {
@@ -3251,11 +3533,10 @@
           },
           "combosUnified": {
             "not_started": 32,
-            "failed": 9,
+            "failed": 10,
             "full": 2,
-            "partial": 18,
-            "cancelled": 2,
-            "reduced_ok": 3
+            "partial": 20,
+            "cancelled": 2
           },
           "fourCauses": {
             "altRejectFromHere": 15,
@@ -3284,7 +3565,64 @@
             "навесом не ложится": 1,
             "свой в зоне гранаты": 1
           },
-          "outcomeShifts": []
+          "outcomeShifts": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 16,
+              "site": "B",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:0ba8af10162d806237928e9ed5e371c4ac22b7d24840b536dbd7addfcecd20f2",
+              "label": "B Exec: Market Window + 3 flashes",
+              "catalogSlots": 4,
+              "targetSlots": 4,
+              "itemCount": 2,
+              "from": "reduced_ok",
+              "to": "partial"
+            },
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 21,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:faca03bd0d345ea44a0e2b0c94b919f64c3d4539390c06d5d316c352115506a7",
+              "label": "A Pop: Ticket Booth molly + Jungle flash",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "partial",
+              "to": "failed"
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "round": 15,
+              "site": "B",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:21fbbb17f4ee3ab14ed9c59944f36088a95d6ec7d41f43d8dac8c3fb98d9beff",
+              "label": "B Pop: B Short smoke + B Long molly",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "reduced_ok",
+              "to": "partial"
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "round": 19,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:1556146fd5c557c4ad745d11c7a17fad0a2beab4a0216459d7c8e26a8c73722b",
+              "label": "A CT smoke + Donut smoke + A Main flash",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "reduced_ok",
+              "to": "partial"
+            }
+          ]
         },
         "byMap": {
           "mirage": {
@@ -3333,11 +3671,10 @@
             },
             "combosUnified": {
               "not_started": 17,
-              "failed": 5,
+              "failed": 6,
               "full": 2,
               "partial": 11,
-              "cancelled": 1,
-              "reduced_ok": 1
+              "cancelled": 1
             },
             "fourCauses": {
               "altRejectFromHere": 10,
@@ -3360,7 +3697,36 @@
               "сайт взят, точка позади": 1,
               "другой этаж (dz=68)": 1
             },
-            "outcomeShifts": []
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 16,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:0ba8af10162d806237928e9ed5e371c4ac22b7d24840b536dbd7addfcecd20f2",
+                "label": "B Exec: Market Window + 3 flashes",
+                "catalogSlots": 4,
+                "targetSlots": 4,
+                "itemCount": 2,
+                "from": "reduced_ok",
+                "to": "partial"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 21,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:faca03bd0d345ea44a0e2b0c94b919f64c3d4539390c06d5d316c352115506a7",
+                "label": "A Pop: Ticket Booth molly + Jungle flash",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "partial",
+                "to": "failed"
+              }
+            ]
           },
           "ancient": {
             "windows": 1,
@@ -3409,11 +3775,10 @@
               "reduced_ok": 2
             },
             "combosUnified": {
-              "partial": 7,
+              "partial": 9,
               "not_started": 15,
               "failed": 4,
-              "cancelled": 1,
-              "reduced_ok": 2
+              "cancelled": 1
             },
             "fourCauses": {
               "altRejectFromHere": 5,
@@ -3434,7 +3799,36 @@
               "навесом не ложится": 1,
               "свой в зоне гранаты": 1
             },
-            "outcomeShifts": []
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 15,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:21fbbb17f4ee3ab14ed9c59944f36088a95d6ec7d41f43d8dac8c3fb98d9beff",
+                "label": "B Pop: B Short smoke + B Long molly",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "reduced_ok",
+                "to": "partial"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 19,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:1556146fd5c557c4ad745d11c7a17fad0a2beab4a0216459d7c8e26a8c73722b",
+                "label": "A CT smoke + Donut smoke + A Main flash",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "reduced_ok",
+                "to": "partial"
+              }
+            ]
           }
         },
         "runs": [
@@ -3490,13 +3884,41 @@
             },
             "combosUnified": {
               "not_started": 17,
-              "failed": 5,
+              "failed": 6,
               "full": 2,
               "partial": 11,
-              "cancelled": 1,
-              "reduced_ok": 1
+              "cancelled": 1
             },
-            "outcomeShifts": [],
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 16,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:0ba8af10162d806237928e9ed5e371c4ac22b7d24840b536dbd7addfcecd20f2",
+                "label": "B Exec: Market Window + 3 flashes",
+                "catalogSlots": 4,
+                "targetSlots": 4,
+                "itemCount": 2,
+                "from": "reduced_ok",
+                "to": "partial"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 21,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:faca03bd0d345ea44a0e2b0c94b919f64c3d4539390c06d5d316c352115506a7",
+                "label": "A Pop: Ticket Booth molly + Jungle flash",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "partial",
+                "to": "failed"
+              }
+            ],
             "fourCauses": {
               "altRejectFromHere": 10,
               "missFromLineup": 9,
@@ -3578,13 +4000,41 @@
               "reduced_ok": 2
             },
             "combosUnified": {
-              "partial": 7,
+              "partial": 9,
               "not_started": 15,
               "failed": 4,
-              "cancelled": 1,
-              "reduced_ok": 2
+              "cancelled": 1
             },
-            "outcomeShifts": [],
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 15,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:21fbbb17f4ee3ab14ed9c59944f36088a95d6ec7d41f43d8dac8c3fb98d9beff",
+                "label": "B Pop: B Short smoke + B Long molly",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "reduced_ok",
+                "to": "partial"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 19,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:1556146fd5c557c4ad745d11c7a17fad0a2beab4a0216459d7c8e26a8c73722b",
+                "label": "A CT smoke + Donut smoke + A Main flash",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "reduced_ok",
+                "to": "partial"
+              }
+            ],
             "fourCauses": {
               "altRejectFromHere": 5,
               "missFromLineup": 6,
@@ -3660,8 +4110,9 @@
           },
           "combosUnified": {
             "not_started": 2,
-            "partial": 3,
-            "incomplete": 1
+            "partial": 2,
+            "incomplete": 1,
+            "cancelled": 1
           },
           "fourCauses": {
             "altRejectFromHere": 1,
@@ -3675,7 +4126,22 @@
             "альтернативный лайнап отклонён: отсюда уже не долетела": 1,
             "не ложится с точки лайнапа": 2
           },
-          "outcomeShifts": []
+          "outcomeShifts": [
+            {
+              "map": "ancient",
+              "seed": 101,
+              "round": 1,
+              "site": "B",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:c8c9e74e7ccd0cef31bed4c2f9a1435d6d6409a68a5e69c0769d303c73f9cd7f",
+              "label": "B Pop: Ramp + B Cubby flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 2,
+              "from": "partial",
+              "to": "cancelled"
+            }
+          ]
         },
         "byMap": {
           "mirage": {
@@ -3770,7 +4236,8 @@
             },
             "combosUnified": {
               "not_started": 1,
-              "partial": 2
+              "cancelled": 1,
+              "partial": 1
             },
             "fourCauses": {
               "altRejectFromHere": 1,
@@ -3783,7 +4250,22 @@
               "альтернативный лайнап отклонён: отсюда уже не долетела": 1,
               "не ложится с точки лайнапа": 2
             },
-            "outcomeShifts": []
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 101,
+                "round": 1,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:c8c9e74e7ccd0cef31bed4c2f9a1435d6d6409a68a5e69c0769d303c73f9cd7f",
+                "label": "B Pop: Ramp + B Cubby flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 2,
+                "from": "partial",
+                "to": "cancelled"
+              }
+            ]
           }
         },
         "runs": [
@@ -3897,9 +4379,25 @@
             },
             "combosUnified": {
               "not_started": 1,
-              "partial": 2
+              "cancelled": 1,
+              "partial": 1
             },
-            "outcomeShifts": [],
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 101,
+                "round": 1,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:c8c9e74e7ccd0cef31bed4c2f9a1435d6d6409a68a5e69c0769d303c73f9cd7f",
+                "label": "B Pop: Ramp + B Cubby flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 2,
+                "from": "partial",
+                "to": "cancelled"
+              }
+            ],
             "fourCauses": {
               "altRejectFromHere": 1,
               "missFromLineup": 2,

@@ -55,7 +55,7 @@
 | Натуральные альт-замены (`altReplaceEvents`) | 0 | 0 | **2** | 0 | 0 | **0** |
 | Односайтовые `tIglReplan` (дропы) | 2 (0) | 1 (0) | **1 (0)** | 2 (0) | 1 (0) | **0 (0)** |
 | Конфликтные эпизоды (`max`, т) | 2 (`503`) | 1 (`1`) | **0 (`0`)** | 0 (`0`) | 0 (`0`) | **0 (`0`)** |
-| Комбо `full` / `reduced_ok` / `partial` / `failed` | `0 / 3 / 3 / 1` | `0 / 2 / 4 / 0` | **`1 / 2 / 2 / 1`** | `0 / 0 / 1 / 2` | `0 / 0 / 3 / 0` | **`0 / 0 / 2 / 0`** |
+| Комбо `full` / `reduced_ok` / `partial` / `failed` | `0 / 0 / 6 / 1` | `0 / 0 / 4 / 0` | **`1 / 0 / 4 / 1`** | `0 / 0 / 1 / 2` | `0 / 0 / 2 / 0` | **`0 / 0 / 2 / 0`** |
 | 4 причины (`altRej / miss / ps / wf`) | `0 / 0 / 0 / 0` | `3 / 1 / 1 / 0` | **`0 / 2 / 1 / 0`** | `0 / 0 / 0 / 0` | `0 / 2 / 0 / 0` | **`0 / 0 / 0 / 0`** |
 | Post-plant smoke: попытки / ok / noThrow / decl (`на р`) | `4 / 0 / — / 0` | `0 / 0 / — / 0` | **`3 / 2 / 1 / 1204 (133.78/р)`** | `1 / 0 / — / 0` | `0 / 0 / — / 0` | **`0 / 0 / 0 / 678 (226.00/р)`** |
 
@@ -75,8 +75,8 @@
 | Односайтовые `tIglReplan` (дропы) | 7 (0) | 3 (0) | **7 (0)** | 4 (0) | 4 (0) | **2 (0)** |
 | Конфликтные эпизоды (`max`, т) | 2 (`438`) | 1 (`1`) | **4 (`24`)** | 3 (`735`) | 1 (`8`) | **2 (`1`)** |
 | Комбо всего (`started`) | 23 (`15`) | 30 (`16`) | **37 (`20`)** | 22 (`12`) | 32 (`16`) | **29 (`14`)** |
-| Комбо `full` / `reduced_ok` | `0 / 3` | `1 / 2` | **`2 / 1`** | `0 / 0` | `1 / 2` | **`0 / 2`** |
-| Комбо `partial` / `failed` / `cancelled` | `8 / 3 / 1` | `11 / 2 / 0` | **`11 / 5 / 1`** | `8 / 3 / 1` | `9 / 3 / 1` | **`7 / 4 / 1`** |
+| Комбо `full` / `reduced_ok` | `0 / 0` | `1 / 0` | **`2 / 0`** | `0 / 0` | `1 / 0` | **`0 / 0`** |
+| Комбо `partial` / `failed` / `cancelled` | `11 / 3 / 1` | `11 / 2 / 2` | **`11 / 6 / 1`** | `8 / 3 / 1` | `9 / 3 / 3` | **`9 / 4 / 1`** |
 | Броски `throwNadeOk / Calls` (`%`) | 156/964 (`16.18%`) | 157/917 (`17.12%`) | **228/1486 (`15.34%`)** | 201/1207 (`16.65%`) | 238/1175 (`20.26%`) | **281/1427 (`19.69%`)** |
 | 4 причины (`altRej`, `% EXU`) | — | 19 (`32.20%`) | **10 (`12.05%`)** | — | 5 (`8.93%`) | **5 (`9.09%`)** |
 | 4 причины (`missFromLineup`, `% EXU`) | — | 1 (`1.69%`) | **9 (`10.84%`)** | — | 5 (`8.93%`) | **6 (`10.91%`)** |
@@ -109,10 +109,12 @@
   - **Mirage R9** (`CT Jungle Exec: Sandwich + A Default`, перекол `B → A`, `epoch=2`, `targetSlots=6`): создан `itemCount=1` (`ready=1`) → ложный `outcome="full"`.
   - **Ancient R4** (`Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash`, `epoch=2`, `targetSlots=5`): создан `itemCount=1` (`ready=1`) → ложный `outcome="full"`.
   - **Ancient R16** (`Donut flash + A CT smoke`, `epoch=1`, `targetSlots=2`): создан `itemCount=1` (`ready=1`) → ложный `outcome="full"`.
-- **`7.5.1`:** при строгой проверке `variant === "full" && readyCount >= catalogSlots`:
+- **`7.5.1` (скорректированный единый классификатор `tools/dev/combo_outcome.js`):** при строгой проверке `variant === "full"`, готовности **только `finalState === "ready"`** всех уникальных слотов каталога 1-к-1 (исключая `flying`/`forming` и двойной учёт) и обязательных слотов, а также требования подтверждённого сокращённого варианта (`variant = partial_* / reduced / smoke_only / reconciled`) для `reduced_ok`:
   - Чистый **`full`**: **Mirage R3** (`A Exec: Stairs, Jungle + Apex flash`: `3/3 ready`), **Mirage R19** (`A Pop: Stairs smoke + Tetris flash`: `2/2 ready`), а также **Ancient#101 (`extra_seeds`)** (`full: 1`).
-  - Честный **`reduced_ok`**: **Mirage R16** (`B Exec: Market Window + 3 flashes`: `2/4 ready`), **Ancient R15** (`B Pop: B Short smoke + B Long molly`: `1/2 ready`), **Ancient R19** (`A CT smoke + Donut smoke + A Main flash`: `1/2 ready`).
-  - **Mirage R8** (`6/6`, `4 ready`, `2 failed`) и **Mirage R9** (`4/6`, `3 ready`, `1 failed`) корректно классифицированы как **`partial`**.
+  - **Mirage R16** (`2/4` при `variant="full"`, отсутствует обязательный смок `Market Window`), **Ancient R15** (`1/2` при `variant="full"`, отсутствует обязательный смок `B Short`) и **Ancient R19** (`1/2` при `variant="full"`, отсутствует обязательный смок `Donut`) корректно переклассифицированы из ложного `reduced_ok` в **`partial`**.
+  - **Mirage R21** (`1/2`, все брошенные слоты провалились `failed`) переклассифицирован из `partial` в **`failed`**.
+  - **Mirage R8** (`6/6`, `4 ready`, `2 failed`) и **Mirage R9** (`4/6`, `3 ready`, `1 failed`) сохраняют **`partial`**.
+  - **Покрытие:** добавлен тест `T8` (позитивные/негативные/двойной учёт/реальные Mirage R16 & Ancient R15, R19) и мутации `M9..M11` (`11/11 KILLED`); все 9 односайтовых переключений `FULLMATCH` прошли при `liveExuAtSwitch = 0` (расширен сбор `beforeDetail/afterDetail` для будущих естественных непустых переключений).
 
 ### 3.2. Анализ 4 остаточных причин срыва EXU в `FULLMATCH` `7.5.1`
 1. **`altRejectFromHere` (`24 → 15`, доля `20.87% → 10.87%`, Mirage `19→10`, Ancient `5→5`):**
@@ -138,12 +140,12 @@
 
 ### 4.2. Сводка результатов верификации (актуальная сборка Блока `7.5.1`)
 - **Пересборка и целостность сборки:** пересобраны все 7 артефактов (`sim-mirage.html`, `sim-ancient.html`, `sim.html`, `dist/core-mirage.js`, `dist/core-ancient.js`, `mirage-radar.html`, `ancient-radar.html`), `python tools/dev/build_manifest.py --check --save-audit` — **`status: ok`**, `node tools/sim.js check` — **`0` нарушений** (`truth_known.json` и `build_rules_known.json` соблюдены), `node tools/sim.js l0` — **`8/8 PASS`**.
-- **Тест жизненного цикла 7.5 (`tools/tests/v654_block7_5_nade_lifecycle.test.js`):** **`7/7 PASS`** (`T1..T7`, 0 fail, 0 skipped, `16m42s` — `T3` актуализирован на естественный `Ancient#101` R1 без `labSet` + `Ancient#100 defA` + `Ancient#77 slowA`, так как после правок траектории `Ancient#77` без `labSet` выбирает `execA4`).
+- **Тест жизненного цикла 7.5 (`tools/tests/v654_block7_5_nade_lifecycle.test.js`):** **`8/8 PASS`** (`T1..T8`, включая коррекцию `full`/`reduced_ok` в `T8`, 0 fail, 0 skipped).
 - **Арбитр `REG-016F` (`tools/tests/v654_block7_2_arbiter.test.js`):** **`3/3 PASS`** (`conflicting === 0` на `Mirage#100` и `Ancient#120`).
 - **Смежные сьюты (`7.3`, `7.4`, `7.6`, детерминизм, parity, reg):** **`29/29 PASS`** (`0` fail, `0` skipped, `420.1 с`).
 - **Изоляция и `?worker=0` (`tools/tests/v654_block7_isolation.test.js` на `127.0.0.1:8081`):** **`6/6 PASS, 0 skipped`** (`Блок 7.6 Browser Main Thread (?worker=0) 77 -> 120 vs чистый Node` за `52.4 с` — PASS на Mirage и Ancient).
 - **Паритет `simEvOn` (`diag_block7_5_nades.js --mode=parity`):** `parityMatch: true` (`Mirage#100`, `15000` т).
-- **Мутационная проверка (`tools/dev/verify_block7_5_mutations.js`):** **`8/8 KILLED`** (`allKilled: true`, включая новые `M6_NADE_FAILED_HERE_IGNORES_FROM`, `M7_VOID_OVERWRITES_STATE`, `M8_POSTPLANT_HASLOS_BYPASS`).
+- **Мутационная проверка (`tools/dev/verify_block7_5_mutations.js`):** **`11/11 KILLED`** (`allKilled: true`, включая `M9_COMBO_THROWN_AS_FULL`, `M10_COMBO_UNCONFIRMED_REDUCED_OK`, `M11_COMBO_DOUBLE_COUNT_SLOT`).
 
 ### 4.3. Playwright HUD Proof (`BLOCK7_5_1_HUD_PROOF.json` и `shots_block7_5_1/`)
 - **Чистота браузера и точный источник HTTP `404`:**

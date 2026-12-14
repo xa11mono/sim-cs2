@@ -5,29 +5,11 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { loadCatalog, classifyComboOutcome } = require("./combo_outcome");
 
 const ROOT = path.resolve(__dirname, "..", "..");
 const MATCH_DIR = path.join(ROOT, "rebuild", "v654-audit", "match100");
 const OUT_FILE = path.join(MATCH_DIR, "BLOCK7_5_1_COMPARE_SUMMARY.json");
-
-function loadCatalog(mapName) {
-  const p = path.join(ROOT, "data", "maps", mapName, "nades_ai_index.json");
-  const idx = JSON.parse(fs.readFileSync(p, "utf8"));
-  const out = {};
-  for (const c of idx.combos || []) {
-    if (!c || !c.id) continue;
-    const slots = Array.isArray(c.slots) ? c.slots : [];
-    const req = slots.filter(s => s && (s.req === true || s.crit === true || s.required === true || s.type === "smoke")).length;
-    out[c.id] = {
-      comboId: c.id,
-      label: c.label || c.id,
-      catalogSlots: slots.length,
-      requiredSlots: req || slots.length,
-      optionalSlots: Math.max(0, slots.length - (req || slots.length))
-    };
-  }
-  return out;
-}
 
 const CATALOGS = {
   mirage: loadCatalog("mirage"),
@@ -35,61 +17,7 @@ const CATALOGS = {
 };
 
 function reclassifyCombo(c, exuItems, rounds, catalogMap) {
-  const cat = catalogMap[c.comboId] || null;
-  const catalogN = c.catalogSlots || (cat ? cat.catalogSlots : 0) || c.targetSlots || 0;
-  const items = (exuItems || []).filter(it => {
-    if (it.round !== c.round || it.comboId !== c.comboId) return false;
-    if (c.site && it.site && it.site !== c.site) return false;
-    if (c.epoch != null && it.planEpoch != null && it.planEpoch !== c.epoch) return false;
-    return true;
-  });
-  const active = items.filter(it => !it.voided && it.finalState !== "void");
-  const evalItems = active.length > 0 ? active : items;
-  const thrownOrReady = evalItems.filter(it => it.thrownAt != null || it.finalState === "ready" || it.finalState === "forming" || it.finalState === "flying").length;
-  const readyCnt = evalItems.filter(it => it.finalState === "ready" || it.finalState === "forming").length;
-  const failedCnt = evalItems.filter(it => it.finalState === "failed").length;
-  const cancelledCnt = evalItems.filter(it => it.finalState === "cancelled" || it.finalState === "void").length;
-  const voidedCnt = items.filter(it => !!it.voided || it.finalState === "void").length;
-  const roC = (rounds || [])[c.round - 1];
-  const incomplete = !(roC && roC.completed);
-  const allVoided = items.length > 0 && active.length === 0;
-  const variant = c.variant || ((c.maxEpSlots > 0 && catalogN > 0 && c.maxEpSlots < catalogN) ? "partial" : "full");
-
-  let outcome = "not_started";
-  if (items.length === 0) {
-    outcome = incomplete ? "incomplete" : "not_started";
-  } else if (allVoided) {
-    outcome = (thrownOrReady > 0 && failedCnt === 0) ? "partial" : "cancelled";
-  } else if (thrownOrReady >= evalItems.length && failedCnt === 0 && cancelledCnt === 0) {
-    if (catalogN > 0 && thrownOrReady >= catalogN && variant === "full") outcome = "full";
-    else outcome = "reduced_ok";
-  } else if (thrownOrReady > 0) {
-    outcome = "partial";
-  } else if (cancelledCnt === evalItems.length) {
-    outcome = "cancelled";
-  } else if (failedCnt > 0) {
-    outcome = "failed";
-  } else if (incomplete) {
-    outcome = "incomplete";
-  }
-
-  return {
-    round: c.round,
-    site: c.site,
-    epoch: c.epoch || 1,
-    comboId: c.comboId,
-    label: c.label,
-    catalogSlots: catalogN,
-    targetSlots: c.targetSlots || catalogN,
-    itemCount: items.length,
-    thrownOrReady,
-    readyCnt,
-    failedCnt,
-    cancelledCnt,
-    voidedCnt,
-    legacyOutcome: c.outcome,
-    recalcOutcome: outcome
-  };
+  return classifyComboOutcome(c, exuItems, rounds, catalogMap);
 }
 
 function summarizeRun(r) {

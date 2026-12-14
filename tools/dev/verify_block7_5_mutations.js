@@ -249,6 +249,53 @@ const results = [];
   results.push({ id: "M8_POSTPLANT_HASLOS_BYPASS", killed: r.allowedWhenBrokenLos === true, detail: r });
 }
 
+// M9..M11: мутации единого классификатора full/reduced_ok (combo_outcome.js)
+function loadMutatedOutcome(patchFn) {
+  const vm = require("node:vm");
+  const p = path.join(ROOT, "tools", "dev", "combo_outcome.js");
+  const patched = patchFn(fs.readFileSync(p, "utf8").replace(/^#![^\n]*\r?\n/, ""));
+  const m = { exports: {} };
+  const fn = vm.runInThisContext(`(function(exports, require, module, __filename, __dirname){ ${patched}\n})`, { filename: p });
+  fn(m.exports, require, m, p, path.dirname(p));
+  return m.exports;
+}
+
+{
+  // M9: засчитывает flying / thrownAt как ready в outcome="full"
+  const mut = loadMutatedOutcome((src) => src.replace(/else if \(allCleanSettled && \(rawVariant === "full" \|\| rawVariant === null\) && catalogN > 0 && uniqueReadyCount >= catalogN && allRequiredReady\)/, 'else if ((rawVariant === "full") && catalogN > 0 && thrownOrReady >= catalogN)'));
+  const res = mut.classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c2", variant: "full", targetSlots: 2, catalogSlots: 2, slotsSpec: [{ type: "smoke", dest: "A CT", req: true, naiId: "l1" }, { type: "smoke", dest: "Donut", req: true, naiId: "l2" }] },
+    [{ round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c2", type: "smoke", luId: "l1", finalState: "ready", thrownAt: 10 }, { round: 1, id: 2, site: "A", planEpoch: 1, comboId: "c2", type: "smoke", luId: "l2", finalState: "flying", thrownAt: 15 }],
+    [{ round: 1, completed: true }],
+    {}
+  );
+  results.push({ id: "M9_COMBO_THROWN_AS_FULL", killed: res.outcome === "full", detail: { outcome: res.outcome } });
+}
+
+{
+  // M10: разрешает reduced_ok без подтверждённого сокращённого варианта и/или без обязательных слотов (Mirage R16 / 1 of 2)
+  const mut = loadMutatedOutcome((src) => src.replace(/else if \(allCleanSettled && confirmedReduced && targetN > 0 && targetN < catalogN && evalItems\.length >= targetN && uniqueReadyCount >= targetN && allRequiredReady\)/, 'else if (allCleanSettled && uniqueReadyCount > 0)'));
+  const res = mut.classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c2", variant: "full", targetSlots: 2, catalogSlots: 2, slotsSpec: [{ type: "smoke", dest: "A CT", req: true, naiId: "l1" }, { type: "smoke", dest: "Donut", req: true, naiId: "l2" }] },
+    [{ round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c2", type: "smoke", luId: "l1", finalState: "ready", thrownAt: 10 }],
+    [{ round: 1, completed: true }],
+    {}
+  );
+  results.push({ id: "M10_COMBO_UNCONFIRMED_REDUCED_OK", killed: res.outcome === "reduced_ok", detail: { outcome: res.outcome } });
+}
+
+{
+  // M11: допускает двойной учёт одного и того же слота (readyCnt вместо uniqueReadyCount + отмена allRequiredReady)
+  const mut = loadMutatedOutcome((src) => src.replace(/uniqueReadyCount >= catalogN && allRequiredReady/, 'readyCnt >= catalogN'));
+  const res = mut.classifyComboOutcome(
+    { round: 1, site: "A", epoch: 1, comboId: "c2", variant: "full", targetSlots: 2, catalogSlots: 2, slotsSpec: [{ type: "smoke", dest: "A CT", req: true, naiId: "l1" }, { type: "smoke", dest: "Donut", req: true, naiId: "l2" }] },
+    [{ round: 1, id: 1, site: "A", planEpoch: 1, comboId: "c2", type: "smoke", luId: "l1", finalState: "ready", thrownAt: 10 }, { round: 1, id: 2, site: "A", planEpoch: 1, comboId: "c2", type: "smoke", luId: "l1", finalState: "ready", thrownAt: 12 }],
+    [{ round: 1, completed: true }],
+    {}
+  );
+  results.push({ id: "M11_COMBO_DOUBLE_COUNT_SLOT", killed: res.outcome === "full", detail: { outcome: res.outcome } });
+}
+
 const allKilled = results.every(r => r.killed);
 console.log(JSON.stringify({ allKilled, total: results.length, killed: results.filter(r => r.killed).length, results }, null, 2));
 if (!allKilled) process.exit(1);
