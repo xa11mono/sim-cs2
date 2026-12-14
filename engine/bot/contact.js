@@ -495,10 +495,11 @@ function teamBrains(){
   if(tick % 8 === 2) bots.forEach(function(b){ if(b.alive) lowHpBack(b); });
   if(tick % 8 === 4) bots.forEach(function(b){ if(b.alive) finishPush(b); });
   endgameBrain();
-  lineupTick(); smokeEdgeTick(); smokeLineTick(); fireSmokeTick();
+  lineupTick(); var smRestores = smokeEdgeTick(); smokeLineTick(); fireSmokeTick();
   var prevPhT = teamTac.T ? teamTac.T.phase : null;
   tBrain(); ctBrain();
   if(teamTac.T && teamTac.T.phase !== prevPhT && teamTac.T.phase === "execute") lineupTick();
+  smokeEdgeRestore(smRestores);
   weaponPickupTick(); itemPickupTick();
   bots.forEach(function(b){ if(b.alive && b._heardReload) reloadPeek(b); });
   if(tick % 4 === 0) bots.forEach(function(b){ if(b.alive) assistPeek(b); });

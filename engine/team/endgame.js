@@ -293,7 +293,8 @@ function enemyBeyondSmoke(b, S, r){
   return m > 0.6;
 }
 function smokeEdgeTick(){
-  if(!smokes.length && !bots.some(function(b){ return b._smokeWait; })) return;
+  var restores = [];
+  if(!smokes.length && !bots.some(function(b){ return b._smokeWait; })) return restores;
   bots.forEach(function(b){
     if(!b.alive) return;
     var W = b._smokeWait;
@@ -304,7 +305,7 @@ function smokeEdgeTick(){
       if(!still || why || tick - W.start > 9*TICK_HZ || b.state !== "patrol" || b.planting || b.defusing){
         b._smokeWait = null;
         if(still && (why || tick - W.start > 9*TICK_HZ)){ b._smokePush = {until: tick + 4*TICK_HZ, reason: why || "долго ждать нельзя"}; logEvent(b.id+": пушит в смок — "+b._smokePush.reason); }
-        if(b.post && b.post.tag === "smokeWait"){ clearPost(b); if(W.want && W.want[0]){ var rSm = setPost(b, W.want[0], W.want[1], W.want[2], W.want[3]); if(!rSm.ok && rSm.why === "нет пути") routeDrop(b); } }   // ожидание кончилось — дальше к своей точке
+        if(b.post && b.post.tag === "smokeWait"){ clearPost(b); if(W.want && W.want[0]) restores.push({ b: b, want: W.want, epoch: W.epoch || 0 }); }   // ожидание кончилось — отложенное восстановление после tBrain/ctBrain
         return;
       }
       // ждёт у дыма, за ним враг — HE в дым: и урон, и дыра, через которую видно
@@ -339,12 +340,24 @@ function smokeEdgeTick(){
       if(!enemyBeyondSmoke(b, S, r)) return;                        // за дымом никого — просто идёт
       var ux = (b.x-S.x)/dS, uy = (b.y-S.y)/dS;
       var edge = walk({x: S.x + ux*(r+45), y: S.y + uy*(r+45)});
-      b._smokeWait = {S:S, start:tick, edge:edge, want:[{x:px, y:py}, b.post.look, b.post.hold, b.post.tag]};
+      b._smokeWait = {S:S, start:tick, edge:edge, want:[{x:px, y:py}, b.post.look, b.post.hold, b.post.tag], epoch: teamTac[b.team] ? teamTac[b.team].planEpoch : 0};
       if(b._smokeLog !== -S.born){ b._smokeLog = -S.born; logEvent(b.id+": ждёт у смока — за ним враг, причины лезть нет"); }
       if(!setPost(b, edge, {x:S.x, y:S.y}, true, "smokeWait").ok) b._smokeWait = null;
       return;
     }
   });
+  return restores;
+}
+function smokeEdgeRestore(list){
+  if(!list || !list.length || roundState !== "live") return;
+  for(var i = 0; i < list.length; i++){
+    var it = list[i], b = it.b, w = it.want;
+    if(!b || !b.alive || b.post || !w || !w[0]) continue;
+    var tt = teamTac[b.team];
+    if(it.epoch && tt && tt.planEpoch !== it.epoch && taskProp(w[3], "epochBound")) continue;
+    var rSm = setPost(b, w[0], w[1], w[2], w[3]);
+    if(!rSm.ok && rSm.why === "нет пути") routeDrop(b);
+  }
 }
 // (v343, отметка владельца: zont1x спрыгнул с B Apps в 150 ед. от kyousuke, тот слышал, но остался на посту и не выпикнул)
 // CT услышал приземление ОДНОГО врага рядом (≤ LAND_PUNISH_R ед. карты, свежее LAND_PUNISH_FRESH с), не видит его, HP ≥ 50 —

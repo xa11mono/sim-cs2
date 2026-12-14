@@ -254,11 +254,18 @@ function ecVisStock(mates){
   });
   return out;
 }
+function ecFmtRoundClock(sec){
+  sec = Math.max(0, sec || 0);
+  return Math.floor(sec / 60) + ":" + ("0" + Math.floor(sec % 60)).slice(-2);
+}
 function ecBuildTacticState(tt, mates){
   if(!tt || !tt.tac) return null;
   var ep = tt._execPlan, ci = tt.comboIntent;
+  var hud = (tt._execHud && tt._execHud.match === matchNum && tt._execHud.round === roundNum) ? tt._execHud : null;
+  var exuSafe = (typeof EXU !== "undefined" && EXU && EXU.k === matchNum + ":" + roundNum && EXU.items) ? EXU.items : null;
   var hasExecSlots = !!(ep && Array.isArray(ep.slots) && ep.slots.length);
   var hasIntentSlots = !!(ci && Array.isArray(ci.slots) && ci.slots.length);
+  var hasExuLive = !!(exuSafe && Object.keys(exuSafe).length > 0);
   var visBy = ecVisStock(mates);
   var leftBy = {};
   mates.forEach(function(m){ leftBy[m.id] = Object.assign({}, visBy[m.id] || {}); });
@@ -269,49 +276,119 @@ function ecBuildTacticState(tt, mates){
     var to = s.to || (luS && luS.to) || null;
     return { from: fr ? {x: fr.x, y: fr.y, z: fr.z} : null, to: to ? {x: to.x, y: to.y, z: to.z} : null };
   };
-  if(hasExecSlots){
-    ep.slots.forEach(function(s, si){
+  var decReserve = function(ownerId, tp, st){
+    if(ownerId && leftBy[ownerId] && st !== "thrown" && st !== "effect" && st !== "flying" && st !== "cancelled" && st !== "failed"){
+      if((leftBy[ownerId][tp] || 0) > 0) leftBy[ownerId][tp]--;
+    }
+  };
+  var pickPlannedOwner = function(s){
+    var po = s.plannedOwner || s.owner;
+    var planned = po ? mates.filter(function(m){ return m.id === po; })[0] : null;
+    if(planned) return planned;
+    var tp = (s.type === "molly" || s.type === "inc") ? "molly" : s.type;
+    var cands = mates.filter(function(m){ return m.alive && m.tRole !== "lurker" && leftBy[m.id] && (leftBy[m.id][tp] || 0) > 0; })
+      .sort(function(a, c){
+        var pa = a.tRole === "support" ? 0 : a.tRole === "igl" ? 1 : a.tRole === "awp" ? 2 : 3;
+        var pc = c.tRole === "support" ? 0 : c.tRole === "igl" ? 1 : c.tRole === "awp" ? 2 : 3;
+        return pa - pc;
+      });
+    return cands[0] || mates.filter(function(m){ return m.alive && m.tRole === "support"; })[0] || mates.filter(function(m){ return m.alive && m.tRole !== "lurker"; })[0] || mates[0] || null;
+  };
+  if(hud && Array.isArray(hud.slots) && hud.slots.length){
+    hud.slots.forEach(function(s, si){
       var tp = (s.type === "molly" || s.type === "inc") ? "molly" : s.type;
       var st = s.status || "assigned";
-      if(s.owner && leftBy[s.owner] && st !== "thrown" && st !== "effect" && st !== "flying" && st !== "cancelled" && st !== "failed"){
-        if((leftBy[s.owner][tp] || 0) > 0) leftBy[s.owner][tp]--;
+      var own = s.owner || null;
+      if(s.origin === "planned" && !own){
+        var poBot = pickPlannedOwner(s);
+        own = poBot ? poBot.id : null;
       }
-      var sc = slotCoords(s);
-      slots.push({ slotType: tp, slotDest: s.dest || ecNadeName(s.type), slotOwner: s.owner, slotStatus: st, from: sc.from, to: sc.to, key: "e:" + si + ":" + (s.lid || tp) });
+      var hadVis = !!(own && leftBy[own] && (leftBy[own][tp] || 0) > 0);
+      decReserve(own, tp, st);
+      if(st === "planned" && roundState === "freeze" && hadVis) st = "assigned";
+      var scH = slotCoords(s);
+      slots.push({
+        slotType: tp, slotDest: s.dest || ecNadeName(tp), slotOwner: own, prevOwner: s.prevOwner || null,
+        slotStatus: st, slotDetail: s.detail || null, origin: s.origin || "active",
+        from: scH.from, to: scH.to, key: String(s.uid || ("h:" + si + ":" + (s.lid || tp)))
+      });
     });
+  } else if(hasExecSlots || hasExuLive){
+    var usedExuF = {};
+    if(hasExecSlots){
+      ep.slots.forEach(function(s, si){
+        var tp = (s.type === "molly" || s.type === "inc") ? "molly" : s.type;
+        var st = s.status || "assigned";
+        decReserve(s.owner, tp, st);
+        if(s.exuId != null) usedExuF[s.exuId] = 1;
+        var sc = slotCoords(s);
+        slots.push({ slotType: tp, slotDest: s.dest || ecNadeName(s.type), slotOwner: s.owner, slotStatus: st, slotDetail: null, origin: "active", from: sc.from, to: sc.to, key: String(s.uid || ("e:" + si + ":" + (s.lid || tp))) });
+      });
+    }
+    if(hasExuLive){
+      Object.keys(exuSafe).forEach(function(ek){
+        var it = exuSafe[ek];
+        if(!it || usedExuF[it.id] || it.site !== tt.site) return;
+        var tpE = (it.type === "molly" || it.type === "inc") ? "molly" : it.type;
+        var stE = (it.state === "ready" || it.state === "forming") ? "effect" : (it.state === "flying" ? "thrown" : (it.state === "failed" ? "failed" : (it.state === "cancelled" || it.state === "void" ? "cancelled" : (it.stage === "ready_to_throw" ? "ready" : "assigned"))));
+        decReserve(it.owner, tpE, stE);
+        var scE = slotCoords(it);
+        slots.push({
+          slotType: tpE, slotDest: String(it.why || "").replace(/^.*→\s*/, "") || ecNadeName(tpE),
+          slotOwner: it.owner || null, prevOwner: it.prevOwner || null, slotStatus: stE,
+          slotDetail: it.failWhy || it.cancelWhy || it.voidWhy || null, origin: "active",
+          from: scE.from, to: scE.to, key: "exu:" + it.id
+        });
+      });
+    }
   } else if(hasIntentSlots){
     ci.slots.forEach(function(s, si){
       var tp = (s.type === "molly" || s.type === "inc") ? "molly" : s.type;
-      var planned = s.plannedOwner ? mates.filter(function(m){ return m.id === s.plannedOwner; })[0] : null;
-      var pick = planned;
-      if(!pick){
-        var cands = mates.filter(function(m){ return m.alive && m.tRole !== "lurker" && (leftBy[m.id][tp] || 0) > 0; })
-          .sort(function(a, c){
-            var pa = a.tRole === "support" ? 0 : a.tRole === "igl" ? 1 : a.tRole === "awp" ? 2 : 3;
-            var pc = c.tRole === "support" ? 0 : c.tRole === "igl" ? 1 : c.tRole === "awp" ? 2 : 3;
-            return pa - pc;
-          });
-        pick = cands[0] || mates.filter(function(m){ return m.alive && m.tRole === "support"; })[0] || mates.filter(function(m){ return m.alive && m.tRole !== "lurker"; })[0] || mates[0];
-      }
+      var pick = pickPlannedOwner(s);
       var hadVis = !!(pick && leftBy[pick.id] && (leftBy[pick.id][tp] || 0) > 0);
       if(hadVis) leftBy[pick.id][tp]--;
       var sc2 = slotCoords(s);
       slots.push({
         slotType: tp, slotDest: s.dest || ecNadeName(tp), slotOwner: pick ? pick.id : null,
         slotStatus: roundState === "freeze" ? (hadVis ? "assigned" : "planned") : (hadVis ? "assigned" : "planned"),
-        from: sc2.from, to: sc2.to, key: "i:" + si + ":" + (s.naiId || s.lid || tp)
+        slotDetail: null, origin: "planned",
+        from: sc2.from, to: sc2.to, key: String(s.uid || ("i:" + si + ":" + (s.naiId || s.lid || tp)))
       });
     });
   }
   var cnt = {smoke: 0, flash: 0, molly: 0, he: 0};
-  if(slots.length){
-    slots.forEach(function(s){ if(cnt[s.slotType] != null) cnt[s.slotType]++; });
+  var activeSlots = slots.filter(function(s){ return s.slotStatus !== "cancelled"; });
+  var countSrc = activeSlots.length ? activeSlots : slots;
+  if(countSrc.length){
+    countSrc.forEach(function(s){ if(cnt[s.slotType] != null) cnt[s.slotType]++; });
   } else if(ci && ci.needed){
     cnt.smoke = ci.needed.smoke || 0; cnt.flash = ci.needed.flash || 0; cnt.molly = ci.needed.molly || 0; cnt.he = ci.needed.he || 0;
   }
-  var totalN = slots.length;
-  var doneN = slots.filter(function(s){ return s.slotStatus === "effect" || s.slotStatus === "thrown" || s.slotStatus === "flying"; }).length;
-  return { slots: slots, leftBy: leftBy, cnt: cnt, totalN: totalN, doneN: doneN, comboTitle: (ep && ep.label) || (ci && ci.label) || "Без комбинации гранат" };
+  var totalN = countSrc.length;
+  var doneN = countSrc.filter(function(s){ return s.slotStatus === "effect" || s.slotStatus === "thrown" || s.slotStatus === "flying"; }).length;
+  var execTimer = null;
+  if(hud){
+    execTimer = { state: hud.estExecState, tick: hud.estExecTick, why: hud.estExecWhy, startTick: hud.execStartTick };
+  } else {
+    if(roundState === "ending" || roundState === "matchover") execTimer = { state: "ended", tick: null, why: null, startTick: null };
+    else if((bomb && bomb.state === "planted") || tt.phase === "postplant") execTimer = { state: "postplant", tick: null, why: null, startTick: null };
+    else if(tt.phase === "execute") execTimer = { state: "executing", tick: null, why: null, startTick: tt.execStart != null ? tt.execStart : null };
+    else if(tt.phase === "setup" && tt.execTick != null && tt.execTick >= roundStartTick) execTimer = { state: tt._pendingExec ? "delayed" : "countdown", tick: tt.execTick, why: null, startTick: null };
+    else execTimer = { state: "unconfirmed", tick: null, why: null, startTick: null };
+  }
+  if(execTimer && execTimer.tick != null && typeof ROUND_TIME_SEC === "number" && typeof TICK_HZ === "number" && typeof roundStartTick === "number"){
+    var remSec = Math.max(0, ROUND_TIME_SEC - (execTimer.tick - roundStartTick) / TICK_HZ);
+    execTimer.clock = ecFmtRoundClock(remSec);
+  }
+  if(execTimer && execTimer.startTick != null && typeof ROUND_TIME_SEC === "number" && typeof TICK_HZ === "number" && typeof roundStartTick === "number"){
+    var stRemSec = Math.max(0, ROUND_TIME_SEC - (execTimer.startTick - roundStartTick) / TICK_HZ);
+    execTimer.startClock = ecFmtRoundClock(stRemSec);
+  }
+  return {
+    slots: slots, leftBy: leftBy, cnt: cnt, totalN: totalN, doneN: doneN,
+    comboTitle: (hud && hud.comboTitle) || (ep && ep.label) || (ci && ci.label) || "Без комбинации гранат",
+    execTimer: execTimer
+  };
 }
 function renderEconTacticCard(tt, mates){
   var info = ecBuildTacticState(tt, mates);
@@ -321,11 +398,13 @@ function renderEconTacticCard(tt, mates){
     .map(function(k){ return '<span class="ec-csit">' + ecCardIco(k) + '<span>' + cnt[k] + ' ' + ecNadeName(k) + '</span></span>'; }).join("");
   if(!sumHtml) sumHtml = '<span class="ec-clab">Гранаты комбинации не требуются</span>';
   var stMeta = function(st, b){
-    if(st === "effect" || st === "thrown" || st === "flying") return ["Брошена", "ok"];
+    if(st === "effect") return ["Эффект", "ok"];
+    if(st === "thrown" || st === "flying") return ["Брошена", "ok"];
     if(st === "ready") return ["Готов", "ok"];
+    if(st === "delayed") return ["Ожидание", "prep"];
     if(st === "prep") return ["Подготовка", "prep"];
     if(st === "failed") return ["Срыв", "fail"];
-    if(st === "cancelled") return ["Отменена", "wait"];
+    if(st === "cancelled") return ["Отменена", "cancel"];
     if(!b.alive) return ["Выбыл", "wait"];
     if(st === "planned") return [roundState === "freeze" ? "Закупка" : "План", "wait"];
     return ["Назначена", "wait"];
@@ -348,7 +427,8 @@ function renderEconTacticCard(tt, mates){
         lastSlots.push(Object.assign({}, sl, { ownerName: nick(b.id) }));
         var isAct = !!(typeof view === "object" && view && view.econSelNade && view.econSelNade.round === roundNum && view.econSelNade.key === sl.key);
         var actAttr = sl.from ? (' data-ec-slot="' + slIdx + '" tabindex="0" role="button" style="cursor:pointer;' + (isAct ? 'outline:1px solid #ffd666;background:rgba(255,214,102,0.14);border-radius:4px;' : '') + '"') : '';
-        itemsHtml += '<div class="ec-citem' + (isAct ? ' active' : '') + '"' + actAttr + '><span class="ec-ctgt">' + ecCardIco(sl.slotType) + '<span>' + esc(sl.slotDest) + '</span></span><span class="ec-cst ' + sm[1] + '">' + sm[0] + '</span></div>';
+        var detHtml = sl.slotDetail ? ('<div class="ec-cdet">' + esc(sl.slotDetail) + '</div>') : '';
+        itemsHtml += '<div class="ec-citem' + (isAct ? ' active' : '') + '"' + actAttr + '><div class="ec-cmain"><span class="ec-ctgt">' + ecCardIco(sl.slotType) + '<span>' + esc(sl.slotDest) + '</span></span>' + detHtml + '</div><span class="ec-cst ' + sm[1] + '">' + sm[0] + '</span></div>';
       });
     }
     if(resIcons){
@@ -365,11 +445,27 @@ function renderEconTacticCard(tt, mates){
   });
   var pct = totalN > 0 ? Math.round(100 * doneN / totalN) : 0;
   var recStr = (tt.recalls && tt.recalls.length) ? (" → " + tt.recalls.map(function(r){ return esc(r.to); }).join(" → ")) : "";
+  var et = info.execTimer || { state: "unconfirmed" };
+  var execHtml = "";
+  if(et.state === "countdown" && et.clock){
+    execHtml = '<span>Выход по таймеру:</span> <b>' + esc(et.clock) + '</b>' + (et.why ? ' <small>· ' + esc(et.why) + '</small>' : '');
+  } else if(et.state === "delayed"){
+    execHtml = '<span>Выход отложен:</span> <b>' + esc(et.clock || "—") + '</b>' + (et.why ? ' <small>· ' + esc(et.why) + '</small>' : '');
+  } else if(et.state === "executing"){
+    execHtml = '<span>Выход:</span> <b>идёт</b>' + (et.startClock ? ' <small>· с ' + esc(et.startClock) + '</small>' : '');
+  } else if(et.state === "postplant"){
+    execHtml = '<span>Фаза:</span> <b>пост-плант</b>';
+  } else if(et.state === "ended"){
+    execHtml = '<span>Раунд завершён</span>';
+  } else {
+    execHtml = '<span>Выход:</span> <small>время не подтверждено</small>';
+  }
   return '<div class="ec-card">' +
     '<div class="ec-ch"><b>' + esc(String(TEAM_NAME.T || "T").toUpperCase()) + ' · T</b><span>Раунд ' + roundNum + '</span></div>' +
     '<div class="ec-csec">' +
       '<div class="ec-clab">Выбранная тактика</div>' +
       '<div class="ec-cval">' + esc(tt.tac.name) + recStr + '</div>' +
+      '<div class="ec-cexec" data-ec-exec-state="' + esc(et.state) + '">' + execHtml + '</div>' +
       '<div class="ec-clab ec-csub">Выбранная комбинация гранат</div>' +
       '<div class="ec-cval">' + esc(info.comboTitle) + '</div>' +
       '<div class="ec-csum">' + sumHtml + '</div>' +

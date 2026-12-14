@@ -117,7 +117,7 @@ function oppNorm(){ if(OPP && !OPP.by) OPP = OPP.matches ? {by:{sp:OPP}} : null;
 function oppFor(key){ oppNorm(); return OPP && OPP.by[key] && OPP.by[key].matches ? OPP.by[key] : null; }
 function saveOppProfile(){
   oppNorm(); if(!OPP) OPP = {by:{}};
-  var mergeCnt = function(dst, src, keys){ for(var k in src){ var d = dst[k] || (dst[k] = {}); keys.forEach(function(f){ d[f] = (d[f]||0)*0.5 + (src[k][f]||0); }); } };
+  var mergeCnt = function(dst, src, keys){ for(var k in src){ if(!src[k] || typeof src[k] !== "object" || Array.isArray(src[k])) continue; var d = dst[k] || (dst[k] = {}); keys.forEach(function(f){ d[f] = (d[f]||0)*0.5 + (src[k][f]||0); }); } };
   var saved = [];
   ["sp","fa"].forEach(function(key){
     var M = key === SIDE_TEAM.T ? memSnapshot() : MEM_BOX[key]; if(!M) return;
@@ -427,6 +427,7 @@ function chooseTactic(){
                execStart: tac.setupEnd > 0 ? null : roundStartTick, // раш: выход с конца фриза — чтобы execPlanBuild не пропускал комбо из-за фриз-тайма
                comboIntent: initIntent,
                read: readTxt, seenCT:{A:0, B:0}, setupSec:setupSec};
+  if(typeof exuBuildHudSnapshot === "function") exuBuildHudSnapshot(teamTac.T);
   var M = tacMem[tac.id];
   var igl = bots.filter(function(b){ return b.team==="T" && b.tRole==="igl"; })[0];
   if(readTxt) logEvent("IGL "+(igl?igl.id:"T")+": "+readTxt);

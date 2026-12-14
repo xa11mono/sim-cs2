@@ -22,6 +22,14 @@ function exuCur(){
   if(!EXU || EXU.k !== k) EXU = {k:k, n:0, items:{}, ev:[], loss:{T:0, CT:0}};
   return EXU;
 }
+function exuReadOnly(){
+  var k = matchNum+":"+roundNum;
+  return (EXU && EXU.k === k) ? EXU : null;
+}
+function exuRoundReset(){
+  EXU = {k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: {T: 0, CT: 0}};
+  if(typeof teamTac !== "undefined" && teamTac && teamTac.T) teamTac.T._execHud = null;
+}
 function exuMarkImpact(exuId, kind, info){
   if(exuId == null || !EXU) return;
   var it = EXU.items[exuId]; if(!it) return;
@@ -59,7 +67,64 @@ function exuCritical(site, x, y){
 }
 // (v561, этап 4 docs/tasks/PLAN_TACTICS_V2.md; В91 «промазал смоком — замены не было»; PRO_PLAY §6з: «граната засчитана, если сделала задачу»)
 // следим за всеми смоками плана команды (bkey), а не только за смоками выхода: сорвался — один раз ищем замену; ждёт выход только критичных
-function exuIsExec(t){ return !!(t && (t.exec || t.comboId || t.bkey)); }
+function exuIsExec(t){
+  return !!(t && !t._isPostplant && t.goal !== "postplant_delay" && !/^T\.pp\./.test(String(t.bkey || "")) && (t.exec || t.comboId || t.bkey));
+}
+function exuCancelItem(it, why, stageTag){
+  if(!it || (it.state !== "assigned")) return false;
+  it.state = stageTag === "void" ? "void" : "cancelled";
+  exuSlotStage(it, stageTag || "cancelled_replan");
+  if(stageTag === "void") it.voidWhy = why || "отмена";
+  else it.cancelWhy = why || "смена плана";
+  it.cancelAt = tick;
+  it.done = true;
+  exuEv(stageTag === "void" ? "void" : "cancel", it, {why: why || "смена плана"});
+  return true;
+}
+function exuNoteAltReplace(oldT, b, newT, altLu){
+  if(!newT || newT.exu == null || !EXU) return;
+  var prev = EXU.items[newT.exu];
+  if(!prev) return;
+  var oldLu = oldT ? oldT.luId : prev.luId;
+  var hist = (prev.altHistory || []).slice();
+  var ownerId = b ? b.id : prev.owner;
+  var newLuId = newT.luId || prev.luId;
+  hist.push({tick: tick, bot: ownerId, fromLu: oldLu || null, toLu: newLuId || null});
+  var it = EXU.items[newT.exu] = Object.assign({}, prev, {
+    luId: newLuId,
+    x: newT.x,
+    y: newT.y,
+    ez: newT.z != null ? newT.z : prev.ez,
+    from: newT.from ? {x: newT.from.x, y: newT.from.y, z: newT.from.z != null ? newT.from.z : null} : prev.from,
+    aimYaw: newT.aimYaw != null ? newT.aimYaw : prev.aimYaw,
+    aimPitch: newT.aimPitch != null ? newT.aimPitch : prev.aimPitch,
+    aimDuck: !!newT.aimDuck,
+    posTolPx: newT.posTolPx != null ? newT.posTolPx : prev.posTolPx,
+    owner: ownerId,
+    state: "assigned",
+    stage: "assigned",
+    goneWhy: null,
+    failWhy: null,
+    altCount: (prev.altCount || 0) + 1,
+    altHistory: hist
+  });
+  exuEv("alt_replace", it, {bot: it.owner, oldLuId: oldLu || null, newLuId: it.luId || null, dest: altLu && altLu.dest ? altLu.dest : null});
+  var tt = (typeof teamTac !== "undefined" && teamTac) ? teamTac.T : null;
+  if(tt && tt._execPlan && Array.isArray(tt._execPlan.slots)){
+    for(var si = 0; si < tt._execPlan.slots.length; si++){
+      var sl = tt._execPlan.slots[si];
+      if(!sl) continue;
+      if((sl.exuId != null && sl.exuId === it.id) || (oldLu && sl.lid === oldLu && sl.owner === it.owner)){
+        sl.exuId = it.id;
+        sl.lid = it.luId || sl.lid;
+        if(it.from) sl.from = {x: it.from.x, y: it.from.y, z: it.from.z};
+        sl.to = {x: it.x, y: it.y, z: it.ez};
+        sl.altReplaced = true;
+        break;
+      }
+    }
+  }
+}
 function exuSlotStage(it, st){
   if(!it) return;
   it.stage = st;
@@ -315,6 +380,8 @@ function exuBackup(it, tt, excl){
     var isCar = bomb.state === "carried" && bomb.carrier === o;
     if(o.nadeTask && exuIsExec(o.nadeTask)) return false;
     if(o.nadeTask && !exuIsExec(o.nadeTask) && o.nadeTask.lineup) return false;
+    if(o.post && /^(plantspot|fetch|save|flee|defuse|stopplant|antidefuse|contact|tradeR)/.test(String(o.post.tag))) return false;
+    if(typeof taskCanSet === "function" && !taskCanSet(o, "lineup:exec")) return false;
     var unsafeOrig = it.from && ((typeof luBehind === "function" && luBehind(o, it.from)) || (typeof luPathUnsafe === "function" && luPathUnsafe(o, it.from)));
     var alt = safeAltFor(o);
     var candFrom = (!unsafeOrig && it.from) ? it.from : (alt ? alt.from : null);
@@ -377,6 +444,7 @@ function exuReassign(it, tt){
   if(useFrom) it.from = {x: useFrom.x, y: useFrom.y, z: useFrom.z};
   it.luId = useLuId;
   var was = it.owner;
+  it.prevOwner = was;
   it.re++; it.state = "assigned"; it.stage = "assigned"; it.owner = b.id; it.at = tick; it.failWhy = null;
   exuEv("reassign", it, {from:was, to:b.id, gid: it.grenade_instance_id});
   voiceLog("T", "exure"+it.id, b.id, useTp+" «"+String(it.why).replace(/^лайнап /, "")+"» — на мне, вместо "+was);
@@ -487,7 +555,7 @@ function exuTick(tt){
       if(exuImpactUsed(it, tt)){ exuSlotStage(it, "effect_used"); it.usedAt = tick; exuEv("used", it); }
     }
     if(it.state === "failed" && !it.done){
-      var allowRe = (it.type === "smoke" || !!it.comboId) && bomb.state !== "planted" && secLeft > EXU_LATE && it.re < 1 &&
+      var allowRe = roundState === "live" && (it.type === "smoke" || !!it.comboId) && bomb.state !== "planted" && secLeft > EXU_LATE && it.re < 1 &&
         (tt.phase === "setup" || (tt.phase === "execute" && tt.execStart != null && tick - tt.execStart <= 5 * TICK_HZ));
       if(allowRe && exuReassign(it, tt)) return;
       it.done = true;
@@ -517,6 +585,155 @@ function exuTick(tt){
     }
   });
   exuSyncPlanSlots(tt, E.items);
+  exuBuildHudSnapshot(tt, gateNow);
+}
+function exuBuildHudSnapshot(tt, gateCached){
+  if(!tt || !tt.tac) return null;
+  var ep = tt._execPlan, ci = tt.comboIntent;
+  var E = exuReadOnly();
+  var itemsMap = (E && E.items) ? E.items : {};
+  var gateNow = gateCached || { go: true, eta: 0, why: null };
+  var estTick = null, estState = "unconfirmed", estWhy = null;
+  if(roundState === "ending" || roundState === "matchover"){
+    estState = "ended";
+  } else if((bomb && bomb.state === "planted") || tt.phase === "postplant"){
+    estState = "postplant";
+  } else if(tt.phase === "execute"){
+    if(!gateNow.go && gateNow.eta && gateNow.eta > tick){
+      estState = "delayed"; estTick = gateNow.eta; estWhy = gateNow.why || "ждём гранаты выхода";
+    } else {
+      estState = "executing";
+    }
+  } else if(tt.phase === "setup"){
+    var baseT = (tt.execTick != null && tt.execTick >= roundStartTick) ? tt.execTick : null;
+    if(tt._pendingExec){
+      estTick = Math.max(baseT || 0, tt._pendingExec.until || 0, (gateNow && gateNow.eta) || 0) || null;
+      estState = estTick ? "delayed" : "unconfirmed";
+      estWhy = (gateNow && gateNow.why) || "ожидание гранат";
+    } else if(baseT != null){
+      estTick = baseT;
+      if(tt.regroup){ estWhy = "перегруппировка"; }
+      else if(tt.defUntil && tick < tt.defUntil){ estWhy = "дефолт"; }
+      else if(tt._rpFast){ estWhy = "ускорение"; }
+      else if(tt._upSlow){ estWhy = "без спешки"; }
+      if(!gateNow.go && gateNow.eta && gateNow.eta > estTick){
+        estTick = gateNow.eta; estState = "delayed"; estWhy = gateNow.why || estWhy;
+      } else {
+        estState = "countdown";
+      }
+    }
+  }
+  var botsById = {};
+  bots.forEach(function(o){ if(o.team === "T") botsById[o.id] = o; });
+  var allExuIds = Object.keys(itemsMap), usedExu = {}, hudSlots = [];
+  var detailForItem = function(it, st){
+    var parts = [];
+    if(it.re > 0 && it.prevOwner){
+      var pn = typeof nick === "function" ? nick(it.prevOwner) : it.prevOwner;
+      parts.push("от " + pn);
+    }
+    if(it.altCount > 0) parts.push("альт. лайнап");
+    if(st === "cancelled") parts.push(it.cancelWhy || it.voidWhy || "отменена");
+    else if(st === "failed") parts.push(it.failWhy || it.goneWhy || "срыв");
+    else if(st === "delayed"){
+      var obD = botsById[it.owner];
+      var tkD = obD && obD.nadeTask;
+      if(tkD && tkD._pkWaitT0 != null) parts.push("ждёт энтри");
+      else parts.push("ждёт тайминг");
+    }
+    return parts.length ? parts.join(" · ") : null;
+  };
+  var mapExuStatus = function(it){
+    if(it.state === "ready" || it.state === "forming") return "effect";
+    if(it.state === "flying") return "thrown";
+    if(it.state === "failed") return "failed";
+    if(it.state === "cancelled" || it.state === "void") return "cancelled";
+    var ob = botsById[it.owner];
+    var tk = ob && ob.nadeTask;
+    var isCur = !!(tk && ((tk.exu != null && tk.exu === it.id) || (it.luId && tk.luId === it.luId)));
+    if(it.stage === "ready_to_throw"){
+      if(isCur && ((tk.notBefore && tick < tk.notBefore) || tk._pkWaitT0 != null)) return "delayed";
+      return "ready";
+    }
+    if(isCur) return ob.atPost ? "ready" : "prep";
+    return "assigned";
+  };
+  var pushFromIt = function(it, uidOverride, fallbackDest){
+    usedExu[it.id] = 1;
+    var tp = (it.type === "molly" || it.type === "inc") ? "molly" : it.type;
+    var st = mapExuStatus(it);
+    var dest = fallbackDest || String(it.why || "").replace(/^.*→\s*/, "").replace(/^лайнап /, "") || tp;
+    var det = detailForItem(it, st);
+    hudSlots.push({
+      uid: uidOverride || ("exu:" + it.id),
+      origin: "active",
+      type: tp,
+      dest: dest,
+      owner: it.owner || null,
+      prevOwner: it.prevOwner || null,
+      status: st,
+      detail: det,
+      from: it.from ? {x: it.from.x, y: it.from.y, z: it.from.z} : null,
+      to: it.x != null ? {x: it.x, y: it.y, z: it.ez} : null,
+      exuId: it.id,
+      lid: it.luId || null
+    });
+  };
+  if(ep && Array.isArray(ep.slots) && ep.slots.length){
+    ep.slots.forEach(function(sl, si){
+      if(!sl) return;
+      var matchIt = (sl.exuId != null && itemsMap[sl.exuId] && !usedExu[sl.exuId]) ? itemsMap[sl.exuId] : null;
+      if(!matchIt){
+        for(var ii = 0; ii < allExuIds.length; ii++){
+          var cIt = itemsMap[allExuIds[ii]];
+          if(!cIt || usedExu[cIt.id] || cIt.site !== tt.site) continue;
+          if(sl.lid && cIt.luId === sl.lid && cIt.type === sl.type){ matchIt = cIt; break; }
+        }
+      }
+      if(matchIt){
+        pushFromIt(matchIt, sl.uid || ("e:" + si + ":" + (sl.lid || sl.type)), sl.dest);
+      } else {
+        var tpS = (sl.type === "molly" || sl.type === "inc") ? "molly" : sl.type;
+        hudSlots.push({
+          uid: sl.uid || ("e:" + si + ":" + (sl.lid || tpS)),
+          origin: (sl.status === "thrown" || sl.status === "effect" || sl.status === "ready" || sl.status === "prep") ? "active" : "planned",
+          type: tpS, dest: sl.dest || tpS, owner: sl.owner || null, prevOwner: null,
+          status: sl.status || "assigned", detail: sl.altReplaced ? "альт. лайнап" : null,
+          from: sl.from || null, to: sl.to || null, exuId: sl.exuId || null, lid: sl.lid || null
+        });
+      }
+    });
+  }
+  for(var ri = 0; ri < allExuIds.length; ri++){
+    var remIt = itemsMap[allExuIds[ri]];
+    if(!remIt || usedExu[remIt.id] || remIt.site !== tt.site) continue;
+    pushFromIt(remIt, "exu:" + remIt.id, null);
+  }
+  if(!hudSlots.length && ci && Array.isArray(ci.slots) && ci.slots.length){
+    ci.slots.forEach(function(cs, csi){
+      if(!cs) return;
+      var tpC = (cs.type === "molly" || cs.type === "inc") ? "molly" : cs.type;
+      hudSlots.push({
+        uid: cs.uid || ("i:" + csi + ":" + (cs.naiId || cs.lid || tpC)),
+        origin: "planned",
+        type: tpC, dest: cs.dest || tpC, owner: cs.plannedOwner || cs.owner || null, prevOwner: null,
+        status: "planned", detail: null,
+        from: cs.from || null, to: cs.to || null, exuId: null, lid: cs.naiId || cs.lid || null
+      });
+    });
+  }
+  return tt._execHud = {
+    match: matchNum, round: roundNum, site: tt.site, phase: tt.phase,
+    planEpoch: tt.planEpoch || 1,
+    tacId: tt.tac.id,
+    comboId: (ep && ep.comboId) || (ci && ci.comboId) || null,
+    comboTitle: (ep && ep.label) || (ci && ci.label) || "Без комбинации гранат",
+    estExecTick: estTick,
+    estExecState: estState,
+    estExecWhy: estWhy,
+    execStartTick: tt.execStart != null ? tt.execStart : null,
+    slots: hudSlots
+  };
 }
 // можно ли выходить: критичные смоки этого сайта — готовы, или не будут (провал без замены). Ждём, пока критичная граната назначена
 // (исполнитель идёт), летит или раскрывается. Ответ {go, why, eta: когда будет готов последний из летящих / раскрывающихся}

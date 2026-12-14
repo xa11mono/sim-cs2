@@ -735,7 +735,8 @@ function execPickInitialCombo(tac, team, rt){
   };
   var buyTierOrd = { pistol: 0, eco: 1, half: 2, force: 2, full: 3 };
   var curOrd = buyTierOrd[rt] != null ? buyTierOrd[rt] : 3;
-  var cHist = (typeof tacMem !== "undefined" && tacMem) ? (tacMem._comboHist || (tacMem._comboHist = [])) : [];
+  var rawHist = (typeof tacMem !== "undefined" && tacMem) ? tacMem._comboHist : null;
+  var cHist = Array.isArray(rawHist) ? rawHist : (tacMem ? (tacMem._comboHist = []) : []);
   var mHist = cHist.filter(function(h){ return h && h.m === matchNum && h.r < roundNum; });
   var last1 = mHist.length >= 1 ? mHist[mHist.length - 1].id : null;
   var last2 = mHist.length >= 2 ? mHist[mHist.length - 2].id : null;
@@ -979,6 +980,141 @@ function execSlotTargetImpact(slType, baseImpact, smokeReadyEta, entryTravelT){
   var capSmoke = smokeReadyEta ? Math.min(smokeReadyEta, baseImpact + 3 * TICK_HZ) : baseImpact;
   return Math.max(baseImpact, capSmoke);
 }
+function execReconcileSameSiteTactic(tt, oldTac, newTac, reason, team){
+  var own = team || "T";
+  if(!tt || !newTac || !tt.site || bomb.state === "planted") return tt ? tt._execPlan : null;
+  if(oldTac && oldTac.id === newTac.id && tt._execPlan && tt._execPlan.tacId === newTac.id && tt._execPlan.site === tt.site){
+    if(typeof exuBuildHudSnapshot === "function") exuBuildHudSnapshot(tt);
+    return tt._execPlan;
+  }
+  var epNum = tt.planEpoch || 1;
+  var newKey = matchNum + ":" + roundNum + ":" + tt.site + ":" + newTac.id + ":" + epNum;
+  var secLeft = ROUND_TIME_SEC - (simTime - roundStartTime);
+  var E = (typeof exuReadOnly === "function") ? exuReadOnly() : ((typeof EXU !== "undefined" && EXU && EXU.k === matchNum + ":" + roundNum) ? EXU : null);
+  var itemsMap = (E && E.items) ? E.items : {};
+  var cancelReason = "смена плана: " + (newTac.name || newTac.id);
+  var taskCompatible = function(ob, tk){
+    if(!ob || !ob.alive || ob.team !== own || !tk) return false;
+    if(tk.site && tk.site !== tt.site) return false;
+    if(tk.type === "smoke" && typeof smokeCovered === "function" && smokeCovered(tk.x, tk.y, own, tk.z)) return false;
+    if(ob.tRole === "lurker" || ob.planting) return false;
+    if(ob.post && /^(plantspot|fetch|save|flee|defuse|stopplant|antidefuse)$/.test(String(ob.post.tag))) return false;
+    var tp = isFireNade(tk.type) ? (typeof fireNadeOwned === "function" ? fireNadeOwned(ob) : tk.type) : tk.type;
+    if(!tp || !ob.nades || (ob.nades[tp] || 0) <= 0) return false;
+    if(tk.from){
+      if(typeof luPathUnsafe === "function" && luPathUnsafe(ob, tk.from)) return false;
+      if(typeof luBehind === "function" && luBehind(ob, tk.from) && DM.hypot(tk.from.x - ob.baseX, tk.from.y - ob.baseY) > 120) return false;
+      var dP = pathLenTo(ob, tk.from.x, tk.from.y);
+      if(!isFinite(dP) || dP > 1280) return false;
+      var etaSec = dP / (SPEED * (typeof weaponSpeedMul === "function" ? weaponSpeedMul(ob) : 1)) + 3;
+      if(secLeft - etaSec < (typeof EXU_LATE === "number" ? EXU_LATE - 8 : 27) && dP > 200) return false;
+    }
+    return true;
+  };
+  var keptSlots = [];
+  var keptExuIds = {};
+  var botsById = {};
+  bots.forEach(function(o){ if(o.team === own) botsById[o.id] = o; });
+  // 1. Сначала фильтруем очереди ботов и снимаем несовместимые текущие задачи
+  bots.forEach(function(ob){
+    if(ob.team !== own || !ob.alive) return;
+    if(Array.isArray(ob.nadeQueue) && ob.nadeQueue.length && typeof nadeSetNadeQueue === "function"){
+      var nextQ = [];
+      for(var qi = 0; qi < ob.nadeQueue.length; qi++){
+        var qt = ob.nadeQueue[qi];
+        if(!qt) continue;
+        var isExecQ = !!(qt.exec || qt.comboId || qt.bkey) && qt.goal !== "postplant_delay";
+        if(isExecQ && !taskCompatible(ob, qt)){
+          if(qt.exu != null && itemsMap[qt.exu] && typeof exuCancelItem === "function"){
+            exuCancelItem(itemsMap[qt.exu], cancelReason, "cancelled_replan");
+          }
+          continue;
+        }
+        var qtKeep = isExecQ
+          ? Object.assign({}, qt, { until: Math.max(qt.until || 0, (tt.execTick || tick) + 7 * TICK_HZ) })
+          : qt;
+        if(isExecQ && qtKeep.exu != null) keptExuIds[qtKeep.exu] = 1;
+        nextQ.push(qtKeep);
+      }
+      nadeSetNadeQueue(ob, nextQ.length ? nextQ : null);
+    }
+    var curTk = ob.nadeTask;
+    if(curTk && (curTk.exec || curTk.comboId || curTk.bkey) && curTk.goal !== "postplant_delay"){
+      if(!taskCompatible(ob, curTk)){
+        if(curTk.exu != null && itemsMap[curTk.exu] && typeof exuCancelItem === "function"){
+          exuCancelItem(itemsMap[curTk.exu], cancelReason, "cancelled_replan");
+        }
+        if(typeof nadeTaskEnd === "function") nadeTaskEnd(ob, cancelReason, 1, false);
+      } else {
+        curTk.until = Math.max(curTk.until || 0, (tt.execTick || tick) + 7 * TICK_HZ);
+        if(curTk.exu != null) keptExuIds[curTk.exu] = 1;
+      }
+    }
+  });
+  // 2. Все совместимые assigned + уже летящие/раскрывшиеся EXU.items переносим в keptSlots
+  for(var ek in itemsMap){
+    var it = itemsMap[ek];
+    if(!it || it.site !== tt.site) continue;
+    var activeFx = (it.state === "flying" || it.state === "forming" || it.state === "ready");
+    if(activeFx || (it.state === "assigned" && keptExuIds[it.id])){
+      var obIt = botsById[it.owner];
+      if(it.state === "assigned" && (!obIt || !obIt.alive)){
+        if(typeof exuCancelItem === "function") exuCancelItem(it, cancelReason, "cancelled_replan");
+        continue;
+      }
+      var stSl = it.state === "ready" || it.state === "forming" ? "effect" : (it.state === "flying" ? "thrown" : (it.stage === "ready_to_throw" ? "ready" : "assigned"));
+      keptSlots.push({
+        uid: "exu:" + it.id,
+        exuId: it.id,
+        type: it.type,
+        dest: String(it.why || "").replace(/^.*→\s*/, "") || it.type,
+        lid: it.luId || null,
+        owner: it.owner,
+        from: it.from ? {x: it.from.x, y: it.from.y, z: it.from.z} : null,
+        to: {x: it.x, y: it.y, z: it.ez},
+        syncThrowTick: it.at || tick,
+        impactTick: it.useAt || it.eta || (tick + 120),
+        status: stSl,
+        thrownTick: it.thrownAt != null ? it.thrownAt : null,
+        effectTick: it.effectAt != null ? it.effectAt : null
+      });
+    } else if(it.state === "assigned" && !keptExuIds[it.id]){
+      if(typeof exuCancelItem === "function") exuCancelItem(it, cancelReason, "cancelled_replan");
+    }
+  }
+  // 3. Обновляем comboIntent и _execPlan под newTac, не теряя keptSlots
+  var rtNow = (teamEco.T && teamEco.T.roundType) || "full";
+  var nextIntent = execPickInitialCombo(newTac, "T", rtNow);
+  var prevEp = tt._execPlan;
+  var chosenComboId = (nextIntent && nextIntent.comboId) || (prevEp && prevEp.comboId) || (tt.comboIntent && tt.comboIntent.comboId) || null;
+  var chosenLabel = (nextIntent && nextIntent.comboId ? nextIntent.label : null) || (prevEp && prevEp.label) || newTac.name;
+  var critCnt = keptSlots.filter(function(s){ return s.type === "smoke"; }).length;
+  var targCnt = Math.max(keptSlots.length, (nextIntent && Array.isArray(nextIntent.slots) && nextIntent.slots.length) || 4);
+  tt._execPlan = {
+    key: newKey, site: tt.site, tacId: newTac.id,
+    mode: (nextIntent && nextIntent.mode) || newTac.style || "exec",
+    comboId: chosenComboId, label: chosenLabel, variant: "reconciled",
+    targetSlots: targCnt, slotsAssigned: keptSlots.length, critCount: critCnt,
+    slots: keptSlots, builtAt: tick - 24
+  };
+  if(nextIntent && nextIntent.comboId){
+    var mergedIntentSlots = keptSlots.map(function(ks){
+      return { type: ks.type, dest: ks.dest, lid: ks.lid, plannedOwner: ks.owner, from: ks.from, to: ks.to, uid: ks.uid };
+    });
+    (nextIntent.slots || []).forEach(function(ns, ni){
+      if(!ns) return;
+      var nUid = "i:" + ni + ":" + (ns.naiId || ns.lid || ns.type);
+      if(!mergedIntentSlots.some(function(ms){ return (ns.naiId || ns.lid) && ms.lid === (ns.naiId || ns.lid); })){
+        mergedIntentSlots.push(Object.assign({}, ns, { uid: nUid }));
+      }
+    });
+    tt.comboIntent = Object.assign({}, nextIntent, { site: tt.site, slots: mergedIntentSlots });
+  }
+  if(critCnt > 0) nadeFlags.tExecSm = true;
+  if(typeof exuSyncPlanSlots === "function") exuSyncPlanSlots(tt);
+  if(typeof exuBuildHudSnapshot === "function") exuBuildHudSnapshot(tt);
+  return tt._execPlan;
+}
 function execPlanBuild(tt, carrier, team, opts){
   team = team || "T";
   opts = opts || {};
@@ -1000,6 +1136,9 @@ function execPlanBuild(tt, carrier, team, opts){
   var epNum = tt.planEpoch || 1;
   var key = matchNum + ":" + roundNum + ":" + tt.site + ":" + (tt.tac ? tt.tac.id : "") + ":" + epNum;
   var ep = tt._execPlan;
+  if(team === "T" && ep && ep.key !== key && ep.site === tt.site && ep.tacId && tt.tac && ep.tacId !== tt.tac.id && Number(ep.key.split(":")[4] || 1) === epNum){
+    ep = execReconcileSameSiteTactic(tt, { id: ep.tacId, name: ep.tacId, site: ep.site, style: ep.mode }, tt.tac, "execPlanBuild: смена тактики на одном сайте");
+  }
   if(ep && ep.key === key){
     if(ep.slotsAssigned >= (ep.targetSlots || 4) && (ep.critCount > 0 || nadeFlags.tExecSm)) return ep;
     var winOpen = (tt.phase === "setup" || (tt.execStart != null && tick - tt.execStart <= 3 * TICK_HZ));
@@ -1041,7 +1180,7 @@ function execPlanBuild(tt, carrier, team, opts){
           };
           var botChainsTu = {}, usedNaiIdsTu = {}, coveredKey = {};
           (ep.slots || []).forEach(function(es){
-            if(!es) return;
+            if(!es || es.status === "cancelled" || es.status === "void") return;
             if(es.lid) usedNaiIdsTu[es.lid] = 1;
             coveredKey[(isFireNade(es.type) ? "molly" : es.type) + "|" + (es.dest || "")] = 1;
           });
@@ -1141,8 +1280,11 @@ function execPlanBuild(tt, carrier, team, opts){
                 coveredKey[(isFireNade(realType) ? "molly" : realType) + "|" + (sl.dest || "")] = 1;
                 if(realType === "smoke") smokeEtaTu = Math.max(smokeEtaTu, pickEv.arrivalImpact);
                 ep.slots.push({
+                  uid: "sl:" + epNum + ":" + (sl.idx != null ? sl.idx : ep.slots.length) + ":" + (uId || realType) + ":" + pickB.id,
                   type: realType, dest: sl.dest || "", lid: uId || null,
                   owner: pickB.id, flightTicks: pickEv.flightT, growTicks: pickEv.growT,
+                  from: useFrom ? {x: useFrom.x, y: useFrom.y, z: useFrom.z} : null,
+                  to: sl.to ? {x: sl.to.x, y: sl.to.y, z: sl.to.z} : null,
                   syncThrowTick: nbTick, impactTick: pickEv.arrivalImpact,
                   status: "assigned", thrownTick: null, effectTick: null
                 });
@@ -1169,11 +1311,11 @@ function execPlanBuild(tt, carrier, team, opts){
     if(!canRetry) return ep;
   }
   if(!opts.fast && tt.phase === "execute" && tt.execStart != null && tick - tt.execStart > 3 * TICK_HZ && (!tt._execPlan || tt._execPlan.slotsAssigned === 0)){
-    tt._execPlan = {key: key, site: tt.site, mode: (tt.tac && tt.tac.style) || "exec", slotsAssigned: 0, critCount: 0, variant: "late_skip", slots: [], builtAt: tick};
+    tt._execPlan = {key: key, site: tt.site, tacId: tt.tac ? tt.tac.id : null, mode: (tt.tac && tt.tac.style) || "exec", slotsAssigned: 0, critCount: 0, variant: "late_skip", slots: [], builtAt: tick};
     return tt._execPlan;
   }
   var ts = bots.filter(function(b){ return b.team === team && b.alive; });
-  if(ts.length < 2){ tt._execPlan = {key: key, site: tt.site, mode: (tt.tac && tt.tac.style) || "exec", slotsAssigned: 0, critCount: 0, variant: "none", slots: [], builtAt: tick}; return tt._execPlan; }
+  if(ts.length < 2){ tt._execPlan = {key: key, site: tt.site, tacId: tt.tac ? tt.tac.id : null, mode: (tt.tac && tt.tac.style) || "exec", slotsAssigned: 0, critCount: 0, variant: "none", slots: [], builtAt: tick}; return tt._execPlan; }
   var cov = typeof sectorCoverageEval === "function" ? sectorCoverageEval(tt.site, team) : {open:[]};
   var combos = typeof naiCombosBy === "function" ? naiCombosBy(team, tt.site, tt.tac && tt.tac.id) : [];
   var memo = { p: {}, u: {} };
@@ -1186,7 +1328,7 @@ function execPlanBuild(tt, carrier, team, opts){
   });
   scoredCombos.sort(function(a, b){ return b.score - a.score; });
   if(!scoredCombos.length){
-    tt._execPlan = {key: key, site: tt.site, mode: (tt.tac && tt.tac.style) || "exec", slotsAssigned: 0, critCount: 0, variant: "fallback", slots: [], builtAt: tick};
+    tt._execPlan = {key: key, site: tt.site, tacId: tt.tac ? tt.tac.id : null, mode: (tt.tac && tt.tac.style) || "exec", slotsAssigned: 0, critCount: 0, variant: "fallback", slots: [], builtAt: tick};
     return tt._execPlan;
   }
   if(tt._execPlan && tt._execPlan.comboId && scoredCombos[0].combo.id !== tt._execPlan.comboId && tt._execPlan.slotsAssigned > 0){
@@ -1335,6 +1477,7 @@ function execPlanBuild(tt, carrier, team, opts){
           if(realType === "smoke"){ lCrit++; lSmokeEta = Math.max(lSmokeEta, pickEv.arrivalImpact); }
           if(realType === "flash") lFlash = true;
           lSlots.push({
+            uid: "sl:" + epNum + ":" + (sl.idx != null ? sl.idx : lSlots.length) + ":" + (uId || realType) + ":" + pickB.id,
             type: realType, dest: sl.dest || "", lid: uId || null,
             owner: pickB.id, flightTicks: pickEv.flightT, growTicks: pickEv.growT,
             from: useFrom ? {x: useFrom.x, y: useFrom.y, z: useFrom.z} : null,
@@ -1378,7 +1521,7 @@ function execPlanBuild(tt, carrier, team, opts){
   var keepOldMulti = !!(assigned === 1 && aliveNonLurk >= 2 && tt.comboIntent && tt.comboIntent.site === tt.site && Array.isArray(tt.comboIntent.slots) && tt.comboIntent.slots.length >= 2 && tt.phase === "setup" && (!oldHasNonInstaSmoke || liveNonLurkSmokes > 0));
   var planComboId = keepOldMulti ? tt.comboIntent.comboId : best.combo.id;
   var planLabel = keepOldMulti ? tt.comboIntent.label : best.combo.label;
-  tt._execPlan = {key: key, site: tt.site, mode: best.mode || "exec", comboId: planComboId, label: planLabel, variant: best.variant, targetSlots: best.slots.length, slotsAssigned: assigned, critCount: critCount, slots: assignedSlots, builtAt: tick};
+  tt._execPlan = {key: key, site: tt.site, tacId: tt.tac ? tt.tac.id : null, mode: best.mode || "exec", comboId: planComboId, label: planLabel, variant: best.variant, targetSlots: best.slots.length, slotsAssigned: assigned, critCount: critCount, slots: assignedSlots, builtAt: tick};
   var prevIntent = (tt.comboIntent && tt.comboIntent.comboId === planComboId) ? tt.comboIntent : null;
   var prevSlots = (prevIntent && Array.isArray(prevIntent.slots)) ? prevIntent.slots : [];
   var wingConflict = function(list, ownerId, fromPt){

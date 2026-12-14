@@ -1733,19 +1733,37 @@
       {
         "id": "IDEA-002",
         "title": "Аудит текущих тактик и расширение пула розыгрышей (Mirage и Ancient)",
-        "status": "idea",
-        "substatus": "На очереди после просмотра раундов",
+        "status": "todo",
+        "substatus": "Аудит 7.5 даёт исходные данные. Расширение пула после стабилизации 7.1–7.8",
         "category": "Командный ИИ и тактики",
         "extraCategories": ["Гранаты и утилити"],
         "maps": ["Mirage", "Ancient"],
         "createdAt": "2026-12-11",
-        "updatedAt": "2026-12-11",
+        "updatedAt": "2026-12-14",
         "hasBlueprint": false,
         "summary": [
           "Провести предметную проверку уже существующего пула T_TACTICS и CT_SETUPS на Mirage и Ancient: выявить, какие тактики играются строго по замыслу, а какие срываются из-за маршрутов, слабых ролевых якорей или нехватки рабочих лайнапов.",
-          "По итогам аудита и просмотра ручных раундов на Mirage расширить пул недостающими про-розыгрышами CS2 (контактные выходы, перетяжки через контроль карты, поздние сплиты и вариативные агрессии CT)."
+          "Результаты read-only аудита 7.5 (5d615ff): каталог Mirage (18 T [A=12/B=6/mid=0], 8 CT, 149 T-комбо [A=106/B=37/mid=6] + 4 CT, 503 лайнапа) и Ancient (25 T [A=13/B=12/mid=0], 25 CT, 97 T-комбо [A=6/B=72/mid=19] + 10 CT, 498 лайнапов). Все 25 T|mid (6+19) и 5 CT|mid комбо не выбираются (0/5 естественных матчей; используются 0-2 одиночных mid-инсты за матч); на Mirage комбо A-выхода 'CT smoke + Sandwich molotov' ошибочно размечено site='mid'.",
+          "Контролируемый Full-buy стенд (matchNum 100..119, без _comboHist): Mirage — 18 уник. комбо на 320 выборов (execA_palaceexit/execA_tetris 20/20 при 103 одинаковых matched; execB_bapartment/splitB_bapartment 20/20 при 37 matched и уравнении split/exec); Ancient — 11 уник. комбо на 460 выборов (splitA/donutA 20/20, caveB/ctB 20/20, defA/splitA 20/20 — доминирует 1 комбо с запасом > comboJit=3.5). Все 149/149 T-комбо Mirage и 97/97 Ancient обрезаны экспортёром до [:6], naiCombosBy возвращает matched.concat(rest) без учёта этапа/маршрутов via/ролей/готовности; на пистолетках Ancient 6/6 A-стартов без комбо (все 6 T|A комбо уровня force/full).",
+          "По итогам проверки существующих тактик оценить ограничение [:6], исправить неверную разметку и связать подходящие комбо с фазами, ролями, маршрутами и временем. Считать отдельно доступные, выбранные, исполненные и обоснованно отменённые комбо.",
+          "Mid Control Default 1–3–1 на Mirage и Ancient. По одному игроку на A и B, трое в центре. Выбор продолжения по доступной команде информации — сплит A/B, смена темпа или возврат в дефолт. MID — фаза, конечный сайт пока открыт.",
+          "Проверить существующие варианты и дополнить пробелы. Contact A/B без ранней раскидки или с поздней поддержкой, быстрый контроль мида, поздний сплит, смена темпа, фейки, инициативы CT. При перепланировании сохранять совместимые назначения и обновлять исполнителей и таймер выхода в HUD.",
+          "Библиотека про-раундов с демкой, картой, турниром, раундом, командой, IGL, фазами, таймингами и комбо. Кандидаты для проверки — Магнолия, Линейка, фон мида, Vitality Change of Pace и Fast B Split, PARIVISION Fast Mid Control. Поздний G2 на Dust II и банан PARIVISION на Inferno оставить для соответствующих карт. Названия и трактовки проверить по записям.",
+          "Стиль капитана, включая затяжные раунды Virtus.pro и PARIVISION, учитывать через предпочтения по темпу, риску, экономике, свободе игроков и пересмотру плана. Разрешить повтор удачного плана. Использовать только доступный команде опыт без обязательной последовательности раундов."
         ],
         "holes": [
+          {
+            "severity": "warn",
+            "title": "Обрезка [:6] в экспортёре, 25 неиспользуемых mid-комбо и tier-отсечение пистолетных T|A Ancient",
+            "location": "tools/nades_ai/export_for_mapset.py:430 · engine/nades/lineups.js:42 · engine/nades/plan.js:699,746",
+            "description": "Все 149/149 T-комбо Mirage и 97/97 Ancient обрезаны до [:6] тактик; naiCombosBy(team, site) игнорирует 25 T|mid комбо (все тактики имеют site A/B) и возвращает matched.concat(rest); на Ancient на пистолетке 6/6 A-стартов получают fallback без комбо из-за отсутствия tier pistol/eco."
+          },
+          {
+            "severity": "warn",
+            "title": "Якорь может выдать поздний выход раньше плана",
+            "location": "engine/bot/brain-t-phases.js · defPick · Mirage №100 R3",
+            "description": "В старой трассе bfd1434 у T0 в 16086 был contact:hold, с 16203 назначен default:Tetris при setup и execTick 20456. На 5d615ff в 16086 ещё freeze. Сопоставить фазы, выбор пула при пустой безопасной выборке, обмен ролями, конечный якорь и весь маршрут. Отличать санкционированную инициативу от случайного раннего контакта. Не запрещать зоны по имени."
+          },
           {
             "severity": "warn",
             "title": "Риск «бумажных» тактик без проверенных гранат",
@@ -1760,7 +1778,9 @@
           }
         ],
         "reuse": [
-          "engine/team/tactics.js :: chooseTactic(), tIglReplan()",
+          "engine/team/tactics.js :: chooseTactic()",
+          "engine/team/igl.js :: tIglReplan() · teamTac.T · decisionGateTry · tSetSite · teamBumpEpoch · taskYieldAndSet",
+          "spawnEarlyK · routeContactWindow · comboIntent · execPlanBuild · EXU",
           "engine/nades/plan.js :: execPickInitialCombo(), teamNadePlan()",
           "engine/team/ct-setup.js :: CT_SETUPS, ctSpotPick()"
         ],
@@ -1769,16 +1789,23 @@
           "engine/team/igl.js",
           "engine/nades/plan.js",
           "data/maps/mirage/*",
-          "data/maps/ancient/*"
+          "data/maps/ancient/*",
+          "rebuild/v654-audit/match100/BLOCK7_5_NADE_LIFECYCLE_AUDIT.md"
         ],
         "checklist": [
-          { "id": "t1", "text": "Собрать замечания владельца после просмотра раундов на Mirage", "done": false },
+          { "id": "t1", "text": "Собрать замечания владельца после просмотра раундов на Mirage и зафиксировать факты аудита 7.5", "done": true },
           { "id": "t2", "text": "Замерить процент чистого исполнения и срывов по каждой текущей тактике T и расстановке CT", "done": false },
-          { "id": "t3", "text": "Сопоставить пул с актуальной про-метой CS2 (поиск референсов и таймингов)", "done": false },
-          { "id": "t4", "text": "Внедрить пакет новых тактик с проверенными комбо, маршрутами и регрессионными тестами", "done": false }
+          { "id": "anchors", "text": "Проверить якоря и пути в Default/Late, темп Rush, синхронизацию групп Split. Разделить исполнение Fake и реакцию соперника", "done": false },
+          { "id": "spawn", "text": "При одинаковых составе, закупке, плане и seed поменять свои спавны. Проследить возможность, выбор исполнителя, принятие или отмену инициативы и замещение его роли", "done": false },
+          { "id": "combos", "text": "По A/B/MID сопоставить импорт, допуск, выбор, назначение, замену, исполнение и отмену. Проверить fetch/lineup/plantspot, смену исполнителя, HUD и сброс EXU", "done": false },
+          { "id": "branches", "text": "Проверить разные продолжения Mid Control Default, смену темпа и пересмотр комбо даже без смены сайта", "done": false },
+          { "id": "t3", "text": "Сопоставить пул с про-метой CS2, проверить разметку всех 25 T|mid и доступность подходящих комбо", "done": false },
+          { "id": "t4", "text": "Внедрить пакет новых тактик и обновить привязку импортёра (без [:6]) с регрессионными тестами", "done": false },
+          { "id": "igl", "text": "Связать стиль IGL, анализ предыдущих раундов, допустимость повторов и адаптацию с существующим выбором плана без второго арбитра", "done": false },
+          { "id": "proof", "text": "Сопоставить до и после на полных матчах и в Scenario Lab. Проверить детерминизм, изоляцию знаний, конфликты задач и стоимость тика", "done": false }
         ],
-        "acceptance": "Каждая тактика пула на Mirage и Ancient подтверждает своё уникальное распределение зон, комбо гранат и адекватный процент доходов до сайта без системных срывов.",
-        "ownerNote": "Ожидает обратной связи после просмотра нескольких раундов на Mirage."
+        "acceptance": "Для каждого типа на обеих картах привести число выборов, исполнений, обоснованных изменений и технических срывов с примерами по тикам. Сопоставить зоны, фазы, комбо, достижение сайта, устаревшие задачи и HUD. Пропущенные варианты помечать как непроверенные. Качество решения оценивать отдельно от исхода раунда.",
+        "ownerNote": "Обновлено результатами read-only аудита Блока 7.5 (BLOCK7_5_NADE_LIFECYCLE_AUDIT.md)."
       },
       {
         "id": "DONE-001",
@@ -2188,7 +2215,7 @@
         "id": "BLOCK-7.1-7.8",
         "title": "Программа Блоков 7.1–7.8: фундаментальная стабилизация после ручной приёмки Матча №100 (bfd1434)",
         "status": "in_progress",
-        "substatus": "Блоки 7.2, 7.6, 7.3 и 7.4 (вкл. 7.4.1 и 7.4.2) завершены (35/35 тестов, 8/8 L0) — следующий Блок 7.5 (аудит и цикл раскидок)",
+        "substatus": "Блоки 7.2, 7.6, 7.3, 7.4 и 7.5 завершены (6/6 7.5 + 3/3 7.2 + 5/5 мутаций + 34/34 смежных, 8/8 L0) — read-only база Блока 7.7 снята",
         "category": "Командный ИИ и тактики",
         "extraCategories": ["Физика и движение", "Гранаты и утилити", "Восприятие и FoW", "Интерфейс и 3D", "Производительность"],
         "maps": ["Mirage", "Ancient"],
@@ -2200,7 +2227,8 @@
           "Блок 7.2 (завершён): внедрён единый taskYieldAndSet (AUD-009/010), исправлены sm.born (AUD-006) и zsPre.primary (AUD-015), кэширован rotateSpots, убраны 6 обходов t0===tick, conflicting снижен с 9 до 0 (17/17 PASS).",
           "Блок 7.6 (завершён): закрыт AUD-014 (navAt Z, computePortal dz, navFloorZ в paths/funnel), playerMotionTick/canWalkStepUp (stairsJumpsCount 329->12, flatClimbsNonGap=0, airStuck20=0, endingNewClimbs=0, conflicting=0), 3D floorCover, снят MATCH100_POST76_BASELINE.json (parity 42f77d1ad7d67b11). Проведена единая сверка AUD-001..023 + M0–M6 + АРХ-01..13; последующие этапы 8.0–8.2 закреплены в дорожной карте.",
           "Блок 7.3 (завершён): закрыты AUD-001..004, 007 (3D z + navSameFloorZ), 008 (инвариантность кэша, знаний и решений ботов на Mirage и Ancient), 011 (KnowledgeQuery), 012 (knowSetupRead), 013 (единый канал звука с z), 016 (удалены tSiteHist и RMEM.rush), REG-016A/B = 0; выполнен ZONE_THREAT_AND_MAP_CONTROL_AUDIT.md, 9 уточнений включены в Блок 7.4, аудит раскидок — в Блок 7.5, модули A–E — в Этапы 8.0–8.2.",
-          "Блок 7.4 + 7.4.1 + 7.4.2 (завершён): закрыты AUD-023, REG-016C/D/F/G/H, 9 уточнений аудита угроз, zone-aware freshThreatNear, разделение farNbrW/farNbrMax, а также в 7.4.2 — выбор nBest/nVal в nbrThreatInfo() по итоговым ослабленным весам, содержательные тесты closeK/freshThreatNear/nBest и единая методика diag_block7_4_look.js (7.3->7.4->7.4.1->7.4.2, полные матчи 120000t, побитовый детерминизм, стоимость +0.09%..+1.28%); на 7.4.2 unjustifiedFarSpill = 0.25% (Mirage) / 0.27% (Ancient), dupPairs600 2030->689 (Mirage), dupFreshOtherZone 344->0 / 80->1, контакты <=35° 89.54% / 93.94%; 35/35 тестов + 8/8 L0 PASS."
+          "Блок 7.4 + 7.4.1 + 7.4.2 (завершён): закрыты AUD-023, REG-016C/D/F/G/H, 9 уточнений аудита угроз, zone-aware freshThreatNear, разделение farNbrW/farNbrMax, а также в 7.4.2 — выбор nBest/nVal в nbrThreatInfo() по итоговым ослабленным весам, содержательные тесты closeK/freshThreatNear/nBest и единая методика diag_block7_4_look.js (7.3->7.4->7.4.1->7.4.2, полные матчи 120000t, побитовый детерминизм, стоимость +0.09%..+1.28%); на 7.4.2 unjustifiedFarSpill = 0.25% (Mirage) / 0.27% (Ancient), dupPairs600 2030->689 (Mirage), dupFreshOtherZone 344->0 / 80->1, контакты <=35° 89.54% / 93.94%; 35/35 тестов + 8/8 L0 PASS.",
+          "Блок 7.5 (завершён): закрыты сброс EXU в resetRound() (AUD-005 ч.2, freezeExuLeaks 11/11->0/13 и 33/33->0/35), бесшовная замена альт-лайнапа REG-016E (altFalseFails 16->0, 3 натур. замены), односайтовый tIglReplan (sameSiteReplanDrops=0, защита _comboHist), арбитраж plantspot/fetch vs lineup:exec + smokeEdgeRestore REG-016F=0 (maxConflict 735->8т), предпроверка пост-плант смока до assignNade (ppSmokeFails 9->0, ppSmokeDeclined=1) и read-only HUD «Раскидка» (_execHud, M:SS); 9/9 (7.2+7.5) + 5/5 мутаций + 34/34 смежных (1 skip) + 8/8 L0 PASS, parityMatch=true (-0.94%), Playwright HUD Mirage/Ancient + read-only baseline Блока 7.7."
         ],
         "holes": [
           {
@@ -2253,6 +2281,13 @@
           "rebuild/v654-audit/match100/BLOCK7_4_2_CMP_7_4_1.json",
           "rebuild/v654-audit/match100/BLOCK7_4_2_CMP_7_4_2.json",
           "rebuild/v654-audit/match100/BLOCK7_4_2_FULLMATCH.json",
+          "rebuild/v654-audit/match100/BLOCK7_5_NADE_LIFECYCLE_AUDIT.md",
+          "rebuild/v654-audit/match100/BLOCK7_5_AFTER_5WIN.json",
+          "rebuild/v654-audit/match100/BLOCK7_5_AFTER_FULLMATCH.json",
+          "rebuild/v654-audit/match100/BLOCK7_5_AFTER_EXTRA_SEEDS.json",
+          "rebuild/v654-audit/match100/BLOCK7_5_HUD_PROOF.json",
+          "rebuild/v654-audit/match100/BLOCK7_5_IMPLEMENTATION_REPORT.md",
+          "rebuild/v654-audit/match100/BLOCK7_7_PERF_READONLY_BASELINE.md",
           "rebuild/v654-audit/match100/MATCH100_IMPLEMENTATION_PLAN.md"
         ],
         "checklist": [
@@ -2261,7 +2296,7 @@
           { "id": "b76", "text": "Блок 7.6: Физика, лестницы, ящики, Z-порталы AUD-014 + пост-7.6 база (stairsJumps: 329->12, airStuck20: 0, 17/17 PASS)", "done": true },
           { "id": "b73", "text": "Блок 7.3 (M1+M2): 7 шаблонов войса, зона смерти, FoW AUD-001..004/008/016, Z-знания AUD-007, KnowledgeQuery AUD-011/012/013 + аудит угроз зон", "done": true },
           { "id": "b74", "text": "Блок 7.4: Взгляд AUD-023, weakPlan/look-debug, b._visFacing, сброс _ld* (AUD-005 ч.1) + 9 уточнений аудита угроз зон (достижимость/присутствие/прогноз, 3D bzWalk, LOOK.claim)", "done": true },
-          { "id": "b75", "text": "Блок 7.5: Аудит жизненного цикла командных раскидок (эпизоды 6961..28184, счётчики POST76), сброс EXU (AUD-005 ч.2), замена лайнапа, plantspot vs lineup:exec, таймер выхода и HUD", "done": false },
+          { "id": "b75", "text": "Блок 7.5: Жизненный цикл раскидок, сброс EXU (AUD-005 ч.2, REG-016C), REG-016E=0, tIglReplan, plantspot/fetch/REG-016F=0, пост-плант смок и HUD M:SS (6/6 + 5/5 мутаций + Playwright)", "done": true },
           { "id": "b77", "text": "Блок 7.7 (M6): Оптимизация производительности (AUD-021 + асинхронный d3BuildShadow) и 1% Low FPS", "done": false },
           { "id": "b78", "text": "Блок 7.8: Консолидация памяти/кода (AUD-017/019/020/022, АРХ-01/12), REG-016A..H и повторная приёмка", "done": false },
           { "id": "e80", "text": "Этап 8.0 (M3-ext): Единый декларативный Intent Arbiter (IntentProposal, order-invariance, handoff, снятие _locks) + Модули C/E ядро", "done": false },

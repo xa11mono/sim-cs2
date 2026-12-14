@@ -519,3 +519,26 @@
   - Последовательный (без параллельной нагрузки) замер `6000t`, `LOOKDBG=false`: `Mirage#100` `7.4.1 = 6.9626 мс/тик` → `7.4.2 = 7.0516 мс/тик` (`+1.28%`); `Ancient#120` `9.2282` → `9.2361 мс/тик` (`+0.09%`).
   - Побитовый детерминизм `7.4.2`: `Mirage#100` `70cf9a9003d4ea94 == 70cf9a9003d4ea94`, `Ancient#120` `87588db3bae45482 == 87588db3bae45482` (`PASS`).
   - Верификация: `v654_block7_4_look_threat` (**`8/8 PASS`**) + 6 смежных сьютов (**`27/27 PASS`**, итог **`35/35 PASS`**), `node tools/sim.js check` (`EXIT 0`), `node tools/sim.js l0` (**`8/8 PASS`**), `python tools/dev/build_manifest.py --check --save-audit` (`status: "ok"`, `MK_BUILD_SHA: 57027fbc8facaea67d4a607cf57624a51d3918a0eaaea4cb29bd5dd8b3ed69ea`).
+
+---
+
+## 14. Итоги Блока 7.5 — жизненный цикл раскидок, `EXU`, арбитраж задач и read-only база Блока 7.7
+
+### 14.1. Реализация Блока 7.5 (`BLOCK7_5_IMPLEMENTATION_REPORT.md`)
+
+- **Закрытые дефекты:**
+  - `REG-016C` ч.2 (`AUD-005` ч.2): добавлен `exuRoundReset()` в `engine/nades/exec-sync.js` (вызывается из `resetNades()` в `engine/nades/decide.js`), `exuReadOnly()` и поддержка восстановления снимка (`mkSnapshot`/`mkRestore`). Утечки `EXU` во freeze R2+ снижены с **`11/11` (`5win`) / `33/33` (`fullmatch`) до `0/13` и `0/35`**.
+  - `REG-016E` (ложные срывы альтернативного лайнапа): реализованы `exuNoteAltReplace()` и режим `replaceCurrent` в `assignNadeDo()` (`engine/nades/throw-checks.js`) перед `nadeTaskEnd`. Ложные срывы `"замена на альтернативный лайнап"` снижены с **`2` (`5win`) / `16` (`fullmatch`) до `0` и `0`** (при `3` натуральных заменах в `fullmatch`).
+  - Односайтовый `tIglReplan`: в `engine/nades/plan.js` и `engine/team/igl.js` добавлен `execReconcileSameSiteTactic()` с проверкой совместимости, сохранением уже брошенных/готовых слотов и явной отменой несовместимых (`sameSiteReplanDrops = 0` при `7` переключениях в `fullmatch`). Дополнительно в `engine/team/tactics.js` (`mergeCnt`) и `plan.js` (`execPickInitialCombo`) устранено повреждение массива `_comboHist` между матчами (`TypeError: cHist.filter`).
+  - Арбитраж `plantspot`/`fetch` vs `lineup:exec` и `REG-016F`: удержание старта планта в `execRoleReady` (`engine/bot/brain-t-phases.js`) при активной командной гранате и `!plantUrgent`, мгновенная передача/снятие отложенной задачи в `updateNadeTask1()`, а также перенос восстановления `smokeWait` (`smokeEdgeRestore` в `engine/team/endgame.js` + `engine/bot/contact.js`) после `tBrain(); ctBrain();`. Затяжные конфликты снижены с **`503` / `735` тиков до `1` / `8` тиков** (`REG-016F = 0`).
+  - Пост-плант смоки: предпроверка тактической надобности и точной 3D-геометрии (`postplantSmokeFeasible()` в `engine/nades/decide.js` до `assignNade`) + исключение `T.pp.*` из `exuIsExec()`. Провалы пост-плант смоков `"навесом не ложится"` снижены с **`6` (`5win`) / `9` (`fullmatch`) до `0`**.
+  - HUD «Раскидка»: снимок `teamTac.T._execHud` (`exuBuildHudSnapshot`) + строго read-only UI в `view/hud/killfeed.js` и `view/page/style.html` с расчётным таймером формата `M:SS`, динамическим обновлением при задержке/смене плана и отображением слотов при пустом `ep.slots`.
+
+- **Верификация Блока 7.5:**
+  - `node tools/tests/v654_block7_5_nade_lifecycle.test.js` (`6/6 PASS`: `T1..T6`), `v654_block7_2_arbiter.test.js` (`3/3 PASS`, `REG-016F = 0`), `tools/dev/verify_block7_5_mutations.js` (`5/5 KILLED`), смежные сьюты (`34 PASS`, `0 FAIL`, `1 SKIP` оффлайн `?worker=0`), `node tools/sim.js check` (`0` ошибок), `build_manifest.py --check --save-audit` (`ok` по 7 артефактам), `node tools/sim.js l0` (`8/8 PASS`), `parityMatch: true` (`simEvOn` оверхед `-0.94%`), Playwright HUD Proof (`Mirage`/`Ancient`, `BLOCK7_5_HUD_PROOF.json`).
+  - Артефакты: `BLOCK7_5_BASELINE_5WIN.json`, `BLOCK7_5_AFTER_5WIN.json`, `BLOCK7_5_BASELINE_FULLMATCH.json`, `BLOCK7_5_AFTER_FULLMATCH.json`, `BLOCK7_5_AFTER_EXTRA_SEEDS.json`, `BLOCK7_5_HUD_PROOF.json`, `BLOCK7_5_IMPLEMENTATION_REPORT.md`.
+
+### 14.2. Read-Only базовый замер Блока 7.7 (`BLOCK7_7_PERF_READONLY_BASELINE.md`)
+
+- **Node (`18000` т, `seed=120`):** Mirage `avg 4.243 мс`, `p99 17.49 мс`, `max 117.388 мс`, `mkSnapshot 110.17 мс`; Ancient `avg 3.958 мс`, `p99 15.769 мс`, `max 124.076 мс`, `mkSnapshot 62.662 мс`; `airStuck20 = 0`, `stuck64 = 0`, `errs = 0`.
+- **Browser & WebGL Probe:** дефолтный headless запускает программный `SwiftShader` (`worker-3d` `3.9–4.9 avg FPS`, `max 10149.6 мс`), с `--use-angle=d3d11 --ignore-gpu-blocklist` (`NVIDIA GeForce RTX 3070`) — `67.4` (Mirage) и `70.8 avg FPS` (Ancient), `1% Low 53.7 / 59.5 FPS`, `over50 = 0`. Цели для работы в 7.7: `main-2d` (`low01Fps 7.1–8.0`, `maxWorkMs 108 мс`), `staleTickPct 16.5%–19.9%` в Worker-режимах, пики `tBrainMs`/`ctBrainMs`/`buildWaypointPath`/`hasLOS` и асинхронный `d3BuildShadow()`.

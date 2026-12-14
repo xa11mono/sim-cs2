@@ -216,8 +216,8 @@ function assignNadeDo(b, type, target, why, opts){
   }
   var luOwnGrp = (opts.skipPlanOwner && opts.luL && opts.luL.grp) ? opts.luL.grp : (opts.source === "insta" ? "insta" : ((opts.source === "combo" || opts.source === "reassign" || (opts.source === "nades_ai" && npm === "exec") || opts.source === "exec_improv" || (opts.bkey && /^T\.exec\./.test(opts.bkey))) ? "*" : null));
   if(!npCanUse(b, type, npm, luZ, luOwnGrp)){ nadeFail("plan", npWhyNot(b, type)); return {ok: false, why: NADE_FAIL}; }
-  var queueMode = false, preemptMode = false;
-  if(b.nadeTask){
+  var queueMode = false, preemptMode = false, replaceMode = !!(opts.replaceCurrent && b.nadeTask);
+  if(b.nadeTask && !replaceMode){
     if(opts.preempt && !b.nadeTask.exec && b.nadeTask.source !== "insta"){
       preemptMode = true;
     } else if(opts.allowQueue && opts.lineup && b.nadeTask.lineup && (b.nadeQueue || []).length < (opts.maxQueue || 4)){
@@ -282,6 +282,9 @@ function assignNadeDo(b, type, target, why, opts){
     planEpoch: epVal,
     plannedAt: opts.plannedAt != null ? opts.plannedAt : tick,
     boughtAt: boughtAtVal,
+    _altTries: opts._altTries || 0,
+    _triedLuIds: opts._triedLuIds || null,
+    origLuId: opts.origLuId || null,
     goal: inferNadeGoal(type, why, opts),
     source: opts.source || (opts.comboId ? "combo" : (opts.bkey ? "team_tac" : (opts.lineup ? "lineup" : "tactical")))
   };
@@ -365,7 +368,7 @@ function updateNadeTasks(){
   bots.forEach(function(b){
     // (тактика 30.10) граната выхода T снята без броска — почему (NADE_FAIL последней попытки): для журнала 366
     var t0 = b.nadeTask; nadeFail(null); updateNadeTask1(b);
-    if(t0 && t0.exu != null && b.nadeTask !== t0 && t0.exuThrown !== true) exuTaskGone(t0, b);
+    if(t0 && t0.exu != null && b.nadeTask !== t0 && t0.exuThrown !== true && !(b.nadeTask && b.nadeTask.exu === t0.exu)) exuTaskGone(t0, b);
   });
 }
 // (v492) лайнап стоя — из точки броска: «дошёл» ближе LU_AT (9 px; v498 — 24 px, откачено в v499); застрял — не дальше RUN_NEAR (60 ед. —
@@ -619,6 +622,30 @@ function updateNadeTask1(b){
         }
         var fromPt3 = {x: t.from.x, y: t.from.y, z: fromZ != null ? fromZ : t.from.z};
         var lu = canReachLu && setPost(b, fromPt3, {x:t.x, y:t.y}, true, taskTag).ok;
+        var curTBl = (typeof taskAlive === "function" && taskAlive(b)) ? b._task : null;
+        var curTagBl = curTBl ? String(curTBl.tag || "") : (b.post && b.post.tag ? String(b.post.tag) : "");
+        var curLvBl = curTBl ? curTBl.lv : (curTagBl && typeof taskLevel === "function" ? taskLevel(curTagBl) : 0);
+        if(!lu){
+          if(b.planting || /^(plantspot|flee|save|defuse|stopplant|antidefuse)$/.test(curTagBl)){
+            nadeTaskEnd(b, "перебито задачей " + (b.planting ? "planting" : curTagBl), 0, false); return;
+          }
+          if(/^fetch/.test(curTagBl)){
+            t._blkSince = t._blkSince || tick;
+            if(tick - t._blkSince >= 8 || dFrom > 140){
+              nadeTaskEnd(b, "перебито задачей fetch", 0, false); return;
+            }
+          } else if(!/^(contact|repos|utilWait|utilHold|smokeLine|bombWait|stage|route:|lineup)/.test(curTagBl) &&
+                    typeof taskLevel === "function" && curLvBl >= taskLevel(taskTag)){
+            t._blkSince = t._blkSince || tick;
+            if(tick - t._blkSince >= 24){
+              nadeTaskEnd(b, "перебито задачей " + curTagBl, 0, false); return;
+            }
+          } else if(!/^(contact|repos)/.test(curTagBl)){
+            t._blkSince = null;
+          }
+        } else {
+          t._blkSince = null;
+        }
         var combatInter = !!(b.post && /^(contact|repos)/.test(String(b.post.tag)));
         if(!lu && combatInter){
           t._intSince = t._intSince || tick;
@@ -731,30 +758,50 @@ function updateNadeTask1(b){
       // (v583a, Д27, прогоны 282–285: смок выхода «Cross» — 11 отказов «не долетит» в 15–39 ед. от точки броска) бросок не из самой точки лайнапа
       // (задача важнее не пускала дойти — бросок «отсюда», LU_NEAR) не долетел — задание не снимается: дойдёт до точки и кинет оттуда (срок — прежний)
       if(here && !t.gen && b.nadeTask === t && nadeFailIs("geo")){ t._nearFail = 1; return; }
-      if(!here && !t.gen && b.nadeTask === t && nadeFailIs("geo") && !t._spotTried){
-        t._spotTried = 1;
-        var altG = typeof naiSafeAltLineup === "function" ? naiSafeAltLineup(b, b.team, t.site || (teamTac[b.team] && teamTac[b.team].site), t.npm || "exec", t.type, {x: t.x, y: t.y, z: t.z}, t.luId ? (function(){ var u={}; u[t.luId]=1; return u; })() : null) : null;
+      if(!here && !t.gen && b.nadeTask === t && nadeFailIs("geo") && (t._altTries || 0) < 2){
+        var altTries = t._altTries || 0;
+        var triedMap = Object.assign({}, t._triedLuIds || {});
+        if(t.luId) triedMap[t.luId] = 1;
+        var altG = typeof naiSafeAltLineup === "function" ? naiSafeAltLineup(b, b.team, t.site || (teamTac[b.team] && teamTac[b.team].site), t.npm || "exec", t.type, {x: t.x, y: t.y, z: t.z}, triedMap) : null;
+        var rAlt = null;
         if(altG && altG.from && DM.hypot(altG.from.x - b.x, altG.from.y - b.y) <= 220){
           var svOpt = {
             lineup: true, from: altG.from, until: Math.max(t.until || (tick + 6*TICK_HZ), tick + 6*TICK_HZ),
-            exec: !!t.exec, npm: t.npm, site: t.site, comboId: t.comboId, planEpoch: t.planEpoch,
+            notBefore: t.notBefore || 0,
+            exec: !!t.exec, npm: t.npm, bkey: t.bkey, site: t.site, comboId: t.comboId, planEpoch: t.planEpoch,
+            exu: t.exu, peekFor: t.peekFor, plannedAt: t.plannedAt, boughtAt: t.boughtAt,
             luId: altG.naiId || altG.id || t.luId, posTolPx: altG.posTolPx || t.posTolPx,
             aimYaw: altG.aim && altG.aim.yaw != null ? altG.aim.yaw : null,
             aimPitch: altG.aim && altG.aim.pitch != null ? altG.aim.pitch : null,
-            aimDuck: !!(altG.aim && altG.aim.duck), skipSelfWhy: true, skipRouteCheck: true,
+            aimDuck: !!(altG.aim && altG.aim.duck), naiRunup: altG.runup || null,
+            tag: t.tag, skipSelfWhy: true, skipRouteCheck: true, skipDupCheck: true,
+            replaceCurrent: true, _altTries: altTries + 1, _triedLuIds: triedMap,
+            origLuId: t.origLuId || t.luId || null,
             source: t.source || "nades_ai", goal: t.goal
           };
-          nadeTaskEnd(b, "замена на альтернативный лайнап", 0, true);
-          var rAlt = assignNade(b, t.type, altG.to, t.why, svOpt);
-          if(rAlt && rAlt.ok) return;
-          var rAltPost = taskYieldAndSet(b, t.from, {x:t.x, y:t.y}, true, t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup"), { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] });
-          if(!rAltPost || !rAltPost.ok){ nadeTaskEnd(b, "не дойти до точки броска", 1); return; }
-          t.waitForAim = tick;
-          return;
+          rAlt = assignNade(b, t.type, altG.to, t.why, svOpt);
+          if(rAlt && rAlt.ok){
+            if(t.luId && typeof luBadMark === "function") luBadMark(t.luId);
+            if(typeof exuNoteAltReplace === "function") exuNoteAltReplace(t, b, b.nadeTask, altG);
+            var altTag = b.nadeTask.tag || ((b.nadeTask.exec || b.nadeTask.comboId || b.nadeTask.bkey) ? "lineup:exec" : "lineup");
+            var rAltPost = taskYieldAndSet(b, b.nadeTask.from, altG.to, true, altTag, { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] });
+            if(!rAltPost || !rAltPost.ok){ nadeTaskEnd(b, "не дойти до альтернативного лайнапа", 1); return; }
+            var newAltT = b.nadeTask;
+            if(newAltT) newAltT.waitForAim = tick;
+            return;
+          }
         }
-        var rSp = setPost(b, t.from, {x:t.x, y:t.y}, true, t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup"));
-        if(!rSp || !rSp.ok){ nadeTaskEnd(b, "не дойти до точки броска", 1); return; }
-        t.waitForAim = tick;
+        if(!t._origRetry && t.from && DM.hypot(t.from.x - b.baseX, t.from.y - b.baseY) > 3){
+          var origTag = t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup");
+          var rSp = taskYieldAndSet(b, t.from, {x:t.x, y:t.y}, true, origTag, { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] });
+          if(rSp && rSp.ok){
+            t._origRetry = 1;
+            t.waitForAim = tick;
+            return;
+          }
+        }
+        if(t.luId && typeof luBadMark === "function") luBadMark(t.luId);
+        nadeTaskEnd(b, (altG && rAlt && !rAlt.ok) ? ("альтернативный лайнап отклонён: " + (rAlt.why || "недоступен")) : "не ложится с точки лайнапа", 1);
         return;
       }
       if(!here && !t.gen && b.nadeTask === t && nadeFailIs("geo") && t.luId && typeof luBadMark === "function") luBadMark(t.luId);

@@ -369,16 +369,31 @@ function nadeBrains(){
     if(smr && !nadeFlags.retakeSmoke && retakeCutUseful() && assignNade(smr, "smoke", smTgtD, "отрезать угрозу T", {bkey:"CT.retake.smoke."+BPr.site, npm:"retake", goal:"retake"}).ok) nadeFlags.retakeSmoke = true;
   }
 }
+function postplantSmokeFeasible(smb, ptSm){
+  if(!smb || !ptSm || !smb.nades || (smb.nades.smoke || 0) <= 0) return false;
+  if(typeof nadeFailedHere === "function" && nadeFailedHere(smb, "smoke", ptSm.x, ptSm.y)) return false;
+  var zB = smb.z != null ? smb.z : visFloorAt(smb.x, smb.y);
+  var zT = ptSm.z != null ? ptSm.z : visFloorAt(ptSm.x, ptSm.y, zB);
+  if(typeof hasLOS === "function" && hasLOS(smb.x, smb.y, ptSm.x, ptSm.y, zB, zT)) return true;
+  if(typeof nadeTallWall === "function" && nadeTallWall(smb.x, smb.y, ptSm.x, ptSm.y, "smoke")) return false;
+  if(typeof m3 === "function" && m3() && typeof nadeSolve === "function"){
+    var guessP = typeof nadeGuess === "function" ? nadeGuess("smoke", smb.x, smb.y, zB, ptSm.x, ptSm.y, !!smb.crouching, false, zT, null) : null;
+    var solP = nadeSolve("smoke", smb.x, smb.y, zB, ptSm.x, ptSm.y, !!smb.crouching, false, guessP, null, zT);
+    var limP = typeof nadeAimLimit === "function" ? nadeAimLimit("smoke", false) : NADE.smoke.radius;
+    if(!solP || solP.levelOk === false || solP.e3 > limP) return false;
+  }
+  return true;
+}
 function tPostplantImprovSmoke(ts){
   if(!ts || !ts.length || typeof bombKnownFor !== "function") return;
   var BKt = bombKnownFor(ts[0]);
   if(!BKt || BKt.state !== "planted" || !BKt.site) return;
-  if((nadeFlags.ppSmoke && tick - nadeFlags.ppSmoke <= 16*TICK_HZ) || (nadeFlags.ppSmokeTry && tick - nadeFlags.ppSmokeTry < 16) || aliveCount("CT") <= 0) return;
+  if((nadeFlags.ppSmoke && tick - nadeFlags.ppSmoke <= 16*TICK_HZ) || (nadeFlags.ppSmokeTry && tick < nadeFlags.ppSmokeTry) || aliveCount("CT") <= 0) return;
   if(bombTimeLeftTicks() <= 8*TICK_HZ || tick - (BKt.plantTick || 0) < 1.5*TICK_HZ) return;
   var fleeKey = roundNum + ":" + BKt.plantTick;
   var smTs = ts.filter(function(b){ return b.alive && !b.nadeTask && !b._sawEnemy && !(b._flee && b._flee.active === fleeKey) && b.nades && b.nades.smoke > 0; });
   if(!smTs.length) return;
-  nadeFlags.ppSmokeTry = tick;
+  nadeFlags.ppSmokeTry = tick + 16;
   var bRef = {x: BKt.x, y: BKt.y}, ppCands = [];
   if(typeof threatEntrances === "function"){
     threatEntrances("T", bRef, 650).forEach(function(E){
@@ -389,6 +404,7 @@ function tPostplantImprovSmoke(ts){
     });
   }
   ppCands.sort(function(a, c){ return c.w - a.w; });
+  var hadInfeasible = false;
   for(var ci = 0; ci < ppCands.length; ci++){
     var ptSm = ppCands[ci];
     if(smokeCovered(ptSm.x, ptSm.y, "T", ptSm.z)) continue;
@@ -396,12 +412,19 @@ function tPostplantImprovSmoke(ts){
     for(var bi = 0; bi < smTs.length; bi++){
       var smb = smTs[bi], dB = DM.hypot(ptSm.x - smb.x, ptSm.y - smb.y);
       if(dB < 110 || dB > NADE_THROW_RANGE * 0.9) continue;
+      if(!postplantSmokeFeasible(smb, ptSm)){
+        hadInfeasible = true;
+        dlog(smb, "граната", "пост-плант смок отклонён до назначения: не ложится с позиции");
+        nadeFlags.ppSmokeDeclined = (nadeFlags.ppSmokeDeclined || 0) + 1;
+        continue;
+      }
       if(assignNade(smb, "smoke", ptSm, "пост-плант: отрезать подход CT", {bkey: "T.pp.smoke." + BKt.site, now: true, here: true, until: tick + 4*TICK_HZ, goal: "postplant_delay"}).ok){
         nadeFlags.ppSmoke = tick;
         return;
       }
     }
   }
+  if(hadInfeasible) nadeFlags.ppSmokeTry = tick + 48;
 }
 // смок "отрезать вход T" на ретейке нужен, только если кто-то из T может
 // прийти на подмогу снаружи; если все T по инфе уже на сайте — смок пустой
@@ -432,6 +455,7 @@ function nadeCancel(b, why){ nadeTaskEnd(b, why, 1, true); b._nadeWhy = why; }
 function resetNades(){
   nadesInAir.length = 0; smokes.length = 0; fires.length = 0; nadeFx.length = 0; nadeFlagsReset(); groundWeapons.length = 0; groundItems.length = 0;
   comboCdReset(); planRoundReset(); if(typeof nadeSolveRoundReset === "function") nadeSolveRoundReset();
+  if(typeof exuRoundReset === "function") exuRoundReset();
   bots.forEach(function(b){ routeDrop(b); b.nadeTask = null; nadeSetNadeQueue(b, null); damageSetBlindUntil(b, 0); nadeSetThrowUntil(b, 0); b._fireAcc = 0; damageSetFireIn(b, null); b._nadeCd = 0; b._nadeUseT = 0; b._retreatNade = 0; smokeReactRoundReset(b); selfNadeRoundReset(b); if(!b.nades) nadeSetNades(b, emptyNades()); });
 }
 

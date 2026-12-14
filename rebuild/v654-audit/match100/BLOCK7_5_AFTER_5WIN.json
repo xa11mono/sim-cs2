@@ -1,0 +1,4343 @@
+{
+  "meta": {
+    "tool": "tools/dev/diag_block7_5_nades.js",
+    "mode": "5win",
+    "gitSha": "5d615ff",
+    "buildSha": null,
+    "coreDir": "dist",
+    "timestamp": "2026-12-14T03:38:58.332Z",
+    "specs": [
+      {
+        "map": "mirage",
+        "seed": 100,
+        "ticks": 30500
+      },
+      {
+        "map": "mirage",
+        "seed": 77,
+        "ticks": 15000
+      },
+      {
+        "map": "mirage",
+        "seed": 120,
+        "ticks": 15000
+      },
+      {
+        "map": "ancient",
+        "seed": 120,
+        "ticks": 20000
+      },
+      {
+        "map": "ancient",
+        "seed": 77,
+        "ticks": 15000
+      }
+    ]
+  },
+  "totals": {
+    "windows": 5,
+    "completedRounds": 13,
+    "throwNadeCalls": 468,
+    "throwNadeOk": 119,
+    "detonations": 115,
+    "exuItemsTotal": 36,
+    "exuByFinalState": {
+      "failed": 13,
+      "ready": 9,
+      "flying": 1,
+      "void": 11,
+      "assigned": 2
+    },
+    "failEventsTotal": 21,
+    "finalFailedItems": 13,
+    "failClassCounts": {
+      "game": 4,
+      "tech": 1,
+      "plan": 0,
+      "other": 8
+    },
+    "freezeExuLeaks": 0,
+    "freezeR2PlusTransitions": 13,
+    "altFalseFails": 0,
+    "altReplaceEvents": 0,
+    "sameSiteSwitchCount": 2,
+    "sameSiteReplanDrops": 0,
+    "conflictEpisodesCount": 1,
+    "conflictMaxLenTicks": 1,
+    "ppSmokeAttempts": 0,
+    "ppSmokeOk": 0,
+    "ppSmokeFails": 0,
+    "ppSmokeDeclined": 0,
+    "combosTotal": 27,
+    "combosByOutcome": {
+      "not_started": 14,
+      "partial": 6,
+      "incomplete": 4,
+      "full": 3
+    }
+  },
+  "runs": [
+    {
+      "map": "mirage",
+      "seed": 100,
+      "maxTicks": 30500,
+      "executedTicks": 30500,
+      "endTick": 30500,
+      "finishedMatch": false,
+      "stoppedByCap": false,
+      "score": {
+        "CT": 0,
+        "T": 4
+      },
+      "roundsTotal": 5,
+      "completedRounds": 4,
+      "rounds": [
+        {
+          "round": 1,
+          "completed": true,
+          "winner": "T",
+          "reason": "elim",
+          "startTick": 0,
+          "endTick": 4268,
+          "siteInitial": "B",
+          "tacInitial": "rushB",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 2,
+          "completed": true,
+          "winner": "T",
+          "reason": "elim",
+          "startTick": 4588,
+          "endTick": 11024,
+          "siteInitial": "B",
+          "tacInitial": "defB_bapartment",
+          "tacSwitches": [
+            {
+              "round": 2,
+              "tick": 8108,
+              "site": "B",
+              "sameSite": true,
+              "oldTac": "defB_bapartment",
+              "newTac": "splitB_bapartment",
+              "oldStyle": "default",
+              "newStyle": "split",
+              "dropObserved": false,
+              "liveExuAtSwitch": 0,
+              "epSlotsAfter16": 0,
+              "liveExuAfter16": 0
+            }
+          ],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 3,
+          "completed": true,
+          "winner": "T",
+          "reason": "elim",
+          "startTick": 11344,
+          "endTick": 18650,
+          "siteInitial": "A",
+          "tacInitial": "splitA_tetris2",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 4,
+          "completed": true,
+          "winner": "T",
+          "reason": "bomb",
+          "startTick": 18970,
+          "endTick": 29617,
+          "siteInitial": "A",
+          "tacInitial": "splitA_cross2",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 5,
+          "completed": false,
+          "winner": null,
+          "reason": null,
+          "startTick": 29937,
+          "endTick": null,
+          "siteInitial": "B",
+          "tacInitial": "defB_bapartment",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        }
+      ],
+      "stats": {
+        "throwNadeCalls": 199,
+        "throwNadeOk": 24,
+        "throwByType": {
+          "he": 1,
+          "smoke": 11,
+          "flash": 8,
+          "molly": 2,
+          "inc": 2
+        },
+        "detonations": 24,
+        "detByType": {
+          "he": 1,
+          "smoke": 11,
+          "flash": 8,
+          "molly": 2,
+          "inc": 2
+        },
+        "voices": 318,
+        "kills": 26,
+        "exuEvTotal": 74,
+        "exuEvByKind": {
+          "dropped_on_death": 20,
+          "lost_on_death": 16,
+          "assign": 9,
+          "wait": 2,
+          "ready_throw": 7,
+          "fail": 5,
+          "drop": 5,
+          "throw": 4,
+          "ready": 4,
+          "det": 2
+        },
+        "failEventsTotal": 5,
+        "failEventReasons": {
+          "альтернативный лайнап отклонён: отсюда уже не долетела": 2,
+          "свой в зоне гранаты": 1,
+          "задание снято": 1,
+          "перебито задачей plantspot": 1
+        },
+        "reassignEvents": 0,
+        "altReplaceEvents": 0,
+        "cancelEvents": 0,
+        "voidEvents": 0,
+        "dropEvents": 5,
+        "altLineupNoteEnds": 0,
+        "ppAttempts": 0,
+        "ppOk": 0,
+        "ppFails": [],
+        "ppSnapshots": []
+      },
+      "ppSmokeDeclinedTotal": 0,
+      "freezeChecks": [
+        {
+          "round": 2,
+          "tick": 4588,
+          "roundState": "freeze",
+          "exuKey": "100:2",
+          "expectedKey": "100:2",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        },
+        {
+          "round": 3,
+          "tick": 11344,
+          "roundState": "freeze",
+          "exuKey": "100:3",
+          "expectedKey": "100:3",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        },
+        {
+          "round": 4,
+          "tick": 18970,
+          "roundState": "freeze",
+          "exuKey": "100:4",
+          "expectedKey": "100:4",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        },
+        {
+          "round": 5,
+          "tick": 29937,
+          "roundState": "freeze",
+          "exuKey": "100:5",
+          "expectedKey": "100:5",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        }
+      ],
+      "freezeExuLeaks": 0,
+      "exuItems": [
+        {
+          "key": "2:1",
+          "round": 2,
+          "id": 1,
+          "gid": "G-100-2-1",
+          "site": "B",
+          "type": "smoke",
+          "why": "комбо «B Exec: 2 smokes, Arches + GeT_RiGhT» → B Short",
+          "comboId": "nai_combo:mirage:t:dbfb9623c43b790e5386c709730490b7edee1eff09aa011f43139781ea628451",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T1",
+          "ownerFinal": "T1",
+          "createdTick": 8150,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "goneWhy": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "transitions": [
+            {
+              "t": 8150,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T1",
+              "luId": "nai:mirage:t:smoke:6ac6e1e5fd62fa3edd2b0c50"
+            },
+            {
+              "t": 8388,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T1",
+              "luId": "nai:mirage:t:smoke:6ac6e1e5fd62fa3edd2b0c50",
+              "why": null
+            },
+            {
+              "t": 8414,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T1",
+              "luId": "nai:mirage:t:smoke:6ac6e1e5fd62fa3edd2b0c50",
+              "why": "альтернативный лайнап отклонён: отсюда уже не долетела"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "альтернативный лайнап отклонён: отсюда уже не долетела"
+          ]
+        },
+        {
+          "key": "2:2",
+          "round": 2,
+          "id": 2,
+          "gid": "G-100-2-2",
+          "site": "B",
+          "type": "smoke",
+          "why": "комбо «B Exec: 2 smokes, Arches + GeT_RiGhT» → Market Window",
+          "comboId": "nai_combo:mirage:t:dbfb9623c43b790e5386c709730490b7edee1eff09aa011f43139781ea628451",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 8150,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "goneWhy": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "transitions": [
+            {
+              "t": 8150,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f36375473d2c665aeefb9"
+            },
+            {
+              "t": 8578,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f36375473d2c665aeefb9",
+              "why": null
+            },
+            {
+              "t": 8603,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f36375473d2c665aeefb9",
+              "why": "альтернативный лайнап отклонён: отсюда уже не долетела"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "альтернативный лайнап отклонён: отсюда уже не долетела"
+          ]
+        },
+        {
+          "key": "2:3",
+          "round": 2,
+          "id": 3,
+          "gid": "G-100-2-3",
+          "site": "B",
+          "type": "flash",
+          "why": "комбо «B Exec: 2 smokes, Arches + GeT_RiGhT» → Arches",
+          "comboId": "nai_combo:mirage:t:dbfb9623c43b790e5386c709730490b7edee1eff09aa011f43139781ea628451",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 8150,
+          "finalState": "ready",
+          "finalStage": "effect_active",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 8777,
+          "detAt": 8883,
+          "effectAt": 8883,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 8150,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f36605473d2c665af2fdc"
+            },
+            {
+              "t": 8750,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f36605473d2c665af2fdc",
+              "why": null
+            },
+            {
+              "t": 8777,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f36605473d2c665af2fdc",
+              "why": null
+            },
+            {
+              "t": 8883,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f36605473d2c665af2fdc",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "3:1",
+          "round": 3,
+          "id": 1,
+          "gid": "G-100-3-1",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Stairs Jungle Exec: Ramp + Balcony HE» → Stairs",
+          "comboId": "nai_combo:mirage:t:06fa55c25708c8c9772d3325dfad84f1ba5e63c9777cdd657924008c176604fd",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 14793,
+          "finalState": "ready",
+          "finalStage": "effect_active",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 15034,
+          "detAt": 15194,
+          "effectAt": 15234,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 14793,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f36865473d2c665af6bf7"
+            },
+            {
+              "t": 15034,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f36865473d2c665af6bf7",
+              "why": null
+            },
+            {
+              "t": 15194,
+              "state": "forming",
+              "stage": "detonated",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f36865473d2c665af6bf7",
+              "why": null
+            },
+            {
+              "t": 15234,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f36865473d2c665af6bf7",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "3:2",
+          "round": 3,
+          "id": 2,
+          "gid": "G-100-3-2",
+          "site": "A",
+          "type": "flash",
+          "why": "комбо «Stairs Jungle Exec: Ramp + Balcony HE» → Ramp",
+          "comboId": "nai_combo:mirage:t:06fa55c25708c8c9772d3325dfad84f1ba5e63c9777cdd657924008c176604fd",
+          "crit": false,
+          "mode": "split",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 14793,
+          "finalState": "ready",
+          "finalStage": "effect_active",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 15446,
+          "detAt": 15552,
+          "effectAt": 15552,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 14793,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2"
+            },
+            {
+              "t": 15419,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            },
+            {
+              "t": 15446,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            },
+            {
+              "t": 15552,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "3:3",
+          "round": 3,
+          "id": 3,
+          "gid": "G-100-3-3",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Stairs Jungle Exec: Ramp + Balcony HE» → Jungle",
+          "comboId": "nai_combo:mirage:t:06fa55c25708c8c9772d3325dfad84f1ba5e63c9777cdd657924008c176604fd",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 15040,
+          "finalState": "ready",
+          "finalStage": "effect_active",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 15313,
+          "detAt": 15521,
+          "effectAt": 15561,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 15040,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f36715473d2c665af4959"
+            },
+            {
+              "t": 15311,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f36715473d2c665af4959",
+              "why": null
+            },
+            {
+              "t": 15313,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f36715473d2c665af4959",
+              "why": null
+            },
+            {
+              "t": 15521,
+              "state": "forming",
+              "stage": "detonated",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f36715473d2c665af4959",
+              "why": null
+            },
+            {
+              "t": 15561,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f36715473d2c665af4959",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "3:4",
+          "round": 3,
+          "id": 4,
+          "gid": "G-100-3-4",
+          "site": "A",
+          "type": "he",
+          "why": "комбо «Stairs Jungle Exec: Ramp + Balcony HE» → Balcony",
+          "comboId": "nai_combo:mirage:t:06fa55c25708c8c9772d3325dfad84f1ba5e63c9777cdd657924008c176604fd",
+          "crit": false,
+          "mode": "split",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 15456,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "свой в зоне гранаты",
+          "goneWhy": "свой в зоне гранаты",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "свой в зоне гранаты",
+          "transitions": [
+            {
+              "t": 15456,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:mirage:t:he:6ac6df37fd62fa3edd28f070"
+            },
+            {
+              "t": 16527,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T2",
+              "luId": "nai:mirage:t:he:6ac6df37fd62fa3edd28f070",
+              "why": null
+            },
+            {
+              "t": 16589,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T2",
+              "luId": "nai:mirage:t:he:6ac6df37fd62fa3edd28f070",
+              "why": "свой в зоне гранаты"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "свой в зоне гранаты"
+          ]
+        },
+        {
+          "key": "3:5",
+          "round": 3,
+          "id": 5,
+          "gid": "G-100-3-5",
+          "site": "A",
+          "type": "molly",
+          "why": "комбо «Stairs Jungle Exec: Ramp + Balcony HE» → Balcony",
+          "comboId": "nai_combo:mirage:t:06fa55c25708c8c9772d3325dfad84f1ba5e63c9777cdd657924008c176604fd",
+          "crit": false,
+          "mode": "split",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 15600,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "задание снято",
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "задание снято",
+          "transitions": [
+            {
+              "t": 15600,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:mirage:t:molotov:6aa0638fab7ae4eac39abdd3"
+            },
+            {
+              "t": 16589,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T2",
+              "luId": "nai:mirage:t:molotov:6aa0638fab7ae4eac39abdd3",
+              "why": "задание снято"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "задание снято"
+          ]
+        },
+        {
+          "key": "4:1",
+          "round": 4,
+          "id": 1,
+          "gid": "G-100-4-1",
+          "site": "A",
+          "type": "smoke",
+          "why": "вход CT",
+          "comboId": null,
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 24991,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "перебито задачей plantspot",
+          "goneWhy": "перебито задачей plantspot",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "перебито задачей plantspot",
+          "transitions": [
+            {
+              "t": 24991,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": null
+            },
+            {
+              "t": 24992,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": null,
+              "why": "перебито задачей plantspot"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "перебито задачей plantspot"
+          ]
+        }
+      ],
+      "combos": [
+        {
+          "key": "2:1:B:nai_combo:mirage:t:27f928e05d38c50b0e2ec2d52547b63bfc5472e8b8bcc957406a9d6ed7a8bea5",
+          "round": 2,
+          "epoch": 1,
+          "site": "B",
+          "tacId": "defB_bapartment",
+          "tacStyle": "default",
+          "comboId": "nai_combo:mirage:t:27f928e05d38c50b0e2ec2d52547b63bfc5472e8b8bcc957406a9d6ed7a8bea5",
+          "label": "B Exec: 2 smokes, B Default + GeT_RiGhT",
+          "mode": "exec",
+          "targetSlots": 4,
+          "plannedExecTick": 9708,
+          "execStartTick": null,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:1:B:nai_combo:mirage:t:dbfb9623c43b790e5386c709730490b7edee1eff09aa011f43139781ea628451",
+          "round": 2,
+          "epoch": 1,
+          "site": "B",
+          "tacId": "splitB_bapartment",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:dbfb9623c43b790e5386c709730490b7edee1eff09aa011f43139781ea628451",
+          "label": "B Exec: 2 smokes, Arches + GeT_RiGhT",
+          "mode": "split",
+          "targetSlots": 4,
+          "plannedExecTick": 9708,
+          "execStartTick": 8603,
+          "epBuilt": true,
+          "maxEpSlots": 3,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 3,
+          "thrownOrReady": 1,
+          "readyCount": 1,
+          "failedCount": 2,
+          "cancelledCount": 0,
+          "outcome": "partial",
+          "incompleteRound": false
+        },
+        {
+          "key": "3:1:A:nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+          "round": 3,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "splitA_tetris2",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+          "label": "Insta A Exec: 4 smokes + A Default flash",
+          "mode": "split",
+          "targetSlots": 5,
+          "plannedExecTick": 18000,
+          "execStartTick": null,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "3:1:A:nai_combo:mirage:t:06fa55c25708c8c9772d3325dfad84f1ba5e63c9777cdd657924008c176604fd",
+          "round": 3,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "splitA_tetris2",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:06fa55c25708c8c9772d3325dfad84f1ba5e63c9777cdd657924008c176604fd",
+          "label": "Stairs Jungle Exec: Ramp + Balcony HE",
+          "mode": "split",
+          "targetSlots": 5,
+          "plannedExecTick": 18000,
+          "execStartTick": 15433,
+          "epBuilt": true,
+          "maxEpSlots": 5,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 5,
+          "thrownOrReady": 3,
+          "readyCount": 3,
+          "failedCount": 2,
+          "cancelledCount": 0,
+          "outcome": "partial",
+          "incompleteRound": false
+        },
+        {
+          "key": "4:1:A:nai_combo:mirage:t:18192d283c7fb7494724fe18e27c019711697c08a3a784ee222f1599c65fb94a",
+          "round": 4,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "splitA_cross2",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:18192d283c7fb7494724fe18e27c019711697c08a3a784ee222f1599c65fb94a",
+          "label": "Full A Exec: 2 mollies + A Default flash",
+          "mode": "split",
+          "targetSlots": 6,
+          "plannedExecTick": 26010,
+          "execStartTick": 24894,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "5:1:B:nai_combo:mirage:t:fc600315495d6159464bcc957ccf0ae670c7c30fab3c9b8f1ec577f704803453",
+          "round": 5,
+          "epoch": 1,
+          "site": "B",
+          "tacId": "defB_bapartment",
+          "tacStyle": "default",
+          "comboId": "nai_combo:mirage:t:fc600315495d6159464bcc957ccf0ae670c7c30fab3c9b8f1ec577f704803453",
+          "label": "B Exec: 2 smokes, B Bench + flash",
+          "mode": "exec",
+          "targetSlots": 4,
+          "plannedExecTick": 34097,
+          "execStartTick": null,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "incomplete",
+          "incompleteRound": true
+        }
+      ],
+      "sameSiteSwitches": [
+        {
+          "round": 2,
+          "tick": 8108,
+          "site": "B",
+          "sameSite": true,
+          "oldTac": "defB_bapartment",
+          "newTac": "splitB_bapartment",
+          "oldStyle": "default",
+          "newStyle": "split",
+          "dropObserved": false,
+          "liveExuAtSwitch": 0,
+          "epSlotsAfter16": 0,
+          "liveExuAfter16": 0
+        }
+      ],
+      "conflictEpisodes": [
+        {
+          "round": 4,
+          "bot": "T3",
+          "postTag": "plantspot",
+          "exuId": null,
+          "nadeWhy": "вход CT",
+          "startTick": 24990,
+          "endTick": 24990,
+          "len": 1
+        }
+      ],
+      "arbViol": {
+        "conflicting": 0,
+        "sameTick": 0,
+        "oscABA": 0,
+        "staleEpoch": 0
+      },
+      "perf": {
+        "avgTickMs": 7.7031,
+        "p95TickMs": 22,
+        "p99TickMs": 60,
+        "maxTickMs": 485
+      },
+      "wallMs": 235146,
+      "summary": {
+        "exuItemsTotal": 9,
+        "exuByFinalState": {
+          "failed": 5,
+          "ready": 4
+        },
+        "failEventsTotal": 5,
+        "finalFailedItems": 5,
+        "failEventsVsItemsDiscrepancy": 0,
+        "multiFailOrRecoveredItems": [],
+        "finalFailByCause": {
+          "альтернативный лайнап отклонён: отсюда уже не долетела": 2,
+          "свой в зоне гранаты": 1,
+          "задание снято": 1,
+          "перебито задачей plantspot": 1
+        },
+        "failClassCounts": {
+          "game": 0,
+          "tech": 1,
+          "plan": 0,
+          "other": 4
+        },
+        "altFalseFails": 0,
+        "altReplaceEvents": 0,
+        "altLineupNoteEnds": 0,
+        "sameSiteSwitchCount": 1,
+        "sameSiteReplanDrops": 0,
+        "conflictEpisodesCount": 1,
+        "conflictMaxLenTicks": 1,
+        "ppSmokeAttempts": 0,
+        "ppSmokeOk": 0,
+        "ppSmokeFails": 0,
+        "ppSmokeDeclined": 0,
+        "freezeExuLeaks": 0,
+        "freezeR2PlusTransitions": 4
+      },
+      "meta": {
+        "tool": "tools/dev/diag_block7_5_nades.js",
+        "mode": "single",
+        "gitSha": "5d615ff",
+        "buildSha": null,
+        "coreDir": "dist",
+        "timestamp": "2026-12-14T03:38:58.473Z"
+      }
+    },
+    {
+      "map": "mirage",
+      "seed": 77,
+      "maxTicks": 15000,
+      "executedTicks": 15000,
+      "endTick": 15000,
+      "finishedMatch": false,
+      "stoppedByCap": false,
+      "score": {
+        "CT": 1,
+        "T": 1
+      },
+      "roundsTotal": 3,
+      "completedRounds": 2,
+      "rounds": [
+        {
+          "round": 1,
+          "completed": true,
+          "winner": "CT",
+          "reason": "elim",
+          "startTick": 0,
+          "endTick": 4729,
+          "siteInitial": "A",
+          "tacInitial": "splitA_cross",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 2,
+          "completed": true,
+          "winner": "T",
+          "reason": "elim",
+          "startTick": 5049,
+          "endTick": 11418,
+          "siteInitial": "B",
+          "tacInitial": "defB_bshort",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 3,
+          "completed": false,
+          "winner": null,
+          "reason": null,
+          "startTick": 11738,
+          "endTick": null,
+          "siteInitial": "A",
+          "tacInitial": "splitA_tetris",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        }
+      ],
+      "stats": {
+        "throwNadeCalls": 55,
+        "throwNadeOk": 20,
+        "throwByType": {
+          "smoke": 6,
+          "flash": 11,
+          "he": 2,
+          "inc": 1
+        },
+        "detonations": 19,
+        "detByType": {
+          "smoke": 5,
+          "flash": 11,
+          "he": 2,
+          "inc": 1
+        },
+        "voices": 210,
+        "kills": 18,
+        "exuEvTotal": 37,
+        "exuEvByKind": {
+          "dropped_on_death": 12,
+          "lost_on_death": 7,
+          "assign": 4,
+          "ready_throw": 3,
+          "throw": 3,
+          "ready": 2,
+          "exec": 1,
+          "wait": 3,
+          "fail": 1,
+          "drop": 1
+        },
+        "failEventsTotal": 1,
+        "failEventReasons": {
+          "контакт с врагом": 1
+        },
+        "reassignEvents": 0,
+        "altReplaceEvents": 0,
+        "cancelEvents": 0,
+        "voidEvents": 0,
+        "dropEvents": 1,
+        "altLineupNoteEnds": 0,
+        "ppAttempts": 0,
+        "ppOk": 0,
+        "ppFails": [],
+        "ppSnapshots": []
+      },
+      "ppSmokeDeclinedTotal": 0,
+      "freezeChecks": [
+        {
+          "round": 2,
+          "tick": 5049,
+          "roundState": "freeze",
+          "exuKey": "77:2",
+          "expectedKey": "77:2",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        },
+        {
+          "round": 3,
+          "tick": 11738,
+          "roundState": "freeze",
+          "exuKey": "77:3",
+          "expectedKey": "77:3",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        }
+      ],
+      "freezeExuLeaks": 0,
+      "exuItems": [
+        {
+          "key": "1:1",
+          "round": 1,
+          "id": 1,
+          "gid": "G-77-1-1",
+          "site": "A",
+          "type": "flash",
+          "why": "комбо «A Pop: Ramp + Balcony flashes» → Ramp",
+          "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 2624,
+          "finalState": "ready",
+          "finalStage": "effect_active",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 3199,
+          "detAt": 3305,
+          "effectAt": 3305,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 2624,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2"
+            },
+            {
+              "t": 3196,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            },
+            {
+              "t": 3199,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            },
+            {
+              "t": 3305,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "3:1",
+          "round": 3,
+          "id": 1,
+          "gid": "G-77-3-1",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Full A Exec: Balcony, Ramp + Balcony» → Stairs",
+          "comboId": "nai_combo:mirage:t:cc432379335cb541646df865d1e7f18d6032e6a4eb5f8c92bf037863f65153af",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T1",
+          "ownerFinal": "T1",
+          "createdTick": 14042,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "контакт с врагом",
+          "goneWhy": "контакт с врагом",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "контакт с врагом",
+          "transitions": [
+            {
+              "t": 14042,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T1",
+              "luId": "nai:mirage:t:smoke:6a9f36865473d2c665af6bf7"
+            },
+            {
+              "t": 14125,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T1",
+              "luId": "nai:mirage:t:smoke:6a9f36865473d2c665af6bf7",
+              "why": "контакт с врагом"
+            }
+          ],
+          "incompleteRound": true,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "контакт с врагом"
+          ]
+        },
+        {
+          "key": "3:2",
+          "round": 3,
+          "id": 2,
+          "gid": "G-77-3-2",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Full A Exec: Balcony, Ramp + Balcony» → CT",
+          "comboId": "nai_combo:mirage:t:cc432379335cb541646df865d1e7f18d6032e6a4eb5f8c92bf037863f65153af",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 14042,
+          "finalState": "flying",
+          "finalStage": "thrown",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 14944,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 14042,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c"
+            },
+            {
+              "t": 14941,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c",
+              "why": null
+            },
+            {
+              "t": 14944,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c",
+              "why": null
+            }
+          ],
+          "incompleteRound": true,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "3:3",
+          "round": 3,
+          "id": 3,
+          "gid": "G-77-3-3",
+          "site": "A",
+          "type": "flash",
+          "why": "комбо «Full A Exec: Balcony, Ramp + Balcony» → Ramp",
+          "comboId": "nai_combo:mirage:t:cc432379335cb541646df865d1e7f18d6032e6a4eb5f8c92bf037863f65153af",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 14042,
+          "finalState": "ready",
+          "finalStage": "effect_active",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 14145,
+          "detAt": 14251,
+          "effectAt": 14251,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 14042,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2"
+            },
+            {
+              "t": 14118,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            },
+            {
+              "t": 14145,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            },
+            {
+              "t": 14251,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec7f2",
+              "why": null
+            }
+          ],
+          "incompleteRound": true,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        }
+      ],
+      "combos": [
+        {
+          "key": "1:1:A:nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+          "round": 1,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "splitA_cross",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+          "label": "A Pop: Ramp + Balcony flashes",
+          "mode": "pop",
+          "targetSlots": 2,
+          "plannedExecTick": 3200,
+          "execStartTick": 3393,
+          "epBuilt": true,
+          "maxEpSlots": 1,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 1,
+          "thrownOrReady": 1,
+          "readyCount": 1,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "full",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:1:B:nai_combo:mirage:t:fc600315495d6159464bcc957ccf0ae670c7c30fab3c9b8f1ec577f704803453",
+          "round": 2,
+          "epoch": 1,
+          "site": "B",
+          "tacId": "defB_bshort",
+          "tacStyle": "default",
+          "comboId": "nai_combo:mirage:t:fc600315495d6159464bcc957ccf0ae670c7c30fab3c9b8f1ec577f704803453",
+          "label": "B Exec: 2 smokes, B Bench + flash",
+          "mode": "exec",
+          "targetSlots": 4,
+          "plannedExecTick": 10105,
+          "execStartTick": 7311,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:2:A:nai_combo:mirage:t:8fbfae22be19fa45359d4e85e1e5ee0705978bc2ad40cd31c567f9175a7de242",
+          "round": 2,
+          "epoch": 2,
+          "site": "A",
+          "tacId": "defB_bshort",
+          "tacStyle": "default",
+          "comboId": "nai_combo:mirage:t:8fbfae22be19fa45359d4e85e1e5ee0705978bc2ad40cd31c567f9175a7de242",
+          "label": "A Exec: Stairs, A Default + Jungle flash",
+          "mode": "exec",
+          "targetSlots": 3,
+          "plannedExecTick": 10105,
+          "execStartTick": 7904,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:2:A:nai_combo:mirage:t:dba36e0de6758eae80feee6289d4072766329b135c04045926d3fc66ff8b6102",
+          "round": 2,
+          "epoch": 2,
+          "site": "A",
+          "tacId": "defB_bshort",
+          "tacStyle": "default",
+          "comboId": "nai_combo:mirage:t:dba36e0de6758eae80feee6289d4072766329b135c04045926d3fc66ff8b6102",
+          "label": "A Pop: Ramp + A Default flashes",
+          "mode": "pop",
+          "targetSlots": 2,
+          "plannedExecTick": 10105,
+          "execStartTick": 7904,
+          "epBuilt": true,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "3:1:A:nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+          "round": 3,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "splitA_tetris",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+          "label": "Insta A Exec: 4 smokes + A Default flash",
+          "mode": "split",
+          "targetSlots": 5,
+          "plannedExecTick": 14618,
+          "execStartTick": null,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "incomplete",
+          "incompleteRound": true
+        },
+        {
+          "key": "3:1:A:nai_combo:mirage:t:cc432379335cb541646df865d1e7f18d6032e6a4eb5f8c92bf037863f65153af",
+          "round": 3,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "splitA_tetris",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:cc432379335cb541646df865d1e7f18d6032e6a4eb5f8c92bf037863f65153af",
+          "label": "Full A Exec: Balcony, Ramp + Balcony",
+          "mode": "split",
+          "targetSlots": 6,
+          "plannedExecTick": 14618,
+          "execStartTick": null,
+          "epBuilt": true,
+          "maxEpSlots": 3,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 3,
+          "thrownOrReady": 2,
+          "readyCount": 1,
+          "failedCount": 1,
+          "cancelledCount": 0,
+          "outcome": "partial",
+          "incompleteRound": true
+        }
+      ],
+      "sameSiteSwitches": [],
+      "conflictEpisodes": [],
+      "arbViol": {
+        "conflicting": 0,
+        "sameTick": 0,
+        "oscABA": 0,
+        "staleEpoch": 0
+      },
+      "perf": {
+        "avgTickMs": 8.1784,
+        "p95TickMs": 23,
+        "p99TickMs": 65,
+        "maxTickMs": 482
+      },
+      "wallMs": 122757,
+      "summary": {
+        "exuItemsTotal": 4,
+        "exuByFinalState": {
+          "ready": 2,
+          "failed": 1,
+          "flying": 1
+        },
+        "failEventsTotal": 1,
+        "finalFailedItems": 1,
+        "failEventsVsItemsDiscrepancy": 0,
+        "multiFailOrRecoveredItems": [],
+        "finalFailByCause": {
+          "контакт с врагом": 1
+        },
+        "failClassCounts": {
+          "game": 1,
+          "tech": 0,
+          "plan": 0,
+          "other": 0
+        },
+        "altFalseFails": 0,
+        "altReplaceEvents": 0,
+        "altLineupNoteEnds": 0,
+        "sameSiteSwitchCount": 0,
+        "sameSiteReplanDrops": 0,
+        "conflictEpisodesCount": 0,
+        "conflictMaxLenTicks": 0,
+        "ppSmokeAttempts": 0,
+        "ppSmokeOk": 0,
+        "ppSmokeFails": 0,
+        "ppSmokeDeclined": 0,
+        "freezeExuLeaks": 0,
+        "freezeR2PlusTransitions": 2
+      },
+      "meta": {
+        "tool": "tools/dev/diag_block7_5_nades.js",
+        "mode": "single",
+        "gitSha": "5d615ff",
+        "buildSha": null,
+        "coreDir": "dist",
+        "timestamp": "2026-12-14T03:42:59.072Z"
+      }
+    },
+    {
+      "map": "mirage",
+      "seed": 120,
+      "maxTicks": 15000,
+      "executedTicks": 15000,
+      "endTick": 15000,
+      "finishedMatch": false,
+      "stoppedByCap": false,
+      "score": {
+        "CT": 1,
+        "T": 1
+      },
+      "roundsTotal": 3,
+      "completedRounds": 2,
+      "rounds": [
+        {
+          "round": 1,
+          "completed": true,
+          "winner": "T",
+          "reason": "elim",
+          "startTick": 0,
+          "endTick": 7077,
+          "siteInitial": "A",
+          "tacInitial": "execA_palaceexit",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 2,
+          "completed": true,
+          "winner": "CT",
+          "reason": "elim",
+          "startTick": 7397,
+          "endTick": 14023,
+          "siteInitial": "A",
+          "tacInitial": "splitA_tetris",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 3,
+          "completed": false,
+          "winner": null,
+          "reason": null,
+          "startTick": 14343,
+          "endTick": null,
+          "siteInitial": "A",
+          "tacInitial": "rushA",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        }
+      ],
+      "stats": {
+        "throwNadeCalls": 24,
+        "throwNadeOk": 11,
+        "throwByType": {
+          "smoke": 4,
+          "he": 2,
+          "flash": 4,
+          "molly": 1
+        },
+        "detonations": 11,
+        "detByType": {
+          "smoke": 4,
+          "he": 2,
+          "flash": 4,
+          "molly": 1
+        },
+        "voices": 145,
+        "kills": 14,
+        "exuEvTotal": 45,
+        "exuEvByKind": {
+          "dropped_on_death": 7,
+          "lost_on_death": 5,
+          "assign": 8,
+          "ready_throw": 5,
+          "fail": 5,
+          "drop": 5,
+          "wait": 2,
+          "throw": 3,
+          "ready": 3,
+          "det": 1,
+          "used": 1
+        },
+        "failEventsTotal": 5,
+        "failEventReasons": {
+          "не ложится с точки лайнапа": 1,
+          "контакт с врагом": 2,
+          "перебито боем/свингом": 1,
+          "альтернативный лайнап отклонён: отсюда уже не долетела": 1
+        },
+        "reassignEvents": 0,
+        "altReplaceEvents": 0,
+        "cancelEvents": 0,
+        "voidEvents": 0,
+        "dropEvents": 5,
+        "altLineupNoteEnds": 0,
+        "ppAttempts": 0,
+        "ppOk": 0,
+        "ppFails": [],
+        "ppSnapshots": []
+      },
+      "ppSmokeDeclinedTotal": 0,
+      "freezeChecks": [
+        {
+          "round": 2,
+          "tick": 7397,
+          "roundState": "freeze",
+          "exuKey": "120:2",
+          "expectedKey": "120:2",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        },
+        {
+          "round": 3,
+          "tick": 14343,
+          "roundState": "freeze",
+          "exuKey": "120:3",
+          "expectedKey": "120:3",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        }
+      ],
+      "freezeExuLeaks": 0,
+      "exuItems": [
+        {
+          "key": "1:1",
+          "round": 1,
+          "id": 1,
+          "gid": "G-120-1-1",
+          "site": "B",
+          "type": "smoke",
+          "why": "комбо «B Pop: B Short smoke + Arches flash» → B Short",
+          "comboId": "nai_combo:mirage:t:6a16dbc6d5f0e17df7f6e1857dd71936569bc295027d8bc4ddb54a4164a9e428",
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 2304,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "не ложится с точки лайнапа",
+          "goneWhy": "не ложится с точки лайнапа",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "не ложится с точки лайнапа",
+          "transitions": [
+            {
+              "t": 2304,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6aa810cab1c0cc0ee3dd52c4"
+            },
+            {
+              "t": 2575,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6aa810cab1c0cc0ee3dd52c4",
+              "why": null
+            },
+            {
+              "t": 2579,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6aa810cab1c0cc0ee3dd52c4",
+              "why": "не ложится с точки лайнапа"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "не ложится с точки лайнапа"
+          ]
+        },
+        {
+          "key": "1:2",
+          "round": 1,
+          "id": 2,
+          "gid": "G-120-1-2",
+          "site": "B",
+          "type": "flash",
+          "why": "комбо «B Pop: GeT_RiGhT + B Default flashes» → GeT_RiGhT",
+          "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 3504,
+          "finalState": "ready",
+          "finalStage": "effect_active",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 4217,
+          "detAt": 4323,
+          "effectAt": 4323,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 3504,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f365b5473d2c665af270b"
+            },
+            {
+              "t": 3735,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f365b5473d2c665af270b",
+              "why": null
+            },
+            {
+              "t": 4217,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f365b5473d2c665af270b",
+              "why": null
+            },
+            {
+              "t": 4323,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6a9f365b5473d2c665af270b",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "2:1",
+          "round": 2,
+          "id": 1,
+          "gid": "G-120-2-1",
+          "site": "A",
+          "type": "flash",
+          "why": "комбо «Stairs CT Exec: Sandwich + 3 flashes» → Balcony",
+          "comboId": "nai_combo:mirage:t:b0e90eed3585b0243d949fd23c7ac3b2d26e46d75e96d204ff955e474c8d2dba",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T1",
+          "ownerFinal": "T1",
+          "createdTick": 11877,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "перебито боем/свингом",
+          "goneWhy": "перебито боем/свингом",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "перебито боем/свингом",
+          "transitions": [
+            {
+              "t": 11877,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T1",
+              "luId": "nai:mirage:t:flash:6ac6de65fd62fa3edd284985"
+            },
+            {
+              "t": 12206,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T1",
+              "luId": "nai:mirage:t:flash:6ac6de65fd62fa3edd284985",
+              "why": "перебито боем/свингом"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "перебито боем/свингом"
+          ]
+        },
+        {
+          "key": "2:2",
+          "round": 2,
+          "id": 2,
+          "gid": "G-120-2-2",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Stairs CT Exec: Sandwich + 3 flashes» → Stairs",
+          "comboId": "nai_combo:mirage:t:b0e90eed3585b0243d949fd23c7ac3b2d26e46d75e96d204ff955e474c8d2dba",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 11877,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "контакт с врагом",
+          "goneWhy": "контакт с врагом",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "контакт с врагом",
+          "transitions": [
+            {
+              "t": 11877,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f36865473d2c665af6bf7"
+            },
+            {
+              "t": 12111,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T2",
+              "luId": "nai:mirage:t:smoke:6a9f36865473d2c665af6bf7",
+              "why": "контакт с врагом"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "контакт с врагом"
+          ]
+        },
+        {
+          "key": "2:3",
+          "round": 2,
+          "id": 3,
+          "gid": "G-120-2-3",
+          "site": "A",
+          "type": "flash",
+          "why": "комбо «Stairs CT Exec: Sandwich + 3 flashes» → Ramp",
+          "comboId": "nai_combo:mirage:t:b0e90eed3585b0243d949fd23c7ac3b2d26e46d75e96d204ff955e474c8d2dba",
+          "crit": false,
+          "mode": "split",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 11877,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "контакт с врагом",
+          "goneWhy": "контакт с врагом",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "контакт с врагом",
+          "transitions": [
+            {
+              "t": 11877,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec83a"
+            },
+            {
+              "t": 12112,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T2",
+              "luId": "nai:mirage:t:flash:6a9f361a5473d2c665aec83a",
+              "why": "контакт с врагом"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "контакт с врагом"
+          ]
+        },
+        {
+          "key": "2:4",
+          "round": 2,
+          "id": 4,
+          "gid": "G-120-2-4",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Stairs CT Exec: Sandwich + 3 flashes» → CT",
+          "comboId": "nai_combo:mirage:t:b0e90eed3585b0243d949fd23c7ac3b2d26e46d75e96d204ff955e474c8d2dba",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 11877,
+          "finalState": "ready",
+          "finalStage": "effect_used",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 12085,
+          "detAt": 12409,
+          "effectAt": 12449,
+          "usedAt": 12999,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 11877,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c"
+            },
+            {
+              "t": 12082,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c",
+              "why": null
+            },
+            {
+              "t": 12085,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c",
+              "why": null
+            },
+            {
+              "t": 12409,
+              "state": "forming",
+              "stage": "detonated",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c",
+              "why": null
+            },
+            {
+              "t": 12449,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c",
+              "why": null
+            },
+            {
+              "t": 12999,
+              "state": "ready",
+              "stage": "effect_used",
+              "owner": "T3",
+              "luId": "nai:mirage:t:smoke:6a9f361b5473d2c665aec97c",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "2:5",
+          "round": 2,
+          "id": 5,
+          "gid": "G-120-2-5",
+          "site": "A",
+          "type": "molly",
+          "why": "комбо «Stairs CT Exec: Sandwich + 3 flashes» → Sandwich",
+          "comboId": "nai_combo:mirage:t:b0e90eed3585b0243d949fd23c7ac3b2d26e46d75e96d204ff955e474c8d2dba",
+          "crit": false,
+          "mode": "split",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 11877,
+          "finalState": "ready",
+          "finalStage": "effect_active",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 12569,
+          "detAt": 12698,
+          "effectAt": 12698,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 11877,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:molotov:6a9f36145473d2c665aec0bf"
+            },
+            {
+              "t": 12561,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:molotov:6a9f36145473d2c665aec0bf",
+              "why": null
+            },
+            {
+              "t": 12569,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T3",
+              "luId": "nai:mirage:t:molotov:6a9f36145473d2c665aec0bf",
+              "why": null
+            },
+            {
+              "t": 12698,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T3",
+              "luId": "nai:mirage:t:molotov:6a9f36145473d2c665aec0bf",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "2:6",
+          "round": 2,
+          "id": 6,
+          "gid": "G-120-2-6",
+          "site": "A",
+          "type": "flash",
+          "why": "комбо «Stairs CT Exec: Sandwich + 3 flashes» → A Default",
+          "comboId": "nai_combo:mirage:t:b0e90eed3585b0243d949fd23c7ac3b2d26e46d75e96d204ff955e474c8d2dba",
+          "crit": true,
+          "mode": "split",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 11877,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "goneWhy": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "альтернативный лайнап отклонён: отсюда уже не долетела",
+          "transitions": [
+            {
+              "t": 11877,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6aa80f60b1c0cc0ee3dc1fac"
+            },
+            {
+              "t": 12800,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6aa80f60b1c0cc0ee3dc1fac",
+              "why": null
+            },
+            {
+              "t": 12820,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": "nai:mirage:t:flash:6aa80f60b1c0cc0ee3dc1fac",
+              "why": "альтернативный лайнап отклонён: отсюда уже не долетела"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "альтернативный лайнап отклонён: отсюда уже не долетела"
+          ]
+        }
+      ],
+      "combos": [
+        {
+          "key": "1:1:A:nai_combo:mirage:t:f415ac14bce419a73250a290e7f38c594f47af8f0f334bdfea425f6bb8e8a59e",
+          "round": 1,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "execA_palaceexit",
+          "tacStyle": "exec",
+          "comboId": "nai_combo:mirage:t:f415ac14bce419a73250a290e7f38c594f47af8f0f334bdfea425f6bb8e8a59e",
+          "label": "A Pop: Balcony + A Default flashes",
+          "mode": "pop",
+          "targetSlots": 2,
+          "plannedExecTick": 3392,
+          "execStartTick": null,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "1:2:B:nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+          "round": 1,
+          "epoch": 2,
+          "site": "B",
+          "tacId": "execA_palaceexit",
+          "tacStyle": "exec",
+          "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+          "label": "B Pop: GeT_RiGhT + B Default flashes",
+          "mode": "pop",
+          "targetSlots": 2,
+          "plannedExecTick": 2880,
+          "execStartTick": 5245,
+          "epBuilt": true,
+          "maxEpSlots": 2,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 1,
+          "thrownOrReady": 1,
+          "readyCount": 1,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "full",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:1:A:nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+          "round": 2,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "splitA_tetris",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+          "label": "Insta A Exec: 4 smokes + A Default flash",
+          "mode": "split",
+          "targetSlots": 5,
+          "plannedExecTick": 12453,
+          "execStartTick": null,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:1:A:nai_combo:mirage:t:b0e90eed3585b0243d949fd23c7ac3b2d26e46d75e96d204ff955e474c8d2dba",
+          "round": 2,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "splitA_tetris",
+          "tacStyle": "split",
+          "comboId": "nai_combo:mirage:t:b0e90eed3585b0243d949fd23c7ac3b2d26e46d75e96d204ff955e474c8d2dba",
+          "label": "Stairs CT Exec: Sandwich + 3 flashes",
+          "mode": "split",
+          "targetSlots": 6,
+          "plannedExecTick": 12453,
+          "execStartTick": 12448,
+          "epBuilt": true,
+          "maxEpSlots": 6,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 6,
+          "thrownOrReady": 2,
+          "readyCount": 2,
+          "failedCount": 4,
+          "cancelledCount": 0,
+          "outcome": "partial",
+          "incompleteRound": false
+        }
+      ],
+      "sameSiteSwitches": [],
+      "conflictEpisodes": [],
+      "arbViol": {
+        "conflicting": 0,
+        "sameTick": 0,
+        "oscABA": 0,
+        "staleEpoch": 0
+      },
+      "perf": {
+        "avgTickMs": 7.6679,
+        "p95TickMs": 20,
+        "p99TickMs": 42,
+        "maxTickMs": 459
+      },
+      "wallMs": 115108,
+      "summary": {
+        "exuItemsTotal": 8,
+        "exuByFinalState": {
+          "failed": 5,
+          "ready": 3
+        },
+        "failEventsTotal": 5,
+        "finalFailedItems": 5,
+        "failEventsVsItemsDiscrepancy": 0,
+        "multiFailOrRecoveredItems": [],
+        "finalFailByCause": {
+          "не ложится с точки лайнапа": 1,
+          "перебито боем/свингом": 1,
+          "контакт с врагом": 2,
+          "альтернативный лайнап отклонён: отсюда уже не долетела": 1
+        },
+        "failClassCounts": {
+          "game": 3,
+          "tech": 0,
+          "plan": 0,
+          "other": 2
+        },
+        "altFalseFails": 0,
+        "altReplaceEvents": 0,
+        "altLineupNoteEnds": 0,
+        "sameSiteSwitchCount": 0,
+        "sameSiteReplanDrops": 0,
+        "conflictEpisodesCount": 0,
+        "conflictMaxLenTicks": 0,
+        "ppSmokeAttempts": 0,
+        "ppSmokeOk": 0,
+        "ppSmokeFails": 0,
+        "ppSmokeDeclined": 0,
+        "freezeExuLeaks": 0,
+        "freezeR2PlusTransitions": 2
+      },
+      "meta": {
+        "tool": "tools/dev/diag_block7_5_nades.js",
+        "mode": "single",
+        "gitSha": "5d615ff",
+        "buildSha": null,
+        "coreDir": "dist",
+        "timestamp": "2026-12-14T03:45:07.160Z"
+      }
+    },
+    {
+      "map": "ancient",
+      "seed": 120,
+      "maxTicks": 20000,
+      "executedTicks": 20000,
+      "endTick": 20000,
+      "finishedMatch": false,
+      "stoppedByCap": false,
+      "score": {
+        "CT": 1,
+        "T": 2
+      },
+      "roundsTotal": 4,
+      "completedRounds": 3,
+      "rounds": [
+        {
+          "round": 1,
+          "completed": true,
+          "winner": "CT",
+          "reason": "elim",
+          "startTick": 0,
+          "endTick": 3922,
+          "siteInitial": "B",
+          "tacInitial": "caveB",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 2,
+          "completed": true,
+          "winner": "T",
+          "reason": "bomb",
+          "startTick": 4242,
+          "endTick": 10346,
+          "siteInitial": "B",
+          "tacInitial": "rushB",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 3,
+          "completed": true,
+          "winner": "T",
+          "reason": "elim",
+          "startTick": 10666,
+          "endTick": 16771,
+          "siteInitial": "A",
+          "tacInitial": "slowA",
+          "tacSwitches": [
+            {
+              "round": 3,
+              "tick": 16048,
+              "site": "B",
+              "sameSite": false,
+              "oldTac": "slowA",
+              "newTac": "ctB",
+              "oldStyle": "default",
+              "newStyle": "split",
+              "dropObserved": false,
+              "liveExuAtSwitch": 1,
+              "epSlotsAfter16": null
+            }
+          ],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 4,
+          "completed": false,
+          "winner": null,
+          "reason": null,
+          "startTick": 17091,
+          "endTick": null,
+          "siteInitial": "B",
+          "tacInitial": "execB4",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        }
+      ],
+      "stats": {
+        "throwNadeCalls": 102,
+        "throwNadeOk": 40,
+        "throwByType": {
+          "smoke": 16,
+          "he": 6,
+          "flash": 14,
+          "inc": 3,
+          "molly": 1
+        },
+        "detonations": 39,
+        "detByType": {
+          "smoke": 16,
+          "he": 6,
+          "flash": 13,
+          "inc": 3,
+          "molly": 1
+        },
+        "voices": 264,
+        "kills": 21,
+        "exuEvTotal": 70,
+        "exuEvByKind": {
+          "assign": 10,
+          "ready_throw": 7,
+          "fail": 6,
+          "drop": 4,
+          "dropped_on_death": 9,
+          "lost_on_death": 7,
+          "throw": 4,
+          "ready": 4,
+          "wait": 6,
+          "det": 2,
+          "exec": 1,
+          "used": 1,
+          "void": 7,
+          "reassign": 2
+        },
+        "failEventsTotal": 6,
+        "failEventReasons": {
+          "контакт с врагом": 1,
+          "перебито задачей fetch": 1,
+          "перебито боем/свингом": 1,
+          "альтернативный лайнап отклонён: отсюда уже не долетела": 1,
+          "срок / мёртв / нет гранаты": 1,
+          "не ложится с точки лайнапа": 1
+        },
+        "reassignEvents": 2,
+        "altReplaceEvents": 0,
+        "cancelEvents": 0,
+        "voidEvents": 7,
+        "dropEvents": 4,
+        "altLineupNoteEnds": 0,
+        "ppAttempts": 0,
+        "ppOk": 0,
+        "ppFails": [],
+        "ppSnapshots": []
+      },
+      "ppSmokeDeclinedTotal": 0,
+      "freezeChecks": [
+        {
+          "round": 2,
+          "tick": 4242,
+          "roundState": "freeze",
+          "exuKey": "120:2",
+          "expectedKey": "120:2",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        },
+        {
+          "round": 3,
+          "tick": 10666,
+          "roundState": "freeze",
+          "exuKey": "120:3",
+          "expectedKey": "120:3",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        },
+        {
+          "round": 4,
+          "tick": 17091,
+          "roundState": "freeze",
+          "exuKey": "120:4",
+          "expectedKey": "120:4",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        }
+      ],
+      "freezeExuLeaks": 0,
+      "exuItems": [
+        {
+          "key": "1:1",
+          "round": 1,
+          "id": 1,
+          "gid": "G-120-1-1",
+          "site": "B",
+          "type": "flash",
+          "why": "комбо «B Pop: Ramp + B Long flashes» → B Long",
+          "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 2048,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 2505,
+          "detAt": 2611,
+          "effectAt": 2611,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 2048,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c975473d2c665b3e32c"
+            },
+            {
+              "t": 2175,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c975473d2c665b3e32c",
+              "why": null
+            },
+            {
+              "t": 2505,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c975473d2c665b3e32c",
+              "why": null
+            },
+            {
+              "t": 2611,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c975473d2c665b3e32c",
+              "why": null
+            },
+            {
+              "t": 3672,
+              "state": "void",
+              "stage": "void",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c975473d2c665b3e32c",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "1:2",
+          "round": 1,
+          "id": 2,
+          "gid": "G-120-1-2",
+          "site": "B",
+          "type": "flash",
+          "why": "комбо «B Pop: Ramp + B Long flashes» → Ramp",
+          "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 2048,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 2655,
+          "detAt": 2761,
+          "effectAt": 2761,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 2048,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c575473d2c665b3863a"
+            },
+            {
+              "t": 2605,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c575473d2c665b3863a",
+              "why": null
+            },
+            {
+              "t": 2655,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c575473d2c665b3863a",
+              "why": null
+            },
+            {
+              "t": 2761,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c575473d2c665b3863a",
+              "why": null
+            },
+            {
+              "t": 3672,
+              "state": "void",
+              "stage": "void",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3c575473d2c665b3863a",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "1:3",
+          "round": 1,
+          "id": 3,
+          "gid": "G-120-1-3",
+          "site": "B",
+          "type": "smoke",
+          "why": "комбо «B Pop: B Long smoke + Ramp flash» → B Long",
+          "comboId": "nai_combo:ancient:t:211d7572b66ef3e882ff5634ab164c0c6ca68b2ce2480a174eda8dd80083f279",
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 2264,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "контакт с врагом",
+          "goneWhy": "контакт с врагом",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "контакт с врагом",
+          "transitions": [
+            {
+              "t": 2264,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3c605473d2c665b39232"
+            },
+            {
+              "t": 2268,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3c605473d2c665b39232",
+              "why": "контакт с врагом"
+            },
+            {
+              "t": 3672,
+              "state": "void",
+              "stage": "void",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3c605473d2c665b39232",
+              "why": "контакт с врагом"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "контакт с врагом"
+          ]
+        },
+        {
+          "key": "1:4",
+          "round": 1,
+          "id": 4,
+          "gid": "G-120-1-4",
+          "site": "B",
+          "type": "smoke",
+          "why": "nades.ai выход «Heaven → B Short»",
+          "comboId": null,
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T1",
+          "ownerFinal": "T1",
+          "createdTick": 2800,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 3008,
+          "detAt": 3363,
+          "effectAt": 3403,
+          "usedAt": 3404,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 2800,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6a9f3ceb5473d2c665b4cfa1"
+            },
+            {
+              "t": 3005,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6a9f3ceb5473d2c665b4cfa1",
+              "why": null
+            },
+            {
+              "t": 3008,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6a9f3ceb5473d2c665b4cfa1",
+              "why": null
+            },
+            {
+              "t": 3363,
+              "state": "forming",
+              "stage": "detonated",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6a9f3ceb5473d2c665b4cfa1",
+              "why": null
+            },
+            {
+              "t": 3403,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6a9f3ceb5473d2c665b4cfa1",
+              "why": null
+            },
+            {
+              "t": 3404,
+              "state": "ready",
+              "stage": "effect_used",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6a9f3ceb5473d2c665b4cfa1",
+              "why": null
+            },
+            {
+              "t": 3672,
+              "state": "void",
+              "stage": "void",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6a9f3ceb5473d2c665b4cfa1",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "3:1",
+          "round": 3,
+          "id": 1,
+          "gid": "G-120-3-1",
+          "site": "A",
+          "type": "inc",
+          "why": "комбо «Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash» → Jungle",
+          "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "crit": false,
+          "mode": "exec",
+          "ownerInitial": "T1",
+          "ownerFinal": "T1",
+          "createdTick": 13728,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "перебито боем/свингом",
+          "goneWhy": "перебито боем/свингом",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "перебито боем/свингом",
+          "transitions": [
+            {
+              "t": 13728,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T1",
+              "luId": "nai:ancient:t:molotov:6a9f3c595473d2c665b38911"
+            },
+            {
+              "t": 13830,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T1",
+              "luId": "nai:ancient:t:molotov:6a9f3c595473d2c665b38911",
+              "why": "перебито боем/свингом"
+            },
+            {
+              "t": 16048,
+              "state": "void",
+              "stage": "void",
+              "owner": "T1",
+              "luId": "nai:ancient:t:molotov:6a9f3c595473d2c665b38911",
+              "why": "перебито боем/свингом"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "перебито боем/свингом"
+          ]
+        },
+        {
+          "key": "3:2",
+          "round": 3,
+          "id": 2,
+          "gid": "G-120-3-2",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash» → Jaguar",
+          "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "crit": true,
+          "mode": "exec",
+          "ownerInitial": "T2",
+          "ownerFinal": "T0",
+          "createdTick": 13728,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 1,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": "перебито задачей fetch",
+          "cancelWhy": null,
+          "thrownAt": 14792,
+          "detAt": 15265,
+          "effectAt": 15305,
+          "usedAt": null,
+          "initialFailCause": "перебито задачей fetch",
+          "transitions": [
+            {
+              "t": 13728,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43"
+            },
+            {
+              "t": 13729,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T0",
+              "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+              "why": "перебито задачей fetch"
+            },
+            {
+              "t": 14772,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T0",
+              "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+              "why": "перебито задачей fetch"
+            },
+            {
+              "t": 14792,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T0",
+              "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+              "why": "перебито задачей fetch"
+            },
+            {
+              "t": 15265,
+              "state": "forming",
+              "stage": "detonated",
+              "owner": "T0",
+              "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+              "why": "перебито задачей fetch"
+            },
+            {
+              "t": 15305,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T0",
+              "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+              "why": "перебито задачей fetch"
+            },
+            {
+              "t": 16048,
+              "state": "void",
+              "stage": "void",
+              "owner": "T0",
+              "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+              "why": "перебито задачей fetch"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "перебито задачей fetch"
+          ]
+        },
+        {
+          "key": "3:3",
+          "round": 3,
+          "id": 3,
+          "gid": "G-120-3-3",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash» → Donut",
+          "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "crit": true,
+          "mode": "exec",
+          "ownerInitial": "T2",
+          "ownerFinal": "T3",
+          "createdTick": 14064,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 1,
+          "altCount": 0,
+          "failWhy": "срок / мёртв / нет гранаты",
+          "goneWhy": "срок / мёртв / нет гранаты",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "срок / мёртв / нет гранаты",
+          "transitions": [
+            {
+              "t": 14064,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9"
+            },
+            {
+              "t": 14233,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T2",
+              "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9",
+              "why": null
+            },
+            {
+              "t": 14258,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9",
+              "why": "альтернативный лайнап отклонён: отсюда уже не долетела"
+            },
+            {
+              "t": 15284,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9",
+              "why": "срок / мёртв / нет гранаты"
+            },
+            {
+              "t": 16048,
+              "state": "void",
+              "stage": "void",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9",
+              "why": "срок / мёртв / нет гранаты"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 2,
+          "failEventReasonsList": [
+            "альтернативный лайнап отклонён: отсюда уже не долетела",
+            "срок / мёртв / нет гранаты"
+          ]
+        },
+        {
+          "key": "3:4",
+          "round": 3,
+          "id": 4,
+          "gid": "G-120-3-4",
+          "site": "B",
+          "type": "smoke",
+          "why": "комбо «Full B Exec: 2 smokes, 3 mollies + flash» → B Short",
+          "comboId": "nai_combo:ancient:t:385933d300ce9e3adbb6d7021d28829df057b08a42fbdd466c2c51c70c55c574",
+          "crit": true,
+          "mode": "exec",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 16048,
+          "finalState": "assigned",
+          "finalStage": "assigned",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": "endround",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 16048,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6aa857a340f335e5c84f9ea3"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "4:1",
+          "round": 4,
+          "id": 1,
+          "gid": "G-120-4-1",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «A Pop: A CT smoke + A Boost molly» → A CT",
+          "comboId": "nai_combo:ancient:t:636e7cb0b5244e92dc539f47f23df1598def47d8e64d9f059943e1191b2848db",
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 19730,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "не ложится с точки лайнапа",
+          "goneWhy": "не ложится с точки лайнапа",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "не ложится с точки лайнапа",
+          "transitions": [
+            {
+              "t": 19730,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3d0e5473d2c665b5580e"
+            },
+            {
+              "t": 19940,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3d0e5473d2c665b5580e",
+              "why": null
+            },
+            {
+              "t": 19968,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3d0e5473d2c665b5580e",
+              "why": "не ложится с точки лайнапа"
+            }
+          ],
+          "incompleteRound": true,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "не ложится с точки лайнапа"
+          ]
+        },
+        {
+          "key": "4:2",
+          "round": 4,
+          "id": 2,
+          "gid": "G-120-4-2",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash» → Jaguar",
+          "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "crit": true,
+          "mode": "pop",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 19970,
+          "finalState": "assigned",
+          "finalStage": "ready_to_throw",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 19970,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6ae3fd74a353f00d48ee88a5"
+            },
+            {
+              "t": 19993,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6ae3fd74a353f00d48ee88a5",
+              "why": null
+            }
+          ],
+          "incompleteRound": true,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        }
+      ],
+      "combos": [
+        {
+          "key": "1:1:B:nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+          "round": 1,
+          "epoch": 1,
+          "site": "B",
+          "tacId": "caveB",
+          "tacStyle": "exec",
+          "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+          "label": "B Pop: Ramp + B Long flashes",
+          "mode": "pop",
+          "targetSlots": 2,
+          "plannedExecTick": 2624,
+          "execStartTick": 3403,
+          "epBuilt": true,
+          "maxEpSlots": 2,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 2,
+          "thrownOrReady": 2,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 2,
+          "outcome": "full",
+          "incompleteRound": false
+        },
+        {
+          "key": "3:1:A:nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "round": 3,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "slowA",
+          "tacStyle": "default",
+          "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+          "mode": "exec",
+          "targetSlots": 5,
+          "plannedExecTick": 16746,
+          "execStartTick": 14368,
+          "epBuilt": true,
+          "maxEpSlots": 3,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 3,
+          "thrownOrReady": 1,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 3,
+          "outcome": "partial",
+          "incompleteRound": false
+        },
+        {
+          "key": "3:2:B:nai_combo:ancient:t:385933d300ce9e3adbb6d7021d28829df057b08a42fbdd466c2c51c70c55c574",
+          "round": 3,
+          "epoch": 2,
+          "site": "B",
+          "tacId": "slowA",
+          "tacStyle": "default",
+          "comboId": "nai_combo:ancient:t:385933d300ce9e3adbb6d7021d28829df057b08a42fbdd466c2c51c70c55c574",
+          "label": "Full B Exec: 2 smokes, 3 mollies + flash",
+          "mode": "exec",
+          "targetSlots": 6,
+          "plannedExecTick": 16303,
+          "execStartTick": 16304,
+          "epBuilt": true,
+          "maxEpSlots": 1,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 1,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "4:1:B:nai_combo:ancient:t:3ac292f3ae1fdd8f5d3e081d2165f910249cc6e96dd07f07a5ea217286695c20",
+          "round": 4,
+          "epoch": 1,
+          "site": "B",
+          "tacId": "execB4",
+          "tacStyle": "exec",
+          "comboId": "nai_combo:ancient:t:3ac292f3ae1fdd8f5d3e081d2165f910249cc6e96dd07f07a5ea217286695c20",
+          "label": "Full B Exec: 2 smokes, 2 mollies + Ramp",
+          "mode": "exec",
+          "targetSlots": 5,
+          "plannedExecTick": 20675,
+          "execStartTick": null,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "incomplete",
+          "incompleteRound": true
+        },
+        {
+          "key": "4:2:A:nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "round": 4,
+          "epoch": 2,
+          "site": "A",
+          "tacId": "execB4",
+          "tacStyle": "exec",
+          "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+          "mode": "exec",
+          "targetSlots": 5,
+          "plannedExecTick": 20169,
+          "execStartTick": null,
+          "epBuilt": true,
+          "maxEpSlots": 2,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 1,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "incomplete",
+          "incompleteRound": true
+        }
+      ],
+      "sameSiteSwitches": [],
+      "conflictEpisodes": [],
+      "arbViol": {
+        "conflicting": 0,
+        "sameTick": 0,
+        "oscABA": 0,
+        "staleEpoch": 0
+      },
+      "perf": {
+        "avgTickMs": 10.3339,
+        "p95TickMs": 30,
+        "p99TickMs": 65,
+        "maxTickMs": 513
+      },
+      "wallMs": 206827,
+      "summary": {
+        "exuItemsTotal": 10,
+        "exuByFinalState": {
+          "void": 7,
+          "assigned": 2,
+          "failed": 1
+        },
+        "failEventsTotal": 6,
+        "finalFailedItems": 1,
+        "failEventsVsItemsDiscrepancy": 5,
+        "multiFailOrRecoveredItems": [
+          {
+            "round": 1,
+            "id": 3,
+            "why": "комбо «B Pop: B Long smoke + Ramp flash» → B Long",
+            "re": 0,
+            "finalState": "void",
+            "failEventCount": 1,
+            "failEventReasons": [
+              "контакт с врагом"
+            ],
+            "transitions": [
+              {
+                "t": 2264,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6a9f3c605473d2c665b39232"
+              },
+              {
+                "t": 2268,
+                "state": "failed",
+                "stage": "failed",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6a9f3c605473d2c665b39232",
+                "why": "контакт с врагом"
+              },
+              {
+                "t": 3672,
+                "state": "void",
+                "stage": "void",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6a9f3c605473d2c665b39232",
+                "why": "контакт с врагом"
+              }
+            ]
+          },
+          {
+            "round": 3,
+            "id": 1,
+            "why": "комбо «Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash» → Jungle",
+            "re": 0,
+            "finalState": "void",
+            "failEventCount": 1,
+            "failEventReasons": [
+              "перебито боем/свингом"
+            ],
+            "transitions": [
+              {
+                "t": 13728,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T1",
+                "luId": "nai:ancient:t:molotov:6a9f3c595473d2c665b38911"
+              },
+              {
+                "t": 13830,
+                "state": "failed",
+                "stage": "failed",
+                "owner": "T1",
+                "luId": "nai:ancient:t:molotov:6a9f3c595473d2c665b38911",
+                "why": "перебито боем/свингом"
+              },
+              {
+                "t": 16048,
+                "state": "void",
+                "stage": "void",
+                "owner": "T1",
+                "luId": "nai:ancient:t:molotov:6a9f3c595473d2c665b38911",
+                "why": "перебито боем/свингом"
+              }
+            ]
+          },
+          {
+            "round": 3,
+            "id": 2,
+            "why": "комбо «Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash» → Jaguar",
+            "re": 1,
+            "finalState": "void",
+            "failEventCount": 1,
+            "failEventReasons": [
+              "перебито задачей fetch"
+            ],
+            "transitions": [
+              {
+                "t": 13728,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T2",
+                "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43"
+              },
+              {
+                "t": 13729,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T0",
+                "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+                "why": "перебито задачей fetch"
+              },
+              {
+                "t": 14772,
+                "state": "assigned",
+                "stage": "ready_to_throw",
+                "owner": "T0",
+                "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+                "why": "перебито задачей fetch"
+              },
+              {
+                "t": 14792,
+                "state": "flying",
+                "stage": "thrown",
+                "owner": "T0",
+                "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+                "why": "перебито задачей fetch"
+              },
+              {
+                "t": 15265,
+                "state": "forming",
+                "stage": "detonated",
+                "owner": "T0",
+                "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+                "why": "перебито задачей fetch"
+              },
+              {
+                "t": 15305,
+                "state": "ready",
+                "stage": "effect_active",
+                "owner": "T0",
+                "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+                "why": "перебито задачей fetch"
+              },
+              {
+                "t": 16048,
+                "state": "void",
+                "stage": "void",
+                "owner": "T0",
+                "luId": "nai:ancient:t:smoke:6a9f3c695473d2c665b39f43",
+                "why": "перебито задачей fetch"
+              }
+            ]
+          },
+          {
+            "round": 3,
+            "id": 3,
+            "why": "комбо «Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash» → Donut",
+            "re": 1,
+            "finalState": "void",
+            "failEventCount": 2,
+            "failEventReasons": [
+              "альтернативный лайнап отклонён: отсюда уже не долетела",
+              "срок / мёртв / нет гранаты"
+            ],
+            "transitions": [
+              {
+                "t": 14064,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T2",
+                "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9"
+              },
+              {
+                "t": 14233,
+                "state": "assigned",
+                "stage": "ready_to_throw",
+                "owner": "T2",
+                "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9",
+                "why": null
+              },
+              {
+                "t": 14258,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9",
+                "why": "альтернативный лайнап отклонён: отсюда уже не долетела"
+              },
+              {
+                "t": 15284,
+                "state": "failed",
+                "stage": "failed",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9",
+                "why": "срок / мёртв / нет гранаты"
+              },
+              {
+                "t": 16048,
+                "state": "void",
+                "stage": "void",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6acc161fd363cfd4310af8a9",
+                "why": "срок / мёртв / нет гранаты"
+              }
+            ]
+          }
+        ],
+        "finalFailByCause": {
+          "не ложится с точки лайнапа": 1
+        },
+        "failClassCounts": {
+          "game": 0,
+          "tech": 0,
+          "plan": 0,
+          "other": 1
+        },
+        "altFalseFails": 0,
+        "altReplaceEvents": 0,
+        "altLineupNoteEnds": 0,
+        "sameSiteSwitchCount": 0,
+        "sameSiteReplanDrops": 0,
+        "conflictEpisodesCount": 0,
+        "conflictMaxLenTicks": 0,
+        "ppSmokeAttempts": 0,
+        "ppSmokeOk": 0,
+        "ppSmokeFails": 0,
+        "ppSmokeDeclined": 0,
+        "freezeExuLeaks": 0,
+        "freezeR2PlusTransitions": 3
+      },
+      "meta": {
+        "tool": "tools/dev/diag_block7_5_nades.js",
+        "mode": "single",
+        "gitSha": "5d615ff",
+        "buildSha": null,
+        "coreDir": "dist",
+        "timestamp": "2026-12-14T03:47:07.568Z"
+      }
+    },
+    {
+      "map": "ancient",
+      "seed": 77,
+      "maxTicks": 15000,
+      "executedTicks": 15000,
+      "endTick": 15000,
+      "finishedMatch": false,
+      "stoppedByCap": false,
+      "score": {
+        "CT": 0,
+        "T": 2
+      },
+      "roundsTotal": 3,
+      "completedRounds": 2,
+      "rounds": [
+        {
+          "round": 1,
+          "completed": true,
+          "winner": "T",
+          "reason": "elim",
+          "startTick": 0,
+          "endTick": 6535,
+          "siteInitial": "A",
+          "tacInitial": "execA4",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 2,
+          "completed": true,
+          "winner": "T",
+          "reason": "elim",
+          "startTick": 6855,
+          "endTick": 12771,
+          "siteInitial": "A",
+          "tacInitial": "slowA",
+          "tacSwitches": [
+            {
+              "round": 2,
+              "tick": 10311,
+              "site": "A",
+              "sameSite": true,
+              "oldTac": "slowA",
+              "newTac": "shortA",
+              "oldStyle": "default",
+              "newStyle": "split",
+              "dropObserved": false,
+              "liveExuAtSwitch": 0,
+              "epSlotsAfter16": 0,
+              "liveExuAfter16": 0
+            }
+          ],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        },
+        {
+          "round": 3,
+          "completed": false,
+          "winner": null,
+          "reason": null,
+          "startTick": 13091,
+          "endTick": null,
+          "siteInitial": "A",
+          "tacInitial": "rushA",
+          "tacSwitches": [],
+          "recalls": 0,
+          "ppSmokeDeclinedDelta": 0
+        }
+      ],
+      "stats": {
+        "throwNadeCalls": 88,
+        "throwNadeOk": 24,
+        "throwByType": {
+          "smoke": 9,
+          "he": 5,
+          "flash": 7,
+          "molly": 3
+        },
+        "detonations": 22,
+        "detByType": {
+          "smoke": 8,
+          "he": 4,
+          "flash": 7,
+          "molly": 3
+        },
+        "voices": 180,
+        "kills": 13,
+        "exuEvTotal": 31,
+        "exuEvByKind": {
+          "assign": 5,
+          "wait": 4,
+          "fail": 4,
+          "drop": 3,
+          "dropped_on_death": 4,
+          "ready_throw": 3,
+          "throw": 1,
+          "ready": 1,
+          "void": 4,
+          "lost_on_death": 1,
+          "reassign": 1
+        },
+        "failEventsTotal": 4,
+        "failEventReasons": {
+          "срок / мёртв / нет гранаты": 1,
+          "нет точки броска": 1,
+          "не ложится с точки лайнапа": 2
+        },
+        "reassignEvents": 1,
+        "altReplaceEvents": 0,
+        "cancelEvents": 0,
+        "voidEvents": 4,
+        "dropEvents": 3,
+        "altLineupNoteEnds": 0,
+        "ppAttempts": 0,
+        "ppOk": 0,
+        "ppFails": [],
+        "ppSnapshots": []
+      },
+      "ppSmokeDeclinedTotal": 0,
+      "freezeChecks": [
+        {
+          "round": 2,
+          "tick": 6855,
+          "roundState": "freeze",
+          "exuKey": "77:2",
+          "expectedKey": "77:2",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        },
+        {
+          "round": 3,
+          "tick": 13091,
+          "roundState": "freeze",
+          "exuKey": "77:3",
+          "expectedKey": "77:3",
+          "itemsCount": 0,
+          "evCount": 0,
+          "leaked": false
+        }
+      ],
+      "freezeExuLeaks": 0,
+      "exuItems": [
+        {
+          "key": "1:1",
+          "round": 1,
+          "id": 1,
+          "gid": "G-77-1-1",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «Donut flash + A CT smoke» → A CT",
+          "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+          "crit": true,
+          "mode": "exec",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 2304,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "срок / мёртв / нет гранаты",
+          "goneWhy": "срок / мёртв / нет гранаты",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "срок / мёртв / нет гранаты",
+          "transitions": [
+            {
+              "t": 2304,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3cb85473d2c665b41315"
+            },
+            {
+              "t": 3522,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3cb85473d2c665b41315",
+              "why": "срок / мёртв / нет гранаты"
+            },
+            {
+              "t": 5830,
+              "state": "void",
+              "stage": "void",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6a9f3cb85473d2c665b41315",
+              "why": "срок / мёртв / нет гранаты"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "срок / мёртв / нет гранаты"
+          ]
+        },
+        {
+          "key": "1:2",
+          "round": 1,
+          "id": 2,
+          "gid": "G-77-1-2",
+          "site": "A",
+          "type": "flash",
+          "why": "комбо «Donut flash + A CT smoke» → Donut",
+          "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+          "crit": true,
+          "mode": "exec",
+          "ownerInitial": "T2",
+          "ownerFinal": "T2",
+          "createdTick": 2544,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": null,
+          "cancelWhy": null,
+          "thrownAt": 3959,
+          "detAt": 4065,
+          "effectAt": 4065,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 2544,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3ca05473d2c665b3f13a"
+            },
+            {
+              "t": 3956,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3ca05473d2c665b3f13a",
+              "why": null
+            },
+            {
+              "t": 3959,
+              "state": "flying",
+              "stage": "thrown",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3ca05473d2c665b3f13a",
+              "why": null
+            },
+            {
+              "t": 4065,
+              "state": "ready",
+              "stage": "effect_active",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3ca05473d2c665b3f13a",
+              "why": null
+            },
+            {
+              "t": 5830,
+              "state": "void",
+              "stage": "void",
+              "owner": "T2",
+              "luId": "nai:ancient:t:flash:6a9f3ca05473d2c665b3f13a",
+              "why": null
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        },
+        {
+          "key": "1:3",
+          "round": 1,
+          "id": 3,
+          "gid": "G-77-1-3",
+          "site": "B",
+          "type": "smoke",
+          "why": "вход CT",
+          "comboId": null,
+          "crit": true,
+          "mode": "exec",
+          "ownerInitial": "T3",
+          "ownerFinal": "T3",
+          "createdTick": 6178,
+          "finalState": "failed",
+          "finalStage": "failed",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": "нет точки броска",
+          "goneWhy": "нет точки броска",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "нет точки броска",
+          "transitions": [
+            {
+              "t": 6178,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": null
+            },
+            {
+              "t": 6209,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T3",
+              "luId": null,
+              "why": "нет точки броска"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 1,
+          "failEventReasonsList": [
+            "нет точки броска"
+          ]
+        },
+        {
+          "key": "2:1",
+          "round": 2,
+          "id": 1,
+          "gid": "G-77-2-1",
+          "site": "A",
+          "type": "smoke",
+          "why": "комбо «A Take: A CT + Donut smokes» → Donut",
+          "comboId": "nai_combo:ancient:t:dfbcbc6f755439e2a4a847813306d009d2eb7c423d37c07d2e5444046af78f9c",
+          "crit": true,
+          "mode": "take",
+          "ownerInitial": "T3",
+          "ownerFinal": "T1",
+          "createdTick": 11335,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 1,
+          "altCount": 0,
+          "failWhy": "не ложится с точки лайнапа",
+          "goneWhy": "не ложится с точки лайнапа",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": "не ложится с точки лайнапа",
+          "transitions": [
+            {
+              "t": 11335,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7"
+            },
+            {
+              "t": 11516,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T3",
+              "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+              "why": null
+            },
+            {
+              "t": 11518,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+              "why": "не ложится с точки лайнапа"
+            },
+            {
+              "t": 11754,
+              "state": "assigned",
+              "stage": "ready_to_throw",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+              "why": "не ложится с точки лайнапа"
+            },
+            {
+              "t": 11756,
+              "state": "failed",
+              "stage": "failed",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+              "why": "не ложится с точки лайнапа"
+            },
+            {
+              "t": 11996,
+              "state": "void",
+              "stage": "void",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+              "why": "не ложится с точки лайнапа"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 2,
+          "failEventReasonsList": [
+            "не ложится с точки лайнапа",
+            "не ложится с точки лайнапа"
+          ]
+        },
+        {
+          "key": "2:2",
+          "round": 2,
+          "id": 2,
+          "gid": "G-77-2-2",
+          "site": "A",
+          "type": "smoke",
+          "why": "nades.ai выход «Outside A → Donut»",
+          "comboId": null,
+          "crit": true,
+          "mode": "take",
+          "ownerInitial": "T1",
+          "ownerFinal": "T1",
+          "createdTick": 11824,
+          "finalState": "void",
+          "finalStage": "void",
+          "re": 0,
+          "altCount": 0,
+          "failWhy": null,
+          "goneWhy": "epoch-bump",
+          "cancelWhy": null,
+          "thrownAt": null,
+          "detAt": null,
+          "effectAt": null,
+          "usedAt": null,
+          "initialFailCause": null,
+          "transitions": [
+            {
+              "t": 11824,
+              "state": "assigned",
+              "stage": "assigned",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6acc15f3d363cfd4310944ea"
+            },
+            {
+              "t": 11995,
+              "state": "void",
+              "stage": "void",
+              "owner": "T1",
+              "luId": "nai:ancient:t:smoke:6acc15f3d363cfd4310944ea",
+              "why": "epoch-bump"
+            }
+          ],
+          "incompleteRound": false,
+          "failEventCount": 0,
+          "failEventReasonsList": []
+        }
+      ],
+      "combos": [
+        {
+          "key": "1:1:A:nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+          "round": 1,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "execA4",
+          "tacStyle": "exec",
+          "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+          "label": "Donut flash + A CT smoke",
+          "mode": "exec",
+          "targetSlots": 2,
+          "plannedExecTick": 2880,
+          "execStartTick": null,
+          "epBuilt": true,
+          "maxEpSlots": 2,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 2,
+          "thrownOrReady": 1,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 2,
+          "outcome": "partial",
+          "incompleteRound": false
+        },
+        {
+          "key": "1:2:B:nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+          "round": 1,
+          "epoch": 2,
+          "site": "B",
+          "tacId": "execA4",
+          "tacStyle": "exec",
+          "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+          "label": "B Pop: Ramp + B Long flashes",
+          "mode": "exec",
+          "targetSlots": 2,
+          "plannedExecTick": 6014,
+          "execStartTick": 6081,
+          "epBuilt": false,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:1:A:nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "round": 2,
+          "epoch": 1,
+          "site": "A",
+          "tacId": "slowA",
+          "tacStyle": "default",
+          "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+          "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+          "mode": "exec",
+          "targetSlots": 5,
+          "plannedExecTick": 11911,
+          "execStartTick": null,
+          "epBuilt": true,
+          "maxEpSlots": 2,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:2:B:nai_combo:ancient:t:385933d300ce9e3adbb6d7021d28829df057b08a42fbdd466c2c51c70c55c574",
+          "round": 2,
+          "epoch": 2,
+          "site": "B",
+          "tacId": "shortA",
+          "tacStyle": "split",
+          "comboId": "nai_combo:ancient:t:385933d300ce9e3adbb6d7021d28829df057b08a42fbdd466c2c51c70c55c574",
+          "label": "Full B Exec: 2 smokes, 3 mollies + flash",
+          "mode": "split",
+          "targetSlots": 3,
+          "plannedExecTick": 11911,
+          "execStartTick": null,
+          "epBuilt": true,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:2:B:nai_combo:ancient:t:33ba9f68b84898a2eb46da63b7e51a74abdd0e1097a7e4a6a01c820218955422",
+          "round": 2,
+          "epoch": 2,
+          "site": "B",
+          "tacId": "shortA",
+          "tacStyle": "split",
+          "comboId": "nai_combo:ancient:t:33ba9f68b84898a2eb46da63b7e51a74abdd0e1097a7e4a6a01c820218955422",
+          "label": "B Rush: Dark molly + Cave flash",
+          "mode": "split",
+          "targetSlots": 2,
+          "plannedExecTick": 11911,
+          "execStartTick": 12019,
+          "epBuilt": true,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        },
+        {
+          "key": "2:2:B:nai_combo:ancient:t:7f2090905868f08cc214217c589605b698c4b6b7e9312635c29dd769d3dc7f2c",
+          "round": 2,
+          "epoch": 2,
+          "site": "B",
+          "tacId": "shortA",
+          "tacStyle": "split",
+          "comboId": "nai_combo:ancient:t:7f2090905868f08cc214217c589605b698c4b6b7e9312635c29dd769d3dc7f2c",
+          "label": "B Exec: Cave, B Short + 2 flashes",
+          "mode": "split",
+          "targetSlots": 5,
+          "plannedExecTick": 11911,
+          "execStartTick": 12019,
+          "epBuilt": true,
+          "maxEpSlots": 0,
+          "voided": false,
+          "cancelled": false,
+          "itemCount": 0,
+          "thrownOrReady": 0,
+          "readyCount": 0,
+          "failedCount": 0,
+          "cancelledCount": 0,
+          "outcome": "not_started",
+          "incompleteRound": false
+        }
+      ],
+      "sameSiteSwitches": [
+        {
+          "round": 2,
+          "tick": 10311,
+          "site": "A",
+          "sameSite": true,
+          "oldTac": "slowA",
+          "newTac": "shortA",
+          "oldStyle": "default",
+          "newStyle": "split",
+          "dropObserved": false,
+          "liveExuAtSwitch": 0,
+          "epSlotsAfter16": 0,
+          "liveExuAfter16": 0
+        }
+      ],
+      "conflictEpisodes": [],
+      "arbViol": {
+        "conflicting": 0,
+        "sameTick": 0,
+        "oscABA": 0,
+        "staleEpoch": 0
+      },
+      "perf": {
+        "avgTickMs": 11.4407,
+        "p95TickMs": 32,
+        "p99TickMs": 60,
+        "maxTickMs": 4633
+      },
+      "wallMs": 171714,
+      "summary": {
+        "exuItemsTotal": 5,
+        "exuByFinalState": {
+          "void": 4,
+          "failed": 1
+        },
+        "failEventsTotal": 4,
+        "finalFailedItems": 1,
+        "failEventsVsItemsDiscrepancy": 3,
+        "multiFailOrRecoveredItems": [
+          {
+            "round": 1,
+            "id": 1,
+            "why": "комбо «Donut flash + A CT smoke» → A CT",
+            "re": 0,
+            "finalState": "void",
+            "failEventCount": 1,
+            "failEventReasons": [
+              "срок / мёртв / нет гранаты"
+            ],
+            "transitions": [
+              {
+                "t": 2304,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6a9f3cb85473d2c665b41315"
+              },
+              {
+                "t": 3522,
+                "state": "failed",
+                "stage": "failed",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6a9f3cb85473d2c665b41315",
+                "why": "срок / мёртв / нет гранаты"
+              },
+              {
+                "t": 5830,
+                "state": "void",
+                "stage": "void",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6a9f3cb85473d2c665b41315",
+                "why": "срок / мёртв / нет гранаты"
+              }
+            ]
+          },
+          {
+            "round": 2,
+            "id": 1,
+            "why": "комбо «A Take: A CT + Donut smokes» → Donut",
+            "re": 1,
+            "finalState": "void",
+            "failEventCount": 2,
+            "failEventReasons": [
+              "не ложится с точки лайнапа",
+              "не ложится с точки лайнапа"
+            ],
+            "transitions": [
+              {
+                "t": 11335,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7"
+              },
+              {
+                "t": 11516,
+                "state": "assigned",
+                "stage": "ready_to_throw",
+                "owner": "T3",
+                "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+                "why": null
+              },
+              {
+                "t": 11518,
+                "state": "assigned",
+                "stage": "assigned",
+                "owner": "T1",
+                "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+                "why": "не ложится с точки лайнапа"
+              },
+              {
+                "t": 11754,
+                "state": "assigned",
+                "stage": "ready_to_throw",
+                "owner": "T1",
+                "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+                "why": "не ложится с точки лайнапа"
+              },
+              {
+                "t": 11756,
+                "state": "failed",
+                "stage": "failed",
+                "owner": "T1",
+                "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+                "why": "не ложится с точки лайнапа"
+              },
+              {
+                "t": 11996,
+                "state": "void",
+                "stage": "void",
+                "owner": "T1",
+                "luId": "nai:ancient:t:smoke:6ac6c726fd62fa3edd0296c7",
+                "why": "не ложится с точки лайнапа"
+              }
+            ]
+          }
+        ],
+        "finalFailByCause": {
+          "нет точки броска": 1
+        },
+        "failClassCounts": {
+          "game": 0,
+          "tech": 0,
+          "plan": 0,
+          "other": 1
+        },
+        "altFalseFails": 0,
+        "altReplaceEvents": 0,
+        "altLineupNoteEnds": 0,
+        "sameSiteSwitchCount": 1,
+        "sameSiteReplanDrops": 0,
+        "conflictEpisodesCount": 0,
+        "conflictMaxLenTicks": 0,
+        "ppSmokeAttempts": 0,
+        "ppSmokeOk": 0,
+        "ppSmokeFails": 0,
+        "ppSmokeDeclined": 0,
+        "freezeExuLeaks": 0,
+        "freezeR2PlusTransitions": 2
+      },
+      "meta": {
+        "tool": "tools/dev/diag_block7_5_nades.js",
+        "mode": "single",
+        "gitSha": "5d615ff",
+        "buildSha": null,
+        "coreDir": "dist",
+        "timestamp": "2026-12-14T03:50:38.146Z"
+      }
+    }
+  ]
+}

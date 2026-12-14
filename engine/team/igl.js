@@ -152,7 +152,9 @@ function tIglReplan(tt, site, other, secLeft){
     var bestC = null, bsC = -Infinity;
     cands.forEach(function(t, i){ var v = contScore(t) + hashRand(roundNum*271 + matchNum*13 + i)*0.5; if(v > bsC){ bsC = v; bestC = t; } });
     if(bestC){
+      var oldTacC = tt.tac;
       tt.open = tt.open || tt.tac; tt.tac = bestC; tt.execTick = Math.max(tt.execTick, tick + CONT_REGROUP*TICK_HZ);
+      if(typeof execReconcileSameSiteTactic === "function") execReconcileSameSiteTactic(tt, oldTacC, bestC, "дефолт → продолжение");
       voiceLog("T", "cont"+roundNum, voiceSpeaker("T"), "после дефолта играем «"+bestC.name+"»");
       logEvent("IGL: дефолт → продолжение «"+bestC.name+"» (держим путь: "+Math.max(0, Math.round(bsC))+")");
     }
@@ -515,10 +517,31 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
     }
     if(old && old !== site && b._fc && !b._sawEnemy && typeof fightSetFc === "function") fightSetFc(b, null);
     var t = b.nadeTask;
+    if(old && old !== site && Array.isArray(b.nadeQueue) && b.nadeQueue.length && typeof nadeSetNadeQueue === "function"){
+      var keepQ = b.nadeQueue.filter(function(q){
+        if(!q) return false;
+        var dropQ = (q.exec || (q.site && q.site !== site) || (SITES[old] && DM.hypot(q.x - SITES[old].x, q.y - SITES[old].y) < DM.hypot(q.x - SITES[site].x, q.y - SITES[site].y)));
+        if(dropQ && q.exu != null && typeof EXU !== "undefined" && EXU && EXU.items && EXU.items[q.exu] && typeof exuCancelItem === "function"){
+          exuCancelItem(EXU.items[q.exu], "перекол " + old + "→" + site, "void");
+        }
+        return !dropQ;
+      });
+      nadeSetNadeQueue(b, keepQ.length ? keepQ : null);
+    }
     if(old && old !== site && t && (t.exec || (t.site && t.site !== site) || (SITES[old] && DM.hypot(t.x-SITES[old].x, t.y-SITES[old].y) < DM.hypot(t.x-SITES[site].x, t.y-SITES[site].y)))){
+      if(t.exu != null && typeof EXU !== "undefined" && EXU && EXU.items && EXU.items[t.exu] && typeof exuCancelItem === "function"){
+        exuCancelItem(EXU.items[t.exu], "перекол " + old + "→" + site, "void");
+      }
       nadeCancel(b, "igl-site"); if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
     }
   });
+  if(old && old !== site && typeof EXU !== "undefined" && EXU && EXU.items && typeof exuCancelItem === "function"){
+    for(var ekSs in EXU.items){
+      var itSs = EXU.items[ekSs];
+      if(itSs && itSs.site === old && itSs.state === "assigned") exuCancelItem(itSs, "перекол " + old + "→" + site, "void");
+    }
+  }
+  if(typeof exuBuildHudSnapshot === "function") exuBuildHudSnapshot(tt);
  simEvOut(_ev);}
 // (v359, отметка владельца р4: «почему не занимают позиции под плант — Palace, Ramp…», лёрк zont1x стоял в Underpass) на время
 // после планта T встают на места про (набор карты pos.<сайт>.tPost — где про стоят после планта, по демкам), в пределах слышимости

@@ -413,6 +413,16 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
         }
       }
     }
+    if(b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId) && !b.planting){
+      if(b === carrier && K.site){
+        var secUrR = ROUND_TIME_SEC - (simTime - roundStartTime);
+        var travelUrR = (K.plantPt && typeof evalTravel === "function") ? (evalTravel(b, K.plantPt, {padSec: PLANT_TICKS/TICK_HZ + 5}).sec + 4) : 14;
+        var plantUrgR = inSiteControl(K.tt.site, b) || (typeof siteAssess === "function" && siteAssess("T", K.tt.site).siteSafeToPlant) || secUrR <= travelUrR || DM.hypot(b.x - K.site.x, b.y - K.site.y) < 260;
+        if(!plantUrgR) return false;
+      } else {
+        return false;
+      }
+    }
     return true;
   }
   var needIglTrade = b.tRole === "igl" && b !== carrier && !K.ts.some(function(o){ return o !== b && o !== carrier && o.tRole === "support" && !(o.nadeTask && o.nadeTask.exec); });
@@ -438,6 +448,16 @@ function execRoleReady(b, K, since, rush, carrier, utilWaitFn){
             }
           }
         }
+      }
+    }
+    if(b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId) && !b.planting){
+      if(b === carrier && K.site){
+        var secUrC = ROUND_TIME_SEC - (simTime - roundStartTime);
+        var travelUrC = (K.plantPt && typeof evalTravel === "function") ? (evalTravel(b, K.plantPt, {padSec: PLANT_TICKS/TICK_HZ + 5}).sec + 4) : 14;
+        var plantUrgC = inSiteControl(K.tt.site, b) || (typeof siteAssess === "function" && siteAssess("T", K.tt.site).siteSafeToPlant) || secUrC <= travelUrC || DM.hypot(b.x - K.site.x, b.y - K.site.y) < 260;
+        if(!plantUrgC) return false;
+      } else {
+        return false;
       }
     }
     return true;
