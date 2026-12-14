@@ -1,0 +1,1197 @@
+{
+  "timestamp": "2026-12-14T12:07:03.949Z",
+  "toolVersion": "7.5.1",
+  "port": 18085,
+  "diagnostics": {
+    "pageErrorCount": 0,
+    "pageErrors": [],
+    "consoleErrorCount": 4,
+    "consoleErrors": [
+      {
+        "mapTag": "mirage:worker1",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "mapTag": "ancient:worker1",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "mapTag": "mirage:worker0",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      },
+      {
+        "mapTag": "ancient:worker0",
+        "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      }
+    ],
+    "httpFailureCount": 4,
+    "realAssetHttp4xxCount": 0,
+    "realAssetHttp4xx": [],
+    "apiMarks404Count": 4,
+    "apiMarks404Sample": [
+      {
+        "mapTag": "mirage:worker1",
+        "url": "http://127.0.0.1:18085/_api/marks",
+        "pathname": "/_api/marks",
+        "status": 404,
+        "isApiMarks": true
+      },
+      {
+        "mapTag": "ancient:worker1",
+        "url": "http://127.0.0.1:18085/_api/marks",
+        "pathname": "/_api/marks",
+        "status": 404,
+        "isApiMarks": true
+      },
+      {
+        "mapTag": "mirage:worker0",
+        "url": "http://127.0.0.1:18085/_api/marks",
+        "pathname": "/_api/marks",
+        "status": 404,
+        "isApiMarks": true
+      },
+      {
+        "mapTag": "ancient:worker0",
+        "url": "http://127.0.0.1:18085/_api/marks",
+        "pathname": "/_api/marks",
+        "status": 404,
+        "isApiMarks": true
+      }
+    ],
+    "serverHttp404LogCount": 4,
+    "serverHttp404Urls": [
+      "404:/_api/marks"
+    ]
+  },
+  "liveWorker": {
+    "mirage": {
+      "map": "mirage",
+      "url": "http://127.0.0.1:18085/mirage-radar.html?worker=1",
+      "pageErrors": [],
+      "consoleErrors": [
+        {
+          "mapTag": "mirage:worker1",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        }
+      ],
+      "httpFailures": [
+        {
+          "mapTag": "mirage:worker1",
+          "url": "http://127.0.0.1:18085/_api/marks",
+          "pathname": "/_api/marks",
+          "status": 404,
+          "isApiMarks": true
+        }
+      ],
+      "sawComboTimer": true,
+      "sawTimerCountdown": true,
+      "firstTimerShot": {
+        "roundNum": 1,
+        "execText": "Выход по таймеру: 1:07 · дефолт",
+        "clock": "1:07",
+        "execStateAttr": "countdown"
+      },
+      "sawActiveThrows": true,
+      "sawEffectOrDone": false,
+      "sawPlanChangeOrReassign": true,
+      "sawFreezeR2": false,
+      "shots": [
+        {
+          "tag": "01_r1_timer_and_combo",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/mirage_01_r1_timer_and_combo.png",
+          "matchNum": null,
+          "roundNum": 1,
+          "roundState": "freeze",
+          "tick": null,
+          "sbTime": "0:13",
+          "sbRound": "РАУНД 1",
+          "matchTick": "матч 1 · тик 88",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Дефолт → поздний выход B через Apps",
+          "comboTitle": "B Pop: Arches + B Default flashes",
+          "badgeText": null,
+          "execStateAttr": "countdown",
+          "execText": "Выход по таймеру: 1:07 · дефолт",
+          "progressText": "0/2",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Entry"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "Arches",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                },
+                {
+                  "txt": "B Default",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        },
+        {
+          "tag": "04_plan_change_or_detail",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/mirage_04_plan_change_or_detail.png",
+          "matchNum": null,
+          "roundNum": 1,
+          "roundState": null,
+          "tick": null,
+          "sbTime": "1:31",
+          "sbRound": "РАУНД 1",
+          "matchTick": "матч 1 · тик 2436",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Сплит B: Apps + Short, поздний",
+          "comboTitle": "B Pop: Arches + B Default flashes",
+          "badgeText": null,
+          "execStateAttr": "countdown",
+          "execText": "Выход по таймеру: 1:07",
+          "progressText": "0/2",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Entry"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "резерв",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Резерв"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "Arches",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "План"
+                },
+                {
+                  "txt": "B Default",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "План"
+                },
+                {
+                  "txt": "резерв",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "В запасе"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        },
+        {
+          "tag": "02_active_prep_throw",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/mirage_02_active_prep_throw.png",
+          "matchNum": null,
+          "roundNum": 1,
+          "roundState": null,
+          "tick": null,
+          "sbTime": "1:23",
+          "sbRound": "РАУНД 1",
+          "matchTick": "матч 1 · тик 2949",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Сплит B: Apps + Short, поздний",
+          "comboTitle": "B Exec: Arches + B Boost flash",
+          "badgeText": null,
+          "execStateAttr": "delayed",
+          "execText": "Выход отложен: 1:07 · смок «комбо «B Exec: Arches + B Boost flash» → Market Window» — T3 идёт на точку",
+          "progressText": "0/3",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Entry"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "резерв",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Резерв"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "Market Window",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Подготовка"
+                },
+                {
+                  "txt": "B Boost",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Назначена"
+                },
+                {
+                  "txt": "Arches",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Назначена"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        },
+        {
+          "tag": "01b_r1_timer_countdown_after",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/mirage_01b_r1_timer_countdown_after.png",
+          "matchNum": null,
+          "roundNum": 1,
+          "roundState": null,
+          "tick": null,
+          "sbTime": "1:13",
+          "sbRound": "РАУНД 1",
+          "matchTick": "матч 1 · тик 3581",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Сплит B: Apps + Short, поздний",
+          "comboTitle": "B Exec: Arches + B Boost flash",
+          "badgeText": null,
+          "execStateAttr": "delayed",
+          "execText": "Выход отложен: 1:12 · смок «комбо «B Exec: Arches + B Boost flash» → Market Window» — T3 идёт на точку",
+          "progressText": "0/3",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Entry"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "резерв",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Резерв"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "Market Window",
+                  "det": "ждёт тайминг",
+                  "detTitle": "ждёт тайминг",
+                  "detFull": "ждёт тайминг",
+                  "st": "Ожидание"
+                },
+                {
+                  "txt": "B Boost",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Назначена"
+                },
+                {
+                  "txt": "Arches",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Назначена"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        },
+        {
+          "tag": "99_final",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/mirage_99_final.png",
+          "matchNum": null,
+          "roundNum": 1,
+          "roundState": null,
+          "tick": null,
+          "sbTime": "0:45",
+          "sbRound": "РАУНД 1",
+          "matchTick": "матч 1 · тик 5427",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Сплит B: Apps + Short, поздний → A",
+          "comboTitle": "A Pop: Ramp + A Default flashes",
+          "badgeText": null,
+          "execStateAttr": "delayed",
+          "execText": "Выход отложен: 0:44 · готовим раскидку перед выходом",
+          "progressText": "0/2",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "Ramp",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "План"
+                },
+                {
+                  "txt": "A Default",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "План"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        }
+      ]
+    },
+    "ancient": {
+      "map": "ancient",
+      "url": "http://127.0.0.1:18085/ancient-radar.html?worker=1",
+      "pageErrors": [],
+      "consoleErrors": [
+        {
+          "mapTag": "ancient:worker1",
+          "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+        }
+      ],
+      "httpFailures": [
+        {
+          "mapTag": "ancient:worker1",
+          "url": "http://127.0.0.1:18085/_api/marks",
+          "pathname": "/_api/marks",
+          "status": 404,
+          "isApiMarks": true
+        }
+      ],
+      "sawComboTimer": true,
+      "sawTimerCountdown": false,
+      "firstTimerShot": {
+        "roundNum": 1,
+        "execText": "Выход: идёт · с 1:55",
+        "clock": "1:55",
+        "execStateAttr": "executing"
+      },
+      "sawActiveThrows": false,
+      "sawEffectOrDone": false,
+      "sawPlanChangeOrReassign": true,
+      "sawFreezeR2": true,
+      "shots": [
+        {
+          "tag": "01_r1_timer_and_combo",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/ancient_01_r1_timer_and_combo.png",
+          "matchNum": null,
+          "roundNum": 1,
+          "roundState": null,
+          "tick": null,
+          "sbTime": "0:13",
+          "sbRound": "РАУНД 1",
+          "matchTick": "матч 1 · тик 80",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Раш A через мейн",
+          "comboTitle": "Раш A через мейн",
+          "badgeText": null,
+          "execStateAttr": "executing",
+          "execText": "Выход: идёт · с 1:55",
+          "progressText": "0/0",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Entry"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        },
+        {
+          "tag": "05_r2_freeze_clean",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/ancient_05_r2_freeze_clean.png",
+          "matchNum": null,
+          "roundNum": 2,
+          "roundState": null,
+          "tick": null,
+          "sbTime": "0:14",
+          "sbRound": "РАУНД 2",
+          "matchTick": "матч 1 · тик 4781",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Раш A через мейн",
+          "comboTitle": "Раш A через мейн",
+          "badgeText": null,
+          "execStateAttr": "executing",
+          "execText": "Выход: идёт · с 1:55",
+          "progressText": "0/0",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Выбыл"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        },
+        {
+          "tag": "04_plan_change_or_detail",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/ancient_04_plan_change_or_detail.png",
+          "matchNum": null,
+          "roundNum": 2,
+          "roundState": "freeze",
+          "tick": null,
+          "sbTime": "0:14",
+          "sbRound": "РАУНД 2",
+          "matchTick": "матч 1 · тик 4804",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Сплит A (мейн + донат)",
+          "comboTitle": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+          "badgeText": null,
+          "execStateAttr": "countdown",
+          "execText": "Выход по таймеру: 0:54 · дефолт",
+          "progressText": "0/5",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Entry"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "Jaguar",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                },
+                {
+                  "txt": "Donut",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                },
+                {
+                  "txt": "Top Mid",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                },
+                {
+                  "txt": "Jungle",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                },
+                {
+                  "txt": "Elbow",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        },
+        {
+          "tag": "99_final",
+          "file": "rebuild/v654-audit/match100/shots_block7_5_1/ancient_99_final.png",
+          "matchNum": null,
+          "roundNum": 2,
+          "roundState": "freeze",
+          "tick": null,
+          "sbTime": "0:03",
+          "sbRound": "РАУНД 2",
+          "matchTick": "матч 1 · тик 5497",
+          "isReplay": false,
+          "econVisible": true,
+          "hasCard": true,
+          "tacticTitle": "Сплит A (мейн + донат)",
+          "comboTitle": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+          "badgeText": null,
+          "execStateAttr": "countdown",
+          "execText": "Выход по таймеру: 0:54 · дефолт",
+          "progressText": "0/5",
+          "rows": [
+            {
+              "player": "donk",
+              "items": [
+                {
+                  "txt": "Donut",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Назначена"
+                },
+                {
+                  "txt": "Elbow",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Назначена"
+                },
+                {
+                  "txt": "резерв",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "В запасе"
+                }
+              ]
+            },
+            {
+              "player": "sh1ro",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "TN1R",
+              "items": [
+                {
+                  "txt": "Jaguar",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Назначена"
+                },
+                {
+                  "txt": "Top Mid",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                },
+                {
+                  "txt": "Jungle",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Закупка"
+                }
+              ]
+            },
+            {
+              "player": "magixx",
+              "items": [
+                {
+                  "txt": "—",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Без гранат"
+                }
+              ]
+            },
+            {
+              "player": "zont1x",
+              "items": [
+                {
+                  "txt": "резерв",
+                  "det": null,
+                  "detTitle": null,
+                  "detFull": null,
+                  "st": "Резерв"
+                }
+              ]
+            }
+          ],
+          "hasNaNOrUndef": false,
+          "hudCoreSummary": null
+        }
+      ]
+    }
+  },
+  "pairedEpisodes": {
+    "mirage": {
+      "tooltip_cdet": {
+        "map": "mirage",
+        "seed": 120,
+        "round": 2,
+        "tick": 10618,
+        "beforeMetrics": {
+          "text": "альт. лайнап · ждёт тайминг",
+          "title": "альт. лайнап · ждёт тайминг",
+          "dataFullDetail": "альт. лайнап · ждёт тайминг",
+          "whiteSpace": "nowrap",
+          "textOverflow": "ellipsis",
+          "overflow": "hidden",
+          "scrollWidth": 137,
+          "clientWidth": 115,
+          "truncatedBefore": true,
+          "rect": {
+            "left": 179.3125,
+            "top": 868.5,
+            "width": 115.375,
+            "height": 12.5,
+            "right": 294.6875,
+            "bottom": 881
+          }
+        },
+        "afterMetrics": {
+          "text": "альт. лайнап · ждёт тайминг",
+          "title": "альт. лайнап · ждёт тайминг",
+          "dataFullDetail": "альт. лайнап · ждёт тайминг",
+          "whiteSpace": "normal",
+          "textOverflow": "clip",
+          "overflow": "visible",
+          "scrollWidth": 115,
+          "clientWidth": 115,
+          "rect": {
+            "left": 179.3125,
+            "top": 868.5,
+            "width": 115.375,
+            "height": 25,
+            "right": 294.6875,
+            "bottom": 893.5
+          },
+          "viewportW": 1600,
+          "viewportH": 1000
+        },
+        "expandedNoClip": true,
+        "beforeFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_mirage120_cdet_BEFORE.png",
+        "afterFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_mirage120_cdet_AFTER.png"
+      },
+      "timer_countdown": {
+        "map": "mirage",
+        "seed": 120,
+        "round": 2,
+        "beforeTick": 10258,
+        "afterTick": 10650,
+        "beforeClock": "0:51",
+        "afterClock": "1:18",
+        "beforeExecText": "Выход по таймеру: 0:51 · ускорение",
+        "afterExecText": "Выход отложен: 1:18 · поп-флешка «комбо «Full A Exec: Sandwich, Ramp + A Default» → Ramp» — T1 готовит бросок",
+        "beforeFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_mirage120_r2_timer_BEFORE.png",
+        "afterFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_mirage120_r2_timer_AFTER.png"
+      },
+      "reassign": {
+        "map": "mirage",
+        "seed": 120,
+        "round": 2,
+        "beforeTick": 10786,
+        "afterTick": 10794,
+        "dest": "Balcony",
+        "type": "smoke",
+        "exuId": 5,
+        "oldOwner": "T2",
+        "newOwner": "T0",
+        "beforeFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_mirage120_r2_reassign_BEFORE.png",
+        "afterFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_mirage120_r2_reassign_AFTER.png"
+      },
+      "alt_replace": {
+        "map": "mirage",
+        "seed": 120,
+        "round": 2,
+        "beforeTick": 11418,
+        "afterTick": 11426,
+        "item": {
+          "player": "sh1ro",
+          "txt": "A Default",
+          "det": "альтернативный лайнап отклонён: риск ослепить своего в бою",
+          "detTitle": "альтернативный лайнап отклонён: риск ослепить своего в бою",
+          "detFull": "альтернативный лайнап отклонён: риск ослепить своего в бою",
+          "st": "Срыв"
+        },
+        "beforeFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_mirage120_r2_alt_BEFORE.png",
+        "afterFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_mirage120_r2_alt_AFTER.png",
+        "beforeTactic": "Сплит A: Ramp + Palace",
+        "afterTactic": "Сплит A: Ramp + Palace",
+        "beforeCombo": "Full A Exec: Sandwich, Ramp + A Default",
+        "afterCombo": "Full A Exec: Sandwich, Ramp + A Default"
+      },
+      "reduced_badge_mirage": {
+        "map": "mirage",
+        "seed": 101,
+        "round": 3,
+        "tick": 15850,
+        "badgeText": "адапт. 5/6",
+        "badgeMetrics": {
+          "text": "адапт. 5/6",
+          "title": "Состав адаптирован по ресурсам: 5 из 6 слотов",
+          "visible": true,
+          "rect": {
+            "x": 298.25,
+            "y": 597.328125,
+            "w": 59.65625,
+            "h": 16.8125
+          }
+        },
+        "hudCoreSummary": {
+          "catalogSlots": 6,
+          "targetSlots": 5,
+          "variant": "full"
+        },
+        "file": "rebuild/v654-audit/match100/shots_block7_5_1/mirage101_r3_reduced_badge.png"
+      }
+    },
+    "ancient": {
+      "same_site_replan": {
+        "map": "ancient",
+        "seed": 101,
+        "round": 1,
+        "site": "B",
+        "beforeTick": 2680,
+        "afterTick": 2688,
+        "oldTacId": "slowRampB",
+        "newTacId": "ramp3caveB",
+        "oldTacticTitle": "Медленный B: двое рампа + кейв",
+        "newTacticTitle": "B: трое рампа + один кейв",
+        "beforeFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_ancient101_r1_replan_BEFORE.png",
+        "afterFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_ancient101_r1_replan_AFTER.png"
+      },
+      "reduced_badge_ancient": {
+        "map": "ancient",
+        "seed": 120,
+        "round": 10,
+        "tick": 71265,
+        "badgeText": "адапт. 3/5",
+        "badgeMetrics": {
+          "text": "адапт. 3/5",
+          "title": "Состав адаптирован по ресурсам: 3 из 5 слотов",
+          "visible": true
+        },
+        "hudCoreSummary": {
+          "catalogSlots": 5,
+          "targetSlots": 3,
+          "variant": "partial_3"
+        },
+        "file": "rebuild/v654-audit/match100/shots_block7_5_1/ancient120_r10_reduced_badge.png"
+      },
+      "cancelled": {
+        "map": "ancient",
+        "seed": 120,
+        "round": 11,
+        "beforeTick": 78360,
+        "afterTick": 78368,
+        "beforeSite": "B",
+        "afterSite": "A",
+        "cancelledCount": 3,
+        "cancelledSample": [
+          {
+            "id": 1,
+            "site": "B",
+            "voided": true,
+            "cancelWhy": "перекол B→A",
+            "owner": "T1"
+          },
+          {
+            "id": 2,
+            "site": "B",
+            "voided": true,
+            "cancelWhy": "перекол B→A",
+            "owner": "T2"
+          },
+          {
+            "id": 3,
+            "site": "B",
+            "voided": true,
+            "cancelWhy": "перекол B→A",
+            "owner": "T3"
+          }
+        ],
+        "beforeFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_ancient120_r11_cancelled_BEFORE.png",
+        "afterFile": "rebuild/v654-audit/match100/shots_block7_5_1/pair_ancient120_r11_cancelled_AFTER.png"
+      }
+    }
+  }
+}

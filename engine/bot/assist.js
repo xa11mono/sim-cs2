@@ -187,19 +187,24 @@ function updateReload(b){
       tacRl = false;
     }
   }
-  if(!b._reloading && (b.ammo <= 0 || tacRl)){
-    if(b.ammo <= 0 && !b.planting && !b.defusing){
-      var exE = exposedTo(b, 900, 4*TICK_HZ, true);
-      if(exE.length && !coverForReload(b, exE) && !(b.post && b.post.tag === "repos:rlcover")){
-        var ea = DM.atan2(exE[0].y-b.y, exE[0].x-b.x), sgn = hashRand(tick + b.id.charCodeAt(1)) < 0.5 ? 1 : -1;
-        var sq = walk({x: b.x + DM.cos(ea + sgn*Math.PI/2)*60, y: b.y + DM.sin(ea + sgn*Math.PI/2)*60});
-        if(sq && !stepBlocked(b.x, b.y, sq.x, sq.y, b)){ if(setPostRenew(b, "assist", sq, exE[0], true, "repos:rlcover").ok && b.post && b.post.tag === "repos:rlcover") taskKeep(b, tick + Math.round(w.reload*TICK_HZ), "assist"); }
-      }
+  var needRlCover = (!b._reloading && b.ammo <= 0) ||
+    (b._reloading && tick < b.reloadUntil && !(b.post && b.post.tag === "repos:rlcover") && b._task && b._task.t0 === tick - 1 && (!b._rlCoverT || tick - b._rlCoverT >= 3*TICK_HZ));
+  if(needRlCover && !b.planting && !b.defusing){
+    var exE = exposedTo(b, 900, 4*TICK_HZ, true);
+    if(exE.length && !coverForReload(b, exE) && !(b.post && b.post.tag === "repos:rlcover")){
+      var ea = DM.atan2(exE[0].y-b.y, exE[0].x-b.x), sgn = hashRand(tick + b.id.charCodeAt(1)) < 0.5 ? 1 : -1;
+      var sq = walk({x: b.x + DM.cos(ea + sgn*Math.PI/2)*60, y: b.y + DM.sin(ea + sgn*Math.PI/2)*60});
+      var rlKeep = b._reloading ? b.reloadUntil : (tick + Math.round(w.reload*TICK_HZ));
+      if(sq && !stepBlocked(b.x, b.y, sq.x, sq.y, b)){ if(setPostRenew(b, "assist", sq, exE[0], true, "repos:rlcover").ok && b.post && b.post.tag === "repos:rlcover") taskKeep(b, rlKeep, "assist"); }
     }
+  }
+  if(!b._reloading && (b.ammo <= 0 || tacRl)){
     reloadSetReloading(b, true); reloadSetReloadUntil(b, tick + Math.round(w.reload*TICK_HZ));
     if(b.post && b.post.tag === "repos:rlcover") taskKeep(b, b.reloadUntil, "assist");   // (v555) укрытие держится, пока идёт перезарядка, — не 3 с
     if(b.ammo <= 0) logEvent(b.id+": перезарядка ("+w.name+", "+w.reload+"с)");
     reloadHeard(b, w);
+  } else if(b._reloading && b.post && b.post.tag === "repos:rlcover"){
+    taskKeep(b, b.reloadUntil, "assist");
   }
 }
 var SPRAY_PATTERN = [0, 0.06, 0.13, 0.22, 0.33, 0.46, 0.60, 0.74, 0.86, 0.95];

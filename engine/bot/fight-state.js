@@ -289,7 +289,7 @@ function killMoveCover(sh, tg){
   var hereK = {x:sh.x, y:sh.y}, vpK = {x:tg.x, y:tg.y}, lkK = sh.post && sh.post.look ? sh.post.look : vpK, seeK = sh.post && sh.post.look ? [sh.post.look] : [];
   var covThK = typeof coverThreats === "function" ? coverThreats(sh, [vpK]) : [vpK];
   var candsK = pickSpots("kmv"+sh.id, hereK, 8, {noCache:true, rMin:KILL_MOVE[0], rMax:KILL_MOVE[1], minGap:30, hideFrom:covThK, see:seeK})
-    .filter(function(q){ return DM.hypot(q.x-hereK.x, q.y-hereK.y) >= KILL_MOVE[0] && !carrierForwardUnsafe(sh, q); });
+    .filter(function(q){ return DM.hypot(q.x-hereK.x, q.y-hereK.y) >= KILL_MOVE[0] && !carrierForwardUnsafe(sh, q) && !(typeof spotTaken === "function" && spotTaken(sh, q)); });
   if(typeof coverPick === "function" && candsK.length > 1){
     var safeK = coverPick(candsK, typeof coverZ === "function" ? coverZ(sh) : function(q){ return q.z != null ? q.z : sh.z; }, covThK);
     if(safeK) candsK = [safeK].concat(candsK.filter(function(q){ return q !== safeK; }));
@@ -297,6 +297,7 @@ function killMoveCover(sh, tg){
   var okK = false;
   for(var ki = 0; ki < candsK.length; ki++){
     if(setPostRenewSafe(sh, "afterkill", candsK[ki], lkK, true, "repos:killmove")){ okK = true; break; }
+    if(sh._task && sh._task.t0 === tick) break;
   }
   if(!okK) return false;
   taskSetProbeLock(sh, 0); fcEnd(sh, "конец: враг убит — иду дальше");   // перестрелка с убитым кончилась — цикл «линия/укрытие» не держит на месте

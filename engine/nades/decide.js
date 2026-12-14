@@ -131,7 +131,7 @@ function nadeBrains(){
       var allowImprov = !npHasExecSmoke(tt.site) || (tt.phase === "execute" && exAge >= Math.round(1.5 * TICK_HZ));
       if(allowImprov){
         var carB = bomb.state === "carried" ? bomb.carrier : null;
-        var smokers = ts.filter(function(b){ return !b.nadeTask && b.nades.smoke > 0 && b.tRole !== "lurker"; })
+        var smokers = ts.filter(function(b){ return !b.nadeTask && b.nades.smoke > 0 && b.tRole !== "lurker" && !(typeof tCarrierPlantUrgent === "function" && tCarrierPlantUrgent(b, tt.site, carB)); })
           .sort(function(a, c){
             var pA = (a === carB ? 2 : (a.tRole === "entry" ? 1 : 0));
             var pC = (c === carB ? 2 : (c.tRole === "entry" ? 1 : 0));
@@ -199,7 +199,8 @@ function nadeBrains(){
         if(assignNade(ent, "flash", flTarget, "под заход", {bkey:"T.exec.flash."+tt.site, npm:"exec", site:tt.site, peekFor:ent.id, goal:"flash_peek"}).ok) flOk = true;
       }
     }
-    var mollies = ts.filter(function(b){ return !b.nadeTask && fireNadeCount(b.nades) > 0 && npCanUse(b, fireNadeOwned(b), "exec", null); }).sort(function(a, c){
+    var carBM = bomb.state === "carried" ? bomb.carrier : null;
+    var mollies = ts.filter(function(b){ return !b.nadeTask && fireNadeCount(b.nades) > 0 && npCanUse(b, fireNadeOwned(b), "exec", null) && !(typeof tCarrierPlantUrgent === "function" && tCarrierPlantUrgent(b, tt.site, carBM)); }).sort(function(a, c){
       var cA = (bomb.state === "carried" && bomb.carrier === a) ? 1 : 0;
       var cC = (bomb.state === "carried" && bomb.carrier === c) ? 1 : 0;
       return cA - cC;
@@ -236,7 +237,8 @@ function nadeBrains(){
   // выжечь ближний угол сайта, куда обычно встают CT (из списка позиций сайта),
   // пока он ещё не виден. По одному на раунд, последний молотов — на пост-плант
   if(tt.phase === "execute" && !nadeFlags.molClear && tick - (tt.execStart != null ? tt.execStart : tick) < 10*TICK_HZ){
-    var mc = ts.filter(function(b){ return fireNadeCount(b.nades) > 0 && !b.nadeTask && DM.hypot(b.x-site.x, b.y-site.y) < 750 && !(bomb.state === "carried" && bomb.carrier === b) && (typeof npCanUse !== "function" || npCanUse(b, fireNadeOwned(b), npMomentNow(b), null)); })[0];
+    var carB2 = bomb.state === "carried" ? bomb.carrier : null;
+    var mc = ts.filter(function(b){ return fireNadeCount(b.nades) > 0 && !b.nadeTask && DM.hypot(b.x-site.x, b.y-site.y) < 750 && !(bomb.state === "carried" && bomb.carrier === b) && !(typeof tCarrierPlantUrgent === "function" && tCarrierPlantUrgent(b, tt.site, carB2)) && (typeof npCanUse !== "function" || npCanUse(b, fireNadeOwned(b), npMomentNow(b), null)); })[0];
     var molLeft = ts.reduce(function(a, b){ return a + fireNadeCount(b.nades); }, 0);
     if(mc && (molLeft >= 2 || aliveCount("CT") <= 1)){
       var cands = POS[tt.site].ctHold.map(function(n){ return zonePoint(n, site); }).filter(function(q){ return q && DM.hypot(q.x-mc.x, q.y-mc.y) < 650 && DM.hypot(q.x-mc.x, q.y-mc.y) > 160 && !hasLOS(mc.x, mc.y, q.x, q.y, mc.z, q.z != null ? q.z : visFloorAt(q.x, q.y, mc.z)) && !fires.some(function(f){ return DM.hypot(f.x-q.x, f.y-q.y) < 120; }); })
@@ -374,11 +376,11 @@ function postplantSmokeFeasible(smb, ptSm){
   if(typeof nadeFailedHere === "function" && nadeFailedHere(smb, "smoke", ptSm.x, ptSm.y)) return false;
   var zB = smb.z != null ? smb.z : visFloorAt(smb.x, smb.y);
   var zT = ptSm.z != null ? ptSm.z : visFloorAt(ptSm.x, ptSm.y, zB);
-  if(typeof hasLOS === "function" && hasLOS(smb.x, smb.y, ptSm.x, ptSm.y, zB, zT)) return true;
-  if(typeof nadeTallWall === "function" && nadeTallWall(smb.x, smb.y, ptSm.x, ptSm.y, "smoke")) return false;
+  var hasLosDirect = (typeof hasLOS === "function" && hasLOS(smb.x, smb.y, ptSm.x, ptSm.y, zB, zT));
+  if(!hasLosDirect && typeof nadeTallWall === "function" && nadeTallWall(smb.x, smb.y, ptSm.x, ptSm.y, "smoke")) return false;
   if(typeof m3 === "function" && m3() && typeof nadeSolve === "function"){
-    var guessP = typeof nadeGuess === "function" ? nadeGuess("smoke", smb.x, smb.y, zB, ptSm.x, ptSm.y, !!smb.crouching, false, zT, null) : null;
-    var solP = nadeSolve("smoke", smb.x, smb.y, zB, ptSm.x, ptSm.y, !!smb.crouching, false, guessP, null, zT);
+    var velP = typeof nadeBotVel === "function" ? nadeBotVel(smb) : null;
+    var solP = nadeSolve("smoke", smb.x, smb.y, zB, ptSm.x, ptSm.y, !!smb.crouching, false, null, velP, zT);
     var limP = typeof nadeAimLimit === "function" ? nadeAimLimit("smoke", false) : NADE.smoke.radius;
     if(!solP || solP.levelOk === false || solP.e3 > limP) return false;
   }
@@ -412,14 +414,22 @@ function tPostplantImprovSmoke(ts){
     for(var bi = 0; bi < smTs.length; bi++){
       var smb = smTs[bi], dB = DM.hypot(ptSm.x - smb.x, ptSm.y - smb.y);
       if(dB < 110 || dB > NADE_THROW_RANGE * 0.9) continue;
+      if(typeof nadeBudgetLeft === "function" && !nadeBudgetLeft(false)){
+        nadeFlags.ppSmokeTry = tick + 1;
+        return;
+      }
       if(!postplantSmokeFeasible(smb, ptSm)){
+        if(typeof NADE_TICK !== "undefined" && NADE_TICK && NADE_TICK.cut){
+          nadeFlags.ppSmokeTry = tick + 1;
+          return;
+        }
         hadInfeasible = true;
         dlog(smb, "граната", "пост-плант смок отклонён до назначения: не ложится с позиции");
         nadeFlags.ppSmokeDeclined = (nadeFlags.ppSmokeDeclined || 0) + 1;
         continue;
       }
       if(assignNade(smb, "smoke", ptSm, "пост-плант: отрезать подход CT", {bkey: "T.pp.smoke." + BKt.site, now: true, here: true, until: tick + 4*TICK_HZ, goal: "postplant_delay"}).ok){
-        nadeFlags.ppSmoke = tick;
+        nadeFlags.ppSmokeTry = tick + 4*TICK_HZ;
         return;
       }
     }
@@ -453,6 +463,9 @@ function nadeTaskEnd(b, why, post, queue){
 }
 function nadeCancel(b, why){ nadeTaskEnd(b, why, 1, true); b._nadeWhy = why; }
 function resetNades(){
+  if(typeof simEvIn === "function" && typeof simEvOut === "function"){
+    simEvOut(simEvIn("resetNades", [{round: roundNum, ppSmokeDeclined: (typeof nadeFlags !== "undefined" && nadeFlags) ? (nadeFlags.ppSmokeDeclined || 0) : 0}]));
+  }
   nadesInAir.length = 0; smokes.length = 0; fires.length = 0; nadeFx.length = 0; nadeFlagsReset(); groundWeapons.length = 0; groundItems.length = 0;
   comboCdReset(); planRoundReset(); if(typeof nadeSolveRoundReset === "function") nadeSolveRoundReset();
   if(typeof exuRoundReset === "function") exuRoundReset();

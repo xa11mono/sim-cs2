@@ -30,9 +30,12 @@ function nadeNoteFail(b, type, tx, ty){
   var L = b._nadeNo && b._nadeNo.round === roundNum ? b._nadeNo.list : (nadeSetNadeNo(b, {round: roundNum, list: []})).list;
   L.push({type: type, tx: tx, ty: ty, x: b.x, y: b.y});
 }
-function nadeFailedHere(b, type, tx, ty){
+function nadeFailedHere(b, type, tx, ty, fromPt){
   var N = b._nadeNo; if(!N || N.round !== roundNum) return false;
-  return N.list.some(function(q){ return q.type === type && DM.hypot(q.tx-tx, q.ty-ty) <= NADE_NO_TO && DM.hypot(q.x-b.x, q.y-b.y) <= NADE_NO_FROM; });
+  var refX = (fromPt && fromPt.x != null) ? fromPt.x : b.x;
+  var refY = (fromPt && fromPt.y != null) ? fromPt.y : b.y;
+  var rad = (fromPt && fromPt.x != null) ? 16 : NADE_NO_FROM;
+  return N.list.some(function(q){ return q.type === type && DM.hypot(q.tx-tx, q.ty-ty) <= NADE_NO_TO && DM.hypot(q.x-refX, q.y-refY) <= rad; });
 }
 // (v554, владелец 11.11: «гранаты без лайнапа кидают рандомно — без оценки, поможет ли, успеет ли; во время файтов и перед смертью; туда, где врагов
 // точно нет, когда все убиты») одно место: своя граната (не лайнап и не граната плана команды — у тех opts.bkey) — только если есть смысл и время.
@@ -199,7 +202,7 @@ function assignNadeDo(b, type, target, why, opts){
       return {ok: false, why: "риск HE по союзнику"};
     }
   }
-  if(nadeFailedHere(b, type, target.x, target.y)){ nadeFail("failedHere"); return {ok: false, why: NADE_FAIL}; }
+  if(nadeFailedHere(b, type, target.x, target.y, opts.here ? null : opts.from)){ nadeFail("failedHere"); return {ok: false, why: NADE_FAIL}; }
   if(opts.bkey && !builtinAllowed(opts.bkey)) return {ok: false, why: "встроенная граната выключена"}; // встроенная выключена или заменена своим лайнапом
   if(opts.from && !opts.skipRouteCheck){
     if(!opts.allowBehind && typeof luBehind === "function" && luBehind(b, opts.from)) return {ok: false, why: "точка лайнапа позади маршрута"};

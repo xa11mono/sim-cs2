@@ -318,8 +318,9 @@ function throwNadeDo(b, type, tx, ty, lob, why, trusted, from, task){
   if(isFireNade(type) && b && b.nades && !(b.nades[type] > 0)){ var owned = fireNadeOwned(b); if(owned) type = owned; }
   var M0 = b._tnMiss;
   var V0miss = nadeBotVel(b), movingMiss = !!(V0miss && DM.hypot(V0miss[0], V0miss[1]) > NADE_STILL_V);
+  var retryD = (trusted && from) ? Math.min(NADE_RETRY_D, Math.max(1.5, (task && task.posTolPx) || 4)) : NADE_RETRY_D;
   if(M0 && M0.r === roundNum && M0.type === type && M0.tx === tx && M0.ty === ty && M0.lob === !!lob &&
-     M0.trusted === !!trusted && M0.moving === movingMiss && DM.hypot(b.baseX-M0.x, b.baseY-M0.y) < NADE_RETRY_D &&
+     M0.trusted === !!trusted && M0.moving === movingMiss && DM.hypot(b.baseX-M0.x, b.baseY-M0.y) < retryD &&
      b.nades && b.nades[type] > 0 && nadeReady(b)){ nadeFail(NADE_FAIL_CODE[M0.why], M0.why); return false; }
   var allowCorpseExecT = !!(task && task.comboId && (!isFireNade(type) && type !== "he" || (typeof teamTac !== "undefined" && teamTac.T && teamTac.T.execStart != null && tick - teamTac.T.execStart <= 3*TICK_HZ)));
   if(type !== "smoke" && type !== "decoy" && !allowCorpseExecT && roundState === "live" && knowCorpseOnly(b.team, {x: tx, y: ty})){ nadeFail("corpse"); return false; }   // (22.11, Ж18) и прямые броски мимо задачи
@@ -452,6 +453,7 @@ function throwNadeTry(b, type, tx, ty, lob, why, trusted, from, task){
       voiceLog(b.team, b.nadeTask.throwVoice.key + "_" + roundNum, b.id, b.nadeTask.throwVoice.text);
     }
     b.nadeTask.exuThrown = true;
+    if(b.nadeTask.goal === "postplant_delay" || /^T\.pp\.smoke\./.test(String(b.nadeTask.bkey || ""))) nadeFlags.ppSmoke = tick;
     if(b.nadeTask.luId) nadeFlags["luok"+b.nadeTask.luId] = true;
     if(b.nadeTask.luL && b.nadeTask.luL.id) nadeFlags["luok"+b.nadeTask.luL.id] = true;
   }

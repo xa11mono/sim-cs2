@@ -535,10 +535,12 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
       nadeCancel(b, "igl-site"); if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
     }
   });
-  if(old && old !== site && typeof EXU !== "undefined" && EXU && EXU.items && typeof exuCancelItem === "function"){
+  if(old && old !== site && typeof EXU !== "undefined" && EXU && EXU.items){
     for(var ekSs in EXU.items){
       var itSs = EXU.items[ekSs];
-      if(itSs && itSs.site === old && itSs.state === "assigned") exuCancelItem(itSs, "перекол " + old + "→" + site, "void");
+      if(!itSs || itSs.site !== old) continue;
+      if(typeof exuMarkVoid === "function") exuMarkVoid(itSs, "перекол " + old + "→" + site);
+      else if(itSs.state === "assigned" && typeof exuCancelItem === "function") exuCancelItem(itSs, "перекол " + old + "→" + site, "void");
     }
   }
   if(typeof exuBuildHudSnapshot === "function") exuBuildHudSnapshot(tt);

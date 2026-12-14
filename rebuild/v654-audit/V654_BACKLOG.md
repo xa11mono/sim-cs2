@@ -538,6 +538,17 @@
   - `node tools/tests/v654_block7_5_nade_lifecycle.test.js` (`6/6 PASS`: `T1..T6`), `v654_block7_2_arbiter.test.js` (`3/3 PASS`, `REG-016F = 0`), `tools/dev/verify_block7_5_mutations.js` (`5/5 KILLED`), смежные сьюты (`34 PASS`, `0 FAIL`, `1 SKIP` оффлайн `?worker=0`), `node tools/sim.js check` (`0` ошибок), `build_manifest.py --check --save-audit` (`ok` по 7 артефактам), `node tools/sim.js l0` (`8/8 PASS`), `parityMatch: true` (`simEvOn` оверхед `-0.94%`), Playwright HUD Proof (`Mirage`/`Ancient`, `BLOCK7_5_HUD_PROOF.json`).
   - Артефакты: `BLOCK7_5_BASELINE_5WIN.json`, `BLOCK7_5_AFTER_5WIN.json`, `BLOCK7_5_BASELINE_FULLMATCH.json`, `BLOCK7_5_AFTER_FULLMATCH.json`, `BLOCK7_5_AFTER_EXTRA_SEEDS.json`, `BLOCK7_5_HUD_PROOF.json`, `BLOCK7_5_IMPLEMENTATION_REPORT.md`.
 
+### 14.1.1. Доводка и окончательная приёмка Блока 7.5.1 (`BLOCK7_5_1_ACCEPTANCE_REPORT.md`)
+
+- **Закрытые замечания (`3178eeb` → `7.5.1`):**
+  - Строгий критерий `full` vs `reduced_ok` и единый ключ `(round, comboId, site, epoch)`: `catalogSlots`/`requiredSlots`/`optionalSlots`/`variant`/`planEpoch` в `plan.js` и `_execHud`; пересчёт `recalc_block7_5_compare.js` (`BLOCK7_5_1_COMPARE_SUMMARY.json`).
+  - Разделение `voided` (`voidAt`/`voidWhy`/`prevStateBeforeVoid`) и `state` в `exuMarkVoid` (`exec-sync.js`): `0` записей `finalState = "void"`, `forming && voided` завершаются корректно.
+  - Пост-плант смоки: снят `hasLOS === true` bypass, передан `nadeBotVel(smb)`, перенесён 16с кулдаун `ppSmoke` на фактический бросок (`throw.js`), добавлен накопительный `ppSmokeDeclined` (`4518` за `FULLMATCH`, `ppSmokeOk = 3/5`, `0` провалов по `hasLOS`). В `diag_block7_5_nades.js` добавлена защита `ppPrevSeen` для `throwNade` и `nadeTaskEnd`.
+  - Доводка срывов и `REG-016F`: `nadeFailedHere(opts.from)`, `airFlashOk`, `tCarrierPlantUrgent` (явный `carrier`), закрыты остаточные `REG-016F` в `lurker.js`, `task.js`, `assist.js`, `fight-state.js` (`0` конфликтов в `v654_block7_2_arbiter.test.js`).
+  - HUD «Раскидка»: `.ec-cdet` (`title`, `data-full-detail`, hover/focus без клипа) и бейдж `.ec-cbadge` (`адапт. N/M`).
+- **Верификация 7.5.1:** `v654_block7_5_nade_lifecycle.test.js` (`T1..T7`), `v654_block7_isolation.test.js` (`6/6 PASS, 0 skip` с `?worker=0` на `:8081`), `verify_block7_5_mutations.js` (`8/8 KILLED`), смежные сьюты (`29/29 PASS`), `7.2` (`3/3 PASS`), `L0` (`8/8 PASS`), `sim.js check` (`0`), `build_manifest.py --check --save-audit` (`ok`), `parityMatch: true`, `BLOCK7_5_1_HUD_PROOF.json` (`pageErrorCount=0`, `realAssetHttp4xxCount=0`, единственный 404 — `/_api/marks`, парные BEFORE/AFTER в `shots_block7_5_1/`).
+- **Артефакты 7.5.1:** `BLOCK7_5_1_AFTER_5WIN.json`, `BLOCK7_5_1_AFTER_FULLMATCH.json`, `BLOCK7_5_1_AFTER_EXTRA_SEEDS.json`, `BLOCK7_5_1_COMPARE_SUMMARY.json`, `BLOCK7_5_1_HUD_PROOF.json`, `shots_block7_5_1/`, `BLOCK7_5_1_ACCEPTANCE_REPORT.md`.
+
 ### 14.2. Read-Only базовый замер Блока 7.7 (`BLOCK7_7_PERF_READONLY_BASELINE.md`)
 
 - **Node (`18000` т, `seed=120`):** Mirage `avg 4.243 мс`, `p99 17.49 мс`, `max 117.388 мс`, `mkSnapshot 110.17 мс`; Ancient `avg 3.958 мс`, `p99 15.769 мс`, `max 124.076 мс`, `mkSnapshot 62.662 мс`; `airStuck20 = 0`, `stuck64 = 0`, `errs = 0`.

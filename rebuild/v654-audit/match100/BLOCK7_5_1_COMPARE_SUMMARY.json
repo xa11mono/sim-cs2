@@ -1,0 +1,4269 @@
+{
+  "generatedAt": "2026-12-14T10:27:31.187Z",
+  "methodology": "v7.5.1 unified combo outcome (full vs reduced_ok, key=(round,comboId,site,epoch)), separated voided vs execution state, natural runs only",
+  "datasets": {
+    "fiveWin": {
+      "baseline_5d615ff": {
+        "file": "BLOCK7_5_BASELINE_5WIN.json",
+        "missing": false,
+        "meta": {
+          "tool": "tools/dev/diag_block7_5_nades.js",
+          "mode": "5win",
+          "gitSha": "5d615ff",
+          "buildSha": null,
+          "coreDir": "dist",
+          "timestamp": "2026-12-13T23:57:21.799Z",
+          "specs": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "ticks": 30500
+            },
+            {
+              "map": "mirage",
+              "seed": 77,
+              "ticks": 15000
+            },
+            {
+              "map": "mirage",
+              "seed": 120,
+              "ticks": 15000
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "ticks": 20000
+            },
+            {
+              "map": "ancient",
+              "seed": 77,
+              "ticks": 15000
+            }
+          ]
+        },
+        "all": {
+          "windows": 5,
+          "completedRounds": 11,
+          "throwNadeCalls": 609,
+          "throwNadeOk": 110,
+          "detonations": 105,
+          "exuItemsTotal": 32,
+          "exuByFinalState": {
+            "failed": 18,
+            "ready": 12,
+            "flying": 1,
+            "void": 1
+          },
+          "exuVoidedTotal": 1,
+          "voidedByPrev": {
+            "legacy_void": 1
+          },
+          "failEventsTotal": 20,
+          "finalFailedItems": 18,
+          "altFalseFails": 2,
+          "altReplaceEvents": 0,
+          "freezeExuLeaks": 11,
+          "sameSiteSwitchCount": 4,
+          "sameSiteNonEmptySwitches": 0,
+          "sameSiteReplanDrops": 0,
+          "conflictEpisodesCount": 2,
+          "conflictMaxLenTicks": 503,
+          "ppSmokeAttempts": 5,
+          "ppSmokeOk": 0,
+          "ppSmokeEndedNoThrow": null,
+          "ppSmokePending": null,
+          "ppSmokeEndedReasons": null,
+          "ppSmokeFails": 6,
+          "ppSmokeDeclined": 0,
+          "combosTotal": 24,
+          "combosLegacy": {
+            "failed": 3,
+            "not_started": 10,
+            "partial": 4,
+            "full": 3,
+            "incomplete": 3,
+            "cancelled": 1
+          },
+          "combosUnified": {
+            "failed": 3,
+            "not_started": 10,
+            "partial": 4,
+            "reduced_ok": 3,
+            "incomplete": 3,
+            "cancelled": 1
+          },
+          "fourCauses": {
+            "altRejectFromHere": 0,
+            "missFromLineup": 0,
+            "plantspotOverride": 0,
+            "wrongFloor": 0
+          },
+          "failByCause": {
+            "навесом не ложится": 4,
+            "замена на альтернативный лайнап": 2,
+            "нет гранаты": 1,
+            "контакт с врагом": 3,
+            "не кинуть: не долетит: стена / потолок": 1,
+            "сайт взят, точка позади": 1,
+            "перебито боем/свингом": 1,
+            "срок / мёртв / нет гранаты": 4,
+            "задание снято": 1
+          },
+          "outcomeShifts": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 4,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:18192d283c7fb7494724fe18e27c019711697c08a3a784ee222f1599c65fb94a",
+              "label": "Full A Exec: 2 mollies + A Default flash",
+              "catalogSlots": 6,
+              "targetSlots": 6,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "mirage",
+              "seed": 77,
+              "round": 1,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+              "label": "A Pop: Ramp + Balcony flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "mirage",
+              "seed": 120,
+              "round": 1,
+              "site": "B",
+              "epoch": 2,
+              "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+              "label": "B Pop: GeT_RiGhT + B Default flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            }
+          ]
+        },
+        "byMap": {
+          "mirage": {
+            "windows": 3,
+            "completedRounds": 7,
+            "throwNadeCalls": 257,
+            "throwNadeOk": 60,
+            "detonations": 59,
+            "exuItemsTotal": 21,
+            "exuByFinalState": {
+              "failed": 9,
+              "ready": 10,
+              "flying": 1,
+              "void": 1
+            },
+            "exuVoidedTotal": 1,
+            "voidedByPrev": {
+              "legacy_void": 1
+            },
+            "failEventsTotal": 10,
+            "finalFailedItems": 9,
+            "altFalseFails": 1,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 7,
+            "sameSiteSwitchCount": 2,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 2,
+            "conflictMaxLenTicks": 503,
+            "ppSmokeAttempts": 4,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 5,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 17,
+            "combosLegacy": {
+              "failed": 1,
+              "not_started": 7,
+              "partial": 3,
+              "full": 3,
+              "incomplete": 2,
+              "cancelled": 1
+            },
+            "combosUnified": {
+              "failed": 1,
+              "not_started": 7,
+              "partial": 3,
+              "reduced_ok": 3,
+              "incomplete": 2,
+              "cancelled": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "навесом не ложится": 4,
+              "замена на альтернативный лайнап": 1,
+              "нет гранаты": 1,
+              "контакт с врагом": 1,
+              "не кинуть: не долетит: стена / потолок": 1,
+              "сайт взят, точка позади": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 4,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:18192d283c7fb7494724fe18e27c019711697c08a3a784ee222f1599c65fb94a",
+                "label": "Full A Exec: 2 mollies + A Default flash",
+                "catalogSlots": 6,
+                "targetSlots": 6,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 77,
+                "round": 1,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+                "label": "A Pop: Ramp + Balcony flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+                "label": "B Pop: GeT_RiGhT + B Default flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ]
+          },
+          "ancient": {
+            "windows": 2,
+            "completedRounds": 4,
+            "throwNadeCalls": 352,
+            "throwNadeOk": 50,
+            "detonations": 46,
+            "exuItemsTotal": 11,
+            "exuByFinalState": {
+              "ready": 2,
+              "failed": 9
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 10,
+            "finalFailedItems": 9,
+            "altFalseFails": 1,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 4,
+            "sameSiteSwitchCount": 2,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 1,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 1,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 7,
+            "combosLegacy": {
+              "not_started": 3,
+              "partial": 1,
+              "incomplete": 1,
+              "failed": 2
+            },
+            "combosUnified": {
+              "not_started": 3,
+              "partial": 1,
+              "incomplete": 1,
+              "failed": 2
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "перебито боем/свингом": 1,
+              "контакт с врагом": 2,
+              "срок / мёртв / нет гранаты": 4,
+              "замена на альтернативный лайнап": 1,
+              "задание снято": 1
+            },
+            "outcomeShifts": []
+          }
+        },
+        "runs": [
+          {
+            "map": "mirage",
+            "seed": 100,
+            "executedTicks": 30500,
+            "completedRounds": 3,
+            "score": {
+              "CT": 1,
+              "T": 2
+            },
+            "throwNadeCalls": 147,
+            "throwNadeOk": 22,
+            "detonations": 22,
+            "exuItemsTotal": 11,
+            "exuByFinalState": {
+              "failed": 6,
+              "ready": 5
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 7,
+            "finalFailedItems": 6,
+            "altFalseFails": 1,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 3,
+            "sameSiteSwitchCount": 2,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 1,
+            "conflictMaxLenTicks": 96,
+            "ppSmokeAttempts": 4,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 4,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 4,
+            "combosLegacy": {
+              "failed": 1,
+              "not_started": 1,
+              "partial": 1,
+              "full": 1
+            },
+            "combosUnified": {
+              "failed": 1,
+              "not_started": 1,
+              "partial": 1,
+              "reduced_ok": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 4,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:18192d283c7fb7494724fe18e27c019711697c08a3a784ee222f1599c65fb94a",
+                "label": "Full A Exec: 2 mollies + A Default flash",
+                "catalogSlots": 6,
+                "targetSlots": 6,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "навесом не ложится": 4,
+              "замена на альтернативный лайнап": 1,
+              "нет гранаты": 1
+            },
+            "perf": {
+              "avgTickMs": 7.3235,
+              "p95TickMs": 20,
+              "p99TickMs": 44,
+              "maxTickMs": 708
+            }
+          },
+          {
+            "map": "mirage",
+            "seed": 77,
+            "executedTicks": 15000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 1,
+              "T": 1
+            },
+            "throwNadeCalls": 54,
+            "throwNadeOk": 20,
+            "detonations": 19,
+            "exuItemsTotal": 4,
+            "exuByFinalState": {
+              "ready": 2,
+              "failed": 1,
+              "flying": 1
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 1,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 2,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 6,
+            "combosLegacy": {
+              "full": 1,
+              "not_started": 3,
+              "incomplete": 1,
+              "partial": 1
+            },
+            "combosUnified": {
+              "reduced_ok": 1,
+              "not_started": 3,
+              "incomplete": 1,
+              "partial": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 77,
+                "round": 1,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+                "label": "A Pop: Ramp + Balcony flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "контакт с врагом": 1
+            },
+            "perf": {
+              "avgTickMs": 8.2176,
+              "p95TickMs": 23,
+              "p99TickMs": 66,
+              "maxTickMs": 484
+            }
+          },
+          {
+            "map": "mirage",
+            "seed": 120,
+            "executedTicks": 15000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 0,
+              "T": 2
+            },
+            "throwNadeCalls": 56,
+            "throwNadeOk": 18,
+            "detonations": 18,
+            "exuItemsTotal": 6,
+            "exuByFinalState": {
+              "failed": 2,
+              "ready": 3,
+              "void": 1
+            },
+            "exuVoidedTotal": 1,
+            "voidedByPrev": {
+              "legacy_void": 1
+            },
+            "failEventsTotal": 2,
+            "finalFailedItems": 2,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 2,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 1,
+            "conflictMaxLenTicks": 503,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 1,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 7,
+            "combosLegacy": {
+              "not_started": 3,
+              "full": 1,
+              "cancelled": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "not_started": 3,
+              "reduced_ok": 1,
+              "cancelled": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+                "label": "B Pop: GeT_RiGhT + B Default flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "не кинуть: не долетит: стена / потолок": 1,
+              "сайт взят, точка позади": 1
+            },
+            "perf": {
+              "avgTickMs": 8.0317,
+              "p95TickMs": 21,
+              "p99TickMs": 50,
+              "maxTickMs": 489
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 120,
+            "executedTicks": 20000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 1,
+              "T": 1
+            },
+            "throwNadeCalls": 270,
+            "throwNadeOk": 28,
+            "detonations": 27,
+            "exuItemsTotal": 7,
+            "exuByFinalState": {
+              "ready": 2,
+              "failed": 5
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 6,
+            "finalFailedItems": 5,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 2,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 1,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 4,
+            "combosLegacy": {
+              "not_started": 2,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "not_started": 2,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "перебито боем/свингом": 1,
+              "контакт с врагом": 2,
+              "срок / мёртв / нет гранаты": 2
+            },
+            "perf": {
+              "avgTickMs": 11.1398,
+              "p95TickMs": 28,
+              "p99TickMs": 69,
+              "maxTickMs": 432
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 77,
+            "executedTicks": 15000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 0,
+              "T": 2
+            },
+            "throwNadeCalls": 82,
+            "throwNadeOk": 22,
+            "detonations": 19,
+            "exuItemsTotal": 4,
+            "exuByFinalState": {
+              "failed": 4
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 4,
+            "finalFailedItems": 4,
+            "altFalseFails": 1,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 2,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 1,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 3,
+            "combosLegacy": {
+              "failed": 2,
+              "not_started": 1
+            },
+            "combosUnified": {
+              "failed": 2,
+              "not_started": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "срок / мёртв / нет гранаты": 2,
+              "замена на альтернативный лайнап": 1,
+              "задание снято": 1
+            },
+            "perf": {
+              "avgTickMs": 10.7652,
+              "p95TickMs": 31,
+              "p99TickMs": 101,
+              "maxTickMs": 663
+            }
+          }
+        ]
+      },
+      "after_3178eeb": {
+        "file": "BLOCK7_5_AFTER_5WIN.json",
+        "missing": false,
+        "meta": {
+          "tool": "tools/dev/diag_block7_5_nades.js",
+          "mode": "5win",
+          "gitSha": "5d615ff",
+          "buildSha": null,
+          "coreDir": "dist",
+          "timestamp": "2026-12-14T03:38:58.332Z",
+          "specs": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "ticks": 30500
+            },
+            {
+              "map": "mirage",
+              "seed": 77,
+              "ticks": 15000
+            },
+            {
+              "map": "mirage",
+              "seed": 120,
+              "ticks": 15000
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "ticks": 20000
+            },
+            {
+              "map": "ancient",
+              "seed": 77,
+              "ticks": 15000
+            }
+          ]
+        },
+        "all": {
+          "windows": 5,
+          "completedRounds": 13,
+          "throwNadeCalls": 468,
+          "throwNadeOk": 119,
+          "detonations": 115,
+          "exuItemsTotal": 36,
+          "exuByFinalState": {
+            "failed": 13,
+            "ready": 9,
+            "flying": 1,
+            "void": 11,
+            "assigned": 2
+          },
+          "exuVoidedTotal": 11,
+          "voidedByPrev": {
+            "legacy_void": 11
+          },
+          "failEventsTotal": 21,
+          "finalFailedItems": 13,
+          "altFalseFails": 0,
+          "altReplaceEvents": 0,
+          "freezeExuLeaks": 0,
+          "sameSiteSwitchCount": 2,
+          "sameSiteNonEmptySwitches": 0,
+          "sameSiteReplanDrops": 0,
+          "conflictEpisodesCount": 1,
+          "conflictMaxLenTicks": 1,
+          "ppSmokeAttempts": 0,
+          "ppSmokeOk": 0,
+          "ppSmokeEndedNoThrow": null,
+          "ppSmokePending": null,
+          "ppSmokeEndedReasons": null,
+          "ppSmokeFails": 0,
+          "ppSmokeDeclined": 0,
+          "combosTotal": 27,
+          "combosLegacy": {
+            "not_started": 14,
+            "partial": 6,
+            "incomplete": 4,
+            "full": 3
+          },
+          "combosUnified": {
+            "not_started": 14,
+            "partial": 7,
+            "incomplete": 4,
+            "reduced_ok": 2
+          },
+          "fourCauses": {
+            "altRejectFromHere": 3,
+            "missFromLineup": 3,
+            "plantspotOverride": 1,
+            "wrongFloor": 0
+          },
+          "failByCause": {
+            "альтернативный лайнап отклонён: отсюда уже не долетела": 3,
+            "свой в зоне гранаты": 1,
+            "задание снято": 1,
+            "перебито задачей plantspot": 1,
+            "контакт с врагом": 4,
+            "не ложится с точки лайнапа": 3,
+            "перебито боем/свингом": 2,
+            "срок / мёртв / нет гранаты": 2,
+            "нет точки броска": 1
+          },
+          "outcomeShifts": [
+            {
+              "map": "mirage",
+              "seed": 77,
+              "round": 1,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+              "label": "A Pop: Ramp + Balcony flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "mirage",
+              "seed": 120,
+              "round": 1,
+              "site": "B",
+              "epoch": 2,
+              "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+              "label": "B Pop: GeT_RiGhT + B Default flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "round": 1,
+              "site": "B",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+              "label": "B Pop: Ramp + B Long flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 2,
+              "from": "full",
+              "to": "partial"
+            }
+          ]
+        },
+        "byMap": {
+          "mirage": {
+            "windows": 3,
+            "completedRounds": 8,
+            "throwNadeCalls": 278,
+            "throwNadeOk": 55,
+            "detonations": 54,
+            "exuItemsTotal": 21,
+            "exuByFinalState": {
+              "failed": 11,
+              "ready": 9,
+              "flying": 1
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 11,
+            "finalFailedItems": 11,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 1,
+            "conflictMaxLenTicks": 1,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 16,
+            "combosLegacy": {
+              "not_started": 8,
+              "partial": 4,
+              "incomplete": 2,
+              "full": 2
+            },
+            "combosUnified": {
+              "not_started": 8,
+              "partial": 4,
+              "incomplete": 2,
+              "reduced_ok": 2
+            },
+            "fourCauses": {
+              "altRejectFromHere": 3,
+              "missFromLineup": 1,
+              "plantspotOverride": 1,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 3,
+              "свой в зоне гранаты": 1,
+              "задание снято": 1,
+              "перебито задачей plantspot": 1,
+              "контакт с врагом": 3,
+              "не ложится с точки лайнапа": 1,
+              "перебито боем/свингом": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 77,
+                "round": 1,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+                "label": "A Pop: Ramp + Balcony flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+                "label": "B Pop: GeT_RiGhT + B Default flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ]
+          },
+          "ancient": {
+            "windows": 2,
+            "completedRounds": 5,
+            "throwNadeCalls": 190,
+            "throwNadeOk": 64,
+            "detonations": 61,
+            "exuItemsTotal": 15,
+            "exuByFinalState": {
+              "void": 11,
+              "assigned": 2,
+              "failed": 2
+            },
+            "exuVoidedTotal": 11,
+            "voidedByPrev": {
+              "legacy_void": 11
+            },
+            "failEventsTotal": 10,
+            "finalFailedItems": 2,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 11,
+            "combosLegacy": {
+              "full": 1,
+              "partial": 2,
+              "not_started": 6,
+              "incomplete": 2
+            },
+            "combosUnified": {
+              "partial": 3,
+              "not_started": 6,
+              "incomplete": 2
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 2,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "контакт с врагом": 1,
+              "перебито боем/свингом": 1,
+              "срок / мёртв / нет гранаты": 2,
+              "не ложится с точки лайнапа": 2,
+              "нет точки броска": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+                "label": "B Pop: Ramp + B Long flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 2,
+                "from": "full",
+                "to": "partial"
+              }
+            ]
+          }
+        },
+        "runs": [
+          {
+            "map": "mirage",
+            "seed": 100,
+            "executedTicks": 30500,
+            "completedRounds": 4,
+            "score": {
+              "CT": 0,
+              "T": 4
+            },
+            "throwNadeCalls": 199,
+            "throwNadeOk": 24,
+            "detonations": 24,
+            "exuItemsTotal": 9,
+            "exuByFinalState": {
+              "failed": 5,
+              "ready": 4
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 5,
+            "finalFailedItems": 5,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 1,
+            "conflictMaxLenTicks": 1,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 6,
+            "combosLegacy": {
+              "not_started": 3,
+              "partial": 2,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "not_started": 3,
+              "partial": 2,
+              "incomplete": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 2,
+              "missFromLineup": 0,
+              "plantspotOverride": 1,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 2,
+              "свой в зоне гранаты": 1,
+              "задание снято": 1,
+              "перебито задачей plantspot": 1
+            },
+            "perf": {
+              "avgTickMs": 7.7031,
+              "p95TickMs": 22,
+              "p99TickMs": 60,
+              "maxTickMs": 485
+            }
+          },
+          {
+            "map": "mirage",
+            "seed": 77,
+            "executedTicks": 15000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 1,
+              "T": 1
+            },
+            "throwNadeCalls": 55,
+            "throwNadeOk": 20,
+            "detonations": 19,
+            "exuItemsTotal": 4,
+            "exuByFinalState": {
+              "ready": 2,
+              "failed": 1,
+              "flying": 1
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 1,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 6,
+            "combosLegacy": {
+              "full": 1,
+              "not_started": 3,
+              "incomplete": 1,
+              "partial": 1
+            },
+            "combosUnified": {
+              "reduced_ok": 1,
+              "not_started": 3,
+              "incomplete": 1,
+              "partial": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 77,
+                "round": 1,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:a43623f7e50c0765bba79161f3bd136119888cf3a85513dcfb0eb6c24bc6c39e",
+                "label": "A Pop: Ramp + Balcony flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "контакт с врагом": 1
+            },
+            "perf": {
+              "avgTickMs": 8.1784,
+              "p95TickMs": 23,
+              "p99TickMs": 65,
+              "maxTickMs": 482
+            }
+          },
+          {
+            "map": "mirage",
+            "seed": 120,
+            "executedTicks": 15000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 1,
+              "T": 1
+            },
+            "throwNadeCalls": 24,
+            "throwNadeOk": 11,
+            "detonations": 11,
+            "exuItemsTotal": 8,
+            "exuByFinalState": {
+              "failed": 5,
+              "ready": 3
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 5,
+            "finalFailedItems": 5,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 4,
+            "combosLegacy": {
+              "not_started": 2,
+              "full": 1,
+              "partial": 1
+            },
+            "combosUnified": {
+              "not_started": 2,
+              "reduced_ok": 1,
+              "partial": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+                "label": "B Pop: GeT_RiGhT + B Default flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 1,
+              "missFromLineup": 1,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "не ложится с точки лайнапа": 1,
+              "перебито боем/свингом": 1,
+              "контакт с врагом": 2,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 1
+            },
+            "perf": {
+              "avgTickMs": 7.6679,
+              "p95TickMs": 20,
+              "p99TickMs": 42,
+              "maxTickMs": 459
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 120,
+            "executedTicks": 20000,
+            "completedRounds": 3,
+            "score": {
+              "CT": 1,
+              "T": 2
+            },
+            "throwNadeCalls": 102,
+            "throwNadeOk": 40,
+            "detonations": 39,
+            "exuItemsTotal": 10,
+            "exuByFinalState": {
+              "void": 7,
+              "assigned": 2,
+              "failed": 1
+            },
+            "exuVoidedTotal": 7,
+            "voidedByPrev": {
+              "legacy_void": 7
+            },
+            "failEventsTotal": 6,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 5,
+            "combosLegacy": {
+              "full": 1,
+              "partial": 1,
+              "not_started": 1,
+              "incomplete": 2
+            },
+            "combosUnified": {
+              "partial": 2,
+              "not_started": 1,
+              "incomplete": 2
+            },
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+                "label": "B Pop: Ramp + B Long flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 2,
+                "from": "full",
+                "to": "partial"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 1,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "контакт с врагом": 1,
+              "перебито боем/свингом": 1,
+              "срок / мёртв / нет гранаты": 1,
+              "не ложится с точки лайнапа": 1
+            },
+            "perf": {
+              "avgTickMs": 10.3339,
+              "p95TickMs": 30,
+              "p99TickMs": 65,
+              "maxTickMs": 513
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 77,
+            "executedTicks": 15000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 0,
+              "T": 2
+            },
+            "throwNadeCalls": 88,
+            "throwNadeOk": 24,
+            "detonations": 22,
+            "exuItemsTotal": 5,
+            "exuByFinalState": {
+              "void": 4,
+              "failed": 1
+            },
+            "exuVoidedTotal": 4,
+            "voidedByPrev": {
+              "legacy_void": 4
+            },
+            "failEventsTotal": 4,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 6,
+            "combosLegacy": {
+              "partial": 1,
+              "not_started": 5
+            },
+            "combosUnified": {
+              "partial": 1,
+              "not_started": 5
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 1,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "срок / мёртв / нет гранаты": 1,
+              "нет точки броска": 1,
+              "не ложится с точки лайнапа": 1
+            },
+            "perf": {
+              "avgTickMs": 11.4407,
+              "p95TickMs": 32,
+              "p99TickMs": 60,
+              "maxTickMs": 4633
+            }
+          }
+        ]
+      },
+      "after_7_5_1": {
+        "file": "BLOCK7_5_1_AFTER_5WIN.json",
+        "missing": false,
+        "meta": {
+          "tool": "tools/dev/diag_block7_5_nades.js",
+          "toolVersion": "7.5.1",
+          "mode": "5win",
+          "args": [
+            "--mode=5win",
+            "--out=rebuild/v654-audit/match100/BLOCK7_5_1_AFTER_5WIN.json"
+          ],
+          "gitSha": "3178eeb",
+          "gitDirty": true,
+          "manifestPath": "rebuild/v654-audit/V654_BUILD_MANIFEST.json",
+          "manifestGitSha": "3178eeb",
+          "mkBuildSha": null,
+          "coreFileSha256": {
+            "mirage": "a6a68820c03a8b5367b961e223584a381d9799d7646414ab7d9845bd042a942e",
+            "ancient": "30513df9d38bfbae0686019deb41b5520aaaf6bcf5ecf5134f737dc10cb2f04a",
+            "active": null
+          },
+          "mapSha": {
+            "mirage": "fba7912bfe9ef20598b217cefb776506ffed41560650587977149923b7ec75b8",
+            "ancient": "d4ce18c2aa28d8a98522317842b07be728d0667b3a7ff8833be5b78b2a49b0b6"
+          },
+          "wasmSha256": "22f18eee91c862606b6fe0b80ed16526301ed51ee122e6e78ee2986f38f47f34",
+          "coreDir": "dist",
+          "timestamp": "2026-12-14T09:03:56.131Z",
+          "specs": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "ticks": 30500
+            },
+            {
+              "map": "mirage",
+              "seed": 77,
+              "ticks": 15000
+            },
+            {
+              "map": "mirage",
+              "seed": 120,
+              "ticks": 15000
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "ticks": 20000
+            },
+            {
+              "map": "ancient",
+              "seed": 77,
+              "ticks": 15000
+            }
+          ]
+        },
+        "all": {
+          "windows": 5,
+          "completedRounds": 12,
+          "throwNadeCalls": 534,
+          "throwNadeOk": 115,
+          "detonations": 111,
+          "exuItemsTotal": 36,
+          "exuByFinalState": {
+            "failed": 17,
+            "ready": 18,
+            "assigned": 1
+          },
+          "exuVoidedTotal": 3,
+          "voidedByPrev": {
+            "ready": 2,
+            "failed": 1
+          },
+          "failEventsTotal": 19,
+          "finalFailedItems": 17,
+          "altFalseFails": 0,
+          "altReplaceEvents": 2,
+          "freezeExuLeaks": 0,
+          "sameSiteSwitchCount": 1,
+          "sameSiteNonEmptySwitches": 0,
+          "sameSiteReplanDrops": 0,
+          "conflictEpisodesCount": 0,
+          "conflictMaxLenTicks": 0,
+          "ppSmokeAttempts": 3,
+          "ppSmokeOk": 2,
+          "ppSmokeEndedNoThrow": 1,
+          "ppSmokePending": 0,
+          "ppSmokeEndedReasons": {
+            "навесом не ложится": 1
+          },
+          "ppSmokeFails": 1,
+          "ppSmokeDeclined": 1882,
+          "combosTotal": 24,
+          "combosLegacy": {
+            "not_started": 11,
+            "failed": 1,
+            "full": 1,
+            "partial": 4,
+            "incomplete": 4,
+            "reduced_ok": 2,
+            "cancelled": 1
+          },
+          "combosUnified": {
+            "not_started": 11,
+            "failed": 1,
+            "full": 1,
+            "partial": 4,
+            "incomplete": 4,
+            "reduced_ok": 2,
+            "cancelled": 1
+          },
+          "fourCauses": {
+            "altRejectFromHere": 0,
+            "missFromLineup": 2,
+            "plantspotOverride": 1,
+            "wrongFloor": 0
+          },
+          "failByCause": {
+            "срок / мёртв / нет гранаты": 4,
+            "перебито задачей plantspot": 1,
+            "не ложится с точки лайнапа": 2,
+            "альтернативный лайнап отклонён: риск ослепить своего в бою": 1,
+            "контакт с врагом": 4,
+            "перебито боем/свингом": 5
+          },
+          "outcomeShifts": []
+        },
+        "byMap": {
+          "mirage": {
+            "windows": 3,
+            "completedRounds": 9,
+            "throwNadeCalls": 321,
+            "throwNadeOk": 60,
+            "detonations": 56,
+            "exuItemsTotal": 23,
+            "exuByFinalState": {
+              "failed": 9,
+              "ready": 13,
+              "assigned": 1
+            },
+            "exuVoidedTotal": 1,
+            "voidedByPrev": {
+              "ready": 1
+            },
+            "failEventsTotal": 10,
+            "finalFailedItems": 9,
+            "altFalseFails": 0,
+            "altReplaceEvents": 2,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 3,
+            "ppSmokeOk": 2,
+            "ppSmokeEndedNoThrow": 1,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {
+              "навесом не ложится": 1
+            },
+            "ppSmokeFails": 1,
+            "ppSmokeDeclined": 1204,
+            "combosTotal": 18,
+            "combosLegacy": {
+              "not_started": 9,
+              "failed": 1,
+              "full": 1,
+              "partial": 2,
+              "incomplete": 3,
+              "reduced_ok": 2
+            },
+            "combosUnified": {
+              "not_started": 9,
+              "failed": 1,
+              "full": 1,
+              "partial": 2,
+              "incomplete": 3,
+              "reduced_ok": 2
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 2,
+              "plantspotOverride": 1,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "срок / мёртв / нет гранаты": 3,
+              "перебито задачей plantspot": 1,
+              "не ложится с точки лайнапа": 2,
+              "альтернативный лайнап отклонён: риск ослепить своего в бою": 1,
+              "контакт с врагом": 2
+            },
+            "outcomeShifts": []
+          },
+          "ancient": {
+            "windows": 2,
+            "completedRounds": 3,
+            "throwNadeCalls": 213,
+            "throwNadeOk": 55,
+            "detonations": 55,
+            "exuItemsTotal": 13,
+            "exuByFinalState": {
+              "failed": 8,
+              "ready": 5
+            },
+            "exuVoidedTotal": 2,
+            "voidedByPrev": {
+              "failed": 1,
+              "ready": 1
+            },
+            "failEventsTotal": 9,
+            "finalFailedItems": 8,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 678,
+            "combosTotal": 6,
+            "combosLegacy": {
+              "partial": 2,
+              "not_started": 2,
+              "cancelled": 1,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "partial": 2,
+              "not_started": 2,
+              "cancelled": 1,
+              "incomplete": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "перебито боем/свингом": 5,
+              "контакт с врагом": 2,
+              "срок / мёртв / нет гранаты": 1
+            },
+            "outcomeShifts": []
+          }
+        },
+        "runs": [
+          {
+            "map": "mirage",
+            "seed": 100,
+            "executedTicks": 30500,
+            "completedRounds": 4,
+            "score": {
+              "CT": 1,
+              "T": 3
+            },
+            "throwNadeCalls": 191,
+            "throwNadeOk": 27,
+            "detonations": 25,
+            "exuItemsTotal": 12,
+            "exuByFinalState": {
+              "failed": 5,
+              "ready": 7
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 5,
+            "finalFailedItems": 5,
+            "altFalseFails": 0,
+            "altReplaceEvents": 1,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 677,
+            "combosTotal": 6,
+            "combosLegacy": {
+              "not_started": 2,
+              "failed": 1,
+              "full": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "not_started": 2,
+              "failed": 1,
+              "full": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 1,
+              "plantspotOverride": 1,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "срок / мёртв / нет гранаты": 3,
+              "перебито задачей plantspot": 1,
+              "не ложится с точки лайнапа": 1
+            },
+            "perf": {
+              "avgTickMs": 8.5912,
+              "p95TickMs": 24,
+              "p99TickMs": 68,
+              "maxTickMs": 386
+            }
+          },
+          {
+            "map": "mirage",
+            "seed": 77,
+            "executedTicks": 15000,
+            "completedRounds": 3,
+            "score": {
+              "CT": 1,
+              "T": 2
+            },
+            "throwNadeCalls": 62,
+            "throwNadeOk": 18,
+            "detonations": 17,
+            "exuItemsTotal": 3,
+            "exuByFinalState": {
+              "ready": 2,
+              "assigned": 1
+            },
+            "exuVoidedTotal": 1,
+            "voidedByPrev": {
+              "ready": 1
+            },
+            "failEventsTotal": 0,
+            "finalFailedItems": 0,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 7,
+            "combosLegacy": {
+              "reduced_ok": 1,
+              "not_started": 5,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "reduced_ok": 1,
+              "not_started": 5,
+              "incomplete": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {},
+            "perf": {
+              "avgTickMs": 8.5393,
+              "p95TickMs": 24,
+              "p99TickMs": 69,
+              "maxTickMs": 541
+            }
+          },
+          {
+            "map": "mirage",
+            "seed": 120,
+            "executedTicks": 15000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 0,
+              "T": 2
+            },
+            "throwNadeCalls": 68,
+            "throwNadeOk": 15,
+            "detonations": 14,
+            "exuItemsTotal": 8,
+            "exuByFinalState": {
+              "failed": 4,
+              "ready": 4
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 5,
+            "finalFailedItems": 4,
+            "altFalseFails": 0,
+            "altReplaceEvents": 1,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 3,
+            "ppSmokeOk": 2,
+            "ppSmokeEndedNoThrow": 1,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {
+              "навесом не ложится": 1
+            },
+            "ppSmokeFails": 1,
+            "ppSmokeDeclined": 527,
+            "combosTotal": 5,
+            "combosLegacy": {
+              "not_started": 2,
+              "reduced_ok": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "not_started": 2,
+              "reduced_ok": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 1,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "не ложится с точки лайнапа": 1,
+              "альтернативный лайнап отклонён: риск ослепить своего в бою": 1,
+              "контакт с врагом": 2
+            },
+            "perf": {
+              "avgTickMs": 8.7421,
+              "p95TickMs": 23,
+              "p99TickMs": 73,
+              "maxTickMs": 476
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 120,
+            "executedTicks": 20000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 0,
+              "T": 2
+            },
+            "throwNadeCalls": 111,
+            "throwNadeOk": 31,
+            "detonations": 31,
+            "exuItemsTotal": 11,
+            "exuByFinalState": {
+              "failed": 7,
+              "ready": 4
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 8,
+            "finalFailedItems": 7,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 678,
+            "combosTotal": 3,
+            "combosLegacy": {
+              "partial": 2,
+              "not_started": 1
+            },
+            "combosUnified": {
+              "partial": 2,
+              "not_started": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "перебито боем/свингом": 5,
+              "контакт с врагом": 2
+            },
+            "perf": {
+              "avgTickMs": 12.1532,
+              "p95TickMs": 46,
+              "p99TickMs": 86,
+              "maxTickMs": 604
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 77,
+            "executedTicks": 15000,
+            "completedRounds": 1,
+            "score": {
+              "CT": 1,
+              "T": 0
+            },
+            "throwNadeCalls": 102,
+            "throwNadeOk": 24,
+            "detonations": 24,
+            "exuItemsTotal": 2,
+            "exuByFinalState": {
+              "failed": 1,
+              "ready": 1
+            },
+            "exuVoidedTotal": 2,
+            "voidedByPrev": {
+              "failed": 1,
+              "ready": 1
+            },
+            "failEventsTotal": 1,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 3,
+            "combosLegacy": {
+              "cancelled": 1,
+              "not_started": 1,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "cancelled": 1,
+              "not_started": 1,
+              "incomplete": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "срок / мёртв / нет гранаты": 1
+            },
+            "perf": {
+              "avgTickMs": 8.0353,
+              "p95TickMs": 20,
+              "p99TickMs": 60,
+              "maxTickMs": 458
+            }
+          }
+        ]
+      }
+    },
+    "fullMatch": {
+      "baseline_5d615ff": {
+        "file": "BLOCK7_5_BASELINE_FULLMATCH.json",
+        "missing": false,
+        "meta": {
+          "tool": "tools/dev/diag_block7_5_nades.js",
+          "mode": "full",
+          "gitSha": "5d615ff",
+          "buildSha": null,
+          "coreDir": "dist",
+          "timestamp": "2026-12-14T00:53:12.854Z",
+          "specs": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "ticks": 260000
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "ticks": 260000
+            }
+          ],
+          "untilMatchEnd": true
+        },
+        "all": {
+          "windows": 2,
+          "completedRounds": 35,
+          "throwNadeCalls": 2171,
+          "throwNadeOk": 357,
+          "detonations": 353,
+          "exuItemsTotal": 115,
+          "exuByFinalState": {
+            "failed": 70,
+            "ready": 39,
+            "void": 6
+          },
+          "exuVoidedTotal": 6,
+          "voidedByPrev": {
+            "legacy_void": 6
+          },
+          "failEventsTotal": 81,
+          "finalFailedItems": 70,
+          "altFalseFails": 16,
+          "altReplaceEvents": 0,
+          "freezeExuLeaks": 33,
+          "sameSiteSwitchCount": 11,
+          "sameSiteNonEmptySwitches": 2,
+          "sameSiteReplanDrops": 0,
+          "conflictEpisodesCount": 5,
+          "conflictMaxLenTicks": 735,
+          "ppSmokeAttempts": 11,
+          "ppSmokeOk": 2,
+          "ppSmokeEndedNoThrow": null,
+          "ppSmokePending": null,
+          "ppSmokeEndedReasons": null,
+          "ppSmokeFails": 9,
+          "ppSmokeDeclined": 0,
+          "combosTotal": 45,
+          "combosLegacy": {
+            "failed": 6,
+            "not_started": 18,
+            "partial": 16,
+            "full": 3,
+            "cancelled": 2
+          },
+          "combosUnified": {
+            "failed": 6,
+            "not_started": 18,
+            "partial": 16,
+            "reduced_ok": 3,
+            "cancelled": 2
+          },
+          "fourCauses": {
+            "altRejectFromHere": 0,
+            "missFromLineup": 0,
+            "plantspotOverride": 0,
+            "wrongFloor": 0
+          },
+          "failByCause": {
+            "навесом не ложится": 8,
+            "замена на альтернативный лайнап": 12,
+            "нет гранаты": 1,
+            "контакт с врагом": 13,
+            "задание снято": 8,
+            "endround": 4,
+            "перебито боем/свингом": 3,
+            "срок / мёртв / нет гранаты": 15,
+            "нет точки броска": 1,
+            "легла не туда (267 px от цели)": 1,
+            "сейв важнее гранаты": 1,
+            "death": 1,
+            "сайт взят, точка позади": 1,
+            "легла не туда (78 px от цели)": 1,
+            "легла не туда (445 px от цели)": 1
+          },
+          "outcomeShifts": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 4,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:18192d283c7fb7494724fe18e27c019711697c08a3a784ee222f1599c65fb94a",
+              "label": "Full A Exec: 2 mollies + A Default flash",
+              "catalogSlots": 6,
+              "targetSlots": 6,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 9,
+              "site": "A",
+              "epoch": 2,
+              "comboId": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+              "label": "Insta A Exec: 4 smokes + A Default flash",
+              "catalogSlots": 5,
+              "targetSlots": 5,
+              "itemCount": 2,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 16,
+              "site": "B",
+              "epoch": 1,
+              "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+              "label": "B Pop: GeT_RiGhT + B Default flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            }
+          ]
+        },
+        "byMap": {
+          "mirage": {
+            "windows": 1,
+            "completedRounds": 18,
+            "throwNadeCalls": 964,
+            "throwNadeOk": 156,
+            "detonations": 153,
+            "exuItemsTotal": 64,
+            "exuByFinalState": {
+              "failed": 40,
+              "ready": 21,
+              "void": 3
+            },
+            "exuVoidedTotal": 3,
+            "voidedByPrev": {
+              "legacy_void": 3
+            },
+            "failEventsTotal": 49,
+            "finalFailedItems": 40,
+            "altFalseFails": 13,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 17,
+            "sameSiteSwitchCount": 7,
+            "sameSiteNonEmptySwitches": 1,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 2,
+            "conflictMaxLenTicks": 438,
+            "ppSmokeAttempts": 8,
+            "ppSmokeOk": 1,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 8,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 23,
+            "combosLegacy": {
+              "failed": 3,
+              "not_started": 8,
+              "partial": 8,
+              "full": 3,
+              "cancelled": 1
+            },
+            "combosUnified": {
+              "failed": 3,
+              "not_started": 8,
+              "partial": 8,
+              "reduced_ok": 3,
+              "cancelled": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "навесом не ложится": 7,
+              "замена на альтернативный лайнап": 9,
+              "нет гранаты": 1,
+              "контакт с врагом": 7,
+              "задание снято": 7,
+              "endround": 3,
+              "перебито боем/свингом": 2,
+              "срок / мёртв / нет гранаты": 4,
+              "нет точки броска": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 4,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:18192d283c7fb7494724fe18e27c019711697c08a3a784ee222f1599c65fb94a",
+                "label": "Full A Exec: 2 mollies + A Default flash",
+                "catalogSlots": 6,
+                "targetSlots": 6,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 9,
+                "site": "A",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+                "label": "Insta A Exec: 4 smokes + A Default flash",
+                "catalogSlots": 5,
+                "targetSlots": 5,
+                "itemCount": 2,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 16,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+                "label": "B Pop: GeT_RiGhT + B Default flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ]
+          },
+          "ancient": {
+            "windows": 1,
+            "completedRounds": 17,
+            "throwNadeCalls": 1207,
+            "throwNadeOk": 201,
+            "detonations": 200,
+            "exuItemsTotal": 51,
+            "exuByFinalState": {
+              "ready": 18,
+              "failed": 30,
+              "void": 3
+            },
+            "exuVoidedTotal": 3,
+            "voidedByPrev": {
+              "legacy_void": 3
+            },
+            "failEventsTotal": 32,
+            "finalFailedItems": 30,
+            "altFalseFails": 3,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 16,
+            "sameSiteSwitchCount": 4,
+            "sameSiteNonEmptySwitches": 1,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 3,
+            "conflictMaxLenTicks": 735,
+            "ppSmokeAttempts": 3,
+            "ppSmokeOk": 1,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 1,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 22,
+            "combosLegacy": {
+              "not_started": 10,
+              "partial": 8,
+              "failed": 3,
+              "cancelled": 1
+            },
+            "combosUnified": {
+              "not_started": 10,
+              "partial": 8,
+              "failed": 3,
+              "cancelled": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "перебито боем/свингом": 1,
+              "контакт с врагом": 6,
+              "срок / мёртв / нет гранаты": 11,
+              "легла не туда (267 px от цели)": 1,
+              "замена на альтернативный лайнап": 3,
+              "сейв важнее гранаты": 1,
+              "death": 1,
+              "задание снято": 1,
+              "навесом не ложится": 1,
+              "сайт взят, точка позади": 1,
+              "легла не туда (78 px от цели)": 1,
+              "endround": 1,
+              "легла не туда (445 px от цели)": 1
+            },
+            "outcomeShifts": []
+          }
+        },
+        "runs": [
+          {
+            "map": "mirage",
+            "seed": 100,
+            "executedTicks": 138469,
+            "completedRounds": 18,
+            "score": {
+              "CT": 13,
+              "T": 5
+            },
+            "throwNadeCalls": 964,
+            "throwNadeOk": 156,
+            "detonations": 153,
+            "exuItemsTotal": 64,
+            "exuByFinalState": {
+              "failed": 40,
+              "ready": 21,
+              "void": 3
+            },
+            "exuVoidedTotal": 3,
+            "voidedByPrev": {
+              "legacy_void": 3
+            },
+            "failEventsTotal": 49,
+            "finalFailedItems": 40,
+            "altFalseFails": 13,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 17,
+            "sameSiteSwitchCount": 7,
+            "sameSiteNonEmptySwitches": 1,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 2,
+            "conflictMaxLenTicks": 438,
+            "ppSmokeAttempts": 8,
+            "ppSmokeOk": 1,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 8,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 23,
+            "combosLegacy": {
+              "failed": 3,
+              "not_started": 8,
+              "partial": 8,
+              "full": 3,
+              "cancelled": 1
+            },
+            "combosUnified": {
+              "failed": 3,
+              "not_started": 8,
+              "partial": 8,
+              "reduced_ok": 3,
+              "cancelled": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 4,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:18192d283c7fb7494724fe18e27c019711697c08a3a784ee222f1599c65fb94a",
+                "label": "Full A Exec: 2 mollies + A Default flash",
+                "catalogSlots": 6,
+                "targetSlots": 6,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 9,
+                "site": "A",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:11aa00ce7cfe38c0d96dee7338229bfe7b48b76bda5fb2b04162450a0736aed7",
+                "label": "Insta A Exec: 4 smokes + A Default flash",
+                "catalogSlots": 5,
+                "targetSlots": 5,
+                "itemCount": 2,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 16,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:mirage:t:48c730b9157d5cab7e66fac4f4d13637c2239b9f537cfd0424710e2940bbe3e9",
+                "label": "B Pop: GeT_RiGhT + B Default flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "навесом не ложится": 7,
+              "замена на альтернативный лайнап": 9,
+              "нет гранаты": 1,
+              "контакт с врагом": 7,
+              "задание снято": 7,
+              "endround": 3,
+              "перебито боем/свингом": 2,
+              "срок / мёртв / нет гранаты": 4,
+              "нет точки броска": 1
+            },
+            "perf": {
+              "avgTickMs": 7.768,
+              "p95TickMs": 21,
+              "p99TickMs": 57,
+              "maxTickMs": 746
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 120,
+            "executedTicks": 143461,
+            "completedRounds": 17,
+            "score": {
+              "CT": 4,
+              "T": 13
+            },
+            "throwNadeCalls": 1207,
+            "throwNadeOk": 201,
+            "detonations": 200,
+            "exuItemsTotal": 51,
+            "exuByFinalState": {
+              "ready": 18,
+              "failed": 30,
+              "void": 3
+            },
+            "exuVoidedTotal": 3,
+            "voidedByPrev": {
+              "legacy_void": 3
+            },
+            "failEventsTotal": 32,
+            "finalFailedItems": 30,
+            "altFalseFails": 3,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 16,
+            "sameSiteSwitchCount": 4,
+            "sameSiteNonEmptySwitches": 1,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 3,
+            "conflictMaxLenTicks": 735,
+            "ppSmokeAttempts": 3,
+            "ppSmokeOk": 1,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 1,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 22,
+            "combosLegacy": {
+              "not_started": 10,
+              "partial": 8,
+              "failed": 3,
+              "cancelled": 1
+            },
+            "combosUnified": {
+              "not_started": 10,
+              "partial": 8,
+              "failed": 3,
+              "cancelled": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "перебито боем/свингом": 1,
+              "контакт с врагом": 6,
+              "срок / мёртв / нет гранаты": 11,
+              "легла не туда (267 px от цели)": 1,
+              "замена на альтернативный лайнап": 3,
+              "сейв важнее гранаты": 1,
+              "death": 1,
+              "задание снято": 1,
+              "навесом не ложится": 1,
+              "сайт взят, точка позади": 1,
+              "легла не туда (78 px от цели)": 1,
+              "endround": 1,
+              "легла не туда (445 px от цели)": 1
+            },
+            "perf": {
+              "avgTickMs": 9.6923,
+              "p95TickMs": 26,
+              "p99TickMs": 78,
+              "maxTickMs": 629
+            }
+          }
+        ]
+      },
+      "after_3178eeb": {
+        "file": "BLOCK7_5_AFTER_FULLMATCH.json",
+        "missing": false,
+        "meta": {
+          "tool": "tools/dev/diag_block7_5_nades.js",
+          "mode": "full",
+          "gitSha": "5d615ff",
+          "buildSha": null,
+          "coreDir": "dist",
+          "timestamp": "2026-12-14T04:35:17.047Z",
+          "specs": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "ticks": 260000
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "ticks": 260000
+            }
+          ],
+          "untilMatchEnd": true
+        },
+        "all": {
+          "windows": 2,
+          "completedRounds": 37,
+          "throwNadeCalls": 2092,
+          "throwNadeOk": 395,
+          "detonations": 389,
+          "exuItemsTotal": 115,
+          "exuByFinalState": {
+            "failed": 50,
+            "ready": 44,
+            "void": 18,
+            "assigned": 1,
+            "cancelled": 1,
+            "flying": 1
+          },
+          "exuVoidedTotal": 18,
+          "voidedByPrev": {
+            "legacy_void": 18
+          },
+          "failEventsTotal": 69,
+          "finalFailedItems": 50,
+          "altFalseFails": 0,
+          "altReplaceEvents": 3,
+          "freezeExuLeaks": 0,
+          "sameSiteSwitchCount": 7,
+          "sameSiteNonEmptySwitches": 1,
+          "sameSiteReplanDrops": 0,
+          "conflictEpisodesCount": 2,
+          "conflictMaxLenTicks": 8,
+          "ppSmokeAttempts": 2,
+          "ppSmokeOk": 0,
+          "ppSmokeEndedNoThrow": null,
+          "ppSmokePending": null,
+          "ppSmokeEndedReasons": null,
+          "ppSmokeFails": 0,
+          "ppSmokeDeclined": 1,
+          "combosTotal": 62,
+          "combosLegacy": {
+            "not_started": 30,
+            "partial": 19,
+            "failed": 5,
+            "full": 7,
+            "cancelled": 1
+          },
+          "combosUnified": {
+            "not_started": 30,
+            "partial": 20,
+            "failed": 5,
+            "reduced_ok": 4,
+            "full": 2,
+            "cancelled": 1
+          },
+          "fourCauses": {
+            "altRejectFromHere": 24,
+            "missFromLineup": 6,
+            "plantspotOverride": 4,
+            "wrongFloor": 4
+          },
+          "failByCause": {
+            "альтернативный лайнап отклонён: отсюда уже не долетела": 24,
+            "свой в зоне гранаты": 1,
+            "задание снято": 1,
+            "перебито задачей plantspot": 4,
+            "перебито боем/свингом": 6,
+            "не ложится с точки лайнапа": 6,
+            "другой этаж (dz=236)": 1,
+            "легла не туда (177 px от цели)": 1,
+            "другой этаж (dz=131)": 1,
+            "контакт с врагом": 7,
+            "навесом не ложится": 1,
+            "альтернативный лайнап отклонён: риск ослепить своего в бою": 1,
+            "срок / мёртв / нет гранаты": 2,
+            "другой этаж (dz=171)": 1,
+            "перебито задачей fetch": 1,
+            "сайт взят, точка позади": 1,
+            "другой этаж (dz=104)": 1
+          },
+          "outcomeShifts": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 8,
+              "site": "A",
+              "epoch": 2,
+              "comboId": "nai_combo:mirage:t:9d6ada2ab4fbf348b753539167a345a46842b5005655732932a02d7299c0d2e7",
+              "label": "A Exec: Jungle, Balcony + Jungle flash",
+              "catalogSlots": 3,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "mirage",
+              "seed": 100,
+              "round": 9,
+              "site": "A",
+              "epoch": 2,
+              "comboId": "nai_combo:mirage:t:004054285ada74dcbf79e5d967d8e0fb877b5abce17fbe366d41a088565403d8",
+              "label": "CT Jungle Exec: Sandwich + A Default",
+              "catalogSlots": 6,
+              "targetSlots": 6,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "round": 1,
+              "site": "B",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+              "label": "B Pop: Ramp + B Long flashes",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 2,
+              "from": "full",
+              "to": "partial"
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "round": 4,
+              "site": "A",
+              "epoch": 2,
+              "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+              "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+              "catalogSlots": 5,
+              "targetSlots": 5,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "round": 16,
+              "site": "A",
+              "epoch": 1,
+              "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+              "label": "Donut flash + A CT smoke",
+              "catalogSlots": 2,
+              "targetSlots": 2,
+              "itemCount": 1,
+              "from": "full",
+              "to": "reduced_ok"
+            }
+          ]
+        },
+        "byMap": {
+          "mirage": {
+            "windows": 1,
+            "completedRounds": 17,
+            "throwNadeCalls": 917,
+            "throwNadeOk": 157,
+            "detonations": 156,
+            "exuItemsTotal": 59,
+            "exuByFinalState": {
+              "failed": 31,
+              "ready": 22,
+              "void": 6
+            },
+            "exuVoidedTotal": 6,
+            "voidedByPrev": {
+              "legacy_void": 6
+            },
+            "failEventsTotal": 39,
+            "finalFailedItems": 31,
+            "altFalseFails": 0,
+            "altReplaceEvents": 2,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 3,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 1,
+            "conflictMaxLenTicks": 1,
+            "ppSmokeAttempts": 2,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 30,
+            "combosLegacy": {
+              "not_started": 14,
+              "partial": 11,
+              "failed": 2,
+              "full": 3
+            },
+            "combosUnified": {
+              "not_started": 14,
+              "partial": 11,
+              "failed": 2,
+              "reduced_ok": 2,
+              "full": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 19,
+              "missFromLineup": 1,
+              "plantspotOverride": 3,
+              "wrongFloor": 2
+            },
+            "failByCause": {
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 19,
+              "свой в зоне гранаты": 1,
+              "задание снято": 1,
+              "перебито задачей plantspot": 3,
+              "перебито боем/свингом": 3,
+              "не ложится с точки лайнапа": 1,
+              "другой этаж (dz=236)": 1,
+              "легла не туда (177 px от цели)": 1,
+              "другой этаж (dz=131)": 1,
+              "контакт с врагом": 2,
+              "навесом не ложится": 1,
+              "альтернативный лайнап отклонён: риск ослепить своего в бою": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 8,
+                "site": "A",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:9d6ada2ab4fbf348b753539167a345a46842b5005655732932a02d7299c0d2e7",
+                "label": "A Exec: Jungle, Balcony + Jungle flash",
+                "catalogSlots": 3,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 9,
+                "site": "A",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:004054285ada74dcbf79e5d967d8e0fb877b5abce17fbe366d41a088565403d8",
+                "label": "CT Jungle Exec: Sandwich + A Default",
+                "catalogSlots": 6,
+                "targetSlots": 6,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ]
+          },
+          "ancient": {
+            "windows": 1,
+            "completedRounds": 20,
+            "throwNadeCalls": 1175,
+            "throwNadeOk": 238,
+            "detonations": 233,
+            "exuItemsTotal": 56,
+            "exuByFinalState": {
+              "void": 12,
+              "assigned": 1,
+              "failed": 19,
+              "ready": 22,
+              "cancelled": 1,
+              "flying": 1
+            },
+            "exuVoidedTotal": 12,
+            "voidedByPrev": {
+              "legacy_void": 12
+            },
+            "failEventsTotal": 30,
+            "finalFailedItems": 19,
+            "altFalseFails": 0,
+            "altReplaceEvents": 1,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 4,
+            "sameSiteNonEmptySwitches": 1,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 1,
+            "conflictMaxLenTicks": 8,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 1,
+            "combosTotal": 32,
+            "combosLegacy": {
+              "full": 4,
+              "partial": 8,
+              "not_started": 16,
+              "failed": 3,
+              "cancelled": 1
+            },
+            "combosUnified": {
+              "partial": 9,
+              "not_started": 16,
+              "reduced_ok": 2,
+              "failed": 3,
+              "cancelled": 1,
+              "full": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 5,
+              "missFromLineup": 5,
+              "plantspotOverride": 1,
+              "wrongFloor": 2
+            },
+            "failByCause": {
+              "контакт с врагом": 5,
+              "перебито боем/свингом": 3,
+              "срок / мёртв / нет гранаты": 2,
+              "не ложится с точки лайнапа": 5,
+              "другой этаж (dz=171)": 1,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 5,
+              "перебито задачей fetch": 1,
+              "сайт взят, точка позади": 1,
+              "другой этаж (dz=104)": 1,
+              "перебито задачей plantspot": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+                "label": "B Pop: Ramp + B Long flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 2,
+                "from": "full",
+                "to": "partial"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 4,
+                "site": "A",
+                "epoch": 2,
+                "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+                "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+                "catalogSlots": 5,
+                "targetSlots": 5,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 16,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+                "label": "Donut flash + A CT smoke",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ]
+          }
+        },
+        "runs": [
+          {
+            "map": "mirage",
+            "seed": 100,
+            "executedTicks": 140693,
+            "completedRounds": 17,
+            "score": {
+              "CT": 13,
+              "T": 4
+            },
+            "throwNadeCalls": 917,
+            "throwNadeOk": 157,
+            "detonations": 156,
+            "exuItemsTotal": 59,
+            "exuByFinalState": {
+              "failed": 31,
+              "ready": 22,
+              "void": 6
+            },
+            "exuVoidedTotal": 6,
+            "voidedByPrev": {
+              "legacy_void": 6
+            },
+            "failEventsTotal": 39,
+            "finalFailedItems": 31,
+            "altFalseFails": 0,
+            "altReplaceEvents": 2,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 3,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 1,
+            "conflictMaxLenTicks": 1,
+            "ppSmokeAttempts": 2,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 30,
+            "combosLegacy": {
+              "not_started": 14,
+              "partial": 11,
+              "failed": 2,
+              "full": 3
+            },
+            "combosUnified": {
+              "not_started": 14,
+              "partial": 11,
+              "failed": 2,
+              "reduced_ok": 2,
+              "full": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 8,
+                "site": "A",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:9d6ada2ab4fbf348b753539167a345a46842b5005655732932a02d7299c0d2e7",
+                "label": "A Exec: Jungle, Balcony + Jungle flash",
+                "catalogSlots": 3,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "mirage",
+                "seed": 100,
+                "round": 9,
+                "site": "A",
+                "epoch": 2,
+                "comboId": "nai_combo:mirage:t:004054285ada74dcbf79e5d967d8e0fb877b5abce17fbe366d41a088565403d8",
+                "label": "CT Jungle Exec: Sandwich + A Default",
+                "catalogSlots": 6,
+                "targetSlots": 6,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 19,
+              "missFromLineup": 1,
+              "plantspotOverride": 3,
+              "wrongFloor": 2
+            },
+            "failByCause": {
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 19,
+              "свой в зоне гранаты": 1,
+              "задание снято": 1,
+              "перебито задачей plantspot": 3,
+              "перебито боем/свингом": 3,
+              "не ложится с точки лайнапа": 1,
+              "другой этаж (dz=236)": 1,
+              "легла не туда (177 px от цели)": 1,
+              "другой этаж (dz=131)": 1,
+              "контакт с врагом": 2,
+              "навесом не ложится": 1,
+              "альтернативный лайнап отклонён: риск ослепить своего в бою": 1
+            },
+            "perf": {
+              "avgTickMs": 7.739,
+              "p95TickMs": 21,
+              "p99TickMs": 58,
+              "maxTickMs": 658
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 120,
+            "executedTicks": 132461,
+            "completedRounds": 20,
+            "score": {
+              "CT": 7,
+              "T": 13
+            },
+            "throwNadeCalls": 1175,
+            "throwNadeOk": 238,
+            "detonations": 233,
+            "exuItemsTotal": 56,
+            "exuByFinalState": {
+              "void": 12,
+              "assigned": 1,
+              "failed": 19,
+              "ready": 22,
+              "cancelled": 1,
+              "flying": 1
+            },
+            "exuVoidedTotal": 12,
+            "voidedByPrev": {
+              "legacy_void": 12
+            },
+            "failEventsTotal": 30,
+            "finalFailedItems": 19,
+            "altFalseFails": 0,
+            "altReplaceEvents": 1,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 4,
+            "sameSiteNonEmptySwitches": 1,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 1,
+            "conflictMaxLenTicks": 8,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 1,
+            "combosTotal": 32,
+            "combosLegacy": {
+              "full": 4,
+              "partial": 8,
+              "not_started": 16,
+              "failed": 3,
+              "cancelled": 1
+            },
+            "combosUnified": {
+              "partial": 9,
+              "not_started": 16,
+              "reduced_ok": 2,
+              "failed": 3,
+              "cancelled": 1,
+              "full": 1
+            },
+            "outcomeShifts": [
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 1,
+                "site": "B",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:672285946f1c1de05f63ae48feb35ad2a3603fe6cab7ebc7725009db3444b502",
+                "label": "B Pop: Ramp + B Long flashes",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 2,
+                "from": "full",
+                "to": "partial"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 4,
+                "site": "A",
+                "epoch": 2,
+                "comboId": "nai_combo:ancient:t:b174f6ef4a762aab46dcae20669b49c67bcb2ad14a4a1eb5b491d0b1cd7c178f",
+                "label": "Jaguar smoke + Donut smoke + Top Mid he + Jungle molotov + Elbow flash",
+                "catalogSlots": 5,
+                "targetSlots": 5,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              },
+              {
+                "map": "ancient",
+                "seed": 120,
+                "round": 16,
+                "site": "A",
+                "epoch": 1,
+                "comboId": "nai_combo:ancient:t:c413c4130c307434fdaab715e58bb8e77306d5c2ece399e4ac8f70c11b5a75d1",
+                "label": "Donut flash + A CT smoke",
+                "catalogSlots": 2,
+                "targetSlots": 2,
+                "itemCount": 1,
+                "from": "full",
+                "to": "reduced_ok"
+              }
+            ],
+            "fourCauses": {
+              "altRejectFromHere": 5,
+              "missFromLineup": 5,
+              "plantspotOverride": 1,
+              "wrongFloor": 2
+            },
+            "failByCause": {
+              "контакт с врагом": 5,
+              "перебито боем/свингом": 3,
+              "срок / мёртв / нет гранаты": 2,
+              "не ложится с точки лайнапа": 5,
+              "другой этаж (dz=171)": 1,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 5,
+              "перебито задачей fetch": 1,
+              "сайт взят, точка позади": 1,
+              "другой этаж (dz=104)": 1,
+              "перебито задачей plantspot": 1
+            },
+            "perf": {
+              "avgTickMs": 9.693,
+              "p95TickMs": 26,
+              "p99TickMs": 75,
+              "maxTickMs": 893
+            }
+          }
+        ]
+      },
+      "after_7_5_1": {
+        "file": "BLOCK7_5_1_AFTER_FULLMATCH.json",
+        "missing": false,
+        "meta": {
+          "tool": "tools/dev/diag_block7_5_nades.js",
+          "toolVersion": "7.5.1",
+          "mode": "full",
+          "args": [
+            "--mode=full",
+            "--ticks=260000",
+            "--out=rebuild/v654-audit/match100/BLOCK7_5_1_AFTER_FULLMATCH.json"
+          ],
+          "gitSha": "3178eeb",
+          "gitDirty": true,
+          "manifestPath": "rebuild/v654-audit/V654_BUILD_MANIFEST.json",
+          "manifestGitSha": "3178eeb",
+          "mkBuildSha": null,
+          "coreFileSha256": {
+            "mirage": "a6a68820c03a8b5367b961e223584a381d9799d7646414ab7d9845bd042a942e",
+            "ancient": "30513df9d38bfbae0686019deb41b5520aaaf6bcf5ecf5134f737dc10cb2f04a",
+            "active": null
+          },
+          "mapSha": {
+            "mirage": "fba7912bfe9ef20598b217cefb776506ffed41560650587977149923b7ec75b8",
+            "ancient": "d4ce18c2aa28d8a98522317842b07be728d0667b3a7ff8833be5b78b2a49b0b6"
+          },
+          "wasmSha256": "22f18eee91c862606b6fe0b80ed16526301ed51ee122e6e78ee2986f38f47f34",
+          "coreDir": "dist",
+          "timestamp": "2026-12-14T09:33:55.964Z",
+          "specs": [
+            {
+              "map": "mirage",
+              "seed": 100,
+              "ticks": 260000
+            },
+            {
+              "map": "ancient",
+              "seed": 120,
+              "ticks": 260000
+            }
+          ],
+          "untilMatchEnd": true
+        },
+        "all": {
+          "windows": 2,
+          "completedRounds": 46,
+          "throwNadeCalls": 2913,
+          "throwNadeOk": 509,
+          "detonations": 495,
+          "exuItemsTotal": 138,
+          "exuByFinalState": {
+            "failed": 70,
+            "ready": 63,
+            "cancelled": 5
+          },
+          "exuVoidedTotal": 15,
+          "voidedByPrev": {
+            "ready": 4,
+            "failed": 6,
+            "assigned": 5
+          },
+          "failEventsTotal": 77,
+          "finalFailedItems": 70,
+          "altFalseFails": 0,
+          "altReplaceEvents": 23,
+          "freezeExuLeaks": 0,
+          "sameSiteSwitchCount": 9,
+          "sameSiteNonEmptySwitches": 0,
+          "sameSiteReplanDrops": 0,
+          "conflictEpisodesCount": 6,
+          "conflictMaxLenTicks": 24,
+          "ppSmokeAttempts": 5,
+          "ppSmokeOk": 3,
+          "ppSmokeEndedNoThrow": 3,
+          "ppSmokePending": 0,
+          "ppSmokeEndedReasons": {
+            "навесом не ложится": 2,
+            "враг рядом": 1
+          },
+          "ppSmokeFails": 4,
+          "ppSmokeDeclined": 4518,
+          "combosTotal": 66,
+          "combosLegacy": {
+            "not_started": 32,
+            "failed": 9,
+            "full": 2,
+            "partial": 18,
+            "cancelled": 2,
+            "reduced_ok": 3
+          },
+          "combosUnified": {
+            "not_started": 32,
+            "failed": 9,
+            "full": 2,
+            "partial": 18,
+            "cancelled": 2,
+            "reduced_ok": 3
+          },
+          "fourCauses": {
+            "altRejectFromHere": 15,
+            "missFromLineup": 15,
+            "plantspotOverride": 8,
+            "wrongFloor": 3
+          },
+          "failByCause": {
+            "срок / мёртв / нет гранаты": 6,
+            "перебито задачей plantspot": 8,
+            "не ложится с точки лайнапа": 15,
+            "death": 1,
+            "перебито боем/свингом": 7,
+            "альтернативный лайнап отклонён: отсюда уже не долетела": 14,
+            "альтернативный лайнап отклонён: риск ослепить своего в бою": 1,
+            "endround": 2,
+            "контакт с врагом": 6,
+            "цель убита": 1,
+            "перебито задачей fetch": 1,
+            "сайт взят, точка позади": 1,
+            "другой этаж (dz=68)": 1,
+            "перебито задачей tradeR": 1,
+            "нет точки броска": 1,
+            "легла не туда (95 px от цели)": 1,
+            "другой этаж (dz=241)": 1,
+            "навесом не ложится": 1,
+            "свой в зоне гранаты": 1
+          },
+          "outcomeShifts": []
+        },
+        "byMap": {
+          "mirage": {
+            "windows": 1,
+            "completedRounds": 22,
+            "throwNadeCalls": 1486,
+            "throwNadeOk": 228,
+            "detonations": 217,
+            "exuItemsTotal": 83,
+            "exuByFinalState": {
+              "failed": 40,
+              "ready": 43
+            },
+            "exuVoidedTotal": 7,
+            "voidedByPrev": {
+              "ready": 2,
+              "failed": 5
+            },
+            "failEventsTotal": 45,
+            "finalFailedItems": 40,
+            "altFalseFails": 0,
+            "altReplaceEvents": 21,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 7,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 4,
+            "conflictMaxLenTicks": 24,
+            "ppSmokeAttempts": 3,
+            "ppSmokeOk": 2,
+            "ppSmokeEndedNoThrow": 1,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {
+              "навесом не ложится": 1
+            },
+            "ppSmokeFails": 2,
+            "ppSmokeDeclined": 2073,
+            "combosTotal": 37,
+            "combosLegacy": {
+              "not_started": 17,
+              "failed": 5,
+              "full": 2,
+              "partial": 11,
+              "cancelled": 1,
+              "reduced_ok": 1
+            },
+            "combosUnified": {
+              "not_started": 17,
+              "failed": 5,
+              "full": 2,
+              "partial": 11,
+              "cancelled": 1,
+              "reduced_ok": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 10,
+              "missFromLineup": 9,
+              "plantspotOverride": 3,
+              "wrongFloor": 2
+            },
+            "failByCause": {
+              "срок / мёртв / нет гранаты": 6,
+              "перебито задачей plantspot": 3,
+              "не ложится с точки лайнапа": 9,
+              "death": 1,
+              "перебито боем/свингом": 2,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 10,
+              "альтернативный лайнап отклонён: риск ослепить своего в бою": 1,
+              "endround": 2,
+              "контакт с врагом": 2,
+              "цель убита": 1,
+              "перебито задачей fetch": 1,
+              "сайт взят, точка позади": 1,
+              "другой этаж (dz=68)": 1
+            },
+            "outcomeShifts": []
+          },
+          "ancient": {
+            "windows": 1,
+            "completedRounds": 24,
+            "throwNadeCalls": 1427,
+            "throwNadeOk": 281,
+            "detonations": 278,
+            "exuItemsTotal": 55,
+            "exuByFinalState": {
+              "failed": 30,
+              "ready": 20,
+              "cancelled": 5
+            },
+            "exuVoidedTotal": 8,
+            "voidedByPrev": {
+              "failed": 1,
+              "assigned": 5,
+              "ready": 2
+            },
+            "failEventsTotal": 32,
+            "finalFailedItems": 30,
+            "altFalseFails": 0,
+            "altReplaceEvents": 2,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 2,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 2,
+            "conflictMaxLenTicks": 1,
+            "ppSmokeAttempts": 2,
+            "ppSmokeOk": 1,
+            "ppSmokeEndedNoThrow": 2,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {
+              "враг рядом": 1,
+              "навесом не ложится": 1
+            },
+            "ppSmokeFails": 2,
+            "ppSmokeDeclined": 2445,
+            "combosTotal": 29,
+            "combosLegacy": {
+              "partial": 7,
+              "not_started": 15,
+              "failed": 4,
+              "cancelled": 1,
+              "reduced_ok": 2
+            },
+            "combosUnified": {
+              "partial": 7,
+              "not_started": 15,
+              "failed": 4,
+              "cancelled": 1,
+              "reduced_ok": 2
+            },
+            "fourCauses": {
+              "altRejectFromHere": 5,
+              "missFromLineup": 6,
+              "plantspotOverride": 5,
+              "wrongFloor": 1
+            },
+            "failByCause": {
+              "перебито боем/свингом": 5,
+              "контакт с врагом": 4,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 4,
+              "не ложится с точки лайнапа": 6,
+              "перебито задачей tradeR": 1,
+              "перебито задачей plantspot": 5,
+              "нет точки броска": 1,
+              "легла не туда (95 px от цели)": 1,
+              "другой этаж (dz=241)": 1,
+              "навесом не ложится": 1,
+              "свой в зоне гранаты": 1
+            },
+            "outcomeShifts": []
+          }
+        },
+        "runs": [
+          {
+            "map": "mirage",
+            "seed": 100,
+            "executedTicks": 167714,
+            "completedRounds": 22,
+            "score": {
+              "CT": 9,
+              "T": 13
+            },
+            "throwNadeCalls": 1486,
+            "throwNadeOk": 228,
+            "detonations": 217,
+            "exuItemsTotal": 83,
+            "exuByFinalState": {
+              "failed": 40,
+              "ready": 43
+            },
+            "exuVoidedTotal": 7,
+            "voidedByPrev": {
+              "ready": 2,
+              "failed": 5
+            },
+            "failEventsTotal": 45,
+            "finalFailedItems": 40,
+            "altFalseFails": 0,
+            "altReplaceEvents": 21,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 7,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 4,
+            "conflictMaxLenTicks": 24,
+            "ppSmokeAttempts": 3,
+            "ppSmokeOk": 2,
+            "ppSmokeEndedNoThrow": 1,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {
+              "навесом не ложится": 1
+            },
+            "ppSmokeFails": 2,
+            "ppSmokeDeclined": 2073,
+            "combosTotal": 37,
+            "combosLegacy": {
+              "not_started": 17,
+              "failed": 5,
+              "full": 2,
+              "partial": 11,
+              "cancelled": 1,
+              "reduced_ok": 1
+            },
+            "combosUnified": {
+              "not_started": 17,
+              "failed": 5,
+              "full": 2,
+              "partial": 11,
+              "cancelled": 1,
+              "reduced_ok": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 10,
+              "missFromLineup": 9,
+              "plantspotOverride": 3,
+              "wrongFloor": 2
+            },
+            "failByCause": {
+              "срок / мёртв / нет гранаты": 6,
+              "перебито задачей plantspot": 3,
+              "не ложится с точки лайнапа": 9,
+              "death": 1,
+              "перебито боем/свингом": 2,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 10,
+              "альтернативный лайнап отклонён: риск ослепить своего в бою": 1,
+              "endround": 2,
+              "контакт с врагом": 2,
+              "цель убита": 1,
+              "перебито задачей fetch": 1,
+              "сайт взят, точка позади": 1,
+              "другой этаж (dz=68)": 1
+            },
+            "perf": {
+              "avgTickMs": 8.7755,
+              "p95TickMs": 22,
+              "p99TickMs": 69,
+              "maxTickMs": 609
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 120,
+            "executedTicks": 185460,
+            "completedRounds": 24,
+            "score": {
+              "CT": 11,
+              "T": 13
+            },
+            "throwNadeCalls": 1427,
+            "throwNadeOk": 281,
+            "detonations": 278,
+            "exuItemsTotal": 55,
+            "exuByFinalState": {
+              "failed": 30,
+              "ready": 20,
+              "cancelled": 5
+            },
+            "exuVoidedTotal": 8,
+            "voidedByPrev": {
+              "failed": 1,
+              "assigned": 5,
+              "ready": 2
+            },
+            "failEventsTotal": 32,
+            "finalFailedItems": 30,
+            "altFalseFails": 0,
+            "altReplaceEvents": 2,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 2,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 2,
+            "conflictMaxLenTicks": 1,
+            "ppSmokeAttempts": 2,
+            "ppSmokeOk": 1,
+            "ppSmokeEndedNoThrow": 2,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {
+              "враг рядом": 1,
+              "навесом не ложится": 1
+            },
+            "ppSmokeFails": 2,
+            "ppSmokeDeclined": 2445,
+            "combosTotal": 29,
+            "combosLegacy": {
+              "partial": 7,
+              "not_started": 15,
+              "failed": 4,
+              "cancelled": 1,
+              "reduced_ok": 2
+            },
+            "combosUnified": {
+              "partial": 7,
+              "not_started": 15,
+              "failed": 4,
+              "cancelled": 1,
+              "reduced_ok": 2
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 5,
+              "missFromLineup": 6,
+              "plantspotOverride": 5,
+              "wrongFloor": 1
+            },
+            "failByCause": {
+              "перебито боем/свингом": 5,
+              "контакт с врагом": 4,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 4,
+              "не ложится с точки лайнапа": 6,
+              "перебито задачей tradeR": 1,
+              "перебито задачей plantspot": 5,
+              "нет точки броска": 1,
+              "легла не туда (95 px от цели)": 1,
+              "другой этаж (dz=241)": 1,
+              "навесом не ложится": 1,
+              "свой в зоне гранаты": 1
+            },
+            "perf": {
+              "avgTickMs": 9.2372,
+              "p95TickMs": 27,
+              "p99TickMs": 83,
+              "maxTickMs": 619
+            }
+          }
+        ]
+      }
+    },
+    "extraSeeds": {
+      "after_3178eeb": {
+        "file": "BLOCK7_5_AFTER_EXTRA_SEEDS.json",
+        "missing": false,
+        "meta": null,
+        "all": {
+          "windows": 2,
+          "completedRounds": 5,
+          "throwNadeCalls": 257,
+          "throwNadeOk": 47,
+          "detonations": 43,
+          "exuItemsTotal": 13,
+          "exuByFinalState": {
+            "ready": 6,
+            "failed": 5,
+            "void": 2
+          },
+          "exuVoidedTotal": 2,
+          "voidedByPrev": {
+            "legacy_void": 2
+          },
+          "failEventsTotal": 6,
+          "finalFailedItems": 5,
+          "altFalseFails": 0,
+          "altReplaceEvents": 0,
+          "freezeExuLeaks": 0,
+          "sameSiteSwitchCount": 1,
+          "sameSiteNonEmptySwitches": 0,
+          "sameSiteReplanDrops": 0,
+          "conflictEpisodesCount": 0,
+          "conflictMaxLenTicks": 0,
+          "ppSmokeAttempts": 1,
+          "ppSmokeOk": 0,
+          "ppSmokeEndedNoThrow": null,
+          "ppSmokePending": null,
+          "ppSmokeEndedReasons": null,
+          "ppSmokeFails": 0,
+          "ppSmokeDeclined": 0,
+          "combosTotal": 6,
+          "combosLegacy": {
+            "not_started": 2,
+            "partial": 3,
+            "incomplete": 1
+          },
+          "combosUnified": {
+            "not_started": 2,
+            "partial": 3,
+            "incomplete": 1
+          },
+          "fourCauses": {
+            "altRejectFromHere": 1,
+            "missFromLineup": 2,
+            "plantspotOverride": 0,
+            "wrongFloor": 0
+          },
+          "failByCause": {
+            "нет гранаты": 1,
+            "легла не туда (88 px от цели)": 1,
+            "альтернативный лайнап отклонён: отсюда уже не долетела": 1,
+            "не ложится с точки лайнапа": 2
+          },
+          "outcomeShifts": []
+        },
+        "byMap": {
+          "mirage": {
+            "windows": 1,
+            "completedRounds": 3,
+            "throwNadeCalls": 192,
+            "throwNadeOk": 27,
+            "detonations": 26,
+            "exuItemsTotal": 5,
+            "exuByFinalState": {
+              "ready": 4,
+              "failed": 1
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 2,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 1,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 3,
+            "combosLegacy": {
+              "not_started": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "not_started": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "нет гранаты": 1
+            },
+            "outcomeShifts": []
+          },
+          "ancient": {
+            "windows": 1,
+            "completedRounds": 2,
+            "throwNadeCalls": 65,
+            "throwNadeOk": 20,
+            "detonations": 17,
+            "exuItemsTotal": 8,
+            "exuByFinalState": {
+              "void": 2,
+              "failed": 4,
+              "ready": 2
+            },
+            "exuVoidedTotal": 2,
+            "voidedByPrev": {
+              "legacy_void": 2
+            },
+            "failEventsTotal": 4,
+            "finalFailedItems": 4,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 3,
+            "combosLegacy": {
+              "not_started": 1,
+              "partial": 2
+            },
+            "combosUnified": {
+              "not_started": 1,
+              "partial": 2
+            },
+            "fourCauses": {
+              "altRejectFromHere": 1,
+              "missFromLineup": 2,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "легла не туда (88 px от цели)": 1,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 1,
+              "не ложится с точки лайнапа": 2
+            },
+            "outcomeShifts": []
+          }
+        },
+        "runs": [
+          {
+            "map": "mirage",
+            "seed": 101,
+            "executedTicks": 18000,
+            "completedRounds": 3,
+            "score": {
+              "CT": 2,
+              "T": 1
+            },
+            "throwNadeCalls": 192,
+            "throwNadeOk": 27,
+            "detonations": 26,
+            "exuItemsTotal": 5,
+            "exuByFinalState": {
+              "ready": 4,
+              "failed": 1
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 2,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 0,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 1,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 3,
+            "combosLegacy": {
+              "not_started": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "combosUnified": {
+              "not_started": 1,
+              "partial": 1,
+              "incomplete": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "нет гранаты": 1
+            },
+            "perf": {
+              "avgTickMs": 8.2873,
+              "p95TickMs": 21,
+              "p99TickMs": 65,
+              "maxTickMs": 509
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 101,
+            "executedTicks": 18000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 1,
+              "T": 1
+            },
+            "throwNadeCalls": 65,
+            "throwNadeOk": 20,
+            "detonations": 17,
+            "exuItemsTotal": 8,
+            "exuByFinalState": {
+              "void": 2,
+              "failed": 4,
+              "ready": 2
+            },
+            "exuVoidedTotal": 2,
+            "voidedByPrev": {
+              "legacy_void": 2
+            },
+            "failEventsTotal": 4,
+            "finalFailedItems": 4,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": null,
+            "ppSmokePending": null,
+            "ppSmokeEndedReasons": null,
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 3,
+            "combosLegacy": {
+              "not_started": 1,
+              "partial": 2
+            },
+            "combosUnified": {
+              "not_started": 1,
+              "partial": 2
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 1,
+              "missFromLineup": 2,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "легла не туда (88 px от цели)": 1,
+              "альтернативный лайнап отклонён: отсюда уже не долетела": 1,
+              "не ложится с точки лайнапа": 2
+            },
+            "perf": {
+              "avgTickMs": 8.0374,
+              "p95TickMs": 23,
+              "p99TickMs": 59,
+              "maxTickMs": 463
+            }
+          }
+        ]
+      },
+      "after_7_5_1": {
+        "file": "BLOCK7_5_1_AFTER_EXTRA_SEEDS.json",
+        "missing": false,
+        "meta": {
+          "tool": "tools/dev/diag_block7_5_nades.js",
+          "toolVersion": "7.5.1",
+          "mode": "extra",
+          "args": [
+            "--mode=extra",
+            "--out=rebuild/v654-audit/match100/BLOCK7_5_1_AFTER_EXTRA_SEEDS.json"
+          ],
+          "gitSha": "3178eeb",
+          "gitDirty": true,
+          "manifestPath": "rebuild/v654-audit/V654_BUILD_MANIFEST.json",
+          "manifestGitSha": "3178eeb",
+          "mkBuildSha": null,
+          "coreFileSha256": {
+            "mirage": "a6a68820c03a8b5367b961e223584a381d9799d7646414ab7d9845bd042a942e",
+            "ancient": "30513df9d38bfbae0686019deb41b5520aaaf6bcf5ecf5134f737dc10cb2f04a",
+            "active": null
+          },
+          "mapSha": {
+            "mirage": "fba7912bfe9ef20598b217cefb776506ffed41560650587977149923b7ec75b8",
+            "ancient": "d4ce18c2aa28d8a98522317842b07be728d0667b3a7ff8833be5b78b2a49b0b6"
+          },
+          "wasmSha256": "22f18eee91c862606b6fe0b80ed16526301ed51ee122e6e78ee2986f38f47f34",
+          "coreDir": "dist",
+          "timestamp": "2026-12-14T09:19:05.999Z",
+          "specs": [
+            {
+              "map": "mirage",
+              "seed": 101,
+              "ticks": 18000
+            },
+            {
+              "map": "ancient",
+              "seed": 101,
+              "ticks": 18000
+            }
+          ]
+        },
+        "all": {
+          "windows": 2,
+          "completedRounds": 4,
+          "throwNadeCalls": 292,
+          "throwNadeOk": 50,
+          "detonations": 50,
+          "exuItemsTotal": 14,
+          "exuByFinalState": {
+            "failed": 4,
+            "ready": 7,
+            "assigned": 3
+          },
+          "exuVoidedTotal": 0,
+          "voidedByPrev": {},
+          "failEventsTotal": 4,
+          "finalFailedItems": 4,
+          "altFalseFails": 0,
+          "altReplaceEvents": 1,
+          "freezeExuLeaks": 0,
+          "sameSiteSwitchCount": 2,
+          "sameSiteNonEmptySwitches": 0,
+          "sameSiteReplanDrops": 0,
+          "conflictEpisodesCount": 0,
+          "conflictMaxLenTicks": 0,
+          "ppSmokeAttempts": 0,
+          "ppSmokeOk": 0,
+          "ppSmokeEndedNoThrow": 0,
+          "ppSmokePending": 0,
+          "ppSmokeEndedReasons": {},
+          "ppSmokeFails": 0,
+          "ppSmokeDeclined": 10,
+          "combosTotal": 9,
+          "combosLegacy": {
+            "failed": 1,
+            "incomplete": 4,
+            "not_started": 1,
+            "partial": 2,
+            "full": 1
+          },
+          "combosUnified": {
+            "failed": 1,
+            "incomplete": 4,
+            "not_started": 1,
+            "partial": 2,
+            "full": 1
+          },
+          "fourCauses": {
+            "altRejectFromHere": 0,
+            "missFromLineup": 0,
+            "plantspotOverride": 1,
+            "wrongFloor": 0
+          },
+          "failByCause": {
+            "контакт с врагом": 1,
+            "перебито задачей plantspot": 1,
+            "срок / мёртв / нет гранаты": 1,
+            "перебито боем/свингом": 1
+          },
+          "outcomeShifts": []
+        },
+        "byMap": {
+          "mirage": {
+            "windows": 1,
+            "completedRounds": 2,
+            "throwNadeCalls": 159,
+            "throwNadeOk": 22,
+            "detonations": 22,
+            "exuItemsTotal": 5,
+            "exuByFinalState": {
+              "failed": 1,
+              "ready": 1,
+              "assigned": 3
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 1,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 1,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 10,
+            "combosTotal": 4,
+            "combosLegacy": {
+              "failed": 1,
+              "incomplete": 3
+            },
+            "combosUnified": {
+              "failed": 1,
+              "incomplete": 3
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "контакт с врагом": 1
+            },
+            "outcomeShifts": []
+          },
+          "ancient": {
+            "windows": 1,
+            "completedRounds": 2,
+            "throwNadeCalls": 133,
+            "throwNadeOk": 28,
+            "detonations": 28,
+            "exuItemsTotal": 9,
+            "exuByFinalState": {
+              "ready": 6,
+              "failed": 3
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 3,
+            "finalFailedItems": 3,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 5,
+            "combosLegacy": {
+              "not_started": 1,
+              "partial": 2,
+              "incomplete": 1,
+              "full": 1
+            },
+            "combosUnified": {
+              "not_started": 1,
+              "partial": 2,
+              "incomplete": 1,
+              "full": 1
+            },
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 1,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "перебито задачей plantspot": 1,
+              "срок / мёртв / нет гранаты": 1,
+              "перебито боем/свингом": 1
+            },
+            "outcomeShifts": []
+          }
+        },
+        "runs": [
+          {
+            "map": "mirage",
+            "seed": 101,
+            "executedTicks": 18000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 2,
+              "T": 0
+            },
+            "throwNadeCalls": 159,
+            "throwNadeOk": 22,
+            "detonations": 22,
+            "exuItemsTotal": 5,
+            "exuByFinalState": {
+              "failed": 1,
+              "ready": 1,
+              "assigned": 3
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 1,
+            "finalFailedItems": 1,
+            "altFalseFails": 0,
+            "altReplaceEvents": 1,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 10,
+            "combosTotal": 4,
+            "combosLegacy": {
+              "failed": 1,
+              "incomplete": 3
+            },
+            "combosUnified": {
+              "failed": 1,
+              "incomplete": 3
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 0,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "контакт с врагом": 1
+            },
+            "perf": {
+              "avgTickMs": 7.11,
+              "p95TickMs": 19,
+              "p99TickMs": 58,
+              "maxTickMs": 370
+            }
+          },
+          {
+            "map": "ancient",
+            "seed": 101,
+            "executedTicks": 18000,
+            "completedRounds": 2,
+            "score": {
+              "CT": 2,
+              "T": 0
+            },
+            "throwNadeCalls": 133,
+            "throwNadeOk": 28,
+            "detonations": 28,
+            "exuItemsTotal": 9,
+            "exuByFinalState": {
+              "ready": 6,
+              "failed": 3
+            },
+            "exuVoidedTotal": 0,
+            "voidedByPrev": {},
+            "failEventsTotal": 3,
+            "finalFailedItems": 3,
+            "altFalseFails": 0,
+            "altReplaceEvents": 0,
+            "freezeExuLeaks": 0,
+            "sameSiteSwitchCount": 1,
+            "sameSiteNonEmptySwitches": 0,
+            "sameSiteReplanDrops": 0,
+            "conflictEpisodesCount": 0,
+            "conflictMaxLenTicks": 0,
+            "ppSmokeAttempts": 0,
+            "ppSmokeOk": 0,
+            "ppSmokeEndedNoThrow": 0,
+            "ppSmokePending": 0,
+            "ppSmokeEndedReasons": {},
+            "ppSmokeFails": 0,
+            "ppSmokeDeclined": 0,
+            "combosTotal": 5,
+            "combosLegacy": {
+              "not_started": 1,
+              "partial": 2,
+              "incomplete": 1,
+              "full": 1
+            },
+            "combosUnified": {
+              "not_started": 1,
+              "partial": 2,
+              "incomplete": 1,
+              "full": 1
+            },
+            "outcomeShifts": [],
+            "fourCauses": {
+              "altRejectFromHere": 0,
+              "missFromLineup": 0,
+              "plantspotOverride": 1,
+              "wrongFloor": 0
+            },
+            "failByCause": {
+              "перебито задачей plantspot": 1,
+              "срок / мёртв / нет гранаты": 1,
+              "перебито боем/свингом": 1
+            },
+            "perf": {
+              "avgTickMs": 8.3281,
+              "p95TickMs": 22,
+              "p99TickMs": 72,
+              "maxTickMs": 431
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -301,11 +301,13 @@ test("T2 (REG-016E): замена на альтернативный лайнап
   }
 });
 
-test("T3: односайтовое переключение tIglReplan (Ancient#100 defA → shortA и Ancient#77 slowA → shortA): сверка совместимости, идемпотентность, два переключения, смена сайта и 2 слота одного типа", () => {
-  // 3.1 Живое переключение: Ancient#100 с defA -> continuation И естественный Ancient#77 slowA -> shortA
-  for (const spec of [{ seed: 100, ticks: 5000, useDefA: true }, { seed: 77, ticks: 12000, useDefA: false }]) {
+test("T3: односайтовое переключение tIglReplan (Ancient#100 defA, естественный Ancient#101 без labSet и Ancient#77 slowA): сверка совместимости, идемпотентность, два переключения, смена сайта и 2 слота одного типа", () => {
+  // 3.1 Переключения Ancient#100 defA, естественный Ancient#101 (без labSet) и Ancient#77 slowA: 0 дропов EXU при tIglReplan
+  for (const spec of [{ seed: 100, ticks: 5500, tTac: "defA" }, { seed: 101, ticks: 4000, tTac: null }, { seed: 77, ticks: 4000, tTac: "slowA" }]) {
+    const tacJson = JSON.stringify(spec.tTac);
     const anc = evAncient(`(function(){
-      if (${spec.useDefA ? "true" : "false"} && typeof labSet === "function") labSet({ tTac: "defA" });
+      if (${spec.tTac ? "true" : "false"} && typeof labSet === "function") labSet({ tTac: ${tacJson} });
+      else if (typeof labSet === "function") labSet(null);
       freshMatch(${spec.seed});
       var swTick = null, drops = 0, snapAtSwitch = null, snapAfter = null;
       for (var i = 0; i < ${spec.ticks}; i++) {
@@ -313,28 +315,103 @@ test("T3: односайтовое переключение tIglReplan (Ancient#
         var prevSite = teamTac.T ? teamTac.T.site : null;
         stepTick();
         var tt = teamTac.T;
-        if (tt && tt.tac && prevTacId && tt.tac.id !== prevTacId && tt.site === prevSite) {
+        if (tt && tt.tac && prevTacId && tt.tac.id !== prevTacId && tt.site === prevSite && swTick == null) {
+          var liveCnt0 = Object.keys((EXU && EXU.items) || {}).filter(function(k){ var it=EXU.items[k]; return it && !it.voided && it.site === tt.site && (it.state === "assigned" || it.state === "flying" || it.state === "forming" || it.state === "ready"); }).length;
           swTick = tick;
           snapAtSwitch = {
             oldTac: prevTacId, newTac: tt.tac.id, epoch: tt.planEpoch,
-            exuLive: Object.keys((EXU && EXU.items) || {}).filter(function(k){ var it=EXU.items[k]; return it && it.site === tt.site && (it.state === "assigned" || it.state === "flying" || it.state === "forming" || it.state === "ready"); }).length,
+            exuLive: liveCnt0,
             epSlots: (tt._execPlan && tt._execPlan.slots) ? tt._execPlan.slots.length : 0
           };
         }
         if (swTick != null && tick === swTick + 20) {
-          var exuLive2 = Object.keys((EXU && EXU.items) || {}).filter(function(k){ var it=EXU.items[k]; return it && it.site === tt.site && (it.state === "assigned" || it.state === "flying" || it.state === "forming" || it.state === "ready"); }).length;
+          var exuLive2 = Object.keys((EXU && EXU.items) || {}).filter(function(k){ var it=EXU.items[k]; return it && !it.voided && it.site === tt.site && (it.state === "assigned" || it.state === "flying" || it.state === "forming" || it.state === "ready"); }).length;
           var epSl2 = (tt._execPlan && tt._execPlan.slots) ? tt._execPlan.slots.length : 0;
           snapAfter = { tick: tick, epKey: tt._execPlan ? tt._execPlan.key : null, exuLive: exuLive2, epSlots: epSl2 };
           if (exuLive2 > 0 && epSl2 === 0) drops++;
           break;
         }
       }
-      if (${spec.useDefA ? "true" : "false"} && typeof labSet === "function") labSet(null);
-      return { seed: ${spec.seed}, swTick, snapAtSwitch, snapAfter, drops };
+      if (${spec.tTac ? "true" : "false"} && typeof labSet === "function") labSet(null);
+      return { seed: ${spec.seed}, tTac: ${tacJson}, swTick, snapAtSwitch, snapAfter, drops };
     })()`);
-    assert.ok(anc.swTick != null, `Ancient#${spec.seed} должен доходить до односайтового переключения tIglReplan`);
-    assert.equal(anc.drops, 0, `Ancient#${spec.seed}: после переключения _execPlan.slots стал 0 при живых EXU.items: ${JSON.stringify(anc)}`);
+    assert.ok(anc.swTick != null, `Ancient#${spec.seed} (${spec.tTac || "auto"}) должен доходить до односайтового переключения tIglReplan`);
+    assert.equal(anc.drops, 0, `Ancient#${spec.seed} (${spec.tTac || "auto"}): после переключения _execPlan.slots стал 0 при живых EXU.items: ${JSON.stringify(anc)}`);
   }
+
+  // 3.1b Непустое живое переключение tIglReplan (liveExuAtSwitch >= 1) + сохранность ID/владельцев/очереди/_execHud + прогон до thrown -> ready
+  const ancNonEmpty = evAncient(`(function(){
+    if (typeof labSet === "function") labSet({ tTac: "defA" });
+    freshMatch(100);
+    var prepDone = false, swInfo = null, snapAfter20 = null, seenThrown = false, seenReady = false;
+    for (var i = 0; i < 6500; i++) {
+      var prevTacId = (teamTac.T && teamTac.T.tac) ? teamTac.T.tac.id : null;
+      var prevSite = teamTac.T ? teamTac.T.site : null;
+      var ttPre = teamTac.T;
+      if (!prepDone && roundState === "live" && ttPre && ttPre.tac && ttPre.tac.id === "defA" && ttPre.defUntil && tick >= ttPre.defUntil - 30) {
+        prepDone = true;
+        var tsA = bots.filter(function(o){ return o.team === "T" && o.alive && o.tRole !== "lurker"; });
+        var bMain = tsA.filter(function(o){ return o.tRole === "support"; })[0] || tsA[0];
+        var luSm = naiLineupsBy("T", "A", "exec", "smoke")[0];
+        if (bMain && luSm) {
+          bMain.nades = { smoke: 1, flash: 1, molly: 0, inc: 0, he: 0 };
+          bMain.x = bMain.baseX = luSm.from.x; bMain.y = bMain.baseY = luSm.from.y;
+          bMain.z = luSm.from.z != null ? luSm.from.z : visFloorAt(bMain.x, bMain.y);
+          assignNade(bMain, "smoke", luSm.to, "комбо A → smoke", {
+            lineup: true, from: luSm.from, until: tick + 900, exec: true, npm: "exec",
+            site: "A", comboId: "anc_live_sw", luId: luSm.naiId || luSm.id,
+            planEpoch: ttPre.planEpoch || 1, skipSelfWhy: true, skipRouteCheck: true
+          });
+          exuScan(ttPre);
+          var firstId = bMain.nadeTask ? bMain.nadeTask.exu : null;
+          ttPre._execPlan = {
+            key: matchNum + ":" + roundNum + ":A:defA:" + (ttPre.planEpoch || 1),
+            site: "A", tacId: "defA", comboId: "anc_live_sw", label: "Test A", variant: "full",
+            catalogSlots: 1, targetSlots: 1, requiredSlots: 1, optionalSlots: 0,
+            slots: [{ uid: "exu:" + firstId, exuId: firstId, type: "smoke", dest: "smoke", lid: luSm.naiId || luSm.id, owner: bMain.id, status: "assigned" }],
+            builtAt: tick
+          };
+        }
+      }
+      stepTick();
+      var tt = teamTac.T;
+      if (tt && tt.tac && prevTacId && tt.tac.id !== prevTacId && tt.site === prevSite && !swInfo) {
+        var liveIds = Object.keys((EXU && EXU.items) || {}).filter(function(k){
+          var it = EXU.items[k];
+          return it && !it.voided && it.site === tt.site && (it.state === "assigned" || it.state === "flying" || it.state === "forming" || it.state === "ready");
+        });
+        swInfo = {
+          tick: tick, oldTac: prevTacId, newTac: tt.tac.id, liveIds: liveIds,
+          epSlots: (tt._execPlan && tt._execPlan.slots) ? tt._execPlan.slots.length : 0,
+          hudSlots: (tt._execHud && tt._execHud.slots) ? tt._execHud.slots.length : 0
+        };
+      }
+      if (swInfo && tick === swInfo.tick + 16) {
+        var keptIds = (tt._execPlan && tt._execPlan.slots || []).map(function(s){ return s.exuId; }).filter(Boolean);
+        snapAfter20 = {
+          epTac: tt._execPlan ? tt._execPlan.tacId : null,
+          epSlots: (tt._execPlan && tt._execPlan.slots) ? tt._execPlan.slots.length : 0,
+          keptIds: keptIds,
+          hudSlots: (tt._execHud && tt._execHud.slots) ? tt._execHud.slots.length : 0
+        };
+      }
+      if (swInfo && tick > swInfo.tick && EXU && EXU.items) {
+        for (var kSwP in EXU.items) {
+          var itSw = EXU.items[kSwP];
+          if (!itSw || itSw.voided || itSw.site !== tt.site) continue;
+          if (itSw.thrownAt != null || itSw.state === "flying") seenThrown = true;
+          if (itSw.state === "ready" || itSw.state === "forming") seenReady = true;
+        }
+        if (seenThrown && seenReady && tick >= swInfo.tick + 500) break;
+      }
+    }
+    if (typeof labSet === "function") labSet(null);
+    return { prepDone, swInfo, snapAfter20, seenThrown, seenReady };
+  })()`);
+  assert.ok(ancNonEmpty.swInfo && ancNonEmpty.swInfo.liveIds.length >= 1, `непустое переключение tIglReplan должно иметь liveExuAtSwitch >= 1: ${JSON.stringify(ancNonEmpty)}`);
+  assert.ok(ancNonEmpty.snapAfter20 && ancNonEmpty.snapAfter20.epSlots >= 1 && ancNonEmpty.snapAfter20.hudSlots >= 1, `после переключения _execPlan и _execHud не должны пустеть: ${JSON.stringify(ancNonEmpty)}`);
+  assert.ok(ancNonEmpty.swInfo.liveIds.some(id => ancNonEmpty.snapAfter20.keptIds.indexOf(Number(id)) >= 0), `ID активного EXU-слота должен сохраниться после tIglReplan: ${JSON.stringify(ancNonEmpty)}`);
+  assert.ok(ancNonEmpty.seenThrown && ancNonEmpty.seenReady, `после непустого tIglReplan граната должна дойти до thrown -> ready: ${JSON.stringify(ancNonEmpty)}`);
 
   // 3.2 Идемпотентность + отмена несовместимых + сохранение уже летящего/раскрывшегося + два переключения + смена сайта
   const syn3 = evAncient(`(function(){
@@ -388,10 +465,16 @@ test("T3: односайтовое переключение tIglReplan (Ancient#
     var epAfter2 = tt._execPlan ? tt._execPlan.slots.length : 0;
     // Проверка уникальности uid у 2 флешек одного владельца
     var flashUids = (tt._execPlan && tt._execPlan.slots || []).filter(function(s){ return s.owner === b1.id && s.type === "flash"; }).map(function(s){ return s.uid || s.lid; });
-    // Смена сайта B: прежние assigned снимаются через void/cancel, не падают как false failed
+    // Смена сайта B: прежние assigned помечаются voided=true и state="cancelled", ready/failed сохраняют state
+    EXU.items[98] = { id: 98, type: "smoke", site: "A", owner: b2.id, state: "ready", stage: "effect_active", comboId: "c_old", why: "готовый смок", x: SITES.A.x, y: SITES.A.y };
     tSetSite(tt, "B");
     exuTick(tt);
-    var afterSiteB = EXU.items[b1.nadeTask ? b1.nadeTask.exu : 1] ? EXU.items[1].state : null;
+    var it1 = EXU.items[1];
+    var it98 = EXU.items[98];
+    var afterSiteB = {
+      voided1: !!(it1 && it1.voided), state1: it1 ? it1.state : null, prev1: it1 ? it1.prevStateBeforeVoid : null,
+      voided98: !!(it98 && it98.voided), state98: it98 ? it98.state : null, prev98: it98 ? it98.prevStateBeforeVoid : null
+    };
     return { hasFn: true, epAfter1, epAfterRepeat, epAfter2, flyingKept, b1TaskKept, badCancelled, flashUids, afterSiteB };
   })()`);
   assert.equal(syn3.hasFn, true, "должна существовать функция execReconcileSameSiteTactic");
@@ -401,7 +484,10 @@ test("T3: односайтовое переключение tIglReplan (Ancient#
   assert.equal(syn3.badCancelled, "cancelled", `несовместимый слот должен быть явно отменён (cancelled), а не failed: got ${syn3.badCancelled}`);
   assert.equal(syn3.epAfterRepeat, syn3.epAfter1, "повтор того же решения должен быть идемпотентным");
   assert.ok(syn3.epAfter2 >= 1, "два переключения подряд не должны терять план");
-  assert.equal(syn3.afterSiteB, "void", "смена сайта должна помечать слоты старого сайта как void без false failed");
+  assert.equal(syn3.afterSiteB.voided1, true, "смена сайта должна выставлять voided=true на старые слоты");
+  assert.equal(syn3.afterSiteB.state1, "cancelled", "отменённый при смене сайта assigned-слот должен иметь state=cancelled");
+  assert.equal(syn3.afterSiteB.voided98, true, "готовый слот старого сайта тоже должен помечаться voided=true");
+  assert.equal(syn3.afterSiteB.state98, "ready", "ready-слот при смене сайта НЕ должен терять state=ready");
 });
 
 test("T4: конфликт plantspot/fetch vs lineup:exec (Mirage#120 R2 T3 и контролируемые сценарии через арбитр)", () => {
@@ -477,46 +563,149 @@ test("T5: пост-плант смоки 'пост-плант: отрезать 
   })()`);
   assert.equal(m100.ppLobFails, 0, "в Mirage#100 не должно быть срывов пост-плант смока с 'навесом не ложится'");
 
-  // 5.2 Контролируемый позитивный и негативный тест tPostplantImprovSmoke
+  // 5.2 2 негативных + 2 позитивных сценария tPostplantImprovSmoke / postplantSmokeFeasible (Mirage + Ancient)
   const syn5 = evMirage(`(function(){
     freshMatch(100);
     for (var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
     var t0 = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
-    var ct = bots.filter(function(o){ return o.team === "CT" && o.alive; })[0];
-    // Ставим бомбу на сайте A
     var sA = SITES.A;
     bomb.state = "planted"; bomb.site = "A"; bomb.x = sA.x; bomb.y = sA.y; bomb.z = sA.z || visFloorAt(sA.x, sA.y);
-    bomb.plantTick = tick - 120; bomb.explodeTick = tick + 2000;
+    bomb.plantTick = tick - 120; bomb.explodeTick = tick + 2500;
     bots.forEach(function(o){ o.nadeTask = null; o.nadeQueue = null; o._sawEnemy = false; if (o !== t0 && o.team === "T") o.nades.smoke = 0; });
+
+    // Негатив 1: бот в закрытом B-углу (через здания не докинуть)
     nadeFlags.ppSmoke = 0; nadeFlags.ppSmokeTry = 0; nadeFlags.ppSmokeDeclined = 0;
-    // Случай 1: бот стоит в закрытом B-углу (через толстые здания до A не докинуть) -> отказ ДО назначения
     t0.x = t0.baseX = SITES.B.x; t0.y = t0.baseY = SITES.B.y; t0.z = visFloorAt(t0.x, t0.y);
     t0.nades = { smoke: 1, flash: 0, molly: 0, inc: 0, he: 0 };
     tPostplantImprovSmoke([t0]);
     var assignedWhenBlocked = !!t0.nadeTask;
 
-    // Случай 2: позитивный контроль — ставим бота на сайте A рядом в прямой видимости входа CT -> бросок назначается
+    // Негатив 2: прямая видимость есть (hasLOS === true), но реальный бросок не ложится (искусственный непроходимый потолок / точка под препятствием / far wall)
+    var posLosBad = false, losBadRes = null;
+    var ents0 = threatEntrances("T", { x: bomb.x, y: bomb.y }, 650) || [];
+    var tgtBad = ents0.length && ents0[0].pt ? ents0[0].pt : GEO.A.ctEntry;
+    // Ищем точку с hasLOS === true, где nadeLands === false или nadeSolve.e3 > lim
+    for (var rStep = 0; rStep < 24 && !posLosBad; rStep++) {
+      var ang = rStep * Math.PI / 12;
+      var cx = tgtBad.x + Math.cos(ang) * 260, cy = tgtBad.y + Math.sin(ang) * 260;
+      var cw = walk({ x: cx, y: cy });
+      if (!cw) continue;
+      var cz = visFloorAt(cw.x, cw.y), tz = tgtBad.z != null ? tgtBad.z : visFloorAt(tgtBad.x, tgtBad.y, cz);
+      if (!hasLOS(cw.x, cw.y, tgtBad.x, tgtBad.y, cz, tz)) continue;
+      var probe = Object.assign({}, t0, { x: cw.x, y: cw.y, baseX: cw.x, baseY: cw.y, z: cz, crouching: false });
+      var savedNadeLands = nadeLands;
+      losBadRes = postplantSmokeFeasible(probe, { x: tgtBad.x, y: tgtBad.y, z: tz });
+      if (!losBadRes) { posLosBad = true; break; }
+    }
+    // Дополнительно проверяем жёстко: если nadeSolve/nadeLands отклоняют несмотря на hasLOS===true -> postplantSmokeFeasible должен вернуть false
+    var origNS = nadeSolve;
     nadeFlags.ppSmoke = 0; nadeFlags.ppSmokeTry = 0;
-    t0.nadeTask = null; t0.x = t0.baseX = GEO.A.ctEntry.x - 160; t0.y = t0.baseY = GEO.A.ctEntry.y;
-    var aw = walk({ x: t0.x, y: t0.y });
-    if (aw) { t0.x = t0.baseX = aw.x; t0.y = t0.baseY = aw.y; t0.z = visFloorAt(aw.x, aw.y); }
-    // Принудительно проверим когда цель в пределах броска и по прямой/разрешённому навесу
-    var ents = threatEntrances("T", { x: bomb.x, y: bomb.y }, 650) || [];
-    if (ents.length && ents[0].pt) {
-      var ep = ents[0].pt;
-      // Поставим бота в 220px в прямой видимости от цели входа
-      var testSpot = walk({ x: ep.x - 180, y: ep.y });
-      if (testSpot && hasLOS(testSpot.x, testSpot.y, ep.x, ep.y, visFloorAt(testSpot.x, testSpot.y), ep.z || visFloorAt(ep.x, ep.y))) {
-        t0.x = t0.baseX = testSpot.x; t0.y = t0.baseY = testSpot.y; t0.z = visFloorAt(testSpot.x, testSpot.y);
+    var pTest = walk({ x: sA.x, y: sA.y }) || { x: sA.x, y: sA.y };
+    t0.x = t0.baseX = pTest.x; t0.y = t0.baseY = pTest.y; t0.z = visFloorAt(pTest.x, pTest.y);
+    t0.nadeTask = null;
+    nadeSolve = function(){ return { e3: 999, levelOk: false, yaw: 0, pitch: 0 }; };
+    var negHasLosBlocked = postplantSmokeFeasible(t0, { x: t0.x + 120, y: t0.y, z: t0.z });
+    nadeSolve = origNS;
+
+    // Позитив 1 (Mirage): задаём известную угрозу CT на входе (через belief.T без подвода врага впритык), находим достижимую точку и доводим до реального броска
+    nadeFlags.ppSmoke = 0; nadeFlags.ppSmokeTry = 0;
+    t0.nadeTask = null; t0.nadeQueue = null; t0._sawEnemy = false;
+    t0.nades = { smoke: 1, flash: 0, molly: 0, inc: 0, he: 0 };
+    var ctPosList = bots.filter(function(o){ return o.team === "CT" && o.alive; });
+    var entsRawM = threatEntrances("T", { x: bomb.x, y: bomb.y }, 650) || [];
+    var posOkSpot = false;
+    for (var ei = 0; ei < entsRawM.length && !posOkSpot; ei++) {
+      var targetEM = entsRawM[ei];
+      var epM = targetEM && targetEM.pt;
+      if (!epM || targetEM.z < 0 || DM.hypot(epM.x - sA.x, epM.y - sA.y) < 160) continue;
+      for (var dTry = 140; dTry <= 340 && !posOkSpot; dTry += 60) {
+        for (var kA = 0; kA < 8 && !posOkSpot; kA++) {
+          var ax = epM.x + Math.cos(kA * Math.PI / 4) * dTry, ay = epM.y + Math.sin(kA * Math.PI / 4) * dTry;
+          var aw = walk({ x: ax, y: ay });
+          if (!aw) continue;
+          var az = visFloorAt(aw.x, aw.y);
+          var zTm = epM.z != null ? epM.z : visFloorAt(epM.x, epM.y, az);
+          if (!hasLOS(aw.x, aw.y, epM.x, epM.y, az, zTm)) continue;
+          NADE_TICK.t = -1;
+          var probeM = Object.assign({}, t0, { x: aw.x, y: aw.y, baseX: aw.x, baseY: aw.y, z: az, walking: false, curSpeed: 0, vx: 0, vy: 0 });
+          if (postplantSmokeFeasible(probeM, epM)) {
+            t0.x = t0.baseX = aw.x; t0.y = t0.baseY = aw.y; t0.z = az; t0.walking = false; t0.curSpeed = 0; t0.vx = 0; t0.vy = 0;
+            if (typeof belief !== "undefined" && belief && belief.T && ctPosList.length && typeof BZ !== "undefined" && BZ.ids) {
+              var P0M = new Float64Array(BZ.ids.length);
+              P0M[targetEM.z] = 1;
+              ctPosList.forEach(function(cb){ belief.T[cb.id] = P0M; });
+            }
+            posOkSpot = true;
+          }
+        }
       }
     }
+    NADE_TICK.t = -1;
     tPostplantImprovSmoke([t0]);
     var assignedWhenValid = !!t0.nadeTask;
+    var ppLockBeforeThrow = !!(nadeFlags.ppSmoke && nadeFlags.ppSmoke > 0);
+    // Доводим до фактического броска (stepTick до ppSmoke > 0 и списания смока)
+    var thrownOk = false;
+    for (var sIdx = 0; sIdx < 120; sIdx++) {
+      stepTick();
+      if (nadeFlags.ppSmoke && nadeFlags.ppSmoke > 0 && (t0.nades.smoke || 0) === 0) { thrownOk = true; break; }
+    }
     var inExu = EXU && EXU.items ? Object.keys(EXU.items).some(function(k){ return /пост-плант/.test(EXU.items[k].why || ""); }) : false;
-    return { assignedWhenBlocked, assignedWhenValid, inExu, declined: nadeFlags.ppSmokeDeclined || 0 };
+    return { assignedWhenBlocked, negHasLosBlocked, posOkSpot, assignedWhenValid, ppLockBeforeThrow, thrownOk, inExu };
   })()`);
   assert.equal(syn5.assignedWhenBlocked, false, "невозможный пост-плант смок не должен назначаться и резервироваться");
+  assert.equal(syn5.negHasLosBlocked, false, "даже при hasLOS===true пост-плант смок обязан проверяться через nadeSolve/nadeLands");
+  assert.equal(syn5.posOkSpot, true, "должна существовать валидная позиция для пост-плант смока на Mirage");
+  assert.equal(syn5.assignedWhenValid, true, "валидный пост-плант смок ОБЯЗАН назначаться (положительный контроль)");
+  assert.equal(syn5.ppLockBeforeThrow, false, "16-секундный лок nadeFlags.ppSmoke НЕ должен ставиться до фактического броска");
+  assert.equal(syn5.thrownOk, true, "при реальном броске пост-плант смока должен выставляться nadeFlags.ppSmoke");
   assert.equal(syn5.inExu, false, "пост-плант смок не должен попадать в статистику EXU комбо выхода");
+
+  // Позитив 2 (Ancient): валидный пост-плант смок на Ancient также назначается
+  const syn5Anc = evAncient(`(function(){
+    freshMatch(120);
+    for (var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    var t0 = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
+    var ctPosListA = bots.filter(function(o){ return o.team === "CT" && o.alive; });
+    var sB = SITES.B;
+    bomb.state = "planted"; bomb.site = "B"; bomb.x = sB.x; bomb.y = sB.y; bomb.z = sB.z || visFloorAt(sB.x, sB.y);
+    bomb.plantTick = tick - 120; bomb.explodeTick = tick + 2500;
+    bots.forEach(function(o){ o.nadeTask = null; o.nadeQueue = null; o._sawEnemy = false; if (o !== t0 && o.team === "T") o.nades.smoke = 0; });
+    nadeFlags.ppSmoke = 0; nadeFlags.ppSmokeTry = 0;
+    t0.nades = { smoke: 1, flash: 0, molly: 0, inc: 0, he: 0 };
+    var entsRawA = threatEntrances("T", { x: bomb.x, y: bomb.y }, 650) || [];
+    var posOk = false;
+    for (var ei = 0; ei < entsRawA.length && !posOk; ei++) {
+      var targetEA = entsRawA[ei];
+      var epA = targetEA && targetEA.pt;
+      if (!epA || targetEA.z < 0 || DM.hypot(epA.x - sB.x, epA.y - sB.y) < 160) continue;
+      for (var dTry = 140; dTry <= 340 && !posOk; dTry += 60) {
+        for (var kA = 0; kA < 8 && !posOk; kA++) {
+          var ax = epA.x + Math.cos(kA * Math.PI / 4) * dTry, ay = epA.y + Math.sin(kA * Math.PI / 4) * dTry;
+          var aw = walk({ x: ax, y: ay });
+          if (!aw) continue;
+          var az = visFloorAt(aw.x, aw.y);
+          var zTa = epA.z != null ? epA.z : visFloorAt(epA.x, epA.y, az);
+          if (!hasLOS(aw.x, aw.y, epA.x, epA.y, az, zTa)) continue;
+          NADE_TICK.t = -1;
+          var probeA = Object.assign({}, t0, { x: aw.x, y: aw.y, baseX: aw.x, baseY: aw.y, z: az, walking: false, curSpeed: 0, vx: 0, vy: 0 });
+          if (postplantSmokeFeasible(probeA, epA)) {
+            t0.x = t0.baseX = aw.x; t0.y = t0.baseY = aw.y; t0.z = az; t0.walking = false; t0.curSpeed = 0; t0.vx = 0; t0.vy = 0;
+            if (typeof belief !== "undefined" && belief && belief.T && ctPosListA.length && typeof BZ !== "undefined" && BZ.ids) {
+              var P0A = new Float64Array(BZ.ids.length);
+              P0A[targetEA.z] = 1;
+              ctPosListA.forEach(function(cb){ belief.T[cb.id] = P0A; });
+            }
+            posOk = true;
+          }
+        }
+      }
+    }
+    NADE_TICK.t = -1;
+    tPostplantImprovSmoke([t0]);
+    return { posOk: posOk, assignedWhenValid: !!t0.nadeTask };
+  })()`);
+  assert.equal(syn5Anc.posOk && syn5Anc.assignedWhenValid, true, "на Ancient валидный пост-плант смок также обязан назначаться");
 });
 
 test("T6: HUD 'Раскидка' (read-only, таймер формата M:SS, обновление, отсутствие утечек во freeze, уникальные слоты при пустом ep.slots)", () => {
@@ -558,10 +747,53 @@ test("T6: HUD 'Раскидка' (read-only, таймер формата M:SS, �
   assert.match(html, /1:30/, "расчётный таймер выхода должен быть отформатирован как верхний таймер раунда (M:SS, 1:30)");
   assert.match(html, /передана от donk|от donk/, "HUD должен показывать причину передачи/владельца");
   assert.match(html, /смена плана/, "HUD должен показывать причину отмены");
+  assert.match(html, /data-full-detail="смена плана"/, "HUD должен сохранять полный текст причины в data-full-detail / title");
 
   // Проверяем, что устаревший _execHud из прошлого раунда НЕ отображается во freeze нового раунда!
   ctx.roundNum = 3;
   ctx.teamTac.T._execPlan.slots = [];
   const stateR3 = ctx.ecBuildTacticState(ctx.teamTac.T, ctx.bots);
   assert.ok(!stateR3.slots.some(s => s.detail === "передана от donk"), "во freeze нового раунда не должны утекать слоты прошлого раунда");
+});
+
+test("T7 (Блок 7.5.1): nadeFailedHere(opts.from), независимость voided/state, воздушная поп-флешка и защита носителя C4 при plantUrgent", () => {
+  const r7 = evMirage(`(function(){
+    freshMatch(100);
+    for (var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    var b = bots.filter(function(o){ return o.team === "T" && o.alive && o.tRole !== "lurker"; })[0];
+    b.nades = { smoke: 1, flash: 1, molly: 0, inc: 0, he: 0 };
+    b.nadeTask = null; b.nadeQueue = null; b._nadeNo = null;
+    var lus = naiLineupsBy("T", "A", "exec", "smoke");
+    var lu1 = lus[0], lu2 = lus.filter(function(x){ return x !== lu1 && DM.hypot(x.from.x - lu1.from.x, x.from.y - lu1.from.y) > 40; })[0] || lus[1];
+    b.x = b.baseX = lu1.from.x; b.y = b.baseY = lu1.from.y; b.z = visFloorAt(b.x, b.y);
+    nadeFail("far");
+    nadeNoteFail(b, "smoke", lu1.to.x, lu1.to.y);
+    var resSame = assignNade(b, "smoke", lu1.to, "та же точка", { lineup: true, from: lu1.from, skipSelfWhy: true, skipRouteCheck: true });
+    var resAlt = assignNade(b, "smoke", lu1.to, "альт. точка", { lineup: true, from: lu2.from, skipSelfWhy: true, skipRouteCheck: true });
+
+    // Проверка воздушной поп-флешки vs реального чужого этажа
+    EXU = { k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: { T: 0, CT: 0 } };
+    var pA = walk({ x: SITES.A.x, y: SITES.A.y }) || SITES.A;
+    var pAz = visFloorAt(pA.x, pA.y);
+    EXU.items[10] = { id: 10, type: "flash", site: "A", owner: b.id, state: "flying", x: pA.x, y: pA.y, ez: pAz, why: "поп-флешка" };
+    exuLanded({ exu: 10, type: "flash", x: pA.x, y: pA.y, z: pAz + 150 });
+    var airFlashState = EXU.items[10].state;
+
+    // Реально другой этаж (далеко от точки / заблокировано этажом и нет прямого LOS)
+    EXU.items[11] = { id: 11, type: "flash", site: "A", owner: b.id, state: "flying", x: pA.x, y: pA.y, ez: pAz, why: "ошибка этажа" };
+    exuLanded({ exu: 11, type: "flash", x: pA.x, y: pA.y, z: pAz - 240 });
+    var realWrongFloorState = EXU.items[11].state;
+
+    // Проверка tCarrierPlantUrgent
+    var car = bomb.state === "carried" ? bomb.carrier : b;
+    car.x = SITES.A.x + 20; car.y = SITES.A.y + 20; car.z = visFloorAt(car.x, car.y);
+    var carUrgent = tCarrierPlantUrgent(car, "A", car);
+
+    return { sameOk: resSame.ok, altOk: resAlt.ok, airFlashState: airFlashState, realWrongFloorState: realWrongFloorState, carUrgent: carUrgent };
+  })()`);
+  assert.equal(r7.sameOk, false, "повтор того же провального from-лайнапа должен отклоняться");
+  assert.equal(r7.altOk, true, "альтернативный лайнап с другого from НЕ должен блокироваться nadeFailedHere");
+  assert.equal(r7.airFlashState, "ready", "воздушная поп-флешка на том же этаже не должна падать с 'другой этаж'");
+  assert.equal(r7.realWrongFloorState, "failed", "флешка на реально другом этаже должна отклоняться как failed");
+  assert.equal(r7.carUrgent, true, "tCarrierPlantUrgent должен распознавать носителя C4 на/рядом с сайтом");
 });

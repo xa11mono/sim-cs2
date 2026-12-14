@@ -775,7 +775,17 @@ function execPickInitialCombo(tac, team, rt){
         (tac.style === "fake" && cMode === "fake") ? 6 :
         (rt === "pistol" || rt === "half") && cMode === "pop" ? 4 : 0;
       var sc = vr.bonus + (tacMatch ? 8 : 0) + styleBonus + scInfo.need.smoke * 6 + scInfo.need.molly * 2.5 + scInfo.need.flash * 1.5 + repPen + comboJit;
-      if(sc > bestScore){ bestScore = sc; best = { mode: cMode, site: tac.site, comboId: combo.id, label: combo.label || tac.name, needed: scInfo.need, slots: vr.slots.map(function(s){ return Object.assign({}, s); }), variant: vr.variant, plannedAt: tick }; }
+      if(sc > bestScore){
+        var meta0 = execComboSlotMeta(combo, vr.slots, vr.variant);
+        bestScore = sc;
+        best = {
+          mode: cMode, site: tac.site, comboId: combo.id, label: combo.label || tac.name,
+          needed: scInfo.need, slots: vr.slots.map(function(s){ return Object.assign({}, s); }),
+          variant: meta0.variant, catalogSlots: meta0.catalogSlots,
+          requiredSlots: meta0.requiredSlots, optionalSlots: meta0.optionalSlots,
+          plannedAt: tick
+        };
+      }
     });
   });
   if(best && best.comboId && typeof tacMem !== "undefined" && tacMem){
@@ -786,11 +796,43 @@ function execPickInitialCombo(tac, team, rt){
     chArr.push({ m: matchNum, r: roundNum, id: best.comboId });
     if(chArr.length > 16) chArr.splice(0, chArr.length - 16);
   }
-  return best || { mode: tac.style || "exec", site: tac.site, comboId: null, label: tac.name, needed: emptyNeed, slots: [], variant: "fallback", plannedAt: tick };
+  return best || { mode: tac.style || "exec", site: tac.site, comboId: null, label: tac.name, needed: emptyNeed, slots: [], variant: "fallback", catalogSlots: 0, requiredSlots: 0, optionalSlots: 0, plannedAt: tick };
+}
+function execComboSlotMeta(combo, chosen, variant){
+  var catN = (combo && Array.isArray(combo.slots)) ? combo.slots.length : (Array.isArray(chosen) ? chosen.length : 0);
+  var targetN = Array.isArray(chosen) ? chosen.length : catN;
+  var reqList = (combo && Array.isArray(combo.slots)) ? combo.slots.filter(function(s){
+    return s && (s.req === true || s.crit === true || s.required === true || s.type === "smoke");
+  }) : [];
+  var reqN = reqList.length;
+  if(reqN === 0 && catN > 0){
+    var p0 = combo && Array.isArray(combo.partial) && combo.partial.length ? combo.partial[0] : null;
+    reqN = (Array.isArray(p0) && p0.length > 0) ? p0.length : catN;
+  }
+  var optN = Math.max(0, catN - reqN);
+  return {
+    catalogSlots: catN,
+    targetSlots: targetN,
+    requiredSlots: reqN,
+    optionalSlots: optN,
+    variant: variant || (targetN >= catN ? "full" : "partial_" + targetN)
+  };
+}
+function tCarrierPlantUrgent(b, siteName, carrier){
+  if(!b || !b.alive || b.team !== "T" || !carrier || carrier !== b) return false;
+  if(b.planting || (b.post && /^(plantspot|fetch|save)/.test(String(b.post.tag)))) return true;
+  var sPt = siteName && typeof SITES !== "undefined" ? SITES[siteName] : null;
+  if(!sPt) return false;
+  var secUr = ROUND_TIME_SEC - (simTime - roundStartTime);
+  var travelUr = (typeof evalTravel === "function") ? (evalTravel(b, sPt, {padSec: PLANT_TICKS/TICK_HZ + 5}).sec + 4) : 14;
+  return (typeof inSiteControl === "function" && inSiteControl(siteName, b)) ||
+    (typeof siteAssess === "function" && siteAssess("T", siteName).siteSafeToPlant) ||
+    secUr <= travelUr || DM.hypot(b.x - sPt.x, b.y - sPt.y) < 260;
 }
 function execEvalAssign(bot, sl, useFrom, useLu, botChain, baseImpactTick, targetImpact, carrier, sitePt, mPath, mUnsafe){
   if(!bot || !useFrom) return null;
-  if(carrier && carrier === bot && !carrierBackThrowSafe(bot, useFrom, sitePt)) return null;
+  var evSite = (typeof teamTac !== "undefined" && bot.team === "T" && teamTac.T) ? teamTac.T.site : null;
+  if(carrier && carrier === bot && (tCarrierPlantUrgent(bot, evSite, carrier) || !carrierBackThrowSafe(bot, useFrom, sitePt))) return null;
   if(mUnsafe && mUnsafe(bot, useFrom)) return null;
   var realType = isFireNade(sl.type) ? fireNadeOwned(bot) : sl.type;
   if(!realType) return null;
@@ -913,7 +955,7 @@ function execPlanScoreCombo(combo, openSet, ts, carrier, team, tacticId, memo, o
     if(!b || !fromPt || b._sawEnemy || b.defusing) return false;
     var farEnt0 = !!(tEnt0 && DM.hypot(fromPt.x - tEnt0.x, fromPt.y - tEnt0.y) > 220);
     if(pool.length >= 2 && b.tRole === "entry" && (tp !== "flash" || farEnt0 || DM.hypot(b.x - fromPt.x, b.y - fromPt.y) > 160)) return false;
-    if(carrier && carrier === b && !carrierBackThrowSafe(b, fromPt, sitePt)) return false;
+    if(carrier && carrier === b && (tCarrierPlantUrgent(b, siteK, carrier) || !carrierBackThrowSafe(b, fromPt, sitePt))) return false;
     if(b.post && /^(plantspot|fetch|save|contact|tradeR)/.test(b.post.tag)) return false;
     if(lu && typeof luPhysicsValid === "function" && !luPhysicsValid(lu)) return false;
     if(b.nadeTask && !b.nadeTask.lineup) return false;
@@ -960,7 +1002,8 @@ function execPlanScoreCombo(combo, openSet, ts, carrier, team, tacticId, memo, o
   });
   if(reachableSmokes === 0 && avail.smoke >= 1 && openSet.length > 0) cScore -= 22;
   else if(smCount === 0 && openSet.length > 0) cScore -= 3;
-  return {combo: combo, slots: chosen, variant: variant, mode: cMode, score: cScore};
+  var metaS = execComboSlotMeta(combo, chosen, variant);
+  return {combo: combo, slots: chosen, variant: metaS.variant, catalogSlots: metaS.catalogSlots, requiredSlots: metaS.requiredSlots, optionalSlots: metaS.optionalSlots, mode: cMode, score: cScore};
 }
 function execSlotFlightTicks(sl, lu){
   if(lu && lu.tf > 0) return Math.max(32, Math.round(lu.tf * TICK_HZ));
@@ -980,7 +1023,7 @@ function execSlotTargetImpact(slType, baseImpact, smokeReadyEta, entryTravelT){
   var capSmoke = smokeReadyEta ? Math.min(smokeReadyEta, baseImpact + 3 * TICK_HZ) : baseImpact;
   return Math.max(baseImpact, capSmoke);
 }
-function execReconcileSameSiteTactic(tt, oldTac, newTac, reason, team){
+function execReconcileSameSiteTactic(tt, oldTac, newTac, reason, team, carrier){
   var own = team || "T";
   if(!tt || !newTac || !tt.site || bomb.state === "planted") return tt ? tt._execPlan : null;
   if(oldTac && oldTac.id === newTac.id && tt._execPlan && tt._execPlan.tacId === newTac.id && tt._execPlan.site === tt.site){
@@ -998,6 +1041,7 @@ function execReconcileSameSiteTactic(tt, oldTac, newTac, reason, team){
     if(tk.site && tk.site !== tt.site) return false;
     if(tk.type === "smoke" && typeof smokeCovered === "function" && smokeCovered(tk.x, tk.y, own, tk.z)) return false;
     if(ob.tRole === "lurker" || ob.planting) return false;
+    if(tCarrierPlantUrgent(ob, tt.site, carrier)) return false;
     if(ob.post && /^(plantspot|fetch|save|flee|defuse|stopplant|antidefuse)$/.test(String(ob.post.tag))) return false;
     var tp = isFireNade(tk.type) ? (typeof fireNadeOwned === "function" ? fireNadeOwned(ob) : tk.type) : tk.type;
     if(!tp || !ob.nades || (ob.nades[tp] || 0) <= 0) return false;
@@ -1054,7 +1098,7 @@ function execReconcileSameSiteTactic(tt, oldTac, newTac, reason, team){
   // 2. Все совместимые assigned + уже летящие/раскрывшиеся EXU.items переносим в keptSlots
   for(var ek in itemsMap){
     var it = itemsMap[ek];
-    if(!it || it.site !== tt.site) continue;
+    if(!it || it.voided || it.site !== tt.site) continue;
     var activeFx = (it.state === "flying" || it.state === "forming" || it.state === "ready");
     if(activeFx || (it.state === "assigned" && keptExuIds[it.id])){
       var obIt = botsById[it.owner];
@@ -1089,11 +1133,16 @@ function execReconcileSameSiteTactic(tt, oldTac, newTac, reason, team){
   var chosenComboId = (nextIntent && nextIntent.comboId) || (prevEp && prevEp.comboId) || (tt.comboIntent && tt.comboIntent.comboId) || null;
   var chosenLabel = (nextIntent && nextIntent.comboId ? nextIntent.label : null) || (prevEp && prevEp.label) || newTac.name;
   var critCnt = keptSlots.filter(function(s){ return s.type === "smoke"; }).length;
-  var targCnt = Math.max(keptSlots.length, (nextIntent && Array.isArray(nextIntent.slots) && nextIntent.slots.length) || 4);
+  var sameRecCombo = !!(nextIntent && nextIntent.comboId && ((prevEp && prevEp.comboId === nextIntent.comboId) || (tt.comboIntent && tt.comboIntent.comboId === nextIntent.comboId)));
+  var targCnt = Math.max(keptSlots.length, (nextIntent && Array.isArray(nextIntent.slots) && nextIntent.slots.length) || (prevEp && prevEp.targetSlots) || keptSlots.length || 4);
+  var catSlotsR = (sameRecCombo && nextIntent && nextIntent.catalogSlots) || (prevEp && prevEp.catalogSlots) || (tt.comboIntent && tt.comboIntent.catalogSlots) || (nextIntent && nextIntent.catalogSlots) || targCnt;
+  var reqSlotsR = (sameRecCombo && nextIntent && nextIntent.requiredSlots != null) ? nextIntent.requiredSlots : (prevEp && prevEp.requiredSlots != null ? prevEp.requiredSlots : critCnt || targCnt);
+  var optSlotsR = Math.max(0, catSlotsR - reqSlotsR);
   tt._execPlan = {
-    key: newKey, site: tt.site, tacId: newTac.id,
+    key: newKey, site: tt.site, tacId: newTac.id, planEpoch: epNum,
     mode: (nextIntent && nextIntent.mode) || newTac.style || "exec",
-    comboId: chosenComboId, label: chosenLabel, variant: "reconciled",
+    comboId: chosenComboId, label: chosenLabel, variant: keptSlots.length ? "reconciled" : ((nextIntent && nextIntent.variant) || "reconciled"),
+    catalogSlots: catSlotsR, requiredSlots: reqSlotsR, optionalSlots: optSlotsR,
     targetSlots: targCnt, slotsAssigned: keptSlots.length, critCount: critCnt,
     slots: keptSlots, builtAt: tick - 24
   };
@@ -1137,7 +1186,7 @@ function execPlanBuild(tt, carrier, team, opts){
   var key = matchNum + ":" + roundNum + ":" + tt.site + ":" + (tt.tac ? tt.tac.id : "") + ":" + epNum;
   var ep = tt._execPlan;
   if(team === "T" && ep && ep.key !== key && ep.site === tt.site && ep.tacId && tt.tac && ep.tacId !== tt.tac.id && Number(ep.key.split(":")[4] || 1) === epNum){
-    ep = execReconcileSameSiteTactic(tt, { id: ep.tacId, name: ep.tacId, site: ep.site, style: ep.mode }, tt.tac, "execPlanBuild: смена тактики на одном сайте");
+    ep = execReconcileSameSiteTactic(tt, { id: ep.tacId, name: ep.tacId, site: ep.site, style: ep.mode }, tt.tac, "execPlanBuild: смена тактики на одном сайте", team, carrier);
   }
   if(ep && ep.key === key){
     if(ep.slotsAssigned >= (ep.targetSlots || 4) && (ep.critCount > 0 || nadeFlags.tExecSm)) return ep;
@@ -1229,6 +1278,7 @@ function execPlanBuild(tt, carrier, team, opts){
             var tEntTu = (tt.site && GEO[tt.site] && GEO[tt.site].tEntry) ? GEO[tt.site].tEntry : sitePtTu;
             tsTu.forEach(function(ob){
               if(ob.team !== team || ob.tRole === "lurker" || ob.planting || ob.defusing || ob._sawEnemy) return;
+              if(tCarrierPlantUrgent(ob, tt.site, carrier)) return;
               if(nonLurkTuN >= 2 && ob.tRole === "entry" && (sl.type !== "flash" || (tEntTu && DM.hypot(sl.from.x - tEntTu.x, sl.from.y - tEntTu.y) > 220) || DM.hypot(ob.x - sl.from.x, ob.y - sl.from.y) > 120)) return;
               if(ob.post && /^(plantspot|fetch|save|contact|tradeR)/.test(ob.post.tag)) return;
               if(typeof taskCanSet === "function" && !taskCanSet(ob, "lineup:exec")) return;
@@ -1341,7 +1391,7 @@ function execPlanBuild(tt, carrier, team, opts){
   var sitePt = SITES[tt.site];
   var spotOk = function(candBot, pt0, lu0){
     if(!pt0) return false;
-    if(carrier && carrier === candBot && !carrierBackThrowSafe(candBot, pt0, sitePt)) return false;
+    if(carrier && carrier === candBot && (tCarrierPlantUrgent(candBot, tt.site, carrier) || !carrierBackThrowSafe(candBot, pt0, sitePt))) return false;
     if(lu0 && typeof luPhysicsValid === "function" && !luPhysicsValid(lu0)) return false;
     if(lu0 && !naiBotCanThrow(candBot, lu0)) return false;
     if(typeof luBehind === "function" && luBehind(candBot, pt0)) return false;
@@ -1421,6 +1471,7 @@ function execPlanBuild(tt, carrier, team, opts){
       var tEntInit = (tt.site && GEO[tt.site] && GEO[tt.site].tEntry) ? GEO[tt.site].tEntry : sitePt;
       ts.forEach(function(b){
         if(b.team !== team || b.tRole === "lurker" || b.planting || b.defusing || b._sawEnemy) return;
+        if(tCarrierPlantUrgent(b, tt.site, carrier)) return;
         if(nonLurkInitN >= 2 && b.tRole === "entry" && (sl.type !== "flash" || (tEntInit && DM.hypot(sl.from.x - tEntInit.x, sl.from.y - tEntInit.y) > 220) || DM.hypot(b.x - sl.from.x, b.y - sl.from.y) > 120)) return;
         if(b.post && /^(plantspot|fetch|save|contact|tradeR)/.test(b.post.tag)) return;
         if(typeof taskCanSet === "function" && !taskCanSet(b, "lineup:exec")) return;
@@ -1521,7 +1572,10 @@ function execPlanBuild(tt, carrier, team, opts){
   var keepOldMulti = !!(assigned === 1 && aliveNonLurk >= 2 && tt.comboIntent && tt.comboIntent.site === tt.site && Array.isArray(tt.comboIntent.slots) && tt.comboIntent.slots.length >= 2 && tt.phase === "setup" && (!oldHasNonInstaSmoke || liveNonLurkSmokes > 0));
   var planComboId = keepOldMulti ? tt.comboIntent.comboId : best.combo.id;
   var planLabel = keepOldMulti ? tt.comboIntent.label : best.combo.label;
-  tt._execPlan = {key: key, site: tt.site, tacId: tt.tac ? tt.tac.id : null, mode: best.mode || "exec", comboId: planComboId, label: planLabel, variant: best.variant, targetSlots: best.slots.length, slotsAssigned: assigned, critCount: critCount, slots: assignedSlots, builtAt: tick};
+  var planCatSlots = (keepOldMulti && tt.comboIntent.catalogSlots) ? tt.comboIntent.catalogSlots : (best.catalogSlots || (best.combo && Array.isArray(best.combo.slots) ? best.combo.slots.length : best.slots.length));
+  var planReqSlots = (keepOldMulti && tt.comboIntent.requiredSlots != null) ? tt.comboIntent.requiredSlots : (best.requiredSlots != null ? best.requiredSlots : critCount || best.slots.length);
+  var planOptSlots = Math.max(0, planCatSlots - planReqSlots);
+  tt._execPlan = {key: key, site: tt.site, tacId: tt.tac ? tt.tac.id : null, planEpoch: epNum, mode: best.mode || "exec", comboId: planComboId, label: planLabel, variant: best.variant, catalogSlots: planCatSlots, requiredSlots: planReqSlots, optionalSlots: planOptSlots, targetSlots: best.slots.length, slotsAssigned: assigned, critCount: critCount, slots: assignedSlots, builtAt: tick};
   var prevIntent = (tt.comboIntent && tt.comboIntent.comboId === planComboId) ? tt.comboIntent : null;
   var prevSlots = (prevIntent && Array.isArray(prevIntent.slots)) ? prevIntent.slots : [];
   var wingConflict = function(list, ownerId, fromPt){
@@ -1766,7 +1820,7 @@ function naiTacticalTickT(tt, carrier, since){
       var covE = typeof sectorCoverageEval === "function" ? sectorCoverageEval(tt.site, team) : {open:[]};
       var openE = covE.open || [];
       var nonLurkFillN = ts.filter(function(o){ return o.tRole !== "lurker"; }).length;
-      var execPool = ts.filter(function(o){ return o.tRole !== "lurker" && (nonLurkFillN < 2 || o.tRole !== "entry") && !(carrier && carrier === o); });
+      var execPool = ts.filter(function(o){ return o.tRole !== "lurker" && (nonLurkFillN < 2 || o.tRole !== "entry") && !(carrier && carrier === o) && !tCarrierPlantUrgent(o, tt.site, carrier); });
       var eCands = naiLineupsBy(team, tt.site, "exec", "smoke").concat(naiLineupsBy(team, tt.site, "exec", "molly")).sort(function(a, c){
         var tpA = a.type === "smoke" ? 0 : 1, tpC = c.type === "smoke" ? 0 : 1;
         if(tpA !== tpC) return tpA - tpC;

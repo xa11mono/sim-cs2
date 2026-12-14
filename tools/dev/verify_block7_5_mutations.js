@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 "use strict";
-// Мутационное доказательство для 5 исправлений Блока 7.5 (strictly in-memory: рабочие файлы НЕ изменяются).
-// Для каждого из 5 дефектов применяет обратную мутацию прямо внутри тела функции в core-<map>.js в памяти,
+// Мутационное доказательство для 8 исправлений Блока 7.5 + 7.5.1 (strictly in-memory: рабочие файлы НЕ изменяются).
+// Для каждого из 8 дефектов применяет обратную мутацию прямо внутри тела функции в core-<map>.js в памяти,
 // запускает соответствующую проверку и доказывает, что регрессия немедленно ловится (KILLED).
 
 const fs = require("node:fs");
@@ -65,10 +65,45 @@ const results = [];
       if (ph === "in" && A[0] === "fail" && A[2] && /замена на альтернативный лайнап/.test(String(A[2].why || ""))) altFails++;
     });
     freshMatch(100);
-    for (var i = 0; i < 16000; i++) stepTick();
-    return { altFails: altFails };
+    for (var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    var tt = teamTac.T; tt.site = "A"; tt.phase = "setup";
+    var allLu = naiLineupsBy("T", "A", "exec", "smoke").filter(function(lu){ return lu && lu.from && lu.to; });
+    var b = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
+    var l1 = null, alt = null;
+    for (var i0 = 0; i0 < allLu.length && !alt; i0++) {
+      var cand1 = allLu[i0];
+      b.x = b.baseX = cand1.from.x; b.y = b.baseY = cand1.from.y; b.z = cand1.from.z != null ? cand1.from.z : visFloorAt(b.x, b.y);
+      b.nades = { smoke: 1, flash: 1, molly: 0, inc: 0, he: 0 };
+      b.nadeTask = null; b.nadeQueue = [];
+      var altCand = naiSafeAltLineup(b, "T", "A", "exec", "smoke", cand1.to, (function(){ var u={}; u[cand1.naiId||cand1.id]=1; return u; })());
+      if (altCand && altCand.from && DM.hypot(altCand.from.x - b.x, altCand.from.y - b.y) <= 220) {
+        l1 = cand1; alt = altCand;
+      }
+    }
+    if (l1 && alt) {
+      EXU = { k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: { T: 0, CT: 0 } };
+      assignNade(b, "smoke", l1.to, "комбо A -> Sm", {
+        lineup: true, from: l1.from, until: tick + 8*TICK_HZ, exec: true, npm: "exec",
+        site: "A", comboId: "m2_c", luId: l1.naiId || l1.id, allowQueue: true, skipSelfWhy: true, skipRouteCheck: true
+      });
+      assignNade(b, "flash", l1.to, "вторая в очереди", {
+        lineup: true, from: l1.from, until: tick + 12*TICK_HZ, exec: true, npm: "exec",
+        site: "A", comboId: "m2_c", allowQueue: true, skipSelfWhy: true, skipRouteCheck: true
+      });
+      exuScan(tt);
+      var qBefore = (b.nadeQueue || []).length;
+      throwNade = function(){ nadeFail("far", "мутация M2"); return false; };
+      b.x = b.baseX = l1.from.x; b.y = b.baseY = l1.from.y; b.z = l1.from.z != null ? l1.from.z : visFloorAt(b.x, b.y);
+      b._nv = null; b.post = null; b.throwUntil = 0; b._nadeT = 0; b.walking = false; b.curSpeed = 0;
+      if (b.nadeTask) b.nadeTask.notBefore = 0;
+      updateNadeTasks();
+      exuTick(tt);
+      var qAfter = (b.nadeQueue || []).length;
+      return { altFails: altFails, qBefore: qBefore, qAfter: qAfter, foundPair: true };
+    }
+    return { altFails: altFails, foundPair: false };
   })()`);
-  results.push({ id: "M2_REG016E_ALT_LINEUP_FALSE_FAIL", killed: r.altFails > 0, detail: r });
+  results.push({ id: "M2_REG016E_ALT_LINEUP_FALSE_FAIL", killed: r.altFails > 0 || (r.qBefore > 0 && r.qAfter === 0), detail: r });
 }
 
 // M3: отключаем сверку execReconcileSameSiteTactic внутри бандла (при смене тактики внутри сайта)
@@ -147,6 +182,71 @@ const results = [];
     return { ppLobFails: ppLobFails };
   })()`);
   results.push({ id: "M5_POSTPLANT_LOB_FAIL", killed: r.ppLobFails > 0, detail: r });
+}
+
+// M6: возврат игнорирования fromPt в nadeFailedHere (блокирует альт-лайнап после провала из другой точки)
+{
+  const ev = evalWithPatch("mirage", (s) => {
+    const re = /function nadeFailedHere\s*\(\s*b\d*\s*,\s*type\s*,\s*tx\s*,\s*ty\s*,\s*fromPt\s*\)\s*\{/;
+    if (!re.test(s)) throw new Error("M6 marker not found");
+    return s.replace(re, (m) => `${m} fromPt = null;\n`);
+  });
+  const r = ev(`(function(){
+    freshMatch(100);
+    for (var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    var b = bots.filter(function(o){ return o.team === "T" && o.alive && o.tRole !== "lurker"; })[0];
+    b.nades = { smoke: 1, flash: 0, molly: 0, inc: 0, he: 0 };
+    b.nadeTask = null; b.nadeQueue = null; b._nadeNo = null;
+    var lus = naiLineupsBy("T", "A", "exec", "smoke");
+    var lu1 = lus[0], lu2 = lus.filter(function(x){ return x !== lu1 && DM.hypot(x.from.x - lu1.from.x, x.from.y - lu1.from.y) > 40; })[0] || lus[1];
+    b.x = b.baseX = lu1.from.x; b.y = b.baseY = lu1.from.y; b.z = visFloorAt(b.x, b.y);
+    nadeFail("far");
+    nadeNoteFail(b, "smoke", lu1.to.x, lu1.to.y);
+    var resAlt = assignNade(b, "smoke", lu1.to, "альт. точка", { lineup: true, from: lu2.from, skipSelfWhy: true, skipRouteCheck: true });
+    return { altOk: resAlt.ok };
+  })()`);
+  results.push({ id: "M6_NADE_FAILED_HERE_IGNORES_FROM", killed: !r.altOk, detail: r });
+}
+
+// M7: перезапись state = "void" в exuMarkVoid (теряет ready/failed)
+{
+  const ev = evalWithPatch("mirage", (s) => {
+    const re = /function exuMarkVoid\s*\(\s*it\s*,\s*why\s*\)\s*\{/;
+    if (!re.test(s)) throw new Error("M7 marker not found");
+    return s.replace(re, 'function exuMarkVoid(it, why){ if(!it) return false; it.state = "void"; it.voided = true; return true;\n');
+  });
+  const r = ev(`(function(){
+    freshMatch(100);
+    for (var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    var tt = teamTac.T; tt.site = "A";
+    EXU = { k: matchNum + ":" + roundNum, n: 1, items: { "1": { id: 1, type: "smoke", site: "A", owner: "T2", state: "ready", stage: "effect_active" } }, ev: [], loss: { T: 0, CT: 0 } };
+    tSetSite(tt, "B");
+    return { stateAfterSwitch: EXU.items["1"] ? EXU.items["1"].state : null };
+  })()`);
+  results.push({ id: "M7_VOID_OVERWRITES_STATE", killed: r.stateAfterSwitch === "void", detail: r });
+}
+
+// M8: возврат обхода hasLOS === true -> return true в postplantSmokeFeasible (игнорирует nadeSolve)
+{
+  const ev = evalWithPatch("mirage", (s) => {
+    const re = /var hasLosDirect\s*=\s*\(?typeof hasLOS === "function" && hasLOS\([^)]+\)\)?;/;
+    if (!re.test(s)) throw new Error("M8 marker not found");
+    return s.replace(re, (m) => `${m} if(hasLosDirect) return true;`);
+  });
+  const r = ev(`(function(){
+    freshMatch(100);
+    for (var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
+    var t0 = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
+    var p = walk({ x: SITES.A.x, y: SITES.A.y }) || SITES.A;
+    t0.x = t0.baseX = p.x; t0.y = t0.baseY = p.y; t0.z = visFloorAt(p.x, p.y);
+    t0.nades = { smoke: 1, flash: 0, molly: 0, inc: 0, he: 0 };
+    var origNS = nadeSolve;
+    nadeSolve = function(){ return { e3: 999, levelOk: false, yaw: 0, pitch: 0 }; };
+    var allowedWhenBrokenLos = postplantSmokeFeasible(t0, { x: t0.x + 120, y: t0.y, z: t0.z });
+    nadeSolve = origNS;
+    return { allowedWhenBrokenLos: allowedWhenBrokenLos };
+  })()`);
+  results.push({ id: "M8_POSTPLANT_HASLOS_BYPASS", killed: r.allowedWhenBrokenLos === true, detail: r });
 }
 
 const allKilled = results.every(r => r.killed);

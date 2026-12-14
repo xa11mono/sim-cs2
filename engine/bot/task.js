@@ -340,7 +340,7 @@ function taskCanSet(b, tag){
       !((b._hitIn || []).some(function(h){ return tick - h[0] < 24; })) &&
       !(b._hurtT != null && tick - b._hurtT < 24) && b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId) &&
       ((b.nadeTask.from ? DM.hypot(b.nadeTask.from.x - b.baseX, b.nadeTask.from.y - b.baseY) : 0) <= 220 || T.tag === "lineup:exec");
-    var allowRlSameTick = String(tag) !== "repos:rlcover" || b._reloading || b.ammo <= 0;
+    var allowRlSameTick = String(tag) !== "repos:rlcover";
     var bypassDetourPhase = !!(D && D.kind === "pickup" && lv > D.lv && lv >= 8 && T.tb === D.tb);
     var allowSameTick = ((lv >= 11) || (lv === 10 && allowRlSameTick && T.lv < 9)) || bypassDetourPhase ||
       (lv === 9 && T.tb !== "repos:hurt" && (b._sawEnemy || (b._hurtT != null && tick - b._hurtT < 16)) && !keepExecLineup) ||

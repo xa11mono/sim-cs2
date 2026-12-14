@@ -238,6 +238,7 @@ function tProbes(tt, ts){
     var probeOff = function(){ P.prD = null; P.prT = 0; P.prBest = 0;
       P.ph = 0; P.cleared = false; P.at = 0; P.saw = 0; P.until = tick + (6 + 3*hashRand(tick + pb.id.charCodeAt(1)))*TICK_HZ;
       taskSetProbeLock(pb, 0); };
+    var wasProbe = !!(pb.post && /^probe/.test(pb.post.tag));
     if(!setPost(pb, P.pt, look, true, "probe"+key).ok || !(pb.post && /^probe/.test(pb.post.tag))){ probeOff(); return; }
     // (v521, отметка владельца 10.11: у TN1R «перебивают путь shift и probeA» — личная перестановка и проба одного уровня сменяли друг друга
     // каждые 1,5 с) проба по решению IGL заменяет личную перестановку этого бота в этом раунде: одна задача, а не две
@@ -283,10 +284,10 @@ function tProbes(tt, ts){
     }
     // (v519, пак 09.11 п.13; Р-30: «почти дошёл — пусть идёт дальше») (владелец 18.11: «пробы не надо отменять за какое-то время») проба
     // снимается не по сроку, а когда бот не идёт к точке (застрял / стоит) — общее «идёт ли» taskWalkOn (task)
-    if((pb.atPost && tick - (P.at || (P.at = tick)) > stay) || (!pb.atPost && !taskWalkOn(pb, P.pt, P))){
+    if(wasProbe && ((pb.atPost && tick - (P.at || (P.at = tick)) > stay) || (!pb.atPost && !taskWalkOn(pb, P.pt, P)))){
       probeOff(); if(pb.post && /^probe/.test(pb.post.tag)) clearPost(pb); // вернётся на пост группы со следующего тика (снимает только свою пробу)
     }
-    if(!pb.atPost) P.at = 0;
+    if(!wasProbe || !pb.atPost) P.at = 0;
   });
 }
 function probeViewPoint(from, to, look){

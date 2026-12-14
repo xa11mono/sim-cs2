@@ -387,6 +387,11 @@ function ecBuildTacticState(tt, mates){
   return {
     slots: slots, leftBy: leftBy, cnt: cnt, totalN: totalN, doneN: doneN,
     comboTitle: (hud && hud.comboTitle) || (ep && ep.label) || (ci && ci.label) || "Без комбинации гранат",
+    variant: (hud && hud.variant) || (ep && ep.variant) || (ci && ci.variant) || "full",
+    catalogSlots: (hud && hud.catalogSlots) || (ep && ep.catalogSlots) || (ci && ci.catalogSlots) || totalN,
+    targetSlots: (hud && hud.targetSlots) || (ep && ep.targetSlots) || totalN,
+    requiredSlots: (hud && hud.requiredSlots != null) ? hud.requiredSlots : ((ep && ep.requiredSlots != null) ? ep.requiredSlots : totalN),
+    optionalSlots: (hud && hud.optionalSlots != null) ? hud.optionalSlots : ((ep && ep.optionalSlots != null) ? ep.optionalSlots : 0),
     execTimer: execTimer
   };
 }
@@ -427,8 +432,9 @@ function renderEconTacticCard(tt, mates){
         lastSlots.push(Object.assign({}, sl, { ownerName: nick(b.id) }));
         var isAct = !!(typeof view === "object" && view && view.econSelNade && view.econSelNade.round === roundNum && view.econSelNade.key === sl.key);
         var actAttr = sl.from ? (' data-ec-slot="' + slIdx + '" tabindex="0" role="button" style="cursor:pointer;' + (isAct ? 'outline:1px solid #ffd666;background:rgba(255,214,102,0.14);border-radius:4px;' : '') + '"') : '';
-        var detHtml = sl.slotDetail ? ('<div class="ec-cdet">' + esc(sl.slotDetail) + '</div>') : '';
-        itemsHtml += '<div class="ec-citem' + (isAct ? ' active' : '') + '"' + actAttr + '><div class="ec-cmain"><span class="ec-ctgt">' + ecCardIco(sl.slotType) + '<span>' + esc(sl.slotDest) + '</span></span>' + detHtml + '</div><span class="ec-cst ' + sm[1] + '">' + sm[0] + '</span></div>';
+        var detTitle = sl.slotDetail ? (' title="' + esc(sl.slotDetail) + '" data-full-detail="' + esc(sl.slotDetail) + '"') : '';
+        var detHtml = sl.slotDetail ? ('<div class="ec-cdet"' + detTitle + '>' + esc(sl.slotDetail) + '</div>') : '';
+        itemsHtml += '<div class="ec-citem' + (isAct ? ' active' : '') + '"' + actAttr + detTitle + '><div class="ec-cmain"><span class="ec-ctgt">' + ecCardIco(sl.slotType) + '<span>' + esc(sl.slotDest) + '</span></span>' + detHtml + '</div><span class="ec-cst ' + sm[1] + '">' + sm[0] + '</span></div>';
       });
     }
     if(resIcons){
@@ -467,7 +473,7 @@ function renderEconTacticCard(tt, mates){
       '<div class="ec-cval">' + esc(tt.tac.name) + recStr + '</div>' +
       '<div class="ec-cexec" data-ec-exec-state="' + esc(et.state) + '">' + execHtml + '</div>' +
       '<div class="ec-clab ec-csub">Выбранная комбинация гранат</div>' +
-      '<div class="ec-cval">' + esc(info.comboTitle) + '</div>' +
+      '<div class="ec-cval">' + esc(info.comboTitle) + ((info.catalogSlots > 0 && totalN > 0 && totalN < info.catalogSlots) ? (' <span class="ec-cbadge" title="Состав адаптирован по ресурсам: ' + totalN + ' из ' + info.catalogSlots + ' слотов">адапт. ' + totalN + '/' + info.catalogSlots + '</span>') : '') + '</div>' +
       '<div class="ec-csum">' + sumHtml + '</div>' +
     '</div>' +
     '<table class="ec-ctbl"><thead><tr><th>Игрок</th><th>Гранаты · статус</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +

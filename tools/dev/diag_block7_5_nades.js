@@ -10,16 +10,26 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 
 const ROOT = path.resolve(__dirname, "..", "..");
+
+function fileSha256(absPath) {
+  try {
+    if (!fs.existsSync(absPath)) return null;
+    return crypto.createHash("sha256").update(fs.readFileSync(absPath)).digest("hex");
+  } catch (e) {
+    return null;
+  }
+}
 
 function parseArgs(argv) {
   const out = {
     mode: "single",
     map: "mirage",
     seed: 100,
-    ticks: 30500,
+    ticks: null,
     untilMatchEnd: false,
     coreDir: "dist",
     outPath: null
@@ -33,26 +43,60 @@ function parseArgs(argv) {
     else if (a.startsWith("--core-dir=")) out.coreDir = a.slice(11);
     else if (a.startsWith("--out=")) out.outPath = a.slice(6);
   }
+  if (out.ticks == null) out.ticks = out.mode === "full" ? 260000 : 30500;
   return out;
 }
 
-function getGitSha() {
+function getGitMeta() {
   try {
-    return execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+    const sha = execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim();
+    const porcelain = execFileSync("git", ["status", "--porcelain"], { cwd: ROOT, encoding: "utf8" }).trim();
+    const trackedDirty = porcelain.split(/\r?\n/).filter(l => l && !l.startsWith("??")).length > 0;
+    return { gitSha: sha, gitDirty: trackedDirty };
   } catch (e) {
-    return "unknown";
+    return { gitSha: "unknown", gitDirty: null };
   }
 }
 
-function getBuildSha(coreDir) {
-  try {
-    const mp = path.join(ROOT, "rebuild", "gen", "build_manifest.json");
-    if (fs.existsSync(mp)) {
-      const m = JSON.parse(fs.readFileSync(mp, "utf8"));
-      return m.buildSha || m.sha || m.mkBuildSha || null;
+function getManifestMeta(coreDir, mapHint) {
+  const candidates = [
+    path.join(ROOT, "rebuild", "v654-audit", "V654_BUILD_MANIFEST.json"),
+    path.join(ROOT, "dist", "build-manifest.json"),
+    path.join(ROOT, "rebuild", "gen", "build_manifest.json")
+  ];
+  let m = null;
+  let manifestPath = null;
+  for (const mp of candidates) {
+    try {
+      if (fs.existsSync(mp)) {
+        m = JSON.parse(fs.readFileSync(mp, "utf8"));
+        manifestPath = path.relative(ROOT, mp).replace(/\\/g, "/");
+        break;
+      }
+    } catch (e) {}
+  }
+  const arts = (m && m.artifacts) || {};
+  const coreMir = arts["dist/core-mirage.js"] || {};
+  const coreAnc = arts["dist/core-ancient.js"] || {};
+  const inputs = (m && m.inputs) || {};
+  const mapCorePath = mapHint
+    ? (path.isAbsolute(coreDir || "dist") ? path.join(coreDir, `core-${mapHint}.js`) : path.join(ROOT, coreDir || "dist", `core-${mapHint}.js`))
+    : null;
+  return {
+    manifestPath,
+    manifestGitSha: m && m.git ? m.git.commitShort : null,
+    mkBuildSha: (coreMir.mkBuildSha || coreAnc.mkBuildSha || (m && (m.buildSha || m.sha || m.mkBuildSha)) || null),
+    mapSha: {
+      mirage: coreMir.mapSha || (inputs.mirage_nades_ai && inputs.mirage_nades_ai.sha256) || null,
+      ancient: coreAnc.mapSha || (inputs.ancient_nades_ai && inputs.ancient_nades_ai.sha256) || null
+    },
+    wasmSha256: inputs.wasm ? inputs.wasm.sha256 : null,
+    coreFileSha256: {
+      mirage: coreMir.sha256 || fileSha256(path.join(ROOT, coreDir || "dist", "core-mirage.js")),
+      ancient: coreAnc.sha256 || fileSha256(path.join(ROOT, coreDir || "dist", "core-ancient.js")),
+      active: mapCorePath ? fileSha256(mapCorePath) : null
     }
-  } catch (e) {}
-  return null;
+  };
 }
 
 function loadCore(mapName, coreDir) {
@@ -156,9 +200,17 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
       failEventsTotal: 0, failEventReasons: {},
       reassignEvents: 0, altReplaceEvents: 0, cancelEvents: 0, voidEvents: 0, dropEvents: 0,
       altLineupNoteEnds: 0,
-      ppAttempts: 0, ppOk: 0, ppFails: [], ppSnapshots: []
+      ppAttempts: 0, ppOk: 0, ppEndedNoThrow: 0, ppPending: 0,
+      ppEndedReasons: {}, ppSmokeDeclined: 0,
+      ppFails: [], ppSnapshots: []
     };
+    var ppActiveTasks = {};
     if(typeof simEvOn === "function"){
+      simEvOn("resetNades", function(ph, A){
+        if(ph === "in" && A && A[0]){
+          STATS.ppSmokeDeclined += (A[0].ppSmokeDeclined || 0);
+        }
+      });
       simEvOn("throwNade", function(ph, A, res){
         if(ph === "in"){ STATS.throwNadeCalls++; }
         if(ph === "out"){
@@ -168,6 +220,10 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
             STATS.throwByType[tp] = (STATS.throwByType[tp] || 0) + 1;
             var b = A && A[0];
             if(b && b.nadeTask && (/^T\\.pp\\./.test(String(b.nadeTask.bkey || "")) || b.nadeTask.goal === "postplant_delay" || A[5] === "пост-плант: отрезать подход CT")){
+              var pkOk = roundNum + ":" + b.id + ":" + b.nadeTask.start;
+              if(!ppPrevSeen[pkOk]){ ppPrevSeen[pkOk] = 1; STATS.ppAttempts++; }
+              if(!ppActiveTasks[pkOk]) ppActiveTasks[pkOk] = { status: "ok" };
+              else ppActiveTasks[pkOk].status = "ok";
               STATS.ppOk++;
             }
           }
@@ -187,7 +243,17 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
         var b = A && A[0], why = A && A[1];
         if(why === "замена на альтернативный лайнап") STATS.altLineupNoteEnds++;
         if(b && b.nadeTask && (b.nadeTask.goal === "postplant_delay" || /^T\\.pp\\./.test(String(b.nadeTask.bkey || "")) || b.nadeTask.why === "пост-плант: отрезать подход CT")){
-          if(why === "навесом не ложится" || why === "нет точки броска" || why === "враг рядом"){
+          var pkEnd = roundNum + ":" + b.id + ":" + b.nadeTask.start;
+          var stEnd = ppActiveTasks[pkEnd];
+          if(!stEnd || stEnd.status === "pending"){
+            if(!ppPrevSeen[pkEnd]){ ppPrevSeen[pkEnd] = 1; STATS.ppAttempts++; }
+            if(!stEnd) ppActiveTasks[pkEnd] = { status: "ended_no_throw", why: why || "unknown" };
+            else { stEnd.status = "ended_no_throw"; stEnd.why = why || "unknown"; }
+            STATS.ppEndedNoThrow++;
+            var rKey = why || "unknown";
+            STATS.ppEndedReasons[rKey] = (STATS.ppEndedReasons[rKey] || 0) + 1;
+          }
+          if(why === "навесом не ложится" || why === "нет точки броска" || why === "враг рядом" || why === "попытка в прямой видимости" || /не долетит/.test(String(why || ""))){
             var tgt = {x: b.nadeTask.x, y: b.nadeTask.y, z: b.nadeTask.z};
             var bz0 = b.z != null ? b.z : visFloorAt(b.x, b.y);
             var tz0 = tgt.z != null ? tgt.z : visFloorAt(tgt.x, tgt.y, bz0);
@@ -314,6 +380,7 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
           var pk = roundNum + ":" + b.id + ":" + b.nadeTask.start;
           if(!ppPrevSeen[pk]){
             ppPrevSeen[pk] = 1;
+            if(!ppActiveTasks[pk]) ppActiveTasks[pk] = { status: "pending" };
             STATS.ppAttempts++;
             var bz0 = b.z != null ? b.z : visFloorAt(b.x, b.y);
             var tz0 = b.nadeTask.z != null ? b.nadeTask.z : visFloorAt(b.nadeTask.x, b.nadeTask.y, bz0);
@@ -339,10 +406,15 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
             rec = exuRecs[key] = {
               key: key, round: roundNum, id: it.id, gid: it.grenade_instance_id || null,
               site: it.site, type: it.type, why: it.why, comboId: it.comboId || null,
+              tacId: it.tacId || null, planEpoch: it.planEpoch != null ? it.planEpoch : 1,
               crit: !!it.crit, mode: it.mode || null,
               ownerInitial: it.owner, ownerFinal: it.owner,
               createdTick: it.at != null ? it.at : tick,
               finalState: it.state, finalStage: it.stage,
+              voided: !!it.voided,
+              voidAt: it.voidAt != null ? it.voidAt : null,
+              voidWhy: it.voidWhy || null,
+              prevStateBeforeVoid: it.prevStateBeforeVoid || null,
               re: it.re || 0, altCount: it.altCount || 0,
               failWhy: it.failWhy || null, goneWhy: it.goneWhy || null, cancelWhy: it.cancelWhy || null,
               thrownAt: it.thrownAt != null ? it.thrownAt : null,
@@ -355,15 +427,21 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
             };
             delete pendingEvs[key];
             exuOrder.push(key);
-            rec.transitions.push({t: tick, state: it.state, stage: it.stage, owner: it.owner, luId: it.luId || null});
+            rec.transitions.push({t: tick, state: it.state, stage: it.stage, voided: !!it.voided, owner: it.owner, luId: it.luId || null});
           } else {
             var last = rec.transitions[rec.transitions.length - 1];
-            if(!last || last.state !== it.state || last.stage !== it.stage || last.owner !== it.owner || last.luId !== (it.luId || null)){
-              rec.transitions.push({t: tick, state: it.state, stage: it.stage, owner: it.owner, luId: it.luId || null, why: it.failWhy || it.cancelWhy || it.goneWhy || null});
+            if(!last || last.state !== it.state || last.stage !== it.stage || last.voided !== !!it.voided || last.owner !== it.owner || last.luId !== (it.luId || null)){
+              rec.transitions.push({t: tick, state: it.state, stage: it.stage, voided: !!it.voided, owner: it.owner, luId: it.luId || null, why: it.failWhy || it.cancelWhy || it.goneWhy || it.voidWhy || null});
             }
             rec.ownerFinal = it.owner;
             rec.finalState = it.state;
             rec.finalStage = it.stage;
+            rec.voided = rec.voided || !!it.voided;
+            if(it.voidAt != null) rec.voidAt = it.voidAt;
+            if(it.voidWhy) rec.voidWhy = it.voidWhy;
+            if(it.prevStateBeforeVoid) rec.prevStateBeforeVoid = it.prevStateBeforeVoid;
+            if(it.planEpoch != null) rec.planEpoch = it.planEpoch;
+            if(it.tacId) rec.tacId = it.tacId;
             rec.re = Math.max(rec.re, it.re || 0);
             rec.altCount = Math.max(rec.altCount, it.altCount || 0);
             if(it.failWhy && !rec.initialFailCause) rec.initialFailCause = it.failWhy;
@@ -388,7 +466,7 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
             dropObserved: false, liveExuAtSwitch: 0, epSlotsAfter16: null
           };
           if(E && E.items){
-            for(var kSw in E.items) if(E.items[kSw] && E.items[kSw].site === tt.site && E.items[kSw].state !== "void" && E.items[kSw].state !== "failed") sw.liveExuAtSwitch++;
+            for(var kSw in E.items) if(E.items[kSw] && !E.items[kSw].voided && E.items[kSw].site === tt.site && E.items[kSw].state !== "void" && E.items[kSw].state !== "failed" && E.items[kSw].state !== "cancelled") sw.liveExuAtSwitch++;
           }
           ro.tacSwitches.push(sw);
           if(sameSite) sameSiteSwitches.push(sw);
@@ -401,7 +479,7 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
             var epNowS = tt._execPlan;
             var epLenS = (epNowS && Array.isArray(epNowS.slots)) ? epNowS.slots.length : 0;
             var liveExuS = 0;
-            if(E && E.items) for(var ks2 in E.items) if(E.items[ks2] && E.items[ks2].site === tt.site && E.items[ks2].state === "assigned") liveExuS++;
+            if(E && E.items) for(var ks2 in E.items) if(E.items[ks2] && !E.items[ks2].voided && E.items[ks2].site === tt.site && E.items[ks2].state === "assigned") liveExuS++;
             ssw.epSlotsAfter16 = epLenS;
             ssw.liveExuAfter16 = liveExuS;
             if(liveExuS > 0 && epLenS === 0) ssw.dropObserved = true;
@@ -421,7 +499,11 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
               tacId: tt.tac.id, tacStyle: tt.tac.style,
               comboId: cid, label: (ep && ep.label) || (ci && ci.label) || cid,
               mode: (ep && ep.mode) || (ci && ci.mode) || tt.tac.style,
+              variant: (ep && ep.variant) || (ci && ci.variant) || "full",
+              catalogSlots: (ep && ep.catalogSlots) || (ci && ci.catalogSlots) || (ci && ci.slots ? ci.slots.length : 0),
               targetSlots: (ep && ep.targetSlots) || (ci && ci.slots ? ci.slots.length : 0),
+              requiredSlots: (ep && ep.requiredSlots != null) ? ep.requiredSlots : ((ci && ci.requiredSlots != null) ? ci.requiredSlots : 0),
+              optionalSlots: (ep && ep.optionalSlots != null) ? ep.optionalSlots : ((ci && ci.optionalSlots != null) ? ci.optionalSlots : 0),
               plannedExecTick: tt.execTick != null ? tt.execTick : null,
               execStartTick: tt.execStart != null ? tt.execStart : null,
               epBuilt: !!(ep && ep.comboId === cid),
@@ -434,6 +516,11 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
             if(tt.execStart != null && crec.execStartTick == null) crec.execStartTick = tt.execStart;
             if(ep && ep.comboId === cid){
               crec.epBuilt = true;
+              if(ep.variant) crec.variant = ep.variant;
+              if(ep.catalogSlots) crec.catalogSlots = Math.max(crec.catalogSlots || 0, ep.catalogSlots);
+              if(ep.targetSlots) crec.targetSlots = Math.max(crec.targetSlots || 0, ep.targetSlots);
+              if(ep.requiredSlots != null && !crec.requiredSlots) crec.requiredSlots = ep.requiredSlots;
+              if(ep.optionalSlots != null && !crec.optionalSlots) crec.optionalSlots = ep.optionalSlots;
               if(Array.isArray(ep.slots) && ep.slots.length > crec.maxEpSlots) crec.maxEpSlots = ep.slots.length;
             }
           }
@@ -497,35 +584,79 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
       return r;
     });
 
-    // Привязка EXU.items к комбо
+    // Финализируем счётчик отклонённых и незакрытых пост-плант смоков
+    var curDecl = (typeof nadeFlags !== "undefined" && nadeFlags && nadeFlags.ppSmokeDeclined) ? nadeFlags.ppSmokeDeclined : 0;
+    STATS.ppSmokeDeclined += curDecl;
+    var ppPend = 0;
+    for(var pkRem in ppActiveTasks){
+      if(ppActiveTasks[pkRem] && ppActiveTasks[pkRem].status === "pending") ppPend++;
+    }
+    STATS.ppPending = ppPend;
+
+    // Привязка EXU.items к комбо строго по (round, comboId, site, epoch)
+    var naiComboCat = {};
+    if(typeof naiCombosAll === "function"){
+      try {
+        (naiCombosAll() || []).forEach(function(nc){ if(nc && nc.id) naiComboCat[nc.id] = nc; });
+      } catch(eNai) {}
+    } else if(typeof MAP !== "undefined" && MAP && Array.isArray(MAP.naiCombos)){
+      MAP.naiCombos.forEach(function(nc){ if(nc && nc.id) naiComboCat[nc.id] = nc; });
+    }
     var combos = comboOrder.map(function(ck){
       var c = comboRecs[ck];
-      var items = exuItems.filter(function(it){ return it.round === c.round && (it.comboId === c.comboId); });
-      var thrownOrReady = items.filter(function(it){ return it.thrownAt != null || it.finalState === "ready" || it.finalState === "forming" || it.finalState === "flying"; }).length;
-      var readyCnt = items.filter(function(it){ return it.finalState === "ready" || it.finalState === "forming"; }).length;
-      var failedCnt = items.filter(function(it){ return it.finalState === "failed"; }).length;
-      var cancelledCnt = items.filter(function(it){ return it.finalState === "cancelled" || it.finalState === "void"; }).length;
+      var catEntry = naiComboCat[c.comboId] || null;
+      var catalogN = c.catalogSlots || (catEntry && Array.isArray(catEntry.slots) ? catEntry.slots.length : 0) || c.targetSlots || 0;
+      var targetN = c.targetSlots || catalogN;
+      var reqN = c.requiredSlots || (catEntry && Array.isArray(catEntry.slots) ? catEntry.slots.filter(function(s){ return s && (s.req || s.crit || s.required || s.type === "smoke"); }).length : 0) || targetN;
+      var optN = Math.max(0, catalogN - reqN);
+      var items = exuItems.filter(function(it){
+        return it.round === c.round && it.comboId === c.comboId && it.site === c.site && ((it.planEpoch || 1) === (c.epoch || 1));
+      });
+      var activeItems = items.filter(function(it){ return !it.voided; });
+      var evalItems = activeItems.length > 0 ? activeItems : items;
+      var thrownOrReady = evalItems.filter(function(it){ return it.thrownAt != null || it.finalState === "ready" || it.finalState === "forming" || it.finalState === "flying"; }).length;
+      var readyCnt = evalItems.filter(function(it){ return it.finalState === "ready" || it.finalState === "forming"; }).length;
+      var failedCnt = evalItems.filter(function(it){ return it.finalState === "failed"; }).length;
+      var cancelledCnt = evalItems.filter(function(it){ return it.finalState === "cancelled" || it.finalState === "void"; }).length;
+      var voidedCnt = items.filter(function(it){ return !!it.voided || it.finalState === "void"; }).length;
       var roC = rounds[c.round - 1];
       var incomplete = !(roC && roC.completed);
+      var allVoidedByRecall = items.length > 0 && activeItems.length === 0;
       var outcome = "not_started";
       if(items.length === 0){
-        outcome = incomplete ? "incomplete" : (cancelledCnt > 0 ? "cancelled" : "not_started");
-      } else if(thrownOrReady >= items.length && failedCnt === 0){
-        outcome = "full";
+        outcome = incomplete ? "incomplete" : "not_started";
+      } else if(allVoidedByRecall){
+        outcome = thrownOrReady > 0 && failedCnt === 0 ? "partial" : "cancelled";
+      } else if(thrownOrReady >= evalItems.length && failedCnt === 0 && cancelledCnt === 0){
+        if(catalogN > 0 && thrownOrReady >= catalogN && c.variant === "full"){
+          outcome = "full";
+        } else if(thrownOrReady > 0){
+          outcome = "reduced_ok";
+        }
       } else if(thrownOrReady > 0){
         outcome = "partial";
-      } else if(cancelledCnt === items.length){
+      } else if(cancelledCnt === evalItems.length){
         outcome = "cancelled";
       } else if(failedCnt > 0){
         outcome = "failed";
       } else if(incomplete){
         outcome = "incomplete";
       }
+      c.catalogSlots = catalogN;
+      c.targetSlots = targetN;
+      c.requiredSlots = reqN;
+      c.optionalSlots = optN;
       c.itemCount = items.length;
+      c.assignedSlots = evalItems.length;
+      c.readySlots = readyCnt;
       c.thrownOrReady = thrownOrReady;
       c.readyCount = readyCnt;
+      c.failedSlots = failedCnt;
       c.failedCount = failedCnt;
+      c.cancelledSlots = cancelledCnt;
       c.cancelledCount = cancelledCnt;
+      c.voidedSlots = voidedCnt;
+      c.voided = voidedCnt > 0;
       c.outcome = outcome;
       c.incompleteRound = incomplete;
       return c;
@@ -561,7 +692,8 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
       completedRounds: rounds.filter(function(r){ return r.completed; }).length,
       rounds: rounds,
       stats: STATS,
-      ppSmokeDeclinedTotal: (typeof nadeFlags !== "undefined" && nadeFlags && nadeFlags.ppSmokeDeclined) ? nadeFlags.ppSmokeDeclined : 0,
+      ppSmokeDeclinedTotal: STATS.ppSmokeDeclined,
+      coreIdentity: (typeof coreIdentity === "function" ? coreIdentity() : null),
       freezeChecks: freezeChecks,
       freezeExuLeaks: freezeChecks.filter(function(f){ return f.leaked; }).length,
       exuItems: exuItems,
@@ -580,11 +712,20 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
 
   // Постобработка в Node: группировки, причины и расхождение failEvents vs failedItems
   const byState = {};
+  const voidedByPrevState = {};
+  const voidedByFinalState = {};
+  let voidedTotal = 0;
   const finalFailByCause = {};
   const failClassCounts = { game: 0, tech: 0, plan: 0, other: 0 };
   const multiFailItems = [];
   for (const it of raw.exuItems) {
     byState[it.finalState] = (byState[it.finalState] || 0) + 1;
+    if (it.voided) {
+      voidedTotal++;
+      const ps = it.prevStateBeforeVoid || "unknown";
+      voidedByPrevState[ps] = (voidedByPrevState[ps] || 0) + 1;
+      voidedByFinalState[it.finalState] = (voidedByFinalState[it.finalState] || 0) + 1;
+    }
     if (it.failEventCount >= 2 || (it.failEventCount >= 1 && it.finalState !== "failed")) {
       multiFailItems.push({
         round: it.round, id: it.id, why: it.why, re: it.re,
@@ -610,6 +751,11 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
   raw.summary = {
     exuItemsTotal: raw.exuItems.length,
     exuByFinalState: byState,
+    exuVoidedSummary: {
+      voidedTotal,
+      byPrevState: voidedByPrevState,
+      byFinalStateAfterVoid: voidedByFinalState
+    },
     failEventsTotal: raw.stats.failEventsTotal,
     finalFailedItems: byState.failed || 0,
     failEventsVsItemsDiscrepancy: raw.stats.failEventsTotal - (byState.failed || 0),
@@ -625,6 +771,9 @@ function runSingle(mapName, seed, maxTicks, untilMatchEnd, coreDir) {
     conflictMaxLenTicks: raw.conflictEpisodes.reduce((m, c) => Math.max(m, c.len), 0),
     ppSmokeAttempts: raw.stats.ppAttempts,
     ppSmokeOk: raw.stats.ppOk,
+    ppSmokeEndedNoThrow: raw.stats.ppEndedNoThrow,
+    ppSmokePending: raw.stats.ppPending,
+    ppSmokeEndedReasons: raw.stats.ppEndedReasons,
     ppSmokeFails: raw.stats.ppFails.length,
     ppSmokeDeclined: raw.ppSmokeDeclinedTotal,
     freezeExuLeaks: raw.freezeExuLeaks,
@@ -649,12 +798,14 @@ function aggregateRuns(runs, meta) {
     completedRounds: 0,
     throwNadeCalls: 0, throwNadeOk: 0, detonations: 0,
     exuItemsTotal: 0, exuByFinalState: {},
+    exuVoidedTotal: 0,
     failEventsTotal: 0, finalFailedItems: 0, failClassCounts: { game: 0, tech: 0, plan: 0, other: 0 },
     freezeExuLeaks: 0, freezeR2PlusTransitions: 0,
     altFalseFails: 0, altReplaceEvents: 0,
     sameSiteSwitchCount: 0, sameSiteReplanDrops: 0,
     conflictEpisodesCount: 0, conflictMaxLenTicks: 0,
-    ppSmokeAttempts: 0, ppSmokeOk: 0, ppSmokeFails: 0, ppSmokeDeclined: 0,
+    ppSmokeAttempts: 0, ppSmokeOk: 0, ppSmokeEndedNoThrow: 0, ppSmokePending: 0,
+    ppSmokeEndedReasons: {}, ppSmokeFails: 0, ppSmokeDeclined: 0,
     combosTotal: 0, combosByOutcome: {}
   };
   for (const r of runs) {
@@ -663,6 +814,7 @@ function aggregateRuns(runs, meta) {
     tot.throwNadeOk += r.stats.throwNadeOk;
     tot.detonations += r.stats.detonations;
     tot.exuItemsTotal += r.summary.exuItemsTotal;
+    tot.exuVoidedTotal += (r.summary.exuVoidedSummary && r.summary.exuVoidedSummary.voidedTotal) || 0;
     for (const [k, v] of Object.entries(r.summary.exuByFinalState)) tot.exuByFinalState[k] = (tot.exuByFinalState[k] || 0) + v;
     tot.failEventsTotal += r.summary.failEventsTotal;
     tot.finalFailedItems += r.summary.finalFailedItems;
@@ -677,6 +829,11 @@ function aggregateRuns(runs, meta) {
     tot.conflictMaxLenTicks = Math.max(tot.conflictMaxLenTicks, r.summary.conflictMaxLenTicks);
     tot.ppSmokeAttempts += r.summary.ppSmokeAttempts;
     tot.ppSmokeOk += r.summary.ppSmokeOk;
+    tot.ppSmokeEndedNoThrow += r.summary.ppSmokeEndedNoThrow || 0;
+    tot.ppSmokePending += r.summary.ppSmokePending || 0;
+    for (const [rk, rv] of Object.entries(r.summary.ppSmokeEndedReasons || {})) {
+      tot.ppSmokeEndedReasons[rk] = (tot.ppSmokeEndedReasons[rk] || 0) + rv;
+    }
     tot.ppSmokeFails += r.summary.ppSmokeFails;
     tot.ppSmokeDeclined += r.summary.ppSmokeDeclined;
     tot.combosTotal += r.combos.length;
@@ -687,11 +844,21 @@ function aggregateRuns(runs, meta) {
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
+  const gitM = getGitMeta();
+  const manM = getManifestMeta(args.coreDir, args.mode === "single" || args.mode === "parity" ? args.map : null);
   const meta = {
     tool: "tools/dev/diag_block7_5_nades.js",
+    toolVersion: "7.5.1",
     mode: args.mode,
-    gitSha: getGitSha(),
-    buildSha: getBuildSha(args.coreDir),
+    args: process.argv.slice(2),
+    gitSha: gitM.gitSha,
+    gitDirty: gitM.gitDirty,
+    manifestPath: manM.manifestPath,
+    manifestGitSha: manM.manifestGitSha,
+    mkBuildSha: manM.mkBuildSha,
+    coreFileSha256: manM.coreFileSha256,
+    mapSha: manM.mapSha,
+    wasmSha256: manM.wasmSha256,
     coreDir: args.coreDir,
     timestamp: new Date().toISOString()
   };
@@ -719,6 +886,13 @@ function main() {
     ];
     const runs = specs.map(s => runChildSingle(s.map, s.seed, s.ticks, true, args.coreDir));
     res = aggregateRuns(runs, { ...meta, specs, untilMatchEnd: true });
+  } else if (args.mode === "extra") {
+    const specs = [
+      { map: "mirage", seed: 101, ticks: 18000 },
+      { map: "ancient", seed: 101, ticks: 18000 }
+    ];
+    const runs = specs.map(s => runChildSingle(s.map, s.seed, s.ticks, false, args.coreDir));
+    res = aggregateRuns(runs, { ...meta, specs });
   } else {
     throw new Error("Unknown mode: " + args.mode);
   }
