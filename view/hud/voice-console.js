@@ -32,7 +32,12 @@ if(typeof window !== "undefined") window.addEventListener("keydown", function(e)
 // (15.11, перестройка: показ отдельно от симуляции) симуляция только ставит «есть новое», кадр рисует — VOICE_DIRTY / LOG_DIRTY
 function logRender(){
   var el = document.getElementById("log"); if(!el) return;
-  el.innerHTML = events.map(function(e){
-    return '<div class="ev'+(e.kill?' kill':'')+'">['+e.t+'s] '+e.text+'</div>';
-  }).join("");
+  var html = "";
+  for(var i = 0; i < events.length; i++){
+    var e = events[i];
+    html += '<div class="ev'+(e.kill?' kill':'')+'">['+e.t+'s] '+e.text+'</div>';
+  }
+  if(el._html === html) return;
+  el._html = html;
+  el.innerHTML = html;
 }

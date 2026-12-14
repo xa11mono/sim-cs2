@@ -354,9 +354,15 @@ function pathLenTo(b, x, y, tz){
   var gv = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
   var av = typeof botAvoidClimbs === "function" ? botAvoidClimbs(b) : undefined;
   var fSig = typeof pathFireSig === "function" ? pathFireSig() : "";
-  var avSig = av ? Array.from(av).sort().join(",") : "";
+  var avSig = (av && av.size) ? Array.from(av).sort().join(",") : "";
   var kp = typeof knownPathSpots === "function" ? knownPathSpots(b.team) : [];
-  var kpSig = kp.length ? kp.map(function(q){ return Math.round(q.x/32)+","+Math.round(q.y/32); }).join(";") : "";
+  var kpSig = "";
+  if(kp.length){
+    for(var ki = 0; ki < kp.length; ki++){
+      if(ki) kpSig += ";";
+      kpSig += Math.round(kp[ki].x/32) + "," + Math.round(kp[ki].y/32);
+    }
+  }
   var key = "l"+gv+"|"+b.team+"|"+b.id+(b.walking?"|w":"")+"|"+Math.round(b.baseX/Q)+","+Math.round(b.baseY/Q)+","+Math.round((b.z||0)/32)+">"+Math.round(x/Q)+","+Math.round(y/Q)+kz+(fSig?"|f"+fSig:"")+(avSig?"|a"+avSig:"")+(kpSig?"|k"+kpSig:"");
   var p = pathQ(key, function(){ return buildWaypointPath(b.baseX, b.baseY, b.z, x, y, tz != null ? tz : 0, b.team, botLane(b), b.walking, av); });
   if(!p || !p.length){
@@ -364,7 +370,7 @@ function pathLenTo(b, x, y, tz){
     return d0 < 64 && navSameFloorZ(b.z, tz, FLOOR_TIER_Z) ? d0 : Infinity;
   }
   var L = 0, px = b.baseX, py = b.baseY;
-  p.forEach(function(q){ L += DM.hypot(q[0]-px, q[1]-py); px = q[0]; py = q[1]; });
+  for(var i = 0; i < p.length; i++){ var q = p[i]; L += DM.hypot(q[0]-px, q[1]-py); px = q[0]; py = q[1]; }
   return L;
 }
 // (изоляция, 27.11; аудит Codex № 1–11, C4-A…C) где бомба по знанию CT — одно место для всех решений CT (сейв, ретейк, дефуз, ниндзя,

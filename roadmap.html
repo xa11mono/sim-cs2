@@ -2215,7 +2215,7 @@
         "id": "BLOCK-7.1-7.8",
         "title": "Программа Блоков 7.1–7.8: фундаментальная стабилизация после ручной приёмки Матча №100 (bfd1434)",
         "status": "in_progress",
-        "substatus": "Блоки 7.2, 7.6, 7.3, 7.4 и 7.5 (вкл. 7.5.1) завершены (7/7 7.5 + 3/3 7.2 + 8/8 мутаций + 6/6 isolation ?worker=0 + 29/29 смежных, 8/8 L0) — read-only база Блока 7.7 снята",
+        "substatus": "Блоки 7.2–7.7 завершены (7.7: fpdiff=0, build_manifest ok, Ancient ppFeasMs -72.7%, mkSnapshot -43..-57%, main-2d low1 +17..21%, enter3dPauseMs -14..-38%, 6/6 isolation + 5/5 determinism + 18/18 perf/reg PASS) — далее Блок 7.8",
         "category": "Командный ИИ и тактики",
         "extraCategories": ["Физика и движение", "Гранаты и утилити", "Восприятие и FoW", "Интерфейс и 3D", "Производительность"],
         "maps": ["Mirage", "Ancient"],
@@ -2228,7 +2228,8 @@
           "Блок 7.6 (завершён): закрыт AUD-014 (navAt Z, computePortal dz, navFloorZ в paths/funnel), playerMotionTick/canWalkStepUp (stairsJumpsCount 329->12, flatClimbsNonGap=0, airStuck20=0, endingNewClimbs=0, conflicting=0), 3D floorCover, снят MATCH100_POST76_BASELINE.json (parity 42f77d1ad7d67b11). Проведена единая сверка AUD-001..023 + M0–M6 + АРХ-01..13; последующие этапы 8.0–8.2 закреплены в дорожной карте.",
           "Блок 7.3 (завершён): закрыты AUD-001..004, 007 (3D z + navSameFloorZ), 008 (инвариантность кэша, знаний и решений ботов на Mirage и Ancient), 011 (KnowledgeQuery), 012 (knowSetupRead), 013 (единый канал звука с z), 016 (удалены tSiteHist и RMEM.rush), REG-016A/B = 0; выполнен ZONE_THREAT_AND_MAP_CONTROL_AUDIT.md, 9 уточнений включены в Блок 7.4, аудит раскидок — в Блок 7.5, модули A–E — в Этапы 8.0–8.2.",
           "Блок 7.4 + 7.4.1 + 7.4.2 (завершён): закрыты AUD-023, REG-016C/D/F/G/H, 9 уточнений аудита угроз, zone-aware freshThreatNear, разделение farNbrW/farNbrMax, а также в 7.4.2 — выбор nBest/nVal в nbrThreatInfo() по итоговым ослабленным весам, содержательные тесты closeK/freshThreatNear/nBest и единая методика diag_block7_4_look.js (7.3->7.4->7.4.1->7.4.2, полные матчи 120000t, побитовый детерминизм, стоимость +0.09%..+1.28%); на 7.4.2 unjustifiedFarSpill = 0.25% (Mirage) / 0.27% (Ancient), dupPairs600 2030->689 (Mirage), dupFreshOtherZone 344->0 / 80->1, контакты <=35° 89.54% / 93.94%; 35/35 тестов + 8/8 L0 PASS.",
-          "Блок 7.5 + 7.5.1 (завершён и принят): закрыты сброс EXU в resetRound() (AUD-005 ч.2, freezeExuLeaks 11/11->0/12 и 33/33->0/46), строгий исход full vs reduced_ok (epoch/catalogSlots), разделение voided и state (exuMarkVoid, 0 finalState=void), бесшовная замена альт-лайнапа REG-016E (altFalseFails 16->0, 23 натур. замены), односайтовый tIglReplan (sameSiteReplanDrops=0, защита _comboHist), арбитраж plantspot/fetch vs lineup:exec + tCarrierPlantUrgent + REG-016F=0 (lurker/task/assist/fight-state/smokeEdgeRestore, maxConflict 735->24т), пост-плант смоки без hasLOS-лазейки с nadeBotVel(smb) и ppSmokeDeclined (ppSmokeOk 3/5), nadeFailedHere(opts.from), airFlashOk и HUD «Раскидка» (.ec-cdet hover/focus, .ec-cbadge адапт. N/M, M:SS); 7/7 (7.5) + 3/3 (7.2) + 8/8 мутаций KILLED + 6/6 isolation (?worker=0) + 29/29 смежных + 8/8 L0 PASS, parityMatch=true, Playwright HUD 7.5.1 (realAsset4xx=0, источник 404=/_api/marks, парные BEFORE/AFTER) + read-only baseline Блока 7.7."
+          "Блок 7.5 + 7.5.1 (завершён и принят): закрыты сброс EXU в resetRound() (AUD-005 ч.2, freezeExuLeaks 11/11->0/12 и 33/33->0/46), строгий исход full vs reduced_ok (epoch/catalogSlots), разделение voided и state (exuMarkVoid, 0 finalState=void), бесшовная замена альт-лайнапа REG-016E (altFalseFails 16->0, 23 натур. замены), односайтовый tIglReplan (sameSiteReplanDrops=0, защита _comboHist), арбитраж plantspot/fetch vs lineup:exec + tCarrierPlantUrgent + REG-016F=0 (lurker/task/assist/fight-state/smokeEdgeRestore, maxConflict 735->24т), пост-плант смоки без hasLOS-лазейки с nadeBotVel(smb) и ppSmokeDeclined (ppSmokeOk 3/5), nadeFailedHere(opts.from), airFlashOk и HUD «Раскидка» (.ec-cdet hover/focus, .ec-cbadge адапт. N/M, M:SS); 7/7 (7.5) + 3/3 (7.2) + 8/8 мутаций KILLED + 6/6 isolation (?worker=0) + 29/29 смежных + 8/8 L0 PASS, parityMatch=true, Playwright HUD 7.5.1 (realAsset4xx=0, источник 404=/_api/marks, парные BEFORE/AFTER) + read-only baseline Блока 7.7.",
+          "Блок 7.7 (завершён, AUD-021): реализованы 2A–2E (ppFeasCache с NADE_TICK паритетом, NavGridFast/navGridAt, visLine fast-path, ZDJ._bwp и VIS._los, устранение горячих bots.filter/.map, очистка чистых кэшей WPM/NAV_ID/PP/POSPREF из __SNAP с возвратом APPEAR/APPEAR_N для Детерминизма 3, кэш frameList + frameBotMaps, wkPump + 2D-интерполяция wk2dPose, dirty-проверки HUD/Replay, пошаговый асинхронный d3BuildShadow 6 мс/кадр); fpdiff=0 (3/3), build_manifest=ok (7/7), Ancient ppFeasMs -72.7% / avgMs -11.4%, mkSnapshot -43..-57% (snapBytes -60..-66%), main-2d low1 +16.9..21.0%, enter3dPauseMs -14..-38%, паритет 2D/3D/d3d11/Worker, isolation 6/6 (0 skip) + determinism 5/5 + reg/perf 18/18 + sim.js l0 8/8 PASS."
         ],
         "holes": [
           {
@@ -2294,6 +2295,11 @@
           "rebuild/v654-audit/match100/BLOCK7_5_1_ACCEPTANCE_REPORT.md",
           "rebuild/v654-audit/match100/BLOCK7_5_IMPLEMENTATION_REPORT.md",
           "rebuild/v654-audit/match100/BLOCK7_7_PERF_READONLY_BASELINE.md",
+          "rebuild/v654-audit/match100/BLOCK7_7_AFTER_PPSMOKE.json",
+          "rebuild/v654-audit/match100/BLOCK7_7_AFTER_NODE.json",
+          "rebuild/v654-audit/match100/BLOCK7_7_AFTER_BROWSER.json",
+          "rebuild/v654-audit/match100/BLOCK7_7_AFTER_BROWSER_D3D11.json",
+          "rebuild/v654-audit/match100/BLOCK7_7_PERF_REPORT.md",
           "rebuild/v654-audit/match100/MATCH100_IMPLEMENTATION_PLAN.md"
         ],
         "checklist": [
@@ -2303,13 +2309,13 @@
           { "id": "b73", "text": "Блок 7.3 (M1+M2): 7 шаблонов войса, зона смерти, FoW AUD-001..004/008/016, Z-знания AUD-007, KnowledgeQuery AUD-011/012/013 + аудит угроз зон", "done": true },
           { "id": "b74", "text": "Блок 7.4: Взгляд AUD-023, weakPlan/look-debug, b._visFacing, сброс _ld* (AUD-005 ч.1) + 9 уточнений аудита угроз зон (достижимость/присутствие/прогноз, 3D bzWalk, LOOK.claim)", "done": true },
           { "id": "b75", "text": "Блок 7.5 + 7.5.1: Жизненный цикл раскидок, EXU (AUD-005 ч.2, voided/state, full/reduced_ok), REG-016E=0, tIglReplan, plantUrgent/REG-016F=0, пост-плант смок, HUD M:SS/.ec-cdet/.ec-cbadge (7/7 + 8/8 мутаций + 6/6 ?worker=0 + парный Playwright)", "done": true },
-          { "id": "b77", "text": "Блок 7.7 (M6): Оптимизация производительности (AUD-021 + асинхронный d3BuildShadow) и 1% Low FPS", "done": false },
+          { "id": "b77", "text": "Блок 7.7 (M6): Оптимизация производительности (AUD-021 + асинхронный d3BuildShadow) и 1% Low FPS", "done": true },
           { "id": "b78", "text": "Блок 7.8: Консолидация памяти/кода (AUD-017/019/020/022, АРХ-01/12), REG-016A..H и повторная приёмка", "done": false },
           { "id": "e80", "text": "Этап 8.0 (M3-ext): Единый декларативный Intent Arbiter (IntentProposal, order-invariance, handoff, снятие _locks) + Модули C/E ядро", "done": false },
           { "id": "e81", "text": "Этап 8.1 (M4-ext+M5-full): Остаток файлов >600 строк (AUD-019), универсальный импорт карт (AUD-020), турнирная память OPP_KEY + Модули A/B/D (пространственный контроль, модель расстановки, Theory of Mind)", "done": false },
           { "id": "e82", "text": "Этап 8.2 (M6-full): Изоляция Replay/Worker (отказ от rpWorldWith/HL.p AUD-018), единый MatchEventStream и раздельные слои диагностики Модуля E", "done": false }
         ],
-        "acceptance": "Блок 7.4 + 7.4.1 + 7.4.2: v654_block7_4_look_threat 8/8 + все регрессионные сьюты 35/35 PASS, 8/8 sim.js l0, tsc 0 ошибок, 7/7 артефактов манифеста ok; REG-016C/D/F/G/H=0, AUD-023 закрыт; единый пересчёт 7.3->7.4->7.4.1->7.4.2 (Mirage 3x6000t, Ancient 6x6000t) и полные матчи 120000t.",
+        "acceptance": "Блок 7.7 (завершён): fpdiff=0 (3/3), build_manifest ok (7/7), sim.js check=0, sim.js l0 8/8, v654_block7_isolation 6/6 (0 skip), v654_determinism 5/5, 18/18 reg/perf PASS, паритет 2D/3D(SwiftShader/d3d11)/Worker; Ancient ppFeasMs -72.7% / avgMs -11.4%, mkSnapshot -43..-57%, main-2d low1 +16.9..21.0%, enter3dPauseMs -14..-38% (BLOCK7_7_PERF_REPORT.md).",
         "ownerNote": ""
       }
     ]

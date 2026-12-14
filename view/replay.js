@@ -76,20 +76,32 @@ function rpSample(R){
   return {t: tick, b: B, sm: sm, fi: fi, nd: nd, bomb: bs ? {st: bs, x: bomb.x, y: bomb.y, c: ci} : null, w: rpWorld()};
 }
 function rpWorld(){
-  var W = {tick: tick, b: bots.map(function(o){
-    var p = o._pmotion;
-    var c = {_climb: o._climb && {jump: o._climb.jump, air: o._climb.air},
+  var bn = bots.length, wb = new Array(bn);
+  for(var bi = 0; bi < bn; bi++){
+    var o = bots[bi], p = o._pmotion, vis = o._visible;
+    var visIds = null;
+    if(vis && vis.length){
+      visIds = new Array(vis.length);
+      for(var vi = 0; vi < vis.length; vi++) visIds[vi] = vis[vi].id;
+    }
+    var c = {
+      _climb: o._climb ? {jump: o._climb.jump, air: o._climb.air} : undefined,
       _pmotion: p ? {onGround:p.onGround,vx:p.vx,vy:p.vy,vz:p.vz} : null,
       _jc: o._jc ? {t:o._jc.t,run:o._jc.run} : null,
       _aimPitch: o._aimPitch ?? null,
-      lookTarget:o.lookTarget ? {...o.lookTarget,aimHeight:d3LookHeight(o,o.lookTarget)} : null,
-      _visible: (o._visible || []).map(function(b){ return b.id; })};
-    RP_BF.forEach(function(k){ c[k] = o[k]; });
-    return c;
-  }),
-    sm: smokes.map(rpCl), fi: fires.map(rpCl), nd: nadesInAir.map(rpCl), fx: nadeFx.map(rpCl),
+      lookTarget: o.lookTarget ? {...o.lookTarget, aimHeight:d3LookHeight(o,o.lookTarget)} : null,
+      _visible: visIds || []
+    };
+    for(var fi = 0; fi < RP_BF.length; fi++){ var k = RP_BF[fi]; c[k] = o[k]; }
+    wb[bi] = c;
+  }
+  var sm = smokes.length ? smokes.map(rpCl) : [],
+      fi0 = fires.length ? fires.map(rpCl) : [],
+      nd = nadesInAir.length ? nadesInAir.map(rpCl) : [],
+      fx = nadeFx.length ? nadeFx.map(rpCl) : [];
+  var W = {tick: tick, b: wb, sm: sm, fi: fi0, nd: nd, fx: fx,
     bomb: bomb ? rpCl(bomb) : null, bc: bomb && bomb.carrier ? bots.indexOf(bomb.carrier) : -1};
-  if(tick % 8 === 0){ W.gw = groundWeapons.map(rpCl); W.gi = groundItems.map(rpCl); }
+  if(tick % 8 === 0){ W.gw = groundWeapons.length ? groundWeapons.map(rpCl) : []; W.gi = groundItems.length ? groundItems.map(rpCl) : []; }
   return W;
 }
 function rpIdByNick(nm){ for(var id in NICKS) if(NICKS[id] === nm) return id; return null; }
@@ -102,7 +114,7 @@ function rpNewEvent(seen, e){
 // после тиков кадра (app): записать, что изменилось; конец раунда — проверить клатч
 function rpRecord(){
   var rs = roundState;
-  if(WARM.on){ RP.rec = null; RP.prevRs = rs; return; }
+  if(WARM.on || !RP.enabled){ RP.rec = null; if(!RP.enabled) RP.pending = null; RP.prevRs = rs; return; }
   if(rs === "freeze") RP.rec = null;   // новый раунд — новая запись (клатч прошлого уже в RP.last)
   // идёт раунд — пишем; после конца раунда (ending) — тоже, пока тот же раунд: последний фраг и «после» в клипе
   var after = (rs === "ending" || rs === "matchover") && RP.rec && RP.rec.m === matchNum && RP.rec.round === roundNum;
@@ -113,7 +125,13 @@ function rpRecord(){
     if(!S || S.t !== tick){
       R.s.push(rpSample(R));
       // кто остался один в команде — с какого тика (для «клип с первого фрага клатча»)
-      ["CT","T"].forEach(function(s){ var al = bots.filter(function(b){ return b.team === s && b.alive; }); if(al.length === 1 && !R.solo[al[0].id]) R.solo[al[0].id] = tick; });
+      var ctN = 0, ctId = null, tN = 0, tId = null;
+      for(var bi = 0; bi < bots.length; bi++){
+        var b0 = bots[bi]; if(!b0.alive) continue;
+        if(b0.team === "CT"){ ctN++; ctId = b0.id; } else if(b0.team === "T"){ tN++; tId = b0.id; }
+      }
+      if(ctN === 1 && !R.solo[ctId]) R.solo[ctId] = tick;
+      if(tN === 1 && !R.solo[tId]) R.solo[tId] = tick;
       // плант / дефуз — моменты
       var bst = bomb ? bomb.state : null;
       if(bst !== R.lastBomb){

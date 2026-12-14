@@ -12,7 +12,13 @@ function pathCacheReset(){
 }
 function pathFireSig(){
   if(typeof fires === "undefined" || !fires.length) return "";
-  return fires.map(function(f){ return Math.round(f.x/16)+","+Math.round(f.y/16)+","+f.born; }).join(";");
+  var s = "";
+  for(var i = 0; i < fires.length; i++){
+    var f = fires[i];
+    if(i) s += ";";
+    s += Math.round(f.x/16) + "," + Math.round(f.y/16) + "," + f.born;
+  }
+  return s;
 }
 function pathQ(key, fn){
   var c = PATHQ[key]; if(c && tick - c.t <= PATHQ_TTL && c.t <= tick) return c.v;

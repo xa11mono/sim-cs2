@@ -235,6 +235,11 @@ function visMarch(ax, ay, az, bx, by, bz){
 // visLine(ax,ay,az, bx,by,bz, smoke) — true, если линия от A до B свободна:
 // высокие стены, укрытия, пол/уступы, потолки; smoke — дым тоже закрывает.
 function visLine(ax, ay, az, bx, by, bz, smoke){
+  var M3g = m3();
+  if(M3g){
+    if(!m3Line(M3g, ax, ay, az, bx, by, bz, "sight")) return false;
+    return !(smoke && smokeBlocks(ax, ay, bx, by, az, bz));
+  }
   visReady();
   if(visWallHit(ax, ay, bx, by)) return false;
   if(!visMarch(ax, ay, az, bx, by, bz)) return false;

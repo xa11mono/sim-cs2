@@ -731,17 +731,35 @@ function d3FreeFinish(){
   D3.finish = null;
 }
 
+function d3CancelShadowJob(){
+  var gl = D3.gl, job = D3.shadowJob;
+  if(!job) return;
+  if(gl){
+    if(job.tex) gl.deleteTexture(job.tex);
+    if(job.fbo) gl.deleteFramebuffer(job.fbo);
+  }
+  D3.shadowJob = null;
+}
+
 function d3FreeVisual(){
   var gl = D3.gl;
   if(!gl) return;
+  d3CancelShadowJob();
   if(D3.visual && D3.visual.navDistance) gl.deleteTexture(D3.visual.navDistance);
   d3FreeBinMesh(D3.visual);
   D3.visual = null;
-  if(D3.shadow){
-    if(D3.shadow.tex) gl.deleteTexture(D3.shadow.tex);
-    if(D3.shadow.fbo) gl.deleteFramebuffer(D3.shadow.fbo);
+  if(D3.shadowCache){
+    Object.keys(D3.shadowCache).forEach(function(ck){
+      var s = D3.shadowCache[ck];
+      if(s){ if(s.tex) gl.deleteTexture(s.tex); if(s.fbo) gl.deleteFramebuffer(s.fbo); }
+    });
+    D3.shadowCache = {};
+  }
+  if(D3.shadow && D3.shadow.tex){
+    // на случай тени вне shadowCache (не удалена циклом выше)
     D3.shadow = null;
   }
+  D3.shadow = null;
   if(D3.wireData){
     if(D3.wireData.vbo) gl.deleteBuffer(D3.wireData.vbo);
     if(D3.wireData.ibo) gl.deleteBuffer(D3.wireData.ibo);
@@ -910,7 +928,84 @@ function d3FinishShadowKey(){
   return D3.finBase ? "base" : "off";
 }
 
-function d3BuildShadow(includeRoofs){
+function d3ShadowStep(budgetMs){
+  var job = D3.shadowJob, gl = D3.gl;
+  if(!job || !gl || job.V !== D3.visual){
+    if(job) d3CancelShadowJob();
+    return false;
+  }
+  var t0 = performance.now();
+  var limit = budgetMs > 0 ? budgetMs : 6;
+  var V = job.V, F = job.F, sz = job.sz, pSh = D3.pSh;
+  var prevVp = gl.getParameter(gl.VIEWPORT);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, job.fbo);
+  gl.viewport(0, 0, sz, sz);
+  gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  gl.disable(gl.BLEND);
+  gl.colorMask(false, false, false, false);
+  gl.disable(gl.CULL_FACE);
+  gl.enable(gl.POLYGON_OFFSET_FILL);
+  gl.polygonOffset(1.8, 3.0);
+
+  gl.useProgram(pSh.p);
+  gl.uniformMatrix4fv(pSh.u.uLightVP, false, job.lightVP);
+  gl.uniform2f(pSh.u.uOrg, V.orgX, V.orgZ);
+  gl.uniform1f(pSh.u.uSc, V.posScale);
+
+  while(job.ci < V.chunks.length){
+    var ch = V.chunks[job.ci++], ds = ch.dS;
+    if(ds && ds.length){
+      gl.bindVertexArray(ch.shVao);
+      for(var di = 0; di < ds.length; di++){
+        if(!job.shRoofs && (ds[di].isRoof & 1)) continue;
+        gl.drawElements(gl.TRIANGLES, ds[di].indexCount, gl.UNSIGNED_SHORT, ds[di].firstIndex * 2);
+      }
+    }
+    if(limit < 1e8 && performance.now() - t0 >= limit) break;
+  }
+
+  if(job.ci >= V.chunks.length && job.finOn && F && F === D3.finish && (limit >= 1e8 || performance.now() - t0 < limit)){
+    gl.uniform2f(pSh.u.uOrg, F.orgX, F.orgZ);
+    gl.uniform1f(pSh.u.uSc, F.posScale);
+    while(job.fci < F.chunks.length){
+      var fch = F.chunks[job.fci++], fds = fch.dS;
+      if(fds && fds.length){
+        gl.bindVertexArray(fch.shVao);
+        for(var fdi = 0; fdi < fds.length; fdi++){
+          var fdr = fds[fdi];
+          if(fdr.layerId !== 4 || !job.finBase) continue;
+          gl.drawElements(gl.TRIANGLES, fdr.indexCount, gl.UNSIGNED_SHORT, fdr.firstIndex * 2);
+        }
+      }
+      if(limit < 1e8 && performance.now() - t0 >= limit) break;
+    }
+  }
+
+  gl.bindVertexArray(null);
+  gl.disable(gl.POLYGON_OFFSET_FILL);
+  gl.colorMask(true, true, true, true);
+  gl.disable(gl.CULL_FACE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  gl.useProgram(null);
+  gl.viewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
+
+  job.elapsed += performance.now() - t0;
+  var done = job.ci >= V.chunks.length && (!job.finOn || !F || F !== D3.finish || job.fci >= F.chunks.length);
+  if(done){
+    var sh = {tex: job.tex, fbo: job.fbo, size: sz, lightVP: job.lightVP};
+    D3.shadow = sh;
+    if(!D3.shadowCache) D3.shadowCache = {};
+    D3.shadowCache[job.cacheKey] = sh;
+    D3.stats.shadowMs = +(job.elapsed).toFixed(2);
+    D3.shadowJob = null;
+    D3.dirty = true;
+    return true;
+  }
+  D3.dirty = true;
+  return false;
+}
+
+function d3BuildShadow(includeRoofs, sync){
   var gl = D3.gl, V = D3.visual, F = D3.finish, th = D3.theme || (D3.theme = d3Theme());
   var q = D3.QUALS[D3.qual] || D3.QUALS.balanced;
   var shRoofs = includeRoofs !== undefined ? !!includeRoofs : !!D3.roofs;
@@ -919,15 +1014,29 @@ function d3BuildShadow(includeRoofs){
   var cacheKey = (V && V.id ? V.id : "m") + "|" + shRoofs + "|" + q.shadowSize + "|" + D3.shadowFinKey;
   var sc = D3.shadowCache || (D3.shadowCache = {});
   if(V && q.shadowSize && sc[cacheKey]){
+    d3CancelShadowJob();
     D3.shadow = sc[cacheKey];
     D3.dirty = true;
     return;
   }
-  if(!V || !q.shadowSize){ D3.shadow = null; D3.stats.shadowMs = 0; D3.dirty = true; return; }
+  if(!V || !q.shadowSize){
+    d3CancelShadowJob();
+    D3.shadow = null; D3.stats.shadowMs = 0; D3.dirty = true;
+    return;
+  }
+  if(D3.shadowJob && D3.shadowJob.cacheKey === cacheKey){
+    if(sync) d3ShadowStep(1e9);
+    return;
+  }
+  d3CancelShadowJob();
   Object.keys(sc).forEach(function(ck){
     if(ck.indexOf("|" + q.shadowSize + "|") < 0 || ck.indexOf((V && V.id ? V.id : "m") + "|") !== 0){
       var old = sc[ck];
-      if(old){ if(old.tex) gl.deleteTexture(old.tex); if(old.fbo) gl.deleteFramebuffer(old.fbo); }
+      if(old){
+        if(D3.shadow === old) D3.shadow = null;
+        if(old.tex) gl.deleteTexture(old.tex);
+        if(old.fbo) gl.deleteFramebuffer(old.fbo);
+      }
       delete sc[ck];
     }
   });
@@ -982,52 +1091,17 @@ function d3BuildShadow(includeRoofs){
   gl.disable(gl.BLEND);
   gl.colorMask(false, false, false, false);
   gl.clear(gl.DEPTH_BUFFER_BIT);
-  gl.disable(gl.CULL_FACE);
-  gl.enable(gl.POLYGON_OFFSET_FILL);
-  gl.polygonOffset(1.8, 3.0);
-
-  var pSh = D3.pSh;
-  gl.useProgram(pSh.p);
-  gl.uniformMatrix4fv(pSh.u.uLightVP, false, lightVP);
-  gl.uniform2f(pSh.u.uOrg, V.orgX, V.orgZ);
-  gl.uniform1f(pSh.u.uSc, V.posScale);
-
-  for(var ci = 0; ci < V.chunks.length; ci++){
-    var ch = V.chunks[ci], ds = ch.dS;
-    if(!ds || !ds.length) continue;
-    gl.bindVertexArray(ch.shVao);
-    for(var di = 0; di < ds.length; di++){
-      if(!shRoofs && (ds[di].isRoof & 1)) continue;
-      gl.drawElements(gl.TRIANGLES, ds[di].indexCount, gl.UNSIGNED_SHORT, ds[di].firstIndex * 2);
-    }
-  }
-  if(F && D3.finOn && !D3.origOnly){
-    gl.uniform2f(pSh.u.uOrg, F.orgX, F.orgZ);
-    gl.uniform1f(pSh.u.uSc, F.posScale);
-    for(var fci = 0; fci < F.chunks.length; fci++){
-      var fch = F.chunks[fci], fds = fch.dS;
-      if(!fds || !fds.length) continue;
-      gl.bindVertexArray(fch.shVao);
-      for(var fdi = 0; fdi < fds.length; fdi++){
-        var fdr = fds[fdi];
-        if(fdr.layerId !== 4 || !D3.finBase) continue;
-        gl.drawElements(gl.TRIANGLES, fdr.indexCount, gl.UNSIGNED_SHORT, fdr.firstIndex * 2);
-      }
-    }
-  }
-  gl.bindVertexArray(null);
-  gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.colorMask(true, true, true, true);
-  gl.disable(gl.CULL_FACE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  gl.useProgram(null);
   gl.viewport(prevVp[0], prevVp[1], prevVp[2], prevVp[3]);
 
-  D3.shadow = {tex: tex, fbo: fbo, size: sz, lightVP: lightVP};
-  if(!D3.shadowCache) D3.shadowCache = {};
-  D3.shadowCache[cacheKey] = D3.shadow;
-  D3.stats.shadowMs = +(performance.now() - t0).toFixed(2);
-  D3.dirty = true;
+  D3.shadowJob = {
+    cacheKey: cacheKey, shRoofs: shRoofs, finOn: !!(F && D3.finOn && !D3.origOnly), finBase: !!D3.finBase,
+    sz: sz, tex: tex, fbo: fbo, lightVP: lightVP, V: V, F: F, ci: 0, fci: 0,
+    elapsed: performance.now() - t0
+  };
+  if(sync) d3ShadowStep(1e9);
+  else D3.dirty = true;
 }
 
 function d3AssetUrl(rel){

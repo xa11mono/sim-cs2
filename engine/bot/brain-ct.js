@@ -2,8 +2,15 @@
 // исключением («никто у A не услышал писк — значит B», 220 knowPlant, plantGuess) — так и говорится, а не «замечена»
 function ctPlantGuessOnly(){
   if(!bomb || bomb.state !== "planted") return false;
-  var cts = bots.filter(function(o){ return o.team === "CT" && o.alive && o.know; });
-  return cts.some(function(o){ return o.know.plantGuess; }) && !cts.some(function(o){ return o.know.plantSite && !o.know.plantGuess; });
+  var hasGuess = false, hasSure = false;
+  for(var i = 0; i < bots.length; i++){
+    var o = bots[i];
+    if(o.team === "CT" && o.alive && o.know){
+      if(o.know.plantGuess) hasGuess = true;
+      if(o.know.plantSite && !o.know.plantGuess) hasSure = true;
+    }
+  }
+  return hasGuess && !hasSure;
 }
 // (00_PLAN, аудит 4.2, 05.11) CT «у сайта» — по длине пути с его высотой, а не по прямой: за стеной или на другом этаже по
 // прямой «рядом», а дойти — далеко; такой CT считался защитником, и на сайт не шли
@@ -33,7 +40,8 @@ function ctBrain(){
   // (Р3.2 команда) контекст мозга: общие для частей переменные (best, ct, cts, goOn, planted, planted0, res, secLeftCT)
   var K = {};
   K.ct = teamTac.CT;
-  K.cts = bots.filter(function(b){ return b.team==="CT" && b.alive; });
+  var ctsArr = []; for(var cti = 0; cti < bots.length; cti++){ if(bots[cti].team === "CT" && bots[cti].alive) ctsArr.push(bots[cti]); }
+  K.cts = ctsArr;
   // ---- колл по сайтам: раздел 11 (инфа) + раздел 13 (карта вероятностей) ----
   // ПОВОД для колла — только реальная инфа: вижу/слышу/граната/носитель бомбы/
   // погиб опорник и сайт пустой. А "сколько их там" и "держать ли ещё колл" —

@@ -84,17 +84,18 @@ function kfExpireTick(){
 }
 function renderFeed(){
   var el = document.getElementById("killfeed"); if(!el) return;
-  kfExpireTick._s = killfeed.map(kfStage).join("");
-  var shown = HUD_KF_SHOWN, keys = new Set(), seen = new Set();
-  el.innerHTML = killfeed.filter(function(k){
-    if(kfStage(k) >= 2) return false;
+  var sig = "";
+  for(var si = 0; si < killfeed.length; si++) sig += kfStage(killfeed[si]);
+  kfExpireTick._s = sig;
+  var shown = HUD_KF_SHOWN, keys = new Set(), seen = new Set(), html = "";
+  for(var ki = 0; ki < killfeed.length; ki++){
+    var k = killfeed[ki], st = kfStage(k);
+    if(st >= 2) continue;
     var key = showEventKey(k);
-    if(seen.has(key)) return false;
+    if(seen.has(key)) continue;
     seen.add(key);
-    return true;
-  }).map(function(k){
-    var key = showEventKey(k), enter = shown.has(key) ? "" : " in", old = kfStage(k) === 1 ? " old" : "";
     keys.add(key);
+    var enter = shown.has(key) ? "" : " in", old = st === 1 ? " old" : "";
     if(k.kind === "kill"){
       var W = WEAPONS[k.w], wn = W ? W.name : (k.w === "INC" ? "зажигательная" : k.w === "MOLOTOV" ? "молотов" : k.w === "KNIFE" ? "нож" : k.w === "C4" ? "бомба" : k.w);
       var wkey = k.w === "KNIFE" && k.attTeam === "T" ? "KNIFE_T" : k.w;
@@ -102,11 +103,17 @@ function renderFeed(){
       if(k.as) h += (k.asFlash ? kfSvg("flash", "md fl", KF_MOD_T.flash) : '<span class="pl">+</span>')+'<span class="'+(k.asTeam || k.attTeam).toLowerCase()+' as">'+esc(k.as)+'</span>';
       if(k.blind) h += kfSvg("blind", "md", KF_MOD_T.blind);
       h += kfSvg(wkey, "wp", wn) || '<span class="w">'+esc(wn)+'</span>';
-      ["inair","noscope","smoke","wall","hs"].forEach(function(m){ if(k[m]) h += kfSvg(m, "md", KF_MOD_T[m]); });
-      return '<div class="kf'+enter+old+(k.tk && !k.suicide ? ' tk" title="убил своего' : '')+'">'+h+'<span class="'+k.vicTeam.toLowerCase()+'">'+esc(k.vic)+'</span></div>';
+      if(k.inair) h += kfSvg("inair", "md", KF_MOD_T.inair);
+      if(k.noscope) h += kfSvg("noscope", "md", KF_MOD_T.noscope);
+      if(k.smoke) h += kfSvg("smoke", "md", KF_MOD_T.smoke);
+      if(k.wall) h += kfSvg("wall", "md", KF_MOD_T.wall);
+      if(k.hs) h += kfSvg("hs", "md", KF_MOD_T.hs);
+      html += '<div class="kf'+enter+old+(k.tk && !k.suicide ? ' tk" title="убил своего' : '')+'">'+h+'<span class="'+k.vicTeam.toLowerCase()+'">'+esc(k.vic)+'</span></div>';
+    } else {
+      html += '<div class="kf ev '+k.kind+enter+old+'">'+esc(k.text)+'</div>';
     }
-    return '<div class="kf ev '+k.kind+enter+old+'">'+esc(k.text)+'</div>';
-  }).join("");
+  }
+  if(el._html !== html){ el._html = html; el.innerHTML = html; }
   HUD_KF_SHOWN = keys;
 }
 var bannerTimer = null;

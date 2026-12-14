@@ -39,7 +39,8 @@ function tBrain(){
   // ---- мид наш: сняли мидера CT → двое идут через мид на сторону CT (набор карты: tactics.plays.midTake;
   // на Ancient — через Red Room) и заходят на наш сайт оттуда, пока остальные — с обычной стороны ----
   tBrainMidTake(K);
-  K.ts = bots.filter(function(b){ return b.team==="T" && b.alive; });
+  var tsArr = []; for(var bi0 = 0; bi0 < bots.length; bi0++){ if(bots[bi0].team === "T" && bots[bi0].alive) tsArr.push(bots[bi0]); }
+  K.ts = tsArr;
   if(typeof teamInitiativeTick === "function") teamInitiativeTick("T", K);
   // пост "плант" у того, кто уже не носитель (поставил, отдал бомбу) — снять,
   // иначе стоял на точке планта (игроки из захода с другой стороны не получают
@@ -90,7 +91,8 @@ function tBrain(){
   var stageOpt = function(k){ return {rMax:200, minGap:50, hideFrom:[SITES[k], GEO[k].anchor], see:[GEO[k].tEntry], avoidNades: tDeathSpots()}; };
   K.midOpt = {team: "T", rMax:130, minGap:50, see:[GEO.tMidLook], hideFrom:[GEO.ctMid].filter(Boolean)};
   if(typeof routeContactWindow === "function" && GEO.tMid && GEO.ctMid){
-    var midBot0 = bots.filter(function(b){ return b.team === "T" && b.alive && (b.tRole === "support" || b.tRole === "awp"); })[0];
+    var midBot0 = null;
+    for(var mbi = 0; mbi < bots.length; mbi++){ var mb = bots[mbi]; if(mb.team === "T" && mb.alive && (mb.tRole === "support" || mb.tRole === "awp")){ midBot0 = mb; break; } }
     if(midBot0){
       var cwMid = routeContactWindow(midBot0, GEO.tMid, "CT");
       if(cwMid && (cwMid.windowClosed || cwMid.arriveAt > cwMid.foeP50 + 1.0)){
@@ -120,7 +122,8 @@ function tBrain(){
 // часть tBrain (Р3.2 команда, разрезание в прежнем порядке) — операторы строк 31–91 исходного tBrain; true — выйти из мозга
 function tBrainExecGo(K){
   if(K.tt.saving && bomb.state !== "planted"){
-    K.tsS = bots.filter(function(b){ return b.team === "T" && b.alive; }), K.sitS = K.tsS.length+"v"+aliveCount("CT");
+    var tsSArr = []; for(var si0 = 0; si0 < bots.length; si0++){ if(bots[si0].team === "T" && bots[si0].alive) tsSArr.push(bots[si0]); }
+    K.tsS = tsSArr; K.sitS = K.tsS.length+"v"+aliveCount("CT");
     // (00_PLAN п.10, ответ 6А) и когда появился реальный плант (tPlantChance, save-retake): сейв снят, при том же раскладе в этом раунде не включается
     K.plantGo = tPlantChance(K.tsS, K.secLeft);
     if(!K.plantGo && (K.sitS === K.tt.saveSit || tSaveWant(K.tsS, K.tsS.length, aliveCount("CT"), K.secLeft, K.site))){ K.tt.saveSit = K.sitS; tSaveHold(); return true; }
@@ -139,9 +142,15 @@ function tBrainExecGo(K){
     var lateGrace = K.secLeft < 35 || tick - K.tt.execTick > 3*TICK_HZ;
     var goNow = lateGrace;
     if(!goNow){
-      var atk = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole !== "lurker" && !(b._midFlank && b._midFlank.round === roundNum && (!b._midFlank.site || b._midFlank.site === K.tt.site)); });
-      var staged = atk.filter(function(b){ return b.atPost; }).length;
-      var need = Math.max(1, Math.ceil(atk.length * 0.7));
+      var atkN = 0, staged = 0;
+      for(var ai0 = 0; ai0 < bots.length; ai0++){
+        var ab = bots[ai0];
+        if(ab.team === "T" && ab.alive && ab.tRole !== "lurker" && !(ab._midFlank && ab._midFlank.round === roundNum && (!ab._midFlank.site || ab._midFlank.site === K.tt.site))){
+          atkN++;
+          if(ab.atPost) staged++;
+        }
+      }
+      var need = Math.max(1, Math.ceil(atkN * 0.7));
       goNow = staged >= need;
       if(!goNow && !K.tt._waitLog){ K.tt._waitLog = true; logEvent("T: ждём — не все на точках выхода"); }
     }
@@ -202,7 +211,7 @@ function tBrainSiteSwitch(K){
     var eO = intelEstimate("T", SITES[K.other].x, SITES[K.other].y, 400, 6*TICK_HZ);
     there = Math.max(there, eO.n + 1.2*intelDeathsNear("T", SITES[K.other].x, SITES[K.other].y, 550, 10*TICK_HZ));
     if(siteAssess("T", K.other).level !== "empty") there = Math.max(there, 1.2);
-    var aliveT = bots.filter(function(b){ return b.team==="T" && b.alive; }).length;
+    var aliveT = aliveCount("T");
     // обычная защита сайта — 1-2 CT; перепривязка только на явный перегруз (3+)
     // или когда на выходе уже теряем людей
     var deathsHere = intelDeathsNear("T", SITES[K.tt.site].x, SITES[K.tt.site].y, 550, 10*TICK_HZ);

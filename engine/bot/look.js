@@ -26,7 +26,7 @@ function lookCands0(b, W){
   var atHold = !moving && b.post && b.post.look && DM.hypot(b.post.x-b.x, b.post.y-b.y) < 160;
   var postA = (b.post && b.post.look && !(taskProp(b.post.tag, "saveTask"))) ? DM.atan2(b.post.look.y-(b.post.y||b.y), b.post.look.x-(b.post.x||b.x)) : null;
   var isPairPost = !!(b.post && /^(probePair|tradeR)/.test(String(b.post.tag)) && postA !== null);
-  var mates = bots.filter(function(o){ return o !== b && o.alive && o.team === team; });
+  var mates = []; for(var mi0 = 0; mi0 < bots.length; mi0++){ var mo0 = bots[mi0]; if(mo0 !== b && mo0.alive && mo0.team === team) mates.push(mo0); }
   // (отметка владельца 18.11, м5 р2 т8883, CT3: «зачем стал отворачиваться от врагов» — отходил от известных врагов за укрытие, и «по ходу» /
   // «близко» дали первое место выходу у себя за спиной) отходит от известных врагов (знание команды ≤ BACK_KNOW с, ход от них дальше 115°) —
   // пятится лицом к ним, как живой игрок: «по ходу» и «за спиной» считаются от направления на врагов, а не от хода
@@ -75,7 +75,7 @@ function lookCands0(b, W){
     var BLr = kvLast(team), lkBest = null, lkAge = 1e9;
     for(var eidr in BLr){ var lr = BLr[eidr]; if(!lr || tick - lr.tick > 8*TICK_HZ || tick - lr.tick >= lkAge) continue;
       if(bzOf(lr.x, lr.y) !== j) continue;
-      var er = bots.filter(function(o){ return o.id === eidr; })[0]; if(!er || !er.alive) continue;
+      var er = null; for(var eri = 0; eri < bots.length; eri++){ if(bots[eri].id === eidr){ er = bots[eri]; break; } } if(!er || !er.alive) continue;
       lkBest = lr; lkAge = tick - lr.tick; }
     // Если враг обнаружен не в самой зоне j, а в соседней к ней зоне nn (напр., Underpath → B Short), привязываем фокус к порталу входа
     if(!lkBest && BZ.nbr[j] && BZ.nbr[j].length){
@@ -83,7 +83,7 @@ function lookCands0(b, W){
       for(var eidn in BLr){ var lrn = BLr[eidn]; if(!lrn || tick - lrn.tick > 5*TICK_HZ || tick - lrn.tick >= adjAge) continue;
         var jn = bzOf(lrn.x, lrn.y);
         if(jn >= 0 && jn !== j && BZ.nbr[j].indexOf(jn) >= 0){
-          var ern = bots.filter(function(o){ return o.id === eidn; })[0]; if(!ern || !ern.alive) continue;
+          var ern = null; for(var eni = 0; eni < bots.length; eni++){ if(bots[eni].id === eidn){ ern = bots[eni]; break; } } if(!ern || !ern.alive) continue;
           ref = (BZ.portal && BZ.portal[j] && BZ.portal[j][jn]) || {x:lrn.x, y:lrn.y, z:lrn.z};
           adjAge = tick - lrn.tick;
         }
@@ -347,7 +347,7 @@ function lookMateAhead(b, mates, j, c, d, za, F, p){
 function knownWayLook(b){
   var BL = kvLast(b.team), best = null;
   for(var id in BL){ var l = BL[id]; if(!l) continue; var age = (tick - l.tick)/TICK_HZ; if(age > KNOWN_SEC) continue;
-    var e = bots.filter(function(o){ return o.id === id; })[0]; if(!e || !e.alive) continue;   // жив — видно по табло
+    var e = null; for(var ei0 = 0; ei0 < bots.length; ei0++){ if(bots[ei0].id === id){ e = bots[ei0]; break; } } if(!e || !e.alive) continue;   // жив — видно по табло
     var rank = age + DM.hypot(l.x - b.x, l.y - b.y) / 900;
     if(!best || rank < best.rank) best = {id:id, x:l.x, y:l.y, z:l.z, age:age, rank:rank}; }
   if(!best || DM.hypot(best.x-b.x, best.y-b.y) < 120) return null;
@@ -411,7 +411,7 @@ function lookPlan(team){
   }
   var W = PORTAL_W[team];
   var maxAge = urgentPlan ? 2 : LOOK.planTicks;
-  var list = bots.filter(function(b){ return b.alive && b.team === team && !b._sawEnemy; });
+  var list = []; for(var li0 = 0; li0 < bots.length; li0++){ var lb0 = bots[li0]; if(lb0.alive && lb0.team === team && !lb0._sawEnemy) list.push(lb0); }
   list.forEach(function(b){
     var rec = lpSt.raw[b.id];
     var rawC = (rec && rec.rk === rk && (tick - rec.t) <= maxAge) ? rec.raw : null;

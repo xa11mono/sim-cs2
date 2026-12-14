@@ -43,6 +43,7 @@ function d3Frame(opt){
     D3.fpP = null; D3.workerPose = null;
   }
   D3.timeline = {match: matchNum, round: roundNum, tick: tick};
+  if(D3.shadowJob && typeof d3ShadowStep === "function") d3ShadowStep(6);
 
   var gl = D3.gl, c = gl.canvas, r = c.getBoundingClientRect();
   var Q = D3.QUALS[D3.qual] || D3.QUALS.balanced;
@@ -329,7 +330,7 @@ function d3Frame(opt){
   var finActive = !!(D3.finOn && !D3.origOnly && D3.finish && D3.finish.chunks.length);
   var Vvis = D3.visual;
   if(Vvis && Vvis.chunks.length){
-    if(D3.shadow && (D3.shadowRoofs !== showRoofs || D3.shadowFinKey !== d3FinishShadowKey())) d3BuildShadow(showRoofs);
+    if((D3.shadow || D3.shadowJob) && (D3.shadowRoofs !== showRoofs || D3.shadowFinKey !== d3FinishShadowKey())) d3BuildShadow(showRoofs);
     var pVis = D3.pVis;
     gl.useProgram(pVis.p);
     gl.uniformMatrix4fv(pVis.u.uVP, false, VP);

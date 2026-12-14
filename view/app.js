@@ -320,6 +320,10 @@ function wkMsg(d){
   }
   if(d.enc != null) WK_STAT.lastEnc = d.enc;
   WK.F = d.F; WK.busy = false;
+  if(!WK.hand && !WK.resync && typeof paused !== "undefined" && !paused && !(typeof rpHold === "function" && rpHold()) && WK.pend >= TICK_MS){
+    wkApplyFrame();
+    wkPump();
+  }
 }
 // (Р5.2) замер передачи кадров: байт на кадр, мс упаковки (Worker), распаковки и применения (страница); длинная задача по вине передачи —
 // распаковка + применение одного кадра дольше 50 мс (порог Long Tasks API)
@@ -365,18 +369,61 @@ function wkApplyFrame(){
   wkStatApply(performance.now() - t0);
   return true;
 }
+function wkPump(){
+  if(!WK.on || WK.hand || WK.busy || WK.resync || (typeof paused !== "undefined" && paused) || (typeof rpHold === "function" && rpHold()) || WK.pend < TICK_MS) return;
+  var batch = Math.min(WK.pend, FRAME_CATCHUP_MS);
+  WK.pend -= batch; WK.fresh = false;
+  var _cld = typeof chkLookDbg !== "undefined" ? chkLookDbg : document.getElementById("chkLookDbg");
+  wkSend({cmd: "adv", ms: batch, now: nowTs, ldbg: !!(_cld && _cld.checked), sel: typeof plSelected !== "undefined" ? plSelected : null});
+}
+function wk2dPose(bot){
+  if(!WK.on || (typeof paused !== "undefined" && paused) || (typeof RP !== "undefined" && RP.on) || !bot || !bot.alive) return null;
+  var st = WK._pose;
+  if(!st || st.match !== matchNum || st.round !== roundNum || tick < st.tick){
+    st = WK._pose = {match: matchNum, round: roundNum, tick: tick, bots: {}};
+  }
+  st.tick = tick;
+  var vf = bot._visFacing !== undefined ? bot._visFacing : bot.facing;
+  var px = bot.x, py = bot.y;
+  var entry = st.bots[bot.id];
+  var out = WK._poseOut || (WK._poseOut = {rx: 0, ry: 0, rf: 0});
+  if(!entry || tick < entry.tick || tick - entry.tick > FRAME_CATCHUP_MS / TICK_MS){
+    st.bots[bot.id] = {tick: tick, since: nowTs, duration: 0, fx: px, fy: py, ff: vf, tx: px, ty: py, tf: vf};
+    out.rx = px; out.ry = py; out.rf = vf;
+    return out;
+  }
+  var t = entry.duration ? Math.min(1, Math.max(0, (nowTs - entry.since) / entry.duration)) : 1;
+  var cx = entry.fx + (entry.tx - entry.fx) * t;
+  var cy = entry.fy + (entry.ty - entry.fy) * t;
+  var cf = entry.ff + DM.wrapPi(entry.tf - entry.ff) * t;
+  if(tick === entry.tick){
+    out.rx = cx; out.ry = cy; out.rf = cf;
+    return out;
+  }
+  if(Math.hypot(px - cx, py - cy) > 120){
+    st.bots[bot.id] = {tick: tick, since: nowTs, duration: 0, fx: px, fy: py, ff: vf, tx: px, ty: py, tf: vf};
+    out.rx = px; out.ry = py; out.rf = vf;
+    return out;
+  }
+  var stepTicks = tick - entry.tick, span = stepTicks * TICK_MS, frac = 1 - TICK_MS / span;
+  var nx = cx + (px - cx) * frac;
+  var ny = cy + (py - cy) * frac;
+  var nf = cf + DM.wrapPi(vf - cf) * frac;
+  var dtArr = nowTs - entry.since;
+  var dur = stepTicks === 1 && dtArr > TICK_MS && dtArr < TICK_MS * 2.2 ? (TICK_MS * 0.5 + dtArr * 0.5) : TICK_MS;
+  entry.tick = tick; entry.since = nowTs; entry.duration = dur;
+  entry.fx = nx; entry.fy = ny; entry.ff = nf;
+  entry.tx = px; entry.ty = py; entry.tf = vf;
+  out.rx = nx; out.ry = ny; out.rf = nf;
+  return out;
+}
 function wkFrame(ms){
   if(WK.hand) return;
   wkApplyFrame();
   // Ограничиваем долг FRAME_CATCHUP_MS (как в main-thread) и шлём в Worker только при >= 1 тика,
   // чтобы на 200 FPS не копить многосекундный catch-up и не гонять пустые 0-тиковые пакеты.
   WK.pend = Math.min(WK.pend + ms, FRAME_CATCHUP_MS);
-  if(ms>0 && !WK.busy && !WK.resync && WK.pend >= TICK_MS){
-    var batch = Math.min(WK.pend, FRAME_CATCHUP_MS);
-    WK.pend -= batch; WK.fresh = false;
-    var _cld = typeof chkLookDbg !== "undefined" ? chkLookDbg : document.getElementById("chkLookDbg");
-    wkSend({cmd: "adv", ms: batch, now: nowTs, ldbg: !!(_cld && _cld.checked), sel: typeof plSelected !== "undefined" ? plSelected : null});
-  }
+  if(ms > 0) wkPump();
 }
 // симуляция — на страницу: снимок Worker (и снимки перемотки) → страница; then — когда страница уже ведёт игру
 function wkToPage(then, why){

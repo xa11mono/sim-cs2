@@ -58,12 +58,18 @@ var NAV_ID = null;
 function navArea(id){ if(id == null) return null; if(!NAV_ID || NAV_ID.src !== NAVAREAS){ NAV_ID = {src: NAVAREAS, m: {}}; NAVAREAS.forEach(function(a){ NAV_ID.m[a.id] = a; }); } return NAV_ID.m[id] || null; }
 // (v333) участок навмеша под точкой на уровне lvl (±JUMP_UP; в 12 ед. от края — тоже свой пол: щели навмеша, Ladder Room над Underpass)
 function navAtLevel(x, y, lvl){
-  if(!NAV_GRID) navGridBuild();
+  var hasFast = typeof navGridAt === "function";
+  if(!hasFast && !NAV_GRID) navGridBuild();
   var best = null, bd = Infinity;
-  [[0,0],[6,0],[-6,0],[0,6],[0,-6],[12,0],[-12,0],[0,12],[0,-12]].forEach(function(o){ if(best && (o[0] || o[1])) return;
-    var L = NAV_GRID[Math.floor((x+o[0])/NAV_GRID_C)+","+Math.floor((y+o[1])/NAV_GRID_C)] || [];
-    for(var i=0;i<L.length;i++){ var a = NAVAREAS[L[i]]; if(NAV_BLOCKED[a.id] || Math.abs(a.z - lvl) > JUMP_UP || !pointInPoly(x+o[0], y+o[1], a.points)) continue;
-      var d = Math.abs(a.z - lvl); if(d < bd){ bd = d; best = a; } } });
+  for(var oi = 0; oi < 9; oi++){
+    if(best && oi > 0) break;
+    var ox = oi === 1 ? 6 : oi === 2 ? -6 : oi === 5 ? 12 : oi === 6 ? -12 : 0;
+    var oy = oi === 3 ? 6 : oi === 4 ? -6 : oi === 7 ? 12 : oi === 8 ? -12 : 0;
+    var px = x + ox, py = y + oy;
+    var L = (hasFast ? navGridAt(px, py) : NAV_GRID[Math.floor(px/NAV_GRID_C)+","+Math.floor(py/NAV_GRID_C)]) || [];
+    for(var i=0;i<L.length;i++){ var a = NAVAREAS[L[i]]; if(NAV_BLOCKED[a.id] || Math.abs(a.z - lvl) > JUMP_UP || !pointInPoly(px, py, a.points)) continue;
+      var d = Math.abs(a.z - lvl); if(d < bd){ bd = d; best = a; } }
+  }
   return best;
 }
 function navLinked2(a, b){   // связь в сторону движения напрямую или через один участок (мелкие ступени за тик)
@@ -418,11 +424,12 @@ function navStepDz(a1, a2, x, y){ return navFloorZ(a2, x, y) - navFloorZ(a1, x, 
 // (v336) участок навмеша под точкой или в tol ед. карты от неё (любой этаж; заблокированные внутри стен — нет)
 var NAV_NEAR_DIRS = [[1,0],[-1,0],[0,1],[0,-1],[0.7,0.7],[-0.7,0.7],[0.7,-0.7],[-0.7,-0.7]];
 function navFloorNear(x, y, tol, pred){
-  if(!NAV_GRID) navGridBuild();
+  var hasFast = typeof navGridAt === "function";
+  if(!hasFast && !NAV_GRID) navGridBuild();
   for(var r=0; r<=tol; r += Math.max(1, tol/3)){
-    var D = r ? NAV_NEAR_DIRS : [[0,0]];
-    for(var k=0;k<D.length;k++){ var px = x+D[k][0]*r, py = y+D[k][1]*r;
-      var L = NAV_GRID[Math.floor(px/NAV_GRID_C)+","+Math.floor(py/NAV_GRID_C)]; if(!L) continue;
+    var kn = r ? NAV_NEAR_DIRS.length : 1;
+    for(var k=0;k<kn;k++){ var px = r ? x+NAV_NEAR_DIRS[k][0]*r : x, py = r ? y+NAV_NEAR_DIRS[k][1]*r : y;
+      var L = hasFast ? navGridAt(px, py) : NAV_GRID[Math.floor(px/NAV_GRID_C)+","+Math.floor(py/NAV_GRID_C)]; if(!L) continue;
       for(var i=0;i<L.length;i++){ var a = NAVAREAS[L[i]]; if(NAV_BLOCKED[a.id] || (pred && !pred(a)) || !pointInPoly(px, py, a.points)) continue; return a; } }
     if(!tol) break;
   }
@@ -448,11 +455,12 @@ function navSegOnLevel(x0, y0, z0, x1, y1, z1){
 }
 // ближайший по высоте участок в tol от точки (для щели между участками: высота и участок не «замерзают»)
 function navNearestZ(x, y, tol, z){
-  if(!NAV_GRID) navGridBuild();
+  var hasFast = typeof navGridAt === "function";
+  if(!hasFast && !NAV_GRID) navGridBuild();
   var best = null, bd = Infinity;
   for(var r=0; r<=tol; r += Math.max(1, tol/3)){
-    var D = r ? NAV_NEAR_DIRS : [[0,0]];
-    for(var k=0;k<D.length;k++){ var px = x+D[k][0]*r, py = y+D[k][1]*r, L = NAV_GRID[Math.floor(px/NAV_GRID_C)+","+Math.floor(py/NAV_GRID_C)]; if(!L) continue;
+    var kn = r ? NAV_NEAR_DIRS.length : 1;
+    for(var k=0;k<kn;k++){ var px = r ? x+NAV_NEAR_DIRS[k][0]*r : x, py = r ? y+NAV_NEAR_DIRS[k][1]*r : y, L = hasFast ? navGridAt(px, py) : NAV_GRID[Math.floor(px/NAV_GRID_C)+","+Math.floor(py/NAV_GRID_C)]; if(!L) continue;
       for(var i=0;i<L.length;i++){ var a = NAVAREAS[L[i]]; if(NAV_BLOCKED[a.id] || !pointInPoly(px, py, a.points)) continue; var d = z == null ? 0 : Math.abs(a.z - z); if(d < bd){ bd = d; best = a; } } }
     if(best || !tol) break;
   }
@@ -481,11 +489,12 @@ function navOnFloor(x, y, b, cur, strict){
 // (navNearestFall: шагнул с края — падает), выше — только если ниже ничего нет (раньше — ближайший по высоте: стопка +62 «ближе»,
 // чем пол −67). Дальше — как было (v323–v353): чужой этаж без связи навмеша — остаётся на своём, прыжок / приземление — звук.
 function navNearestFall(x, y, tol, z){
-  if(!NAV_GRID) navGridBuild();
+  var hasFast = typeof navGridAt === "function";
+  if(!hasFast && !NAV_GRID) navGridBuild();
   var best = null, bs = -Infinity;
   for(var r=0; r<=tol; r += Math.max(1, tol/3)){
-    var D = r ? NAV_NEAR_DIRS : [[0,0]];
-    for(var k=0;k<D.length;k++){ var px = x+D[k][0]*r, py = y+D[k][1]*r, L = NAV_GRID[Math.floor(px/NAV_GRID_C)+","+Math.floor(py/NAV_GRID_C)]; if(!L) continue;
+    var kn = r ? NAV_NEAR_DIRS.length : 1;
+    for(var k=0;k<kn;k++){ var px = r ? x+NAV_NEAR_DIRS[k][0]*r : x, py = r ? y+NAV_NEAR_DIRS[k][1]*r : y, L = hasFast ? navGridAt(px, py) : NAV_GRID[Math.floor(px/NAV_GRID_C)+","+Math.floor(py/NAV_GRID_C)]; if(!L) continue;
       for(var i=0;i<L.length;i++){ var a = NAVAREAS[L[i]]; if(NAV_BLOCKED[a.id] || !pointInPoly(px, py, a.points)) continue;
         // счёт: пол на своей высоте или ниже (до ступеньки 18 выше) — чем выше, тем лучше; выше ступеньки — хуже любого нижнего
         var s = z == null ? 0 : (a.z <= z + 18 ? a.z : -1e6 - (a.z - z)); if(s > bs){ bs = s; best = a; } } }

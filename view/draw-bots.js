@@ -2,8 +2,9 @@
 function drawBots(K){
   bots.forEach(function(bot){
     if(!bot.alive) return;
-    var rx = bot.px + (bot.x-bot.px)*K.alpha;
-    var ry = bot.py + (bot.y-bot.py)*K.alpha;
+    var _wp = (typeof wk2dPose === "function") ? wk2dPose(bot) : null;
+    var rx = _wp ? _wp.rx : (bot.px + (bot.x-bot.px)*K.alpha);
+    var ry = _wp ? _wp.ry : (bot.py + (bot.y-bot.py)*K.alpha);
     var r = (bot.crouching ? 6.2 : 7)/view.scale; // сидя — чуть меньше (v161: кружки меньше, не закрывают мелкие укрытия)
     if(bot._idle && false){
       var br = r;
@@ -50,7 +51,7 @@ function drawBots(K){
     // кружке (DESIGN.md, «Маркер игрока»): ослеплён — белеет, в дыму — серый и полупрозрачный. Было: белый круг вокруг (r + 4)
     var blindK = tick < bot.blindUntil ? Math.min(1, (bot.blindUntil - tick)/64*0.5) : 0;
     var smokeIn = smokes.some(function(sm){ var sr = smokeRadiusNow(sm); return sr > 8 && areaHas(sm, sr, bot.x, bot.y); });
-    var vf = bot._visFacing !== undefined ? bot._visFacing : bot.facing;
+    var vf = _wp ? _wp.rf : (bot._visFacing !== undefined ? bot._visFacing : bot.facing);
     ctx.beginPath();
     if(vf !== undefined){
       var hw = 0.95, tipR = r*1.85;

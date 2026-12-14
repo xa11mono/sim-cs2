@@ -1,0 +1,208 @@
+{
+  "schema": "v654-ppsmoke-audit-v1",
+  "generatedAt": "2026-12-14T13:41:01.873Z",
+  "runs": [
+    {
+      "map": "mirage",
+      "seed": 100,
+      "maxTicks": 120000,
+      "executedTicks": 120000,
+      "rounds": 16,
+      "tBrainCalls": 94080,
+      "tBrainMs": 99984.67,
+      "ppImprovCalls": 16648,
+      "ppImprovMs": 5987.52,
+      "ppFeasCalls": 1126,
+      "ppFeasMs": 5825.34,
+      "ppFeasShareOfTBrainPct": 5.826,
+      "ppFeasTrue": 164,
+      "ppFeasFalse": 962,
+      "ppFeasCutExit": 0,
+      "ppSolveCalls": 1098,
+      "ppSolveMs": 5759.65,
+      "declinedTotal": 962,
+      "uniqueCoarse": 80,
+      "exactRepeatCalls": 174,
+      "exactRepeatSharePct": 15.45,
+      "exactRepeatDeclinedCalls": 37,
+      "exactRepeatDeclinedSharePct": 3.85,
+      "nadeCutTicks": 10,
+      "nadeCutInPpTick": 0,
+      "otherNadeBlockedByPpCut": 0,
+      "sampleExactRepeats": [
+        {
+          "tick": 3454,
+          "round": 1,
+          "bot": "T2",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 3594,
+          "round": 1,
+          "bot": "T2",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 3601,
+          "round": 1,
+          "bot": "T2",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 3603,
+          "round": 1,
+          "bot": "T2",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 3606,
+          "round": 1,
+          "bot": "T2",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 3609,
+          "round": 1,
+          "bot": "T2",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 3613,
+          "round": 1,
+          "bot": "T2",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 4158,
+          "round": 1,
+          "bot": "T2",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 4575,
+          "round": 1,
+          "bot": "T2",
+          "res": true,
+          "cut": false
+        },
+        {
+          "tick": 110902,
+          "round": 15,
+          "bot": "T1",
+          "res": true,
+          "cut": false
+        }
+      ],
+      "wallMs": 501789
+    },
+    {
+      "map": "ancient",
+      "seed": 120,
+      "maxTicks": 120000,
+      "executedTicks": 120000,
+      "rounds": 17,
+      "tBrainCalls": 96638,
+      "tBrainMs": 84010.43,
+      "ppImprovCalls": 13378,
+      "ppImprovMs": 13396.07,
+      "ppFeasCalls": 2089,
+      "ppFeasMs": 13225.61,
+      "ppFeasShareOfTBrainPct": 15.743,
+      "ppFeasTrue": 92,
+      "ppFeasFalse": 1997,
+      "ppFeasCutExit": 0,
+      "ppSolveCalls": 1648,
+      "ppSolveMs": 13151.04,
+      "declinedTotal": 1997,
+      "uniqueCoarse": 94,
+      "exactRepeatCalls": 1140,
+      "exactRepeatSharePct": 54.57,
+      "exactRepeatDeclinedCalls": 1138,
+      "exactRepeatDeclinedSharePct": 56.99,
+      "nadeCutTicks": 1,
+      "nadeCutInPpTick": 0,
+      "otherNadeBlockedByPpCut": 0,
+      "sampleExactRepeats": [
+        {
+          "tick": 13921,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 13969,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 14017,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 14065,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 14113,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 14114,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 14115,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 14116,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 14117,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        },
+        {
+          "tick": 14118,
+          "round": 2,
+          "bot": "T0",
+          "res": false,
+          "cut": false
+        }
+      ],
+      "wallMs": 391049
+    }
+  ]
+}

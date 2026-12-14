@@ -8,6 +8,7 @@
 "use strict";
 const fs = require("node:fs");
 const path = require("node:path");
+const crypto = require("node:crypto");
 const { performance } = require("node:perf_hooks");
 const { load } = require("../node/core_run.js");
 
@@ -18,20 +19,25 @@ function parseArgs(argv) {
     maps: ["mirage", "ancient"],
     seed: 120,
     ticks: 18000,
+    repeats: 1,
     diag: "both", // normal | diag | both
     out: path.join(ROOT, "rebuild", "v654-audit", "PERF_BASELINE_DONE009.json"),
+    fpOut: null,
     includeCheckpoint: true,
     withPeriodicSnapshot: false
   };
+  const readVal = (i, prefix) => argv[i].startsWith(prefix + "=") ? argv[i].slice(prefix.length + 1) : argv[i + 1];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--map" && argv[i + 1]) {
-      const m = argv[++i];
+    if (a === "--map" || a.startsWith("--map=")) {
+      const m = a.includes("=") ? a.slice(6) : argv[++i];
       out.maps = m === "both" ? ["mirage", "ancient"] : [m];
-    } else if (a === "--seed" && argv[i + 1]) out.seed = +argv[++i] || 120;
-    else if (a === "--ticks" && argv[i + 1]) out.ticks = +argv[++i] || 18000;
-    else if (a === "--diag" && argv[i + 1]) out.diag = argv[++i];
-    else if (a === "--out" && argv[i + 1]) out.out = path.resolve(ROOT, argv[++i]);
+    } else if (a === "--seed" || a.startsWith("--seed=")) out.seed = +(a.includes("=") ? a.slice(7) : argv[++i]) || 120;
+    else if (a === "--ticks" || a.startsWith("--ticks=")) out.ticks = +(a.includes("=") ? a.slice(8) : argv[++i]) || 18000;
+    else if (a === "--repeats" || a.startsWith("--repeats=")) out.repeats = Math.max(1, +(a.includes("=") ? a.slice(10) : argv[++i]) || 1);
+    else if (a === "--diag" || a.startsWith("--diag=")) out.diag = a.includes("=") ? a.slice(7) : argv[++i];
+    else if (a === "--out" || a.startsWith("--out=")) out.out = path.resolve(ROOT, a.includes("=") ? a.slice(6) : argv[++i]);
+    else if (a === "--fp-out" || a.startsWith("--fp-out=")) out.fpOut = path.resolve(ROOT, a.includes("=") ? a.slice(9) : argv[++i]);
     else if (a === "--no-cp") out.includeCheckpoint = false;
     else if (a === "--with-periodic-snapshot") out.withPeriodicSnapshot = true;
   }
@@ -68,8 +74,8 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
     }
 
     var P = {
-      sub: { beliefMs: 0, lookMs: 0, tBrainMs: 0, ctBrainMs: 0, stepBotMs: 0, cpMs: 0, snapMs: 0, frameMs: 0 },
-      calls: { pathPts: 0, buildWaypointPath: 0, hasLOS: 0, hasVision: 0, mkCheckpoint: 0, mkSnapshot: 0, frameMake: 0 },
+      sub: { beliefMs: 0, lookMs: 0, tBrainMs: 0, ctBrainMs: 0, stepBotMs: 0, cpMs: 0, snapMs: 0, frameMs: 0, nadeBrainsMs: 0, ppSmokeMs: 0, nadeSolveMs: 0 },
+      calls: { pathPts: 0, buildWaypointPath: 0, hasLOS: 0, hasVision: 0, mkCheckpoint: 0, mkSnapshot: 0, frameMake: 0, nadeBrains: 0, postplantSmokeFeasible: 0, nadeSolve: 0 },
       cur: { beliefMs: 0, lookMs: 0, tBrainMs: 0, ctBrainMs: 0, stepBotMs: 0, cpMs: 0, pathPts: 0, buildWaypointPath: 0, hasLOS: 0, hasVision: 0 }
     };
     globalThis.__PERF_NODE = P;
@@ -100,6 +106,9 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
     wrapT("tBrain", "tBrainMs", false);
     wrapT("ctBrain", "ctBrainMs", false);
     wrapT("stepBot", "stepBotMs", false);
+    wrapT("nadeBrains", "nadeBrainsMs", false);
+    wrapT("postplantSmokeFeasible", "ppSmokeMs", false);
+    wrapT("nadeSolve", "nadeSolveMs", false);
     wrapT("mkCheckpoint", "cpMs", false);
     wrapT("mkSnapshot", "snapMs", false);
     wrapT("frameMake", "frameMs", false);
@@ -112,6 +121,8 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
   if (!setupRes) throw new Error(`Failed setup for ${mapName}`);
 
   const dts = new Float64Array(ticks);
+  const freezeDts = [];
+  const liveDts = [];
   const topHeavy = [];
   const buckets = {
     mod4: { n: 0, sum: 0, max: 0 },
@@ -135,17 +146,19 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
     const res = ev(`(function(){
       var nowFn = globalThis.__perfNow;
       var P = globalThis.__PERF_NODE;
-      var arr = [], heavies = [], as20 = 0, st64 = 0;
+      var arr = [], fArr = [], lArr = [], heavies = [], as20 = 0, st64 = 0;
       for(var i = 0; i < ${nRun}; i++){
         P.cur.beliefMs = 0; P.cur.lookMs = 0; P.cur.tBrainMs = 0; P.cur.ctBrainMs = 0; P.cur.stepBotMs = 0; P.cur.cpMs = 0;
         P.cur.pathPts = 0; P.cur.buildWaypointPath = 0; P.cur.hasLOS = 0; P.cur.hasVision = 0;
-        var tkBefore = tick;
+        var tkBefore = tick, rsBefore = roundState;
         var t0 = nowFn();
         stepTick();
         if(${includeCheckpoint ? "true" : "false"} && typeof mkAfterTicks === "function") mkAfterTicks();
         if(${withPeriodicSnapshot ? "true" : "false"} && tkBefore % 640 === 0 && typeof mkSnapshot === "function") mkSnapshot();
         var dt = nowFn() - t0;
         arr.push(dt);
+        if(rsBefore === "freeze") fArr.push(dt);
+        else if(rsBefore === "live") lArr.push(dt);
         for(var bi = 0; bi < bots.length; bi++){
           var b = bots[bi];
           if(!b.alive) continue;
@@ -173,7 +186,7 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
         }
       }
       function topCheckMin(dt){ return dt >= 8; }
-      return { arr: arr, heavies: heavies, as20: as20, st64: st64 };
+      return { arr: arr, fArr: fArr, lArr: lArr, heavies: heavies, as20: as20, st64: st64 };
     })()`);
 
     for (let i = 0; i < res.arr.length; i++) {
@@ -197,6 +210,8 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
       if (idx % 4 === 0) addB(buckets.mod4);
       if (idx % 4 !== 0) addB(buckets.other);
     }
+    for (let i = 0; i < res.fArr.length; i++) freezeDts.push(res.fArr[i]);
+    for (let i = 0; i < res.lArr.length; i++) liveDts.push(res.lArr[i]);
     airStuck20 += res.as20;
     stuck64 += res.st64;
     for (const h of res.heavies) topHeavy.push(h);
@@ -205,23 +220,57 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
     }
   }
 
-  // Также замеряем frameMake x64 и mkSnapshot x8 на живом состоянии как эталон упаковки кадра (отдельно от цикла тиков)
+  // Также замеряем frameMake x64, mkSnapshot x8, байтовые размеры и fpState на живом состоянии
   const extraStats = ev(`(function(){
     var nowFn = globalThis.__perfNow;
     var P = globalThis.__PERF_NODE;
     var inLoopCalls = Object.assign({}, P.calls);
     var inLoopSubMs = Object.assign({}, P.sub);
     var fMs = 0, sMs = 0, benchFrame = 0, benchSnap = 0;
+    var frameBytes = 0, snapBytes = 0, frameTop = [], snapTop = [];
     if(typeof frameMake === "function"){
       var t0 = nowFn();
-      for(var i = 0; i < 64; i++){ frameMake(); benchFrame++; }
+      var fLast = null;
+      for(var i = 0; i < 64; i++){ fLast = frameMake(); benchFrame++; }
       fMs = (nowFn() - t0) / 64;
+      if(typeof mkPack === "function" && fLast){
+        var bm = typeof frameBotMap === "function" ? frameBotMap() : null;
+        frameBytes = mkPack(fLast, bm).length;
+        frameTop = frameList().map(function(e){
+          var k = e[0], v = e[1]();
+          if(k === "bots" && bm) v = v.map(function(b){ return bm.get(b) || b; });
+          return { k: k, bytes: (v === null || typeof v !== "object") ? String(v).length : mkPack(v, bm).length };
+        }).sort(function(a, c){ return c.bytes - a.bytes; }).slice(0, 12);
+      }
     }
     if(typeof mkSnapshot === "function"){
       var t1 = nowFn();
-      for(var j = 0; j < 8; j++){ mkSnapshot(); benchSnap++; }
+      var sLast = null;
+      for(var j = 0; j < 8; j++){ sLast = mkSnapshot(); benchSnap++; }
       sMs = (nowFn() - t1) / 8;
+      if(typeof mkPack === "function" && sLast){
+        snapBytes = mkPack(sLast).length;
+        snapTop = mkSnapList().map(function(e){
+          var k = e[0], v = e[1]();
+          return { k: k, bytes: (v === null || typeof v !== "object") ? String(v).length : mkPack(v).length };
+        }).sort(function(a, c){ return c.bytes - a.bytes; }).slice(0, 12);
+      }
     }
+    var fpState = {
+      tick: tick, roundNum: roundNum, roundState: roundState,
+      score: Object.assign({}, score),
+      bomb: bomb ? { st: bomb.state, site: bomb.site, x: Math.round(bomb.x * 100), y: Math.round(bomb.y * 100), z: Math.round((bomb.z || 0) * 100), car: bomb.carrier ? bomb.carrier.id : null, pt: bomb.plantTick || null } : null,
+      bots: bots.map(function(b){
+        return {
+          id: b.id, alive: b.alive, hp: b.hp, x: +b.x.toFixed(3), y: +b.y.toFixed(3), z: +((b.z || 0).toFixed(3)),
+          f: +((b.facing || 0).toFixed(5)), st: b.state, post: b.post ? b.post.tag : null,
+          nt: b.nadeTask ? (b.nadeTask.type + ":" + (b.nadeTask.goal || "") + ":" + (b.nadeTask.exu || "")) : null,
+          m: b.money, w: b.weapon ? b.weapon.key : null, k: b.kills, d: b.deaths, n: b.nades
+        };
+      }),
+      tacT: teamTac && teamTac.T ? { s: teamTac.T.site, t: teamTac.T.tac && teamTac.T.tac.id, ph: teamTac.T.phase, ep: teamTac.T.planEpoch || 1 } : null,
+      tacCT: teamTac && teamTac.CT ? { sv: !!teamTac.CT.saving, d: teamTac.CT.defMode || null } : null
+    };
     return {
       frameMakeAvgMs: +fMs.toFixed(3),
       mkSnapshotAvgMs: +sMs.toFixed(3),
@@ -229,12 +278,17 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
       inLoopMkSnapshot: inLoopCalls.mkSnapshot || 0,
       benchFrameMake: benchFrame,
       benchMkSnapshot: benchSnap,
+      payloadBreakdown: { frameBytes: frameBytes, snapBytes: snapBytes, top12Frame: frameTop, top12Snap: snapTop },
+      fpState: fpState,
       subTotalsMs: {
         beliefMs: +inLoopSubMs.beliefMs.toFixed(2),
         lookMs: +inLoopSubMs.lookMs.toFixed(2),
         tBrainMs: +inLoopSubMs.tBrainMs.toFixed(2),
         ctBrainMs: +inLoopSubMs.ctBrainMs.toFixed(2),
         stepBotMs: +inLoopSubMs.stepBotMs.toFixed(2),
+        nadeBrainsMs: +inLoopSubMs.nadeBrainsMs.toFixed(2),
+        ppSmokeMs: +inLoopSubMs.ppSmokeMs.toFixed(2),
+        nadeSolveMs: +inLoopSubMs.nadeSolveMs.toFixed(2),
         cpMs: +inLoopSubMs.cpMs.toFixed(2),
         snapInLoopMs: +inLoopSubMs.snapMs.toFixed(2),
         snapBenchTotalMs: +((P.sub.snapMs || 0) - (inLoopSubMs.snapMs || 0)).toFixed(2)
@@ -256,6 +310,13 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
   for (const [k, b] of Object.entries(buckets)) {
     modSummary[k] = { count: b.n, avgMs: b.n ? round3(b.sum / b.n) : 0, maxMs: round3(b.max) };
   }
+  const statSlice = (arr) => {
+    if (!arr.length) return { n: 0, avgMs: 0, p95Ms: 0, p99Ms: 0, maxMs: 0 };
+    const s = arr.slice().sort((a, b) => a - b);
+    const sum = s.reduce((a, b) => a + b, 0);
+    return { n: s.length, avgMs: round3(sum / s.length), p95Ms: pct(s, 0.95), p99Ms: pct(s, 0.99), maxMs: round3(s[s.length - 1]) };
+  };
+  const fpHash = crypto.createHash("sha256").update(JSON.stringify(extraStats.fpState)).digest("hex");
 
   return {
     map: mapName,
@@ -263,6 +324,7 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
     ticks,
     mode: diagOn ? "diag" : "normal",
     includeCheckpoint,
+    fpHash,
     avgMs: round3(totalStepMs / ticks),
     p1Ms: round3(top1Sum / top1PctCount),
     p95Ms: pct(sorted, 0.95),
@@ -270,6 +332,7 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
     p999Ms: pct(sorted, 0.999),
     maxMs: round3(sorted[sorted.length - 1]),
     thresholds: { over16, over25, over33, over50, over100, over200 },
+    phasePerf: { freeze: statSlice(freezeDts), live: statSlice(liveDts) },
     modBuckets: modSummary,
     subTotalsMs: extraStats.subTotalsMs,
     calls: extraStats.calls,
@@ -280,7 +343,8 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
       inLoopFrameMake: extraStats.inLoopFrameMake,
       inLoopMkSnapshot: extraStats.inLoopMkSnapshot,
       benchFrameMake: extraStats.benchFrameMake,
-      benchMkSnapshot: extraStats.benchMkSnapshot
+      benchMkSnapshot: extraStats.benchMkSnapshot,
+      payloadBreakdown: extraStats.payloadBreakdown
     },
     memoryMB: {
       heapStart: +(memStart.heapUsed / (1024 * 1024)).toFixed(2),
@@ -294,29 +358,67 @@ function runCoreProfile(mapName, seed, ticks, diagOn, includeCheckpoint, withPer
   };
 }
 
+function medianNum(arr) {
+  if (!arr.length) return 0;
+  const s = arr.slice().sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : round3((s[m - 1] + s[m]) / 2);
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const modes = args.diag === "both" ? [false, true] : [args.diag === "diag"];
   const results = [];
-  for (const mapName of args.maps) {
-    for (const diagOn of modes) {
-      results.push(runCoreProfile(mapName, args.seed, args.ticks, diagOn, args.includeCheckpoint, args.withPeriodicSnapshot));
+  const repeats = [];
+  for (let rep = 1; rep <= args.repeats; rep++) {
+    for (const mapName of args.maps) {
+      for (const diagOn of modes) {
+        const r = runCoreProfile(mapName, args.seed, args.ticks, diagOn, args.includeCheckpoint, args.withPeriodicSnapshot);
+        r.repeat = rep;
+        repeats.push(r);
+        if (rep === 1) results.push(r);
+      }
     }
   }
+  const aggByKey = {};
+  for (const r of repeats) {
+    const key = `${r.map}:${r.mode}`;
+    if (!aggByKey[key]) aggByKey[key] = [];
+    aggByKey[key].push(r);
+  }
+  const medians = {};
+  for (const [k, list] of Object.entries(aggByKey)) {
+    const fpSet = Array.from(new Set(list.map(x => x.fpHash)));
+    medians[k] = {
+      runs: list.length,
+      fpConsistentAcrossRepeats: fpSet.length === 1,
+      fpHash: fpSet[0],
+      avgMs: medianNum(list.map(x => x.avgMs)),
+      p1Ms: medianNum(list.map(x => x.p1Ms)),
+      p95Ms: medianNum(list.map(x => x.p95Ms)),
+      p99Ms: medianNum(list.map(x => x.p99Ms)),
+      maxMs: medianNum(list.map(x => x.maxMs)),
+      frameMakeAvgMs: medianNum(list.map(x => x.serializationBench.frameMakeAvgMs)),
+      mkSnapshotAvgMs: medianNum(list.map(x => x.serializationBench.mkSnapshotAvgMs))
+    };
+  }
   const report = {
-    schema: "v654-node-perf-v1",
+    schema: "v654-node-perf-v2",
     generatedAt: new Date().toISOString(),
     nodeVersion: process.version,
     platform: process.platform,
     arch: process.arch,
     args,
-    results
+    medians,
+    results,
+    allRepeats: args.repeats > 1 ? repeats : undefined
   };
   fs.mkdirSync(path.dirname(args.out), { recursive: true });
   fs.writeFileSync(args.out, JSON.stringify(report, null, 2) + "\n", "utf8");
   const summary = results.map((r) => ({
     map: r.map,
     mode: r.mode,
+    fpHash: r.fpHash.slice(0, 12),
     avgMs: r.avgMs,
     p1Ms: r.p1Ms,
     p95Ms: r.p95Ms,
@@ -329,7 +431,7 @@ function main() {
     errs: r.stability.errs,
     heapGrowthMB: r.memoryMB.heapGrowth
   }));
-  console.log(JSON.stringify({ out: path.relative(ROOT, args.out), summary }, null, 2));
+  console.log(JSON.stringify({ out: path.relative(ROOT, args.out), medians, summary }, null, 2));
 }
 
 main();

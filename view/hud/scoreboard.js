@@ -410,15 +410,21 @@ function plCardUpdate(c, b){
   domHtml(R.wp, wp); domHtml(R.gear, gear); if(R.badge) domHtml(R.badge, badge);
   if(b.alive){
     var armIc = b.helmet ? PL_ICON.helmet : (b.armor ? PL_ICON.armor : "");
-    var hpvEl = R.hp ? R.hp.querySelector(".hpv") : null;
-    if(!hpvEl){
+    if(!c._hpvEl || !c._armEl || c._hpSkull){
       domHtml(R.hp, '<span class="pl-arm">'+armIc+'</span><i class="hpv">'+hp+'</i>');
-      hudNum(R.hp ? R.hp.querySelector(".hpv") : null, hp, null, true);
+      c._hpSkull = false;
+      c._armEl = R.hp ? R.hp.querySelector(".pl-arm") : null;
+      c._hpvEl = R.hp ? R.hp.querySelector(".hpv") : null;
+      if(c._armEl) c._armEl._html = armIc;
+      hudNum(c._hpvEl, hp, null, true);
     } else {
-      domHtml(R.hp.querySelector(".pl-arm"), armIc);
-      hudNum(hpvEl, hp, null, !sameRnd || (!prev.wasAlive && b.alive));
+      domHtml(c._armEl, armIc);
+      hudNum(c._hpvEl, hp, null, !sameRnd || (!prev.wasAlive && b.alive));
     }
   } else {
+    if(!c._hpSkull){
+      c._hpSkull = true; c._armEl = null; c._hpvEl = null;
+    }
     domHtml(R.hp, PL_SKULL);
     domHtml(R.rd, (isBlastHud() ? 'ROUND DAMAGE ' : 'УРОН ') + '<i>'+Math.round(b.roundDmg || 0)+'</i>');
   }
@@ -438,49 +444,72 @@ function plCardUpdate(c, b){
   R.alive = b.alive;
 }
 function playersUpdate(){
-  ["T","CT"].forEach(function(t){
-    var el = document.getElementById("pl"+t); if(!el) return;
-    var mates = bots.filter(function(b){ return b.team === t; }), key = mates.map(function(b){ return b.id; }).join(",");
-    if(el._key !== key){ el._key = key; el.innerHTML = plSkel(mates.map(function(b){ return b.id; })); el._cards = el.querySelectorAll(".pl-card"); el._tag = el.querySelector(".pl-tag"); }
+  var byTeam = {T: [], CT: []}, keysByTeam = {T: "", CT: ""};
+  for(var bi = 0; bi < bots.length; bi++){
+    var bb = bots[bi];
+    if(bb.team === "T" || bb.team === "CT"){
+      byTeam[bb.team].push(bb);
+      keysByTeam[bb.team] += (keysByTeam[bb.team] ? "," : "") + bb.id;
+    }
+  }
+  for(var ti = 0; ti < 2; ti++){
+    var t = ti === 0 ? "T" : "CT";
+    var el = document.getElementById("pl"+t); if(!el) continue;
+    var mates = byTeam[t], key = keysByTeam[t];
+    if(el._key !== key){
+      var ids = [];
+      for(var mi = 0; mi < mates.length; mi++) ids.push(mates[mi].id);
+      el._key = key; el.innerHTML = plSkel(ids); el._cards = el.querySelectorAll(".pl-card"); el._tag = el.querySelector(".pl-tag");
+    }
     domText(el._tag, TEAM_NAME[t]);
-    mates.forEach(function(b, i){ plCardUpdate(el._cards[i], b); });
-  });
+    for(var ci = 0; ci < mates.length; ci++) plCardUpdate(el._cards[ci], mates[ci]);
+  }
   var f = document.getElementById("plFocus"), b = plSelected && teamBot(plSelected);
+  if(!f) return;
+  var FE = f._els || (f._els = {
+    ph: document.getElementById("pfPhoto"), nick: document.getElementById("pfNick"),
+    hp: document.getElementById("pfHp"), kd: document.getElementById("pfKd"),
+    arm: document.getElementById("pfArm"), wp: document.getElementById("pfWp"),
+    ammo: document.getElementById("pfAmmo"), mag: document.getElementById("pfMag")
+  });
   if(!b || !b.alive){
     var keepSel = !!(b && typeof LOOKDBG !== "undefined" && LOOKDBG && LOOKDBG.on);
     if(!keepSel) plSelected = null;
-    domClass(f, ""); var ph0 = document.getElementById("pfPhoto"); if(ph0) ph0.dataset.id = ""; return;
+    domClass(f, ""); if(FE.ph && FE.ph.dataset.id !== "") FE.ph.dataset.id = ""; return;
   }
   var cls = "show "+b.team.toLowerCase()+(f.classList.contains("pop") ? " pop" : "")+(f.classList.contains("sw") ? " sw" : "");
   if(f.className !== cls) f.className = cls;
-  var ph = document.getElementById("pfPhoto"), nid = nick(b.id);
-  if(ph.dataset.id !== nid){
+  var ph = FE.ph, nid = nick(b.id);
+  if(ph && ph.dataset.id !== nid){
     ph.dataset.id = nid; ph.innerHTML = plPhoto(b);
     f.classList.remove("pop"); f.classList.remove("sw"); void f.offsetWidth;
     f.classList.add(isBlastHud() ? "sw" : "pop");
     clearTimeout(f._swT); f._swT = setTimeout(function(){ f.classList.remove("sw"); }, 220);
   }   // (v303) новая карточка — анимация заново
-  domText(document.getElementById("pfNick"), nid);
+  domText(FE.nick, nid);
   var php = Math.max(0, Math.round(b.hp));
-  domText(document.getElementById("pfHp"), php);
+  domText(FE.hp, php);
   if(f._hp !== php){ f._hp = php; f.style.setProperty("--hp", String(php/100)); }
-  domHtml(document.getElementById("pfKd"), (b.kills||0)+'<i></i>'+(b.deaths||0));
-  var armEl = document.getElementById("pfArm"), wpEl = document.getElementById("pfWp"),
-      ammoEl = document.getElementById("pfAmmo"), magEl = document.getElementById("pfMag");
+  domHtml(FE.kd, (b.kills||0)+'<i></i>'+(b.deaths||0));
+  var armEl = FE.arm, wpEl = FE.wp, ammoEl = FE.ammo, magEl = FE.mag;
   if(armEl) domHtml(armEl, b.helmet ? PL_ICON.helmet : (b.armor ? PL_ICON.armor : ""));
   var knife = b._knife || !b.weapon, wkey = knife ? (b.team === "T" ? "KNIFE_T" : "KNIFE") : b.weapon.key;
-  var wic = typeof KF_ICON !== "undefined" && KF_ICON ? KF_ICON[wkey] : null;
-  if(wpEl) domHtml(wpEl, wic ? '<svg viewBox="'+wic.vb+'">'+wic.svg+'</svg>' : "");
+  if(wpEl && wpEl._wkey !== wkey){
+    wpEl._wkey = wkey;
+    var wic = typeof KF_ICON !== "undefined" && KF_ICON ? KF_ICON[wkey] : null;
+    domHtml(wpEl, wic ? '<svg viewBox="'+wic.vb+'">'+wic.svg+'</svg>' : "");
+  }
   var W = !knife && b.weapon && typeof WEAPONS !== "undefined" && WEAPONS ? WEAPONS[b.weapon.key] : null;
   var isMelee = knife || !W || !W.mag;
   if(isMelee){
     if(ammoEl) domHtml(ammoEl, "");
-    if(magEl) magEl.style.transform = "scaleX(0)";
+    if(magEl && magEl._tr !== "scaleX(0)"){ magEl._tr = "scaleX(0)"; magEl.style.transform = "scaleX(0)"; }
   } else {
     var cur = b.ammo != null ? b.ammo : W.mag;
     var res = W.reserve != null ? W.reserve : "";
     if(ammoEl) domHtml(ammoEl, res !== "" ? (cur + '<em>/' + res + '</em>') : String(cur));
-    if(magEl) magEl.style.transform = "scaleX(" + Math.max(0, Math.min(1, cur / Math.max(1, W.mag))).toFixed(3) + ")";
+    var nextTr = "scaleX(" + Math.max(0, Math.min(1, cur / Math.max(1, W.mag))).toFixed(3) + ")";
+    if(magEl && magEl._tr !== nextTr){ magEl._tr = nextTr; magEl.style.transform = nextTr; }
   }
 }
 var HB_MAP_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2L4 5.5v6.2c0 4.9 3.4 9.1 8 10.3 4.6-1.2 8-5.4 8-10.3V5.5L12 2zm0 2.5l5.5 2.4v4.7c0 3.7-2.2 6.8-5.5 7.9-3.3-1.1-5.5-4.2-5.5-7.9V6.9L12 4.5z"/></svg>';

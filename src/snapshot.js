@@ -166,6 +166,12 @@ function mkRestore(data){ var c = structuredClone(data); for(var f = c.__fmt || 
   var L = mkSnapList(); L.forEach(function(e){ if(e[0] in c) e[2](c[e[0]]); });
   if("NAV_UNLINKED" in c) mkGraphTo(Lp);
   if(c.__refs) mkRefsApply(c.__refs, function(n, v){ L.forEach(function(e){ if(e[0] === n) e[2](v); }); });
+  if(typeof WPM !== "undefined" && WPM){ WPM.graph = null; WPM.m = -1; WPM.gv = -1; WPM.n = 0; WPM.s = {}; }
+  if(typeof ZDJ !== "undefined" && ZDJ){ ZDJ.tick = -1; ZDJ.s = {}; ZDJ.gv = -1; ZDJ._et = {}; ZDJ._bwp = {}; }
+  if(typeof NAV_ID !== "undefined" && NAV_ID){ NAV_ID.src = null; NAV_ID.m = {}; }
+  if(typeof PP !== "undefined" && PP){ PP.grids = {}; PP.zc = null; }
+  if(typeof POSPREF !== "undefined" && POSPREF){ POSPREF.cache = {}; POSPREF.at = undefined; POSPREF.own = undefined; }
+  if(typeof VIS !== "undefined" && VIS && VIS._los && typeof VIS._los.map === "object" && VIS._los.map) VIS._los.map.clear();
   if(typeof SHOW_Q !== "undefined" && Array.isArray(SHOW_Q)) SHOW_Q.length = 0;
   if(typeof tRequestExecute === "function" && tRequestExecute._cbs) tRequestExecute._cbs = { seq: 0, m: {} };
   if(typeof zoneState === "function") zoneState._c = null;
@@ -177,7 +183,15 @@ function mkRestore(data){ var c = structuredClone(data); for(var f = c.__fmt || 
 // вставляет src/marks_build.py), со ссылками на неизменяемые данные (__refs), как у снимка. frameApply — разложить кадр в переменные этой
 // страницы (frameApply — показ, у которого своя симуляция стоит: Worker / процесс Node, Р5.2 / Р5.4). Проверка — tools/page/frame_apply_check.js
 // граф связей зон (zoneGraph) показ читает, но в кадр он не идёт (1–1,5 МБ): как у снимка — граф загрузки минус NAV_UNLINKED (mkGraphTo)
-function frameList(){ return mkSnapList().filter(function(e){ return FRAME_VARS.indexOf(e[0]) >= 0 || e[0] === "NAV_UNLINKED"; }); }
+var _FRAME_LIST_REF = null, _FRAME_LIST_CACHE = null;
+function frameList(){
+  var L = mkSnapList();
+  if(!_FRAME_LIST_CACHE || _FRAME_LIST_REF !== L){
+    _FRAME_LIST_REF = L;
+    _FRAME_LIST_CACHE = L.filter(function(e){ return FRAME_VARS.indexOf(e[0]) >= 0 || e[0] === "NAV_UNLINKED"; });
+  }
+  return _FRAME_LIST_CACHE;
+}
 // (Р5.2, 26.11) кэши — не в кадре: и переменные-кэши (класс «кэш» реестра, src/marks_build.py), и поля-кэши в неизменяемых данных
 // (MK_STATIC_FIELDS: _dz, _jcf, _jcq, _npz на графе зон — запомненный ответ от неизменяемой геометрии): страница считает их сама, как в
 // обычном режиме; кадр — ~0,3 МБ вместо ~17 МБ (замер передачи — rebuild/R5_1_FRAME.md)
@@ -193,9 +207,9 @@ function frameTake(){
 // (H-3 / C-7, v652-x20) версионированный delta-протокол кадра Worker с проекцией полей бота по FRAME_BOT_FIELDS
 var _WF_EPOCH = 0, _WF_SEQ = 0, _WF_PREV = null, _WF_MATCH = -1, _WF_ROUND = -1, _WF_TICK = -1, _WF_FULL_TICK = -1, _WF_EVERY = 128;
 function frameResetDelta(){ _WF_EPOCH++; _WF_SEQ = 0; _WF_PREV = null; _WF_MATCH = -1; _WF_ROUND = -1; _WF_TICK = -1; _WF_FULL_TICK = -1; }
-function frameBotMap(){
-  if(typeof bots === "undefined" || !Array.isArray(bots) || typeof FRAME_BOT_FIELDS === "undefined" || !FRAME_BOT_FIELDS.length) return null;
-  var bm = new Map();
+function frameBotMaps(){
+  if(typeof bots === "undefined" || !Array.isArray(bots) || typeof FRAME_BOT_FIELDS === "undefined" || !FRAME_BOT_FIELDS.length) return {bm: null, sig: null};
+  var bm = new Map(), sig = new Map();
   for(var i = 0; i < bots.length; i++){
     var b = bots[i];
     if(!b || typeof b !== "object") continue;
@@ -205,11 +219,13 @@ function frameBotMap(){
       if(fk in b) sb[fk] = b[fk];
     }
     bm.set(b, sb);
+    sig.set(b, {__bid: b.id});
   }
-  return bm;
+  return {bm: bm, sig: sig};
 }
+function frameBotMap(){ return frameBotMaps().bm; }
 function frameTakePack(forceFull){
-  var L = frameList(), bm = frameBotMap();
+  var L = frameList(), maps = frameBotMaps(), bm = maps.bm, bmSig = maps.sig;
   var hot = {bots: 1, tick: 1, simTime: 1, SHOW_Q: 1, tracers: 1, soundPings: 1, nadesInAir: 1, smokes: 1, fires: 1, nadeFx: 1, bomb: 1};
   var needFull = !!forceFull || !_WF_PREV || _WF_FULL_TICK < 0 || (tick - _WF_FULL_TICK >= _WF_EVERY) ||
     _WF_MATCH !== matchNum || _WF_ROUND !== roundNum || tick < _WF_TICK;
@@ -219,8 +235,8 @@ function frameTakePack(forceFull){
   for(var i = 0; i < L.length; i++){
     var k = L[i][0];
     if(!needFull && !hot[k]){
-      if(k === "VOICE_FEED" || k === "voiceFeed"){ if(!VOICE_DIRTY && _WF_PREV[k] !== undefined) continue; }
-      else if(k === "kf" || k === "KF_FEED"){ if(!KF_DIRTY && _WF_PREV[k] !== undefined) continue; }
+      if(k === "voiceLines" || k === "VOICE_FEED" || k === "voiceFeed"){ if(!VOICE_DIRTY && _WF_PREV[k] !== undefined) continue; }
+      else if(k === "killfeed" || k === "kf" || k === "KF_FEED"){ if(!KF_DIRTY && _WF_PREV[k] !== undefined) continue; }
       else if(k === "events" || k === "logList"){ if(!LOG_DIRTY && _WF_PREV[k] !== undefined) continue; }
     }
     var v = L[i][1]();
@@ -230,7 +246,7 @@ function frameTakePack(forceFull){
       o[k] = v;
       continue;
     }
-    var pv = (v === null || typeof v !== "object") ? v : mkPack(v, bm);
+    var pv = (v === null || typeof v !== "object") ? v : mkPack(v, bmSig || bm);
     if(needFull || !Object.is(_WF_PREV[k], pv)){
       o[k] = v;
       _WF_PREV[k] = pv;

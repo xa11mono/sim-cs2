@@ -178,10 +178,15 @@ function navClampInto(a, x, y){
 var LANE_W = 14;   // ед. карты (≈ 35 ед. игры)
 function botLane(b){
   if(!b || !b.team || typeof bots === "undefined") return 0.5;
-  var near = bots.filter(function(o){
-    return o && o.alive && o.team === b.team && Math.abs((o.z||0) - (b.z||0)) <= NAV_JUMP_UP &&
-      DM.hypot((o.baseX!=null?o.baseX:o.x) - (b.baseX!=null?b.baseX:b.x), (o.baseY!=null?o.baseY:o.y) - (b.baseY!=null?b.baseY:b.y)) < 240;
-  });
+  var bx0 = b.baseX!=null?b.baseX:b.x, by0 = b.baseY!=null?b.baseY:b.y, bz0 = b.z||0, tm = b.team;
+  var near = [];
+  for(var i=0;i<bots.length;i++){
+    var o = bots[i];
+    if(o && o.alive && o.team === tm && Math.abs((o.z||0) - bz0) <= NAV_JUMP_UP &&
+      DM.hypot((o.baseX!=null?o.baseX:o.x) - bx0, (o.baseY!=null?o.baseY:o.y) - by0) < 240){
+      near.push(o);
+    }
+  }
   if(near.length <= 1) return 0.5;
   near.sort(function(a, c){ return String(a.id).localeCompare(String(c.id)); });
   var idx = near.indexOf(b);
@@ -363,15 +368,65 @@ function laneShift(path, lane, x0, y0, z0, fixed){
 // запоминаются (копией: вызывающие правят точки). Замер м1 р6: 59 % вызовов — без команды, повторы — точные. Игра бит в бит та же
 var WPM = {graph: null, m: -1, gv: -1, n: 0, s: {}};
 // quiet (v546) — путь для того, кто идёт шагом (bot.walking): громкие переходы дороже (navJumpCost)
+function _bwpZdj(){
+  var gvZ = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
+  var curTick = typeof tick === "number" ? tick : 0;
+  var curMatch = typeof matchNum === "number" ? matchNum : 0;
+  var wSigZ = (typeof WALLS_SIG !== "undefined" ? WALLS_SIG : "");
+  if(ZDJ.tick !== curTick || ZDJ.m !== curMatch || ZDJ.graph !== zoneGraph || ZDJ.gv !== gvZ || ZDJ._ws !== wSigZ){
+    ZDJ.tick = curTick; ZDJ.m = curMatch; ZDJ.graph = zoneGraph; ZDJ.gv = gvZ; ZDJ._ws = wSigZ;
+    ZDJ.s = {}; ZDJ._et = {}; ZDJ._bwp = {};
+  }
+  return ZDJ._bwp || (ZDJ._bwp = {});
+}
+function _bwpFireExact(){
+  if(typeof fires === "undefined" || !fires.length) return "";
+  var s = "";
+  for(var i = 0; i < fires.length; i++){
+    var f = fires[i];
+    if(i) s += ";";
+    s += f.x + "," + f.y + "," + f.born;
+  }
+  return s;
+}
+function _bwpKpExact(team){
+  if(!team || typeof knownPathSpots !== "function") return "";
+  var kp = knownPathSpots(team);
+  if(!kp || !kp.length) return "";
+  var s = "";
+  for(var i = 0; i < kp.length; i++){
+    if(i) s += ";";
+    s += kp[i].x + "," + kp[i].y + "," + kp[i].w;
+  }
+  return s;
+}
+function _bwpCopy(v){
+  var out = new Array(v.length);
+  for(var i = 0; i < v.length; i++) out[i] = v[i].slice();
+  return out;
+}
+function _navGapSeg(A, B){
+  var k = navGapKey(B[0], B[1]), G = NAV_GAP_AT[k], CL = CLIMB_AT[k];
+  return (!!G && Math.abs(G.a.x - A[0]) < 0.5 && Math.abs(G.a.y - A[1]) < 0.5) ||
+         (!!CL && Math.abs(CL.lo.x - A[0]) < 0.5 && Math.abs(CL.lo.y - A[1]) < 0.5);
+}
 function buildWaypointPath(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quiet, avoid){
-  if(quiet || avoid) return buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quiet, avoid);
-  if(team) return buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane);
+  if(quiet || avoid || team){
+    var bwpC = _bwpZdj();
+    var avK = (avoid && avoid.size) ? Array.from(avoid).join(",") : "";
+    var bk = fromX + "," + fromY + "," + fromZ + ">" + toX + "," + toY + "," + toZ + "|" +
+      (team || "") + "|" + (lane != null ? lane : "") + "|" + (quiet ? 1 : 0) + "|" + avK + "|" +
+      _bwpFireExact() + "|" + (team ? _bwpKpExact(team) : "");
+    var cv = bwpC[bk];
+    if(!cv) cv = bwpC[bk] = buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quiet, avoid);
+    return _bwpCopy(cv);
+  }
   var gvNow = typeof NAV_GRAPH_VER === "number" ? NAV_GRAPH_VER : 0;
   if(WPM.graph !== zoneGraph || WPM.m !== matchNum || WPM.gv !== gvNow || WPM.n >= 8000){ WPM.graph = zoneGraph; WPM.m = matchNum; WPM.gv = gvNow; WPM.n = 0; WPM.s = {}; }
-  var key = fromX+","+fromY+","+fromZ+">"+toX+","+toY+","+toZ+"|"+lane+"|"+(fires.length ? tick+":"+fires.map(function(f){ return f.x+","+f.y+","+f.born; }).join(";") : "");   // огонь растёт со временем — с огнём только в том же тике
+  var key = fromX+","+fromY+","+fromZ+">"+toX+","+toY+","+toZ+"|"+lane+"|"+(fires.length ? tick+":"+_bwpFireExact() : "");   // огонь растёт со временем — с огнём только в том же тике
   var v = WPM.s[key];
   if(!v){ v = WPM.s[key] = buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane); WPM.n++; }
-  return v.map(function(q){ return q.slice(); });
+  return _bwpCopy(v);
 }
 function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quiet, avoid){
   // (v341, отметка владельца: karrigan в щели у края нижнего пола — путь начинался с верхней полоски (−140) над ним, туда хода
@@ -394,7 +449,8 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   // выродился в прямую через край, и он «провалился») высота цели не задана — пол цели на уровне бота; маршрута нет — другие
   // этажи под целью, и только потом прямая
   var tLvl = toZ ? toZ : (fz ? fz.z : 0);
-  var tz = (navAt(toX, toY, tLvl) && Math.abs(navAt(toX, toY, tLvl).z - tLvl) <= JUMP_UP ? navAt(toX, toY, tLvl) : null) || navNearestZ(toX, toY, NAV_GAP_TOL, tLvl) || zoneOf(toX, toY, tLvl);
+  var _nTo = navAt(toX, toY, tLvl);
+  var tz = (_nTo && Math.abs(_nTo.z - tLvl) <= JUMP_UP ? _nTo : null) || navNearestZ(toX, toY, NAV_GAP_TOL, tLvl) || zoneOf(toX, toY, tLvl);
   if(!fz || !tz) return [];
   // (v403, отметка владельца 22.10, Mirage Window: CT0 «застрял в стене») точка поста бывает вне навмеша — в щели между этажами;
   // путь кончался самой точкой с высотой 0 («не знаю»), лестница принимала 0 за высоту (подъём на −46 рядом) и вставляла в путь
@@ -407,13 +463,32 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   // (v450, м19 р1: путь T0 к Tetris из-за молотова на T Ramp ушёл через спавн и Палас — ~1500 ед. обхода) цена огня копится по каждому
   // переходу внутри него, и обход через пол-карты выходил «дешевле». Обход берётся, только если он не длиннее пути через огонь больше чем
   // на FIRE_DETOUR (как и задумано в v438); иначе — путь через огонь: у края огня бот ждёт, пока погаснет (fireSafe, tick)
-  var rLen = function(R){ var L = 0, px = fromX, py = fromY; for(var ri = 0; ri < R.length-1; ri++){ var e = (zoneGraph[R[ri]]||[]).find(function(x){ return x.to === R[ri+1]; }); if(e && e.mid){ L += DM.hypot(e.mid.x-px, e.mid.y-py); px = e.mid.x; py = e.mid.y; } } return L + DM.hypot(toX-px, toY-py); };
-  if(route && (fires.length || team)){ var r0 = zoneDijkstra(fz.id, tz.id, team, Object.assign({}, ctx, {fire: false}));
-    if(r0 && rLen(route) > rLen(r0) * (fires.length ? 1 : 1.75) + (fires.length ? FIRE_DETOUR : 220)) route = r0; }
-  if(!route){ if(!NAV_GRID) navGridBuild();
-    var alts = (NAV_GRID[Math.floor(toX/NAV_GRID_C)+","+Math.floor(toY/NAV_GRID_C)]||[]).map(function(i){ return NAVAREAS[i]; })
-      .filter(function(a){ return a !== tz && !NAV_BLOCKED[a.id] && pointInPoly(toX, toY, a.points); }).sort(function(a, c){ return Math.abs(a.z - tLvl) - Math.abs(c.z - tLvl); });
-    for(var ai=0; ai<alts.length && !route; ai++){ route = zoneDijkstra(fz.id, alts[ai].id, team, ctx); if(route) tz = alts[ai]; } }
+  var rLen = function(R){
+    var L = 0, px = fromX, py = fromY;
+    for(var ri = 0; ri < R.length-1; ri++){
+      var EL = zoneGraph[R[ri]] || [], e = null, tgtId = R[ri+1];
+      for(var ej = 0; ej < EL.length; ej++){ if(EL[ej].to === tgtId){ e = EL[ej]; break; } }
+      if(e && e.mid){ L += DM.hypot(e.mid.x-px, e.mid.y-py); px = e.mid.x; py = e.mid.y; }
+    }
+    return L + DM.hypot(toX-px, toY-py);
+  };
+  var hasKp = !!(team && typeof knownPathSpots === "function" && knownPathSpots(team).length);
+  if(route && (fires.length || (team && hasKp))){
+    var r0 = zoneDijkstra(fz.id, tz.id, team, {from: ctx.from, toPt: ctx.toPt, fire: false, nearest: false, quiet: ctx.quiet, avoid: ctx.avoid});
+    if(r0 && rLen(route) > rLen(r0) * (fires.length ? 1 : 1.75) + (fires.length ? FIRE_DETOUR : 220)) route = r0;
+  }
+  if(!route){
+    var hasFastG = typeof navGridAt === "function";
+    if(!hasFastG && !NAV_GRID) navGridBuild();
+    var altIdx = (hasFastG ? navGridAt(toX, toY) : NAV_GRID[Math.floor(toX/NAV_GRID_C)+","+Math.floor(toY/NAV_GRID_C)]) || [];
+    var alts = [];
+    for(var ali = 0; ali < altIdx.length; ali++){
+      var aa = NAVAREAS[altIdx[ali]];
+      if(aa !== tz && !NAV_BLOCKED[aa.id] && pointInPoly(toX, toY, aa.points)) alts.push(aa);
+    }
+    if(alts.length > 1) alts.sort(function(a, c){ return Math.abs(a.z - tLvl) - Math.abs(c.z - tLvl); });
+    for(var ai=0; ai<alts.length && !route; ai++){ route = zoneDijkstra(fz.id, alts[ai].id, team, ctx); if(route) tz = alts[ai]; }
+  }
   // (v375, отметка владельца: T0 на Tetris «застревает, его выкидывает, прыгает» — бомба лежала там, куда пути по навмешу нет;
   // раньше шёл по прямой к цели, в ящик/стену, и бился о него; сторож: «застой» с путём из одной точки) цели не достичь —
   // путь к ближайшему достижимому месту рядом с ней
@@ -422,7 +497,8 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   if(!route) return []; // (Т5-P2, C4) при разрыве графа зон не вести по прямой сквозь стены
   var corridor = [], cPair = [];   // cPair — участки по обе стороны перехода (v340)
   for(var i=0;i<route.length-1;i++){
-    var edge = (zoneGraph[route[i]]||[]).find(function(e){ return e.to===route[i+1]; });
+    var ELc = zoneGraph[route[i]]||[], edge = null, nt = route[i+1];
+    for(var ei=0;ei<ELc.length;ei++){ if(ELc[ei].to===nt){ edge = ELc[ei]; break; } }
     if(edge){ corridor.push(edge); cPair.push([route[i], route[i+1]]); }
   }
   if(!corridor.length) return [];
@@ -441,7 +517,9 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   var path, cutFixed = gapFix.slice();
   if(!cuts.length) path = funnel(corridor, start0, end0);
   else { path = []; var sP = start0, prevC = 0;
-    cuts.concat([corridor.length]).forEach(function(ci2){ var ce2 = ci2 < corridor.length ? corridor[ci2] : null, G = ce2 ? ce2.gap : null;
+    for(var cu = 0; cu <= cuts.length; cu++){
+      var ci2 = cu < cuts.length ? cuts[cu] : corridor.length;
+      var ce2 = ci2 < corridor.length ? corridor[ci2] : null, G = ce2 ? ce2.gap : null;
       if(!G && ci2 < corridor.length){ var CLk = NAV_CLIMB_UP[cPair[ci2][0]+">"+cPair[ci2][1]] && CLIMB_BY_EDGE[cPair[ci2][0]+">"+cPair[ci2][1]]; if(CLk) G = {a: CLk.lo, b: CLk.hi}; }   // (v551) подъём — как щель
       var eP = G ? {x:G.a.x, y:G.a.y, z:G.a.z} : ce2 ? {x:ce2.mid.x, y:ce2.mid.y, z:ce2.z} : end0;
       if(!G && ce2 && lane && ce2.left && ce2.right && !(typeof NAV_LAD !== "undefined" && NAV_LAD[cPair[ci2][0]+">"+cPair[ci2][1]])){
@@ -458,16 +536,17 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
       }
       if(!G && ce2) cutFixed.push({x:eP.x, y:eP.y});
       var seg = funnel(corridor.slice(prevC, ci2), sP, eP); path = path.concat(path.length ? seg.slice(1) : seg); sP = eP; prevC = ci2 + 1;
-      if(G){ path.push([G.b.x, G.b.y, G.b.z]); sP = {x:G.b.x, y:G.b.y, z:G.b.z}; } }); }
+      if(G){ path.push([G.b.x, G.b.y, G.b.z]); sP = {x:G.b.x, y:G.b.y, z:G.b.z}; }
+    }
+  }
   // Проверка по стенам: funnel натягивает путь по геометрии НАВМЕША, а она
   // местами не совпадает с нарисованными стенами — натянутый отрезок может
   // срезать угол прямо сквозь стену. Если хоть один отрезок пересекает
   // стену — вместо натянутого пути идём через середины порталов (зигзаг, но
   // каждая точка гарантированно на переходе между проходимыми полигонами).
   var bad = false;
-  var gapSeg = function(A, B){ var k = navGapKey(B[0], B[1]), G = NAV_GAP_AT[k], CL = CLIMB_AT[k]; return (!!G && Math.abs(G.a.x - A[0]) < 0.5 && Math.abs(G.a.y - A[1]) < 0.5) || (!!CL && Math.abs(CL.lo.x - A[0]) < 0.5 && Math.abs(CL.lo.y - A[1]) < 0.5); };   // (v551) и подъём из демок   // (v546) прыжок через щель — над пустотой, это не «плохой» отрезок
   for(var k=0;k<path.length-1;k++){
-    if(gapSeg(path[k], path[k+1])) continue;
+    if(_navGapSeg(path[k], path[k+1])) continue;
     var wa=path[k], wb=path[k+1];
     if(segCrossesManualWalls(wa[0],wa[1],wb[0],wb[1]) ||
       (lane!=null && navPlayerWall(wa[0],wa[1],wa[2],wb[0],wb[1],wb[2]))){ bad = true; break; }
@@ -475,11 +554,13 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
   // (v373, сторож: «застой» — бот с путём стоит у ящика: натянутый отрезок срезал угол через участок выше (ящик, уступ) вне
   // коридора, а шаг туда не пускает по высоте — путь заново тот же). Отрезок, который уходит с участков коридора на участок
   // другой высоты (> JUMP_UP), — тоже «плохой»: идём через середины переходов
-  if(!bad){ if(!NAV_GRID) navGridBuild();
-    var inR = {}; route.forEach(function(id){ inR[id] = 1; });
-    for(var k2=0;k2<path.length-1 && !bad;k2++){ if(gapSeg(path[k2], path[k2+1])) continue; var A = path[k2], B = path[k2+1], dd = DM.hypot(B[0]-A[0], B[1]-A[1]), ns = Math.ceil(dd/8);
+  if(!bad){
+    var hasFastN = typeof navGridAt === "function";
+    if(!hasFastN && !NAV_GRID) navGridBuild();
+    var inR = {}; for(var ir = 0; ir < route.length; ir++) inR[route[ir]] = 1;
+    for(var k2=0;k2<path.length-1 && !bad;k2++){ if(_navGapSeg(path[k2], path[k2+1])) continue; var A = path[k2], B = path[k2+1], dd = DM.hypot(B[0]-A[0], B[1]-A[1]), ns = Math.ceil(dd/8);
       for(var j=1;j<ns && !bad;j++){ var t = j/ns, x = A[0]+(B[0]-A[0])*t, y = A[1]+(B[1]-A[1])*t, zz = (A[2]||0)+((B[2]||0)-(A[2]||0))*t;
-        var L = NAV_GRID[Math.floor(x/NAV_GRID_C)+","+Math.floor(y/NAV_GRID_C)] || [], hit = false, other = false;
+        var L = (hasFastN ? navGridAt(x, y) : NAV_GRID[Math.floor(x/NAV_GRID_C)+","+Math.floor(y/NAV_GRID_C)]) || [], hit = false, other = false;
         for(var q=0;q<L.length;q++){ var ar = NAVAREAS[L[q]]; if(NAV_BLOCKED[ar.id] || !pointInPoly(x, y, ar.points)) continue; if(inR[ar.id]) hit = true; else if(Math.abs(ar.z - zz) > JUMP_UP) other = true; else hit = true; }
         if(other && !hit) bad = true; } } }
   if(bad){
@@ -490,7 +571,7 @@ function buildWaypointPath0(fromX, fromY, fromZ, toX, toY, toZ, team, lane, quie
       var points=[[fromX,fromY,fromZ]].concat(mids);
       for(var mi=1;mi<points.length;mi++){
         var a=points[mi-1], b=points[mi];
-        if(gapSeg(a,b) || !navPlayerWall(a[0],a[1],a[2],b[0],b[1],b[2])) continue;
+        if(_navGapSeg(a,b) || !navPlayerWall(a[0],a[1],a[2],b[0],b[1],b[2])) continue;
         var exclusions=navBlockedPortals(b[0],b[1],b[2]);
         if(cPair.some(function(pair){ return exclusions.has(pair[0]+">"+pair[1]); })){
           var detour=buildWaypointPath0(fromX,fromY,fromZ,toX,toY,toZ,team,lane,quiet,exclusions);
@@ -518,7 +599,25 @@ function segIntersect(ax,ay,bx,by,cx,cy,dx,dy){
 // z1, z2 — высоты концов, если известны (бот): пол — его этаж, а не верхний (М140, Н2: под балконом Shadow, в Underpass
 // взгляд, позиции и «откуда простреливается» считались с глаз на верхнем полу)
 function hasLOS(x1,y1,x2,y2,z1,z2){
-  return visLine(x1, y1, visFloorAt(x1, y1, z1) + VIS_EYE.stand, x2, y2, visFloorAt(x2, y2, z2) + VIS_EYE.stand, false);
+  var c = (typeof VIS !== "undefined" && VIS) ? (VIS._los || (VIS._los = {m: null, w: null, g: -1, map: new Map()})) : null;
+  if(!c) return visLine(x1, y1, visFloorAt(x1, y1, z1) + VIS_EYE.stand, x2, y2, visFloorAt(x2, y2, z2) + VIS_EYE.stand, false);
+  var m0 = typeof m3 === "function" ? m3() : null;
+  var ws0 = typeof WALLS_SIG !== "undefined" ? WALLS_SIG : "";
+  var vg0 = typeof VIS_GEN !== "undefined" ? VIS_GEN : 0;
+  if(c.m !== m0 || c.w !== ws0 || c.g !== vg0){
+    c.m = m0; c.w = ws0; c.g = vg0;
+    c.map.clear();
+  }
+  var k = x1 + "," + y1 + "," + (z1 == null ? "" : z1) + "|" + x2 + "," + y2 + "," + (z2 == null ? "" : z2);
+  var hit = c.map.get(k);
+  if(hit !== undefined) return hit;
+  var res = visLine(x1, y1, visFloorAt(x1, y1, z1) + VIS_EYE.stand, x2, y2, visFloorAt(x2, y2, z2) + VIS_EYE.stand, false);
+  if(c.map.size >= 8192){
+    var it = c.map.keys();
+    for(var di = 0; di < 2048; di++){ var d = it.next(); if(d.done) break; c.map.delete(d.value); }
+  }
+  c.map.set(k, res);
+  return res;
 }
 // (17.11, перестройка) расстояние от точки до отрезка — перенесено из 550 (файл показа): им пользуются бомба (bomb) и места (ct-setup)
 function distToSeg(px,py, s){

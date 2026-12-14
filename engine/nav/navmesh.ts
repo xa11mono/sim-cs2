@@ -33,19 +33,51 @@ function pointInPoly(px: number,py: number,points: readonly NavXY[]): boolean{
 }
 // (v321) участки навмеша под точкой — по сетке; где пол в два этажа (Mirage: Underpass под Short), берётся участок,
 // ближайший по высоте к z (бот знает свою высоту — bot.z); иначе, как раньше, первый по порядку
-var NAV_GRID: Record<string, number[] | undefined> | null = null, NAV_GRID_C = 64;
-function navGridBuild(): void{
-  NAV_GRID = {};
-  NAVAREAS.forEach(function(zn, idx){
+type NavGridFast = { ox: number; oy: number; w: number; h: number; inv: number; cells: (number[] | undefined)[] };
+type NavGridMap = Record<string, number[] | undefined> & { _fast?: NavGridFast };
+var NAV_GRID: NavGridMap | null = null, NAV_GRID_C = 64;
+function navGridBuild(): NavGridMap{
+  var grid: NavGridMap = {};
+  NAV_GRID = grid;
+  var gxMin = Infinity, gxMax = -Infinity, gyMin = Infinity, gyMax = -Infinity;
+  for(var ni = 0; ni < NAVAREAS.length; ni++){
+    var zn = NAVAREAS[ni], pts = zn.points;
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    zn.points.forEach(function(p){ if(p.x < x0) x0 = p.x; if(p.y < y0) y0 = p.y; if(p.x > x1) x1 = p.x; if(p.y > y1) y1 = p.y; });
-    for(var gx = Math.floor(x0/NAV_GRID_C); gx <= Math.floor(x1/NAV_GRID_C); gx++)
-      for(var gy = Math.floor(y0/NAV_GRID_C); gy <= Math.floor(y1/NAV_GRID_C); gy++){ var k = gx+","+gy; (NAV_GRID![k] || (NAV_GRID![k] = [])).push(idx); } // тип: сетка присвоена перед синхронным обходом NAVAREAS
-  });
+    for(var pi = 0; pi < pts.length; pi++){ var p = pts[pi]; if(p.x < x0) x0 = p.x; if(p.y < y0) y0 = p.y; if(p.x > x1) x1 = p.x; if(p.y > y1) y1 = p.y; }
+    var gx0 = Math.floor(x0/NAV_GRID_C), gx1 = Math.floor(x1/NAV_GRID_C);
+    var gy0 = Math.floor(y0/NAV_GRID_C), gy1 = Math.floor(y1/NAV_GRID_C);
+    if(gx0 < gxMin) gxMin = gx0; if(gx1 > gxMax) gxMax = gx1;
+    if(gy0 < gyMin) gyMin = gy0; if(gy1 > gyMax) gyMax = gy1;
+    for(var gx = gx0; gx <= gx1; gx++)
+      for(var gy = gy0; gy <= gy1; gy++){ var k = gx+","+gy; (grid[k] || (grid[k] = [])).push(ni); }
+  }
+  if(gxMin <= gxMax && gyMin <= gyMax){
+    var w = gxMax - gxMin + 1, h = gyMax - gyMin + 1;
+    var cells: (number[] | undefined)[] = new Array(w * h);
+    for(var gy = gyMin; gy <= gyMax; gy++){
+      var row = (gy - gyMin) * w;
+      for(var gx = gxMin; gx <= gxMax; gx++){
+        var lst = grid[gx + "," + gy];
+        if(lst) cells[row + (gx - gxMin)] = lst;
+      }
+    }
+    var fast: NavGridFast = { ox: gxMin, oy: gyMin, w: w, h: h, inv: 1 / NAV_GRID_C, cells: cells };
+    Object.defineProperty(grid, "_fast", { value: fast, enumerable: false, configurable: true });
+  }
+  return grid;
+}
+function navGridAt(x: number, y: number): number[] | undefined{
+  var grid = NAV_GRID || navGridBuild();
+  var fast = grid._fast;
+  if(fast){
+    var gx = Math.floor(x * fast.inv), gy = Math.floor(y * fast.inv);
+    var ix = gx - fast.ox, iy = gy - fast.oy;
+    return (ix >= 0 && ix < fast.w && iy >= 0 && iy < fast.h) ? fast.cells[iy * fast.w + ix] : undefined;
+  }
+  return grid[Math.floor(x/NAV_GRID_C)+","+Math.floor(y/NAV_GRID_C)];
 }
 function navAt(x: number, y: number, z?: number | null): NavArea | null{
-  if(!NAV_GRID) navGridBuild();
-  var L = NAV_GRID![Math.floor(x/NAV_GRID_C)+","+Math.floor(y/NAV_GRID_C)]; if(!L) return null; // тип: navGridBuild синхронно присваивает сетку при её отсутствии
+  var L = navGridAt(x, y); if(!L) return null;
   var first: NavArea | null = null, firstD = Infinity, best: NavArea | null = null, bd = Infinity;
   for(var i=0;i<L.length;i++){
     var zn = NAVAREAS[L[i]];
@@ -66,8 +98,7 @@ function navAt(x: number, y: number, z?: number | null): NavArea | null{
 // у точек поста высоты нет (места про, раскладки — по радару), и путь вёл на пол бота рядом с ящиком. Под точкой несколько этажей
 // (больше ступеньки, 18 ед.) — null: «не знаю», как раньше (пол на уровне бота)
 function navOnlyZ(x: number, y: number, refZ?: number | null): number | null{
-  if(!NAV_GRID) navGridBuild();
-  var L = NAV_GRID![Math.floor(x/NAV_GRID_C)+","+Math.floor(y/NAV_GRID_C)]; if(!L) return null; // тип: navGridBuild синхронно присваивает сетку при её отсутствии
+  var L = navGridAt(x, y); if(!L) return null;
   var lo: NavArea | null = null, hi = -Infinity;
   for(var i=0;i<L.length;i++){ var zn = NAVAREAS[L[i]]; if(NAV_BLOCKED[zn.id] || !pointInPoly(x, y, zn.points)) continue; if(!lo || zn.z < lo.z) lo = zn; hi = Math.max(hi, zn.z); }
   if(lo && hi - lo.z <= NAV_STEP_Z) return navFloorZ(lo, x, y);
