@@ -1,4 +1,4 @@
-// [хозяева: stagePost, stageSetStageInfo, tExecRunAction, tIglReplan, tPendingExecTick, tPhaseSet, tRequestExecute, tSetSite] ---- IGL: перестройка плана по ходу раунда ----
+// [хозяева: stagePost, stageSetStageInfo, tExecRunAction, tIglReplan, tPendingExecTick, tPhaseSet, tPhaseSetDo, tRequestExecute, tRequestExecuteDo, tSetSite, tSetSiteDo] ---- IGL: перестройка плана по ходу раунда ----
 // Раньше IGL менял план в двух случаях (стак на сайте / минус опорника), а в
 // остальном играл "по бумажке": потеряли человека на миде — всё равно ждём
 // тайминга; энтри и поддержку сняли на входе — оставшиеся двое по одному
@@ -24,12 +24,13 @@ function carrierAtSite(tt){
 var CONT_SEC = 6, CONT_REGROUP = 6;   // с: решение о продолжении дефолта — за столько до выхода; перестроиться — столько (проектные числа)
 // (Р3.2, канал «команда», шаг 2) хозяин фазы плана T: фаза (setup / execute / postplant) пишется только здесь; причина — в след команды
 // (dlogTeam, вне состояния игры). Запись tt.phase в обход — ошибка сборки (rebuild/owners.json «phase»)
-function tPhaseSet(tt, ph, why){
+function tPhaseSetDo(tt, ph, why){
   var was = tt.phase; tt.phase = ph;
-  if(typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
-    intentShadowRecord("TEAM:T", "plan", String(ph), ph === "postplant" ? 10 : (ph === "execute" ? 8 : 5), "legacy:tPhaseSet", true, why);
-  }
   if(was !== ph) dlogTeam("T", "фаза", (was || "-") + " → " + ph + (why ? " — " + why : ""));
+}
+function tPhaseSet(tt, ph, why){
+  if(typeof intentProposeTeamPlan === "function") return intentProposeTeamPlan("T", "phase", { tt: tt, phase: ph, why: why });
+  return tPhaseSetDo(tt, ph, why);
 }
 /** Сериализуемый диспетчер игровых действий при переходе команды T в execute (без замыканий в _pendingExec). */
 function tExecRunAction(tt, act){
@@ -59,11 +60,13 @@ function tExecRunAction(tt, act){
     logEvent("T: выход на " + sSite + "! (по инфе там соло)");
   }
 }
-/** Единый запрос перехода команды T в фазу execute с проверкой exuGate, planEpoch и отложенным ожиданием _pendingExec. */
-function tRequestExecute(tt, why, opts){
+/** Единый запрос перехода команды T в фазу execute с проверкой exuGate, planEpoch и отложенным ожиданием _pendingExec (без замыканий). */
+function tRequestExecuteDo(tt, why, opts){
   opts = opts || {};
   if(!tt || tt.phase !== "setup") return { ok: false, why: "not-setup", deferred: false };
-  var _cbs = tRequestExecute._cbs || (tRequestExecute._cbs = { seq: 0, m: {} });
+  if(typeof opts.onExecute === "function" || (opts.action != null && (typeof opts.action === "function" || (typeof _intentHasFunction === "function" && _intentHasFunction(opts.action, 0))))){
+    return { ok: false, why: "non_serializable_action", deferred: false };
+  }
   var ep = tt.planEpoch || 1;
   if(opts.epoch != null && opts.epoch !== ep) return { ok: false, why: "stale-epoch", deferred: false };
   var secL = ROUND_TIME_SEC - (simTime - roundStartTime);
@@ -80,9 +83,7 @@ function tRequestExecute(tt, why, opts){
     if(!g.go || (holdEta && holdEta > tick)){
       var maxW = opts.fast ? (EXU_FAST_MAX * TICK_HZ) : (8 * TICK_HZ);
       var until = (holdEta && holdEta > tick) ? Math.min(holdEta, tick + maxW) : (tick + maxW);
-      var cbId = opts.cbId != null ? opts.cbId : null;
-      if(cbId == null && typeof opts.onExecute === "function"){ cbId = ++_cbs.seq; _cbs.m[cbId] = opts.onExecute; }
-      tt._pendingExec = { r: roundNum, epoch: ep, site: site0, why: why || "tRequestExecute", until: until, untilMax: until + 6 * TICK_HZ, fast: !!opts.fast, cbId: cbId, action: act };
+      tt._pendingExec = { r: roundNum, epoch: ep, site: site0, why: why || "tRequestExecute", until: until, untilMax: until + 6 * TICK_HZ, fast: !!opts.fast, action: act };
       if(opts.fast){
         tt._fastGo = { r: roundNum, until: until };
         if(typeof exuEv === "function") exuEv("wait", null, { why: g.why || "быстрый выход — ждём гранату выхода" });
@@ -93,21 +94,20 @@ function tRequestExecute(tt, why, opts){
   }
   tt._pendingExec = null;
   tt._fastGo = null;
-  tPhaseSet(tt, "execute", why || "tRequestExecute");
+  tPhaseSetDo(tt, "execute", why || "tRequestExecute");
   tt.execStart = tick;
   if(act) tExecRunAction(tt, act);
-  var onEx = typeof opts.onExecute === "function" ? opts.onExecute : (opts.cbId != null && _cbs.m[opts.cbId] ? _cbs.m[opts.cbId] : null);
-  if(opts.cbId != null) delete _cbs.m[opts.cbId];
-  if(onEx) onEx();
   return { ok: true, why: why || "execute", deferred: false };
+}
+function tRequestExecute(tt, why, opts){
+  if(typeof intentProposeTeamPlan === "function") return intentProposeTeamPlan("T", "execute", { tt: tt, why: why, opts: opts });
+  return tRequestExecuteDo(tt, why, opts);
 }
 /** Тиковое обновление отложенного запроса execute (_pendingExec): сбрасывает устаревшее ожидание и открывает выход при готовности exuGate. */
 function tPendingExecTick(tt){
   if(!tt || !tt._pendingExec) return false;
   var p = tt._pendingExec;
-  var _cbs = tRequestExecute._cbs || (tRequestExecute._cbs = { seq: 0, m: {} });
   if(p.r !== roundNum || tt.phase !== "setup" || (tt.planEpoch || 1) !== p.epoch || tt.site !== p.site){
-    if(p.cbId != null) delete _cbs.m[p.cbId];
     tt._pendingExec = null;
     tt._fastGo = null;
     return false;
@@ -135,10 +135,10 @@ function tPendingExecTick(tt){
       if(critPending) return false;
     }
   }
-  var cbId = p.cbId != null ? p.cbId : null, actP = p.action || null;
+  var actP = p.action || null;
   tt._pendingExec = null;
   tt._fastGo = null;
-  return tRequestExecute(tt, p.why, { force: true, epoch: p.epoch, cbId: cbId, action: actP }).ok;
+  return intentProposeTeamPlan("T", "execute", { tt: tt, why: p.why, opts: { force: true, epoch: p.epoch, action: actP } }).ok;
 }
 function tIglReplan(tt, site, other, secLeft){
   var DL = tt._dl || [], aliveT = aliveCount("T"), aliveCT = aliveCount("CT");
@@ -221,7 +221,8 @@ function tIglReplan(tt, site, other, secLeft){
           var trvR = tsR.length ? tsR.reduce(function(s, b){ return s + evalTravel(b, SITES[other]).sec; }, 0) / tsR.length : 0;
           voiceLog("T", "rotread"+roundNum, voiceSpeaker("T"), "слышу ротацию на "+tt.site+" — разворачиваемся на "+other+", но углы проверяем");
           logEvent("IGL: слышим ротацию CT на "+tt.site+" → перекол на "+other+" (не значит, что там пусто)");
-          tSetSite(tt, other); tPhaseSet(tt, "setup", "tIglReplan");
+          intentProposeTeamPlan("T", "site", { tt: tt, site: other });
+          intentProposeTeamPlan("T", "phase", { tt: tt, phase: "setup", why: "tIglReplan" });
           tt.execTick = tick + Math.round(Math.min(Math.max(4, trvR*0.7), 12)*TICK_HZ);
           return true;
         } else logEvent("IGL: слышим ротацию CT на "+tt.site+", но это может быть фейк — играем по плану");
@@ -244,11 +245,14 @@ function tIglReplan(tt, site, other, secLeft){
       nadeFlags.tExec = false; nadeFlags.tExecSm = false; nadeFlags.peekFlashPlanned = false;
       if(goOther){
         var wasSite = tt.site;
-        tSetSite(tt, other); tPhaseSet(tt, "setup", "tIglReplan"); tt.execTick = tick + Math.round(Math.min(travel*0.8, 14)*TICK_HZ);
+        intentProposeTeamPlan("T", "site", { tt: tt, site: other });
+        intentProposeTeamPlan("T", "phase", { tt: tt, phase: "setup", why: "tIglReplan" });
+        tt.execTick = tick + Math.round(Math.min(travel*0.8, 14)*TICK_HZ);
         voiceLog("T", "abort"+roundNum+"_r", voiceSpeaker("T"), "на "+wasSite+" не пускают — отходим, разворачиваемся на "+other+"!");
         logEvent("IGL: выход провалился ("+tD+" наших против "+cD+") — отход, перекол на "+other);
       } else {
-        tPhaseSet(tt, "setup", "tIglReplan"); tt.execStart = null; tt.execTick = tick + 6*TICK_HZ;
+        intentProposeTeamPlan("T", "phase", { tt: tt, phase: "setup", why: "tIglReplan" });
+        tt.execStart = null; tt.execTick = tick + 6*TICK_HZ;
         voiceLog("T", "abort"+roundNum+"_h", voiceSpeaker("T"), "стоп выход — откатываемся, собираемся и пробуем ещё раз");
         logEvent("IGL: выход провалился ("+tD+" наших против "+cD+") — отход и повторный заход на "+tt.site);
       }
@@ -383,14 +387,13 @@ function teamBumpEpoch(team, why){
   var curEp = tt.planEpoch;
   if(team === "T"){
     tt._pendingExec = null; tt._fastGo = null; tt._waitLog = false; tt._smWaitLog = null; tt._execPlan = null;
-    tRequestExecute._cbs = { seq: 0, m: {} };
   }
   bots.forEach(function(b){
     if(b.team !== team) return;
     if(b.nadeQueue && b.nadeQueue.length && typeof nadeSetNadeQueue === "function"){
       nadeSetNadeQueue(b, b.nadeQueue.filter(function(q){ return !(q && q.planEpoch != null && q.planEpoch !== curEp); }));
     }
-    if(b.nadeTask && b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp && typeof nadeCancel === "function"){
+    if(b.nadeTask && b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp && typeof intentCancelNade === "function"){
       intentCancelNade(b, "epoch-bump");
     }
     if(b.post && (taskProp(b.post.tag, "epochBound") || b.post.tag === "repos:fallback")) intentReleaseTask(b);
@@ -450,7 +453,7 @@ function decisionGateTry(team, key, opts){
   dlogTeam(team, "шлюз", key + (opts.reason ? " (" + opts.reason + ")" : ""));
   return { ok: true, why: opts.reason || "ok", epoch: tt.planEpoch || 1 };
 }
-function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
+function tSetSiteDo(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   var old = tt.site;
   // (v450, владелец 28.10: «в экономике после главной тактики писать перекол») — для показа (killfeed): откуда и куда перекол
   if(old && site && old !== site) (tt.recalls || (tt.recalls = [])).push({from: old, to: site, sec: Math.round((tick - roundStartTick)/TICK_HZ)});
@@ -459,7 +462,6 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
     tt._recallCount = (tt._recallCount || 0) + 1;
     teamBumpEpoch("T", "смена сайта " + old + "→" + site);
     tt._defZ = null; tt.defUntil = null; tt._execPlan = null; tt._pendingExec = null; tt._fastGo = null; tt.bombEsc = null; tt.w1Contact = null; tt.wave2 = null;
-    tRequestExecute._cbs = { seq: 0, m: {} };
     tt._bw = null;
     if(typeof execPickInitialCombo === "function" && tt.tac){
       var rtNow = (teamEco.T && teamEco.T.roundType) || "full";
@@ -551,6 +553,10 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   }
   if(typeof exuBuildHudSnapshot === "function") exuBuildHudSnapshot(tt);
  simEvOut(_ev);}
+function tSetSite(tt, site){
+  if(typeof intentProposeTeamPlan === "function") return intentProposeTeamPlan("T", "site", { tt: tt, site: site });
+  return tSetSiteDo(tt, site);
+}
 // (v359, отметка владельца р4: «почему не занимают позиции под плант — Palace, Ramp…», лёрк zont1x стоял в Underpass) на время
 // после планта T встают на места про (набор карты pos.<сайт>.tPost — где про стоят после планта, по демкам), в пределах слышимости
 // дефуза; каждому — своё, ближайшее по пути. Раньше — любые укрытия в 300–620 ед. от бомбы, имена мест не учитывались

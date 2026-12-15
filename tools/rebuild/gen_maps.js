@@ -473,11 +473,14 @@ if (CHECK) { const BR = require("./build_rules.js").check(); BR.lines.forEach(l 
 // ---- (Р-9, 26.11) текст как интерфейс: регулярка по тексту причины отказа броска — ошибка (решения читают код: nadeFailIs)
 if (CHECK) { const R9 = [...all.matchAll(/\.test\(\s*\(?\s*NADE_FAIL\b|NADE_FAIL[^;\n]{0,12}\.(match|search)\(/g)].map(m => { const f = fileAt(m.index); return f[2] + ":" + lineAt(m.index); });
   if (R9.length) { console.error("ОШИБКА (Р-9): регулярка по тексту NADE_FAIL — " + R9.join(", ") + "; код отказа — nadeFailIs(группа), engine/nades/throw.js"); process.exit(1); } }
-// ---- (REG-004) единый владелец перехода T в фазу execute: прямой tPhaseSet(..., "execute") разрешён только внутри tRequestExecute
+// ---- (REG-004) единый владелец перехода T в фазу execute: прямой вызов execute разрешён только внутри tRequestExecute / intentProposeTeamPlan
 if (CHECK) {
-  const EXU_BYPASS = [...all.matchAll(/\btPhaseSet\s*\([^;,\n]+,\s*["']execute["']/g)]
+  const EXU_BYPASS = [
+    ...all.matchAll(/\btPhaseSet(?:Do)?\s*\([^;,\n]+,\s*["']execute["']/g),
+    ...all.matchAll(/\bintentProposeTeamPlan\s*\(\s*["']T["']\s*,\s*["']phase["']\s*,\s*\{[^}]*\bphase\s*:\s*["']execute["']/g)
+  ]
     .map(m => ({ fn: fnAt(m.index), f: fileAt(m.index)[2], l: lineAt(m.index) }))
-    .filter(x => x.fn !== "tRequestExecute");
+    .filter(x => x.fn !== "tRequestExecute" && x.fn !== "tRequestExecuteDo" && x.fn !== "intentProposeTeamPlan");
   if (EXU_BYPASS.length) {
     console.error("ОШИБКА (REG-004): прямой вызов tPhaseSet(..., \"execute\") мимо tRequestExecute — " + EXU_BYPASS.map(x => x.f + ":" + x.l + " (" + x.fn + ")").join(", "));
     process.exit(1);

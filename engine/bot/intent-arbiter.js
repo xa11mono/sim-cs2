@@ -1,4 +1,4 @@
-// [хозяева: intentArbiterMode, intentCancelNade, intentCompat, intentConstraintAdd, intentConstraintClear, intentConstraintHas, intentConstraintMeta, intentConstraintPrune, intentConstraintSet, intentConstraintUntil, intentDiagnostics, intentDropRoute, intentFlushTasks, intentMake, intentPropose, intentProposeFight, intentProposeMove, intentProposeNade, intentProposeRoute, intentProposeTask, intentReleaseFight, intentReleaseTask, intentResetMatch, intentResetRound, intentResolveChannel, intentShadowRecord, intentShadowResolveTick]
+// [хозяева: intentArbiterMode, intentCancelNade, intentCompat, intentConstraintAdd, intentConstraintClear, intentConstraintHas, intentConstraintMeta, intentConstraintPrune, intentConstraintSet, intentConstraintUntil, intentDiagnostics, intentDropRoute, intentFlushTasks, intentMake, intentPropose, intentProposeFight, intentProposeMove, intentProposeNade, intentProposeRoute, intentProposeTask, intentProposeTeamPlan, intentReleaseFight, intentReleaseTask, intentResetMatch, intentResetRound, intentResolveChannel, intentShadowRecord, intentShadowResolveTick]
 // Контракты и единый арбитр намерений (Этап 8.0, IntentProposal).
 // Все намерения и ограничения строго JSON-сериализуемы (никаких JS-замыканий, Map/Set или часов хоста).
 var INTENT_MODE = "active"; // "off" (8.0.0) | "shadow" (8.0.1) | "active" (8.0.2+)
@@ -863,4 +863,117 @@ function intentReleaseFight(b, mode, why){
     if(typeof fightHoldOffDo === "function") return fightHoldOffDo(b, why);
     if(typeof fightHoldOff === "function") return fightHoldOff(b, why);
   }
+}
+
+// ---- (Этап 8.0.4) Единый активный канал командных планов T/CT "plan" ----
+
+function _intentPlanCommitT(k, p){
+  var tt = (p && p.tt) || (typeof teamTac !== "undefined" && teamTac ? teamTac.T : null);
+  if(k === "phase") return typeof tPhaseSetDo === "function" ? tPhaseSetDo(tt, p.phase, p.why) : { ok: false };
+  if(k === "site") return typeof tSetSiteDo === "function" ? tSetSiteDo(tt, p.site) : { ok: false };
+  if(k === "execute") return typeof tRequestExecuteDo === "function" ? tRequestExecuteDo(tt, p.why, p.opts) : { ok: false };
+  return { ok: false, why: "unknown_plan_kind:" + k };
+}
+
+function _intentPlanCommitCT(k, p){
+  var ct = (p && p.ct) || (typeof teamTac !== "undefined" && teamTac ? teamTac.CT : null);
+  return typeof ctPlanCommitDo === "function" ? ctPlanCommitDo(ct, k, p) : false;
+}
+
+function intentProposeTeamPlan(team, kind, payload, opts){
+  var tm = team === "CT" ? "CT" : "T";
+  var k = String(kind || "");
+  var p = payload || {};
+  var o = opts || {};
+  var op = p.opts || o;
+  var hasFn = (typeof op.onExecute === "function") ||
+    (op.action != null && (typeof op.action === "function" || _intentHasFunction(op.action, 0))) ||
+    (o.evidence != null && _intentHasFunction(o.evidence, 0));
+  if(INTENT_MODE === "active"){
+    var st = intentEnsureState();
+    var as = st.activeStats || (st.activeStats = {});
+    as.planProposed = (as.planProposed || 0) + 1;
+    if(hasFn){
+      as.contractRejected = (as.contractRejected || 0) + 1;
+      as.planRejected = (as.planRejected || 0) + 1;
+      return { ok: false, why: "non_serializable_action", deferred: false };
+    }
+    var prio = 5;
+    if(k === "phase") prio = p.phase === "postplant" ? 10 : (p.phase === "execute" ? 8 : 6);
+    else if(k === "execute") prio = 8;
+    else if(k === "site") prio = 7;
+    else if(k === "save") prio = p.saving ? 8 : 7;
+    else if(k === "playRetake") prio = p.value ? 7 : 6;
+    else if(k === "call") prio = p.call ? 6 : 5;
+    else if(k === "hypMain") prio = 4;
+    var src = o.source || (tm === "T" ? "igl" : "ctBrain");
+    var epSpec = o.epoch != null ? o.epoch : (p.opts && p.opts.epoch != null ? p.opts.epoch : undefined);
+    var siteVal = p.site || (p.call && p.call.site) || (p.value && p.value.site) || (p.opts && p.opts.action && p.opts.action.site) || (typeof teamTac !== "undefined" && teamTac && teamTac[tm] ? teamTac[tm].site : null) || null;
+    var mk = intentMake({
+      botId: "TEAM:" + tm,
+      team: tm,
+      source: src,
+      channel: "plan",
+      kind: k,
+      priority: prio,
+      epoch: epSpec,
+      ttl: 640,
+      payload: { team: tm, kind: k, site: siteVal ? String(siteVal) : null },
+      evidence: o.evidence != null ? o.evidence : null,
+      requiresAck: false
+    });
+    if(!mk.ok){
+      as.contractRejected = (as.contractRejected || 0) + 1;
+      if(mk.why === "stale_epoch") as.staleEpochRejected = (as.staleEpochRejected || 0) + 1;
+      as.planRejected = (as.planRejected || 0) + 1;
+      return { ok: false, why: mk.why, deferred: false };
+    }
+    var res;
+    if(tm === "T"){
+      var tt = p.tt || (typeof teamTac !== "undefined" && teamTac ? teamTac.T : null);
+      res = _intentPlanCommitT(k, p);
+      if(res && res.why && String(res.why).indexOf("unknown_plan_kind") === 0) return res;
+      var cT = st.committed["TEAM:T"] || (st.committed["TEAM:T"] = {});
+      cT.plan = {
+        id: mk.proposal.id,
+        kind: k,
+        priority: prio,
+        epoch: tt && tt.planEpoch != null ? tt.planEpoch : 1,
+        tick: _intentCurTick(),
+        source: src,
+        phase: tt ? tt.phase : null,
+        site: tt ? tt.site : null,
+        deferred: !!(res && res.deferred)
+      };
+      if(k === "execute"){
+        if(res && res.ok) as.planCommitted = (as.planCommitted || 0) + 1;
+        else if(!(res && res.deferred)) as.planRejected = (as.planRejected || 0) + 1;
+        else as.planCommitted = (as.planCommitted || 0) + 1;
+        return res;
+      }
+      as.planCommitted = (as.planCommitted || 0) + 1;
+      return { ok: true, id: mk.proposal.id };
+    } else {
+      var ct = p.ct || (typeof teamTac !== "undefined" && teamTac ? teamTac.CT : null);
+      res = _intentPlanCommitCT(k, p);
+      var cCT = st.committed["TEAM:CT"] || (st.committed["TEAM:CT"] = {});
+      cCT.plan = {
+        id: mk.proposal.id,
+        kind: k,
+        priority: prio,
+        epoch: ct && ct.planEpoch != null ? ct.planEpoch : 1,
+        tick: _intentCurTick(),
+        source: src,
+        site: siteVal ? String(siteVal) : (ct && ct.call ? ct.call.site : null),
+        saving: !!(ct && ct.saving),
+        playRetake: !!(ct && ct.playRetake),
+        hypMain: ct ? ct.hypMain : null
+      };
+      as.planCommitted = (as.planCommitted || 0) + 1;
+      return { ok: !!res, id: mk.proposal.id };
+    }
+  }
+  if(hasFn) return { ok: false, why: "non_serializable_action", deferred: false };
+  if(tm === "T") return _intentPlanCommitT(k, p);
+  return _intentPlanCommitCT(k, p);
 }

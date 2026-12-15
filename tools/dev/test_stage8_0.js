@@ -286,6 +286,75 @@ function assertStage803ChannelsTest(mapName) {
   return res;
 }
 
+function assertStage804PlanAndNoClosures(mapName) {
+  const corePath = path.join(ROOT, "dist", `core-${mapName}.js`);
+  const ev = load(corePath);
+  const res = JSON.parse(ev(`(function(){
+    freshMatch(120);
+    for(var i = 0; i < 6000; i++) stepTick();
+    if(typeof tRequestExecute === "function" && tRequestExecute._cbs !== undefined){
+      return JSON.stringify({ ok: false, step: "cbs_present" });
+    }
+    var fnFound = [];
+    function scanFn(val, p, seen){
+      if(typeof val === "function"){ fnFound.push(p); return; }
+      if(!val || typeof val !== "object" || fnFound.length >= 5) return;
+      if(seen.indexOf(val) >= 0) return;
+      seen.push(val);
+      if(Array.isArray(val)){
+        for(var j = 0; j < val.length; j++) scanFn(val[j], p + "[" + j + "]", seen);
+      } else {
+        for(var k in val){
+          if(Object.prototype.hasOwnProperty.call(val, k)) scanFn(val[k], p + "." + k, seen);
+        }
+      }
+    }
+    var S = mkSnapshot();
+    scanFn(S, "S", []);
+    scanFn(teamTac, "teamTac", []);
+    scanFn(bots, "bots", []);
+    scanFn(typeof EXU !== "undefined" ? EXU : null, "EXU", []);
+    scanFn(INTENT_STATE, "INTENT_STATE", []);
+    if(fnFound.length){
+      return JSON.stringify({ ok: false, step: "closure_found", fnFound: fnFound });
+    }
+
+    var d = intentDiagnostics();
+    var as = d.activeStats || {};
+    if(!(as.planProposed > 0) || !(as.planCommitted > 0)){
+      return JSON.stringify({ ok: false, step: "missing_plan_stats", as: as });
+    }
+
+    // Отказ на передачу замыкания в tFastGo / intentProposeTeamPlan и устаревший epoch
+    var rBadFast = tFastGo(teamTac.T, function(){});
+    if(rBadFast.ok || rBadFast.why !== "non_serializable_action") return JSON.stringify({ ok: false, step: "bad_fastgo", r: rBadFast });
+    var rBadExec = intentProposeTeamPlan("T", "execute", { tt: teamTac.T, why: "bad", opts: { onExecute: function(){} } });
+    if(rBadExec.ok || rBadExec.why !== "non_serializable_action") return JSON.stringify({ ok: false, step: "bad_exec_cb", r: rBadExec });
+    var rStale = intentProposeTeamPlan("T", "execute", { tt: teamTac.T, why: "stale", opts: { epoch: (teamTac.T.planEpoch || 1) + 99, action: { kind: "execGo" } } });
+    if(rStale.ok || rStale.why !== "stale_epoch") return JSON.stringify({ ok: false, step: "bad_stale", r: rStale });
+
+    // Проверка канала плана CT + planEpoch + snapshot/restore
+    var prevEp = teamTac.CT.planEpoch || 1;
+    var rCall = intentProposeTeamPlan("CT", "call", { ct: teamTac.CT, call: { site: "A", count: 2, tick: tick, evTick: tick, since: tick, sinceSite: "A" } });
+    var ep2 = teamBumpEpoch("CT", "test_ct_plan_804");
+    var rPr = intentProposeTeamPlan("CT", "playRetake", { ct: teamTac.CT, value: { site: "A", tick: tick } }, { epoch: ep2 });
+    var rSv = intentProposeTeamPlan("CT", "save", { ct: teamTac.CT, saving: true, preSave: false, econDamage: false }, { epoch: ep2 });
+    var cCT = INTENT_STATE.committed["TEAM:CT"] && INTENT_STATE.committed["TEAM:CT"].plan;
+    var okCT = rCall.ok && rPr.ok && rSv.ok && ep2 === prevEp + 1 && !!cCT && cCT.saving === true && cCT.epoch === ep2 && cCT.site === "A";
+    var packed = mkPack(mkSnapshot());
+    freshMatch(77);
+    mkRestore(mkUnpack(packed));
+    var cCTRestored = INTENT_STATE.committed["TEAM:CT"] && INTENT_STATE.committed["TEAM:CT"].plan;
+    var okRestore = !!(cCTRestored && cCTRestored.saving === true && cCTRestored.epoch === ep2 && teamTac.CT.planEpoch === ep2);
+    if(!okCT || !okRestore){
+      return JSON.stringify({ ok: false, step: "ct_plan_or_restore", okCT: okCT, okRestore: okRestore, cCT: cCT, cCTRestored: cCTRestored });
+    }
+    return JSON.stringify({ ok: true, planProposed: as.planProposed, planCommitted: as.planCommitted, ctEpoch: ep2, fnCount: 0 });
+  })()`));
+  assert.strictEqual(res.ok, true, `${mapName} stage 8.0.4 plan/closure test failed: ${JSON.stringify(res)}`);
+  return res;
+}
+
 function main() {
   const report = {
     contracts: {
@@ -307,6 +376,10 @@ function main() {
     stage803Channels: {
       mirage: assertStage803ChannelsTest("mirage"),
       ancient: assertStage803ChannelsTest("ancient")
+    },
+    stage804PlanAndNoClosures: {
+      mirage: assertStage804PlanAndNoClosures("mirage"),
+      ancient: assertStage804PlanAndNoClosures("ancient")
     },
     unreadAudit: summarizeUnreadPotentialErrors()
   };

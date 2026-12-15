@@ -20,7 +20,7 @@
 | `holding` | 5 | 4 | `fightResetDo · fight-state`, `fightHoldOffDo · fight-state`, `leaveHold · fight-state`, `engDecide · engagements` |
 | `crouching` | 1 | 1 | `placeStance · task` |
 | `path` | 1 | 1 | `movePathDo · move` |
-| `phase` | 1 | 1 | `tPhaseSet · igl` |
+| `phase` | 1 | 1 | `tPhaseSetDo · igl` |
 | `lookReason` | 2 | 2 | `lookReasonSet · look-arbiter`, `lookApply · look-arbiter` |
 | `_lookLvl` | 3 | 2 | `lookReasonSet · look-arbiter`, `lookApply · look-arbiter` |
 | `heardSound` | 3 | 2 | `knowHear · knowledge`, `knowSound · knowledge` |
@@ -231,7 +231,7 @@
 
 ## `phase`
 
-- **хозяин** `tPhaseSet · igl` — 1 (стр. 28)
+- **хозяин** `tPhaseSetDo · igl` — 1 (стр. 28)
 
 ## `lookReason`
 
@@ -510,7 +510,7 @@
 
 ## `_stageInfo`
 
-- **хозяин** `stageSetStageInfo · igl` — 1 (стр. 629)
+- **хозяин** `stageSetStageInfo · igl` — 1 (стр. 635)
 
 ## `_stopWhy`
 

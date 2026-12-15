@@ -184,8 +184,11 @@
     "tIglReplan",
     "tPendingExecTick",
     "tPhaseSet",
+    "tPhaseSetDo",
     "tRequestExecute",
-    "tSetSite"
+    "tRequestExecuteDo",
+    "tSetSite",
+    "tSetSiteDo"
    ],
    "src": "таблица «Где что»"
   },
@@ -387,7 +390,8 @@
     "ctBrainCall",
     "ctBrainFlank",
     "ctBrainRotate",
-    "ctBrainSave"
+    "ctBrainSave",
+    "ctPlanCommitDo"
    ],
    "src": "таблица «Где что»"
   },
@@ -1130,6 +1134,7 @@
     "intentProposeNade",
     "intentProposeRoute",
     "intentProposeTask",
+    "intentProposeTeamPlan",
     "intentReleaseFight",
     "intentReleaseTask",
     "intentResetMatch",

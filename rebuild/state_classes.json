@@ -14132,15 +14132,6 @@
   "why": "событийно-чекпойнтный делитель tProbes (Фаза D)",
   "cmp": "нет: чекпойнт делителя частоты"
  },
- "h:tRequestExecute._cbs": {
-  "class": "кэш",
-  "owner": "команда (igl)",
-  "life": "раунд / эпоха (сбрасывается в teamBumpEpoch / tSetSite / tPendingExecTick)",
-  "snap": "нет: реестр JS-коллбэков onExecute вне снимка",
-  "src": "ручная",
-  "why": "реестр отложенных коллбэков _pendingExec вне teamTac для mkSnapshot()",
-  "cmp": "нет: замыкания обработчиков"
- },
  "h:teamDbgPanel._t": {
   "class": "показ",
   "owner": "",

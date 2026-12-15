@@ -1,4 +1,4 @@
-// [хозяева: ctBrain, ctBrainBombDown, ctBrainCall, ctBrainFlank, ctBrainRotate, ctBrainSave] (v469, п.18 владельца 29.10, р8 м1: в войсе «ПЕРЕКОЛЛ A → B: бомба замечена (~2)», а бомбу никто не видел) сайт планта выведен
+// [хозяева: ctBrain, ctBrainBombDown, ctBrainCall, ctBrainFlank, ctBrainRotate, ctBrainSave, ctPlanCommitDo] (v469, п.18 владельца 29.10, р8 м1: в войсе «ПЕРЕКОЛЛ A → B: бомба замечена (~2)», а бомбу никто не видел) сайт планта выведен
 // исключением («никто у A не услышал писк — значит B», 220 knowPlant, plantGuess) — так и говорится, а не «замечена»
 function ctPlantGuessOnly(){
   if(!bomb || bomb.state !== "planted") return false;
@@ -11,6 +11,34 @@ function ctPlantGuessOnly(){
     }
   }
   return hasGuess && !hasSure;
+}
+function ctPlanCommitDo(ct, kind, payload){
+  if(!ct || !kind) return false;
+  var p = payload || {};
+  if(kind === "call"){
+    if(p.clear){ ct.call = null; if(p.clearGo) ct.go = null; }
+    else if(p.call){ ct.call = p.call; }
+    return true;
+  }
+  if(kind === "playRetake"){
+    ct.playRetake = p.value !== undefined ? p.value : null;
+    return true;
+  }
+  if(kind === "save"){
+    if(p.saving !== undefined) ct.saving = !!p.saving;
+    if(p.preSave !== undefined) ct.preSave = !!p.preSave;
+    if(p.econDamage !== undefined) ct.econDamage = !!p.econDamage;
+    if(p.cancelTrades && typeof saveCancelTrades === "function") saveCancelTrades("CT");
+    if(p.clearSaveSpots && Array.isArray(p.cts)) p.cts.forEach(function(b){ if(typeof retakeSetSaveSpot === "function") retakeSetSaveSpot(b, null); });
+    return true;
+  }
+  if(kind === "hypMain"){
+    if(p.switchSince != null) ct.hypSince = p.switchSince;
+    ct.hypMain = p.hypMain;
+    if(p.hypScore != null) ct.hypScore = p.hypScore;
+    return true;
+  }
+  return false;
 }
 // (00_PLAN, аудит 4.2, 05.11) CT «у сайта» — по длине пути с его высотой, а не по прямой: за стеной или на другом этаже по
 // прямой «рядом», а дойти — далеко; такой CT считался защитником, и на сайт не шли
@@ -213,7 +241,7 @@ function ctBrainCall(K){
     if(isNew || K.best.count > K.ct.call.count + 0.4 || tick - K.ct.call.tick > 64){
       var prevSite = K.ct.call ? K.ct.call.site : null;   // (v321, М23) колл переходит на другой сайт — «переколл»
       var prevCnt = isNew ? 0 : K.ct.call.count, prevLogged = isNew ? 0 : (K.ct.call.logged || 0);
-      K.ct.call = {logged: prevLogged, site:K.best.site, count:K.best.count, tick:tick, evTick:(isNew || K.best.obs) ? tick : (K.ct.call.evTick || K.ct.call.tick), since:(!isNew && K.ct.call.since) || tick, sinceSite:K.best.site, undefended:K.best.undefended, bombSeen: !!K.best.bombConf, seen: K.best.est ? K.best.est.seen : 0, nades: K.best.nades || 0};
+      intentProposeTeamPlan("CT", "call", { ct: K.ct, call: {logged: prevLogged, site:K.best.site, count:K.best.count, tick:tick, evTick:(isNew || K.best.obs) ? tick : (K.ct.call.evTick || K.ct.call.tick), since:(!isNew && K.ct.call.since) || tick, sinceSite:K.best.site, undefended:K.best.undefended, bombSeen: !!K.best.bombConf, seen: K.best.est ? K.best.est.seen : 0, nades: K.best.nades || 0} });
       var how = K.best.plant ? "слышно плант" : (K.best.nades >= 2 && !K.best.est.seen) ? "гранаты на "+K.best.site+" — выход" : K.best.undefended ? "некому держать — опорник погиб" : K.best.carrier ? (K.ct.bombDown ? "бомба выбита, лежит там" : ctPlantGuessOnly() ? "плант не слышали на "+(K.best.site === "A" ? "B" : "A")+" — значит "+K.best.site : "бомба замечена") : K.best.deaths ? "минус на сайте" : (K.best.est.seen ? "вижу "+K.best.est.seen : K.best.est.heard ? "слышу" : "по инфе");
       var n1 = Math.max(1, Math.round(K.best.count));
       // в войс — только новый колл или когда их стало БОЛЬШЕ, чем уже говорили
@@ -245,7 +273,7 @@ function ctBrainCall(K){
     var offK = K.ct.call.site + (lastT ? "L" : "E"), OS = K.ct._offSaid || (K.ct._offSaid = {});
     if(OS[offK] !== roundNum){ OS[offK] = roundNum; intelCallLog("CT", "calloffK"+offK+"_"+roundNum, (lastT && bombDownOnCall) ? ("остался последний — бомба лежит на "+K.ct.call.site+", держим её") : ("на "+K.ct.call.site+" отбой — "+(lastT ? "остался последний, играем по нему" : "все враги замечены в другом месте")), voiceSpeaker("CT", null, SITES[K.ct.call.site]), "plan"); }
     if(lastT) K.ct._lastTOff = roundNum;
-    K.ct.call = null; K.ct.go = null;
+    intentProposeTeamPlan("CT", "call", { ct: K.ct, clear: true, clearGo: true });
   }
 }
 
@@ -287,9 +315,11 @@ function ctUpdateHypotheses(K){
   var canSwitch = !prevKey || hardEvent || K.planted0 || (bestKey === prevKey) ||
     (bestSc > prevSc * 1.35 + 0.4 && tick - (K.ct.hypSince || 0) >= 2 * TICK_HZ);
   if(bestKey && canSwitch){
-    if(bestKey !== prevKey) K.ct.hypSince = tick;
-    K.ct.hypMain = bestKey;
-    K.ct.hypScore = +bestSc.toFixed(3);
+    if(bestKey !== prevKey){
+      intentProposeTeamPlan("CT", "hypMain", { ct: K.ct, hypMain: bestKey, switchSince: tick, hypScore: +bestSc.toFixed(3) });
+    } else {
+      K.ct.hypScore = +bestSc.toFixed(3);
+    }
   } else if(prevKey){
     K.ct.hypScore = +prevSc.toFixed(3);
   }
@@ -322,7 +352,7 @@ function ctBrainRotate(K){
     if(!K.planted0 && bdSiteR !== K.ct.call.site && (!K.goOn || (weak && quiet > CALL_WEAK_QUIET*64)) && lkpHere === 0 && ((quiet > 6*64 && massNow < 0.6) || quiet > 18*64)){
       logEvent("CT: по "+K.ct.call.site+" давно тихо"+(massNow < 0.6 ? " и там вероятно пусто" : "")+" — по местам");
       intelCallLog("CT", "calloff"+K.ct.call.site+"_"+roundNum+"_"+Math.floor(tick/(8*TICK_HZ)), "на "+K.ct.call.site+" давно тихо"+(massNow < 0.6 ? ", похоже пусто" : "")+" — возвращаемся по позициям", voiceSpeaker("CT", null, SITES[K.ct.call.site]), "plan");   // (v321, М23)
-      K.ct.call = null;
+      intentProposeTeamPlan("CT", "call", { ct: K.ct, clear: true });
     }
   }
   // ---- кто ротирует: ровно столько, сколько нужно ----
@@ -332,7 +362,7 @@ function ctBrainRotate(K){
   // первыми идут ротатор и роумер, мидер — только если на миде вероятно пусто,
   // второй опорник — только на большой стак и если на его сайте никого.
   K.ct.rot = {};
-  if(!K.ct.call || K.planted0) K.ct.playRetake = null;
+  if((!K.ct.call || K.planted0) && K.ct.playRetake) intentProposeTeamPlan("CT", "playRetake", { ct: K.ct, value: null });
   if(K.ct.call && !K.planted0){
     var ks = K.ct.call.site, ko = ks === "A" ? "B" : "A", sc0 = SITES[ks];
     var need = Math.max(1, Math.ceil(K.ct.call.count - 0.25));
@@ -391,7 +421,7 @@ function ctBrainRotate(K){
     }
     if((Hc["anchorLoss" + ks] || 0) >= 1.4 && K.cts.length <= 2 && !K.ct.call.bombSeen && !K.ct.playRetake){
       if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctPlayRetake", { commitmentTicks: 64, gain: Hc["anchorLoss" + ks] || 1.4, switchingCost: 0.8, epochBump: true, reason: "anchorLoss " + ks }).ok){
-        K.ct.playRetake = {site: ks, tick: tick};
+        intentProposeTeamPlan("CT", "playRetake", { ct: K.ct, value: {site: ks, tick: tick} }, { epoch: K.ct.planEpoch });
       }
     }
     if(allIn){ need = Math.max(need, K.cts.length); send = Math.max(0, Math.min(4, need - defenders)); }
@@ -402,13 +432,13 @@ function ctBrainRotate(K){
     if(stackIn && K.cts.length < tAliveN && !K.ct.call.bombSeen){
       if(!K.ct.playRetake || K.ct.playRetake.site !== ks){
         if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctPlayRetake", { commitmentTicks: 64, gain: here - defenders, switchingCost: 1.0, epochBump: true, reason: "stackIn " + ks }).ok){
-          K.ct.playRetake = {site:ks, tick:tick};
+          intentProposeTeamPlan("CT", "playRetake", { ct: K.ct, value: {site:ks, tick:tick} }, { epoch: K.ct.planEpoch });
           voiceLog("CT", "prt"+ks+roundNum, voiceSpeaker("CT", null, sc0), "на "+ks+" их больше ("+here+" против "+K.cts.length+") — ждём своих и играем ретейк");
         }
       }
     } else if(K.ct.playRetake && (K.ct.playRetake.site !== ks || K.ct.call.bombSeen)){
       if(K.ct.call.bombSeen || typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctPlayRetake", { commitmentTicks: 64, emergency: !!K.ct.call.bombSeen, gain: 1, switchingCost: 0.5, epochBump: true, reason: "clear playRetake" }).ok){
-        K.ct.playRetake = null;
+        intentProposeTeamPlan("CT", "playRetake", { ct: K.ct, value: null }, { epoch: K.ct.planEpoch });
       }
     }
     var spread = false;
@@ -566,16 +596,16 @@ function ctBrainSave(K){
     if(ev.mode === "save" && (ev.mustSave || ev.margin >= 0.45)){
       var svGain = ev.mustSave ? 10 : Math.max(0.45, ev.margin);
       if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 224, gain: svGain, switchingCost: 0.45, emergency: ev.mustSave, epochBump: true, reason: ev.reason }).ok){
-        K.ct.saving = true; K.ct.econDamage = false; saveCancelTrades("CT");
+        intentProposeTeamPlan("CT", "save", { ct: K.ct, saving: true, econDamage: false, cancelTrades: true }, { epoch: K.ct.planEpoch });
         logEvent("CT: сейв — ретейк "+K.cts.length+"v"+tsAlive+(ev.mustSave ? ", не успеть" : "")+" (uSave="+ev.uSave+" > uRetake="+ev.uRetake+", p="+Math.round(ev.pRetake*100)+"%)");
       }
     } else if(ev.mode === "econ_damage" && ev.margin >= 0.45){
       if(!K.ct.econDamage && (typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 160, gain: Math.max(0.45, ev.margin), switchingCost: 0.45, epochBump: true, reason: "экон-урон по T" }).ok)){
-        K.ct.econDamage = true; K.ct.saving = false;
+        intentProposeTeamPlan("CT", "save", { ct: K.ct, econDamage: true, saving: false }, { epoch: K.ct.planEpoch });
         logEvent("CT: охота за экон-уроном ("+K.cts.length+"v"+tsAlive+", сохранять почти нечего)");
       }
     } else if(K.ct.econDamage && ev.mode === "retake" && ev.margin >= 0.45){
-      K.ct.econDamage = false;
+      intentProposeTeamPlan("CT", "save", { ct: K.ct, econDamage: false }, { epoch: K.ct.planEpoch });
     }
   }
   if(K.ct.saving && K.cts.length && (tick % 16 === 0 || tsAlive === 0)){
@@ -584,14 +614,14 @@ function ctBrainSave(K){
       var wantRetake = emRetake || (ev.mode === "retake" && !ev.mustSave && ev.margin >= 0.45);
       if(wantRetake){
         if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 192, gain: emRetake ? 8 : Math.max(0.45, ev.margin), switchingCost: 0.45, emergency: emRetake, epochBump: true, reason: "сейв → ретейк" }).ok){
-          K.ct.saving = false; K.ct.econDamage = false; K.cts.forEach(function(b){ retakeSetSaveSpot(b, null); });
+          intentProposeTeamPlan("CT", "save", { ct: K.ct, saving: false, econDamage: false, clearSaveSpots: true, cts: K.cts }, { epoch: K.ct.planEpoch });
           logEvent("CT: сейв → ретейк — теперь "+K.cts.length+"v"+tsAlive+", успеваем ("+Math.round(ev.secs)+"с, p="+Math.round(ev.pRetake*100)+"%)");
           voiceLog("CT", "sv2rt", K.cts[0].id, tsAlive === 0 ? "врагов нет — бежим дефузить!" : (K.cts.length+" на "+tsAlive+" — успеваем, идём ретейкать!"));
         }
       }
     } else if(K.ct.preSave && K.cts.length >= tsAlive){
       if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 192, gain: 5, switchingCost: 0.45, emergency: tsAlive === 0, epochBump: true, reason: "пресейв → ретейк" }).ok){
-        K.ct.saving = false; K.ct.preSave = false; K.ct.econDamage = false; K.cts.forEach(function(b){ retakeSetSaveSpot(b, null); });
+        intentProposeTeamPlan("CT", "save", { ct: K.ct, saving: false, preSave: false, econDamage: false, clearSaveSpots: true, cts: K.cts }, { epoch: K.ct.planEpoch });
         logEvent("CT: сейв → ретейк — теперь "+K.cts.length+"v"+tsAlive+", играем раунд");
       }
     }
@@ -600,7 +630,7 @@ function ctBrainSave(K){
   if(!K.planted && !K.ct.saving && K.ct.call && K.ct.call.count >= 3 && K.cts.length && ev){
     if(ev.mode === "save" && K.cts.length < tsAlive && ev.secs > 25 && ev.avgGear >= 2200 && saveWorth("CT") && ev.ecoSlack < 2800 && ev.margin >= 0.55){
       if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 224, gain: ev.margin, switchingCost: 0.55, epochBump: true, reason: "сейв до планта" }).ok){
-        K.ct.saving = true; K.ct.preSave = true; K.ct.econDamage = false; saveCancelTrades("CT");
+        intentProposeTeamPlan("CT", "save", { ct: K.ct, saving: true, preSave: true, econDamage: false, cancelTrades: true }, { epoch: K.ct.planEpoch });
         logEvent("CT: сейв до планта — "+K.cts.length+"v"+tsAlive+", выход на "+K.ct.call.site+" — сохраняем оружие");
         voiceLog("CT", "presave", K.cts[0].id, K.cts.length+" против "+tsAlive+", они уже на "+K.ct.call.site+" — сейв");
       }

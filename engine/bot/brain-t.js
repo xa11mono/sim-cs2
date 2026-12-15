@@ -2,10 +2,10 @@
 // (не дольше EXU_FAST_MAX), ещё не брошен — сразу. Ожидание — exuHoldEta (exec-sync)
 var EXU_FAST_MAX = 4;   // с (проектное число)
 function tFastGo(tt, go, why){
-  if(go && typeof go === "object" && go.kind){
-    return tRequestExecute(tt, why || "tFastGo", { fast: true, epoch: tt.planEpoch, action: go });
+  if(typeof go === "function" || !go || typeof go !== "object" || !go.kind){
+    return { ok: false, why: "non_serializable_action", deferred: false };
   }
-  return tRequestExecute(tt, why || "tFastGo", { fast: true, epoch: tt.planEpoch, onExecute: go });
+  return intentProposeTeamPlan("T", "execute", { tt: tt, why: why || "tFastGo", opts: { fast: true, epoch: tt.planEpoch, action: go } }, { source: "igl", epoch: tt.planEpoch });
 }
 var BOMB_HERE_R = 700;   // (v560) ед. карты: бомба лежит «у нашего сайта» — проектное число (как «рядом с сайтом» в эндгейме)
 function tBrain(){
@@ -82,8 +82,8 @@ function tBrain(){
       var canK = function(k){ return evalTravel(solo, SITES[k], {padSec: PLANT_TICKS/TICK_HZ, budgetSec: K.secLeft}).ok; };
       var ks2 = K.tt.site && (canK(K.tt.site) || bomb.state !== "carried") ? K.tt.site : (K.tt.site === "A" ? "B" : "A");
       K.tt.soloPlan = ks2;
-      if(ks2 !== K.tt.site){ var exS = K.tt.execStart; tSetSite(K.tt, ks2); K.tt.execStart = exS; K.site = SITES[ks2]; K.g = GEO[ks2]; K.other = ks2 === "A" ? "B" : "A"; K.plantPt = K.site.plant || K.site; }
-      if(K.tt.phase === "setup"){ tRequestExecute(K.tt, "tBrain", { action: { kind: "soloWave2" } }); }
+      if(ks2 !== K.tt.site){ var exS = K.tt.execStart; intentProposeTeamPlan("T", "site", { tt: K.tt, site: ks2 }); K.tt.execStart = exS; K.site = SITES[ks2]; K.g = GEO[ks2]; K.other = ks2 === "A" ? "B" : "A"; K.plantPt = K.site.plant || K.site; }
+      if(K.tt.phase === "setup"){ intentProposeTeamPlan("T", "execute", { tt: K.tt, why: "tBrain", opts: { action: { kind: "soloWave2" } } }); }
       else K.tt.wave2 = K.tt.wave2 || tick;
       voiceLog("T", "solo", solo.id, "один, иду ставить "+ks2);
     }
@@ -127,7 +127,7 @@ function tBrainExecGo(K){
     // (00_PLAN п.10, ответ 6А) и когда появился реальный плант (tPlantChance, save-retake): сейв снят, при том же раскладе в этом раунде не включается
     K.plantGo = tPlantChance(K.tsS, K.secLeft);
     if(!K.plantGo && (K.sitS === K.tt.saveSit || tSaveWant(K.tsS, K.tsS.length, aliveCount("CT"), K.secLeft, K.site))){ K.tt.saveSit = K.sitS; tSaveHold(); return true; }
-    if(K.plantGo){ K.tt.plantGo = roundNum+":"+K.sitS; if(K.plantGo !== K.tt.site && tRecallOk(K.tt, K.plantGo, "плант на другом сайте", "концовка")) tSetSite(K.tt, K.plantGo); voiceLog("T", "tplgo"+roundNum, K.tsS[0].id, K.plantGo+" пустой — успеваем поставить, идём"); }
+    if(K.plantGo){ K.tt.plantGo = roundNum+":"+K.sitS; if(K.plantGo !== K.tt.site && tRecallOk(K.tt, K.plantGo, "плант на другом сайте", "концовка")) intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.plantGo }); voiceLog("T", "tplgo"+roundNum, K.tsS[0].id, K.plantGo+" пустой — успеваем поставить, идём"); }
     K.tt.saving = 0; K.tt.saveSit = null;
     K.tsS.forEach(function(b){ retakeSetSaveSpot(b, null); if(b.post && b.post.tag === "save") intentReleaseTask(b); });
     logEvent("T: сейв снят — теперь "+K.sitS+", играем раунд");
@@ -169,7 +169,7 @@ function tBrainExecGo(K){
       if(K.tt._smWaitLog !== "подбор C4"){ K.tt._smWaitLog = "подбор C4"; logEvent("T: ждём подбора оставленной C4 перед выходом"); }
     }
     if(goNow){
-      tRequestExecute(K.tt, "tBrainExecGo", { action: { kind: "execGo", waitLog: !!K.tt._waitLog } });
+      intentProposeTeamPlan("T", "execute", { tt: K.tt, why: "tBrainExecGo", opts: { action: { kind: "execGo", waitLog: !!K.tt._waitLog } } });
     }
   }
   // войс: "минус опорник на A" в сетапе — сайт сейчас слабый, заходим сразу,
@@ -187,7 +187,7 @@ function tBrainExecGo(K){
       tFastGo(K.tt, { kind: "pick", site: K.tt.site }, "tBrainExecGo");
     }
   }
-  if(bomb.state === "planted" && K.tt.phase !== "postplant"){ tPhaseSet(K.tt, "postplant", "tBrainExecGo"); }
+  if(bomb.state === "planted" && K.tt.phase !== "postplant"){ intentProposeTeamPlan("T", "phase", { tt: K.tt, phase: "postplant", why: "tBrainExecGo" }); }
 }
 
 // часть tBrain (Р3.2 команда, разрезание в прежнем порядке) — операторы строк 96–210 исходного tBrain; true — выйти из мозга
@@ -244,7 +244,7 @@ function tBrainSiteSwitch(K){
       K.tt.rebound = true;
       voiceLog("T", "reb"+K.other+roundNum, voiceSpeaker("T", null, SITES[K.other]), lateOK ? "разворачиваемся на "+K.other+" вместо "+K.tt.site+": на "+K.tt.site+" плотно, а на "+K.other+" сняли опорника — несём бомбу туда!" : "сняли на "+K.other+", сайт чистый — все на "+K.other+"!");
       logEvent("IGL: перекол → "+K.other+" (сняли CT, сайт пустой)");
-      tSetSite(K.tt, K.other); tPhaseSet(K.tt, "setup", "tBrainSiteSwitch"); K.tt.execTick = tick + 3*TICK_HZ;
+      intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other }); intentProposeTeamPlan("T", "phase", { tt: K.tt, phase: "setup", why: "tBrainSiteSwitch" }); K.tt.execTick = tick + 3*TICK_HZ;
       return true;
     }
     // смерть своего у сайта в сетапе не должна одна вызывать стак-перекол без реального визуального перегруза
@@ -259,7 +259,7 @@ function tBrainSiteSwitch(K){
       voiceLog("T", "reb"+K.other+"st"+roundNum, voiceSpeaker("T", null, K.site), "разворачиваемся на "+K.other+" (не "+K.tt.site+"): на "+K.tt.site+" их человек "+Math.round(here)+(deathsHere ? ", уже потеряли своих" : "")+" — идём на "+K.other+"!");
       // перекол не значит "сразу выход": группа переходит и выходит примерно по
       // исходному таймингу (минимум через 8с, чтобы успеть дойти)
-      var exT = K.tt.execTick; tSetSite(K.tt, K.other); tPhaseSet(K.tt, "setup", "tBrainSiteSwitch"); K.tt.execTick = Math.max(tick + 8*TICK_HZ, exT - 8*TICK_HZ);
+      var exT = K.tt.execTick; intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other }); intentProposeTeamPlan("T", "phase", { tt: K.tt, phase: "setup", why: "tBrainSiteSwitch" }); K.tt.execTick = Math.max(tick + 8*TICK_HZ, exT - 8*TICK_HZ);
       return true; // со следующего тика мозг работает уже по новому сайту
     }
   }
@@ -282,7 +282,7 @@ function tBrainSiteSwitch(K){
       K.tt._exReb = true;
       voiceLog("T", "exreb"+K.other+roundNum, voiceSpeaker("T", crE && crE.id, SITES[K.other]), K.other+" свободный, бомба уже рядом — ставим на "+K.other+"!");
       logEvent("IGL: на выходе перекол → "+K.other+" (носителю ближе, там пусто)");
-      tSetSite(K.tt, K.other); K.tt.execStart = tick;
+      intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other }); K.tt.execStart = tick;
       return true;
     }
   }
@@ -318,9 +318,9 @@ function tBrainSiteSwitch(K){
         var conf = CR.confirmed;
         voiceLog("T", "clrreb"+K.other+roundNum, voiceSpeaker("T", null, SITES[K.other]), "разворачиваемся с "+K.tt.site+" на "+K.other+": "+(conf ? K.other+" проверили — чисто, все туда, ставим!" : "на "+K.other+" похоже пусто — смещаемся и аккуратно проверяем углы"));
         logEvent("IGL: "+K.other+(conf ? " прочекан и пуст" : " вероятно пуст")+" — перекол → "+K.other);
-        tSetSite(K.tt, K.other); K.site = SITES[K.tt.site];
-        if(conf){ tRequestExecute(K.tt, "tBrainSiteSwitch", { action: { kind: "siteSwitchFew" } }); }
-        else { tPhaseSet(K.tt, "setup", "tBrainSiteSwitch"); K.tt.execTick = tick + 4*TICK_HZ; }
+        intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other }); K.site = SITES[K.tt.site];
+        if(conf){ intentProposeTeamPlan("T", "execute", { tt: K.tt, why: "tBrainSiteSwitch", opts: { action: { kind: "siteSwitchFew" } } }); }
+        else { intentProposeTeamPlan("T", "phase", { tt: K.tt, phase: "setup", why: "tBrainSiteSwitch" }); K.tt.execTick = tick + 4*TICK_HZ; }
         return true;
       }
     }
@@ -356,7 +356,7 @@ function tBrainMidTake(K){
       var seenHere = intelEstimate("T", K.site.x, K.site.y, 600, 8*TICK_HZ).seen, seenOther = intelEstimate("T", SITES[K.other].x, SITES[K.other].y, 600, 8*TICK_HZ).seen;
       var wasSite = K.tt.site;
       if(seenHere > 0 && seenOther === 0 && !tSiteTaking(K.tt) && tRecallGate(K.tt, K.other, "добивание", "последних видели у своего сайта", tick, 2.5, { emergency: true })){
-        tSetSite(K.tt, K.other);   // (22.11, Ж16) последних видели у нас, но сайт берётся — добиваем здесь
+        intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other });   // (22.11, Ж16) последних видели у нас, но сайт берётся — добиваем здесь
         K.site = SITES[K.tt.site]; K.g = GEO[K.tt.site]; K.other = K.tt.site === "A" ? "B" : "A";
       }
       var curSite = K.tt.site;
@@ -405,7 +405,7 @@ function tBrainTeam(K){
   if(bomb.state !== "planted" && !K.tt.saving && K.ts.length){
     var aC = aliveCount("CT"); K.aT = K.ts.length;
     var pcS = K.tt.plantGo !== roundNum+":"+K.aT+"v"+aC && tSaveWant(K.ts, K.aT, aC, K.secLeft, K.site) ? tPlantChance(K.ts, K.secLeft) : false;
-    if(pcS){ K.tt.plantGo = roundNum+":"+K.aT+"v"+aC; if(pcS !== K.tt.site && tRecallOk(K.tt, pcS, "плант на другом сайте", "концовка")) tSetSite(K.tt, pcS); voiceLog("T", "tplgo"+roundNum, K.ts[0].id, pcS+" пустой — успеваем поставить, идём"); }   // (п.10, ответ 6А) реальный плант — не сейв
+    if(pcS){ K.tt.plantGo = roundNum+":"+K.aT+"v"+aC; if(pcS !== K.tt.site && tRecallOk(K.tt, pcS, "плант на другом сайте", "концовка")) intentProposeTeamPlan("T", "site", { tt: K.tt, site: pcS }); voiceLog("T", "tplgo"+roundNum, K.ts[0].id, pcS+" пустой — успеваем поставить, идём"); }   // (п.10, ответ 6А) реальный плант — не сейв
     else if(pcS === null && K.tt.plantGo !== roundNum+":"+K.aT+"v"+aC){
       K.tt.saving = tick; K.tt.saveSit = K.aT+"v"+aC; saveCancelTrades("T");
       logEvent("T: сейв — "+K.aT+"v"+aC+", "+Math.round(K.secLeft)+"с — сохраняем оружие");

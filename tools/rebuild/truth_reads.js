@@ -27,7 +27,7 @@ const PERCEPTION = {
   'economy': ['payRoundEconomy']                                // экономика: начисление по правилам
 };
 // хозяева решений и записи бота: элемент, переданный им первым аргументом, — действующий
-const ACTOR_FN = /^(setPost|clearPost|intentProposeTask|intentReleaseTask|intentProposeRoute|intentDropRoute|intentProposeNade|intentCancelNade|intentProposeMove|intentProposeFight|intentReleaseFight|assignNade|nadeCancel|fightState|fightReset|fightHoldOff|movePath|moveWalk|moveSpeed|lookFace|lookTurnBy|placeStance|dlog|voiceLog|noteMistake|startRoute|fcEnd|knowCall|knowHear|knowSound|knowIntel|teamNotice|throwNade|selfNade|stagePost)$/;
+const ACTOR_FN = /^(setPost|clearPost|intentProposeTask|intentReleaseTask|intentProposeRoute|intentDropRoute|intentProposeNade|intentCancelNade|intentProposeMove|intentProposeFight|intentReleaseFight|intentProposeTeamPlan|assignNade|nadeCancel|fightState|fightReset|fightHoldOff|movePath|moveWalk|moveSpeed|lookFace|lookTurnBy|placeStance|dlog|voiceLog|noteMistake|startRoute|fcEnd|knowCall|knowHear|knowSound|knowIntel|teamNotice|throwNade|selfNade|stagePost)$/;
 const ENEMY_X = /^(foe|foeT|enemy|enemyTeam|enT|eT|opp|oppT|other|otherT|ot|ft|eTeam)$|\bfoe|\benemy|\bopp/;
 function sideOf(src, node) {   // сторона, с которой сравнивают: own — своя действующего, enemy — враг, lit — литерал, ? — неясно
   const t = src.slice(node.start, node.end).trim();
@@ -44,13 +44,23 @@ function brainOf() {
   for (const f of SRC.gameFiles().filter(f => /\.(js|ts)$/.test(f))) { let ast;
     try { ast = acorn.parse(SRC.readGame(f), { ecmaVersion: 'latest', allowReturnOutsideFunction: true }); } catch (e) { continue; }
     walk.simple(ast, { FunctionDeclaration(fd) { const c = calls[fd.id.name] = calls[fd.id.name] || new Set();
-      walk.simple(fd.body, { CallExpression(e) { if (e.callee.type === 'Identifier') c.add(e.callee.name); } }); } }); }
+      walk.simple(fd.body, { CallExpression(e) { if (e.callee.type === 'Identifier') {
+        if (e.callee.name === 'intentProposeTeamPlan') {
+          const a0 = e.arguments[0];
+          if (a0 && a0.type === 'Literal' && a0.value === 'T') c.add('_intentPlanCommitT');
+          else if (a0 && a0.type === 'Literal' && a0.value === 'CT') c.add('_intentPlanCommitCT');
+          else { c.add('_intentPlanCommitT'); c.add('_intentPlanCommitCT'); }
+        } else if (fd.id.name === 'intentProposeTeamPlan' && (e.callee.name === '_intentPlanCommitT' || e.callee.name === '_intentPlanCommitCT')) {
+          return;
+        } else c.add(e.callee.name);
+      } } }); } }); }
   for (const [n, c] of Object.entries(calls)) for (const m of c) (callers[m] = callers[m] || new Set()).add(n);
   const memo = {};
   return fn => { if (memo[fn]) return memo[fn]; const seen = new Set(), out = new Set(), st = [fn];
     while (st.length) { const f = st.pop(); if (seen.has(f)) continue; seen.add(f);
       if (f === 'tBrain' || f === 'ctBrain') { out.add(f === 'tBrain' ? 'T' : 'CT'); continue; }
-      const cs = callers[f]; if (!cs || !cs.size) { out.add('?'); continue; } cs.forEach(c => st.push(c)); }
+      const cs = callers[f];
+      if (!cs || !cs.size) { if (f === 'tPhaseSet' || f === 'tSetSite' || f === 'tRequestExecute') continue; out.add('?'); continue; } cs.forEach(c => st.push(c)); }
     return (memo[fn] = out.size === 1 && !out.has('?') ? [...out][0] : null); };
 }
 // (вид 2) бомба в коде CT: место бомбы (x / y / z) и носитель — истина, пока CT её не видел; знание CT о бомбе — ctBombPos (180: видели —

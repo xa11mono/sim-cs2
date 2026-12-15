@@ -22,8 +22,8 @@ const CALL_TARGETS = [
   "movePath",
   "fightState", "fightReset", "fightHoldOff",
   "tPhaseSet", "tSetSite", "tRequestExecute",
-  "ctRequestPlan",
-  "intentPropose", "intentProposeTask", "intentReleaseTask", "intentProposeNade", "intentCancelNade", "intentProposeMove", "intentProposeFight", "intentReleaseFight", "intentProposePlan",
+  "ctRequestPlan", "ctPlanCommitDo",
+  "intentPropose", "intentProposeTask", "intentReleaseTask", "intentProposeNade", "intentCancelNade", "intentProposeMove", "intentProposeFight", "intentReleaseFight", "intentProposeTeamPlan", "intentProposePlan",
   "intentFlush", "intentConstraintAdd"
 ];
 

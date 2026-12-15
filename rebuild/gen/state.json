@@ -13,7 +13,7 @@
    "snap": true
   },
   "AHEAD_GAP": {
-   "decl": "igl.js:275",
+   "decl": "igl.js:279",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -639,7 +639,7 @@
    "snap": true
   },
   "CALL_WEAK": {
-   "decl": "brain-ct.js:38",
+   "decl": "brain-ct.js:66",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -649,7 +649,7 @@
    "snap": true
   },
   "CALL_WEAK_QUIET": {
-   "decl": "brain-ct.js:38",
+   "decl": "brain-ct.js:66",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1150,7 +1150,7 @@
    "snap": true
   },
   "CT_SITE_D": {
-   "decl": "brain-ct.js:20",
+   "decl": "brain-ct.js:48",
    "init": "Literal",
    "w": {
     "ctSiteD · brain-ct": 1
@@ -3416,8 +3416,7 @@
    "r": {
     "decide": 2,
     "fight-state": 7,
-    "igl": 1,
-    "intent-arbiter": 12,
+    "intent-arbiter": 13,
     "move": 3,
     "task": 11,
     "throw-checks": 3,
@@ -7258,7 +7257,7 @@
    "snap": true
   },
   "PP_SHIFT": {
-   "decl": "igl.js:557",
+   "decl": "igl.js:563",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7266,7 +7265,7 @@
    "snap": true
   },
   "PP_SHIFT_R": {
-   "decl": "igl.js:557",
+   "decl": "igl.js:563",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -12312,7 +12311,7 @@
     "tCrossSmoke · lineups": 1,
     "tIglReplan · igl": 3,
     "tPostplantImprovSmoke · decide": 6,
-    "tSetSite · igl": 4,
+    "tSetSiteDo · igl": 4,
     "tSoloThrower · lineups": 1,
     "throwNadeTry · throw": 3,
     "updateRetake · retake-plan": 1
@@ -13523,7 +13522,7 @@
     "fight-state": 9,
     "igl": 4,
     "intel": 17,
-    "intent-arbiter": 9,
+    "intent-arbiter": 25,
     "items": 8,
     "killfeed": 20,
     "lab": 2,
@@ -16099,8 +16098,8 @@
   },
   "_ppAlt": {
    "w": [
-    "igl.js:570 ppTimeNamed",
-    "igl.js:616 ppTimeNamed"
+    "igl.js:576 ppTimeNamed",
+    "igl.js:622 ppTimeNamed"
    ],
    "lit": [],
    "r": 3
@@ -16152,8 +16151,8 @@
   },
   "_ppTN": {
    "w": [
-    "igl.js:616 ppTimeNamed",
-    "igl.js:623 ppTimeNamed"
+    "igl.js:622 ppTimeNamed",
+    "igl.js:629 ppTimeNamed"
    ],
    "lit": [],
    "r": 5
@@ -16656,7 +16655,7 @@
   },
   "_stageInfo": {
    "w": [
-    "igl.js:629 stageSetStageInfo"
+    "igl.js:635 stageSetStageInfo"
    ],
    "lit": [],
    "r": 6
@@ -18150,16 +18149,6 @@
    "w": [
     "lurker.js:135 tDeathsReset",
     "lurker.js:145 tProbes"
-   ]
-  },
-  "tRequestExecute._cbs": {
-   "w": [
-    "igl.js:108 tPendingExecTick",
-    "igl.js:386 teamBumpEpoch",
-    "igl.js:462 tSetSite",
-    "igl.js:66 tRequestExecute",
-    "round.js:123 coreMatchReset",
-    "round.js:270 resetRound"
    ]
   },
   "teamDbgPanel._t": {

@@ -203,10 +203,11 @@
   "phase": {
     "channel": "команда",
     "allow": [
-      "tPhaseSet"
+      "tPhaseSet",
+      "tPhaseSetDo"
     ],
     "enforce": true,
-    "since": "Р3.2 команда ш.2, 26.11: фаза плана T (tt.phase) — только хозяин tPhaseSet (engine/team/igl.js), причина — в след команды"
+    "since": "Р3.2 команда ш.2, 26.11: фаза плана T (tt.phase) — только хозяин tPhaseSetDo / intentProposeTeamPlan (engine/team/igl.js)"
   },
   "heardSound": {
     "channel": "знание",
