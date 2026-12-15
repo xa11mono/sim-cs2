@@ -14,7 +14,8 @@
    "brain-t-postplant · tBrainPostplant"
   ],
   "_afPt": [
-   "brain-ct-players · ctBrainPlayers"
+   "brain-ct-players · ctBrainPlayers",
+   "intent-arbiter · _intentExecTaskReject"
   ],
   "_aft": [
    "task · afterTaskPick"
@@ -70,7 +71,7 @@
    "assist · assistPeek"
   ],
   "_assistVoice": [
-   "assist · assistPeek"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_avoidPeekAt": [
    "events · knowAvoidPeek"
@@ -133,7 +134,11 @@
    "contact · contactSetContact"
   ],
   "_contactT": [
-   "contact · contactTick"
+   "contact · contactTick",
+   "intent-arbiter · _intentCommitTaskBot",
+   "intent-arbiter · _intentExecTaskAccept",
+   "intent-arbiter · _intentExecTaskReject",
+   "intent-arbiter · intentReleaseTask"
   ],
   "_cornerPK": [
    "look-peek · cornerLook0"
@@ -248,7 +253,8 @@
    "endgame · endgameBrain"
   ],
   "_egWait": [
-   "endgame · egWaitPartner"
+   "endgame · egWaitPartner",
+   "intent-arbiter · _intentExecTaskReject"
   ],
   "_entryWait": [
    "move · moveSpeedTick"
@@ -311,7 +317,7 @@
    "task · taskSetFillLock"
   ],
   "_finId": [
-   "sound · finishPush"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_finNext": [
    "sound · finishPush"
@@ -340,10 +346,10 @@
    "tick-step · stepBot"
   ],
   "_flankE": [
-   "assist · flankAssist"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_flankT": [
-   "assist · flankAssist"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_flashDodge": [
    "damage · damageRoundReset",
@@ -455,7 +461,8 @@
   ],
   "_hurtDone": [
    "contact · contactRoundReset",
-   "contact · hurtReactTick"
+   "contact · hurtReactTick",
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_hurtFrom": [
    "damage · applyDamage",
@@ -594,10 +601,12 @@
    "look-arbiter · lookReasonSet"
   ],
   "_lowHpNext": [
-   "fight · lowHpBack"
+   "fight · lowHpBack",
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_lp": [
-   "endgame · ctLandPunish"
+   "endgame · ctLandPunish",
+   "intent-arbiter · _intentExecTaskReject"
   ],
   "_lpDone": [
    "endgame · ctLandPunish"
@@ -764,13 +773,14 @@
    "items · weaponPickupTick"
   ],
   "_pickGo": [
+   "intent-arbiter · _intentExecTaskAccept",
    "items · weaponPickupTick"
   ],
   "_pickIgnore": [
    "items · weaponPickupTick"
   ],
   "_pickSave": [
-   "items · weaponPickupTick"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_pickSeen": [
    "items · weaponPickupTick"
@@ -821,6 +831,7 @@
    "look-peek · prePeekDecide"
   ],
   "_ppPro": [
+   "intent-arbiter · _intentExecTaskReject",
    "position · ppProGroup"
   ],
   "_ppSaid": [
@@ -905,7 +916,7 @@
    "decide · resetNades"
   ],
   "_rlCoverT": [
-   "fight · coverForReload"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_rlPeekDone": [
    "sound · reloadPeek"
@@ -976,6 +987,7 @@
   ],
   "_shift": [
    "brain-t · tBrain",
+   "intent-arbiter · _intentExecTaskAccept",
    "lurker · lurkResetPlan"
   ],
   "_shotAtBy": [
@@ -999,7 +1011,8 @@
    "look · smoothLookFilter"
   ],
   "_slw": [
-   "exec-sync · smokeLineTick"
+   "exec-sync · smokeLineTick",
+   "intent-arbiter · _intentExecTaskReject"
   ],
   "_smk": [
    "exec-sync · fireSmokeTick"
@@ -1015,7 +1028,8 @@
   ],
   "_smokeWait": [
    "endgame · endgameRoundReset",
-   "endgame · smokeEdgeTick"
+   "endgame · smokeEdgeTick",
+   "intent-arbiter · _intentExecTaskReject"
   ],
   "_soundBuf": [
    "knowledge · knowRoundReset"
@@ -1052,7 +1066,7 @@
    "tick-step · tickStepRoundReset"
   ],
   "_stopPlantLog": [
-   "brain-ct-players · ctBrainPlayers"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_stopWhy": [
    "move · moveSetStopWhy"
@@ -1061,7 +1075,7 @@
    "tick-step · stepBot"
   ],
   "_swSaid": [
-   "contact · contactTick"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "_takeAt": [
    "brain-t-phases · tBrainExecute",
@@ -1245,6 +1259,7 @@
   ],
   "defusing": [
    "bomb · bombActReset",
+   "bomb · bombPhysicsTick",
    "bomb · bombTick",
    "bomb · resetBomb"
   ],
@@ -1342,7 +1357,7 @@
    "task · setPostDo"
   ],
   "lookMoving": [
-   "position · ppProGroup"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "lookReason": [
    "look-arbiter · lookApply",
@@ -1402,6 +1417,7 @@
   ],
   "planting": [
    "bomb · bombActReset",
+   "bomb · bombPhysicsTick",
    "bomb · bombTick",
    "bomb · resetBomb"
   ],
@@ -1416,7 +1432,7 @@
    "observer · obsCtx"
   ],
   "ppAlt": [
-   "position · ppProGroup"
+   "intent-arbiter · _intentExecTaskAccept"
   ],
   "ppT": [
    "observer · obsCtx"

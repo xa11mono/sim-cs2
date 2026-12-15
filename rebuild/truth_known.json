@@ -201,7 +201,12 @@
    "why": "испускание звука дефуза — слышат T в радиусе DEFUSE_HEAR от бомбы (физика звука); знание — через knowHear",
    "n": 1
   },
-  "bomb:bombTick:bomb.carrier,site,x,y,z": {
+  "bomb:bombPhysicsTick:bomb.carrier,site,x,y,z": {
+   "class": "движок",
+   "why": "физика бомбы: позиция, автоподбор, завершение таймеров планта и дефуза",
+   "n": 1
+  },
+  "bomb:bombTick:bomb.carrier,x,y,z": {
    "class": "движок",
    "why": "таймер, плант, дефуз, взрыв — механика бомбы",
    "n": 1

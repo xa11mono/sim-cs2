@@ -562,10 +562,11 @@ function coverForReload(b, from){
         if(T.some(function(f){ return rlSeen(s, sz, f); })) return false; }
       return true; }), qz, T);
   if(!sp) return false;
-  if(!intentProposeTask(b, sp, from[0], true, "repos:rlcover", { renew: true, renewWhy: "fight" }).ok || !b.post || b.post.tag !== "repos:rlcover") return false;   // (этап B, М2)
-  b._rlCoverT = tick;
-  taskKeep(b, tick + 3*TICK_HZ, "fight");
-  logEvent(b.id+": уходит за укрытие перезарядиться");
+  if(!intentProposeTask(b, sp, from[0], true, "repos:rlcover", {
+    renew: true,
+    renewWhy: "fight",
+    acceptAction: { kind: "rlCoverAccept", keepUntil: tick + 3*TICK_HZ, why: "fight", logTxt: b.id + ": уходит за укрытие перезарядиться" }
+  }).ok) return false;   // (этап B, М2)
   return true;
 }
 // ---- (8) мало HP — к своим ----
@@ -613,11 +614,20 @@ function lowHpBack(b){
     var E0 = ents[0];
     var TE = coverThreats(b, threat.slice(0, 3)), spE = E0 ? coverPick(pickSpots("lowhpE"+b.id, E0.pt, COVER_CANDS, {noCache:true, rMin:120, rMax:280, minGap:40, must:[E0.pt], hideFrom:TE.concat(TE.exp)}), coverZ(b), TE) : null;
     if(spE){
-      if(intentProposeTask(b, spE, E0.pt, true, "repos:lowhp", { renew: true, renewWhy: "fight" }).ok && b.post && b.post.tag === "repos:lowhp"){
-        taskSetProbeLock(b, 0);
-        if(b.state === "hold") leaveHold(b);
-        taskKeep(b, tick + 10*TICK_HZ, "fight"); b._lowHpNext = tick + 10*TICK_HZ;
-        voiceLog(b.team, "lowhp"+b.id, b.id, "у меня "+b.hp+" — держу проход "+calloutName(E0.pt.x, E0.pt.y));
+      if(intentProposeTask(b, spE, E0.pt, true, "repos:lowhp", {
+        renew: true,
+        renewWhy: "fight",
+        acceptAction: {
+          kind: "keep",
+          probeReset: true,
+          leaveHold: true,
+          until: tick + 10*TICK_HZ,
+          why: "fight",
+          lowHpNext: tick + 10*TICK_HZ,
+          voiceKey: "lowhp" + b.id,
+          voiceTxt: "у меня " + b.hp + " — держу проход " + calloutName(E0.pt.x, E0.pt.y)
+        }
+      }).ok){
         return;
       }
     }
@@ -631,10 +641,18 @@ function lowHpBack(b){
   if(!low){
     var TC = coverThreats(b, threat.slice(0, 3)), spC = coverPick(pickSpots("matedown"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, rMin:30, rMax:200, minGap:30, hideFrom:TC.concat(TC.exp)}), coverZ(b), TC);
     if(!spC) return;
-    if(!intentProposeTask(b, spC, threat[0], true, "repos:mateDown", { renew: true, renewWhy: "fight" }).ok || !b.post || b.post.tag !== "repos:mateDown") return;
-    taskSetProbeLock(b, 0);
-    if(b.state === "hold") leaveHold(b);
-    taskKeep(b, tick + 6*TICK_HZ, "fight"); b._lowHpNext = tick + 10*TICK_HZ;
+    if(!intentProposeTask(b, spC, threat[0], true, "repos:mateDown", {
+      renew: true,
+      renewWhy: "fight",
+      acceptAction: {
+        kind: "keep",
+        probeReset: true,
+        leaveHold: true,
+        until: tick + 6*TICK_HZ,
+        why: "fight",
+        lowHpNext: tick + 10*TICK_HZ
+      }
+    }).ok) return;
     return;
   }
   // (v271) мало HP — к своим, только если свой недалеко по пути (LOWHP_MATE_PATH) и путь не идёт мимо известных
@@ -651,11 +669,20 @@ function lowHpBack(b){
   var sp = m ? (coverPick(pickSpots("lowhp"+b.id, {x:m.x, y:m.y}, COVER_CANDS, {noCache:true, rMin:40, rMax:180, minGap:40, hideFrom:TL.concat(TL.exp)}), coverZ(b), TL) || {x:m.x, y:m.y})
              : coverPick(pickSpots("lowhpc"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, rMin:30, rMax:200, minGap:30, hideFrom:TL.concat(TL.exp)}), coverZ(b), TL);
   if(!sp) return;
-  if(!intentProposeTask(b, sp, threat[0], true, "repos:lowhp", { renew: true, renewWhy: "fight" }).ok || !b.post || b.post.tag !== "repos:lowhp") return;
-  taskSetProbeLock(b, 0);
-  if(b.state === "hold") leaveHold(b);
-  taskKeep(b, tick + 6*TICK_HZ, "fight"); b._lowHpNext = tick + 10*TICK_HZ;
-  voiceLog(b.team, "lowhp"+b.id, b.id, m ? "у меня "+b.hp+" — отхожу к "+m.id : "у меня "+b.hp+" — свои далеко, играю от укрытия");
+  if(!intentProposeTask(b, sp, threat[0], true, "repos:lowhp", {
+    renew: true,
+    renewWhy: "fight",
+    acceptAction: {
+      kind: "keep",
+      probeReset: true,
+      leaveHold: true,
+      until: tick + 6*TICK_HZ,
+      why: "fight",
+      lowHpNext: tick + 10*TICK_HZ,
+      voiceKey: "lowhp" + b.id,
+      voiceTxt: m ? "у меня " + b.hp + " — отхожу к " + m.id : "у меня " + b.hp + " — свои далеко, играю от укрытия"
+    }
+  }).ok) return;
 }
 // ---- шифт по угрозе ----
 // Раньше боты бегали всегда, кроме нескольких частных случаев (слышал/видел

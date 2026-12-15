@@ -101,6 +101,7 @@
   "task.js": {
    "mech": "позиция: setPost / updatePost, арбитр места TASK_LEVEL, свойства задач TASK_PROP / taskProp (v527); отклонение вместо отказа taskDetourKind / detourOk (v547); «дошёл» POST_ARRIVE; маршруты startRoute / routeTick",
    "owns": [
+    "afterTaskPeek",
     "clearPostDo",
     "clearPostSoft",
     "detourOk",
@@ -112,6 +113,7 @@
     "startRouteDo",
     "taskAdoptEpoch",
     "taskDetourKind",
+    "taskEvalCandidate",
     "taskProp",
     "taskSetAtPost",
     "taskSetDetour",
@@ -131,6 +133,7 @@
     "bombActReset",
     "bombDamageAt",
     "bombFleePoint",
+    "bombPhysicsTick",
     "bombSetFlee",
     "bombSetStopPlantUntil",
     "bombTick"
@@ -161,6 +164,7 @@
   "lurker.js": {
    "mech": "лёркер lurkerBrain, пробы, «проверено — пусто» markClear",
    "owns": [
+    "lurkProbeOff",
     "lurkSetLurkArr",
     "lurkSetLurkIdx",
     "lurkSetLurkPh",
@@ -1102,7 +1106,9 @@
    "mech": "Контракты IntentProposal и единый арбитр намерений Этапа 8.0 (channels, constraints, epoch, serializable state)",
    "owns": [
     "intentArbiterMode",
+    "intentBeginPhase",
     "intentCancelNade",
+    "intentCommitPhase",
     "intentCompat",
     "intentConstraintAdd",
     "intentConstraintClear",

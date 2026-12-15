@@ -1,8 +1,8 @@
-// [хозяева: intentArbiterMode, intentCancelNade, intentCompat, intentConstraintAdd, intentConstraintClear, intentConstraintHas, intentConstraintMeta, intentConstraintPrune, intentConstraintSet, intentConstraintUntil, intentDiagnostics, intentDropRoute, intentFlushTasks, intentMake, intentPropose, intentProposeFight, intentProposeMove, intentProposeNade, intentProposeRoute, intentProposeTask, intentProposeTeamPlan, intentReleaseFight, intentReleaseTask, intentResetMatch, intentResetRound, intentResolveChannel]
-// Контракты и единый арбитр намерений (Этап 8.0, IntentProposal).
+// [хозяева: intentArbiterMode, intentBeginPhase, intentCancelNade, intentCommitPhase, intentCompat, intentConstraintAdd, intentConstraintClear, intentConstraintHas, intentConstraintMeta, intentConstraintPrune, intentConstraintSet, intentConstraintUntil, intentDiagnostics, intentDropRoute, intentFlushTasks, intentMake, intentPropose, intentProposeFight, intentProposeMove, intentProposeNade, intentProposeRoute, intentProposeTask, intentProposeTeamPlan, intentReleaseFight, intentReleaseTask, intentResetMatch, intentResetRound, intentResolveChannel]
+// Контракты и единый арбитр намерений (Этап 8.0 / 8.1, двухфазный IntentProposal).
 // Все намерения и ограничения строго JSON-сериализуемы (никаких JS-замыканий, Map/Set или часов хоста).
 var INTENT_MODE = "active";
-var INTENT_CHANNELS = ["plan", "task", "nade", "move", "fight", "look"];
+var INTENT_CHANNELS = ["plan", "route", "task", "nade", "move", "fight", "look"];
 var INTENT_SOURCE_RANK = {
   sandbox: 1,
   bomb: 2,
@@ -20,12 +20,13 @@ var INTENT_SOURCE_RANK = {
   role: 14
 };
 var INTENT_CHANNEL_COMPAT = {
-  plan:  { plan: false, task: true,  nade: true,  move: true,  fight: true,  look: true },
-  task:  { plan: true,  task: false, nade: true,  move: true,  fight: true,  look: true },
-  nade:  { plan: true,  task: true,  nade: false, move: true,  fight: true,  look: true },
-  move:  { plan: true,  task: true,  nade: true,  move: false, fight: true,  look: true },
-  fight: { plan: true,  task: true,  nade: true,  move: true,  fight: false, look: true },
-  look:  { plan: true,  task: true,  nade: true,  move: true,  fight: true,  look: false }
+  plan:  { plan: false, route: true,  task: true,  nade: true,  move: true,  fight: true,  look: true },
+  route: { plan: true,  route: false, task: true,  nade: true,  move: true,  fight: true,  look: true },
+  task:  { plan: true,  route: true,  task: false, nade: true,  move: true,  fight: true,  look: true },
+  nade:  { plan: true,  route: true,  task: true,  nade: false, move: true,  fight: true,  look: true },
+  move:  { plan: true,  route: true,  task: true,  nade: true,  move: false, fight: true,  look: true },
+  fight: { plan: true,  route: true,  task: true,  nade: true,  move: true,  fight: false, look: true },
+  look:  { plan: true,  route: true,  task: true,  nade: true,  move: true,  fight: true,  look: false }
 };
 var INTENT_CONSTRAINT_KEYS = {
   noNadeTask: true,
@@ -60,6 +61,15 @@ function intentEnsureState(){
       constraints: {},
       committed: {},
       pendingReleases: {},
+      batch: {
+        active: false,
+        phase: null,
+        tick: tNow,
+        round: rNow,
+        releases: {},
+        routeDrops: {},
+        lastResolve: {}
+      },
       activeStats: {
         proposed: 0,
         committed: 0,
@@ -92,6 +102,15 @@ function intentResetRound(){
   st.constraints = {};
   st.committed = {};
   st.pendingReleases = {};
+  st.batch = {
+    active: false,
+    phase: null,
+    tick: st.tick,
+    round: st.round,
+    releases: {},
+    routeDrops: {},
+    lastResolve: {}
+  };
   st.lastDecisions = [];
   return st;
 }
@@ -177,7 +196,20 @@ function intentMake(spec){
     if(!INTENT_CONSTRAINT_KEYS[ck]) return { ok: false, why: "unknown_constraint:" + ck };
   }
 
-  var pid = spec.id ? String(spec.id) : (ch + "|" + botId + "|" + src + "|" + kind);
+  var keyPart = "";
+  if(!spec.id && spec.payload && typeof spec.payload === "object"){
+    var kp = [];
+    if(spec.payload.kind != null) kp.push(String(spec.payload.kind));
+    if(spec.payload.site != null) kp.push(String(spec.payload.site));
+    if(spec.payload.key != null) kp.push(String(spec.payload.key));
+    if(spec.payload.tag != null && String(spec.payload.tag) !== String(kind)) kp.push(String(spec.payload.tag));
+    if(spec.payload.pt && typeof spec.payload.pt.x === "number"){
+      kp.push(Math.round(spec.payload.pt.x) + "," + Math.round(spec.payload.pt.y));
+    }
+    if(spec.payload.comboId != null) kp.push(String(spec.payload.comboId));
+    if(kp.length) keyPart = "|" + kp.join(":");
+  }
+  var pid = spec.id ? String(spec.id) : (ch + "|" + botId + "|" + src + "|" + kind + keyPart);
   return {
     ok: true,
     proposal: {
@@ -361,6 +393,7 @@ function _intentCompare(propA, propB){
   var ra = INTENT_SOURCE_RANK[propA.source] || 99;
   var rb = INTENT_SOURCE_RANK[propB.source] || 99;
   if(ra !== rb) return ra - rb;
+  if(propA.kind !== propB.kind) return propA.kind < propB.kind ? -1 : 1;
   return propA.id < propB.id ? -1 : (propA.id > propB.id ? 1 : 0);
 }
 
@@ -375,7 +408,8 @@ function intentResolveChannel(targetOrId, channel, opts){
   var st = intentEnsureState();
   var tNow = opts.tick != null ? opts.tick : _intentCurTick();
   var rNow = opts.round != null ? opts.round : _intentCurRound();
-  var raw = Array.isArray(opts.proposals) ? opts.proposals : ((st.proposals[bid] && st.proposals[bid][channel]) || []);
+  var raw = Array.isArray(opts.proposals) ? opts.proposals.slice() : ((st.proposals[bid] && st.proposals[bid][channel]) ? st.proposals[bid][channel].slice() : []);
+  if(opts.incumbent) raw.push(opts.incumbent);
   var valid = [], invalid = [];
 
   for(var i = 0; i < raw.length; i++){
@@ -392,6 +426,10 @@ function intentResolveChannel(targetOrId, channel, opts){
   }
 
   if(!valid.length){
+    invalid.sort(function(a, c){
+      var ia = (a.proposal && a.proposal.id) || "", ic = (c.proposal && c.proposal.id) || "";
+      return ia < ic ? -1 : (ia > ic ? 1 : 0);
+    });
     return { ok: false, why: invalid.length ? "all_invalid" : "empty", winner: null, rejected: invalid };
   }
 
@@ -401,6 +439,10 @@ function intentResolveChannel(targetOrId, channel, opts){
   for(var j = 1; j < valid.length; j++){
     rejected.push({ proposal: valid[j], why: "outranked_by:" + winner.id });
   }
+  rejected.sort(function(a, c){
+    var ia = (a.proposal && a.proposal.id) || "", ic = (c.proposal && c.proposal.id) || "";
+    return ia < ic ? -1 : (ia > ic ? 1 : 0);
+  });
   st.committed[bid] = st.committed[bid] || {};
   st.committed[bid][channel] = { id: winner.id, kind: winner.kind, priority: winner.priority, tick: tNow, source: winner.source };
   return { ok: true, why: "resolved", winner: winner, rejected: rejected, total: raw.length };
@@ -456,6 +498,445 @@ function _intentLogTaskResult(b, wasTag, reqTag, R, pt, logSrc){
  * Схлопывает отложенное снятие задачи (pendingRelease) в единую атомарную смену prevTag -> newTag,
  * проверяет контракт IntentProposal (epoch, ttl, constraints, serializable) и коммитит через setPostDo.
  */
+function _intentBuildTaskIncumbent(b){
+  if(!b || !b._task || typeof taskAlive !== "function" || !taskAlive(b)) return null;
+  var T = b._task;
+  return {
+    id: "incumbent|task|" + b.id + "|" + String(T.tag || ""),
+    owner: "incumbent",
+    botId: b.id,
+    team: b.team,
+    source: _intentInferTaskSource(T.tag),
+    channel: "task",
+    kind: String(T.tag || ""),
+    priority: T.lv != null ? T.lv : 1,
+    subScore: 1000,
+    epoch: T.epoch != null ? T.epoch : null,
+    round: T.round != null ? T.round : _intentCurRound(),
+    createdTick: T.t0 != null ? T.t0 : _intentCurTick(),
+    expiresTick: (T.t != null ? T.t : _intentCurTick()) + 96,
+    ttl: 96,
+    isIncumbent: true,
+    payload: { tag: String(T.tag || ""), tb: T.tb }
+  };
+}
+
+function _intentExecTaskAccept(b, prop){
+  var pl = prop && prop.payload;
+  var a = pl && pl.acceptAction;
+  if(!a || !b) return;
+  if(a.kind === "flankAccept"){
+    if(typeof taskSetProbeLock === "function") taskSetProbeLock(b, 0);
+    if(b.state === "hold" && typeof leaveHold === "function") leaveHold(b);
+    if(typeof taskKeep === "function") taskKeep(b, a.keepUntil, "assist");
+    if(typeof knowIntel === "function" && a.ep) knowIntel(b, { x: a.ep.x, y: a.ep.y, tick: tick, src: "call" });
+    if(typeof flankClaim === "function" && a.eid) flankClaim(b, a.eid, true);
+    b._flankE = a.eid || null;
+    b._flankT = tick;
+    if(a.voiceTxt && typeof voiceLog === "function") voiceLog(b.team, "flank" + b.id, b.id, a.voiceTxt);
+  } else if(a.kind === "assistAccept"){
+    if(typeof taskSetProbeLock === "function") taskSetProbeLock(b, 0);
+    if(b.state === "hold" && typeof leaveHold === "function") leaveHold(b);
+    if(typeof taskKeep === "function") taskKeep(b, a.keepUntil, "assist");
+    if(typeof knowIntel === "function" && a.ep) knowIntel(b, { x: a.ep.x, y: a.ep.y, tick: tick, src: "call" });
+    if(a.voiceTxt && (!b._assistVoice || tick - b._assistVoice > 4*TICK_HZ)){
+      b._assistVoice = tick;
+      if(typeof voiceLog === "function") voiceLog(b.team, "assist" + b.id, b.id, a.voiceTxt);
+    }
+  } else if(a.kind === "keep"){
+    if(a.probeReset && typeof taskSetProbeLock === "function") taskSetProbeLock(b, 0);
+    if(a.leaveHold && b.state === "hold" && typeof leaveHold === "function") leaveHold(b);
+    if(typeof taskKeep === "function") taskKeep(b, a.until, a.why || "assist");
+    if(a.lowHpNext != null) b._lowHpNext = a.lowHpNext;
+    if(a.finId != null) b._finId = a.finId;
+    if(a.know && typeof knowIntel === "function") knowIntel(b, { x: a.know.x, y: a.know.y, tick: tick, src: "call" });
+    if(a.voiceKey && a.voiceTxt && typeof voiceLog === "function") voiceLog(b.team, a.voiceKey, b.id, a.voiceTxt);
+    if(a.logTxt && typeof logEvent === "function") logEvent(a.logTxt);
+  } else if(a.kind === "rlCoverAccept"){
+    b._rlCoverT = tick;
+    if(typeof taskKeep === "function") taskKeep(b, a.keepUntil, a.why || "fight");
+    if(a.logTxt && typeof logEvent === "function") logEvent(a.logTxt);
+  } else if(a.kind === "stopPlantAccept"){
+    if(a.phTick != null && b._stopPlantLog !== a.phTick){
+      b._stopPlantLog = a.phTick;
+      if(a.voiceTxt && typeof voiceLog === "function") voiceLog(b.team, "stop" + b.id, b.id, a.voiceTxt);
+    }
+    if(typeof bombSetStopPlantUntil === "function") bombSetStopPlantUntil(b, a.until);
+  } else if(a.kind === "postKeep"){
+    if(typeof postKeep === "function") postKeep(b);
+  } else if(a.kind === "ppProAccept"){
+    if(b.post){
+      b.post.ppAlt = 1;
+      if(a.chk){
+        if(typeof taskSetSetupLook === "function") taskSetSetupLook(b.post, 1);
+        b.post.lookMoving = 1;
+      }
+    }
+    var ppPr = b._ppPro;
+    if(a.voiceTxt && ppPr && ppPr.key === a.ppKey && !ppPr.logged){
+      ppPr.logged = true;
+      if(typeof voiceLog === "function") voiceLog(b.team, "pppro" + b.id + "_" + roundNum, b.id, a.voiceTxt);
+    }
+  } else if(a.kind === "probeAccept"){
+    b._shift = null;
+    if(typeof taskSetProbeLock === "function") taskSetProbeLock(b, tick);
+  } else if(a.kind === "probePairAccept"){
+    if(typeof taskSetProbeLock === "function") taskSetProbeLock(b, tick);
+    if(b.post && typeof taskSetSetupLook === "function") taskSetSetupLook(b.post, 1);
+  } else if(a.kind === "ctProbeInfoAccept"){
+    var ttPi = typeof teamTac !== "undefined" && teamTac ? teamTac[b.team] : null;
+    var rPi = ttPi && ttPi._info;
+    if(rPi && rPi.P && !rPi.P[b.id] && a.best && a.pt && typeof infoGo === "function"){
+      var iObj = rPi.P[b.id] = { on: true, n: ++rPi.n, t0: tick };
+      infoGo(iObj, b, { c: a.best.c, j: a.best.j, pt: a.pt });
+      if(a.voicePre && typeof voiceLog === "function") voiceLog(b.team, "info" + b.id + roundNum + iObj.n, b.id, a.voicePre);
+    }
+  } else if(a.kind === "pickAccept"){
+    if(a.claim && typeof pickClaimTake === "function") pickClaimTake(b, a.claim);
+    if(a.pickGo) b._pickGo = { x: a.pickGo.x, y: a.pickGo.y, round: roundNum };
+    if(a.savingNow){
+      b._pickSave = roundNum;
+      if(a.logTxt && typeof logEvent === "function") logEvent(a.logTxt);
+    }
+  } else if(a.kind === "contactAccept"){
+    if(typeof contactSetContact === "function" && a.contact){
+      contactSetContact(b, Object.assign({}, a.contact, { born: a.born != null ? a.born : tick }));
+      b._contactT = tick;
+    }
+    if(typeof taskKeep === "function") taskKeep(b, 0, "contact");
+    if(typeof taskSetProbeLock === "function") taskSetProbeLock(b, 0);
+    if(typeof knowIntel === "function" && a.look) knowIntel(b, { x: a.look.x, y: a.look.y, tick: tick, src: "call" });
+    if(a.voiceSk && a.voiceTxt){
+      var SS = b._swSaid && b._swSaid.r === roundNum ? b._swSaid : (b._swSaid = { r: roundNum });
+      if(!SS[a.voiceSk]){
+        SS[a.voiceSk] = 1;
+        if(typeof voiceLog === "function") voiceLog(b.team, "ct" + b.id + Math.round(tick/64), b.id, a.voiceTxt);
+      }
+    }
+  } else if(a.kind === "hurtAccept"){
+    b._hurtDone = a.evT;
+    if(b._fc && typeof fcEnd === "function") fcEnd(b, "обстрел со стороны — уход за укрытие");
+    if(b.state === "hold" && typeof leaveHold === "function") leaveHold(b);
+    if(typeof taskKeep === "function") taskKeep(b, 0, "contact");
+    if(typeof taskSetProbeLock === "function") taskSetProbeLock(b, 0);
+    if(typeof DLOG !== "undefined" && DLOG && DLOG.on && typeof dlog === "function") dlog(b, "укрытие", a.dlogTxt, "_dlogK");
+    if(a.logTxt && typeof logEvent === "function") logEvent(a.logTxt);
+  } else if(a.kind === "fetchCoverAccept"){
+    if(typeof taskSetProbeLock === "function") taskSetProbeLock(b, tick);
+  } else if(a.kind === "ctBombRotAccept"){
+    if(!a.wasBd){
+      if(a.voiceTxt && typeof voiceLog === "function") voiceLog(b.team, "bdrot" + b.id + roundNum, b.id, a.voiceTxt);
+      if(typeof safeRotate === "function" && a.pt) safeRotate(b, a.pt, a.kBomb);
+    }
+  }
+}
+
+function _intentExecTaskReject(b, rejAct, why){
+  if(!rejAct || !b) return;
+  var k = rejAct.kind;
+  if(k === "contactReject"){
+    if(typeof contactSetContact === "function" && rejAct.contact){
+      contactSetContact(b, Object.assign({}, rejAct.contact, { lock: false, born: tick }));
+      b._contactT = tick;
+    }
+  } else if(k === "fetchCoverReject"){
+    var ttFc = typeof teamTac !== "undefined" && teamTac ? teamTac[b.team] : null;
+    if(ttFc && ttFc.fetchCover && ttFc.fetchCover.id === b.id){
+      ttFc.fetchCover.id = null;
+      ttFc.fetchCover.retryAt = tick + (rejAct.retryTicks || 16);
+    }
+  } else if(k === "fetchReject"){
+    var ttFr = typeof teamTac !== "undefined" && teamTac ? teamTac[b.team] : null;
+    if(ttFr && ttFr.fetchId === b.id) ttFr.fetchId = null;
+  } else if(k === "ambReject"){
+    var ambSt = b._amb;
+    if(rejAct.stage === "spot" && ambSt) ambSt.spot = null;
+    else if(rejAct.stage === "via" && ambSt && why === "нет пути") ambSt.via = null;
+    else if(rejAct.stage === "bs" && why === "нет пути" && typeof ambEnd === "function") ambEnd(b, "нет пути в спину");
+    else if(typeof ambOn === "function" && typeof ambEnd === "function" && !ambOn(b)) ambEnd(b, "задача выше");
+  } else if(k === "saveSpotClear"){
+    if(why === "нет пути" && b._saveSpot && typeof retakeSetSaveSpot === "function") retakeSetSaveSpot(b, null);
+  } else if(k === "afPtClear"){
+    if(why === "нет пути") b._afPt = null;
+  } else if(k === "ppProReject"){
+    if(b._ppPro && b._ppPro.key === rejAct.ppKey) b._ppPro = null;
+  } else if(k === "slwReject"){
+    b._slw = { round: roundNum, t: tick, on: false };
+  } else if(k === "probeReject"){
+    if(typeof lurkProbeOff === "function") lurkProbeOff(b, rejAct.probeKey, rejAct.until);
+  } else if(k === "mcvReject"){
+    var ttMc = typeof teamTac !== "undefined" && teamTac ? teamTac[b.team] : null;
+    if(ttMc) ttMc._mcv = null;
+  } else if(k === "smokeWaitReject"){
+    b._smokeWait = null;
+    if(rejAct.logTxt && typeof logEvent === "function") logEvent(rejAct.logTxt);
+  } else if(k === "lpReject"){
+    b._lp = null;
+  } else if(k === "egWaitReject"){
+    b._egWait = null;
+  }
+}
+
+function _intentBotById(bid){
+  if(typeof bots === "undefined" || !Array.isArray(bots)) return null;
+  for(var i = 0; i < bots.length; i++){
+    if(bots[i] && bots[i].id === bid) return bots[i];
+  }
+  return null;
+}
+
+function intentBeginPhase(phaseTag){
+  var st = intentEnsureState();
+  var tNow = _intentCurTick();
+  var rNow = _intentCurRound();
+  st.tick = tNow;
+  st.round = rNow;
+  st.proposals = {};
+  st.batch = {
+    active: true,
+    phase: String(phaseTag || "phase"),
+    tick: tNow,
+    round: rNow,
+    releases: {},
+    routeDrops: {},
+    lastResolve: {}
+  };
+  return st.batch;
+}
+
+function _intentCommitRouteBot(bid, st, rNow, tNow){
+  var b = _intentBotById(bid);
+  var batchObj = st.batch;
+  var dr = batchObj.routeDrops ? batchObj.routeDrops[bid] : null;
+  var raw = (st.proposals[bid] && st.proposals[bid].route) ? st.proposals[bid].route.slice() : [];
+  if(st.proposals[bid] && st.proposals[bid].route) delete st.proposals[bid].route;
+  if(!b) return;
+  if(dr){
+    if((!dr.matchKey || (b._route && b._route.key === dr.matchKey)) && typeof routeDropDo === "function"){
+      routeDropDo(b, dr.done);
+    }
+  }
+  if(!raw.length) return;
+  var res = intentResolveChannel(bid, "route", { proposals: raw, tick: tNow, round: rNow });
+  batchObj.lastResolve[bid] = batchObj.lastResolve[bid] || {};
+  batchObj.lastResolve[bid].route = {
+    winner: res.winner ? { id: res.winner.id, kind: res.winner.kind, priority: res.winner.priority, source: res.winner.source } : null,
+    rejected: (res.rejected || []).map(function(x){ return { id: x.proposal && x.proposal.id, kind: x.proposal && x.proposal.kind, why: x.why }; })
+  };
+  if(res.ok && res.winner){
+    var pl = res.winner.payload || {};
+    if(res.winner.kind === "drop"){
+      if((!pl.matchKey || (b._route && b._route.key === pl.matchKey)) && typeof routeDropDo === "function"){
+        routeDropDo(b, pl.done);
+      }
+    } else if(typeof startRouteDo === "function"){
+      startRouteDo(b, pl.names, pl.key);
+    }
+  }
+}
+
+function _intentCommitTaskBot(bid, st, rNow, tNow){
+  var b = _intentBotById(bid);
+  var batchObj = st.batch;
+  var as = st.activeStats || (st.activeStats = {});
+  var rel = batchObj.releases ? batchObj.releases[bid] : null;
+  var raw = (st.proposals[bid] && st.proposals[bid].task) ? st.proposals[bid].task.slice() : [];
+  if(st.proposals[bid] && st.proposals[bid].task) delete st.proposals[bid].task;
+  if(!b) return;
+
+  if(rel){
+    var curTagR = b.post ? b.post.tag : (b._task ? b._task.tag : null);
+    if(!rel.onlyTag || curTagR === rel.onlyTag){
+      var wasRelTag = curTagR || rel.prevTag;
+      if(wasRelTag){
+        var exP = st.pendingReleases && st.pendingReleases[bid];
+        if(!exP || exP.tick !== tNow || exP.round !== rNow){
+          st.pendingReleases[bid] = { tick: tNow, round: rNow, prevTag: String(wasRelTag), why: rel.why || "release" };
+        }
+      }
+      if(rel.clearReposHold && typeof taskKeep === "function") taskKeep(b, 0, rel.why || "release");
+      if(rel.unlockContact && typeof contactSetContact === "function"){
+        contactSetContact(b, rel.unlockContact);
+        b._contactT = tNow;
+      }
+      if(typeof clearPostSoft === "function") clearPostSoft(b);
+      else if(typeof clearPostDo === "function") clearPostDo(b);
+    }
+  }
+  if(!raw.length) return;
+
+  var wasImmediate = b.post ? b.post.tag : null;
+  var pendingRel = st.pendingReleases && st.pendingReleases[bid];
+  var hasPendingRel = !!(pendingRel && pendingRel.tick === tNow && pendingRel.round === rNow);
+  var eligible = [], blocked = [];
+
+  for(var i = 0; i < raw.length; i++){
+    var p = raw[i];
+    var pl = p.payload || {};
+    var evalOpts = {
+      yield: !!pl.yield,
+      expectedTags: pl.expectedTags,
+      renew: !!pl.renew,
+      detour: pl.detour
+    };
+    var ev = typeof taskEvalCandidate === "function"
+      ? taskEvalCandidate(b, pl.pt, pl.look, pl.hold, pl.tag, evalOpts)
+      : { ok: true, effLv: p.priority, effTag: pl.tag };
+    if(!ev.ok){
+      blocked.push({ proposal: p, why: ev.why });
+      continue;
+    }
+    if(pl.customPrio == null && ev.effLv != null) p.priority = ev.effLv;
+    pl.effTag = ev.effTag;
+    pl.detourKind = ev.detourKind || null;
+    pl.detSec = ev.detSec != null ? ev.detSec : null;
+    eligible.push(p);
+  }
+
+  var incProp = _intentBuildTaskIncumbent(b);
+  var res;
+  if(!eligible.length){
+    if(incProp){
+      res = intentResolveChannel(bid, "task", { proposals: [incProp], tick: tNow, round: rNow });
+      res.rejected = blocked.slice();
+    } else {
+      res = { ok: false, why: "all_blocked", winner: null, rejected: blocked.slice() };
+    }
+  } else {
+    res = intentResolveChannel(bid, "task", { proposals: eligible, tick: tNow, round: rNow });
+    if(blocked.length) res.rejected = (res.rejected || []).concat(blocked);
+  }
+  if(res.rejected && res.rejected.length > 1){
+    res.rejected.sort(function(a, c){
+      var ia = (a.proposal && a.proposal.id) || "", ic = (c.proposal && c.proposal.id) || "";
+      return ia < ic ? -1 : (ia > ic ? 1 : 0);
+    });
+  }
+  batchObj.lastResolve[bid] = batchObj.lastResolve[bid] || {};
+  batchObj.lastResolve[bid].task = {
+    winner: res.winner ? { id: res.winner.id, kind: res.winner.kind, priority: res.winner.priority, source: res.winner.source, isIncumbent: !!res.winner.isIncumbent } : null,
+    rejected: (res.rejected || []).map(function(x){ return { id: x.proposal && x.proposal.id, kind: x.proposal && x.proposal.kind, why: x.why }; })
+  };
+
+  if(res.rejected && res.rejected.length){
+    for(var ri = 0; ri < res.rejected.length; ri++){
+      var rej = res.rejected[ri];
+      if(!rej || !rej.proposal || rej.proposal.isIncumbent) continue;
+      as.rejected = (as.rejected || 0) + 1;
+      if(typeof _intentLogTaskResult === "function"){
+        var rpl = rej.proposal.payload || {};
+        _intentLogTaskResult(b, wasImmediate, rpl.tag || rej.proposal.kind, { ok: false, why: rej.why, lv: rej.proposal.priority }, rpl.pt, "intentProposeTask");
+      }
+      _intentExecTaskReject(b, rej.proposal.rejectAction, rej.why);
+    }
+  }
+
+  var W = res.winner;
+  if(!res.ok || !W || W.isIncumbent) return;
+
+  var wpl = W.payload || {};
+  var lv = W.priority;
+  var yieldActive = false, prevTaskY = null, prevPostY = null, prevReposY = 0, prevDetourY = null;
+  var prevTagY = (b._task && b._task.tag) || (b.post && b.post.tag) || (hasPendingRel ? pendingRel.prevTag : null) || null;
+  if(wpl.yield){
+    var allowYield = !wpl.expectedTags || !prevTagY || wpl.expectedTags.indexOf(prevTagY) >= 0;
+    if(allowYield){
+      yieldActive = true;
+      prevTaskY = b._task;
+      prevPostY = b.post;
+      prevReposY = intentConstraintUntil(b, "reposHold");
+      prevDetourY = b._detour;
+      if(typeof taskYieldSoft === "function"){
+        taskYieldSoft(b, wpl.resetKeep ? ("yield:" + String(wpl.tag)) : null);
+      }
+    }
+  }
+  var renewActive = false, prevReposR = 0, renewWhy = wpl.renewWhy || "renew";
+  if(wpl.renew && !yieldActive){
+    renewActive = true;
+    prevReposR = intentConstraintUntil(b, "reposHold");
+    if(typeof taskKeep === "function") taskKeep(b, 0, renewWhy);
+  }
+  var hadDetourBefore = b._detour;
+  var startedDetour = false;
+  if(wpl.detour && wpl.detour.kind && typeof detourStart === "function"){
+    var detSec = wpl.detour.sec != null ? wpl.detour.sec : (typeof DETOUR_MAX !== "undefined" ? DETOUR_MAX[wpl.detour.kind] : 3);
+    detourStart(b, wpl.detour.kind, wpl.detour.tag || wpl.tag, detSec);
+    startedDetour = true;
+  }
+
+  var _ev = typeof simEvIn === "function" ? simEvIn("setPost", [b, wpl.pt, wpl.look, wpl.hold, wpl.tag, wpl.spreadIdx]) : null;
+  var R = setPostDo(b, wpl.pt, wpl.look, wpl.hold, wpl.tag, wpl.spreadIdx);
+  if(!R || !R.ok){
+    as.rejected = (as.rejected || 0) + 1;
+    if(startedDetour && typeof taskSetDetour === "function") taskSetDetour(b, hadDetourBefore || null);
+    if(yieldActive && typeof taskYieldRevert === "function"){
+      taskYieldRevert(b, prevTaskY, prevPostY, prevReposY, prevDetourY);
+      if(wpl.fallbackClear && typeof clearPostSoft === "function") clearPostSoft(b);
+    } else if(renewActive && typeof taskKeep === "function"){
+      taskKeep(b, prevReposR, renewWhy + ": отказ — срок прежней задачи");
+    }
+    var rejRes = R || { ok: false, why: "rejected", lv: lv };
+    _intentLogTaskResult(b, wasImmediate, wpl.tag, rejRes, wpl.pt, yieldActive ? "taskYieldAndSet" : "intentProposeTask");
+    if(typeof simEvOut === "function"){
+      simEvOut(_ev, false);
+      simEvOut(simEvIn("setPostResult", [b, wpl.tag, rejRes]));
+    }
+    _intentExecTaskReject(b, W.rejectAction, rejRes.why);
+    return;
+  }
+
+  var wasForLog = yieldActive ? prevTagY : wasImmediate;
+  if(hasPendingRel){
+    wasForLog = pendingRel.prevTag;
+    delete st.pendingReleases[bid];
+    as.coalescedReleases = (as.coalescedReleases || 0) + 1;
+  }
+  as.committed = (as.committed || 0) + 1;
+  var actualTag = b.post ? b.post.tag : String(wpl.tag);
+  st.committed[bid] = st.committed[bid] || {};
+  st.committed[bid].task = { id: W.id, kind: actualTag, priority: R.lv != null ? R.lv : lv, tick: tNow, source: W.source };
+  _intentLogTaskResult(b, wasForLog, wpl.tag, R, wpl.pt, yieldActive ? "taskYieldAndSet" : "intentProposeTask");
+  if(typeof simEvOut === "function"){
+    simEvOut(_ev, true);
+    simEvOut(simEvIn("setPostResult", [b, wpl.tag, R]));
+  }
+  _intentExecTaskAccept(b, W);
+}
+
+function intentCommitPhase(phaseTag, channels){
+  var st = intentEnsureState();
+  var batchObj = st.batch;
+  if(!batchObj || !batchObj.active) return { ok: false, why: "no_active_batch" };
+  batchObj.active = false;
+  var chList = Array.isArray(channels) ? channels : ["route", "task"];
+  var tNow = _intentCurTick();
+  var rNow = _intentCurRound();
+
+  if(chList.indexOf("route") >= 0){
+    var rMap = {};
+    for(var idR1 in (batchObj.routeDrops || {})) rMap[idR1] = 1;
+    for(var idR2 in (st.proposals || {})) if(st.proposals[idR2] && st.proposals[idR2].route && st.proposals[idR2].route.length) rMap[idR2] = 1;
+    Object.keys(rMap).sort().forEach(function(bid){ _intentCommitRouteBot(bid, st, rNow, tNow); });
+    batchObj.routeDrops = {};
+  }
+
+  if(chList.indexOf("task") >= 0){
+    var tMap = {};
+    for(var idT1 in (batchObj.releases || {})) tMap[idT1] = 1;
+    for(var idT2 in (st.proposals || {})) if(st.proposals[idT2] && st.proposals[idT2].task && st.proposals[idT2].task.length) tMap[idT2] = 1;
+    Object.keys(tMap).sort().forEach(function(bid){ _intentCommitTaskBot(bid, st, rNow, tNow); });
+    batchObj.releases = {};
+  }
+
+  return { ok: true, phase: batchObj.phase };
+}
+
+/**
+ * Активный арбитр задачи / поста бота (канал "task", Этап 8.0 / 8.1).
+ * В открытой фазе (intentBeginPhase) валидирует контракт, оценивает относительно входного incumbent
+ * и складывает сериализуемый IntentProposal в буфер для единого intentResolveChannel() в intentCommitPhase().
+ */
 function intentProposeTask(b, pt, look, hold, tag, opts){
   var o = (typeof opts === "number") ? { spreadIdx: opts } : (opts || {});
   var lv = typeof taskLevel === "function" ? taskLevel(tag) : 1;
@@ -467,6 +948,68 @@ function intentProposeTask(b, pt, look, hold, tag, opts){
 
   var tNow = _intentCurTick();
   var rNow = _intentCurRound();
+
+  if(st.batch && st.batch.active){
+    if(st.tick !== tNow){
+      st.tick = tNow;
+      st.proposals = {};
+    }
+    var ev = typeof taskEvalCandidate === "function"
+      ? taskEvalCandidate(b, pt, look, hold, tag, o)
+      : { ok: !!pt, lv: lv, effLv: lv, effTag: String(tag || ""), detourKind: null, willCancelRoute: false, why: pt ? "ok" : "нет точки" };
+    if(!pt || ev.why === "нет точки"){
+      as.rejected++;
+      return { ok: false, why: "нет точки", lv: lv };
+    }
+    var cListB = (typeof taskProp === "function" && taskProp(tag, "noNadeTask")) ? ["noNadeTask"] : [];
+    var prioB = o.priority != null ? o.priority : (ev.effLv != null ? ev.effLv : lv);
+    var mkB = intentMake({
+      botId: b.id,
+      team: b.team,
+      source: o.source || _intentInferTaskSource(tag),
+      channel: "task",
+      kind: String(tag),
+      priority: prioB,
+      subScore: o.subScore != null ? o.subScore : 0,
+      epoch: o.epoch,
+      ttl: o.ttl != null ? o.ttl : (typeof TASK_STALE === "number" ? TASK_STALE : 96),
+      constraints: cListB,
+      payload: {
+        pt: pt ? { x: pt.x, y: pt.y, z: pt.z != null ? pt.z : null, pro: pt.pro || undefined } : null,
+        look: look ? { x: look.x, y: look.y, z: look.z != null ? look.z : null } : null,
+        hold: !!hold,
+        tag: String(tag),
+        effTag: ev.effTag,
+        spreadIdx: o.spreadIdx != null ? o.spreadIdx : undefined,
+        yield: !!o.yield,
+        expectedTags: Array.isArray(o.expectedTags) ? o.expectedTags.slice() : null,
+        resetKeep: !!o.resetKeep,
+        fallbackClear: !!o.fallbackClear,
+        renew: !!o.renew,
+        renewWhy: o.renewWhy ? String(o.renewWhy) : null,
+        customPrio: o.priority != null ? o.priority : null,
+        detour: o.detour || (ev.detourKind ? { kind: ev.detourKind, tag: ev.effTag, sec: ev.detSec != null ? ev.detSec : null } : null),
+        acceptAction: o.acceptAction || null
+      },
+      rejectAction: o.rejectAction || null,
+      requiresAck: true
+    });
+    if(!mkB.ok){
+      as.rejected++;
+      as.contractRejected++;
+      if(mkB.why === "stale_epoch") as.staleEpochRejected++;
+      _intentExecTaskReject(b, o.rejectAction, mkB.why);
+      return { ok: false, why: mkB.why, lv: lv };
+    }
+    var byBotB = st.proposals[b.id] || (st.proposals[b.id] = {});
+    var arrB = byBotB.task || (byBotB.task = []);
+    arrB.push(mkB.proposal);
+    if(!ev.ok){
+      return { ok: false, queued: true, id: mkB.proposal.id, lv: lv, why: ev.why };
+    }
+    return { ok: true, queued: true, id: mkB.proposal.id, lv: ev.effLv != null ? ev.effLv : lv, why: "queued" };
+  }
+
   var pendingRel = st.pendingReleases && st.pendingReleases[b.id];
   var hasPendingRel = !!(pendingRel && pendingRel.tick === tNow && pendingRel.round === rNow);
 
@@ -524,14 +1067,21 @@ function intentProposeTask(b, pt, look, hold, tag, opts){
     as.contractRejected++;
     if(mk.why === "stale_epoch") as.staleEpochRejected++;
     revertIfFailed();
+    _intentExecTaskReject(b, o.rejectAction, mk.why);
     return { ok: false, why: mk.why, lv: lv };
   }
 
   var wasImmediate = b.post ? b.post.tag : null;
+  var startedDetImm = false, hadDetImm = b._detour;
+  if(o.detour && o.detour.kind && typeof detourStart === "function"){
+    detourStart(b, o.detour.kind, o.detour.tag || tag, o.detour.sec != null ? o.detour.sec : (typeof DETOUR_MAX !== "undefined" ? DETOUR_MAX[o.detour.kind] : 3));
+    startedDetImm = true;
+  }
   var _ev = typeof simEvIn === "function" ? simEvIn("setPost", [b, pt, look, hold, tag, o.spreadIdx]) : null;
   var R = setPostDo(b, pt, look, hold, tag, o.spreadIdx);
   if(!R || !R.ok){
     as.rejected++;
+    if(startedDetImm && typeof taskSetDetour === "function") taskSetDetour(b, hadDetImm || null);
     revertIfFailed();
     var rejRes = R || { ok: false, why: "rejected", lv: lv };
     _intentLogTaskResult(b, wasImmediate, tag, rejRes, pt, yieldActive ? "taskYieldAndSet" : "intentProposeTask");
@@ -539,6 +1089,7 @@ function intentProposeTask(b, pt, look, hold, tag, opts){
       simEvOut(_ev, false);
       simEvOut(simEvIn("setPostResult", [b, tag, rejRes]));
     }
+    _intentExecTaskReject(b, o.rejectAction, rejRes.why);
     return rejRes;
   }
 
@@ -558,25 +1109,43 @@ function intentProposeTask(b, pt, look, hold, tag, opts){
     simEvOut(_ev, true);
     simEvOut(simEvIn("setPostResult", [b, tag, R]));
   }
+  _intentExecTaskAccept(b, { payload: { acceptAction: o.acceptAction || null } });
   return R;
 }
 
 /**
  * Активное освобождение задачи (канал "task").
- * Снимает пост/задачу сразу (чтобы последующие проверки видели свободного бота и обнулённый путь),
- * а запись в DLOG.decTask/dlog откладывает до конца фазы/тика для схлопывания clear+set.
  */
-function intentReleaseTask(b, why){
+function intentReleaseTask(b, why, opts){
   if(!b) return false;
   var st = intentEnsureState();
   var tNow = _intentCurTick();
   var rNow = _intentCurRound();
   var wasTag = b.post ? b.post.tag : (b._task ? b._task.tag : null);
+  var o = opts || {};
+  if(st.batch && st.batch.active){
+    st.batch.releases[b.id] = {
+      tick: tNow,
+      round: rNow,
+      prevTag: wasTag ? String(wasTag) : null,
+      onlyTag: o.onlyTag ? String(o.onlyTag) : null,
+      why: why ? String(why) : "release",
+      clearReposHold: !!o.clearReposHold,
+      unlockContact: o.unlockContact || null
+    };
+    return true;
+  }
+  if(o.onlyTag && wasTag !== o.onlyTag) return false;
   if(wasTag){
     var existing = st.pendingReleases && st.pendingReleases[b.id];
     if(!existing || existing.tick !== tNow || existing.round !== rNow){
       st.pendingReleases[b.id] = { tick: tNow, round: rNow, prevTag: String(wasTag), why: why ? String(why) : "release" };
     }
+  }
+  if(o.clearReposHold && typeof taskKeep === "function") taskKeep(b, 0, why || "release");
+  if(o.unlockContact && typeof contactSetContact === "function"){
+    contactSetContact(b, o.unlockContact);
+    b._contactT = tNow;
   }
   if(typeof clearPostSoft === "function"){
     clearPostSoft(b);
@@ -610,12 +1179,53 @@ function intentFlushTasks(phaseTag){
 
 function intentProposeRoute(b, names, key, opts){
   if(!b) return false;
+  var st = intentEnsureState();
+  var o = opts || {};
+  if(st.batch && st.batch.active){
+    var rPrio = o.priority != null ? o.priority : (/^saferot/.test(String(key)) ? 8 : /^midct/.test(String(key)) ? 7 : 5);
+    var mk = intentMake({
+      botId: b.id,
+      team: b.team,
+      source: o.source || (/^saferot/.test(String(key)) ? "fight" : "igl"),
+      channel: "route",
+      kind: "start",
+      priority: rPrio,
+      payload: { names: Array.isArray(names) ? names.slice() : [], key: String(key || "") }
+    });
+    if(!mk.ok) return false;
+    var byB = st.proposals[b.id] || (st.proposals[b.id] = {});
+    var arr = byB.route || (byB.route = []);
+    arr.push(mk.proposal);
+    return true;
+  }
   if(typeof startRouteDo === "function") return startRouteDo(b, names, key);
   return false;
 }
 
 function intentDropRoute(b, done, opts){
   if(!b) return false;
+  var st = intentEnsureState();
+  var o = opts || {};
+  if(st.batch && st.batch.active){
+    if(o.resetOnly){
+      st.batch.routeDrops[b.id] = { done: done, matchKey: o.matchKey || null };
+      return true;
+    }
+    var mk = intentMake({
+      botId: b.id,
+      team: b.team,
+      source: o.source || "igl",
+      channel: "route",
+      kind: "drop",
+      priority: o.priority != null ? o.priority : (o.matchKey ? 5 : 7),
+      payload: { done: done, matchKey: o.matchKey || null, key: o.matchKey ? ("drop:" + o.matchKey) : "drop" }
+    });
+    if(!mk.ok) return false;
+    var byB = st.proposals[b.id] || (st.proposals[b.id] = {});
+    var arr = byB.route || (byB.route = []);
+    arr.push(mk.proposal);
+    return true;
+  }
   if(typeof routeDropDo === "function") return routeDropDo(b, done);
   return false;
 }

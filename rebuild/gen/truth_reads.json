@@ -13,19 +13,8 @@
   },
   {
    "file": "bomb.js",
-   "fn": "bombTick",
-   "line": 372,
-   "props": [
-    "x",
-    "y"
-   ],
-   "kind": "к разбору",
-   "perception": true
-  },
-  {
-   "file": "bomb.js",
-   "fn": "bombTick",
-   "line": 395,
+   "fn": "bombPhysicsTick",
+   "line": 338,
    "props": [
     "baseX",
     "baseY",
@@ -37,8 +26,8 @@
   },
   {
    "file": "bomb.js",
-   "fn": "bombTick",
-   "line": 413,
+   "fn": "bombPhysicsTick",
+   "line": 358,
    "props": [
     "x",
     "y",
@@ -50,7 +39,18 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 454,
+   "line": 427,
+   "props": [
+    "x",
+    "y"
+   ],
+   "kind": "к разбору",
+   "perception": true
+  },
+  {
+   "file": "bomb.js",
+   "fn": "bombTick",
+   "line": 458,
    "props": [
     "baseX",
     "baseY",
@@ -63,7 +63,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 478,
+   "line": 482,
    "props": [
     "x",
     "y"
@@ -370,7 +370,7 @@
   {
    "file": "sound.js",
    "fn": "bombPassTick",
-   "line": 112,
+   "line": 119,
    "props": [
     "hp",
     "tRole"
@@ -381,7 +381,7 @@
   {
    "file": "assist.js",
    "fn": "ambFoes",
-   "line": 244,
+   "line": 242,
    "props": [
     "x",
     "y"
@@ -498,10 +498,20 @@
   },
   {
    "file": "bomb.js",
-   "fn": "bombTick",
+   "fn": "bombPhysicsTick",
    "line": 320,
    "props": [
     "bomb.carrier,site,x,y,z"
+   ],
+   "kind": "бомба",
+   "perception": false
+  },
+  {
+   "file": "bomb.js",
+   "fn": "bombTick",
+   "line": 387,
+   "props": [
+    "bomb.carrier,x,y,z"
    ],
    "kind": "бомба",
    "perception": false
@@ -689,7 +699,7 @@
   {
    "file": "self.js",
    "fn": "nadeReact",
-   "line": 282,
+   "line": 288,
    "props": [
     "bomb.carrier"
    ],
@@ -739,7 +749,7 @@
   {
    "file": "sound.js",
    "fn": "bombPassTick",
-   "line": 111,
+   "line": 118,
    "props": [
     "bomb.carrier,x,y"
    ],
@@ -749,7 +759,7 @@
   {
    "file": "sound.js",
    "fn": "finishPush",
-   "line": 136,
+   "line": 143,
    "props": [
     "bomb.carrier"
    ],
@@ -759,7 +769,7 @@
   {
    "file": "fight.js",
    "fn": "lowHpBack",
-   "line": 591,
+   "line": 592,
    "props": [
     "bomb.carrier"
    ],
@@ -779,7 +789,7 @@
   {
    "file": "assist.js",
    "fn": "ambushTick",
-   "line": 314,
+   "line": 312,
    "props": [
     "bomb.carrier"
    ],
@@ -899,7 +909,7 @@
   {
    "file": "assist.js",
    "fn": "ambushTick",
-   "line": 401,
+   "line": 398,
    "props": [
     "teamBot.ambPassing.curSpeed,ambPassing.facing,ambPassing.heading,ambPassing.x,ambPassing.y,applyDamage.hp,x,y,→knowSound"
    ],

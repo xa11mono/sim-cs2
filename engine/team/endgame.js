@@ -21,7 +21,7 @@ function egWaitPartner(b, mine, kp){
     b._egWait = {round:roundNum, t:tick, pt:wp};
     voiceLog(b.team, "egw"+b.id+roundNum, b.id, "жду "+part.id+", заходим вдвоём");
   }
-  if(!intentProposeTask(b, b._egWait.pt, {x:kp.x, y:kp.y}, true, "endhunt").ok){ b._egWait = null; return false; }
+  if(!intentProposeTask(b, b._egWait.pt, {x:kp.x, y:kp.y}, true, "endhunt", { rejectAction: { kind: "egWaitReject" } }).ok){ b._egWait = null; return false; }
   return true;
 }
 // (v560, В93) точка обхода по зонам карты: зона в 1–2 шагах от зоны врага, с другой стороны от ведущего (угол к врагу > 100°), куда этот CT
@@ -314,7 +314,7 @@ function smokeEdgeTick(){
           voiceLog(b.team, "hesm"+b.id, b.id, "кидаю HE в смок — разгоню и посмотрю"); }
       }
       // (v378) задача важнее ожидания (арбитр места) — ожидание снимается: бот идёт по той задаче, а не «пушит срочно»
-      if(!intentProposeTask(b, W.edge, {x:W.S.x, y:W.S.y}, true, "smokeWait").ok){ b._smokeWait = null; logEvent(b.id+": ожидание у смока снято — задача важнее"); }
+      if(!intentProposeTask(b, W.edge, {x:W.S.x, y:W.S.y}, true, "smokeWait", { rejectAction: { kind: "smokeWaitReject", logTxt: b.id + ": ожидание у смока снято — задача важнее" } }).ok){ b._smokeWait = null; logEvent(b.id+": ожидание у смока снято — задача важнее"); }
       return;
     }
     if(b.state !== "patrol" || !b.post || b.atPost || b.planting || b.defusing || b._sawEnemy) return;
@@ -342,7 +342,7 @@ function smokeEdgeTick(){
       var edge = walk({x: S.x + ux*(r+45), y: S.y + uy*(r+45)});
       b._smokeWait = {S:S, start:tick, edge:edge, want:[{x:px, y:py}, b.post.look, b.post.hold, b.post.tag], epoch: teamTac[b.team] ? teamTac[b.team].planEpoch : 0};
       if(b._smokeLog !== -S.born){ b._smokeLog = -S.born; logEvent(b.id+": ждёт у смока — за ним враг, причины лезть нет"); }
-      if(!intentProposeTask(b, edge, {x:S.x, y:S.y}, true, "smokeWait").ok) b._smokeWait = null;
+      if(!intentProposeTask(b, edge, {x:S.x, y:S.y}, true, "smokeWait", { rejectAction: { kind: "smokeWaitReject" } }).ok) b._smokeWait = null;
       return;
     }
   });

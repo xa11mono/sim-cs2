@@ -308,7 +308,7 @@ function updateNadeTask1(b){
       var ensureHerePost = function(){
         if(!here && b.state === "patrol" && !(b.post && taskProp(b.post.tag, "lineupTask")) && taskCanSet(b, taskTag)){
           var herePt3 = {x: t.from.x, y: t.from.y, z: fromZ != null ? fromZ : t.from.z};
-          if(intentProposeTask(b, herePt3, {x: t.x, y: t.y}, true, taskTag).ok) postKeep(b);
+          if(!intentProposeTask(b, herePt3, {x: t.x, y: t.y}, true, taskTag, { acceptAction: { kind: "postKeep" } }).ok) return;
         }
       };
       if(!here){

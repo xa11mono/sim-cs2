@@ -1,4 +1,4 @@
-// [хозяева: lurkSetLurkArr, lurkSetLurkIdx, lurkSetLurkPh, lurkSetProbe, lurkerBrain, markClear] ---------- лёркер (план §5: "держит фланг") ----------
+// [хозяева: lurkProbeOff, lurkSetLurkArr, lurkSetLurkIdx, lurkSetLurkPh, lurkSetProbe, lurkerBrain, markClear] ---------- лёркер (план §5: "держит фланг") ----------
 // Раньше: в setup ходил маршрутом роумера, а с выхода и до конца раунда стоял
 // на одной точке на миде. Теперь это отдельная линия поведения, всё — тихим
 // шагом:
@@ -65,9 +65,9 @@ function lurkerBrain(b, tt, other){
     if(SO){
       if(b._sawEnemy || ROUND_TIME_SEC - (simTime - roundStartTime) <= EXU_LATE){ b._lurkSolo = null; }   // бой — свой контакт (contact); мало времени — к своим
       else { var si = Math.min(SO.i, SO.route.length-1), lk = si < SO.route.length-1 ? SO.route[si+1] : GEO[tt.site].ctEntry;
-        intentDropRoute(b); var okSO = intentProposeTask(b, SO.route[si], lk, true, si === SO.route.length-1 ? "lurkRot" : "lurk"+si).ok && !!b.post && /^lurk/.test(b.post.tag);
+        intentDropRoute(b); var okSO = intentProposeTask(b, SO.route[si], lk, true, si === SO.route.length-1 ? "lurkRot" : "lurk"+si).ok;
         // (этап B, М3) точка маршрута засчитывается, только когда стоит на своём посту лёрка, а не на чужом
-        if(okSO && b.atPost){ if(!SO.t) SO.t = tick; if(tick - SO.t > LURK_CHECK*TICK_HZ && si < SO.route.length-1){ SO.i = si+1; SO.t = 0; } }
+        if(okSO && b.atPost && b.post && /^lurk/.test(b.post.tag)){ if(!SO.t) SO.t = tick; if(tick - SO.t > LURK_CHECK*TICK_HZ && si < SO.route.length-1){ SO.i = si+1; SO.t = 0; } }
         return; }
     }
     // не стоит столбом весь сетап: чередует укрытие и короткий выгляд на
@@ -76,8 +76,8 @@ function lurkerBrain(b, tt, other){
     var peek = walk({x: LP.stage.x + (LP.entry.x-LP.stage.x)*0.6, y: LP.stage.y + (LP.entry.y-LP.stage.y)*0.6});
     if(b._lurkPh === undefined){ lurkSetLurkPh(b, 0); lurkSetLurkArr(b, 0); }
     var atPeek = b._lurkPh === 1;
-    var okLP = intentProposeTask(b, atPeek ? peek : hide, LP.entry, true, atPeek ? "lurkPeek" : "lurkStage"+other).ok && !!b.post && /^lurk/.test(b.post.tag);
-    if(okLP && b.atPost){   // (этап B, М3) смена «укрытие / выгляд» — по своему посту
+    var okLP = intentProposeTask(b, atPeek ? peek : hide, LP.entry, true, atPeek ? "lurkPeek" : "lurkStage"+other).ok;
+    if(okLP && b.atPost && b.post && /^lurk/.test(b.post.tag)){   // (этап B, М3) смена «укрытие / выгляд» — по своему посту
       if(!b._lurkArr) lurkSetLurkArr(b, tick);
       if(tick - b._lurkArr > (atPeek ? 160 : 320)){ lurkSetLurkPh(b, 1 - b._lurkPh); lurkSetLurkArr(b, 0); }
     }
@@ -101,8 +101,8 @@ function lurkerBrain(b, tt, other){
     }
     var LG = b._lurkGo, i = Math.min(LG.i, LG.route.length-1);
     var look = i < LG.route.length-1 ? LG.route[i+1] : site;
-    var okLG = intentProposeTask(b, LG.route[i], look, true, "lurk"+i).ok && !!b.post && /^lurk/.test(b.post.tag);
-    if(okLG && b.atPost){   // (этап B, М3) точка маршрута — по своему посту
+    var okLG = intentProposeTask(b, LG.route[i], look, true, "lurk"+i).ok;
+    if(okLG && b.atPost && b.post && /^lurk/.test(b.post.tag)){   // (этап B, М3) точка маршрута — по своему посту
       if(!LG.t) LG.t = tick;
       if(tick - LG.t > LURK_CHECK*TICK_HZ && i < LG.route.length-1){ LG.i = i+1; LG.t = 0; }
     }
@@ -236,15 +236,17 @@ function tProbes(tt, ts){
     // (этап B, М3) проба не принята арбитром (у бота задача важнее) — фазы пробы не идут по чужому посту, напарнику пост не даётся, чужую
     // задачу не снимаем: проба откладывается так же, как по окончании (повтор — через тот же срок)
     // сброс пробы — одно место для отказа и для окончания (свою пробу с поста снимает только окончание)
+    var probeUntilTick = tick + (6 + 3*hashRand(tick + pb.id.charCodeAt(1)))*TICK_HZ;
     var probeOff = function(){ P.prD = null; P.prT = 0; P.prBest = 0;
-      P.ph = 0; P.cleared = false; P.at = 0; P.saw = 0; P.until = tick + (6 + 3*hashRand(tick + pb.id.charCodeAt(1)))*TICK_HZ;
+      P.ph = 0; P.cleared = false; P.at = 0; P.saw = 0; P.until = probeUntilTick;
       taskSetProbeLock(pb, 0); };
     var wasProbe = !!(pb.post && /^probe/.test(pb.post.tag));
-    if(!intentProposeTask(pb, P.pt, look, true, "probe"+key).ok || !(pb.post && /^probe/.test(pb.post.tag))){ probeOff(); return; }
+    if(!intentProposeTask(pb, P.pt, look, true, "probe"+key, {
+      acceptAction: { kind: "probeAccept" },
+      rejectAction: { kind: "probeReject", probeKey: key, until: probeUntilTick }
+    }).ok){ probeOff(); return; }
     // (v521, отметка владельца 10.11: у TN1R «перебивают путь shift и probeA» — личная перестановка и проба одного уровня сменяли друг друга
     // каждые 1,5 с) проба по решению IGL заменяет личную перестановку этого бота в этом раунде: одна задача, а не две
-    if(pb.post && /^probe/.test(pb.post.tag)) pb._shift = null;
-    taskSetProbeLock(pb, tick);
     // напарник — ~150px позади пробы по той же линии, смотрит туда же
     if(P.buddy){
       var bu = ts.filter(function(o){ return o.id === P.buddy; })[0];
@@ -255,7 +257,7 @@ function tProbes(tt, ts){
       if(bu && !bu._sawEnemy && !tradeGoing(bu)){
         var ln = DM.hypot(P.pt.x-from.x, P.pt.y-from.y) || 1, back = Math.min(150, ln*0.6);
         var bp = walk({x: P.pt.x + (from.x-P.pt.x)/ln*back, y: P.pt.y + (from.y-P.pt.y)/ln*back});
-        if(intentProposeTask(bu, bp, look, true, "probePair"+key).ok){ taskSetProbeLock(bu, tick); if(bu.post) taskSetSetupLook(bu.post, 1); }
+        if(intentProposeTask(bu, bp, look, true, "probePair"+key, { acceptAction: { kind: "probePairAccept" } }).ok){ /* acceptAction при коммите */ }
       }
     }
     // выглянул — и назад: проба не стоит в открытую (джиггл, а не холд)
@@ -545,4 +547,13 @@ function lurkSetLurkArr(bot, value){ return bot._lurkArr = value; }
 function lurkSetLurkIdx(bot, value){ return bot._lurkIdx = value; }
 function lurkSetLurkPh(bot, value){ return bot._lurkPh = value; }
 function lurkSetProbe(bot, value){ return bot._probe = value; }
+function lurkProbeOff(bot, probeKey, untilTick){
+  var P = bot && bot._probe;
+  if(P && (!probeKey || P.key === probeKey)){
+    P.prD = null; P.prT = 0; P.prBest = 0;
+    P.ph = 0; P.cleared = false; P.at = 0; P.saw = 0;
+    P.until = untilTick != null ? untilTick : (tick + 6 * TICK_HZ);
+  }
+  if(typeof taskSetProbeLock === "function") taskSetProbeLock(bot, 0);
+}
 function lurkResetPlan(bot){ bot._shift = null; bot._lurkPlan = null; }

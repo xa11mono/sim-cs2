@@ -482,9 +482,11 @@ function shootApplyPostKill(shooter, target, w){
     if(ap && DM.hypot(ap.x-shooter.post.x, ap.y-shooter.post.y) > 40){
       var lk = shooter.post.look;
       // (этап B, М2 / М3) отказ арбитра — бот остаётся на удержании (было: leaveHold, срок 5 с и запись — без условия)
-      if(intentProposeTask(shooter, ap, lk, true, "repos", { renew: true, renewWhy: "shoot" }).ok && shooter.post && shooter.post.tag === "repos"){ leaveHold(shooter);
-        taskKeep(shooter, tick + 5*TICK_HZ, "shoot");
-        logEvent(shooter.id+": после килла меняет позицию"); }
+      if(intentProposeTask(shooter, ap, lk, true, "repos", {
+        renew: true,
+        renewWhy: "shoot",
+        acceptAction: { kind: "keep", leaveHold: true, until: tick + 5*TICK_HZ, why: "shoot", logTxt: shooter.id + ": после килла меняет позицию" }
+      }).ok){ /* side effects applied on commit */ }
     }
   }
 }

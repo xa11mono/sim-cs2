@@ -124,7 +124,7 @@ function tBrainSetup(K){
               }
             }
             if(useLn && useLn.length) intentProposeRoute(b, useLn, laneKey);
-            else if(b._route && b._route.key === laneKey) intentDropRoute(b);
+            else if(b._route && b._route.key === laneKey) intentDropRoute(b, undefined, { matchKey: laneKey, priority: 5 });
           }
           var lk = [GEO.A.tEntry, GEO.B.tEntry, GEO.tMidLook].filter(Boolean).sort(function(a, c){ return DM.hypot(a.x-Zp.x, a.y-Zp.y) - DM.hypot(c.x-Zp.x, c.y-Zp.y); })[0];
           // (v519, А-27: «не должно быть якорей в полностью открытых местах» — стоял в центре мида под Short, Connector, Window) место — укрытое

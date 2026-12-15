@@ -327,7 +327,7 @@ function weaponPickupTick(){
     else if(b._pickGo && b._pickGo.round === roundNum && !(b.post && b.post.tag === "pickup")){
       var PG = b._pickGo;
       if(!groundWeapons.some(function(G){ return DM.hypot(G.x-PG.x, G.y-PG.y) < 40; }) && tick >= (b.blindUntil||0) && inFov(b, PG.x, PG.y) && hasVision(b.x, b.y, PG.x, PG.y, visBotZ(b), visFloorAt(PG.x, PG.y, b.z))) b._pickGo = null;   // (изоляция, I-A) пусто — когда видно в FOV, без дыма и ослепления
-      else if(b.state === "patrol" && !b._sawEnemy && !(bomb.state === "carried" && bomb.carrier === b) && !(b.post && b.post.tag === "coverplant") && pickDetour(b, PG) && intentProposeTask(b, {x:PG.x, y:PG.y}, null, true, "pickup").ok){
+      else if(b.state === "patrol" && !b._sawEnemy && !(bomb.state === "carried" && bomb.carrier === b) && !(b.post && b.post.tag === "coverplant") && pickDetour(b, PG) && intentProposeTask(b, {x:PG.x, y:PG.y}, null, true, "pickup", { acceptAction: { kind: "pickAccept", pickGo: {x:PG.x, y:PG.y} } }).ok){
         logEvent(b.id+": возвращаюсь за оружием"); return; }
     }
     // подобрать под ногами
@@ -371,7 +371,7 @@ function weaponPickupTick(){
       if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
         b._fpT = tick;
         if(b.state !== "patrol"){ intentProposeFight(b, "patrol", "нож"); intentReleaseFight(b, "holdOff", "knife"); engagementSetStateSince(b, tick); }
-        if(intentProposeTask(b, {x:gBest.x, y:gBest.y}, null, true, "pickup").ok) b._pickGo = {x:gBest.x, y:gBest.y, round:roundNum};
+        if(intentProposeTask(b, {x:gBest.x, y:gBest.y}, null, true, "pickup", { acceptAction: { kind: "pickAccept", pickGo: {x:gBest.x, y:gBest.y} } }).ok){ /* acceptAction */ }
         if(!b._fpV || tick - b._fpV > 5*TICK_HZ){ b._fpV = tick; logEvent(b.id+": в бою — подбираю "+WEAPONS[gBest.key].name); }
         return;
       }
@@ -421,8 +421,7 @@ function weaponPickupTick(){
       });
       if(bestIt){
         b._pdT = tick + 16;
-        var rPkI = intentProposeTask(b, {x:bestIt.x, y:bestIt.y, z:bestIt.z}, null, true, "pickup");
-        if(rPkI.ok) b._pickGo = {x:bestIt.x, y:bestIt.y, round:roundNum};
+        if(!intentProposeTask(b, {x:bestIt.x, y:bestIt.y, z:bestIt.z}, null, true, "pickup", { acceptAction: { kind: "pickAccept", pickGo: {x:bestIt.x, y:bestIt.y} } }).ok) return;
         return;
       }
     }
@@ -446,7 +445,15 @@ function weaponPickupTick(){
         if(DM.hypot(cqBk.x - best.x, cqBk.y - best.y) > 36){ b._pickIgnore = {x:best.x, y:best.y, round:roundNum}; return; }
       }
     }
-    if(intentProposeTask(b, {x:best.x, y:best.y}, null, true, "pickup").ok){ pickClaimTake(b, best); b._pickGo = {x:best.x, y:best.y, round:roundNum}; if(savingNow){ b._pickSave = roundNum; logEvent(b.id+": сейв — по пути подбираю "+WEAPONS[best.key].name); } }
+    if(intentProposeTask(b, {x:best.x, y:best.y}, null, true, "pickup", {
+      acceptAction: {
+        kind: "pickAccept",
+        claim: {x:best.x, y:best.y},
+        pickGo: {x:best.x, y:best.y},
+        savingNow: savingNow,
+        logTxt: savingNow ? (b.id + ": сейв — по пути подбираю " + WEAPONS[best.key].name) : null
+      }
+    }).ok){ /* acceptAction */ }
   });
 }
 

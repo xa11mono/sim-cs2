@@ -917,7 +917,7 @@ function smokeLineTick(){
     var w = on && W.s ? (S.some(function(q){ return DM.hypot(q.x-W.s.x, q.y-W.s.y) < NADE.smoke.radius; }) ? {s:W.s, q:W.q} : null) : smokeLineWait(b, P, S);
     if(!w){ if(on) logEvent(b.id+": смок встал / его не будет — идёт дальше"); stop(); return; }
     if(!on){
-      if(!intentProposeTask(b, {x:b.x, y:b.y}, {x:w.q.x, y:w.q.y}, true, "smokeLine").ok){ b._slw = {round:roundNum, t:tick, on:false}; return; }   // держит задача важнее
+      if(!intentProposeTask(b, {x:b.x, y:b.y}, {x:w.q.x, y:w.q.y}, true, "smokeLine", { rejectAction: { kind: "slwReject" } }).ok){ b._slw = {round:roundNum, t:tick, on:false}; return; }   // держит задача важнее
       logEvent(b.id+": ждёт смок у "+calloutName(w.s.x, w.s.y).replace(/^на /, "")+" — не выходит на линию с "+calloutName(w.q.x, w.q.y).replace(/^на /, "")); }
     else postKeep(b);
     b._slw = {round:roundNum, t:tick, on:true, dest:on ? W.dest : {x:P.x, y:P.y}, s:{x:w.s.x, y:w.s.y}, q:{x:w.q.x, y:w.q.y}};

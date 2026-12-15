@@ -23,14 +23,14 @@ function ctBrainPlayers(K){
       }
       if(!b._saveSpot) ctPickSaveSpotBudgeted(b);
       if(b.post && taskProp(b.post.tag, "pickupTask") && taskAlive(b)) return;
-      var rSvC = intentProposeTask(b, b._saveSpot || {x:CT_SPAWN.x, y:CT_SPAWN.y}, ctBombPos(), true, "save");
+      var rSvC = intentProposeTask(b, b._saveSpot || {x:CT_SPAWN.x, y:CT_SPAWN.y}, ctBombPos(), true, "save", { rejectAction: { kind: "saveSpotClear" } });
       if(!rSvC.ok && rSvC.why === "нет пути" && b._saveSpot) retakeSetSaveSpot(b, null);
       return;
     }
     if(K.planted && K.ct.econDamage && !K.ct.saving){
       if(bombTimeLeftTicks() / TICK_HZ < 9.5){
         if(!b._saveSpot) ctPickSaveSpotBudgeted(b);
-        var rEcSv = intentProposeTask(b, b._saveSpot || {x:CT_SPAWN.x, y:CT_SPAWN.y}, ctBombPos(), true, "save");
+        var rEcSv = intentProposeTask(b, b._saveSpot || {x:CT_SPAWN.x, y:CT_SPAWN.y}, ctBombPos(), true, "save", { rejectAction: { kind: "saveSpotClear" } });
         if(!rEcSv.ok && rEcSv.why === "нет пути" && b._saveSpot) retakeSetSaveSpot(b, null);
         return;
       }
@@ -57,7 +57,7 @@ function ctBrainPlayers(K){
         }
       }
       if(!b._saveSpot){ retakeSetSaveSpot(b, pickSaveSpot(b)); voiceLog("CT", "awpsave"+b.id, b.id, K.cts.length+" на "+aliveCount("T")+" — сейвлю AWP"); }
-      var rAwpS = intentProposeTask(b, b._saveSpot, ctBombPos(), true, "save"); if(!rAwpS.ok && rAwpS.why === "нет пути") retakeSetSaveSpot(b, null); return;
+      var rAwpS = intentProposeTask(b, b._saveSpot, ctBombPos(), true, "save", { rejectAction: { kind: "saveSpotClear" } }); if(!rAwpS.ok && rAwpS.why === "нет пути") retakeSetSaveSpot(b, null); return;
     }
     if(K.planted){
       if(bomb && bomb.retake && typeof ctBombPos === "function" && ctBombPos()){ retakePost(b, K.cts); return; }
@@ -92,10 +92,11 @@ function ctBrainPlayers(K){
         if(b._noStopLog !== PHs.tick){ b._noStopLog = PHs.tick; voiceLog("CT", "nostopT"+b.id, b.id, "не успеваю сбить плант — держу, играем ретейк"); }
         bsp = null; }
       if(bsp){
-        if(taskCanSet(b, "stopplant")) taskKeep(b, 0, "ct");
-        if(intentProposeTask(b, bsp, ppt, true, "stopplant").ok){
-          if(b._stopPlantLog !== PHs.tick){ b._stopPlantLog = PHs.tick; voiceLog("CT", "stop"+b.id, b.id, "слышу плант — иду сбивать!"); }
-          bombSetStopPlantUntil(b, tick + 2*TICK_HZ);
+        if(intentProposeTask(b, bsp, ppt, true, "stopplant", {
+          renew: true,
+          renewWhy: "ct",
+          acceptAction: { kind: "stopPlantAccept", phTick: PHs.tick, until: tick + 2*TICK_HZ, voiceTxt: "слышу плант — иду сбивать!" }
+        }).ok){
           return;
         }
       }
@@ -124,9 +125,11 @@ function ctBrainPlayers(K){
         });
         b._reangleNext = tick + 8*TICK_HZ;
         if(bestR){
-          if(intentProposeTask(b, bestR, sc0, true, "repos", { renew: true, renewWhy: "ct" }).ok){
-            logEvent(b.id+": слышит "+sn+" — выходит на «"+bestRN+"», откуда их видно");
-            taskKeep(b, tick + 6*TICK_HZ, "ct");
+          if(intentProposeTask(b, bestR, sc0, true, "repos", {
+            renew: true,
+            renewWhy: "ct",
+            acceptAction: { kind: "keep", until: tick + 6*TICK_HZ, why: "ct", logTxt: b.id + ": слышит " + sn + " — выходит на «" + bestRN + "», откуда их видно" }
+          }).ok){
             return;
           }
         }
@@ -222,7 +225,16 @@ function ctBrainPlayers(K){
         var dcB = siteDefCenter(kBomb);
         var bdp = pickSpots("bdrot"+kBomb, dcB, 3, {team: "CT", rMax:260, minGap:60, see:[{x:bd.x, y:bd.y}], hideFrom:[GEO[kBomb].tStage]})[0] || dcB;
         var wasBd = b.post && b.post.tag === "rotate:bomb";
-        if(intentProposeTask(b, bdp, {x:bd.x, y:bd.y}, true, "rotate:bomb").ok && !wasBd){ voiceLog("CT", "bdrot"+b.id+roundNum, b.id, "бомба "+kBomb+", иду с "+kMine); safeRotate(b, bdp, kBomb); }
+        if(!intentProposeTask(b, bdp, {x:bd.x, y:bd.y}, true, "rotate:bomb", {
+          acceptAction: {
+            kind: "ctBombRotAccept",
+            wasBd: !!wasBd,
+            kBomb: kBomb,
+            kMine: kMine,
+            pt: {x: bdp.x, y: bdp.y, z: bdp.z},
+            voiceTxt: "бомба " + kBomb + ", иду с " + kMine
+          }
+        }).ok) return;
         return;
       }
     }
@@ -291,7 +303,7 @@ function ctBrainPlayers(K){
           b._afPt = {round:roundNum, k:kA, pt: afp || GEO[kA].ctEntry};
           voiceLog("CT", "afall"+kA+roundNum, b.id, "их ~"+Math.round(cl.count)+" на "+kA+", я один — отхожу к CT, тяну время, ретейк с ротацией");
         }
-        var rAf = intentProposeTask(b, b._afPt.pt, SITES[kA], true, "anchor:fall");
+        var rAf = intentProposeTask(b, b._afPt.pt, SITES[kA], true, "anchor:fall", { rejectAction: { kind: "afPtClear" } });
         if(!rAf.ok && rAf.why === "нет пути") b._afPt = null;
         return;
       }

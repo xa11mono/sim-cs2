@@ -1,4 +1,4 @@
-// [хозяева: clearPostDo, clearPostSoft, detourOk, placeResetPost, placeStance, routeDropDo, routeTick, setPostDo, startRouteDo, taskAdoptEpoch, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, taskYieldRevert, taskYieldSoft, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
+// [хозяева: afterTaskPeek, clearPostDo, clearPostSoft, detourOk, placeResetPost, placeStance, routeDropDo, routeTick, setPostDo, startRouteDo, taskAdoptEpoch, taskDetourKind, taskEvalCandidate, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, taskYieldRevert, taskYieldSoft, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
 // Когда у бота в патруле есть пост — он идёт к нему, а дойдя (hold) стоит и
 // смотрит в look. Бой (engage/hold/retreat) по-прежнему перебивает всё.
 // ---- маршруты по названиям зон ----
@@ -315,9 +315,9 @@ function taskAlive(b){
   return (tick - T.t <= TASK_STALE || tick < taskKeepUntil(b, T.tag));
 }
 // можно ли сейчас поставить задачу tag (то же решение, что примет setPost) — для механик, которые решают, затевать ли своё
-function taskCanSet(b, tag){
+function taskCanSet(b, tag, evalOpts){
   var D = b._detour;
-  if(D && (D.round !== roundNum || tick >= D.until || !b.alive)) D = taskSetDetour(b, null);
+  if(D && (D.round !== roundNum || tick >= D.until || !b.alive)) D = null;
   if(D){ if(taskTagB(tag) === D.tb) return true;   // (v518a) отклонение уточняет свою точку
     if(taskLevel(tag) <= D.lv) return false; }      // главная задача ждёт конца отклонения (не перебивает его каждый тик)
   var lv = taskLevel(tag), tb = taskTagB(tag);
@@ -330,7 +330,17 @@ function taskCanSet(b, tag){
       if(!isLuPostReq && (lv < nadeLv || isProbeReq)) return false;
     } else if((lv <= 4 && !isLuReq) || isProbeReq) return false;
   }
-  var T = b._task; if(!taskAlive(b)) return true;
+  var T = b._task;
+  var tAlive = !!(T && T.round === roundNum);
+  if(tAlive){
+    var ttEp = typeof teamTac !== "undefined" && teamTac[b.team] && teamTac[b.team].planEpoch != null ? teamTac[b.team].planEpoch : null;
+    if(T.epoch != null && ttEp != null && T.epoch !== ttEp && taskProp(T.tag, "epochBound")) tAlive = false;
+    else if(!(b.nadeTask && !b.nadeTask.here && /^(?:lineup\b|stage[AB]:lu$)/.test(String(T.tag || "")))){
+      var keepU = (evalOpts && evalOpts.ignoreReposHold && /^repos/.test(String(T.tag))) ? 0 : taskKeepUntil(b, T.tag);
+      tAlive = (tick - T.t <= TASK_STALE || tick < keepU);
+    }
+  }
+  if(!tAlive) return true;
   if(tb === T.tb) return true;                     // та же задача — уточняет точку
   if(tag === "fetch" && b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId) && T.tag === "lineup:exec"){
     var hasFreeFetchMate = bots.some(function(o){
@@ -489,28 +499,92 @@ var SPREAD_DIRS = [Math.PI/2, -Math.PI/2, Math.PI*0.75, -Math.PI*0.75, Math.PI/4
 // (v570) точка, которую задача дала посту (до раздвигания и сдвига к виду): «тот же ли пост» сверять с ней, а не со сдвинутым местом —
 // иначе сдвинутый пост «далеко» от точки задачи всегда, и задача ставит его заново каждый тик (340 опорник v280, 170 раш / прикрытие)
 function postSrc(b){ return b.post ? (b.post.src || b.post) : null; }
+function taskEvalCandidate(b, pt, look, hold, tag, opts){
+  opts = opts || {};
+  var lv = taskLevel(tag);
+  if(!b) return { ok: false, lv: lv, effLv: lv, effTag: String(tag || ""), detourKind: null, willCancelRoute: false, why: "нет бота" };
+  var ptWork = pt;
+  if(b._hs && b._hs.round === roundNum && b._hs.tag === tag && (!b._hs.smokeUntil || tick <= b._hs.smokeUntil) && ptWork && DM.hypot(ptWork.x - b._hs.pt.x, ptWork.y - b._hs.pt.y) < 320){
+    ptWork = b._hs.pt;
+  }
+  if(!ptWork) return { ok: false, lv: lv, effLv: lv, effTag: String(tag || ""), detourKind: null, willCancelRoute: false, why: "нет точки" };
+  var effTag = String(tag || ""), effLv = lv, effPt = ptWork, willCancelRoute = false;
+  var R = opts.ignoreRoute ? null : (opts.routeOverride !== undefined ? opts.routeOverride : b._route);
+  var ctPlantDrop = !!(R && bomb && bomb.state === "planted" && b.team === "CT");
+  if(R && lv !== 2){
+    if(lv >= TASK_ROUTE_CANCEL || ctPlantDrop){
+      willCancelRoute = true;
+    } else if(lv === 1 && R.idx < R.pts.length){
+      effTag = "route:" + R.names[Math.min(R.idx, R.names.length - 1)];
+      effLv = taskLevel(effTag);
+      effPt = R.pts[R.idx];
+    }
+  }
+  if(effLv === 1 && !/^after:/.test(effTag) && (!R || ctPlantDrop)){
+    var af = typeof afterTaskPeek === "function" ? afterTaskPeek(b, ptWork) : null;
+    if(af){
+      effTag = "after:hold";
+      effLv = taskLevel(effTag);
+      effPt = af.pt;
+    }
+  }
+  var canSet = false;
+  if(opts.ignoreTaskCheck){
+    canSet = true;
+  } else if(opts.yield){
+    var prevTagY = (b._task && b._task.tag) || (b.post && b.post.tag) || null;
+    var allowYield = !opts.expectedTags || !prevTagY || opts.expectedTags.indexOf(prevTagY) >= 0;
+    canSet = allowYield ? true : taskCanSet(b, effTag, opts.renew ? { ignoreReposHold: true } : null);
+  } else {
+    canSet = taskCanSet(b, effTag, opts.renew ? { ignoreReposHold: true } : null);
+  }
+  if(!canSet){
+    var dk = opts.detour && opts.detour.kind ? opts.detour.kind : taskDetourKind(b, effTag);
+    var detT = opts.detour && opts.detour.sec != null ? opts.detour.sec : (effPt ? evalTravel(b, effPt).sec : 999);
+    if(!dk || !effPt || !detourOk(b, dk, detT)){
+      return { ok: false, lv: lv, effLv: effLv, effTag: effTag, detourKind: dk || null, willCancelRoute: false, why: dk ? "отклонение не успевает" : "занято задачей уровня не ниже" };
+    }
+    return { ok: true, lv: lv, effLv: effLv, effTag: effTag, detourKind: dk, detSec: detT, willCancelRoute: willCancelRoute, why: "detour" };
+  }
+  return { ok: true, lv: lv, effLv: effLv, effTag: effTag, detourKind: null, willCancelRoute: willCancelRoute, why: "ok" };
+}
 function setPostDo(b, pt, look, hold, tag, spreadIdx){
   var pt0 = pt;   // (v570) точка, как её дала задача (до сдвигов ниже) — у поста src: задача сверяет своё место с ней, а не со сдвинутым
   // сменил позицию после фрага/смока — роль в этом раунде ставит его на новую точку, пока не рассеялся смок
   if(b._hs && b._hs.round === roundNum && b._hs.tag === tag && (!b._hs.smokeUntil || tick <= b._hs.smokeUntil) && pt && DM.hypot(pt.x-b._hs.pt.x, pt.y-b._hs.pt.y) < 320) pt = b._hs.pt;
   var lv = taskLevel(tag);
   if(!pt) return {ok: false, why: "нет точки", lv: lv};
-  // маршрут раша — путь к посту роли: пост роли, пока маршрут не пройден, становится его концом (R.want); задача уровня
-  // TASK_ROUTE_CANCEL и выше (и у CT — поставленная бомба) маршрут снимает; задачи между ними — пауза маршрута (v349)
-  if(b._route && lv !== 2){
-    var R = b._route;
-    if(lv >= TASK_ROUTE_CANCEL || (bomb && bomb.state === "planted" && b.team === "CT")) b._route = null;
-    else if(lv === 1 && R.idx < R.pts.length){
+  // Проверяем допустимость задачи ДО изменения/отмены маршрута b._route и записи R.want,
+  // чтобы отклонённая заявка (например fetch при tradeR) не уничтожала активный маршрут.
+  var R = b._route;
+  var ctPlantDrop = !!(R && bomb && bomb.state === "planted" && b.team === "CT");
+  var routeRedirect = !!(R && lv !== 2 && lv === 1 && !ctPlantDrop && R.idx < R.pts.length);
+  var checkTag = routeRedirect ? ("route:" + R.names[Math.min(R.idx, R.names.length - 1)]) : tag;
+  var checkPt = routeRedirect ? R.pts[R.idx] : pt;
+  var afPre = (!R && lv === 1 && !/^after:/.test(String(tag))) ? afterTaskPick(b, pt) : null;
+  if(afPre){ checkTag = "after:hold"; checkPt = afPre.pt; }
+  var pendingDetour = null;
+  if(!taskCanSet(b, checkTag)){
+    var dk = taskDetourKind(b, checkTag);
+    if(!dk || !checkPt || !detourOk(b, dk, evalTravel(b, checkPt).sec)) return {ok: false, why: dk ? "отклонение не успевает" : "занято задачей уровня не ниже", lv: lv};
+    pendingDetour = dk;
+  }
+  if(R && lv !== 2){
+    if(lv >= TASK_ROUTE_CANCEL || ctPlantDrop) b._route = null;
+    else if(routeRedirect){
       R.want = [pt, look, hold, tag, spreadIdx];
       var cp = R.pts[R.idx], nx = R.pts[R.idx+1] || pt;
-      var rrR = setPostDo(b, cp, nx, true, "route:"+R.names[Math.min(R.idx, R.names.length-1)]);
+      if(pendingDetour) detourStart(b, pendingDetour, checkTag, DETOUR_MAX[pendingDetour]);
+      var rrR = setPostDo(b, cp, nx, true, checkTag);
       return {ok: rrR.ok, why: "маршрут раша: пост — точка маршрута", lv: rrR.lv != null ? rrR.lv : lv};
     }
   }
-  if(lv === 1 && !/^after:/.test(String(tag))){ var AF = afterTaskPick(b, pt); if(AF){ var rrA = setPostDo(b, AF.pt, AF.look, true, "after:hold"); return {ok: rrA.ok, why: "после задачи: держать место", lv: rrA.lv != null ? rrA.lv : lv}; } }
-  if(!taskCanSet(b, tag)){ var dk = taskDetourKind(b, tag);   // (v547) задача фазы — не отказ, а отклонение, если она терпит это время
-    if(!dk || !pt || !detourOk(b, dk, evalTravel(b, pt).sec)) return {ok: false, why: dk ? "отклонение не успевает" : "занято задачей уровня не ниже", lv: lv};
-    detourStart(b, dk, tag, DETOUR_MAX[dk]); }
+  if(afPre){
+    if(pendingDetour) detourStart(b, pendingDetour, "after:hold", DETOUR_MAX[pendingDetour]);
+    var rrA = setPostDo(b, afPre.pt, afPre.look, true, "after:hold");
+    return {ok: rrA.ok, why: "после задачи: держать место", lv: rrA.lv != null ? rrA.lv : lv};
+  }
+  if(pendingDetour) detourStart(b, pendingDetour, tag, DETOUR_MAX[pendingDetour]);
   var tagB = taskTagB(tag);
   var isLuStage = /:lu$/.test(String(tag || ""));
   var psn = (hold && pt && !taskProp(tag, "lineupTask") && !isLuStage) ? proSnap(b, pt, look, tag) : null;
@@ -687,6 +761,19 @@ function taskDeadline(b, pt, holdSec, walking){
 // по бою (контакт, перестановка в бою — уровни 9 и 6), задача кончилась, роль зовёт на пост: если враг, известный команде (за SITE_SEEN_SEC),
 // простреливает пост, а место, где бот сейчас, — нет, угроза осталась: остаётся, где стоит, смотрит на врага; инфа устарела / враг ушёл —
 // назад на пост. На посту свой — пост сдвигается рядом (spotTaken в setPost), команда ротирует — роль даёт новый пост (сама)
+function afterTaskPeek(b, pt){
+  var T = b._task;
+  var A = b._aft;
+  if(T && T.round === roundNum && (T.lv === 9 || T.lv === 6) && !taskAlive(b)) A = {round:roundNum, x:b.baseX, y:b.baseY};
+  if(!A || A.round !== roundNum || !pt) return null;
+  var BL = kvLast(b.team), foe = b.team === "T" ? "CT" : "T", th = null;
+  var ptZ5 = pt.z != null ? pt.z : visFloorAt(pt.x, pt.y, b.z), aZ5 = visFloorAt(A.x, A.y, b.z);
+  bots.some(function(o){ var e = BL[o.id]; if(!o.alive || o.team !== foe || !e || tick - e.tick > SITE_SEEN_SEC*TICK_HZ) return false;
+    var eZ5 = e.z != null ? e.z : visFloorAt(e.x, e.y, b.z);
+    if(hasLOS(e.x, e.y, pt.x, pt.y, eZ5, ptZ5) && !hasLOS(e.x, e.y, A.x, A.y, eZ5, aZ5)){ th = e; return true; } return false; });
+  if(!th) return null;
+  return {pt:{x:A.x, y:A.y}, look:{x:th.x, y:th.y}};
+}
 function afterTaskPick(b, pt){
   var T = b._task;
   if(T && T.round === roundNum && (T.lv === 9 || T.lv === 6) && !taskAlive(b)) b._aft = {round:roundNum, x:b.baseX, y:b.baseY};

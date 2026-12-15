@@ -22,7 +22,7 @@ const PERCEPTION = {
   'engagements': ['engSee'],                                        // кто кого видит
   'tick-step': ['stepTick'],                                 // движок: столкновения, шаги
   'damage': ['nadeOrigin', 'detonate'],                        // физика гранат: кого задело
-  'bomb': ['defuseSound', 'bombTick'],                       // источник звука (кто слышит — hearReal)
+  'bomb': ['defuseSound', 'bombTick', 'bombPhysicsTick'],       // источник звука / физика бомбы (кто слышит — hearReal)
   'items': ['itemPickupTick'],                                // подбор: кто стоит на предмете
   'economy': ['payRoundEconomy']                                // экономика: начисление по правилам
 };

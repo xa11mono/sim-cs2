@@ -339,7 +339,7 @@ function tBrainMidTake(K){
       var mp = zonePoint(MT.mid) || GEO.ctMid;
       tsM.sort(function(a, b2){ return DM.hypot(a.x-mp.x, a.y-mp.y) - DM.hypot(b2.x-mp.x, b2.y-mp.y); });
       var fl2 = tsM.slice(0, 2);
-      fl2.forEach(function(b){ b._midFlank = {round:roundNum, site:K.tt.site, epoch:K.tt.planEpoch}; intentDropRoute(b, true);
+      fl2.forEach(function(b){ b._midFlank = {round:roundNum, site:K.tt.site, epoch:K.tt.planEpoch}; intentDropRoute(b, true, { resetOnly: true });
         intentProposeRoute(b, MT.route, "midct"+roundNum); });
       K.tt.execTick = Math.max(tick + 18*TICK_HZ, Math.min(K.tt.execTick, tick + 30*TICK_HZ));
       voiceLog("T", "midtake", midKill.by, "мид наш! "+fl2.map(function(b){ return b.id; }).join(" и ")+" — через "+MT.via+", "+K.tt.site+" с двух сторон");
@@ -527,7 +527,7 @@ function tBrainBomb(K){
       if(safeTacFetch){
         K.tt.fetchCover = null;
         K.ts.forEach(function(b){ if(b.post && b.post.tag === "fetchCover") intentReleaseTask(b); });
-        if(!intentProposeTask(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok){ K.tt.fetchId = null; }
+        if(!intentProposeTask(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch", { rejectAction: { kind: "fetchReject" } }).ok){ K.tt.fetchId = null; }
       } else {
         // (v269, пункт 2) за бомбой — не в одиночку: бомба лежит там, где убили носителя, — под тем же стрелком. У ботов 27 из
         // 159 смертей T «один» (нет своего в 350 px) были по дороге за бомбой; у про в одиночку гибнут 20 % T (у ботов 49 %),
@@ -564,14 +564,17 @@ function tBrainBomb(K){
             FC.id = null; FC.retryAt = tick + 16; cov = null;
           } else {
             if(cov._probe && cov._probe.round === roundNum){ lurkSetProbe(cov, null); taskSetProbeLock(cov, 0); } // прикрывающий — тоже не проба
-            if(intentProposeTask(cov, FC.pt, {x:bomb.x, y:bomb.y}, true, "fetchCover").ok) taskSetProbeLock(cov, tick);
+            if(intentProposeTask(cov, FC.pt, {x:bomb.x, y:bomb.y}, true, "fetchCover", {
+              acceptAction: { kind: "fetchCoverAccept" },
+              rejectAction: { kind: "fetchCoverReject", retryTicks: 16 }
+            }).ok) taskSetProbeLock(cov, tick);
             else { FC.id = null; FC.retryAt = tick + 16; cov = null; }
           }
         }
         // к бомбе — когда прикрывающий рядом (350 px) или дедлайн ожидания снят; до того сборщик идёт к точке прикрытия
         var withCov = !cov || DM.hypot(cov.x-K.fetcher.x, cov.y-K.fetcher.y) <= 350;
-        var rFt = intentProposeTask(K.fetcher, withCov ? {x:bomb.x, y:bomb.y, z:bomb.z} : FC.pt, withCov ? null : {x:bomb.x, y:bomb.y}, false, "fetch");
-        if(!rFt.ok && rFt.why === "нет пути" && !withCov){ FC.id = null; if(!intentProposeTask(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok) K.tt.fetchId = null; }
+        var rFt = intentProposeTask(K.fetcher, withCov ? {x:bomb.x, y:bomb.y, z:bomb.z} : FC.pt, withCov ? null : {x:bomb.x, y:bomb.y}, false, "fetch", { rejectAction: { kind: "fetchReject" } });
+        if(!rFt.ok && rFt.why === "нет пути" && !withCov){ FC.id = null; if(!intentProposeTask(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch", { rejectAction: { kind: "fetchReject" } }).ok) K.tt.fetchId = null; }
       }
     }
   }

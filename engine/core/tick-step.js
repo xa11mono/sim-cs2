@@ -87,6 +87,7 @@ function stepTick(){
     // 4a. Физика снарядов/дымов/огней/бомбы начала тика (HE/огонь/флеш/дымы видны в Sensors(t) и hurtReactTick(t) без лага)
     nadesTick();
     bombBeepTick();
+    if(typeof bombPhysicsTick === "function") bombPhysicsTick();
     if(roundState !== "live") return;
     // 4b. Восприятие и модель мира начала тика (устраняет 1-тиковый лаг _visible/_nearestEnemyBot, RISK-01, и обновляет know/team/belief ДО решений)
     engSee();
@@ -98,11 +99,15 @@ function stepTick(){
     beliefTick();
     lkpTick();
     // 4c. Решения команд и гранат (на актуальном знании тика t)
+    if(typeof intentBeginPhase === "function") intentBeginPhase("team");
     teamBrains();
     if(typeof dlogAfterTeamBrains === "function") dlogAfterTeamBrains();
-    if(roundState !== "live") return;
-    nadeBrains();
-    updateNadeTasks();
+    if(roundState === "live"){
+      nadeBrains();
+      updateNadeTasks();
+    }
+    if(typeof intentCommitPhase === "function") intentCommitPhase("team", ["route", "task"]);
+    if(typeof intentFlushTasks === "function") intentFlushTasks("team");
     if(roundState === "live" && tick % 16 === 0) tClearCalls();
     if(roundState !== "live"){
       if(typeof intentFlushTasks === "function") intentFlushTasks("nades");
@@ -137,12 +142,14 @@ function stepTick(){
     return;   // (v564, В89) после конца раунда — только шаги
   }
   // ── этап 6. перестрелки (resolveEngagements: видимость, взгляд, выстрел), прострелы/спам дыма и конец тика
+  if(typeof intentBeginPhase === "function") intentBeginPhase("fight");
   resolveEngagements();
   smokeSpamTick();
   wallbangTick();
   infoFallbackTick();
   smokeHeTick();
-  if(typeof intentFlushTasks === "function") intentFlushTasks("tickEnd");
+  if(typeof intentCommitPhase === "function") intentCommitPhase("fight", ["route", "task"]);
+  if(typeof intentFlushTasks === "function") intentFlushTasks("fight");
   // ── этап 8. конец раунда и наблюдение (счёт ошибок движения)
   checkRoundEnd();
   probTick();     // (v407) счёт ошибок движения — только наблюдает (problem-watch)
@@ -162,8 +169,10 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     var carriedInAir = !!bot._pmotion && !bot._pmotion.onGround && !bot._climb && !bot._boost;
     botPrevX(bot, bot.x); botPrevY(bot, bot.y); botPrevFace(bot, bot.facing);
     if(bot._sbOff && !bot._sbGo && !bot._climb){ bot.curSpeed = 0; return; }   // (v543) начатый подъём / прыжок доводится до конца   // (v536) песочница: ИИ выключен — стоит; (v538) но идёт по приказу владельца, ИИ при этом не включается (sandbox)   // (v414, М154) взгляд на начало тика — только для рисования (сглаживание, draw)
+    if(typeof intentBeginPhase === "function") intentBeginPhase("stepBot");
     updatePost(bot);
     updateReload(bot);
+    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBot", ["route", "task"]);
     if(!bot.post) updateRoamer(bot);
     // (v530, отметка владельца 10.11 «застрял в фазе роумер проверяет точку»: флаг чека остался на 98 с — его снимает только updateRoamer,
     // а он не зовётся, пока у бота есть задача; скорость при этом 0) получил задачу — чек роумера кончился

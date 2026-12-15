@@ -32,6 +32,7 @@
         - `intentProposeMove` (intent-arbiter) — если ptsP && ptsP.length
   - `nadesTick` (damage) — если !postRun
   - `bombBeepTick` (journal) — если !postRun
+    - `bombPhysicsTick` (bomb) — если typeof bombPhysicsTick === "function"
   - `engSee` (engagements) — если !postRun
   - `ecoKnowSeeTick` (economy) — если !postRun
   - `teamInfoTick` (intel) — если !postRun
@@ -40,12 +41,14 @@
   - `teamTick` (voice) — если !postRun
   - `beliefTick` (belief) — если !postRun
   - `lkpTick` (intel) — если !postRun
+    - `intentBeginPhase` (intent-arbiter) — если typeof intentBeginPhase === "function"
   - `teamBrains` (contact) — если !postRun
     - `dlogAfterTeamBrains` (trace) — если typeof dlogAfterTeamBrains === "function"
-  - `nadeBrains` (decide) — если !postRun
-  - `updateNadeTasks` (throw-exec) — если !postRun
+    - `nadeBrains` (decide) — если roundState === "live"
+    - `updateNadeTasks` (throw-exec) — если roundState === "live"
+    - `intentCommitPhase` (intent-arbiter) — если typeof intentCommitPhase === "function"
+    - `intentFlushTasks` (intent-arbiter) — если typeof intentFlushTasks === "function"
     - `tClearCalls` (lurker) — если roundState === "live" && tick % 16 === 0
-      - `intentFlushTasks` (intent-arbiter) — если typeof intentFlushTasks === "function"
   - `stepBot` (tick-step) — в обходе (forEach и т.п.)
   - `moveSoundEmit` (tick) — цикл
   - `lookPostRunTick` (turn) — если postRun

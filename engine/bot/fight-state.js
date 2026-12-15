@@ -204,8 +204,18 @@ function postKillDecide(sh, tg, vp, here){
     var np = pickSpots("pkb"+sh.id, back, 4, {noCache:true, rMin:0, rMax:200, minGap:50, see: sh.post && sh.post.look ? [sh.post.look] : [], hideFrom:hide})
       .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 70; }); np = coverPick(np, coverZ(sh), akT);   // (18.11) общая проверка укрытия (fight)
     if(np){
-      if(intentProposeTask(sh, np, vp, true, "repos:back", { renew: true, renewWhy: "afterkill" }).ok && sh.post && sh.post.tag === "repos:back"){ taskSetProbeLock(sh, 0); leaveHold(sh); taskKeep(sh, tick + 4*TICK_HZ, "afterkill");
-        logEvent(sh.id+": после фрага откат — "+(sh.hp <= 45 ? "мало HP" : "их ещё "+known.length+" рядом")); return true; }
+      if(intentProposeTask(sh, np, vp, true, "repos:back", {
+        renew: true,
+        renewWhy: "afterkill",
+        acceptAction: {
+          kind: "keep",
+          probeReset: true,
+          leaveHold: true,
+          until: tick + 4*TICK_HZ,
+          why: "afterkill",
+          logTxt: sh.id + ": после фрага откат — " + (sh.hp <= 45 ? "мало HP" : "их ещё " + known.length + " рядом")
+        }
+      }).ok){ return true; }
     }
   }
   // 2) добор: известный враг рядом один (или ранен), сам цел, патроны есть, не ослеплён — контекстная оценка вместо слепой монетки (B5)
@@ -263,18 +273,8 @@ function carrierForwardUnsafe(sh, pt){
 }
 function setPostRenewSafe(sh, why, pt, look, hold, tag){
   if(carrierForwardUnsafe(sh, pt)) return false;
-  var prev = sh.post ? { x: sh.post.x, y: sh.post.y, z: sh.post.z, look: sh.post.look, hold: sh.post.hold, tag: sh.post.tag } : null;
   var r = intentProposeTask(sh, pt, look, hold, tag, { renew: true, renewWhy: why });
-  if(!r.ok || !sh.post || sh.post.tag !== tag) return false;
-  if(carrierForwardUnsafe(sh, sh.post)){
-    if(prev && !carrierForwardUnsafe(sh, prev)){
-      var rBack = intentProposeTask(sh, {x: prev.x, y: prev.y, z: prev.z}, prev.look, prev.hold, prev.tag, Object.assign({}, { expectedTags: [tag], fallbackClear: true }, { yield: true }));
-      if(!rBack || !rBack.ok) intentReleaseTask(sh);
-    } else {
-      intentReleaseTask(sh);
-    }
-    return false;
-  }
+  if(!r.ok) return false;
   return true;
 }
 function killMoveCover(sh, tg){

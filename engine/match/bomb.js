@@ -1,4 +1,4 @@
-// [хозяева: bombActAbort, bombActReset, bombDamageAt, bombFleePoint, bombSetFlee, bombSetStopPlantUntil, bombTick] ---------- бомба ----------
+// [хозяева: bombActAbort, bombActReset, bombDamageAt, bombFleePoint, bombPhysicsTick, bombSetFlee, bombSetStopPlantUntil, bombTick] ---------- бомба ----------
 var DEFUSE_JUDGE = 0.3;   // (v519) с — ошибка оценки таймера игроком, проектное число
 var PLANT_TICKS = Math.round(3.2*64), BOMB_TICKS = 40*64, DEFUSE_TICKS = 10*64, DEFUSE_KIT_TICKS = 5*64;
 // (v271) Урон взрыва — как в CS2 после июля 2025: волна расходится по карте от бомбы, углы и
@@ -314,12 +314,78 @@ function plantBlock(c, tac, site){
   }
   return null;
 }
-function bombTick(){
+function bombPhysicsTick(){
   if(!bomb) return;
   if(bomb.state === "carried"){
     var c = bomb.carrier;
     if(!c || !c.alive){ if(c && c.planting) soundEv("sndBomb", "stopPlant", c.baseX, c.baseY); dropBomb(c); return; }
     bomb.x = c.x; bomb.y = c.y; navSetZ(bomb, c.z);
+    if(c.planting && tick >= c.plantUntil){
+      var tacP = teamTac.T;
+      c.planting = false;
+      bomb.state = "planted"; bomb.site = tacP ? tacP.site : "A"; bomb.x = c.baseX; bomb.y = c.baseY; bomb.z = c.z;
+      soundEv("sndBomb", "planted", c.baseX, c.baseY);
+      bomb.plantTick = tick; bomb.explodeTick = tick + BOMB_TICKS; bomb.carrier = null;
+      if(typeof teamTac !== "undefined" && teamTac.T) teamTac.T.saving = false;
+      economySetMoney(c, Math.min(MAX_MONEY, c.money + 300));
+      if(typeof ecoKnowBonus === "function") ecoKnowBonus(c, 300);
+      logEvent(c.id+" заложил бомбу на "+bomb.site+" (+$300)", true);
+      feedEvent("bomb", c.id+" заложил бомбу на "+bomb.site);
+    }
+    return;
+  }
+  if(bomb.state === "dropped"){
+    var aliveTs = bots.filter(function(o){ return o.team === "T" && o.alive; });
+    var isTacDrop = !!(bomb.tacticalDrop && bomb.tacticalDrop.round === roundNum);
+    var tdFetch = teamTac.T && teamTac.T.fetchId;
+    var allowTacAny = !!(isTacDrop && tdFetch && tick - bomb.tacticalDrop.tick >= 96);
+    var pick = (isTacDrop && !tdFetch) ? null : aliveTs.filter(function(b){
+      if(DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) >= 36) return false;
+      if(!navSameFloorZ(b.z, bomb.z, FLOOR_TIER_Z)) return false;
+      var suit = c4Suitability(b, teamTac.T, aliveTs);
+      if(b.id !== tdFetch){
+        if(suit.avoid) return false;
+        if(!suit.clutch && (b.tRole === "entry" || b.tRole === "awp")) return false;
+      }
+      if(isTacDrop && b.id !== tdFetch && !allowTacAny) return false;
+      return true;
+    })[0];
+    if(pick){ bomb.state = "carried"; bomb.carrier = pick; bomb.tacticalDrop = null; logEvent(isTacDrop ? (pick.id + " забрал оставленную C4 под выход") : (pick.id + " подобрал бомбу")); }
+    return;
+  }
+  if(bomb.state === "planted"){
+    if(roundState === "live" && tick % 64 === 0 && typeof knowBombBeep === "function" && typeof hearPos === "function"){
+      bots.forEach(function(o){
+        if(!o.alive || o.team !== "CT") return;
+        var dB = DM.hypot(o.x - bomb.x, o.y - bomb.y), dzB = (o.z != null && bomb.z != null) ? Math.abs(o.z - bomb.z) : 0;
+        var dEffB = dzB > 40 ? DM.hypot(dB, dzB * 0.85) : dB;
+        var occB = (dzB > 70) || !hasLOS(o.x, o.y, bomb.x, bomb.y, o.z, bomb.z);
+        var hidB = occB || (typeof smokeBlocks === "function" && smokeBlocks(o.x, o.y, bomb.x, bomb.y, (o.z != null ? o.z : 0) + VIS_EYE.stand, bomb.z + 8));
+        if(hidB && dEffB < (occB ? 220 : 320)){
+          var hpB = hearPos(o, bomb.x, bomb.y, tick*17 + o.id.charCodeAt(0)*13, occB, bomb.z) || {x:bomb.x, y:bomb.y};
+          knowBombBeep(o, {x:hpB.x, y:hpB.y, z:bomb.z, tick:tick, occl:occB});
+        }
+      });
+    }
+    var defP = bots.filter(function(b){ return b.defusing && b.alive; })[0];
+    if(defP){
+      if((defP.defuseUntil - tick) % 64 === 0) defuseSound(defP);
+      if(tick >= defP.defuseUntil){
+        defP.defusing = false; bomb.state = "defused"; soundEv("sndBomb", "defused", bomb.x, bomb.y);
+        economySetMoney(defP, Math.min(MAX_MONEY, defP.money + 300));
+        if(typeof ecoKnowBonus === "function") ecoKnowBonus(defP, 300);
+        logEvent(defP.id+" обезвредил бомбу (+$300)", true);
+        feedEvent("defuse", defP.id+" обезвредил бомбу"+(bots.some(function(o){ return o.team==="T" && o.alive; }) ? " под носом у T" : ""));
+        endRound("CT", "defuse");
+      }
+    }
+  }
+}
+function bombTick(){
+  if(!bomb || roundState !== "live") return;
+  if(bomb.state === "carried"){
+    var c = bomb.carrier;
+    if(!c || !c.alive) return;
     // плант: носитель на сайте цели во время execute, врага прямо сейчас не видит
     var tac = teamTac.T;
     var site = tac && SITES[tac.site];
@@ -346,17 +412,6 @@ function bombTick(){
         soundEv("sndBomb", "stopPlant", c.baseX, c.baseY);
         voiceLog("T", "fakeplant", c.id, "фейк-плант — сейчас выйдут сбивать, держите!");
         return;
-      }
-      if(tick >= c.plantUntil){
-        c.planting = false;
-        bomb.state = "planted"; bomb.site = tac.site; bomb.x = c.baseX; bomb.y = c.baseY; bomb.z = c.z;   // (v353) высота — для «видно ли бомбу» при дефузе
-        soundEv("sndBomb", "planted", c.baseX, c.baseY);
-        bomb.plantTick = tick; bomb.explodeTick = tick + BOMB_TICKS; bomb.carrier = null;
-        if(typeof teamTac !== "undefined" && teamTac.T) teamTac.T.saving = false;
-        economySetMoney(c, Math.min(MAX_MONEY, c.money + 300));
-        if(typeof ecoKnowBonus === "function") ecoKnowBonus(c, 300);
-        logEvent(c.id+" заложил бомбу на "+tac.site+" (+$300)", true);
-        feedEvent("bomb", c.id+" заложил бомбу на "+tac.site);
       }
       return;
     }
@@ -390,67 +445,16 @@ function bombTick(){
         }
       });
     }
-  } else if(bomb.state === "dropped"){
-    // подбирает живой T, пробежавший рядом, с учётом контекста C4 (не на отвлекающем векторе при живой основной группе)
-    var aliveTs = bots.filter(function(o){ return o.team === "T" && o.alive; });
-    var isTacDrop = !!(bomb.tacticalDrop && bomb.tacticalDrop.round === roundNum);
-    var tdFetch = teamTac.T && teamTac.T.fetchId;
-    var allowTacAny = !!(isTacDrop && tdFetch && tick - bomb.tacticalDrop.tick >= 96);
-    var pick = (isTacDrop && !tdFetch) ? null : aliveTs.filter(function(b){
-      if(DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) >= 36) return false;
-      if(!navSameFloorZ(b.z, bomb.z, FLOOR_TIER_Z)) return false;
-      var suit = c4Suitability(b, teamTac.T, aliveTs);
-      if(b.id !== tdFetch){
-        if(suit.avoid) return false;
-        if(!suit.clutch && (b.tRole === "entry" || b.tRole === "awp")) return false;
-      }
-      if(isTacDrop && b.id !== tdFetch && !allowTacAny) return false;
-      return true;
-    })[0];
-    if(pick){ bomb.state = "carried"; bomb.carrier = pick; bomb.tacticalDrop = null; logEvent(isTacDrop ? (pick.id + " забрал оставленную C4 под выход") : (pick.id + " подобрал бомбу")); }
   } else if(bomb.state === "planted"){
-    if(roundState === "live" && tick % 64 === 0 && typeof knowBombBeep === "function" && typeof hearPos === "function"){
-      bots.forEach(function(o){
-        if(!o.alive || o.team !== "CT") return;
-        var dB = DM.hypot(o.x - bomb.x, o.y - bomb.y), dzB = (o.z != null && bomb.z != null) ? Math.abs(o.z - bomb.z) : 0;
-        var dEffB = dzB > 40 ? DM.hypot(dB, dzB * 0.85) : dB;
-        var occB = (dzB > 70) || !hasLOS(o.x, o.y, bomb.x, bomb.y, o.z, bomb.z);
-        var hidB = occB || (typeof smokeBlocks === "function" && smokeBlocks(o.x, o.y, bomb.x, bomb.y, (o.z != null ? o.z : 0) + VIS_EYE.stand, bomb.z + 8));
-        if(hidB && dEffB < (occB ? 220 : 320)){
-          var hpB = hearPos(o, bomb.x, bomb.y, tick*17 + o.id.charCodeAt(0)*13, occB, bomb.z) || {x:bomb.x, y:bomb.y};
-          knowBombBeep(o, {x:hpB.x, y:hpB.y, z:bomb.z, tick:tick, occl:occB});
-        }
-      });
-    }
     var def = bots.filter(function(b){ return b.defusing && b.alive; })[0];
     if(def){
-      // увидел врага посреди дефуза: если время терпит — бросает дефуз и дерётся,
-      // если впритык — дефузит "на удачу"
       var need = def.defuseUntil - tick;
-      if((def.defuseUntil - tick) % 64 === 0) defuseSound(def);
-      // дефуз в огне продолжается, если HP хватает дожить до конца, — fireCommit, прерывает выход из огня (v263)
-      // (v555, владелец 11.11: «дефузящий реагирует по-разному: осталось ~2 с — не реагирует на контакт; есть время — может выйти, убить и
-      // доделать») и по нему попали / рядом шаги врага (≤ DEFUSE_NEAR ед., ≤ 1 с) — бросает, если до конца дефуза больше DEFUSE_KEEP с и бомба
-      // ждёт (как при виде врага); впритык — дефузит дальше
       var hsD = def.heardSound, hitD = (def._hitIn || []).some(function(h){ return tick - h[0] < 32; });
       var nearD = hsD && hsD.team === "T" && !hearIsNadeObj(hsD) && hsD.kind !== "nade" && tick - hsD.tick < TICK_HZ && DM.hypot(hsD.x-def.x, hsD.y-def.y) < DEFUSE_NEAR;
       if(((def._sawEnemy && def.contactStreak > 6) || hitD || nearD) && need > DEFUSE_KEEP*TICK_HZ && bombTimeLeftTicks() > need + 192){
         def.defusing = false; def.defuseCooldownUntil = tick + 96; logEvent(def.id+" прервал дефуз — враг рядом");
-      } else if(tick >= def.defuseUntil){
-        def.defusing = false; bomb.state = "defused"; soundEv("sndBomb", "defused", bomb.x, bomb.y);
-        economySetMoney(def, Math.min(MAX_MONEY, def.money + 300));
-        if(typeof ecoKnowBonus === "function") ecoKnowBonus(def, 300);
-        logEvent(def.id+" обезвредил бомбу (+$300)", true);
-        feedEvent("defuse", def.id+" обезвредил бомбу"+(bots.some(function(o){ return o.team==="T" && o.alive; }) ? " под носом у T" : ""));
-        endRound("CT", "defuse");
       }
     } else {
-      // (v353, отметка владельца: kyousuke дефузил через ящик в 41 ед. от бомбы — T не мог его увидеть) дефуз — ближе DEFUSE_R ед. карты
-      // (~75 ед. игры: «использовать» в Source — до ~72) и только если бомбу видно из глаз присевшего (без стен и ящиков)
-      // (v519, пак 09.11 п.22; А-23) дефузит назначенный ретейком (updateRetake, 180: раньше всех снимет бомбу — путь + дефуз с китом / без), если он
-      // у бомбы; иначе — кто у бомбы (раньше — первый по списку ботов). Перед стартом — успеет ли, по своей оценке времени: игрок оценивает таймер по
-      // писку и может ошибиться на доли секунды (владелец: «может не хватить 0,001 секунды»): ошибка — DEFUSE_JUDGE с × (1,5 − дисциплина), знак — жребий;
-      // по оценке не успевает — не садится (сам таймер бомбы и дефуз — точные)
       var atB = bots.filter(function(b){ return b.team==="CT" && b.alive && b.state==="patrol" && DM.hypot(b.baseX-bomb.x, b.baseY-bomb.y) < DEFUSE_R && (b.z == null || bomb.z == null || Math.abs(b.z - bomb.z) <= FLOOR_TIER_Z) && defuseSees(b); });
       var cand = (bomb.retake && atB.filter(function(b){ return b.id === bomb.retake.defId; })[0]) || atB[0];
       var dTicks = cand ? (cand.kit ? DEFUSE_KIT_TICKS : DEFUSE_TICKS) : 0;

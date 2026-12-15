@@ -116,7 +116,7 @@
    "snap": true
   },
   "AMB_AWAY": {
-   "decl": "assist.js:235",
+   "decl": "assist.js:233",
    "init": "BinaryExpression",
    "w": {},
    "m": {},
@@ -126,7 +126,7 @@
    "snap": true
   },
   "AMB_HEAR": {
-   "decl": "assist.js:235",
+   "decl": "assist.js:233",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -136,7 +136,7 @@
    "snap": true
   },
   "AMB_MIN": {
-   "decl": "assist.js:235",
+   "decl": "assist.js:233",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -146,7 +146,7 @@
    "snap": true
   },
   "AMB_PASS": {
-   "decl": "assist.js:235",
+   "decl": "assist.js:233",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -156,7 +156,7 @@
    "snap": true
   },
   "AMB_R": {
-   "decl": "assist.js:235",
+   "decl": "assist.js:233",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -166,7 +166,7 @@
    "snap": true
   },
   "AMB_SHOOT": {
-   "decl": "assist.js:235",
+   "decl": "assist.js:233",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -249,7 +249,7 @@
    "snap": true
   },
   "ASSIST_EDGE": {
-   "decl": "assist.js:93",
+   "decl": "assist.js:92",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -368,7 +368,7 @@
    "snap": true
   },
   "BLIND_FIRE_R": {
-   "decl": "sound.js:213",
+   "decl": "sound.js:230",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -673,7 +673,7 @@
    "snap": true
   },
   "CLEARZ": {
-   "decl": "lurker.js:322",
+   "decl": "lurker.js:323",
    "init": "ObjectExpression",
    "w": {
     "clearzReset · lurker": 1
@@ -698,7 +698,7 @@
    "snap": true
   },
   "CLEAR_HEARD_SEC": {
-   "decl": "lurker.js:424",
+   "decl": "lurker.js:425",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -780,7 +780,7 @@
    "snap": true
   },
   "CLR_POS_SEC": {
-   "decl": "lurker.js:379",
+   "decl": "lurker.js:380",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1716,7 +1716,7 @@
    "snap": true
   },
   "DELAY_GAP": {
-   "decl": "contact.js:330",
+   "decl": "contact.js:338",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1726,7 +1726,7 @@
    "snap": true
   },
   "DELAY_GROUP_R": {
-   "decl": "contact.js:330",
+   "decl": "contact.js:338",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1736,7 +1736,7 @@
    "snap": true
   },
   "DELAY_SAFE": {
-   "decl": "contact.js:330",
+   "decl": "contact.js:338",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1769,13 +1769,14 @@
    "snap": true
   },
   "DETOUR_MAX": {
-   "decl": "task.js:377",
+   "decl": "task.js:387",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
    "r": {
     "contact": 2,
-    "task": 2
+    "intent-arbiter": 4,
+    "task": 4
    },
    "snap": true
   },
@@ -1792,8 +1793,7 @@
    },
    "r": {
     "app": 2,
-    "contact": 2,
-    "intent-arbiter": 12,
+    "intent-arbiter": 15,
     "knowledge": 2,
     "lineups": 2,
     "look": 2,
@@ -1895,7 +1895,7 @@
     "smoke-react": 35,
     "sound": 32,
     "tactics": 1,
-    "task": 45,
+    "task": 46,
     "throw": 19,
     "throw-checks": 15,
     "throw-exec": 40,
@@ -3223,7 +3223,7 @@
    "snap": "нет: показ (звук / HUD — фильтр mkSnapList)"
   },
   "HURT_R": {
-   "decl": "contact.js:431",
+   "decl": "contact.js:439",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3233,7 +3233,7 @@
    "snap": true
   },
   "HURT_REACT": {
-   "decl": "contact.js:431",
+   "decl": "contact.js:439",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3396,7 +3396,7 @@
    "snap": true
   },
   "INTENT_CONSTRAINT_KEYS": {
-   "decl": "intent-arbiter.js:30",
+   "decl": "intent-arbiter.js:31",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -3426,7 +3426,7 @@
    "snap": true
   },
   "INTENT_STATE": {
-   "decl": "intent-arbiter.js:47",
+   "decl": "intent-arbiter.js:48",
    "init": "Literal",
    "w": {
     "intentEnsureState · intent-arbiter": 1,
@@ -4574,7 +4574,7 @@
    "snap": true
   },
   "LOWHP_MATE_PATH": {
-   "decl": "fight.js:575",
+   "decl": "fight.js:576",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -4584,7 +4584,7 @@
    "snap": true
   },
   "LOW_HP": {
-   "decl": "fight.js:574",
+   "decl": "fight.js:575",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -5674,7 +5674,7 @@
    "snap": true
   },
   "NADE_USE_GAP": {
-   "decl": "self.js:312",
+   "decl": "self.js:318",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6563,7 +6563,7 @@
    "snap": true
   },
   "OWN_LINE_GAP": {
-   "decl": "task.js:480",
+   "decl": "task.js:490",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6574,7 +6574,7 @@
    "snap": true
   },
   "OWN_LINE_RINGS": {
-   "decl": "task.js:480",
+   "decl": "task.js:490",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -7042,7 +7042,7 @@
    "snap": true
   },
   "POSCLR": {
-   "decl": "lurker.js:328",
+   "decl": "lurker.js:329",
    "init": "ObjectExpression",
    "w": {
     "coreMatchReset · round": 1
@@ -7070,7 +7070,7 @@
    "snap": "нет: ленивый кэш таблиц KNOW_POSITIONS (mkRestore сбрасывает)"
   },
   "POST_ARRIVE": {
-   "decl": "task.js:426",
+   "decl": "task.js:436",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7080,7 +7080,7 @@
    "snap": true
   },
   "POST_DWELL": {
-   "decl": "task.js:422",
+   "decl": "task.js:432",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7092,7 +7092,7 @@
    "snap": true
   },
   "POST_VIEW": {
-   "decl": "task.js:428",
+   "decl": "task.js:438",
    "init": "ObjectExpression",
    "w": {
     "postViewReset · task": 1
@@ -7106,7 +7106,7 @@
    "snap": true
   },
   "POST_VIEW_R": {
-   "decl": "task.js:428",
+   "decl": "task.js:438",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8533,7 +8533,7 @@
    "snap": true
   },
   "SITE_AWAY": {
-   "decl": "lurker.js:442",
+   "decl": "lurker.js:443",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8543,7 +8543,7 @@
    "snap": true
   },
   "SITE_SEEN_SEC": {
-   "decl": "lurker.js:442",
+   "decl": "lurker.js:443",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8554,7 +8554,7 @@
     "igl": 1,
     "lurker": 2,
     "plan-nai": 1,
-    "task": 1
+    "task": 2
    },
    "snap": true
   },
@@ -8910,7 +8910,7 @@
    "snap": true
   },
   "SPRAY_PATTERN": {
-   "decl": "assist.js:211",
+   "decl": "assist.js:209",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -8928,7 +8928,7 @@
    "snap": true
   },
   "SPREAD_DIRS": {
-   "decl": "task.js:488",
+   "decl": "task.js:498",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -8938,7 +8938,7 @@
    "snap": true
   },
   "SPREAD_RINGS": {
-   "decl": "task.js:487",
+   "decl": "task.js:497",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -9153,7 +9153,7 @@
    "w": {},
    "m": {},
    "r": {
-    "task": 1
+    "task": 2
    },
    "snap": true
   },
@@ -9163,13 +9163,13 @@
    "w": {},
    "m": {},
    "r": {
-    "intent-arbiter": 2,
-    "task": 1
+    "intent-arbiter": 4,
+    "task": 2
    },
    "snap": true
   },
   "TASK_STUCK_SEC": {
-   "decl": "task.js:677",
+   "decl": "task.js:751",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9327,7 +9327,7 @@
    "m": {},
    "r": {
     "app": 1,
-    "assist": 20,
+    "assist": 19,
     "belief": 15,
     "bomb": 18,
     "brain-ct": 21,
@@ -9356,6 +9356,7 @@
     "highlights": 2,
     "igl": 33,
     "intel": 12,
+    "intent-arbiter": 1,
     "items": 14,
     "journal": 2,
     "killfeed": 4,
@@ -9370,7 +9371,7 @@
     "look-debug": 18,
     "look-peek": 12,
     "look-threat": 13,
-    "lurker": 26,
+    "lurker": 27,
     "modes": 2,
     "move": 14,
     "nav-zones": 4,
@@ -9400,7 +9401,7 @@
     "smoke-react": 19,
     "sound": 16,
     "tactics": 1,
-    "task": 9,
+    "task": 10,
     "team": 3,
     "throw": 4,
     "throw-checks": 12,
@@ -10910,7 +10911,7 @@
    "snap": "нет: кэш"
   },
   "_POSL": {
-   "decl": "lurker.js:329",
+   "decl": "lurker.js:330",
    "init": "ObjectExpression",
    "w": {},
    "m": {
@@ -11037,7 +11038,7 @@
    "snap": true
   },
   "awpSmokeCd": {
-   "decl": "sound.js:187",
+   "decl": "sound.js:204",
    "init": "ObjectExpression",
    "w": {
     "coreMatchReset · round": 1
@@ -11122,7 +11123,8 @@
    "m": {
     "bombPassTick · sound": 4,
     "bombPathLen · bomb": 1,
-    "bombTick · bomb": 15,
+    "bombPhysicsTick · bomb": 14,
+    "bombTick · bomb": 1,
     "checkRoundEnd · round": 1,
     "dropBomb · bomb": 6,
     "dvTick · modes": 8,
@@ -11135,7 +11137,7 @@
    "r": {
     "assist": 16,
     "belief": 10,
-    "bomb": 121,
+    "bomb": 127,
     "brain-ct": 10,
     "brain-ct-players": 10,
     "brain-t": 121,
@@ -11188,7 +11190,7 @@
     "sites-spots": 6,
     "smoke-react": 4,
     "sound": 10,
-    "task": 16,
+    "task": 18,
     "team": 4,
     "throw-checks": 6,
     "throw-exec": 3,
@@ -11210,7 +11212,7 @@
     "app": 1,
     "assist": 10,
     "belief": 12,
-    "bomb": 17,
+    "bomb": 18,
     "brain-ct": 12,
     "brain-t": 16,
     "brain-t-postplant": 1,
@@ -11232,7 +11234,7 @@
     "fight-state": 8,
     "igl": 13,
     "intel": 17,
-    "intent-arbiter": 3,
+    "intent-arbiter": 9,
     "items": 9,
     "journal": 2,
     "killfeed": 5,
@@ -11276,7 +11278,7 @@
     "smoke-react": 9,
     "sound": 9,
     "tactics": 5,
-    "task": 7,
+    "task": 8,
     "team": 3,
     "throw": 4,
     "throw-checks": 4,
@@ -12778,12 +12780,12 @@
     "belief": 5,
     "bomb": 20,
     "brain-ct": 27,
-    "brain-ct-players": 36,
+    "brain-ct-players": 35,
     "brain-t": 33,
     "brain-t-phases": 34,
     "brain-t-postplant": 17,
-    "contact": 5,
-    "ct-early": 29,
+    "contact": 3,
+    "ct-early": 28,
     "ct-setup": 26,
     "damage": 2,
     "decide": 5,
@@ -12798,8 +12800,8 @@
     "highlights": 4,
     "igl": 27,
     "intel": 7,
-    "intent-arbiter": 6,
-    "items": 17,
+    "intent-arbiter": 14,
+    "items": 13,
     "journal": 3,
     "killfeed": 11,
     "knowledge": 2,
@@ -12816,7 +12818,7 @@
     "plan-exec-build": 1,
     "plan-exec-score": 6,
     "plan-nai": 3,
-    "position": 19,
+    "position": 18,
     "pro-positions": 3,
     "problem-watch": 8,
     "replay": 5,
@@ -12831,7 +12833,7 @@
     "smoke": 1,
     "sound": 2,
     "tactics": 28,
-    "task": 20,
+    "task": 25,
     "team": 6,
     "throw": 4,
     "throw-checks": 3,
@@ -12950,7 +12952,7 @@
     "app": 3,
     "assist": 1,
     "belief": 1,
-    "bomb": 1,
+    "bomb": 2,
     "contact": 3,
     "ct-setup": 1,
     "damage": 6,
@@ -13471,7 +13473,7 @@
     "rpWorldWith · modes": 2
    },
    "m": {
-    "bombTick · bomb": 1,
+    "bombPhysicsTick · bomb": 1,
     "chooseCtSetup · ct-setup": 1,
     "chooseTactic · tactics": 1,
     "endgameBrain · endgame": 2,
@@ -13481,7 +13483,7 @@
    },
    "r": {
     "assist": 6,
-    "bomb": 9,
+    "bomb": 10,
     "brain-ct": 1,
     "brain-ct-players": 6,
     "brain-t": 1,
@@ -13498,7 +13500,7 @@
     "fight-state": 9,
     "igl": 4,
     "intel": 17,
-    "intent-arbiter": 21,
+    "intent-arbiter": 33,
     "items": 8,
     "killfeed": 20,
     "lab": 2,
@@ -13524,7 +13526,7 @@
     "smoke-react": 2,
     "sound": 6,
     "tactics": 4,
-    "task": 21,
+    "task": 25,
     "team": 7,
     "throw": 4,
     "throw-checks": 6,
@@ -13544,7 +13546,7 @@
    "m": {},
    "r": {
     "app": 21,
-    "assist": 48,
+    "assist": 43,
     "belief": 20,
     "bomb": 61,
     "brain-ct": 37,
@@ -13552,8 +13554,8 @@
     "brain-t": 58,
     "brain-t-phases": 60,
     "brain-t-postplant": 29,
-    "contact": 78,
-    "ct-early": 57,
+    "contact": 73,
+    "ct-early": 56,
     "ct-setup": 17,
     "damage": 39,
     "decide": 37,
@@ -13568,13 +13570,13 @@
     "engagements": 41,
     "events": 47,
     "exec-sync": 72,
-    "fight": 87,
+    "fight": 86,
     "fight-state": 31,
     "fov": 8,
     "highlights": 4,
     "igl": 58,
     "intel": 40,
-    "intent-arbiter": 6,
+    "intent-arbiter": 25,
     "items": 42,
     "journal": 6,
     "killfeed": 1,
@@ -13615,9 +13617,9 @@
     "sites-spots": 10,
     "smoke": 11,
     "smoke-react": 52,
-    "sound": 38,
+    "sound": 37,
     "tactics": 10,
-    "task": 43,
+    "task": 47,
     "team": 2,
     "throw": 27,
     "throw-checks": 19,
@@ -14191,23 +14193,24 @@
   },
   "_afPt": {
    "w": [
-    "brain-ct-players.js:291 ctBrainPlayers",
-    "brain-ct-players.js:295 ctBrainPlayers"
+    "brain-ct-players.js:303 ctBrainPlayers",
+    "brain-ct-players.js:307 ctBrainPlayers",
+    "intent-arbiter.js:660 _intentExecTaskReject"
    ],
    "lit": [],
-   "r": 6
+   "r": 7
   },
   "_aft": {
    "w": [
-    "task.js:692 afterTaskPick",
-    "task.js:699 afterTaskPick"
+    "task.js:779 afterTaskPick",
+    "task.js:786 afterTaskPick"
    ],
    "lit": [],
-   "r": 3
+   "r": 4
   },
   "_aftSaid": {
    "w": [
-    "task.js:700 afterTaskPick"
+    "task.js:787 afterTaskPick"
    ],
    "lit": [],
    "r": 2
@@ -14255,40 +14258,40 @@
   },
   "_amb": {
    "w": [
-    "assist.js:281 ambEnd",
-    "assist.js:308 ambushStartBack",
-    "assist.js:332 ambushTick",
-    "assist.js:420 assistRoundReset"
+    "assist.js:279 ambEnd",
+    "assist.js:306 ambushStartBack",
+    "assist.js:330 ambushTick",
+    "assist.js:416 assistRoundReset"
    ],
    "lit": [],
-   "r": 14
+   "r": 15
   },
   "_ammoFor": {
    "w": [
-    "assist.js:416 reloadSetAmmoFor"
+    "assist.js:412 reloadSetAmmoFor"
    ],
    "lit": [],
    "r": 6
   },
   "_apBest": {
    "w": [
-    "task.js:753 updatePost",
-    "task.js:754 updatePost"
+    "task.js:840 updatePost",
+    "task.js:841 updatePost"
    ],
    "lit": [],
    "r": 3
   },
   "_apId": {
    "w": [
-    "task.js:753 updatePost"
+    "task.js:840 updatePost"
    ],
    "lit": [],
    "r": 2
   },
   "_apT": {
    "w": [
-    "task.js:753 updatePost",
-    "task.js:754 updatePost"
+    "task.js:840 updatePost",
+    "task.js:841 updatePost"
    ],
    "lit": [],
    "r": 3
@@ -14316,14 +14319,14 @@
   },
   "_assistNext": {
    "w": [
-    "assist.js:132 assistPeek"
+    "assist.js:131 assistPeek"
    ],
    "lit": [],
    "r": 2
   },
   "_assistVoice": {
    "w": [
-    "assist.js:156 assistPeek"
+    "intent-arbiter.js:543 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 3
@@ -14338,7 +14341,7 @@
   },
   "_awpLog": {
    "w": [
-    "brain-ct-players.js:332 ctBrainPlayers"
+    "brain-ct-players.js:344 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -14360,7 +14363,7 @@
   },
   "_blind": {
    "w": [
-    "sound.js:278 soundSetBlind"
+    "sound.js:305 soundSetBlind"
    ],
    "lit": [],
    "r": 18
@@ -14464,7 +14467,7 @@
   },
   "_contact": {
    "w": [
-    "contact.js:511 contactSetContact"
+    "contact.js:519 contactSetContact"
    ],
    "lit": [],
    "r": 48
@@ -14478,11 +14481,13 @@
     "contact.js:199 contactTick",
     "contact.js:259 contactTick",
     "contact.js:287 contactTick",
-    "contact.js:305 contactTick",
-    "contact.js:307 contactTick"
+    "intent-arbiter.js:1148 intentReleaseTask",
+    "intent-arbiter.js:604 _intentExecTaskAccept",
+    "intent-arbiter.js:640 _intentExecTaskReject",
+    "intent-arbiter.js:760 _intentCommitTaskBot"
    ],
    "lit": [],
-   "r": 14
+   "r": 16
   },
   "_cornerPK": {
    "w": [
@@ -14501,7 +14506,7 @@
   },
   "_covLog": {
    "w": [
-    "fight.js:762 fightSetCovLog"
+    "fight.js:789 fightSetCovLog"
    ],
    "lit": [],
    "r": 3
@@ -14515,7 +14520,7 @@
   },
   "_covT": {
    "w": [
-    "fight.js:763 fightSetCovT"
+    "fight.js:790 fightSetCovT"
    ],
    "lit": [],
    "r": 5
@@ -14555,17 +14560,17 @@
   },
   "_delayT": {
    "w": [
-    "contact.js:420 ctDelayNade"
+    "contact.js:428 ctDelayNade"
    ],
    "lit": [],
    "r": 3
   },
   "_detour": {
    "w": [
-    "task.js:775 taskSetDetour"
+    "task.js:862 taskSetDetour"
    ],
    "lit": [],
-   "r": 23
+   "r": 26
   },
   "_detourTry": {
    "w": [
@@ -14576,21 +14581,21 @@
   },
   "_djErr": {
    "w": [
-    "bomb.js:459 bombTick"
+    "bomb.js:463 bombTick"
    ],
    "lit": [],
    "r": 0
   },
   "_djLog": {
    "w": [
-    "bomb.js:460 bombTick"
+    "bomb.js:464 bombTick"
    ],
    "lit": [],
    "r": 0
   },
   "_djT": {
    "w": [
-    "bomb.js:457 bombTick"
+    "bomb.js:461 bombTick"
    ],
    "lit": [],
    "r": 0
@@ -14611,16 +14616,16 @@
   },
   "_dumpCd": {
    "w": [
-    "self.js:241 nadeReact",
-    "self.js:320 selfNadeRoundReset"
+    "self.js:247 nadeReact",
+    "self.js:326 selfNadeRoundReset"
    ],
    "lit": [],
    "r": 3
   },
   "_dumpVoice": {
    "w": [
-    "self.js:242 nadeReact",
-    "self.js:320 selfNadeRoundReset"
+    "self.js:248 nadeReact",
+    "self.js:326 selfNadeRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -14634,32 +14639,32 @@
   },
   "_dwOnT": {
    "w": [
-    "fight.js:747 dangerWalk",
-    "fight.js:755 dangerWalk"
+    "fight.js:774 dangerWalk",
+    "fight.js:782 dangerWalk"
    ],
    "lit": [],
    "r": 3
   },
   "_dwTick": {
    "w": [
-    "fight.js:724 dangerWalk",
-    "fight.js:725 dangerWalk"
+    "fight.js:751 dangerWalk",
+    "fight.js:752 dangerWalk"
    ],
    "lit": [],
    "r": 4
   },
   "_dwVal": {
    "w": [
-    "fight.js:731 dangerWalk",
-    "fight.js:746 dangerWalk",
-    "fight.js:755 dangerWalk"
+    "fight.js:758 dangerWalk",
+    "fight.js:773 dangerWalk",
+    "fight.js:782 dangerWalk"
    ],
    "lit": [],
    "r": 9
   },
   "_dwWhy": {
    "w": [
-    "fight.js:755 dangerWalk"
+    "fight.js:782 dangerWalk"
    ],
    "lit": [],
    "r": 1
@@ -14750,10 +14755,11 @@
     "endgame.js:15 egWaitPartner",
     "endgame.js:16 egWaitPartner",
     "endgame.js:21 egWaitPartner",
-    "endgame.js:24 egWaitPartner"
+    "endgame.js:24 egWaitPartner",
+    "intent-arbiter.js:676 _intentExecTaskReject"
    ],
    "lit": [],
-   "r": 9
+   "r": 10
   },
   "_entryWait": {
    "w": [
@@ -14780,16 +14786,16 @@
   },
   "_fakePlantAt": {
    "w": [
-    "bomb.js:337 bombTick",
-    "bomb.js:345 bombTick",
-    "bomb.js:374 bombTick"
+    "bomb.js:403 bombTick",
+    "bomb.js:411 bombTick",
+    "bomb.js:429 bombTick"
    ],
    "lit": [],
    "r": 0
   },
   "_fakePlanted": {
    "w": [
-    "bomb.js:374 bombTick"
+    "bomb.js:429 bombTick"
    ],
    "lit": [],
    "r": 0
@@ -14811,7 +14817,7 @@
   },
   "_fc": {
    "w": [
-    "fight.js:764 fightSetFc"
+    "fight.js:791 fightSetFc"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -14891,21 +14897,21 @@
   },
   "_fillLock": {
    "w": [
-    "task.js:777 taskSetFillLock"
+    "task.js:864 taskSetFillLock"
    ],
    "lit": [],
    "r": 3
   },
   "_finId": {
    "w": [
-    "sound.js:158 finishPush"
+    "intent-arbiter.js:551 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 1
   },
   "_finNext": {
    "w": [
-    "sound.js:139 finishPush"
+    "sound.js:146 finishPush"
    ],
    "lit": [],
    "r": 2
@@ -14914,7 +14920,7 @@
    "w": [
     "shoot.js:246 tryShoot",
     "shoot.js:49 fireReady",
-    "shoot.js:506 shootRoundReset"
+    "shoot.js:508 shootRoundReset"
    ],
    "lit": [],
    "r": 4
@@ -14949,28 +14955,28 @@
   },
   "_fireRp": {
    "w": [
-    "tick-step.js:411 stepBot"
+    "tick-step.js:420 stepBot"
    ],
    "lit": [],
    "r": 2
   },
   "_fireWaitT": {
    "w": [
-    "tick-step.js:439 stepBot"
+    "tick-step.js:448 stepBot"
    ],
    "lit": [],
    "r": 4
   },
   "_flankE": {
    "w": [
-    "assist.js:89 flankAssist"
+    "intent-arbiter.js:534 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 5
   },
   "_flankT": {
    "w": [
-    "assist.js:89 flankAssist"
+    "intent-arbiter.js:535 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 2
@@ -14986,7 +14992,7 @@
   },
   "_flee": {
    "w": [
-    "bomb.js:503 bombSetFlee"
+    "bomb.js:507 bombSetFlee"
    ],
    "lit": [],
    "r": 15
@@ -15097,14 +15103,14 @@
   },
   "_heDodgeLog": {
    "w": [
-    "self.js:225 heDodgeTick"
+    "self.js:229 heDodgeTick"
    ],
    "lit": [],
    "r": 3
   },
   "_heDone": {
    "w": [
-    "self.js:319 nadeSetHeDone",
+    "self.js:325 nadeSetHeDone",
     "smoke-react.js:225 smokeHeTick"
    ],
    "lit": [],
@@ -15124,7 +15130,7 @@
   },
   "_heardReload": {
    "w": [
-    "sound.js:281 soundSetHeardReload"
+    "sound.js:308 soundSetHeardReload"
    ],
    "lit": [],
    "r": 4
@@ -15132,7 +15138,7 @@
   "_heat": {
    "w": [
     "shoot.js:252 tryShoot",
-    "shoot.js:506 shootRoundReset"
+    "shoot.js:508 shootRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -15177,7 +15183,7 @@
   },
   "_hold": {
    "w": [
-    "tick-step.js:658 moveSetHold"
+    "tick-step.js:667 moveSetHold"
    ],
    "lit": [],
    "r": 3
@@ -15208,7 +15214,7 @@
     "fight-state.js:403 shiftHold"
    ],
    "lit": [],
-   "r": 12
+   "r": 20
   },
   "_huntArrive": {
    "w": [
@@ -15236,9 +15242,9 @@
   },
   "_hurtDone": {
    "w": [
-    "contact.js:448 hurtReactTick",
-    "contact.js:481 hurtReactTick",
-    "contact.js:512 contactRoundReset"
+    "contact.js:456 hurtReactTick",
+    "contact.js:520 contactRoundReset",
+    "intent-arbiter.js:617 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 6
@@ -15276,8 +15282,8 @@
   },
   "_hurtTry": {
    "w": [
-    "contact.js:465 hurtReactTick",
-    "contact.js:512 contactRoundReset"
+    "contact.js:472 hurtReactTick",
+    "contact.js:520 contactRoundReset"
    ],
    "lit": [],
    "r": 5
@@ -15298,8 +15304,8 @@
   },
   "_idleT": {
    "w": [
-    "tick-step.js:489 stepBot",
-    "tick-step.js:623 stepBot"
+    "tick-step.js:498 stepBot",
+    "tick-step.js:632 stepBot"
    ],
    "lit": [],
    "r": 3
@@ -15402,7 +15408,7 @@
   },
   "_knife": {
    "w": [
-    "items.js:459 equipmentSetKnife"
+    "items.js:466 equipmentSetKnife"
    ],
    "lit": [
     "round.js:4"
@@ -15552,23 +15558,22 @@
   },
   "_lowHpNext": {
    "w": [
-    "fight.js:593 lowHpBack",
-    "fight.js:619 lowHpBack",
-    "fight.js:637 lowHpBack",
-    "fight.js:657 lowHpBack"
+    "fight.js:594 lowHpBack",
+    "intent-arbiter.js:550 _intentExecTaskAccept"
    ],
    "lit": [],
-   "r": 5
+   "r": 3
   },
   "_lp": {
    "w": [
     "endgame.js:369 ctLandPunish",
     "endgame.js:370 ctLandPunish",
     "endgame.js:380 ctLandPunish",
-    "endgame.js:381 ctLandPunish"
+    "endgame.js:381 ctLandPunish",
+    "intent-arbiter.js:674 _intentExecTaskReject"
    ],
    "lit": [],
-   "r": 7
+   "r": 8
   },
   "_lpDone": {
    "w": [
@@ -15587,7 +15592,7 @@
   },
   "_lurkArr": {
    "w": [
-    "lurker.js:544 lurkSetLurkArr"
+    "lurker.js:545 lurkSetLurkArr"
    ],
    "lit": [],
    "r": 3
@@ -15602,14 +15607,14 @@
   },
   "_lurkIdx": {
    "w": [
-    "lurker.js:545 lurkSetLurkIdx"
+    "lurker.js:546 lurkSetLurkIdx"
    ],
    "lit": [],
    "r": 1
   },
   "_lurkPh": {
    "w": [
-    "lurker.js:546 lurkSetLurkPh"
+    "lurker.js:547 lurkSetLurkPh"
    ],
    "lit": [],
    "r": 4
@@ -15617,7 +15622,7 @@
   "_lurkPlan": {
    "w": [
     "lurker.js:39 lurkerBrain",
-    "lurker.js:548 lurkResetPlan"
+    "lurker.js:558 lurkResetPlan"
    ],
    "lit": [],
    "r": 11
@@ -15648,15 +15653,15 @@
   },
   "_midBack": {
    "w": [
-    "brain-ct-players.js:361 ctBrainPlayers",
-    "brain-ct-players.js:366 ctBrainPlayers"
+    "brain-ct-players.js:373 ctBrainPlayers",
+    "brain-ct-players.js:378 ctBrainPlayers"
    ],
    "lit": [],
    "r": 12
   },
   "_midCareV": {
    "w": [
-    "brain-ct-players.js:378 ctBrainPlayers"
+    "brain-ct-players.js:390 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -15671,7 +15676,7 @@
   "_midFlank": {
    "w": [
     "brain-t.js:342 tBrainMidTake",
-    "brain-t.js:579 tResetMidFlank"
+    "brain-t.js:582 tResetMidFlank"
    ],
    "lit": [],
    "r": 11
@@ -15692,8 +15697,8 @@
   },
   "_moveLookHint": {
    "w": [
-    "tick-step.js:529 stepBot",
-    "tick-step.js:531 stepBot",
+    "tick-step.js:538 stepBot",
+    "tick-step.js:540 stepBot",
     "turn.ts:185 lookTick",
     "turn.ts:23 lookReset",
     "turn.ts:257 lookTick"
@@ -15713,7 +15718,7 @@
   },
   "_mwV": {
    "w": [
-    "brain-ct-players.js:390 ctBrainPlayers"
+    "brain-ct-players.js:402 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -15784,10 +15789,10 @@
   },
   "_netStuck": {
    "w": [
-    "tick-step.js:489 stepBot",
-    "tick-step.js:496 stepBot",
-    "tick-step.js:511 stepBot",
-    "tick-step.js:623 stepBot"
+    "tick-step.js:498 stepBot",
+    "tick-step.js:505 stepBot",
+    "tick-step.js:520 stepBot",
+    "tick-step.js:632 stepBot"
    ],
    "lit": [],
    "r": 7
@@ -15802,7 +15807,7 @@
   },
   "_noisyT": {
    "w": [
-    "tick-step.js:225 stepBot"
+    "tick-step.js:234 stepBot"
    ],
    "lit": [],
    "r": 3
@@ -15816,11 +15821,11 @@
   },
   "_np": {
    "w": [
-    "tick-step.js:489 stepBot",
-    "tick-step.js:494 stepBot",
-    "tick-step.js:517 stepBot",
-    "tick-step.js:623 stepBot",
-    "tick-step.js:665 tickStepRoundReset"
+    "tick-step.js:498 stepBot",
+    "tick-step.js:503 stepBot",
+    "tick-step.js:526 stepBot",
+    "tick-step.js:632 stepBot",
+    "tick-step.js:674 tickStepRoundReset"
    ],
    "lit": [],
    "r": 11
@@ -15881,7 +15886,7 @@
   },
   "_offNav": {
    "w": [
-    "tick-step.js:659 moveSetOffNav"
+    "tick-step.js:668 moveSetOffNav"
    ],
    "lit": [],
    "r": 2
@@ -15904,7 +15909,7 @@
   },
   "_onPistol": {
    "w": [
-    "sound.js:280 soundSetOnPistol"
+    "sound.js:307 soundSetOnPistol"
    ],
    "lit": [],
    "r": 16
@@ -15919,7 +15924,7 @@
   },
   "_passTried": {
    "w": [
-    "sound.js:124 bombPassTick"
+    "sound.js:131 bombPassTick"
    ],
    "lit": [],
    "r": 0
@@ -15934,7 +15939,7 @@
   "_pdT": {
    "w": [
     "items.js:423 weaponPickupTick",
-    "items.js:440 weaponPickupTick"
+    "items.js:439 weaponPickupTick"
    ],
    "lit": [],
    "r": 3
@@ -15955,28 +15960,26 @@
   },
   "_pickGo": {
    "w": [
+    "intent-arbiter.js:596 _intentExecTaskAccept",
     "items.js:308 weaponPickupTick",
     "items.js:323 weaponPickupTick",
     "items.js:329 weaponPickupTick",
-    "items.js:343 weaponPickupTick",
-    "items.js:374 weaponPickupTick",
-    "items.js:425 weaponPickupTick",
-    "items.js:449 weaponPickupTick"
+    "items.js:343 weaponPickupTick"
    ],
    "lit": [],
-   "r": 11
+   "r": 9
   },
   "_pickIgnore": {
    "w": [
     "items.js:323 weaponPickupTick",
-    "items.js:446 weaponPickupTick"
+    "items.js:445 weaponPickupTick"
    ],
    "lit": [],
    "r": 14
   },
   "_pickSave": {
    "w": [
-    "items.js:449 weaponPickupTick"
+    "intent-arbiter.js:598 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 3
@@ -16037,15 +16040,15 @@
   "_plantAbort": {
    "w": [
     "bomb.js:15 bombActAbort",
-    "bomb.js:337 bombTick",
-    "bomb.js:345 bombTick"
+    "bomb.js:403 bombTick",
+    "bomb.js:411 bombTick"
    ],
    "lit": [],
    "r": 1
   },
   "_pmotion": {
    "w": [
-    "tick-step.js:657 moveSetPhysicalMotion"
+    "tick-step.js:666 moveSetPhysicalMotion"
    ],
    "lit": [],
    "r": 58
@@ -16067,7 +16070,7 @@
   },
   "_postSets": {
    "w": [
-    "task.js:653 setPostDo"
+    "task.js:727 setPostDo"
    ],
    "lit": [],
    "r": 4
@@ -16112,11 +16115,11 @@
   },
   "_ppPro": {
    "w": [
-    "position.js:379 ppProGroup",
-    "position.js:438 ppProGroup"
+    "intent-arbiter.js:662 _intentExecTaskReject",
+    "position.js:379 ppProGroup"
    ],
    "lit": [],
-   "r": 8
+   "r": 11
   },
   "_ppSaid": {
    "w": [
@@ -16145,7 +16148,7 @@
   },
   "_prV": {
    "w": [
-    "bomb.js:339 bombTick"
+    "bomb.js:405 bombTick"
    ],
    "lit": [],
    "r": 0
@@ -16177,67 +16180,67 @@
   },
   "_probe": {
    "w": [
-    "lurker.js:547 lurkSetProbe"
+    "lurker.js:548 lurkSetProbe"
    ],
    "lit": [],
-   "r": 7
+   "r": 8
   },
   "_probeLock": {
    "w": [
-    "task.js:778 taskSetProbeLock"
+    "task.js:865 taskSetProbeLock"
    ],
    "lit": [],
    "r": 1
   },
   "_progAt": {
    "w": [
-    "tick-step.js:576 stepBot",
-    "tick-step.js:613 stepBot"
+    "tick-step.js:585 stepBot",
+    "tick-step.js:622 stepBot"
    ],
    "lit": [],
    "r": 6
   },
   "_progBest": {
    "w": [
-    "tick-step.js:489 stepBot",
-    "tick-step.js:574 stepBot",
-    "tick-step.js:581 stepBot",
-    "tick-step.js:608 stepBot",
-    "tick-step.js:613 stepBot",
-    "tick-step.js:623 stepBot"
+    "tick-step.js:498 stepBot",
+    "tick-step.js:583 stepBot",
+    "tick-step.js:590 stepBot",
+    "tick-step.js:617 stepBot",
+    "tick-step.js:622 stepBot",
+    "tick-step.js:632 stepBot"
    ],
    "lit": [],
    "r": 7
   },
   "_progGoal": {
    "w": [
-    "tick-step.js:575 stepBot"
+    "tick-step.js:584 stepBot"
    ],
    "lit": [],
    "r": 5
   },
   "_progIdx": {
    "w": [
-    "tick-step.js:572 stepBot"
+    "tick-step.js:581 stepBot"
    ],
    "lit": [],
    "r": 3
   },
   "_progPath": {
    "w": [
-    "tick-step.js:572 stepBot",
-    "tick-step.js:665 tickStepRoundReset"
+    "tick-step.js:581 stepBot",
+    "tick-step.js:674 tickStepRoundReset"
    ],
    "lit": [],
    "r": 4
   },
   "_progTick": {
    "w": [
-    "tick-step.js:489 stepBot",
-    "tick-step.js:574 stepBot",
-    "tick-step.js:608 stepBot",
-    "tick-step.js:613 stepBot",
-    "tick-step.js:623 stepBot"
+    "tick-step.js:498 stepBot",
+    "tick-step.js:583 stepBot",
+    "tick-step.js:617 stepBot",
+    "tick-step.js:622 stepBot",
+    "tick-step.js:632 stepBot"
    ],
    "lit": [],
    "r": 6
@@ -16280,8 +16283,8 @@
   },
   "_reangleNext": {
    "w": [
-    "brain-ct-players.js:125 ctBrainPlayers",
-    "brain-ct-players.js:462 ctBrainPlayersRoundReset"
+    "brain-ct-players.js:126 ctBrainPlayers",
+    "brain-ct-players.js:474 ctBrainPlayersRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -16300,7 +16303,7 @@
   },
   "_reloading": {
    "w": [
-    "assist.js:417 reloadSetReloading"
+    "assist.js:413 reloadSetReloading"
    ],
    "lit": [],
    "r": 42
@@ -16323,7 +16326,7 @@
   },
   "_rlCoverT": {
    "w": [
-    "fight.js:566 coverForReload"
+    "intent-arbiter.js:556 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 5
@@ -16351,7 +16354,7 @@
   },
   "_rotMidLog": {
    "w": [
-    "brain-ct-players.js:416 ctBrainPlayers"
+    "brain-ct-players.js:428 ctBrainPlayers"
    ],
    "lit": [],
    "r": 2
@@ -16360,13 +16363,13 @@
    "w": [
     "task.js:301 routeDropDo",
     "task.js:302 routeDropDo",
-    "task.js:502 setPostDo",
+    "task.js:573 setPostDo",
     "task.js:80 startRouteDo",
     "task.js:86 routeTick",
     "task.js:93 routeTick"
    ],
    "lit": [],
-   "r": 17
+   "r": 21
   },
   "_routeDone": {
    "w": [
@@ -16406,7 +16409,7 @@
     "save-retake.js:350 retakeSetSaveSpot"
    ],
    "lit": [],
-   "r": 33
+   "r": 34
   },
   "_sawEnemy": {
    "w": [
@@ -16454,7 +16457,7 @@
   },
   "_secAmmo": {
    "w": [
-    "items.js:460 equipmentSetSecAmmo"
+    "items.js:467 equipmentSetSecAmmo"
    ],
    "lit": [],
    "r": 6
@@ -16476,9 +16479,9 @@
   },
   "_selfFlashCd": {
    "w": [
-    "self.js:293 nadeReact",
-    "self.js:297 nadeReact",
-    "self.js:320 selfNadeRoundReset"
+    "self.js:299 nadeReact",
+    "self.js:303 nadeReact",
+    "self.js:326 selfNadeRoundReset"
    ],
    "lit": [],
    "r": 4
@@ -16486,15 +16489,16 @@
   "_shift": {
    "w": [
     "brain-t.js:55 tBrain",
-    "lurker.js:548 lurkResetPlan"
+    "intent-arbiter.js:581 _intentExecTaskAccept",
+    "lurker.js:558 lurkResetPlan"
    ],
    "lit": [],
-   "r": 16
+   "r": 17
   },
   "_shotAtBy": {
    "w": [
     "shoot.js:249 tryShoot",
-    "shoot.js:506 shootRoundReset"
+    "shoot.js:508 shootRoundReset"
    ],
    "lit": [],
    "r": 4
@@ -16502,7 +16506,7 @@
   "_shotAtT": {
    "w": [
     "shoot.js:249 tryShoot",
-    "shoot.js:506 shootRoundReset"
+    "shoot.js:508 shootRoundReset"
    ],
    "lit": [],
    "r": 13
@@ -16510,7 +16514,7 @@
   "_shoulderShot": {
    "w": [
     "shoot.js:282 tryShoot",
-    "shoot.js:506 shootRoundReset"
+    "shoot.js:508 shootRoundReset"
    ],
    "lit": [],
    "r": 3
@@ -16543,10 +16547,11 @@
     "exec-sync.js:902 smokeLineTick",
     "exec-sync.js:912 smokeLineTick",
     "exec-sync.js:920 smokeLineTick",
-    "exec-sync.js:923 smokeLineTick"
+    "exec-sync.js:923 smokeLineTick",
+    "intent-arbiter.js:664 _intentExecTaskReject"
    ],
    "lit": [],
-   "r": 7
+   "r": 8
   },
   "_smk": {
    "w": [
@@ -16585,10 +16590,11 @@
     "endgame.js:317 smokeEdgeTick",
     "endgame.js:343 smokeEdgeTick",
     "endgame.js:345 smokeEdgeTick",
-    "endgame.js:388 endgameRoundReset"
+    "endgame.js:388 endgameRoundReset",
+    "intent-arbiter.js:671 _intentExecTaskReject"
    ],
    "lit": [],
-   "r": 8
+   "r": 9
   },
   "_soundBuf": {
    "w": [
@@ -16624,7 +16630,7 @@
   },
   "_stabT": {
    "w": [
-    "assist.js:419 knifeSetStabT"
+    "assist.js:415 knifeSetStabT"
    ],
    "lit": [],
    "r": 3
@@ -16638,7 +16644,7 @@
   },
   "_stanceWhy": {
    "w": [
-    "task.js:726 placeStance"
+    "task.js:813 placeStance"
    ],
    "lit": [],
    "r": 3
@@ -16659,25 +16665,25 @@
   },
   "_stepDist": {
    "w": [
-    "tick-step.js:217 stepBot",
-    "tick-step.js:219 stepBot",
-    "tick-step.js:219 stepBot",
-    "tick-step.js:665 tickStepRoundReset"
+    "tick-step.js:226 stepBot",
+    "tick-step.js:228 stepBot",
+    "tick-step.js:228 stepBot",
+    "tick-step.js:674 tickStepRoundReset"
    ],
    "lit": [],
    "r": 7
   },
   "_stepP": {
    "w": [
-    "tick-step.js:217 stepBot",
-    "tick-step.js:665 tickStepRoundReset"
+    "tick-step.js:226 stepBot",
+    "tick-step.js:674 tickStepRoundReset"
    ],
    "lit": [],
    "r": 8
   },
   "_stopPlantLog": {
    "w": [
-    "brain-ct-players.js:97 ctBrainPlayers"
+    "intent-arbiter.js:561 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 2
@@ -16691,16 +16697,16 @@
   },
   "_stuckResets": {
    "w": [
-    "tick-step.js:540 stepBot",
-    "tick-step.js:544 stepBot",
-    "tick-step.js:554 stepBot"
+    "tick-step.js:549 stepBot",
+    "tick-step.js:553 stepBot",
+    "tick-step.js:563 stepBot"
    ],
    "lit": [],
    "r": 7
   },
   "_swSaid": {
    "w": [
-    "contact.js:317 contactTick"
+    "intent-arbiter.js:610 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 4
@@ -16718,23 +16724,23 @@
    "w": [
     "shoot.js:201 tryShoot",
     "shoot.js:208 tryShoot",
-    "shoot.js:506 shootRoundReset"
+    "shoot.js:508 shootRoundReset"
    ],
    "lit": [],
    "r": 6
   },
   "_task": {
    "w": [
-    "task.js:565 setPostDo",
-    "task.js:704 clearPostDo",
-    "task.js:706 clearPostSoft",
-    "task.js:713 taskYieldSoft",
-    "task.js:718 taskYieldRevert",
-    "task.js:728 placeResetTask",
+    "task.js:639 setPostDo",
+    "task.js:791 clearPostDo",
+    "task.js:793 clearPostSoft",
+    "task.js:800 taskYieldSoft",
+    "task.js:805 taskYieldRevert",
+    "task.js:815 placeResetTask",
     "task.js:94 routeTick"
    ],
    "lit": [],
-   "r": 75
+   "r": 85
   },
   "_tcV": {
    "w": [
@@ -16783,7 +16789,7 @@
   },
   "_trail": {
    "w": [
-    "tick-step.js:157 botTrail"
+    "tick-step.js:164 botTrail"
    ],
    "lit": [],
    "r": 6
@@ -16805,7 +16811,7 @@
   },
   "_unstickT": {
    "w": [
-    "tick-step.js:660 moveSetUnstickT"
+    "tick-step.js:669 moveSetUnstickT"
    ],
    "lit": [],
    "r": 2
@@ -16910,7 +16916,7 @@
   },
   "_zoomTick": {
    "w": [
-    "task.js:763 updatePost"
+    "task.js:850 updatePost"
    ],
    "lit": [],
    "r": 2
@@ -16926,11 +16932,11 @@
     "fight.js:257",
     "weapons-bots.js:89"
    ],
-   "r": 158
+   "r": 159
   },
   "ammo": {
    "w": [
-    "shoot.js:502 shotSetAmmo"
+    "shoot.js:504 shotSetAmmo"
    ],
    "lit": [],
    "r": 47
@@ -16962,7 +16968,7 @@
   },
   "atPost": {
    "w": [
-    "task.js:779 taskSetAtPost"
+    "task.js:866 taskSetAtPost"
    ],
    "lit": [],
    "r": 69
@@ -16979,18 +16985,18 @@
     "modes.js:43 warmSpawn",
     "move.js:23 movePlace",
     "round.js:306 resetRound",
-    "tick-step.js:441 stepBot",
-    "tick-step.js:442 stepBot",
-    "tick-step.js:460 stepBot",
-    "tick-step.js:474 stepBot",
-    "tick-step.js:509 stepBot",
-    "tick-step.js:594 stepBot",
+    "tick-step.js:450 stepBot",
+    "tick-step.js:451 stepBot",
+    "tick-step.js:469 stepBot",
+    "tick-step.js:483 stepBot",
+    "tick-step.js:518 stepBot",
+    "tick-step.js:603 stepBot",
     "tick.js:69 navSnap"
    ],
    "lit": [
     "weapons-bots.js:89"
    ],
-   "r": 312
+   "r": 313
   },
   "baseY": {
    "w": [
@@ -17004,18 +17010,18 @@
     "modes.js:43 warmSpawn",
     "move.js:23 movePlace",
     "round.js:306 resetRound",
-    "tick-step.js:441 stepBot",
-    "tick-step.js:442 stepBot",
-    "tick-step.js:464 stepBot",
-    "tick-step.js:474 stepBot",
-    "tick-step.js:509 stepBot",
-    "tick-step.js:594 stepBot",
+    "tick-step.js:450 stepBot",
+    "tick-step.js:451 stepBot",
+    "tick-step.js:473 stepBot",
+    "tick-step.js:483 stepBot",
+    "tick-step.js:518 stepBot",
+    "tick-step.js:603 stepBot",
     "tick.js:69 navSnap"
    ],
    "lit": [
     "weapons-bots.js:89"
    ],
-   "r": 311
+   "r": 312
   },
   "blindUntil": {
    "w": [
@@ -17026,7 +17032,7 @@
   },
   "burstCount": {
    "w": [
-    "shoot.js:503 shotSetBurstCount"
+    "shoot.js:505 shotSetBurstCount"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17073,7 +17079,7 @@
   },
   "crouching": {
    "w": [
-    "task.js:726 placeStance"
+    "task.js:813 placeStance"
    ],
    "lit": [
     "fight.js:257",
@@ -17090,11 +17096,11 @@
     "move.js:264 moveSpeedTick",
     "move.js:265 moveSpeedTick",
     "move.js:43 moveSpeed",
-    "tick-step.js:164 stepBot",
-    "tick-step.js:194 stepBot",
-    "tick-step.js:394 stepBot",
-    "tick-step.js:411 stepBot",
-    "tick-step.js:439 stepBot"
+    "tick-step.js:171 stepBot",
+    "tick-step.js:203 stepBot",
+    "tick-step.js:403 stepBot",
+    "tick-step.js:420 stepBot",
+    "tick-step.js:448 stepBot"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17132,15 +17138,14 @@
   "defuseCooldownUntil": {
    "w": [
     "bomb.js:14 bombActAbort",
-    "bomb.js:438 bombTick",
-    "bomb.js:462 bombTick"
+    "bomb.js:466 bombTick"
    ],
    "lit": [],
    "r": 1
   },
   "defuseUntil": {
    "w": [
-    "bomb.js:490 bombTick"
+    "bomb.js:494 bombTick"
    ],
    "lit": [],
    "r": 2
@@ -17149,12 +17154,11 @@
    "w": [
     "bomb.js:107 resetBomb",
     "bomb.js:19 bombActReset",
-    "bomb.js:438 bombTick",
-    "bomb.js:440 bombTick",
-    "bomb.js:490 bombTick"
+    "bomb.js:374 bombPhysicsTick",
+    "bomb.js:494 bombTick"
    ],
    "lit": [],
-   "r": 67
+   "r": 68
   },
   "diedAt": {
    "w": [
@@ -17226,8 +17230,8 @@
   "fakeHoldUntil": {
    "w": [
     "bomb.js:107 resetBomb",
-    "bomb.js:462 bombTick",
-    "bomb.js:484 bombTick"
+    "bomb.js:466 bombTick",
+    "bomb.js:488 bombTick"
    ],
    "lit": [],
    "r": 5
@@ -17235,8 +17239,8 @@
   "fakeUntil": {
    "w": [
     "bomb.js:107 resetBomb",
-    "bomb.js:462 bombTick",
-    "bomb.js:484 bombTick"
+    "bomb.js:466 bombTick",
+    "bomb.js:488 bombTick"
    ],
    "lit": [],
    "r": 1
@@ -17264,7 +17268,7 @@
   },
   "heading": {
    "w": [
-    "tick-step.js:661 moveSetHeading"
+    "tick-step.js:670 moveSetHeading"
    ],
    "lit": [],
    "r": 31
@@ -17329,7 +17333,7 @@
     "round.js:4",
     "weapons-bots.js:89"
    ],
-   "r": 832
+   "r": 849
   },
   "idx": {
    "w": [],
@@ -17354,7 +17358,7 @@
    "w": [
     "economy.js:350 buyFullKit",
     "economy.js:371 buyFullKit",
-    "items.js:461 equipmentSetKit"
+    "items.js:468 equipmentSetKit"
    ],
    "lit": [
     "round.js:4"
@@ -17380,7 +17384,7 @@
   },
   "lastShotTick": {
    "w": [
-    "shoot.js:504 shotSetLastShotTick"
+    "shoot.js:506 shotSetLastShotTick"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17389,7 +17393,7 @@
   },
   "lastStepTick": {
    "w": [
-    "tick-step.js:662 moveSetLastStepTick"
+    "tick-step.js:671 moveSetLastStepTick"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17410,15 +17414,15 @@
   },
   "look": {
    "w": [
-    "task.js:582 setPostDo",
-    "task.js:652 setPostDo"
+    "task.js:656 setPostDo",
+    "task.js:726 setPostDo"
    ],
    "lit": [],
    "r": 0
   },
   "lookMoving": {
    "w": [
-    "position.js:423 ppProGroup"
+    "intent-arbiter.js:572 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 0
@@ -17477,7 +17481,7 @@
     "throw-checks.js:342 nadeQueueNext"
    ],
    "lit": [],
-   "r": 238
+   "r": 240
   },
   "nades": {
    "w": [
@@ -17491,7 +17495,7 @@
   },
   "nextShotTick": {
    "w": [
-    "shoot.js:505 shotSetNextShotTick"
+    "shoot.js:507 shotSetNextShotTick"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17512,7 +17516,7 @@
   },
   "onStairs": {
    "w": [
-    "tick-step.js:663 moveSetOnStairs"
+    "tick-step.js:672 moveSetOnStairs"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17536,11 +17540,11 @@
     "levels.js:404 ladderTick",
     "move.js:31 movePathDo",
     "move.js:42 movePathIdx",
-    "tick-step.js:241 stepBot",
-    "tick-step.js:284 stepBot",
-    "tick-step.js:435 stepBot",
-    "tick-step.js:442 stepBot",
-    "tick-step.js:510 stepBot"
+    "tick-step.js:250 stepBot",
+    "tick-step.js:293 stepBot",
+    "tick-step.js:444 stepBot",
+    "tick-step.js:451 stepBot",
+    "tick-step.js:519 stepBot"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17556,7 +17560,7 @@
   },
   "pfacing": {
    "w": [
-    "tick-step.js:156 botPrevFace"
+    "tick-step.js:163 botPrevFace"
    ],
    "lit": [],
    "r": 1
@@ -17572,7 +17576,7 @@
   },
   "plantUntil": {
    "w": [
-    "bomb.js:367 bombTick"
+    "bomb.js:422 bombTick"
    ],
    "lit": [],
    "r": 1
@@ -17581,24 +17585,24 @@
    "w": [
     "bomb.js:107 resetBomb",
     "bomb.js:19 bombActReset",
-    "bomb.js:337 bombTick",
-    "bomb.js:345 bombTick",
-    "bomb.js:351 bombTick",
-    "bomb.js:367 bombTick"
+    "bomb.js:325 bombPhysicsTick",
+    "bomb.js:403 bombTick",
+    "bomb.js:411 bombTick",
+    "bomb.js:422 bombTick"
    ],
    "lit": [],
    "r": 94
   },
   "post": {
    "w": [
-    "task.js:662 setPostDo",
-    "task.js:704 clearPostDo",
-    "task.js:709 clearPostSoft",
-    "task.js:719 taskYieldRevert",
-    "task.js:727 placeResetPost"
+    "task.js:736 setPostDo",
+    "task.js:791 clearPostDo",
+    "task.js:796 clearPostSoft",
+    "task.js:806 taskYieldRevert",
+    "task.js:814 placeResetPost"
    ],
    "lit": [],
-   "r": 786
+   "r": 755
   },
   "pp": {
    "w": [
@@ -17609,8 +17613,7 @@
   },
   "ppAlt": {
    "w": [
-    "position.js:423 ppProGroup",
-    "position.js:435 ppProGroup"
+    "intent-arbiter.js:569 _intentExecTaskAccept"
    ],
    "lit": [],
    "r": 0
@@ -17624,7 +17627,7 @@
   },
   "primary": {
    "w": [
-    "items.js:462 equipmentSetPrimary"
+    "items.js:469 equipmentSetPrimary"
    ],
    "lit": [
     "fight.js:257",
@@ -17641,7 +17644,7 @@
   },
   "pro": {
    "w": [
-    "task.js:663 setPostDo"
+    "task.js:737 setPostDo"
    ],
    "lit": [],
    "r": 0
@@ -17655,7 +17658,7 @@
   },
   "px": {
    "w": [
-    "tick-step.js:154 botPrevX"
+    "tick-step.js:161 botPrevX"
    ],
    "lit": [
     "fight.js:257",
@@ -17665,7 +17668,7 @@
   },
   "py": {
    "w": [
-    "tick-step.js:155 botPrevY"
+    "tick-step.js:162 botPrevY"
    ],
    "lit": [
     "fight.js:257",
@@ -17689,7 +17692,7 @@
   },
   "reloadUntil": {
    "w": [
-    "assist.js:418 reloadSetReloadUntil"
+    "assist.js:414 reloadSetReloadUntil"
    ],
    "lit": [],
    "r": 11
@@ -17790,7 +17793,7 @@
   },
   "secondary": {
    "w": [
-    "items.js:463 equipmentSetSecondary"
+    "items.js:470 equipmentSetSecondary"
    ],
    "lit": [
     "round.js:4",
@@ -17800,7 +17803,7 @@
   },
   "setupLook": {
    "w": [
-    "task.js:780 taskSetSetupLook"
+    "task.js:867 taskSetSetupLook"
    ],
    "lit": [],
    "r": 0
@@ -17851,7 +17854,7 @@
    "lit": [
     "weapons-bots.js:89"
    ],
-   "r": 75
+   "r": 73
   },
   "stateSince": {
    "w": [
@@ -17862,7 +17865,7 @@
   },
   "stuckTicks": {
    "w": [
-    "tick-step.js:664 moveSetStuckTicks"
+    "tick-step.js:673 moveSetStuckTicks"
    ],
    "lit": [],
    "r": 4
@@ -17870,8 +17873,8 @@
   "t": {
    "w": [
     "items.js:321 weaponPickupTick",
-    "task.js:421 postKeep",
-    "task.js:566 setPostDo"
+    "task.js:431 postKeep",
+    "task.js:640 setPostDo"
    ],
    "lit": [],
    "r": 3
@@ -17885,7 +17888,7 @@
   },
   "tag": {
    "w": [
-    "task.js:566 setPostDo"
+    "task.js:640 setPostDo"
    ],
    "lit": [],
    "r": 0
@@ -17900,7 +17903,7 @@
     "round.js:4",
     "weapons-bots.js:89"
    ],
-   "r": 797
+   "r": 812
   },
   "textContent": {
    "w": [
@@ -17945,7 +17948,7 @@
   },
   "until": {
    "w": [
-    "brain-ct-players.js:364 ctBrainPlayers"
+    "brain-ct-players.js:376 ctBrainPlayers"
    ],
    "lit": [],
    "r": 0
@@ -17975,7 +17978,7 @@
     "move.js:133 moveWalkTick",
     "move.js:219 moveSpeedTick",
     "move.js:44 moveWalk",
-    "tick-step.js:439 stepBot"
+    "tick-step.js:448 stepBot"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17984,7 +17987,7 @@
   },
   "weapon": {
    "w": [
-    "items.js:466 equipmentSetWeapon"
+    "items.js:473 equipmentSetWeapon"
    ],
    "lit": [
     "fight.js:257",
@@ -18036,7 +18039,7 @@
     "fight.js:257",
     "weapons-bots.js:89"
    ],
-   "r": 632
+   "r": 635
   }
  },
  "hidden": {

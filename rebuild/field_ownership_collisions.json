@@ -3,35 +3,35 @@
  "sites": [
   {
    "file": "bomb.js",
-   "function": "bombTick",
+   "function": "bombPhysicsTick",
    "field": "x",
    "expression": "bomb.x = c.baseX",
    "count": 1
   },
   {
    "file": "bomb.js",
-   "function": "bombTick",
+   "function": "bombPhysicsTick",
    "field": "x",
    "expression": "bomb.x = c.x",
    "count": 1
   },
   {
    "file": "bomb.js",
-   "function": "bombTick",
+   "function": "bombPhysicsTick",
    "field": "y",
    "expression": "bomb.y = c.baseY",
    "count": 1
   },
   {
    "file": "bomb.js",
-   "function": "bombTick",
+   "function": "bombPhysicsTick",
    "field": "y",
    "expression": "bomb.y = c.y",
    "count": 1
   },
   {
    "file": "bomb.js",
-   "function": "bombTick",
+   "function": "bombPhysicsTick",
    "field": "z",
    "expression": "bomb.z = c.z",
    "count": 1
