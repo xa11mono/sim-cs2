@@ -335,6 +335,10 @@ function nadeOwnerOk(F){
 // (Р3.2 гранаты ш.2, Р-7, 26.11) заказ гранаты — ответ хозяина целиком: {ok, why} (было: да / нет, полный ответ — у assignNadeR)
 function assignNade(b, type, target, why){
   var R = assignNadeDo.apply(this, arguments), r = R.ok;
+  if(b && typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
+    var prN = (b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)) ? 8 : 4;
+    intentShadowRecord(b, "nade", String(type), prN, "legacy:assignNade", !!r, R.why);
+  }
   if(b) dlog(b, "граната", (r ? "заказ " : "отказ в заказе ") + type + " — " + (why || "") + (r ? "" : (b.nadeTask ? " (занят: " + b.nadeTask.type + " — " + b.nadeTask.why + ")" : "")));
   return R;
 }

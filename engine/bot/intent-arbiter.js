@@ -1,7 +1,7 @@
-// [хозяева: intentArbiterMode, intentCompat, intentConstraintAdd, intentConstraintHas, intentConstraintPrune, intentDiagnostics, intentMake, intentPropose, intentResetMatch, intentResetRound, intentResolveChannel]
+// [хозяева: intentArbiterMode, intentCompat, intentConstraintAdd, intentConstraintHas, intentConstraintPrune, intentDiagnostics, intentMake, intentPropose, intentResetMatch, intentResetRound, intentResolveChannel, intentShadowRecord, intentShadowResolveTick]
 // Контракты и единый арбитр намерений (Этап 8.0, IntentProposal).
 // Все намерения и ограничения строго JSON-сериализуемы (никаких JS-замыканий, Map/Set или часов хоста).
-var INTENT_MODE = "off"; // "off" (8.0.0) | "shadow" (8.0.1) | "active" (8.0.2+)
+var INTENT_MODE = "shadow"; // "off" (8.0.0) | "shadow" (8.0.1) | "active" (8.0.2+)
 var INTENT_CHANNELS = ["plan", "task", "nade", "move", "fight", "look"];
 var INTENT_SOURCE_RANK = {
   sandbox: 1,
@@ -83,11 +83,13 @@ function intentResetRound(){
   st.constraints = {};
   st.committed = {};
   st.lastDecisions = [];
+  if(typeof INTENT_SHADOW_POOL !== "undefined" && INTENT_SHADOW_POOL){ INTENT_SHADOW_POOL.tick = -1; INTENT_SHADOW_POOL.len = 0; }
   return st;
 }
 
 function intentResetMatch(){
   INTENT_STATE = null;
+  if(typeof INTENT_SHADOW_POOL !== "undefined" && INTENT_SHADOW_POOL){ INTENT_SHADOW_POOL.tick = -1; INTENT_SHADOW_POOL.len = 0; }
   return intentEnsureState();
 }
 
@@ -355,4 +357,117 @@ function intentDiagnostics(){
     shadowStats: st.shadowStats,
     activeConstraintsBots: Object.keys(st.constraints).length
   };
+}
+
+// ---- (Этап 8.0.1) Лёгкий переиспользуемый shadow-буфер без лишних аллокаций на hot-path ----
+var INTENT_SHADOW_POOL = { tick: -1, len: 0, items: [] };
+
+function intentShadowRecord(targetOrId, channel, kind, priority, source, accepted, why, subScore){
+  if(INTENT_MODE !== "shadow" || !targetOrId) return;
+  var botId = typeof targetOrId === "string" ? targetOrId : targetOrId.id;
+  if(!botId) return;
+  var tNow = _intentCurTick();
+  if(INTENT_SHADOW_POOL.tick !== tNow){
+    INTENT_SHADOW_POOL.tick = tNow;
+    INTENT_SHADOW_POOL.len = 0;
+  }
+  var idx = INTENT_SHADOW_POOL.len++;
+  var rec = INTENT_SHADOW_POOL.items[idx];
+  if(!rec){
+    rec = { id: "", botId: "", target: null, channel: "", kind: "", priority: 0, subScore: 0, source: "", accepted: false, why: "" };
+    INTENT_SHADOW_POOL.items[idx] = rec;
+  }
+  rec.id = channel + "|" + botId + "|" + (source || "legacy") + "|" + kind + "#" + idx;
+  rec.botId = String(botId);
+  rec.target = (typeof targetOrId === "object") ? targetOrId : null;
+  rec.channel = String(channel);
+  rec.kind = String(kind || "");
+  rec.priority = typeof priority === "number" && isFinite(priority) ? priority : 1;
+  rec.subScore = typeof subScore === "number" && isFinite(subScore) ? subScore : (accepted ? 1 : 0);
+  rec.source = String(source || "legacy");
+  rec.accepted = !!accepted;
+  rec.why = why ? String(why) : "";
+}
+
+function _shadowCmp(propA, propB){
+  if(propB.priority !== propA.priority) return propB.priority - propA.priority;
+  if(propB.subScore !== propA.subScore) return propB.subScore - propA.subScore;
+  var ra = INTENT_SOURCE_RANK[propA.source] || 99;
+  var rb = INTENT_SOURCE_RANK[propB.source] || 99;
+  if(ra !== rb) return ra - rb;
+  return propA.id < propB.id ? -1 : (propA.id > propB.id ? 1 : 0);
+}
+
+function _shadowActualWinner(botId, target, ch){
+  if(botId === "TEAM:T"){
+    return (typeof teamTac !== "undefined" && teamTac && teamTac.T) ? String(teamTac.T.phase || "") : null;
+  }
+  if(target){
+    if(ch === "task") return target.post ? String(target.post.tag || "") : null;
+    if(ch === "nade") return target.nadeTask ? String(target.nadeTask.type || "") : null;
+    if(ch === "fight") return String(target.state || "");
+    if(ch === "move") return (target.path && target.path.length) ? "path" : null;
+  }
+  return null;
+}
+
+function intentShadowResolveTick(phaseTag){
+  if(INTENT_MODE !== "shadow") return;
+  var tNow = _intentCurTick();
+  if(INTENT_SHADOW_POOL.tick !== tNow || !INTENT_SHADOW_POOL.len) return;
+  var st = intentEnsureState();
+  var ss = st.shadowStats;
+  ss.ticks++;
+  var groups = {}, orderKeys = [];
+  for(var i = 0; i < INTENT_SHADOW_POOL.len; i++){
+    var r = INTENT_SHADOW_POOL.items[i];
+    if(!r) continue;
+    var gk = r.botId + "\t" + r.channel;
+    var g = groups[gk];
+    if(!g){
+      g = groups[gk] = [];
+      orderKeys.push(gk);
+    }
+    g.push(r);
+  }
+  for(var gi = 0; gi < orderKeys.length; gi++){
+    var gk2 = orderKeys[gi], list = groups[gk2];
+    if(!list || !list.length) continue;
+    var ch = list[0].channel, bid = list[0].botId;
+    var cb = ss.byChannel[ch] || (ss.byChannel[ch] = { agreed: 0, disagreed: 0, seqCollapsed: 0, totalGroups: 0 });
+    cb.totalGroups++;
+    if(list.length > 1){
+      var collapsed = list.length - 1;
+      cb.seqCollapsed += collapsed;
+      ss.seqCollapsed += collapsed;
+    }
+    // Лучшее предложение среди принятых или наивысшее в буфере для проверки порядка
+    var best = list[0], lastAcc = null;
+    for(var li = 0; li < list.length; li++){
+      var item = list[li];
+      if(_shadowCmp(item, best) < 0) best = item;
+      if(item.accepted) lastAcc = item;
+    }
+    // На каждом 64-м тике проверяем строгую инвариантность при обратном порядке обхода
+    if(list.length >= 2 && (tNow & 63) === 0){
+      var bestRev = list[list.length - 1];
+      for(var ri = list.length - 2; ri >= 0; ri--){
+        if(_shadowCmp(list[ri], bestRev) < 0) bestRev = list[ri];
+      }
+      if(bestRev.id !== best.id) ss.orderInvViolations++;
+    }
+    var actual = _shadowActualWinner(bid, list[0].target, ch);
+    var agreed = lastAcc ? (best.kind === lastAcc.kind || actual === best.kind) : (actual === null || actual === best.kind);
+    if(agreed){ ss.agreed++; cb.agreed++; }
+    else {
+      ss.disagreed++; cb.disagreed++;
+      if(st.lastDecisions.length >= 64) st.lastDecisions.shift();
+      st.lastDecisions.push({ t: tNow, ph: phaseTag || "", bot: bid, ch: ch, shadow: best.kind + ":" + best.priority, actual: actual });
+    }
+    ss.botsChecked++;
+  }
+  for(var ci0 = 0; ci0 < INTENT_SHADOW_POOL.len; ci0++){
+    if(INTENT_SHADOW_POOL.items[ci0]) INTENT_SHADOW_POOL.items[ci0].target = null;
+  }
+  INTENT_SHADOW_POOL.len = 0;
 }

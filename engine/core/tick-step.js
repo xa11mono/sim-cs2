@@ -99,10 +99,12 @@ function stepTick(){
     lkpTick();
     // 4c. Решения команд и гранат (на актуальном знании тика t)
     teamBrains();
+    if(typeof intentShadowResolveTick === "function" && INTENT_MODE === "shadow") intentShadowResolveTick("teamBrains");
     if(typeof dlogAfterTeamBrains === "function") dlogAfterTeamBrains();
     if(roundState !== "live") return;
     nadeBrains();
     updateNadeTasks();
+    if(typeof intentShadowResolveTick === "function" && INTENT_MODE === "shadow") intentShadowResolveTick("nades");
     if(roundState === "live" && tick % 16 === 0) tClearCalls();
     if(roundState !== "live") return;
   }
@@ -128,6 +130,7 @@ function stepTick(){
   var STAIRS_SLOPE_THRESHOLD = 0.35;
   var stepSounds = [];
   bots.forEach(function(bot){ stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, STAIRS_SLOPE_THRESHOLD, stepSounds); });
+  if(typeof intentShadowResolveTick === "function" && INTENT_MODE === "shadow") intentShadowResolveTick("stepBot");
   for(var si = 0; si < stepSounds.length; si++){ var ss = stepSounds[si]; moveSoundEmit(ss.b, ss.r, ss.kind, ss.why); }
   if(postRun){
     lookPostRunTick(dtSec);
@@ -135,6 +138,7 @@ function stepTick(){
   }
   // ── этап 6. перестрелки (resolveEngagements: видимость, взгляд, выстрел), прострелы/спам дыма и конец тика
   resolveEngagements();
+  if(typeof intentShadowResolveTick === "function" && INTENT_MODE === "shadow") intentShadowResolveTick("fight");
   smokeSpamTick();
   wallbangTick();
   infoFallbackTick();

@@ -1110,7 +1110,9 @@
     "intentPropose",
     "intentResetMatch",
     "intentResetRound",
-    "intentResolveChannel"
+    "intentResolveChannel",
+    "intentShadowRecord",
+    "intentShadowResolveTick"
    ],
    "src": "этап 8.0.0"
   }

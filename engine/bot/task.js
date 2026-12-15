@@ -696,6 +696,9 @@ function setPost(b, pt, look, hold, tag){ var _ev = simEvIn("setPost", arguments
     dlog(b, "место", "отказ «" + tag + "»: занят «" + busy + "»" + cur, undefined, /^[^»]+$/.test(String(tag)) && /^[^»]+$/.test(busy) ? {ask: String(tag), busy: busy} : null); }
   // (Р3.3) ответ арбитра на заявку — отдельный ключ следа (_dlogA): тексты _dlog читает счёт ошибок движения (problem-watch), их не трогать
   if(!r || actualTag !== was) dlog(b, "арбитр", "заявка «" + tag + "» ур. " + R.lv + ": " + (r ? "да" : "нет") + " — " + (R.why || "?"), "_dlogA");
+  if(typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
+    intentShadowRecord(b, "task", String(tag), R.lv != null ? R.lv : 1, "legacy:setPost", !!r, R.why);
+  }
   if(DLOG.dec && DLOG.dec.on && DLOG.decTask) DLOG.decTask(b, was, tag, R, "setPost");
   simEvOut(_ev, r); simEvOut(simEvIn("setPostResult", [b,tag,R])); return R;
 }

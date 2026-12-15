@@ -13,7 +13,10 @@
 - **Этап 8.0.0 ВЫПОЛНЕН** (подробности в `rebuild/v654-audit/stage8_0/STAGE8_0_0_REPORT.md`):
   - Добавлен модуль контрактов `engine/bot/intent-arbiter.js` (`INTENT_MODE = "off"`), сбросы `intentResetMatch`/`intentResetRound` в `engine/match/round.js`, расширен `tools/rebuild/truth_reads.js` (76 мест, `новых 0`, `истина 0`), создан набор тестов `tools/dev/test_stage8_0.js` и перепись писателей `tools/dev/stage8_writer_census.js`.
   - Проверки `8.0.0`: `fpdiff = 0` против `BASE_FC50399_FP.json`; мультиид-детерминизм (seeds `19, 42, 77, 100, 120` × Mirage/Ancient): `ok`; `snap_check --open=1` Mirage/Ancient: `same: true, first_diff: null`; `build_manifest.py --check`: `ok` (`MK_BUILD_SHA = 85c3202acc...`); `reg_runner`: без регрессий (`MULTI_TASK_WRITE_CONFLICTING=0`, `MULTI_TASK_WRITE_SEQUENTIAL=183`, `taskOscABA=15`, `ownersLocksCount=10`, `setPost=136/24`).
-  - Следующий шаг: **Этап `8.0.1`** — `INTENT_MODE = "shadow"` и shadow-mode resolver с `fpdiff = 0`. Визуальная проверка 7.8 владельца ОСТАЁТСЯ ОТКРЫТОЙ (откат: `git checkout baseline/block7_8-fc50399`).
+- **Этап 8.0.1 ВЫПОЛНЕН** (подробности в `rebuild/v654-audit/stage8_0/STAGE8_0_1_REPORT.md`):
+  - Включён `INTENT_MODE = "shadow"` в `engine/bot/intent-arbiter.js` (`INTENT_SHADOW_POOL`, инструментация `setPost`, `assignNade`, `movePath`, `fightState`, `tPhaseSet`, 4 фазных вызова `intentShadowResolveTick` в `engine/core/tick-step.js`), обновлён `test_stage8_0.js`.
+  - Проверки `8.0.1`: `fpdiff = 0` против `BASE_FC50399_FP.json` (3/3), `shadowMode` (`orderInvViolations=0`, Mirage `agreed=35315/disagreed=5561/seqCollapsed=3146`, Ancient `34814/5646/1180`), детерминизм по 5 seed: `ok`, `snap_check --open=1`: `same: true`, `build_manifest`: `ok` (`MK_BUILD_SHA = 1ffb952eaf...`), `perf_audit` (`fpHash` равен базе, `avgMs 4.369 / 3.551`), Chromium 2D/3D (`realErrs=0`), `reg_runner`: `15/15` ctrl PASS, `7/7` `REG-REACH`, естественные матчи идентичны `fc50399`.
+  - Следующий шаг: **Этап `8.0.2`** — активный перенос `task`/`post`/`route` на `IntentProposal` (с включением incumbent `b._task` и `DETOUR`/`POST_DWELL` в сравнение) и удаление первых 5 `_locks` (откат: `git checkout baseline/block7_8-fc50399`).
 
 ## 0. Текущий чекпоинт (Блок 7.8.4 ПРИНЯТ ТЕХНИЧЕСКИ → ОЖИДАЕТ ВИЗУАЛЬНОЙ ПРИЁМКИ ВЛАДЕЛЬЦА)
 

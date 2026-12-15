@@ -188,6 +188,23 @@ function summarizeUnreadPotentialErrors() {
   return { confirmedCount: conf.length, confirmed: conf, potentialCount: pot.length, sampleHighPriority: pot.filter(x => /bombEscort|rlcover|assistPeek|contactTick/.test(x.key + " " + x.tag)) };
 }
 
+function assertShadowModeTest(mapName) {
+  const ev = load(path.join(ROOT, "dist", `core-${mapName}.js`));
+  const res = JSON.parse(ev(`(function(){
+    if(typeof intentDiagnostics !== "function" || intentDiagnostics().mode !== "shadow"){
+      return JSON.stringify({ ok: false, step: "not_shadow_mode", diag: typeof intentDiagnostics === "function" ? intentDiagnostics() : null });
+    }
+    freshMatch(120);
+    for(var i = 0; i < 6000; i++) stepTick();
+    var d = intentDiagnostics();
+    var ss = d.shadowStats;
+    var ok = ss && ss.ticks > 0 && (ss.agreed + ss.disagreed) > 0 && ss.orderInvViolations === 0 && ss.seqCollapsed > 0;
+    return JSON.stringify({ ok: ok, mode: d.mode, shadowStats: ss, sampleDisagreed: (intentEnsureState().lastDecisions || []).slice(0, 5) });
+  })()`));
+  assert.strictEqual(res.ok, true, `${mapName} shadow-mode test failed: ${JSON.stringify(res)}`);
+  return res;
+}
+
 function main() {
   const report = {
     contracts: {
@@ -201,6 +218,10 @@ function main() {
     fetchCoverReject: {
       mirage: assertFetchCoverRejectTest("mirage"),
       ancient: assertFetchCoverRejectTest("ancient")
+    },
+    shadowMode: {
+      mirage: assertShadowModeTest("mirage"),
+      ancient: assertShadowModeTest("ancient")
     },
     unreadAudit: summarizeUnreadPotentialErrors()
   };

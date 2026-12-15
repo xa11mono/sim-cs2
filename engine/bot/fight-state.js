@@ -5,6 +5,9 @@ function fightStateDo(b, next, why){ b.state = next; b._stateWhy = why; b._state
 // (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
 function fightState(b, next, why){
   var was = b && b.state; var r = fightStateDo.apply(this, arguments);
+  if(b && typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
+    intentShadowRecord(b, "fight", String(next), next === "retreat" ? 10 : 9, "legacy:fightState", true, why);
+  }
   if(b && next !== was) dlog(b, "бой", (was || "-") + " → " + next + (why ? " — " + why : ""), "_dlog2"); return r;
 }
 // (15.11, перестройка, фаза 3 — канал боя, шаг 1) режим боя state и «держит угол» holding (владелец 15.11: держит угол — бой) пишут только

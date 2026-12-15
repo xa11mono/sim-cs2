@@ -24,7 +24,13 @@ function carrierAtSite(tt){
 var CONT_SEC = 6, CONT_REGROUP = 6;   // с: решение о продолжении дефолта — за столько до выхода; перестроиться — столько (проектные числа)
 // (Р3.2, канал «команда», шаг 2) хозяин фазы плана T: фаза (setup / execute / postplant) пишется только здесь; причина — в след команды
 // (dlogTeam, вне состояния игры). Запись tt.phase в обход — ошибка сборки (rebuild/owners.json «phase»)
-function tPhaseSet(tt, ph, why){ var was = tt.phase; tt.phase = ph; if(was !== ph) dlogTeam("T", "фаза", (was || "-") + " → " + ph + (why ? " — " + why : "")); }
+function tPhaseSet(tt, ph, why){
+  var was = tt.phase; tt.phase = ph;
+  if(typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
+    intentShadowRecord("TEAM:T", "plan", String(ph), ph === "postplant" ? 10 : (ph === "execute" ? 8 : 5), "legacy:tPhaseSet", true, why);
+  }
+  if(was !== ph) dlogTeam("T", "фаза", (was || "-") + " → " + ph + (why ? " — " + why : ""));
+}
 /** Сериализуемый диспетчер игровых действий при переходе команды T в execute (без замыканий в _pendingExec). */
 function tExecRunAction(tt, act){
   if(!tt || !act || !act.kind) return;

@@ -6,6 +6,11 @@
 - Подготовлен итоговый read-only аудит [STAGE8_0_READONLY_AUDIT.md](rebuild/v654-audit/match100/STAGE8_0_READONLY_AUDIT.md) (без изменений кода, данных и артефактов сборки): проверена целостность 7/7 артефактов (`build_manifest.py --check: ok`), разобраны 4 оставшихся `KNOWN_FAIL` (`REG-001`, `REG-004`, `REG-006`, `REG-013B`), закрыт вопрос Блока 7.7 по `Ancient #120` на 120 000 тиков (`ppCache ON vs OFF` на `8e90ad0` → `exactParity: true`, `3317/162/3155`).
 - Следующая точка продолжения: ручная визуальная приёмка Блока 7.8 владельцем → утверждение пошагового плана `STAGE8_0_READONLY_AUDIT.md` и переход к подэтапу `8.0.0`.
 
+### 0k. Реализация Этапа `8.0.1` (`shadow-mode` resolver, `fpdiff = 0`)
+- Включён `INTENT_MODE = "shadow"` ([intent-arbiter.js](engine/bot/intent-arbiter.js)) с переиспользуемым буфером `INTENT_SHADOW_POOL`, инструментацией `setPost`/`assignNade`/`movePath`/`fightState`/`tPhaseSet` и 4 фазными вызовами в `tick-step.js`.
+- Пройдены: 7/7 сборка (`MK_BUILD_SHA = 1ffb952eaf...`), `gen_maps --check`, `snap_vars_test`, `test_stage8_0` (`shadowMode`: `orderInvViolations = 0`, зафиксирована роль incumbent `b._task` для `8.0.2`), `fpdiff = 0`, 5-seed детерминизм, FoW (`76/0/0`), `snap_check --open=1`, `perf_audit` (`fpHash` = базе), Chromium 2D/3D (`realErrs=0`), `reg_runner` (`15/15` PASS, метрики равны `fc50399`). Отчёт: [STAGE8_0_1_REPORT.md](rebuild/v654-audit/stage8_0/STAGE8_0_1_REPORT.md).
+- Следующий шаг: Этап `8.0.2` (активный перенос `task`/`post`/`route` и удаление первых 5 `_locks`).
+
 ### 0j. Реализация Этапа `8.0.0` (база отката `baseline/block7_8-fc50399`)
 - Зафиксирована точка отката (`baseline/block7_8-fc50399`, `backup/block7_8-fc50399`) и эталоны `BASE_FC50399_*`.
 - Создан `engine/bot/intent-arbiter.js` (`INTENT_MODE = "off"`), расширен `truth_reads.js` (`76` мест, `0` новых, `0` `"истина"`), пройдены `test_stage8_0.js` (`12/12` негативных, инвариантность порядка, `snapshot/restore` `_pendingExec`/`_fastGo`, тест отказа `fetchCover`), 7/7 пересборка и манифест (`ok`), `fpdiff = 0`, детерминизм по 5 seed Mirage/Ancient, Chromium 2D/3D, `snap_check --open=1`, `reg_runner`. Подробности: [STAGE8_0_0_REPORT.md](rebuild/v654-audit/stage8_0/STAGE8_0_0_REPORT.md).
