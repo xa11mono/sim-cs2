@@ -177,7 +177,7 @@ test("AUD-019: nadeTaskEnd() queue transition via nadeQueueNext preserves or rel
     var pFromNext = { x: b1.x + 24, y: b1.y + 8, z: b1.z };
     b1.nadeTask = { type: "smoke", x: SITES.A.x, y: SITES.A.y, from: pFrom1, lineup: true, exec: true };
     b1.nadeQueue = [{ type: "flash", x: SITES.A.x, y: SITES.A.y, from: pFromNext, exec: true }];
-    setPost(b1, pFrom1, SITES.A, true, "lineup:exec");
+    intentProposeTask(b1, pFrom1, SITES.A, true, "lineup:exec");
     nadeTaskEnd(b1, "thrown", 1, false);
     var res1 = {
       hasTask: !!b1.nadeTask,
@@ -191,7 +191,7 @@ test("AUD-019: nadeTaskEnd() queue transition via nadeQueueNext preserves or rel
     var pFrom2 = { x: b2.x + 20, y: b2.y, z: b2.z };
     b2.nadeTask = { type: "smoke", x: SITES.A.x, y: SITES.A.y, from: pFrom2, lineup: true, exec: true };
     b2.nadeQueue = [];
-    setPost(b2, pFrom2, SITES.A, true, "lineup:exec");
+    intentProposeTask(b2, pFrom2, SITES.A, true, "lineup:exec");
     nadeTaskEnd(b2, "thrown", 1, false);
     var res2 = {
       hasTask: !!b2.nadeTask,
@@ -203,7 +203,7 @@ test("AUD-019: nadeTaskEnd() queue transition via nadeQueueNext preserves or rel
     var pFrom3 = { x: b3.x + 20, y: b3.y, z: b3.z };
     b3.nadeTask = { type: "smoke", x: SITES.A.x, y: SITES.A.y, from: pFrom3, lineup: true, exec: true };
     b3.nadeQueue = [{ type: "flash", x: SITES.A.x, y: SITES.A.y, here: true }];
-    setPost(b3, pFrom3, SITES.A, true, "lineup:exec");
+    intentProposeTask(b3, pFrom3, SITES.A, true, "lineup:exec");
     nadeTaskEnd(b3, "thrown", 1, false);
     var res3 = {
       hasTask: !!b3.nadeTask,

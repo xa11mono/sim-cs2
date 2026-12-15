@@ -84,14 +84,18 @@ function assertSnapshotPendingExecTest(mapName) {
     freshMatch(120);
     for(var i = 0; i < 400; i++) stepTick();
     if(typeof intentConstraintAdd === "function") intentConstraintAdd("T0", "reposHold", tick + 120, { test: 1 });
-    var res = tRequestExecute(teamTac.T, "stage8_test", {
-      fast: true,
-      epoch: teamTac.T.planEpoch || 1,
-      action: { kind: "execGo", waitLog: true }
+    var res = intentProposeTeamPlan("T", "execute", {
+      tt: teamTac.T,
+      why: "stage8_test",
+      opts: {
+        fast: true,
+        epoch: teamTac.T.planEpoch || 1,
+        action: { kind: "execGo", waitLog: true }
+      }
     });
     // Принудительно проверяем сохранность serializable _pendingExec/_fastGo даже если exuGate был открыт
     if(!teamTac.T._pendingExec){
-      teamTac.T._pendingExec = { r: roundNum, epoch: teamTac.T.planEpoch || 1, site: teamTac.T.site, why: "stage8_test", until: tick + 40, untilMax: tick + 100, fast: true, cbId: null, action: { kind: "execGo", waitLog: true } };
+      teamTac.T._pendingExec = { r: roundNum, epoch: teamTac.T.planEpoch || 1, site: teamTac.T.site, why: "stage8_test", until: tick + 40, untilMax: tick + 100, fast: true, action: { kind: "execGo", waitLog: true } };
       teamTac.T._fastGo = { r: roundNum, until: tick + 40 };
     }
     if(typeof _intentHasFunction === "function" && _intentHasFunction(INTENT_STATE, 0)){
@@ -355,6 +359,32 @@ function assertStage804PlanAndNoClosures(mapName) {
   return res;
 }
 
+function assertStage805NoLegacyFacadesTest(mapName) {
+  const ownersJson = JSON.parse(fs.readFileSync(path.join(ROOT, "rebuild", "owners.json"), "utf8"));
+  assert.strictEqual(Object.keys(ownersJson._locks || {}).length, 0, "owners.json _locks must stay empty in 8.0.5");
+  const corePath = path.join(ROOT, "dist", `core-${mapName}.js`);
+  const ev = load(corePath);
+  const res = JSON.parse(ev(`(function(){
+    var removed = [
+      "setPost","clearPost","setPostRenew","taskYieldAndSet","startRoute","routeDrop",
+      "assignNade","nadeCancel","movePath","fightState","fightHoldOff","fightReset",
+      "tPhaseSet","tSetSite","tRequestExecute",
+      "INTENT_SHADOW_POOL","intentShadowRecord","intentShadowResolveTick"
+    ];
+    var present = removed.filter(function(name){
+      try { return eval("typeof " + name) !== "undefined"; } catch(e) { return false; }
+    });
+    var d = intentDiagnostics();
+    return JSON.stringify({
+      ok: present.length === 0 && d.mode === "active" && d.shadowStats === undefined,
+      present: present,
+      mode: d.mode
+    });
+  })()`));
+  assert.strictEqual(res.ok, true, `${mapName} stage 8.0.5 no-legacy-facades test failed: ${JSON.stringify(res)}`);
+  return res;
+}
+
 function main() {
   const report = {
     contracts: {
@@ -380,6 +410,10 @@ function main() {
     stage804PlanAndNoClosures: {
       mirage: assertStage804PlanAndNoClosures("mirage"),
       ancient: assertStage804PlanAndNoClosures("ancient")
+    },
+    stage805NoLegacyFacades: {
+      mirage: assertStage805NoLegacyFacadesTest("mirage"),
+      ancient: assertStage805NoLegacyFacadesTest("ancient")
     },
     unreadAudit: summarizeUnreadPotentialErrors()
   };

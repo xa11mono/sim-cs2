@@ -31,9 +31,9 @@ test("Phase B.1 (DEF-V6-06): точный posTolPx, запрет here=true дл�
     b.nadeTask = null; b.nadeQueue = []; b._nplan = []; b._task = null;
     b._sawEnemy = false; b._hitIn = [];
     taskSetAtPost(b, false);
-    clearPost(b);
+    intentReleaseTask(b);
 
-    var rAssign = assignNade(b, nadeCanonType(lu.type), lu.to, "тест posTolPx", {
+    var rAssign = intentProposeNade(b, nadeCanonType(lu.type), lu.to, "тест posTolPx", {
       lineup: true, from: lu.from, until: tick + 400, notBefore: 0,
       exec: false, npm: "exec", luId: lu.naiId || lu.id, luZ: fz,
       posTolPx: 3.5, aimYaw: lu.aim.yaw, aimPitch: lu.aim.pitch != null ? lu.aim.pitch : 0, aimDuck: true,
@@ -58,8 +58,8 @@ test("Phase B.1 (DEF-V6-06): точный posTolPx, запрет here=true дл�
       var bW = T[1];
       bW.baseX = moveSetX(bW, wallLu.from.x); bW.baseY = moveSetY(bW, wallLu.from.y);
       navSetZ(bW, wallLu.from.z);
-      bW._task = null; clearPost(bW);
-      var spW = setPost(bW, { x: wallLu.from.x, y: wallLu.from.y, z: wallLu.from.z }, wallLu.to, true, "lineup:exec");
+      bW._task = null; intentReleaseTask(bW);
+      var spW = intentProposeTask(bW, { x: wallLu.from.x, y: wallLu.from.y, z: wallLu.from.z }, wallLu.to, true, "lineup:exec");
       if (spW.ok && bW.post) {
         wallDx = DM.hypot(bW.post.x - wallLu.from.x, bW.post.y - wallLu.from.y);
         wallPreserved = wallDx < 0.5;
@@ -114,23 +114,23 @@ test("Phase B.2 (DEF-V6-07): немедленное прерывание под�
     var failSaw = NADE_FC;
 
     // Не-exec лайнап снимается и чистит lineup-пост (назначаем в спокойной фазе, затем выставляем врага)
-    b._sawEnemy = false; b._hitIn = []; b.nadeTask = null; b.nadeQueue = []; b._nplan = []; b._task = null; clearPost(b);
-    var rNonExec = assignNade(b, "smoke", { x: b.x + 300, y: b.y }, "тест отмена", {
+    b._sawEnemy = false; b._hitIn = []; b.nadeTask = null; b.nadeQueue = []; b._nplan = []; b._task = null; intentReleaseTask(b);
+    var rNonExec = intentProposeNade(b, "smoke", { x: b.x + 300, y: b.y }, "тест отмена", {
       lineup: true, from: { x: b.x + 120, y: b.y, z: b.z }, until: tick + 300, exec: false,
       skipSelfWhy: true, skipRouteCheck: true, skipTaskCheck: true, skipDupCheck: true
     });
-    setPost(b, { x: b.x + 120, y: b.y, z: b.z }, { x: b.x + 300, y: b.y }, true, "lineup");
+    intentProposeTask(b, { x: b.x + 120, y: b.y, z: b.z }, { x: b.x + 300, y: b.y }, true, "lineup");
     b._sawEnemy = true;
     updateNadeTask1(b);
     var nonExecCleared = !b.nadeTask && (!b.post || !taskProp(b.post.tag, "lineupTask"));
 
     // Урон < 32 тиков приостанавливает exec-лайнап и очищает lineup-пост
-    b._sawEnemy = false; b._hitIn = []; b.nadeTask = null; b.nadeQueue = []; b._nplan = []; b._task = null; clearPost(b);
-    var rExec = assignNade(b, "smoke", { x: b.x + 300, y: b.y }, "тест exec угроза", {
+    b._sawEnemy = false; b._hitIn = []; b.nadeTask = null; b.nadeQueue = []; b._nplan = []; b._task = null; intentReleaseTask(b);
+    var rExec = intentProposeNade(b, "smoke", { x: b.x + 300, y: b.y }, "тест exec угроза", {
       lineup: true, from: { x: b.x + 120, y: b.y, z: b.z }, until: tick + 300, exec: true,
       skipSelfWhy: true, skipRouteCheck: true, skipTaskCheck: true, skipDupCheck: true
     });
-    setPost(b, { x: b.x + 120, y: b.y, z: b.z }, { x: b.x + 300, y: b.y }, true, "lineup:exec");
+    intentProposeTask(b, { x: b.x + 120, y: b.y, z: b.z }, { x: b.x + 300, y: b.y }, true, "lineup:exec");
     nadeSetThrowUntil(b, tick + 20);
     b._hitIn = [[tick - 5, "C0", 20]];
     updateNadeTask1(b);

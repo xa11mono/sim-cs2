@@ -73,9 +73,9 @@ test("Пакет B (match 120): инста-смоки по спавну, from/to
     var slotsWithFromTo = epSlots.filter(function(s){ return s && s.from && s.to; });
     // Проверяем очистку post = 1 в nadeCancel
     var nb = tBots[0];
-    setPost(nb, {x: nb.x, y: nb.y, z: nb.z}, SITES.A, true, "lineup");
+    intentProposeTask(nb, {x: nb.x, y: nb.y, z: nb.z}, SITES.A, true, "lineup");
     nb.nadeTask = { type: "smoke", x: SITES.A.x, y: SITES.A.y, from: {x: nb.x, y: nb.y, z: nb.z}, exec: true };
-    nadeCancel(nb, "test_cancel");
+    intentCancelNade(nb, "test_cancel");
     var postCleared = !nb.post || nb.post.tag !== "lineup";
     return {
       instaCombo: instaCombo ? instaCombo.id : null,

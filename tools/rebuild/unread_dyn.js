@@ -17,8 +17,8 @@ const res = JSON.parse(EV(`(function(){
   function rec(owner, b, tag, ok, why){ var k = owner + " · " + who(), s = S[k] || (S[k] = {calls: 0, refused: 0, again: 0, later: 0, why: {}, pend: []});
     s.calls++; s.pend = s.pend.filter(function(p){ if(!p.again && p.b === b.id && p.tag === tag && tick > p.t && tick - p.t <= 64){ s.again++; p.again = true; } return tick - p.t <= 320; });
     if(!ok){ s.refused++; s.why[why] = (s.why[why] || 0) + 1; s.pend.push({b: b.id, tag: tag, t: tick}); } }
-  var SP = setPost; setPost = function(b, pt, look, hold, tag){ var R = SP.apply(this, arguments); if(b) rec("setPost", b, String(tag), R.ok, String(R.why || "").slice(0, 40)); return R; };
-  var AN = assignNade; assignNade = function(b, type){ var R = AN.apply(this, arguments); if(b) rec("assignNade", b, String(type), R.ok, String(R.why || "").slice(0, 40)); return R; };
+  var SP = intentProposeTask; intentProposeTask = function(b, pt, look, hold, tag){ var R = SP.apply(this, arguments); if(b) rec("setPost", b, String(tag), R.ok, String(R.why || "").slice(0, 40)); return R; };
+  var AN = intentProposeNade; intentProposeNade = function(b, type){ var R = AN.apply(this, arguments); if(b) rec("assignNade", b, String(type), R.ok, String(R.why || "").slice(0, 40)); return R; };
   var later = function(){ Object.keys(S).forEach(function(k){ var s = S[k], own = k.split(" · ")[0];
     s.pend.forEach(function(p){ if(p.got || tick - p.t > 320) return; var b = bots.find(function(x){ return x.id === p.b; });
       var has = own === "setPost" ? b && b.post && String(b.post.tag) === p.tag : b && b.nadeTask && b.nadeTask.type === p.tag;

@@ -101,18 +101,14 @@
   "task.js": {
    "mech": "позиция: setPost / updatePost, арбитр места TASK_LEVEL, свойства задач TASK_PROP / taskProp (v527); отклонение вместо отказа taskDetourKind / detourOk (v547); «дошёл» POST_ARRIVE; маршруты startRoute / routeTick",
    "owns": [
-    "clearPost",
     "clearPostDo",
     "clearPostSoft",
     "detourOk",
     "placeResetPost",
     "placeStance",
-    "routeDrop",
     "routeDropDo",
     "routeTick",
-    "setPost",
     "setPostDo",
-    "startRoute",
     "startRouteDo",
     "taskAdoptEpoch",
     "taskDetourKind",
@@ -122,7 +118,6 @@
     "taskSetFillLock",
     "taskSetProbeLock",
     "taskSetSetupLook",
-    "taskYieldAndSet",
     "taskYieldRevert",
     "taskYieldSoft",
     "updatePost"
@@ -183,11 +178,8 @@
     "tExecRunAction",
     "tIglReplan",
     "tPendingExecTick",
-    "tPhaseSet",
     "tPhaseSetDo",
-    "tRequestExecute",
     "tRequestExecuteDo",
-    "tSetSite",
     "tSetSiteDo"
    ],
    "src": "таблица «Где что»"
@@ -528,7 +520,6 @@
    "mech": "гранаты: закуп buyNades, дым и видимость smokeBlocks; бросок throwNade (подбор физикой nadeSolve); полёт — физика 3D (30.10): 385_nades_flight (nadeLaunch / nadeStep / nadeAim), луч кубиком m3NadeTrace (035), отчёт docs/reports/GRENADE_PHYSICS_IMPLEMENTATION.md; бросок смока с разбега runupTick (эта",
    "owns": [
     "nadeBrains",
-    "nadeCancel",
     "nadeCancelDo",
     "nadeSetNadeQueue",
     "nadeTaskEnd",
@@ -652,11 +643,8 @@
     "afterKillMove",
     "decideAction",
     "decideActionR",
-    "fightHoldOff",
     "fightHoldOffDo",
-    "fightReset",
     "fightResetDo",
-    "fightState",
     "fightStateDo",
     "findCover"
    ],
@@ -711,7 +699,6 @@
   "move.js": {
    "mech": "шагом / бегом / стоять (одно место, v522): moveWalkWhy (причина шага), moveRunWhy (отмена шага), moveWalkTick, целевая скорость moveSpeedTick; причины у бота _walkWhy / _runWhy / _stopWhy",
    "owns": [
-    "movePath",
     "movePathDo",
     "movePathIdx",
     "movePlace",
@@ -1139,9 +1126,7 @@
     "intentReleaseTask",
     "intentResetMatch",
     "intentResetRound",
-    "intentResolveChannel",
-    "intentShadowRecord",
-    "intentShadowResolveTick"
+    "intentResolveChannel"
    ],
    "src": "этап 8.0.0"
   }

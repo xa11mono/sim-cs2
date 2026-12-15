@@ -91,7 +91,7 @@ test("Блок 4 (REG-011): plantSpotState, перевыбор из огня, т
     for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
     var car = bomb.carrier || bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
     var S = SITES.A;
-    teamTac.T.site = "A"; tPhaseSet(teamTac.T, "execute", "test");
+    teamTac.T.site = "A"; intentProposeTeamPlan("T", "phase", { tt: teamTac.T, phase: "execute", why: "test" });
     moveSetX(car, S.x); moveSetY(car, S.y); car.baseX = S.x; car.baseY = S.y;
     teamTac.T.plantPick = null;
     var pick = choosePlant(teamTac.T);
@@ -109,7 +109,7 @@ test("Блок 4 (REG-011): plantSpotState, перевыбор из огня, т
     fires.length = 0;
     teamTac.T.plantPick = null;
     var pick2 = choosePlant(teamTac.T);
-    setPost(car, pick2.pt, S, true, "plantspot");
+    intentProposeTask(car, pick2.pt, S, true, "plantspot");
     var farPt = null;
     for(var ai = 0; ai < 8 && !farPt; ai++){
       var a = ai * Math.PI / 4, fx = pick2.pt.x + Math.cos(a) * 42, fy = pick2.pt.y + Math.sin(a) * 42;

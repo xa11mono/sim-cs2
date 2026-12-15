@@ -23,12 +23,12 @@ for (const f of G.gameFiles().filter(f => /\.(js|ts)$/.test(f) && G.filePart(f) 
   if (!ast) continue;
   const tops = ast.body.filter(s => s.type === 'FunctionDeclaration');
   walk.fullAncestor(ast, (n, _s, anc) => {
-    if (n.type !== 'CallExpression' || n.callee.type !== 'Identifier' || !/^(setPost|assignNade)$/.test(n.callee.name)) return;
+    if (n.type !== 'CallExpression' || n.callee.type !== 'Identifier' || !/^(intentProposeTask|intentProposeNade)$/.test(n.callee.name)) return;
     const par = anc[anc.length - 2], g = anc[anc.length - 3];
     const stmt = par.type === 'ExpressionStatement' ? par : par.type === 'SequenceExpression' && g && g.type === 'ExpressionStatement' ? g : null;
     if (!stmt) return;
     const top = tops.find(t => n.start >= t.start && n.end <= t.end), fn = top ? top.id.name : '(верх файла)';
-    const owner = n.callee.name, arg0 = n.arguments[0], who = arg0 && arg0.type === 'Identifier' ? arg0.name : null;
+    const owner = n.callee.name === 'intentProposeTask' ? 'setPost' : 'assignNade', arg0 = n.arguments[0], who = arg0 && arg0.type === 'Identifier' ? arg0.name : null;
     const tag = owner === 'setPost' ? lit(n.arguments[4]) : lit(n.arguments[1]);
     // блок, где стоит вызов: что идёт после него (пишет поля того же бота / флаги / журнал — исполнение «как будто принято»)
     let blk = null, idx = -1; for (let i = anc.length - 2; i >= 0; i--) { const a = anc[i]; if ((a.type === 'BlockStatement' || a.type === 'Program') && a.body.includes(anc[i + 1])) { blk = a; idx = a.body.indexOf(anc[i + 1]); break; } }

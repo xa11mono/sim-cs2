@@ -100,11 +100,11 @@ test("Phase E.2 (DEF-V6-16): 3-уровневая CT FSM (hold -> prep_support -
     var t0 = bots.find(function(o){ return o.team === "T" && o.alive; });
 
     // 1. Проверяем claimedPositions при setPost / clearPost
-    clearPost(ct0);
+    intentReleaseTask(ct0);
     var posA = GEO.A.ctEntry;
-    var rP = setPost(ct0, posA, SITES.A, true, "anchor");
+    var rP = intentProposeTask(ct0, posA, SITES.A, true, "anchor");
     var hasClaim = !!(teamOf("CT").claimedPositions && teamOf("CT").claimedPositions[ct0.id]);
-    clearPost(ct0);
+    intentReleaseTask(ct0);
     var clearedClaim = !(teamOf("CT").claimedPositions && teamOf("CT").claimedPositions[ct0.id]);
 
     // 2. Двухуровневая реакция (§6): на старте без угроз hold; при реальном обнаружении T у входа на A (engSee -> knowTick -> beliefTick) переходит в prep_support/commit_rotate без срыва опорника B
@@ -330,7 +330,7 @@ test("Phase E.5 (§18 + §15): 8 сценариев устойчивости/р�
     // Сценарий 3 & 6: Враг обнаружен на маршруте сейва (< 280 px, тот же этаж) -> emergency срабатывает; далёкий/старый враг -> маршрут сохраняется
     var svB = cts[0];
     svB._saveSpot = { x: CT_SPAWN.x, y: CT_SPAWN.y, z: visFloorAt(CT_SPAWN.x, CT_SPAWN.y) };
-    movePath(svB, [[svB.x, svB.y, svB.z], [CT_SPAWN.x, CT_SPAWN.y, svB._saveSpot.z]], "save", 0);
+    intentProposeMove(svB, [[svB.x, svB.y, svB.z], [CT_SPAWN.x, CT_SPAWN.y, svB._saveSpot.z]], "save", 0);
     // Сценарий 6: далёкий враг в 1500 px
     lkpSet("CT", ts[0].id, T_SPAWN.x, T_SPAWN.y, "spotted", visFloorAt(T_SPAWN.x, T_SPAWN.y));
     var blockedFar = saveRouteBlockedByEnemy(svB);
@@ -383,7 +383,7 @@ test("Phase E.5 (§18 + §15): 8 сценариев устойчивости/р�
 
     // Сценарий 8: Смена командного плана (teamBumpEpoch) -> согласованная версия эпохи и отмена устаревших задач
     var bE = bots.find(function(o){ return o.team === "T" && o.alive; });
-    setPost(bE, SITES.A, null, true, "stageA:hold");
+    intentProposeTask(bE, SITES.A, null, true, "stageA:hold");
     var epBefore = teamTac.T.planEpoch || 0;
     var epAfter = teamBumpEpoch("T", "смена сайта");
     taskLocksTick(bE);

@@ -175,8 +175,8 @@ test("Волна 4: CT-Mid, защита bombDown в ctSiteCanLeave и чист�
       var ctsAll = bots.filter(function(b){ return b.team === "CT" && b.alive; });
       var ancA = ctsAll[0];
       ctsAll.forEach(function(b, idx){
-        if(idx === 0) setPost(b, {x: SITES.A.x, y: SITES.A.y}, SITES.A, true, "anchor");
-        else setPost(b, {x: SITES.B.x, y: SITES.B.y}, SITES.B, true, "anchor");
+        if(idx === 0) intentProposeTask(b, {x: SITES.A.x, y: SITES.A.y}, SITES.A, true, "anchor");
+        else intentProposeTask(b, {x: SITES.B.x, y: SITES.B.y}, SITES.B, true, "anchor");
       });
       teamTac.CT.bombDown = {x: SITES.A.x, y: SITES.A.y, tick: tick};
       teamTac.CT.saving = false;

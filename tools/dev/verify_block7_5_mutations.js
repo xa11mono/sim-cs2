@@ -82,11 +82,11 @@ const results = [];
     }
     if (l1 && alt) {
       EXU = { k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: { T: 0, CT: 0 } };
-      assignNade(b, "smoke", l1.to, "комбо A -> Sm", {
+      intentProposeNade(b, "smoke", l1.to, "комбо A -> Sm", {
         lineup: true, from: l1.from, until: tick + 8*TICK_HZ, exec: true, npm: "exec",
         site: "A", comboId: "m2_c", luId: l1.naiId || l1.id, allowQueue: true, skipSelfWhy: true, skipRouteCheck: true
       });
-      assignNade(b, "flash", l1.to, "вторая в очереди", {
+      intentProposeNade(b, "flash", l1.to, "вторая в очереди", {
         lineup: true, from: l1.from, until: tick + 12*TICK_HZ, exec: true, npm: "exec",
         site: "A", comboId: "m2_c", allowQueue: true, skipSelfWhy: true, skipRouteCheck: true
       });
@@ -124,7 +124,7 @@ const results = [];
     b1.nadeTask = null; b1.nadeQueue = null; b1._nplan = null;
     tt.site = "A"; tt.tac = tacsA[0]; tt.execTick = tick + 600;
     EXU = { k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: { T: 0, CT: 0 } };
-    assignNade(b1, "smoke", luA.to, "смок A", { lineup: true, from: luA.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: luA.naiId || luA.id, skipSelfWhy: true, skipRouteCheck: true });
+    intentProposeNade(b1, "smoke", luA.to, "смок A", { lineup: true, from: luA.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: luA.naiId || luA.id, skipSelfWhy: true, skipRouteCheck: true });
     exuScan(tt);
     // Меняем тактику на том же сайте и вызываем execPlanBuild
     var oldT = tacsA[0], newT = tacsA[1] || tacsA[0];
@@ -164,8 +164,8 @@ const results = [];
     b.nades = { smoke: 1, flash: 0, molly: 0, inc: 0, he: 0 };
     b.nadeTask = null; b.nadeQueue = null;
     EXU = { k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: { T: 0, CT: 0 } };
-    assignNade(b, "smoke", lu.to, "смок тест", { lineup: true, from: lu.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_conf", luId: lu.naiId || lu.id, skipSelfWhy: true, skipRouteCheck: true });
-    setPost(b, walk(GEO.A.plant || SITES.A), GEO.A.ctEntry, true, "plantspot");
+    intentProposeNade(b, "smoke", lu.to, "смок тест", { lineup: true, from: lu.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_conf", luId: lu.naiId || lu.id, skipSelfWhy: true, skipRouteCheck: true });
+    intentProposeTask(b, walk(GEO.A.plant || SITES.A), GEO.A.ctEntry, true, "plantspot");
     updateNadeTasks();
     return { bPost: b.post ? b.post.tag : null, bTaskStillActive: !!(b.nadeTask && b.nadeTask.exec) };
   })()`);
@@ -209,7 +209,7 @@ const results = [];
     b.x = b.baseX = lu1.from.x; b.y = b.baseY = lu1.from.y; b.z = visFloorAt(b.x, b.y);
     nadeFail("far");
     nadeNoteFail(b, "smoke", lu1.to.x, lu1.to.y);
-    var resAlt = assignNade(b, "smoke", lu1.to, "альт. точка", { lineup: true, from: lu2.from, skipSelfWhy: true, skipRouteCheck: true });
+    var resAlt = intentProposeNade(b, "smoke", lu1.to, "альт. точка", { lineup: true, from: lu2.from, skipSelfWhy: true, skipRouteCheck: true });
     return { altOk: resAlt.ok };
   })()`);
   results.push({ id: "M6_NADE_FAILED_HERE_IGNORES_FROM", killed: !r.altOk, detail: r });
@@ -227,7 +227,7 @@ const results = [];
     for (var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
     var tt = teamTac.T; tt.site = "A";
     EXU = { k: matchNum + ":" + roundNum, n: 1, items: { "1": { id: 1, type: "smoke", site: "A", owner: "T2", state: "ready", stage: "effect_active" } }, ev: [], loss: { T: 0, CT: 0 } };
-    tSetSite(tt, "B");
+    intentProposeTeamPlan("T", "site", { tt: tt, site: "B" });
     return { stateAfterSwitch: EXU.items["1"] ? EXU.items["1"].state : null };
   })()`);
   results.push({ id: "M7_VOID_OVERWRITES_STATE", killed: r.stateAfterSwitch === "void", detail: r });

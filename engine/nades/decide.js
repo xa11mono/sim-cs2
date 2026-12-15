@@ -1,4 +1,4 @@
-// [хозяева: nadeBrains, nadeCancel, nadeCancelDo, nadeSetNadeQueue, nadeTaskEnd, nadeUseTick]
+// [хозяева: nadeBrains, nadeCancelDo, nadeSetNadeQueue, nadeTaskEnd, nadeUseTick]
 var FLASH_EXIT_MAX = 413;   // px: 90 % флешек «под свой выход» у про (pro_nades.csv, purpose flash_exit)
 function nadeUsePick(b, pts, R){
   var I = nadeLaneIdx(), L = I.L, best = null, bd = Infinity;
@@ -506,12 +506,6 @@ function nadeTaskEnd(b, why, post, queue){
   simEvOut(_ev);
 }
 function nadeCancelDo(b, why){ nadeTaskEnd(b, why, 1, true); b._nadeWhy = why; }
-function nadeCancel(b, why){
-  if(typeof intentCancelNade === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
-    return intentCancelNade(b, why);
-  }
-  return nadeCancelDo(b, why);
-}
 function resetNades(){
   if(typeof simEvIn === "function" && typeof simEvOut === "function"){
     simEvOut(simEvIn("resetNades", [{round: roundNum, ppSmokeDeclined: (typeof nadeFlags !== "undefined" && nadeFlags) ? (nadeFlags.ppSmokeDeclined || 0) : 0}]));

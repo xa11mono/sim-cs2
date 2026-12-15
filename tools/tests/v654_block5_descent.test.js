@@ -43,8 +43,8 @@ test("Блок 5 (REG-013B): Mirage Balcony -> A Site (T0) — приземле�
     var wpA = [1331, 1464, -36];
     var wpB = [1236, 1534, -164];
     var dst = walk({ x: 1020, y: 1677 });
-    setPost(b, dst, GEO.A.ctEntry, true, "coverplant");
-    movePath(b, [wpA, wpB, [dst.x, dst.y, dst.z != null ? dst.z : -165]], "test-balcony", 0);
+    intentProposeTask(b, dst, GEO.A.ctEntry, true, "coverplant");
+    intentProposeMove(b, [wpA, wpB, [dst.x, dst.y, dst.z != null ? dst.z : -165]], "test-balcony", 0);
     b.curSpeed = 120;
     var actBefore = navLandedDescentAction(b);
     stepTick();
@@ -76,8 +76,8 @@ test("Блок 5 (REG-013B): Mirage Van (CT3) — падение ниже вер
     if(la) navSetArea(b, la.id);
     moveSetPhysicalMotion(b, { x: 0, y: 0, z: land.z, vx: 0, vy: 0, vz: 0, onGround: true, crouch: false, landDropZ: 89, landDropTick: tick });
     var upper1 = [398, 395, -36], upper2 = [463, 391, -41];
-    setPost(b, { x: 418, y: 450, z: -151 }, GEO.B.tEntry, true, "repos:hurt");
-    movePath(b, [upper1, upper2], "test-van-drop", 0);
+    intentProposeTask(b, { x: 418, y: 450, z: -151 }, GEO.B.tEntry, true, "repos:hurt");
+    intentProposeMove(b, [upper1, upper2], "test-van-drop", 0);
     b.curSpeed = 120;
     var actBefore = navLandedDescentAction(b);
     stepTick();
@@ -109,12 +109,12 @@ test("Блок 5 (REG-013B): легитимный подъём CLIMB_AT и по�
       var aLo = navAt(cu.lo.x, cu.lo.y, cu.lo.z);
       if(aLo) navSetArea(b, aLo.id);
       moveSetPhysicalMotion(b, { x: 0, y: 0, z: cu.lo.z, vx: 0, vy: 0, vz: 0, onGround: true, crouch: false });
-      movePath(b, [[cu.hi.x, cu.hi.y, cu.hi.z], [cu.hi.x + 10, cu.hi.y, cu.hi.z]], "test-climb", 0);
+      intentProposeMove(b, [[cu.hi.x, cu.hi.y, cu.hi.z], [cu.hi.x + 10, cu.hi.y, cu.hi.z]], "test-climb", 0);
       climbAct = navLandedDescentAction(b);
     }
     // 2) Пологий подъём (wpA.z <= bot.z + JUMP_UP, например +45u) на нижнем этаже
     var gentlePos = { x: b.x, y: b.y, z: b.z };
-    movePath(b, [[b.x + 30, b.y, b.z + 45], [b.x + 60, b.y, b.z + 60]], "test-gentle", 0);
+    intentProposeMove(b, [[b.x + 30, b.y, b.z + 45], [b.x + 60, b.y, b.z + 60]], "test-gentle", 0);
     var gentleAct = navLandedDescentAction(b);
     return { hasClimb: !!cu, climbAct, gentleAct };
   })()`);
@@ -146,7 +146,7 @@ test("Блок 5 (REG-013B): Ancient — приземление со спуск�
     moveSetX(b, lx); moveSetY(b, ly); b.baseX = lx; b.baseY = ly;
     navSetZ(b, lowerA.z); navSetArea(b, lowerA.id);
     moveSetPhysicalMotion(b, { x: 0, y: 0, z: lowerA.z, vx: 0, vy: 0, vz: 0, onGround: true, crouch: false });
-    movePath(b, [wpA, wpB], "test-ancient-drop", 0);
+    intentProposeMove(b, [wpA, wpB], "test-ancient-drop", 0);
     b.curSpeed = 160;
     var act = navLandedDescentAction(b);
     stepTick();
@@ -175,7 +175,7 @@ test("Блок 6 (REG-013B): Mirage Mid (T1) — падение при оста�
     navSetZ(b, ca ? navFloorZ(ca, lx, ly) : lz);
     if(ca) navSetArea(b, ca.id);
     moveSetPhysicalMotion(b, { x: 0, y: 0, z: b.z, vx: 0, vy: 0, vz: 0, onGround: true, crouch: false, landDropZ: 81.2, landDropTick: tick });
-    movePath(b, [[1382.8, 924.1, -112], [1409.05, 937.6, -97.9]], "test-mid-parapet-drop", 1);
+    intentProposeMove(b, [[1382.8, 924.1, -112], [1409.05, 937.6, -97.9]], "test-mid-parapet-drop", 1);
     var act = navLandedDescentAction(b);
     return {
       areaFound: !!ca,

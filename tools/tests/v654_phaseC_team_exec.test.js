@@ -20,14 +20,14 @@ test("Phase C.1 (DEF-V6-13): DecisionGateway и teamBumpEpoch для T и CT", (
 
     var ctEp0 = teamTac.CT.planEpoch || 1;
     var ct = bots.filter(function(o){ return o.team === "CT" && o.alive; })[0];
-    setPost(ct, { x: ct.x, y: ct.y, z: ct.z }, SITES.A, true, "hold:mid");
+    intentProposeTask(ct, { x: ct.x, y: ct.y, z: ct.z }, SITES.A, true, "hold:mid");
     var epCt1 = teamBumpEpoch("CT", "тест CT эпохи");
 
     var t0 = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
     t0.nades = { smoke: 1, flash: 2, molly: 1, inc: 0, he: 0, dec: 0 };
     t0.nadeTask = null; t0.nadeQueue = [];
-    assignNade(t0, "smoke", SITES.A, "очередь1", { lineup: true, from: { x: t0.x, y: t0.y, z: t0.z }, planEpoch: teamTac.T.planEpoch, exec: true, skipSelfWhy: true, skipTaskCheck: true, skipDupCheck: true });
-    assignNade(t0, "flash", SITES.A, "очередь2", { lineup: true, from: { x: t0.x, y: t0.y, z: t0.z }, planEpoch: teamTac.T.planEpoch, exec: true, allowQueue: true, skipSelfWhy: true, skipTaskCheck: true, skipDupCheck: true });
+    intentProposeNade(t0, "smoke", SITES.A, "очередь1", { lineup: true, from: { x: t0.x, y: t0.y, z: t0.z }, planEpoch: teamTac.T.planEpoch, exec: true, skipSelfWhy: true, skipTaskCheck: true, skipDupCheck: true });
+    intentProposeNade(t0, "flash", SITES.A, "очередь2", { lineup: true, from: { x: t0.x, y: t0.y, z: t0.z }, planEpoch: teamTac.T.planEpoch, exec: true, allowQueue: true, skipSelfWhy: true, skipTaskCheck: true, skipDupCheck: true });
     var qBefore = (t0.nadeQueue || []).length;
     teamBumpEpoch("T", "тест сброса очереди");
     var qAfter = (t0.nadeQueue || []).length;
@@ -107,7 +107,7 @@ test("Phase C.3 (DEF-V6-10): снятие лимитов (carrier back-throw и 
     // Даём все нужные гранаты одному тыловому игроку (остальным — 0), чтобы проверить снятие потолка 2 гранаты
     var solo = ts.find(function(b){ return b !== bomb.carrier && b.tRole !== "entry"; }) || ts[0];
     ts.forEach(function(b){
-      b.nadeTask = null; b.nadeQueue = []; b._nplan = []; b._task = null; clearPost(b);
+      b.nadeTask = null; b.nadeQueue = []; b._nplan = []; b._task = null; intentReleaseTask(b);
       b.nades = (b === solo) ? { smoke: 2, flash: 2, molly: 1, inc: 0, he: 1, dec: 0 } : { smoke: 0, flash: 0, molly: 0, inc: 0, he: 0, dec: 0 };
       b.baseX = moveSetX(b, combo.slots[0].from.x);
       b.baseY = moveSetY(b, combo.slots[0].from.y);
@@ -222,7 +222,7 @@ test("Phase C.5 (DEF-V6-12): честный EXU impact, lost_on_death и точ�
         needed: { smoke: 1, flash: 1, molly: 0, he: 0 },
         slots: [{ type: "smoke", dest: "CT", plannedOwner: t1.id, status: "planned" }]
       };
-      var rSteal = assignNade(t1, "smoke", { x: SITES.A.x, y: SITES.A.y, z: SITES.A.z }, "тест кражи", { now: true, source: "tactical" });
+      var rSteal = intentProposeNade(t1, "smoke", { x: SITES.A.x, y: SITES.A.y, z: SITES.A.z }, "тест кражи", { now: true, source: "tactical" });
       stoleBlocked = !!(rSteal && !rSteal.ok);
     }
 
@@ -262,7 +262,7 @@ test("Phase C.6 (C+): runupStart 3D z + notBefore ожидание, boughtAt и�
     var ePt = GEO.A && GEO.A.tEntry ? GEO.A.tEntry : SITES.A;
     tBot.baseX = moveSetX(tBot, ePt.x); tBot.baseY = moveSetY(tBot, ePt.y);
     navSetZ(tBot, ePt.z != null ? ePt.z : visFloorAt(ePt.x, ePt.y));
-    var rAssign = assignNade(tBot, "flash", { x: SITES.A.x, y: SITES.A.y, z: SITES.A.z }, "тест под пик", {
+    var rAssign = intentProposeNade(tBot, "flash", { x: SITES.A.x, y: SITES.A.y, z: SITES.A.z }, "тест под пик", {
       now: true, npm: "now", skipSelfWhy: true, source: "tactical"
     });
     var pickedBoughtAt = tBot.nadeTask ? tBot.nadeTask.boughtAt : null;

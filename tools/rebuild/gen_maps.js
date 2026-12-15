@@ -440,7 +440,7 @@ if (CHECK) {
 // ---- (Р-7, 26.11) ответ хозяина не прочитан: вызов setPost / assignNade из решений (часть decide) как отдельная инструкция — отказ
 // хозяина вызывающий не видит. Известные места — rebuild/unread_results.json (файл · функция → число; читать ответ = менять поведение, после
 // Р8); новое место или больше прежнего — ошибка; стало меньше — подсказка обновить список
-{ const MUST = new Set(["setPost", "setPostRenew", "intentProposeTask", "assignNade", "intentProposeNade"]), U = {};   // (этап B) setPostRenew / intentProposeTask — та же заявка хозяину места
+{ const MUST = new Set(["intentProposeTask", "intentProposeNade"]), U = {};
   for (const { ast, off } of asts) walk.fullAncestor(ast, (n, _s, anc) => {
     if (n.type !== "CallExpression" || n.callee.type !== "Identifier" || !MUST.has(n.callee.name)) return;
     const par = anc[anc.length - 2], g = anc[anc.length - 3];
@@ -476,11 +476,11 @@ if (CHECK) { const R9 = [...all.matchAll(/\.test\(\s*\(?\s*NADE_FAIL\b|NADE_FAIL
 // ---- (REG-004) единый владелец перехода T в фазу execute: прямой вызов execute разрешён только внутри tRequestExecute / intentProposeTeamPlan
 if (CHECK) {
   const EXU_BYPASS = [
-    ...all.matchAll(/\btPhaseSet(?:Do)?\s*\([^;,\n]+,\s*["']execute["']/g),
+    ...all.matchAll(/\btPhaseSetDo\s*\([^;,\n]+,\s*["']execute["']/g),
     ...all.matchAll(/\bintentProposeTeamPlan\s*\(\s*["']T["']\s*,\s*["']phase["']\s*,\s*\{[^}]*\bphase\s*:\s*["']execute["']/g)
   ]
     .map(m => ({ fn: fnAt(m.index), f: fileAt(m.index)[2], l: lineAt(m.index) }))
-    .filter(x => x.fn !== "tRequestExecute" && x.fn !== "tRequestExecuteDo" && x.fn !== "intentProposeTeamPlan");
+    .filter(x => x.fn !== "tRequestExecuteDo" && x.fn !== "intentProposeTeamPlan" && x.fn !== "_intentPlanCommitT");
   if (EXU_BYPASS.length) {
     console.error("ОШИБКА (REG-004): прямой вызов tPhaseSet(..., \"execute\") мимо tRequestExecute — " + EXU_BYPASS.map(x => x.f + ":" + x.l + " (" + x.fn + ")").join(", "));
     process.exit(1);

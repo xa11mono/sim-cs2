@@ -31,14 +31,11 @@
   "post": {
     "channel": "место",
     "allow": [
-      "setPost",
       "setPostDo",
       "updatePost",
-      "clearPost",
       "clearPostDo",
       "clearPostSoft",
       "placeResetPost",
-      "taskYieldAndSet",
       "taskYieldSoft",
       "taskYieldRevert"
     ],
@@ -48,15 +45,12 @@
   "_task": {
     "channel": "место",
     "allow": [
-      "setPost",
       "setPostDo",
       "updatePost",
-      "clearPost",
       "clearPostDo",
       "clearPostSoft",
       "placeResetTask",
       "routeTick",
-      "taskYieldAndSet",
       "taskYieldSoft",
       "taskYieldRevert"
     ],
@@ -73,11 +67,10 @@
       "engagements"
     ],
     "allow": [
-      "fightReset",
       "fightResetDo"
     ],
     "enforce": true,
-    "since": "фаза 3, 15.11: канал боя — файлы 470–510; снаружи — fightState / fightReset"
+    "since": "фаза 3, 15.11: канал боя — файлы 470–510; снаружи — intentProposeFight / intentReleaseFight"
   },
   "holding": {
     "channel": "бой",
@@ -89,13 +82,11 @@
       "engagements"
     ],
     "allow": [
-      "fightReset",
       "fightResetDo",
-      "fightHoldOff",
       "fightHoldOffDo"
     ],
     "enforce": true,
-    "since": "фаза 3, 15.11: снаружи — fightHoldOff / fightReset"
+    "since": "фаза 3, 15.11: снаружи — intentReleaseFight"
   },
   "walking": {
     "channel": "ход",
@@ -135,11 +126,10 @@
       "move"
     ],
     "allow": [
-      "movePath",
       "movePathDo"
     ],
     "enforce": true,
-    "since": "фаза 3, 15.11; сужено до единственного movePath в v653 6A"
+    "since": "фаза 3, 15.11; сужено до единственного коммитера movePathDo в Этапе 8.0"
   },
   "nadeTask": {
     "channel": "гранаты",
@@ -156,10 +146,10 @@
       "decide"
     ],
     "allow": [
-      "nadeCancel"
+      "nadeCancelDo"
     ],
     "enforce": true,
-    "since": "фаза 3, 15.11: канал гранат — файлы 360–420; снаружи — nadeCancel",
+    "since": "фаза 3, 15.11: канал гранат — файлы 360–420; снаружи — intentCancelNade",
     "end": {
       "allow": [
         "nadeTaskEnd",
@@ -203,7 +193,6 @@
   "phase": {
     "channel": "команда",
     "allow": [
-      "tPhaseSet",
       "tPhaseSetDo"
     ],
     "enforce": true,
@@ -262,12 +251,11 @@
       "task"
     ],
     "allow": [
-      "routeDrop",
       "routeDropDo",
       "startRouteDo"
     ],
     "enforce": true,
-    "since": "Р3.2 место / ход, 26.11: маршрут — у хозяина места (engine/bot/task.js); снаружи — routeDrop"
+    "since": "Р3.2 место / ход, 26.11: маршрут — у хозяина места (engine/bot/task.js); снаружи — intentProposeRoute / intentDropRoute"
   },
   "_routeDone": {
     "channel": "место",
@@ -275,12 +263,11 @@
       "task"
     ],
     "allow": [
-      "routeDrop",
       "routeDropDo",
       "startRouteDo"
     ],
     "enforce": true,
-    "since": "Р3.2 место / ход, 26.11: маршрут — у хозяина места (engine/bot/task.js); снаружи — routeDrop"
+    "since": "Р3.2 место / ход, 26.11: маршрут — у хозяина места (engine/bot/task.js); снаружи — intentProposeRoute / intentDropRoute"
   },
   "baseX": {
     "channel": "ход",
@@ -337,11 +324,11 @@
       "levels"
     ],
     "allow": [
-      "movePath",
+      "movePathDo",
       "movePathIdx"
     ],
     "enforce": true,
-    "since": "Р3.2 ход ш.2, 26.11: номер точки пути — у хода; снаружи — movePath(b, путь, причина, номер)"
+    "since": "Р3.2 ход ш.2, 26.11: номер точки пути — у хода; снаружи — intentProposeMove(b, путь, причина, номер)"
   },
   "_aimFix": {
     "channel": "взгляд",

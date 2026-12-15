@@ -231,11 +231,11 @@ test("T2 (REG-016E): замена на альтернативный лайнап
     b.nades = { smoke: 1, flash: 1, molly: 0, inc: 0, he: 0 };
     b.nadeTask = null; b.nadeQueue = null;
     EXU = { k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: { T: 0, CT: 0 } };
-    var r1 = assignNade(b, "smoke", l1.to, "комбо A → Sm", {
+    var r1 = intentProposeNade(b, "smoke", l1.to, "комбо A → Sm", {
       lineup: true, from: l1.from, until: tick + 8*TICK_HZ, exec: true, npm: "exec",
       site: "A", comboId: "test_c1", luId: l1.naiId || l1.id, allowQueue: true, skipSelfWhy: true, skipRouteCheck: true
     });
-    var rQ = assignNade(b, "flash", l1.to, "вторая в очереди", {
+    var rQ = intentProposeNade(b, "flash", l1.to, "вторая в очереди", {
       lineup: true, from: l1.from, until: tick + 12*TICK_HZ, exec: true, npm: "exec",
       site: "A", comboId: "test_c1", allowQueue: true, skipSelfWhy: true, skipRouteCheck: true
     });
@@ -357,7 +357,7 @@ test("T3: односайтовое переключение tIglReplan (Ancient#
           bMain.nades = { smoke: 1, flash: 1, molly: 0, inc: 0, he: 0 };
           bMain.x = bMain.baseX = luSm.from.x; bMain.y = bMain.baseY = luSm.from.y;
           bMain.z = luSm.from.z != null ? luSm.from.z : visFloorAt(bMain.x, bMain.y);
-          assignNade(bMain, "smoke", luSm.to, "комбо A → smoke", {
+          intentProposeNade(bMain, "smoke", luSm.to, "комбо A → smoke", {
             lineup: true, from: luSm.from, until: tick + 900, exec: true, npm: "exec",
             site: "A", comboId: "anc_live_sw", luId: luSm.naiId || luSm.id,
             planEpoch: ttPre.planEpoch || 1, skipSelfWhy: true, skipRouteCheck: true
@@ -430,10 +430,10 @@ test("T3: односайтовое переключение tIglReplan (Ancient#
     var luFl = naiLineupsBy("T", "A", "exec", "flash");
     // Совместимый активный слот (smoke близко к b1) + уже летящий слот (b2 flash -> flying) + несовместимый (b2.x = далеко, граната=0)
     b1.x = b1.baseX = luA.from.x; b1.y = b1.baseY = luA.from.y; b1.z = luA.from.z != null ? luA.from.z : visFloorAt(b1.x, b1.y);
-    assignNade(b1, "smoke", luA.to, "смок на A", { lineup: true, from: luA.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: luA.naiId || luA.id, skipSelfWhy: true, skipRouteCheck: true });
+    intentProposeNade(b1, "smoke", luA.to, "смок на A", { lineup: true, from: luA.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: luA.naiId || luA.id, skipSelfWhy: true, skipRouteCheck: true });
     // Дадим b1 ещё 2 флешки того же типа в разных слотах для проверки неуникального склеивания
-    assignNade(b1, "flash", (luFl[0]||luA).to, "флеш 1", { lineup: true, from: (luFl[0]||luA).from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: "fl_u1", allowQueue: true, skipSelfWhy: true, skipRouteCheck: true });
-    assignNade(b1, "flash", (luFl[1]||luA).to, "флеш 2", { lineup: true, from: (luFl[1]||luA).from, until: tick + 900, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: "fl_u2", allowQueue: true, skipSelfWhy: true, skipRouteCheck: true });
+    intentProposeNade(b1, "flash", (luFl[0]||luA).to, "флеш 1", { lineup: true, from: (luFl[0]||luA).from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: "fl_u1", allowQueue: true, skipSelfWhy: true, skipRouteCheck: true });
+    intentProposeNade(b1, "flash", (luFl[1]||luA).to, "флеш 2", { lineup: true, from: (luFl[1]||luA).from, until: tick + 900, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: "fl_u2", allowQueue: true, skipSelfWhy: true, skipRouteCheck: true });
     // Бот b2 — уже бросил дым (flying в EXU), не должен теряться при смене тактики!
     EXU.items[99] = { id: 99, type: "smoke", site: "A", owner: b2.id, state: "flying", stage: "thrown", thrownAt: tick - 20, eta: tick + 40, comboId: "c_old", why: "летящий смок", x: SITES.A.x, y: SITES.A.y };
     exuScan(tt);
@@ -441,7 +441,7 @@ test("T3: односайтовое переключение tIglReplan (Ancient#
     var b3 = bots.filter(function(o){ return o.team === "T" && o.alive && o !== b1 && o !== b2 && o.tRole !== "lurker"; })[0] || bots[4];
     b3.nades = { smoke: 0, flash: 0, molly: 0, inc: 0, he: 1 };
     b3._nplan = null; b3.nadeTask = null; b3.nadeQueue = null; b3.post = null; b3._task = null;
-    var rB3 = assignNade(b3, "he", { x: SITES.A.x + 120, y: SITES.A.y - 120 }, "несовместимый HE", { lineup: true, from: luA.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: "dead_lu", skipSelfWhy: true, skipRouteCheck: true, skipDupCheck: true, source: "combo" });
+    var rB3 = intentProposeNade(b3, "he", { x: SITES.A.x + 120, y: SITES.A.y - 120 }, "несовместимый HE", { lineup: true, from: luA.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_old", luId: "dead_lu", skipSelfWhy: true, skipRouteCheck: true, skipDupCheck: true, source: "combo" });
     exuScan(tt);
     b3.nades.he = 0; // теперь у b3 нет гранаты -> несовместим с новым планом!
     var badExuId = b3.nadeTask ? b3.nadeTask.exu : null;
@@ -467,7 +467,7 @@ test("T3: односайтовое переключение tIglReplan (Ancient#
     var flashUids = (tt._execPlan && tt._execPlan.slots || []).filter(function(s){ return s.owner === b1.id && s.type === "flash"; }).map(function(s){ return s.uid || s.lid; });
     // Смена сайта B: прежние assigned помечаются voided=true и state="cancelled", ready/failed сохраняют state
     EXU.items[98] = { id: 98, type: "smoke", site: "A", owner: b2.id, state: "ready", stage: "effect_active", comboId: "c_old", why: "готовый смок", x: SITES.A.x, y: SITES.A.y };
-    tSetSite(tt, "B");
+    intentProposeTeamPlan("T", "site", { tt: tt, site: "B" });
     exuTick(tt);
     var it1 = EXU.items[1];
     var it98 = EXU.items[98];
@@ -521,12 +521,12 @@ test("T4: конфликт plantspot/fetch vs lineup:exec (Mirage#120 R2 T3 и �
     backup.nades = { smoke: 1, flash: 0, molly: 0, inc: 0, he: 0 };
     b.nadeTask = null; b.nadeQueue = null; backup.nadeTask = null; backup.nadeQueue = null;
     EXU = { k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: { T: 0, CT: 0 } };
-    assignNade(b, "smoke", lu.to, "смок тест", { lineup: true, from: lu.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_conf", luId: lu.naiId || lu.id, skipSelfWhy: true, skipRouteCheck: true });
+    intentProposeNade(b, "smoke", lu.to, "смок тест", { lineup: true, from: lu.from, until: tick + 800, exec: true, npm: "exec", site: "A", comboId: "c_conf", luId: lu.naiId || lu.id, skipSelfWhy: true, skipRouteCheck: true });
     exuScan(tt);
     var exId = b.nadeTask.exu;
     // Носитель получает plantspot (выше по уровню: lv=11 > lv=8)
     var plantPt = walk(GEO.A.plant || SITES.A);
-    var rPl = setPost(b, plantPt, GEO.A.ctEntry, true, "plantspot");
+    var rPl = intentProposeTask(b, plantPt, GEO.A.ctEntry, true, "plantspot");
     updateNadeTasks();
     exuTick(tt);
     var bTaskAfter = b.nadeTask ? b.nadeTask.exu : null;
@@ -768,8 +768,8 @@ test("T7 (Блок 7.5.1): nadeFailedHere(opts.from), независимость
     b.x = b.baseX = lu1.from.x; b.y = b.baseY = lu1.from.y; b.z = visFloorAt(b.x, b.y);
     nadeFail("far");
     nadeNoteFail(b, "smoke", lu1.to.x, lu1.to.y);
-    var resSame = assignNade(b, "smoke", lu1.to, "та же точка", { lineup: true, from: lu1.from, skipSelfWhy: true, skipRouteCheck: true });
-    var resAlt = assignNade(b, "smoke", lu1.to, "альт. точка", { lineup: true, from: lu2.from, skipSelfWhy: true, skipRouteCheck: true });
+    var resSame = intentProposeNade(b, "smoke", lu1.to, "та же точка", { lineup: true, from: lu1.from, skipSelfWhy: true, skipRouteCheck: true });
+    var resAlt = intentProposeNade(b, "smoke", lu1.to, "альт. точка", { lineup: true, from: lu2.from, skipSelfWhy: true, skipRouteCheck: true });
 
     // Проверка воздушной поп-флешки vs реального чужого этажа
     EXU = { k: matchNum + ":" + roundNum, n: 0, items: {}, ev: [], loss: { T: 0, CT: 0 } };

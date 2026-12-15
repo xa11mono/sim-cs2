@@ -95,7 +95,7 @@ test("Пакет 3: локальная регистрация EXU в exuThrown �
 
     var prevSite = teamTac.T ? teamTac.T.site : "A";
     var nextSite = prevSite === "A" ? "B" : "A";
-    if(teamTac.T) tSetSite(teamTac.T, nextSite);
+    if(teamTac.T) intentProposeTeamPlan("T", "site", { tt: teamTac.T, site: nextSite });
     return {
       exuAssigned: exuAssigned,
       ndExu: fakeNd.exu,
@@ -121,13 +121,13 @@ test("Пакет 4: защита lineup от assist/assignNade, порог пе�
     var b0 = ts[0], b1 = ts[1];
     b0.nades.flash = 1;
     b0.nadeTask = {type: "flash", exec: true, comboId: "c1", x: SITES.A.x, y: SITES.A.y};
-    setPost(b0, {x: b0.x, y: b0.y, z: b0.z}, SITES.A, true, "lineup:exec");
+    intentProposeTask(b0, {x: b0.x, y: b0.y, z: b0.z}, SITES.A, true, "lineup:exec");
     b1._sawEnemy = true; b1.contactStreak = 30;
     var ct = bots.filter(function(b){ return b.team === "CT" && b.alive; })[0];
     b1._nearestEnemyBot = ct;
     var peekBlocked = assistPeek(b0);
     var flankBlocked = flankAssist(b0);
-    var nadeBlocked = assignNade(b0, "flash", SITES.A, "экстренная", {now: true});
+    var nadeBlocked = intentProposeNade(b0, "flash", SITES.A, "экстренная", {now: true});
 
     // Проверка rlFracOf и отсутствия тактической перезарядки под видимым врагом
     var frac = rlFracOf();

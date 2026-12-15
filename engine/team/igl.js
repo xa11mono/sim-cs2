@@ -1,4 +1,4 @@
-// [хозяева: stagePost, stageSetStageInfo, tExecRunAction, tIglReplan, tPendingExecTick, tPhaseSet, tPhaseSetDo, tRequestExecute, tRequestExecuteDo, tSetSite, tSetSiteDo] ---- IGL: перестройка плана по ходу раунда ----
+// [хозяева: stagePost, stageSetStageInfo, tExecRunAction, tIglReplan, tPendingExecTick, tPhaseSetDo, tRequestExecuteDo, tSetSiteDo] ---- IGL: перестройка плана по ходу раунда ----
 // Раньше IGL менял план в двух случаях (стак на сайте / минус опорника), а в
 // остальном играл "по бумажке": потеряли человека на миде — всё равно ждём
 // тайминга; энтри и поддержку сняли на входе — оставшиеся двое по одному
@@ -27,10 +27,6 @@ var CONT_SEC = 6, CONT_REGROUP = 6;   // с: решение о продолже�
 function tPhaseSetDo(tt, ph, why){
   var was = tt.phase; tt.phase = ph;
   if(was !== ph) dlogTeam("T", "фаза", (was || "-") + " → " + ph + (why ? " — " + why : ""));
-}
-function tPhaseSet(tt, ph, why){
-  if(typeof intentProposeTeamPlan === "function") return intentProposeTeamPlan("T", "phase", { tt: tt, phase: ph, why: why });
-  return tPhaseSetDo(tt, ph, why);
 }
 /** Сериализуемый диспетчер игровых действий при переходе команды T в execute (без замыканий в _pendingExec). */
 function tExecRunAction(tt, act){
@@ -98,10 +94,6 @@ function tRequestExecuteDo(tt, why, opts){
   tt.execStart = tick;
   if(act) tExecRunAction(tt, act);
   return { ok: true, why: why || "execute", deferred: false };
-}
-function tRequestExecute(tt, why, opts){
-  if(typeof intentProposeTeamPlan === "function") return intentProposeTeamPlan("T", "execute", { tt: tt, why: why, opts: opts });
-  return tRequestExecuteDo(tt, why, opts);
 }
 /** Тиковое обновление отложенного запроса execute (_pendingExec): сбрасывает устаревшее ожидание и открывает выход при готовности exuGate. */
 function tPendingExecTick(tt){
@@ -553,10 +545,6 @@ function tSetSiteDo(tt, site){ var _ev = simEvIn("tSetSite", arguments);
   }
   if(typeof exuBuildHudSnapshot === "function") exuBuildHudSnapshot(tt);
  simEvOut(_ev);}
-function tSetSite(tt, site){
-  if(typeof intentProposeTeamPlan === "function") return intentProposeTeamPlan("T", "site", { tt: tt, site: site });
-  return tSetSiteDo(tt, site);
-}
 // (v359, отметка владельца р4: «почему не занимают позиции под плант — Palace, Ramp…», лёрк zont1x стоял в Underpass) на время
 // после планта T встают на места про (набор карты pos.<сайт>.tPost — где про стоят после планта, по демкам), в пределах слышимости
 // дефуза; каждому — своё, ближайшее по пути. Раньше — любые укрытия в 300–620 ед. от бомбы, имена мест не учитывались

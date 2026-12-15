@@ -185,7 +185,7 @@ function runControlledScenarios() {
       var ramp = zonePoint("Ramp") || SITES.A;
       moveSetX(t0, ramp.x); moveSetY(t0, ramp.y);
       intelPush("CT", {type:"spotted", id:t0.id, x:ramp.x, y:ramp.y, z:t0.z, tick:tick});
-      setPost(ct, bsite, bsite, true, "rotate");
+      intentProposeTask(ct, bsite, bsite, true, "rotate");
       var viol = 0, lookBack = 0;
       for(var k = 0; k < 64; k++){
         stepTick();
@@ -311,9 +311,12 @@ function runControlledScenarios() {
       var critSmokes = Object.keys(EXU.items).filter(function(k){ return EXU.items[k].crit && EXU.items[k].type === "smoke"; }).length;
       // Вызываем tFastGo при assigned смоках и проверяем, не провалится ли через 2 тика
       var firedTick = -1;
-      tFastGo(teamTac.T, function(){ firedTick = tick; tPhaseSet(teamTac.T, "execute", "test"); });
+      var origPhaseSetDo = tPhaseSetDo;
+      tPhaseSetDo = function(tt, ph){ if(ph === "execute") firedTick = tick; return origPhaseSetDo.apply(this, arguments); };
+      tFastGo(teamTac.T, { kind: "execGo" }, "test");
       var startT = tick;
       stepTick(); stepTick(); stepTick();
+      tPhaseSetDo = origPhaseSetDo;
       var keptWaiting = firedTick < 0 || (firedTick - startT >= 16);
       return { ok: keptWaiting && critSmokes >= 1, critSmokes: critSmokes, firedDelta: firedTick >= 0 ? (firedTick - startT) : -1 };
     })()`);
@@ -345,7 +348,7 @@ function runControlledScenarios() {
       tt.site = "A"; tt.phase = "setup"; tt.execTick = tick + 25 * 64;
       tick = roundStartTick + 12 * 64;
       var stPt = walk(GEO.A.tStage);
-      setPost(b, stPt, SITES.A, true, "stageA:lu");
+      intentProposeTask(b, stPt, SITES.A, true, "stageA:lu");
       b.nadeTask = { type: "smoke", x: SITES.A.x, y: SITES.A.y, from: stPt, exec: true, line: true, until: tick + 1600 };
       for(var k = 0; k < 11 * 64; k++){
         tProbes(tt, ts);
@@ -389,7 +392,7 @@ function runControlledScenarios() {
       var p = walk(GEO.A.tStage);
       moveSetX(t, p.x); moveSetY(t, p.y);
       t.nadeTask = { type: "smoke", x: SITES.A.x, y: SITES.A.y, from: {x:p.x, y:p.y, z:t.z}, aimYaw: 180, aimPitch: -20, notBefore: tick + 5*64, until: tick + 10*64, exec: true, lineup: true };
-      setPost(t, {x:p.x, y:p.y, z:t.z}, SITES.A, true, "lineup:exec");
+      intentProposeTask(t, {x:p.x, y:p.y, z:t.z}, SITES.A, true, "lineup:exec");
       knowHear(t, {x: t.x - 120, y: t.y, z: t.z, tick: tick, team: "CT", src: ct.id, kind: "shots", occl: false});
       t.curSpeed = 0;
       stepTick();
@@ -429,11 +432,13 @@ function runControlledScenarios() {
       for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
       var car = bomb.carrier || bots.filter(function(b){ return b.team === "T" && b.alive; })[0];
       var S = SITES.A;
-      teamTac.T.site = "A"; tPhaseSet(teamTac.T, "execute", "test");
+      intentProposeTeamPlan("T", "site", { tt: teamTac.T, site: "A" });
+      intentProposeTeamPlan("T", "phase", { tt: teamTac.T, phase: "setup", why: "test" });
+      intentProposeTeamPlan("T", "execute", { tt: teamTac.T, why: "test", opts: { force: true } });
       var pick = choosePlant(teamTac.T);
       teamTac.T.plantPick = pick;
       moveSetX(car, S.x); moveSetY(car, S.y);
-      setPost(car, pick.pt, S, true, "plantspot");
+      intentProposeTask(car, pick.pt, S, true, "plantspot");
       var farPt = null;
       for(var ai = 0; ai < 8 && !farPt; ai++){
         var a = ai * Math.PI / 4, fx = pick.pt.x + Math.cos(a) * 42, fy = pick.pt.y + Math.sin(a) * 42;
@@ -501,7 +506,7 @@ function runControlledScenarios() {
       var bx = wpA[0] + DM.cos(ang) * 45, by = wpA[1] + DM.sin(ang) * 45;
       moveSetX(b, bx); moveSetY(b, by); b.baseX = bx; b.baseY = by;
       navSetZ(b, lowerArea.z); navSetArea(b, lowerArea.id);
-      movePath(b, [wpA, wpB], "test", 0);
+      intentProposeMove(b, [wpA, wpB], "test", 0);
       b.curSpeed = 200;
       stepTick();
       return { ok: b.pathIdx >= 1 || !b.path.length, pathIdx: b.pathIdx, botZ: b.z, wpAZ: wpA[2], wpBZ: wpB[2] };

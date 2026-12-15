@@ -232,8 +232,8 @@ test("Phase D.3 (DEF-V6-13): epochBound CT, POST_DWELL emergency, retreat emerge
     var c0 = ct[0];
 
     // 1. taskAlive epochBound для CT
-    clearPost(c0);
-    var rSetEp = setPost(c0, { x: c0.x, y: c0.y, z: c0.z }, SITES.A, true, "hold:mid");
+    intentReleaseTask(c0);
+    var rSetEp = intentProposeTask(c0, { x: c0.x, y: c0.y, z: c0.z }, SITES.A, true, "hold:mid");
     var epBefore = teamTac.CT.planEpoch;
     var aliveBefore = rSetEp.ok && taskAlive(c0);
     teamBumpEpoch("CT", "проверка epochBound CT");

@@ -392,7 +392,7 @@
   {
    "file": "fight-state.js",
    "fn": "decideActionR",
-   "line": 119,
+   "line": 95,
    "props": [
     "x",
     "y",
@@ -434,7 +434,7 @@
   {
    "file": "move.js",
    "fn": "moveSpeedTick",
-   "line": 194,
+   "line": 184,
    "props": [
     "x",
     "y"
@@ -445,7 +445,7 @@
   {
    "file": "move.js",
    "fn": "moveSpeedTick",
-   "line": 195,
+   "line": 185,
    "props": [
     "tRole"
    ],
@@ -789,7 +789,7 @@
   {
    "file": "fight-state.js",
    "fn": "decideActionR",
-   "line": 93,
+   "line": 69,
    "props": [
     "bomb.carrier"
    ],
@@ -809,7 +809,7 @@
   {
    "file": "round.js",
    "fn": "checkRoundEnd",
-   "line": 180,
+   "line": 179,
    "props": [
     "bomb.site,x,y"
    ],
@@ -819,7 +819,7 @@
   {
    "file": "move.js",
    "fn": "moveWalkWhy",
-   "line": 88,
+   "line": 78,
    "props": [
     "bomb.carrier"
    ],

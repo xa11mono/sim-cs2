@@ -34,12 +34,12 @@ test("Блок 3.1: detourStart сохраняет уровень исходно
     for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
     var b = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
     var pt = walk({ x: SITES.A.x, y: SITES.A.y });
-    setPost(b, pt, GEO.A.ctEntry, true, "postplant:pro");
+    intentProposeTask(b, pt, GEO.A.ctEntry, true, "postplant:pro");
     var lvBefore = b._task ? b._task.lv : 0;
 
     detourStart(b, "hurt", "repos:hurt", 3.5);
     var detLv1 = b._detour ? b._detour.lv : 0;
-    setPost(b, pt, GEO.A.ctEntry, true, "repos:hurt");
+    intentProposeTask(b, pt, GEO.A.ctEntry, true, "repos:hurt");
     var taskLvAfterFirst = b._task ? b._task.lv : 0;
 
     // Повторное срабатывание отклонения, пока активна repos:hurt (уровень 6)
@@ -84,7 +84,7 @@ test("Блок 3.1: waitsAhead сохраняет гистерезис AHEAD_GAP
     if(!tgtPt) tgtPt = walk({ x: sp.x * 0.45 + S.x * 0.55, y: sp.y * 0.45 + S.y * 0.55 });
     moveSetX(b, tgtPt.x); moveSetY(b, tgtPt.y); if(tgtPt.z != null) navSetZ(b, tgtPt.z);
     b.baseX = tgtPt.x; b.baseY = tgtPt.y;
-    setPost(b, { x: b.x, y: b.y, z: b.z }, GEO.A.tEntry, true, "stageA:ahead");
+    intentProposeTask(b, { x: b.x, y: b.y, z: b.z }, GEO.A.tEntry, true, "stageA:ahead");
     var beforeTag = b.post ? b.post.tag : null;
     tBrain();
     var afterTag = b.post ? b.post.tag : null;
@@ -105,16 +105,16 @@ test("Блок 3.1: tSetSite очищает небоевые repos:*, tradeR и 
     b2._sawEnemy = false; b2._fc = null;
     b3._sawEnemy = false; b3._fc = null;
     b4._sawEnemy = true;  b4._fc = { ph: "engage" };
-    setPost(b1, { x: b1.x, y: b1.y, z: b1.z }, SITES.A, true, "repos:assist");
+    intentProposeTask(b1, { x: b1.x, y: b1.y, z: b1.z }, SITES.A, true, "repos:assist");
     taskKeep(b1, tick + 300, "assist");
-    setPost(b2, { x: SITES.A.x, y: SITES.A.y, z: visFloorAt(SITES.A.x, SITES.A.y) }, SITES.A, true, "tradeR");
-    setPost(b3, { x: SITES.A.x, y: SITES.A.y, z: visFloorAt(SITES.A.x, SITES.A.y) }, SITES.A, true, "contact:swing");
+    intentProposeTask(b2, { x: SITES.A.x, y: SITES.A.y, z: visFloorAt(SITES.A.x, SITES.A.y) }, SITES.A, true, "tradeR");
+    intentProposeTask(b3, { x: SITES.A.x, y: SITES.A.y, z: visFloorAt(SITES.A.x, SITES.A.y) }, SITES.A, true, "contact:swing");
     contactSetContact(b3, { x: SITES.A.x, y: SITES.A.y, id: "CT0", until: tick + 240, lock: true, born: tick, viaSmoke: true });
-    setPost(b4, { x: SITES.A.x, y: SITES.A.y, z: visFloorAt(SITES.A.x, SITES.A.y) }, SITES.A, true, "contact:swing");
-    tSetSite(teamTac.T, "B");
+    intentProposeTask(b4, { x: SITES.A.x, y: SITES.A.y, z: visFloorAt(SITES.A.x, SITES.A.y) }, SITES.A, true, "contact:swing");
+    intentProposeTeamPlan("T", "site", { tt: teamTac.T, site: "B" });
     return {
       epoch: teamTac.T.planEpoch,
-      b1Task: b1._task, b1Post: b1.post, b1Keep: b1._reposUntil,
+      b1Task: b1._task, b1Post: b1.post, b1Keep: taskKeepUntil(b1, "repos"),
       b2Task: b2._task, b2Post: b2.post,
       b3Task: b3._task, b3Post: b3.post, b3Lock: b3._contact ? b3._contact.lock : null,
       b4Tag: b4.post ? b4.post.tag : null, b4Epoch: b4._task ? b4._task.epoch : null
@@ -182,12 +182,12 @@ test("Блок 3.1: перебивание pickup detour задачей rotate (
     var gunPt = walk({ x: ct.x + 80, y: ct.y });
     groundWeapons.push({ key: "AK", x: gunPt.x, y: gunPt.y, z: ct.z, t: tick, from: "T0", ammo: 30 });
     teamIntel.CT.seenItems = teamIntel.CT.seenItems || [];
-    setPost(ct, { x: ct.x, y: ct.y, z: ct.z }, SITES.A, true, "fill");
+    intentProposeTask(ct, { x: ct.x, y: ct.y, z: ct.z }, SITES.A, true, "fill");
     detourStart(ct, "pickup", "pickup", 3);
-    setPost(ct, gunPt, null, true, "pickup");
+    intentProposeTask(ct, gunPt, null, true, "pickup");
     ct._pickGo = { x: gunPt.x, y: gunPt.y, round: roundNum };
     // Задача более высокого уровня rotate (lv=8) перебивает pickup detour (lv=5)
-    var rotRes = setPost(ct, SITES.A, SITES.A, true, "rotate");
+    var rotRes = intentProposeTask(ct, SITES.A, SITES.A, true, "rotate");
     var detourAfterRotate = ct._detour;
     var canPickWithoutDetour = taskCanSet(ct, "pickup");
 
@@ -199,7 +199,7 @@ test("Блок 3.1: перебивание pickup detour задачей rotate (
     var detourAfterCycle = ct._detour ? { kind: ct._detour.kind, lv: ct._detour.lv } : null;
     // И при повторном вызове ctBrain после weaponPickupTick на следующем тике rotate не перебивает pickup (8 <= 8)
     stepTick();
-    setPost(ct, SITES.A, SITES.A, true, "rotate");
+    intentProposeTask(ct, SITES.A, SITES.A, true, "rotate");
     var viols = DLOG.dec.violations.filter(function(v){ return v.bot === ct.id && v.type === "MULTI_TASK_WRITE_IN_TICK"; });
     return {
       rotOk: rotRes.ok,

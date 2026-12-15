@@ -1,4 +1,4 @@
-// [хозяева: movePath, movePathDo, movePathIdx, movePlace, moveRunWhy, moveSetFireExit, moveSetFireExitFire, moveSetStopWhy, moveSetX, moveSetY, moveSpeed, moveSpeedTick, moveWalk, moveWalkTick, moveWalkWhy] ======================= (v522) РЕЖИМ ДВИЖЕНИЯ — одно место: шагом / бегом / стоять =======================
+// [хозяева: movePathDo, movePathIdx, movePlace, moveRunWhy, moveSetFireExit, moveSetFireExitFire, moveSetStopWhy, moveSetX, moveSetY, moveSpeed, moveSpeedTick, moveWalk, moveWalkTick, moveWalkWhy] ======================= (v522) РЕЖИМ ДВИЖЕНИЯ — одно место: шагом / бегом / стоять =======================
 // Раньше эти решения были размазаны по stepTick одним условием из полутора десятков причин и цепочкой отмен после него.
 // Логика перенесена сюда БЕЗ изменений (тот же порядок проверок, отпечаток бит в бит) — но теперь у решения есть причина:
 //   bot._walkWhy — почему идёт шагом (null — не шагом), bot._runWhy — какая отмена сняла шаг (null — не снимала),
@@ -29,16 +29,6 @@ function moveWaitPop(b, until, key, why){
 function movePathDo(b, p, why, idx){
   if(DLOG && DLOG.on) moveTrace(b, p, why);
   b.path = p; b._moveWhy = why; if(idx !== undefined) b.pathIdx = idx;
-}
-// (Р3.2 ход ш.2) idx — и номер точки пути (было: movePath(…); b.pathIdx = 0 у вызывающих). Порядок записей прежний: путь, причина, номер
-function movePath(b, p, why, idx){
-  if(typeof intentProposeMove === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
-    return intentProposeMove(b, p, why, idx);
-  }
-  if(b && typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
-    intentShadowRecord(b, "move", String(why || "path"), (b._task && b._task.lv) ? b._task.lv : 2, "legacy:movePath", true, why);
-  }
-  return movePathDo(b, p, why, idx);
 }
 // (Р3.3, 27.11) след хода у хозяина: заявка (кто ставит путь и почему), исполнение (путь из N точек / снят), перезапись (чей путь заменён).
 // Только при включённом следе и только смена причины или пути; игру не меняет (DLOG вне состояния)
@@ -218,14 +208,14 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
         if(dq < bd){ bd = dq; best = {x:qx, y:qy}; }
       }
       moveSetFireExit(bot, best); moveSetFireExitFire(bot, burn);
-      if(best) movePath(bot, [[best.x, best.y, bot.z]], "fire-exit", 0);
+      if(best) intentProposeMove(bot, [[best.x, best.y, bot.z]], "fire-exit", 0);
     }
     // (v151) раньше путь наружу перебивали пост/бой каждый тик, а держащий угол
     // вообще не двигался — стоял в огне. Теперь, пока горит, путь только наружу
     if(bot._fireExit){
       intentReleaseFight(bot, "holdOff", "fire");
       var fw = bot.path && bot.path[bot.path.length-1];
-      if(!fw || DM.hypot(fw[0]-bot._fireExit.x, fw[1]-bot._fireExit.y) > 4) movePath(bot, [[bot._fireExit.x, bot._fireExit.y, bot.z]], "fire-exit", 0);
+      if(!fw || DM.hypot(fw[0]-bot._fireExit.x, fw[1]-bot._fireExit.y) > 4) intentProposeMove(bot, [[bot._fireExit.x, bot._fireExit.y, bot.z]], "fire-exit", 0);
       bot.walking = false; placeStance(bot, false, "fire-run");   // из огня — бегом, не шифтом
     }
     targetSpeed = SPEED * weaponSpeedMul(bot); why = "выбегает из огня";
@@ -336,7 +326,7 @@ function recoverPhysicalRoute(bot){
     if(climb.physical){
       navSetClimb(bot,climb);
       moveSetDetourTry(bot,null);
-      movePath(bot,path,"physical-step-up",idx);
+      intentProposeMove(bot,path,"physical-step-up",idx);
       return true;
     }
   }
@@ -398,7 +388,7 @@ function recoverPhysicalRoute(bot){
   }
   if(crouchPass && !bot.crouching) placeStance(bot, true, "crouch-pass");
   moveSetDetourTry(bot,{x:x,y:y,z:z,t:tick,n:sameSpot ? prevTry.n + 1 : 1});
-  movePath(bot,[candidate].concat(candidateOnward || []),"physical-detour",0);
+  intentProposeMove(bot,[candidate].concat(candidateOnward || []),"physical-detour",0);
   return true;
 }
 
@@ -700,7 +690,7 @@ function stepPhysicalClimb(bot, climb){
       var bcT = bot._badClimbs || navSetBadClimbs(bot, {});
       bcT[faT.id + ">" + climb.to.area] = tick + 8 * TICK_HZ;
     }
-    movePath(bot, [], "climb-missed", 0);
+    intentProposeMove(bot, [], "climb-missed", 0);
     return;
   }
   if(!next.onGround || run.age<=leg.runup) return;
@@ -738,7 +728,7 @@ function stepPhysicalClimb(bot, climb){
     var nextIdx = climb.fromIdx != null && bot.path && bot.pathIdx <= climb.fromIdx ? climb.fromIdx + 1 : bot.pathIdx;
     while(bot.path && nextIdx < bot.path.length && DM.hypot(bot.path[nextIdx][0]-climb.to.x,bot.path[nextIdx][1]-climb.to.y) < 16) nextIdx++;
     var restPath = bot.path && nextIdx < bot.path.length ? bot.path.slice(nextIdx) : [];
-    movePath(bot,restPath,"climb-landed",0);
+    intentProposeMove(bot,restPath,"climb-landed",0);
     landLook(bot);
   } else {
     var faM = climb.from && climb.from.x != null ? navAt(climb.from.x, climb.from.y, climb.from.z) : null;
@@ -746,7 +736,7 @@ function stepPhysicalClimb(bot, climb){
       var bcM = bot._badClimbs || navSetBadClimbs(bot, {});
       bcM[faM.id + ">" + climb.to.area] = tick + 8 * TICK_HZ;
     }
-    movePath(bot,[],"climb-missed",0);
+    intentProposeMove(bot,[],"climb-missed",0);
   }
 }
 

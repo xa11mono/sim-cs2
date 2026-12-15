@@ -37,15 +37,15 @@ test("Блок 7.2: taskYieldAndSet атомарно переводит зада
       DLOG.dec.on = true; DLOG.decReset();
       var b = bots.filter(function(o){ return o.team === "T" && o.alive; })[0];
       var pt = walk({ x: SITES.A.x, y: SITES.A.y });
-      setPost(b, pt, GEO.A.ctEntry, true, "plantspot");
+      intentProposeTask(b, pt, GEO.A.ctEntry, true, "plantspot");
       DLOG.decReset();
       var violsBefore = 0;
-      var rOk = taskYieldAndSet(b, { x: b.x, y: b.y, z: b.z }, SITES.A, true, "utilWait", { expectedTags: ["plantspot"] });
+      var rOk = intentProposeTask(b, { x: b.x, y: b.y, z: b.z }, SITES.A, true, "utilWait", Object.assign({}, { expectedTags: ["plantspot"] }, { yield: true }));
       var tagAfter = b.post ? b.post.tag : null;
       var violsAfter = DLOG.dec.violations.filter(function(v){ return v.bot === b.id && v.conflicting; }).length;
 
       // Откат при отказе setPost (pt=null) с fallbackClear=false должен полностью восстановить прошлый пост и задачу
-      var rFail = taskYieldAndSet(b, null, SITES.A, true, "bombWait", { expectedTags: ["utilWait"], fallbackClear: false });
+      var rFail = intentProposeTask(b, null, SITES.A, true, "bombWait", Object.assign({}, { expectedTags: ["utilWait"], fallbackClear: false }, { yield: true }));
       var tagReverted = b.post ? b.post.tag : null;
       var taskReverted = b._task ? b._task.tag : null;
       return { ok: rOk.ok, tagAfter, violsBefore, violsAfter, failOk: rFail.ok, tagReverted, taskReverted };
@@ -71,7 +71,7 @@ test("Блок 7.2: централизованная защита t0===tick (AUD
     // 1) При поставленной в этом тике задаче anchor (lv=1) новые low/mid задачи того же тика блокируются,
     // а lv>=10 (save) разрешается
     var ptCt = walk({ x: ct.x, y: ct.y });
-    setPost(ct, ptCt, SITES.A, true, "anchor");
+    intentProposeTask(ct, ptCt, SITES.A, true, "anchor");
     var allowPickupSameTick = taskCanSet(ct, "pickup");
     var allowRotateSameTick = taskCanSet(ct, "rotate");
     var allowSaveSameTick = taskCanSet(ct, "save");
@@ -79,14 +79,14 @@ test("Блок 7.2: централизованная защита t0===tick (AUD
     // 2) Активная перезарядка удерживает repos:rlcover от вытеснения retake (lv=8 < 10)
     ct._reloading = true;
     ct.reloadUntil = tick + 120;
-    setPost(ct, ptCt, SITES.A, true, "repos:rlcover");
+    intentProposeTask(ct, ptCt, SITES.A, true, "repos:rlcover");
     stepTick();
     var canRetakeWhileReload = taskCanSet(ct, "retake");
 
     // 3) lineup:exec не уступает fetch при наличии свободного тиммейта без nadeTask
     t._task = null; t.post = null;
     t.nadeTask = { type: "smoke", exec: true, comboId: "c1", from: { x: t.x, y: t.y, z: t.z }, x: SITES.A.x, y: SITES.A.y, here: true, until: tick + 400 };
-    setPost(t, { x: t.x, y: t.y, z: t.z }, SITES.A, true, "lineup:exec");
+    intentProposeTask(t, { x: t.x, y: t.y, z: t.z }, SITES.A, true, "lineup:exec");
     if(t._task) t._task.t0 = tick - 200;
     var allowFetchWhenMateFree = taskCanSet(t, "fetch");
 

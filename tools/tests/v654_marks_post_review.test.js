@@ -199,7 +199,7 @@ if (marksExist) {
       // 3) t=8488: сброс поста CT1 и перевыбор по ctSetupRole — больше не встаёт в Hole лицом в стену <56 px
       mkOpenSnap(__SM8488.snapshot);
       var ct1 = bots.find(function(b){ return b.id === "CT1"; });
-      clearPost(ct1); CT_SPOTS_RES.k = null;
+      intentReleaseTask(ct1); CT_SPOTS_RES.k = null;
       ctSetupRole(ct1, "roamer", teamTac.CT);
       var ct1Wall = 200;
       if(ct1.post && ct1.post.look){

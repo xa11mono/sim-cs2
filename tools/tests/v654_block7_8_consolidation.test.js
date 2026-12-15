@@ -40,17 +40,17 @@ test("7.8.1-1 (негативный): assignNade запрещает выдачу
     var target = { x: SITES.A.x, y: SITES.A.y, z: SITES.A.z || 0 };
 
     // 1. На задаче fetch (!from + bkey + skipTaskCheck + allowQueue + preempt)
-    setPost(b, target, null, false, "fetch");
-    var rFetch = assignNade(b, "smoke", target, "кросс", { bkey: "T.exec.cross.A", exec: true, skipTaskCheck: true, allowQueue: true, preempt: true });
+    intentProposeTask(b, target, null, false, "fetch");
+    var rFetch = intentProposeNade(b, "smoke", target, "кросс", { bkey: "T.exec.cross.A", exec: true, skipTaskCheck: true, allowQueue: true, preempt: true });
 
     // 2. На задаче plantspot
-    setPost(b, target, null, false, "plantspot");
-    var rPlant = assignNade(b, "flash", target, "под пик", { lineup: true, from: { x: b.x, y: b.y, z: b.z }, exec: true, skipTaskCheck: true });
+    intentProposeTask(b, target, null, false, "plantspot");
+    var rPlant = intentProposeNade(b, "flash", target, "под пик", { lineup: true, from: { x: b.x, y: b.y, z: b.z }, exec: true, skipTaskCheck: true });
 
     // 3. Во время b.planting = true
-    clearPost(b);
+    intentReleaseTask(b);
     b.planting = true;
-    var rPlanting = assignNade(b, "smoke", target, "смок", { bkey: "T.exec.smoke.A", exec: true });
+    var rPlanting = intentProposeNade(b, "smoke", target, "смок", { bkey: "T.exec.smoke.A", exec: true });
     b.planting = false;
 
     // 4. Задача fetchCover НЕ должна ошибочно попадать под noNadeTask
@@ -88,12 +88,12 @@ test("7.8.1-2 (негативный): setPost(fetch/plantspot) синхронн�
     var tgt2 = { x: SITES.B.x + 40, y: SITES.B.y, z: SITES.B.z || 0 };
 
     // Ставим первую гранату и вторую в очередь
-    var r1 = assignNade(b, "molly", tgt1, "тест очереди 1", { lineup: true, from: fromPt, exec: true, skipSelfWhy: true, skipRouteCheck: true });
-    var r2 = assignNade(b, "flash", tgt2, "тест очереди 2", { lineup: true, from: fromPt, exec: true, allowQueue: true, skipSelfWhy: true, skipRouteCheck: true });
+    var r1 = intentProposeNade(b, "molly", tgt1, "тест очереди 1", { lineup: true, from: fromPt, exec: true, skipSelfWhy: true, skipRouteCheck: true });
+    var r2 = intentProposeNade(b, "flash", tgt2, "тест очереди 2", { lineup: true, from: fromPt, exec: true, allowQueue: true, skipSelfWhy: true, skipRouteCheck: true });
     var hadTaskAndQ = !!(b.nadeTask && b.nadeQueue && b.nadeQueue.length === 1);
 
     // Переводим бота на plantspot даже когда он стоит точно в fromPt (ранее R22 держал конфликт 24 тика!)
-    var sp = setPost(b, tgt1, null, false, "plantspot");
+    var sp = intentProposeTask(b, tgt1, null, false, "plantspot");
     var syncCleared = !b.nadeTask && (!b.nadeQueue || b.nadeQueue.length === 0) && b.post && b.post.tag === "plantspot";
 
     // Следующие 5 тиков проверяем, что из очереди ничего не выскочило
@@ -138,14 +138,14 @@ test("7.8.1-3 (позитивный handoff): отмена nadeTask+nadeQueue п
     moveSetX(car, fromPt.x); moveSetY(car, fromPt.y); if (fromPt.z != null) navSetZ(car, fromPt.z);
     moveSetX(mate, fromPt.x - 16); moveSetY(mate, fromPt.y); if (fromPt.z != null) navSetZ(mate, fromPt.z);
     car._nplan = null; mate._nplan = null;
-    clearPost(car); clearPost(mate);
+    intentReleaseTask(car); intentReleaseTask(mate);
     var tgtSm = { x: gS.ctEntry.x, y: gS.ctEntry.y, z: gS.ctEntry.z || 0 };
     var tgtFl = { x: sPt.x, y: sPt.y, z: sPt.z || 0 };
-    var rMain = assignNade(car, "smoke", tgtSm, "тест handoff смока", {
+    var rMain = intentProposeNade(car, "smoke", tgtSm, "тест handoff смока", {
       lineup: true, from: fromPt, range: 4000, now: true, exec: true, npm: "exec", site: site,
       skipSelfWhy: true, skipRouteCheck: true
     });
-    var rQueued = assignNade(car, "flash", tgtFl, "тест handoff очереди флешки", {
+    var rQueued = intentProposeNade(car, "flash", tgtFl, "тест handoff очереди флешки", {
       lineup: true, from: fromPt, range: 4000, now: true, exec: true, comboId: "test_handoff_combo",
       npm: "exec", site: site, allowQueue: true, skipSelfWhy: true, skipRouteCheck: true
     });
@@ -157,7 +157,7 @@ test("7.8.1-3 (позитивный handoff): отмена nadeTask+nadeQueue п
     var idBefore2 = itBefore2 ? itBefore2.id : null;
 
     // Носитель получает plantspot -> nadeTask и nadeQueue синхронно отменяются, EXU получает goneWhy, exuTick переназначает оба слота!
-    setPost(car, sPt, null, false, "plantspot");
+    intentProposeTask(car, sPt, null, false, "plantspot");
     var clearedCar = !car.nadeTask && (!car.nadeQueue || car.nadeQueue.length === 0);
     exuTick(tt);
     var itAfter = idBefore != null ? exuCur().items[idBefore] : null;
@@ -203,11 +203,11 @@ test("7.8.2-1: execReconcileSameSiteTactic сохраняет EXU/очередь
     ts[1].nades = { smoke: 1, flash: 1, he: 0, molly: 1, inc: 0 };
     moveSetX(ts[0], fromPt.x); moveSetY(ts[0], fromPt.y); if (fromPt.z != null) navSetZ(ts[0], fromPt.z);
     moveSetX(ts[1], fromPt.x - 16); moveSetY(ts[1], fromPt.y); if (fromPt.z != null) navSetZ(ts[1], fromPt.z);
-    clearPost(ts[0]); clearPost(ts[1]);
-    var r1 = assignNade(ts[0], "smoke", { x: gS.ctEntry.x, y: gS.ctEntry.y, z: gS.ctEntry.z || 0 }, "тест same-site 1", {
+    intentReleaseTask(ts[0]); intentReleaseTask(ts[1]);
+    var r1 = intentProposeNade(ts[0], "smoke", { x: gS.ctEntry.x, y: gS.ctEntry.y, z: gS.ctEntry.z || 0 }, "тест same-site 1", {
       lineup: true, from: fromPt, range: 4000, now: true, exec: true, npm: "exec", site: site, comboId: "ss_c1", skipSelfWhy: true, skipRouteCheck: true
     });
-    var r2 = assignNade(ts[1], "molly", { x: sPt.x, y: sPt.y, z: sPt.z || 0 }, "тест same-site 2", {
+    var r2 = intentProposeNade(ts[1], "molly", { x: sPt.x, y: sPt.y, z: sPt.z || 0 }, "тест same-site 2", {
       lineup: true, from: fromPt, range: 4000, now: true, exec: true, npm: "exec", site: site, comboId: "ss_c1", skipSelfWhy: true, skipRouteCheck: true
     });
     exuTick(tt);

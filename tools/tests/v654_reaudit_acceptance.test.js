@@ -263,7 +263,7 @@ test("V654 Re-audit 6 (Отметки 2 и 6): 3D smokeEdge поверх дым�
       var px = zonePoint("Palace") || zonePoint("A Main") || SITES.A;
       var pBack = zonePoint("Palace Entry") || zonePoint("T Ramp") || zonePoint("T Spawn") || { x: px.x + 250, y: px.y };
       tb0.x = px.x; tb0.y = px.y; tb0.z = nz(px.x, px.y);
-      setPost(tb0, { x: tb0.x, y: tb0.y, look: Math.atan2(SITES.A.y - tb0.y, SITES.A.x - tb0.x), tag: "probePairA:test" });
+      intentProposeTask(tb0, { x: tb0.x, y: tb0.y, look: Math.atan2(SITES.A.y - tb0.y, SITES.A.x - tb0.x), tag: "probePairA:test" });
       tb1.x = (px.x + pBack.x) / 2; tb1.y = (px.y + pBack.y) / 2; tb1.z = nz(tb1.x, tb1.y);
       var zb = bzOf(tb0.x, tb0.y), jRear = bzOf(pBack.x, pBack.y);
       var rearBlocked = (zb >= 0 && jRear >= 0) ? isRearZone("T", zb, jRear, tb0) : true;
@@ -431,7 +431,7 @@ test("V654 Re-audit 9 (Шаг 5): анти-пинг-понг setup, защита
       var weakBlocked = tRecallGate(teamTac.T, alt, "перекол IGL", "слабая ротация", null, 1.7);
       // 2) Сильный подтверждённый триггер (gain=2.6) проходит
       var strongOk = tRecallGate(teamTac.T, alt, "перекол", "подтверждено пуст", null, 2.6);
-      tSetSite(teamTac.T, alt);
+      intentProposeTeamPlan("T", "site", { tt: teamTac.T, site: alt });
       // 3) Второй неэкстренный перекол в setup блокируется против пинг-понга
       teamTac.T.phase = "setup";
       var back = teamTac.T.site === "A" ? "B" : "A";

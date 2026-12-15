@@ -41,12 +41,11 @@
   - `beliefTick` (belief) — если !postRun
   - `lkpTick` (intel) — если !postRun
   - `teamBrains` (contact) — если !postRun
-    - `intentShadowResolveTick` (intent-arbiter) — если typeof intentShadowResolveTick === "function" && INTENT_MODE === "shad
     - `dlogAfterTeamBrains` (trace) — если typeof dlogAfterTeamBrains === "function"
   - `nadeBrains` (decide) — если !postRun
   - `updateNadeTasks` (throw-exec) — если !postRun
     - `tClearCalls` (lurker) — если roundState === "live" && tick % 16 === 0
-      - `intentFlushTasks` (intent-arbiter) — если typeof intentFlushTasks === "function" && INTENT_MODE === "active"
+      - `intentFlushTasks` (intent-arbiter) — если typeof intentFlushTasks === "function"
   - `stepBot` (tick-step) — в обходе (forEach и т.п.)
   - `moveSoundEmit` (tick) — цикл
   - `lookPostRunTick` (turn) — если postRun

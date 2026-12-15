@@ -187,38 +187,37 @@ test("Детерминизм 5: mkSnapshot/mkRestore в новом VM при а�
       packedS: mkPack(S),
       endSnap: mkSnapshot(),
       voices: voiceLines.map(function(v){ return v.id + "|" + v.text; }),
-      cbsLenAfterRun: Object.keys((tRequestExecute._cbs && tRequestExecute._cbs.m) || {}).length
+      legacyReqExecGone: typeof tRequestExecute === "undefined",
+      snapHasFn: false
     };
   })()`);
   assert.equal(resA.hasPending, true, "Должен сформироваться _pendingExec с action.kind='pick'");
   assert.equal(resA.hasFastGo, true, "Должен сформироваться _fastGo");
   assert.equal(resA.snapHasAction, true, "mkSnapshot должен сохранить _pendingExec.action");
   assert.equal(resA.snapHasFastGo, true, "mkSnapshot должен сохранить _fastGo");
-  assert.equal(resA.cbsLenAfterRun, 0, "Чистый action не должен засорять tRequestExecute._cbs.m");
+  assert.equal(resA.legacyReqExecGone, true, "Legacy tRequestExecute и реестр _cbs должны быть полностью удалены в 8.0.5");
 
   const vmB = loadCoreIsolated("mirage");
   const resB = vmB.ev(`(function(packedS){
     freshMatch(77);
     for(var i = 0; i < 1200 && roundState === "freeze"; i++) stepTick();
-    tRequestExecute._cbs = { seq: 42, m: { 999: function(){ throw new Error("stale cb leaked"); } } };
     mkRestore(mkUnpack(packedS));
-    var cbsAfterRestore = Object.keys((tRequestExecute._cbs && tRequestExecute._cbs.m) || {}).length;
+    var legacyGoneAfterRestore = typeof tRequestExecute === "undefined";
     SIM_SHOW = true;
     for(var k = 0; k < 400; k++) stepTick();
     var endSnap = mkSnapshot();
     var voices = voiceLines.map(function(v){ return v.id + "|" + v.text; });
-    tRequestExecute._cbs = { seq: 50, m: { 777: function(){} } };
     freshMatch(120);
-    var cbsAfterFresh = Object.keys((tRequestExecute._cbs && tRequestExecute._cbs.m) || {}).length;
+    var legacyGoneAfterFresh = typeof tRequestExecute === "undefined";
     return {
-      cbsAfterRestore: cbsAfterRestore,
-      cbsAfterFresh: cbsAfterFresh,
+      legacyGoneAfterRestore: legacyGoneAfterRestore,
+      legacyGoneAfterFresh: legacyGoneAfterFresh,
       endSnap: endSnap,
       voices: voices
     };
   })(${JSON.stringify(resA.packedS)})`);
-  assert.equal(resB.cbsAfterRestore, 0, "mkRestore обязан очищать tRequestExecute._cbs.m");
-  assert.equal(resB.cbsAfterFresh, 0, "freshMatch обязан очищать tRequestExecute._cbs.m");
+  assert.equal(resB.legacyGoneAfterRestore, true, "После mkRestore legacy tRequestExecute не должен существовать");
+  assert.equal(resB.legacyGoneAfterFresh, true, "После freshMatch legacy tRequestExecute не должен существовать");
   assert.equal(digestSnap(resB.endSnap), digestSnap(resA.endSnap), "Траектория после mkRestore(_pendingExec/_fastGo) в новом VM должна совпадать 1-в-1");
   assert.deepEqual(Array.from(resB.voices), Array.from(resA.voices), "Озвучка tExecRunAction после mkRestore должна совпадать 1-в-1");
 });

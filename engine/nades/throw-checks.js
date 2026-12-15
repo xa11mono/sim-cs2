@@ -328,23 +328,6 @@ function nadeOwnerOk(F){
   if(F.cid !== undefined) return !!(o._contact && tick < o._contact.until && (F.cid == null || o._contact.id === F.cid));
   return !!(o.post && o.post.tag === F.tag);
 }
-// (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
-// (Р3.2, канал «гранаты», шаг 1) хозяин заказа гранаты отвечает результатом {ok, why — причина отказа: нет гранаты, не по плану гранат,
-// не долетит, занят гранатой, точку уже закрывает дым, своя туда уже летит / заказана}; assignNade — прежний да / нет (переходник);
-// NADE_FAIL — как было (текст: exec-sync goneWhy); код NADE_FC — throwNadeDo (_tnMiss)
-// (Р3.2 гранаты ш.2, Р-7, 26.11) заказ гранаты — ответ хозяина целиком: {ok, why} (было: да / нет, полный ответ — у assignNadeR)
-function assignNade(b, type, target, why, opts){
-  if(typeof intentProposeNade === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
-    return intentProposeNade(b, type, target, why, opts);
-  }
-  var R = assignNadeDo.apply(this, arguments), r = R.ok;
-  if(b && typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
-    var prN = (b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)) ? 8 : 4;
-    intentShadowRecord(b, "nade", String(type), prN, "legacy:assignNade", !!r, R.why);
-  }
-  if(b) dlog(b, "граната", (r ? "заказ " : "отказ в заказе ") + type + " — " + (why || "") + (r ? "" : (b.nadeTask ? " (занят: " + b.nadeTask.type + " — " + b.nadeTask.why + ")" : "")));
-  return R;
-}
 // задание на гранату выполняется, как только точка видна и в пределах броска
 function nadeQueueNext(b){
   // (v355) следующая граната из очереди того же бойца: с той же точки броска, срок 6 с (проектное число)

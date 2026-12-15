@@ -120,7 +120,6 @@ function coreMatchReset(keepProfile){
   clearzReset(); LAST_CLEAR = {CT:{}, T:{}}; POSCLR = {CT:{}, T:{}};
   if(typeof beliefReset === "function") beliefReset();
   if(typeof lkpReset === "function") lkpReset();
-  if(typeof tRequestExecute === "function" && tRequestExecute._cbs) delete tRequestExecute._cbs;
   clutchInfo = null;
   nadeReactReset(); awpSmokeCd = {CT:0, T:0};
   if(typeof exuRoundReset === "function") exuRoundReset();
@@ -237,7 +236,7 @@ function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
     fightSetFc(b, null);
     placeResetTask(b);
     placeResetPost(b);
-    if(typeof routeDrop === "function") intentDropRoute(b, true);
+    if(typeof intentDropRoute === "function") intentDropRoute(b, true);
     taskSetAtPost(b, false);
     bombActReset(b);
     intentCancelNade(b, "endround");
@@ -267,7 +266,6 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
   voiceLines = []; VOICE_DIRTY = true;   // (v264) войс — только этого раунда
   if(typeof MAP !== "undefined" && MAP){ delete MAP._steerMem; delete MAP._pickClaims; delete MAP._climbPlanCache; }
   if(typeof intentResetRound === "function") intentResetRound();
-  if(typeof tRequestExecute === "function" && tRequestExecute._cbs) delete tRequestExecute._cbs;
   roundNum++;
   if(sideSwapNow(roundNum)) swapSides();
   if(roundResetsGear(roundNum)){   // вторая половина / половина овертайма: деньги и оружие с нуля

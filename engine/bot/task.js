@@ -1,4 +1,4 @@
-// [хозяева: clearPost, clearPostDo, clearPostSoft, detourOk, placeResetPost, placeStance, routeDrop, routeDropDo, routeTick, setPost, setPostDo, startRoute, startRouteDo, taskAdoptEpoch, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, taskYieldAndSet, taskYieldRevert, taskYieldSoft, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
+// [хозяева: clearPostDo, clearPostSoft, detourOk, placeResetPost, placeStance, routeDropDo, routeTick, setPostDo, startRouteDo, taskAdoptEpoch, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, taskYieldRevert, taskYieldSoft, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
 // Когда у бота в патруле есть пост — он идёт к нему, а дойдя (hold) стоит и
 // смотрит в look. Бой (engage/hold/retreat) по-прежнему перебивает всё.
 // ---- маршруты по названиям зон ----
@@ -80,7 +80,6 @@ function startRouteDo(b, names, key){
   b._route = {key:key, zones:zones, pts:zones.map(function(Z){ return Z.c; }), idx:bi, t0:tick, names:names};
   routeSetAim(b, b._route);
 }
-function startRoute(b, names, key){ return startRouteDo(b, names, key); }
 function routeTick(){
   bots.forEach(function(b){
     var R = b._route; if(!R) return;
@@ -94,9 +93,7 @@ function routeTick(){
       var W = R.want; b._routeDone = R.key+"|"+roundNum; b._route = null;
       if(b._task && b._task.lv === 2) b._task = null;   // маршрут пройден — его задача кончилась, пост роли ставится сразу
       if(W){
-        var rW = (typeof intentProposeTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active")
-          ? intentProposeTask(b, W[0], W[1], W[2], W[3], { spreadIdx: W[4], source: "nav" })
-          : setPost(b, W[0], W[1], W[2], W[3], W[4]);
+        var rW = intentProposeTask(b, W[0], W[1], W[2], W[3], { spreadIdx: W[4], source: "nav" });
         if(!rW.ok && rW.why === "нет пути") b._routeDone = null;
       }
     }
@@ -303,18 +300,9 @@ function taskLocksTick(b){
 function routeDropDo(b, done){
   if(done === "пройден"){ if(b._route) b._routeDone = b._route.key + "|" + roundNum; b._route = null; return; }
   b._route = null; if(done) b._routeDone = null; }
-function routeDrop(b, done){ return routeDropDo(b, done); }
 function taskKeep(b, until, why){
   if(typeof intentConstraintSet === "function") intentConstraintSet(b, "reposHold", until, why ? { why: String(why) } : null);
   b._keepWhy = why;
-}
-function setPostRenew(b, why, pt, look, hold, tag){
-  if(typeof intentProposeTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
-    return intentProposeTask(b, pt, look, hold, tag, { renew: true, renewWhy: why });
-  }
-  var kU = typeof intentConstraintUntil === "function" ? intentConstraintUntil(b, "reposHold") : 0;
-  taskKeep(b, 0, why);   // _keepWhy — поле показа, ядро его не читает
-  var R = setPost(b, pt, look, hold, tag); if(!R.ok) taskKeep(b, kU, why + ": отказ — срок прежней задачи"); return R;
 }
 function taskTagB(tag){ tag = String(tag); var r = /^repos:\w+/.exec(tag); return r ? r[0] : tag.replace(/[:|].*$/, ""); }
 function taskLevel(tag){ tag = String(tag || ""); for(var i=0;i<TASK_LEVEL.length;i++) if(TASK_LEVEL[i].re.test(tag)) return TASK_LEVEL[i].lv; return 1; }
@@ -593,7 +581,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   if(b.post && b.post.id === id && !(ownL && bots.some(function(o){ return o !== b && o.alive && o.team === b.team && o.id < b.id && o.post && DM.hypot(o.post.x-b.post.x, o.post.y-b.post.y) < SPOT_PERSONAL; })) && !(exact && !strictPin && exactStack(b.post.x, b.post.y, b.post.z, true))){
     b.post.look = look || null;
     if(ownL && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
-    if(taskProp(tag, "noNadeTask") && (b.nadeTask || (b.nadeQueue && b.nadeQueue.length)) && typeof nadeCancel === "function"){
+    if(taskProp(tag, "noNadeTask") && (b.nadeTask || (b.nadeQueue && b.nadeQueue.length)) && typeof intentCancelNade === "function"){
       intentCancelNade(b, "перебито задачей " + tag);
     }
     return {ok: true, why: "тот же пост: новый взгляд", lv: lv};
@@ -676,13 +664,11 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   if(hold && taskProp(tag, "ownLine") && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
   taskSetAtPost(b, false);
   if(b.state === "patrol"){ intentProposeMove(b, [], "post", 0); }
-  if(taskProp(tag, "noNadeTask") && (b.nadeTask || (b.nadeQueue && b.nadeQueue.length)) && typeof nadeCancel === "function"){
+  if(taskProp(tag, "noNadeTask") && (b.nadeTask || (b.nadeQueue && b.nadeQueue.length)) && typeof intentCancelNade === "function"){
     intentCancelNade(b, "перебито задачей " + tag);
   }
   return {ok: true, why: "поставлен", lv: lv};
 }
-// (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
-// (владелец 18.11 м1 р2: «опять не дошёл до пробы»; «чинить механику целиком») срок задачи «дойти и сделать» — одно место: от расчётного прихода
 // (путь по навмешу / скорость по режиму: шагом — WALK_SPEED_FRAC), а не от выдачи. Было: у пробы T — так (Г3, 04.11), у пробы CT (8 с от выдачи)
 // и выхода на контакт — нет: на полпути задача истекала
 // (владелец 18.11: «пробы не надо отменять за какое-то время») идёт ли бот к точке задачи: за последние TASK_STUCK_SEC с путь до неё стал короче
@@ -696,29 +682,6 @@ function taskWalkOn(b, pt, R){
 }
 function taskDeadline(b, pt, holdSec, walking){
   return tick + Math.ceil(evalTravel(b, pt, {mode: walking ? "walk" : "run", padSec: holdSec}).ticks);
-}
-// (Р3.2, канал «место», шаг 1) хозяин места отвечает результатом: {ok, why — почему так (отказ арбитра, маршрут, тот же пост, поставлен),
-// lv — уровень задачи}; setPost — прежний ответ да / нет для всех старых вызовов (переходник до конца этапа); события setPost — как были
-// (Р3.2 место ш.3, Р-7, 26.11) заявка на место — ответ хозяина целиком: {ok, why, lv} (было: да / нет, полный ответ — у setPostR)
-function setPost(b, pt, look, hold, tag, spreadIdx){
-  if(typeof intentProposeTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
-    return intentProposeTask(b, pt, look, hold, tag, spreadIdx);
-  }
-  var _ev = simEvIn("setPost", arguments);
-  var was = b && b.post ? b.post.tag : null, R = b ? setPostDo.apply(this, arguments) : {ok: setPostDo.apply(this, arguments), why: "нет бота"}, r = R.ok;
-  if(!b){ simEvOut(_ev, r); return R; }
-  var cur = b._task ? " (уровень " + b._task.lv + ")" : "";
-  var actualTag = b.post ? b.post.tag : tag;
-  if(r && actualTag !== was) dlog(b, "место", "задача «" + actualTag + "»" + cur + (was ? " вместо «" + was + "»" : "") + " — " + (pt ? calloutName(pt.x, pt.y) : "без точки"));
-  else if(!r){ var busy = String(b._task ? b._task.tag : (b.post && b.post.tag));
-    dlog(b, "место", "отказ «" + tag + "»: занят «" + busy + "»" + cur, undefined, /^[^»]+$/.test(String(tag)) && /^[^»]+$/.test(busy) ? {ask: String(tag), busy: busy} : null); }
-  // (Р3.3) ответ арбитра на заявку — отдельный ключ следа (_dlogA): тексты _dlog читает счёт ошибок движения (problem-watch), их не трогать
-  if(!r || actualTag !== was) dlog(b, "арбитр", "заявка «" + tag + "» ур. " + R.lv + ": " + (r ? "да" : "нет") + " — " + (R.why || "?"), "_dlogA");
-  if(typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
-    intentShadowRecord(b, "task", String(tag), R.lv != null ? R.lv : 1, "legacy:setPost", !!r, R.why);
-  }
-  if(DLOG.dec && DLOG.dec.on && DLOG.decTask) DLOG.decTask(b, was, tag, R, "setPost");
-  simEvOut(_ev, r); simEvOut(simEvIn("setPostResult", [b,tag,R])); return R;
 }
 // (5) после временной задачи (ответ владельца 04.11, `docs/tasks/OWNER_ANSWERS_2026-11-04.md`): не «вернуться на пост», а оценить. Ушёл
 // по бою (контакт, перестановка в бою — уровни 9 и 6), задача кончилась, роль зовёт на пост: если враг, известный команде (за SITE_SEEN_SEC),
@@ -756,36 +719,6 @@ function taskYieldRevert(b, prevTask, prevPost, prevRepos, prevDetour){
   b.post = prevPost;
   taskKeep(b, prevRepos || 0, "yield-revert");
   taskSetDetour(b, prevDetour);
-}
-// (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
-function clearPost(b){
-  if(typeof intentReleaseTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
-    return intentReleaseTask(b, "clearPost");
-  }
-  var wasTag = b && b.post ? b.post.tag : null;
-  if(wasTag) dlog(b, "место", "снята задача «" + wasTag + "»");
-  var out = clearPostDo.apply(this, arguments);
-  if(b && DLOG.dec && DLOG.dec.on && DLOG.decTask) DLOG.decTask(b, wasTag, null, {ok: !!wasTag, why: "clearPost"}, "clearPost");
-  return out;
-}
-// (Блок 7.2, AUD-010) атомарная уступка/замена текущей задачи без вызова clearPost -> setPost и без двойной записи в DLOG.decTask
-function taskYieldAndSet(b, pt, look, hold, tag, opts){
-  opts = opts || {};
-  if(typeof intentProposeTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
-    return intentProposeTask(b, pt, look, hold, tag, Object.assign({}, opts, { yield: true }));
-  }
-  if(!b) return {ok: false, why: "нет бота", lv: taskLevel(tag)};
-  var prevTag = (b._task && b._task.tag) || (b.post && b.post.tag) || null;
-  var allowYield = !opts.expectedTags || !prevTag || opts.expectedTags.indexOf(prevTag) >= 0;
-  if(!allowYield) return setPost(b, pt, look, hold, tag, opts.spreadIdx);
-  var prevTask = b._task, prevPost = b.post, prevRepos = typeof intentConstraintUntil === "function" ? intentConstraintUntil(b, "reposHold") : 0, prevDetour = b._detour;
-  taskYieldSoft(b, opts.resetKeep ? ("yield:" + String(tag)) : null);
-  var R = setPost(b, pt, look, hold, tag, opts.spreadIdx);
-  if(!R || !R.ok){
-    taskYieldRevert(b, prevTask, prevPost, prevRepos, prevDetour);
-    if(opts.fallbackClear) clearPost(b);
-  }
-  return R;
 }
 // (15.11, перестройка, фаза 3 — канал места, шаг 1) поля места — post, _task и стойка crouching (владелец 15.11: присед — место) — пишет
 // только этот файл; остальные — через интерфейс: стойка placeStance(b, сидеть?, причина) (бой — присед в очереди, ход — встать из огня,
