@@ -1,8 +1,19 @@
 # HANDOFF — SIM-CS2 (`v654-team-intel-v6`)
 
 Дата обновления: 2026-12-15.
-Текущий этап: **Блок 7.8 (`7.8.1–7.8.4`) выполнен программно** (`bd4d893` + `8e90ad0`, `v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`); **ручная визуальная приёмка владельца ОТКРЫТА**; подготовлен read-only проект `rebuild/v654-audit/match100/STAGE8_0_ARCHITECTURE_PLAN.md`.
+Текущий этап: **Блок 7.8 (`7.8.1–7.8.4`) выполнен программно** (`bd4d893` + `8e90ad0`, `v654-team-intel-v6`, база сравнения Блока 7.5.1 — `491beae` / `d010bc7`); **ручная визуальная приёмка владельца ОТКРЫТА**; подготовлен read-only аудит и детальный план Этапа 8.0 (`rebuild/v654-audit/match100/STAGE8_0_READONLY_AUDIT.md`, поверх черновика `STAGE8_0_ARCHITECTURE_PLAN.md`).
 Единый манифест сборок: `MK_BUILD_SHA = 01eb5033fb0d1b8ee8f05133d4eda021e80f0f3a739a60d94c29fe8edc746a30`, `MK_DMATH_SHA = 4025a551a93a16cabfcaf647d52ee878635c4fe2aec23f808560760fffd572f4` (`build_manifest.py --check --save-audit`: `ok`, 7/7 артефактов).
+
+### 0.1. Read-only аудит готовности к Этапу 8.0 (выполнен поверх `fc50399` / сборки `8e90ad0`)
+- Документ: `rebuild/v654-audit/match100/STAGE8_0_READONLY_AUDIT.md` (без изменений кода и артефактов).
+- Подтверждено: `build_manifest.py --check` (`ok`, 7/7 артефактов совпадают с финальной сборкой `8e90ad0`), закрыт вопрос Блока 7.7 по `Ancient #120` на 120 000 тиков (`ppCache ON vs OFF` на `8e90ad0`: `3317/162/3155`, `exactParity: true`), локализованы все 4 `KNOWN_FAIL` (`REG-001`, `REG-004`, `REG-006`, `REG-013B`).
+- Следующая точка продолжения: (1) ручная визуальная приёмка Блока 7.8 владельцем -> (2) утверждение плана `STAGE8_0_READONLY_AUDIT.md` и запуск `8.0.0` (контракты, закрытие слепых зон `truth_reads.js`, shadow-подготовка).
+
+### 0.2. Ход реализации Этапа 8.0 (база отката `baseline/block7_8-fc50399`, ветка `backup/block7_8-fc50399`)
+- **Этап 8.0.0 ВЫПОЛНЕН** (подробности в `rebuild/v654-audit/stage8_0/STAGE8_0_0_REPORT.md`):
+  - Добавлен модуль контрактов `engine/bot/intent-arbiter.js` (`INTENT_MODE = "off"`), сбросы `intentResetMatch`/`intentResetRound` в `engine/match/round.js`, расширен `tools/rebuild/truth_reads.js` (76 мест, `новых 0`, `истина 0`), создан набор тестов `tools/dev/test_stage8_0.js` и перепись писателей `tools/dev/stage8_writer_census.js`.
+  - Проверки `8.0.0`: `fpdiff = 0` против `BASE_FC50399_FP.json`; мультиид-детерминизм (seeds `19, 42, 77, 100, 120` × Mirage/Ancient): `ok`; `snap_check --open=1` Mirage/Ancient: `same: true, first_diff: null`; `build_manifest.py --check`: `ok` (`MK_BUILD_SHA = 85c3202acc...`); `reg_runner`: без регрессий (`MULTI_TASK_WRITE_CONFLICTING=0`, `MULTI_TASK_WRITE_SEQUENTIAL=183`, `taskOscABA=15`, `ownersLocksCount=10`, `setPost=136/24`).
+  - Следующий шаг: **Этап `8.0.1`** — `INTENT_MODE = "shadow"` и shadow-mode resolver с `fpdiff = 0`. Визуальная проверка 7.8 владельца ОСТАЁТСЯ ОТКРЫТОЙ (откат: `git checkout baseline/block7_8-fc50399`).
 
 ## 0. Текущий чекпоинт (Блок 7.8.4 ПРИНЯТ ТЕХНИЧЕСКИ → ОЖИДАЕТ ВИЗУАЛЬНОЙ ПРИЁМКИ ВЛАДЕЛЬЦА)
 

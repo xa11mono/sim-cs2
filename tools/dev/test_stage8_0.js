@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+"use strict";
+/**
+ * Автотесты Этапа 8.0.0+:
+ *  1) Контракты и отрицательные тесты IntentProposal (intentMake, intentCompat, constraints, порядок)
+ *  2) Тест snapshot/restore при активных _pendingExec и _fastGo + проверка сериализуемости INTENT_STATE
+ *  3) Тест обработки отказа fetchCover на Mirage и Ancient (brain-t.js:567) + аудит 37 мест unread_classified
+ */
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+const { load } = require("../node/core_run.js");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+
+function assertContractTests(mapName) {
+  const ev = load(path.join(ROOT, "dist", `core-${mapName}.js`));
+  const res = JSON.parse(ev(`(function(){
+    freshMatch(120);
+    for(var i = 0; i < 64; i++) stepTick();
+
+    var badCases = [
+      ["bad_channel", intentMake({ channel: "unknown", botId: "T0", source: "igl", kind: "k", priority: 5 })],
+      ["no_botId", intentMake({ channel: "task", source: "igl", kind: "k", priority: 5 })],
+      ["no_kind", intentMake({ channel: "task", botId: "T0", source: "igl", priority: 5 })],
+      ["bad_prio", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: NaN })],
+      ["closure_payload", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: 5, payload: { cb: function(){} } })],
+      ["closure_evidence", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: 5, evidence: { f: function(){} } })],
+      ["closure_reject", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: 5, rejectAction: { kind: "x", fn: function(){} } })],
+      ["expired_ttl", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: 5, ttl: 0 })],
+      ["expired_tick", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: 5, expiresTick: tick - 1 })],
+      ["stale_round", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: 5, round: roundNum + 1 })],
+      ["stale_epoch", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: 5, epoch: (teamTac.T.planEpoch || 1) + 99 })],
+      ["bad_constraint", intentMake({ channel: "task", botId: "T0", source: "igl", kind: "k", priority: 5, constraints: ["nonexistent_lock"] })]
+    ];
+    for(var bi = 0; bi < badCases.length; bi++){
+      if(badCases[bi][1].ok) return JSON.stringify({ ok: false, step: badCases[bi][0], got: badCases[bi][1] });
+    }
+
+    // Совместимость каналов и ограничений
+    var pTask = intentMake({ id: "t1", channel: "task", botId: "T0", source: "bomb", kind: "fetch", priority: 8, constraints: ["noNadeTask"] }).proposal;
+    var pNade = intentMake({ id: "n1", channel: "nade", botId: "T0", source: "exu", kind: "exec_smoke", priority: 8 }).proposal;
+    var pMove = intentMake({ id: "m1", channel: "move", botId: "T0", source: "nav", kind: "run", priority: 3 }).proposal;
+    var pOther = intentMake({ id: "t2", channel: "task", botId: "T1", source: "bomb", kind: "fetchCover", priority: 5 }).proposal;
+    if(intentCompat(pTask, pNade).ok) return JSON.stringify({ ok: false, step: "noNadeTask_must_block" });
+    if(!intentCompat(pTask, pMove).ok) return JSON.stringify({ ok: false, step: "task_move_must_compat" });
+    if(!intentCompat(pTask, pOther).ok) return JSON.stringify({ ok: false, step: "diff_bots_must_compat" });
+    if(intentCompat(pTask, intentMake({ id: "t1b", channel: "task", botId: "T0", source: "assist", kind: "ambush", priority: 6 }).proposal).ok){
+      return JSON.stringify({ ok: false, step: "same_channel_must_conflict" });
+    }
+
+    // Инвариантность порядка поступления (все 6 перестановок 3 предложений)
+    var a = intentMake({ id: "p_igl", channel: "task", botId: "T0", source: "igl", kind: "stage", priority: 8, subScore: 0.4 }).proposal;
+    var b = intentMake({ id: "p_exu", channel: "task", botId: "T0", source: "exu", kind: "lineup:exec", priority: 8, subScore: 0.4 }).proposal;
+    var c = intentMake({ id: "p_low", channel: "task", botId: "T0", source: "assist", kind: "ambush", priority: 6, subScore: 0.9 }).proposal;
+    var perms = [[a,b,c],[a,c,b],[b,a,c],[b,c,a],[c,a,b],[c,b,a]];
+    var winners = [];
+    for(var pi = 0; pi < perms.length; pi++){
+      var r = intentResolveChannel("T0", "task", { proposals: perms[pi] });
+      if(!r.ok || !r.winner) return JSON.stringify({ ok: false, step: "resolve_perm_" + pi });
+      winners.push(r.winner.id);
+    }
+    if(winners.some(function(id){ return id !== "p_igl"; })){
+      return JSON.stringify({ ok: false, step: "order_invariance", winners: winners });
+    }
+
+    // Ограничения (будущая замена _locks)
+    var addC = intentConstraintAdd("T0", "avoidPeek", tick + 32, { site: "A" });
+    if(!addC.ok || !intentConstraintHas("T0", "avoidPeek", tick)) return JSON.stringify({ ok: false, step: "constraint_add_has" });
+    if(intentConstraintHas("T0", "avoidPeek", tick + 32)) return JSON.stringify({ ok: false, step: "constraint_expire" });
+    var ser = JSON.stringify(intentDiagnostics());
+    if(!ser || typeof ser !== "string") return JSON.stringify({ ok: false, step: "diag_serialize" });
+
+    return JSON.stringify({ ok: true, checkedBad: badCases.length, winners: winners });
+  })()`));
+  assert.strictEqual(res.ok, true, `${mapName} contract test failed: ${JSON.stringify(res)}`);
+  return res;
+}
+
+function assertSnapshotPendingExecTest(mapName) {
+  const corePath = path.join(ROOT, "dist", `core-${mapName}.js`);
+  const evA = load(corePath);
+  const packed = evA(`(function(){
+    freshMatch(120);
+    for(var i = 0; i < 400; i++) stepTick();
+    if(typeof intentConstraintAdd === "function") intentConstraintAdd("T0", "reposHold", tick + 120, { test: 1 });
+    var res = tRequestExecute(teamTac.T, "stage8_test", {
+      fast: true,
+      epoch: teamTac.T.planEpoch || 1,
+      action: { kind: "execGo", waitLog: true }
+    });
+    // Принудительно проверяем сохранность serializable _pendingExec/_fastGo даже если exuGate был открыт
+    if(!teamTac.T._pendingExec){
+      teamTac.T._pendingExec = { r: roundNum, epoch: teamTac.T.planEpoch || 1, site: teamTac.T.site, why: "stage8_test", until: tick + 40, untilMax: tick + 100, fast: true, cbId: null, action: { kind: "execGo", waitLog: true } };
+      teamTac.T._fastGo = { r: roundNum, until: tick + 40 };
+    }
+    if(typeof _intentHasFunction === "function" && _intentHasFunction(INTENT_STATE, 0)){
+      throw new Error("INTENT_STATE contains function");
+    }
+    return mkPack(mkSnapshot());
+  })()`);
+
+  const evB = load(corePath);
+  evB(`globalThis.__SNAP_IN = ${JSON.stringify(packed)};`);
+  const restored = JSON.parse(evB(`(function(){
+    var s = mkUnpack(globalThis.__SNAP_IN);
+    mkRestore(s);
+    var hasPending = !!(teamTac.T && teamTac.T._pendingExec && teamTac.T._pendingExec.action && teamTac.T._pendingExec.action.kind === "execGo");
+    var hasFastGo = !!(teamTac.T && teamTac.T._fastGo);
+    var hasC = typeof intentConstraintHas === "function" && intentConstraintHas("T0", "reposHold", tick);
+    for(var i = 0; i < 80; i++) stepTick();
+    return JSON.stringify({
+      ok: hasPending && hasFastGo && hasC,
+      hasPending: hasPending,
+      hasFastGo: hasFastGo,
+      hasC: hasC,
+      phaseAfter: teamTac.T ? teamTac.T.phase : null,
+      tickAfter: tick
+    });
+  })()`));
+  assert.strictEqual(restored.ok, true, `${mapName} snapshot _pendingExec/_fastGo test failed: ${JSON.stringify(restored)}`);
+  return restored;
+}
+
+function assertFetchCoverRejectTest(mapName) {
+  const ev = load(path.join(ROOT, "dist", `core-${mapName}.js`));
+  const res = JSON.parse(ev(`(function(){
+    freshMatch(77);
+    for(var i = 0; i < 1500; i++) stepTick();
+    // Сценарий 2v2 (без сейва): бомба упала в живом раунде (не tacticalDrop), 2 живых T рядом (T0 сборщик, T1 прикрывающий), но T1 занят задачей уровня >= 6 (contact:hold)
+    bots.forEach(function(b){
+      if((b.team === "T" && b.id !== "T0" && b.id !== "T1") || (b.team === "CT" && b.id !== "CT0" && b.id !== "CT1")){
+        damageSetAlive(b, false); damageSetHp(b, 0);
+      }
+    });
+    var fetcher = teamBot("T0"), cov = teamBot("T1");
+    if(teamTac.T) teamTac.T.saving = 0;
+    routeDrop(fetcher, true); routeDrop(cov, true); clearPost(fetcher); clearPost(cov);
+    // Выбираем позицию бомбы на полу в 100..250 px от T0 и дальше 60 px от T1, чтобы никто не поднял её в 1 тике itemPickupTick
+    var pToSite = pathPts(fetcher.baseX, fetcher.baseY, SITES.A.x, SITES.A.y, fetcher.z) || [];
+    var bPt = pToSite.find(function(q){
+      var df = DM.hypot(q[0]-fetcher.baseX, q[1]-fetcher.baseY);
+      var dc = DM.hypot(q[0]-cov.baseX, q[1]-cov.baseY);
+      return df >= 80 && df <= 320 && dc >= 60;
+    }) || [(fetcher.baseX + cov.baseX)/2, (fetcher.baseY + cov.baseY)/2, fetcher.z];
+    if(bomb.carrier){ bomb.carrier = null; }
+    bomb.state = "dropped"; bomb.tacticalDrop = null;
+    bomb.x = bPt[0]; bomb.y = bPt[1]; bomb.z = bPt[2] != null ? bPt[2] : fetcher.z;
+    // Перемещаем T1 на 180..320 px от бомбы если он слишком далеко (>450px) или на самой бомбе (<60px)
+    if(DM.hypot(cov.baseX - fetcher.baseX, cov.baseY - fetcher.baseY) > 400 || DM.hypot(cov.baseX - bomb.x, cov.baseY - bomb.y) < 60){
+      cov.x = fetcher.baseX; cov.y = fetcher.baseY; cov.baseX = cov.x; cov.baseY = cov.y; cov.z = fetcher.z;
+    }
+    cov._contact = { x: bomb.x, y: bomb.y, id: "CT0", until: tick + 128, lock: true };
+    var rBusy = setPost(cov, { x: cov.baseX, y: cov.baseY, z: cov.z }, { x: bomb.x, y: bomb.y }, true, "contact:hold");
+    if(!rBusy.ok) return JSON.stringify({ ok: false, step: "setup_cov_busy", why: rBusy.why });
+    var rDeny = setPost(cov, { x: bomb.x, y: bomb.y, z: bomb.z }, { x: bomb.x, y: bomb.y }, true, "fetchCover");
+    if(rDeny.ok) return JSON.stringify({ ok: false, step: "expected_fetchCover_deny" });
+    teamTac.T.fetchId = fetcher.id;
+    teamTac.T.fetchCover = { round: roundNum, fid: fetcher.id, bx: bomb.x, by: bomb.y, id: cov.id, waitSince: tick - 300, retryAt: 0, pt: { x: fetcher.baseX, y: fetcher.baseY, z: fetcher.z } };
+    stepTick();
+    var fcAfter = teamTac.T.fetchCover;
+    var covReset = !fcAfter || !fcAfter.id || fcAfter.retryAt > tick;
+    var fetcherPost = fetcher.post ? fetcher.post.tag : null;
+    var covPost = cov.post ? cov.post.tag : null;
+    return JSON.stringify({
+      ok: bomb.state === "dropped" && !!covReset && fetcherPost === "fetch" && covPost === "contact:hold",
+      bombState: bomb.state,
+      covReset: covReset,
+      fcAfterId: fcAfter ? fcAfter.id : null,
+      fcRetryAt: fcAfter ? fcAfter.retryAt : null,
+      fetcherPost: fetcherPost,
+      covPost: covPost,
+      saving: !!(teamTac.T && teamTac.T.saving)
+    });
+  })()`));
+  assert.strictEqual(res.ok, true, `${mapName} fetchCover reject test failed: ${JSON.stringify(res)}`);
+  return res;
+}
+
+function summarizeUnreadPotentialErrors() {
+  const uc = JSON.parse(fs.readFileSync(path.join(ROOT, "rebuild", "unread_classified.json"), "utf8"));
+  const pot = Object.entries(uc.places || {})
+    .filter(([, v]) => v.category === "потенциально ошибочное")
+    .map(([place, v]) => ({ place, key: v.key, tag: v.tag, once: v.once, after: v.after }));
+  const conf = Object.entries(uc.places || {})
+    .filter(([, v]) => v.category === "подтверждённая ошибка")
+    .map(([place, v]) => ({ place, key: v.key, tag: v.tag, why: v.why }));
+  return { confirmedCount: conf.length, confirmed: conf, potentialCount: pot.length, sampleHighPriority: pot.filter(x => /bombEscort|rlcover|assistPeek|contactTick/.test(x.key + " " + x.tag)) };
+}
+
+function main() {
+  const report = {
+    contracts: {
+      mirage: assertContractTests("mirage"),
+      ancient: assertContractTests("ancient")
+    },
+    snapshotPendingExec: {
+      mirage: assertSnapshotPendingExecTest("mirage"),
+      ancient: assertSnapshotPendingExecTest("ancient")
+    },
+    fetchCoverReject: {
+      mirage: assertFetchCoverRejectTest("mirage"),
+      ancient: assertFetchCoverRejectTest("ancient")
+    },
+    unreadAudit: summarizeUnreadPotentialErrors()
+  };
+  console.log(JSON.stringify(report, null, 2));
+}
+
+main();

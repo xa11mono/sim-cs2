@@ -152,22 +152,188 @@ function analyze() {
   }
   return sites.concat(bombReads(BR), teamBotReads());
 }
-// (вид 3) живой объект игрока по номеру: var o = teamBot(id) в коде решений, у результата читаются поля истины или он передаётся в функцию
-// (там поля читаются уже без проверки). Номер — обычно из знания (beliefLast, контакт), а объект — истина. Кто жив (.alive) — открыто (киллфид)
+// (вид 3 + слепые зоны 8.0.0) живой объект игрока по номеру и событиям:
+//   (3а) var o = teamBot(id)
+//   (3б) ids.map(teamBot) / Array методы с вызовом teamBot(...) / циклы for по bots[i] с фильтром .id === ...
+//   (3в) чтение полей TRUTH у объекта killer (или параметра, переданного во вспомогательную функцию от enemy/teamBot)
+// Кто жив (.alive) по киллфиду — открыто; в рамках 8.0.0 дополнительно протоколируются чтения .alive у найденного через id/bots[i] (kind: "botIdLookup") для явного аудита!
+function collectFnTruthProps(astFiles) {
+  const fnTruth = {};
+  for (const { ast } of astFiles) {
+    walk.simple(ast, {
+      FunctionDeclaration(fd) {
+        if (!fd.id || !fd.params.length) return;
+        const pNames = fd.params.map(p => (p.type === 'Identifier' ? p.name : null)).filter(Boolean);
+        if (!pNames.length) return;
+        const byParam = pNames.map(() => new Set());
+        walk.simple(fd.body, {
+          MemberExpression(m) {
+            if (!m.computed && m.object.type === 'Identifier' && TRUTH.has(m.property.name)) {
+              const idx = pNames.indexOf(m.object.name);
+              if (idx >= 0) byParam[idx].add(m.property.name);
+            }
+          }
+        });
+        if (byParam.some(s => s.size > 0)) fnTruth[fd.id.name] = byParam;
+      }
+    });
+  }
+  return fnTruth;
+}
+
 function teamBotReads() {
   const out = [];
-  for (const f of SRC.gameFiles().filter(f => /\.(js|ts)$/.test(f))) { if (!DEC(f)) continue; let ast;
-    try { ast = acorn.parse(SRC.readGame(f), { ecmaVersion: 'latest', allowReturnOutsideFunction: true, locations: true }); } catch (e) { continue; }
-    walk.ancestor(ast, { VariableDeclarator(d, anc) { if (!d.init || d.id.type !== 'Identifier') return; let i = d.init;
-      if (i.type === 'ConditionalExpression') i = i.consequent.type === 'CallExpression' ? i.consequent : i.alternate;
-      if (i.type === 'LogicalExpression') i = i.right;
-      if (!(i.type === 'CallExpression' && i.callee.type === 'Identifier' && i.callee.name === 'teamBot')) return;
-      const V = d.id.name, scope = anc.slice().reverse().find(a => /Function/.test(a.type)); if (!scope) return; const props = new Set();
-      walk.simple(scope.body, { MemberExpression(m) { if (m.object.type === 'Identifier' && m.object.name === V && !m.computed && TRUTH.has(m.property.name)) props.add(m.property.name); },
-        CallExpression(c) { if (c.callee.type === 'Identifier' && c.callee.name !== 'teamBot' && c.arguments.some(a => a.type === 'Identifier' && a.name === V)) props.add('→' + c.callee.name); } });
-      if (!props.size) return;
-      const top = anc.find(a => a.type === 'FunctionDeclaration');
-      out.push({ file: f, fn: top ? top.id.name : '(загрузка)', line: d.loc.start.line, props: ['teamBot.' + [...props].sort().join(',')], kind: 'teamBot', perception: false }); } });
+  const parsed = [];
+  for (const f of SRC.gameFiles().filter(f => /\.(js|ts)$/.test(f))) {
+    if (!DEC(f)) continue;
+    try {
+      const ast = acorn.parse(SRC.readGame(f), { ecmaVersion: 'latest', allowReturnOutsideFunction: true, locations: true });
+      parsed.push({ f, ast });
+    } catch (e) {}
+  }
+  const fnTruth = collectFnTruthProps(parsed);
+  const scanVarProps = (scopeBody, varName, props) => {
+    walk.simple(scopeBody, {
+      MemberExpression(m) {
+        if (m.object.type === 'Identifier' && m.object.name === varName && !m.computed && TRUTH.has(m.property.name)) {
+          props.add(m.property.name);
+        }
+      },
+      CallExpression(c) {
+        if (c.callee.type === 'Identifier' && c.callee.name !== 'teamBot') {
+          c.arguments.forEach((a, idx) => {
+            if (a.type === 'Identifier' && a.name === varName) {
+              const ft = fnTruth[c.callee.name];
+              if (ft && ft[idx] && ft[idx].size) {
+                ft[idx].forEach(p => props.add(c.callee.name + '.' + p));
+              } else {
+                props.add('→' + c.callee.name);
+              }
+            }
+          });
+        }
+      }
+    });
+  };
+
+  for (const { f, ast } of parsed) {
+    const num = SRC.fileId(f);
+    walk.ancestor(ast, {
+      // 3а: var o = teamBot(id)
+      VariableDeclarator(d, anc) {
+        if (!d.init || d.id.type !== 'Identifier') return;
+        let i = d.init;
+        if (i.type === 'ConditionalExpression') i = i.consequent.type === 'CallExpression' ? i.consequent : i.alternate;
+        if (i.type === 'LogicalExpression') i = i.right;
+        if (!(i.type === 'CallExpression' && i.callee.type === 'Identifier' && i.callee.name === 'teamBot')) return;
+        const V = d.id.name, scope = anc.slice().reverse().find(a => /Function/.test(a.type));
+        if (!scope) return;
+        const props = new Set();
+        scanVarProps(scope.body, V, props);
+        if (!props.size) return;
+        const top = anc.find(a => a.type === 'FunctionDeclaration');
+        const fn = top ? top.id.name : '(загрузка)';
+        out.push({ file: f, fn, line: d.loc.start.line, props: ['teamBot.' + [...props].sort().join(',')], kind: 'teamBot', perception: (PERCEPTION[num] || []).includes(fn) });
+      },
+      // 3б-1: ids.map(teamBot) -> дальнейшие чтения элементов результата
+      CallExpression(c, anc) {
+        const ce = c.callee;
+        if (ce.type !== 'MemberExpression' || ce.property.name !== 'map' || c.arguments.length !== 1) return;
+        if (c.arguments[0].type !== 'Identifier' || c.arguments[0].name !== 'teamBot') return;
+        const props = new Set();
+        let node = c, idxA = anc.length - 2;
+        while (idxA >= 0) {
+          const par = anc[idxA];
+          if (par.type === 'MemberExpression' && par.object === node) {
+            const cc = anc[idxA - 1];
+            if (cc && cc.type === 'CallExpression' && cc.callee === par && cc.arguments[0] && /Function/.test(cc.arguments[0].type)) {
+              const fnArg = cc.arguments[0], p0 = fnArg.params[0];
+              if (p0 && p0.type === 'Identifier') scanVarProps(fnArg.body, p0.name, props);
+              if (/^(filter|sort|slice|concat)$/.test(par.property.name)) { node = cc; idxA -= 2; continue; }
+            }
+            break;
+          }
+          if (par.type === 'VariableDeclarator' && par.init === node && par.id.type === 'Identifier') {
+            const V = par.id.name, scope = anc.slice().reverse().find(a => /Function/.test(a.type));
+            if (scope) {
+              walk.simple(scope.body, {
+                CallExpression(cc) {
+                  if (cc.callee.type === 'MemberExpression' && cc.callee.object.type === 'Identifier' && cc.callee.object.name === V && IT.has(cc.callee.property.name) && cc.arguments[0] && /Function/.test(cc.arguments[0].type)) {
+                    const p0 = cc.arguments[0].params[0];
+                    if (p0 && p0.type === 'Identifier') scanVarProps(cc.arguments[0].body, p0.name, props);
+                  }
+                },
+                MemberExpression(m) {
+                  if (!m.computed && TRUTH.has(m.property.name) && m.object.type === 'MemberExpression' && m.object.computed && m.object.object.type === 'Identifier' && m.object.object.name === V) {
+                    props.add(m.property.name);
+                  }
+                }
+              });
+            }
+            break;
+          }
+          break;
+        }
+        if (!props.size) return;
+        const top = anc.slice().reverse().find(a => a.type === 'FunctionDeclaration');
+        const fn = top ? top.id.name : '(загрузка)';
+        out.push({ file: f, fn, line: c.loc.start.line, props: ['map(teamBot).' + [...props].sort().join(',')], kind: 'mapTeamBot', perception: (PERCEPTION[num] || []).includes(fn) });
+      },
+      // 3б-2: цикл for(var i=0; i<bots.length; i++){ if(bots[i].id === eid){ var er = bots[i]; ... } }
+      ForStatement(fs_, anc) {
+        const b = fs_.body;
+        if (!b || b.type !== 'BlockStatement') return;
+        let hasBotIdMatch = false, matchVar = null;
+        walk.simple(b, {
+          BinaryExpression(be) {
+            if (!/^[!=]==?$/.test(be.operator)) return;
+            const chk = n => n && n.type === 'MemberExpression' && !n.computed && n.property.name === 'id' && n.object.type === 'MemberExpression' && n.object.object.type === 'Identifier' && n.object.object.name === 'bots';
+            if (chk(be.left) || chk(be.right)) hasBotIdMatch = true;
+          },
+          VariableDeclarator(d) {
+            if (d.id.type === 'Identifier' && d.init && d.init.type === 'MemberExpression' && d.init.computed && d.init.object.type === 'Identifier' && d.init.object.name === 'bots') {
+              matchVar = d.id.name;
+            }
+          },
+          AssignmentExpression(ae) {
+            if (ae.left.type === 'Identifier' && ae.right && ae.right.type === 'MemberExpression' && ae.right.computed && ae.right.object.type === 'Identifier' && ae.right.object.name === 'bots') {
+              matchVar = ae.left.name;
+            }
+          }
+        });
+        if (!hasBotIdMatch || !matchVar) return;
+        const scope = anc.slice().reverse().find(a => /Function/.test(a.type));
+        if (!scope) return;
+        const props = new Set();
+        scanVarProps(scope.body, matchVar, props);
+        if (!props.size) return;
+        const top = anc.slice().reverse().find(a => a.type === 'FunctionDeclaration');
+        const fn = top ? top.id.name : '(загрузка)';
+        out.push({ file: f, fn, line: fs_.loc.start.line, props: ['botById.' + [...props].sort().join(',')], kind: 'botById', perception: (PERCEPTION[num] || []).includes(fn) });
+      },
+    });
+    // 3в: чтение полей killer (и ev.killer) в событиях / функциях — агрегировано по функции
+    walk.simple(ast, {
+      FunctionDeclaration(fd) {
+        if (!fd.id) return;
+        const fn = fd.id.name;
+        const kProps = new Set();
+        let firstLine = fd.loc ? fd.loc.start.line : 0;
+        walk.simple(fd.body, {
+          MemberExpression(m) {
+            if (m.computed || !TRUTH.has(m.property.name)) return;
+            const isKillerId = m.object.type === 'Identifier' && m.object.name === 'killer';
+            const isEvKiller = m.object.type === 'MemberExpression' && !m.object.computed && m.object.property.name === 'killer';
+            if (!isKillerId && !isEvKiller) return;
+            kProps.add(m.property.name);
+            if (!firstLine && m.loc) firstLine = m.loc.start.line;
+          }
+        });
+        if (kProps.size) {
+          out.push({ file: f, fn, line: firstLine, props: ['killer.' + [...kProps].sort().join(',')], kind: 'killer', perception: (PERCEPTION[num] || []).includes(fn) });
+        }
+      }
+    });
   }
   return out;
 }

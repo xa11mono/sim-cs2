@@ -133,6 +133,7 @@ function coreMatchReset(keepProfile){
   if(typeof lookReplanReset === "function") lookReplanReset();
   if(typeof tDeathsReset === "function") tDeathsReset();
   if(typeof probReset === "function") probReset();
+  if(typeof intentResetMatch === "function") intentResetMatch();
   if(typeof dlogReset === "function") dlogReset();
   BUY_PRE = null;
   teamEco = { CT: {lossLevel: 1, roundType: "pistol", lastIncome: 0}, T: {lossLevel: 1, roundType: "pistol", lastIncome: 0} };
@@ -265,6 +266,7 @@ function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
 function resetRound(){ var _ev = simEvIn("resetRound", arguments);
   voiceLines = []; VOICE_DIRTY = true;   // (v264) войс — только этого раунда
   if(typeof MAP !== "undefined" && MAP){ delete MAP._steerMem; delete MAP._pickClaims; delete MAP._climbPlanCache; }
+  if(typeof intentResetRound === "function") intentResetRound();
   if(typeof tRequestExecute === "function" && tRequestExecute._cbs) tRequestExecute._cbs = { seq: 0, m: {} };
   roundNum++;
   if(sideSwapNow(roundNum)) swapSides();

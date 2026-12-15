@@ -4,7 +4,7 @@
   {
    "file": "bomb.js",
    "fn": "resetBomb",
-   "line": 101,
+   "line": 104,
    "props": [
     "tRole"
    ],
@@ -14,7 +14,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 303,
+   "line": 371,
    "props": [
     "x",
     "y"
@@ -25,11 +25,12 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 329,
+   "line": 394,
    "props": [
     "baseX",
     "baseY",
-    "tRole"
+    "tRole",
+    "z"
    ],
    "kind": "к разбору",
    "perception": true
@@ -37,11 +38,35 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 374,
+   "line": 412,
+   "props": [
+    "x",
+    "y",
+    "z"
+   ],
+   "kind": "к разбору",
+   "perception": true
+  },
+  {
+   "file": "bomb.js",
+   "fn": "bombTick",
+   "line": 453,
    "props": [
     "baseX",
     "baseY",
-    "state"
+    "state",
+    "z"
+   ],
+   "kind": "к разбору",
+   "perception": true
+  },
+  {
+   "file": "bomb.js",
+   "fn": "bombTick",
+   "line": 477,
+   "props": [
+    "x",
+    "y"
    ],
    "kind": "к разбору",
    "perception": true
@@ -49,7 +74,7 @@
   {
    "file": "tactics.js",
    "fn": "timeoutCheck",
-   "line": 178,
+   "line": 191,
    "props": [
     "x",
     "y",
@@ -61,7 +86,7 @@
   {
    "file": "tactics.js",
    "fn": "coachPlan",
-   "line": 268,
+   "line": 281,
    "props": [
     "primary",
     "tRole"
@@ -72,7 +97,7 @@
   {
    "file": "tactics.js",
    "fn": "chooseTactic",
-   "line": 407,
+   "line": 446,
    "props": [
     "tRole"
    ],
@@ -82,7 +107,7 @@
   {
    "file": "ct-setup.js",
    "fn": "ctSeatRoles",
-   "line": 187,
+   "line": 196,
    "props": [
     "tRole"
    ],
@@ -92,7 +117,7 @@
   {
    "file": "intel.js",
    "fn": "intelDeath",
-   "line": 298,
+   "line": 395,
    "props": [
     "defusing",
     "planting",
@@ -108,7 +133,7 @@
   {
    "file": "intel.js",
    "fn": "intelDeath",
-   "line": 354,
+   "line": 459,
    "props": [
     "defusing",
     "planting",
@@ -123,7 +148,7 @@
   {
    "file": "intel.js",
    "fn": "intelDeath",
-   "line": 382,
+   "line": 487,
    "props": [
     "nades",
     "planting",
@@ -136,7 +161,7 @@
   {
    "file": "smoke-react.js",
    "fn": "smokeShiftOnDetonate",
-   "line": 214,
+   "line": 241,
    "props": [
     "lookTarget",
     "post",
@@ -150,7 +175,7 @@
   {
    "file": "roles.js",
    "fn": "tFallbackTick",
-   "line": 39,
+   "line": 41,
    "props": [
     "x",
     "y"
@@ -161,7 +186,7 @@
   {
    "file": "roles.js",
    "fn": "rebalSpot",
-   "line": 80,
+   "line": 122,
    "props": [
     "x",
     "y"
@@ -172,13 +197,14 @@
   {
    "file": "roles.js",
    "fn": "siteRebalanceTick",
-   "line": 99,
+   "line": 141,
    "props": [
     "curSpeed",
     "nadeTask",
     "post",
     "x",
-    "y"
+    "y",
+    "z"
    ],
    "kind": "к разбору",
    "perception": false
@@ -186,7 +212,7 @@
   {
    "file": "roles.js",
    "fn": "infoFallbackTick",
-   "line": 169,
+   "line": 213,
    "props": [
     "x",
     "y"
@@ -197,7 +223,7 @@
   {
    "file": "endgame.js",
    "fn": "smokePushReason",
-   "line": 223,
+   "line": 270,
    "props": [
     "x",
     "y"
@@ -208,7 +234,7 @@
   {
    "file": "exec-sync.js",
    "fn": "fireSmokeTick",
-   "line": 257,
+   "line": 933,
    "props": [
     "baseX",
     "baseY",
@@ -227,7 +253,7 @@
   {
    "file": "lineups.js",
    "fn": "tCrossSmoke",
-   "line": 125,
+   "line": 142,
    "props": [
     "nadeTask",
     "nades",
@@ -240,7 +266,7 @@
   {
    "file": "lineups.js",
    "fn": "tCrossSmoke",
-   "line": 127,
+   "line": 144,
    "props": [
     "path",
     "pathIdx",
@@ -254,7 +280,7 @@
   {
    "file": "lineups.js",
    "fn": "tSoloThrower",
-   "line": 145,
+   "line": 163,
    "props": [
     "nades",
     "tRole",
@@ -267,11 +293,12 @@
   {
    "file": "lineups.js",
    "fn": "lineupTick",
-   "line": 188,
+   "line": 227,
    "props": [
     "post",
     "x",
-    "y"
+    "y",
+    "z"
    ],
    "kind": "к разбору",
    "perception": false
@@ -301,7 +328,7 @@
   {
    "file": "decide.js",
    "fn": "nadeBrains",
-   "line": 73,
+   "line": 82,
    "props": [
     "nadeTask",
     "nades",
@@ -315,7 +342,7 @@
   {
    "file": "decide.js",
    "fn": "nadeBrains",
-   "line": 74,
+   "line": 83,
    "props": [
     "nadeTask",
     "nades",
@@ -328,7 +355,7 @@
   {
    "file": "items.js",
    "fn": "itemPickupTick",
-   "line": 131,
+   "line": 140,
    "props": [
     "kit",
     "nades",
@@ -343,7 +370,7 @@
   {
    "file": "sound.js",
    "fn": "bombPassTick",
-   "line": 111,
+   "line": 112,
    "props": [
     "hp",
     "tRole"
@@ -354,7 +381,7 @@
   {
    "file": "assist.js",
    "fn": "ambFoes",
-   "line": 215,
+   "line": 244,
    "props": [
     "x",
     "y"
@@ -365,7 +392,7 @@
   {
    "file": "fight-state.js",
    "fn": "decideActionR",
-   "line": 100,
+   "line": 101,
    "props": [
     "x",
     "y",
@@ -377,7 +404,7 @@
   {
    "file": "economy.js",
    "fn": "buyForPlayer",
-   "line": 375,
+   "line": 469,
    "props": [
     "kit"
    ],
@@ -387,7 +414,7 @@
   {
    "file": "economy.js",
    "fn": "buyForPlayer",
-   "line": 376,
+   "line": 470,
    "props": [
     "money"
    ],
@@ -397,7 +424,7 @@
   {
    "file": "round.js",
    "fn": "startHalf",
-   "line": 27,
+   "line": 33,
    "props": [
     "secondary"
    ],
@@ -407,7 +434,7 @@
   {
    "file": "move.js",
    "fn": "moveSpeedTick",
-   "line": 155,
+   "line": 177,
    "props": [
     "x",
     "y"
@@ -418,7 +445,7 @@
   {
    "file": "move.js",
    "fn": "moveSpeedTick",
-   "line": 156,
+   "line": 178,
    "props": [
     "tRole"
    ],
@@ -428,7 +455,7 @@
   {
    "file": "tick-jump.js",
    "fn": "jumpCheckTick",
-   "line": 128,
+   "line": 129,
    "props": [
     "crouching",
     "facing",
@@ -442,7 +469,7 @@
   {
    "file": "bomb.js",
    "fn": "dropBomb",
-   "line": 115,
+   "line": 118,
    "props": [
     "bomb.carrier,x,y"
    ],
@@ -452,7 +479,7 @@
   {
    "file": "bomb.js",
    "fn": "defuseSees",
-   "line": 137,
+   "line": 186,
    "props": [
     "bomb.x,y,z"
    ],
@@ -462,7 +489,7 @@
   {
    "file": "bomb.js",
    "fn": "defuseSound",
-   "line": 147,
+   "line": 196,
    "props": [
     "bomb.x,y"
    ],
@@ -472,7 +499,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 256,
+   "line": 319,
    "props": [
     "bomb.carrier,site,x,y,z"
    ],
@@ -482,7 +509,7 @@
   {
    "file": "intel.js",
    "fn": "teamInfoTick",
-   "line": 83,
+   "line": 137,
    "props": [
     "bomb.carrier"
    ],
@@ -492,7 +519,7 @@
   {
    "file": "intel.js",
    "fn": "intelDeath",
-   "line": 356,
+   "line": 401,
    "props": [
     "bomb.carrier"
    ],
@@ -502,7 +529,7 @@
   {
    "file": "events.js",
    "fn": "knowPlant",
-   "line": 168,
+   "line": 201,
    "props": [
     "bomb.site"
    ],
@@ -512,7 +539,7 @@
   {
    "file": "events.js",
    "fn": "knowBombSeen",
-   "line": 240,
+   "line": 273,
    "props": [
     "bomb.site,x,y"
    ],
@@ -522,7 +549,7 @@
   {
    "file": "events.js",
    "fn": "knowRetakeDrift",
-   "line": 402,
+   "line": 531,
    "props": [
     "bomb.x,y,z"
    ],
@@ -532,7 +559,7 @@
   {
    "file": "events.js",
    "fn": "knowTeamLook",
-   "line": 442,
+   "line": 577,
    "props": [
     "bomb.site,x,y,z"
    ],
@@ -542,7 +569,7 @@
   {
    "file": "look-peek.js",
    "fn": "pieBusy",
-   "line": 131,
+   "line": 136,
    "props": [
     "bomb.carrier"
    ],
@@ -552,7 +579,7 @@
   {
    "file": "look-arbiter.js",
    "fn": "lookAngleCand",
-   "line": 153,
+   "line": 240,
    "props": [
     "bomb.site"
    ],
@@ -562,7 +589,7 @@
   {
    "file": "smoke-react.js",
    "fn": "smokeSpamTick",
-   "line": 153,
+   "line": 173,
    "props": [
     "bomb.x,y"
    ],
@@ -572,7 +599,7 @@
   {
    "file": "roles.js",
    "fn": "tFallbackTick",
-   "line": 32,
+   "line": 33,
    "props": [
     "bomb.carrier"
    ],
@@ -592,7 +619,7 @@
   {
    "file": "endgame.js",
    "fn": "endgameBrain",
-   "line": 107,
+   "line": 126,
    "props": [
     "bomb.carrier"
    ],
@@ -602,7 +629,7 @@
   {
    "file": "endgame.js",
    "fn": "smokePushReason",
-   "line": 213,
+   "line": 260,
    "props": [
     "bomb.carrier"
    ],
@@ -612,7 +639,7 @@
   {
    "file": "contact.js",
    "fn": "contactTick",
-   "line": 200,
+   "line": 251,
    "props": [
     "bomb.carrier"
    ],
@@ -622,7 +649,7 @@
   {
    "file": "exec-sync.js",
    "fn": "smokeLineTick",
-   "line": 232,
+   "line": 907,
    "props": [
     "bomb.carrier"
    ],
@@ -632,7 +659,7 @@
   {
    "file": "lineups.js",
    "fn": "tSoloThrower",
-   "line": 145,
+   "line": 163,
    "props": [
     "bomb.carrier"
    ],
@@ -642,7 +669,7 @@
   {
    "file": "lineups.js",
    "fn": "lineupTick",
-   "line": 177,
+   "line": 182,
    "props": [
     "bomb.carrier,site"
    ],
@@ -652,7 +679,7 @@
   {
    "file": "self.js",
    "fn": "selfPlantSmoke",
-   "line": 114,
+   "line": 118,
    "props": [
     "bomb.carrier"
    ],
@@ -662,7 +689,7 @@
   {
    "file": "self.js",
    "fn": "nadeReact",
-   "line": 259,
+   "line": 282,
    "props": [
     "bomb.carrier"
    ],
@@ -671,18 +698,8 @@
   },
   {
    "file": "decide.js",
-   "fn": "nadeUseTick",
-   "line": 48,
-   "props": [
-    "bomb.x,y"
-   ],
-   "kind": "бомба",
-   "perception": false
-  },
-  {
-   "file": "decide.js",
    "fn": "nadeBrains",
-   "line": 110,
+   "line": 133,
    "props": [
     "bomb.carrier,site,x,y"
    ],
@@ -692,7 +709,7 @@
   {
    "file": "journal.js",
    "fn": "bombBeepTick",
-   "line": 164,
+   "line": 166,
    "props": [
     "bomb.x,y"
    ],
@@ -702,7 +719,7 @@
   {
    "file": "items.js",
    "fn": "knifeTick",
-   "line": 204,
+   "line": 218,
    "props": [
     "bomb.carrier"
    ],
@@ -712,7 +729,7 @@
   {
    "file": "items.js",
    "fn": "weaponPickupTick",
-   "line": 286,
+   "line": 330,
    "props": [
     "bomb.carrier"
    ],
@@ -722,7 +739,7 @@
   {
    "file": "sound.js",
    "fn": "bombPassTick",
-   "line": 110,
+   "line": 111,
    "props": [
     "bomb.carrier,x,y"
    ],
@@ -732,7 +749,7 @@
   {
    "file": "sound.js",
    "fn": "finishPush",
-   "line": 134,
+   "line": 136,
    "props": [
     "bomb.carrier"
    ],
@@ -742,7 +759,17 @@
   {
    "file": "fight.js",
    "fn": "lowHpBack",
-   "line": 543,
+   "line": 591,
+   "props": [
+    "bomb.carrier"
+   ],
+   "kind": "бомба",
+   "perception": false
+  },
+  {
+   "file": "assist.js",
+   "fn": "flankAssist",
+   "line": 68,
    "props": [
     "bomb.carrier"
    ],
@@ -752,7 +779,7 @@
   {
    "file": "assist.js",
    "fn": "ambushTick",
-   "line": 254,
+   "line": 314,
    "props": [
     "bomb.carrier"
    ],
@@ -762,7 +789,7 @@
   {
    "file": "fight-state.js",
    "fn": "decideActionR",
-   "line": 74,
+   "line": 75,
    "props": [
     "bomb.carrier"
    ],
@@ -772,7 +799,7 @@
   {
    "file": "engagements.js",
    "fn": "engDecide",
-   "line": 135,
+   "line": 190,
    "props": [
     "bomb.carrier"
    ],
@@ -782,7 +809,7 @@
   {
    "file": "round.js",
    "fn": "checkRoundEnd",
-   "line": 143,
+   "line": 180,
    "props": [
     "bomb.site,x,y"
    ],
@@ -792,7 +819,7 @@
   {
    "file": "move.js",
    "fn": "moveWalkWhy",
-   "line": 77,
+   "line": 72,
    "props": [
     "bomb.carrier"
    ],
@@ -802,7 +829,7 @@
   {
    "file": "modes.js",
    "fn": "dvTick",
-   "line": 193,
+   "line": 203,
    "props": [
     "bomb.carrier,site,x,y"
    ],
@@ -812,7 +839,7 @@
   {
    "file": "modes.js",
    "fn": "rpWorldWith",
-   "line": 257,
+   "line": 269,
    "props": [
     "bomb.carrier"
    ],
@@ -820,9 +847,29 @@
    "perception": false
   },
   {
+   "file": "intel.js",
+   "fn": "intelKnownKillerPos",
+   "line": 282,
+   "props": [
+    "killer.x,y,z"
+   ],
+   "kind": "killer",
+   "perception": false
+  },
+  {
+   "file": "intel.js",
+   "fn": "intelDeath",
+   "line": 292,
+   "props": [
+    "killer.weapon,x,y,z"
+   ],
+   "kind": "killer",
+   "perception": false
+  },
+  {
    "file": "knowledge.js",
    "fn": "hearReal",
-   "line": 89,
+   "line": 101,
    "props": [
     "teamBot.z"
    ],
@@ -832,7 +879,7 @@
   {
    "file": "throw-checks.js",
    "fn": "nadeOwnerOk",
-   "line": 106,
+   "line": 327,
    "props": [
     "teamBot.post"
    ],
@@ -842,7 +889,7 @@
   {
    "file": "lineups.js",
    "fn": "tSoloThrower",
-   "line": 156,
+   "line": 174,
    "props": [
     "teamBot.nades,tRole,x,y"
    ],
@@ -852,9 +899,9 @@
   {
    "file": "assist.js",
    "fn": "ambushTick",
-   "line": 337,
+   "line": 401,
    "props": [
-    "teamBot.x,y,→ambPassing,→applyDamage,→knowSound"
+    "teamBot.ambPassing.curSpeed,ambPassing.facing,ambPassing.heading,ambPassing.x,ambPassing.y,applyDamage.hp,x,y,→knowSound"
    ],
    "kind": "teamBot",
    "perception": false
@@ -862,7 +909,7 @@
   {
    "file": "round.js",
    "fn": "swapSides",
-   "line": 62,
+   "line": 68,
    "props": [
     "teamBot.→damageSetDeaths,→damageSetKills,→setupSetMistakes"
    ],
@@ -872,7 +919,7 @@
   {
    "file": "round.js",
    "fn": "swapSides",
-   "line": 62,
+   "line": 68,
    "props": [
     "teamBot.→damageSetDeaths,→damageSetKills,→setupSetMistakes"
    ],

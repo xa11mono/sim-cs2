@@ -18,6 +18,7 @@
   "tuning.js",
   "rosters.js",
   "sites-spots.js",
+  "intent-arbiter.js",
   "task.js",
   "bomb.js",
   "tactics.js",
@@ -257,6 +258,13 @@
    "sys": "место",
    "dir": "engine/map",
    "legacy": "100"
+  },
+  {
+   "file": "intent-arbiter.js",
+   "id": "intent-arbiter",
+   "part": "decide",
+   "sys": "место",
+   "dir": "engine/bot"
   },
   {
    "file": "task.js",

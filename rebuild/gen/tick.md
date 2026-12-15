@@ -43,7 +43,7 @@
   - `teamBrains` (contact) — если !postRun
     - `dlogAfterTeamBrains` (trace) — если typeof dlogAfterTeamBrains === "function"
   - `nadeBrains` (decide) — если !postRun
-  - `updateNadeTasks` (throw-checks) — если !postRun
+  - `updateNadeTasks` (throw-exec) — если !postRun
     - `tClearCalls` (lurker) — если roundState === "live" && tick % 16 === 0
   - `stepBot` (tick-step) — в обходе (forEach и т.п.)
   - `moveSoundEmit` (tick) — цикл

@@ -166,9 +166,19 @@
    "why": "свой T-бросающий",
    "n": 1
   },
-  "assist:ambushTick:teamBot.x,y,→ambPassing,→applyDamage,→knowSound": {
+  "assist:ambushTick:teamBot.ambPassing.curSpeed,ambPassing.facing,ambPassing.heading,ambPassing.x,ambPassing.y,applyDamage.hp,x,y,→knowSound": {
    "class": "восприятие",
-   "why": "засада: цель — среди увиденных / услышанных (seenNow ⊂ ambFoes); нож — движок",
+   "why": "засада: цель — среди увиденных / услышанных (seenNow ⊂ ambFoes); нож — движок; межпроцедурные чтения ambPassing/applyDamage проверены в 8.0.0",
+   "n": 1
+  },
+  "intel:intelKnownKillerPos:killer.x,y,z": {
+   "class": "восприятие",
+   "why": "позиция убийцы отдаётся только при подтверждённой видимости (saw / liveSaw) в кадре убийства",
+   "n": 1
+  },
+  "intel:intelDeath:killer.weapon,x,y,z": {
+   "class": "восприятие",
+   "why": "обработка события смерти (двигатель киллфида / посмертного рапорта только при liveSaw/saw, weapon из киллфида)",
    "n": 1
   },
   "fight-state:decideActionR:x,y,z": {

@@ -1096,6 +1096,23 @@
     "runupTick"
    ],
    "src": "деление Блок 7.8.3b"
+  },
+  "intent-arbiter.js": {
+   "mech": "Контракты IntentProposal и единый арбитр намерений Этапа 8.0 (channels, constraints, epoch, serializable state)",
+   "owns": [
+    "intentArbiterMode",
+    "intentCompat",
+    "intentConstraintAdd",
+    "intentConstraintHas",
+    "intentConstraintPrune",
+    "intentDiagnostics",
+    "intentMake",
+    "intentPropose",
+    "intentResetMatch",
+    "intentResetRound",
+    "intentResolveChannel"
+   ],
+   "src": "этап 8.0.0"
   }
  }
 }

@@ -1,0 +1,1303 @@
+{
+  "schema": "v654-node-perf-v2",
+  "generatedAt": "2026-12-15T02:24:07.169Z",
+  "nodeVersion": "v24.21.0",
+  "platform": "win32",
+  "arch": "x64",
+  "args": {
+    "maps": [
+      "mirage",
+      "ancient"
+    ],
+    "seed": 120,
+    "ticks": 18000,
+    "repeats": 1,
+    "diag": "normal",
+    "out": "C:\\Projects\\sim-cs2-v647a\\scratch\\v653-intelligence-audit\\rebuild\\v654-audit\\stage8_0\\BASE_FC50399_PERF_NODE.json",
+    "fpOut": null,
+    "includeCheckpoint": true,
+    "withPeriodicSnapshot": false
+  },
+  "medians": {
+    "mirage:normal": {
+      "runs": 1,
+      "fpConsistentAcrossRepeats": true,
+      "fpHash": "227e85c36503258d10391b9eb03a5047cc67a10c9b32f7ac5eb4f113f8c91f4a",
+      "avgMs": 5.666,
+      "p1Ms": 39.865,
+      "p95Ms": 15.204,
+      "p99Ms": 27.081,
+      "maxMs": 409.924,
+      "frameMakeAvgMs": 10.288,
+      "mkSnapshotAvgMs": 216.078
+    },
+    "ancient:normal": {
+      "runs": 1,
+      "fpConsistentAcrossRepeats": true,
+      "fpHash": "ac5ee903f76b1d6c35e2b3fd6e78bd5f3c355476f632bf666401d101c899988e",
+      "avgMs": 4.1,
+      "p1Ms": 29.315,
+      "p95Ms": 11.36,
+      "p99Ms": 19.159,
+      "maxMs": 290.637,
+      "frameMakeAvgMs": 6.331,
+      "mkSnapshotAvgMs": 73.316
+    }
+  },
+  "results": [
+    {
+      "map": "mirage",
+      "seed": 120,
+      "ticks": 18000,
+      "mode": "normal",
+      "includeCheckpoint": true,
+      "fpHash": "227e85c36503258d10391b9eb03a5047cc67a10c9b32f7ac5eb4f113f8c91f4a",
+      "avgMs": 5.666,
+      "p1Ms": 39.865,
+      "p95Ms": 15.204,
+      "p99Ms": 27.081,
+      "p999Ms": 46.928,
+      "maxMs": 409.924,
+      "thresholds": {
+        "over16": 692,
+        "over25": 224,
+        "over33": 85,
+        "over50": 16,
+        "over100": 3,
+        "over200": 2
+      },
+      "phasePerf": {
+        "freeze": {
+          "n": 2880,
+          "avgMs": 0.338,
+          "p95Ms": 2.301,
+          "p99Ms": 4.08,
+          "maxMs": 35.555
+        },
+        "live": {
+          "n": 14480,
+          "avgMs": 6.967,
+          "p95Ms": 16.317,
+          "p99Ms": 28.695,
+          "maxMs": 409.924
+        }
+      },
+      "modBuckets": {
+        "mod4": {
+          "count": 4500,
+          "avgMs": 5.711,
+          "maxMs": 124.87
+        },
+        "mod8": {
+          "count": 2250,
+          "avgMs": 6.469,
+          "maxMs": 124.87
+        },
+        "mod16": {
+          "count": 1125,
+          "avgMs": 6.49,
+          "maxMs": 124.87
+        },
+        "mod32": {
+          "count": 563,
+          "avgMs": 6.48,
+          "maxMs": 124.87
+        },
+        "mod64": {
+          "count": 282,
+          "avgMs": 6.589,
+          "maxMs": 124.87
+        },
+        "mod640": {
+          "count": 29,
+          "avgMs": 6.829,
+          "maxMs": 30.462
+        },
+        "other": {
+          "count": 13500,
+          "avgMs": 5.652,
+          "maxMs": 409.924
+        }
+      },
+      "subTotalsMs": {
+        "beliefMs": 1125.09,
+        "lookMs": 3559.04,
+        "tBrainMs": 18292.44,
+        "ctBrainMs": 8257.33,
+        "stepBotMs": 6786.93,
+        "nadeBrainsMs": 1777.99,
+        "ppSmokeMs": 351.58,
+        "nadeSolveMs": 1470.47,
+        "cpMs": 0,
+        "snapInLoopMs": 0,
+        "snapBenchTotalMs": 1728.56
+      },
+      "calls": {
+        "pathPts": 163032,
+        "buildWaypointPath": 87669,
+        "hasLOS": 5508564,
+        "hasVision": 590613,
+        "mkCheckpoint": 0,
+        "mkSnapshot": 0,
+        "frameMake": 0,
+        "nadeBrains": 14480,
+        "postplantSmokeFeasible": 66,
+        "nadeSolve": 188,
+        "beliefTick": 14480,
+        "tBrain": 14480,
+        "ctBrain": 14480,
+        "stepBot": 151180,
+        "lookPlan": 5181
+      },
+      "benchCalls": {
+        "frameMake": 64,
+        "mkSnapshot": 8
+      },
+      "serializationBench": {
+        "frameMakeAvgMs": 10.288,
+        "mkSnapshotAvgMs": 216.078,
+        "inLoopFrameMake": 0,
+        "inLoopMkSnapshot": 0,
+        "benchFrameMake": 64,
+        "benchMkSnapshot": 8,
+        "payloadBreakdown": {
+          "frameBytes": 478896,
+          "snapBytes": 5674168,
+          "top12Frame": [
+            {
+              "k": "bots",
+              "bytes": 158315
+            },
+            {
+              "k": "TEAMK",
+              "bytes": 36508
+            },
+            {
+              "k": "tracers",
+              "bytes": 22392
+            },
+            {
+              "k": "SHOW_Q",
+              "bytes": 21772
+            },
+            {
+              "k": "TEAM_LOGO",
+              "bytes": 17518
+            },
+            {
+              "k": "bomb",
+              "bytes": 15459
+            },
+            {
+              "k": "nadeFlags",
+              "bytes": 13649
+            },
+            {
+              "k": "teamTac",
+              "bytes": 10840
+            },
+            {
+              "k": "PROB",
+              "bytes": 9327
+            },
+            {
+              "k": "teamIntel",
+              "bytes": 8016
+            },
+            {
+              "k": "soundPings",
+              "bytes": 6505
+            },
+            {
+              "k": "events",
+              "bytes": 4418
+            }
+          ],
+          "top12Snap": [
+            {
+              "k": "APPEAR",
+              "bytes": 948490
+            },
+            {
+              "k": "LKP_PATH",
+              "bytes": 601365
+            },
+            {
+              "k": "spotCache",
+              "bytes": 389191
+            },
+            {
+              "k": "bots",
+              "bytes": 297946
+            },
+            {
+              "k": "KNOW_POSITIONS",
+              "bytes": 247767
+            },
+            {
+              "k": "HOLD_CANDS",
+              "bytes": 152087
+            },
+            {
+              "k": "PRO_GROUPS",
+              "bytes": 124421
+            },
+            {
+              "k": "PRO_LINEUPS",
+              "bytes": 117314
+            },
+            {
+              "k": "_POSL",
+              "bytes": 115843
+            },
+            {
+              "k": "BZ",
+              "bytes": 95498
+            },
+            {
+              "k": "ZIDX",
+              "bytes": 72846
+            },
+            {
+              "k": "_zoneSide",
+              "bytes": 62852
+            }
+          ]
+        }
+      },
+      "memoryMB": {
+        "heapStart": 131.47,
+        "heapMid": 581.36,
+        "heapEnd": 309.49,
+        "heapGrowth": 178.03,
+        "rssEnd": 772.21
+      },
+      "stability": {
+        "airStuck20": 0,
+        "stuck64": 0,
+        "errs": 0,
+        "errList": []
+      },
+      "top15HeavyTicks": [
+        {
+          "tick": 17131,
+          "round": 3,
+          "state": "live",
+          "dtMs": 409.924,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 0.861,
+            "tBrainMs": 0.367,
+            "ctBrainMs": 0.709,
+            "stepBotMs": 0.532,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 10,
+            "buildWaypointPath": 280,
+            "hasLOS": 330,
+            "hasVision": 28
+          }
+        },
+        {
+          "tick": 10375,
+          "round": 2,
+          "state": "live",
+          "dtMs": 333.925,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 15.066,
+            "tBrainMs": 285.195,
+            "ctBrainMs": 12.009,
+            "stepBotMs": 1.539,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 21,
+            "buildWaypointPath": 343,
+            "hasLOS": 3024,
+            "hasVision": 191
+          }
+        },
+        {
+          "tick": 960,
+          "round": 1,
+          "state": "live",
+          "dtMs": 124.87,
+          "mod4": true,
+          "mod8": true,
+          "mod16": true,
+          "mod32": true,
+          "mod64": true,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 14.997,
+            "lookMs": 0,
+            "tBrainMs": 32.773,
+            "ctBrainMs": 35.655,
+            "stepBotMs": 9.748,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 217,
+            "buildWaypointPath": 308,
+            "hasLOS": 1936,
+            "hasVision": 21
+          }
+        },
+        {
+          "tick": 13203,
+          "round": 3,
+          "state": "live",
+          "dtMs": 99.072,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 3.829,
+            "tBrainMs": 11.622,
+            "ctBrainMs": 1.356,
+            "stepBotMs": 52.885,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 2,
+            "buildWaypointPath": 5,
+            "hasLOS": 652,
+            "hasVision": 9
+          }
+        },
+        {
+          "tick": 2303,
+          "round": 1,
+          "state": "live",
+          "dtMs": 78.934,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 1.169,
+            "lookMs": 1.166,
+            "tBrainMs": 1.08,
+            "ctBrainMs": 0.925,
+            "stepBotMs": 0.989,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 30,
+            "buildWaypointPath": 117,
+            "hasLOS": 2568,
+            "hasVision": 239
+          }
+        },
+        {
+          "tick": 13164,
+          "round": 3,
+          "state": "live",
+          "dtMs": 75.787,
+          "mod4": true,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 1.728,
+            "lookMs": 2.44,
+            "tBrainMs": 22.108,
+            "ctBrainMs": 28.656,
+            "stepBotMs": 4.114,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 2,
+            "buildWaypointPath": 74,
+            "hasLOS": 2758,
+            "hasVision": 55
+          }
+        },
+        {
+          "tick": 11655,
+          "round": 2,
+          "state": "live",
+          "dtMs": 68.08,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 1.15,
+            "tBrainMs": 5.505,
+            "ctBrainMs": 0.681,
+            "stepBotMs": 38.052,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 21,
+            "buildWaypointPath": 17,
+            "hasLOS": 1949,
+            "hasVision": 125
+          }
+        },
+        {
+          "tick": 16895,
+          "round": 3,
+          "state": "live",
+          "dtMs": 66.584,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0.849,
+            "lookMs": 0.572,
+            "tBrainMs": 0.245,
+            "ctBrainMs": 0.453,
+            "stepBotMs": 0.273,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 12,
+            "buildWaypointPath": 10,
+            "hasLOS": 778,
+            "hasVision": 136
+          }
+        },
+        {
+          "tick": 17567,
+          "round": 3,
+          "state": "live",
+          "dtMs": 60.753,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0.569,
+            "lookMs": 0.346,
+            "tBrainMs": 0.199,
+            "ctBrainMs": 0.479,
+            "stepBotMs": 0.121,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 8,
+            "buildWaypointPath": 4,
+            "hasLOS": 689,
+            "hasVision": 110
+          }
+        },
+        {
+          "tick": 11678,
+          "round": 2,
+          "state": "live",
+          "dtMs": 57.074,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 0,
+            "tBrainMs": 41.302,
+            "ctBrainMs": 0.346,
+            "stepBotMs": 0.528,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 7,
+            "buildWaypointPath": 17,
+            "hasLOS": 240,
+            "hasVision": 38
+          }
+        },
+        {
+          "tick": 14117,
+          "round": 3,
+          "state": "live",
+          "dtMs": 56.795,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 9.235,
+            "tBrainMs": 5.871,
+            "ctBrainMs": 2.098,
+            "stepBotMs": 1.114,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 23,
+            "buildWaypointPath": 99,
+            "hasLOS": 5951,
+            "hasVision": 49
+          }
+        },
+        {
+          "tick": 11662,
+          "round": 2,
+          "state": "live",
+          "dtMs": 55.468,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 0,
+            "tBrainMs": 17.849,
+            "ctBrainMs": 2.536,
+            "stepBotMs": 0.535,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 13,
+            "buildWaypointPath": 24,
+            "hasLOS": 338,
+            "hasVision": 55
+          }
+        },
+        {
+          "tick": 17681,
+          "round": 3,
+          "state": "live",
+          "dtMs": 52.477,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 0,
+            "tBrainMs": 0.663,
+            "ctBrainMs": 0.61,
+            "stepBotMs": 49.023,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 8,
+            "buildWaypointPath": 1,
+            "hasLOS": 51,
+            "hasVision": 11
+          }
+        },
+        {
+          "tick": 10639,
+          "round": 2,
+          "state": "live",
+          "dtMs": 51.243,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 1.694,
+            "lookMs": 2.363,
+            "tBrainMs": 1.619,
+            "ctBrainMs": 0.946,
+            "stepBotMs": 0.688,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 17,
+            "buildWaypointPath": 55,
+            "hasLOS": 857,
+            "hasVision": 149
+          }
+        },
+        {
+          "tick": 11667,
+          "round": 2,
+          "state": "live",
+          "dtMs": 50.607,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 9.401,
+            "tBrainMs": 7.09,
+            "ctBrainMs": 23.077,
+            "stepBotMs": 8.972,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 7,
+            "buildWaypointPath": 22,
+            "hasLOS": 1326,
+            "hasVision": 4
+          }
+        }
+      ],
+      "repeat": 1
+    },
+    {
+      "map": "ancient",
+      "seed": 120,
+      "ticks": 18000,
+      "mode": "normal",
+      "includeCheckpoint": true,
+      "fpHash": "ac5ee903f76b1d6c35e2b3fd6e78bd5f3c355476f632bf666401d101c899988e",
+      "avgMs": 4.1,
+      "p1Ms": 29.315,
+      "p95Ms": 11.36,
+      "p99Ms": 19.159,
+      "p999Ms": 38.719,
+      "maxMs": 290.637,
+      "thresholds": {
+        "over16": 272,
+        "over25": 88,
+        "over33": 35,
+        "over50": 7,
+        "over100": 2,
+        "over200": 1
+      },
+      "phasePerf": {
+        "freeze": {
+          "n": 2880,
+          "avgMs": 0.41,
+          "p95Ms": 3.563,
+          "p99Ms": 8.318,
+          "maxMs": 34.994
+        },
+        "live": {
+          "n": 14480,
+          "avgMs": 5.012,
+          "p95Ms": 12.053,
+          "p99Ms": 20.448,
+          "maxMs": 290.637
+        }
+      },
+      "modBuckets": {
+        "mod4": {
+          "count": 4500,
+          "avgMs": 3.824,
+          "maxMs": 290.637
+        },
+        "mod8": {
+          "count": 2250,
+          "avgMs": 3.553,
+          "maxMs": 290.637
+        },
+        "mod16": {
+          "count": 1125,
+          "avgMs": 3.724,
+          "maxMs": 290.637
+        },
+        "mod32": {
+          "count": 563,
+          "avgMs": 3.992,
+          "maxMs": 290.637
+        },
+        "mod64": {
+          "count": 282,
+          "avgMs": 4.516,
+          "maxMs": 290.637
+        },
+        "mod640": {
+          "count": 29,
+          "avgMs": 3.382,
+          "maxMs": 12.896
+        },
+        "other": {
+          "count": 13500,
+          "avgMs": 4.192,
+          "maxMs": 117.905
+        }
+      },
+      "subTotalsMs": {
+        "beliefMs": 701.24,
+        "lookMs": 2599.32,
+        "tBrainMs": 18540.02,
+        "ctBrainMs": 7600.58,
+        "stepBotMs": 6677.87,
+        "nadeBrainsMs": 661.43,
+        "ppSmokeMs": 95.93,
+        "nadeSolveMs": 1140.18,
+        "cpMs": 0,
+        "snapInLoopMs": 0,
+        "snapBenchTotalMs": 586.47
+      },
+      "calls": {
+        "pathPts": 178097,
+        "buildWaypointPath": 77258,
+        "hasLOS": 3239701,
+        "hasVision": 350008,
+        "mkCheckpoint": 0,
+        "mkSnapshot": 0,
+        "frameMake": 0,
+        "nadeBrains": 14480,
+        "postplantSmokeFeasible": 678,
+        "nadeSolve": 156,
+        "beliefTick": 14480,
+        "tBrain": 14480,
+        "ctBrain": 14480,
+        "stepBot": 151180,
+        "lookPlan": 5069
+      },
+      "benchCalls": {
+        "frameMake": 64,
+        "mkSnapshot": 8
+      },
+      "serializationBench": {
+        "frameMakeAvgMs": 6.331,
+        "mkSnapshotAvgMs": 73.316,
+        "inLoopFrameMake": 0,
+        "inLoopMkSnapshot": 0,
+        "benchFrameMake": 64,
+        "benchMkSnapshot": 8,
+        "payloadBreakdown": {
+          "frameBytes": 473126,
+          "snapBytes": 3318421,
+          "top12Frame": [
+            {
+              "k": "bots",
+              "bytes": 189216
+            },
+            {
+              "k": "TEAMK",
+              "bytes": 48137
+            },
+            {
+              "k": "SHOW_Q",
+              "bytes": 21902
+            },
+            {
+              "k": "TEAM_LOGO",
+              "bytes": 17518
+            },
+            {
+              "k": "bomb",
+              "bytes": 15799
+            },
+            {
+              "k": "PROB",
+              "bytes": 15230
+            },
+            {
+              "k": "teamTac",
+              "bytes": 7876
+            },
+            {
+              "k": "nadeFlags",
+              "bytes": 7140
+            },
+            {
+              "k": "tracers",
+              "bytes": 4630
+            },
+            {
+              "k": "events",
+              "bytes": 4117
+            },
+            {
+              "k": "belief",
+              "bytes": 4034
+            },
+            {
+              "k": "soundPings",
+              "bytes": 3943
+            }
+          ],
+          "top12Snap": [
+            {
+              "k": "APPEAR",
+              "bytes": 395759
+            },
+            {
+              "k": "bots",
+              "bytes": 307510
+            },
+            {
+              "k": "KNOW_POSITIONS",
+              "bytes": 125069
+            },
+            {
+              "k": "_POSL",
+              "bytes": 105349
+            },
+            {
+              "k": "HOLD_CANDS",
+              "bytes": 89490
+            },
+            {
+              "k": "LKP_PATH",
+              "bytes": 72404
+            },
+            {
+              "k": "BZ",
+              "bytes": 71575
+            },
+            {
+              "k": "PRO_GROUPS",
+              "bytes": 65696
+            },
+            {
+              "k": "PRO_LINEUPS",
+              "bytes": 61365
+            },
+            {
+              "k": "TEAMK",
+              "bytes": 48137
+            },
+            {
+              "k": "_zoneSide",
+              "bytes": 47872
+            },
+            {
+              "k": "ZIDX",
+              "bytes": 47047
+            }
+          ]
+        }
+      },
+      "memoryMB": {
+        "heapStart": 288.31,
+        "heapMid": 528.46,
+        "heapEnd": 937.37,
+        "heapGrowth": 649.06,
+        "rssEnd": 1318.5
+      },
+      "stability": {
+        "airStuck20": 0,
+        "stuck64": 0,
+        "errs": 0,
+        "errList": []
+      },
+      "top15HeavyTicks": [
+        {
+          "tick": 960,
+          "round": 1,
+          "state": "live",
+          "dtMs": 290.637,
+          "mod4": true,
+          "mod8": true,
+          "mod16": true,
+          "mod32": true,
+          "mod64": true,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 10.572,
+            "lookMs": 0,
+            "tBrainMs": 63.25,
+            "ctBrainMs": 154.713,
+            "stepBotMs": 15.034,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 146,
+            "buildWaypointPath": 246,
+            "hasLOS": 2776,
+            "hasVision": 15
+          }
+        },
+        {
+          "tick": 6517,
+          "round": 1,
+          "state": "live",
+          "dtMs": 117.905,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 0,
+            "tBrainMs": 99.201,
+            "ctBrainMs": 13.658,
+            "stepBotMs": 2.406,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 459,
+            "buildWaypointPath": 622,
+            "hasLOS": 4070,
+            "hasVision": 4
+          }
+        },
+        {
+          "tick": 8294,
+          "round": 2,
+          "state": "live",
+          "dtMs": 67.633,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0.646,
+            "lookMs": 0.886,
+            "tBrainMs": 20.971,
+            "ctBrainMs": 34.998,
+            "stepBotMs": 4.586,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 179,
+            "buildWaypointPath": 145,
+            "hasLOS": 3122,
+            "hasVision": 28
+          }
+        },
+        {
+          "tick": 1343,
+          "round": 1,
+          "state": "live",
+          "dtMs": 61.403,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 1.245,
+            "lookMs": 0.501,
+            "tBrainMs": 20.615,
+            "ctBrainMs": 10.228,
+            "stepBotMs": 5.643,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 4,
+            "buildWaypointPath": 1,
+            "hasLOS": 601,
+            "hasVision": 135
+          }
+        },
+        {
+          "tick": 1359,
+          "round": 1,
+          "state": "live",
+          "dtMs": 61.091,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 10.798,
+            "lookMs": 0.847,
+            "tBrainMs": 2.819,
+            "ctBrainMs": 2.066,
+            "stepBotMs": 0.971,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 4,
+            "buildWaypointPath": 2,
+            "hasLOS": 677,
+            "hasVision": 149
+          }
+        },
+        {
+          "tick": 1339,
+          "round": 1,
+          "state": "live",
+          "dtMs": 57.517,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 30.982,
+            "tBrainMs": 0.438,
+            "ctBrainMs": 0.79,
+            "stepBotMs": 0.856,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 8,
+            "buildWaypointPath": 4,
+            "hasLOS": 388,
+            "hasVision": 11
+          }
+        },
+        {
+          "tick": 2383,
+          "round": 1,
+          "state": "live",
+          "dtMs": 50.448,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 1.147,
+            "lookMs": 0.682,
+            "tBrainMs": 0.972,
+            "ctBrainMs": 0.705,
+            "stepBotMs": 0.747,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 26,
+            "buildWaypointPath": 129,
+            "hasLOS": 1560,
+            "hasVision": 160
+          }
+        },
+        {
+          "tick": 2047,
+          "round": 1,
+          "state": "live",
+          "dtMs": 48.448,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 1.139,
+            "lookMs": 1.368,
+            "tBrainMs": 2.722,
+            "ctBrainMs": 0.625,
+            "stepBotMs": 0.953,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 10,
+            "buildWaypointPath": 91,
+            "hasLOS": 1102,
+            "hasVision": 244
+          }
+        },
+        {
+          "tick": 1410,
+          "round": 1,
+          "state": "live",
+          "dtMs": 47.125,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 0,
+            "tBrainMs": 2.428,
+            "ctBrainMs": 0.739,
+            "stepBotMs": 4.752,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 4,
+            "buildWaypointPath": 1,
+            "hasLOS": 63,
+            "hasVision": 0
+          }
+        },
+        {
+          "tick": 1582,
+          "round": 1,
+          "state": "live",
+          "dtMs": 44.437,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0.001,
+            "lookMs": 0,
+            "tBrainMs": 7.492,
+            "ctBrainMs": 6.382,
+            "stepBotMs": 9.997,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 5,
+            "buildWaypointPath": 1,
+            "hasLOS": 108,
+            "hasVision": 10
+          }
+        },
+        {
+          "tick": 7001,
+          "round": 1,
+          "state": "live",
+          "dtMs": 43.869,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 0,
+            "tBrainMs": 41.216,
+            "ctBrainMs": 1.159,
+            "stepBotMs": 0.201,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 8,
+            "buildWaypointPath": 158,
+            "hasLOS": 662,
+            "hasVision": 1
+          }
+        },
+        {
+          "tick": 2239,
+          "round": 1,
+          "state": "live",
+          "dtMs": 43.855,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 1.428,
+            "lookMs": 0.822,
+            "tBrainMs": 3.469,
+            "ctBrainMs": 6.521,
+            "stepBotMs": 0.927,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 19,
+            "buildWaypointPath": 109,
+            "hasLOS": 3781,
+            "hasVision": 200
+          }
+        },
+        {
+          "tick": 16081,
+          "round": 3,
+          "state": "live",
+          "dtMs": 43.34,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0.775,
+            "lookMs": 1.332,
+            "tBrainMs": 13.375,
+            "ctBrainMs": 10.934,
+            "stepBotMs": 6.25,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 130,
+            "buildWaypointPath": 97,
+            "hasLOS": 3260,
+            "hasVision": 16
+          }
+        },
+        {
+          "tick": 2119,
+          "round": 1,
+          "state": "live",
+          "dtMs": 42.601,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 1.166,
+            "tBrainMs": 1.695,
+            "ctBrainMs": 0.592,
+            "stepBotMs": 1.001,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 26,
+            "buildWaypointPath": 84,
+            "hasLOS": 1521,
+            "hasVision": 160
+          }
+        },
+        {
+          "tick": 11813,
+          "round": 2,
+          "state": "live",
+          "dtMs": 42.418,
+          "mod4": false,
+          "mod8": false,
+          "mod16": false,
+          "mod32": false,
+          "mod64": false,
+          "mod640": false,
+          "sub": {
+            "beliefMs": 0,
+            "lookMs": 0,
+            "tBrainMs": 0.546,
+            "ctBrainMs": 0.203,
+            "stepBotMs": 0.295,
+            "cpMs": 0
+          },
+          "counts": {
+            "pathPts": 10,
+            "buildWaypointPath": 109,
+            "hasLOS": 14,
+            "hasVision": 4
+          }
+        }
+      ],
+      "repeat": 1
+    }
+  ]
+}
