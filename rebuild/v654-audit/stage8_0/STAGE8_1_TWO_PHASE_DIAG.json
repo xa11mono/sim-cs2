@@ -1,0 +1,951 @@
+{
+  "schema": "stage8-two-phase-diag-v1",
+  "generatedAt": "2026-12-15T14:24:28.780Z",
+  "staticAudit": {
+    "resolveCallsInEngineCount": 9,
+    "resolveCallsInEngine": [
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 732,
+        "text": "var res = intentResolveChannel(bid, \"route\", { proposals: raw, tick: tNow, round: rNow });"
+      },
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 812,
+        "text": "res = intentResolveChannel(bid, \"task\", { proposals: [incProp], tick: tNow, round: rNow });"
+      },
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 818,
+        "text": "res = intentResolveChannel(bid, \"task\", { proposals: eligible, tick: tNow, round: rNow });"
+      },
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 1106,
+        "text": "? intentResolveChannel(bid, \"nade\", { proposals: eligible, tick: tNow, round: rNow })"
+      },
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 1194,
+        "text": "var res = intentResolveChannel(bid, \"fight\", { proposals: raw, tick: tNow, round: rNow });"
+      },
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 1226,
+        "text": "var res = intentResolveChannel(bid, \"move\", { proposals: raw, tick: tNow, round: rNow });"
+      },
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 1295,
+        "text": "* и складывает сериализуемый IntentProposal в буфер для единого intentResolveChannel() в intentCommitPhase()."
+      },
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 1859,
+        "text": "var res = intentResolveChannel(teamKey, \"plan\", { proposals: raw, tick: tNow, round: rNow });"
+      },
+      {
+        "file": "engine/bot/intent-arbiter.js",
+        "line": 1908,
+        "text": "var resG = intentResolveChannel(teamKey, \"plan\", { proposals: grp, tick: tNow, round: rNow });"
+      }
+    ],
+    "immediateCommitsInProposeCount": 13,
+    "immediateCommitsInPropose": [
+      {
+        "fn": "intentProposeTask",
+        "target": "setPostDo",
+        "line": 1438,
+        "text": "var R = setPostDo(b, pt, look, hold, tag, o.spreadIdx);"
+      },
+      {
+        "fn": "intentReleaseTask",
+        "target": "clearPostSoft",
+        "line": 1508,
+        "text": "clearPostSoft(b);"
+      },
+      {
+        "fn": "intentReleaseTask",
+        "target": "clearPostDo",
+        "line": 1510,
+        "text": "clearPostDo(b);"
+      },
+      {
+        "fn": "intentProposeRoute",
+        "target": "startRouteDo",
+        "line": 1558,
+        "text": "if(typeof startRouteDo === \"function\") return startRouteDo(b, names, key);"
+      },
+      {
+        "fn": "intentDropRoute",
+        "target": "routeDropDo",
+        "line": 1586,
+        "text": "if(typeof routeDropDo === \"function\") return routeDropDo(b, done);"
+      },
+      {
+        "fn": "intentProposeNade",
+        "target": "assignNadeDo",
+        "line": 1677,
+        "text": "var R = typeof assignNadeDo === \"function\" ? assignNadeDo(b, type, target, why, opts) : { ok: false, why: \"no_assignNadeDo\" };"
+      },
+      {
+        "fn": "intentCancelNade",
+        "target": "nadeCancelDo",
+        "line": 1702,
+        "text": "if(typeof nadeCancelDo === \"function\") return nadeCancelDo(b, why);"
+      },
+      {
+        "fn": "intentProposeMove",
+        "target": "movePathDo",
+        "line": 1736,
+        "text": "if(typeof movePathDo === \"function\") return movePathDo(b, pts, why, idx);"
+      },
+      {
+        "fn": "intentProposeFight",
+        "target": "fightStateDo",
+        "line": 1771,
+        "text": "var r = typeof fightStateDo === \"function\" ? fightStateDo(b, nextState, why) : undefined;"
+      },
+      {
+        "fn": "intentReleaseFight",
+        "target": "fightResetDo",
+        "line": 1808,
+        "text": "if(typeof fightResetDo === \"function\") return fightResetDo(b);"
+      },
+      {
+        "fn": "intentReleaseFight",
+        "target": "fightHoldOffDo",
+        "line": 1810,
+        "text": "if(typeof fightHoldOffDo === \"function\") return fightHoldOffDo(b, why);"
+      },
+      {
+        "fn": "intentProposeTeamPlan",
+        "target": "_intentPlanCommitT",
+        "line": 2034,
+        "text": "res = _intentPlanCommitT(k, p);"
+      },
+      {
+        "fn": "intentProposeTeamPlan",
+        "target": "_intentPlanCommitCT",
+        "line": 2058,
+        "text": "res = _intentPlanCommitCT(k, p);"
+      }
+    ],
+    "commitCallsInCommitPhaseCount": 0,
+    "stepTickBeginPhaseCount": 12,
+    "stepTickCommitPhaseCount": 12
+  },
+  "anchorFetchOrder": {
+    "mirage": {
+      "withRoute": {
+        "anchorFirst": {
+          "calls": [
+            {
+              "tag": "anchor",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 2
+            },
+            {
+              "tag": "fetch",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 8
+            }
+          ],
+          "winner": {
+            "id": "task|T0|bomb|fetch|470,579",
+            "kind": "fetch",
+            "priority": 8,
+            "source": "bomb"
+          },
+          "rejected": [
+            {
+              "why": "outranked_by:task|T0|bomb|fetch|470,579"
+            }
+          ],
+          "task": {
+            "tag": "fetch",
+            "lv": 8
+          },
+          "post": {
+            "tag": "fetch",
+            "x": 470,
+            "y": 579
+          },
+          "route": null,
+          "committedTask": {
+            "id": "task|T0|bomb|fetch|470,579",
+            "kind": "fetch",
+            "priority": 8,
+            "tick": 1080,
+            "source": "bomb"
+          },
+          "snapHash": "dcb8f9b664f6b6d2"
+        },
+        "fetchFirst": {
+          "calls": [
+            {
+              "tag": "fetch",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 8
+            },
+            {
+              "tag": "anchor",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 2
+            }
+          ],
+          "winner": {
+            "id": "task|T0|bomb|fetch|470,579",
+            "kind": "fetch",
+            "priority": 8,
+            "source": "bomb"
+          },
+          "rejected": [
+            {
+              "why": "outranked_by:task|T0|bomb|fetch|470,579"
+            }
+          ],
+          "task": {
+            "tag": "fetch",
+            "lv": 8
+          },
+          "post": {
+            "tag": "fetch",
+            "x": 470,
+            "y": 579
+          },
+          "route": null,
+          "committedTask": {
+            "id": "task|T0|bomb|fetch|470,579",
+            "kind": "fetch",
+            "priority": 8,
+            "tick": 1080,
+            "source": "bomb"
+          },
+          "snapHash": "dcb8f9b664f6b6d2"
+        },
+        "equalWinner": true,
+        "equalRejected": true,
+        "equalTask": true,
+        "equalPost": true,
+        "equalRoute": true,
+        "equalCommitted": true,
+        "equalSnap": true,
+        "allEqual": true
+      },
+      "noRoute": {
+        "anchorFirst": {
+          "calls": [
+            {
+              "tag": "anchor",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 1
+            },
+            {
+              "tag": "fetch",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 8
+            }
+          ],
+          "winner": {
+            "id": "task|T0|bomb|fetch|470,579",
+            "kind": "fetch",
+            "priority": 8,
+            "source": "bomb"
+          },
+          "rejected": [
+            {
+              "why": "outranked_by:task|T0|bomb|fetch|470,579"
+            }
+          ],
+          "task": {
+            "tag": "fetch",
+            "lv": 8
+          },
+          "post": {
+            "tag": "fetch",
+            "x": 470,
+            "y": 579
+          },
+          "route": null,
+          "committedTask": {
+            "id": "task|T0|bomb|fetch|470,579",
+            "kind": "fetch",
+            "priority": 8,
+            "tick": 1080,
+            "source": "bomb"
+          },
+          "snapHash": "1c4fcb57e361230a"
+        },
+        "fetchFirst": {
+          "calls": [
+            {
+              "tag": "fetch",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 8
+            },
+            {
+              "tag": "anchor",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 1
+            }
+          ],
+          "winner": {
+            "id": "task|T0|bomb|fetch|470,579",
+            "kind": "fetch",
+            "priority": 8,
+            "source": "bomb"
+          },
+          "rejected": [
+            {
+              "why": "outranked_by:task|T0|bomb|fetch|470,579"
+            }
+          ],
+          "task": {
+            "tag": "fetch",
+            "lv": 8
+          },
+          "post": {
+            "tag": "fetch",
+            "x": 470,
+            "y": 579
+          },
+          "route": null,
+          "committedTask": {
+            "id": "task|T0|bomb|fetch|470,579",
+            "kind": "fetch",
+            "priority": 8,
+            "tick": 1080,
+            "source": "bomb"
+          },
+          "snapHash": "1c4fcb57e361230a"
+        },
+        "equalWinner": true,
+        "equalRejected": true,
+        "equalTask": true,
+        "equalPost": true,
+        "equalRoute": true,
+        "equalCommitted": true,
+        "equalSnap": true,
+        "allEqual": true
+      }
+    },
+    "ancient": {
+      "withRoute": {
+        "anchorFirst": {
+          "calls": [
+            {
+              "tag": "anchor",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 2
+            },
+            {
+              "tag": "fetch",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 8
+            }
+          ],
+          "winner": {
+            "id": "task|T0|bomb|fetch|1533,845",
+            "kind": "fetch",
+            "priority": 8,
+            "source": "bomb"
+          },
+          "rejected": [
+            {
+              "why": "outranked_by:task|T0|bomb|fetch|1533,845"
+            }
+          ],
+          "task": {
+            "tag": "fetch",
+            "lv": 8
+          },
+          "post": {
+            "tag": "fetch",
+            "x": 1533,
+            "y": 845
+          },
+          "route": null,
+          "committedTask": {
+            "id": "task|T0|bomb|fetch|1533,845",
+            "kind": "fetch",
+            "priority": 8,
+            "tick": 1080,
+            "source": "bomb"
+          },
+          "snapHash": "48ebab9068d01c88"
+        },
+        "fetchFirst": {
+          "calls": [
+            {
+              "tag": "fetch",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 8
+            },
+            {
+              "tag": "anchor",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 2
+            }
+          ],
+          "winner": {
+            "id": "task|T0|bomb|fetch|1533,845",
+            "kind": "fetch",
+            "priority": 8,
+            "source": "bomb"
+          },
+          "rejected": [
+            {
+              "why": "outranked_by:task|T0|bomb|fetch|1533,845"
+            }
+          ],
+          "task": {
+            "tag": "fetch",
+            "lv": 8
+          },
+          "post": {
+            "tag": "fetch",
+            "x": 1533,
+            "y": 845
+          },
+          "route": null,
+          "committedTask": {
+            "id": "task|T0|bomb|fetch|1533,845",
+            "kind": "fetch",
+            "priority": 8,
+            "tick": 1080,
+            "source": "bomb"
+          },
+          "snapHash": "48ebab9068d01c88"
+        },
+        "equalWinner": true,
+        "equalRejected": true,
+        "equalTask": true,
+        "equalPost": true,
+        "equalRoute": true,
+        "equalCommitted": true,
+        "equalSnap": true,
+        "allEqual": true
+      },
+      "noRoute": {
+        "anchorFirst": {
+          "calls": [
+            {
+              "tag": "anchor",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 1
+            },
+            {
+              "tag": "fetch",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 8
+            }
+          ],
+          "winner": {
+            "id": "task|T0|bomb|fetch|1533,845",
+            "kind": "fetch",
+            "priority": 8,
+            "source": "bomb"
+          },
+          "rejected": [
+            {
+              "why": "outranked_by:task|T0|bomb|fetch|1533,845"
+            }
+          ],
+          "task": {
+            "tag": "fetch",
+            "lv": 8
+          },
+          "post": {
+            "tag": "fetch",
+            "x": 1533,
+            "y": 845
+          },
+          "route": null,
+          "committedTask": {
+            "id": "task|T0|bomb|fetch|1533,845",
+            "kind": "fetch",
+            "priority": 8,
+            "tick": 1080,
+            "source": "bomb"
+          },
+          "snapHash": "05913e424eab6e81"
+        },
+        "fetchFirst": {
+          "calls": [
+            {
+              "tag": "fetch",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 8
+            },
+            {
+              "tag": "anchor",
+              "ok": true,
+              "why": "queued",
+              "queued": true,
+              "lv": 1
+            }
+          ],
+          "winner": {
+            "id": "task|T0|bomb|fetch|1533,845",
+            "kind": "fetch",
+            "priority": 8,
+            "source": "bomb"
+          },
+          "rejected": [
+            {
+              "why": "outranked_by:task|T0|bomb|fetch|1533,845"
+            }
+          ],
+          "task": {
+            "tag": "fetch",
+            "lv": 8
+          },
+          "post": {
+            "tag": "fetch",
+            "x": 1533,
+            "y": 845
+          },
+          "route": null,
+          "committedTask": {
+            "id": "task|T0|bomb|fetch|1533,845",
+            "kind": "fetch",
+            "priority": 8,
+            "tick": 1080,
+            "source": "bomb"
+          },
+          "snapHash": "05913e424eab6e81"
+        },
+        "equalWinner": true,
+        "equalRejected": true,
+        "equalTask": true,
+        "equalPost": true,
+        "equalRoute": true,
+        "equalCommitted": true,
+        "equalSnap": true,
+        "allEqual": true
+      }
+    }
+  },
+  "mirageSeed77Tick2346": {
+    "routePreservedOnFetchReject": true,
+    "lostRouteOnFetchReject": [],
+    "dlogRouteDeletes": [],
+    "sample": [
+      {
+        "tick": 2320,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2321,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2322,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2323,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2324,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2325,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2326,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2327,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2328,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      },
+      {
+        "tick": 2329,
+        "reqTag": "fetch",
+        "ok": true,
+        "why": "queued",
+        "lv": 8,
+        "tBefore": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pBefore": "fetch",
+        "tAfter": {
+          "tag": "fetch",
+          "lv": 8
+        },
+        "pAfter": "fetch",
+        "rBefore": null,
+        "rAfter": null
+      }
+    ]
+  },
+  "permutation6": {
+    "mirage": {
+      "equality": {
+        "winnerAndRejected": true,
+        "committed": true,
+        "taskPost": true,
+        "route": true,
+        "nadeTask": true,
+        "fightState": true,
+        "teamPlan": true,
+        "snapshot": true,
+        "fpdiff128Zero": true,
+        "allEqual": true
+      },
+      "runs": [
+        {
+          "order": [
+            "teamBrains",
+            "nadeBrains",
+            "fightState",
+            "contactTick",
+            "assistTick",
+            "bombTick"
+          ],
+          "winnersHash": "5288ec0d0a4c6e26",
+          "committedHash": "58167cefdaecbcb4",
+          "taskPostHash": "2217f6ce0cb31845",
+          "routeHash": "c7e4c3a8f05f3c60",
+          "nadeTaskHash": "f74631046dfb1687",
+          "fightStateHash": "c6de1e73080e6e37",
+          "teamPlanHash": "96437a95f616e43c",
+          "snapCommitHash": "bdff49cd32f06414",
+          "snap128Hash": "5789c8911101733b",
+          "hasLastResolve": true
+        },
+        {
+          "order": [
+            "bombTick",
+            "assistTick",
+            "contactTick",
+            "fightState",
+            "nadeBrains",
+            "teamBrains"
+          ],
+          "winnersHash": "5288ec0d0a4c6e26",
+          "committedHash": "58167cefdaecbcb4",
+          "taskPostHash": "2217f6ce0cb31845",
+          "routeHash": "c7e4c3a8f05f3c60",
+          "nadeTaskHash": "f74631046dfb1687",
+          "fightStateHash": "c6de1e73080e6e37",
+          "teamPlanHash": "96437a95f616e43c",
+          "snapCommitHash": "bdff49cd32f06414",
+          "snap128Hash": "5789c8911101733b",
+          "hasLastResolve": true
+        },
+        {
+          "order": [
+            "contactTick",
+            "fightState",
+            "bombTick",
+            "teamBrains",
+            "assistTick",
+            "nadeBrains"
+          ],
+          "winnersHash": "5288ec0d0a4c6e26",
+          "committedHash": "58167cefdaecbcb4",
+          "taskPostHash": "2217f6ce0cb31845",
+          "routeHash": "c7e4c3a8f05f3c60",
+          "nadeTaskHash": "f74631046dfb1687",
+          "fightStateHash": "c6de1e73080e6e37",
+          "teamPlanHash": "96437a95f616e43c",
+          "snapCommitHash": "bdff49cd32f06414",
+          "snap128Hash": "5789c8911101733b",
+          "hasLastResolve": true
+        },
+        {
+          "order": [
+            "nadeBrains",
+            "contactTick",
+            "teamBrains",
+            "bombTick",
+            "fightState",
+            "assistTick"
+          ],
+          "winnersHash": "5288ec0d0a4c6e26",
+          "committedHash": "58167cefdaecbcb4",
+          "taskPostHash": "2217f6ce0cb31845",
+          "routeHash": "c7e4c3a8f05f3c60",
+          "nadeTaskHash": "f74631046dfb1687",
+          "fightStateHash": "c6de1e73080e6e37",
+          "teamPlanHash": "96437a95f616e43c",
+          "snapCommitHash": "bdff49cd32f06414",
+          "snap128Hash": "5789c8911101733b",
+          "hasLastResolve": true
+        }
+      ]
+    },
+    "ancient": {
+      "equality": {
+        "winnerAndRejected": true,
+        "committed": true,
+        "taskPost": true,
+        "route": true,
+        "nadeTask": true,
+        "fightState": true,
+        "teamPlan": true,
+        "snapshot": true,
+        "fpdiff128Zero": true,
+        "allEqual": true
+      },
+      "runs": [
+        {
+          "order": [
+            "teamBrains",
+            "nadeBrains",
+            "fightState",
+            "contactTick",
+            "assistTick",
+            "bombTick"
+          ],
+          "winnersHash": "b085cd5c4f83e2e7",
+          "committedHash": "14747779f97c20e5",
+          "taskPostHash": "e9993881a3c7a4f9",
+          "routeHash": "664f2988eabee97e",
+          "nadeTaskHash": "489c74eb8a55134d",
+          "fightStateHash": "c6de1e73080e6e37",
+          "teamPlanHash": "bfea72863839f087",
+          "snapCommitHash": "189d1ac7d83298b4",
+          "snap128Hash": "f6bd40ae45810aa8",
+          "hasLastResolve": true
+        },
+        {
+          "order": [
+            "bombTick",
+            "assistTick",
+            "contactTick",
+            "fightState",
+            "nadeBrains",
+            "teamBrains"
+          ],
+          "winnersHash": "b085cd5c4f83e2e7",
+          "committedHash": "14747779f97c20e5",
+          "taskPostHash": "e9993881a3c7a4f9",
+          "routeHash": "664f2988eabee97e",
+          "nadeTaskHash": "489c74eb8a55134d",
+          "fightStateHash": "c6de1e73080e6e37",
+          "teamPlanHash": "bfea72863839f087",
+          "snapCommitHash": "189d1ac7d83298b4",
+          "snap128Hash": "f6bd40ae45810aa8",
+          "hasLastResolve": true
+        },
+        {
+          "order": [
+            "contactTick",
+            "fightState",
+            "bombTick",
+            "teamBrains",
+            "assistTick",
+            "nadeBrains"
+          ],
+          "winnersHash": "b085cd5c4f83e2e7",
+          "committedHash": "14747779f97c20e5",
+          "taskPostHash": "e9993881a3c7a4f9",
+          "routeHash": "664f2988eabee97e",
+          "nadeTaskHash": "489c74eb8a55134d",
+          "fightStateHash": "c6de1e73080e6e37",
+          "teamPlanHash": "bfea72863839f087",
+          "snapCommitHash": "189d1ac7d83298b4",
+          "snap128Hash": "f6bd40ae45810aa8",
+          "hasLastResolve": true
+        },
+        {
+          "order": [
+            "nadeBrains",
+            "contactTick",
+            "teamBrains",
+            "bombTick",
+            "fightState",
+            "assistTick"
+          ],
+          "winnersHash": "b085cd5c4f83e2e7",
+          "committedHash": "14747779f97c20e5",
+          "taskPostHash": "e9993881a3c7a4f9",
+          "routeHash": "664f2988eabee97e",
+          "nadeTaskHash": "489c74eb8a55134d",
+          "fightStateHash": "c6de1e73080e6e37",
+          "teamPlanHash": "bfea72863839f087",
+          "snapCommitHash": "189d1ac7d83298b4",
+          "snap128Hash": "f6bd40ae45810aa8",
+          "hasLastResolve": true
+        }
+      ]
+    }
+  }
+}

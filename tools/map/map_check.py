@@ -7,6 +7,11 @@ python3 tools/map/map_check.py [карта ...] [--known=файл] — по сп
 Код возврата 1, если чего-то нет. Строки «нет скрипта» — данных нет ни у одной карты (нужен новый скрипт запекания)."""
 import json, os, sys
 from pathlib import Path
+# Windows pre-commit может запускать Python с кодировкой cp1251. Символы
+# ✓/✗ являются частью диагностического формата, поэтому вывод не должен
+# падать из-за локальной кодовой страницы.
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAN = json.load(open(os.path.join(ROOT, 'tools', 'map', 'map_manifest.json'), encoding='utf-8'))
 KNOWN_F = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--known=')), None)
