@@ -676,8 +676,21 @@ function knowHypSpread(h, B){
   }
   var zi = knowHypZone(h, B); return zi >= 0 ? [[zi, h.weight]] : [];
 }
-// (17.11, перестройка, дубль 7) «туда не выглядывать: там убили своего / размен не вышел / только что стрелялся» — одно знание бота, одно
-// место (было: замок _avoidPeekUntil / _avoidPeekAt писали 110, 190 ×2, 500, читали 250, 500). 450 — проектное число, как было
-function knowAvoidPeek(b, at, sec){ simEvIn("knowAvoidPeek", arguments); b._avoidPeekUntil = sec > 0 ? tick + sec*TICK_HZ : 0; b._avoidPeekAt = sec > 0 ? at : null; }
-function knowAvoidPeekNear(b, pt){ return !!(b._avoidPeekUntil > tick && b._avoidPeekAt && DM.hypot(b._avoidPeekAt.x-pt.x, b._avoidPeekAt.y-pt.y) < 450); }
+// (17.11, перестройка, дубль 7 → Этап 8.0.2: перенос на единое ограничение "avoidPeek" в INTENT_STATE.constraints)
+function knowAvoidPeek(b, at, sec){
+  simEvIn("knowAvoidPeek", arguments);
+  if(sec > 0 && at){
+    if(typeof intentConstraintSet === "function") intentConstraintSet(b, "avoidPeek", tick + sec*TICK_HZ, { at: { x: at.x, y: at.y } });
+    b._avoidPeekAt = at;
+  } else {
+    if(typeof intentConstraintClear === "function") intentConstraintClear(b, "avoidPeek");
+    b._avoidPeekAt = null;
+  }
+}
+function knowAvoidPeekNear(b, pt){
+  if(!(typeof intentConstraintHas === "function" && intentConstraintHas(b, "avoidPeek"))) return false;
+  var m = typeof intentConstraintMeta === "function" ? intentConstraintMeta(b, "avoidPeek") : null;
+  var at = (m && m.at) || b._avoidPeekAt;
+  return !!(at && DM.hypot(at.x - pt.x, at.y - pt.y) < 450);
+}
 function eventsRoundReset(b){ knowAvoidPeek(b, null, 0); }

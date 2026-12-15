@@ -136,7 +136,7 @@ function pieBusy(b){
     (bomb && bomb.state === "carried" && bomb.carrier === b && (ROUND_TIME_SEC - (simTime - roundStartTime)) < 30);
 }
 function prePeekTick(b){
-  if(pieBusy(b)){ b._pie = null; if(b._ppWaitUntil && b._sawEnemy) b._ppWaitUntil = 0; return; }
+  if(pieBusy(b)){ b._pie = null; if(b._sawEnemy && typeof intentConstraintClear === "function") intentConstraintClear(b, "prePeekWait"); return; }
   var stalePie = b._pie && (DM.hypot(b._pie.pt.x - b.x, b._pie.pt.y - b.y) < 40 || !lookVisible(b, b._pie.pt));
   if(stalePie || !b._pie || tick % 8 === (b.id.charCodeAt(1) % 8)){
     var C = aheadCorner(b);
@@ -152,8 +152,8 @@ function prePeekTick(b){
     } else b._pie = null;
   }
   // ждёт (флешку/тиммейта/паузу) — но не дольше, и тиммейт подошёл — выходят
-  if(b._ppWaitUntil > tick && b._ppMate){
-    var m = b._ppMate; if(!m.alive || DM.hypot(m.x-b.x, m.y-b.y) < 110) b._ppWaitUntil = 0;
+  if(typeof intentConstraintHas === "function" && intentConstraintHas(b, "prePeekWait") && b._ppMate){
+    var m = b._ppMate; if(!m.alive || DM.hypot(m.x-b.x, m.y-b.y) < 110) intentConstraintClear(b, "prePeekWait");
   }
 }
 // решение, КАК брать угол, — до контакта, один раз на угол
@@ -216,18 +216,18 @@ function prePeekDecide(b, C, zB){
       if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — "+fm.id+" флешит мне, выхожу под хлопок"); }
       return; } }
   if(b.nades && b.nades.flash > 0 && !b.nadeTask && b._ppFlashR !== roundNum && holder && !popRisk.severe && assignNade(b, "flash", popPt, "флешу себе под пик", {now:true, range:700}).ok){
-    b._ppFlashR = roundNum; b._ppWaitUntil = tick + 40; b._ppMate = null;
+    b._ppFlashR = roundNum; if(typeof intentConstraintSet === "function") intentConstraintSet(b, "prePeekWait", tick + 40, { why: "flash" }); b._ppMate = null;
     if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — флешу себе и выхожу"); }
     return;
   }
   if(!execEntry && mates.length && secLeft > 25){
-    b._ppWaitUntil = tick + Math.round(2.5*TICK_HZ); b._ppMate = mates[0];
+    if(typeof intentConstraintSet === "function") intentConstraintSet(b, "prePeekWait", tick + Math.round(2.5*TICK_HZ), { why: "mate" }); b._ppMate = mates[0];
     if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — жду "+mates[0].id+", выходим вдвоём"); }
     return;
   }
   // один и без флешки: если меня слышали/уже пикал сюда — сначала пауза
   if((heardMe || repeek) && !execEntry && secLeft > 25){
-    b._ppWaitUntil = tick + Math.round(2*TICK_HZ); b._ppMate = null;
+    if(typeof intentConstraintSet === "function") intentConstraintSet(b, "prePeekWait", tick + Math.round(2*TICK_HZ), { why: "pause" }); b._ppMate = null;
     if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": "+(repeek ? "сюда уже пикал" : "меня, похоже, слышали")+" — не выхожу сразу, выгляну после паузы"); }
   }
 }
@@ -412,5 +412,5 @@ function openLook(b, look){
   }
   b._olV = null; return null;   // открытого направления рядом нет — не поворачиваемся в стену
 }
-function lookPeekRoundReset(b){ b._ppWaitUntil = 0; b._pie = null; b._coverDir = null; }
+function lookPeekRoundReset(b){ if(typeof intentConstraintClear === "function") intentConstraintClear(b, "prePeekWait"); b._pie = null; b._coverDir = null; }
 

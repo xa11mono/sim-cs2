@@ -100,7 +100,7 @@ function runupTick(b, t){
     if(DM.hypot(t.runStart.x-b.baseX, t.runStart.y-b.baseY) > 6 || (before && DM.hypot(before[0],before[1])>NADE_STILL_V)){
       if(b.state === "hold" && !b._sawEnemy) leaveHold(b);
       if(b.state === "patrol"){
-        if(!setPost(b, t.runStart, t.from, false, taskTag).ok) return true;
+        if(!intentProposeTask(b, t.runStart, t.from, false, taskTag).ok) return true;
         postKeep(b);
       }
       return true;
@@ -126,13 +126,13 @@ function runupTick(b, t){
     var endNav = navAt(e2.x, e2.y, endZ);
     t.runEnd = endNav ? {x: e2.x, y: e2.y, z: navFloorZ(endNav, e2.x, e2.y)} : {x: t.from.x, y: t.from.y, z: endZ};
   }
-  if(!setPost(b, t.runEnd, {x: t.x, y: t.y}, false, taskTag).ok){ t.runFail = true; t.runPh = null; return false; }
+  if(!intentProposeTask(b, t.runEnd, {x: t.x, y: t.y}, false, taskTag).ok){ t.runFail = true; t.runPh = null; return false; }
   var d = DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY), passed = d > t.runMin;
   // бросок — в ближайший к точке тик: уже у точки (≤ шаг) или прошёл ближайшее место, бывшее ≤ RUN_NEAR; прошёл дальше / не успел — стоя
   if(tick - t.runT0 > RUN_SEC*TICK_HZ || d > t.runMin + RUN_PAST){
     if(!t.runRetry && tick <= t.until - 3*TICK_HZ){
       t.runRetry = 1; t.runPh = "to"; t.runEnd = null; t.runMin = Infinity;
-      if(t.runStart && !setPost(b, t.runStart, t.from, false, taskTag).ok){ t.runFail = true; t.runPh = null; return false; }
+      if(t.runStart && !intentProposeTask(b, t.runStart, t.from, false, taskTag).ok){ t.runFail = true; t.runPh = null; return false; }
       postKeep(b);
       return true;
     }
@@ -183,7 +183,7 @@ function updateNadeTask1(b){
     }
     if(b.defusing) return;
     if(underThreat && !t.here){
-      if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
+      if(b.post && taskProp(b.post.tag, "lineupTask")) intentReleaseTask(b);
       if(tick < (b.throwUntil || 0)) nadeSetThrowUntil(b, 0);
       t._thrSince = t._thrSince || tick;
       var visClose = !!(b._sawEnemy && b._nearestEnemyBot && DM.hypot(b._nearestEnemyBot.x - b.x, b._nearestEnemyBot.y - b.y) < 380);
@@ -207,7 +207,7 @@ function updateNadeTask1(b){
     if(t.here && !delaySafe(b)){ nadeTaskEnd(b, "враг рядом", 1); return; }   // (v419) враг виден / в упор — граната убирается, в руках оружие
     if(b.team === "T" && bomb && bomb.state === "planted" && (t.exec || t.comboId || t.npm === "exec")){
       nadeTaskEnd(b, "бомба уже заложена", 1, true);
-      if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
+      if(b.post && taskProp(b.post.tag, "lineupTask")) intentReleaseTask(b);
       return;
     }
     // (v359, р7) T уже на сайте выхода, а точка броска позади — задание снимается: с взятого сайта назад за гранатой не уходят
@@ -228,9 +228,11 @@ function updateNadeTask1(b){
     if(t.from && t.luL && !t.comboId && t.source !== "insta" && tick % 128 === 0 && DM.hypot(t.from.x-b.baseX, t.from.y-b.baseY) > 64){
       var M = luSpotFor(b, t.luL, t.npm);
       if(M && (M.from.x !== t.from.x || M.from.y !== t.from.y) && pathLenTo(b, M.from.x, M.from.y) + 120 < pathLenTo(b, t.from.x, t.from.y)){
+        var prevSpot = { from: t.from, x: t.x, y: t.y, why: t.why, luId: t.luId, runPh: t.runPh, runEnd: t.runEnd };
         t.from = {x:M.from.x, y:M.from.y}; t.x = M.to.x; t.y = M.to.y; t.why = "лайнап «"+(M.name||LU_TYPE[M.type])+"»"; t.luId = M.id; t.runPh = null; t.runEnd = null;
         if(b.post && taskProp(b.post.tag, "lineupTask")){
-          taskYieldAndSet(b, {x:t.from.x, y:t.from.y}, {x:t.x, y:t.y}, true, t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup"), { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] });
+          var rReSpot = intentProposeTask(b, {x:t.from.x, y:t.from.y}, {x:t.x, y:t.y}, true, t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup"), Object.assign({}, { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] }, { yield: true }));
+          if(!rReSpot || !rReSpot.ok) Object.assign(t, prevSpot);
         } } }
     // (физика гранат: разбег) лайнап смока с эталоном броска на ходу (MAP.runups, tools/nades/runup_bake.js — броски про, повторённые скоростью
     // бота): встать в точку разгона позади точки броска, пробежать (или пройти шагом) через неё и кинуть на ходу; подбор — от эталона с
@@ -265,7 +267,7 @@ function updateNadeTask1(b){
             nadeTaskEnd(b, "точка позади после задачи", 2, true); return; }
         }
         var fromPt3 = {x: t.from.x, y: t.from.y, z: fromZ != null ? fromZ : t.from.z};
-        var lu = canReachLu && setPost(b, fromPt3, {x:t.x, y:t.y}, true, taskTag).ok;
+        var lu = canReachLu && intentProposeTask(b, fromPt3, {x:t.x, y:t.y}, true, taskTag).ok;
         var curTBl = (typeof taskAlive === "function" && taskAlive(b)) ? b._task : null;
         var curTagBl = curTBl ? String(curTBl.tag || "") : (b.post && b.post.tag ? String(b.post.tag) : "");
         var curLvBl = curTBl ? curTBl.lv : (curTagBl && typeof taskLevel === "function" ? taskLevel(curTagBl) : 0);
@@ -306,7 +308,7 @@ function updateNadeTask1(b){
       var ensureHerePost = function(){
         if(!here && b.state === "patrol" && !(b.post && taskProp(b.post.tag, "lineupTask")) && taskCanSet(b, taskTag)){
           var herePt3 = {x: t.from.x, y: t.from.y, z: fromZ != null ? fromZ : t.from.z};
-          if(setPost(b, herePt3, {x: t.x, y: t.y}, true, taskTag).ok) postKeep(b);
+          if(intentProposeTask(b, herePt3, {x: t.x, y: t.y}, true, taskTag).ok) postKeep(b);
         }
       };
       if(!here){
@@ -423,7 +425,7 @@ function updateNadeTask1(b){
             if(t.luId && typeof luBadMark === "function") luBadMark(t.luId);
             if(typeof exuNoteAltReplace === "function") exuNoteAltReplace(t, b, b.nadeTask, altG);
             var altTag = b.nadeTask.tag || ((b.nadeTask.exec || b.nadeTask.comboId || b.nadeTask.bkey) ? "lineup:exec" : "lineup");
-            var rAltPost = taskYieldAndSet(b, b.nadeTask.from, altG.to, true, altTag, { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] });
+            var rAltPost = intentProposeTask(b, b.nadeTask.from, altG.to, true, altTag, Object.assign({}, { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] }, { yield: true }));
             if(!rAltPost || !rAltPost.ok){ nadeTaskEnd(b, "не дойти до альтернативного лайнапа", 1); return; }
             var newAltT = b.nadeTask;
             if(newAltT) newAltT.waitForAim = tick;
@@ -432,7 +434,7 @@ function updateNadeTask1(b){
         }
         if(!t._origRetry && t.from && DM.hypot(t.from.x - b.baseX, t.from.y - b.baseY) > 3){
           var origTag = t.tag || ((t.exec || t.comboId || t.bkey) ? "lineup:exec" : "lineup");
-          var rSp = taskYieldAndSet(b, t.from, {x:t.x, y:t.y}, true, origTag, { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] });
+          var rSp = intentProposeTask(b, t.from, {x:t.x, y:t.y}, true, origTag, Object.assign({}, { expectedTags: ["lineup", "lineup:exec", "stageA:lu", "stageB:lu"] }, { yield: true }));
           if(rSp && rSp.ok){
             t._origRetry = 1;
             t.waitForAim = tick;

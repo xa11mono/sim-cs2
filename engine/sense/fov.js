@@ -47,7 +47,7 @@ function updateRoamer(bot){
       if(sgz.type === "sound" && sgz.by !== bot.id){ snd = sgz; sndKey = "team"+sgz.tick+sgz.id; break; }
     }
   }
-  if(snd && bot._roamSoundHandled !== sndKey && tick >= (bot._roamSoundLockUntil||0)){
+  if(snd && bot._roamSoundHandled !== sndKey && !(typeof intentConstraintHas === "function" && intentConstraintHas(bot, "roamSoundLock"))){
     roamSetRoamSoundHandled(bot, sndKey);
     var bi = -1, bd = Infinity;
     route.forEach(function(p,i){
@@ -87,7 +87,10 @@ var DECISION_INTERVAL_TICKS = 12;
 
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function roamSetRoamSoundHandled(bot, value){ return bot._roamSoundHandled = value; }
-function roamSetRoamSoundLockUntil(bot, value){ return bot._roamSoundLockUntil = value; }
+function roamSetRoamSoundLockUntil(bot, value){
+  if(typeof intentConstraintSet === "function") intentConstraintSet(bot, "roamSoundLock", value);
+  return value;
+}
 function roamSetRoamChecking(bot, value){ return bot.roamChecking = value; }
 function roamSetRoamCheckStart(bot, value){ return bot.roamCheckStart = value; }
 function roamSetRoamCheckUntil(bot, value){ return bot.roamCheckUntil = value; }

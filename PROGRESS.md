@@ -6,6 +6,11 @@
 - Подготовлен итоговый read-only аудит [STAGE8_0_READONLY_AUDIT.md](rebuild/v654-audit/match100/STAGE8_0_READONLY_AUDIT.md) (без изменений кода, данных и артефактов сборки): проверена целостность 7/7 артефактов (`build_manifest.py --check: ok`), разобраны 4 оставшихся `KNOWN_FAIL` (`REG-001`, `REG-004`, `REG-006`, `REG-013B`), закрыт вопрос Блока 7.7 по `Ancient #120` на 120 000 тиков (`ppCache ON vs OFF` на `8e90ad0` → `exactParity: true`, `3317/162/3155`).
 - Следующая точка продолжения: ручная визуальная приёмка Блока 7.8 владельцем → утверждение пошагового плана `STAGE8_0_READONLY_AUDIT.md` и переход к подэтапу `8.0.0`.
 
+### 0l. Реализация Этапа `8.0.2` (активный `task`/`post`/`route` + удаление первых 5 `_locks`)
+- Переведён `INTENT_MODE = "active"` для `task`/`route` ([intent-arbiter.js](engine/bot/intent-arbiter.js), [task.js](engine/bot/task.js)); перенесены 247 вызовов в 32 файлах, удалены 5 `_locks` (`ownersLocksCount: 10 → 5` через `INTENT_STATE.constraints`), закрыты 2 замечания Р-7 (`fight-state.js`, `throw-exec.js`).
+- Пройдены: 7/7 сборка (`MK_BUILD_SHA = a3b61fa73e...`), `gen_maps --check`, `snap_vars_test`, `test_stage8_0`, `fpdiff = 0`, 5-seed детерминизм, FoW (`76/0/0`), `snap_check --open=1`, `perf_audit`, Chromium 2D/3D (`realErrs=0`), `reg_runner` (`15/15` PASS, **`MULTI_TASK_WRITE_SEQUENTIAL: 183 → 0`**, `MULTI_TASK_WRITE_CONFLICTING = 0`). Отчёт: [STAGE8_0_2_REPORT.md](rebuild/v654-audit/stage8_0/STAGE8_0_2_REPORT.md).
+- Следующий шаг: Этап `8.0.3` (`nade`/`move`/`fight`, оставшиеся 5 `_locks`, разбор `REG-004`).
+
 ### 0k. Реализация Этапа `8.0.1` (`shadow-mode` resolver, `fpdiff = 0`)
 - Включён `INTENT_MODE = "shadow"` ([intent-arbiter.js](engine/bot/intent-arbiter.js)) с переиспользуемым буфером `INTENT_SHADOW_POOL`, инструментацией `setPost`/`assignNade`/`movePath`/`fightState`/`tPhaseSet` и 4 фазными вызовами в `tick-step.js`.
 - Пройдены: 7/7 сборка (`MK_BUILD_SHA = 1ffb952eaf...`), `gen_maps --check`, `snap_vars_test`, `test_stage8_0` (`shadowMode`: `orderInvViolations = 0`, зафиксирована роль incumbent `b._task` для `8.0.2`), `fpdiff = 0`, 5-seed детерминизм, FoW (`76/0/0`), `snap_check --open=1`, `perf_audit` (`fpHash` = базе), Chromium 2D/3D (`realErrs=0`), `reg_runner` (`15/15` PASS, метрики равны `fc50399`). Отчёт: [STAGE8_0_1_REPORT.md](rebuild/v654-audit/stage8_0/STAGE8_0_1_REPORT.md).

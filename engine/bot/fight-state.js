@@ -213,7 +213,7 @@ function postKillDecide(sh, tg, vp, here){
     var np = pickSpots("pkb"+sh.id, back, 4, {noCache:true, rMin:0, rMax:200, minGap:50, see: sh.post && sh.post.look ? [sh.post.look] : [], hideFrom:hide})
       .filter(function(p){ return DM.hypot(p.x-here.x, p.y-here.y) > 70; }); np = coverPick(np, coverZ(sh), akT);   // (18.11) общая проверка укрытия (fight)
     if(np){
-      if(setPostRenew(sh, "afterkill", np, vp, true, "repos:back").ok && sh.post && sh.post.tag === "repos:back"){ taskSetProbeLock(sh, 0); leaveHold(sh); taskKeep(sh, tick + 4*TICK_HZ, "afterkill");
+      if(intentProposeTask(sh, np, vp, true, "repos:back", { renew: true, renewWhy: "afterkill" }).ok && sh.post && sh.post.tag === "repos:back"){ taskSetProbeLock(sh, 0); leaveHold(sh); taskKeep(sh, tick + 4*TICK_HZ, "afterkill");
         logEvent(sh.id+": после фрага откат — "+(sh.hp <= 45 ? "мало HP" : "их ещё "+known.length+" рядом")); return true; }
     }
   }
@@ -240,7 +240,7 @@ function afterKillMove(sh, tg, w){
     if(typeof leaveHold === "function") leaveHold(sh);
     if(sh.team === "CT" && bomb && bomb.state === "planted"){
       fcEnd(sh, "конец: все враги убиты — бегом к бомбе");
-      if(sh.post && taskProp(sh.post.tag, "repos")) clearPost(sh);
+      if(sh.post && taskProp(sh.post.tag, "repos")) intentReleaseTask(sh);
     }
     return false;
   }
@@ -273,13 +273,14 @@ function carrierForwardUnsafe(sh, pt){
 function setPostRenewSafe(sh, why, pt, look, hold, tag){
   if(carrierForwardUnsafe(sh, pt)) return false;
   var prev = sh.post ? { x: sh.post.x, y: sh.post.y, z: sh.post.z, look: sh.post.look, hold: sh.post.hold, tag: sh.post.tag } : null;
-  var r = setPostRenew(sh, why, pt, look, hold, tag);
+  var r = intentProposeTask(sh, pt, look, hold, tag, { renew: true, renewWhy: why });
   if(!r.ok || !sh.post || sh.post.tag !== tag) return false;
   if(carrierForwardUnsafe(sh, sh.post)){
     if(prev && !carrierForwardUnsafe(sh, prev)){
-      taskYieldAndSet(sh, {x: prev.x, y: prev.y, z: prev.z}, prev.look, prev.hold, prev.tag, { expectedTags: [tag], fallbackClear: true });
+      var rBack = intentProposeTask(sh, {x: prev.x, y: prev.y, z: prev.z}, prev.look, prev.hold, prev.tag, Object.assign({}, { expectedTags: [tag], fallbackClear: true }, { yield: true }));
+      if(!rBack || !rBack.ok) intentReleaseTask(sh);
     } else {
-      clearPost(sh);
+      intentReleaseTask(sh);
     }
     return false;
   }
@@ -406,7 +407,7 @@ function shiftHold(sh, vp, exceptId, why, smokeUntil){
     .filter(function(q){ return DM.hypot(q.x-here.x, q.y-here.y) > 80 && !hasLOS(q.x, q.y, vp.x, vp.y, q.z != null ? q.z : sh.z, vp.z != null ? vp.z : sh.z); })[0];
   if(!np) return false;
   var lk0 = sh.post.look, tg0 = sh.post.tag;
-  if(!setPostRenew(sh, "afterkill", np, lk0, true, tg0).ok) return false;
+  if(!intentProposeTask(sh, np, lk0, true, tg0, { renew: true, renewWhy: "afterkill" }).ok) return false;
   taskSetProbeLock(sh, 0);
   sh._hs = {round:roundNum, tag:tg0, pt:np, t:tick, smokeUntil: smokeUntil || 0};
   leaveHold(sh);

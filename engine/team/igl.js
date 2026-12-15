@@ -196,7 +196,7 @@ function tIglReplan(tt, site, other, secLeft){
     if(!tt.regroup && untraded >= 2 && aliveT <= 3 && aliveCT >= aliveT && iglTake(tt, sd[sd.length-1].tick)){
       var lk = bots.filter(function(b){ return b.team === "T" && b.alive && b.tRole === "lurker"; })[0];
       tt.regroup = tick;
-      if(lk){ routeDrop(lk, true); }
+      if(lk){ intentDropRoute(lk, true); }
       tt.execTick = Math.max(tt.execTick, tick + 5*TICK_HZ); // дать дойти
       voiceLog("T", "regroup"+roundNum, voiceSpeaker("T"), "потеряли двоих — "+(lk ? nick(lk.id)+" к нам, " : "")+"собираемся и выходим вместе");
       logEvent("IGL: потеряли двоих без размена — перегруппировка"+(lk ? " (лёркер "+lk.id+" к основной группе)" : ""));
@@ -239,7 +239,7 @@ function tIglReplan(tt, site, other, secLeft){
       var tsA = bots.filter(function(b){ return b.team === "T" && b.alive; });
       var travel = tsA.length ? tsA.reduce(function(s, b){ return s + evalTravel(b, SITES[other]).sec; }, 0) / tsA.length : 0;
       var goOther = otherB < 1.2 && secLeft > travel + 15 && !tSiteTaking(tt) && tRecallGate(tt, other, "перекол IGL", "выход не прошёл", null, 2.5, { emergency: true });   // (22.11, Ж16); строгий режим — отход и повторный заход на свой сайт
-      tsA.forEach(function(b){ routeDrop(b, true); stageSetStageInfo(b, null); });
+      tsA.forEach(function(b){ intentDropRoute(b, true); stageSetStageInfo(b, null); });
       tt.takeAssign = null; tt.plantPick = null; tt.wave2 = null; tt.w1Contact = null; tt._popDone = false; tt._waitLog = false;
       nadeFlags.tExec = false; nadeFlags.tExecSm = false; nadeFlags.peekFlashPlanned = false;
       if(goOther){
@@ -393,8 +393,8 @@ function teamBumpEpoch(team, why){
     if(b.nadeTask && b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp && typeof nadeCancel === "function"){
       nadeCancel(b, "epoch-bump");
     }
-    if(b.post && (taskProp(b.post.tag, "epochBound") || b.post.tag === "repos:fallback")) clearPost(b);
-    if(b.post && taskProp(b.post.tag, "lineupTask") && (!b.nadeTask || (b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp))) clearPost(b);
+    if(b.post && (taskProp(b.post.tag, "epochBound") || b.post.tag === "repos:fallback")) intentReleaseTask(b);
+    if(b.post && taskProp(b.post.tag, "lineupTask") && (!b.nadeTask || (b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp))) intentReleaseTask(b);
     if(b._fc && !b._sawEnemy && typeof fightSetFc === "function") fightSetFc(b, null);
     if(b._sl && typeof slNew === "function") slNew(b, null);
   });
@@ -480,7 +480,7 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
     if(b.team !== "T") return;
     // маршрут тактики задан под старый сайт — снят и помечен пройденным, чтобы тактика не запустила его заново
     // (раньше два пути смены обнуляли и «пройден», и группа снова шла по маршруту к старому сайту)
-    routeDrop(b, "пройден"); stageSetStageInfo(b, null);
+    intentDropRoute(b, "пройден"); stageSetStageInfo(b, null);
     if(old && old !== site){
       lurkSetLurkPh(b, undefined); lurkSetLurkIdx(b, 0); lurkSetLurkArr(b, 0);
       if(b._probe) lurkSetProbe(b, null);
@@ -504,19 +504,19 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
     if(oldPost){
       if(tg && tg.indexOf("repos:") === 0 && typeof taskKeep === "function") taskKeep(b, 0, "igl-site");
       if(b._detour && b._detour.kind !== "pickup" && typeof taskSetDetour === "function") taskSetDetour(b, null);
-      clearPost(b);
+      intentReleaseTask(b);
     }
     if(old && old !== site && !inCombat && tg === "tradeR" && b.post && SITES[old] && SITES[site] &&
        DM.hypot(b.post.x - SITES[old].x, b.post.y - SITES[old].y) < DM.hypot(b.post.x - SITES[site].x, b.post.y - SITES[site].y)){
       if(typeof tradeEnd === "function") tradeEnd(b, true);
-      clearPost(b);
+      intentReleaseTask(b);
     }
     if(old && old !== site && !inCombat && (tg === "contact:swing" || tg === "contact:hold") && b.post && SITES[old] && SITES[site] &&
        DM.hypot(b.post.x - SITES[old].x, b.post.y - SITES[old].y) < DM.hypot(b.post.x - SITES[site].x, b.post.y - SITES[site].y)){
       if(b._contact && typeof contactSetContact === "function"){
         contactSetContact(b, Object.assign({}, b._contact, { lock: false, until: Math.min(b._contact.until || (tick + 96), tick + 96) }));
       }
-      clearPost(b);
+      intentReleaseTask(b);
     }
     if(old && old !== site && inCombat && b._task && b._task.epoch != null && b._task.epoch !== tt.planEpoch && typeof taskAdoptEpoch === "function"){
       taskAdoptEpoch(b, tt.planEpoch);
@@ -538,7 +538,7 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
       if(t.exu != null && typeof EXU !== "undefined" && EXU && EXU.items && EXU.items[t.exu] && typeof exuCancelItem === "function"){
         exuCancelItem(EXU.items[t.exu], "перекол " + old + "→" + site, "void");
       }
-      nadeCancel(b, "igl-site"); if(b.post && taskProp(b.post.tag, "lineupTask")) clearPost(b);
+      nadeCancel(b, "igl-site"); if(b.post && taskProp(b.post.tag, "lineupTask")) intentReleaseTask(b);
     }
   });
   if(old && old !== site && typeof EXU !== "undefined" && EXU && EXU.items){
@@ -611,7 +611,7 @@ function ppTimeNamed(group, bp0, site, rMax){
   };
   group.forEach(function(b){
     var C = b._ppTN; if(C && C.round === roundNum && C.site === site && pts[C.i] && !used[C.i]){
-      var rAlt = setPost(b, ppAlt(b, pts[C.i]), bp0, true, "postplant:time:"+pts[C.i].n);
+      var rAlt = intentProposeTask(b, ppAlt(b, pts[C.i]), bp0, true, "postplant:time:"+pts[C.i].n);
       if(rAlt.ok){ used[C.i] = true; return; }
       if(rAlt.why === "нет пути"){ b._ppAlt = null; b._ppTN = null; }
       else { used[C.i] = true; return; }
@@ -619,7 +619,7 @@ function ppTimeNamed(group, bp0, site, rMax){
     var best = null, bd = Infinity;
     pts.forEach(function(q, i){ if(used[i]) return; var d = pathLenTo(b, q.x, q.y); if(d < bd){ bd = d; best = i; } });
     if(best == null) best = 0;   // мест меньше, чем игроков, — к ближайшему
-    var rPp = setPost(b, pts[best], bp0, true, "postplant:time:"+pts[best].n);
+    var rPp = intentProposeTask(b, pts[best], bp0, true, "postplant:time:"+pts[best].n);
     if(rPp.ok || rPp.why !== "нет пути"){ used[best] = true; b._ppTN = {round: roundNum, site: site, i: best}; }
   });
   return true;

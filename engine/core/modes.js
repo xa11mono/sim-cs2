@@ -128,7 +128,7 @@ function sbTick(){
   // (v552, отметка владельца 11.11 «бот T залез и сразу слез»: дошёл до точки приказа на ящике — приказ снимался, бот возвращался к задаче роли
   // (siteholdA:Stairs) и уходил) приказ держится и после того, как дошёл: стоит на точке, пока не дан новый приказ (или бот погиб)
   bots.forEach(function(b){ var G = b._sbGo; if(!G) return; if(!b.alive){ b._sbGo = null; return; }
-    setPost(b, G, G.look || null, true, "sbGo"); });
+    intentProposeTask(b, G, G.look || null, true, "sbGo"); });
   if(bomb && bomb.state === "planted" && bomb.explodeTick != null) bomb.explodeTick++;
 }
 // (v552, владелец 11.11: «ставлю боту точку на ящик, а у него уводит якорь») точка приказа — там, где клик, если там есть пол навмеша (верхний:
@@ -150,12 +150,12 @@ function sbPlace(b, x, y){
   floorViewReset(b); navSetFall(b, null); floorViewTick(b);
 }
 function sbRevive(b, x, y){
-  damageSetAlive(b, true); damageSetHp(b, 100); fightReset(b); clearPost(b); contactSetContact(b, null);
+  damageSetAlive(b, true); damageSetHp(b, 100); fightReset(b); intentReleaseTask(b); contactSetContact(b, null);
   engagementSetContactStreak(b, 0); engagementSetTs(b, {}); shotSetNextShotTick(b, 0); reloadSetReloading(b, false); soundSetBlind(b, null); damageSetBlindUntil(b, 0);
   sbPlace(b, x, y);
   logEvent("песочница: " + b.id + " в игре");
 }
-function sbRemove(b){ damageSetAlive(b, false); damageSetHp(b, 0); clearPost(b); fightSetFc(b, null); if(SANDBOX.drag === b) SANDBOX.drag = null; logEvent("песочница: " + b.id + " убран"); }
+function sbRemove(b){ damageSetAlive(b, false); damageSetHp(b, 0); intentReleaseTask(b); fightSetFc(b, null); if(SANDBOX.drag === b) SANDBOX.drag = null; logEvent("песочница: " + b.id + " убран"); }
 // ---- демо
 function dvRounds(){ return (MAP.demorounds && MAP.demorounds.rounds) || []; }
 function dvAt(s, t){ var T = DEMOV.R.players[s].track, lo = 0, hi = T.length - 1; if(t <= T[0][0]) return T[0]; if(t >= T[hi][0]) return T[hi];

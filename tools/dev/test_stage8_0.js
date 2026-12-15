@@ -135,7 +135,7 @@ function assertFetchCoverRejectTest(mapName) {
     });
     var fetcher = teamBot("T0"), cov = teamBot("T1");
     if(teamTac.T) teamTac.T.saving = 0;
-    routeDrop(fetcher, true); routeDrop(cov, true); clearPost(fetcher); clearPost(cov);
+    intentDropRoute(fetcher, true); intentDropRoute(cov, true); intentReleaseTask(fetcher); intentReleaseTask(cov);
     // Выбираем позицию бомбы на полу в 100..250 px от T0 и дальше 60 px от T1, чтобы никто не поднял её в 1 тике itemPickupTick
     var pToSite = pathPts(fetcher.baseX, fetcher.baseY, SITES.A.x, SITES.A.y, fetcher.z) || [];
     var bPt = pToSite.find(function(q){
@@ -151,9 +151,9 @@ function assertFetchCoverRejectTest(mapName) {
       cov.x = fetcher.baseX; cov.y = fetcher.baseY; cov.baseX = cov.x; cov.baseY = cov.y; cov.z = fetcher.z;
     }
     cov._contact = { x: bomb.x, y: bomb.y, id: "CT0", until: tick + 128, lock: true };
-    var rBusy = setPost(cov, { x: cov.baseX, y: cov.baseY, z: cov.z }, { x: bomb.x, y: bomb.y }, true, "contact:hold");
+    var rBusy = intentProposeTask(cov, { x: cov.baseX, y: cov.baseY, z: cov.z }, { x: bomb.x, y: bomb.y }, true, "contact:hold");
     if(!rBusy.ok) return JSON.stringify({ ok: false, step: "setup_cov_busy", why: rBusy.why });
-    var rDeny = setPost(cov, { x: bomb.x, y: bomb.y, z: bomb.z }, { x: bomb.x, y: bomb.y }, true, "fetchCover");
+    var rDeny = intentProposeTask(cov, { x: bomb.x, y: bomb.y, z: bomb.z }, { x: bomb.x, y: bomb.y }, true, "fetchCover");
     if(rDeny.ok) return JSON.stringify({ ok: false, step: "expected_fetchCover_deny" });
     teamTac.T.fetchId = fetcher.id;
     teamTac.T.fetchCover = { round: roundNum, fid: fetcher.id, bx: bomb.x, by: bomb.y, id: cov.id, waitSince: tick - 300, retryAt: 0, pt: { x: fetcher.baseX, y: fetcher.baseY, z: fetcher.z } };
@@ -188,20 +188,54 @@ function summarizeUnreadPotentialErrors() {
   return { confirmedCount: conf.length, confirmed: conf, potentialCount: pot.length, sampleHighPriority: pot.filter(x => /bombEscort|rlcover|assistPeek|contactTick/.test(x.key + " " + x.tag)) };
 }
 
-function assertShadowModeTest(mapName) {
-  const ev = load(path.join(ROOT, "dist", `core-${mapName}.js`));
+function assertActiveTaskModeTest(mapName) {
+  const corePath = path.join(ROOT, "dist", `core-${mapName}.js`);
+  const ev = load(corePath);
   const res = JSON.parse(ev(`(function(){
-    if(typeof intentDiagnostics !== "function" || intentDiagnostics().mode !== "shadow"){
-      return JSON.stringify({ ok: false, step: "not_shadow_mode", diag: typeof intentDiagnostics === "function" ? intentDiagnostics() : null });
+    if(typeof intentDiagnostics !== "function" || intentDiagnostics().mode !== "active"){
+      return JSON.stringify({ ok: false, step: "not_active_mode", diag: typeof intentDiagnostics === "function" ? intentDiagnostics() : null });
     }
     freshMatch(120);
     for(var i = 0; i < 6000; i++) stepTick();
     var d = intentDiagnostics();
-    var ss = d.shadowStats;
-    var ok = ss && ss.ticks > 0 && (ss.agreed + ss.disagreed) > 0 && ss.orderInvViolations === 0 && ss.seqCollapsed > 0;
-    return JSON.stringify({ ok: ok, mode: d.mode, shadowStats: ss, sampleDisagreed: (intentEnsureState().lastDecisions || []).slice(0, 5) });
+    var as = d.activeStats;
+    if(!as || !(as.committed > 0) || !(as.coalescedReleases > 0)){
+      return JSON.stringify({ ok: false, step: "active_stats", activeStats: as });
+    }
+
+    // Проверка stale_epoch отказа через intentProposeTask
+    var b0 = teamBot("T0");
+    var rStale = intentProposeTask(b0, { x: b0.baseX, y: b0.baseY, z: b0.z }, SITES.A, true, "anchor", { epoch: (teamTac.T.planEpoch || 1) + 99 });
+    if(rStale.ok || rStale.why !== "stale_epoch"){
+      return JSON.stringify({ ok: false, step: "stale_epoch_not_rejected", rStale: rStale });
+    }
+
+    // Проверка схлопывания intentReleaseTask + intentProposeTask без MULTI_TASK_WRITE_IN_TICK
+    intentProposeTask(b0, { x: b0.baseX, y: b0.baseY, z: b0.z }, SITES.A, true, "contact:hold");
+    DLOG.dec.on = true; DLOG.decReset();
+    intentReleaseTask(b0, "stage8_0_2_test");
+    var rCoal = intentProposeTask(b0, SITES.A, SITES.B, true, "anchor");
+    var multiViols = DLOG.dec.violations.filter(function(v){ return v.type === "MULTI_TASK_WRITE_IN_TICK"; }).length;
+    if(!rCoal.ok || multiViols !== 0){
+      return JSON.stringify({ ok: false, step: "coalesce_failed", rCoal: rCoal, multiViols: multiViols });
+    }
+
+    // Проверка 5 ограничений (вместо удалённых _locks) + serializable snapshot
+    intentConstraintSet(b0, "reposHold", tick + 120, { why: "test" });
+    intentConstraintSet(b0, "tradeHold", tick + 120, { alert: true });
+    intentConstraintSet(b0, "avoidPeek", tick + 120, { at: { x: b0.x, y: b0.y } });
+    intentConstraintSet(b0, "prePeekWait", tick + 120, { why: "test" });
+    intentConstraintSet(b0, "roamSoundLock", tick + 120, { test: 1 });
+    var hasAll5 = ["reposHold","tradeHold","avoidPeek","prePeekWait","roamSoundLock"].every(function(k){
+      return intentConstraintHas(b0, k, tick);
+    });
+    if(!hasAll5 || _intentHasFunction(INTENT_STATE, 0)){
+      return JSON.stringify({ ok: false, step: "constraints_5", hasAll5: hasAll5 });
+    }
+
+    return JSON.stringify({ ok: true, mode: d.mode, activeStats: as, multiViols: multiViols, snapBytes: mkPack(mkSnapshot()).length });
   })()`));
-  assert.strictEqual(res.ok, true, `${mapName} shadow-mode test failed: ${JSON.stringify(res)}`);
+  assert.strictEqual(res.ok, true, `${mapName} active task mode test failed: ${JSON.stringify(res)}`);
   return res;
 }
 
@@ -219,9 +253,9 @@ function main() {
       mirage: assertFetchCoverRejectTest("mirage"),
       ancient: assertFetchCoverRejectTest("ancient")
     },
-    shadowMode: {
-      mirage: assertShadowModeTest("mirage"),
-      ancient: assertShadowModeTest("ancient")
+    activeTaskMode: {
+      mirage: assertActiveTaskModeTest("mirage"),
+      ancient: assertActiveTaskModeTest("ancient")
     },
     unreadAudit: summarizeUnreadPotentialErrors()
   };

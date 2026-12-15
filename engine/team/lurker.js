@@ -19,7 +19,7 @@ function lurkerBrain(b, tt, other){
   if(tt && tt.site && (tt.rebound || (tt.planEpoch && tt.planEpoch > 1)) && SITES[tt.site]){
     var curS = SITES[tt.site], curG = GEO[tt.site];
     if(onSite(curS, b.x, b.y) || DM.hypot(b.x - curS.x, b.y - curS.y) < 400){
-      if(!setPost(b, {x:b.x, y:b.y, z:b.z}, (curG && curG.ctEntry) || curS, true, "sitehold" + tt.site + ":lurk").ok) return;
+      if(!intentProposeTask(b, {x:b.x, y:b.y, z:b.z}, (curG && curG.ctEntry) || curS, true, "sitehold" + tt.site + ":lurk").ok) return;
       return;
     }
   }
@@ -27,7 +27,7 @@ function lurkerBrain(b, tt, other){
   if(!b._lurkPlan || b._lurkPlan.round !== roundNum || b._lurkPlan.site !== other || (b._lurkPlan.epoch != null && teamTac.T && teamTac.T.planEpoch != null && b._lurkPlan.epoch !== teamTac.T.planEpoch)){
     if(b._lurkPlan && b._lurkPlan.round === roundNum && b._lurkPlan.site !== other){
       b._lurkSolo = null; b._lurkGo = null;
-      if(b.post && /^lurk/.test(b.post.tag)) clearPost(b);
+      if(b.post && /^lurk/.test(b.post.tag)) intentReleaseTask(b);
     }
     // (v561, этап 2 docs/tasks/PLAN_TACTICS_V2.md: одиночка T гибнет в первые 30 с в 2–3 раза чаще про; PRO_PLAY §6з: «лёркер не бежит туда,
     // где его ждут: факт прошлых раундов → предположение») путь лёрка — тот, на котором в этом матче T погибали реже (память смертей T, по точкам
@@ -37,7 +37,7 @@ function lurkerBrain(b, tt, other){
     var pi = dng.length > 1 && dng[0] !== dng[1] ? (dng[0] < dng[1] ? 0 : 1) : (hashRand(roundNum*733 + matchNum*19) < 0.5 ? 0 : 1), P = opts[pi];
     var st = P.stage ? zonePoint(P.stage, go.tStage) : null, en = P.entry ? zonePoint(P.entry, st || go.tStage) : null;
     b._lurkPlan = {round:roundNum, site:other, epoch:(teamTac.T && teamTac.T.planEpoch) || 1, via:P.via, stage: st || go.tStage, entry: en || go.tEntry, name: P.stage || "стандарт"};
-    startRoute(b, P.via, "lurk"+other+pi);
+    intentProposeRoute(b, P.via, "lurk"+other+pi);
   }
   var LP = b._lurkPlan;
   // (00_PLAN, пакет тактики, ответ владельца 05.11: «лёркер сам решает обход — только по информации команды и плану: подтверждённый стак CT на
@@ -65,7 +65,7 @@ function lurkerBrain(b, tt, other){
     if(SO){
       if(b._sawEnemy || ROUND_TIME_SEC - (simTime - roundStartTime) <= EXU_LATE){ b._lurkSolo = null; }   // бой — свой контакт (contact); мало времени — к своим
       else { var si = Math.min(SO.i, SO.route.length-1), lk = si < SO.route.length-1 ? SO.route[si+1] : GEO[tt.site].ctEntry;
-        routeDrop(b); var okSO = setPost(b, SO.route[si], lk, true, si === SO.route.length-1 ? "lurkRot" : "lurk"+si).ok && !!b.post && /^lurk/.test(b.post.tag);
+        intentDropRoute(b); var okSO = intentProposeTask(b, SO.route[si], lk, true, si === SO.route.length-1 ? "lurkRot" : "lurk"+si).ok && !!b.post && /^lurk/.test(b.post.tag);
         // (этап B, М3) точка маршрута засчитывается, только когда стоит на своём посту лёрка, а не на чужом
         if(okSO && b.atPost){ if(!SO.t) SO.t = tick; if(tick - SO.t > LURK_CHECK*TICK_HZ && si < SO.route.length-1){ SO.i = si+1; SO.t = 0; } }
         return; }
@@ -76,7 +76,7 @@ function lurkerBrain(b, tt, other){
     var peek = walk({x: LP.stage.x + (LP.entry.x-LP.stage.x)*0.6, y: LP.stage.y + (LP.entry.y-LP.stage.y)*0.6});
     if(b._lurkPh === undefined){ lurkSetLurkPh(b, 0); lurkSetLurkArr(b, 0); }
     var atPeek = b._lurkPh === 1;
-    var okLP = setPost(b, atPeek ? peek : hide, LP.entry, true, atPeek ? "lurkPeek" : "lurkStage"+other).ok && !!b.post && /^lurk/.test(b.post.tag);
+    var okLP = intentProposeTask(b, atPeek ? peek : hide, LP.entry, true, atPeek ? "lurkPeek" : "lurkStage"+other).ok && !!b.post && /^lurk/.test(b.post.tag);
     if(okLP && b.atPost){   // (этап B, М3) смена «укрытие / выгляд» — по своему посту
       if(!b._lurkArr) lurkSetLurkArr(b, tick);
       if(tick - b._lurkArr > (atPeek ? 160 : 320)){ lurkSetLurkPh(b, 1 - b._lurkPh); lurkSetLurkArr(b, 0); }
@@ -94,14 +94,14 @@ function lurkerBrain(b, tt, other){
     var site = SITES[tt.site], gs = GEO[tt.site];
     if(!b._lurkGo || b._lurkGo.round !== roundNum || b._lurkGo.site !== tt.site){
       var nearOther = DM.hypot(b.x-LP.entry.x, b.y-LP.entry.y) < 500, soloOn = b._lurkSolo && b._lurkSolo.round === roundNum;
-      routeDrop(b, true);   // маршрут лёрка сетапа — закончен
+      intentDropRoute(b, true);   // маршрут лёрка сетапа — закончен
       // (ответ владельца 05.11) прошёл свою сторону сам до выхода — поздний выход оттуда: с прохода ротации в спину сайту выхода
       b._lurkGo = {round:roundNum, site:tt.site, route: soloOn ? [GEO.rotator, gs.ctEntry] : nearOther ? [LP.entry, go.anchor, GEO.rotator, gs.ctEntry] : [gs.tStage || gs.tEntry, gs.tEntry], i:0, t:0};
       voiceLog("T", "lurkgo"+roundNum, b.id, soloOn ? "иду в спину на "+tt.site : nearOther ? "режу ротацию с "+other : "иду к вам на "+tt.site);
     }
     var LG = b._lurkGo, i = Math.min(LG.i, LG.route.length-1);
     var look = i < LG.route.length-1 ? LG.route[i+1] : site;
-    var okLG = setPost(b, LG.route[i], look, true, "lurk"+i).ok && !!b.post && /^lurk/.test(b.post.tag);
+    var okLG = intentProposeTask(b, LG.route[i], look, true, "lurk"+i).ok && !!b.post && /^lurk/.test(b.post.tag);
     if(okLG && b.atPost){   // (этап B, М3) точка маршрута — по своему посту
       if(!LG.t) LG.t = tick;
       if(tick - LG.t > LURK_CHECK*TICK_HZ && i < LG.route.length-1){ LG.i = i+1; LG.t = 0; }
@@ -116,9 +116,9 @@ function lurkerBrain(b, tt, other){
       // за точкой сбора CT, со стороны их спавна — в спину ретейку
       var back = {x: a.x + (a.x-bomb.x)*0.7, y: a.y + (a.y-bomb.y)*0.7};
       var bp = walk(back);
-      var rLb = setPost(b, bp, a, true, "lurkBack");
-      if(!rLb.ok && rLb.why === "нет пути"){ if(!setPost(b, GEO.rotator, GEO[tt.site].ctEntry, true, "lurkRot").ok) return; }
-    } else if(!setPost(b, GEO.rotator, GEO[tt.site].ctEntry, true, "lurkRot").ok) return;
+      var rLb = intentProposeTask(b, bp, a, true, "lurkBack");
+      if(!rLb.ok && rLb.why === "нет пути"){ if(!intentProposeTask(b, GEO.rotator, GEO[tt.site].ctEntry, true, "lurkRot").ok) return; }
+    } else if(!intentProposeTask(b, GEO.rotator, GEO[tt.site].ctEntry, true, "lurkRot").ok) return;
   }
 }
 // ---- раздел 12: пробы и подпуши в сетапе ----
@@ -240,7 +240,7 @@ function tProbes(tt, ts){
       P.ph = 0; P.cleared = false; P.at = 0; P.saw = 0; P.until = tick + (6 + 3*hashRand(tick + pb.id.charCodeAt(1)))*TICK_HZ;
       taskSetProbeLock(pb, 0); };
     var wasProbe = !!(pb.post && /^probe/.test(pb.post.tag));
-    if(!setPost(pb, P.pt, look, true, "probe"+key).ok || !(pb.post && /^probe/.test(pb.post.tag))){ probeOff(); return; }
+    if(!intentProposeTask(pb, P.pt, look, true, "probe"+key).ok || !(pb.post && /^probe/.test(pb.post.tag))){ probeOff(); return; }
     // (v521, отметка владельца 10.11: у TN1R «перебивают путь shift и probeA» — личная перестановка и проба одного уровня сменяли друг друга
     // каждые 1,5 с) проба по решению IGL заменяет личную перестановку этого бота в этом раунде: одна задача, а не две
     if(pb.post && /^probe/.test(pb.post.tag)) pb._shift = null;
@@ -255,7 +255,7 @@ function tProbes(tt, ts){
       if(bu && !bu._sawEnemy && !tradeGoing(bu)){
         var ln = DM.hypot(P.pt.x-from.x, P.pt.y-from.y) || 1, back = Math.min(150, ln*0.6);
         var bp = walk({x: P.pt.x + (from.x-P.pt.x)/ln*back, y: P.pt.y + (from.y-P.pt.y)/ln*back});
-        if(setPost(bu, bp, look, true, "probePair"+key).ok){ taskSetProbeLock(bu, tick); if(bu.post) taskSetSetupLook(bu.post, 1); }
+        if(intentProposeTask(bu, bp, look, true, "probePair"+key).ok){ taskSetProbeLock(bu, tick); if(bu.post) taskSetSetupLook(bu.post, 1); }
       }
     }
     // выглянул — и назад: проба не стоит в открытую (джиггл, а не холд)
@@ -286,7 +286,7 @@ function tProbes(tt, ts){
     // (v519, пак 09.11 п.13; Р-30: «почти дошёл — пусть идёт дальше») (владелец 18.11: «пробы не надо отменять за какое-то время») проба
     // снимается не по сроку, а когда бот не идёт к точке (застрял / стоит) — общее «идёт ли» taskWalkOn (task)
     if(wasProbe && ((pb.atPost && tick - (P.at || (P.at = tick)) > stay) || (!pb.atPost && !taskWalkOn(pb, P.pt, P)))){
-      probeOff(); if(pb.post && /^probe/.test(pb.post.tag)) clearPost(pb); // вернётся на пост группы со следующего тика (снимает только свою пробу)
+      probeOff(); if(pb.post && /^probe/.test(pb.post.tag)) intentReleaseTask(pb); // вернётся на пост группы со следующего тика (снимает только свою пробу)
     }
     if(!wasProbe || !pb.atPost) P.at = 0;
   });

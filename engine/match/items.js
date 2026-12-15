@@ -305,7 +305,7 @@ function weaponPickupTick(){
     var postItemStillThere = !!(pSrc && (groundWeapons.some(function(G){ return DM.hypot(G.x-pSrc.x, G.y-pSrc.y) < 40; }) ||
       (postEnd && groundItems.some(function(G){ return DM.hypot(G.x-pSrc.x, G.y-pSrc.y) < 40; }))));
     // оружие уже подобрал кто-то другой — пост "за оружием" снять только при видимости места (без дыма и стены)
-    if(b.post && b.post.tag === "pickup" && !postItemStillThere && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, pSrc.x, pSrc.y, visBotZ(b), visFloorAt(pSrc.x, pSrc.y, b.z))){ clearPost(b); b._pickGo = null; clearedPick = true; }
+    if(b.post && b.post.tag === "pickup" && !postItemStillThere && tick >= (b.blindUntil||0) && hasVision(b.x, b.y, pSrc.x, pSrc.y, visBotZ(b), visFloorAt(pSrc.x, pSrc.y, b.z))){ intentReleaseTask(b); b._pickGo = null; clearedPick = true; }
     // идёт за оружием — держим блок каждый тик: раньше блок жил 1 тик, и через
     // тик пост роли и "за оружием" перебивали друг друга (путь пересчитывался)
     else if(b.post && b.post.tag === "pickup" && b.state === "patrol" && (!b._sawEnemy || postEnd)){
@@ -320,14 +320,14 @@ function weaponPickupTick(){
       // оружия) ждёт, пока погаснет огонь на пути (tick: fireWait), — это не «иду слишком долго»: сроки на это время стоят
       if(b._fireWaitT != null && tick - b._fireWaitT <= 1){ b._pickT.t++; b._pickSince++; }
       var pickTooLong = tick - b._pickSince > (b._pickSave === roundNum ? 12 : 7)*TICK_HZ;   // (v334) на сейве идёт шагом — дольше
-      if((b.atPost && tick - b._pickT.t > TICK_HZ) || tick - b._pickT.t > (b._pickSave === roundNum ? 12 : 6)*TICK_HZ || pickTooLong){ b._pickIgnore = {x:b.post.x, y:b.post.y, round:roundNum}; if(pickTooLong) b._pickBan = tick + 8*TICK_HZ; clearPost(b); b._pickGo = null; b._pickSince = 0; clearedPick = true; }
+      if((b.atPost && tick - b._pickT.t > TICK_HZ) || tick - b._pickT.t > (b._pickSave === roundNum ? 12 : 6)*TICK_HZ || pickTooLong){ b._pickIgnore = {x:b.post.x, y:b.post.y, round:roundNum}; if(pickTooLong) b._pickBan = tick + 8*TICK_HZ; intentReleaseTask(b); b._pickGo = null; b._pickSince = 0; clearedPick = true; }
       else postKeep(b);   // идёт за оружием — затея ещё идёт (арбитр места)
     }
     // (v378) за оружием шёл, но задача важнее его увела (арбитр места) — помнит, где лежит, и вернётся, когда та кончится
     else if(b._pickGo && b._pickGo.round === roundNum && !(b.post && b.post.tag === "pickup")){
       var PG = b._pickGo;
       if(!groundWeapons.some(function(G){ return DM.hypot(G.x-PG.x, G.y-PG.y) < 40; }) && tick >= (b.blindUntil||0) && inFov(b, PG.x, PG.y) && hasVision(b.x, b.y, PG.x, PG.y, visBotZ(b), visFloorAt(PG.x, PG.y, b.z))) b._pickGo = null;   // (изоляция, I-A) пусто — когда видно в FOV, без дыма и ослепления
-      else if(b.state === "patrol" && !b._sawEnemy && !(bomb.state === "carried" && bomb.carrier === b) && !(b.post && b.post.tag === "coverplant") && pickDetour(b, PG) && setPost(b, {x:PG.x, y:PG.y}, null, true, "pickup").ok){
+      else if(b.state === "patrol" && !b._sawEnemy && !(bomb.state === "carried" && bomb.carrier === b) && !(b.post && b.post.tag === "coverplant") && pickDetour(b, PG) && intentProposeTask(b, {x:PG.x, y:PG.y}, null, true, "pickup").ok){
         logEvent(b.id+": возвращаюсь за оружием"); return; }
     }
     // подобрать под ногами
@@ -371,7 +371,7 @@ function weaponPickupTick(){
       if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
         b._fpT = tick;
         if(b.state !== "patrol"){ fightState(b, "patrol", "нож"); fightHoldOff(b, "knife"); engagementSetStateSince(b, tick); }
-        if(setPost(b, {x:gBest.x, y:gBest.y}, null, true, "pickup").ok) b._pickGo = {x:gBest.x, y:gBest.y, round:roundNum};
+        if(intentProposeTask(b, {x:gBest.x, y:gBest.y}, null, true, "pickup").ok) b._pickGo = {x:gBest.x, y:gBest.y, round:roundNum};
         if(!b._fpV || tick - b._fpV > 5*TICK_HZ){ b._fpV = tick; logEvent(b.id+": в бою — подбираю "+WEAPONS[gBest.key].name); }
         return;
       }
@@ -421,7 +421,7 @@ function weaponPickupTick(){
       });
       if(bestIt){
         b._pdT = tick + 16;
-        var rPkI = setPost(b, {x:bestIt.x, y:bestIt.y, z:bestIt.z}, null, true, "pickup");
+        var rPkI = intentProposeTask(b, {x:bestIt.x, y:bestIt.y, z:bestIt.z}, null, true, "pickup");
         if(rPkI.ok) b._pickGo = {x:bestIt.x, y:bestIt.y, round:roundNum};
         return;
       }
@@ -446,7 +446,7 @@ function weaponPickupTick(){
         if(DM.hypot(cqBk.x - best.x, cqBk.y - best.y) > 36){ b._pickIgnore = {x:best.x, y:best.y, round:roundNum}; return; }
       }
     }
-    if(setPost(b, {x:best.x, y:best.y}, null, true, "pickup").ok){ pickClaimTake(b, best); b._pickGo = {x:best.x, y:best.y, round:roundNum}; if(savingNow){ b._pickSave = roundNum; logEvent(b.id+": сейв — по пути подбираю "+WEAPONS[best.key].name); } }
+    if(intentProposeTask(b, {x:best.x, y:best.y}, null, true, "pickup").ok){ pickClaimTake(b, best); b._pickGo = {x:best.x, y:best.y, round:roundNum}; if(savingNow){ b._pickSave = roundNum; logEvent(b.id+": сейв — по пути подбираю "+WEAPONS[best.key].name); } }
   });
 }
 

@@ -13,7 +13,7 @@
    "snap": true
   },
   "AHEAD_GAP": {
-   "decl": "igl.js:269",
+   "decl": "igl.js:275",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -1769,7 +1769,7 @@
    "snap": true
   },
   "DETOUR_MAX": {
-   "decl": "task.js:375",
+   "decl": "task.js:389",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -1793,6 +1793,7 @@
    "r": {
     "app": 2,
     "contact": 2,
+    "intent-arbiter": 12,
     "knowledge": 2,
     "lineups": 2,
     "look": 2,
@@ -1986,7 +1987,7 @@
    "snap": true
   },
   "ENTRY_WAIT": {
-   "decl": "task.js:167",
+   "decl": "task.js:173",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -3413,7 +3414,28 @@
    },
    "m": {},
    "r": {
-    "intent-arbiter": 2
+    "fight-state": 1,
+    "igl": 1,
+    "intent-arbiter": 8,
+    "move": 1,
+    "task": 11,
+    "throw-checks": 1,
+    "tick-step": 6
+   },
+   "snap": true
+  },
+  "INTENT_SHADOW_POOL": {
+   "decl": "intent-arbiter.js:641",
+   "init": "ObjectExpression",
+   "w": {},
+   "m": {
+    "intentResetMatch · intent-arbiter": 2,
+    "intentResetRound · intent-arbiter": 2,
+    "intentShadowRecord · intent-arbiter": 4,
+    "intentShadowResolveTick · intent-arbiter": 2
+   },
+   "r": {
+    "intent-arbiter": 22
    },
    "snap": true
   },
@@ -3423,7 +3445,7 @@
    "w": {},
    "m": {},
    "r": {
-    "intent-arbiter": 2
+    "intent-arbiter": 4
    },
    "snap": true
   },
@@ -5175,7 +5197,7 @@
    "snap": true
   },
   "MOVE_STOP": {
-   "decl": "move.js:133",
+   "decl": "move.js:139",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -5613,7 +5635,7 @@
    "snap": true
   },
   "NADE_SPOT_R": {
-   "decl": "throw-checks.js:373",
+   "decl": "throw-checks.js:377",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6561,7 +6583,7 @@
    "snap": true
   },
   "OWN_LINE_GAP": {
-   "decl": "task.js:478",
+   "decl": "task.js:492",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -6572,7 +6594,7 @@
    "snap": true
   },
   "OWN_LINE_RINGS": {
-   "decl": "task.js:478",
+   "decl": "task.js:492",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -7068,7 +7090,7 @@
    "snap": "нет: ленивый кэш таблиц KNOW_POSITIONS (mkRestore сбрасывает)"
   },
   "POST_ARRIVE": {
-   "decl": "task.js:424",
+   "decl": "task.js:438",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7078,7 +7100,7 @@
    "snap": true
   },
   "POST_DWELL": {
-   "decl": "task.js:420",
+   "decl": "task.js:434",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7090,7 +7112,7 @@
    "snap": true
   },
   "POST_VIEW": {
-   "decl": "task.js:426",
+   "decl": "task.js:440",
    "init": "ObjectExpression",
    "w": {
     "postViewReset · task": 1
@@ -7104,7 +7126,7 @@
    "snap": true
   },
   "POST_VIEW_R": {
-   "decl": "task.js:426",
+   "decl": "task.js:440",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7231,7 +7253,7 @@
    "snap": true
   },
   "PP_SHIFT": {
-   "decl": "igl.js:551",
+   "decl": "igl.js:557",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7239,7 +7261,7 @@
    "snap": true
   },
   "PP_SHIFT_R": {
-   "decl": "igl.js:551",
+   "decl": "igl.js:557",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -7494,7 +7516,7 @@
    "snap": true
   },
   "PRO_SPOTS": {
-   "decl": "task.js:100",
+   "decl": "task.js:106",
    "init": "MemberExpression",
    "w": {},
    "m": {},
@@ -7515,7 +7537,7 @@
    "snap": true
   },
   "PSN": {
-   "decl": "task.js:101",
+   "decl": "task.js:107",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -7525,7 +7547,7 @@
    "snap": true
   },
   "PSN_TAGS": {
-   "decl": "task.js:102",
+   "decl": "task.js:108",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -8926,7 +8948,7 @@
    "snap": true
   },
   "SPREAD_DIRS": {
-   "decl": "task.js:486",
+   "decl": "task.js:500",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -8936,7 +8958,7 @@
    "snap": true
   },
   "SPREAD_RINGS": {
-   "decl": "task.js:485",
+   "decl": "task.js:499",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -9126,7 +9148,7 @@
    "snap": true
   },
   "TASK_LEVEL": {
-   "decl": "task.js:246",
+   "decl": "task.js:252",
    "init": "ArrayExpression",
    "w": {},
    "m": {},
@@ -9136,7 +9158,7 @@
    "snap": "нет: таблица кода (TASK_PROP / TASK_LEVEL — снимок старой версии не подменяет)"
   },
   "TASK_PROP": {
-   "decl": "task.js:176",
+   "decl": "task.js:182",
    "init": "ObjectExpression",
    "w": {},
    "m": {},
@@ -9146,7 +9168,7 @@
    "snap": "нет: таблица кода (TASK_PROP / TASK_LEVEL — снимок старой версии не подменяет)"
   },
   "TASK_ROUTE_CANCEL": {
-   "decl": "task.js:262",
+   "decl": "task.js:268",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9156,17 +9178,18 @@
    "snap": true
   },
   "TASK_STALE": {
-   "decl": "task.js:266",
+   "decl": "task.js:272",
    "init": "Literal",
    "w": {},
    "m": {},
    "r": {
+    "intent-arbiter": 2,
     "task": 1
    },
    "snap": true
   },
   "TASK_STUCK_SEC": {
-   "decl": "task.js:677",
+   "decl": "task.js:691",
    "init": "Literal",
    "w": {},
    "m": {},
@@ -9352,7 +9375,7 @@
     "fov": 2,
     "highlights": 2,
     "igl": 33,
-    "intel": 13,
+    "intel": 12,
     "items": 14,
     "journal": 2,
     "killfeed": 4,
@@ -10928,7 +10951,7 @@
    "snap": true
   },
   "_WB": {
-   "decl": "task.js:136",
+   "decl": "task.js:142",
    "init": "Literal",
    "w": {
     "wallBoxes · task": 1
@@ -10942,7 +10965,7 @@
    "snap": "нет: STATIC"
   },
   "_WBn": {
-   "decl": "task.js:136",
+   "decl": "task.js:142",
    "init": "UnaryExpression",
    "w": {
     "wallBoxes · task": 1
@@ -11229,6 +11252,7 @@
     "fight-state": 8,
     "igl": 13,
     "intel": 17,
+    "intent-arbiter": 3,
     "items": 9,
     "journal": 2,
     "killfeed": 5,
@@ -13494,7 +13518,7 @@
     "fight-state": 9,
     "igl": 4,
     "intel": 17,
-    "intent-arbiter": 5,
+    "intent-arbiter": 9,
     "items": 8,
     "killfeed": 20,
     "lab": 2,
@@ -13562,14 +13586,14 @@
     "economy": 8,
     "endgame": 33,
     "engagements": 41,
-    "events": 48,
+    "events": 47,
     "exec-sync": 72,
     "fight": 87,
     "fight-state": 32,
-    "fov": 9,
+    "fov": 8,
     "highlights": 4,
     "igl": 58,
-    "intel": 42,
+    "intel": 40,
     "intent-arbiter": 6,
     "items": 42,
     "journal": 6,
@@ -13582,11 +13606,11 @@
     "look": 82,
     "look-arbiter": 46,
     "look-debug": 23,
-    "look-peek": 27,
+    "look-peek": 26,
     "look-threat": 8,
     "lurker": 50,
     "modes": 18,
-    "move": 30,
+    "move": 29,
     "nav-zones": 4,
     "observer": 39,
     "path-search": 14,
@@ -13596,7 +13620,7 @@
     "plan-nai": 12,
     "position": 14,
     "pro-positions": 1,
-    "problem-watch": 24,
+    "problem-watch": 23,
     "reach": 12,
     "replay": 14,
     "retake-exec": 11,
@@ -14172,7 +14196,7 @@
   },
   "_actS": {
    "w": [
-    "fight-state.js:175 decideActionR"
+    "fight-state.js:178 decideActionR"
    ],
    "lit": [],
    "r": 2
@@ -14195,15 +14219,15 @@
   },
   "_aft": {
    "w": [
-    "task.js:708 afterTaskPick",
-    "task.js:715 afterTaskPick"
+    "task.js:729 afterTaskPick",
+    "task.js:736 afterTaskPick"
    ],
    "lit": [],
    "r": 3
   },
   "_aftSaid": {
    "w": [
-    "task.js:716 afterTaskPick"
+    "task.js:737 afterTaskPick"
    ],
    "lit": [],
    "r": 2
@@ -14268,23 +14292,23 @@
   },
   "_apBest": {
    "w": [
-    "task.js:780 updatePost",
-    "task.js:781 updatePost"
+    "task.js:820 updatePost",
+    "task.js:821 updatePost"
    ],
    "lit": [],
    "r": 3
   },
   "_apId": {
    "w": [
-    "task.js:780 updatePost"
+    "task.js:820 updatePost"
    ],
    "lit": [],
    "r": 2
   },
   "_apT": {
    "w": [
-    "task.js:780 updatePost",
-    "task.js:781 updatePost"
+    "task.js:820 updatePost",
+    "task.js:821 updatePost"
    ],
    "lit": [],
    "r": 3
@@ -14326,17 +14350,11 @@
   },
   "_avoidPeekAt": {
    "w": [
-    "events.js:681 knowAvoidPeek"
+    "events.js:684 knowAvoidPeek",
+    "events.js:687 knowAvoidPeek"
    ],
    "lit": [],
-   "r": 4
-  },
-  "_avoidPeekUntil": {
-   "w": [
-    "events.js:681 knowAvoidPeek"
-   ],
-   "lit": [],
-   "r": 2
+   "r": 3
   },
   "_awpLog": {
    "w": [
@@ -14411,8 +14429,8 @@
   },
   "_burning": {
    "w": [
-    "move.js:190 moveSpeedTick",
-    "move.js:216 moveSpeedTick"
+    "move.js:196 moveSpeedTick",
+    "move.js:222 moveSpeedTick"
    ],
    "lit": [],
    "r": 3
@@ -14564,14 +14582,14 @@
   },
   "_detour": {
    "w": [
-    "task.js:802 taskSetDetour"
+    "task.js:842 taskSetDetour"
    ],
    "lit": [],
-   "r": 20
+   "r": 24
   },
   "_detourTry": {
    "w": [
-    "move.js:267 moveSetDetourTry"
+    "move.js:273 moveSetDetourTry"
    ],
    "lit": [],
    "r": 2
@@ -14766,8 +14784,8 @@
   },
   "_entryWait": {
    "w": [
-    "move.js:179 moveSpeedTick",
-    "move.js:181 moveSpeedTick"
+    "move.js:185 moveSpeedTick",
+    "move.js:187 moveSpeedTick"
    ],
    "lit": [],
    "r": 7
@@ -14907,7 +14925,7 @@
   },
   "_fillLock": {
    "w": [
-    "task.js:804 taskSetFillLock"
+    "task.js:844 taskSetFillLock"
    ],
    "lit": [],
    "r": 3
@@ -14944,14 +14962,14 @@
   },
   "_fireExit": {
    "w": [
-    "move.js:265 moveSetFireExit"
+    "move.js:271 moveSetFireExit"
    ],
    "lit": [],
    "r": 10
   },
   "_fireExitFire": {
    "w": [
-    "move.js:266 moveSetFireExitFire"
+    "move.js:272 moveSetFireExitFire"
    ],
    "lit": [],
    "r": 2
@@ -14965,14 +14983,14 @@
   },
   "_fireRp": {
    "w": [
-    "tick-step.js:407 stepBot"
+    "tick-step.js:415 stepBot"
    ],
    "lit": [],
    "r": 2
   },
   "_fireWaitT": {
    "w": [
-    "tick-step.js:435 stepBot"
+    "tick-step.js:443 stepBot"
    ],
    "lit": [],
    "r": 4
@@ -15193,7 +15211,7 @@
   },
   "_hold": {
    "w": [
-    "tick-step.js:654 moveSetHold"
+    "tick-step.js:662 moveSetHold"
    ],
    "lit": [],
    "r": 3
@@ -15207,7 +15225,7 @@
   },
   "_holdWhy": {
    "w": [
-    "fight-state.js:14 fightHoldOff"
+    "fight-state.js:17 fightHoldOff"
    ],
    "lit": [],
    "r": 1
@@ -15221,7 +15239,7 @@
   },
   "_hs": {
    "w": [
-    "fight-state.js:408 shiftHold"
+    "fight-state.js:411 shiftHold"
    ],
    "lit": [],
    "r": 12
@@ -15314,8 +15332,8 @@
   },
   "_idleT": {
    "w": [
-    "tick-step.js:485 stepBot",
-    "tick-step.js:619 stepBot"
+    "tick-step.js:493 stepBot",
+    "tick-step.js:627 stepBot"
    ],
    "lit": [],
    "r": 3
@@ -15367,7 +15385,7 @@
   },
   "_keepWhy": {
    "w": [
-    "task.js:299 taskKeep"
+    "task.js:309 taskKeep"
    ],
    "lit": [],
    "r": 1
@@ -15701,15 +15719,15 @@
   },
   "_moV": {
    "w": [
-    "fight-state.js:55 decideActionR"
+    "fight-state.js:58 decideActionR"
    ],
    "lit": [],
    "r": 2
   },
   "_moveLookHint": {
    "w": [
-    "tick-step.js:525 stepBot",
-    "tick-step.js:527 stepBot",
+    "tick-step.js:533 stepBot",
+    "tick-step.js:535 stepBot",
     "turn.ts:185 lookTick",
     "turn.ts:23 lookReset",
     "turn.ts:257 lookTick"
@@ -15720,9 +15738,9 @@
   "_moveWhy": {
    "w": [
     "move.js:24 moveWaitPop",
-    "move.js:26 movePath",
-    "move.js:37 moveSpeed",
-    "move.js:38 moveWalk"
+    "move.js:31 movePath",
+    "move.js:43 moveSpeed",
+    "move.js:44 moveWalk"
    ],
    "lit": [],
    "r": 4
@@ -15745,14 +15763,14 @@
   },
   "_nadeNo": {
    "w": [
-    "throw-checks.js:416 nadeSetNadeNo"
+    "throw-checks.js:420 nadeSetNadeNo"
    ],
    "lit": [],
    "r": 5
   },
   "_nadeT": {
    "w": [
-    "throw-checks.js:417 nadeSetNadeT"
+    "throw-checks.js:421 nadeSetNadeT"
    ],
    "lit": [],
    "r": 7
@@ -15800,10 +15818,10 @@
   },
   "_netStuck": {
    "w": [
-    "tick-step.js:485 stepBot",
-    "tick-step.js:492 stepBot",
-    "tick-step.js:507 stepBot",
-    "tick-step.js:619 stepBot"
+    "tick-step.js:493 stepBot",
+    "tick-step.js:500 stepBot",
+    "tick-step.js:515 stepBot",
+    "tick-step.js:627 stepBot"
    ],
    "lit": [],
    "r": 7
@@ -15827,7 +15845,7 @@
   },
   "_noisyT": {
    "w": [
-    "tick-step.js:221 stepBot"
+    "tick-step.js:229 stepBot"
    ],
    "lit": [],
    "r": 3
@@ -15841,11 +15859,11 @@
   },
   "_np": {
    "w": [
-    "tick-step.js:485 stepBot",
-    "tick-step.js:490 stepBot",
-    "tick-step.js:513 stepBot",
-    "tick-step.js:619 stepBot",
-    "tick-step.js:661 tickStepRoundReset"
+    "tick-step.js:493 stepBot",
+    "tick-step.js:498 stepBot",
+    "tick-step.js:521 stepBot",
+    "tick-step.js:627 stepBot",
+    "tick-step.js:669 tickStepRoundReset"
    ],
    "lit": [],
    "r": 11
@@ -15870,14 +15888,14 @@
   },
   "_nv": {
    "w": [
-    "throw-checks.js:367 nadeVelTrack"
+    "throw-checks.js:371 nadeVelTrack"
    ],
    "lit": [],
    "r": 2
   },
   "_nvP": {
    "w": [
-    "throw-checks.js:367 nadeVelTrack"
+    "throw-checks.js:371 nadeVelTrack"
    ],
    "lit": [],
    "r": 2
@@ -15906,7 +15924,7 @@
   },
   "_offNav": {
    "w": [
-    "tick-step.js:655 moveSetOffNav"
+    "tick-step.js:663 moveSetOffNav"
    ],
    "lit": [],
    "r": 2
@@ -16070,7 +16088,7 @@
   },
   "_pmotion": {
    "w": [
-    "tick-step.js:653 moveSetPhysicalMotion"
+    "tick-step.js:661 moveSetPhysicalMotion"
    ],
    "lit": [],
    "r": 58
@@ -16092,15 +16110,15 @@
   },
   "_postSets": {
    "w": [
-    "task.js:651 setPostDo"
+    "task.js:665 setPostDo"
    ],
    "lit": [],
    "r": 4
   },
   "_ppAlt": {
    "w": [
-    "igl.js:564 ppTimeNamed",
-    "igl.js:610 ppTimeNamed"
+    "igl.js:570 ppTimeNamed",
+    "igl.js:616 ppTimeNamed"
    ],
    "lit": [],
    "r": 3
@@ -16152,8 +16170,8 @@
   },
   "_ppTN": {
    "w": [
-    "igl.js:610 ppTimeNamed",
-    "igl.js:617 ppTimeNamed"
+    "igl.js:616 ppTimeNamed",
+    "igl.js:623 ppTimeNamed"
    ],
    "lit": [],
    "r": 5
@@ -16167,18 +16185,6 @@
    ],
    "lit": [],
    "r": 12
-  },
-  "_ppWaitUntil": {
-   "w": [
-    "look-peek.js:139 prePeekTick",
-    "look-peek.js:156 prePeekTick",
-    "look-peek.js:219 prePeekDecide",
-    "look-peek.js:224 prePeekDecide",
-    "look-peek.js:230 prePeekDecide",
-    "look-peek.js:415 lookPeekRoundReset"
-   ],
-   "lit": [],
-   "r": 10
   },
   "_prV": {
    "w": [
@@ -16221,89 +16227,89 @@
   },
   "_probeLock": {
    "w": [
-    "task.js:805 taskSetProbeLock"
+    "task.js:845 taskSetProbeLock"
    ],
    "lit": [],
    "r": 1
   },
   "_progAt": {
    "w": [
-    "tick-step.js:572 stepBot",
-    "tick-step.js:609 stepBot"
+    "tick-step.js:580 stepBot",
+    "tick-step.js:617 stepBot"
    ],
    "lit": [],
    "r": 6
   },
   "_progBest": {
    "w": [
-    "tick-step.js:485 stepBot",
-    "tick-step.js:570 stepBot",
-    "tick-step.js:577 stepBot",
-    "tick-step.js:604 stepBot",
-    "tick-step.js:609 stepBot",
-    "tick-step.js:619 stepBot"
+    "tick-step.js:493 stepBot",
+    "tick-step.js:578 stepBot",
+    "tick-step.js:585 stepBot",
+    "tick-step.js:612 stepBot",
+    "tick-step.js:617 stepBot",
+    "tick-step.js:627 stepBot"
    ],
    "lit": [],
    "r": 7
   },
   "_progGoal": {
    "w": [
-    "tick-step.js:571 stepBot"
+    "tick-step.js:579 stepBot"
    ],
    "lit": [],
    "r": 5
   },
   "_progIdx": {
    "w": [
-    "tick-step.js:568 stepBot"
+    "tick-step.js:576 stepBot"
    ],
    "lit": [],
    "r": 3
   },
   "_progPath": {
    "w": [
-    "tick-step.js:568 stepBot",
-    "tick-step.js:661 tickStepRoundReset"
+    "tick-step.js:576 stepBot",
+    "tick-step.js:669 tickStepRoundReset"
    ],
    "lit": [],
    "r": 4
   },
   "_progTick": {
    "w": [
-    "tick-step.js:485 stepBot",
-    "tick-step.js:570 stepBot",
-    "tick-step.js:604 stepBot",
-    "tick-step.js:609 stepBot",
-    "tick-step.js:619 stepBot"
+    "tick-step.js:493 stepBot",
+    "tick-step.js:578 stepBot",
+    "tick-step.js:612 stepBot",
+    "tick-step.js:617 stepBot",
+    "tick-step.js:627 stepBot"
    ],
    "lit": [],
    "r": 6
   },
   "_psK": {
    "w": [
-    "task.js:108 proSnap"
+    "task.js:114 proSnap"
    ],
    "lit": [],
    "r": 2
   },
   "_psM": {
    "w": [
-    "task.js:108 proSnap"
+    "task.js:114 proSnap"
    ],
    "lit": [],
    "r": 2
   },
   "_psR": {
    "w": [
-    "task.js:108 proSnap"
+    "task.js:114 proSnap"
    ],
    "lit": [],
    "r": 2
   },
   "_psV": {
    "w": [
-    "task.js:108 proSnap",
-    "task.js:132 proSnap"
+    "task.js:114 proSnap",
+    "task.js:138 proSnap"
    ],
    "lit": [],
    "r": 3
@@ -16344,17 +16350,10 @@
   },
   "_repeeked": {
    "w": [
-    "fight-state.js:338 afterKillReact"
+    "fight-state.js:341 afterKillReact"
    ],
    "lit": [],
    "r": 2
-  },
-  "_reposUntil": {
-   "w": [
-    "task.js:299 taskKeep"
-   ],
-   "lit": [],
-   "r": 5
   },
   "_retreatNade": {
    "w": [
@@ -16393,13 +16392,6 @@
    "lit": [],
    "r": 2
   },
-  "_roamSoundLockUntil": {
-   "w": [
-    "fov.js:90 roamSetRoamSoundLockUntil"
-   ],
-   "lit": [],
-   "r": 2
-  },
   "_rotMidLog": {
    "w": [
     "brain-ct-players.js:416 ctBrainPlayers"
@@ -16409,22 +16401,22 @@
   },
   "_route": {
    "w": [
-    "task.js:297 routeDrop",
-    "task.js:298 routeDrop",
-    "task.js:500 setPostDo",
-    "task.js:80 startRoute",
-    "task.js:86 routeTick",
-    "task.js:93 routeTick"
+    "task.js:304 routeDropDo",
+    "task.js:305 routeDropDo",
+    "task.js:514 setPostDo",
+    "task.js:80 startRouteDo",
+    "task.js:87 routeTick",
+    "task.js:94 routeTick"
    ],
    "lit": [],
    "r": 17
   },
   "_routeDone": {
    "w": [
-    "task.js:297 routeDrop",
-    "task.js:298 routeDrop",
-    "task.js:93 routeTick",
-    "task.js:95 routeTick"
+    "task.js:100 routeTick",
+    "task.js:304 routeDropDo",
+    "task.js:305 routeDropDo",
+    "task.js:94 routeTick"
    ],
    "lit": [],
    "r": 5
@@ -16440,7 +16432,7 @@
   },
   "_runWhy": {
    "w": [
-    "move.js:127 moveWalkTick"
+    "move.js:133 moveWalkTick"
    ],
    "lit": [],
    "r": 3
@@ -16682,14 +16674,14 @@
   },
   "_stageInfo": {
    "w": [
-    "igl.js:623 stageSetStageInfo"
+    "igl.js:629 stageSetStageInfo"
    ],
    "lit": [],
    "r": 6
   },
   "_stanceWhy": {
    "w": [
-    "task.js:753 placeStance"
+    "task.js:793 placeStance"
    ],
    "lit": [],
    "r": 3
@@ -16710,18 +16702,18 @@
   },
   "_stepDist": {
    "w": [
-    "tick-step.js:213 stepBot",
-    "tick-step.js:215 stepBot",
-    "tick-step.js:215 stepBot",
-    "tick-step.js:661 tickStepRoundReset"
+    "tick-step.js:221 stepBot",
+    "tick-step.js:223 stepBot",
+    "tick-step.js:223 stepBot",
+    "tick-step.js:669 tickStepRoundReset"
    ],
    "lit": [],
    "r": 7
   },
   "_stepP": {
    "w": [
-    "tick-step.js:213 stepBot",
-    "tick-step.js:661 tickStepRoundReset"
+    "tick-step.js:221 stepBot",
+    "tick-step.js:669 tickStepRoundReset"
    ],
    "lit": [],
    "r": 8
@@ -16742,16 +16734,16 @@
   },
   "_stopWhy": {
    "w": [
-    "move.js:268 moveSetStopWhy"
+    "move.js:274 moveSetStopWhy"
    ],
    "lit": [],
    "r": 4
   },
   "_stuckResets": {
    "w": [
-    "tick-step.js:536 stepBot",
-    "tick-step.js:540 stepBot",
-    "tick-step.js:550 stepBot"
+    "tick-step.js:544 stepBot",
+    "tick-step.js:548 stepBot",
+    "tick-step.js:558 stepBot"
    ],
    "lit": [],
    "r": 7
@@ -16783,19 +16775,20 @@
   },
   "_task": {
    "w": [
-    "task.js:563 setPostDo",
-    "task.js:720 clearPostDo",
-    "task.js:737 taskYieldAndSet",
-    "task.js:742 taskYieldAndSet",
-    "task.js:755 placeResetTask",
-    "task.js:94 routeTick"
+    "task.js:577 setPostDo",
+    "task.js:741 clearPostDo",
+    "task.js:743 clearPostSoft",
+    "task.js:750 taskYieldSoft",
+    "task.js:755 taskYieldRevert",
+    "task.js:795 placeResetTask",
+    "task.js:95 routeTick"
    ],
    "lit": [],
-   "r": 72
+   "r": 85
   },
   "_tcV": {
    "w": [
-    "fight-state.js:42 decideActionR"
+    "fight-state.js:45 decideActionR"
    ],
    "lit": [],
    "r": 2
@@ -16833,22 +16826,14 @@
   },
   "_tradeLock": {
    "w": [
-    "intel.js:571 tradeEnd"
+    "intel.js:578 tradeEnd"
    ],
    "lit": [],
    "r": 5
   },
-  "_tradeUntil": {
-   "w": [
-    "intel.js:568 tradeAlertSet",
-    "intel.js:571 tradeEnd"
-   ],
-   "lit": [],
-   "r": 3
-  },
   "_trail": {
    "w": [
-    "tick-step.js:153 botTrail"
+    "tick-step.js:161 botTrail"
    ],
    "lit": [],
    "r": 6
@@ -16870,7 +16855,7 @@
   },
   "_unstickT": {
    "w": [
-    "tick-step.js:656 moveSetUnstickT"
+    "tick-step.js:664 moveSetUnstickT"
    ],
    "lit": [],
    "r": 2
@@ -16967,7 +16952,7 @@
   },
   "_walkWhy": {
    "w": [
-    "move.js:127 moveWalkTick"
+    "move.js:133 moveWalkTick"
    ],
    "lit": [],
    "r": 3
@@ -16982,7 +16967,7 @@
   },
   "_zoomTick": {
    "w": [
-    "task.js:790 updatePost"
+    "task.js:830 updatePost"
    ],
    "lit": [],
    "r": 2
@@ -17034,7 +17019,7 @@
   },
   "atPost": {
    "w": [
-    "task.js:806 taskSetAtPost"
+    "task.js:846 taskSetAtPost"
    ],
    "lit": [],
    "r": 69
@@ -17051,12 +17036,12 @@
     "modes.js:43 warmSpawn",
     "move.js:23 movePlace",
     "round.js:308 resetRound",
-    "tick-step.js:437 stepBot",
-    "tick-step.js:438 stepBot",
-    "tick-step.js:456 stepBot",
-    "tick-step.js:470 stepBot",
-    "tick-step.js:505 stepBot",
-    "tick-step.js:590 stepBot",
+    "tick-step.js:445 stepBot",
+    "tick-step.js:446 stepBot",
+    "tick-step.js:464 stepBot",
+    "tick-step.js:478 stepBot",
+    "tick-step.js:513 stepBot",
+    "tick-step.js:598 stepBot",
     "tick.js:69 navSnap"
    ],
    "lit": [
@@ -17076,12 +17061,12 @@
     "modes.js:43 warmSpawn",
     "move.js:23 movePlace",
     "round.js:308 resetRound",
-    "tick-step.js:437 stepBot",
-    "tick-step.js:438 stepBot",
-    "tick-step.js:460 stepBot",
-    "tick-step.js:470 stepBot",
-    "tick-step.js:505 stepBot",
-    "tick-step.js:590 stepBot",
+    "tick-step.js:445 stepBot",
+    "tick-step.js:446 stepBot",
+    "tick-step.js:468 stepBot",
+    "tick-step.js:478 stepBot",
+    "tick-step.js:513 stepBot",
+    "tick-step.js:598 stepBot",
     "tick.js:69 navSnap"
    ],
    "lit": [
@@ -17145,7 +17130,7 @@
   },
   "crouching": {
    "w": [
-    "task.js:753 placeStance"
+    "task.js:793 placeStance"
    ],
    "lit": [
     "fight.js:257",
@@ -17156,17 +17141,17 @@
   "curSpeed": {
    "w": [
     "levels.js:299 ladderTick",
-    "move.js:249 moveSpeedTick",
-    "move.js:251 moveSpeedTick",
-    "move.js:256 moveSpeedTick",
+    "move.js:255 moveSpeedTick",
     "move.js:257 moveSpeedTick",
-    "move.js:258 moveSpeedTick",
-    "move.js:37 moveSpeed",
-    "tick-step.js:160 stepBot",
-    "tick-step.js:190 stepBot",
-    "tick-step.js:390 stepBot",
-    "tick-step.js:407 stepBot",
-    "tick-step.js:435 stepBot"
+    "move.js:262 moveSpeedTick",
+    "move.js:263 moveSpeedTick",
+    "move.js:264 moveSpeedTick",
+    "move.js:43 moveSpeed",
+    "tick-step.js:168 stepBot",
+    "tick-step.js:198 stepBot",
+    "tick-step.js:398 stepBot",
+    "tick-step.js:415 stepBot",
+    "tick-step.js:443 stepBot"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17336,7 +17321,7 @@
   },
   "heading": {
    "w": [
-    "tick-step.js:657 moveSetHeading"
+    "tick-step.js:665 moveSetHeading"
    ],
    "lit": [],
    "r": 31
@@ -17376,9 +17361,9 @@
    "w": [
     "engagements.js:195 engDecide",
     "engagements.js:218 engDecide",
-    "fight-state.js:13 fightReset",
-    "fight-state.js:14 fightHoldOff",
-    "fight-state.js:190 leaveHold"
+    "fight-state.js:16 fightReset",
+    "fight-state.js:17 fightHoldOff",
+    "fight-state.js:193 leaveHold"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17401,7 +17386,7 @@
     "round.js:4",
     "weapons-bots.js:89"
    ],
-   "r": 811
+   "r": 819
   },
   "idx": {
    "w": [],
@@ -17461,7 +17446,7 @@
   },
   "lastStepTick": {
    "w": [
-    "tick-step.js:658 moveSetLastStepTick"
+    "tick-step.js:666 moveSetLastStepTick"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17475,15 +17460,15 @@
   },
   "log": {
    "w": [
-    "move.js:180 moveSpeedTick"
+    "move.js:186 moveSpeedTick"
    ],
    "lit": [],
    "r": 0
   },
   "look": {
    "w": [
-    "task.js:580 setPostDo",
-    "task.js:650 setPostDo"
+    "task.js:594 setPostDo",
+    "task.js:664 setPostDo"
    ],
    "lit": [],
    "r": 0
@@ -17545,15 +17530,15 @@
     "decide.js:516 resetNades",
     "smoke.js:107 (верх файла)",
     "throw-checks.js:305 assignNadeDo",
-    "throw-checks.js:350 nadeQueueNext",
-    "throw-checks.js:352 nadeQueueNext"
+    "throw-checks.js:354 nadeQueueNext",
+    "throw-checks.js:356 nadeQueueNext"
    ],
    "lit": [],
-   "r": 238
+   "r": 243
   },
   "nades": {
    "w": [
-    "throw-checks.js:418 nadeSetNades"
+    "throw-checks.js:422 nadeSetNades"
    ],
    "lit": [
     "lab-rec.js:46",
@@ -17584,7 +17569,7 @@
   },
   "onStairs": {
    "w": [
-    "tick-step.js:659 moveSetOnStairs"
+    "tick-step.js:667 moveSetOnStairs"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17593,12 +17578,12 @@
   },
   "path": {
    "w": [
-    "move.js:26 movePath"
+    "move.js:31 movePath"
    ],
    "lit": [
     "weapons-bots.js:89"
    ],
-   "r": 157
+   "r": 159
   },
   "pathIdx": {
    "w": [
@@ -17606,13 +17591,13 @@
     "levels.js:326 ladderTick",
     "levels.js:362 ladderTick",
     "levels.js:404 ladderTick",
-    "move.js:26 movePath",
-    "move.js:36 movePathIdx",
-    "tick-step.js:237 stepBot",
-    "tick-step.js:280 stepBot",
-    "tick-step.js:431 stepBot",
-    "tick-step.js:438 stepBot",
-    "tick-step.js:506 stepBot"
+    "move.js:31 movePath",
+    "move.js:42 movePathIdx",
+    "tick-step.js:245 stepBot",
+    "tick-step.js:288 stepBot",
+    "tick-step.js:439 stepBot",
+    "tick-step.js:446 stepBot",
+    "tick-step.js:514 stepBot"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -17628,7 +17613,7 @@
   },
   "pfacing": {
    "w": [
-    "tick-step.js:152 botPrevFace"
+    "tick-step.js:160 botPrevFace"
    ],
    "lit": [],
    "r": 1
@@ -17663,13 +17648,14 @@
   },
   "post": {
    "w": [
-    "task.js:660 setPostDo",
-    "task.js:720 clearPostDo",
-    "task.js:743 taskYieldAndSet",
-    "task.js:754 placeResetPost"
+    "task.js:674 setPostDo",
+    "task.js:741 clearPostDo",
+    "task.js:746 clearPostSoft",
+    "task.js:756 taskYieldRevert",
+    "task.js:794 placeResetPost"
    ],
    "lit": [],
-   "r": 778
+   "r": 799
   },
   "pp": {
    "w": [
@@ -17712,7 +17698,7 @@
   },
   "pro": {
    "w": [
-    "task.js:661 setPostDo"
+    "task.js:675 setPostDo"
    ],
    "lit": [],
    "r": 0
@@ -17726,7 +17712,7 @@
   },
   "px": {
    "w": [
-    "tick-step.js:150 botPrevX"
+    "tick-step.js:158 botPrevX"
    ],
    "lit": [
     "fight.js:257",
@@ -17736,7 +17722,7 @@
   },
   "py": {
    "w": [
-    "tick-step.js:151 botPrevY"
+    "tick-step.js:159 botPrevY"
    ],
    "lit": [
     "fight.js:257",
@@ -17774,49 +17760,49 @@
   },
   "roamCheckStart": {
    "w": [
-    "fov.js:92 roamSetRoamCheckStart"
+    "fov.js:95 roamSetRoamCheckStart"
    ],
    "lit": [],
    "r": 4
   },
   "roamCheckUntil": {
    "w": [
-    "fov.js:93 roamSetRoamCheckUntil"
+    "fov.js:96 roamSetRoamCheckUntil"
    ],
    "lit": [],
    "r": 2
   },
   "roamChecking": {
    "w": [
-    "fov.js:91 roamSetRoamChecking"
+    "fov.js:94 roamSetRoamChecking"
    ],
    "lit": [],
    "r": 8
   },
   "roamIdx": {
    "w": [
-    "fov.js:94 roamSetRoamIdx"
+    "fov.js:97 roamSetRoamIdx"
    ],
    "lit": [],
    "r": 6
   },
   "roamLookPt": {
    "w": [
-    "fov.js:95 roamSetRoamLookPt"
+    "fov.js:98 roamSetRoamLookPt"
    ],
    "lit": [],
    "r": 6
   },
   "roamPrevPt": {
    "w": [
-    "fov.js:96 roamSetRoamPrevPt"
+    "fov.js:99 roamSetRoamPrevPt"
    ],
    "lit": [],
    "r": 3
   },
   "roamTarget": {
    "w": [
-    "fov.js:97 roamSetRoamTarget"
+    "fov.js:100 roamSetRoamTarget"
    ],
    "lit": [],
    "r": 5
@@ -17871,7 +17857,7 @@
   },
   "setupLook": {
    "w": [
-    "task.js:807 taskSetSetupLook"
+    "task.js:847 taskSetSetupLook"
    ],
    "lit": [],
    "r": 0
@@ -17916,13 +17902,13 @@
   },
   "state": {
    "w": [
-    "fight-state.js:13 fightReset",
+    "fight-state.js:16 fightReset",
     "fight-state.js:4 fightStateDo"
    ],
    "lit": [
     "weapons-bots.js:89"
    ],
-   "r": 74
+   "r": 76
   },
   "stateSince": {
    "w": [
@@ -17933,7 +17919,7 @@
   },
   "stuckTicks": {
    "w": [
-    "tick-step.js:660 moveSetStuckTicks"
+    "tick-step.js:668 moveSetStuckTicks"
    ],
    "lit": [],
    "r": 4
@@ -17941,8 +17927,8 @@
   "t": {
    "w": [
     "items.js:321 weaponPickupTick",
-    "task.js:419 postKeep",
-    "task.js:564 setPostDo"
+    "task.js:433 postKeep",
+    "task.js:578 setPostDo"
    ],
    "lit": [],
    "r": 3
@@ -17956,7 +17942,7 @@
   },
   "tag": {
    "w": [
-    "task.js:564 setPostDo"
+    "task.js:578 setPostDo"
    ],
    "lit": [],
    "r": 0
@@ -17971,7 +17957,7 @@
     "round.js:4",
     "weapons-bots.js:89"
    ],
-   "r": 795
+   "r": 796
   },
   "textContent": {
    "w": [
@@ -17986,7 +17972,7 @@
   },
   "throwUntil": {
    "w": [
-    "throw-checks.js:421 nadeSetThrowUntil"
+    "throw-checks.js:425 nadeSetThrowUntil"
    ],
    "lit": [],
    "r": 11
@@ -18043,10 +18029,10 @@
   },
   "walking": {
    "w": [
-    "move.js:127 moveWalkTick",
-    "move.js:212 moveSpeedTick",
-    "move.js:38 moveWalk",
-    "tick-step.js:435 stepBot"
+    "move.js:133 moveWalkTick",
+    "move.js:218 moveSpeedTick",
+    "move.js:44 moveWalk",
+    "tick-step.js:443 stepBot"
    ],
    "lit": [
     "weapons-bots.js:89"
@@ -18081,7 +18067,7 @@
   },
   "x": {
    "w": [
-    "move.js:269 moveSetX"
+    "move.js:275 moveSetX"
    ],
    "lit": [
     "fight.js:257",
@@ -18091,7 +18077,7 @@
   },
   "y": {
    "w": [
-    "move.js:270 moveSetY"
+    "move.js:276 moveSetY"
    ],
    "lit": [
     "fight.js:257",
@@ -18200,10 +18186,10 @@
   },
   "tRequestExecute._cbs": {
    "w": [
-    "igl.js:102 tPendingExecTick",
-    "igl.js:380 teamBumpEpoch",
-    "igl.js:456 tSetSite",
-    "igl.js:60 tRequestExecute",
+    "igl.js:108 tPendingExecTick",
+    "igl.js:386 teamBumpEpoch",
+    "igl.js:462 tSetSite",
+    "igl.js:66 tRequestExecute",
     "round.js:123 coreMatchReset",
     "round.js:270 resetRound"
    ]

@@ -303,7 +303,7 @@ function assignNadeDo(b, type, target, why, opts){
     nadePrependQueued(nadeSetNadeQueue(b, b.nadeQueue || []), b.nadeTask);
   }
   b.nadeTask = taskObj;
-  if(!b.nadeTask.here && b.post && /^probe/.test(String(b.post.tag))) clearPost(b);
+  if(!b.nadeTask.here && b.post && /^probe/.test(String(b.post.tag))) intentReleaseTask(b);
   nadeTaskObserved(b);
   return {ok: true, why: "заказ"};
 }
@@ -351,13 +351,13 @@ function nadeQueueNext(b){
   if(b.team === "T" && bomb && bomb.state === "planted" && (q.exec || q.comboId || q.npm === "exec")) return nadeQueueNext(b);
   // (v487) в очереди — и своя граната с места (без точки броска): её отложила передача смока выхода (exec-sync: exuReassign). Возвращается тем же
   // заданием со свежим сроком (как в assignNade: с места — 2 с, иначе 10 с). Было: очередь знала только броски с точки, q.from.x падал (v483)
-  if(!q.from){ b.nadeTask = Object.assign({}, q, {until: tick + (q.here ? 2 : 10)*TICK_HZ, start: tick, int: null}); if(!b.nadeTask.here && b.post && /^probe/.test(String(b.post.tag))) clearPost(b); nadeTaskObserved(b); return; }
+  if(!q.from){ b.nadeTask = Object.assign({}, q, {until: tick + (q.here ? 2 : 10)*TICK_HZ, start: tick, int: null}); if(!b.nadeTask.here && b.post && /^probe/.test(String(b.post.tag))) intentReleaseTask(b); nadeTaskObserved(b); return; }
   var qSec = Math.max(6, Math.ceil(pathLenTo(b, q.from.x, q.from.y)/SPEED + LU_REACH_PAD));   // (v359) точка следующей — бывает дальше
   b.nadeTask = Object.assign({}, q, {
     until: Math.max(tick + qSec*TICK_HZ, (q.notBefore || 0) + 6*TICK_HZ), start: tick, lob: true, range: 4000, now: true,
     lineup: true, exec: !!(q.exec || q.comboId || q.exu != null || q.exuSlot != null), luL: q.luL || null
   });   // (v579 / v653) сохраняем поля контракта (z, notBefore, site, naiRunup, planEpoch, goal, source, bkey, comboId, peekFor)
-  if(!b.nadeTask.here && b.post && /^probe/.test(String(b.post.tag))) clearPost(b);
+  if(!b.nadeTask.here && b.post && /^probe/.test(String(b.post.tag))) intentReleaseTask(b);
   nadeTaskObserved(b);
 }
 // (этап 4) скорость бойца в миг броска: сдвиг за последний тик (движение идёт после гранат — 540), ед/с игры [vx, vy, 0]; y игры

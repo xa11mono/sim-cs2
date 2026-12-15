@@ -175,7 +175,7 @@ function tSaveHold(){
       }
     }
     if(!b._saveSpot) retakeSetSaveSpot(b, pickSaveSpotT(b));
-    if(!b.planting){ var rSv = setPost(b, b._saveSpot, null, true, "save"); if(!rSv.ok && rSv.why === "нет пути") retakeSetSaveSpot(b, null); } });
+    if(!b.planting){ var rSv = intentProposeTask(b, b._saveSpot, null, true, "save"); if(!rSv.ok && rSv.why === "нет пути") retakeSetSaveSpot(b, null); } });
 }
 function pickSaveSpotT(b){
   var cts = [], BLt = kvLast("T");
@@ -341,7 +341,7 @@ function ctAwpShouldSave(b, K){
 function saveCancelTrades(team){
   bots.forEach(function(b){ if(b.team !== team || !b.alive) return;
     tradeEnd(b, true); taskSetFillLock(b, null); moveWaitPop(b, 0, undefined, "save");
-    if(b.post && b.post.tag === "tradeR") clearPost(b); });
+    if(b.post && b.post.tag === "tradeR") intentReleaseTask(b); });
 }
 function teamSaving(team){ var t = team === "CT" ? teamTac.CT : teamTac.T; return !!(t && t.saving); }
 function cl0save(){ return teamTac.CT && teamTac.CT.saving; }

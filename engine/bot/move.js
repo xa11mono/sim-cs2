@@ -169,7 +169,7 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
       moveWaitPop(bot, 0, null, "flash-gone");
     }
   }
-  var waitPop = (waitPopLive && !waitPopFar && bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy) || (bot._ppWaitUntil > tick && !bot._sawEnemy);
+  var waitPop = (waitPopLive && !waitPopFar && bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy) || (typeof intentConstraintHas === "function" && intentConstraintHas(bot, "prePeekWait") && !bot._sawEnemy);
   if(bot._pie && bot._pie.slice && tick - bot._pie.t < 16 && !bot._sawEnemy) runSpeed *= 0.75; // режет угол
   var targetSpeed = runSpeed;
   // (v583a, Д26, прогон 274: раненый CT с задачей «уйти из-под линии» погиб, стоя «держу угол», в 68 из 149 случаев — снова увидел врага, режим

@@ -221,7 +221,7 @@ function heDodgeTick(){
       var sp = pickSpots("hed"+Math.round(b.x/30)+","+Math.round(b.y/30), {x:b.x, y:b.y}, 4, {rMax:Math.max(40, reach), minGap:20, hideFrom:[det]})
         .filter(function(q){ return DM.hypot(q.x-b.x, q.y-b.y) <= reach && (DM.hypot(q.x-det.x, q.y-det.y) > R || !hasLOS(q.x, q.y, det.x, det.y, visBotZ({x:q.x,y:q.y,z:b.z}) + VIS_EYE.stand, nZ)); })
         .sort(function(p, q){ return DM.hypot(p.x-b.x, p.y-b.y) - DM.hypot(q.x-b.x, q.y-b.y); })[0];
-      if(sp && setPost(b, sp, det, true, "repos:he").ok){ taskKeep(b, tick + Math.round((eta + 0.5)*TICK_HZ), "he");
+      if(sp && intentProposeTask(b, sp, det, true, "repos:he").ok){ taskKeep(b, tick + Math.round((eta + 0.5)*TICK_HZ), "he");
         if(!b._heDodgeLog || tick - b._heDodgeLog > 3*TICK_HZ){ b._heDodgeLog = tick; logEvent(b.id+": HE рядом — ухожу ("+eta.toFixed(1)+" с до взрыва)"); } }
     });
   });

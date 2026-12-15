@@ -2,9 +2,6 @@
   "_": "Владельцы полей. exclusive: true требует одного физического писателя в ownerFile и вызова интерфейса во всех остальных местах. Остальные записи сохраняют действующие контракты своих каналов.",
   "_show_ban": true,
   "_locks": {
-    "_avoidPeekUntil": [
-      "events"
-    ],
     "_drawUntil": [
       "items"
     ],
@@ -15,20 +12,8 @@
       "bomb",
       "move"
     ],
-    "_ppWaitUntil": [
-      "look-peek"
-    ],
-    "_reposUntil": [
-      "task"
-    ],
-    "_roamSoundLockUntil": [
-      "fov"
-    ],
     "_stopPlantUntil": [
       "bomb"
-    ],
-    "_tradeUntil": [
-      "intel"
     ],
     "_waitPopUntil": [
       "move"
@@ -68,8 +53,11 @@
       "updatePost",
       "clearPost",
       "clearPostDo",
+      "clearPostSoft",
       "placeResetPost",
-      "taskYieldAndSet"
+      "taskYieldAndSet",
+      "taskYieldSoft",
+      "taskYieldRevert"
     ],
     "enforce": true,
     "since": "фаза 3, 15.11: канал места — 110 (placeStance / placeResetPost / placeResetTask)"
@@ -82,9 +70,12 @@
       "updatePost",
       "clearPost",
       "clearPostDo",
+      "clearPostSoft",
       "placeResetTask",
       "routeTick",
-      "taskYieldAndSet"
+      "taskYieldAndSet",
+      "taskYieldSoft",
+      "taskYieldRevert"
     ],
     "enforce": true,
     "since": "фаза 3, 15.11: канал места — 110 (placeStance / placeResetPost / placeResetTask)"
@@ -192,17 +183,6 @@
       "why": "(Р3.2 гранаты ш.2, Р-6, 26.11) снять задание (nadeTask = null) — только nadeTaskEnd (причина, связанный пост); исключения: сброс раунда (resetNades), начальное значение (smoke, верх файла), временная перестановка своей гранаты в очередь (exuReassign — задание не кончается, возвращается)"
     }
   },
-  "_reposUntil": {
-    "channel": "место",
-    "files": [
-      "task"
-    ],
-    "allow": [
-      "taskKeep"
-    ],
-    "enforce": true,
-    "since": "фаза 3 шаг 3, 17.11: срок перестановки — у арбитра места (taskKeep / taskKeepUntil)"
-  },
   "_waitPopUntil": {
     "channel": "ход",
     "files": [
@@ -213,17 +193,6 @@
     ],
     "enforce": true,
     "since": "фаза 3 шаг 3, 17.11: «подождать флешку» — причина стоять у хода (moveWaitPop)"
-  },
-  "_avoidPeekUntil": {
-    "channel": "знание",
-    "files": [
-      "events"
-    ],
-    "allow": [
-      "knowAvoidPeek"
-    ],
-    "enforce": true,
-    "since": "дубль 7, 17.11: «туда не выглядывать» — знание бота (knowAvoidPeek / knowAvoidPeekNear)"
   },
   "_tradeLock": {
     "channel": "знание и войс",
@@ -236,19 +205,6 @@
     ],
     "enforce": true,
     "since": "дубль 8, 17.11: окно размена — 190 (tradeStart / tradeGoing / tradeEnd)"
-  },
-  "_tradeUntil": {
-    "channel": "знание и войс",
-    "files": [
-      "intel"
-    ],
-    "allow": [
-      "tradeStart",
-      "tradeAlertSet",
-      "tradeEnd"
-    ],
-    "enforce": true,
-    "since": "дубль 8, 17.11: тревога после смерти своего — 190 (tradeAlert)"
   },
   "lookReason": {
     "channel": "взгляд",
@@ -329,7 +285,9 @@
       "task"
     ],
     "allow": [
-      "routeDrop"
+      "routeDrop",
+      "routeDropDo",
+      "startRouteDo"
     ],
     "enforce": true,
     "since": "Р3.2 место / ход, 26.11: маршрут — у хозяина места (engine/bot/task.js); снаружи — routeDrop"
@@ -340,7 +298,9 @@
       "task"
     ],
     "allow": [
-      "routeDrop"
+      "routeDrop",
+      "routeDropDo",
+      "startRouteDo"
     ],
     "enforce": true,
     "since": "Р3.2 место / ход, 26.11: маршрут — у хозяина места (engine/bot/task.js); снаружи — routeDrop"
@@ -734,13 +694,6 @@
     "exclusive": true,
     "enforce": true,
     "writer": "roamSetRoamSoundHandled"
-  },
-  "_roamSoundLockUntil": {
-    "channel": "взгляд",
-    "ownerFile": "fov",
-    "exclusive": true,
-    "enforce": true,
-    "writer": "roamSetRoamSoundLockUntil"
   },
   "_saveSpot": {
     "channel": "сейв, ретейк",

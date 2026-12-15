@@ -72,7 +72,7 @@ function ctBrain(){
       (K.planted0 && (!ctBombSite() || ctBombSite() !== K.ct.flank.site || K.ct.flank.stage === 0 || flDef)) ? "бомба поставлена" : null;   // (изоляция) сайт — по знанию CT
     if(fWhy){
       var fb = bots.find(function(o){ return o.id === K.ct.flank.id; });
-      if(fb && fb.post && /^flank\d$/.test(fb.post.tag)) clearPost(fb);
+      if(fb && fb.post && /^flank\d$/.test(fb.post.tag)) intentReleaseTask(fb);
       K.ct.flank.dead = true; voiceLog("CT", "flankoff", K.ct.flank.id, "фланг отменяю — " + fWhy);
     } }
   ctBrainFlank(K);

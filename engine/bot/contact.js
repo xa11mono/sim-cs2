@@ -127,15 +127,15 @@ function contactTick(b){
   if(K && (tick >= K.until || (kd && !kd.alive))){ K = contactSetContact(b, null);
     // (v375, отметка владельца: игрок 8 после смерти тиммейта стоял на спавне CT, «выходит на врага рядом», а врага нет) реакция
     // на контакт кончилась — её точка снимается, бот возвращается к своей задаче (раньше пост «контакт» оставался до конца раунда)
-    if(b.post && /^contact/.test(b.post.tag)) clearPost(b); }
-  else if(!K && b.post && /^contact/.test(b.post.tag)) clearPost(b);   // точка контакта без самого контакта — тоже снять
+    if(b.post && /^contact/.test(b.post.tag)) intentReleaseTask(b); }
+  else if(!K && b.post && /^contact/.test(b.post.tag)) intentReleaseTask(b);   // точка контакта без самого контакта — тоже снять
   if(ambushTick(b)) return;   // (К1/К2, 18.11) враг меня не видит и проходит мимо — засада / заход в спину (assist)
   if(b._sawEnemy) return;   // видит врага — это уже бой
   var holdMax = CONTACT_HOLD * TICK_HZ;
   if(K && K.tag === "contact:hold"){
     var holdAge0 = tick - (K.born != null ? K.born : (K.until - CONTACT_HOLD * TICK_HZ));
     if(holdAge0 >= holdMax){
-      if(b.post && b.post.tag === "contact:hold") clearPost(b);
+      if(b.post && b.post.tag === "contact:hold") intentReleaseTask(b);
       K = contactSetContact(b, {x:K.x, y:K.y, z:K.z, id:K.id, until:Math.min(K.until, tick + 48), lock:false, born:K.born || tick, viaSmoke:!!K.viaSmoke});
       b._contactT = tick;
     }
@@ -146,12 +146,12 @@ function contactTick(b){
   // (00_PLAN, аудит 3.4, 05.11: «контакт (ур. 9) держится, когда команде уже критически мало времени на ретейк») начатый контакт пересматривается
   // по событию: стало критично (contactCritical — CT впритык на дефуз, ставит / дефузит, в зоне взрыва) — ноги к своей задаче, взгляд — на контакте.
   // Раньше эта проверка была только для нового контакта, а начатый при той же инфе продлевался
-  if(K && K.lock && contactCritical(b, C)){ contactSetContact(b, {x:K.x, y:K.y, z:K.z, id:K.id, until:K.until, lock:false, born:K.born || tick, viaSmoke:cSmk}); if(b.post && /^contact/.test(b.post.tag)) clearPost(b); return; }
+  if(K && K.lock && contactCritical(b, C)){ contactSetContact(b, {x:K.x, y:K.y, z:K.z, id:K.id, until:K.until, lock:false, born:K.born || tick, viaSmoke:cSmk}); if(b.post && /^contact/.test(b.post.tag)) intentReleaseTask(b); return; }
   if(K && K.tag === "contact:hold"){
     var holdAge = tick - (K.born != null ? K.born : (K.until - CONTACT_HOLD * TICK_HZ));
     var smkShotNow = cSmk && b.heardSound && (b.heardSound.kind === "hit" || b.heardSound.viaSmoke) && tick - b.heardSound.tick < TICK_HZ;
     if((cSmk && holdAge >= 48) || holdAge >= holdMax || smkShotNow){
-      if(b.post && b.post.tag === "contact:hold") clearPost(b);
+      if(b.post && b.post.tag === "contact:hold") intentReleaseTask(b);
       contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id || K.id, until:Math.min(K.until, tick + 48), lock:false, born:K.born || tick, viaSmoke:cSmk});
       b._contactT = tick;
       return;
@@ -302,7 +302,7 @@ function contactTick(b){
   var tag = swing ? "contact:swing" : "contact:hold";
   // (v378) задача важнее контакта (бомба, сейв — арбитр места, setPost) — ноги остаются на ней, взгляд — на контакт
   var prevCTag = K && K.tag, prevSwT = K && K.swT;
-  if(!setPost(b, sp, look, true, tag).ok){ contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false, born: tick, viaSmoke: cSmk}); b._contactT = tick; return; }
+  if(!intentProposeTask(b, sp, look, true, tag).ok){ contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false, born: tick, viaSmoke: cSmk}); b._contactT = tick; return; }
   var nextSwT = (!prevCTag || prevCTag !== tag) ? tick : (prevSwT || K.born || tick);
   contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: taskDeadline(b, sp, CONTACT_HOLD, b.walking), lock:true, pt:sp, tag:tag, born: tick, swT: nextSwT, viaSmoke: cSmk}); b._contactT = tick;   // (18.11) срок — от прихода на точку выхода (task)
   taskKeep(b, 0, "contact"); taskSetProbeLock(b, 0); knowIntel(b, {x:look.x, y:look.y, tick:tick, src:"call"});
@@ -448,7 +448,7 @@ function hurtReactTick(b){
     b._hurtDone = evT;
     var tr = b._trail || [], back = null;
     for(var ti = tr.length-1; ti >= 0 && !back; ti--){ var q = tr[ti]; if(DM.hypot(q.x-SM.x, q.y-SM.y) > NADE.smoke.radius + 30) back = q; }
-    if(back && taskCanSet(b, "repos:back") && setPost(b, {x:back.x, y:back.y}, {x:SM.x, y:SM.y}, true, "repos:back").ok){ taskKeep(b, tick + 3*TICK_HZ, "contact");
+    if(back && taskCanSet(b, "repos:back") && intentProposeTask(b, {x:back.x, y:back.y}, {x:SM.x, y:SM.y}, true, "repos:back").ok){ taskKeep(b, tick + 3*TICK_HZ, "contact");
       logEvent(b.id+": смок соперника лёг на меня — назад из дыма"); }
     return;
   }
@@ -477,7 +477,7 @@ function hurtReactTick(b){
   var sec = evalTravel(b, sp).sec;
   if(sec > DETOUR_MAX.hurt || (!taskCanSet(b, "repos:hurt") && !detourOk(b, "hurt", sec))) return;
   detourStart(b, "hurt", "repos:hurt", sec + 1.5);
-  if(!setPost(b, sp, {x:F.x, y:F.y}, true, "repos:hurt").ok){ taskSetDetour(b, null); return; }
+  if(!intentProposeTask(b, sp, {x:F.x, y:F.y}, true, "repos:hurt").ok){ taskSetDetour(b, null); return; }
   b._hurtDone = evT;
   if(b._fc && typeof fcEnd === "function") fcEnd(b, "обстрел со стороны — уход за укрытие");
   if(b.state === "hold") leaveHold(b);

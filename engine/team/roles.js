@@ -90,7 +90,7 @@ function tFallbackTick(){
       }
     }
     if(!sp) return;
-    if(!setPostRenew(b, "fallback", sp, th || null, true, "repos:fallback").ok) return;
+    if(!intentProposeTask(b, sp, th || null, true, "repos:fallback", { renew: true, renewWhy: "fallback" }).ok) return;
     b._fbRound = roundNum;
     taskSetProbeLock(b, 0);
     taskKeep(b, tick + FB.lock*TICK_HZ, "fallback");
@@ -143,7 +143,7 @@ function siteRebalanceTick(){
     if(R.round !== roundNum || o._sawEnemy){ o._rebal = null; return; }
     var rEnd = R.until || ((R.t || tick) + 12*TICK_HZ);
     if(tick >= rEnd){ o._rebal = null; return; }
-    if(R.pt){ var rReb = setPost(o, R.pt, R.look, true, R.tag); if(!rReb.ok && rReb.why === "нет пути") o._rebal = null; }   // (v378) держит свой новый угол: вернулся к нему, если его уводила задача важнее
+    if(R.pt){ var rReb = intentProposeTask(o, R.pt, R.look, true, R.tag); if(!rReb.ok && rReb.why === "нет пути") o._rebal = null; }   // (v378) держит свой новый угол: вернулся к нему, если его уводила задача важнее
     if(tick - R.t < REBAL.minHold*TICK_HZ) return;
     var q = bots.filter(function(x){ return x.id === R.by; })[0];
     var still = q && q.alive && (R.fwd ? DM.hypot(q.x-R.fx, q.y-R.fy) < 220 : true);
@@ -172,7 +172,7 @@ function siteRebalanceTick(){
       if(sp) why = "беру "+calloutName(sp.t.x, sp.t.y).replace(/^на /, "");   // (v565, В81) без пересказа «кто что держит»
       else if(fwd){ sp = rebalSpot(o, k, [], [], {see:{x:by.x, y:by.y}}); if(sp){ sp.look = {x:by.x, y:by.y}; why = "стою под размен "+by.id; } }
       if(!sp) return;
-      if(!setPost(o, sp.pt, sp.look, true, "rebal"+k).ok) return;
+      if(!intentProposeTask(o, sp.pt, sp.look, true, "rebal"+k).ok) return;
       o._rebal = {round:roundNum, t:tick, until:tick + 12*TICK_HZ, by:by.id, fwd:fwd, fx:by.x, fy:by.y, pt:sp.pt, look:sp.look, tag:"rebal"+k};
       voiceLog("CT", "rebal"+o.id+roundNum+"_"+Math.floor(tick/(8*TICK_HZ)), o.id, why);
     });
@@ -218,7 +218,7 @@ function infoFallbackTick(){
     if(!sp && mates.length){ var nm = mates.slice().sort(function(a, c){ return DM.hypot(a.x-b.x, a.y-b.y) - DM.hypot(c.x-b.x, c.y-b.y); })[0];
       var nz = bzOf(nm.x, nm.y); if(!(nz >= 0 && beliefCount("CT", [nz]) >= 0.5)) sp = walk({x: nm.x, y: nm.y}); }
     if(!sp) return;
-    if(!setPostRenew(b, "fallback", sp, th || null, true, "repos:fallback").ok) return;
+    if(!intentProposeTask(b, sp, th || null, true, "repos:fallback", { renew: true, renewWhy: "fallback" }).ok) return;
     b._fbRound = roundNum;
     taskSetProbeLock(b, 0);
     taskKeep(b, tick + FB.lock*TICK_HZ, "fallback");

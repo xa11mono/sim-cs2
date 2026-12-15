@@ -899,7 +899,7 @@ function smokeLineTick(){
   var S = null;
   bots.forEach(function(b){
     var W = b._slw && b._slw.round === roundNum ? b._slw : null, on = !!(W && W.on);
-    var stop = function(){ if(on && b.post && b.post.tag === "smokeLine") clearPost(b); b._slw = {round:roundNum, t:tick, on:false, offUntil: tick + 48}; };
+    var stop = function(){ if(on && b.post && b.post.tag === "smokeLine") intentReleaseTask(b); b._slw = {round:roundNum, t:tick, on:false, offUntil: tick + 48}; };
     if(b.team !== "T" || !b.alive) return;
     // (v562) граната с места (нет точки броска или она рядом, ≤ LU_NEAR) ожидание не снимает — бросок и так с этого места; снимает — если за
     // броском надо идти (было: любой бросок «под пробу» на миг снимал ожидание, бот шёл на точку подготовки и тут же возвращался)
@@ -917,7 +917,7 @@ function smokeLineTick(){
     var w = on && W.s ? (S.some(function(q){ return DM.hypot(q.x-W.s.x, q.y-W.s.y) < NADE.smoke.radius; }) ? {s:W.s, q:W.q} : null) : smokeLineWait(b, P, S);
     if(!w){ if(on) logEvent(b.id+": смок встал / его не будет — идёт дальше"); stop(); return; }
     if(!on){
-      if(!setPost(b, {x:b.x, y:b.y}, {x:w.q.x, y:w.q.y}, true, "smokeLine").ok){ b._slw = {round:roundNum, t:tick, on:false}; return; }   // держит задача важнее
+      if(!intentProposeTask(b, {x:b.x, y:b.y}, {x:w.q.x, y:w.q.y}, true, "smokeLine").ok){ b._slw = {round:roundNum, t:tick, on:false}; return; }   // держит задача важнее
       logEvent(b.id+": ждёт смок у "+calloutName(w.s.x, w.s.y).replace(/^на /, "")+" — не выходит на линию с "+calloutName(w.q.x, w.q.y).replace(/^на /, "")); }
     else postKeep(b);
     b._slw = {round:roundNum, t:tick, on:true, dest:on ? W.dest : {x:P.x, y:P.y}, s:{x:w.s.x, y:w.s.y}, q:{x:w.q.x, y:w.q.y}};

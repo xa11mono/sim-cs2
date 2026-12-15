@@ -97,7 +97,7 @@ function reloadPeek(b){
   var sp = pickSpots("rlpeek"+b.id, {x:b.x, y:b.y}, 2, {noCache:true, rMax:140, minGap:40, see:[{x:R.x, y:R.y}]})[0];
   if(!sp) return false;
   taskSetProbeLock(b, 0);
-  if(!setPostRenew(b, "sound", sp, {x:R.x, y:R.y}, true, "repos:reload").ok || !b.post || b.post.tag !== "repos:reload") return false;   // (этап B, М2)
+  if(!intentProposeTask(b, sp, {x:R.x, y:R.y}, true, "repos:reload", { renew: true, renewWhy: "sound" }).ok || !b.post || b.post.tag !== "repos:reload") return false;   // (этап B, М2)
   taskKeep(b, Math.min(R.until + 32, tick + 3*TICK_HZ), "sound");
   logEvent(b.id+": пикает на перезарядку "+R.id);
   return true;
@@ -153,7 +153,7 @@ function finishPush(b){
   if(!tgt) return;
   var sp = pickSpots("finish"+b.id, {x:b.x, y:b.y}, 2, {noCache:true, rMax:200, minGap:40, see:[{x:tgt.x, y:tgt.y}]})[0];
   if(!sp) return;
-  if(!setPostRenew(b, "sound", sp, {x:tgt.x, y:tgt.y}, true, "repos:finish").ok || !b.post || b.post.tag !== "repos:finish") return;
+  if(!intentProposeTask(b, sp, {x:tgt.x, y:tgt.y}, true, "repos:finish", { renew: true, renewWhy: "sound" }).ok || !b.post || b.post.tag !== "repos:finish") return;
   taskSetProbeLock(b, 0);
   b._finId = tid; taskKeep(b, tick + 3*TICK_HZ, "sound"); knowIntel(b, {x:tgt.x, y:tgt.y, tick:tick, src:"call"});
   voiceLog(b.team, "fin"+tid+b.id, b.id, "там лоу хп — добиваю");
@@ -242,7 +242,7 @@ function onBlind(b, threat){
     var cs = hasLOS(cov.x, cov.y, threat.x, threat.y, cov.z, thZ) ? null : pickSpots("covblind"+cov.id, {x:cov.x, y:cov.y}, 3, {noCache:true, rMax:130, minGap:24, see:[{x:threat.x, y:threat.y, z:thZ}]})
           .filter(function(q){ return hasLOS(q.x, q.y, threat.x, threat.y, q.z != null ? q.z : cov.z, thZ) && DM.hypot(q.x-b.x, q.y-b.y) > 60 && !(back && DM.hypot(q.x-back.x, q.y-back.y) < 60); })[0];
     if(!cs){ cov._coverDir = {pt:{x:threat.x, y:threat.y}, until:b.blindUntil}; voiceLog(b.team, "cb"+b.id+tick, cov.id, "держу угол за "+b.id); }
-    if(cs){ if(setPostRenew(cov, "sound", cs, threat, true, "repos:coverblind").ok && cov.post && cov.post.tag === "repos:coverblind"){ taskKeep(cov, tick + Math.max(2*TICK_HZ, b.blindUntil - tick), "sound"); voiceLog(b.team, "cb"+b.id, cov.id, b.id+" слепой — держу его угол"); } }
+    if(cs){ if(intentProposeTask(cov, cs, threat, true, "repos:coverblind", { renew: true, renewWhy: "sound" }).ok && cov.post && cov.post.tag === "repos:coverblind"){ taskKeep(cov, tick + Math.max(2*TICK_HZ, b.blindUntil - tick), "sound"); voiceLog(b.team, "cb"+b.id, cov.id, b.id+" слепой — держу его угол"); } }
   }
 }
 // ---- кончились патроны в бою: пистолет ----

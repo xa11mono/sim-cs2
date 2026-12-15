@@ -237,7 +237,7 @@ function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
     fightSetFc(b, null);
     placeResetTask(b);
     placeResetPost(b);
-    if(typeof routeDrop === "function") routeDrop(b, true);
+    if(typeof routeDrop === "function") intentDropRoute(b, true);
     taskSetAtPost(b, false);
     bombActReset(b);
     nadeCancel(b, "endround");

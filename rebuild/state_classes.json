@@ -215,15 +215,6 @@
   "why": "смысловая оценка Codex (state_registry.csv)",
   "cmp": "да"
  },
- "b:_avoidPeekUntil": {
-  "class": "раунд",
-  "owner": "знание (enforce); знание и войс (190–240)",
-  "life": "временное состояние раунда",
-  "snap": "с bots",
-  "src": "codex",
-  "why": "смысловая оценка Codex (state_registry.csv)",
-  "cmp": "да"
- },
  "b:_awpLog": {
   "class": "матч",
   "owner": "",
@@ -2395,15 +2386,6 @@
   "why": "пишет симуляция (look-peek), resetRound не сбрасывает, метки раунда / срока нет",
   "cmp": "да"
  },
- "b:_ppWaitUntil": {
-  "class": "раунд",
-  "owner": "",
-  "life": "по сроку (тик в значении)",
-  "snap": "с bots",
-  "src": "правило",
-  "why": "поле-срок: номер тика (образцы: number:0; number:38628)",
-  "cmp": "да"
- },
  "b:_prV": {
   "class": "матч",
   "owner": "",
@@ -2602,15 +2584,6 @@
   "why": "пишет симуляция (fight-state), resetRound не сбрасывает, метки раунда / срока нет",
   "cmp": "да"
  },
- "b:_reposUntil": {
-  "class": "раунд",
-  "owner": "место (enforce); место (110, 280), фактические координаты base* проверяются с ходом/боем",
-  "life": "временное состояние раунда",
-  "snap": "с bots",
-  "src": "codex",
-  "why": "смысловая оценка Codex (state_registry.csv)",
-  "cmp": "да"
- },
  "b:_retreatNade": {
   "class": "матч",
   "owner": "",
@@ -2654,15 +2627,6 @@
   "snap": "с bots",
   "src": "правило",
   "why": "пишет симуляция (fov), resetRound не сбрасывает, метки раунда / срока нет",
-  "cmp": "да"
- },
- "b:_roamSoundLockUntil": {
-  "class": "раунд",
-  "owner": "",
-  "life": "по сроку (тик в значении)",
-  "snap": "с bots",
-  "src": "правило",
-  "why": "поле-срок: номер тика (образцы: number:0; number:39609)",
   "cmp": "да"
  },
  "b:_rotMidLog": {
@@ -3144,15 +3108,6 @@
   "cmp": "да"
  },
  "b:_tradeLock": {
-  "class": "раунд",
-  "owner": "знание и войс (enforce); знание и войс (190–240)",
-  "life": "временное состояние раунда",
-  "snap": "с bots",
-  "src": "codex",
-  "why": "смысловая оценка Codex (state_registry.csv)",
-  "cmp": "да"
- },
- "b:_tradeUntil": {
   "class": "раунд",
   "owner": "знание и войс (enforce); знание и войс (190–240)",
   "life": "временное состояние раунда",

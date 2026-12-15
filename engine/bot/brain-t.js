@@ -52,7 +52,7 @@ function tBrain(){
   // стоял на месте, где она лежала, до конца раунда)
   tBrainBomb(K);
   K.isMF = function(b){ return (b._midFlank && b._midFlank.round === roundNum && (!b._midFlank.site || b._midFlank.site === K.tt.site) && (b._midFlank.epoch == null || b._midFlank.epoch === K.tt.planEpoch)) || (K.tt.phase === "setup" && b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && (b._shift.epoch == null || b._shift.epoch === K.tt.planEpoch)); };
-  if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && (b._shift.epoch == null || b._shift.epoch === K.tt.planEpoch) && !b.planting && !(K.tt.fetchId === b.id)){ var rSh = setPost(b, b._shift.pt, b._shift.look, true, "shift"); if(!rSh.ok && rSh.why === "нет пути") b._shift = null; } });
+  if(K.tt.phase === "setup") K.ts.forEach(function(b){ if(b._shift && b._shift.round === roundNum && (!b._shift.site || b._shift.site === K.tt.site) && (b._shift.epoch == null || b._shift.epoch === K.tt.planEpoch) && !b.planting && !(K.tt.fetchId === b.id)){ var rSh = intentProposeTask(b, b._shift.pt, b._shift.look, true, "shift"); if(!rSh.ok && rSh.why === "нет пути") b._shift = null; } });
   // перегруппировка IGL: лёркер больше не лёркер — идёт с основной группой как поддержка
   // (Т5-P1, D6/X7) контекстное решение о лёрке на раунд вместо жребия 0.6:
   // быстрый раш / ранний заход (<26с) / бедный эко-закуп — все впятером на сайт; медленный дефолт/сплит/фейк или прошлые смерти на основном сайте — с лёркером
@@ -129,7 +129,7 @@ function tBrainExecGo(K){
     if(!K.plantGo && (K.sitS === K.tt.saveSit || tSaveWant(K.tsS, K.tsS.length, aliveCount("CT"), K.secLeft, K.site))){ K.tt.saveSit = K.sitS; tSaveHold(); return true; }
     if(K.plantGo){ K.tt.plantGo = roundNum+":"+K.sitS; if(K.plantGo !== K.tt.site && tRecallOk(K.tt, K.plantGo, "плант на другом сайте", "концовка")) tSetSite(K.tt, K.plantGo); voiceLog("T", "tplgo"+roundNum, K.tsS[0].id, K.plantGo+" пустой — успеваем поставить, идём"); }
     K.tt.saving = 0; K.tt.saveSit = null;
-    K.tsS.forEach(function(b){ retakeSetSaveSpot(b, null); if(b.post && b.post.tag === "save") clearPost(b); });
+    K.tsS.forEach(function(b){ retakeSetSaveSpot(b, null); if(b.post && b.post.tag === "save") intentReleaseTask(b); });
     logEvent("T: сейв снят — теперь "+K.sitS+", играем раунд");
     if(K.tsS[0]) voiceLog("T", "tunsave"+K.sitS, K.tsS[0].id, "теперь "+K.sitS.replace("v", " на ")+" — играем, не сейвим");
   }
@@ -339,8 +339,8 @@ function tBrainMidTake(K){
       var mp = zonePoint(MT.mid) || GEO.ctMid;
       tsM.sort(function(a, b2){ return DM.hypot(a.x-mp.x, a.y-mp.y) - DM.hypot(b2.x-mp.x, b2.y-mp.y); });
       var fl2 = tsM.slice(0, 2);
-      fl2.forEach(function(b){ b._midFlank = {round:roundNum, site:K.tt.site, epoch:K.tt.planEpoch}; routeDrop(b, true);
-        startRoute(b, MT.route, "midct"+roundNum); });
+      fl2.forEach(function(b){ b._midFlank = {round:roundNum, site:K.tt.site, epoch:K.tt.planEpoch}; intentDropRoute(b, true);
+        intentProposeRoute(b, MT.route, "midct"+roundNum); });
       K.tt.execTick = Math.max(tick + 18*TICK_HZ, Math.min(K.tt.execTick, tick + 30*TICK_HZ));
       voiceLog("T", "midtake", midKill.by, "мид наш! "+fl2.map(function(b){ return b.id; }).join(" и ")+" — через "+MT.via+", "+K.tt.site+" с двух сторон");
       logEvent("IGL: мид взят — заход на "+K.tt.site+" с двух сторон (через "+MT.via+")");
@@ -396,7 +396,7 @@ function tBrainMidTake(K){
 
 // часть tBrain (Р3.2 команда, разрезание в прежнем порядке) — операторы строк 268–300 исходного tBrain; true — выйти из мозга
 function tBrainTeam(K){
-  K.ts.forEach(function(b){ if(b.post && b.post.tag === "plantspot" && !b.planting && !(bomb.state === "carried" && bomb.carrier === b)) clearPost(b); });
+  K.ts.forEach(function(b){ if(b.post && b.post.tag === "plantspot" && !b.planting && !(bomb.state === "carried" && bomb.carrier === b)) intentReleaseTask(b); });
   // ---- сейв T: раунд безнадёжен — сохранить оружие на следующий ----
   // Раньше последний T всегда шёл ставить, даже 1 против 4 за 15с до конца.
   // Про в такой ситуации прячется: винтовка на следующий раунд дороже
@@ -443,13 +443,13 @@ function tBrainBomb(K){
       }
     }
   }
-  if(bomb.state !== "dropped"){ K.tt.fetchId = null; K.tt.fetchCover = null; K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) clearPost(b); }); }
+  if(bomb.state !== "dropped"){ K.tt.fetchId = null; K.tt.fetchCover = null; K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) intentReleaseTask(b); }); }
   // (док 6, п.18: р12 donk в 0:10,8 пошёл за бомбой — до неё 12,2 с, потом до A ещё 1597 ед.: поставить было невозможно) за бомбой идут, только
   // если успеть: дойти до бомбы, донести до ближнего сайта и поставить до конца раунда (бег — SPEED). Не успеть — бомбу не поднимают
   K.fetchOk = function(b){ var Bk = bomb._toSite || (bomb._toSite = {});
     var key = Math.round(bomb.x)+","+Math.round(bomb.y); if(Bk.k !== key){ Bk.k = key; Bk.d = Math.min(polyLen(pathPts(bomb.x, bomb.y, SITES.A.x, SITES.A.y, bomb.z)), polyLen(pathPts(bomb.x, bomb.y, SITES.B.x, SITES.B.y, bomb.z))); }
     return evalTravel(b, bomb, {targetZ: bomb.z}).sec + Bk.d/Math.max(1, SPEED*weaponSpeedMul(b)) + PLANT_TICKS/TICK_HZ <= K.secLeft; };
-  if(bomb.state === "dropped" && !K.ts.some(K.fetchOk)){ if(K.tt.fetchId){ K.tt.fetchId = null; K.tt.fetchCover = null; K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) clearPost(b); }); } }
+  if(bomb.state === "dropped" && !K.ts.some(K.fetchOk)){ if(K.tt.fetchId){ K.tt.fetchId = null; K.tt.fetchCover = null; K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) intentReleaseTask(b); }); } }
   else if(bomb.state === "dropped"){
     var isTacDrop = !!(bomb.tacticalDrop && bomb.tacticalDrop.round === roundNum);
     var bombThreat = false;
@@ -493,7 +493,7 @@ function tBrainBomb(K){
       }
       if(!needPickup){
         K.tt.fetchId = null; K.tt.fetchCover = null;
-        K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) clearPost(b); });
+        K.ts.forEach(function(b){ if(b.post && (b.post.tag === "fetch" || b.post.tag === "fetchCover")) intentReleaseTask(b); });
         return;
       }
     }
@@ -504,14 +504,14 @@ function tBrainBomb(K){
     var isFakeRoleB = function(ob){ return !!(K.tt.tac && K.tt.tac.style === "fake" && K.tt.fakeOn && K.tt.phase === "setup" && (ob.tRole === "support" || ob.tRole === "lurker")); };
     var hasMainCand = K.ts.some(function(o){ return K.fetchOk(o) && !isFakeRoleB(o) && !(typeof c4Suitability === "function" && c4Suitability(o, K.tt, K.ts).avoid); });
     if(prevF && hasMainCand && (isFakeRoleB(prevF) || (typeof c4Suitability === "function" && c4Suitability(prevF, K.tt, K.ts).avoid))){
-      if(prevF.post && prevF.post.tag === "fetch") clearPost(prevF);
+      if(prevF.post && prevF.post.tag === "fetch") intentReleaseTask(prevF);
       K.tt.fetchId = null; prevF = null;
     }
     if(prevF){ bd = -1; K.fetcher = prevF;
       var FC0 = K.tt.fetchCover, cv0 = FC0 && FC0.id && FC0.round === roundNum ? K.ts.filter(function(o){ return o.id === FC0.id; })[0] : null;
       if(cv0 && !(typeof c4Suitability === "function" ? c4Suitability(cv0, K.tt, K.ts).avoid : cv0.tRole === "lurker") && DM.hypot(cv0.x-FC0.pt.x, cv0.y-FC0.pt.y) < 60 && DM.hypot(prevF.x-bomb.x, prevF.y-bomb.y) > 350 &&
          DM.hypot(cv0.x-bomb.x, cv0.y-bomb.y) < DM.hypot(prevF.x-bomb.x, prevF.y-bomb.y)){
-        K.fetcher = cv0; if(prevF.post && prevF.post.tag === "fetch") clearPost(prevF); }
+        K.fetcher = cv0; if(prevF.post && prevF.post.tag === "fetch") intentReleaseTask(prevF); }
     }
     K.ts.forEach(function(b){
       if(bd < 0 || !K.fetchOk(b)) return;
@@ -526,8 +526,8 @@ function tBrainBomb(K){
       var safeTacFetch = isTacDrop && !bombThreat;
       if(safeTacFetch){
         K.tt.fetchCover = null;
-        K.ts.forEach(function(b){ if(b.post && b.post.tag === "fetchCover") clearPost(b); });
-        if(!setPost(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok){ K.tt.fetchId = null; }
+        K.ts.forEach(function(b){ if(b.post && b.post.tag === "fetchCover") intentReleaseTask(b); });
+        if(!intentProposeTask(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok){ K.tt.fetchId = null; }
       } else {
         // (v269, пункт 2) за бомбой — не в одиночку: бомба лежит там, где убили носителя, — под тем же стрелком. У ботов 27 из
         // 159 смертей T «один» (нет своего в 350 px) были по дороге за бомбой; у про в одиночку гибнут 20 % T (у ботов 49 %),
@@ -564,14 +564,14 @@ function tBrainBomb(K){
             FC.id = null; FC.retryAt = tick + 16; cov = null;
           } else {
             if(cov._probe && cov._probe.round === roundNum){ lurkSetProbe(cov, null); taskSetProbeLock(cov, 0); } // прикрывающий — тоже не проба
-            if(setPost(cov, FC.pt, {x:bomb.x, y:bomb.y}, true, "fetchCover").ok) taskSetProbeLock(cov, tick);
+            if(intentProposeTask(cov, FC.pt, {x:bomb.x, y:bomb.y}, true, "fetchCover").ok) taskSetProbeLock(cov, tick);
             else { FC.id = null; FC.retryAt = tick + 16; cov = null; }
           }
         }
         // к бомбе — когда прикрывающий рядом (350 px) или дедлайн ожидания снят; до того сборщик идёт к точке прикрытия
         var withCov = !cov || DM.hypot(cov.x-K.fetcher.x, cov.y-K.fetcher.y) <= 350;
-        var rFt = setPost(K.fetcher, withCov ? {x:bomb.x, y:bomb.y, z:bomb.z} : FC.pt, withCov ? null : {x:bomb.x, y:bomb.y}, false, "fetch");
-        if(!rFt.ok && rFt.why === "нет пути" && !withCov){ FC.id = null; if(!setPost(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok) K.tt.fetchId = null; }
+        var rFt = intentProposeTask(K.fetcher, withCov ? {x:bomb.x, y:bomb.y, z:bomb.z} : FC.pt, withCov ? null : {x:bomb.x, y:bomb.y}, false, "fetch");
+        if(!rFt.ok && rFt.why === "нет пути" && !withCov){ FC.id = null; if(!intentProposeTask(K.fetcher, {x:bomb.x, y:bomb.y, z:bomb.z}, null, false, "fetch").ok) K.tt.fetchId = null; }
       }
     }
   }

@@ -81,7 +81,7 @@ function flankAssist(b){
   b._fcFlank = tick + 3*TICK_HZ;
   var didDet = false;
   if(!taskCanSet(b, "repos:flank")){ var fsec = evalTravel(b, sp).sec; if(!detourOk(b, "help", fsec)) return false; detourStart(b, "help", "repos:flank", fsec + 2); didDet = true; }
-  if(!setPostRenew(b, "assist", sp, ep, true, "repos:flank").ok || !b.post || b.post.tag !== "repos:flank"){ if(didDet) taskSetDetour(b, null); return false; }
+  if(!intentProposeTask(b, sp, ep, true, "repos:flank", { renew: true, renewWhy: "assist" }).ok || !b.post || b.post.tag !== "repos:flank"){ if(didDet) taskSetDetour(b, null); return false; }
   taskSetProbeLock(b, 0);
   if(b.state === "hold") leaveHold(b);
   taskKeep(b, tick + 6*TICK_HZ, "assist");
@@ -107,7 +107,7 @@ function assistPeek(b){
     var foeF = b.team === "CT" ? "T" : "CT";
     var flE = b._flankE && typeof teamBot === "function" ? teamBot(b._flankE) : null;
     if((typeof aliveCount === "function" && aliveCount(foeF) === 0) || (flE && !flE.alive) || (b.team === "CT" && bomb && bomb.state === "planted")){
-      taskKeep(b, 0, "assist"); clearPost(b);
+      taskKeep(b, 0, "assist"); intentReleaseTask(b);
     }
   }
   if(b._sawEnemy || b.planting || b.defusing || b.hp <= LOW_HP) return false;
@@ -148,7 +148,7 @@ function assistPeek(b){
   if(!sp) sp = assistEdgeSpot(b, ep);
   if(!sp) return false;
   if(detour) detourStart(b, "help", "repos:assist", 2);
-  if(!setPostRenew(b, "assist", sp, ep, true, "repos:assist").ok || !b.post || b.post.tag !== "repos:assist"){ if(detour) taskSetDetour(b, null); return false; }
+  if(!intentProposeTask(b, sp, ep, true, "repos:assist", { renew: true, renewWhy: "assist" }).ok || !b.post || b.post.tag !== "repos:assist"){ if(detour) taskSetDetour(b, null); return false; }
   taskSetProbeLock(b, 0);
   if(b.state === "hold") leaveHold(b);
   taskKeep(b, tick + 2*TICK_HZ, "assist");
@@ -162,7 +162,7 @@ function updateReload(b){
   var w = b.weapon; if(!w || !b.alive) return;
   if(b._ammoFor !== w.key){ reloadSetAmmoFor(b, w.key); shotSetAmmo(b, w.mag); reloadSetReloading(b, false); reloadSetReloadUntil(b, 0); }
   // (v555, м298 р1: «пострелял, ушёл за укрытие и стоит») перезарядился — укрытие больше не нужно: задача снимается, бот возвращается к своей
-  if(b._reloading && tick >= b.reloadUntil){ reloadSetReloading(b, false); shotSetAmmo(b, w.mag); if(b.post && b.post.tag === "repos:rlcover"){ taskKeep(b, 0, "assist"); clearPost(b); } }
+  if(b._reloading && tick >= b.reloadUntil){ reloadSetReloading(b, false); shotSetAmmo(b, w.mag); if(b.post && b.post.tag === "repos:rlcover"){ taskKeep(b, 0, "assist"); intentReleaseTask(b); } }
   if(b._onPistol) pistolBack(b);
   if(b._reloading && b._sawEnemy && b.ammo <= 0 && pistolSwap(b)) return;
   if(!b._reloading && b.ammo <= 0 && pistolSwap(b)) return;
@@ -196,7 +196,7 @@ function updateReload(b){
       var ea = DM.atan2(exE[0].y-b.y, exE[0].x-b.x), sgn = hashRand(tick + b.id.charCodeAt(1)) < 0.5 ? 1 : -1;
       var sq = walk({x: b.x + DM.cos(ea + sgn*Math.PI/2)*60, y: b.y + DM.sin(ea + sgn*Math.PI/2)*60});
       var rlKeep = b._reloading ? b.reloadUntil : (tick + Math.round(w.reload*TICK_HZ));
-      if(sq && !stepBlocked(b.x, b.y, sq.x, sq.y, b)){ if(setPostRenew(b, "assist", sq, exE[0], true, "repos:rlcover").ok && b.post && b.post.tag === "repos:rlcover") taskKeep(b, rlKeep, "assist"); }
+      if(sq && !stepBlocked(b.x, b.y, sq.x, sq.y, b)){ if(intentProposeTask(b, sq, exE[0], true, "repos:rlcover", { renew: true, renewWhy: "assist" }).ok && b.post && b.post.tag === "repos:rlcover") taskKeep(b, rlKeep, "assist"); }
     }
   }
   if(!b._reloading && (b.ammo <= 0 || tacRl)){
@@ -278,7 +278,7 @@ function ambushHoldFire(b, t){
   if(!t) return false;
   return ambPassing(b, t) && DM.hypot(t.x-b.x, t.y-b.y) > AMB_SHOOT && !(A.n === 1 && DM.hypot(t.x-b.x, t.y-b.y) > 1.6*AMB_SHOOT);
 }
-function ambEnd(b, why){ if(b._amb){ dlog(b, "засада", "конец — " + why); } b._amb = null; if(b.post && /^(ambush|backstab)$/.test(b.post.tag || "")) clearPost(b); return false; }
+function ambEnd(b, why){ if(b._amb){ dlog(b, "засада", "конец — " + why); } b._amb = null; if(b.post && /^(ambush|backstab)$/.test(b.post.tag || "")) intentReleaseTask(b); return false; }
 // К2: проба / заход — враг впереди известен, а я у него в тылу: не бросаю, иду за ним в спину (вызов из пробы CT, 320)
 // via — точка, через которую идти (их спавн): в спину — их же дорогой, а не кратчайшим путём через свою половину (владелец 19.11, м7 р3: «дальше
 // по рампе до спавна, оттуда в спину», а бот пошёл назад через Stairs и мид к B Apartments — это ротация, не заход)
@@ -389,14 +389,14 @@ function ambushTick(b, side){
         var TC = coverThreats(b, TK), dNear = function(p){ return Math.min.apply(null, TK.map(function(o){ return DM.hypot(o.x-p.x, o.y-p.y); })); }, d0 = dNear(b);
         A.spot = coverSafe({x:b.x, y:b.y}, b.z, TC) ? {x:b.x, y:b.y} : (coverPick(pickSpots("amb"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, team: side, rMin:0, rMax:120, minGap:20, hideFrom:TC})
           .filter(function(p){ return dNear(p) >= d0; }), coverZ(b), TC) || {x:b.x, y:b.y}); }
-      var rAmb = setPost(b, A.spot, A.last, true, "ambush");
+      var rAmb = intentProposeTask(b, A.spot, A.last, true, "ambush");
       if(!rAmb.ok && rAmb.why === "нет пути") A.spot = null;
       return ambOn(b) || ambEnd(b, "задача выше");
     }
   }
   // в спину их дорогой: сначала через via (их спавн), потом за ними
   if(ambLeavesSoloSite(b, A.via || A.last)) return ambEnd(b, "охраняю сайт");
-  if(A.via){ if(DM.hypot(A.via.x-b.x, A.via.y-b.y) > 120 && !seenNow.some(function(o){ return b._visible && b._visible.indexOf(o) >= 0; })){ var rVia = setPost(b, A.via, A.last, true, "backstab"); if(!rVia.ok && rVia.why === "нет пути") A.via = null; else return ambOn(b) || ambEnd(b, "задача выше"); } else A.via = null; }
+  if(A.via){ if(DM.hypot(A.via.x-b.x, A.via.y-b.y) > 120 && !seenNow.some(function(o){ return b._visible && b._visible.indexOf(o) >= 0; })){ var rVia = intentProposeTask(b, A.via, A.last, true, "backstab"); if(!rVia.ok && rVia.why === "нет пути") A.via = null; else return ambOn(b) || ambEnd(b, "задача выше"); } else A.via = null; }
   // в спину: к последнему месту ближайшей цели, шагом; вплотную со спины — нож
   var tg = A.last.id ? teamBot(A.last.id) : null;
   if(tg && tg.alive && seenNow.indexOf(tg) >= 0 && DM.hypot(tg.x-b.x, tg.y-b.y) <= 3*KNIFE_REACH && ambPassing(b, tg) && !b._reloading){
@@ -407,7 +407,7 @@ function ambushTick(b, side){
       knowSound(tg, {x: b.x, y: b.y, z: b.z, tick: tick, team: b.team, src: b.id, kind: "hit"});
     }
   }
-  var rBs = setPost(b, A.last, A.goal && SITES[A.goal] ? SITES[A.goal] : A.last, true, "backstab");   // доигрываю у сайта — взгляд на сайт
+  var rBs = intentProposeTask(b, A.last, A.goal && SITES[A.goal] ? SITES[A.goal] : A.last, true, "backstab");   // доигрываю у сайта — взгляд на сайт
   if(!rBs.ok && rBs.why === "нет пути") return ambEnd(b, "нет пути в спину");
   return ambOn(b) || ambEnd(b, "задача выше");
 }

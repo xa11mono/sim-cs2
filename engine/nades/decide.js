@@ -502,7 +502,7 @@ function nadeTaskEnd(b, why, post, queue){
   dlog(b, "граната", "задание снято: " + why, "_dlogG");   // свой ключ следа: общий _dlog читает сторож PROB
   if(!queue && b.alive && b.nadeQueue && b.nadeQueue.length && typeof nadeQueueNext === "function") nadeQueueNext(b);
   var keepLineupPost = !!(post === 1 && b.nadeTask && b.nadeTask.from && b.post && taskProp(b.post.tag, "lineupTask"));
-  if(post === 2 || (post === 1 && !keepLineupPost && b.post && taskProp(b.post.tag, "lineupTask"))) clearPost(b);
+  if(post === 2 || (post === 1 && !keepLineupPost && b.post && taskProp(b.post.tag, "lineupTask"))) intentReleaseTask(b);
   simEvOut(_ev);
 }
 function nadeCancel(b, why){ nadeTaskEnd(b, why, 1, true); b._nadeWhy = why; }
@@ -513,7 +513,7 @@ function resetNades(){
   nadesInAir.length = 0; smokes.length = 0; fires.length = 0; nadeFx.length = 0; nadeFlagsReset(); groundWeapons.length = 0; groundItems.length = 0;
   comboCdReset(); planRoundReset(); if(typeof nadeSolveRoundReset === "function") nadeSolveRoundReset();
   if(typeof exuRoundReset === "function") exuRoundReset();
-  bots.forEach(function(b){ routeDrop(b); b.nadeTask = null; nadeSetNadeQueue(b, null); damageSetBlindUntil(b, 0); nadeSetThrowUntil(b, 0); b._fireAcc = 0; damageSetFireIn(b, null); b._nadeCd = 0; b._nadeUseT = 0; b._retreatNade = 0; smokeReactRoundReset(b); selfNadeRoundReset(b); if(!b.nades) nadeSetNades(b, emptyNades()); });
+  bots.forEach(function(b){ intentDropRoute(b); b.nadeTask = null; nadeSetNadeQueue(b, null); damageSetBlindUntil(b, 0); nadeSetThrowUntil(b, 0); b._fireAcc = 0; damageSetFireIn(b, null); b._nadeCd = 0; b._nadeUseT = 0; b._retreatNade = 0; smokeReactRoundReset(b); selfNadeRoundReset(b); if(!b.nades) nadeSetNades(b, emptyNades()); });
 }
 
 

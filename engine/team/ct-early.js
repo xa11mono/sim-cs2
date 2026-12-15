@@ -77,7 +77,7 @@ function flankPost(b, F, planted){
   // маршрут фланга по названиям зон: вниз через мид на сторону T (набор карты: tactics.plays.ctFlank)
   var CF = MAP.tactics.plays.ctFlank || {route:{}, stage:{}}, fk = F.site === "A" ? "A" : "B";
   if(!F.routed){ F.routed = true;
-    startRoute(b, CF.route[fk], "flank"+F.site); }
+    intentProposeRoute(b, CF.route[fk], "flank"+F.site); }
   var fst = CF.stage[fk];
   // (00_PLAN, ответ владельца 9 от 04.11) фланг «по своей стороне прямо на сайт» (набор карты: ctFlank.end = "site", Mirage): после маршрута —
   // с последней его зоны на сайт (вход CT), без захода на сторону T
@@ -85,7 +85,7 @@ function flankPost(b, F, planted){
     var rr = CF.route[fk] || [], lastZ = rr.length ? zonePoint(rr[rr.length-1], g.ctEntry) : null;
     var ptsS = [{p: lastZ || g.ctEntry, look: SITES[F.site], tag: "flank0"}, {p: planted && ctBombPos() ? walk(ctBombPos()) : siteDefCenter(F.site), look: g.tEntry, tag: "flank1"}];
     if(F.stage >= ptsS.length) return false;
-    var PS = ptsS[F.stage], rPs = setPost(b, PS.p, PS.look, true, PS.tag);
+    var PS = ptsS[F.stage], rPs = intentProposeTask(b, PS.p, PS.look, true, PS.tag);
     if(!rPs.ok && rPs.why === "нет пути"){ F.stage++; F.arr = 0; }
     if(b.atPost && b.post && b.post.tag === PS.tag){ if(!F.arr) F.arr = tick; if(tick - F.arr > 40){ F.stage++; F.arr = 0; } }
     return true;
@@ -99,7 +99,7 @@ function flankPost(b, F, planted){
   if(planted && F.stage === 0) return false;
   if(F.stage >= pts.length) return false;
   var P = pts[F.stage];
-  var rP = setPost(b, P.p, P.look, true, P.tag);
+  var rP = intentProposeTask(b, P.p, P.look, true, P.tag);
   if(!rP.ok && rP.why === "нет пути"){ F.stage++; F.arr = 0; }
   // (п.20 владельца 29.10, м1 р7: kyousuke, стоя на «за укрытие на перезарядку», прошёл все три этапа фланга без захода) этап — только на
   // точке этапа (пост этого этапа), а не на любом посту, куда его увела другая задача
@@ -117,7 +117,7 @@ function secondOnSite(b, k, ap){
   // точка выбирается один раз на раунд: иначе при каждом сдвиге опорника
   // (ap) ключ менялся и второй прыгал между двумя точками ("анкор-флап")
   if(BAL.stable2nd !== false && b._2nd && b._2nd.round === roundNum && b._2nd.k === k && b._2nd.m === matchNum){
-    var r2 = setPost(b, b._2nd.p, b._2nd.look, true, "anchor2"+k);
+    var r2 = intentProposeTask(b, b._2nd.p, b._2nd.look, true, "anchor2"+k);
     if(r2.ok) return true;
     if(r2.why === "нет пути") b._2nd = null;
     else return true;
@@ -132,7 +132,7 @@ function secondOnSite(b, k, ap){
   if(!p) return false;
   var lk2 = lookFrom(p, ents, GEO[k].tEntry, b);
   b._2nd = {round:roundNum, m:matchNum, k:k, p:p, look:lk2};
-  var r2n = setPost(b, p, lk2, true, "anchor2"+k);
+  var r2n = intentProposeTask(b, p, lk2, true, "anchor2"+k);
   if(!r2n.ok){ if(r2n.why === "нет пути"){ b._2nd = null; return false; } return true; }
   return true;
 }
@@ -215,7 +215,7 @@ function ctEarlyPeek(b, ct){
       if(nxt && DM.hypot(nxt.x-b.x, nxt.y-b.y) > 60){
         var wn = walk(nxt);
         E.pt = wn ? Object.assign({}, wn, {z: nxt.z != null ? nxt.z : visFloorAt(wn.x, wn.y, b.z)}) : nxt;
-        E.arr = 0; E.deep = (E.deep||0) + 1; return setPost(b, E.pt, stg, true, "earlyPeek").ok;
+        E.arr = 0; E.deep = (E.deep||0) + 1; return intentProposeTask(b, E.pt, stg, true, "earlyPeek").ok;
       }
       E.deepDone = true;
     }
@@ -226,7 +226,7 @@ function ctEarlyPeek(b, ct){
       return false;
     }
   }
-  return setPost(b, E.pt, stg, true, "earlyPeek").ok;   // (этап B, М3) отказ — остальной мозг CT работает (было: true без условия)
+  return intentProposeTask(b, E.pt, stg, true, "earlyPeek").ok;   // (этап B, М3) отказ — остальной мозг CT работает (было: true без условия)
 }
 // ---- клатч CT до планта ----
 // Раньше последний CT оставался "ротатором/опорником по роли": колл то
@@ -314,7 +314,7 @@ function midCoverPost(b, cts){
   }
   var far = DM.hypot(b.x-M2.pt.x, b.y-M2.pt.y) > 220;
   // (этап B, М1) отказал арбитр — мид берёт другой (выбор снимается), этот бот играет свою роль
-  if(!setPost(b, M2.pt, GEO.ctMidLook, true, far ? "midcover:go" : "midcover").ok){ teamTac.CT._mcv = null; M2.until = 0; return false; }
+  if(!intentProposeTask(b, M2.pt, GEO.ctMidLook, true, far ? "midcover:go" : "midcover").ok){ teamTac.CT._mcv = null; M2.until = 0; return false; }
   if(!M2.until || tick >= M2.until - TICK_HZ) M2.until = tick + 4*TICK_HZ;
   return true;
 }
@@ -400,7 +400,7 @@ function ctInfoCheck(b, ct, cts){
         I.hideLook = from; voiceLog("CT", "infow"+b.id+roundNum+I.n, b.id, calloutName(I.x, I.y).replace(/^на /, "")+" пусто — жду тут");
       }
     }
-    if(I.waitT && tick < I.waitT && I.hide && !stop){ var rPh = setPost(b, I.hide, I.hideLook, true, "probeHide"); return rPh.ok && b.post && b.post.tag === "probeHide"; }
+    if(I.waitT && tick < I.waitT && I.hide && !stop){ var rPh = intentProposeTask(b, I.hide, I.hideLook, true, "probeHide"); return rPh.ok && b.post && b.post.tag === "probeHide"; }
     if(looked && !stop){ I.waitT = 0; var nx = infoNext(b, I.j, cts); if(nx){ infoGo(I, b, nx); voiceLog("CT", "info"+b.id+roundNum+I.n+"_"+nx.j, b.id, "пусто, иду дальше — "+calloutName(nx.c.x, nx.c.y).replace(/^на /, "")); } else stop = true; }
     // (К2, владелец 18.11: «даже если уже начался выход, он продолжает идти — это второй фланг») команда узнала о T, а я у них в тылу (моя зона
     // ближе к их спавну, чем зона, где их знают): не бросаю — иду в спину (заход, assist)
@@ -409,8 +409,8 @@ function ctInfoCheck(b, ct, cts){
       var sp = infoPoint(T_SPAWN), BLs = kvLast("CT"), myS = sp ? pathLenTo(b, sp.x, sp.y) : Infinity;
       var via = sp && ids.every(function(id){ var q = BLs[id]; return q && myS < pathLenTo(b, q.x, q.y); }) ? sp : null;
       I.on = false; if(ambushStartBack(b, ids, via ? "я у них в тылу — иду их дорогой через спавн, зайду в спину" : "я у них в тылу — захожу в спину", via, "CT")) return true; }
-    if(!stop){ var rPi = setPost(b, I.pt, I.look, true, "probeInfo"); if(!rPi.ok && rPi.why === "нет пути"){ I.on = false; if(b.post && /^probe(Info|Hide)$/.test(b.post.tag)) clearPost(b); return false; } return rPi.ok && b.post && b.post.tag === "probeInfo"; }
-    I.on = false; if(b.post && /^probe(Info|Hide)$/.test(b.post.tag)) clearPost(b); return false;
+    if(!stop){ var rPi = intentProposeTask(b, I.pt, I.look, true, "probeInfo"); if(!rPi.ok && rPi.why === "нет пути"){ I.on = false; if(b.post && /^probe(Info|Hide)$/.test(b.post.tag)) intentReleaseTask(b); return false; } return rPi.ok && b.post && b.post.tag === "probeInfo"; }
+    I.on = false; if(b.post && /^probe(Info|Hide)$/.test(b.post.tag)) intentReleaseTask(b); return false;
   }
   if(I || R.n >= INFO_MAX || b._sawEnemy || b._contact || (b.nadeTask && !b.nadeTask.here)) return false;
   if(Object.keys(R.P).filter(function(k){ return R.P[k].on; }).length >= INFO_PAR) return false;
@@ -447,7 +447,7 @@ function ctInfoCheck(b, ct, cts){
   // идти ли — решение игрока, а не правило: жребий на раунд до setPost, чтобы при отказе не оставлять на боте ложный post="probeInfo"
   if(hashRand(roundNum*7919 + matchNum*131 + b.id.charCodeAt(b.id.length-1)*37) > INFO_GO){ R.P[b.id] = {on: false}; return false; }
   var pt = infoPoint(best.c); if(!pt) return false;
-  if(!setPost(b, pt, best.c, true, "probeInfo").ok || !(b.post && b.post.tag === "probeInfo")) return false;
+  if(!intentProposeTask(b, pt, best.c, true, "probeInfo").ok || !(b.post && b.post.tag === "probeInfo")) return false;
   I = R.P[b.id] = {on: true, n: ++R.n, t0: tick}; infoGo(I, b, {c:best.c, j:best.j, pt:pt});
   voiceLog("CT", "info"+b.id+roundNum+I.n, b.id, "гляну "+calloutName(best.c.x, best.c.y).replace(/^на /, ""));
   return true;
@@ -471,7 +471,7 @@ function teamInitiativeTick(team, K){
       var act = S.soloActive[bid]; if(!act || !act.on) return;
       var b = cts.filter(function(o){ return o.id === bid; })[0];
       if(!b || b._sawEnemy || tt.call || tick >= act.retTick){
-        if(b && b.post && b.post.tag === "probeInfo") clearPost(b);
+        if(b && b.post && b.post.tag === "probeInfo") intentReleaseTask(b);
         if(b && !tt.call && !b._sawEnemy && tick >= act.retTick){
           voiceLog("CT", "soloret"+b.id+roundNum, b.id, act.site + " чисто, возвращаюсь на позицию");
         }
@@ -483,8 +483,8 @@ function teamInitiativeTick(team, K){
         markClear("CT", act.pt.x, act.pt.y, b.id, false);
         act.retTick = Math.min(act.retTick, tick + 1);
       }
-      var rSc = setPost(b, act.pt, act.look, true, "probeInfo");
-      if(!rSc.ok && rSc.why === "нет пути"){ act.on = false; if(b.post && b.post.tag === "probeInfo") clearPost(b); }
+      var rSc = intentProposeTask(b, act.pt, act.look, true, "probeInfo");
+      if(!rSc.ok && rSc.why === "нет пути"){ act.on = false; if(b.post && b.post.tag === "probeInfo") intentReleaseTask(b); }
     });
     // 2) Старт "чек-и-назад" (6-8 с) для одинокого опорника на полностью тихом сайте
     if(!tt.call && tick - roundStartTick >= 14*TICK_HZ && (tick % 16 === 0)){
@@ -501,7 +501,7 @@ function teamInitiativeTick(team, K){
         if(cts.some(function(o){ return o !== b && hasVision(o.x, o.y, pt.x, pt.y); })) return;
         S.soloDone[k] = true;
         var durT = Math.round((6 + hashRand(roundNum*43 + matchNum*17 + (k === "A" ? 11 : 23))*2) * TICK_HZ);
-        if(setPost(b, pt, GEO[k].tStage || pt, true, "probeInfo").ok){
+        if(intentProposeTask(b, pt, GEO[k].tStage || pt, true, "probeInfo").ok){
           S.soloActive[b.id] = {on: true, site: k, pt: pt, look: GEO[k].tStage || pt, retTick: tick + durT, at: 0};
           voiceLog("CT", "solochk"+k+roundNum, b.id, "на " + k + " давно тихо — проверю проход и сразу назад");
         }

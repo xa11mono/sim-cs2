@@ -484,7 +484,7 @@ function safeRotate(b, dest, site){
   if(Lv > Ld*1.7 + 150) { logEvent(b.id+": путь на "+site+" опасный, но крюк слишком длинный — иду напрямую, тихо"); return; }
   if(pathDanger("CT", far(v1.concat(v2.slice(1))))) { logEvent(b.id+": к "+site+" оба пути опасные — иду напрямую, тихо"); return; }
   var csz = ZONEMAP.zones.filter(function(z){ return z.name === "CTspawn"; })[0];   // зона с ролью «спавн CT»
-  startRoute(b, csz ? [zoneUserName(csz.id)] : [], key);
+  intentProposeRoute(b, csz ? [zoneUserName(csz.id)] : [], key);
   voiceLog("CT", "saferot"+b.id, b.id, "на "+site+" иду через спавн — там, где короче, их видели");
 }
 // ---- (4) ниндзя-дефуз ----
@@ -562,7 +562,7 @@ function coverForReload(b, from){
         if(T.some(function(f){ return rlSeen(s, sz, f); })) return false; }
       return true; }), qz, T);
   if(!sp) return false;
-  if(!setPostRenew(b, "fight", sp, from[0], true, "repos:rlcover").ok || !b.post || b.post.tag !== "repos:rlcover") return false;   // (этап B, М2)
+  if(!intentProposeTask(b, sp, from[0], true, "repos:rlcover", { renew: true, renewWhy: "fight" }).ok || !b.post || b.post.tag !== "repos:rlcover") return false;   // (этап B, М2)
   b._rlCoverT = tick;
   taskKeep(b, tick + 3*TICK_HZ, "fight");
   logEvent(b.id+": уходит за укрытие перезарядиться");
@@ -613,7 +613,7 @@ function lowHpBack(b){
     var E0 = ents[0];
     var TE = coverThreats(b, threat.slice(0, 3)), spE = E0 ? coverPick(pickSpots("lowhpE"+b.id, E0.pt, COVER_CANDS, {noCache:true, rMin:120, rMax:280, minGap:40, must:[E0.pt], hideFrom:TE.concat(TE.exp)}), coverZ(b), TE) : null;
     if(spE){
-      if(setPostRenew(b, "fight", spE, E0.pt, true, "repos:lowhp").ok && b.post && b.post.tag === "repos:lowhp"){
+      if(intentProposeTask(b, spE, E0.pt, true, "repos:lowhp", { renew: true, renewWhy: "fight" }).ok && b.post && b.post.tag === "repos:lowhp"){
         taskSetProbeLock(b, 0);
         if(b.state === "hold") leaveHold(b);
         taskKeep(b, tick + 10*TICK_HZ, "fight"); b._lowHpNext = tick + 10*TICK_HZ;
@@ -631,7 +631,7 @@ function lowHpBack(b){
   if(!low){
     var TC = coverThreats(b, threat.slice(0, 3)), spC = coverPick(pickSpots("matedown"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, rMin:30, rMax:200, minGap:30, hideFrom:TC.concat(TC.exp)}), coverZ(b), TC);
     if(!spC) return;
-    if(!setPostRenew(b, "fight", spC, threat[0], true, "repos:mateDown").ok || !b.post || b.post.tag !== "repos:mateDown") return;
+    if(!intentProposeTask(b, spC, threat[0], true, "repos:mateDown", { renew: true, renewWhy: "fight" }).ok || !b.post || b.post.tag !== "repos:mateDown") return;
     taskSetProbeLock(b, 0);
     if(b.state === "hold") leaveHold(b);
     taskKeep(b, tick + 6*TICK_HZ, "fight"); b._lowHpNext = tick + 10*TICK_HZ;
@@ -651,7 +651,7 @@ function lowHpBack(b){
   var sp = m ? (coverPick(pickSpots("lowhp"+b.id, {x:m.x, y:m.y}, COVER_CANDS, {noCache:true, rMin:40, rMax:180, minGap:40, hideFrom:TL.concat(TL.exp)}), coverZ(b), TL) || {x:m.x, y:m.y})
              : coverPick(pickSpots("lowhpc"+b.id, {x:b.x, y:b.y}, COVER_CANDS, {noCache:true, rMin:30, rMax:200, minGap:30, hideFrom:TL.concat(TL.exp)}), coverZ(b), TL);
   if(!sp) return;
-  if(!setPostRenew(b, "fight", sp, threat[0], true, "repos:lowhp").ok || !b.post || b.post.tag !== "repos:lowhp") return;
+  if(!intentProposeTask(b, sp, threat[0], true, "repos:lowhp", { renew: true, renewWhy: "fight" }).ok || !b.post || b.post.tag !== "repos:lowhp") return;
   taskSetProbeLock(b, 0);
   if(b.state === "hold") leaveHold(b);
   taskKeep(b, tick + 6*TICK_HZ, "fight"); b._lowHpNext = tick + 10*TICK_HZ;

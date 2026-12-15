@@ -1,7 +1,7 @@
-// [хозяева: intentArbiterMode, intentCompat, intentConstraintAdd, intentConstraintHas, intentConstraintPrune, intentDiagnostics, intentMake, intentPropose, intentResetMatch, intentResetRound, intentResolveChannel, intentShadowRecord, intentShadowResolveTick]
+// [хозяева: intentArbiterMode, intentCompat, intentConstraintAdd, intentConstraintClear, intentConstraintHas, intentConstraintMeta, intentConstraintPrune, intentConstraintSet, intentConstraintUntil, intentDiagnostics, intentDropRoute, intentFlushTasks, intentMake, intentPropose, intentProposeRoute, intentProposeTask, intentReleaseTask, intentResetMatch, intentResetRound, intentResolveChannel, intentShadowRecord, intentShadowResolveTick]
 // Контракты и единый арбитр намерений (Этап 8.0, IntentProposal).
 // Все намерения и ограничения строго JSON-сериализуемы (никаких JS-замыканий, Map/Set или часов хоста).
-var INTENT_MODE = "shadow"; // "off" (8.0.0) | "shadow" (8.0.1) | "active" (8.0.2+)
+var INTENT_MODE = "active"; // "off" (8.0.0) | "shadow" (8.0.1) | "active" (8.0.2+)
 var INTENT_CHANNELS = ["plan", "task", "nade", "move", "fight", "look"];
 var INTENT_SOURCE_RANK = {
   sandbox: 1,
@@ -59,6 +59,16 @@ function intentEnsureState(){
       proposals: {},
       constraints: {},
       committed: {},
+      pendingReleases: {},
+      activeStats: {
+        proposed: 0,
+        committed: 0,
+        rejected: 0,
+        coalescedReleases: 0,
+        flushedReleases: 0,
+        staleEpochRejected: 0,
+        contractRejected: 0
+      },
       shadowStats: {
         ticks: 0,
         botsChecked: 0,
@@ -82,6 +92,7 @@ function intentResetRound(){
   st.proposals = {};
   st.constraints = {};
   st.committed = {};
+  st.pendingReleases = {};
   st.lastDecisions = [];
   if(typeof INTENT_SHADOW_POOL !== "undefined" && INTENT_SHADOW_POOL){ INTENT_SHADOW_POOL.tick = -1; INTENT_SHADOW_POOL.len = 0; }
   return st;
@@ -279,6 +290,58 @@ function intentConstraintHas(bOrId, key, tNow){
   return true;
 }
 
+function intentConstraintSet(bOrId, key, untilTick, meta){
+  var u = Number(untilTick) || 0;
+  var tNow = _intentCurTick();
+  if(!(u > tNow)){
+    return intentConstraintClear(bOrId, key);
+  }
+  return intentConstraintAdd(bOrId, key, u, meta);
+}
+
+function intentConstraintUntil(bOrId, key, tNow){
+  var bid = typeof bOrId === "string" ? bOrId : (bOrId && bOrId.id);
+  if(!bid) return 0;
+  var st = intentEnsureState();
+  var map = st.constraints[bid];
+  if(!map) return 0;
+  var c = map[String(key)];
+  if(!c) return 0;
+  var nowT = tNow != null ? tNow : _intentCurTick();
+  if(c.round !== _intentCurRound() || nowT >= c.until){
+    delete map[String(key)];
+    return 0;
+  }
+  return c.until;
+}
+
+function intentConstraintMeta(bOrId, key, tNow){
+  var bid = typeof bOrId === "string" ? bOrId : (bOrId && bOrId.id);
+  if(!bid) return null;
+  var st = intentEnsureState();
+  var map = st.constraints[bid];
+  if(!map) return null;
+  var c = map[String(key)];
+  if(!c) return null;
+  var nowT = tNow != null ? tNow : _intentCurTick();
+  if(c.round !== _intentCurRound() || nowT >= c.until){
+    delete map[String(key)];
+    return null;
+  }
+  return c.meta || null;
+}
+
+function intentConstraintClear(bOrId, key){
+  var bid = typeof bOrId === "string" ? bOrId : (bOrId && bOrId.id);
+  if(!bid) return { ok: false, why: "missing_botId" };
+  var st = intentEnsureState();
+  var map = st.constraints[bid];
+  if(map && Object.prototype.hasOwnProperty.call(map, String(key))){
+    delete map[String(key)];
+  }
+  return { ok: true, why: "cleared" };
+}
+
 function intentPropose(targetOrSpec, maybeSpec){
   var spec = maybeSpec ? Object.assign({}, maybeSpec, { botId: typeof targetOrSpec === "string" ? targetOrSpec : (targetOrSpec && targetOrSpec.id) }) : targetOrSpec;
   var mk = intentMake(spec);
@@ -354,15 +417,231 @@ function intentDiagnostics(){
     match: st.match,
     round: st.round,
     tick: st.tick,
+    activeStats: st.activeStats,
+    pendingReleases: st.pendingReleases ? Object.keys(st.pendingReleases).length : 0,
     shadowStats: st.shadowStats,
     activeConstraintsBots: Object.keys(st.constraints).length
   };
+}
+
+function _intentInferTaskSource(tag){
+  var s = String(tag || "");
+  if(/^(flee|defuse|stopplant|antidefuse|plantspot|fetch|fetchCover|bombWait|coverplant|bombEscort)$/.test(s)) return "bomb";
+  if(s === "lineup:exec") return "exu";
+  if(/^(lineup|smokeWait|smokeLine|utilWait|utilHold)/.test(s) || /^stage[AB]:lu$/.test(s)) return "smoke";
+  if(/^(contact|tradeR|repos:|after:)/.test(s)) return "fight";
+  if(/^(retake|gather|rotate|postplant|bombwatch|stage|fill|flank)/.test(s)) return "igl";
+  if(/^lurk/.test(s)) return "lurker";
+  if(/^(endhunt|hunt|clutch)/.test(s)) return "endgame";
+  if(/^route:/.test(s)) return "nav";
+  return "role";
+}
+
+function _intentLogTaskResult(b, wasTag, reqTag, R, pt, logSrc){
+  if(!b) return;
+  var r = !!(R && R.ok);
+  var cur = b._task ? " (уровень " + b._task.lv + ")" : "";
+  var actualTag = b.post ? b.post.tag : reqTag;
+  if(r && actualTag !== wasTag && typeof dlog === "function"){
+    dlog(b, "место", "задача «" + actualTag + "»" + cur + (wasTag ? " вместо «" + wasTag + "»" : "") + " — " + (pt ? calloutName(pt.x, pt.y) : "без точки"));
+  } else if(!r && typeof dlog === "function"){
+    var busy = String(b._task ? b._task.tag : (b.post && b.post.tag));
+    dlog(b, "место", "отказ «" + reqTag + "»: занят «" + busy + "»" + cur, undefined, /^[^»]+$/.test(String(reqTag)) && /^[^»]+$/.test(busy) ? { ask: String(reqTag), busy: busy } : null);
+  }
+  if((!r || actualTag !== wasTag) && typeof dlog === "function"){
+    dlog(b, "арбитр", "заявка «" + reqTag + "» ур. " + (R && R.lv) + ": " + (r ? "да" : "нет") + " — " + ((R && R.why) || "?"), "_dlogA");
+  }
+  if(typeof DLOG !== "undefined" && DLOG && DLOG.dec && DLOG.dec.on && DLOG.decTask){
+    DLOG.decTask(b, wasTag, reqTag, R, logSrc || "intentProposeTask");
+  }
+}
+
+/**
+ * Активный арбитр задачи / поста бота (канал "task", Этап 8.0.2).
+ * Схлопывает отложенное снятие задачи (pendingRelease) в единую атомарную смену prevTag -> newTag,
+ * проверяет контракт IntentProposal (epoch, ttl, constraints, serializable) и коммитит через setPostDo.
+ */
+function intentProposeTask(b, pt, look, hold, tag, opts){
+  var o = (typeof opts === "number") ? { spreadIdx: opts } : (opts || {});
+  var lv = typeof taskLevel === "function" ? taskLevel(tag) : 1;
+  if(!b) return { ok: false, why: "нет бота", lv: lv };
+
+  if(INTENT_MODE !== "active"){
+    if(o.yield && typeof taskYieldAndSet === "function") return taskYieldAndSet(b, pt, look, hold, tag, o);
+    if(o.renew && typeof setPostRenew === "function") return setPostRenew(b, o.renewWhy || "renew", pt, look, hold, tag);
+    return typeof setPost === "function" ? setPost(b, pt, look, hold, tag, o.spreadIdx) : { ok: false, why: "no_setPost", lv: lv };
+  }
+
+  var st = intentEnsureState();
+  var as = st.activeStats || (st.activeStats = { proposed: 0, committed: 0, rejected: 0, coalescedReleases: 0, flushedReleases: 0, staleEpochRejected: 0, contractRejected: 0 });
+  as.proposed++;
+
+  var tNow = _intentCurTick();
+  var rNow = _intentCurRound();
+  var pendingRel = st.pendingReleases && st.pendingReleases[b.id];
+  var hasPendingRel = !!(pendingRel && pendingRel.tick === tNow && pendingRel.round === rNow);
+
+  // Режим yield (атомарная уступка ожидаемых тегов)
+  var yieldActive = false, prevTaskY = null, prevPostY = null, prevReposY = 0, prevDetourY = null;
+  var prevTagY = (b._task && b._task.tag) || (b.post && b.post.tag) || (hasPendingRel ? pendingRel.prevTag : null) || null;
+  if(o.yield){
+    var allowYield = !o.expectedTags || !prevTagY || o.expectedTags.indexOf(prevTagY) >= 0;
+    if(allowYield){
+      yieldActive = true;
+      prevTaskY = b._task;
+      prevPostY = b.post;
+      prevReposY = intentConstraintUntil(b, "reposHold");
+      prevDetourY = b._detour;
+      if(typeof taskYieldSoft === "function"){
+        taskYieldSoft(b, o.resetKeep ? ("yield:" + String(tag)) : null);
+      }
+    }
+  }
+
+  // Режим renew (обновление задачи со сбросом прежнего reposHold и восстановлением при отказе)
+  var renewActive = false, prevReposR = 0, renewWhy = o.renewWhy || "renew";
+  if(o.renew && !yieldActive){
+    renewActive = true;
+    prevReposR = intentConstraintUntil(b, "reposHold");
+    if(typeof taskKeep === "function") taskKeep(b, 0, renewWhy);
+  }
+
+  var revertIfFailed = function(){
+    if(yieldActive && typeof taskYieldRevert === "function"){
+      taskYieldRevert(b, prevTaskY, prevPostY, prevReposY, prevDetourY);
+      if(o.fallbackClear) intentReleaseTask(b, "yield-fallback");
+    } else if(renewActive && typeof taskKeep === "function"){
+      taskKeep(b, prevReposR, renewWhy + ": отказ — срок прежней задачи");
+    }
+  };
+
+  // Контракт IntentProposal (сериализуемость, round, ttl, epoch, constraints)
+  var cList = (typeof taskProp === "function" && taskProp(tag, "noNadeTask")) ? ["noNadeTask"] : [];
+  var mk = intentMake({
+    botId: b.id,
+    team: b.team,
+    source: o.source || _intentInferTaskSource(tag),
+    channel: "task",
+    kind: String(tag),
+    priority: o.priority != null ? o.priority : lv,
+    subScore: o.subScore != null ? o.subScore : 0,
+    epoch: o.epoch,
+    ttl: o.ttl != null ? o.ttl : (typeof TASK_STALE === "number" ? TASK_STALE : 96),
+    constraints: cList,
+    requiresAck: true
+  });
+  if(!mk.ok){
+    as.rejected++;
+    as.contractRejected++;
+    if(mk.why === "stale_epoch") as.staleEpochRejected++;
+    revertIfFailed();
+    return { ok: false, why: mk.why, lv: lv };
+  }
+
+  var wasImmediate = b.post ? b.post.tag : null;
+  var _ev = typeof simEvIn === "function" ? simEvIn("setPost", [b, pt, look, hold, tag, o.spreadIdx]) : null;
+  var R = setPostDo(b, pt, look, hold, tag, o.spreadIdx);
+  if(!R || !R.ok){
+    as.rejected++;
+    revertIfFailed();
+    var rejRes = R || { ok: false, why: "rejected", lv: lv };
+    _intentLogTaskResult(b, wasImmediate, tag, rejRes, pt, yieldActive ? "taskYieldAndSet" : "intentProposeTask");
+    if(typeof simEvOut === "function"){
+      simEvOut(_ev, false);
+      simEvOut(simEvIn("setPostResult", [b, tag, rejRes]));
+    }
+    return rejRes;
+  }
+
+  // При успехе схлопываем pendingRelease текущего тика (если был) в 1 транзакцию prevTag -> newTag
+  var wasForLog = yieldActive ? prevTagY : wasImmediate;
+  if(hasPendingRel){
+    wasForLog = pendingRel.prevTag;
+    delete st.pendingReleases[b.id];
+    as.coalescedReleases++;
+  }
+  as.committed++;
+  var actualTag = b.post ? b.post.tag : String(tag);
+  st.committed[b.id] = st.committed[b.id] || {};
+  st.committed[b.id].task = { id: mk.proposal.id, kind: actualTag, priority: R.lv != null ? R.lv : lv, tick: tNow, source: mk.proposal.source };
+  _intentLogTaskResult(b, wasForLog, tag, R, pt, yieldActive ? "taskYieldAndSet" : "intentProposeTask");
+  if(typeof simEvOut === "function"){
+    simEvOut(_ev, true);
+    simEvOut(simEvIn("setPostResult", [b, tag, R]));
+  }
+  return R;
+}
+
+/**
+ * Активное освобождение задачи (канал "task").
+ * Снимает пост/задачу сразу (чтобы последующие проверки видели свободного бота и обнулённый путь),
+ * а запись в DLOG.decTask/dlog откладывает до конца фазы/тика для схлопывания clear+set.
+ */
+function intentReleaseTask(b, why){
+  if(!b) return false;
+  if(INTENT_MODE !== "active"){
+    return typeof clearPost === "function" ? clearPost(b) : false;
+  }
+  var st = intentEnsureState();
+  var tNow = _intentCurTick();
+  var rNow = _intentCurRound();
+  var wasTag = b.post ? b.post.tag : (b._task ? b._task.tag : null);
+  if(wasTag){
+    var existing = st.pendingReleases && st.pendingReleases[b.id];
+    if(!existing || existing.tick !== tNow || existing.round !== rNow){
+      st.pendingReleases[b.id] = { tick: tNow, round: rNow, prevTag: String(wasTag), why: why ? String(why) : "release" };
+    }
+  }
+  if(typeof clearPostSoft === "function"){
+    clearPostSoft(b);
+  } else if(typeof clearPostDo === "function"){
+    clearPostDo(b);
+  }
+  return true;
+}
+
+/**
+ * Закрывает незамкнутые снятия задач (pendingReleases), к которым в текущем тике/фазе не пришла замена.
+ */
+function intentFlushTasks(phaseTag){
+  if(INTENT_MODE !== "active") return;
+  var st = intentEnsureState();
+  var pr = st.pendingReleases;
+  if(!pr) return;
+  var as = st.activeStats;
+  for(var bid in pr){
+    var rel = pr[bid];
+    delete pr[bid];
+    if(!rel) continue;
+    var b = (typeof bots !== "undefined" && Array.isArray(bots)) ? bots.filter(function(o){ return o && o.id === bid; })[0] : null;
+    if(!b || b.post) continue;
+    if(as) as.flushedReleases++;
+    if(typeof dlog === "function") dlog(b, "место", "снята задача «" + rel.prevTag + "»");
+    if(typeof DLOG !== "undefined" && DLOG && DLOG.dec && DLOG.dec.on && DLOG.decTask){
+      DLOG.decTask(b, rel.prevTag, null, { ok: true, why: rel.why || "intentReleaseTask" }, "clearPost");
+    }
+  }
+}
+
+function intentProposeRoute(b, names, key, opts){
+  if(!b) return false;
+  if(typeof startRouteDo === "function") return startRouteDo(b, names, key);
+  if(typeof startRoute === "function") return startRoute(b, names, key);
+  return false;
+}
+
+function intentDropRoute(b, done, opts){
+  if(!b) return false;
+  if(typeof routeDropDo === "function") return routeDropDo(b, done);
+  if(typeof routeDrop === "function") return routeDrop(b, done);
+  return false;
 }
 
 // ---- (Этап 8.0.1) Лёгкий переиспользуемый shadow-буфер без лишних аллокаций на hot-path ----
 var INTENT_SHADOW_POOL = { tick: -1, len: 0, items: [] };
 
 function intentShadowRecord(targetOrId, channel, kind, priority, source, accepted, why, subScore){
+  if(INTENT_MODE === "active" && String(channel) === "task") return;
   if(INTENT_MODE !== "shadow" || !targetOrId) return;
   var botId = typeof targetOrId === "string" ? targetOrId : targetOrId.id;
   if(!botId) return;

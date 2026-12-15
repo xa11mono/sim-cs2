@@ -80,7 +80,7 @@ function proRolePost(b, key, names, ref, look, tag){
     P = b._proRole = {round:roundNum, m:matchNum, key:key, p:p, look:look, nm:nm};
     logEvent(b.id+": "+({rot:"сзади на ротации", roam:"второй на B"})[key]+" — «"+nm+"»");
   }
-  var rPr = setPost(b, P.p, P.look, true, tag);
+  var rPr = intentProposeTask(b, P.p, P.look, true, tag);
   if(!rPr.ok && rPr.why === "нет пути"){ b._proRole = null; return false; }
   return rPr.ok;
 }

@@ -106,7 +106,10 @@ function stepTick(){
     updateNadeTasks();
     if(typeof intentShadowResolveTick === "function" && INTENT_MODE === "shadow") intentShadowResolveTick("nades");
     if(roundState === "live" && tick % 16 === 0) tClearCalls();
-    if(roundState !== "live") return;
+    if(roundState !== "live"){
+      if(typeof intentFlushTasks === "function" && INTENT_MODE === "active") intentFlushTasks("nades");
+      return;
+    }
   }
   // ── этап 5. каждый бот: место (updatePost), перезарядка, ход (шаг / бег), пики взгляда, цикл перестрелки, лестницы, физика шага
   var dtSec = TICK_MS/1000, maxDelta = ACCEL*dtSec;
@@ -143,6 +146,7 @@ function stepTick(){
   wallbangTick();
   infoFallbackTick();
   smokeHeTick();
+  if(typeof intentFlushTasks === "function" && INTENT_MODE === "active") intentFlushTasks("tickEnd");
   // ── этап 8. конец раунда и наблюдение (счёт ошибок движения)
   checkRoundEnd();
   probTick();     // (v407) счёт ошибок движения — только наблюдает (problem-watch)

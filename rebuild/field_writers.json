@@ -75,9 +75,6 @@
   "_avoidPeekAt": [
    "events · knowAvoidPeek"
   ],
-  "_avoidPeekUntil": [
-   "events · knowAvoidPeek"
-  ],
   "_awpLog": [
    "brain-ct-players · ctBrainPlayers"
   ],
@@ -565,8 +562,8 @@
    "engagements · engSee"
   ],
   "_ld": [
-   "turn · lookTick",
-   "turn · lookReset"
+   "turn · lookReset",
+   "turn · lookTick"
   ],
   "_ldArb": [
    "look-arbiter · lookApply",
@@ -845,11 +842,6 @@
   "_ppV": [
    "look-peek · prePeekDecide"
   ],
-  "_ppWaitUntil": [
-   "look-peek · lookPeekRoundReset",
-   "look-peek · prePeekDecide",
-   "look-peek · prePeekTick"
-  ],
   "_prV": [
    "bomb · bombTick"
   ],
@@ -918,9 +910,6 @@
   "_repeeked": [
    "fight-state · afterKillReact"
   ],
-  "_reposUntil": [
-   "task · taskKeep"
-  ],
   "_retreatNade": [
    "decide · nadeBrains",
    "decide · resetNades"
@@ -937,20 +926,17 @@
   "_roamSoundHandled": [
    "fov · roamSetRoamSoundHandled"
   ],
-  "_roamSoundLockUntil": [
-   "fov · roamSetRoamSoundLockUntil"
-  ],
   "_rotMidLog": [
    "brain-ct-players · ctBrainPlayers"
   ],
   "_route": [
-   "task · routeDrop",
+   "task · routeDropDo",
    "task · routeTick",
    "task · setPostDo",
-   "task · startRoute"
+   "task · startRouteDo"
   ],
   "_routeDone": [
-   "task · routeDrop",
+   "task · routeDropDo",
    "task · routeTick"
   ],
   "_rtChk": [
@@ -1100,10 +1086,12 @@
   ],
   "_task": [
    "task · clearPostDo",
+   "task · clearPostSoft",
    "task · placeResetTask",
    "task · routeTick",
    "task · setPostDo",
-   "task · taskYieldAndSet"
+   "task · taskYieldRevert",
+   "task · taskYieldSoft"
   ],
   "_tcV": [
    "fight-state · decideActionR"
@@ -1124,10 +1112,6 @@
    "throw · throwNadeDo"
   ],
   "_tradeLock": [
-   "intel · tradeEnd"
-  ],
-  "_tradeUntil": [
-   "intel · tradeAlertSet",
    "intel · tradeEnd"
   ],
   "_trail": [
@@ -1439,9 +1423,10 @@
   ],
   "post": [
    "task · clearPostDo",
+   "task · clearPostSoft",
    "task · placeResetPost",
    "task · setPostDo",
-   "task · taskYieldAndSet"
+   "task · taskYieldRevert"
   ],
   "pp": [
    "observer · obsCtx"

@@ -1,4 +1,4 @@
-// [хозяева: clearPost, clearPostDo, detourOk, placeResetPost, placeStance, routeDrop, routeTick, setPost, setPostDo, startRoute, taskAdoptEpoch, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, taskYieldAndSet, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
+// [хозяева: clearPost, clearPostDo, clearPostSoft, detourOk, placeResetPost, placeStance, routeDrop, routeDropDo, routeTick, setPost, setPostDo, startRoute, startRouteDo, taskAdoptEpoch, taskDetourKind, taskProp, taskSetAtPost, taskSetDetour, taskSetFillLock, taskSetProbeLock, taskSetSetupLook, taskYieldAndSet, taskYieldRevert, taskYieldSoft, updatePost] ---------- посты: "куда встать и куда смотреть" ----------
 // Когда у бота в патруле есть пост — он идёт к нему, а дойдя (hold) стоит и
 // смотрит в look. Бой (engage/hold/retreat) по-прежнему перебивает всё.
 // ---- маршруты по названиям зон ----
@@ -67,7 +67,7 @@ function routeSetAim(b, R){
   var nx = R.zones[R.idx+1] ? R.zones[R.idx+1].c : (R.want ? R.want[0] : Z.c);
   R.pts[R.idx] = routeAim(Z, b.x, b.y, nx.x, nx.y, b.team, b.z);
 }
-function startRoute(b, names, key){
+function startRouteDo(b, names, key){
   if(!names || !names.length) return;
   if(b._route && b._route.key === key) return;
   if(b._routeDone === key+"|"+roundNum) return;
@@ -80,6 +80,7 @@ function startRoute(b, names, key){
   b._route = {key:key, zones:zones, pts:zones.map(function(Z){ return Z.c; }), idx:bi, t0:tick, names:names};
   routeSetAim(b, b._route);
 }
+function startRoute(b, names, key){ return startRouteDo(b, names, key); }
 function routeTick(){
   bots.forEach(function(b){
     var R = b._route; if(!R) return;
@@ -92,7 +93,12 @@ function routeTick(){
     if(R.idx >= R.zones.length){
       var W = R.want; b._routeDone = R.key+"|"+roundNum; b._route = null;
       if(b._task && b._task.lv === 2) b._task = null;   // маршрут пройден — его задача кончилась, пост роли ставится сразу
-      if(W){ var rW = setPost(b, W[0], W[1], W[2], W[3], W[4]); if(!rW.ok && rW.why === "нет пути") b._routeDone = null; }
+      if(W){
+        var rW = (typeof intentProposeTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active")
+          ? intentProposeTask(b, W[0], W[1], W[2], W[3], { spreadIdx: W[4], source: "nav" })
+          : setPost(b, W[0], W[1], W[2], W[3], W[4]);
+        if(!rW.ok && rW.why === "нет пути") b._routeDone = null;
+      }
     }
   });
 }
@@ -275,8 +281,9 @@ function taskKeepUntil(b, tag){
     if(!FL || tick >= FL.until || (bomb && bomb.state === "planted") || (FL.team === "T" ? !(teamTac.T && teamTac.T.phase === FL.ph) : !!(teamTac.CT && teamTac.CT.playRetake))) return 0;
     return FL.until; }
   if(f[1] === "repos"){
-    if(String(tag) === "repos:rlcover" && b._reloading && b.reloadUntil > tick) return Math.max(b._reposUntil || 0, b.reloadUntil);
-    return b._reposUntil || 0;
+    var rUntil = typeof intentConstraintUntil === "function" ? intentConstraintUntil(b, "reposHold") : 0;
+    if(String(tag) === "repos:rlcover" && b._reloading && b.reloadUntil > tick) return Math.max(rUntil, b.reloadUntil);
+    return rUntil;
   }
   var RB = b._rebal;
   return (RB && RB.round === roundNum) ? (RB.until || ((RB.t || tick) + 12*TICK_HZ)) : 0;   // конечный срок ребаланса (не Infinity)
@@ -293,15 +300,22 @@ function taskLocksTick(b){
 // (было 32 места в 8 файлах), а просят taskKeep(b, до_тика, причина); читают — taskKeepUntil(b, "repos"). Причина — b._keepWhy
 // (Р3.2 место / ход, 26.11) маршрут (_route) — у хозяина места: снять его снаружи (смена плана IGL, лёрк, стадия, сброс раунда) — только
 // так; done: true — стереть отметку «маршрут пройден» (_routeDone), "пройден" — поставить её по снимаемому маршруту. Порядок записей — прежний
-function routeDrop(b, done){
+function routeDropDo(b, done){
   if(done === "пройден"){ if(b._route) b._routeDone = b._route.key + "|" + roundNum; b._route = null; return; }
   b._route = null; if(done) b._routeDone = null; }
-function taskKeep(b, until, why){ b._reposUntil = until; b._keepWhy = why; }
-// (этап B, М2, 27.11) заявка новой задачи со сбросом срока прежней (taskKeep(b, 0) перед setPost): при отказе арбитра срок прежней задачи
-// возвращается — было: отказанная заявка стирала срок активной repos:* (задача умирала через TASK_STALE, бот уходил на пост роли). При
-// принятой заявке — то же, что было
-function setPostRenew(b, why, pt, look, hold, tag){ var kU = b._reposUntil; taskKeep(b, 0, why);   // _keepWhy — поле показа, ядро его не читает
-  var R = setPost(b, pt, look, hold, tag); if(!R.ok) taskKeep(b, kU, why + ": отказ — срок прежней задачи"); return R; }
+function routeDrop(b, done){ return routeDropDo(b, done); }
+function taskKeep(b, until, why){
+  if(typeof intentConstraintSet === "function") intentConstraintSet(b, "reposHold", until, why ? { why: String(why) } : null);
+  b._keepWhy = why;
+}
+function setPostRenew(b, why, pt, look, hold, tag){
+  if(typeof intentProposeTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentProposeTask(b, pt, look, hold, tag, { renew: true, renewWhy: why });
+  }
+  var kU = typeof intentConstraintUntil === "function" ? intentConstraintUntil(b, "reposHold") : 0;
+  taskKeep(b, 0, why);   // _keepWhy — поле показа, ядро его не читает
+  var R = setPost(b, pt, look, hold, tag); if(!R.ok) taskKeep(b, kU, why + ": отказ — срок прежней задачи"); return R;
+}
 function taskTagB(tag){ tag = String(tag); var r = /^repos:\w+/.exec(tag); return r ? r[0] : tag.replace(/[:|].*$/, ""); }
 function taskLevel(tag){ tag = String(tag || ""); for(var i=0;i<TASK_LEVEL.length;i++) if(TASK_LEVEL[i].re.test(tag)) return TASK_LEVEL[i].lv; return 1; }
 function taskAlive(b){
@@ -686,7 +700,11 @@ function taskDeadline(b, pt, holdSec, walking){
 // (Р3.2, канал «место», шаг 1) хозяин места отвечает результатом: {ok, why — почему так (отказ арбитра, маршрут, тот же пост, поставлен),
 // lv — уровень задачи}; setPost — прежний ответ да / нет для всех старых вызовов (переходник до конца этапа); события setPost — как были
 // (Р3.2 место ш.3, Р-7, 26.11) заявка на место — ответ хозяина целиком: {ok, why, lv} (было: да / нет, полный ответ — у setPostR)
-function setPost(b, pt, look, hold, tag){ var _ev = simEvIn("setPost", arguments);
+function setPost(b, pt, look, hold, tag, spreadIdx){
+  if(typeof intentProposeTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentProposeTask(b, pt, look, hold, tag, spreadIdx);
+  }
+  var _ev = simEvIn("setPost", arguments);
   var was = b && b.post ? b.post.tag : null, R = b ? setPostDo.apply(this, arguments) : {ok: setPostDo.apply(this, arguments), why: "нет бота"}, r = R.ok;
   if(!b){ simEvOut(_ev, r); return R; }
   var cur = b._task ? " (уровень " + b._task.lv + ")" : "";
@@ -721,8 +739,29 @@ function afterTaskPick(b, pt){
 }
 // механика сама сняла свою точку — её задача кончилась (следующая ставится без ожидания)
 function clearPostDo(b){ b._task = null; if(typeof teamReleasePosition === "function") teamReleasePosition(b); if(b._detour && b.post && taskTagB(b.post.tag) === b._detour.tb) taskSetDetour(b, null); if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ movePath(b, [], "post", 0); } } }
+function clearPostSoft(b){
+  b._task = null;
+  if(typeof teamReleasePosition === "function") teamReleasePosition(b);
+  if(b._detour && b.post && taskTagB(b.post.tag) === b._detour.tb) taskSetDetour(b, null);
+  if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ movePath(b, [], "post", 0); } }
+}
+function taskYieldSoft(b, keepWhy){
+  var prevPost = b.post, prevDetour = b._detour;
+  b._task = null;
+  if(prevDetour && prevPost && taskTagB(prevPost.tag) === prevDetour.tb) taskSetDetour(b, null);
+  if(keepWhy) taskKeep(b, 0, keepWhy);
+}
+function taskYieldRevert(b, prevTask, prevPost, prevRepos, prevDetour){
+  b._task = prevTask;
+  b.post = prevPost;
+  taskKeep(b, prevRepos || 0, "yield-revert");
+  taskSetDetour(b, prevDetour);
+}
 // (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
 function clearPost(b){
+  if(typeof intentReleaseTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentReleaseTask(b, "clearPost");
+  }
   var wasTag = b && b.post ? b.post.tag : null;
   if(wasTag) dlog(b, "место", "снята задача «" + wasTag + "»");
   var out = clearPostDo.apply(this, arguments);
@@ -732,20 +771,18 @@ function clearPost(b){
 // (Блок 7.2, AUD-010) атомарная уступка/замена текущей задачи без вызова clearPost -> setPost и без двойной записи в DLOG.decTask
 function taskYieldAndSet(b, pt, look, hold, tag, opts){
   opts = opts || {};
+  if(typeof intentProposeTask === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentProposeTask(b, pt, look, hold, tag, Object.assign({}, opts, { yield: true }));
+  }
   if(!b) return {ok: false, why: "нет бота", lv: taskLevel(tag)};
   var prevTag = (b._task && b._task.tag) || (b.post && b.post.tag) || null;
   var allowYield = !opts.expectedTags || !prevTag || opts.expectedTags.indexOf(prevTag) >= 0;
   if(!allowYield) return setPost(b, pt, look, hold, tag, opts.spreadIdx);
-  var prevTask = b._task, prevPost = b.post, prevRepos = b._reposUntil, prevDetour = b._detour;
-  b._task = null;
-  if(prevDetour && prevPost && taskTagB(prevPost.tag) === prevDetour.tb) taskSetDetour(b, null);
-  if(opts.resetKeep) taskKeep(b, 0, "yield:" + String(tag));
+  var prevTask = b._task, prevPost = b.post, prevRepos = typeof intentConstraintUntil === "function" ? intentConstraintUntil(b, "reposHold") : 0, prevDetour = b._detour;
+  taskYieldSoft(b, opts.resetKeep ? ("yield:" + String(tag)) : null);
   var R = setPost(b, pt, look, hold, tag, opts.spreadIdx);
   if(!R || !R.ok){
-    b._task = prevTask;
-    b.post = prevPost;
-    taskKeep(b, prevRepos || 0, "yield-revert");
-    taskSetDetour(b, prevDetour);
+    taskYieldRevert(b, prevTask, prevPost, prevRepos, prevDetour);
     if(opts.fallbackClear) clearPost(b);
   }
   return R;
@@ -755,7 +792,7 @@ function taskYieldAndSet(b, pt, look, hold, tag, opts){
 // ослеплён — присесть), сброс раунда placeResetPost / placeResetTask (round). Причина стойки — b._stanceWhy.
 function placeStance(b, c, why){ b.crouching = c; b._stanceWhy = why; }
 function placeResetPost(b){ b.post = null; }
-function placeResetTask(b){ b._task = null; taskSetProbeLock(b, 0); taskSetFillLock(b, null); taskSetDetour(b, null); }
+function placeResetTask(b){ b._task = null; if(typeof intentConstraintClear === "function") intentConstraintClear(b, "reposHold"); taskSetProbeLock(b, 0); taskSetFillLock(b, null); taskSetDetour(b, null); }
 function postArrivalFloorMatches(targetZ, botZ){
   return navSameFloorZ(targetZ, botZ, FLOOR_TIER_Z);
 }

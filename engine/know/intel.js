@@ -431,7 +431,7 @@ function intelDeath(victim, killer, side){
       swC.forEach(function(q){ var da = Math.abs(DM.wrapPi(DM.atan2(q.y-kp.y, q.x-kp.x)-aV));
         var sc = Math.min(da, 0.8) - DM.hypot(q.x-o.x, q.y-o.y)/1500; if(sc > sBest){ sBest = sc; sw = q; } });
       sw = sw || {x:victim.x, y:victim.y};
-      if(!setPostRenew(o, "call", sw, kp, true, "tradeR").ok) return;   // (v378) занят задачей важнее размена (бомба, сейв) — арбитр места
+      if(!intentProposeTask(o, sw, kp, true, "tradeR", { renew: true, renewWhy: "call" }).ok) return;   // (v378) занят задачей важнее размена (бомба, сейв) — арбитр места
       taskSetProbeLock(o, 0);
       tradeStart(o, {x:victim.x, y:victim.y}, kp);
       knowIntel(o, {x:kp.x, y:kp.y, z:kp.z, tick:tick, src:"call"}, "trade");
@@ -475,7 +475,7 @@ function intelDeath(victim, killer, side){
         .filter(function(q){ return DM.hypot(q.x-fc.x, q.y-fc.y) <= FILL_FUNC_R; })
         .sort(function(p, q){ return DM.hypot(p.x-fBest.x, p.y-fBest.y) - DM.hypot(q.x-fBest.x, q.y-fBest.y); }) : [];
       var fp = fpC[0] || (fl && pickSpots("fill"+fBest.id, fc, 1, {noCache:true, team: side, rMax:170, minGap:30, see:[fl]})[0]) || fc;
-      if(setPost(fBest, fp, fl, true, "fill").ok){ taskSetFillLock(fBest, {until: tick + 15*TICK_HZ, team: victim.team, pt: fp, ph: victim.team === "T" ? teamTac.T.phase : null});
+      if(intentProposeTask(fBest, fp, fl, true, "fill").ok){ taskSetFillLock(fBest, {until: tick + 15*TICK_HZ, team: victim.team, pt: fp, ph: victim.team === "T" ? teamTac.T.phase : null});
       voiceLog(victim.team, "fill"+victim.id, fBest.id, "закрываю "+calloutName(fc.x, fc.y).replace(/^на /, "")+" за "+victim.id); }
     }
   }
@@ -562,13 +562,22 @@ function intelCallLog(team, key, text, who, kind){
     else logEvent(text);
   } else logEvent(text);
 }
-// (17.11, перестройка, дубль 8) окно размена — одно место: «иду менять» (_tradeLock: до, где убили, kp) и «тревога после смерти своего»
-// (_tradeUntil); было — писали 110, 120, 180, 190, читали 150, 170 ×3, 270, 350, 500, 535 сами
-function tradeStart(o, at, kp){ simEvIn("tradeStart", arguments); o._tradeLock = {until: tick + Math.round(3.5*TICK_HZ), at: at, kp: kp}; o._tradeUntil = tick + Math.round(3.5*TICK_HZ); }
-function tradeAlertSet(b, ticks){ b._tradeUntil = tick + ticks; }
+// (17.11, перестройка, дубль 8 → Этап 8.0.2: перенос на единое ограничение "tradeHold" в INTENT_STATE.constraints)
+function tradeStart(o, at, kp){
+  simEvIn("tradeStart", arguments);
+  var u = tick + Math.round(3.5*TICK_HZ);
+  o._tradeLock = {until: u, at: at, kp: kp};
+  if(typeof intentConstraintSet === "function") intentConstraintSet(o, "tradeHold", u, { at: at ? { x: at.x, y: at.y } : null });
+}
+function tradeAlertSet(b, ticks){
+  if(typeof intentConstraintSet === "function") intentConstraintSet(b, "tradeHold", tick + ticks, { alert: true });
+}
 function tradeGoing(b){ return !!(b._tradeLock && b._tradeLock.until > tick); }
-function tradeAlert(b){ return tick < (b._tradeUntil || 0); }
-function tradeEnd(b, all){ b._tradeLock = null; if(all) b._tradeUntil = 0; }
+function tradeAlert(b){ return typeof intentConstraintHas === "function" ? intentConstraintHas(b, "tradeHold") : false; }
+function tradeEnd(b, all){
+  b._tradeLock = null;
+  if(all && typeof intentConstraintClear === "function") intentConstraintClear(b, "tradeHold");
+}
 // (17.11, перестройка — модули) хранилища знания команды сбрасывают / подменяют только через свой файл: индекс зон (редактор зон 560),
 // кэш «зоны по названию» (reach, lineup-editor), память раунда RMEM (память матча 130). Импорт модуля — только для чтения
 function zoneIndexReset(){ ZIDX = null; }

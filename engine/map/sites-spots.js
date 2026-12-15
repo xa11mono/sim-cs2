@@ -619,8 +619,8 @@ function groupPost(members, center, look, tag, o){
   if(!members.length) return 0;
   var spots = pickSpots(tag, center, members.length, o), okCnt = 0;
   members.forEach(function(b, i){
-    var r = setPost(b, spots[i], look, true, tag);
-    if(!r.ok && r.why === "нет пути" && (spots[i].x !== center.x || spots[i].y !== center.y)) r = setPost(b, center, look, true, tag);
+    var r = intentProposeTask(b, spots[i], look, true, tag);
+    if(!r.ok && r.why === "нет пути" && (spots[i].x !== center.x || spots[i].y !== center.y)) r = intentProposeTask(b, center, look, true, tag);
     if(r.ok) okCnt++;
   });
   return okCnt;

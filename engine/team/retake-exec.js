@@ -16,8 +16,8 @@ function retakePost(b, cts){
       bestS = firstKey ? (SITES[firstKey].plant || SITES[firstKey]) : null;
     }
     if(bestS){
-      var rFb = setPost(b, bestS, bestS, true, "retake");
-      if(!rFb.ok && rFb.why === "нет пути" && b.post && b.post.tag === "retake") clearPost(b);
+      var rFb = intentProposeTask(b, bestS, bestS, true, "retake");
+      if(!rFb.ok && rFb.why === "нет пути" && b.post && b.post.tag === "retake") intentReleaseTask(b);
     }
     return;
   }
@@ -38,7 +38,7 @@ function retakePost(b, cts){
         var bwb = null; cts.forEach(function(o){ if(o.alive && (!bwb || dBp(o) > dBp(bwb))) bwb = o; });
         var nbw = bwb ? bwb.id : "-";
         if(nbw !== R.backWatch){ R.backWatch = nbw; if(bwb) voiceLog("CT", "back"+bwb.id+"@"+roundNum, bwb.id, "смотрю спину"); } }
-      if(R.backWatch === b.id){ var rBw = setPost(b, a, GEO.rotator, true, gTag(b, R), 0); if(!rBw.ok && rBw.why === "нет пути") R.backWatch = "-"; return; }
+      if(R.backWatch === b.id){ var rBw = intentProposeTask(b, a, GEO.rotator, true, gTag(b, R), 0); if(!rBw.ok && rBw.why === "нет пути") R.backWatch = "-"; return; }
     }
     // (док 6) уже ближе к бомбе, чем своя точка сбора, — назад на сбор не идёт: ждёт своих там, где стоит
     // (v560, В102, м1794418230042 р11 93,7 с CT1: точка сбора менялась каждые 0,1–0,3 с — бот в 484 от бомбы, его точка в 480: «ближе / дальше»
@@ -48,15 +48,15 @@ function retakePost(b, cts){
       var ptsBp = pathPts(a.x, a.y, bp.x, bp.y, a.z != null ? a.z : bp.z, bp.z);
       if(ptsBp.length && pathLenTo(b, bp.x, bp.y, bp.z) < polyLen(ptsBp)) WS[b.id] = {x:b.baseX, y:b.baseY, z:b.z};
     }
-    if(WS[b.id]){ var rWs = setPost(b, WS[b.id], bp, true, gTag(b, R), 0); if(!rWs.ok && rWs.why === "нет пути") delete WS[b.id]; return; }
-    var rAp = setPost(b, a, bp, true, gTag(b, R), 0);
+    if(WS[b.id]){ var rWs = intentProposeTask(b, WS[b.id], bp, true, gTag(b, R), 0); if(!rWs.ok && rWs.why === "нет пути") delete WS[b.id]; return; }
+    var rAp = intentProposeTask(b, a, bp, true, gTag(b, R), 0);
     if(!rAp.ok && rAp.why === "нет пути") retakeClear(b, R, cts, a, bp);
     return;
   }
   if(b.retakeRole === "defuser"){
     // (v469, п.17 владельца 29.10: «чтобы искали дефузы — 10 секунд, но успевают добежать до кита и раздефузить») дефузер без кита: кит
     // своего убитого лежит рядом с дорогой — сначала за ним, если так снимет бомбу раньше (дефуз 5 с вместо 10) и успевает до взрыва
-    if(!b.kit){ var KT = retakeKitFor(b, bp); if(KT && setPost(b, {x:KT.x, y:KT.y, z:KT.z}, bp, true, "retakeKit").ok) return; }
+    if(!b.kit){ var KT = retakeKitFor(b, bp); if(KT && intentProposeTask(b, {x:KT.x, y:KT.y, z:KT.z}, bp, true, "retakeKit").ok) return; }
     // дефузер не тапает бомбу сразу на заходе (под пост-плант позиции T):
     // сначала первый входящий чистит, дефузер — за ним. Сразу — если время
     // поджимает, он один или первый уже на сайте/погиб
@@ -65,7 +65,7 @@ function retakePost(b, cts){
       var entB = R.entryId && R.entryId !== b.id && bots.filter(function(o){ return o.id === R.entryId && o.alive; })[0];
       if(!entB) return retakeClear(b, R, cts, a, bp);
       var dsp = pickSpots("retakeD"+bp.site+"_"+(R.assign[b.id]||0), bp, 1, {team: "CT", rMin:120, rMax:320, minGap:60, must:[bp], see:[a]})[0];
-      if(!setPost(b, dsp || a, bp, true, "retakeCover").ok && dsp){ if(!setPost(b, a, bp, true, "retakeCover").ok) return retakeClear(b, R, cts, a, bp); }
+      if(!intentProposeTask(b, dsp || a, bp, true, "retakeCover").ok && dsp){ if(!intentProposeTask(b, a, bp, true, "retakeCover").ok) return retakeClear(b, R, cts, a, bp); }
       return;
     }
     if(!bp.exact){
@@ -79,11 +79,11 @@ function retakePost(b, cts){
           if(ddChk < bestChkD){ bestChkD = ddChk; checkPt = pPts[pi]; }
         }
       }
-      var rChk = setPost(b, checkPt, checkPt, true, "retake");
+      var rChk = intentProposeTask(b, checkPt, checkPt, true, "retake");
       if(!rChk.ok && rChk.why === "нет пути") retakeClear(b, R, cts, a, bp);
       return;
     }
-    var rDf = setPost(b, bp, null, true, "defuse");
+    var rDf = intentProposeTask(b, bp, null, true, "defuse");
     if(!rDf.ok && rDf.why === "нет пути") retakeClear(b, R, cts, a, bp);
     return;
   }
@@ -96,13 +96,13 @@ function retakePost(b, cts){
     }
     var dl = R.delay[R.assign[b.id]||0] || 0;
     if(tick - R.goTick < dl){
-      var rDl = setPost(b, a, bp, true, gTag(b, R), 0);
+      var rDl = intentProposeTask(b, a, bp, true, gTag(b, R), 0);
       if(!rDl.ok && rDl.why === "нет пути") R.goTick = Math.min(R.goTick, tick - dl);
       else return;
     }
   }
   if(R.entryId && R.entryId !== "-" && b.id !== R.entryId && tick - R.goTick < 0.5*TICK_HZ){
-    if(setPost(b, a, bp, true, gTag(b, R), 0).ok) return;
+    if(intentProposeTask(b, a, bp, true, gTag(b, R), 0).ok) return;
   }
   retakeClear(b, R, cts, a, bp);
 }
@@ -196,8 +196,8 @@ function retakeClear(b, R, cts, a, bp){
   }
   coverTargets.sort(function(p, q){ return (q.w || 0) - (p.w || 0); });
   var cLook = coverTargets.length ? coverTargets[oi % coverTargets.length] : bp;
-  var rCl = setPost(b, sp, cLook, true, (b.id === R.entryId) ? "retakeEntry" : "retake");
-  if(!rCl.ok && rCl.why === "нет пути" && spots[oi]){ var rCl2 = setPost(b, bp, cLook, true, (b.id === R.entryId) ? "retakeEntry" : "retake"); if(!rCl2.ok && rCl2.why === "нет пути" && b.post && (b.post.tag === "retake" || b.post.tag === "retakeEntry")) clearPost(b); }
+  var rCl = intentProposeTask(b, sp, cLook, true, (b.id === R.entryId) ? "retakeEntry" : "retake");
+  if(!rCl.ok && rCl.why === "нет пути" && spots[oi]){ var rCl2 = intentProposeTask(b, bp, cLook, true, (b.id === R.entryId) ? "retakeEntry" : "retake"); if(!rCl2.ok && rCl2.why === "нет пути" && b.post && (b.post.tag === "retake" || b.post.tag === "retakeEntry")) intentReleaseTask(b); }
 }
 function retakeDefGo(b, R, cts){
   if(aliveCount("T") === 0) return true;

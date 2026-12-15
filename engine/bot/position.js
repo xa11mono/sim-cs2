@@ -420,7 +420,7 @@ function ppProGroup(members, bp, site, tag){
   }
   ppCheckStep(members, bp);
   members.forEach(function(b){ var A = b._ppPro; if(!A || A.key !== key){ return; }
-    var C = b._ppChk; if(C && tick - C.t0 < PP_CHK_DUR*TICK_HZ){ if(setPost(b, C.pt, C.look, true, tag).ok && b.post && b.post.tag === tag){ b.post.ppAlt = 1; taskSetSetupLook(b.post, 1); b.post.lookMoving = 1; } return; }   // (этап B, М3) только свой пост
+    var C = b._ppChk; if(C && tick - C.t0 < PP_CHK_DUR*TICK_HZ){ if(intentProposeTask(b, C.pt, C.look, true, tag).ok && b.post && b.post.tag === tag){ b.post.ppAlt = 1; taskSetSetupLook(b.post, 1); b.post.lookMoving = 1; } return; }   // (этап B, М3) только свой пост
     var s = Z.spots[A.i], sz = navOnlyZ(s.x, s.y);
     var pickLookPt = function(ang){
       for(var dl of [PP_LOOK_D, 220, 160, 110, 75]){
@@ -431,7 +431,7 @@ function ppProGroup(members, bp, site, tag){
     };
     var lkA = (s.look && s.look[0] ? s.look[0][0] : DM.atan2(bp.y-s.y, bp.x-s.x));
     var ppLook = pickLookPt(lkA) || (s.look && s.look[1] ? pickLookPt(s.look[1][0]) : null) || pickLookPt(DM.atan2(bp.y-s.y, bp.x-s.x)) || {x: s.x + DM.cos(lkA)*PP_LOOK_D, y: s.y + DM.sin(lkA)*PP_LOOK_D};
-    if(setPost(b, {x: s.x, y: s.y, z: s.z != null ? s.z : sz, pro: 1}, ppLook, true, tag).ok && b.post && b.post.tag === tag){
+    if(intentProposeTask(b, {x: s.x, y: s.y, z: s.z != null ? s.z : sz, pro: 1}, ppLook, true, tag).ok && b.post && b.post.tag === tag){
       b.post.ppAlt = 1;
       if(!A.logged){ A.logged = true; voiceLog("T", "pppro"+b.id+"_"+roundNum, b.id, "после планта встаю " + calloutName(s.x, s.y).replace(/^на /,"")); }
     }
@@ -465,7 +465,7 @@ function holdGroup(members, T, tag){
     }
     var candH = newH || (same ? H : null);
     if(candH && candH.key === T.key){
-      if(setPost(b, candH.pt, candH.look, true, tag).ok){
+      if(intentProposeTask(b, candH.pt, candH.look, true, tag).ok){
         b._hTask = candH;
         if(moved && T.voice) T.voice(b, {pt:candH.pt, main:candH.see});
         chosen.push({pt:candH.pt, see:candH.see});
