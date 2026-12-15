@@ -310,8 +310,10 @@ function smokeEdgeTick(){
       }
       // ждёт у дыма, за ним враг — HE в дым: и урон, и дыра, через которую видно
       if(b.nades && b.nades.he > 0 && !b.nadeTask && !W.heDone && tick - W.start > 20){
-        if(intentProposeNade(b, "he", {x:W.S.x, y:W.S.y}, "HE в смок — разогнать", {now:true}).ok){ W.heDone = true;   // (этап B, М4) только принятый заказ
-          voiceLog(b.team, "hesm"+b.id, b.id, "кидаю HE в смок — разгоню и посмотрю"); }
+        if(intentProposeNade(b, "he", {x:W.S.x, y:W.S.y}, "HE в смок — разогнать", {
+          now: true,
+          acceptAction: { smokeWaitHe: true, voice: { key: "hesm"+b.id, senderId: b.id, txt: "кидаю HE в смок — разгоню и посмотрю" } }
+        }).ok) ;   // (этап B, М4) только принятый заказ
       }
       // (v378) задача важнее ожидания (арбитр места) — ожидание снимается: бот идёт по той задаче, а не «пушит срочно»
       if(!intentProposeTask(b, W.edge, {x:W.S.x, y:W.S.y}, true, "smokeWait", { rejectAction: { kind: "smokeWaitReject", logTxt: b.id + ": ожидание у смока снято — задача важнее" } }).ok){ b._smokeWait = null; logEvent(b.id+": ожидание у смока снято — задача важнее"); }

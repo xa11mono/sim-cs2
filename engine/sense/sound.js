@@ -218,8 +218,10 @@ function awpSmokeTick(){
       if(!th) continue;
       var sp = {x: ap.x + (th.post.x-ap.x)*0.35, y: ap.y + (th.post.y-ap.y)*0.35};
       if(DM.hypot(sp.x-th.x, sp.y-th.y) > NADE_THROW_RANGE*1.1 || smokeCovered(sp.x, sp.y, th.team)) continue;
-      if(intentProposeNade(th, "smoke", sp, "смок на AWP "+eid, {now:true}).ok){ awpSmokeCd[team] = tick + 15*TICK_HZ;
-        voiceLog(team, "awps"+eid, th.id, "AWP "+calloutName(ap.x, ap.y)+" — даю смок на его линию"); return; }
+      if(intentProposeNade(th, "smoke", sp, "смок на AWP "+eid, {
+        now: true,
+        acceptAction: { awpSmokeCd: tick + 15*TICK_HZ, voice: { key: "awps"+eid, senderId: th.id, txt: "AWP "+calloutName(ap.x, ap.y)+" — даю смок на его линию" } }
+      }).ok) return;
     }
   });
 }

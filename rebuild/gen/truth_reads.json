@@ -161,7 +161,7 @@
   {
    "file": "smoke-react.js",
    "fn": "smokeShiftOnDetonate",
-   "line": 241,
+   "line": 244,
    "props": [
     "lookTarget",
     "post",
@@ -234,7 +234,7 @@
   {
    "file": "exec-sync.js",
    "fn": "fireSmokeTick",
-   "line": 933,
+   "line": 949,
    "props": [
     "baseX",
     "baseY",
@@ -328,7 +328,7 @@
   {
    "file": "decide.js",
    "fn": "nadeBrains",
-   "line": 82,
+   "line": 86,
    "props": [
     "nadeTask",
     "nades",
@@ -342,7 +342,7 @@
   {
    "file": "decide.js",
    "fn": "nadeBrains",
-   "line": 83,
+   "line": 87,
    "props": [
     "nadeTask",
     "nades",
@@ -392,7 +392,7 @@
   {
    "file": "fight-state.js",
    "fn": "decideActionR",
-   "line": 95,
+   "line": 100,
    "props": [
     "x",
     "y",
@@ -659,7 +659,7 @@
   {
    "file": "exec-sync.js",
    "fn": "smokeLineTick",
-   "line": 907,
+   "line": 923,
    "props": [
     "bomb.carrier"
    ],
@@ -699,7 +699,7 @@
   {
    "file": "self.js",
    "fn": "nadeReact",
-   "line": 288,
+   "line": 295,
    "props": [
     "bomb.carrier"
    ],
@@ -709,7 +709,7 @@
   {
    "file": "decide.js",
    "fn": "nadeBrains",
-   "line": 133,
+   "line": 143,
    "props": [
     "bomb.carrier,site,x,y"
    ],
@@ -799,7 +799,7 @@
   {
    "file": "fight-state.js",
    "fn": "decideActionR",
-   "line": 69,
+   "line": 74,
    "props": [
     "bomb.carrier"
    ],
@@ -809,7 +809,7 @@
   {
    "file": "engagements.js",
    "fn": "engDecide",
-   "line": 190,
+   "line": 192,
    "props": [
     "bomb.carrier"
    ],
@@ -889,7 +889,7 @@
   {
    "file": "throw-checks.js",
    "fn": "nadeOwnerOk",
-   "line": 327,
+   "line": 408,
    "props": [
     "teamBot.post"
    ],

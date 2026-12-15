@@ -1,4 +1,4 @@
-// [хозяева: afterKillMove, decideAction, decideActionR, fightHoldOffDo, fightResetDo, fightStateDo, findCover] (v525, «одно решение — одно место», №4 шаг 1) режим боя бота (state: patrol / hold / engage / retreat) пишется только здесь; причина —
+// [хозяева: afterKillMove, decideAction, decideActionR, fightHoldOffDo, fightHoldSetDo, fightResetDo, fightStateDo, findCover] (v525, «одно решение — одно место», №4 шаг 1) режим боя бота (state: patrol / hold / engage / retreat) пишется только здесь; причина —
 // b._stateWhy (подпись на экране, запись матча). Решают по-прежнему разные механики (оценка decideAction, «врага не видно», после фрага,
 // нож) — они зовут эту функцию, а не пишут поле сами. Перестрелку (_fc) снаружи снимает только fcEnd (fight)
 function fightStateDo(b, next, why){ b.state = next; b._stateWhy = why; b._stateWhyT = tick; }
@@ -6,6 +6,11 @@ function fightStateDo(b, next, why){ b.state = next; b._stateWhy = why; b._state
 // файлы боя 470–510; остальные — через интерфейс: intentReleaseFight(b, "reset" / "holdOff", why), intentProposeFight(b, next, why).
 function fightResetDo(b){ b.state = "patrol"; b.holding = false; }
 function fightHoldOffDo(b, why){ b.holding = false; b._holdWhy = why; }
+function fightHoldSetDo(b, holdingVal, holdSinceVal){
+  if(!b) return;
+  b.holding = !!holdingVal;
+  if(holdSinceVal !== undefined && typeof engagementSetHoldSinceTick === "function") engagementSetHoldSinceTick(b, holdSinceVal);
+}
 // (Р3.2, канал «бой», шаг 2) ответ оценки режима боя с причинами: RS — сработавшие поправки оценок (в порядке вычисления; арифметика прежняя);
 // decideAction — прежний ответ «режим» для старых вызовов
 function decideAction(bot, nearestDist, alliesNear, enemiesSeen){ return decideActionR(bot, nearestDist, alliesNear, enemiesSeen).state; }
@@ -181,7 +186,7 @@ function decideActionR(bot, nearestDist, alliesNear, enemiesSeen){ var RS = [];
 // сход с позиции после фрага: цель мертва — "смотрю на угол, где только что
 // видел врага" (hold по lastIntel) держал бота на месте ещё ~3с, и новый пост
 // не срабатывал. Снимаем бой-удержание, чтобы он реально ушёл.
-function leaveHold(b){ intentProposeFight(b, "patrol", "после фрага — ухожу с угла"); b.holding = false; placeStance(b, false, "leave-hold"); engagementSetDecisionTick(b, tick); }
+function leaveHold(b){ intentProposeFight(b, "patrol", "после фрага — ухожу с угла", { acceptAction: { kind: "leaveHoldAccept", tick: tick } }); }
 // (v156) решение после фрага — только по тому, что команда знает (ЛИП ≤5с),
 // а не по настоящим позициям врагов
 function postKillDecide(sh, tg, vp, here){

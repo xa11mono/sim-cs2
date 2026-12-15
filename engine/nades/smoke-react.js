@@ -1,4 +1,4 @@
-// [хозяева: smokeEnemyPossible, smokeSpamTick] =====================================================================
+// [хозяева: smokeEnemyPossible, smokeMarkHeDone, smokeSpamTick] =====================================================================
 // (v150) РЕАКЦИЯ НА СМОКИ ПО ДЕМКАМ. По 12 про-матчам (1 884 смока):
 //  • в 20% смоков противник стреляет сквозь дым, ~3–4 очереди на такой смок;
 //  • 13% смоков разгоняют HE;
@@ -230,7 +230,10 @@ function smokeHeTick(){
       var d = DM.hypot(s.x-b.x, s.y-b.y); if(d < 200 || d > NADE_THROW_RANGE || !hasLOS(b.x, b.y, s.x, s.y, b.z)) return;
       var ev = smkEvidence(b, s); if(!ev || ev.kind === "entry") return;
       if(b.nades && b.nades.he > 0){
-        if(intentProposeNade(b, "he", {x:s.x, y:s.y}, "HE в смок — разогнать", {now:true}).ok){ D[foe] = true; voiceLog(b.team, "hesmk"+k, b.id, "кидаю HE в смок "+calloutName(s.x, s.y)); }
+        if(intentProposeNade(b, "he", {x:s.x, y:s.y}, "HE в смок — разогнать", {
+          now: true,
+          acceptAction: { smokeHeKey: k, voice: { key: "hesmk"+k, senderId: b.id, txt: "кидаю HE в смок "+calloutName(s.x, s.y) } }
+        }).ok) { /* committed on phase end */ }
       } else if(!ask) ask = b;
     });
     if(!D[foe] && ask && nadeAskFlash(ask, {x:s.x, y:s.y}, "HE в смок "+calloutName(s.x, s.y)+" — разогнать", "he")) D[foe] = true;
@@ -320,4 +323,16 @@ function wallbangTick(){
   });
 }
 function smokeReactRoundReset(b){ if(b) b._spam = null; WB_CD = {}; }
+function smokeMarkHeDone(sKey, foe){
+  if(!sKey || !foe || typeof smokes === "undefined") return false;
+  for(var i = 0; i < smokes.length; i++){
+    var sObj = smokes[i];
+    if(sObj && typeof smkKey === "function" && smkKey(sObj) === sKey){
+      var dObj = sObj._heDone || (sObj._heDone = {});
+      dObj[foe] = true;
+      return true;
+    }
+  }
+  return false;
+}
 

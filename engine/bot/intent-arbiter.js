@@ -206,6 +206,16 @@ function intentMake(spec){
     if(spec.payload.pt && typeof spec.payload.pt.x === "number"){
       kp.push(Math.round(spec.payload.pt.x) + "," + Math.round(spec.payload.pt.y));
     }
+    if(spec.payload.target && typeof spec.payload.target.x === "number"){
+      kp.push(Math.round(spec.payload.target.x) + "," + Math.round(spec.payload.target.y));
+    }
+    if(spec.payload.exu != null) kp.push("exu:" + String(spec.payload.exu));
+    if(spec.payload.luId != null) kp.push("lu:" + String(spec.payload.luId));
+    if(spec.payload.bkey != null) kp.push("bk:" + String(spec.payload.bkey));
+    if(ch === "move"){
+      kp.push("n:" + (Array.isArray(spec.payload.pts) ? spec.payload.pts.length : 0));
+      if(spec.payload.why != null) kp.push(String(spec.payload.why));
+    }
     if(spec.payload.comboId != null) kp.push(String(spec.payload.comboId));
     if(kp.length) keyPart = "|" + kp.join(":");
   }
@@ -694,11 +704,13 @@ function intentBeginPhase(phaseTag){
   st.proposals = {};
   st.batch = {
     active: true,
+    collectingMoves: false,
     phase: String(phaseTag || "phase"),
     tick: tNow,
     round: rNow,
     releases: {},
     routeDrops: {},
+    nadeCancels: {},
     lastResolve: {}
   };
   return st.batch;
@@ -904,12 +916,331 @@ function _intentCommitTaskBot(bid, st, rNow, tNow){
   _intentExecTaskAccept(b, W);
 }
 
+function _intentMovePriority(why){
+  var w = String(why || "");
+  if(w === "bomb" || w === "climb-done" || w === "climb-blocked" || w === "climb-missed" ||
+     w === "physical-step-up" || w === "physical-detour" || w === "nav-snap" ||
+     w === "sandbox" || w === "reset" || w === "roam-routes") return 10;
+  if(w === "fight" || w === "fire-exit" || w === "blind") return 9;
+  if(w === "fire-repath" || w === "route-blocked" || w === "fall-repath" || w === "floor-change" ||
+     w === "path-head-drop" || w === "progress-timeout" || w === "nav-rebuild" || w === "огонь погас — путь короче") return 8;
+  if(w === "post") return 7;
+  if(w === "drop-repath") return 6;
+  if(w === "roam" || w === "patrol") return 4;
+  return 5;
+}
+
+function _intentSerializeLuL(luL){
+  if(!luL || typeof luL !== "object") return null;
+  return {
+    id: luL.id,
+    naiId: luL.naiId || null,
+    type: luL.type,
+    team: luL.team,
+    grp: luL.grp || null,
+    pro: !!luL.pro,
+    trigger: luL.trigger || null,
+    site: luL.site || null,
+    name: luL.name || null,
+    posTolPx: luL.posTolPx || null,
+    from: luL.from ? { x: luL.from.x, y: luL.from.y, z: luL.from.z != null ? luL.from.z : null } : null,
+    to: luL.to ? { x: luL.to.x, y: luL.to.y, z: luL.to.z != null ? luL.to.z : null } : null,
+    aim: luL.aim ? { yaw: luL.aim.yaw, pitch: luL.aim.pitch, duck: !!luL.aim.duck } : null
+  };
+}
+
+function _intentSerializeNadeOpts(o){
+  if(!o || typeof o !== "object") return {};
+  return {
+    now: !!o.now,
+    here: !!o.here,
+    lineup: !!o.lineup,
+    from: o.from ? { x: o.from.x, y: o.from.y, z: o.from.z != null ? o.from.z : null } : null,
+    until: o.until != null ? o.until : undefined,
+    notBefore: o.notBefore != null ? o.notBefore : 0,
+    lob: o.lob,
+    range: o.range,
+    exec: !!o.exec,
+    npm: o.npm || undefined,
+    eid: o.eid || null,
+    forC: o.forC ? { by: o.forC.by, cid: o.forC.cid, tag: o.forC.tag } : null,
+    bkey: o.bkey || null,
+    comboId: o.comboId || null,
+    site: o.site || null,
+    naiRunup: o.naiRunup || null,
+    luL: _intentSerializeLuL(o.luL),
+    luId: o.luId || null,
+    posTolPx: o.posTolPx || null,
+    aimYaw: o.aimYaw != null ? o.aimYaw : null,
+    aimPitch: o.aimPitch != null ? o.aimPitch : null,
+    aimDuck: !!o.aimDuck,
+    exu: o.exu != null ? o.exu : null,
+    exuSlot: o.exuSlot != null ? o.exuSlot : null,
+    peekFor: o.peekFor || null,
+    throwVoice: o.throwVoice ? { key: o.throwVoice.key, text: o.throwVoice.text } : null,
+    planEpoch: o.planEpoch != null ? o.planEpoch : undefined,
+    plannedAt: o.plannedAt != null ? o.plannedAt : undefined,
+    boughtAt: o.boughtAt != null ? o.boughtAt : undefined,
+    _altTries: o._altTries || 0,
+    _triedLuIds: Array.isArray(o._triedLuIds) ? o._triedLuIds.slice() : null,
+    origLuId: o.origLuId || null,
+    goal: o.goal || undefined,
+    source: o.source || undefined,
+    tag: o.tag || undefined,
+    luZ: o.luZ !== undefined ? o.luZ : undefined,
+    allowQueue: !!o.allowQueue,
+    maxQueue: o.maxQueue,
+    preempt: !!o.preempt,
+    replaceCurrent: !!o.replaceCurrent,
+    skipSelfWhy: !!o.skipSelfWhy,
+    skipTaskCheck: !!o.skipTaskCheck,
+    skipPlanOwner: !!o.skipPlanOwner,
+    skipRouteCheck: !!o.skipRouteCheck,
+    allowBehind: !!o.allowBehind,
+    skipDupCheck: !!o.skipDupCheck
+  };
+}
+
+function _intentExecNadeAccept(b, prop, res){
+  var pl = prop && prop.payload;
+  var actObj = pl && pl.acceptAction;
+  if(!actObj || !b) return;
+  if(actObj.nadeFlags && typeof nadeFlags !== "undefined" && nadeFlags){
+    for(var fk in actObj.nadeFlags){
+      if(Object.prototype.hasOwnProperty.call(actObj.nadeFlags, fk)) nadeFlags[fk] = actObj.nadeFlags[fk];
+    }
+  }
+  if(actObj.proGroup && actObj.proGroup.grp && typeof PRO_GROUPS !== "undefined" && PRO_GROUPS[actObj.proGroup.grp]){
+    PRO_GROUPS[actObj.proGroup.grp].forEach(function(px){
+      if(px && px.id !== actObj.proGroup.lid && typeof nadeFlags !== "undefined" && nadeFlags) nadeFlags["lu" + px.id] = true;
+    });
+  }
+  if(actObj.nadeCd != null) b._nadeCd = actObj.nadeCd;
+  if(actObj.dumpVoice != null) b._dumpVoice = actObj.dumpVoice;
+  if(actObj.ppFlash){
+    b._ppFlashR = actObj.ppFlash.round;
+    if(typeof intentConstraintSet === "function") intentConstraintSet(b, "prePeekWait", actObj.ppFlash.until, { why: "flash" });
+    b._ppMate = null;
+  }
+  if(actObj.ppV != null) b._ppV = actObj.ppV;
+  if(actObj.hurtEid && typeof teamIntel !== "undefined" && teamIntel[b.team] && teamIntel[b.team].hurt && teamIntel[b.team].hurt[actObj.hurtEid]){
+    if(typeof nadeSetHeDone === "function") nadeSetHeDone(teamIntel[b.team].hurt[actObj.hurtEid], true);
+  }
+  if(actObj.awpSmokeCd != null && typeof awpSmokeCd !== "undefined" && awpSmokeCd) awpSmokeCd[b.team] = actObj.awpSmokeCd;
+  if(actObj.nadeReactCd != null && typeof nadeReactCd !== "undefined" && nadeReactCd) nadeReactCd[b.team] = actObj.nadeReactCd;
+  if(actObj.smokeHeKey && typeof smokeMarkHeDone === "function") smokeMarkHeDone(actObj.smokeHeKey, b.team);
+  if(actObj.smokeWaitHe){
+    var swObj = b._smokeWait;
+    if(swObj) swObj.heDone = true;
+  }
+  if(actObj.lurkUtil && typeof lurkSetProbeUtil === "function"){
+    var pbTarget = actObj.lurkUtil.pbId ? _intentBotById(actObj.lurkUtil.pbId) : b;
+    if(pbTarget) lurkSetProbeUtil(pbTarget, actObj.lurkUtil.util);
+  }
+  if(actObj.popDone && typeof teamTac !== "undefined" && teamTac[b.team]){
+    teamTac[b.team]._popDone = true;
+    if(Array.isArray(actObj.waitPopIds) && typeof moveWaitPop === "function"){
+      for(var wi = 0; wi < actObj.waitPopIds.length; wi++){
+        var wb = _intentBotById(actObj.waitPopIds[wi]);
+        if(wb) moveWaitPop(wb, actObj.waitPopUntil, actObj.waitPopKey, "trade");
+      }
+    }
+  }
+  if(actObj.kind === "exuReassignAccept" && typeof exuCommitReassign === "function"){
+    exuCommitReassign(actObj.itemId, actObj);
+  }
+  if(actObj.voice && typeof voiceLog === "function"){
+    voiceLog(b.team, actObj.voice.key, actObj.voice.senderId || b.id, actObj.voice.txt);
+  }
+  if(actObj.dlogTxt && typeof dlog === "function") dlog(b, actObj.dlogCh || "граната", actObj.dlogTxt);
+  if(actObj.dlogTeamTxt && typeof dlogTeam === "function" && typeof DLOG !== "undefined" && DLOG && DLOG.on){
+    dlogTeam(b.team, "гранаты", actObj.dlogTeamTxt);
+  }
+  if(actObj.logTxt && typeof logEvent === "function"){
+    var lt = actObj.logQueuedTxt && res && res.queued ? actObj.logQueuedTxt : actObj.logTxt;
+    logEvent(lt);
+  }
+}
+
+function _intentExecNadeReject(b, rejAct, why){
+  if(!rejAct || !b) return;
+  if(rejAct.kind === "nadeCdReject"){
+    b._nadeCd = rejAct.until;
+  }
+}
+
+function _intentCommitNadeBot(bid, st, rNow, tNow){
+  var b = _intentBotById(bid);
+  var batchObj = st.batch;
+  var as = st.activeStats || (st.activeStats = {});
+  var can = batchObj.nadeCancels ? batchObj.nadeCancels[bid] : null;
+  var raw = (st.proposals[bid] && st.proposals[bid].nade) ? st.proposals[bid].nade.slice() : [];
+  if(st.proposals[bid] && st.proposals[bid].nade) delete st.proposals[bid].nade;
+  if(!b) return;
+  if(can){
+    if(st.committed && st.committed[bid] && st.committed[bid].nade) st.committed[bid].nade = null;
+    if(typeof nadeCancelDo === "function") nadeCancelDo(b, can.why);
+  }
+  if(!raw.length) return;
+
+  var eligible = [], blocked = [];
+  for(var i = 0; i < raw.length; i++){
+    var propObj = raw[i];
+    var pl = propObj.payload || {};
+    var taskBusy = !!(b.planting || (b.post && typeof taskProp === "function" && taskProp(b.post.tag, "noNadeTask")));
+    if(taskBusy){
+      blocked.push({ proposal: propObj, why: "compat_blocked:noNadeTask" });
+      continue;
+    }
+    var ev = typeof nadeEvalCandidate === "function"
+      ? nadeEvalCandidate(b, pl.type, pl.target, pl.why, pl.opts)
+      : { ok: true };
+    if(!ev.ok){
+      blocked.push({ proposal: propObj, why: ev.why });
+      continue;
+    }
+    eligible.push(propObj);
+  }
+
+  var res = eligible.length
+    ? intentResolveChannel(bid, "nade", { proposals: eligible, tick: tNow, round: rNow })
+    : { ok: false, why: "all_blocked", winner: null, rejected: [] };
+  if(blocked.length) res.rejected = (res.rejected || []).concat(blocked);
+  if(res.rejected && res.rejected.length > 1){
+    res.rejected.sort(function(a, c){
+      var ia = (a.proposal && a.proposal.id) || "", ic = (c.proposal && c.proposal.id) || "";
+      return ia < ic ? -1 : (ia > ic ? 1 : 0);
+    });
+  }
+  batchObj.lastResolve[bid] = batchObj.lastResolve[bid] || {};
+  batchObj.lastResolve[bid].nade = {
+    winner: res.winner ? { id: res.winner.id, kind: res.winner.kind, priority: res.winner.priority, source: res.winner.source } : null,
+    rejected: (res.rejected || []).map(function(x){ return { id: x.proposal && x.proposal.id, kind: x.proposal && x.proposal.kind, why: x.why }; })
+  };
+
+  var W = res.winner;
+  var wOk = false;
+  if(res.ok && W){
+    var wpl = W.payload || {};
+    var R = typeof assignNadeDo === "function" ? assignNadeDo(b, wpl.type, wpl.target, wpl.why, wpl.opts) : { ok: false, why: "no_assignNadeDo" };
+    wOk = !!(R && R.ok);
+    if(wOk){
+      as.nadeCommitted = (as.nadeCommitted || 0) + 1;
+      st.committed[bid] = st.committed[bid] || {};
+      st.committed[bid].nade = { id: W.id, kind: String(wpl.type), priority: W.priority, tick: tNow, source: W.source };
+      _intentExecNadeAccept(b, W, R);
+    } else {
+      as.nadeRejected = (as.nadeRejected || 0) + 1;
+      _intentExecNadeReject(b, W.rejectAction, R && R.why);
+    }
+    if(typeof dlog === "function"){
+      dlog(b, "граната", (wOk ? "заказ " : "отказ в заказе ") + wpl.type + " — " + (wpl.why || "") + (wOk ? "" : (b.nadeTask ? " (занят: " + b.nadeTask.type + " — " + b.nadeTask.why + ")" : "")));
+    }
+  }
+
+  // Детерминированное до-поставление в очередь для проигравших с allowQueue (в порядке priority/subScore/id)
+  if(res.rejected && res.rejected.length){
+    var qCands = [];
+    for(var ri = 0; ri < res.rejected.length; ri++){
+      var rej = res.rejected[ri];
+      if(!rej || !rej.proposal) continue;
+      if(wOk && rej.proposal.payload && rej.proposal.payload.allowQueue && String(rej.why || "").indexOf("outranked_by:") === 0){
+        qCands.push(rej.proposal);
+      } else {
+        as.nadeRejected = (as.nadeRejected || 0) + 1;
+        _intentExecNadeReject(b, rej.proposal.rejectAction, rej.why);
+      }
+    }
+    qCands.sort(_intentCompare);
+    for(var qi = 0; qi < qCands.length; qi++){
+      var qp = qCands[qi], qpl = qp.payload || {};
+      var qR = typeof assignNadeDo === "function" ? assignNadeDo(b, qpl.type, qpl.target, qpl.why, qpl.opts) : { ok: false, why: "no_assignNadeDo" };
+      if(qR && qR.ok){
+        as.nadeCommitted = (as.nadeCommitted || 0) + 1;
+        _intentExecNadeAccept(b, qp, qR);
+      } else {
+        as.nadeRejected = (as.nadeRejected || 0) + 1;
+        _intentExecNadeReject(b, qp.rejectAction, qR && qR.why);
+      }
+    }
+  }
+}
+
+function _intentExecFightAccept(b, prop){
+  var pl = prop && prop.payload;
+  var actObj = pl && pl.acceptAction;
+  if(!actObj || !b) return;
+  if(actObj.kind === "leaveHoldAccept"){
+    if(typeof fightHoldSetDo === "function") fightHoldSetDo(b, false);
+    if(typeof placeStance === "function") placeStance(b, false, "leave-hold");
+    if(typeof engagementSetDecisionTick === "function") engagementSetDecisionTick(b, actObj.tick != null ? actObj.tick : tick);
+  } else if(actObj.kind === "fightPatrolAccept"){
+    if(typeof fightHoldSetDo === "function") fightHoldSetDo(b, false);
+    if(actObj.forcedRetreat === false && typeof engagementSetForcedRetreat === "function") engagementSetForcedRetreat(b, false);
+    if(actObj.stateSince != null && typeof engagementSetStateSince === "function") engagementSetStateSince(b, actObj.stateSince);
+  } else if(actObj.kind === "fightHoldSync"){
+    if(typeof fightHoldSetDo === "function") fightHoldSetDo(b, actObj.hold, actObj.holdSince);
+  } else if(actObj.kind === "fightStateSince"){
+    if(typeof engagementSetStateSince === "function") engagementSetStateSince(b, actObj.tick != null ? actObj.tick : tick);
+  }
+}
+
+function _intentCommitFightBot(bid, st, rNow, tNow){
+  var b = _intentBotById(bid);
+  var batchObj = st.batch;
+  var raw = (st.proposals[bid] && st.proposals[bid].fight) ? st.proposals[bid].fight.slice() : [];
+  if(st.proposals[bid] && st.proposals[bid].fight) delete st.proposals[bid].fight;
+  if(!b || !raw.length) return;
+  var res = intentResolveChannel(bid, "fight", { proposals: raw, tick: tNow, round: rNow });
+  batchObj.lastResolve[bid] = batchObj.lastResolve[bid] || {};
+  batchObj.lastResolve[bid].fight = {
+    winner: res.winner ? { id: res.winner.id, kind: res.winner.kind, priority: res.winner.priority, source: res.winner.source } : null,
+    rejected: (res.rejected || []).map(function(x){ return { id: x.proposal && x.proposal.id, kind: x.proposal && x.proposal.kind, why: x.why }; })
+  };
+  if(!res.ok || !res.winner) return;
+  var W = res.winner, wpl = W.payload || {};
+  var was = b.state;
+  if(W.kind === "reset"){
+    if(typeof fightResetDo === "function") fightResetDo(b);
+    st.committed[bid] = st.committed[bid] || {};
+    st.committed[bid].fight = "patrol";
+  } else if(W.kind === "holdOff"){
+    if(typeof fightHoldOffDo === "function") fightHoldOffDo(b, wpl.why);
+  } else {
+    if(typeof fightStateDo === "function") fightStateDo(b, wpl.nextState, wpl.why);
+    st.committed[bid] = st.committed[bid] || {};
+    st.committed[bid].fight = wpl.nextState;
+    if(wpl.nextState !== was && typeof dlog === "function"){
+      dlog(b, "бой", (was || "-") + " → " + wpl.nextState + (wpl.why ? " — " + wpl.why : ""), "_dlog2");
+    }
+  }
+  _intentExecFightAccept(b, W);
+}
+
+function _intentCommitMoveBot(bid, st, rNow, tNow){
+  var b = _intentBotById(bid);
+  var batchObj = st.batch;
+  var raw = (st.proposals[bid] && st.proposals[bid].move) ? st.proposals[bid].move.slice() : [];
+  if(st.proposals[bid] && st.proposals[bid].move) delete st.proposals[bid].move;
+  if(!b || !raw.length) return;
+  var res = intentResolveChannel(bid, "move", { proposals: raw, tick: tNow, round: rNow });
+  batchObj.lastResolve[bid] = batchObj.lastResolve[bid] || {};
+  batchObj.lastResolve[bid].move = {
+    winner: res.winner ? { id: res.winner.id, kind: res.winner.kind, priority: res.winner.priority, source: res.winner.source } : null,
+    rejected: (res.rejected || []).map(function(x){ return { id: x.proposal && x.proposal.id, kind: x.proposal && x.proposal.kind, why: x.why }; })
+  };
+  if(!res.ok || !res.winner) return;
+  var pl = res.winner.payload || {};
+  if(typeof movePathDo === "function") movePathDo(b, pl.pts || [], pl.why, pl.idx);
+}
+
 function intentCommitPhase(phaseTag, channels){
   var st = intentEnsureState();
   var batchObj = st.batch;
   if(!batchObj || !batchObj.active) return { ok: false, why: "no_active_batch" };
   batchObj.active = false;
-  var chList = Array.isArray(channels) ? channels : ["route", "task"];
+  var chList = Array.isArray(channels) ? channels : ["route", "task", "nade", "fight", "move"];
+  batchObj.collectingMoves = (chList.indexOf("move") >= 0);
   var tNow = _intentCurTick();
   var rNow = _intentCurRound();
 
@@ -928,6 +1259,28 @@ function intentCommitPhase(phaseTag, channels){
     Object.keys(tMap).sort().forEach(function(bid){ _intentCommitTaskBot(bid, st, rNow, tNow); });
     batchObj.releases = {};
   }
+
+  if(chList.indexOf("nade") >= 0){
+    var nMap = {};
+    for(var idN1 in (batchObj.nadeCancels || {})) nMap[idN1] = 1;
+    for(var idN2 in (st.proposals || {})) if(st.proposals[idN2] && st.proposals[idN2].nade && st.proposals[idN2].nade.length) nMap[idN2] = 1;
+    Object.keys(nMap).sort().forEach(function(bid){ _intentCommitNadeBot(bid, st, rNow, tNow); });
+    batchObj.nadeCancels = {};
+  }
+
+  if(chList.indexOf("fight") >= 0){
+    var fMap = {};
+    for(var idF in (st.proposals || {})) if(st.proposals[idF] && st.proposals[idF].fight && st.proposals[idF].fight.length) fMap[idF] = 1;
+    Object.keys(fMap).sort().forEach(function(bid){ _intentCommitFightBot(bid, st, rNow, tNow); });
+  }
+
+  if(chList.indexOf("move") >= 0){
+    batchObj.collectingMoves = false;
+    var mMap = {};
+    for(var idM in (st.proposals || {})) if(st.proposals[idM] && st.proposals[idM].move && st.proposals[idM].move.length) mMap[idM] = 1;
+    Object.keys(mMap).sort().forEach(function(bid){ _intentCommitMoveBot(bid, st, rNow, tNow); });
+  }
+  batchObj.collectingMoves = false;
 
   return { ok: true, phase: batchObj.phase };
 }
@@ -1246,7 +1599,53 @@ function intentProposeNade(b, type, target, why, opts){
   }
   var isCriticalExec = !!(o.exec || o.comboId || o.bkey || o.source === "insta");
   var nSrc = o.source === "insta" ? "igl" : (o.exec || o.comboId) ? "exu" : o.bkey ? "igl" : "smoke";
-  var nPrio = isCriticalExec ? 8 : (o.npm === "retake" || o.npm === "postplant") ? 5 : 4;
+  var nPrio = o.priority != null ? o.priority : (isCriticalExec ? 8 : (o.npm === "retake" || o.npm === "postplant") ? 5 : 4);
+  var nSub = (o.preempt ? 100 : 0) + (o.exu != null ? (50 - Math.min(49, o.exu)) : 0) + ((o.exec || o.comboId) ? 10 : 0);
+
+  if(st.batch && st.batch.active){
+    var evN = typeof nadeEvalCandidate === "function" ? nadeEvalCandidate(b, type, target, why, o) : { ok: true, type: type };
+    var serOpts = _intentSerializeNadeOpts(o);
+    var mkB = intentMake({
+      botId: b.id,
+      team: b.team,
+      source: nSrc,
+      channel: "nade",
+      kind: String((evN && evN.type) || type || "smoke"),
+      priority: nPrio,
+      subScore: nSub,
+      epoch: o.planEpoch != null ? o.planEpoch : undefined,
+      ttl: 640,
+      payload: {
+        type: String((evN && evN.type) || type || "smoke"),
+        target: target ? { x: target.x, y: target.y, z: target.z != null ? target.z : null } : null,
+        why: String(why || ""),
+        site: o.site ? String(o.site) : null,
+        comboId: o.comboId ? String(o.comboId) : null,
+        exu: o.exu != null ? o.exu : null,
+        luId: o.luId || null,
+        bkey: o.bkey || null,
+        allowQueue: !!o.allowQueue,
+        preempt: !!o.preempt,
+        opts: serOpts,
+        acceptAction: o.acceptAction || null
+      },
+      rejectAction: o.rejectAction || null,
+      requiresAck: true
+    });
+    if(!mkB.ok){
+      as.contractRejected = (as.contractRejected || 0) + 1;
+      if(mkB.why === "stale_epoch") as.staleEpochRejected = (as.staleEpochRejected || 0) + 1;
+      as.nadeRejected = (as.nadeRejected || 0) + 1;
+      _intentExecNadeReject(b, o.rejectAction, mkB.why);
+      return { ok: false, why: mkB.why };
+    }
+    var byBotN = st.proposals[b.id] || (st.proposals[b.id] = {});
+    var arrN = byBotN.nade || (byBotN.nade = []);
+    arrN.push(mkB.proposal);
+    if(!evN.ok) return { ok: false, queued: true, id: mkB.proposal.id, why: evN.why };
+    return { ok: true, queued: !!((b.nadeTask && o.allowQueue) || (arrN.length > 1 && o.allowQueue)), id: mkB.proposal.id, why: evN.why || "заказ" };
+  }
+
   var mk = intentMake({
     botId: b.id,
     team: b.team,
@@ -1254,6 +1653,7 @@ function intentProposeNade(b, type, target, why, opts){
     channel: "nade",
     kind: String(type || "smoke"),
     priority: nPrio,
+    subScore: nSub,
     epoch: o.planEpoch != null ? o.planEpoch : undefined,
     ttl: 640,
     payload: {
@@ -1266,6 +1666,7 @@ function intentProposeNade(b, type, target, why, opts){
     as.contractRejected = (as.contractRejected || 0) + 1;
     if(mk.why === "stale_epoch") as.staleEpochRejected = (as.staleEpochRejected || 0) + 1;
     as.nadeRejected = (as.nadeRejected || 0) + 1;
+    _intentExecNadeReject(b, o.rejectAction, mk.why);
     return { ok: false, why: mk.why };
   }
 
@@ -1275,8 +1676,10 @@ function intentProposeNade(b, type, target, why, opts){
     as.nadeCommitted = (as.nadeCommitted || 0) + 1;
     st.committed[b.id] = st.committed[b.id] || {};
     st.committed[b.id].nade = { id: mk.proposal.id, kind: String(type), priority: nPrio, tick: _intentCurTick(), source: nSrc };
+    _intentExecNadeAccept(b, { payload: { acceptAction: o.acceptAction || null } }, R);
   } else {
     as.nadeRejected = (as.nadeRejected || 0) + 1;
+    _intentExecNadeReject(b, o.rejectAction, R && R.why);
   }
   if(typeof dlog === "function"){
     dlog(b, "граната", (r ? "заказ " : "отказ в заказе ") + type + " — " + (why || "") + (r ? "" : (b.nadeTask ? " (занят: " + b.nadeTask.type + " — " + b.nadeTask.why + ")" : "")));
@@ -1287,6 +1690,10 @@ function intentProposeNade(b, type, target, why, opts){
 function intentCancelNade(b, why){
   if(!b) return false;
   var st = intentEnsureState();
+  if(st.batch && st.batch.active){
+    st.batch.nadeCancels[b.id] = { why: String(why || "cancel") };
+    return true;
+  }
   if(st.committed && st.committed[b.id] && st.committed[b.id].nade) st.committed[b.id].nade = null;
   if(typeof nadeCancelDo === "function") return nadeCancelDo(b, why);
   return false;
@@ -1294,36 +1701,105 @@ function intentCancelNade(b, why){
 
 function intentProposeMove(b, pts, why, idx){
   if(!b) return;
-  if(INTENT_STATE && INTENT_STATE.activeStats){
-    INTENT_STATE.activeStats.moveProposed = (INTENT_STATE.activeStats.moveProposed || 0) + 1;
+  var st = intentEnsureState();
+  if(st.activeStats){
+    st.activeStats.moveProposed = (st.activeStats.moveProposed || 0) + 1;
+  }
+  if(st.batch && (st.batch.active || st.batch.collectingMoves)){
+    var wStr = String(why || "move");
+    var mPrio = _intentMovePriority(wStr);
+    var mSrc = (wStr === "fight" || wStr === "fire-exit") ? "fight" : (wStr === "bomb") ? "bomb" : (wStr === "post") ? "igl" : "nav";
+    var mkM = intentMake({
+      botId: b.id,
+      team: b.team,
+      source: mSrc,
+      channel: "move",
+      kind: wStr,
+      priority: mPrio,
+      payload: {
+        pts: Array.isArray(pts) ? pts : [],
+        why: why != null ? String(why) : null,
+        idx: idx
+      }
+    });
+    if(mkM.ok){
+      var byBotM = st.proposals[b.id] || (st.proposals[b.id] = {});
+      var arrM = byBotM.move || (byBotM.move = []);
+      arrM.push(mkM.proposal);
+    }
+    return true;
   }
   if(typeof movePathDo === "function") return movePathDo(b, pts, why, idx);
 }
 
-function intentProposeFight(b, nextState, why){
+function intentProposeFight(b, nextState, why, opts){
   if(!b) return;
   var s = String(nextState || "");
   if(s !== "patrol" && s !== "hold" && s !== "engage" && s !== "retreat") return;
-  var was = b.state;
-  if(INTENT_STATE){
-    var as = INTENT_STATE.activeStats;
-    if(as) as.fightProposed = (as.fightProposed || 0) + 1;
-    var cb = INTENT_STATE.committed[b.id] || (INTENT_STATE.committed[b.id] = {});
-    cb.fight = s;
+  var o = opts || {};
+  var st = intentEnsureState();
+  if(st.activeStats) st.activeStats.fightProposed = (st.activeStats.fightProposed || 0) + 1;
+  if(st.batch && st.batch.active){
+    var fPrio = (s === "engage" || s === "retreat") ? 10 : (s === "hold" ? 8 : 6);
+    var mkF = intentMake({
+      botId: b.id,
+      team: b.team,
+      source: "fight",
+      channel: "fight",
+      kind: s,
+      priority: fPrio,
+      payload: {
+        nextState: s,
+        why: why != null ? String(why) : null,
+        acceptAction: o.acceptAction || null
+      }
+    });
+    if(mkF.ok){
+      var byBotF = st.proposals[b.id] || (st.proposals[b.id] = {});
+      var arrF = byBotF.fight || (byBotF.fight = []);
+      arrF.push(mkF.proposal);
+    }
+    return true;
   }
+  var was = b.state;
+  var cb = st.committed[b.id] || (st.committed[b.id] = {});
+  cb.fight = s;
   var r = typeof fightStateDo === "function" ? fightStateDo(b, nextState, why) : undefined;
   if(nextState !== was && typeof dlog === "function"){
     dlog(b, "бой", (was || "-") + " → " + nextState + (why ? " — " + why : ""), "_dlog2");
   }
+  if(o.acceptAction) _intentExecFightAccept(b, { payload: { acceptAction: o.acceptAction } });
   return r;
 }
 
-function intentReleaseFight(b, mode, why){
+function intentReleaseFight(b, mode, why, opts){
   if(!b) return;
-  if(INTENT_STATE && INTENT_STATE.activeStats){
-    INTENT_STATE.activeStats.fightReleased = (INTENT_STATE.activeStats.fightReleased || 0) + 1;
-    if(mode === "reset" && INTENT_STATE.committed[b.id]) INTENT_STATE.committed[b.id].fight = "patrol";
+  var o = opts || {};
+  var st = intentEnsureState();
+  if(st.activeStats) st.activeStats.fightReleased = (st.activeStats.fightReleased || 0) + 1;
+  if(st.batch && st.batch.active){
+    var isReset = mode === "reset";
+    var mkRf = intentMake({
+      botId: b.id,
+      team: b.team,
+      source: isReset ? "nav" : "fight",
+      channel: "fight",
+      kind: isReset ? "reset" : "holdOff",
+      priority: isReset ? 12 : 5,
+      payload: {
+        mode: isReset ? "reset" : "holdOff",
+        why: why != null ? String(why) : null,
+        acceptAction: o.acceptAction || null
+      }
+    });
+    if(mkRf.ok){
+      var byBotRf = st.proposals[b.id] || (st.proposals[b.id] = {});
+      var arrRf = byBotRf.fight || (byBotRf.fight = []);
+      arrRf.push(mkRf.proposal);
+    }
+    return true;
   }
+  if(mode === "reset" && st.committed[b.id]) st.committed[b.id].fight = "patrol";
   if(mode === "reset"){
     if(typeof fightResetDo === "function") return fightResetDo(b);
   } else {

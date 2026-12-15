@@ -489,16 +489,21 @@ function intelDeath(victim, killer, side){
       .sort(function(a, c){ var ta = traders.some(function(T){ return T.b === a; }) ? 200 : 0, tc = traders.some(function(T){ return T.b === c; }) ? 200 : 0;
         return (DM.hypot(a.x-victim.x, a.y-victim.y) + ta) - (DM.hypot(c.x-victim.x, c.y-victim.y) + tc); });
     var flc = null;
+    var popWaitIds = traders.map(function(T){ return T.b.id; });
     for(var fi = 0; fi < flcList.length; fi++){
-      if(intentProposeNade(flcList[fi], "flash", kpF, "поп на убийцу "+victim.id, {now:true, range:900}).ok){
-        flc = flcList[fi]; break;
+      var flCand = flcList[fi];
+      if(intentProposeNade(flCand, "flash", kpF, "поп на убийцу "+victim.id, {
+        now: true, range: 900,
+        acceptAction: {
+          popDone: true,
+          waitPopIds: popWaitIds,
+          waitPopUntil: tick + Math.round(1.2*TICK_HZ),
+          waitPopKey: "pop:поп на убийцу "+victim.id,
+          voice: { key: "pop"+victim.id, senderId: flCand.id, txt: "даю флешку "+calloutName(kpF.x, kpF.y, false, kpF.z)+" — меняйте под неё!" }
+        }
+      }).ok){
+        flc = flCand; break;
       }
-    }
-    if(flc){
-      teamTac.T._popDone = true;
-      voiceLog("T", "pop"+victim.id, flc.id, "даю флешку "+calloutName(kpF.x, kpF.y, false, kpF.z)+" — меняйте под неё!");
-      // размен ждёт хлопка (не дольше ~1.2с): не выбегает раньше флешки
-      traders.forEach(function(T){ moveWaitPop(T.b, tick + Math.round(1.2*TICK_HZ), "pop:поп на убийцу "+victim.id, "trade"); });
     }
   }
   bots.forEach(function(b){

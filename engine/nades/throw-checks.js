@@ -1,4 +1,4 @@
-// [хозяева: nadeSetNadeNo, nadeSetNadeT, nadeSetNades, nadeSetThrowUntil]
+// [хозяева: nadeEvalCandidate, nadeSetNadeNo, nadeSetNadeT, nadeSetNades, nadeSetThrowUntil]
 function smokeCovered(x, y, team, z, activeOnly){
   // план §7: "два бота не кидают смок в одну точку, пока один ещё не рассеялся"
   // (v438, док владельца 27.10: два смока Stove + B Apps в 128 ед.; у про такая пара — 3 раунда из 742) «то же место» — облака
@@ -156,6 +156,87 @@ function nadeContactSafe(b, type, target, opts){
     }
   }
   return {ok: true, why: null};
+}
+function nadeEvalCandidate(b, type, target, why, opts){
+  if(!b || !b.alive || !b.nades) return {ok: false, why: "нет гранаты"};
+  var realT = isFireNade(type) ? ((b.nades[type] > 0) ? type : (fireNadeOwned(b) || type)) : type;
+  if((b.nades[realT] || 0) <= 0) return {ok: false, why: "нет гранаты"};
+  opts = opts || {};
+  if(b.planting || (b.post && typeof taskProp === "function" && taskProp(b.post.tag, "noNadeTask"))){
+    return {ok: false, why: "занят задачей " + (b.planting ? "planting" : b.post.tag)};
+  }
+  if(!opts.comboId && !opts.exec && opts.npm !== "exec" && opts.npm !== "fake" && !opts.bkey){
+    if(b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)) return {ok: false, why: "занят гранатой выхода"};
+    if(b.post && /^lineup/.test(b.post.tag)) return {ok: false, why: "на точке лайнапа"};
+  }
+  var cSafe = nadeContactSafe(b, realT, target, opts);
+  if(!cSafe.ok) return {ok: false, why: cSafe.why};
+  if(!opts.comboId && !opts.exec && opts.npm !== "exec" && opts.npm !== "fake" && !opts.bkey && !opts.skipSelfWhy && b.team === "T" && (!bomb || bomb.state !== "planted") && typeof npCanUse === "function"){
+    var npMom = typeof npMomentNow === "function" ? npMomentNow(b) : "now";
+    if(!npCanUse(b, realT, npMom, null)) return {ok: false, why: "бережёт на комбо"};
+  }
+  if(!opts.skipSelfWhy && (!opts.bkey || realT !== "smoke")){
+    var wn = nadeSelfWhyNot(b, realT, target);
+    if(wn) return {ok: false, why: wn};
+  }
+  if(realT === "flash" && !opts.forC && typeof flashTeammateRisk === "function"){
+    var fr = flashTeammateRisk(b, target, 96);
+    if(fr.severe && !(opts.peekFor && fr.victims.every(function(v){ return !v.inFight && v.id === opts.peekFor; }))){
+      return {ok: false, why: "риск ослепить своего в бою"};
+    }
+  }
+  if(isFireNade(realT) && typeof mollyAreaEval === "function"){
+    var ma = mollyAreaEval(target, realT);
+    if(ma && ma.smokedOut) return {ok: false, why: "огонь в активный смок"};
+  }
+  if(realT === "he" && typeof heAreaEval === "function"){
+    var ha = heAreaEval(target, b.team);
+    if(ha && ha.allyRisk) return {ok: false, why: "риск HE по союзнику"};
+  }
+  if(nadeFailedHere(b, realT, target.x, target.y, opts.here ? null : opts.from)) return {ok: false, why: "failedHere"};
+  if(opts.bkey && !builtinAllowed(opts.bkey)) return {ok: false, why: "встроенная граната выключена"};
+  if(opts.from && !opts.skipRouteCheck){
+    if(!opts.allowBehind && typeof luBehind === "function" && luBehind(b, opts.from)) return {ok: false, why: "точка лайнапа позади маршрута"};
+    if(typeof luPathUnsafe === "function" && luPathUnsafe(b, opts.from)) return {ok: false, why: "опасный маршрут к лайнапу"};
+  }
+  var npm = opts.npm || (((opts.bkey && /^T\.exec\./.test(opts.bkey)) || opts.exec) ? "exec" : (opts.bkey && /^T\.fake\./.test(opts.bkey)) ? "fake" : npMomentNow(b));
+  var luZ = opts.luZ !== undefined ? opts.luZ : ((npm === "exec" || npm === "fake") && opts.site ? opts.site : null);
+  var isExecTask = !!(opts.exec || opts.comboId || opts.bkey || ((npm === "exec" || npm === "fake") && (opts.source === "combo" || opts.source === "nades_ai" || opts.source === "exec_improv")));
+  var luTag = opts.tag || (isExecTask ? "lineup:exec" : "lineup");
+  if(opts.lineup && opts.from && !opts.skipTaskCheck && !opts.allowQueue && !opts.preempt && typeof taskCanSet === "function" && !taskCanSet(b, luTag)){
+    return {ok: false, why: "задача важнее (" + ((b.post && b.post.tag) || "?") + ")"};
+  }
+  var luOwnGrp = (opts.skipPlanOwner && opts.luL && opts.luL.grp) ? opts.luL.grp : (opts.source === "insta" ? "insta" : ((opts.source === "combo" || opts.source === "reassign" || (opts.source === "nades_ai" && npm === "exec") || opts.source === "exec_improv" || (opts.bkey && /^T\.exec\./.test(opts.bkey))) ? "*" : null));
+  if(!npCanUse(b, realT, npm, luZ, luOwnGrp)) return {ok: false, why: npWhyNot(b, realT) || "npCanUse"};
+  var queueMode = false, preemptMode = false, replaceMode = !!(opts.replaceCurrent && b.nadeTask);
+  if(b.nadeTask && !replaceMode){
+    if(opts.preempt && !b.nadeTask.exec && b.nadeTask.source !== "insta"){
+      preemptMode = true;
+    } else if(opts.allowQueue && opts.lineup && b.nadeTask.lineup && (b.nadeQueue || []).length < (opts.maxQueue || 4)){
+      var canonQ = isFireNade(realT) ? "molly" : realT;
+      var sameQ = function(tp){ return canonQ === "molly" ? isFireNade(tp) : tp === realT; };
+      var busyN = (sameQ(b.nadeTask.type) ? 1 : 0) + (b.nadeQueue || []).filter(function(q){ return sameQ(q.type); }).length;
+      var ownedN = isFireNade(realT) ? fireNadeCount(b.nades) : (b.nades[realT] || 0);
+      if(busyN + 1 > ownedN) return {ok: false, why: "не хватает гранат для очереди"};
+      queueMode = true;
+    } else {
+      return {ok: false, why: "занят гранатой: " + b.nadeTask.type};
+    }
+  }
+  if(!opts.skipDupCheck && utilGoalDup(b.team, realT, target, {lineup: !!opts.lineup, excludeBot: b})){
+    return {ok: false, why: realT === "smoke" ? "точку уже закрывает дым" : "своя туда уже летит / заказана"};
+  }
+  return {
+    ok: true,
+    why: queueMode ? "в очередь" : "заказ",
+    type: realT,
+    npm: npm,
+    luZ: luZ,
+    luTag: luTag,
+    queueMode: queueMode,
+    preemptMode: preemptMode,
+    replaceMode: replaceMode
+  };
 }
 function assignNadeDo(b, type, target, why, opts){
   if(!b || !b.alive || !b.nades) return {ok: false, why: "нет гранаты"};

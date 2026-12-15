@@ -245,7 +245,10 @@ function nadeReact(){
     if(!tg) return;
     if(bots.some(function(o){ return o !== b && o.alive && o.team === b.team && DM.hypot(o.x-tg.x, o.y-tg.y) < 150; })) return;
     b._dumpCd = tick + 3*TICK_HZ;
-    if(intentProposeNade(b, tp, {x:tg.x, y:tg.y}, "у меня "+b.hp+" — кидаю всё", {now:true}).ok && b._dumpVoice !== roundNum){ b._dumpVoice = roundNum; voiceLog(b.team, "dump"+b.id, b.id, "у меня "+b.hp+" — выкидываю гранаты"); }
+    if(intentProposeNade(b, tp, {x:tg.x, y:tg.y}, "у меня "+b.hp+" — кидаю всё", {
+      now: true,
+      acceptAction: b._dumpVoice !== roundNum ? { dumpVoice: roundNum, voice: { key: "dump"+b.id, senderId: b.id, txt: "у меня "+b.hp+" — выкидываю гранаты" } } : null
+    }).ok) ;
   });
   // (16) HE по раненому за укрытием (HE до 57 урона, по броне вдвое меньше)
   ["CT","T"].forEach(function(team){
@@ -257,8 +260,10 @@ function nadeReact(){
       if(bots.some(function(o){ return o.alive && o.team === team && DM.hypot(o.x-lo.x, o.y-lo.y) < 170; })) continue;
       var th = bots.filter(function(b){ return b.alive && b.team === team && b.nades && b.nades.he > 0 && !b.nadeTask && !b._sawEnemy &&
         DM.hypot(b.x-lo.x, b.y-lo.y) > 150 && DM.hypot(b.x-lo.x, b.y-lo.y) < NADE_THROW_RANGE && !hasLOS(b.x, b.y, lo.x, lo.y, b.z); })[0];
-      if(th && intentProposeNade(th, "he", {x:lo.x, y:lo.y}, "HE добить "+eH, {now:true, eid:eH}).ok){ nadeSetHeDone(h, true);
-        voiceLog(team, "hefin"+eH, th.id, "лоу за углом — кидаю HE"); }
+      if(th && intentProposeNade(th, "he", {x:lo.x, y:lo.y}, "HE добить "+eH, {
+        now: true, eid: eH,
+        acceptAction: { hurtEid: eH, voice: { key: "hefin"+eH, senderId: th.id, txt: "лоу за углом — кидаю HE" } }
+      }).ok) ;
     }
   });
   // (v419) «молотов на раш» (видели / слышали T у входа на сайт → ближайший CT молотов во вход) — теперь в «задержать гранатой»
@@ -276,8 +281,10 @@ function nadeReact(){
       var th = bots.filter(function(b){ return b.alive && b.team === team && b.nades && b.nades.he > 0 && !b.nadeTask && !b._sawEnemy && !b.planting && !b.defusing &&
         DM.hypot(b.x-tg.x, b.y-tg.y) > 250 && DM.hypot(b.x-tg.x, b.y-tg.y) < NADE_THROW_RANGE; })
         .sort(function(a, b2){ return DM.hypot(a.x-tg.x, a.y-tg.y) - DM.hypot(b2.x-tg.x, b2.y-tg.y); })[0];
-      if(th && intentProposeNade(th, "he", tg, "HE в стак", {now:true}).ok){ nadeReactCd[team] = tick + 10*TICK_HZ;
-        voiceLog(team, "hestack"+tick, th.id, "их двое "+calloutName(tg.x, tg.y)+" — кидаю HE"); return; }
+      if(th && intentProposeNade(th, "he", tg, "HE в стак", {
+        now: true,
+        acceptAction: { nadeReactCd: tick + 10*TICK_HZ, voice: { key: "hestack"+tick, senderId: th.id, txt: "их двое "+calloutName(tg.x, tg.y)+" — кидаю HE" } }
+      }).ok) return;
     }
   });
   bots.forEach(function(b){

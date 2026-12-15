@@ -370,7 +370,7 @@ function weaponPickupTick(){
       // оставался «в патруле с ножом» без поста подбора)
       if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
         b._fpT = tick;
-        if(b.state !== "patrol"){ intentProposeFight(b, "patrol", "нож"); intentReleaseFight(b, "holdOff", "knife"); engagementSetStateSince(b, tick); }
+        if(b.state !== "patrol"){ intentProposeFight(b, "patrol", "нож", { acceptAction: { kind: "fightPatrolAccept", stateSince: tick } }); }
         if(intentProposeTask(b, {x:gBest.x, y:gBest.y}, null, true, "pickup", { acceptAction: { kind: "pickAccept", pickGo: {x:gBest.x, y:gBest.y} } }).ok){ /* acceptAction */ }
         if(!b._fpV || tick - b._fpV > 5*TICK_HZ){ b._fpV = tick; logEvent(b.id+": в бою — подбираю "+WEAPONS[gBest.key].name); }
         return;

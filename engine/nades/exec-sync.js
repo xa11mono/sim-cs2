@@ -1,4 +1,4 @@
-// [хозяева: exuBackup, exuGate, exuLanded, exuReassign, exuThrown, exuTick] ======================= СИНХРОНИЗАЦИЯ ВЫХОДА T С ГРАНАТАМИ (одно место; тактика, 30.10) =======================
+// [хозяева: exuBackup, exuCommitReassign, exuGate, exuLanded, exuReassign, exuThrown, exuTick] ======================= СИНХРОНИЗАЦИЯ ВЫХОДА T С ГРАНАТАМИ (одно место; тактика, 30.10) =======================
 // Одно место на вопрос «можно ли команде T выходить на сайт, или ждём гранаты выхода»: раньше этот вопрос решали три
 // несвязанных таймера — команда ждала смоки «пока летят», но не дольше 5 с от первого броска и 5 с от тайминга (brain-t); боец у выхода
 // ждал гранаты в воздухе ≤ 7 с (brain-t, utilWait); никто не ждал, пока дым раскроется, и никто не проверял, лёг ли смок туда, куда надо.
@@ -466,17 +466,33 @@ function exuReassign(it, tt){
     comboId: it.comboId || null, luId: useLuId, posTolPx: useTol, aimYaw: useYaw, aimPitch: usePitch, aimDuck: useDuck,
     naiRunup: useRunup, preempt: true, skipSelfWhy: !!(useFrom || it.comboId), skipDupCheck: true,
     allowBehind: false, source: "reassign", goal: useTp === "smoke" ? "exec_isolate" : isFireNade(useTp) ? "clear_angle" : "flash_peek",
-    bkey: useFrom ? null : ("T.exec.re." + it.id)
+    bkey: useFrom ? null : ("T.exec.re." + it.id),
+    acceptAction: {
+      kind: "exuReassignAccept",
+      itemId: it.id,
+      botId: b.id,
+      useTp: useTp,
+      luId: useLuId,
+      useFrom: useFrom ? { x: useFrom.x, y: useFrom.y, z: useFrom.z } : null
+    }
   });
-  if(!okRes.ok) return false;
-  if(useFrom) it.from = {x: useFrom.x, y: useFrom.y, z: useFrom.z};
-  it.luId = useLuId;
+  return !!okRes.ok;
+}
+function exuCommitReassign(itemId, assignData){
+  var E = EXU;
+  if(!E || !E.items || !assignData) return false;
+  var it = E.items[itemId];
+  if(!it) return false;
+  if(assignData.useFrom) it.from = { x: assignData.useFrom.x, y: assignData.useFrom.y, z: assignData.useFrom.z };
+  it.luId = assignData.luId || it.luId;
   var was = it.owner;
   it.prevOwner = was;
-  it.re++; it.state = "assigned"; it.stage = "assigned"; it.owner = b.id; it.at = tick; it.failWhy = null;
-  exuEv("reassign", it, {from:was, to:b.id, gid: it.grenade_instance_id});
-  voiceLog("T", "exure"+it.id, b.id, useTp+" «"+String(it.why).replace(/^лайнап /, "")+"» — на мне, вместо "+was);
-  logEvent("T: граната выхода ("+useTp+") переназначена "+was+" → "+b.id+" («"+it.why+"»)");
+  it.re++; it.state = "assigned"; it.stage = "assigned"; it.owner = assignData.botId; it.at = tick; it.failWhy = null;
+  exuEv("reassign", it, { from: was, to: assignData.botId, gid: it.grenade_instance_id });
+  var bObj = typeof teamBot === "function" ? teamBot(assignData.botId) : null;
+  var tm = (bObj && bObj.team) || (teamTac.T ? "T" : "CT");
+  voiceLog(tm, "exure" + it.id, assignData.botId, assignData.useTp + " «" + String(it.why).replace(/^лайнап /, "") + "» — на мне, вместо " + was);
+  logEvent("T: граната выхода (" + assignData.useTp + ") переназначена " + was + " → " + assignData.botId + " («" + it.why + "»)");
   return true;
 }
 function exuImpactUsed(it, tt){

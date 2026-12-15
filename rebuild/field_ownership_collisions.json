@@ -377,7 +377,21 @@
    "function": "smokeHeTick",
    "field": "_heDone",
    "expression": "D[foe] = true",
-   "count": 2
+   "count": 1
+  },
+  {
+   "file": "smoke-react.js",
+   "function": "smokeMarkHeDone",
+   "field": "_heDone",
+   "expression": "sObj._heDone = {}",
+   "count": 1
+  },
+  {
+   "file": "smoke-react.js",
+   "function": "smokeMarkHeDone",
+   "field": "_heDone",
+   "expression": "dObj[foe] = true",
+   "count": 1
   },
   {
    "file": "sound.js",

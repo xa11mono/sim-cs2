@@ -1,4 +1,4 @@
-// [хозяева: lurkProbeOff, lurkSetLurkArr, lurkSetLurkIdx, lurkSetLurkPh, lurkSetProbe, lurkerBrain, markClear] ---------- лёркер (план §5: "держит фланг") ----------
+// [хозяева: lurkProbeOff, lurkSetLurkArr, lurkSetLurkIdx, lurkSetLurkPh, lurkSetProbe, lurkSetProbeUtil, lurkerBrain, markClear] ---------- лёркер (план §5: "держит фланг") ----------
 // Раньше: в setup ходил маршрутом роумера, а с выхода и до конца раунда стоял
 // на одной точке на миде. Теперь это отдельная линия поведения, всё — тихим
 // шагом:
@@ -205,8 +205,9 @@ function tProbes(tt, ts){
           var uFl = ts.filter(function(o){ return o !== pb && !o.nadeTask && o.nades && o.nades.flash > 0 && DM.hypot(o.x-pb.x, o.y-pb.y) < 500; })[0];
           var uSm = ts.filter(function(o){ return !o.nadeTask && o.nades && o.nades.smoke > 0 && DM.hypot(o.x-pb.x, o.y-pb.y) < 600; })[0];
           // (этап B, М4) флешка под пробу засчитана, только если заказ принят; иначе — запасной смок, как без флешки
-          if(uFl && (P.needUtil || P.n === 1 || hashRand(tick + 3) < 0.6) && intentProposeNade(uFl, "flash", uFp, "под пробу", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "flash";
-          else if(uSm && (key === "M" || P.needUtil)){ var smP = {x: to.x + (look.x-to.x)*0.5, y: to.y + (look.y-to.y)*0.5}; if(intentProposeNade(uSm, "smoke", smP, "смок под пробу", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "smoke"; }
+          var luPbId = pb.id;
+          if(uFl && (P.needUtil || P.n === 1 || hashRand(tick + 3) < 0.6) && intentProposeNade(uFl, "flash", uFp, "под пробу", {now:true, forC: nadeOwnerOf(pb), acceptAction: { lurkUtil: { pbId: luPbId, util: "flash" } }}).ok) ;
+          else if(uSm && (key === "M" || P.needUtil)){ var smP = {x: to.x + (look.x-to.x)*0.5, y: to.y + (look.y-to.y)*0.5}; if(intentProposeNade(uSm, "smoke", smP, "смок под пробу", {now:true, forC: nadeOwnerOf(pb), acceptAction: { lurkUtil: { pbId: luPbId, util: "smoke" } }}).ok) ; }
         }
         // со второго раза — глубже, за фрагом, но только парой (есть кому
         // разменять) и если по инфе там не стак
@@ -226,7 +227,7 @@ function tProbes(tt, ts){
           var fl = ts.filter(function(o){ return o !== pb && !o.nadeTask && o.nades && o.nades.flash > 0 && DM.hypot(o.x-pb.x, o.y-pb.y) < 500; })[0];
           if(fl && roundGoal("T") !== "keepGuns"){
             var fp = {x: to.x + (look.x-to.x)*0.3, y: to.y + (look.y-to.y)*0.3};
-            if(intentProposeNade(fl, "flash", fp, "под подпуш", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "flash";
+            if(intentProposeNade(fl, "flash", fp, "под подпуш", {now:true, forC: nadeOwnerOf(pb), acceptAction: { lurkUtil: { pbId: pb.id, util: "flash" } }}).ok) ;
           }
         }
       }
@@ -547,6 +548,10 @@ function lurkSetLurkArr(bot, value){ return bot._lurkArr = value; }
 function lurkSetLurkIdx(bot, value){ return bot._lurkIdx = value; }
 function lurkSetLurkPh(bot, value){ return bot._lurkPh = value; }
 function lurkSetProbe(bot, value){ return bot._probe = value; }
+function lurkSetProbeUtil(probeOwner, utilVal){
+  var probeRec = probeOwner && probeOwner._probe;
+  if(probeRec && probeRec.round === roundNum) probeRec.util = utilVal;
+}
 function lurkProbeOff(bot, probeKey, untilTick){
   var P = bot && bot._probe;
   if(P && (!probeKey || P.key === probeKey)){

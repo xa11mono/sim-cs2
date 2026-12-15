@@ -15,6 +15,8 @@ function resolveEngagements(){
   var pairs = engSee();
   engTarget();
   engDecide();
+  var splitFightBatch = typeof intentCommitPhase === "function" ? intentCommitPhase("fightDecide", ["route", "task", "nade", "fight", "move"]) : null;
+  if(splitFightBatch && splitFightBatch.ok && typeof intentBeginPhase === "function") intentBeginPhase("fightPost");
   engRetreatCheck();
   // ---------- куда смотрит бот ---------- — канал взгляда (turn.ts, lookTick)
   lookTick();
@@ -192,7 +194,7 @@ function engDecide(){
       if((carGo || lostLong) && b._fc){ fcEnd(b, carGo ? "конец: несу бомбу ставить" : "конец: в выходе врага не вижу дольше паузы — иду по задаче"); }
       if(carGo || lostLong) taskAway = taskAway || (b.post && !b.atPost && DM.hypot(b.post.x-b.baseX, b.post.y-b.baseY) > 40);
       var stillWatching = b.holding && !taskAway && b.lastIntel && (tick - b.lastIntel.tick) < CAUTION_TICKS;
-      if(!stillWatching && b.state !== "patrol"){ intentProposeFight(b, "patrol", taskAway ? "врага не вижу, задача в другом месте" : "врага не вижу, угол больше не держу"); b.holding = false; engagementSetForcedRetreat(b, false); }
+      if(!stillWatching && b.state !== "patrol"){ intentProposeFight(b, "patrol", taskAway ? "врага не вижу, задача в другом месте" : "врага не вижу, угол больше не держу", { acceptAction: { kind: "fightPatrolAccept", forcedRetreat: false } }); }
       return;
     }
     if(tick - b.decisionTick < DECISION_INTERVAL_TICKS) return;
@@ -213,10 +215,12 @@ function engDecide(){
       var obsT = b.team === "CT" ? "T" : "CT";
       if(next === "engage" && bots.some(function(o){ return o.alive && o.team === obsT && (o._visible || []).indexOf(b) >= 0; })) aggrNote(b.id, obsT);   // как выглядывать — fightCycleTick (перестрелка по данным, v250)
     }
-    if(next !== b.state){ var AS = b._actS || [0, 0, 0]; intentProposeFight(b, next, "оценка: держать " + AS[0].toFixed(2) + " · атаковать " + AS[1].toFixed(2) + " · отойти " + AS[2].toFixed(2)); }
+    if(next !== b.state){ var AS = b._actS || [0, 0, 0]; intentProposeFight(b, next, "оценка: держать " + AS[0].toFixed(2) + " · атаковать " + AS[1].toFixed(2) + " · отойти " + AS[2].toFixed(2), { acceptAction: { kind: "fightHoldSync", hold: (next === "hold"), holdSince: (next === "hold") ? (b.holdSinceTick===-999 ? tick : b.holdSinceTick) : -999 } }); }
     if(next !== "patrol") roamSetRoamChecking(b, false);
-    b.holding = (next === "hold");
-    engagementSetHoldSinceTick(b, b.holding ? (b.holdSinceTick===-999 ? tick : b.holdSinceTick) : -999);
+    if(next === b.state){
+      b.holding = (next === "hold");
+      engagementSetHoldSinceTick(b, b.holding ? (b.holdSinceTick===-999 ? tick : b.holdSinceTick) : -999);
+    }
     // (v521, дуэли: присед за низким укрытием рвал линию — враг пропадал, перестрелка «расходилась») держит угол — приседает, только если
     // ближайший видимый враг виден и из приседа
     // (v575, В140, владелец 13.11: «очень часто стреляют и даже пикают на приседе») было: держит угол дольше 0,4 с — всегда сидит (8 % времени).

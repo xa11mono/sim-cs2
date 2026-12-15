@@ -215,10 +215,16 @@ function prePeekDecide(b, C, zB){
     if(fm){ b._ppMate = null;
       if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — "+fm.id+" флешит мне, выхожу под хлопок"); }
       return; } }
-  if(b.nades && b.nades.flash > 0 && !b.nadeTask && b._ppFlashR !== roundNum && holder && !popRisk.severe && intentProposeNade(b, "flash", popPt, "флешу себе под пик", {now:true, range:700}).ok){
-    b._ppFlashR = roundNum; if(typeof intentConstraintSet === "function") intentConstraintSet(b, "prePeekWait", tick + 40, { why: "flash" }); b._ppMate = null;
-    if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — флешу себе и выхожу"); }
-    return;
+  if(b.nades && b.nades.flash > 0 && !b.nadeTask && b._ppFlashR !== roundNum && holder && !popRisk.severe){
+    var ppVLog = !b._ppV || tick - b._ppV > 6*TICK_HZ;
+    if(intentProposeNade(b, "flash", popPt, "флешу себе под пик", {
+      now: true, range: 700,
+      acceptAction: {
+        ppFlash: { round: roundNum, until: tick + 40 },
+        ppV: ppVLog ? tick : undefined,
+        logTxt: ppVLog ? (b.id+": угол держат — флешу себе и выхожу") : undefined
+      }
+    }).ok) return;
   }
   if(!execEntry && mates.length && secLeft > 25){
     if(typeof intentConstraintSet === "function") intentConstraintSet(b, "prePeekWait", tick + Math.round(2.5*TICK_HZ), { why: "mate" }); b._ppMate = mates[0];

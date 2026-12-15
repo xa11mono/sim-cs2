@@ -169,6 +169,7 @@
     "lurkSetLurkIdx",
     "lurkSetLurkPh",
     "lurkSetProbe",
+    "lurkSetProbeUtil",
     "lurkerBrain",
     "markClear"
    ],
@@ -344,6 +345,7 @@
    "mech": "смоки: прострел smokeSpamTick, smokeEnemyPossible; дыры от пуль smokeBulletHole / что видно сквозь дыру smokeHoleParts (v548)",
    "owns": [
     "smokeEnemyPossible",
+    "smokeMarkHeDone",
     "smokeSpamTick"
    ],
    "src": "таблица «Где что»"
@@ -427,6 +429,7 @@
    "mech": "синхронизация выхода T с гранатами (одно место, v481): жизненный цикл смока выхода EXU (exuTick, exuThrown, exuLanded), можно ли выходить exuGate / exuPending, резервный исполнитель exuBackup / exuReassign",
    "owns": [
     "exuBackup",
+    "exuCommitReassign",
     "exuGate",
     "exuLanded",
     "exuReassign",
@@ -465,6 +468,7 @@
   "throw-checks.js": {
    "mech": "гранаты: проверки и точка броска (первая часть throw-checks, деление 7.8.3b): неудачи броска, дым над точкой, assignNadeDo, nadeThrowSpot, запись счётчиков гранат",
    "owns": [
+    "nadeEvalCandidate",
     "nadeSetNadeNo",
     "nadeSetNadeT",
     "nadeSetNades",
@@ -648,6 +652,7 @@
     "decideAction",
     "decideActionR",
     "fightHoldOffDo",
+    "fightHoldSetDo",
     "fightResetDo",
     "fightStateDo",
     "findCover"

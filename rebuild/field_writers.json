@@ -201,7 +201,7 @@
    "self · selfNadeRoundReset"
   ],
   "_dumpVoice": [
-   "self · nadeReact",
+   "intent-arbiter · _intentExecNadeAccept",
    "self · selfNadeRoundReset"
   ],
   "_dvName": [
@@ -676,7 +676,9 @@
   ],
   "_nadeCd": [
    "decide · nadeBrains",
-   "decide · resetNades"
+   "decide · resetNades",
+   "intent-arbiter · _intentExecNadeAccept",
+   "intent-arbiter · _intentExecNadeReject"
   ],
   "_nadeNo": [
    "throw-checks · nadeSetNadeNo"
@@ -825,9 +827,10 @@
    "look-peek · prePeekDecide"
   ],
   "_ppFlashR": [
-   "look-peek · prePeekDecide"
+   "intent-arbiter · _intentExecNadeAccept"
   ],
   "_ppMate": [
+   "intent-arbiter · _intentExecNadeAccept",
    "look-peek · prePeekDecide"
   ],
   "_ppPro": [
@@ -841,6 +844,7 @@
    "igl · ppTimeNamed"
   ],
   "_ppV": [
+   "intent-arbiter · _intentExecNadeAccept",
    "look-peek · prePeekDecide"
   ],
   "_prV": [
@@ -1324,8 +1328,8 @@
   "holding": [
    "engagements · engDecide",
    "fight-state · fightHoldOffDo",
-   "fight-state · fightResetDo",
-   "fight-state · leaveHold"
+   "fight-state · fightHoldSetDo",
+   "fight-state · fightResetDo"
   ],
   "hp": [
    "damage · damageSetHp"
