@@ -213,9 +213,7 @@ function tIglReplan(tt, site, other, secLeft){
           var trvR = tsR.length ? tsR.reduce(function(s, b){ return s + evalTravel(b, SITES[other]).sec; }, 0) / tsR.length : 0;
           voiceLog("T", "rotread"+roundNum, voiceSpeaker("T"), "слышу ротацию на "+tt.site+" — разворачиваемся на "+other+", но углы проверяем");
           logEvent("IGL: слышим ротацию CT на "+tt.site+" → перекол на "+other+" (не значит, что там пусто)");
-          intentProposeTeamPlan("T", "site", { tt: tt, site: other });
-          intentProposeTeamPlan("T", "phase", { tt: tt, phase: "setup", why: "tIglReplan" });
-          tt.execTick = tick + Math.round(Math.min(Math.max(4, trvR*0.7), 12)*TICK_HZ);
+          intentProposeTeamPlan("T", "site", { site: other, nextPhase: "setup", nextPhaseWhy: "tIglReplan", execTick: tick + Math.round(Math.min(Math.max(4, trvR*0.7), 12)*TICK_HZ) });
           return true;
         } else logEvent("IGL: слышим ротацию CT на "+tt.site+", но это может быть фейк — играем по плану");
       }
@@ -237,14 +235,11 @@ function tIglReplan(tt, site, other, secLeft){
       nadeFlags.tExec = false; nadeFlags.tExecSm = false; nadeFlags.peekFlashPlanned = false;
       if(goOther){
         var wasSite = tt.site;
-        intentProposeTeamPlan("T", "site", { tt: tt, site: other });
-        intentProposeTeamPlan("T", "phase", { tt: tt, phase: "setup", why: "tIglReplan" });
-        tt.execTick = tick + Math.round(Math.min(travel*0.8, 14)*TICK_HZ);
+        intentProposeTeamPlan("T", "site", { site: other, nextPhase: "setup", nextPhaseWhy: "tIglReplan", execTick: tick + Math.round(Math.min(travel*0.8, 14)*TICK_HZ) });
         voiceLog("T", "abort"+roundNum+"_r", voiceSpeaker("T"), "на "+wasSite+" не пускают — отходим, разворачиваемся на "+other+"!");
         logEvent("IGL: выход провалился ("+tD+" наших против "+cD+") — отход, перекол на "+other);
       } else {
-        intentProposeTeamPlan("T", "phase", { tt: tt, phase: "setup", why: "tIglReplan" });
-        tt.execStart = null; tt.execTick = tick + 6*TICK_HZ;
+        intentProposeTeamPlan("T", "phase", { phase: "setup", why: "tIglReplan", execStart: null, execTick: tick + 6*TICK_HZ });
         voiceLog("T", "abort"+roundNum+"_h", voiceSpeaker("T"), "стоп выход — откатываемся, собираемся и пробуем ещё раз");
         logEvent("IGL: выход провалился ("+tD+" наших против "+cD+") — отход и повторный заход на "+tt.site);
       }

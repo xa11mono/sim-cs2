@@ -29,7 +29,10 @@ function ctPlanCommitDo(ct, kind, payload){
     if(p.preSave !== undefined) ct.preSave = !!p.preSave;
     if(p.econDamage !== undefined) ct.econDamage = !!p.econDamage;
     if(p.cancelTrades && typeof saveCancelTrades === "function") saveCancelTrades("CT");
-    if(p.clearSaveSpots && Array.isArray(p.cts)) p.cts.forEach(function(b){ if(typeof retakeSetSaveSpot === "function") retakeSetSaveSpot(b, null); });
+    if(p.clearSaveSpots){
+      var spotList = Array.isArray(p.cts) ? p.cts : (typeof bots !== "undefined" ? bots.filter(function(o){ return o && o.team === "CT" && o.alive; }) : []);
+      spotList.forEach(function(b){ if(typeof retakeSetSaveSpot === "function") retakeSetSaveSpot(b, null); });
+    }
     return true;
   }
   if(kind === "hypMain"){
@@ -241,23 +244,19 @@ function ctBrainCall(K){
     if(isNew || K.best.count > K.ct.call.count + 0.4 || tick - K.ct.call.tick > 64){
       var prevSite = K.ct.call ? K.ct.call.site : null;   // (v321, М23) колл переходит на другой сайт — «переколл»
       var prevCnt = isNew ? 0 : K.ct.call.count, prevLogged = isNew ? 0 : (K.ct.call.logged || 0);
-      intentProposeTeamPlan("CT", "call", { ct: K.ct, call: {logged: prevLogged, site:K.best.site, count:K.best.count, tick:tick, evTick:(isNew || K.best.obs) ? tick : (K.ct.call.evTick || K.ct.call.tick), since:(!isNew && K.ct.call.since) || tick, sinceSite:K.best.site, undefended:K.best.undefended, bombSeen: !!K.best.bombConf, seen: K.best.est ? K.best.est.seen : 0, nades: K.best.nades || 0} });
       var how = K.best.plant ? "слышно плант" : (K.best.nades >= 2 && !K.best.est.seen) ? "гранаты на "+K.best.site+" — выход" : K.best.undefended ? "некому держать — опорник погиб" : K.best.carrier ? (K.ct.bombDown ? "бомба выбита, лежит там" : ctPlantGuessOnly() ? "плант не слышали на "+(K.best.site === "A" ? "B" : "A")+" — значит "+K.best.site : "бомба замечена") : K.best.deaths ? "минус на сайте" : (K.best.est.seen ? "вижу "+K.best.est.seen : K.best.est.heard ? "слышу" : "по инфе");
       var n1 = Math.max(1, Math.round(K.best.count));
-      // в войс — только новый колл или когда их стало БОЛЬШЕ, чем уже говорили
-      // (повтор колла) колл снялся и через пару секунд поднялся снова по той же
-      // инфе — раньше в войс шёл тот же текст ещё раз. Повторяем, только если их
-      // стало больше или прошло 15с
       var CM = K.ct._callMem || (K.ct._callMem = {}), cm = CM[K.best.site];
       var dup = cm && n1 <= cm.n && tick - cm.tick < 15*TICK_HZ;
+      var nextLogged = prevLogged;
       // (v381, М130, владелец 16.10: «при сейве идут коллы ПЕРЕКОЛЛ B → A: минус на сайте (~1)») команда сейвит — коллов сайта нет
-      if((isNew || n1 > prevLogged) && !dup && !K.ct.saving){ K.ct.call.logged = n1; CM[K.best.site] = {n:n1, tick:tick};
-        // о T ничего не знаем (только «некому держать») — так и говорят, без «T на … (~1)»
+      if((isNew || n1 > prevLogged) && !dup && !K.ct.saving){ nextLogged = n1; CM[K.best.site] = {n:n1, tick:tick};
         var noT = K.best.count < 0.5;
         var spkCt = voiceSpeaker("CT", null, SITES[K.best.site]);
         if(isNew && prevSite && prevSite !== K.best.site) intelCallLog("CT", "recall"+prevSite+"_"+K.best.site+"_"+roundNum+"_"+Math.floor(tick/(8*TICK_HZ)), "меняем на "+K.best.site+", не "+prevSite+": "+how+(noT ? "" : " (~"+n1+")"), spkCt, "recall");
         else intelCallLog("CT", "site"+K.best.site+n1+"_"+roundNum, noT ? K.best.site+": "+how+", врагов не видно" : K.best.site+" — "+(["", "один", "двое", "трое", "четверо", "все"][Math.min(5, n1)])+", "+how, spkCt, "plan"); }
-      else if(dup) K.ct.call.logged = Math.max(K.ct.call.logged||0, cm.n);
+      else if(dup) nextLogged = Math.max(prevLogged || 0, cm.n);
+      intentProposeTeamPlan("CT", "call", { call: {logged: nextLogged, site:K.best.site, count:K.best.count, tick:tick, evTick:(isNew || K.best.obs) ? tick : (K.ct.call.evTick || K.ct.call.tick), since:(!isNew && K.ct.call.since) || tick, sinceSite:K.best.site, undefended:K.best.undefended, bombSeen: !!K.best.bombConf, seen: K.best.est ? K.best.est.seen : 0, nades: K.best.nades || 0} });
     } else { if(K.best.obs) K.ct.call.evTick = tick; K.ct.call.undefended = K.best.undefended; if(K.best.carrier || K.best.plant) K.ct.call.bombSeen = true; }
   } else if(K.ct.call){
     // новой инфы нет — оценка "сколько там" только тает вместе с картой
@@ -614,14 +613,14 @@ function ctBrainSave(K){
       var wantRetake = emRetake || (ev.mode === "retake" && !ev.mustSave && ev.margin >= 0.45);
       if(wantRetake){
         if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 192, gain: emRetake ? 8 : Math.max(0.45, ev.margin), switchingCost: 0.45, emergency: emRetake, epochBump: true, reason: "сейв → ретейк" }).ok){
-          intentProposeTeamPlan("CT", "save", { ct: K.ct, saving: false, econDamage: false, clearSaveSpots: true, cts: K.cts }, { epoch: K.ct.planEpoch });
+          intentProposeTeamPlan("CT", "save", { saving: false, econDamage: false, clearSaveSpots: true }, { epoch: K.ct.planEpoch });
           logEvent("CT: сейв → ретейк — теперь "+K.cts.length+"v"+tsAlive+", успеваем ("+Math.round(ev.secs)+"с, p="+Math.round(ev.pRetake*100)+"%)");
           voiceLog("CT", "sv2rt", K.cts[0].id, tsAlive === 0 ? "врагов нет — бежим дефузить!" : (K.cts.length+" на "+tsAlive+" — успеваем, идём ретейкать!"));
         }
       }
     } else if(K.ct.preSave && K.cts.length >= tsAlive){
       if(typeof decisionGateTry !== "function" || decisionGateTry("CT", "ctSaveToggle", { commitmentTicks: 192, gain: 5, switchingCost: 0.45, emergency: tsAlive === 0, epochBump: true, reason: "пресейв → ретейк" }).ok){
-        intentProposeTeamPlan("CT", "save", { ct: K.ct, saving: false, preSave: false, econDamage: false, clearSaveSpots: true, cts: K.cts }, { epoch: K.ct.planEpoch });
+        intentProposeTeamPlan("CT", "save", { saving: false, preSave: false, econDamage: false, clearSaveSpots: true }, { epoch: K.ct.planEpoch });
         logEvent("CT: сейв → ретейк — теперь "+K.cts.length+"v"+tsAlive+", играем раунд");
       }
     }

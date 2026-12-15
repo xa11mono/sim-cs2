@@ -82,8 +82,11 @@ function tBrain(){
       var canK = function(k){ return evalTravel(solo, SITES[k], {padSec: PLANT_TICKS/TICK_HZ, budgetSec: K.secLeft}).ok; };
       var ks2 = K.tt.site && (canK(K.tt.site) || bomb.state !== "carried") ? K.tt.site : (K.tt.site === "A" ? "B" : "A");
       K.tt.soloPlan = ks2;
-      if(ks2 !== K.tt.site){ var exS = K.tt.execStart; intentProposeTeamPlan("T", "site", { tt: K.tt, site: ks2 }); K.tt.execStart = exS; K.site = SITES[ks2]; K.g = GEO[ks2]; K.other = ks2 === "A" ? "B" : "A"; K.plantPt = K.site.plant || K.site; }
-      if(K.tt.phase === "setup"){ intentProposeTeamPlan("T", "execute", { tt: K.tt, why: "tBrain", opts: { action: { kind: "soloWave2" } } }); }
+      if(ks2 !== K.tt.site){
+        var exS = K.tt.execStart;
+        intentProposeTeamPlan("T", "site", { site: ks2, execStart: exS, afterExecute: K.tt.phase === "setup" ? { why: "tBrain", opts: { action: { kind: "soloWave2" } } } : null });
+        K.site = SITES[ks2]; K.g = GEO[ks2]; K.other = ks2 === "A" ? "B" : "A"; K.plantPt = K.site.plant || K.site;
+      } else if(K.tt.phase === "setup"){ intentProposeTeamPlan("T", "execute", { why: "tBrain", opts: { action: { kind: "soloWave2" } } }); }
       else K.tt.wave2 = K.tt.wave2 || tick;
       voiceLog("T", "solo", solo.id, "один, иду ставить "+ks2);
     }
@@ -244,7 +247,7 @@ function tBrainSiteSwitch(K){
       K.tt.rebound = true;
       voiceLog("T", "reb"+K.other+roundNum, voiceSpeaker("T", null, SITES[K.other]), lateOK ? "разворачиваемся на "+K.other+" вместо "+K.tt.site+": на "+K.tt.site+" плотно, а на "+K.other+" сняли опорника — несём бомбу туда!" : "сняли на "+K.other+", сайт чистый — все на "+K.other+"!");
       logEvent("IGL: перекол → "+K.other+" (сняли CT, сайт пустой)");
-      intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other }); intentProposeTeamPlan("T", "phase", { tt: K.tt, phase: "setup", why: "tBrainSiteSwitch" }); K.tt.execTick = tick + 3*TICK_HZ;
+      intentProposeTeamPlan("T", "site", { site: K.other, nextPhase: "setup", nextPhaseWhy: "tBrainSiteSwitch", execTick: tick + 3*TICK_HZ });
       return true;
     }
     // смерть своего у сайта в сетапе не должна одна вызывать стак-перекол без реального визуального перегруза
@@ -259,7 +262,7 @@ function tBrainSiteSwitch(K){
       voiceLog("T", "reb"+K.other+"st"+roundNum, voiceSpeaker("T", null, K.site), "разворачиваемся на "+K.other+" (не "+K.tt.site+"): на "+K.tt.site+" их человек "+Math.round(here)+(deathsHere ? ", уже потеряли своих" : "")+" — идём на "+K.other+"!");
       // перекол не значит "сразу выход": группа переходит и выходит примерно по
       // исходному таймингу (минимум через 8с, чтобы успеть дойти)
-      var exT = K.tt.execTick; intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other }); intentProposeTeamPlan("T", "phase", { tt: K.tt, phase: "setup", why: "tBrainSiteSwitch" }); K.tt.execTick = Math.max(tick + 8*TICK_HZ, exT - 8*TICK_HZ);
+      var exT = K.tt.execTick; intentProposeTeamPlan("T", "site", { site: K.other, nextPhase: "setup", nextPhaseWhy: "tBrainSiteSwitch", execTick: Math.max(tick + 8*TICK_HZ, exT - 8*TICK_HZ) });
       return true; // со следующего тика мозг работает уже по новому сайту
     }
   }
@@ -282,7 +285,7 @@ function tBrainSiteSwitch(K){
       K.tt._exReb = true;
       voiceLog("T", "exreb"+K.other+roundNum, voiceSpeaker("T", crE && crE.id, SITES[K.other]), K.other+" свободный, бомба уже рядом — ставим на "+K.other+"!");
       logEvent("IGL: на выходе перекол → "+K.other+" (носителю ближе, там пусто)");
-      intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other }); K.tt.execStart = tick;
+      intentProposeTeamPlan("T", "site", { site: K.other, execStart: tick });
       return true;
     }
   }
@@ -318,9 +321,14 @@ function tBrainSiteSwitch(K){
         var conf = CR.confirmed;
         voiceLog("T", "clrreb"+K.other+roundNum, voiceSpeaker("T", null, SITES[K.other]), "разворачиваемся с "+K.tt.site+" на "+K.other+": "+(conf ? K.other+" проверили — чисто, все туда, ставим!" : "на "+K.other+" похоже пусто — смещаемся и аккуратно проверяем углы"));
         logEvent("IGL: "+K.other+(conf ? " прочекан и пуст" : " вероятно пуст")+" — перекол → "+K.other);
-        intentProposeTeamPlan("T", "site", { tt: K.tt, site: K.other }); K.site = SITES[K.tt.site];
-        if(conf){ intentProposeTeamPlan("T", "execute", { tt: K.tt, why: "tBrainSiteSwitch", opts: { action: { kind: "siteSwitchFew" } } }); }
-        else { intentProposeTeamPlan("T", "phase", { tt: K.tt, phase: "setup", why: "tBrainSiteSwitch" }); K.tt.execTick = tick + 4*TICK_HZ; }
+        intentProposeTeamPlan("T", "site", {
+          site: K.other,
+          afterExecute: conf ? { why: "tBrainSiteSwitch", opts: { action: { kind: "siteSwitchFew" } } } : null,
+          nextPhase: conf ? null : "setup",
+          nextPhaseWhy: conf ? null : "tBrainSiteSwitch",
+          execTick: conf ? null : (tick + 4*TICK_HZ)
+        });
+        K.site = SITES[K.other];
         return true;
       }
     }

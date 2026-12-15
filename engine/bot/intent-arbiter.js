@@ -1239,10 +1239,14 @@ function intentCommitPhase(phaseTag, channels){
   var batchObj = st.batch;
   if(!batchObj || !batchObj.active) return { ok: false, why: "no_active_batch" };
   batchObj.active = false;
-  var chList = Array.isArray(channels) ? channels : ["route", "task", "nade", "fight", "move"];
+  var chList = Array.isArray(channels) ? channels : ["plan", "route", "task", "nade", "fight", "move"];
   batchObj.collectingMoves = (chList.indexOf("move") >= 0);
   var tNow = _intentCurTick();
   var rNow = _intentCurRound();
+
+  if(chList.indexOf("plan") >= 0){
+    ["CT", "T"].forEach(function(tm){ _intentCommitPlanTeam(tm, st, rNow, tNow); });
+  }
 
   if(chList.indexOf("route") >= 0){
     var rMap = {};
@@ -1809,10 +1813,32 @@ function intentReleaseFight(b, mode, why, opts){
 
 // ---- (Этап 8.0.4) Единый активный канал командных планов T/CT "plan" ----
 
+function _intentCloneSimple(v){
+  if(v == null || typeof v !== "object") return v;
+  try { return typeof structuredClone === "function" ? structuredClone(v) : JSON.parse(JSON.stringify(v)); } catch(e){ return null; }
+}
+
 function _intentPlanCommitT(k, p){
   var tt = (p && p.tt) || (typeof teamTac !== "undefined" && teamTac ? teamTac.T : null);
-  if(k === "phase") return typeof tPhaseSetDo === "function" ? tPhaseSetDo(tt, p.phase, p.why) : { ok: false };
-  if(k === "site") return typeof tSetSiteDo === "function" ? tSetSiteDo(tt, p.site) : { ok: false };
+  if(!tt) return { ok: false, why: "no_tt" };
+  var res;
+  if(k === "phase"){
+    res = typeof tPhaseSetDo === "function" ? tPhaseSetDo(tt, p.phase, p.why) : { ok: false };
+    if(p.execStart !== undefined) tt.execStart = p.execStart;
+    if(p.execTick != null) tt.execTick = p.execTick;
+    return res || { ok: true };
+  }
+  if(k === "site"){
+    res = typeof tSetSiteDo === "function" ? tSetSiteDo(tt, p.site) : { ok: false };
+    if(p.nextPhase) _intentPlanCommitT("phase", { tt: tt, phase: p.nextPhase, why: p.nextPhaseWhy || "tSiteSwitch" });
+    if(p.execStart !== undefined) tt.execStart = p.execStart;
+    if(p.execTick != null) tt.execTick = p.execTick;
+    if(p.afterExecute && p.afterExecute.why){
+      var aEx = p.afterExecute;
+      return _intentPlanCommitT("execute", { tt: tt, why: aEx.why, opts: aEx.opts });
+    }
+    return res || { ok: true };
+  }
   if(k === "execute") return typeof tRequestExecuteDo === "function" ? tRequestExecuteDo(tt, p.why, p.opts) : { ok: false };
   return { ok: false, why: "unknown_plan_kind:" + k };
 }
@@ -1820,6 +1846,98 @@ function _intentPlanCommitT(k, p){
 function _intentPlanCommitCT(k, p){
   var ct = (p && p.ct) || (typeof teamTac !== "undefined" && teamTac ? teamTac.CT : null);
   return typeof ctPlanCommitDo === "function" ? ctPlanCommitDo(ct, k, p) : false;
+}
+
+function _intentCommitPlanTeam(tm, st, rNow, tNow){
+  var teamKey = "TEAM:" + tm;
+  var raw = (st.proposals[teamKey] && st.proposals[teamKey].plan) ? st.proposals[teamKey].plan.slice() : [];
+  if(st.proposals[teamKey] && st.proposals[teamKey].plan) delete st.proposals[teamKey].plan;
+  if(!raw.length) return;
+  var batchObj = st.batch;
+  var as = st.activeStats || (st.activeStats = {});
+  if(tm === "T"){
+    var res = intentResolveChannel(teamKey, "plan", { proposals: raw, tick: tNow, round: rNow });
+    batchObj.lastResolve[teamKey] = batchObj.lastResolve[teamKey] || {};
+    batchObj.lastResolve[teamKey].plan = {
+      winner: res.winner ? { id: res.winner.id, kind: res.winner.kind, priority: res.winner.priority, source: res.winner.source } : null,
+      rejected: (res.rejected || []).map(function(x){ return { id: x.proposal && x.proposal.id, kind: x.proposal && x.proposal.kind, why: x.why }; })
+    };
+    if(res.rejected && res.rejected.length) as.planRejected = (as.planRejected || 0) + res.rejected.length;
+    if(!res.ok || !res.winner) return;
+    var W = res.winner, wp = W.payload || {};
+    var tt = typeof teamTac !== "undefined" && teamTac ? teamTac.T : null;
+    var rT = _intentPlanCommitT(W.kind, wp);
+    if(rT && rT.why && String(rT.why).indexOf("unknown_plan_kind") === 0){
+      as.planRejected = (as.planRejected || 0) + 1;
+      return;
+    }
+    var cT = st.committed[teamKey] || (st.committed[teamKey] = {});
+    cT.plan = {
+      id: W.id,
+      kind: W.kind,
+      priority: W.priority,
+      epoch: tt && tt.planEpoch != null ? tt.planEpoch : 1,
+      tick: tNow,
+      source: W.source,
+      phase: tt ? tt.phase : null,
+      site: tt ? tt.site : null,
+      deferred: !!(rT && rT.deferred)
+    };
+    if(W.kind === "execute"){
+      if((rT && rT.ok) || (rT && rT.deferred)) as.planCommitted = (as.planCommitted || 0) + 1;
+      else as.planRejected = (as.planRejected || 0) + 1;
+    } else {
+      as.planCommitted = (as.planCommitted || 0) + 1;
+    }
+    return;
+  }
+  // Для CT независимые домены ("save", "playRetake", "call", "hypMain") арбитрируются каждый внутри своего вида
+  var domainOrder = ["save", "playRetake", "call", "hypMain"];
+  var groups = {};
+  for(var i = 0; i < raw.length; i++){
+    var gk = raw[i] ? String(raw[i].kind || "other") : "other";
+    if(!groups[gk]) groups[gk] = [];
+    groups[gk].push(raw[i]);
+    if(domainOrder.indexOf(gk) < 0) domainOrder.push(gk);
+  }
+  var allRej = [], domWinners = {}, lastW = null;
+  var ct = typeof teamTac !== "undefined" && teamTac ? teamTac.CT : null;
+  for(var di = 0; di < domainOrder.length; di++){
+    var dk = domainOrder[di], grp = groups[dk];
+    if(!grp || !grp.length) continue;
+    var resG = intentResolveChannel(teamKey, "plan", { proposals: grp, tick: tNow, round: rNow });
+    if(resG.rejected && resG.rejected.length){
+      as.planRejected = (as.planRejected || 0) + resG.rejected.length;
+      for(var ri = 0; ri < resG.rejected.length; ri++){
+        var rx = resG.rejected[ri];
+        allRej.push({ id: rx.proposal && rx.proposal.id, kind: rx.proposal && rx.proposal.kind, why: rx.why });
+      }
+    }
+    if(resG.ok && resG.winner){
+      var wg = resG.winner, wgp = wg.payload || {};
+      var okCt = _intentPlanCommitCT(wg.kind, wgp);
+      if(okCt) as.planCommitted = (as.planCommitted || 0) + 1;
+      else as.planRejected = (as.planRejected || 0) + 1;
+      var wInfo = { id: wg.id, kind: wg.kind, priority: wg.priority, source: wg.source };
+      domWinners[dk] = wInfo;
+      lastW = wInfo;
+      var cCT = st.committed[teamKey] || (st.committed[teamKey] = {});
+      cCT.plan = {
+        id: wg.id,
+        kind: wg.kind,
+        priority: wg.priority,
+        epoch: ct && ct.planEpoch != null ? ct.planEpoch : 1,
+        tick: tNow,
+        source: wg.source,
+        site: wgp.site ? String(wgp.site) : (ct && ct.call ? ct.call.site : null),
+        saving: !!(ct && ct.saving),
+        playRetake: !!(ct && ct.playRetake),
+        hypMain: ct ? ct.hypMain : null
+      };
+    }
+  }
+  batchObj.lastResolve[teamKey] = batchObj.lastResolve[teamKey] || {};
+  batchObj.lastResolve[teamKey].plan = { winner: lastW, byDomain: domWinners, rejected: allRej };
 }
 
 function intentProposeTeamPlan(team, kind, payload, opts){
@@ -1850,6 +1968,40 @@ function intentProposeTeamPlan(team, kind, payload, opts){
   var src = o.source || (tm === "T" ? "igl" : "ctBrain");
   var epSpec = o.epoch != null ? o.epoch : (p.opts && p.opts.epoch != null ? p.opts.epoch : undefined);
   var siteVal = p.site || (p.call && p.call.site) || (p.value && p.value.site) || (p.opts && p.opts.action && p.opts.action.site) || (typeof teamTac !== "undefined" && teamTac && teamTac[tm] ? teamTac[tm].site : null) || null;
+  var cleanP = { team: tm, kind: k, site: siteVal ? String(siteVal) : null };
+  if(k === "phase"){
+    cleanP.phase = p.phase || null;
+    cleanP.why = p.why || null;
+    if(p.execStart !== undefined) cleanP.execStart = p.execStart;
+    if(p.execTick != null) cleanP.execTick = p.execTick;
+  } else if(k === "site"){
+    if(p.nextPhase) cleanP.nextPhase = String(p.nextPhase);
+    if(p.nextPhaseWhy) cleanP.nextPhaseWhy = String(p.nextPhaseWhy);
+    if(p.execTick != null) cleanP.execTick = p.execTick;
+    if(p.execStart !== undefined) cleanP.execStart = p.execStart;
+    if(p.afterExecute && typeof p.afterExecute === "object"){
+      cleanP.afterExecute = { why: String(p.afterExecute.why || ""), opts: p.afterExecute.opts ? _intentCloneSimple(p.afterExecute.opts) : {} };
+    }
+  } else if(k === "execute"){
+    cleanP.why = p.why || null;
+    cleanP.opts = p.opts ? _intentCloneSimple(p.opts) : {};
+  } else if(k === "call"){
+    if(p.clear) cleanP.clear = true;
+    if(p.clearGo) cleanP.clearGo = true;
+    if(p.call) cleanP.call = _intentCloneSimple(p.call);
+  } else if(k === "hypMain"){
+    cleanP.hypMain = p.hypMain || null;
+    if(p.switchSince != null) cleanP.switchSince = p.switchSince;
+    if(p.hypScore != null) cleanP.hypScore = p.hypScore;
+  } else if(k === "playRetake"){
+    cleanP.value = p.value ? _intentCloneSimple(p.value) : null;
+  } else if(k === "save"){
+    if(p.saving !== undefined) cleanP.saving = !!p.saving;
+    if(p.preSave !== undefined) cleanP.preSave = !!p.preSave;
+    if(p.econDamage !== undefined) cleanP.econDamage = !!p.econDamage;
+    if(p.cancelTrades) cleanP.cancelTrades = true;
+    if(p.clearSaveSpots) cleanP.clearSaveSpots = true;
+  }
   var mk = intentMake({
     botId: "TEAM:" + tm,
     team: tm,
@@ -1859,7 +2011,7 @@ function intentProposeTeamPlan(team, kind, payload, opts){
     priority: prio,
     epoch: epSpec,
     ttl: 640,
-    payload: { team: tm, kind: k, site: siteVal ? String(siteVal) : null },
+    payload: cleanP,
     evidence: o.evidence != null ? o.evidence : null,
     requiresAck: false
   });
@@ -1868,6 +2020,13 @@ function intentProposeTeamPlan(team, kind, payload, opts){
     if(mk.why === "stale_epoch") as.staleEpochRejected = (as.staleEpochRejected || 0) + 1;
     as.planRejected = (as.planRejected || 0) + 1;
     return { ok: false, why: mk.why, deferred: false };
+  }
+  if(st.batch && st.batch.active){
+    var teamSlot = "TEAM:" + tm;
+    var byT = st.proposals[teamSlot] || (st.proposals[teamSlot] = {});
+    var arrT = byT.plan || (byT.plan = []);
+    arrT.push(mk.proposal);
+    return { ok: true, id: mk.proposal.id, queued: true };
   }
   var res;
   if(tm === "T"){

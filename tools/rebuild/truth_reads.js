@@ -50,7 +50,7 @@ function brainOf() {
           if (a0 && a0.type === 'Literal' && a0.value === 'T') c.add('_intentPlanCommitT');
           else if (a0 && a0.type === 'Literal' && a0.value === 'CT') c.add('_intentPlanCommitCT');
           else { c.add('_intentPlanCommitT'); c.add('_intentPlanCommitCT'); }
-        } else if (fd.id.name === 'intentProposeTeamPlan' && (e.callee.name === '_intentPlanCommitT' || e.callee.name === '_intentPlanCommitCT')) {
+        } else if ((fd.id.name === 'intentProposeTeamPlan' || fd.id.name === '_intentCommitPlanTeam') && (e.callee.name === '_intentPlanCommitT' || e.callee.name === '_intentPlanCommitCT')) {
           return;
         } else c.add(e.callee.name);
       } } }); } }); }

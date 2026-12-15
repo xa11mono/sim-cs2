@@ -107,11 +107,11 @@ function stepTick(){
     if(roundState === "live"){
       nadeBrains();
     }
-    if(typeof intentCommitPhase === "function") intentCommitPhase("team", ["route", "task", "nade", "fight", "move"]);
+    if(typeof intentCommitPhase === "function") intentCommitPhase("team", ["plan", "route", "task", "nade", "fight", "move"]);
     if(roundState === "live"){
       if(typeof intentBeginPhase === "function") intentBeginPhase("nadeExec");
       updateNadeTasks();
-      if(typeof intentCommitPhase === "function") intentCommitPhase("nadeExec", ["route", "task", "nade", "fight", "move"]);
+      if(typeof intentCommitPhase === "function") intentCommitPhase("nadeExec", ["plan", "route", "task", "nade", "fight", "move"]);
     }
     if(typeof intentFlushTasks === "function") intentFlushTasks("team");
     if(roundState === "live" && tick % 16 === 0) tClearCalls();
@@ -154,7 +154,7 @@ function stepTick(){
   wallbangTick();
   infoFallbackTick();
   smokeHeTick();
-  if(typeof intentCommitPhase === "function") intentCommitPhase("fight", ["route", "task", "nade", "fight", "move"]);
+  if(typeof intentCommitPhase === "function") intentCommitPhase("fight", ["plan", "route", "task", "nade", "fight", "move"]);
   if(typeof intentFlushTasks === "function") intentFlushTasks("fight");
   // ── этап 8. конец раунда и наблюдение (счёт ошибок движения)
   checkRoundEnd();
@@ -178,13 +178,13 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     if(typeof intentBeginPhase === "function") intentBeginPhase("stepBot");
     updatePost(bot);
     updateReload(bot);
-    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBot", ["route", "task", "nade", "fight", "move"]);
+    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBot", ["plan", "route", "task", "nade", "fight", "move"]);
     if(typeof intentBeginPhase === "function") intentBeginPhase("stepBotRoam");
     if(!bot.post) updateRoamer(bot);
     // (v530, отметка владельца 10.11 «застрял в фазе роумер проверяет точку»: флаг чека остался на 98 с — его снимает только updateRoamer,
     // а он не зовётся, пока у бота есть задача; скорость при этом 0) получил задачу — чек роумера кончился
     else if(bot.roamChecking) roamSetRoamChecking(bot, false);
-    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBotRoam", ["route", "task", "nade", "fight", "move"]);
+    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBotRoam", ["plan", "route", "task", "nade", "fight", "move"]);
     // этаж под ботом (раздел 9: метка уровня на радаре) — раз в 16 тиков хватает
     floorViewTick(bot);   // (v535) под / над другим этажом — по 3D-геометрии, каждый тик (levels)
     // "на лестнице" пересчитывается только в ветке движения — если бот
@@ -196,7 +196,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     moveWalkTick(bot);   // шагом / бегом — одно место (move)
     if(typeof intentBeginPhase === "function") intentBeginPhase("stepBotPeek");
     knifeTick(bot); prePeekTick(bot); exposedShiftTick(bot);
-    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBotPeek", ["route", "task", "nade", "fight", "move"]);
+    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBotPeek", ["plan", "route", "task", "nade", "fight", "move"]);
     if(!carriedInAir && bot.nadeTask?.runPh!=="go") jumpCheckTick(bot);
     var runSpeed = (bot.walking ? SPEED*WALK_SPEED_FRAC : SPEED) * weaponSpeedMul(bot);
     // атакующий, который прямо сейчас видит врага, останавливается и
@@ -210,7 +210,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
     // перестрелка по данным: уйти с линии за укрытие и выглянуть снова
     var beforeFightMotion = bot._pmotion;
     fightCycleTick(bot, bot.planting || bot.defusing || burn || tick < (bot.blindUntil||0) || ambushHoldFire(bot));   // (К1) в засаде не выглядывает
-    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBotSpeed", ["route", "task", "nade", "fight", "move"]);
+    if(typeof intentCommitPhase === "function") intentCommitPhase("stepBotSpeed", ["plan", "route", "task", "nade", "fight", "move"]);
     usedMotion = !!bot._pmotion && bot._pmotion !== beforeFightMotion;
     if(!usedMotion && bot._fc && bot._fc.ph !== "line" && !fcSwingGo(bot)){ bot.curSpeed = bot._fc.moving ? (bot._fc.mv || 0) : 0; moveSetStopWhy(bot, bot._fc.moving ? "перестрелка — идёт за укрытие / на линию" : "перестрелка — стоит за укрытием"); }
 

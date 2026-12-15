@@ -15,7 +15,7 @@ function resolveEngagements(){
   var pairs = engSee();
   engTarget();
   engDecide();
-  var splitFightBatch = typeof intentCommitPhase === "function" ? intentCommitPhase("fightDecide", ["route", "task", "nade", "fight", "move"]) : null;
+  var splitFightBatch = typeof intentCommitPhase === "function" ? intentCommitPhase("fightDecide", ["plan", "route", "task", "nade", "fight", "move"]) : null;
   if(splitFightBatch && splitFightBatch.ok && typeof intentBeginPhase === "function") intentBeginPhase("fightPost");
   engRetreatCheck();
   // ---------- куда смотрит бот ---------- — канал взгляда (turn.ts, lookTick)

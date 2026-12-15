@@ -342,7 +342,7 @@ function tBrainSetup(K){
             var hereN = siteAssess("T", K.tt.site).near, fkN = siteAssess("T", fk).near;
             if(hereN >= 2 && fkN <= 1 && K.secLeft > 35 && !(bomb.state === "dropped" && DM.hypot(bomb.x-SITES[K.tt.site].x, bomb.y-SITES[K.tt.site].y) < BOMB_HERE_R) && tRecallOk(K.tt, fk, "fakereal", "на "+fk+" один, на "+K.tt.site+" "+hereN)){
               var trvF = evalTravel(SITES[K.tt.site], SITES[fk], {path: true, noWeapon: true}).sec;
-              intentProposeTeamPlan("T", "site", { tt: K.tt, site: fk }); intentProposeTeamPlan("T", "phase", { tt: K.tt, phase: "setup", why: "tBrainSetup" }); K.tt.execTick = tick + Math.round(Math.min(trvF*0.8, 12)*TICK_HZ);
+              intentProposeTeamPlan("T", "site", { site: fk, nextPhase: "setup", nextPhaseWhy: "tBrainSetup", execTick: tick + Math.round(Math.min(trvF*0.8, 12)*TICK_HZ) });
               logEvent("IGL: на "+fk+" не купились, но там один, а у нас их "+hereN+" — фейк становится выходом на "+fk);
               voiceLog("T", "fakereal"+roundNum, voiceSpeaker("T", fakers[0] && fakers[0].id), "на "+fk+" один и не уходит, а у нас их "+hereN+" — заходим по-настоящему на "+fk+"!");
             } else logEvent("IGL: на "+fk+" не купились — держит место, играем по плану");
