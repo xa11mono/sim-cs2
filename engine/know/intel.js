@@ -490,7 +490,7 @@ function intelDeath(victim, killer, side){
         return (DM.hypot(a.x-victim.x, a.y-victim.y) + ta) - (DM.hypot(c.x-victim.x, c.y-victim.y) + tc); });
     var flc = null;
     for(var fi = 0; fi < flcList.length; fi++){
-      if(assignNade(flcList[fi], "flash", kpF, "поп на убийцу "+victim.id, {now:true, range:900}).ok){
+      if(intentProposeNade(flcList[fi], "flash", kpF, "поп на убийцу "+victim.id, {now:true, range:900}).ok){
         flc = flcList[fi]; break;
       }
     }

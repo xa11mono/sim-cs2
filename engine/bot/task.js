@@ -594,7 +594,7 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
     b.post.look = look || null;
     if(ownL && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
     if(taskProp(tag, "noNadeTask") && (b.nadeTask || (b.nadeQueue && b.nadeQueue.length)) && typeof nadeCancel === "function"){
-      nadeCancel(b, "перебито задачей " + tag);
+      intentCancelNade(b, "перебито задачей " + tag);
     }
     return {ok: true, why: "тот же пост: новый взгляд", lv: lv};
   }
@@ -675,9 +675,9 @@ function setPostDo(b, pt, look, hold, tag, spreadIdx){
   if(psn) b.post.pro = psn.sp;
   if(hold && taskProp(tag, "ownLine") && typeof teamClaimPosition === "function") teamClaimPosition(b, b.post, tag);
   taskSetAtPost(b, false);
-  if(b.state === "patrol"){ movePath(b, [], "post", 0); }
+  if(b.state === "patrol"){ intentProposeMove(b, [], "post", 0); }
   if(taskProp(tag, "noNadeTask") && (b.nadeTask || (b.nadeQueue && b.nadeQueue.length)) && typeof nadeCancel === "function"){
-    nadeCancel(b, "перебито задачей " + tag);
+    intentCancelNade(b, "перебито задачей " + tag);
   }
   return {ok: true, why: "поставлен", lv: lv};
 }
@@ -738,12 +738,12 @@ function afterTaskPick(b, pt){
   return {pt:{x:A.x, y:A.y}, look:{x:th.x, y:th.y}};
 }
 // механика сама сняла свою точку — её задача кончилась (следующая ставится без ожидания)
-function clearPostDo(b){ b._task = null; if(typeof teamReleasePosition === "function") teamReleasePosition(b); if(b._detour && b.post && taskTagB(b.post.tag) === b._detour.tb) taskSetDetour(b, null); if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ movePath(b, [], "post", 0); } } }
+function clearPostDo(b){ b._task = null; if(typeof teamReleasePosition === "function") teamReleasePosition(b); if(b._detour && b.post && taskTagB(b.post.tag) === b._detour.tb) taskSetDetour(b, null); if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ intentProposeMove(b, [], "post", 0); } } }
 function clearPostSoft(b){
   b._task = null;
   if(typeof teamReleasePosition === "function") teamReleasePosition(b);
   if(b._detour && b.post && taskTagB(b.post.tag) === b._detour.tb) taskSetDetour(b, null);
-  if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ movePath(b, [], "post", 0); } }
+  if(b.post){ b.post = null; taskSetAtPost(b, false); if(b.state==="patrol"){ intentProposeMove(b, [], "post", 0); } }
 }
 function taskYieldSoft(b, keepWhy){
   var prevPost = b.post, prevDetour = b._detour;
@@ -800,7 +800,7 @@ function updatePost(b){
   taskLocksTick(b);
   if(!b.post || b.state !== "patrol"){ taskSetAtPost(b, false); return; }
   var ep = fireSafe(b.post, b);
-  if(ep !== b.post && b.atPost && DM.hypot(ep.x-b.baseX, ep.y-b.baseY) > 34){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
+  if(ep !== b.post && b.atPost && DM.hypot(ep.x-b.baseX, ep.y-b.baseY) > 34){ taskSetAtPost(b, false); intentProposeMove(b, [], "post", 0); }
   var d = DM.hypot(ep.x-b.baseX, ep.y-b.baseY);
   var epZ = ep.z != null ? ep.z : b.post.z;
   var floorOk = postArrivalFloorMatches(epZ, b.z);
@@ -824,7 +824,7 @@ function updatePost(b){
         if(!lp || postArrivalFloorMatches(lp[2], b.z)) arrived = true;
       }
     }
-    if(!b.atPost && arrived){ taskSetAtPost(b, true); movePath(b, [], "post", 0);
+    if(!b.atPost && arrived){ taskSetAtPost(b, true); intentProposeMove(b, [], "post", 0);
       // встал с AWP на угол — щелчок зума слышно рядом (≤200 по прямой, ≤120 за стеной)
       if(b.weapon && b.weapon.key === "AWP" && roundState === "live" && tick - (b._zoomTick||-9999) > 3*TICK_HZ){
         b._zoomTick = tick;
@@ -833,7 +833,7 @@ function updatePost(b){
         });
       }
     }
-    else if(b.atPost && (!floorOk || d > (isLuPost ? luTol + 4 : 40) || (b.post.tag === "defuse" && d >= DEFUSE_R - 4))){ taskSetAtPost(b, false); movePath(b, [], "post", 0); }
+    else if(b.atPost && (!floorOk || d > (isLuPost ? luTol + 4 : 40) || (b.post.tag === "defuse" && d >= DEFUSE_R - 4))){ taskSetAtPost(b, false); intentProposeMove(b, [], "post", 0); }
   } else taskSetAtPost(b, false);
 }
 

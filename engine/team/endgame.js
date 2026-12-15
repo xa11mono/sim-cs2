@@ -117,7 +117,7 @@ function endgameBrain(){
         if(hunter) TT0._egRoles = {key: roundNum+":"+mine.length, hunter: hunter.id, line: {}}; }
     }
     mine.forEach(function(b){
-      if(b.planting || b.defusing || b._sawEnemy || b._stopPlantUntil > tick) return;
+      if(b.planting || b.defusing || b._sawEnemy || (typeof intentConstraintHas === "function" && intentConstraintHas(b, "stopPlant"))) return;
       if(b._reloading || (b.ammo <= 0 && !b._onPistol && b.weapon)) return;
       if(team === "T" && b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId || b.nadeTask.source === "insta")) return;
       if(team === "CT" && teamTac.CT && teamTac.CT.bombWatch && teamTac.CT.bombWatch.id === b.id) return;
@@ -262,7 +262,7 @@ function smokePushReason(b, S){
     if(tt && tt.phase === "execute" && b.tRole !== "lurker") return "выход";
   } else {
     if(bomb.state === "planted") return "ретейк — бомба стоит";
-    if(b._stopPlantUntil > tick) return "сбить плант";
+    if(typeof intentConstraintHas === "function" && intentConstraintHas(b, "stopPlant")) return "сбить плант";
     if(ct && ct.call && ct.call.bombSeen && ct.rot && ct.rot[b.id]) return "бомба на сайте";
     // идёт на помощь, а на сайте своих почти нет — ждать у дыма некогда
     if(ct && ct.call && ct.rot && ct.rot[b.id]){
@@ -310,7 +310,7 @@ function smokeEdgeTick(){
       }
       // ждёт у дыма, за ним враг — HE в дым: и урон, и дыра, через которую видно
       if(b.nades && b.nades.he > 0 && !b.nadeTask && !W.heDone && tick - W.start > 20){
-        if(assignNade(b, "he", {x:W.S.x, y:W.S.y}, "HE в смок — разогнать", {now:true}).ok){ W.heDone = true;   // (этап B, М4) только принятый заказ
+        if(intentProposeNade(b, "he", {x:W.S.x, y:W.S.y}, "HE в смок — разогнать", {now:true}).ok){ W.heDone = true;   // (этап B, М4) только принятый заказ
           voiceLog(b.team, "hesm"+b.id, b.id, "кидаю HE в смок — разгоню и посмотрю"); }
       }
       // (v378) задача важнее ожидания (арбитр места) — ожидание снимается: бот идёт по той задаче, а не «пушит срочно»

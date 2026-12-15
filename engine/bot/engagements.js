@@ -192,7 +192,7 @@ function engDecide(){
       if((carGo || lostLong) && b._fc){ fcEnd(b, carGo ? "конец: несу бомбу ставить" : "конец: в выходе врага не вижу дольше паузы — иду по задаче"); }
       if(carGo || lostLong) taskAway = taskAway || (b.post && !b.atPost && DM.hypot(b.post.x-b.baseX, b.post.y-b.baseY) > 40);
       var stillWatching = b.holding && !taskAway && b.lastIntel && (tick - b.lastIntel.tick) < CAUTION_TICKS;
-      if(!stillWatching && b.state !== "patrol"){ fightState(b, "patrol", taskAway ? "врага не вижу, задача в другом месте" : "врага не вижу, угол больше не держу"); b.holding = false; engagementSetForcedRetreat(b, false); }
+      if(!stillWatching && b.state !== "patrol"){ intentProposeFight(b, "patrol", taskAway ? "врага не вижу, задача в другом месте" : "врага не вижу, угол больше не держу"); b.holding = false; engagementSetForcedRetreat(b, false); }
       return;
     }
     if(tick - b.decisionTick < DECISION_INTERVAL_TICKS) return;
@@ -213,7 +213,7 @@ function engDecide(){
       var obsT = b.team === "CT" ? "T" : "CT";
       if(next === "engage" && bots.some(function(o){ return o.alive && o.team === obsT && (o._visible || []).indexOf(b) >= 0; })) aggrNote(b.id, obsT);   // как выглядывать — fightCycleTick (перестрелка по данным, v250)
     }
-    if(next !== b.state){ var AS = b._actS || [0, 0, 0]; fightState(b, next, "оценка: держать " + AS[0].toFixed(2) + " · атаковать " + AS[1].toFixed(2) + " · отойти " + AS[2].toFixed(2)); }
+    if(next !== b.state){ var AS = b._actS || [0, 0, 0]; intentProposeFight(b, next, "оценка: держать " + AS[0].toFixed(2) + " · атаковать " + AS[1].toFixed(2) + " · отойти " + AS[2].toFixed(2)); }
     if(next !== "patrol") roamSetRoamChecking(b, false);
     b.holding = (next === "hold");
     engagementSetHoldSinceTick(b, b.holding ? (b.holdSinceTick===-999 ? tick : b.holdSinceTick) : -999);
@@ -248,7 +248,7 @@ function engDecide(){
         var dA = Math.abs(DM.wrapPi(wa - fa));
         if(dA < 1.2){ var cov = findCover(b, foe); if(cov) wp = buildWaypointPath(b.baseX, b.baseY, b.z, cov.x, cov.y, 0); }
       }
-      movePath(b, wp, "fight", 0);
+      intentProposeMove(b, wp, "fight", 0);
       engagementSetForcedRetreat(b, true);
     } else if(next !== "retreat"){
       engagementSetForcedRetreat(b, false);
@@ -267,7 +267,7 @@ function engRetreatCheck(){
     if(tick - b._rtChk.t >= 16){
       if(dF < b._rtChk.d - 4){
         var cv = findCover(b, foe);
-        if(cv){ movePath(b, buildWaypointPath(b.baseX, b.baseY, b.z, cv.x, cv.y, 0, b.team, botLane(b)), "fight", 0); }
+        if(cv){ intentProposeMove(b, buildWaypointPath(b.baseX, b.baseY, b.z, cv.x, cv.y, 0, b.team, botLane(b)), "fight", 0); }
       }
       b._rtChk = {t:tick, d:dF};
     }
@@ -303,7 +303,7 @@ function escapeWallLine(bot){
       // из новой точки должно быть можно куда-то идти
       var free = 0;
       for(var q=0;q<8;q++){ var qa=q*Math.PI/4; if(!crossesWall(nx,ny,nx+DM.cos(qa)*4,ny+DM.sin(qa)*4)) free++; }
-      if(free >= 5){ var before = [bot.baseX,bot.baseY,bot.z,bot._area]; movePlace(bot, nx, ny, true); movePath(bot, [], "fight", 0); probNav(bot, "escapeWallLine", before); return true; }
+      if(free >= 5){ var before = [bot.baseX,bot.baseY,bot.z,bot._area]; movePlace(bot, nx, ny, true); intentProposeMove(bot, [], "fight", 0); probNav(bot, "escapeWallLine", before); return true; }
     }
   }
   return false;
@@ -315,14 +315,14 @@ function assignNewDestination(bot, tick){
     var foe = bot._nearestEnemyBot || (bot.lastIntel ? {x:bot.lastIntel.x, y:bot.lastIntel.y} : null);
     var cv = foe ? findCover(bot, foe) : null;
     var tgt = cv || bot.spawnPt;
-    movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, tgt.x, tgt.y, 0, bot.team, botLane(bot), false, botAvoidClimbs(bot)), "fight", 0);
+    intentProposeMove(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, tgt.x, tgt.y, 0, bot.team, botLane(bot), false, botAvoidClimbs(bot)), "fight", 0);
     engagementSetPickTick(bot, tick);
     return;
   }
   if(bot.post && bot.state === "patrol"){
     if(bot.atPost || bot.planting || bot.defusing) return; // стоит на посту — путь не нужен
     var epp = fireSafe(bot.post, bot);
-    movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, epp.x, epp.y, (epp === bot.post && bot.post.z) || 0, bot.team, botLane(bot), bot.walking, botAvoidClimbs(bot)), "fight", 0);   // (v546) высота поста (ящик), если известна
+    intentProposeMove(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, epp.x, epp.y, (epp === bot.post && bot.post.z) || 0, bot.team, botLane(bot), bot.walking, botAvoidClimbs(bot)), "fight", 0);   // (v546) высота поста (ящик), если известна
     engagementSetPickTick(bot, tick);
     return;
   }
@@ -331,7 +331,7 @@ function assignNewDestination(bot, tick){
     var route = ROAM_ROUTES[bot.team];
     if(route && route.length){
       var rp = route[bot.roamIdx % route.length];
-      movePath(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, rp.x, rp.y, 0, bot.team, botLane(bot), bot.walking, botAvoidClimbs(bot)), "fight", 0);
+      intentProposeMove(bot, buildWaypointPath(bot.baseX, bot.baseY, bot.z, rp.x, rp.y, 0, bot.team, botLane(bot), bot.walking, botAvoidClimbs(bot)), "fight", 0);
       engagementSetPickTick(bot, tick); roamSetRoamTarget(bot, rp);
       return;
     }
@@ -339,7 +339,7 @@ function assignNewDestination(bot, tick){
   // (Б1, ENGINE_AUDIT Х3) нет задачи (поста), не отход и не роумер — бот никуда не идёт, пока задачу не поставит механика (setPost,
   // арбитр места). Раньше здесь сам выбирал цель: случайную точку карты (в бою — тоже: путь кончился в engage — бежит на случайную
   // точку) или место сбора тактики T со сдвигом; мозг ставил пост на следующем тике — цель менялась туда-обратно
-  if(bot.path.length) movePath(bot, [], "fight", 0); else movePathIdx(bot, 0);
+  if(bot.path.length) intentProposeMove(bot, [], "fight", 0); else movePathIdx(bot, 0);
 }
 
 

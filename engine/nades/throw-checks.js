@@ -333,7 +333,10 @@ function nadeOwnerOk(F){
 // не долетит, занят гранатой, точку уже закрывает дым, своя туда уже летит / заказана}; assignNade — прежний да / нет (переходник);
 // NADE_FAIL — как было (текст: exec-sync goneWhy); код NADE_FC — throwNadeDo (_tnMiss)
 // (Р3.2 гранаты ш.2, Р-7, 26.11) заказ гранаты — ответ хозяина целиком: {ok, why} (было: да / нет, полный ответ — у assignNadeR)
-function assignNade(b, type, target, why){
+function assignNade(b, type, target, why, opts){
+  if(typeof intentProposeNade === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentProposeNade(b, type, target, why, opts);
+  }
   var R = assignNadeDo.apply(this, arguments), r = R.ok;
   if(b && typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
     var prN = (b.nadeTask && (b.nadeTask.exec || b.nadeTask.comboId)) ? 8 : 4;

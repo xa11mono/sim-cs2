@@ -164,7 +164,7 @@ function buildRoamRoutes(){
     ROAM_ROUTES[team] = user.length >= 2 ? user : buildAutoRoamRoute(team);
     ROAM_ROUTES[team].forEach(function(p){ p.cleared = -99999; });
   });
-  bots.forEach(function(b){ if(b.team === "CT"){ roamSetRoamIdx(b, 0); roamSetRoamChecking(b, false); roamSetRoamTarget(b, null); movePath(b, [], "roam-routes", 0); } });
+  bots.forEach(function(b){ if(b.team === "CT"){ roamSetRoamIdx(b, 0); roamSetRoamChecking(b, false); roamSetRoamTarget(b, null); intentProposeMove(b, [], "roam-routes", 0); } });
 }
 function initRoam(b){
   roamSetRoamIdx(b, 0); roamSetRoamChecking(b, false); roamSetRoamCheckUntil(b, 0); roamSetRoamCheckStart(b, 0);

@@ -1,9 +1,12 @@
-// [хозяева: afterKillMove, decideAction, decideActionR, fightHoldOff, fightReset, fightState, findCover] (v525, «одно решение — одно место», №4 шаг 1) режим боя бота (state: patrol / hold / engage / retreat) пишется только здесь; причина —
+// [хозяева: afterKillMove, decideAction, decideActionR, fightHoldOff, fightHoldOffDo, fightReset, fightResetDo, fightState, fightStateDo, findCover] (v525, «одно решение — одно место», №4 шаг 1) режим боя бота (state: patrol / hold / engage / retreat) пишется только здесь; причина —
 // b._stateWhy (подпись на экране, запись матча). Решают по-прежнему разные механики (оценка decideAction, «врага не видно», после фрага,
 // нож) — они зовут эту функцию, а не пишут поле сами. Перестрелку (_fc) снаружи снимает только fcEnd (fight)
 function fightStateDo(b, next, why){ b.state = next; b._stateWhy = why; b._stateWhyT = tick; }
 // (17.11, перестройка — модули) запись в журнал решений (trace) — здесь, у хозяина (было: 645 подменял функцию обёрткой)
 function fightState(b, next, why){
+  if(typeof intentProposeFight === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentProposeFight(b, next, why);
+  }
   var was = b && b.state; var r = fightStateDo.apply(this, arguments);
   if(b && typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
     intentShadowRecord(b, "fight", String(next), next === "retreat" ? 10 : 9, "legacy:fightState", true, why);
@@ -13,8 +16,20 @@ function fightState(b, next, why){
 // (15.11, перестройка, фаза 3 — канал боя, шаг 1) режим боя state и «держит угол» holding (владелец 15.11: держит угол — бой) пишут только
 // файлы боя 470–510; остальные — через интерфейс: fightReset(b) — сброс к новому раунду / песочница (round, sandbox), fightHoldOff(b, причина) —
 // снять удержание (нож — 450, огонь — 535). Причина снятия — b._holdWhy.
-function fightReset(b){ b.state = "patrol"; b.holding = false; }
-function fightHoldOff(b, why){ b.holding = false; b._holdWhy = why; }
+function fightResetDo(b){ b.state = "patrol"; b.holding = false; }
+function fightHoldOffDo(b, why){ b.holding = false; b._holdWhy = why; }
+function fightReset(b){
+  if(typeof intentReleaseFight === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentReleaseFight(b, "reset");
+  }
+  return fightResetDo(b);
+}
+function fightHoldOff(b, why){
+  if(typeof intentReleaseFight === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentReleaseFight(b, "holdOff", why);
+  }
+  return fightHoldOffDo(b, why);
+}
 // (Р3.2, канал «бой», шаг 2) ответ оценки режима боя с причинами: RS — сработавшие поправки оценок (в порядке вычисления; арифметика прежняя);
 // decideAction — прежний ответ «режим» для старых вызовов
 function decideAction(bot, nearestDist, alliesNear, enemiesSeen){ return decideActionR(bot, nearestDist, alliesNear, enemiesSeen).state; }
@@ -114,7 +129,7 @@ function decideActionR(bot, nearestDist, alliesNear, enemiesSeen){ var RS = [];
   // только что на этом углу убили тиммейта, а стрелка не видели — не выходить туда же
   if(knowAvoidPeekNear(bot, bot)){ RS.push("knowAvoidPeekNear(bot, bot)"); engageScore -= 0.25; holdScore += 0.1; }
   // сбивает плант — время важнее всего: лезет в дуэль, не отходит
-  if(bot._stopPlantUntil > tick){ RS.push("bot._stopPlantUntil > tick"); engageScore += 0.3; holdScore -= 0.15; retreatScore -= 0.25; }
+  if(typeof intentConstraintHas === "function" && intentConstraintHas(bot, "stopPlant")){ RS.push("intentConstraintHas(bot, 'stopPlant')"); engageScore += 0.3; holdScore -= 0.15; retreatScore -= 0.25; }
   // раздел 14: перезаряжается посреди боя — не высовываться, уйти за угол
   if(bot._reloading){ RS.push("bot._reloading"); retreatScore += 0.35; engageScore -= 0.35; holdScore -= 0.1; }
   // ---- раздел 11: командная информация в весах ----

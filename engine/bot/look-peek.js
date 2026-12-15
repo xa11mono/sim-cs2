@@ -190,7 +190,7 @@ function prePeekDecide(b, C, zB){
   if(second){
     var cm = mates[0];
     if(cm){ cm._coverDir = {pt:second.pt, until: tick + 4*TICK_HZ}; voiceLog(b.team, "cov"+b.id+key, b.id, "беру "+calloutName(dirs[0].pt.x, dirs[0].pt.y)+", "+cm.id+" — смотри "+calloutName(second.pt.x, second.pt.y)); }
-    else if(b.nades && b.nades.flash > 1 && !b.nadeTask && assignNade(b, "flash", second.pt, "закрыть второй угол", {now:true, range:700}).ok) {}
+    else if(b.nades && b.nades.flash > 1 && !b.nadeTask && intentProposeNade(b, "flash", second.pt, "закрыть второй угол", {now:true, range:700}).ok) {}
   }
   if(!info && !heardMe && !repeek) return;
   // (2) угол держат — прямо не выходим
@@ -215,7 +215,7 @@ function prePeekDecide(b, C, zB){
     if(fm){ b._ppMate = null;
       if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — "+fm.id+" флешит мне, выхожу под хлопок"); }
       return; } }
-  if(b.nades && b.nades.flash > 0 && !b.nadeTask && b._ppFlashR !== roundNum && holder && !popRisk.severe && assignNade(b, "flash", popPt, "флешу себе под пик", {now:true, range:700}).ok){
+  if(b.nades && b.nades.flash > 0 && !b.nadeTask && b._ppFlashR !== roundNum && holder && !popRisk.severe && intentProposeNade(b, "flash", popPt, "флешу себе под пик", {now:true, range:700}).ok){
     b._ppFlashR = roundNum; if(typeof intentConstraintSet === "function") intentConstraintSet(b, "prePeekWait", tick + 40, { why: "flash" }); b._ppMate = null;
     if(!b._ppV || tick - b._ppV > 6*TICK_HZ){ b._ppV = tick; logEvent(b.id+": угол держат — флешу себе и выхожу"); }
     return;

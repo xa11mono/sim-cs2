@@ -459,7 +459,7 @@ function exuReassign(it, tt){
     useDuck = !!(alt.aim && alt.aim.duck);
   }
   var sec = useFrom ? Math.ceil(pathLenTo(b, useFrom.x, useFrom.y)/(SPEED*weaponSpeedMul(b)) + LU_REACH_PAD) : 10;
-  var okRes = assignNade(b, useTp, {x:it.x, y:it.y, z:(it.ez != null ? it.ez : it.z)}, why, {
+  var okRes = intentProposeNade(b, useTp, {x:it.x, y:it.y, z:(it.ez != null ? it.ez : it.z)}, why, {
     lineup: !!useFrom, from: useFrom, until: tick + Math.max(7, sec)*TICK_HZ,
     range: useFrom ? 4000 : 1300, now: true, exec: (useTp === "smoke" || !!it.crit), npm: "exec",
     exu: it.id, site: tt ? tt.site : it.site, planEpoch: tt ? tt.planEpoch : null,
@@ -611,7 +611,7 @@ function exuTick(tt){
             return (pa - pc) || (DM.hypot(a.x - flTgt.x, a.y - flTgt.y) - DM.hypot(c.x - flTgt.x, c.y - flTgt.y));
           });
           for(var ci = 0; ci < compCands.length; ci++){
-            if(assignNade(compCands[ci], "flash", flTgt, "компенсация смока — флеш на выход", {
+            if(intentProposeNade(compCands[ci], "flash", flTgt, "компенсация смока — флеш на выход", {
               now: true, npm: "exec", site: tt.site, planEpoch: tt.planEpoch, skipSelfWhy: true, source: "reassign", goal: "flash_exit"
             }).ok) break;
           }
@@ -942,7 +942,7 @@ function fireSmokeTick(){
     if(tt.phase === "setup" && !(tt.execTick && f.until > tt.execTick)) return;
     var c = ts.filter(function(b){ return b.nades && b.nades.smoke > 0 && !b.nadeTask && !b._sawEnemy && !b.planting && DM.hypot(b.x-f.x, b.y-f.y) <= NADE_THROW_RANGE &&
       npCanUse(b, "smoke", npMomentNow(b), null); }).sort(function(a, d){ return DM.hypot(a.x-f.x, a.y-f.y) - DM.hypot(d.x-f.x, d.y-f.y); })[0];
-    if(!c || !assignNade(c, "smoke", {x:f.x, y:f.y}, "потушить молотов на пути выхода", {now:true}).ok) return;
+    if(!c || !intentProposeNade(c, "smoke", {x:f.x, y:f.y}, "потушить молотов на пути выхода", {now:true}).ok) return;
     f._smk = tick;
     voiceLog("T", "fsmk"+c.id+tick, c.id, "тушу молотов "+calloutName(f.x, f.y).replace(/^на /, "")+" — проходим");
   });

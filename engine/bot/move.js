@@ -1,4 +1,4 @@
-// [хозяева: movePath, movePathIdx, movePlace, moveRunWhy, moveSetFireExit, moveSetFireExitFire, moveSetStopWhy, moveSetX, moveSetY, moveSpeed, moveSpeedTick, moveWalk, moveWalkTick, moveWalkWhy] ======================= (v522) РЕЖИМ ДВИЖЕНИЯ — одно место: шагом / бегом / стоять =======================
+// [хозяева: movePath, movePathDo, movePathIdx, movePlace, moveRunWhy, moveSetFireExit, moveSetFireExitFire, moveSetStopWhy, moveSetX, moveSetY, moveSpeed, moveSpeedTick, moveWalk, moveWalkTick, moveWalkWhy] ======================= (v522) РЕЖИМ ДВИЖЕНИЯ — одно место: шагом / бегом / стоять =======================
 // Раньше эти решения были размазаны по stepTick одним условием из полутора десятков причин и цепочкой отмен после него.
 // Логика перенесена сюда БЕЗ изменений (тот же порядок проверок, отпечаток бит в бит) — но теперь у решения есть причина:
 //   bot._walkWhy — почему идёт шагом (null — не шагом), bot._runWhy — какая отмена сняла шаг (null — не снимала),
@@ -21,14 +21,24 @@ var MOVE = {run: 0, burn: null, wish: 0, brake: false};   // выход moveSpee
 // (Р3.2 ход ш.2, 26.11) сдвинуть бота на точку (бой: шаг стрейфа, отход за укрытие) — позицию пишет ход, не бой. vis — и видимую (x, y)
 // сразу. Порядок записей — прежний (baseX, baseY, затем x, y)
 function movePlace(b, x, y, vis){ b.baseX = x; b.baseY = y; if(vis){ moveSetX(b, x); moveSetY(b, y); } }
-function moveWaitPop(b, until, key, why){ b._waitPopUntil = until; if(key !== undefined) b._waitPopKey = key; b._moveWhy = why; }
+function moveWaitPop(b, until, key, why){
+  if(typeof intentConstraintSet === "function") intentConstraintSet(b, "waitPop", until, key !== undefined ? { key: key } : null);
+  if(key !== undefined) b._waitPopKey = key;
+  b._moveWhy = why;
+}
+function movePathDo(b, p, why, idx){
+  if(DLOG && DLOG.on) moveTrace(b, p, why);
+  b.path = p; b._moveWhy = why; if(idx !== undefined) b.pathIdx = idx;
+}
 // (Р3.2 ход ш.2) idx — и номер точки пути (было: movePath(…); b.pathIdx = 0 у вызывающих). Порядок записей прежний: путь, причина, номер
 function movePath(b, p, why, idx){
-  if(DLOG && DLOG.on) moveTrace(b, p, why);
+  if(typeof intentProposeMove === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentProposeMove(b, p, why, idx);
+  }
   if(b && typeof intentShadowRecord === "function" && INTENT_MODE === "shadow"){
     intentShadowRecord(b, "move", String(why || "path"), (b._task && b._task.lv) ? b._task.lv : 2, "legacy:movePath", true, why);
   }
-  b.path = p; b._moveWhy = why; if(idx !== undefined) b.pathIdx = idx;
+  return movePathDo(b, p, why, idx);
 }
 // (Р3.3, 27.11) след хода у хозяина: заявка (кто ставит путь и почему), исполнение (путь из N точек / снят), перезапись (чей путь заменён).
 // Только при включённом следе и только смена причины или пути; игру не меняет (DLOG вне состояния)
@@ -50,7 +60,7 @@ function moveWalkWhy(bot){
   // уже означает "готов стрелять", там скорость и так 0). bot._sawEnemy
   // тут — с прошлого тика (resolveEngagements считается в конце stepTick),
   // отставание на один тик не критично для решения "идти тише".
-  if(bot.holding || bot._sawEnemy || bot._stopPlantUntil > tick || tradeGoing(bot)) return null;
+  if(bot.holding || bot._sawEnemy || (typeof intentConstraintHas === "function" && intentConstraintHas(bot, "stopPlant")) || tradeGoing(bot)) return null;
   // уход с засвеченного угла после фрага — бегом, а не шифтом (позиция и так известна)
   if(bot.post && taskProp(bot.post.tag, "reposMove") && taskKeepUntil(bot, "repos") > tick) return null;
   // (v438, док 27.10) свежая инфа / звук — шагом, только если этот враг сам может услышать мой бег (≤ 1,5 слышимости бега — проектное
@@ -155,7 +165,8 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
   var gWaitT = bot.team === "T" && teamTac.T && teamTac.T.phase === "execute" && GEO[teamTac.T.site] && GEO[teamTac.T.site].tEntry;
   var waitPopFar = !!(gWaitT && bot._waitPopKey && /^pop:/.test(bot._waitPopKey) && DM.hypot(bot.baseX - gWaitT.x, bot.baseY - gWaitT.y) > UTIL_AT_ENTRY);
   var waitPopLive = true;
-  if(!waitPopFar && bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy && bot._waitPopKey && /^pop:/.test(bot._waitPopKey)){
+  var wpU = typeof intentConstraintUntil === "function" ? intentConstraintUntil(bot, "waitPop") : 0;
+  if(!waitPopFar && wpU > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy && bot._waitPopKey && /^pop:/.test(bot._waitPopKey)){
     var popWhy = bot._waitPopKey.slice(4);
     var inAirPop = nadesInAir.some(function(n){ return n && n.team === bot.team && n.type === "flash" && n.why === popWhy; });
     var inTaskPop = inAirPop || bots.some(function(o){
@@ -169,7 +180,7 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
       moveWaitPop(bot, 0, null, "flash-gone");
     }
   }
-  var waitPop = (waitPopLive && !waitPopFar && bot._waitPopUntil > tick && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy) || (typeof intentConstraintHas === "function" && intentConstraintHas(bot, "prePeekWait") && !bot._sawEnemy);
+  var waitPop = (waitPopLive && !waitPopFar && (typeof intentConstraintHas === "function" && intentConstraintHas(bot, "waitPop")) && nadeFlags[bot._waitPopKey] === undefined && !bot._sawEnemy) || (typeof intentConstraintHas === "function" && intentConstraintHas(bot, "prePeekWait") && !bot._sawEnemy);
   if(bot._pie && bot._pie.slice && tick - bot._pie.t < 16 && !bot._sawEnemy) runSpeed *= 0.75; // режет угол
   var targetSpeed = runSpeed;
   // (v583a, Д26, прогон 274: раненый CT с задачей «уйти из-под линии» погиб, стоя «держу угол», в 68 из 149 случаев — снова увидел врага, режим
@@ -212,7 +223,7 @@ function moveSpeedTick(bot, runSpeed, BRAKE_RADIUS, maxDelta){
     // (v151) раньше путь наружу перебивали пост/бой каждый тик, а держащий угол
     // вообще не двигался — стоял в огне. Теперь, пока горит, путь только наружу
     if(bot._fireExit){
-      fightHoldOff(bot, "fire");
+      intentReleaseFight(bot, "holdOff", "fire");
       var fw = bot.path && bot.path[bot.path.length-1];
       if(!fw || DM.hypot(fw[0]-bot._fireExit.x, fw[1]-bot._fireExit.y) > 4) movePath(bot, [[bot._fireExit.x, bot._fireExit.y, bot.z]], "fire-exit", 0);
       bot.walking = false; placeStance(bot, false, "fire-run");   // из огня — бегом, не шифтом

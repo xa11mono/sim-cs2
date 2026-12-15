@@ -534,15 +534,6 @@
   "why": "смысловая оценка Codex (state_registry.csv)",
   "cmp": "да"
  },
- "b:_drawUntil": {
-  "class": "раунд",
-  "owner": "",
-  "life": "раунд (resetRound)",
-  "snap": "с bots",
-  "src": "правило",
-  "why": "пишет resetRound через сеттер хозяина (equipmentSetDrawUntil)",
-  "cmp": "да"
- },
  "b:_duckT": {
   "class": "раунд",
   "owner": "",
@@ -739,15 +730,6 @@
   "snap": "с bots",
   "src": "правило",
   "why": "поле-срок: номер тика (образцы: number:9182; number:3933; number:13805)",
-  "cmp": "да"
- },
- "b:_exposedUntil": {
-  "class": "раунд",
-  "owner": "",
-  "life": "по сроку (тик в значении)",
-  "snap": "с bots",
-  "src": "правило",
-  "why": "поле-срок: номер тика (образцы: number:2973; number:3017; number:5807)",
   "cmp": "да"
  },
  "b:_faceWhy": {
@@ -1973,15 +1955,6 @@
   "why": "пишет симуляция (tick-step), resetRound не сбрасывает, метки раунда / срока нет",
   "cmp": "да"
  },
- "b:_noPlantUntil": {
-  "class": "раунд",
-  "owner": "бомба (120), бой/движение (400, 535), переходы 530",
-  "life": "временное состояние раунда",
-  "snap": "с bots",
-  "src": "codex",
-  "why": "смысловая оценка Codex (state_registry.csv)",
-  "cmp": "да"
- },
  "b:_noStopLog": {
   "class": "матч",
   "owner": "",
@@ -2994,15 +2967,6 @@
   "why": "пишет симуляция (brain-ct-players), resetRound не сбрасывает, метки раунда / срока нет",
   "cmp": "да"
  },
- "b:_stopPlantUntil": {
-  "class": "раунд",
-  "owner": "",
-  "life": "по сроку (тик в значении)",
-  "snap": "с bots",
-  "src": "правило",
-  "why": "поле-срок: номер тика (образцы: number:9863; number:26885; number:51348)",
-  "cmp": "да"
- },
  "b:_stopWhy": {
   "class": "диагностика",
   "owner": "соответствующий хозяин канала",
@@ -3240,15 +3204,6 @@
   "snap": "с bots",
   "src": "правило",
   "why": "пишет симуляция (move), resetRound не сбрасывает, метки раунда / срока нет",
-  "cmp": "да"
- },
- "b:_waitPopUntil": {
-  "class": "раунд",
-  "owner": "ход (enforce); ход и физическое положение (370, 535, 540), режимы/сброс (530, 660–678)",
-  "life": "временное состояние раунда",
-  "snap": "с bots",
-  "src": "codex",
-  "why": "смысловая оценка Codex (state_registry.csv)",
   "cmp": "да"
  },
  "b:_walkWhy": {

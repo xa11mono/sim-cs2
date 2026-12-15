@@ -391,7 +391,7 @@ function teamBumpEpoch(team, why){
       nadeSetNadeQueue(b, b.nadeQueue.filter(function(q){ return !(q && q.planEpoch != null && q.planEpoch !== curEp); }));
     }
     if(b.nadeTask && b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp && typeof nadeCancel === "function"){
-      nadeCancel(b, "epoch-bump");
+      intentCancelNade(b, "epoch-bump");
     }
     if(b.post && (taskProp(b.post.tag, "epochBound") || b.post.tag === "repos:fallback")) intentReleaseTask(b);
     if(b.post && taskProp(b.post.tag, "lineupTask") && (!b.nadeTask || (b.nadeTask.planEpoch != null && b.nadeTask.planEpoch !== curEp))) intentReleaseTask(b);
@@ -538,7 +538,7 @@ function tSetSite(tt, site){ var _ev = simEvIn("tSetSite", arguments);
       if(t.exu != null && typeof EXU !== "undefined" && EXU && EXU.items && EXU.items[t.exu] && typeof exuCancelItem === "function"){
         exuCancelItem(EXU.items[t.exu], "перекол " + old + "→" + site, "void");
       }
-      nadeCancel(b, "igl-site"); if(b.post && taskProp(b.post.tag, "lineupTask")) intentReleaseTask(b);
+      intentCancelNade(b, "igl-site"); if(b.post && taskProp(b.post.tag, "lineupTask")) intentReleaseTask(b);
     }
   });
   if(old && old !== site && typeof EXU !== "undefined" && EXU && EXU.items){

@@ -16,7 +16,7 @@ function fireGoneRepath(fr){
     var P = b.path, e = P[P.length-1], old = 0, px = b.baseX, py = b.baseY;
     for(var i = b.pathIdx; i < P.length; i++){ old += DM.hypot(P[i][0]-px, P[i][1]-py); px = P[i][0]; py = P[i][1]; }
     var np = pathPts(b.baseX, b.baseY, e[0], e[1], b.z, e[2]); if(!np || !np.length) return;
-    if(old - polyLen(np) >= SPEED*FIRE_GONE_GAIN){ movePath(b, [], "огонь погас — путь короче", 0); } });
+    if(old - polyLen(np) >= SPEED*FIRE_GONE_GAIN){ intentProposeMove(b, [], "огонь погас — путь короче", 0); } });
 }
 function fireRepath(fx, fy, type){
   var R = fireRangePx(type) + FIRE_BODY;
@@ -27,7 +27,7 @@ function fireRepath(fx, fy, type){
     var px = b.baseX, py = b.baseY;
     for(var i = b.pathIdx; i < b.path.length; i++){ var q = b.path[i];
       var dx = q[0]-px, dy = q[1]-py, L2 = dx*dx + dy*dy, t = L2 > 0 ? Math.max(0, Math.min(1, ((fx-px)*dx + (fy-py)*dy)/L2)) : 0;
-      if(DM.hypot(px + dx*t - fx, py + dy*t - fy) <= R){ movePath(b, [], "fire-repath", 0); return; }
+      if(DM.hypot(px + dx*t - fx, py + dy*t - fy) <= R){ intentProposeMove(b, [], "fire-repath", 0); return; }
       px = q[0]; py = q[1]; } });
 }
 var FIRE_GATHER_LEFT = 17;   // (v583a) с
@@ -255,7 +255,7 @@ function navStartJumpLink(bot,climb,from){
     var path=goal ? buildWaypointPath(bot.baseX,bot.baseY,bot.z,goal[0],goal[1],goal[2],bot.team,botLane(bot),bot.walking,avoid) : [];
     if((!path || !path.length) && goal && avoid && avoid.size>1)
       path=buildWaypointPath(bot.baseX,bot.baseY,bot.z,goal[0],goal[1],goal[2],bot.team,botLane(bot),bot.walking,new Set([ek]));
-    movePath(bot,path || [],"climb-blocked",0);
+    intentProposeMove(bot,path || [],"climb-blocked",0);
     return false;
   }
   navSetClimb(bot,climb);
@@ -297,7 +297,7 @@ function ladderTick(bot){
     if(C.G && C.G.bow){ var Lc = DM.hypot(B.x - A.x, B.y - A.y), th = DM.atan2(B.y - A.y, B.x - A.x), k = 4*C.G.bow*Lc*e*(1 - e);
       bot.baseX = moveSetX(bot, bot.x - DM.sin(th)*k); bot.baseY = moveSetY(bot, bot.y + DM.cos(th)*k); }
     bot.curSpeed = LADDER_SPEED/2.5;
-    if(p >= 1){ navSetZ(bot, C.to.z); navSetArea(bot, C.to.area); navSetClimb(bot, null); moveSetPhysicalMotion(bot, null); movePath(bot, [], "climb-done", 0); if(C.jump) landLook(bot); if(C.jump) landSound(bot, false, C.gap && !(C.G && C.G.walkOk) ? "gap" : "up"); }   // (v549) щель, где про прыгают и с шага, — на шифте тихо
+    if(p >= 1){ navSetZ(bot, C.to.z); navSetArea(bot, C.to.area); navSetClimb(bot, null); moveSetPhysicalMotion(bot, null); intentProposeMove(bot, [], "climb-done", 0); if(C.jump) landLook(bot); if(C.jump) landSound(bot, false, C.gap && !(C.G && C.G.walkOk) ? "gap" : "up"); }   // (v549) щель, где про прыгают и с шага, — на шифте тихо
     return true;
   }
   if(bot.z == null || !bot.path || bot.pathIdx >= bot.path.length) return false;
@@ -513,7 +513,7 @@ function navFollowFloor(bot){
     if(zf > gz){ navSetZ(bot, zf); return; }
     navSetFall(bot, null); navSetZ(bot, gz); if(g) navSetArea(bot, g.id);
     if(FA.z0 - gz > LAND_SOUND_DROP){ jumpSetJump(bot, {t:tick, up:false}); if(roundState === "live") landSound(bot); }
-    if(FA.z0 - gz > JUMP_UP && bot.path && bot.pathIdx < bot.path.length) movePath(bot, [], "fall-repath", 0);
+    if(FA.z0 - gz > JUMP_UP && bot.path && bot.pathIdx < bot.path.length) intentProposeMove(bot, [], "fall-repath", 0);
     return; }
   if(bot._flx === bot.baseX && bot._fly === bot.baseY) return;
   bot._flx = bot.baseX; bot._fly = bot.baseY;
@@ -552,7 +552,7 @@ function navFollowFloor(bot){
     if(roundState === "live" && djz < -LAND_SOUND_DROP) landSound(bot);
     else if(roundState === "live" && djz > 18) navSetLandAt(bot, tick + Math.round(LAND_DELAY*TICK_HZ));
     // (v333) сменил этаж (спуск, лестница) — путь, построенный с прежнего этажа, пересчитывается с нового
-    if(Math.abs(dzz) > JUMP_UP && bot.path && bot.pathIdx < bot.path.length) movePath(bot, [], "floor-change", 0);
+    if(Math.abs(dzz) > JUMP_UP && bot.path && bot.pathIdx < bot.path.length) intentProposeMove(bot, [], "floor-change", 0);
     // (Г1, 04.11, разбор отметок п.15) высота бота — пол участка под ногами (плоскость по высотам углов, navFloorZ), а не одна высота на
     // весь участок: на ровном Top Mid стык участков −205 / −179 давал скачок +26 за тик (сторож: 53–74 таких скачка на раунд)
     navSetZ(bot, navFloorZ(naz, bot.baseX, bot.baseY)); navSetArea(bot, naz.id); }

@@ -14,7 +14,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 371,
+   "line": 372,
    "props": [
     "x",
     "y"
@@ -25,7 +25,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 394,
+   "line": 395,
    "props": [
     "baseX",
     "baseY",
@@ -38,7 +38,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 412,
+   "line": 413,
    "props": [
     "x",
     "y",
@@ -50,7 +50,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 453,
+   "line": 454,
    "props": [
     "baseX",
     "baseY",
@@ -63,7 +63,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 477,
+   "line": 478,
    "props": [
     "x",
     "y"
@@ -392,7 +392,7 @@
   {
    "file": "fight-state.js",
    "fn": "decideActionR",
-   "line": 104,
+   "line": 119,
    "props": [
     "x",
     "y",
@@ -434,7 +434,7 @@
   {
    "file": "move.js",
    "fn": "moveSpeedTick",
-   "line": 183,
+   "line": 194,
    "props": [
     "x",
     "y"
@@ -445,7 +445,7 @@
   {
    "file": "move.js",
    "fn": "moveSpeedTick",
-   "line": 184,
+   "line": 195,
    "props": [
     "tRole"
    ],
@@ -499,7 +499,7 @@
   {
    "file": "bomb.js",
    "fn": "bombTick",
-   "line": 319,
+   "line": 320,
    "props": [
     "bomb.carrier,site,x,y,z"
    ],
@@ -789,7 +789,7 @@
   {
    "file": "fight-state.js",
    "fn": "decideActionR",
-   "line": 78,
+   "line": 93,
    "props": [
     "bomb.carrier"
    ],
@@ -819,7 +819,7 @@
   {
    "file": "move.js",
    "fn": "moveWalkWhy",
-   "line": 78,
+   "line": 88,
    "props": [
     "bomb.carrier"
    ],

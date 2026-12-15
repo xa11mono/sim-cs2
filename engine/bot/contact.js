@@ -185,7 +185,7 @@ function contactTick(b){
     // задача важнее: взгляд — на контакт (не перебивает задачу), а у CT, идущего на бомбу, — смок на врага, если есть
     contactSetContact(b, {x:C.x, y:C.y, id:C.id, until: tick + CONTACT_HOLD*TICK_HZ, lock:false}); b._contactT = tick;
     if(b.team === "CT" && bomb && bomb.state === "planted" && b.nades && b.nades.smoke > 0 && !b.defusing && C.d > 150){
-      var smBomb = assignNade(b, "smoke", look, "смок на врага рядом — иду к бомбе", {now:true, range:900});
+      var smBomb = intentProposeNade(b, "smoke", look, "смок на врага рядом — иду к бомбе", {now:true, range:900});
       if(smBomb.ok) dlog(b, "граната", "смок на врага у бомбы принят");
     }
     return;
@@ -307,7 +307,7 @@ function contactTick(b){
   contactSetContact(b, {x:C.x, y:C.y, z:C.z, id:C.id, until: taskDeadline(b, sp, CONTACT_HOLD, b.walking), lock:true, pt:sp, tag:tag, born: tick, swT: nextSwT, viaSmoke: cSmk}); b._contactT = tick;   // (18.11) срок — от прихода на точку выхода (task)
   taskKeep(b, 0, "contact"); taskSetProbeLock(b, 0); knowIntel(b, {x:look.x, y:look.y, tick:tick, src:"call"});
   if(swing && !C.own && b.nades && b.nades.flash > 0 && C.d > 150 && !hasLOS(b.x, b.y, look.x, look.y, b.z)){
-    if(assignNade(b, "flash", look, "флешка под выход на врага рядом", {now:true, range:900, forC: nadeOwnerOf(b, C.id || null)}).ok){
+    if(intentProposeNade(b, "flash", look, "флешка под выход на врага рядом", {now:true, range:900, forC: nadeOwnerOf(b, C.id || null)}).ok){
       dlog(b, "граната", "флешка под выход на врага рядом принята");
     }
   }
@@ -416,7 +416,7 @@ function ctDelayNade(b){
     for(var wi = 0; wi < wl.length && !type; wi++){ ru -= wl[wi][1]; if(ru <= 0) type = wl[wi][0]; }
     if(!type && wl.length) type = wl[wl.length-1][0];
   }
-  if(!type || !assignNade(b, type, t, "задержать: "+t.why, {now:true, here:true}).ok) return;
+  if(!type || !intentProposeNade(b, type, t, "задержать: "+t.why, {now:true, here:true}).ok) return;
   b._delayT = tick;
   voiceLog("CT", "dly"+b.id+Math.round(tick/64), b.id, ({molly:"молотов", inc:"зажигательная", smoke:"смок", he:"HE", flash:"флешка"})[type]+" — "+t.why);
 }

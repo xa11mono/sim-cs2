@@ -29,7 +29,7 @@
       - `buildWaypointPath` (path-search) — если tgt
       - `botLane` (path-search) — если tgt
       - `botAvoidClimbs` (levels) — если tgt
-        - `movePath` (move) — если ptsP && ptsP.length
+        - `intentProposeMove` (intent-arbiter) — если ptsP && ptsP.length
   - `nadesTick` (damage) — если !postRun
   - `bombBeepTick` (journal) — если !postRun
   - `engSee` (engagements) — если !postRun

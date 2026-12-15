@@ -290,7 +290,7 @@ function updateRetake(cts){
     var bpS = ctBombPos(), dDef = bpS ? DM.hypot(def.x-bpS.x, def.y-bpS.y) : Infinity;
     if(bpS && bpS.exact && dDef < 420 && !smokeCovered(bpS.x, bpS.y, "CT")){
       var smk = [def].concat(alive.filter(function(b){ return b !== def; })).filter(function(b){ return b.nades && b.nades.smoke > 0 && !b.nadeTask && DM.hypot(b.x-bpS.x, b.y-bpS.y) < NADE_THROW_RANGE; })[0];
-      if(smk && assignNade(smk, "smoke", bpS, "смок на бомбу — дефуз под ним", {now:true}).ok){ nadeFlags.defSmoke = tick;
+      if(smk && intentProposeNade(smk, "smoke", bpS, "смок на бомбу — дефуз под ним", {now:true}).ok){ nadeFlags.defSmoke = tick;
         voiceLog("CT", "defsmk", smk.id, smk === def ? "кидаю смок на бомбу, дефужу под ним" : "смок на бомбу — "+def.id+", дефузь под ним"); }
     }
   }
@@ -352,7 +352,7 @@ function retakeUtil(R, alive){
       freshTs.forEach(function(ft){ var dd = DM.hypot(ft.pt.x-fl.x, ft.pt.y-fl.y); if(dd <= maxRtDist && dd < bestA){ bestA = dd; tgtF = {x:ft.pt.x, y:ft.pt.y, z:ft.pt.z}; } });
       if(DM.hypot(tgtF.x - fl.x, tgtF.y - fl.y) > maxRtDist) continue;
       var flTxt = "даю флешку "+(tgtF.x === bp.x && tgtF.y === bp.y ? "на бомбу" : "на "+calloutName(tgtF.x, tgtF.y))+" — заходим на хлопок";
-      if(assignNade(fl, "flash", tgtF, "ретейк", {bkey:"CT.retake.flash."+bp.site, now:true, throwVoice:{key:"rtflash", text:flTxt}}).ok){
+      if(intentProposeNade(fl, "flash", tgtF, "ретейк", {bkey:"CT.retake.flash."+bp.site, now:true, throwVoice:{key:"rtflash", text:flTxt}}).ok){
         nadeFlags.retakeFlash = true; waitPop = true;
         parts.push(fl.id+" — флеш");
         break;
@@ -369,7 +369,7 @@ function retakeUtil(R, alive){
         var fb = fbCands[fbi];
         if(DM.hypot(fTgt.x - fb.x, fTgt.y - fb.y) > maxRtDist) continue;
         var fKey = (fb.nades.inc || 0) > 0 ? "inc" : "molly";
-        if(assignNade(fb, fKey, fTgt, "ретейк: огонь на постплант", {bkey:"CT.retake.fire."+bp.site, now:true}).ok){
+        if(intentProposeNade(fb, fKey, fTgt, "ретейк: огонь на постплант", {bkey:"CT.retake.fire."+bp.site, now:true}).ok){
           nadeFlags.retakeFire = true;
           parts.push(fb.id+" — огонь");
           break;
@@ -386,7 +386,7 @@ function retakeUtil(R, alive){
       for(var hi = 0; hi < heCands.length; hi++){
         var heb = heCands[hi];
         if(DM.hypot(heTgt.x - heb.x, heTgt.y - heb.y) > maxRtDist) continue;
-        if(assignNade(heb, "he", heTgt, "ретейк: HE на постплант", {bkey:"CT.retake.he."+bp.site, now:true}).ok){
+        if(intentProposeNade(heb, "he", heTgt, "ретейк: HE на постплант", {bkey:"CT.retake.he."+bp.site, now:true}).ok){
           nadeFlags.retakeHe = true;
           parts.push(heb.id+" — HE");
           break;
@@ -399,7 +399,7 @@ function retakeUtil(R, alive){
   if(!nadeFlags.retakeSmoke && !(teamTac.CT && teamTac.CT.saving) && retakeCutUseful()){
     var smTgt = retakeSmokeTarget(bp);
     var smr = smTgt ? sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && b.nades.smoke > 0; }))[0] : null;
-    if(smr && assignNade(smr, "smoke", smTgt, "отрезать угрозу T", {bkey:"CT.retake.smoke."+bp.site, now:true}).ok){
+    if(smr && intentProposeNade(smr, "smoke", smTgt, "отрезать угрозу T", {bkey:"CT.retake.smoke."+bp.site, now:true}).ok){
       nadeFlags.retakeSmoke = true; waitPop = true;
       parts.push(smr.id+" — смок");
     }
@@ -412,7 +412,7 @@ function retakeUtil(R, alive){
       var ap0 = R.approaches[0] || bp;
       var smA = sortCands(alive.filter(function(b){ return !b.nadeTask && b.nades && b.nades.smoke > 0; }))[0];
       var spA = {x: awpT.x + (ap0.x-awpT.x)*0.4, y: awpT.y + (ap0.y-awpT.y)*0.4};
-      if(smA && assignNade(smA, "smoke", spA, "ретейк: смок на AWP", {now:true}).ok){
+      if(smA && intentProposeNade(smA, "smoke", spA, "ретейк: смок на AWP", {now:true}).ok){
         nadeFlags.retakeAwpSmoke = true; waitPop = true;
         voiceLog("CT", "rtawp", smA.id, "у них AWP "+calloutName(awpT.x, awpT.y)+" — смок на его линию");
         parts.push(smA.id+" — смок AWP");

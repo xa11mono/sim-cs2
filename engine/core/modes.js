@@ -146,11 +146,11 @@ function sbPlace(b, x, y){
   var w = snapToWalkable(x, y), a = navFloorNear(w.x, w.y, 40, null) || navAt(w.x, w.y, b.z || 0);
   moveSetX(b, b.baseX = botPrevX(b, w.x)); moveSetY(b, b.baseY = botPrevY(b, w.y));
   if(a){ navSetZ(b, navFloorZ(a, w.x, w.y)); navSetArea(b, a.id); }
-  movePath(b, [], "sandbox", 0); navSetClimb(b, null); fightSetFc(b, null); moveSetHold(b, null); botTrail(b, []); moveSpeed(b, 0, "sandbox");
+  intentProposeMove(b, [], "sandbox", 0); navSetClimb(b, null); fightSetFc(b, null); moveSetHold(b, null); botTrail(b, []); moveSpeed(b, 0, "sandbox");
   floorViewReset(b); navSetFall(b, null); floorViewTick(b);
 }
 function sbRevive(b, x, y){
-  damageSetAlive(b, true); damageSetHp(b, 100); fightReset(b); intentReleaseTask(b); contactSetContact(b, null);
+  damageSetAlive(b, true); damageSetHp(b, 100); intentReleaseFight(b, "reset"); intentReleaseTask(b); contactSetContact(b, null);
   engagementSetContactStreak(b, 0); engagementSetTs(b, {}); shotSetNextShotTick(b, 0); reloadSetReloading(b, false); soundSetBlind(b, null); damageSetBlindUntil(b, 0);
   sbPlace(b, x, y);
   logEvent("песочница: " + b.id + " в игре");

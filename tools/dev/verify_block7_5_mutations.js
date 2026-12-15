@@ -55,7 +55,7 @@ const results = [];
 // M2: возврат преждевременного nadeTaskEnd("замена на альтернативный лайнап") до assignNade
 {
   const ev = evalWithPatch("mirage", (s) => {
-    const re = /rAlt\s*=\s*assignNade\((b\d*),\s*t\.type,\s*altG\.to,\s*t\.why,\s*svOpt\);/;
+    const re = /rAlt\s*=\s*(?:assignNade|intentProposeNade)\((b\d*),\s*t\.type,\s*altG\.to,\s*t\.why,\s*svOpt\);/;
     if (!re.test(s)) throw new Error("M2 marker not found");
     return s.replace(re, (m, bVar) => `nadeTaskEnd(${bVar}, "замена на альтернативный лайнап", 0, true);\n          ${m}`);
   });

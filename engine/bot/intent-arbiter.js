@@ -1,4 +1,4 @@
-// [хозяева: intentArbiterMode, intentCompat, intentConstraintAdd, intentConstraintClear, intentConstraintHas, intentConstraintMeta, intentConstraintPrune, intentConstraintSet, intentConstraintUntil, intentDiagnostics, intentDropRoute, intentFlushTasks, intentMake, intentPropose, intentProposeRoute, intentProposeTask, intentReleaseTask, intentResetMatch, intentResetRound, intentResolveChannel, intentShadowRecord, intentShadowResolveTick]
+// [хозяева: intentArbiterMode, intentCancelNade, intentCompat, intentConstraintAdd, intentConstraintClear, intentConstraintHas, intentConstraintMeta, intentConstraintPrune, intentConstraintSet, intentConstraintUntil, intentDiagnostics, intentDropRoute, intentFlushTasks, intentMake, intentPropose, intentProposeFight, intentProposeMove, intentProposeNade, intentProposeRoute, intentProposeTask, intentReleaseFight, intentReleaseTask, intentResetMatch, intentResetRound, intentResolveChannel, intentShadowRecord, intentShadowResolveTick]
 // Контракты и единый арбитр намерений (Этап 8.0, IntentProposal).
 // Все намерения и ограничения строго JSON-сериализуемы (никаких JS-замыканий, Map/Set или часов хоста).
 var INTENT_MODE = "active"; // "off" (8.0.0) | "shadow" (8.0.1) | "active" (8.0.2+)
@@ -67,7 +67,13 @@ function intentEnsureState(){
         coalescedReleases: 0,
         flushedReleases: 0,
         staleEpochRejected: 0,
-        contractRejected: 0
+        contractRejected: 0,
+        nadeProposed: 0,
+        nadeCommitted: 0,
+        nadeRejected: 0,
+        moveProposed: 0,
+        fightProposed: 0,
+        fightReleased: 0
       },
       shadowStats: {
         ticks: 0,
@@ -749,4 +755,112 @@ function intentShadowResolveTick(phaseTag){
     if(INTENT_SHADOW_POOL.items[ci0]) INTENT_SHADOW_POOL.items[ci0].target = null;
   }
   INTENT_SHADOW_POOL.len = 0;
+}
+
+// ---- (Этап 8.0.3) Единые активные каналы "nade", "move", "fight" ----
+
+function intentProposeNade(b, type, target, why, opts){
+  if(!b) return { ok: false, why: "нет гранаты" };
+  if(INTENT_MODE !== "active"){
+    return typeof assignNadeDo === "function" ? assignNadeDo(b, type, target, why, opts) : { ok: false, why: "no_assignNadeDo" };
+  }
+  var st = intentEnsureState();
+  var as = st.activeStats || (st.activeStats = {});
+  as.nadeProposed = (as.nadeProposed || 0) + 1;
+
+  var o = opts || {};
+  if(typeof target === "function" || (o && (typeof o.cb === "function" || typeof o.fn === "function"))){
+    as.contractRejected = (as.contractRejected || 0) + 1;
+    as.nadeRejected = (as.nadeRejected || 0) + 1;
+    return { ok: false, why: "non_serializable_function" };
+  }
+  var isCriticalExec = !!(o.exec || o.comboId || o.bkey || o.source === "insta");
+  var nSrc = o.source === "insta" ? "igl" : (o.exec || o.comboId) ? "exu" : o.bkey ? "igl" : "smoke";
+  var nPrio = isCriticalExec ? 8 : (o.npm === "retake" || o.npm === "postplant") ? 5 : 4;
+  var mk = intentMake({
+    botId: b.id,
+    team: b.team,
+    source: nSrc,
+    channel: "nade",
+    kind: String(type || "smoke"),
+    priority: nPrio,
+    epoch: o.planEpoch != null ? o.planEpoch : undefined,
+    ttl: 640,
+    payload: {
+      site: o.site ? String(o.site) : null,
+      comboId: o.comboId ? String(o.comboId) : null
+    },
+    requiresAck: true
+  });
+  if(!mk.ok){
+    as.contractRejected = (as.contractRejected || 0) + 1;
+    if(mk.why === "stale_epoch") as.staleEpochRejected = (as.staleEpochRejected || 0) + 1;
+    as.nadeRejected = (as.nadeRejected || 0) + 1;
+    return { ok: false, why: mk.why };
+  }
+
+  var R = typeof assignNadeDo === "function" ? assignNadeDo(b, type, target, why, opts) : { ok: false, why: "no_assignNadeDo" };
+  var r = !!(R && R.ok);
+  if(r){
+    as.nadeCommitted = (as.nadeCommitted || 0) + 1;
+    st.committed[b.id] = st.committed[b.id] || {};
+    st.committed[b.id].nade = { id: mk.proposal.id, kind: String(type), priority: nPrio, tick: _intentCurTick(), source: nSrc };
+  } else {
+    as.nadeRejected = (as.nadeRejected || 0) + 1;
+  }
+  if(typeof dlog === "function"){
+    dlog(b, "граната", (r ? "заказ " : "отказ в заказе ") + type + " — " + (why || "") + (r ? "" : (b.nadeTask ? " (занят: " + b.nadeTask.type + " — " + b.nadeTask.why + ")" : "")));
+  }
+  return R || { ok: false, why: "rejected" };
+}
+
+function intentCancelNade(b, why){
+  if(!b) return false;
+  var st = intentEnsureState();
+  if(st.committed && st.committed[b.id] && st.committed[b.id].nade) st.committed[b.id].nade = null;
+  if(typeof nadeCancelDo === "function") return nadeCancelDo(b, why);
+  if(typeof nadeCancel === "function") return nadeCancel(b, why);
+  return false;
+}
+
+function intentProposeMove(b, pts, why, idx){
+  if(!b) return;
+  if(INTENT_MODE === "active" && INTENT_STATE && INTENT_STATE.activeStats){
+    INTENT_STATE.activeStats.moveProposed = (INTENT_STATE.activeStats.moveProposed || 0) + 1;
+  }
+  if(typeof movePathDo === "function") return movePathDo(b, pts, why, idx);
+  if(typeof movePath === "function") return movePath(b, pts, why, idx);
+}
+
+function intentProposeFight(b, nextState, why){
+  if(!b) return;
+  var s = String(nextState || "");
+  if(s !== "patrol" && s !== "hold" && s !== "engage" && s !== "retreat") return;
+  var was = b.state;
+  if(INTENT_MODE === "active" && INTENT_STATE){
+    var as = INTENT_STATE.activeStats;
+    if(as) as.fightProposed = (as.fightProposed || 0) + 1;
+    var cb = INTENT_STATE.committed[b.id] || (INTENT_STATE.committed[b.id] = {});
+    cb.fight = s;
+  }
+  var r = typeof fightStateDo === "function" ? fightStateDo(b, nextState, why) : undefined;
+  if(nextState !== was && typeof dlog === "function"){
+    dlog(b, "бой", (was || "-") + " → " + nextState + (why ? " — " + why : ""), "_dlog2");
+  }
+  return r;
+}
+
+function intentReleaseFight(b, mode, why){
+  if(!b) return;
+  if(INTENT_MODE === "active" && INTENT_STATE && INTENT_STATE.activeStats){
+    INTENT_STATE.activeStats.fightReleased = (INTENT_STATE.activeStats.fightReleased || 0) + 1;
+    if(mode === "reset" && INTENT_STATE.committed[b.id]) INTENT_STATE.committed[b.id].fight = "patrol";
+  }
+  if(mode === "reset"){
+    if(typeof fightResetDo === "function") return fightResetDo(b);
+    if(typeof fightReset === "function") return fightReset(b);
+  } else {
+    if(typeof fightHoldOffDo === "function") return fightHoldOffDo(b, why);
+    if(typeof fightHoldOff === "function") return fightHoldOff(b, why);
+  }
 }

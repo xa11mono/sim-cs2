@@ -72,7 +72,7 @@ function nadeCombos(){
         if(!t) continue;
         var rt = t === "molly" ? fireNadeOwned(b) : t;
         if(team === "T" && (!bomb || bomb.state !== "planted") && typeof npCanUse === "function" && !npCanUse(b, rt, "now", null)) continue;
-        if(!assignNade(b, rt, {x:s.x, y:s.y}, "комбо по "+eid, {now:true, eid:eid}).ok) continue;   // (этап B, М4) отказ — следующий кандидат
+        if(!intentProposeNade(b, rt, {x:s.x, y:s.y}, "комбо по "+eid, {now:true, eid:eid}).ok) continue;   // (этап B, М4) отказ — следующий кандидат
         typesUsed[t] = true; thrown++;
       }
       if(thrown >= 2){
@@ -135,7 +135,7 @@ function selfPlantSmoke(b){
   // инфы нет — типичные места CT, которые бот ещё не видел пустыми (знание карты), откуда видно точку
   if(!seen && b.know) (b.know.spots || []).forEach(function(q){ if(!seen && q.open && knowSpotReach(q) && DM.hypot(q.x-p.x, q.y-p.y) <= SELF.sightR && hasVision(q.x, q.y, p.x, p.y)) seen = q; });
   if(!seen) return false;
-  if(!assignNade(b, "smoke", p, "смок под плант — точку видно с " + calloutName(seen.x, seen.y), {now:true}).ok) return false;
+  if(!intentProposeNade(b, "smoke", p, "смок под плант — точку видно с " + calloutName(seen.x, seen.y), {now:true}).ok) return false;
   nadeFlags["plantSmoke"+k] = true;
   if(b !== c) voiceLog("T", "psm"+k, b.id, "даю смок под плант " + k);
   return true;
@@ -174,7 +174,7 @@ function selfExitFlash(b){
   var fxPt = {x: ex.x + (c.x-ex.x)*kf, y: ex.y + (c.y-ex.y)*kf};
   if(typeof flashTeammateRisk === "function" && flashTeammateRisk(b, fxPt, 96).severe) return false;
   b._selfDone[c.key] = true;
-  return assignNade(b, "flash", fxPt, "флешка под выход — " + (c.info ? "по знанию " : "типичное место ") + calloutName(c.x, c.y), {now:true, range:700}).ok;
+  return intentProposeNade(b, "flash", fxPt, "флешка под выход — " + (c.info ? "по знанию " : "типичное место ") + calloutName(c.x, c.y), {now:true, range:700}).ok;
 }
 function selfNadeTick(){
   if(roundState !== "live") return;
@@ -239,7 +239,7 @@ function nadeReact(){
     if(!tg) return;
     if(bots.some(function(o){ return o !== b && o.alive && o.team === b.team && DM.hypot(o.x-tg.x, o.y-tg.y) < 150; })) return;
     b._dumpCd = tick + 3*TICK_HZ;
-    if(assignNade(b, tp, {x:tg.x, y:tg.y}, "у меня "+b.hp+" — кидаю всё", {now:true}).ok && b._dumpVoice !== roundNum){ b._dumpVoice = roundNum; voiceLog(b.team, "dump"+b.id, b.id, "у меня "+b.hp+" — выкидываю гранаты"); }
+    if(intentProposeNade(b, tp, {x:tg.x, y:tg.y}, "у меня "+b.hp+" — кидаю всё", {now:true}).ok && b._dumpVoice !== roundNum){ b._dumpVoice = roundNum; voiceLog(b.team, "dump"+b.id, b.id, "у меня "+b.hp+" — выкидываю гранаты"); }
   });
   // (16) HE по раненому за укрытием (HE до 57 урона, по броне вдвое меньше)
   ["CT","T"].forEach(function(team){
@@ -251,7 +251,7 @@ function nadeReact(){
       if(bots.some(function(o){ return o.alive && o.team === team && DM.hypot(o.x-lo.x, o.y-lo.y) < 170; })) continue;
       var th = bots.filter(function(b){ return b.alive && b.team === team && b.nades && b.nades.he > 0 && !b.nadeTask && !b._sawEnemy &&
         DM.hypot(b.x-lo.x, b.y-lo.y) > 150 && DM.hypot(b.x-lo.x, b.y-lo.y) < NADE_THROW_RANGE && !hasLOS(b.x, b.y, lo.x, lo.y, b.z); })[0];
-      if(th && assignNade(th, "he", {x:lo.x, y:lo.y}, "HE добить "+eH, {now:true, eid:eH}).ok){ nadeSetHeDone(h, true);
+      if(th && intentProposeNade(th, "he", {x:lo.x, y:lo.y}, "HE добить "+eH, {now:true, eid:eH}).ok){ nadeSetHeDone(h, true);
         voiceLog(team, "hefin"+eH, th.id, "лоу за углом — кидаю HE"); }
     }
   });
@@ -270,7 +270,7 @@ function nadeReact(){
       var th = bots.filter(function(b){ return b.alive && b.team === team && b.nades && b.nades.he > 0 && !b.nadeTask && !b._sawEnemy && !b.planting && !b.defusing &&
         DM.hypot(b.x-tg.x, b.y-tg.y) > 250 && DM.hypot(b.x-tg.x, b.y-tg.y) < NADE_THROW_RANGE; })
         .sort(function(a, b2){ return DM.hypot(a.x-tg.x, a.y-tg.y) - DM.hypot(b2.x-tg.x, b2.y-tg.y); })[0];
-      if(th && assignNade(th, "he", tg, "HE в стак", {now:true}).ok){ nadeReactCd[team] = tick + 10*TICK_HZ;
+      if(th && intentProposeNade(th, "he", tg, "HE в стак", {now:true}).ok){ nadeReactCd[team] = tick + 10*TICK_HZ;
         voiceLog(team, "hestack"+tick, th.id, "их двое "+calloutName(tg.x, tg.y)+" — кидаю HE"); return; }
     }
   });
@@ -293,7 +293,7 @@ function nadeReact(){
     if(nadeAskFlash(b, tgt, "флешу под пик "+b.id+" ("+calloutName(tgt.x, tgt.y)+")")){ b._selfFlashCd = tick + 12*TICK_HZ; return; }
     if(!alone || !b.nades || b.nades.flash <= 0) return;
     var why = "себе под пик "+b.id;
-    if(!assignNade(b, "flash", tgt, why, {now:true, here:true, range:NADE_THROW_RANGE, goal:"flash_peek"}).ok) return;
+    if(!intentProposeNade(b, "flash", tgt, why, {now:true, here:true, range:NADE_THROW_RANGE, goal:"flash_peek"}).ok) return;
     b._selfFlashCd = tick + 12*TICK_HZ;
     moveWaitPop(b, tick + Math.round(1.1*TICK_HZ), "pop:"+why, "self-flash");
     voiceLog(b.team, "sflash"+b.id, b.id, "флешу себе");

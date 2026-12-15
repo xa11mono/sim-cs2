@@ -12,7 +12,7 @@ var BOMB_DMG = {max:182, sigma:1091/2.5, reach:2900/2.5};   // px (1 px = 2.5 ю
 // Порядок и тексты — прежние (были в engine/bot/move.js): пауза дефуза / планта 0,5 с, причина отмены планта, запись в журнал
 function bombActAbort(bot, why, text){
   if(bot.defusing){ bot.defuseCooldownUntil = tick + 32; logEvent(bot.id+" прервал дефуз — " + text); }
-  if(bot.planting){ bot._noPlantUntil = tick + 32; bot._plantAbort = {t:tick, why:why}; logEvent(bot.id+" прервал плант — " + text); }
+  if(bot.planting){ if(typeof intentConstraintSet === "function") intentConstraintSet(bot, "noPlant", tick + 32, { why: why }); bot._plantAbort = {t:tick, why:why}; logEvent(bot.id+" прервал плант — " + text); }
   bombActReset(bot);
 }
 // сброс планта / дефуза (смерть, новый раунд, разминка) — те же две записи, что были у вызывающих
@@ -301,7 +301,8 @@ function plantBlock(c, tac, site){
   if(c.state !== "patrol") return "состояние " + c.state + ", не patrol";
   if(c._sawEnemy && c._nearestEnemyDist < 500) return "видит врага в " + Math.round(c._nearestEnemyDist);
   if(!canPlantAt(tac.site, c.baseX, c.baseY)) return "не на сайте / не на месте про";
-  if(c._noPlantUntil > tick) return "запрет после срыва ещё " + ((c._noPlantUntil - tick)/TICK_HZ).toFixed(1) + " с";
+  var npU = typeof intentConstraintUntil === "function" ? intentConstraintUntil(c, "noPlant") : 0;
+  if(npU > tick) return "запрет после срыва ещё " + ((npU - tick)/TICK_HZ).toFixed(1) + " с";
   if(inFire(c.baseX, c.baseY, c.z)) return "в огне";
   if(typeof plantSpotState === "function"){
     var ps = plantSpotState(tac, c);
@@ -333,7 +334,7 @@ function bombTick(){
         var dSnd = hsShot ? DM.hypot(c.heardSound.x-c.x, c.heardSound.y-c.y) : Infinity;
         if(hitRecent || visThreat || dSnd < 700){
           var whyLbl = hitRecent ? "попали" : visThreat ? ("вижу " + visThreat.id + " в " + Math.round(DM.hypot(visThreat.x-c.x, visThreat.y-c.y))) : ("выстрел рядом в " + Math.round(dSnd));
-          c.planting = false; c._noPlantUntil = tick + 1.2*TICK_HZ; c._fakePlantAt = 0; c._plantAbort = {t:tick, why: "стреляют: " + whyLbl};
+          c.planting = false; if(typeof intentConstraintSet === "function") intentConstraintSet(c, "noPlant", tick + 1.2*TICK_HZ, { why: "shot" }); c._fakePlantAt = 0; c._plantAbort = {t:tick, why: "стреляют: " + whyLbl};
           soundEv("sndBomb", "stopPlant", c.baseX, c.baseY);
           if(!c._prV || tick - c._prV > 8*TICK_HZ){ c._prV = tick; logEvent(c.id+": по мне стреляют — бросил плант, отвечаю"); }
           return;
@@ -341,7 +342,7 @@ function bombTick(){
       }
       // фейк-плант: начал ставить — CT слышат и выходят сбивать — прервал
       if(c._fakePlantAt && tick >= c._fakePlantAt){
-        c.planting = false; c._fakePlantAt = 0; c._noPlantUntil = tick + 90; c._plantAbort = {t:tick, why:"фейк-плант"};
+        c.planting = false; c._fakePlantAt = 0; if(typeof intentConstraintSet === "function") intentConstraintSet(c, "noPlant", tick + 90, { why: "fake" }); c._plantAbort = {t:tick, why:"фейк-плант"};
         soundEv("sndBomb", "stopPlant", c.baseX, c.baseY);
         voiceLog("T", "fakeplant", c.id, "фейк-плант — сейчас выйдут сбивать, держите!");
         return;
@@ -363,7 +364,7 @@ function bombTick(){
     // (раньше любой видимый CT через полкарты — и носитель стоял на точке
     // планта до конца раунда: это и были почти все проигрыши T по времени)
     if(!plantBlock(c, tac, site) && !DEMOV.on){   // (v571) раунд из демки: плант — по демке (demo)
-      c.planting = true; c.plantUntil = tick + PLANT_TICKS; movePath(c, [], "bomb", 0); soundEv("sndBomb", "plant", c.baseX, c.baseY);
+      c.planting = true; c.plantUntil = tick + PLANT_TICKS; intentProposeMove(c, [], "bomb", 0); soundEv("sndBomb", "plant", c.baseX, c.baseY);
       // (Т5-P1, F2) контекстный фейк-плант: рядом свежий CT (слышит писк), есть союзник на прикрытии, носитель жив и здоров, времени хватает
       if(c._fakePlanted !== roundNum){
         var BLf = kvLast("T"), ctNearF = false;
@@ -481,13 +482,13 @@ function bombTick(){
           if(doFake){
             bomb.fakeDone = true;
             cand.fakeUntil = tick + 26; cand.fakeHoldUntil = tick + 26 + 110;
-            movePath(cand, [], "bomb", 0);
+            intentProposeMove(cand, [], "bomb", 0);
             soundEv("sndBomb", "defuse", cand.baseX, cand.baseY);
             defuseSound(cand);
             logEvent(cand.id+" фейк-дефуз — ловит пик на звук");
           } else if(!DEMOV.on){   // (v571) раунд из демки: дефуз — по демке (demo)
             cand.defusing = true; cand.defuseUntil = tick + dTicks; soundEv("sndBomb", "defuse", cand.baseX, cand.baseY);
-            movePath(cand, [], "bomb", 0);
+            intentProposeMove(cand, [], "bomb", 0);
             defuseSound(cand);
             logEvent(cand.id+" дефузит"+(cand.kit?" с китом (5с)":" без кита (10с)")+(inSmokeNow?" в смоке":"")+"…");
           }
@@ -512,4 +513,7 @@ function bombMarkFleeBad(bot, pt){
   F.badT = tick; F.pt = null; F.active = null;
   return bombSetFlee(bot, F);
 }
-function bombSetStopPlantUntil(bot, value){ return bot._stopPlantUntil = value; }
+function bombSetStopPlantUntil(bot, value){
+  if(typeof intentConstraintSet === "function") intentConstraintSet(bot, "stopPlant", value);
+  return value;
+}

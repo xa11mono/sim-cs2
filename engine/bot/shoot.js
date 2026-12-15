@@ -71,7 +71,7 @@ function tryShoot(shooter, target, dist, deferQ){ var _ev = simEvIn("tryShoot", 
   // а не по контакту бота с кем угодно: раньше вторая цель в живой перестрелке шла без реакции (34 % выстрелов раньше 150 мс)
   var cs = (shooter._ts && shooter._ts[target.id]) || 0;
   if(!shooter.alive || !target.alive) return simEvOut(_ev);
-  if((shooter._knife || (shooter._drawUntil && tick < shooter._drawUntil))){ if(shooter._knife){ equipmentSetKnife(shooter, false); equipmentSetDrawUntil(shooter, tick + Math.round(0.4*TICK_HZ)); } return simEvOut(_ev); } // достаёт оружие
+  if((shooter._knife || (typeof intentConstraintHas === "function" && intentConstraintHas(shooter, "weaponDraw")))){ if(shooter._knife){ equipmentSetKnife(shooter, false); equipmentSetDrawUntil(shooter, tick + Math.round(0.4*TICK_HZ)); } return simEvOut(_ev); } // достаёт оружие
   // отступающий стреляет на отходе (раньше не стрелял вообще — его просто
   // расстреливали в спину); бег и так режет ему точность
   if(shooter.planting || shooter.defusing) return simEvOut(_ev); // руки заняты
@@ -468,7 +468,7 @@ function shootApplyPostKill(shooter, target, w){
   // раздел 12: "засвет" — после килла позиция стрелка известна врагу; если
   // он держал точку, а рядом ещё живые враги, — на несколько секунд уходит
   // на соседнюю позицию, а не ждёт трейда на том же месте
-  shooter._exposedUntil = tick + 4*TICK_HZ;
+  if(typeof intentConstraintSet === "function") intentConstraintSet(shooter, "exposed", tick + 4*TICK_HZ, { target: target && target.id ? target.id : null });
   var postKill = afterKillMove(shooter, target, w);
   // (изоляция, аудит Codex F-D, 27.11) «рядом ещё живые враги» — по знанию команды (последнее известное место ≤ 5 с, жив по киллфиду; то же
   // правило, что afterKillReact, fight-state.js), а не по настоящим местам врагов

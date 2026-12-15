@@ -420,7 +420,7 @@ function updateNadeTask1(b){
             origLuId: t.origLuId || t.luId || null,
             source: t.source || "nades_ai", goal: t.goal
           };
-          rAlt = assignNade(b, t.type, altG.to, t.why, svOpt);
+          rAlt = intentProposeNade(b, t.type, altG.to, t.why, svOpt);
           if(rAlt && rAlt.ok){
             if(t.luId && typeof luBadMark === "function") luBadMark(t.luId);
             if(typeof exuNoteAltReplace === "function") exuNoteAltReplace(t, b, b.nadeTask, altG);

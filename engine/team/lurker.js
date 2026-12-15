@@ -205,8 +205,8 @@ function tProbes(tt, ts){
           var uFl = ts.filter(function(o){ return o !== pb && !o.nadeTask && o.nades && o.nades.flash > 0 && DM.hypot(o.x-pb.x, o.y-pb.y) < 500; })[0];
           var uSm = ts.filter(function(o){ return !o.nadeTask && o.nades && o.nades.smoke > 0 && DM.hypot(o.x-pb.x, o.y-pb.y) < 600; })[0];
           // (этап B, М4) флешка под пробу засчитана, только если заказ принят; иначе — запасной смок, как без флешки
-          if(uFl && (P.needUtil || P.n === 1 || hashRand(tick + 3) < 0.6) && assignNade(uFl, "flash", uFp, "под пробу", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "flash";
-          else if(uSm && (key === "M" || P.needUtil)){ var smP = {x: to.x + (look.x-to.x)*0.5, y: to.y + (look.y-to.y)*0.5}; if(assignNade(uSm, "smoke", smP, "смок под пробу", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "smoke"; }
+          if(uFl && (P.needUtil || P.n === 1 || hashRand(tick + 3) < 0.6) && intentProposeNade(uFl, "flash", uFp, "под пробу", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "flash";
+          else if(uSm && (key === "M" || P.needUtil)){ var smP = {x: to.x + (look.x-to.x)*0.5, y: to.y + (look.y-to.y)*0.5}; if(intentProposeNade(uSm, "smoke", smP, "смок под пробу", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "smoke"; }
         }
         // со второго раза — глубже, за фрагом, но только парой (есть кому
         // разменять) и если по инфе там не стак
@@ -226,7 +226,7 @@ function tProbes(tt, ts){
           var fl = ts.filter(function(o){ return o !== pb && !o.nadeTask && o.nades && o.nades.flash > 0 && DM.hypot(o.x-pb.x, o.y-pb.y) < 500; })[0];
           if(fl && roundGoal("T") !== "keepGuns"){
             var fp = {x: to.x + (look.x-to.x)*0.3, y: to.y + (look.y-to.y)*0.3};
-            if(assignNade(fl, "flash", fp, "под подпуш", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "flash";
+            if(intentProposeNade(fl, "flash", fp, "под подпуш", {now:true, forC: nadeOwnerOf(pb)}).ok) P.util = "flash";
           }
         }
       }

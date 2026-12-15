@@ -111,7 +111,7 @@ function probTick(){
     if(!b.alive){ probClose(s, "death"); delete PROB.s[b.id]; return; }
     var busy = b.planting || b.defusing || b._climb || b._fall || b._jc || b._boost || b._sawEnemy || b._fc ||
       tick < (b.blindUntil||0) || tick < (b.throwUntil||0) || b._fireWaitT === tick ||
-      tick < (b._waitPopUntil||0) || (typeof intentConstraintHas === "function" && intentConstraintHas(b, "prePeekWait")) || tick < (b._smokeWait||0) || tick < (b._utilW||0);
+      (typeof intentConstraintHas === "function" && intentConstraintHas(b, "waitPop")) || (typeof intentConstraintHas === "function" && intentConstraintHas(b, "prePeekWait")) || tick < (b._smokeWait||0) || tick < (b._utilW||0);
     probReversal(b, s, !!busy);
     var p = b.post;
     if(!p || b.atPost){

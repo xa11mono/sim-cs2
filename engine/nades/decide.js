@@ -1,4 +1,4 @@
-// [хозяева: nadeBrains, nadeCancel, nadeSetNadeQueue, nadeTaskEnd, nadeUseTick]
+// [хозяева: nadeBrains, nadeCancel, nadeCancelDo, nadeSetNadeQueue, nadeTaskEnd, nadeUseTick]
 var FLASH_EXIT_MAX = 413;   // px: 90 % флешек «под свой выход» у про (pro_nades.csv, purpose flash_exit)
 function nadeUsePick(b, pts, R){
   var I = nadeLaneIdx(), L = I.L, best = null, bd = Infinity;
@@ -73,7 +73,7 @@ function nadeUseTick(b){
   if(plan.t === "smoke" && smokeCovered(pt.x, pt.y, b.team)) return;
   if(!canNp(plan.t)) return;
   if(typeof nadeContactSafe === "function" && !nadeContactSafe(b, plan.t, pt, {now:true}).ok) return;
-  if(assignNade(b, plan.t, pt, why, {now:true, goal: entering && plan.t === "flash" ? "flash_exit" : undefined}).ok) logEvent(b.id+": "+NADE[plan.t].name+" — "+why);
+  if(intentProposeNade(b, plan.t, pt, why, {now:true, goal: entering && plan.t === "flash" ? "flash_exit" : undefined}).ok) logEvent(b.id+": "+NADE[plan.t].name+" — "+why);
 }
 function nadeBrains(){
   bots.forEach(function(b){ if((tick + b.id.charCodeAt(b.id.length-1)*7) % 32 === 0) nadeUseTick(b); });   // (v374) граната — часть действия
@@ -98,7 +98,7 @@ function nadeBrains(){
           .sort(function(a, c){ return DM.hypot(a.x-A0.x, a.y-A0.y) - DM.hypot(c.x-A0.x, c.y-A0.y); })[0];
         if(smA){
           var spAw = {x: A0.x + (smA.x-A0.x)*0.3, y: A0.y + (smA.y-A0.y)*0.3};
-          if(assignNade(smA, "smoke", spAw, "смок на линию AWP", {now:true, range:1300}).ok){ nadeFlags.antiAwp = true;
+          if(intentProposeNade(smA, "smoke", spAw, "смок на линию AWP", {now:true, range:1300}).ok){ nadeFlags.antiAwp = true;
             voiceLog("T", "antiawp", smA.id, "их AWP в прошлых раундах бил "+calloutName(A0.x, A0.y)+" — смок на его линию"); }
         } else if(tick - roundStartTick > 25*TICK_HZ) nadeFlags.antiAwp = true;
       } else nadeFlags.antiAwp = true;
@@ -112,9 +112,9 @@ function nadeBrains(){
     var fs1 = fakers.filter(function(b){ return b.nades.smoke > 0; })[0];
     // (этап B, М4) «гранаты фейка розданы» — когда хоть один заказ принят (или кидать некому); оба отказа — попытка на следующем тике
     var fkOk = false;
-    if(fs1 && assignNade(fs1, "smoke", gf.ctEntry, "фейк-смок", {bkey:"T.fake.smoke."+tt.tac.fake}).ok) fkOk = true;
+    if(fs1 && intentProposeNade(fs1, "smoke", gf.ctEntry, "фейк-смок", {bkey:"T.fake.smoke."+tt.tac.fake}).ok) fkOk = true;
     var ff1 = fakers.filter(function(b){ return b !== fs1 && b.nades.flash > 0; })[0] || (fs1 && fs1.nades.flash > 0 ? fs1 : null);
-    if(ff1 && assignNade(ff1, "flash", {x:gf.tEntry.x + (fsite.x-gf.tEntry.x)*0.4, y:gf.tEntry.y + (fsite.y-gf.tEntry.y)*0.4}, "фейк-флешка", {bkey:"T.fake.flash."+tt.tac.fake}).ok) fkOk = true;
+    if(ff1 && intentProposeNade(ff1, "flash", {x:gf.tEntry.x + (fsite.x-gf.tEntry.x)*0.4, y:gf.tEntry.y + (fsite.y-gf.tEntry.y)*0.4}, "фейк-флешка", {bkey:"T.fake.flash."+tt.tac.fake}).ok) fkOk = true;
     if(fkOk || (!fs1 && !ff1)) nadeFlags.fakeNades = true;
   }
   // T: выход — два смока (вход CT, линия опорника), флешка ПОД ПИК энтри от
@@ -140,8 +140,8 @@ function nadeBrains(){
         var defCtr = siteDefCenter(tt.site);
         var cross = {x:(defCtr.x+g.ctEntry.x)/2, y:(defCtr.y+g.ctEntry.y)/2};
         var eo = {now:true, range:1300, exec:true, npm:"exec", site:tt.site, goal:"exec_isolate", source:"exec_improv"};
-        var ok0 = !!(smokers[0] && assignNade(smokers[0], "smoke", g.ctEntry, "вход CT", Object.assign({bkey:"T.exec.ctEntry."+tt.site}, eo)).ok);
-        var ok1 = !!(smokers[1] && assignNade(smokers[1], "smoke", cross, "кросс", Object.assign({bkey:"T.exec.cross."+tt.site}, eo)).ok);
+        var ok0 = !!(smokers[0] && intentProposeNade(smokers[0], "smoke", g.ctEntry, "вход CT", Object.assign({bkey:"T.exec.ctEntry."+tt.site}, eo)).ok);
+        var ok1 = !!(smokers[1] && intentProposeNade(smokers[1], "smoke", cross, "кросс", Object.assign({bkey:"T.exec.cross."+tt.site}, eo)).ok);
         if(ok0 || ok1 || !smokers.length || exAge >= 5 * TICK_HZ) nadeFlags.tExecSm = true;
         if((ok0 || ok1) && preEx) logEvent("T: гранаты выхода на "+tt.site+" — заранее, до пика");
       }
@@ -190,13 +190,13 @@ function nadeBrains(){
     var flOk = false;
     if(ent){
       for(var fi = 0; fi < flashers.length && !flOk; fi++){
-        if(assignNade(flashers[fi], "flash", flTarget, "под пик", {now:true, bkey:"T.exec.flash."+tt.site, npm:"exec", site:tt.site, peekFor:ent.id, goal:"flash_peek"}).ok){
+        if(intentProposeNade(flashers[fi], "flash", flTarget, "под пик", {now:true, bkey:"T.exec.flash."+tt.site, npm:"exec", site:tt.site, peekFor:ent.id, goal:"flash_peek"}).ok){
           nadeFlags.peekFlashPlanned = tick;
           flOk = true;
         }
       }
       if(!flOk && !ent.nadeTask && ent.nades.flash > 0){
-        if(assignNade(ent, "flash", flTarget, "под заход", {bkey:"T.exec.flash."+tt.site, npm:"exec", site:tt.site, peekFor:ent.id, goal:"flash_peek"}).ok) flOk = true;
+        if(intentProposeNade(ent, "flash", flTarget, "под заход", {bkey:"T.exec.flash."+tt.site, npm:"exec", site:tt.site, peekFor:ent.id, goal:"flash_peek"}).ok) flOk = true;
       }
     }
     var carBM = bomb.state === "carried" ? bomb.carrier : null;
@@ -228,7 +228,7 @@ function nadeBrains(){
     }
     var molOk = false;
     for(var mi = 0; mi < mollies.length && !molOk; mi++){
-      if(assignNade(mollies[mi], fireNadeOwned(mollies[mi]), molT, molWhy, {bkey:"T.exec.molly."+tt.site, now:true, range:1200, npm:"exec", site:tt.site, eid:molEid, goal:"clear_angle"}).ok) molOk = true;
+      if(intentProposeNade(mollies[mi], fireNadeOwned(mollies[mi]), molT, molWhy, {bkey:"T.exec.molly."+tt.site, now:true, range:1200, npm:"exec", site:tt.site, eid:molEid, goal:"clear_angle"}).ok) molOk = true;
     }
     var noFreeUtil = !ts.some(function(b){ return !b.nadeTask && b.tRole !== "lurker" && (b.nades.flash > 0 || fireNadeCount(b.nades) > 0); });
     if(flOk || molOk || noFreeUtil || (tt.execStart != null && tick - tt.execStart > 3*TICK_HZ)) nadeFlags.tExec = true;
@@ -243,7 +243,7 @@ function nadeBrains(){
     if(mc && (molLeft >= 2 || aliveCount("CT") <= 1)){
       var cands = POS[tt.site].ctHold.map(function(n){ return zonePoint(n, site); }).filter(function(q){ return q && DM.hypot(q.x-mc.x, q.y-mc.y) < 650 && DM.hypot(q.x-mc.x, q.y-mc.y) > 160 && !hasLOS(mc.x, mc.y, q.x, q.y, mc.z, q.z != null ? q.z : visFloorAt(q.x, q.y, mc.z)) && !fires.some(function(f){ return DM.hypot(f.x-q.x, f.y-q.y) < 120; }); })
         .sort(function(a, c){ return DM.hypot(a.x-mc.x, a.y-mc.y) - DM.hypot(c.x-mc.x, c.y-mc.y); });
-      if(cands[0] && assignNade(mc, fireNadeOwned(mc), cands[0], "выжечь угол «"+(zoneUserName(zoneIdAt(cands[0].x, cands[0].y)) || "угол")+"»", {now:true, range:700}).ok){
+      if(cands[0] && intentProposeNade(mc, fireNadeOwned(mc), cands[0], "выжечь угол «"+(zoneUserName(zoneIdAt(cands[0].x, cands[0].y)) || "угол")+"»", {now:true, range:700}).ok){
         nadeFlags.molClear = true; logEvent(mc.id+": не знаю, есть ли кто в «"+(zoneUserName(zoneIdAt(cands[0].x, cands[0].y)) || "углу")+"», — выжигаю перед заходом"); }
       else if(tick - (tt.execStart != null ? tt.execStart : tick) > 6*TICK_HZ) nadeFlags.molClear = true;
     } else if(!mc) {} else nadeFlags.molClear = true;
@@ -257,7 +257,7 @@ function nadeBrains(){
     });
     for(var mti = 0; mti < mts.length; mti++){
       var mt = mts[mti];
-      if(assignNade(mt, fireNadeOwned(mt), {x:bomb.x, y:bomb.y}, "на дефуз — слышим дефуз", {bkey:"T.pp.molly."+bomb.site, until: tick + 4*TICK_HZ, goal:"anti_defuse"}).ok){
+      if(intentProposeNade(mt, fireNadeOwned(mt), {x:bomb.x, y:bomb.y}, "на дефуз — слышим дефуз", {bkey:"T.pp.molly."+bomb.site, until: tick + 4*TICK_HZ, goal:"anti_defuse"}).ok){
         nadeFlags.antiDef = true; break;
       }
     }
@@ -282,8 +282,8 @@ function nadeBrains(){
       var takeCnt = 0;
       for(var ni = 0; ni < near.length && takeCnt < 2; ni++){
         var nb = near[ni], tp = takeCnt === 0 ? takePt : gs2.tEntry, ok = false;
-        if(nb.nades.he > 0 && assignNade(nb, "he", tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+site2}).ok) ok = true;
-        if(!ok && fireNadeCount(nb.nades) > 0 && assignNade(nb, fireNadeOwned(nb), tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+site2}).ok) ok = true;
+        if(nb.nades.he > 0 && intentProposeNade(nb, "he", tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+site2}).ok) ok = true;
+        if(!ok && fireNadeCount(nb.nades) > 0 && intentProposeNade(nb, fireNadeOwned(nb), tp, "в смок — не дать занять сайт", {now:true, bkey:"CT.take.he."+site2}).ok) ok = true;
         if(ok) takeCnt++;
       }
       if(takeCnt > 0) logEvent("CT: T закрыли смоком "+site2+" — гранаты туда, где они встают");
@@ -300,14 +300,14 @@ function nadeBrains(){
       var ge = GEO[call.site];
       var rot = byRole(cts, "rotator");
       var callOk = false;
-      if(rot && !rot.nadeTask && rot.nades.smoke > 0 && assignNade(rot, "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site, npm:"call"}).ok) callOk = true;
-      if(anc && !anc.nadeTask && anc.nades.smoke > 0 && (call.count >= 2 || call.bombSeen) && assignNade(anc, "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site, npm:"call"}).ok) callOk = true;
+      if(rot && !rot.nadeTask && rot.nades.smoke > 0 && intentProposeNade(rot, "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site, npm:"call"}).ok) callOk = true;
+      if(anc && !anc.nadeTask && anc.nades.smoke > 0 && (call.count >= 2 || call.bombSeen) && intentProposeNade(anc, "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site, npm:"call"}).ok) callOk = true;
       if(!callOk){
         var fallbackSm = cts.filter(function(b){ return !b.nadeTask && b.nades && b.nades.smoke > 0; }).sort(function(a, c){
           return DM.hypot(a.x - ge.tEntry.x, a.y - ge.tEntry.y) - DM.hypot(c.x - ge.tEntry.x, c.y - ge.tEntry.y);
         });
         for(var fsi = 0; fsi < fallbackSm.length && !callOk; fsi++){
-          if(assignNade(fallbackSm[fsi], "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site, npm:"call"}).ok) callOk = true;
+          if(intentProposeNade(fallbackSm[fsi], "smoke", ge.tEntry, "перекрыть вход", {bkey:"CT.call.smoke."+call.site, npm:"call"}).ok) callOk = true;
         }
       }
       if(callOk || !cts.some(function(b){ return !b.nadeTask && b.nades && b.nades.smoke > 0; })) nadeFlags["ct"+call.site] = true;
@@ -335,7 +335,7 @@ function nadeBrains(){
       return o.alive && DM.hypot(o.x-L.x, o.y-L.y) < 130;
     })) return;
     if(!nadeRevealOk(b)) return;   // (22.11, Ж23-П4) не нашли — себя гранатой не выдаёт без толку (throw)
-    if(assignNade(b, type, {x:L.x, y:L.y}, "по инфе — выкурить", {now:true, eid:L.id || null}).ok) b._nadeCd = tick + 8*TICK_HZ;
+    if(intentProposeNade(b, type, {x:L.x, y:L.y}, "по инфе — выкурить", {now:true, eid:L.id || null}).ok) b._nadeCd = tick + 8*TICK_HZ;
     else b._nadeCd = tick + 2*TICK_HZ;
   });
   nadeReact();
@@ -364,11 +364,11 @@ function nadeBrains(){
     // заходим — флешка на бомбу с точки сбора, смок на подход T (отрезать подмогу)
     var flCands = cts.filter(function(b){ return !b.nadeTask && b.nades.flash > 0; });
     for(var rfi = 0; rfi < flCands.length && BPr && !nadeFlags.retakeFlash; rfi++){
-      if(assignNade(flCands[rfi], "flash", {x:BPr.x, y:BPr.y}, "ретейк", {bkey:"CT.retake.flash."+BPr.site, npm:"retake", goal:"retake"}).ok) nadeFlags.retakeFlash = true;
+      if(intentProposeNade(flCands[rfi], "flash", {x:BPr.x, y:BPr.y}, "ретейк", {bkey:"CT.retake.flash."+BPr.site, npm:"retake", goal:"retake"}).ok) nadeFlags.retakeFlash = true;
     }
     var smTgtD = typeof retakeSmokeTarget === "function" ? retakeSmokeTarget(BPr) : (gs && gs.tEntry);
     var smr = smTgtD ? cts.filter(function(b){ return !b.nadeTask && b.nades.smoke > 0; })[0] : null;
-    if(smr && !nadeFlags.retakeSmoke && retakeCutUseful() && assignNade(smr, "smoke", smTgtD, "отрезать угрозу T", {bkey:"CT.retake.smoke."+BPr.site, npm:"retake", goal:"retake"}).ok) nadeFlags.retakeSmoke = true;
+    if(smr && !nadeFlags.retakeSmoke && retakeCutUseful() && intentProposeNade(smr, "smoke", smTgtD, "отрезать угрозу T", {bkey:"CT.retake.smoke."+BPr.site, npm:"retake", goal:"retake"}).ok) nadeFlags.retakeSmoke = true;
   }
 }
 function postplantSmokeFeasible(smb, ptSm){
@@ -467,7 +467,7 @@ function tPostplantImprovSmoke(ts){
         nadeFlags.ppSmokeDeclined = (nadeFlags.ppSmokeDeclined || 0) + 1;
         continue;
       }
-      if(assignNade(smb, "smoke", ptSm, "пост-плант: отрезать подход CT", {bkey: "T.pp.smoke." + BKt.site, now: true, here: true, until: tick + 4*TICK_HZ, goal: "postplant_delay"}).ok){
+      if(intentProposeNade(smb, "smoke", ptSm, "пост-плант: отрезать подход CT", {bkey: "T.pp.smoke." + BKt.site, now: true, here: true, until: tick + 4*TICK_HZ, goal: "postplant_delay"}).ok){
         nadeFlags.ppSmokeTry = tick + 4*TICK_HZ;
         return;
       }
@@ -505,7 +505,13 @@ function nadeTaskEnd(b, why, post, queue){
   if(post === 2 || (post === 1 && !keepLineupPost && b.post && taskProp(b.post.tag, "lineupTask"))) intentReleaseTask(b);
   simEvOut(_ev);
 }
-function nadeCancel(b, why){ nadeTaskEnd(b, why, 1, true); b._nadeWhy = why; }
+function nadeCancelDo(b, why){ nadeTaskEnd(b, why, 1, true); b._nadeWhy = why; }
+function nadeCancel(b, why){
+  if(typeof intentCancelNade === "function" && typeof INTENT_MODE !== "undefined" && INTENT_MODE === "active"){
+    return intentCancelNade(b, why);
+  }
+  return nadeCancelDo(b, why);
+}
 function resetNades(){
   if(typeof simEvIn === "function" && typeof simEvOut === "function"){
     simEvOut(simEvIn("resetNades", [{round: roundNum, ppSmokeDeclined: (typeof nadeFlags !== "undefined" && nadeFlags) ? (nadeFlags.ppSmokeDeclined || 0) : 0}]));

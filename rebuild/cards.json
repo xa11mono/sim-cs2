@@ -525,6 +525,7 @@
    "owns": [
     "nadeBrains",
     "nadeCancel",
+    "nadeCancelDo",
     "nadeSetNadeQueue",
     "nadeTaskEnd",
     "nadeUseTick"
@@ -648,8 +649,11 @@
     "decideAction",
     "decideActionR",
     "fightHoldOff",
+    "fightHoldOffDo",
     "fightReset",
+    "fightResetDo",
     "fightState",
+    "fightStateDo",
     "findCover"
    ],
    "src": "таблица «Где что»"
@@ -704,6 +708,7 @@
    "mech": "шагом / бегом / стоять (одно место, v522): moveWalkWhy (причина шага), moveRunWhy (отмена шага), moveWalkTick, целевая скорость moveSpeedTick; причины у бота _walkWhy / _runWhy / _stopWhy",
    "owns": [
     "movePath",
+    "movePathDo",
     "movePathIdx",
     "movePlace",
     "moveRunWhy",
@@ -1106,6 +1111,7 @@
    "mech": "Контракты IntentProposal и единый арбитр намерений Этапа 8.0 (channels, constraints, epoch, serializable state)",
    "owns": [
     "intentArbiterMode",
+    "intentCancelNade",
     "intentCompat",
     "intentConstraintAdd",
     "intentConstraintClear",
@@ -1119,8 +1125,12 @@
     "intentFlushTasks",
     "intentMake",
     "intentPropose",
+    "intentProposeFight",
+    "intentProposeMove",
+    "intentProposeNade",
     "intentProposeRoute",
     "intentProposeTask",
+    "intentReleaseFight",
     "intentReleaseTask",
     "intentResetMatch",
     "intentResetRound",

@@ -141,7 +141,7 @@ function execPlanBuild(tt, carrier, team, opts){
               var goalTag = realType === "smoke" ? "exec_isolate" : isFireNade(realType) ? "clear_angle" : realType === "flash" ? "flash_peek" : "tactical";
               var canonKey = isFireNade(realType) ? "molly" : realType;
               var npHit = (pickB._nplan || []).filter(function(x){ return x && (isFireNade(x.t) ? canonKey === "molly" : x.t === realType) && x.boughtAt != null; })[0];
-              var res = assignNade(pickB, realType, sl.to, whyTxt, {
+              var res = intentProposeNade(pickB, realType, sl.to, whyTxt, {
                 lineup: true, from: useFrom, until: untilTick, notBefore: nbTick,
                 exec: true, npm: "exec", bkey: "T.exec.combo." + sl.idx,
                 comboId: curCombo.id, site: tt.site, planEpoch: epNum,
@@ -335,7 +335,7 @@ function execPlanBuild(tt, carrier, team, opts){
           var goalTag = realType === "smoke" ? "exec_isolate" : isFireNade(realType) ? "clear_angle" : realType === "flash" ? "flash_peek" : "tactical";
           var canonKey = isFireNade(realType) ? "molly" : realType;
           var npHit = (pickB._nplan || []).filter(function(x){ return x && (isFireNade(x.t) ? canonKey === "molly" : x.t === realType) && x.boughtAt != null; })[0];
-          var res = assignNade(pickB, realType, sl.to, whyTxt, {
+          var res = intentProposeNade(pickB, realType, sl.to, whyTxt, {
             lineup: true, from: useFrom, until: untilTick, notBefore: nbTick,
             exec: true, npm: "exec", bkey: "T.exec.combo." + sl.idx,
             comboId: cand.combo.id, site: tt.site, planEpoch: epNum,

@@ -233,14 +233,14 @@ function endRound(winner, reason){ var _ev = simEvIn("endRound", arguments);
   bots.forEach(function(b){
     if(!b || !b.alive) return;
     engagementSetSawEnemy(b, false);
-    fightReset(b);
+    intentReleaseFight(b, "reset");
     fightSetFc(b, null);
     placeResetTask(b);
     placeResetPost(b);
     if(typeof routeDrop === "function") intentDropRoute(b, true);
     taskSetAtPost(b, false);
     bombActReset(b);
-    nadeCancel(b, "endround");
+    intentCancelNade(b, "endround");
     moveWaitPop(b, 0, undefined, "endround");
     moveSetHold(b, null);
     retakeSetSaveSpot(b, null);
@@ -307,9 +307,9 @@ function resetRound(){ var _ev = simEvIn("resetRound", arguments);
     floorViewReset(b); navSetFall(b, null); floorViewTick(b);   // (v535) этаж — заново с нового места
     b.baseX = b.x; b.baseY = b.y;
     botPrevX(b, b.x); botPrevY(b, b.y);
-    movePath(b, [], "reset", 0); damageSetAlive(b, true); damageSetHp(b, 100);
+    intentProposeMove(b, [], "reset", 0); damageSetAlive(b, true); damageSetHp(b, 100);
     engagementSetPickTick(b, -999); engagementSetContactStreak(b, 0); engagementSetTs(b, {}); shotSetNextShotTick(b, 0);
-    fightReset(b); engagementSetDecisionTick(b, -999); engagementSetForcedRetreat(b, false);
+    intentReleaseFight(b, "reset"); engagementSetDecisionTick(b, -999); engagementSetForcedRetreat(b, false);
     lookReset(b); moveSetHeading(b, undefined); moveSpeed(b, 0, "reset"); placeStance(b, false, "reset"); engagementSetHoldSinceTick(b, -999); moveSetOnStairs(b, false);
     knowIntel(b, null); moveWalk(b, false, "reset"); moveSetLastStepTick(b, -999); knowSound(b, null); soundSetHeardReload(b, null);
     shotSetBurstCount(b, 0); shotSetLastShotTick(b, -999); reloadSetAmmoFor(b, null); reloadSetReloading(b, false); soundSetOnPistol(b, null); equipmentSetSecAmmo(b, null); soundSetBlind(b, null); fightSetFc(b, null); botTrail(b, []); equipmentSetKnife(b, false); equipmentSetDrawUntil(b, 0); moveSetStuckTicks(b, 0);

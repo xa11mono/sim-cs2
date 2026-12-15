@@ -78,7 +78,7 @@ function stepTick(){
       }
       if(tgt){
         var ptsP = buildWaypointPath(b.baseX, b.baseY, b.z, tgt.x, tgt.y, tgt.z || 0, b.team, botLane(b), false, botAvoidClimbs(b));
-        if(ptsP && ptsP.length) movePath(b, ptsP, "patrol", 0);
+        if(ptsP && ptsP.length) intentProposeMove(b, ptsP, "patrol", 0);
       }
     });
   }   // (v564, В89) после раунда — подбирают оружие и предметы (как в CS2 до рестарта)
@@ -243,7 +243,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
       var descAct = navLandedDescentAction(bot);
       if(descAct){
         if(descAct.skipTo != null) bot.pathIdx = descAct.skipTo;
-        else if(descAct.repath) movePath(bot, [], "drop-repath", 0);
+        else if(descAct.repath) intentProposeMove(bot, [], "drop-repath", 0);
       }
     }
     var traversing=!usedMotion && !carriedInAir && ladderTick(bot);
@@ -412,7 +412,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
         var fireWait = !inFire(bot.baseX, bot.baseY, bot.z) && (inFire(nx, ny, bot.z) || fireOnSeg(bot.baseX, bot.baseY, nx, ny, bot.z)) && !fireCommit(bot);
         // (v555) упёрся в огонь, путь которого строился без него, — один раз на этот огонь путь заново (обход, если он не длиннее FIRE_DETOUR, 050)
         var fwF = fireWait ? (inFire(nx, ny, bot.z) || inFire(target[0], target[1], bot.z) || fires[0]) : null, fwSkip = false;
-        if(fwF && bot._fireRp !== fwF){ bot._fireRp = fwF; movePath(bot, [], "fire-repath", 0); fireWait = false; fwSkip = true; bot.curSpeed = 0; }
+        if(fwF && bot._fireRp !== fwF){ bot._fireRp = fwF; intentProposeMove(bot, [], "fire-repath", 0); fireWait = false; fwSkip = true; bot.curSpeed = 0; }
         physicalRoute = !!(Number.isFinite(bot.z) && m3() && !bot._boost && !bot._climb && !fwSkip && !fireWait);
         if(physicalRoute){
           // Инерцию при смене направления уже рассчитывает решатель. Из старого
@@ -516,7 +516,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           } else if(!physicalRoute || !recoverPhysicalRoute(bot)){
             probRouteReset(bot, "route-blocked");
             if(!physicalRoute) escapeWallLine(bot);
-            movePath(bot,[],"route-blocked",0);
+            intentProposeMove(bot,[],"route-blocked",0);
           }
           bot._np = {x:bot.baseX, y:bot.baseY, t:tick};
         }
@@ -559,7 +559,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
                 navSnap(bot);
               }
             }
-            if(!recovered) movePath(bot,[],"route-blocked",0);
+            if(!recovered) intentProposeMove(bot,[],"route-blocked",0);
             moveSetStuckTicks(bot,0);
           }
         }
@@ -596,7 +596,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           if(p0 && p0[2] != null && p0[2] <= bot.z + 18 && DM.hypot(p0[0]-bot.baseX, p0[1]-bot.baseY) <= 40 && DM.hypot(p0[0]-bot.baseX, p0[1]-bot.baseY) > 2 && !crossesWall(bot.baseX, bot.baseY, p0[0], p0[1])){
             var dropFrom = [bot.baseX,bot.baseY,bot.z,bot._area];
             bot.baseX = moveSetX(bot, p0[0]); bot.baseY = moveSetY(bot, p0[1]); navSetZ(bot, p0[2]); var a0 = navAt(p0[0], p0[1], p0[2]); if(a0) navSetArea(bot, a0.id);
-            movePath(bot, fr, "path-head-drop", 1); botTrail(bot, []);
+            intentProposeMove(bot, fr, "path-head-drop", 1); botTrail(bot, []);
             probNav(bot, "pathHeadDrop", dropFrom);
             logEvent(bot.id+": не может сойти с уступа по пути — спрыгнул на начало пути (заплатка)"); }
         }
@@ -613,7 +613,7 @@ function stepBot(bot, dtSec, maxDelta, ARRIVE_RADIUS, BRAKE_RADIUS, TURN_RATE, S
           else if(tick - bot._progTick > 96){
             navUnlinkBlocked(bot, pw);
             probRouteReset(bot, "progress-timeout");
-            movePath(bot, [], "progress-timeout", 0); moveSetStuckTicks(bot, 0);
+            intentProposeMove(bot, [], "progress-timeout", 0); moveSetStuckTicks(bot, 0);
             bot._progTick = tick; bot._progBest = Infinity; bot._progAt = {x:bot.baseX, y:bot.baseY, z:bot.z};
           }
         }

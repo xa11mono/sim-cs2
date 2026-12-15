@@ -188,9 +188,6 @@
   "_dmgBy": [
    "damage · damageSetDmgBy"
   ],
-  "_drawUntil": [
-   "items · equipmentSetDrawUntil"
-  ],
   "_duckT": [
    "engagements · duckDecide"
   ],
@@ -258,9 +255,6 @@
   ],
   "_esT": [
    "look-peek · exposedShiftTick"
-  ],
-  "_exposedUntil": [
-   "shoot · shootApplyPostKill"
   ],
   "_faceWhy": [
    "turn · faceWrite",
@@ -442,7 +436,7 @@
    "ct-early · holdSetHoldLog"
   ],
   "_holdWhy": [
-   "fight-state · fightHoldOff"
+   "fight-state · fightHoldOffDo"
   ],
   "_hot": [
    "highlights · hlContact"
@@ -663,7 +657,7 @@
    "turn · lookTick"
   ],
   "_moveWhy": [
-   "move · movePath",
+   "move · movePathDo",
    "move · moveSpeed",
    "move · moveWaitPop",
    "move · moveWalk"
@@ -686,7 +680,7 @@
    "decide · resetNades"
   ],
   "_nadeWhy": [
-   "decide · nadeCancel"
+   "decide · nadeCancelDo"
   ],
   "_nearBombT": [
    "retake-exec · retakeDefGo"
@@ -700,10 +694,6 @@
   ],
   "_netStuck": [
    "tick-step · stepBot"
-  ],
-  "_noPlantUntil": [
-   "bomb · bombActAbort",
-   "bomb · bombTick"
   ],
   "_noStopLog": [
    "brain-ct-players · ctBrainPlayers"
@@ -1064,9 +1054,6 @@
   "_stopPlantLog": [
    "brain-ct-players · ctBrainPlayers"
   ],
-  "_stopPlantUntil": [
-   "bomb · bombSetStopPlantUntil"
-  ],
   "_stopWhy": [
    "move · moveSetStopWhy"
   ],
@@ -1159,9 +1146,6 @@
    "modes · warmTick"
   ],
   "_waitPopKey": [
-   "move · moveWaitPop"
-  ],
-  "_waitPopUntil": [
    "move · moveWaitPop"
   ],
   "_walkWhy": [
@@ -1324,8 +1308,8 @@
   ],
   "holding": [
    "engagements · engDecide",
-   "fight-state · fightHoldOff",
-   "fight-state · fightReset",
+   "fight-state · fightHoldOffDo",
+   "fight-state · fightResetDo",
    "fight-state · leaveHold"
   ],
   "hp": [
@@ -1396,11 +1380,11 @@
    "tick-step · moveSetOnStairs"
   ],
   "path": [
-   "move · movePath"
+   "move · movePathDo"
   ],
   "pathIdx": [
    "levels · ladderTick",
-   "move · movePath",
+   "move · movePathDo",
    "move · movePathIdx",
    "tick-step · stepBot"
   ],
@@ -1504,7 +1488,7 @@
    "voice · teamChannel"
   ],
   "state": [
-   "fight-state · fightReset",
+   "fight-state · fightResetDo",
    "fight-state · fightStateDo"
   ],
   "stateSince": [

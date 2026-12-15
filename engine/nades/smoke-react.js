@@ -230,7 +230,7 @@ function smokeHeTick(){
       var d = DM.hypot(s.x-b.x, s.y-b.y); if(d < 200 || d > NADE_THROW_RANGE || !hasLOS(b.x, b.y, s.x, s.y, b.z)) return;
       var ev = smkEvidence(b, s); if(!ev || ev.kind === "entry") return;
       if(b.nades && b.nades.he > 0){
-        if(assignNade(b, "he", {x:s.x, y:s.y}, "HE в смок — разогнать", {now:true}).ok){ D[foe] = true; voiceLog(b.team, "hesmk"+k, b.id, "кидаю HE в смок "+calloutName(s.x, s.y)); }
+        if(intentProposeNade(b, "he", {x:s.x, y:s.y}, "HE в смок — разогнать", {now:true}).ok){ D[foe] = true; voiceLog(b.team, "hesmk"+k, b.id, "кидаю HE в смок "+calloutName(s.x, s.y)); }
       } else if(!ask) ask = b;
     });
     if(!D[foe] && ask && nadeAskFlash(ask, {x:s.x, y:s.y}, "HE в смок "+calloutName(s.x, s.y)+" — разогнать", "he")) D[foe] = true;

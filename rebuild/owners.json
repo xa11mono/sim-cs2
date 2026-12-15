@@ -1,24 +1,7 @@
 {
   "_": "Владельцы полей. exclusive: true требует одного физического писателя в ownerFile и вызова интерфейса во всех остальных местах. Остальные записи сохраняют действующие контракты своих каналов.",
   "_show_ban": true,
-  "_locks": {
-    "_drawUntil": [
-      "items"
-    ],
-    "_exposedUntil": [
-      "shoot"
-    ],
-    "_noPlantUntil": [
-      "bomb",
-      "move"
-    ],
-    "_stopPlantUntil": [
-      "bomb"
-    ],
-    "_waitPopUntil": [
-      "move"
-    ]
-  },
+  "_locks": {},
   "_locks_why": "замки _xxxUntil, которые уже есть (17.11), и файлы, где их пишут; новый замок или новый файл с замком — ошибка сборки: срок решения держит хозяин канала (taskKeep, moveWaitPop, knowAvoidPeek …), а не свой таймер (CLAUDE.md §7)",
   "_show_marks": [
     "VOICE_DIRTY",
@@ -90,7 +73,8 @@
       "engagements"
     ],
     "allow": [
-      "fightReset"
+      "fightReset",
+      "fightResetDo"
     ],
     "enforce": true,
     "since": "фаза 3, 15.11: канал боя — файлы 470–510; снаружи — fightState / fightReset"
@@ -106,7 +90,9 @@
     ],
     "allow": [
       "fightReset",
-      "fightHoldOff"
+      "fightResetDo",
+      "fightHoldOff",
+      "fightHoldOffDo"
     ],
     "enforce": true,
     "since": "фаза 3, 15.11: снаружи — fightHoldOff / fightReset"
@@ -149,7 +135,8 @@
       "move"
     ],
     "allow": [
-      "movePath"
+      "movePath",
+      "movePathDo"
     ],
     "enforce": true,
     "since": "фаза 3, 15.11; сужено до единственного movePath в v653 6A"
@@ -182,17 +169,6 @@
       ],
       "why": "(Р3.2 гранаты ш.2, Р-6, 26.11) снять задание (nadeTask = null) — только nadeTaskEnd (причина, связанный пост); исключения: сброс раунда (resetNades), начальное значение (smoke, верх файла), временная перестановка своей гранаты в очередь (exuReassign — задание не кончается, возвращается)"
     }
-  },
-  "_waitPopUntil": {
-    "channel": "ход",
-    "files": [
-      "move"
-    ],
-    "allow": [
-      "moveWaitPop"
-    ],
-    "enforce": true,
-    "since": "фаза 3 шаг 3, 17.11: «подождать флешку» — причина стоять у хода (moveWaitPop)"
   },
   "_tradeLock": {
     "channel": "знание и войс",
@@ -449,13 +425,6 @@
     "exclusive": true,
     "enforce": true,
     "writer": "damageSetDmgBy"
-  },
-  "_drawUntil": {
-    "channel": "бой",
-    "ownerFile": "items",
-    "exclusive": true,
-    "enforce": true,
-    "writer": "equipmentSetDrawUntil"
   },
   "_egC": {
     "channel": "эндгейм, клатч, ранний пик",
@@ -729,13 +698,6 @@
     "exclusive": true,
     "enforce": true,
     "writer": "stageSetStageInfo"
-  },
-  "_stopPlantUntil": {
-    "channel": "бомба",
-    "ownerFile": "bomb",
-    "exclusive": true,
-    "enforce": true,
-    "writer": "bombSetStopPlantUntil"
   },
   "_stopWhy": {
     "channel": "ход",

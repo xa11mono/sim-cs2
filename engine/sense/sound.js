@@ -201,7 +201,7 @@ function awpSmokeTick(){
       if(!th) continue;
       var sp = {x: ap.x + (th.post.x-ap.x)*0.35, y: ap.y + (th.post.y-ap.y)*0.35};
       if(DM.hypot(sp.x-th.x, sp.y-th.y) > NADE_THROW_RANGE*1.1 || smokeCovered(sp.x, sp.y, th.team)) continue;
-      if(assignNade(th, "smoke", sp, "смок на AWP "+eid, {now:true}).ok){ awpSmokeCd[team] = tick + 15*TICK_HZ;
+      if(intentProposeNade(th, "smoke", sp, "смок на AWP "+eid, {now:true}).ok){ awpSmokeCd[team] = tick + 15*TICK_HZ;
         voiceLog(team, "awps"+eid, th.id, "AWP "+calloutName(ap.x, ap.y)+" — даю смок на его линию"); return; }
     }
   });
@@ -223,7 +223,7 @@ function onBlind(b, threat){
   if(back) wp = [[back.x, back.y, b.z]];
   else { var cv = findCover(b, threat); if(cv){ wp = buildWaypointPath(b.baseX, b.baseY, b.z, cv.x, cv.y, 0); if(wp && wp.length) back = cv; else wp = null; } }
   soundSetBlind(b, {until:b.blindUntil, back:back, face:{x:threat.x, y:threat.y}});
-  if(wp){ movePath(b, wp, "blind", 0); }
+  if(wp){ intentProposeMove(b, wp, "blind", 0); }
   // стрелять вслепую — только с настоящей причиной: видел врага перед самой вспышкой (≤ 1 с) и он рядом — он пойдёт на флешку.
   // Очередь в точку, где видел, заводит smokeSpamTick (smoke-react, хозяин огня по памяти); попадёт, если враг на линии
   var fire = threat.tick != null && threat.src !== "call" && tick - threat.tick <= TICK_HZ && DM.hypot(threat.x-b.x, threat.y-b.y) < BLIND_FIRE_R && b.ammo > 0 && b.weapon && !b.weapon.scopeTicks;

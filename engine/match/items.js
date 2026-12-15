@@ -370,7 +370,7 @@ function weaponPickupTick(){
       // оставался «в патруле с ножом» без поста подбора)
       if(gBest && (b.state !== "patrol" || intelEstimate(b.team, gBest.x, gBest.y, 450, 3*TICK_HZ).n > 0) && pickDetour(b, gBest) && taskCanSet(b, "pickup")){
         b._fpT = tick;
-        if(b.state !== "patrol"){ fightState(b, "patrol", "нож"); fightHoldOff(b, "knife"); engagementSetStateSince(b, tick); }
+        if(b.state !== "patrol"){ intentProposeFight(b, "patrol", "нож"); intentReleaseFight(b, "holdOff", "knife"); engagementSetStateSince(b, tick); }
         if(intentProposeTask(b, {x:gBest.x, y:gBest.y}, null, true, "pickup").ok) b._pickGo = {x:gBest.x, y:gBest.y, round:roundNum};
         if(!b._fpV || tick - b._fpV > 5*TICK_HZ){ b._fpV = tick; logEvent(b.id+": в бою — подбираю "+WEAPONS[gBest.key].name); }
         return;
@@ -453,7 +453,8 @@ function weaponPickupTick(){
 // Запись состояния канала. Вызовы выполняются в исходной точке тика.
 function equipmentSetDrawUntil(bot, value){
   if(typeof value !== "number" || !isFinite(value) || value < 0) value = 0;
-  return bot._drawUntil = value;
+  if(typeof intentConstraintSet === "function") intentConstraintSet(bot, "weaponDraw", value);
+  return value;
 }
 function equipmentSetKnife(bot, value){ return bot._knife = value; }
 function equipmentSetSecAmmo(bot, value){ if(typeof value !== "number" || !isFinite(value)) return bot._secAmmo; value = Math.max(0, Math.floor(value)); return bot._secAmmo = value; }

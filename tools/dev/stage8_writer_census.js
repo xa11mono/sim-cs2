@@ -23,7 +23,7 @@ const CALL_TARGETS = [
   "fightState", "fightReset", "fightHoldOff",
   "tPhaseSet", "tSetSite", "tRequestExecute",
   "ctRequestPlan",
-  "intentPropose", "intentProposeTask", "intentProposeNade", "intentProposeMove", "intentProposeFight", "intentProposePlan",
+  "intentPropose", "intentProposeTask", "intentReleaseTask", "intentProposeNade", "intentCancelNade", "intentProposeMove", "intentProposeFight", "intentReleaseFight", "intentProposePlan",
   "intentFlush", "intentConstraintAdd"
 ];
 

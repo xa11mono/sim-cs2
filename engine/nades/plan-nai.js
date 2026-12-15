@@ -36,12 +36,12 @@ function nadeAskFlash(b, pt, why, type, forC){   // (22.11, Ж23) forC — за�
   for(var i = 0; i < C.length && !got; i++){ var c = C[i], o = c.o;
     var askWaitS = Math.max(FLASH_ASK_WAIT, Math.min(5.0, c.t + 1.4));
     if(c.L){
-      var aR = assignNade(o, type, c.L.to, why, {
+      var aR = intentProposeNade(o, type, c.L.to, why, {
         lineup: true, from: c.L.from, until: tick + Math.round(askWaitS*TICK_HZ), notBefore: 0, range: 4000, now: true,
         npm: npMomentNow(o), forC: forC || null, peekFor: fl ? b.id : null, skipSelfWhy: true, skipRouteCheck: true, source: "ask", goal: fl ? "flash_peek" : "he_smoke"
       });
       if(aR.ok){ c.waitS = askWaitS; got = c; }
-    } else if(assignNade(o, type, pt, why, {
+    } else if(intentProposeNade(o, type, pt, why, {
       now: true, here: true, range: FLASH_ASK_R, npm: npMomentNow(o), forC: forC || null, peekFor: fl ? b.id : null,
       skipSelfWhy: true, source: "ask", goal: fl ? "flash_peek" : "he_smoke"
     }).ok){
@@ -96,7 +96,7 @@ function naiPickAndAssign(team, pool, lu, whyPrefix, execFlag, npmOpt, luZOpt, i
     var realT = isFireNade(lu.type) ? (fireNadeOwned(cand) || lu.type) : lu.type;
     var tSec = distMap[cand.id] / (SPEED * weaponSpeedMul(cand));
     var whyTxt = whyPrefix + " «" + (lu.origin ? lu.origin + " → " : "") + (lu.dest || LU_TYPE[realT] || realT) + "»";
-    var res = assignNade(cand, realT, lu.to, whyTxt, {
+    var res = intentProposeNade(cand, realT, lu.to, whyTxt, {
       lineup: true, from: lu.from, until: tick + Math.max(8, Math.ceil(tSec + 5)) * TICK_HZ, notBefore: 0,
       exec: !!execFlag, tag: reqTag, npm: npm, luZ: isInsta ? null : luZ,
       site: (execFlag || isInsta) ? ((team === "T" && teamTac.T) ? teamTac.T.site : (lu.site || null)) : ((lu.site && lu.site !== "any") ? lu.site : null),

@@ -27,7 +27,7 @@ function updateRoamer(bot){
       roamSetRoamPrevPt(bot, done);
       roamSetRoamChecking(bot, false);
       roamSetRoamIdx(bot, (bot.roamIdx+1) % route.length);
-      movePath(bot, [], "roam", 0);
+      intentProposeMove(bot, [], "roam", 0);
     }
     return;
   }
@@ -56,7 +56,7 @@ function updateRoamer(bot){
       if(d < bd){ bd = d; bi = i; }
     });
     if(bi >= 0 && bi !== bot.roamIdx % route.length){
-      roamSetRoamIdx(bot, bi); movePath(bot, [], "roam", 0);
+      roamSetRoamIdx(bot, bi); intentProposeMove(bot, [], "roam", 0);
       roamSetRoamSoundLockUntil(bot, tick + 192);
       logEvent(bot.id+" (роумер): "+(snd===bot.heardSound?"услышал шаги":"по коллу тиммейта")+" — иду чекать "+roamPtLabel(route[bi]));
     }
@@ -65,7 +65,7 @@ function updateRoamer(bot){
   if(bot.roamTarget === cur && DM.hypot(cur.x-bot.baseX, cur.y-bot.baseY) < 45){
     roamSetRoamChecking(bot, true);
     roamSetRoamCheckStart(bot, tick); roamSetRoamCheckUntil(bot, tick + ROAM_CHECK_TICKS);
-    movePath(bot, [], "roam", 0);
+    intentProposeMove(bot, [], "roam", 0);
     // (H6e) смотрим на наиболее угрожаемый видимый вход на пути врага, а не слепо в центр спавна
     var rLook = null;
     if(typeof threatEntrances === "function"){

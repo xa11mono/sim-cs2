@@ -239,6 +239,53 @@ function assertActiveTaskModeTest(mapName) {
   return res;
 }
 
+function assertStage803ChannelsTest(mapName) {
+  const ownersJson = JSON.parse(fs.readFileSync(path.join(ROOT, "rebuild", "owners.json"), "utf8"));
+  assert.strictEqual(Object.keys(ownersJson._locks || {}).length, 0, "owners.json _locks must be empty in 8.0.3");
+  const corePath = path.join(ROOT, "dist", `core-${mapName}.js`);
+  const ev = load(corePath);
+  const res = JSON.parse(ev(`(function(){
+    freshMatch(120);
+    for(var i = 0; i < 6000; i++) stepTick();
+    var d = intentDiagnostics();
+    var as = d.activeStats || {};
+    if(!(as.nadeProposed > 0) || !(as.moveProposed > 0) || !(as.fightProposed >= 0)){
+      return JSON.stringify({ ok: false, step: "missing_803_stats", as: as });
+    }
+    var b0 = teamBot("T0");
+    // Проверка контракта nade (stale_epoch и non_serializable)
+    var rBadEp = intentProposeNade(b0, "smoke", SITES.A, "test_ep", { planEpoch: (teamTac.T.planEpoch || 1) + 99 });
+    if(rBadEp.ok || rBadEp.why !== "stale_epoch") return JSON.stringify({ ok: false, step: "nade_stale_epoch", r: rBadEp });
+    var rFn = intentProposeNade(b0, "smoke", function(){}, "test_fn", {});
+    if(rFn.ok || rFn.why !== "non_serializable_function") return JSON.stringify({ ok: false, step: "nade_fn_reject", r: rFn });
+
+    // Проверка всех 10 constraints (вместо всех удалённых 10 _locks) + move/fight API
+    intentConstraintSet(b0, "reposHold", tick + 120, { why: "test" });
+    intentConstraintSet(b0, "tradeHold", tick + 120, { alert: true });
+    intentConstraintSet(b0, "avoidPeek", tick + 120, { at: { x: b0.x, y: b0.y } });
+    intentConstraintSet(b0, "prePeekWait", tick + 120, { why: "test" });
+    intentConstraintSet(b0, "roamSoundLock", tick + 120, { test: 1 });
+    intentConstraintSet(b0, "waitPop", tick + 120, { key: "pop:test" });
+    intentConstraintSet(b0, "noPlant", tick + 120, { why: "test" });
+    intentConstraintSet(b0, "stopPlant", tick + 120, { test: 1 });
+    intentConstraintSet(b0, "weaponDraw", tick + 120, { test: 1 });
+    intentConstraintSet(b0, "exposed", tick + 120, { target: "CT0" });
+    var hasAll10 = [
+      "reposHold","tradeHold","avoidPeek","prePeekWait","roamSoundLock",
+      "waitPop","noPlant","stopPlant","weaponDraw","exposed"
+    ].every(function(k){ return intentConstraintHas(b0, k, tick); });
+    intentProposeFight(b0, "hold", "stage803_test");
+    var sAfter = b0.state;
+    intentReleaseFight(b0, "reset");
+    if(!hasAll10 || sAfter !== "hold" || b0.state !== "patrol" || _intentHasFunction(INTENT_STATE, 0)){
+      return JSON.stringify({ ok: false, step: "locks_or_fight", hasAll10: hasAll10, sAfter: sAfter, bState: b0.state });
+    }
+    return JSON.stringify({ ok: true, as: as, hasAll10: hasAll10 });
+  })()`));
+  assert.strictEqual(res.ok, true, `${mapName} stage 8.0.3 channels test failed: ${JSON.stringify(res)}`);
+  return res;
+}
+
 function main() {
   const report = {
     contracts: {
@@ -256,6 +303,10 @@ function main() {
     activeTaskMode: {
       mirage: assertActiveTaskModeTest("mirage"),
       ancient: assertActiveTaskModeTest("ancient")
+    },
+    stage803Channels: {
+      mirage: assertStage803ChannelsTest("mirage"),
+      ancient: assertStage803ChannelsTest("ancient")
     },
     unreadAudit: summarizeUnreadPotentialErrors()
   };
